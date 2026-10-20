@@ -317,9 +317,10 @@ test("finalize persists guessing-aware SubjectMeasurements + measurement provena
     ? ["math", "ela.reading", "ela.writing"].flatMap((key) => after.state.discovery.sections[key]?.run?.administered ?? [])
     : after.state.run.administered };
   const expected = estimateSubjectThetas(replayState, replayBank, { mode: "sgd", priorTheta: 0 });
-  const academic = Object.fromEntries(Object.entries(expected).filter(([key]) => !["sel", "social", "speech"].includes(key)));
+  // (+ 0: JSON has no -0, and a theta rounding to -0 reads back as 0. Item
+  // exposure is seeded per run, so which subject rounds to -0 varies.)
+  const academic = Object.fromEntries(Object.entries(expected).filter(([key]) => !["sel", "social", "speech"].includes(key)).map(([k, v]) => [k, (v as number) + 0]));
   assert.deepEqual(compat, academic, "the persisted compatibility map comes from the guessing-aware kernel");
-  // (+ 0: JSON has no -0, and a theta rounding to -0 reads back as 0.)
   const shadow2pl = Object.fromEntries(Object.entries(legacySubjectThetas2pl(replayState, replayBank)).map(([k, v]) => [k, (v as number) + 0]));
   assert.deepEqual(shadow, shadow2pl, "the frozen shadow stays 2-PL");
   for (const [raw, theta] of Object.entries(compat)) {
