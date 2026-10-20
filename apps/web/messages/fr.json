@@ -28244,7 +28244,7 @@
       "empty": "Aucune demande de soutien à examiner pour le moment.", "shared": "Une fiche de soutien a été partagée",
       "sharedBy": "{learner} a partagé une fiche de soutien", "status": "État : {state}", "note": "Note (facultative)", "acknowledge": "Confirmer",
       "writtenWithHelp": "Écrit avec l’aide de {helper}", "attributionAdult": "un adulte", "attributionLearner": "l’apprenant",
-      "audiences": { "guardians": "Responsables", "teachers": "Enseignants", "care_team": "Équipe de soutien" },
+      "audiences": { "guardians": "Responsables", "teachers": "Enseignants", "care_team": "Équipe de soutien", "specific_adult": "Un adulte précis" },
       "states": { "sent": "Nouvelle", "acknowledged": "Confirmée", "routed_for_review": "En attente d’examen", "revoked": "N’est plus partagée" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "Termine ta réflexion", "finishReflectionHint": "Quand ton travail est prêt, tu peux y réfléchir et ajouter une version à ton portfolio privé.",
       "finishProject": "Terminer le projet", "finishSucceeded": "Ton projet est terminé.", "finishConflict": "Ton projet a changé. Nous l’avons actualisé : vérifie ton travail et réessaie.",
       "finishFailed": "Nous n’avons pas encore pu terminer ton projet.", "feedback": "Commentaires", "noFeedback": "Les commentaires s’afficheront ici lorsqu’ils arriveront.",
-      "earlierVersion": "À propos d’une version précédente", "tutorIdeas": "Idées du tuteur", "acceptIdeaFailed": "Nous n’avons pas encore pu accepter cette idée.",
+      "earlierVersion": "À propos d’une version précédente", "tutorIdeas": "Idées du tuteur", "tutorSuggestion": "Idée du tuteur", "adultSuggestion": "Suggestion d’un adulte", "suggestionStale": "Cette suggestion concerne un ancien travail et ne peut plus être acceptée.", "acceptIdeaFailed": "Nous n’avons pas encore pu accepter cette idée.",
       "accept": "Accepter", "notNow": "Pas maintenant", "askTutorFeedback": "Demander des commentaires à mon tuteur",
       "feedbackRequestHint": "Cela ne modifiera pas ton travail de projet.", "feedbackRequestSent": "Ta demande de commentaires a été envoyée.",
       "feedbackRequestFailed": "Nous n’avons pas encore pu envoyer cette demande. Ton travail n’a pas changé.", "askAbout": "Poser une question sur {title}",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "Ajouter cette version à mon portfolio", "addToPortfolioFailed": "Nous n’avons pas encore pu ajouter cette version à ton portfolio.",
       "addPhoto": "Ajouter une photo", "photoDescriptionRequired": "Description de la photo (obligatoire)", "choosePhoto": "Choisir une photo du projet",
       "photoDescriptionFirst": "Ajoute une description avant de choisir une photo.", "photoUploadUnavailable": "L’envoi de photos est indisponible pour le moment.",
-      "photoStates": { "pending_upload": "En attente d’envoi", "processing": "Vérification de la photo", "ready": "Prête", "rejected": "Cette photo ne peut pas encore être utilisée" }
+      "photoStates": { "pending_upload": "En attente d’envoi", "pending_validation": "Vérification de la photo", "processing": "Vérification de la photo", "ready": "Prête", "rejected": "Cette photo ne peut pas encore être utilisée" }
     },
     "voice": {
       "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.", "goalConflict": "Cet objectif a changé. Tes mots sont toujours là pour que tu puisses réessayer.",

@@ -28249,7 +28249,7 @@
       "sharedBy": "{learner} compartió una tarjeta de apoyo", "status": "Estado: {state}",
       "note": "Nota (opcional)", "acknowledge": "Confirmar",
       "writtenWithHelp": "Escrito con ayuda de {helper}", "attributionAdult": "una persona adulta", "attributionLearner": "el estudiante",
-      "audiences": { "guardians": "Tutores legales", "teachers": "Docentes", "care_team": "Equipo de apoyo" },
+      "audiences": { "guardians": "Tutores legales", "teachers": "Docentes", "care_team": "Equipo de apoyo", "specific_adult": "Un adulto específico" },
       "states": { "sent": "Nueva", "acknowledged": "Confirmada", "routed_for_review": "En espera de revisión", "revoked": "Ya no se comparte" }
     },
     "projects": {
@@ -28269,7 +28269,7 @@
       "finishConflict": "Tu proyecto cambió. Lo actualizamos; revisa tu trabajo e inténtalo de nuevo.",
       "finishFailed": "Aún no pudimos terminar tu proyecto.", "feedback": "Comentarios",
       "noFeedback": "Los comentarios aparecerán aquí cuando lleguen.", "earlierVersion": "Sobre una versión anterior",
-      "tutorIdeas": "Ideas del tutor", "acceptIdeaFailed": "Aún no pudimos aceptar esa idea.", "accept": "Aceptar", "notNow": "Ahora no",
+      "tutorIdeas": "Ideas del tutor", "tutorSuggestion": "Idea del tutor", "adultSuggestion": "Sugerencia de una persona adulta", "suggestionStale": "Esta sugerencia se refiere a un trabajo anterior y ya no se puede aceptar.", "acceptIdeaFailed": "Aún no pudimos aceptar esa idea.", "accept": "Aceptar", "notNow": "Ahora no",
       "askTutorFeedback": "Pedir comentarios a mi tutor", "feedbackRequestHint": "Esto no cambiará tu trabajo del proyecto.",
       "feedbackRequestSent": "Se envió tu solicitud de comentarios al tutor.", "feedbackRequestFailed": "Aún no pudimos enviar esa solicitud. Tu trabajo no ha cambiado.",
       "askAbout": "Preguntar sobre {title}", "resolveFailed": "Aún no pudimos resolver esas versiones.", "yourWork": "Tu trabajo",
@@ -28282,7 +28282,7 @@
       "addPhoto": "Añadir una foto", "photoDescriptionRequired": "Descripción de la foto (obligatoria)",
       "choosePhoto": "Elegir una foto del proyecto", "photoDescriptionFirst": "Añade una descripción antes de elegir una foto.",
       "photoUploadUnavailable": "La carga de fotos no está disponible ahora.",
-      "photoStates": { "pending_upload": "En espera de carga", "processing": "Revisando la foto", "ready": "Lista", "rejected": "Aún no se puede usar esta foto" }
+      "photoStates": { "pending_upload": "En espera de carga", "pending_validation": "Revisando la foto", "processing": "Revisando la foto", "ready": "Lista", "rejected": "Aún no se puede usar esta foto" }
     },
     "voice": {
       "goalSaveFailed": "Aún no pudimos guardar tu objetivo.", "goalConflict": "Este objetivo cambió. Tus palabras siguen aquí para que puedas intentarlo de nuevo.",

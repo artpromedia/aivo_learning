@@ -28243,7 +28243,7 @@
       "empty": "Zurzeit gibt es keine Unterstützungsanfragen.", "shared": "Eine Unterstützungskarte wurde geteilt",
       "sharedBy": "{learner} hat eine Unterstützungskarte geteilt", "status": "Bearbeitungsstand: {state}", "note": "Notiz (optional)", "acknowledge": "Bestätigen",
       "writtenWithHelp": "Mit Hilfe von {helper} verfasst", "attributionAdult": "einer erwachsenen Person", "attributionLearner": "der lernenden Person",
-      "audiences": { "guardians": "Erziehungsberechtigte", "teachers": "Lehrkräfte", "care_team": "Betreuungsteam" },
+      "audiences": { "guardians": "Erziehungsberechtigte", "teachers": "Lehrkräfte", "care_team": "Betreuungsteam", "specific_adult": "Eine bestimmte erwachsene Person" },
       "states": { "sent": "Neu", "acknowledged": "Bestätigt", "routed_for_review": "Wird überprüft", "revoked": "Nicht mehr geteilt" }
     },
     "projects": {
@@ -28259,7 +28259,7 @@
       "finishReflection": "Schließe deine Reflexion ab", "finishReflectionHint": "Wenn deine Arbeit fertig ist, kannst du darüber nachdenken und eine Version zu deinem privaten Portfolio hinzufügen.",
       "finishProject": "Projekt abschließen", "finishSucceeded": "Dein Projekt ist abgeschlossen.", "finishConflict": "Dein Projekt wurde geändert. Wir haben es aktualisiert — prüfe deine Arbeit und versuche es erneut.",
       "finishFailed": "Dein Projekt konnte noch nicht abgeschlossen werden.", "feedback": "Rückmeldung", "noFeedback": "Rückmeldungen werden hier angezeigt, sobald sie eintreffen.",
-      "earlierVersion": "Zu einer früheren Version", "tutorIdeas": "Ideen der Lernbegleitung", "acceptIdeaFailed": "Diese Idee konnte noch nicht übernommen werden.",
+      "earlierVersion": "Zu einer früheren Version", "tutorIdeas": "Ideen der Lernbegleitung", "tutorSuggestion": "Idee der Lernbegleitung", "adultSuggestion": "Vorschlag einer erwachsenen Person", "suggestionStale": "Dieser Vorschlag bezieht sich auf ältere Arbeit und kann jetzt nicht angenommen werden.", "acceptIdeaFailed": "Diese Idee konnte noch nicht übernommen werden.",
       "accept": "Übernehmen", "notNow": "Nicht jetzt", "askTutorFeedback": "Meine Lernbegleitung um Rückmeldung bitten",
       "feedbackRequestHint": "Deine Projektarbeit wird dadurch nicht geändert.", "feedbackRequestSent": "Deine Bitte um Rückmeldung wurde gesendet.",
       "feedbackRequestFailed": "Die Bitte konnte noch nicht gesendet werden. Deine Arbeit ist unverändert.", "askAbout": "Zu {title} fragen",
@@ -28271,7 +28271,7 @@
       "addToPortfolio": "Diese Version zu meinem Portfolio hinzufügen", "addToPortfolioFailed": "Diese Version konnte noch nicht zu deinem Portfolio hinzugefügt werden.",
       "addPhoto": "Foto hinzufügen", "photoDescriptionRequired": "Fotobeschreibung (erforderlich)", "choosePhoto": "Projektfoto auswählen",
       "photoDescriptionFirst": "Füge eine Beschreibung hinzu, bevor du ein Foto auswählst.", "photoUploadUnavailable": "Der Foto-Upload ist gerade nicht verfügbar.",
-      "photoStates": { "pending_upload": "Wartet auf Upload", "processing": "Foto wird geprüft", "ready": "Bereit", "rejected": "Dieses Foto kann noch nicht verwendet werden" }
+      "photoStates": { "pending_upload": "Wartet auf Upload", "pending_validation": "Foto wird geprüft", "processing": "Foto wird geprüft", "ready": "Bereit", "rejected": "Dieses Foto kann noch nicht verwendet werden" }
     },
     "voice": {
       "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.", "goalConflict": "Dieses Ziel wurde geändert. Deine Worte sind noch da, damit du es erneut versuchen kannst.",

@@ -28244,7 +28244,7 @@
       "empty": "अभी देखने के लिए कोई सहायता अनुरोध नहीं है।", "shared": "सहायता कार्ड साझा किया गया",
       "sharedBy": "{learner} ने सहायता कार्ड साझा किया", "status": "स्थिति: {state}", "note": "नोट (वैकल्पिक)", "acknowledge": "पुष्टि करें",
       "writtenWithHelp": "{helper} की मदद से लिखा गया", "attributionAdult": "किसी बड़े की", "attributionLearner": "सीखने वाले की",
-      "audiences": { "guardians": "अभिभावक", "teachers": "शिक्षक", "care_team": "देखभाल टीम" },
+      "audiences": { "guardians": "अभिभावक", "teachers": "शिक्षक", "care_team": "देखभाल टीम", "specific_adult": "एक विशिष्ट वयस्क" },
       "states": { "sent": "नया", "acknowledged": "पुष्टि की गई", "routed_for_review": "समीक्षा की प्रतीक्षा में", "revoked": "अब साझा नहीं है" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "अपने चिंतन को पूरा करें", "finishReflectionHint": "काम तैयार होने पर आप उस पर सोच सकते हैं और उसका संस्करण अपने निजी पोर्टफ़ोलियो में जोड़ सकते हैं।",
       "finishProject": "प्रोजेक्ट पूरा करें", "finishSucceeded": "आपका प्रोजेक्ट पूरा हो गया।", "finishConflict": "आपका प्रोजेक्ट बदल गया। हमने इसे फिर से लोड किया है—काम जाँचें और फिर कोशिश करें।",
       "finishFailed": "आपका प्रोजेक्ट अभी पूरा नहीं हो पाया।", "feedback": "प्रतिक्रिया", "noFeedback": "प्रतिक्रिया आने पर यहाँ दिखेगी।",
-      "earlierVersion": "पहले के संस्करण के बारे में", "tutorIdeas": "ट्यूटर के विचार", "acceptIdeaFailed": "उस विचार को अभी स्वीकार नहीं कर पाए।",
+      "earlierVersion": "पहले के संस्करण के बारे में", "tutorIdeas": "ट्यूटर के विचार", "tutorSuggestion": "ट्यूटर का सुझाव", "adultSuggestion": "किसी बड़े का सुझाव", "suggestionStale": "यह सुझाव पुराने काम के बारे में है और अब स्वीकार नहीं किया जा सकता।", "acceptIdeaFailed": "उस विचार को अभी स्वीकार नहीं कर पाए।",
       "accept": "स्वीकार करें", "notNow": "अभी नहीं", "askTutorFeedback": "अपने ट्यूटर से प्रतिक्रिया माँगें",
       "feedbackRequestHint": "इससे आपके प्रोजेक्ट का काम नहीं बदलेगा।", "feedbackRequestSent": "ट्यूटर से प्रतिक्रिया का अनुरोध भेजा गया।",
       "feedbackRequestFailed": "अनुरोध नहीं भेज पाए। आपका काम नहीं बदला है।", "askAbout": "{title} के बारे में पूछें",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "यह संस्करण मेरे पोर्टफ़ोलियो में जोड़ें", "addToPortfolioFailed": "यह संस्करण पोर्टफ़ोलियो में नहीं जोड़ पाए।",
       "addPhoto": "फ़ोटो जोड़ें", "photoDescriptionRequired": "फ़ोटो का विवरण (ज़रूरी)", "choosePhoto": "प्रोजेक्ट की फ़ोटो चुनें",
       "photoDescriptionFirst": "फ़ोटो चुनने से पहले उसका विवरण जोड़ें।", "photoUploadUnavailable": "अभी फ़ोटो अपलोड नहीं कर सकते।",
-      "photoStates": { "pending_upload": "अपलोड की प्रतीक्षा में", "processing": "फ़ोटो जाँची जा रही है", "ready": "तैयार", "rejected": "इस फ़ोटो का अभी उपयोग नहीं किया जा सकता" }
+      "photoStates": { "pending_upload": "अपलोड की प्रतीक्षा में", "pending_validation": "फ़ोटो जाँची जा रही है", "processing": "फ़ोटो जाँची जा रही है", "ready": "तैयार", "rejected": "इस फ़ोटो का अभी उपयोग नहीं किया जा सकता" }
     },
     "voice": {
       "goalSaveFailed": "आपका लक्ष्य अभी सहेज नहीं पाए।", "goalConflict": "यह लक्ष्य बदल गया। आपके लिखे शब्द अभी यहाँ हैं, इसलिए आप फिर कोशिश कर सकते हैं।",

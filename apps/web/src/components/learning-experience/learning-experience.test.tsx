@@ -20,6 +20,11 @@ const lxMocks = vi.hoisted(() => ({
   getProject: vi.fn(),
   completeProject: vi.fn(),
   getProjectCapabilities: vi.fn(),
+  completeProjectMilestone: vi.fn(),
+  requestProjectFeedback: vi.fn(),
+  submitProjectReflection: vi.fn(),
+  uploadProjectPhoto: vi.fn(),
+  revisionConflictDetails: vi.fn(),
   listSupportAudiences: vi.fn(),
   getLearnerVoiceOverview: vi.fn(),
   getLearnerSupportCard: vi.fn(),
@@ -38,7 +43,10 @@ const lxMocks = vi.hoisted(() => ({
   listProjects: vi.fn(),
   listProjectTemplates: vi.fn(),
   listPortfolio: vi.fn(),
+  addPortfolioEntry: vi.fn(),
   getPortfolioEntryRevision: vi.fn(),
+  previewPortfolioShare: vi.fn(),
+  getPortfolioShare: vi.fn(),
   listPortfolioSharedWithMe: vi.fn(),
   sharePortfolioEntry: vi.fn(),
   revokePortfolioShare: vi.fn(),
@@ -57,10 +65,18 @@ vi.mock("@/lib/api/learning-experience/projects", () => ({
   saveArtifactRevision: lxMocks.saveArtifactRevision,
   resolveArtifactConflict: lxMocks.resolveArtifactConflict,
   decideProjectSuggestion: lxMocks.decideProjectSuggestion,
+  completeProjectMilestone: lxMocks.completeProjectMilestone,
+  requestProjectFeedback: lxMocks.requestProjectFeedback,
+  submitProjectReflection: lxMocks.submitProjectReflection,
+  uploadProjectPhoto: lxMocks.uploadProjectPhoto,
+  revisionConflictDetails: lxMocks.revisionConflictDetails,
   listProjects: lxMocks.listProjects,
   listProjectTemplates: lxMocks.listProjectTemplates,
   listPortfolio: lxMocks.listPortfolio,
+  addPortfolioEntry: lxMocks.addPortfolioEntry,
   getPortfolioEntryRevision: lxMocks.getPortfolioEntryRevision,
+  previewPortfolioShare: lxMocks.previewPortfolioShare,
+  getPortfolioShare: lxMocks.getPortfolioShare,
   listPortfolioSharedWithMe: lxMocks.listPortfolioSharedWithMe,
   sharePortfolioEntry: lxMocks.sharePortfolioEntry,
   revokePortfolioShare: lxMocks.revokePortfolioShare,
@@ -127,7 +143,6 @@ function setValueAndDispatch(element: HTMLInputElement | HTMLSelectElement, valu
 }
 
 const project = {
-  contractVersion: "lx.v1" as const,
   projectId: "project-1",
   learnerId: "account-1",
   version: 1,
@@ -144,20 +159,35 @@ const project = {
       parentRevisionId: null,
       createdAt: "2025-01-01T00:00:00.000Z",
       content: { kind: "text" as const, text: "Server text" },
-      contributions: [{ by: "learner" as const, actorLabel: "Learner" }],
+      contributions: ["learner_authored" as const],
     }],
     conflict: null,
   }],
-  feedback: [{ feedbackId: "feedback-1", revisionId: "revision-old", source: "tutor" as const, text: "Nice start.", createdAt: "2025-01-01T00:00:00.000Z" }],
-  suggestions: [{ suggestionId: "suggestion-1", revisionId: "revision-current", source: "tutor" as const, text: "Add one more detail.", state: "open" as const }],
+  feedback: [{ feedbackId: "feedback-1", revisionId: "revision-old", source: "tutor_ai" as const, text: "Nice start.", currency: "stale" as const, createdAt: "2025-01-01T00:00:00.000Z" }],
+  suggestions: [{ suggestionId: "suggestion-1", revisionId: "revision-current", source: "tutor_ai" as const, text: "Add one more detail.", state: "proposed" as const }],
   workload: { plannerItemId: null },
   evidence: { state: "pending_review" as const, criteria: [] },
 };
 
 function setupProjectReads() {
-  lxMocks.getProject.mockResolvedValue({ ok: true, data: project });
-  lxMocks.getProjectCapabilities.mockResolvedValue({ ok: true, data: { cells: [] } });
-  lxMocks.listSupportAudiences.mockResolvedValue({ ok: true, data: { audiences: [] } });
+  lxMocks.getProject.mockResolvedValue({ status: "success", data: project });
+  lxMocks.getProjectCapabilities.mockResolvedValue({ status: "success", data: { cells: [] } });
+  lxMocks.listSupportAudiences.mockResolvedValue({ status: "success", data: { audiences: [] } });
+  lxMocks.revisionConflictDetails.mockImplementation((result) => {
+    const details = (result as { error?: { details?: { body?: { error?: { details?: Record<string, unknown> } } } } }).error?.details?.body?.error?.details;
+    if (!details?.head || !details.preserved || !details.artifact) return null;
+    return {
+      head: {
+        revisionId: "revision-theirs",
+        parentRevisionId: "revision-current",
+        createdAt: "2025-01-02T00:00:00.000Z",
+        content: { kind: "text", text: "Other version" },
+        contributions: [],
+      },
+      preserved: { revisionId: "revision-mine", parentRevisionId: "revision-current", createdAt: "2025-01-01", content: { kind: "text", text: "My local words" }, contributions: [] },
+      expectedVersion: 4,
+    };
+  });
 }
 
 const supportCard = {
@@ -197,6 +227,11 @@ beforeEach(() => {
     lxMocks.getProject,
     lxMocks.completeProject,
     lxMocks.getProjectCapabilities,
+    lxMocks.completeProjectMilestone,
+    lxMocks.requestProjectFeedback,
+    lxMocks.submitProjectReflection,
+    lxMocks.uploadProjectPhoto,
+    lxMocks.revisionConflictDetails,
     lxMocks.listSupportAudiences,
     lxMocks.getLearnerVoiceOverview,
     lxMocks.getLearnerSupportCard,
@@ -215,7 +250,10 @@ beforeEach(() => {
     lxMocks.listProjects,
     lxMocks.listProjectTemplates,
     lxMocks.listPortfolio,
+    lxMocks.addPortfolioEntry,
     lxMocks.getPortfolioEntryRevision,
+    lxMocks.previewPortfolioShare,
+    lxMocks.getPortfolioShare,
     lxMocks.listPortfolioSharedWithMe,
     lxMocks.sharePortfolioEntry,
     lxMocks.revokePortfolioShare,
@@ -272,8 +310,9 @@ describe("capability-gated entry points and fail-closed reads", () => {
   });
 
   it("renders unavailable rather than project fixtures when a list read fails", async () => {
-    lxMocks.listProjects.mockResolvedValue({ ok: false, kind: "unavailable", status: 404, error: null, body: null });
-    lxMocks.listProjectTemplates.mockResolvedValue({ ok: true, data: { templates: [] } });
+    lxMocks.listProjects.mockResolvedValue({ status: "error", error: { code: "not_found", message: "Not found", ref: "AIVO-SVC-404" } });
+    lxMocks.listProjectTemplates.mockResolvedValue({ status: "success", data: { templates: [] } });
+    lxMocks.getProjectCapabilities.mockResolvedValue({ status: "success", data: { cells: [] } });
     render(<ProjectsExperience learnerId="account-1" />);
     await settle();
 
@@ -283,8 +322,9 @@ describe("capability-gated entry points and fail-closed reads", () => {
   });
 
   it("shows offline help and a real back destination when a project list read is offline", async () => {
-    lxMocks.listProjects.mockResolvedValue({ ok: false, kind: "offline", status: null, error: null, body: null });
-    lxMocks.listProjectTemplates.mockResolvedValue({ ok: true, data: { templates: [] } });
+    lxMocks.listProjects.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
+    lxMocks.listProjectTemplates.mockResolvedValue({ status: "success", data: { templates: [] } });
+    lxMocks.getProjectCapabilities.mockResolvedValue({ status: "success", data: { cells: [] } });
     render(<ProjectsExperience learnerId="account-1" />);
     await settle();
 
@@ -302,7 +342,7 @@ describe("project artifact drafts and conflicts", () => {
     const activeAccountKey = "lx:draft:account-2:project-1:artifact-1";
     localStorage.setItem(otherAccountKey, "Account one draft");
     localStorage.setItem(activeAccountKey, "Account two draft");
-    lxMocks.saveArtifactRevision.mockResolvedValue({ ok: true, data: { ...project.artifacts[0].revisions[0], revisionId: "revision-new" } });
+    lxMocks.saveArtifactRevision.mockResolvedValue({ status: "success", data: { ...project.artifacts[0].revisions[0], revisionId: "revision-new" } });
     render(<ProjectWorkspace learnerId="account-2" projectId="project-1" />);
     await settle();
 
@@ -321,22 +361,36 @@ describe("project artifact drafts and conflicts", () => {
     const key = "lx:draft:account-1:project-1:artifact-1";
     localStorage.setItem(key, "My local words");
     lxMocks.saveArtifactRevision.mockResolvedValue({
-      ok: false,
-      kind: "conflict",
-      status: 409,
-      error: "revision_conflict",
-      body: {
-        theirs: {
-          revisionId: "revision-theirs",
-          parentRevisionId: "revision-current",
-          createdAt: "2025-01-02T00:00:00.000Z",
-          content: { kind: "text", text: "Other version" },
-          contributions: [],
+      status: "error",
+      error: {
+        code: "revision_conflict",
+        message: "Conflict",
+        details: {
+          body: {
+            error: {
+              details: {
+                head: {
+                  id: "revision-theirs",
+                  baseRevisionId: "revision-current",
+                  createdAt: "2025-01-02T00:00:00.000Z",
+                  content: { blocks: [{ id: "text", type: "text", text: "Other version" }] },
+                  provenance: { contributions: [] },
+                },
+                preserved: {
+                  id: "revision-mine",
+                  baseRevisionId: "revision-current",
+                  createdAt: "2025-01-01T00:00:00.000Z",
+                  content: { blocks: [{ id: "text", type: "text", text: "My local words" }] },
+                  provenance: { contributions: [] },
+                },
+                artifact: { version: 4 },
+              },
+            },
+          },
         },
-        yours: { revisionId: "revision-mine" },
       },
     });
-    lxMocks.resolveArtifactConflict.mockResolvedValue({ ok: false, kind: "offline", status: null, error: null, body: null });
+    lxMocks.resolveArtifactConflict.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
     render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
     await settle();
     click("Save a new version");
@@ -350,9 +404,11 @@ describe("project artifact drafts and conflicts", () => {
     expect(lxMocks.resolveArtifactConflict).toHaveBeenCalledWith("project-1", "artifact-1", {
       keepRevisionId: "revision-theirs",
       discardRevisionId: "revision-mine",
+      content: expect.objectContaining({ kind: "text", text: "Other version" }),
+      expectedVersion: 4,
     });
 
-    lxMocks.saveArtifactRevision.mockResolvedValue({ ok: false, kind: "offline", status: null, error: null, body: null });
+    lxMocks.saveArtifactRevision.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
     click("Save a new version");
     await settle();
     expect(localStorage.getItem(key)).toBe("My local words");
@@ -360,7 +416,7 @@ describe("project artifact drafts and conflicts", () => {
 
   it("keeps tutor ideas outside the editor until an accept write succeeds", async () => {
     setupProjectReads();
-    lxMocks.decideProjectSuggestion.mockResolvedValue({ ok: false, kind: "offline", status: null, error: null, body: null });
+    lxMocks.decideProjectSuggestion.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
     render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
     await settle();
 
@@ -384,14 +440,14 @@ describe("project artifact drafts and conflicts", () => {
           parentRevisionId: "revision-current",
           createdAt: "2025-01-02T00:00:00.000Z",
           content: { kind: "text" as const, text: "Server text\nAdd one more detail." },
-          contributions: [{ by: "tutor" as const, actorLabel: "Tutor" }],
+          contributions: ["ai_suggestion_accepted" as const],
         }],
       }],
     };
     lxMocks.getProject.mockReset()
-      .mockResolvedValueOnce({ ok: true, data: project })
-      .mockResolvedValue({ ok: true, data: acceptedProject });
-    lxMocks.decideProjectSuggestion.mockResolvedValue({ ok: true, data: {} });
+      .mockResolvedValueOnce({ status: "success", data: project })
+      .mockResolvedValue({ status: "success", data: acceptedProject });
+    lxMocks.decideProjectSuggestion.mockResolvedValue({ status: "success", data: {} });
     render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
     await settle();
 
@@ -407,11 +463,8 @@ describe("project artifact drafts and conflicts", () => {
   it("finishes a project with its base version and reloads on conflict", async () => {
     setupProjectReads();
     lxMocks.completeProject.mockResolvedValue({
-      ok: false,
-      kind: "conflict",
-      status: 409,
-      error: "version_conflict",
-      body: {},
+      status: "error",
+      error: { code: "stale_version", message: "Project changed" },
     });
     render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
     await settle();
@@ -448,7 +501,7 @@ describe("reflection and portfolio sharing", () => {
 
   it("keeps portfolio entries private until preview and share, then reflects revoke", async () => {
     lxMocks.listPortfolio.mockResolvedValue({
-      ok: true,
+      status: "success",
       data: {
         entries: [{
           entryId: "entry-1",
@@ -460,12 +513,8 @@ describe("reflection and portfolio sharing", () => {
         }],
       },
     });
-    lxMocks.listSupportAudiences.mockResolvedValue({
-      ok: true,
-      data: { audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "My grown-up", policyRequiredAdult: false }] },
-    });
     lxMocks.getPortfolioEntryRevision.mockResolvedValue({
-      ok: true,
+      status: "success",
       data: {
         revisionId: "revision-1",
         parentRevisionId: null,
@@ -474,54 +523,80 @@ describe("reflection and portfolio sharing", () => {
         contributions: [],
       },
     });
-    lxMocks.sharePortfolioEntry.mockResolvedValue({
-      ok: true,
-      data: { shareId: "share-1", revisionId: "revision-1", audience: [{ kind: "guardian", label: "My grown-up" }], state: "active", createdAt: "2025-01-01", downloadedCopies: 2 },
+    lxMocks.previewPortfolioShare.mockResolvedValue({
+      status: "success",
+      data: {
+        audience: "guardians",
+        audienceAvailable: true,
+        unavailableReason: null,
+        members: [{ userId: "adult-1", displayName: "My grown-up", relationship: "guardian" }],
+        revision: {
+          revisionId: "revision-1",
+          parentRevisionId: null,
+          createdAt: "2025-01-01T00:00:00.000Z",
+          content: { kind: "text", text: "Pinned version text." },
+          contributions: [],
+        },
+        mediaReady: true,
+        copyNotice: "Copies already downloaded can’t be pulled back.",
+      },
     });
-    lxMocks.revokePortfolioShare.mockResolvedValue({ ok: true, data: {} });
+    lxMocks.sharePortfolioEntry.mockResolvedValue({
+      status: "success",
+      data: {
+        shareId: "share-1",
+        revisionId: "revision-1",
+        audience: "guardians",
+        audienceNames: ["My grown-up"],
+        state: "active",
+        createdAt: "2025-01-01",
+        copyNotice: "Copies already downloaded can’t be pulled back.",
+      },
+    });
+    lxMocks.revokePortfolioShare.mockResolvedValue({ status: "success", data: {} });
     render(<PortfolioExperience learnerId="account-1" />);
     await settle();
 
     expect(container!.textContent).toContain("Private");
     click("Preview as an audience");
-    expect(container!.textContent).toContain("Pinned version text.");
     const selector = container!.querySelector<HTMLSelectElement>("select");
-    setValueAndDispatch(selector!, "guardian-1");
+    setValueAndDispatch(selector!, "guardians");
+    click("Preview as Guardians");
+    await settle();
+    expect(container!.textContent).toContain("Pinned version text.");
     click("Share this version");
     await settle();
     expect(lxMocks.sharePortfolioEntry).toHaveBeenCalled();
     click("Revoke");
     await settle();
     expect(container!.textContent).toContain("Revoked");
-    expect(container!.textContent).toContain("Downloaded copies: 2");
     expect(container!.textContent).toContain("Copies already downloaded can’t be pulled back.");
   });
 
   it("loads a parent's pinned revision and explains when it was unshared", async () => {
     lxMocks.listPortfolioSharedWithMe.mockResolvedValue({
-      ok: true,
+      status: "success",
       data: {
-        entries: [{
+        shares: [{
+          shareId: "share-1",
           entryId: "entry-1",
-          projectId: "project-1",
+          learnerId: "learner-1",
           revisionId: "revision-1",
           title: "Plant notes",
-          visibility: "shared",
-          shares: [],
+          audience: "guardians",
+          status: "active",
         }],
       },
     });
-    lxMocks.getPortfolioEntryRevision.mockResolvedValue({
-      ok: false,
-      kind: "forbidden",
-      status: 403,
-      error: null,
-      body: null,
+    lxMocks.getPortfolioShare.mockResolvedValue({
+      status: "error",
+      error: { code: "FORBIDDEN", message: "Forbidden", ref: "AIVO-SVC-403" },
     });
-    render(<AdultPortfolio />);
+    render(<AdultPortfolio learners={[{ id: "learner-1", name: "Ari" }]} />);
     await settle();
 
-    expect(lxMocks.getPortfolioEntryRevision).toHaveBeenCalledWith("entry-1");
+    expect(lxMocks.listPortfolioSharedWithMe).toHaveBeenCalledWith("learner-1");
+    expect(lxMocks.getPortfolioShare).toHaveBeenCalledWith("share-1");
     expect(container!.textContent).toContain("This was unshared.");
   });
 

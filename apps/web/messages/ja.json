@@ -28244,7 +28244,7 @@
       "empty": "現在、確認するサポートの依頼はありません。", "shared": "サポートカードが共有されました",
       "sharedBy": "{learner}がサポートカードを共有しました", "status": "状態：{state}", "note": "メモ（任意）", "acknowledge": "確認",
       "writtenWithHelp": "{helper}の協力で記入", "attributionAdult": "大人", "attributionLearner": "学習者",
-      "audiences": { "guardians": "保護者", "teachers": "教師", "care_team": "ケアチーム" },
+      "audiences": { "guardians": "保護者", "teachers": "教師", "care_team": "ケアチーム", "specific_adult": "特定の大人" },
       "states": { "sent": "新規", "acknowledged": "確認済み", "routed_for_review": "確認待ち", "revoked": "共有解除済み" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "振り返りを仕上げる", "finishReflectionHint": "作品ができたら振り返りをして、バージョンを非公開のポートフォリオに追加できます。",
       "finishProject": "プロジェクトを完了", "finishSucceeded": "プロジェクトが完了しました。", "finishConflict": "プロジェクトが変更されました。更新したので、作品を確認してもう一度お試しください。",
       "finishFailed": "まだプロジェクトを完了できませんでした。", "feedback": "フィードバック", "noFeedback": "フィードバックが届くとここに表示されます。",
-      "earlierVersion": "以前のバージョンについて", "tutorIdeas": "チューターのアイデア", "acceptIdeaFailed": "このアイデアをまだ受け入れられませんでした。",
+      "earlierVersion": "以前のバージョンについて", "tutorIdeas": "チューターのアイデア", "tutorSuggestion": "チューターのアイデア", "adultSuggestion": "大人からの提案", "suggestionStale": "この提案は以前の作品に関するもので、現在は受け入れられません。", "acceptIdeaFailed": "このアイデアをまだ受け入れられませんでした。",
       "accept": "受け入れる", "notNow": "今はしない", "askTutorFeedback": "チューターにフィードバックを依頼",
       "feedbackRequestHint": "プロジェクトの作品は変更されません。", "feedbackRequestSent": "チューターへの依頼を送信しました。",
       "feedbackRequestFailed": "依頼を送信できませんでした。作品は変更されていません。", "askAbout": "{title}について質問",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "このバージョンをポートフォリオに追加", "addToPortfolioFailed": "このバージョンをポートフォリオに追加できませんでした。",
       "addPhoto": "写真を追加", "photoDescriptionRequired": "写真の説明（必須）", "choosePhoto": "プロジェクトの写真を選ぶ",
       "photoDescriptionFirst": "写真を選ぶ前に説明を入力してください。", "photoUploadUnavailable": "現在、写真をアップロードできません。",
-      "photoStates": { "pending_upload": "アップロード待ち", "processing": "写真を確認中", "ready": "準備完了", "rejected": "この写真はまだ使用できません" }
+      "photoStates": { "pending_upload": "アップロード待ち", "pending_validation": "写真を確認中", "processing": "写真を確認中", "ready": "準備完了", "rejected": "この写真はまだ使用できません" }
     },
     "voice": {
       "goalSaveFailed": "目標をまだ保存できませんでした。", "goalConflict": "目標が変更されました。入力した言葉は残っているので、もう一度お試しください。",

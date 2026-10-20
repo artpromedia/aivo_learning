@@ -28244,7 +28244,7 @@
       "empty": "لا توجد طلبات دعم لمراجعتها الآن.", "shared": "تمت مشاركة بطاقة دعم",
       "sharedBy": "شارك {learner} بطاقة دعم", "status": "الحالة: {state}", "note": "ملاحظة (اختيارية)", "acknowledge": "تأكيد",
       "writtenWithHelp": "كُتبت بمساعدة {helper}", "attributionAdult": "شخص بالغ", "attributionLearner": "المتعلم",
-      "audiences": { "guardians": "الأوصياء", "teachers": "المعلمون", "care_team": "فريق الرعاية" },
+      "audiences": { "guardians": "الأوصياء", "teachers": "المعلمون", "care_team": "فريق الرعاية", "specific_adult": "شخص بالغ محدد" },
       "states": { "sent": "جديد", "acknowledged": "تم التأكيد", "routed_for_review": "بانتظار المراجعة", "revoked": "لم تعد مشتركة" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "أكمل تأملك", "finishReflectionHint": "عندما يصبح عملك جاهزًا، يمكنك التأمل وإضافة نسخة إلى ملف إنجازك الخاص.",
       "finishProject": "إنهاء المشروع", "finishSucceeded": "اكتمل مشروعك.", "finishConflict": "تغير مشروعك. حدّثناه — تحقق من عملك وحاول مرة أخرى.",
       "finishFailed": "لم نتمكن من إنهاء مشروعك بعد.", "feedback": "الملاحظات", "noFeedback": "ستظهر الملاحظات هنا عند وصولها.",
-      "earlierVersion": "حول نسخة سابقة", "tutorIdeas": "أفكار المعلم المساعد", "acceptIdeaFailed": "لم نتمكن من قبول هذه الفكرة بعد.",
+      "earlierVersion": "حول نسخة سابقة", "tutorIdeas": "أفكار المعلم المساعد", "tutorSuggestion": "فكرة من المعلم المساعد", "adultSuggestion": "اقتراح من شخص بالغ", "suggestionStale": "هذا الاقتراح يتعلق بعمل سابق ولا يمكن قبوله الآن.", "acceptIdeaFailed": "لم نتمكن من قبول هذه الفكرة بعد.",
       "accept": "قبول", "notNow": "ليس الآن", "askTutorFeedback": "اطلب ملاحظات من معلمي المساعد",
       "feedbackRequestHint": "لن يغير هذا عملك في المشروع.", "feedbackRequestSent": "تم إرسال طلب الملاحظات.",
       "feedbackRequestFailed": "لم نتمكن من إرسال الطلب بعد. لم يتغير عملك.", "askAbout": "اسأل عن {title}",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "إضافة هذه النسخة إلى ملف إنجازي", "addToPortfolioFailed": "لم نتمكن من إضافة هذه النسخة إلى ملف إنجازك بعد.",
       "addPhoto": "إضافة صورة", "photoDescriptionRequired": "وصف الصورة (مطلوب)", "choosePhoto": "اختر صورة للمشروع",
       "photoDescriptionFirst": "أضف وصفًا قبل اختيار صورة.", "photoUploadUnavailable": "تحميل الصور غير متاح الآن.",
-      "photoStates": { "pending_upload": "بانتظار التحميل", "processing": "جارٍ التحقق من الصورة", "ready": "جاهزة", "rejected": "لا يمكن استخدام هذه الصورة بعد" }
+      "photoStates": { "pending_upload": "بانتظار التحميل", "pending_validation": "جارٍ التحقق من الصورة", "processing": "جارٍ التحقق من الصورة", "ready": "جاهزة", "rejected": "لا يمكن استخدام هذه الصورة بعد" }
     },
     "voice": {
       "goalSaveFailed": "لم نتمكن من حفظ هدفك بعد.", "goalConflict": "تغير هذا الهدف. ما كتبته ما زال هنا لتتمكن من المحاولة مرة أخرى.",

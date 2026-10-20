@@ -8,16 +8,16 @@ import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { PortfolioRevisionContent, type PortfolioRevisionState } from "@/components/learning-experience/PortfolioRevisionContent";
 import { useLxCapabilities, isLxEnabled } from "@/lib/api/learning-experience/capabilities";
-import { listSupportAudiences, type SupportAudience } from "@/lib/api/learning-experience/learner-voice";
+import { PORTFOLIO_SHARE_AUDIENCES, type PortfolioShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   getPortfolioEntryRevision,
   listPortfolio,
+  previewPortfolioShare,
   revokePortfolioShare,
   sharePortfolioEntry,
+  type PortfolioSharePreview,
   type PortfolioEntry,
 } from "@/lib/api/learning-experience/projects";
-
-const SHARE_KINDS = new Set(["guardian", "teacher", "care_team"]);
 
 export function PortfolioExperience({ learnerId }: { learnerId: string }) {
   const t = useTranslations("learningExperience");
@@ -25,40 +25,36 @@ export function PortfolioExperience({ learnerId }: { learnerId: string }) {
   const enabled = isLxEnabled(capability, "projects");
   const [entries, setEntries] = useState<PortfolioEntry[] | null>(null);
   const [revisions, setRevisions] = useState<Record<string, PortfolioRevisionState>>({});
-  const [audiences, setAudiences] = useState<SupportAudience[] | null>(null);
-  const [selected, setSelected] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<Record<string, PortfolioShareAudience | "">>({});
+  const [previews, setPreviews] = useState<Record<string, PortfolioSharePreview | undefined>>({});
+  const [previewLoading, setPreviewLoading] = useState<Record<string, boolean>>({});
   const [preview, setPreview] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
 
   const reload = useCallback(async () => {
     if (!enabled) return;
-    const [entryResult, audienceResult] = await Promise.all([listPortfolio(learnerId), listSupportAudiences(learnerId)]);
-    if (entryResult.ok && audienceResult.ok) {
+    const entryResult = await listPortfolio(learnerId);
+    if (entryResult.status === "success" && entryResult.data) {
       const revisionResults = await Promise.all(entryResult.data.entries.map(async (entry) => ({
         entryId: entry.entryId,
-        result: await getPortfolioEntryRevision(entry.entryId),
+        result: await getPortfolioEntryRevision(entry.artifactId, entry.revisionId),
       })));
       const nextRevisions: Record<string, PortfolioRevisionState> = {};
       for (const { entryId, result } of revisionResults) {
-        nextRevisions[entryId] = result.ok
+        nextRevisions[entryId] = result.status === "success" && result.data
           ? { status: "ready", revision: result.data }
-          : result.kind === "forbidden" ? { status: "unshared" } : { status: "unavailable" };
+          : result.status === "error" && result.error?.code === "FORBIDDEN" ? { status: "unshared" } : { status: "unavailable" };
       }
       setEntries(entryResult.data.entries);
       setRevisions(nextRevisions);
-      setAudiences(audienceResult.data.audiences);
       setFailed(false);
-      setOffline(revisionResults.some(({ result }) => !result.ok && result.kind === "offline"));
+      setOffline(revisionResults.some(({ result }) => result.status === "error" && result.error?.code === "SERVICE_UNREACHABLE"));
     } else {
       setEntries(null);
       setRevisions({});
-      setAudiences(null);
       setFailed(true);
-      setOffline(
-        (!entryResult.ok && entryResult.kind === "offline")
-        || (!audienceResult.ok && audienceResult.kind === "offline"),
-      );
+      setOffline(entryResult.status === "error" && entryResult.error?.code === "SERVICE_UNREACHABLE");
     }
   }, [enabled, learnerId]);
 
@@ -67,7 +63,7 @@ export function PortfolioExperience({ learnerId }: { learnerId: string }) {
   if (capability.status === "loading") return <p className="p-6 text-muted">{t("portfolio.opening")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/projects" />;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/projects" />;
-  if (failed || !entries || !audiences) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />;
+  if (failed || !entries) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />;
 
   return (
     <section className="space-y-5" data-testid="learner-portfolio">
@@ -78,7 +74,8 @@ export function PortfolioExperience({ learnerId }: { learnerId: string }) {
       {entries.length === 0 ? <Card><p className="text-sm text-muted">{t("portfolio.empty")}</p></Card> : null}
       <ul className="space-y-4">
         {entries.map((entry) => {
-          const audience = audiences.find((item) => item.relationshipId === selected[entry.entryId]);
+          const audience = selected[entry.entryId] || "";
+          const sharePreview = previews[entry.entryId];
           return (
             <li key={entry.entryId}>
               <Card>
@@ -88,39 +85,49 @@ export function PortfolioExperience({ learnerId }: { learnerId: string }) {
                 <Button className="mt-3 min-h-11" size="sm" variant="secondary" onClick={() => setPreview(preview === entry.entryId ? null : entry.entryId)}>{t("portfolio.previewAsAudience")}</Button>
                 {preview === entry.entryId ? (
                   <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                    <label className="block text-sm font-bold">Choose who may see this
-                      <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={selected[entry.entryId] ?? ""} onChange={(event) => setSelected({ ...selected, [entry.entryId]: event.target.value })}>
+                    <label className="block text-sm font-bold">{t("portfolio.chooseWhoCanSee")}
+                      <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={selected[entry.entryId] ?? ""} onChange={(event) => setSelected({ ...selected, [entry.entryId]: event.target.value as PortfolioShareAudience | "" })}>
                         <option value="">{t("portfolio.chooseSomeone")}</option>
-                        {audiences.filter((item) => SHARE_KINDS.has(item.kind)).map((item) => <option key={item.relationshipId} value={item.relationshipId}>{item.label}</option>)}
+                        {PORTFOLIO_SHARE_AUDIENCES.map((item) => <option key={item} value={item}>{t(`supportRequests.audiences.${item}`)}</option>)}
                       </select>
                     </label>
-                    {audience ? <p className="mt-3 rounded-lg bg-card p-3 text-sm">{t("portfolio.preview", { audience: audience.label, title: entry.title })}</p> : null}
-                    <PortfolioRevisionContent state={revisions[entry.entryId]} />
-                    <Button className="mt-3 min-h-11" size="sm" disabled={!audience} onClick={async () => {
-                      if (!audience) return;
-                      const result = await sharePortfolioEntry(entry.entryId, {
-                        audience: [{ kind: audience.kind as "guardian" | "teacher" | "care_team", relationshipId: audience.relationshipId }],
-                        revisionId: entry.revisionId,
-                      });
-                      if (result.ok) {
-                        setEntries(entries.map((item) => item.entryId === entry.entryId ? { ...item, visibility: "shared", shares: [...item.shares, result.data] } : item));
-                        setPreview(null);
-                      }
-                    }}>{t("portfolio.shareThisVersion")}</Button>
+                    {audience ? <Button className="mt-3 min-h-11" size="sm" variant="secondary" disabled={previewLoading[entry.entryId]} onClick={async () => {
+                      setPreviewLoading({ ...previewLoading, [entry.entryId]: true });
+                      const result = await previewPortfolioShare(entry.entryId, audience as PortfolioShareAudience);
+                      if (result.status === "success" && result.data) setPreviews({ ...previews, [entry.entryId]: result.data });
+                      else setPreviews({ ...previews, [entry.entryId]: undefined });
+                      setPreviewLoading({ ...previewLoading, [entry.entryId]: false });
+                    }}>{previewLoading[entry.entryId] ? t("portfolio.loadingRevision") : t("portfolio.previewAs", { audience: t(`supportRequests.audiences.${audience}`) })}</Button> : null}
+                    {sharePreview ? (
+                      <>
+                        <p className="mt-3 rounded-lg bg-card p-3 text-sm">{t("portfolio.preview", { audience: sharePreview.members.map((member) => member.displayName).join(", ") || t(`supportRequests.audiences.${sharePreview.audience}`), title: entry.title })}</p>
+                        <p className="mt-1 text-xs text-muted">{t("portfolio.pinnedVersion")}</p>
+                        <PortfolioRevisionContent state={{ status: "ready", revision: sharePreview.revision }} />
+                        <p className="mt-2 text-xs text-muted">{sharePreview.copyNotice}</p>
+                        <Button className="mt-3 min-h-11" size="sm" disabled={!sharePreview.audienceAvailable || !sharePreview.mediaReady} onClick={async () => {
+                          const result = await sharePortfolioEntry(entry.entryId, audience as PortfolioShareAudience);
+                          if (result.status === "success" && result.data) {
+                            const share = result.data;
+                            setEntries(entries.map((item) => item.entryId === entry.entryId ? { ...item, visibility: "shared", shares: [...item.shares, share] } : item));
+                            setPreview(null);
+                          }
+                        }}>{t("portfolio.shareThisVersion")}</Button>
+                      </>
+                    ) : null}
                   </div>
                 ) : null}
                 {entry.shares.length ? <ul className="mt-4 space-y-2">{entry.shares.map((share) => <li key={share.shareId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-subtle p-3 text-sm">
-                  <span>{share.audience.map((item) => item.label).join(", ")} · {share.state === "active" ? t("portfolio.shared") : t("portfolio.revoked")}{(share.downloadedCopies ?? 0) > 0 ? ` · ${t("portfolio.downloadedCopies", { count: share.downloadedCopies })}` : ""}</span>
+                  <span>{share.audienceNames.join(", ") || t(`supportRequests.audiences.${share.audience}`)} · {share.state === "active" ? t("portfolio.shared") : t("portfolio.revoked")}</span>
                   {share.state === "active" ? <Button className="min-h-11" size="sm" variant="ghost" onClick={async () => {
                     const result = await revokePortfolioShare(share.shareId);
-                    if (result.ok) setEntries(entries.map((item) => item.entryId === entry.entryId ? {
+                    if (result.status === "success" && result.data) setEntries(entries.map((item) => item.entryId === entry.entryId ? {
                       ...item,
                       shares: item.shares.map((shareItem) => shareItem.shareId === share.shareId ? { ...shareItem, state: "revoked" } : shareItem),
                       visibility: item.shares.every((shareItem) => shareItem.shareId === share.shareId || shareItem.state !== "active") ? "private" : item.visibility,
                     } : item));
                   }}>{t("portfolio.revoke")}</Button> : null}
+                  {share.copyNotice ? <span className="w-full text-xs text-muted">{share.copyNotice}</span> : null}
                 </li>)}</ul> : null}
-                <p className="mt-3 text-xs text-muted">{t("portfolio.downloadedCopiesNotice")}</p>
               </Card>
             </li>
           );

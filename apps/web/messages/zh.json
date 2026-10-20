@@ -28244,7 +28244,7 @@
       "empty": "目前没有需要查看的支持请求。", "shared": "有人共享了一张支持卡",
       "sharedBy": "{learner}共享了一张支持卡", "status": "状态：{state}", "note": "备注（可选）", "acknowledge": "确认",
       "writtenWithHelp": "由{helper}协助填写", "attributionAdult": "成人", "attributionLearner": "学习者",
-      "audiences": { "guardians": "监护人", "teachers": "教师", "care_team": "支持团队" },
+      "audiences": { "guardians": "监护人", "teachers": "教师", "care_team": "支持团队", "specific_adult": "指定成年人" },
       "states": { "sent": "新请求", "acknowledged": "已确认", "routed_for_review": "等待审核", "revoked": "已取消共享" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "完成回顾", "finishReflectionHint": "作品准备好后，你可以进行回顾，并将一个版本添加到私密作品集中。",
       "finishProject": "完成项目", "finishSucceeded": "你的项目已完成。", "finishConflict": "项目已更改。我们已重新加载，请检查作品并重试。",
       "finishFailed": "暂时无法完成你的项目。", "feedback": "反馈", "noFeedback": "收到反馈后会显示在这里。",
-      "earlierVersion": "关于较早的版本", "tutorIdeas": "辅导建议", "acceptIdeaFailed": "暂时无法接受此建议。",
+      "earlierVersion": "关于较早的版本", "tutorIdeas": "辅导建议", "tutorSuggestion": "辅导建议", "adultSuggestion": "成人建议", "suggestionStale": "此建议针对较早的作品，现在无法接受。", "acceptIdeaFailed": "暂时无法接受此建议。",
       "accept": "接受", "notNow": "暂不", "askTutorFeedback": "请辅导老师提供反馈",
       "feedbackRequestHint": "这不会更改你的项目作品。", "feedbackRequestSent": "已发送反馈请求。",
       "feedbackRequestFailed": "暂时无法发送请求。你的作品没有更改。", "askAbout": "询问有关{title}的问题",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "将此版本添加到我的作品集", "addToPortfolioFailed": "暂时无法将此版本添加到你的作品集。",
       "addPhoto": "添加照片", "photoDescriptionRequired": "照片说明（必填）", "choosePhoto": "选择项目照片",
       "photoDescriptionFirst": "请先添加说明，再选择照片。", "photoUploadUnavailable": "目前无法上传照片。",
-      "photoStates": { "pending_upload": "等待上传", "processing": "正在检查照片", "ready": "已就绪", "rejected": "暂时无法使用此照片" }
+      "photoStates": { "pending_upload": "等待上传", "pending_validation": "正在检查照片", "processing": "正在检查照片", "ready": "已就绪", "rejected": "暂时无法使用此照片" }
     },
     "voice": {
       "goalSaveFailed": "暂时无法保存你的目标。", "goalConflict": "目标已更改。你的文字仍在这里，可以重试。",

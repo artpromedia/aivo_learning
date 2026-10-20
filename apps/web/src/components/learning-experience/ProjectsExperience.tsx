@@ -7,9 +7,11 @@ import { Button } from "@/components/primitives/Button";
 import { Card } from "@/components/primitives/Card";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
+import type { ProjectCapabilityCell } from "@aivo/aivo-intelligence-contracts";
 import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import {
   createProject,
+  getProjectCapabilities,
   listProjectTemplates,
   listProjects,
   type ProjectSummary,
@@ -22,6 +24,7 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
   const enabled = isLxEnabled(capability, "projects");
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [templates, setTemplates] = useState<ProjectTemplate[] | null>(null);
+  const [capabilityCells, setCapabilityCells] = useState<ProjectCapabilityCell[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,22 +35,24 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
   const reload = useCallback(async () => {
     if (!enabled) return;
     setLoading(true);
-    const [projectResult, templateResult] = await Promise.all([
+    const [projectResult, templateResult, capabilityResult] = await Promise.all([
       listProjects(learnerId),
       listProjectTemplates(learnerId),
+      getProjectCapabilities(learnerId),
     ]);
-    if (projectResult.ok && templateResult.ok) {
+    if (projectResult.status === "success" && projectResult.data && templateResult.status === "success" && templateResult.data && capabilityResult.status === "success" && capabilityResult.data) {
       setProjects(projectResult.data.projects);
       setTemplates(templateResult.data.templates);
+      setCapabilityCells(capabilityResult.data.cells);
       setFailed(false);
       setOffline(false);
     } else {
       setProjects(null);
       setTemplates(null);
+      setCapabilityCells(null);
       setFailed(true);
       setOffline(
-        (!projectResult.ok && projectResult.kind === "offline")
-        || (!templateResult.ok && templateResult.kind === "offline"),
+        [projectResult, templateResult, capabilityResult].some((result) => result.status === "error" && result.error?.code === "SERVICE_UNREACHABLE"),
       );
     }
     setLoading(false);
@@ -61,17 +66,20 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
     const result = await createProject({
       learnerId,
       templateId,
-      objectiveIds: template.objectiveIds ?? template.objectives?.map((item) => item.objectiveId) ?? [],
+      objectiveRefs: template.objectiveRefs.map((item) => item.ref),
       question: question.trim(),
+      subjectKeys: template.subjectKeys,
+      responseMethods: template.responseMethods,
+      milestones: template.milestones,
     });
-    if (result.ok) window.location.assign(`/learner/projects/${encodeURIComponent(result.data.projectId)}`);
+    if (result.status === "success" && result.data) window.location.assign(`/learner/projects/${encodeURIComponent(result.data.projectId)}`);
     else setMessage(t("projects.startFailed"));
   };
 
   if (capability.status === "loading" || loading) return <p className="p-6 text-muted">{t("projects.opening")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/work" />;
-  if (failed || !projects || !templates) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />;
+  if (failed || !projects || !templates || !capabilityCells) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />;
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
@@ -98,6 +106,11 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
       )}
       <Card>
         <h2 className="font-heading text-xl font-bold text-ink">{t("projects.startTitle")}</h2>
+        <ul className="mt-2 space-y-1 text-sm text-muted">
+          {capabilityCells.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>
+            {cell.subjectKey}: {cell.support === "unsupported" ? cell.explanation : t(`projects.responseModes.${cell.responseMethod}`)}
+          </li>)}
+        </ul>
         {templates.length === 0 ? (
           <p className="mt-2 text-sm text-muted">{t("projects.noTemplates")}</p>
         ) : (
@@ -109,7 +122,7 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
               </select>
             </label>
             <label className="mt-3 block text-sm font-bold">{t("projects.questionPrompt")}
-              <textarea className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={question} onChange={(event) => setQuestion(event.target.value)} />
+              <textarea maxLength={280} className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={question} onChange={(event) => setQuestion(event.target.value)} />
             </label>
             <Button className="mt-3 min-h-11" disabled={!templateId || !question.trim()} onClick={() => void startProject()}>{t("projects.createProject")}</Button>
           </>

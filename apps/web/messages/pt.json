@@ -28244,7 +28244,7 @@
       "empty": "Não há pedidos de apoio para revisar agora.", "shared": "Um cartão de apoio foi compartilhado",
       "sharedBy": "{learner} compartilhou um cartão de apoio", "status": "Situação: {state}", "note": "Observação (opcional)", "acknowledge": "Confirmar",
       "writtenWithHelp": "Escrito com a ajuda de {helper}", "attributionAdult": "um adulto", "attributionLearner": "o aluno",
-      "audiences": { "guardians": "Responsáveis", "teachers": "Professores", "care_team": "Equipe de apoio" },
+      "audiences": { "guardians": "Responsáveis", "teachers": "Professores", "care_team": "Equipe de apoio", "specific_adult": "Um adulto específico" },
       "states": { "sent": "Novo", "acknowledged": "Confirmado", "routed_for_review": "Aguardando análise", "revoked": "Não é mais compartilhado" }
     },
     "projects": {
@@ -28260,7 +28260,7 @@
       "finishReflection": "Conclua sua reflexão", "finishReflectionHint": "Quando seu trabalho estiver pronto, você pode refletir e adicionar uma versão ao seu portfólio privado.",
       "finishProject": "Concluir projeto", "finishSucceeded": "Seu projeto foi concluído.", "finishConflict": "Seu projeto mudou. Nós o atualizamos — confira seu trabalho e tente novamente.",
       "finishFailed": "Ainda não foi possível concluir seu projeto.", "feedback": "Comentários", "noFeedback": "Os comentários aparecerão aqui quando chegarem.",
-      "earlierVersion": "Sobre uma versão anterior", "tutorIdeas": "Ideias do tutor", "acceptIdeaFailed": "Ainda não foi possível aceitar essa ideia.",
+      "earlierVersion": "Sobre uma versão anterior", "tutorIdeas": "Ideias do tutor", "tutorSuggestion": "Ideia do tutor", "adultSuggestion": "Sugestão de uma pessoa adulta", "suggestionStale": "Esta sugestão se refere a um trabalho anterior e não pode ser aceita agora.", "acceptIdeaFailed": "Ainda não foi possível aceitar essa ideia.",
       "accept": "Aceitar", "notNow": "Agora não", "askTutorFeedback": "Pedir comentários ao meu tutor",
       "feedbackRequestHint": "Isso não alterará o trabalho do seu projeto.", "feedbackRequestSent": "Seu pedido de comentários foi enviado.",
       "feedbackRequestFailed": "Ainda não foi possível enviar esse pedido. Seu trabalho não mudou.", "askAbout": "Perguntar sobre {title}",
@@ -28272,7 +28272,7 @@
       "addToPortfolio": "Adicionar esta versão ao meu portfólio", "addToPortfolioFailed": "Ainda não foi possível adicionar esta versão ao seu portfólio.",
       "addPhoto": "Adicionar uma foto", "photoDescriptionRequired": "Descrição da foto (obrigatória)", "choosePhoto": "Escolher uma foto do projeto",
       "photoDescriptionFirst": "Adicione uma descrição antes de escolher uma foto.", "photoUploadUnavailable": "O envio de fotos não está disponível agora.",
-      "photoStates": { "pending_upload": "Aguardando envio", "processing": "Verificando a foto", "ready": "Pronta", "rejected": "Esta foto ainda não pode ser usada" }
+      "photoStates": { "pending_upload": "Aguardando envio", "pending_validation": "Verificando a foto", "processing": "Verificando a foto", "ready": "Pronta", "rejected": "Esta foto ainda não pode ser usada" }
     },
     "voice": {
       "goalSaveFailed": "Ainda não foi possível salvar sua meta.", "goalConflict": "Esta meta mudou. Suas palavras continuam aqui para você tentar novamente.",
