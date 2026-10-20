@@ -7,7 +7,6 @@ export type OfflinePackageStatus =
   | { state: "downloading"; bytesDone: number; bytesTotal: number }
   | { state: "interrupted"; bytesDone: number; bytesTotal: number }
   | { state: "verifying" }
-  | { state: "ready" }
   | { state: "expired" }
   | { state: "update_needed" }
   | { state: "failed"; reason: OfflineFailureReason }
@@ -53,8 +52,8 @@ export interface ManifestSignatureVerifier {
   verify(manifest: OfflineManifest, keys: unknown): Promise<boolean>;
 }
 
-export function offlinePackageDownloadsAvailable(hashFile?: HashFile, verifier?: ManifestSignatureVerifier): boolean {
-  return typeof hashFile === "function" && typeof verifier?.verify === "function";
+export function offlinePackageDownloadsAvailable(_hashFile?: HashFile, _verifier?: ManifestSignatureVerifier): boolean {
+  return false;
 }
 
 export function offlinePolicyValid(
@@ -103,10 +102,10 @@ export async function downloadOfflinePackage(
   accountId: string,
   manifest: OfflineManifest,
   store: OfflinePackageStore,
-  fs: OfflinePackageFileSystem,
-  hashFile: HashFile,
+  _fs: OfflinePackageFileSystem,
+  _hashFile: HashFile,
   nowMs = Date.now(),
-  options: {
+  _options: {
     verifier?: ManifestSignatureVerifier;
     manifestKeys?: unknown;
     assetUrls?: Record<string, string>;
@@ -132,85 +131,8 @@ export async function downloadOfflinePackage(
     await store.put(record);
     return record;
   }
-  if (!options.verifier || !options.manifestKeys || !await options.verifier.verify(manifest, options.manifestKeys)) {
-    record.status = { state: "failed", reason: "integrity" };
-    await store.put(record);
-    return record;
-  }
-  const manifestBytes = manifest.assets.reduce((sum, asset) => sum + asset.bytes, 0);
-  if (await fs.freeBytes() < manifestBytes) {
-    record.status = { state: "failed", reason: "storage_full" };
-    await store.put(record);
-    return record;
-  }
-  let bytesDone = 0;
-  const bytesTotal = manifestBytes;
-  record.status = { state: "downloading", bytesDone, bytesTotal };
-  await store.put(record);
-  try {
-    for (const asset of manifest.assets) {
-      const existing = record.files[asset.assetId];
-      if (existing?.sha256Verified) {
-        if (asset.required) bytesDone += asset.bytes;
-        continue;
-      }
-      const destination = fs.destination(accountId, manifest.packageId, asset.assetId);
-      const url = options.assetUrls?.[asset.assetId];
-      if (!url) throw new Error("Asset URL unavailable");
-      const downloaded = await fs.download(url, destination, existing?.resumeData, (assetBytes, _assetTotal, resumeData) => {
-        record.files[asset.assetId] = {
-          uri: destination,
-          bytes: assetBytes,
-          sha256Verified: false,
-          ...(resumeData ? { resumeData } : {}),
-        };
-        record.status = { state: "downloading", bytesDone: bytesDone + assetBytes, bytesTotal };
-        void store.put(record);
-      });
-      record.files[asset.assetId] = {
-        uri: downloaded.uri,
-        bytes: downloaded.bytes || asset.bytes,
-        sha256Verified: false,
-        ...(downloaded.resumeData ? { resumeData: downloaded.resumeData } : {}),
-      };
-      if (downloaded.bytes !== asset.bytes) {
-        record.status = { state: "failed", reason: "integrity" };
-        await store.put(record);
-        return record;
-      }
-      if (asset.required) {
-        record.status = { state: "verifying" };
-        await store.put(record);
-        const digest = (await hashFile(downloaded.uri)).toLowerCase();
-        if (digest !== asset.sha256.toLowerCase()) {
-          record.status = { state: "failed", reason: "integrity" };
-          await store.put(record);
-          return record;
-        }
-        record.files[asset.assetId].sha256Verified = true;
-        bytesDone += asset.bytes;
-      }
-      record.status = { state: "downloading", bytesDone, bytesTotal };
-      await store.put(record);
-    }
-    const verified = manifest.assets
-      .filter((asset) => asset.required)
-      .map((asset) => ({ assetId: asset.assetId, sha256: asset.sha256, bytes: record.files[asset.assetId]?.bytes ?? 0 }));
-    const requiredVerified = manifest.assets
-      .filter((asset) => asset.required)
-      .every((asset) => record.files[asset.assetId]?.sha256Verified);
-    const serverReady = requiredVerified && options.onReady ? await options.onReady(verified) : false;
-    if (!serverReady) {
-      record.status = { state: "failed", reason: "integrity" };
-    } else {
-      record.grantStatus = "ready";
-      record.lastAuthorizedAt = new Date(nowMs).toISOString();
-      record.lastContactMonotonicMs = options.monotonicNowMs ?? globalThis.performance?.now?.() ?? 0;
-      record.status = { state: "ready" };
-    }
-  } catch {
-    record.status = { state: "interrupted", bytesDone, bytesTotal };
-  }
+  record.grantStatus = "issued";
+  record.status = { state: "failed", reason: "integrity" };
   await store.put(record);
   return record;
 }

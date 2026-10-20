@@ -2,7 +2,8 @@ import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as lx from "@mobile/lib/learning-experience/api";
-import type { Project } from "@mobile/lib/learning-experience/types";
+import type { OfflineManifest, Project } from "@mobile/lib/learning-experience/types";
+import { downloadOfflinePackage, offlinePackageDownloadsAvailable, type OfflinePackageStore } from "@mobile/lib/learning-experience/offlinePackages";
 import {
   CoLearningLearnerPanel,
   LearnerDownloads,
@@ -527,6 +528,35 @@ describe("mobile learning-experience screens", () => {
     render(<LearnerDownloads />);
     expect(await screen.findByText("offline.nativeUnavailable")).toBeTruthy();
     expect(await screen.findByText("Waiting to check")).toBeTruthy();
+  });
+
+  it("keeps offline downloads unavailable and never transitions a package to Ready", async () => {
+    const manifest = {
+      packageId: "package-1",
+      packageVersion: 1,
+      notAfter: new Date(Date.now() + 60_000).toISOString(),
+      serverTime: new Date().toISOString(),
+      policy: { validDays: 14, maxOfflineHours: 72, rollbackToleranceSeconds: 300 },
+    } as unknown as OfflineManifest;
+    const store = {
+      get: jest.fn().mockResolvedValue(null),
+      put: jest.fn().mockResolvedValue(undefined),
+    } as unknown as OfflinePackageStore;
+    const onReady = jest.fn().mockResolvedValue(true);
+    const verifier = { verify: jest.fn().mockResolvedValue(true) };
+    const record = await downloadOfflinePackage(
+      "learner-1",
+      manifest,
+      store,
+      {} as never,
+      async () => "a".repeat(64),
+      Date.now(),
+      { verifier, manifestKeys: [], onReady },
+    );
+    expect(offlinePackageDownloadsAvailable(async () => "a".repeat(64), verifier)).toBe(false);
+    expect(record.status).toEqual({ state: "failed", reason: "integrity" });
+    expect(record.status.state).not.toBe("ready");
+    expect(onReady).not.toHaveBeenCalled();
   });
 
   it("never renders coach cues or goal text in the learner co-learning panel", async () => {

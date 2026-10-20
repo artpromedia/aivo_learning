@@ -49,7 +49,7 @@ import {
 import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
 import type {
   ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, ContributionKind, Debrief, LearnerGoal,
-  OfflineManifest, OfflineOpResult, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
+  OfflineManifest, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
 } from "./types";
 import { lxCall, type LxResult } from "./transport";
 
@@ -871,15 +871,6 @@ export function approveClassroomNextTeaching(approveVia: ApiClassroomReview["nex
 
 export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: NonNullable<OfflineManifest["supports"]> }> }>> {
   return lxCall(`${LEARNING}/offline/catalog?${q("learnerId", learnerId)}`);
-}
-
-export function reconcileOfflineOperations(input: {
-  learnerId: string; packageId: string; packageVersion: string; deviceId: string; ops: unknown[];
-}, init?: { idempotencyKey?: string }) {
-  return lxCall<{ results: OfflineOpResult[] }>(`${LEARNING}/offline/grants/${encode(input.packageId)}/reconcile`, {
-    method: "POST", idempotencyKey: init?.idempotencyKey,
-    body: { deviceId: input.deviceId, ops: input.ops },
-  });
 }
 
 export function createOfflineGrant(input: {
