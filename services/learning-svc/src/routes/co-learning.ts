@@ -78,7 +78,8 @@ import {
   type Caller,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
-import { buildCoachView, itemRootOf } from "../services/co-learning/cues.js";
+import { CO_LEARNING_GENERIC_CUE_SET, buildCoachView, itemRootOf } from "../services/co-learning/cues.js";
+import { effectiveReviewStatus } from "../services/content-review/status.js";
 import { buildDebrief, type DebriefEvent } from "../services/co-learning/debrief.js";
 import { offscreenTemplateByKey, offscreenTemplateFor } from "../services/co-learning/offscreen-templates.js";
 import {
@@ -671,6 +672,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
         adultRole: relationship,
         itemEffect: await itemEffectFor(session.lessonSessionId, step?.id ?? null),
         supportConfigured: supportConfigured(),
+        genericCueSetReviewed: (await effectiveReviewStatus(db, "co_learning_cue_set", CO_LEARNING_GENERIC_CUE_SET.key)) === "reviewed",
       });
       // The adult now holds this item's answer and we cannot confirm it was
       // not shared: record the item as `unconfirmed` (idempotent per item)
@@ -989,7 +991,14 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     return null;
   }
 
-  function followUpWire(row: typeof coLearningFollowups.$inferSelect): CoLearningFollowUp {
+  /** Human-review status of a follow-up template (draft until a review matches its digest). */
+  async function followUpReview(templateKey: string): Promise<"reviewed" | "draft_pending_review"> {
+    const t = offscreenTemplateByKey(templateKey);
+    if (t?.reviewStatus === "reviewed") return "reviewed";
+    return effectiveReviewStatus(db, "co_learning_followup", templateKey);
+  }
+
+  function followUpWire(row: typeof coLearningFollowups.$inferSelect, reviewStatus: "reviewed" | "draft_pending_review"): CoLearningFollowUp {
     const t = offscreenTemplateByKey(row.templateKey);
     return {
       id: row.id,
@@ -1001,7 +1010,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       optional: true,
       status: row.status as CoLearningFollowUpStatus,
       objectiveRef: row.objectiveRef,
-      reviewStatus: t?.reviewStatus ?? "draft_pending_review",
+      reviewStatus,
       observation: (row.observation as CoLearningObservation | null) ?? null,
       evidenceStatus: row.evidenceStatus as CoLearningFollowUp["evidenceStatus"],
     };
@@ -1042,6 +1051,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       typeof coLearningEvents.$inferSelect
     >;
     const template = offscreenTemplateFor(lessonRow?.subject ?? null);
+    const templateReview = await followUpReview(template.key);
     const review = await nextReviewAt(session, shell.lesson.skillCode ?? null);
 
     const result = await db.transaction(async (tx: any) => {
@@ -1080,7 +1090,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
             createdAt: e.createdAt,
           }),
         ),
-        followUp: follow ? followUpWire(follow) : null,
+        followUp: follow ? followUpWire(follow, templateReview) : null,
         nextReviewAt: review,
       });
       const [row] = await tx
@@ -1137,7 +1147,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     reply.header("cache-control", "private, no-store");
     const debrief = joined.session.debrief as CoLearningDebrief;
     // The follow-up's live status (it may have been done since the debrief was written).
-    return { ...debrief, followUp: follow[0] ? followUpWire(follow[0]) : debrief.followUp };
+    return { ...debrief, followUp: follow[0] ? followUpWire(follow[0], await followUpReview(follow[0].templateKey)) : debrief.followUp };
   });
 
   // ── 10. offscreen follow-up ──────────────────────────────────────────────
@@ -1161,7 +1171,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       if (!follow) return refuse(reply, 404, "co_learning_not_found", "follow-up not found");
       const joined = await requireJoinedAdult(request, reply, follow.coLearningSessionId);
       if (!joined) return;
-      if (follow.status === body.status && follow.version === body.expectedVersion! + 1) return { ...followUpWire(follow), replayed: true };
+      if (follow.status === body.status && follow.version === body.expectedVersion! + 1) return { ...followUpWire(follow, await followUpReview(follow.templateKey)), replayed: true };
       if (follow.version !== body.expectedVersion) return refuse(reply, 409, "stale_version", "the follow-up changed; re-read it", { currentVersion: follow.version, retryable: true });
       if (!FOLLOWUP_TRANSITIONS[follow.status]?.includes(body.status as CoLearningFollowUpStatus)) return refuse(reply, 409, "illegal_transition", "that follow-up change is not allowed");
       const observation = (body.observation as CoLearningObservation | undefined) ?? null;
@@ -1197,7 +1207,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
           .onConflictDoNothing();
       }
       await audit(request, "CO_LEARNING_ACTION_RECORDED", joined.session, { kind: "followup", status: body.status, observed: Boolean(observation) });
-      return followUpWire(row);
+      return followUpWire(row, await followUpReview(row.templateKey));
     },
   );
 

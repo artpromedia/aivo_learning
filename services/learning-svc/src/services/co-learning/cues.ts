@@ -23,7 +23,15 @@ export function itemRootOf(stepId: string): string {
   return stepId.split("~")[0]!;
 }
 
-const GENERIC_CUE: Partial<Record<Step["kind"], string>> = {
+/**
+ * Generic coaching cues used when the served step has no authored hint,
+ * "another way" or teach chunk. Reviewable content (content-review kind
+ * `co_learning_cue_set`, key CO_LEARNING_GENERIC_CUE_SET.key): bump the
+ * version whenever the wording changes so a prior human review stops applying.
+ */
+export const CO_LEARNING_GENERIC_CUE_SET = { key: "co-learning.generic-cues", version: 1 } as const;
+
+export const GENERIC_CUE: Partial<Record<Step["kind"], string>> = {
   teach: "Ask your child to say the main idea in their own words before moving on.",
   mcq: "Ask your child to read each choice and say why one fits better than the others.",
   guided: "Ask your child what the question is asking before they choose.",
@@ -33,7 +41,7 @@ const GENERIC_CUE: Partial<Record<Step["kind"], string>> = {
   manipulate: "Let your child try moving the pieces first; ask what they notice.",
   reflect: "Ask your child what helped them most today.",
 };
-const DEFAULT_GENERIC_CUE = "Wait a moment, then ask your child what they think the next step is.";
+export const DEFAULT_GENERIC_CUE = "Wait a moment, then ask your child what they think the next step is.";
 
 function correctChoiceTexts(step: Step): string[] {
   return (step.choices ?? []).filter((c) => c.correct).map((c) => c.t);
@@ -164,6 +172,8 @@ export interface CoachViewInput {
   adultRole: CoLearningCoachView["adultRole"];
   itemEffect: CoLearningItemEffect;
   supportConfigured: boolean;
+  /** Human review of the generic cue set (content-review `co_learning_cue_set`). */
+  genericCueSetReviewed?: boolean;
 }
 
 export function buildCoachView(input: CoachViewInput): CoLearningCoachView {
@@ -202,7 +212,11 @@ export function buildCoachView(input: CoachViewInput): CoLearningCoachView {
     options: deriveOptions({ step, lesson, status: input.status, supportConfigured: input.supportConfigured }),
     cuePolicy: {
       version: "co-learning-cues/v1",
-      contentReview: contentReviewOf({ contentSource: input.contentSource, isConceptBundle: Boolean(input.lessonShell.concept) }),
+      // A generic policy cue is only as reviewed as the generic cue set.
+      contentReview:
+        cue?.source === "generic_policy" && !input.genericCueSetReviewed
+          ? "draft_pending_review"
+          : contentReviewOf({ contentSource: input.contentSource, isConceptBundle: Boolean(input.lessonShell.concept) }),
     },
   };
 }

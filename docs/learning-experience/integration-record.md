@@ -126,15 +126,42 @@ E4, E5) and §3.1 below (E2). Frontend flows: **not implemented here** — Devin
 
 ### 3.2 Content, templates, rubrics, cues — review status
 
-Every instructional asset shipped here is marked **`draft_pending_review`**:
-co-learning offscreen follow-up templates, project templates and rubrics,
-and the generic co-learning cue policy. Cues are derived from the served,
-already-governed lesson step; their review status mirrors the lesson's
-content source. Because no rubric is reviewed, **no artifact can qualify as
-evidence today** (rubric reviews return `not_eligible: rubric_not_reviewed`);
-the reviewed path is proven only with a test-only registry override. A
-qualified learning/content reviewer must approve them (master prompt §9);
-an agent cannot sign off.
+Every instructional asset shipped here is **`draft_pending_review`** until a
+qualified person approves it: co-learning offscreen follow-up templates,
+project templates and rubrics, and the generic co-learning cue policy (11
+items). Cues derived from a served, already-governed lesson step mirror that
+lesson's content source. While a rubric is draft, **no artifact assessed with
+it can qualify as evidence** (rubric reviews return `not_eligible:
+rubric_not_reviewed`). An agent cannot sign off (master prompt §9).
+
+**Recording a review (migration `0330_learning_content_reviews`).** Shipped
+code never claims `reviewed`. A review is one human reviewer's decision on one
+exact content version, bound to a sha256 digest of the reviewable wording:
+
+- `GET /api/learning/content-reviews/items` (platform admin or a named
+  service): every item with version, digest, required reviewer groups,
+  checklist and effective status (which groups are still missing).
+- `POST /api/learning/content-reviews` (platform admin **user** token only;
+  a service token gets `403 human_operator_required`): `{clientRequestId,
+  contentKind, contentKey, contentVersion, contentDigest, reviewer: {id, name,
+  qualification, qualificationDetail}, decision: approved | changes_requested,
+  notes (required for changes requested), reviewedAt, standardsChecked?}`.
+  A stale digest gets `409 review_digest_mismatch` with the current
+  version/digest; replaying a `clientRequestId` is idempotent; every
+  record is audited (`CONTENT_REVIEW_RECORDED`).
+- Effective status: `reviewed` only when every required group (templates:
+  subject teacher + access specialist; rubrics: subject teacher; follow-ups
+  and cue set: teacher + family/SPED specialist) has an approval on the
+  current digest and no reviewer's latest decision is `changes_requested`.
+  Editing the content changes its digest, so it returns to draft on its own.
+- Applied automatically by the same record: the capability matrix, rubric
+  evidence qualification (`rubricReviewStatus` on the rubric-review
+  response), follow-up `reviewStatus`, and the generic cue policy.
+- The educator packet `docs/learning-experience/content-review-packet.md` is
+  generated from the registry (`pnpm --filter @aivo/learning-svc
+  content-review:packet`; `--check` fails when it is stale), so its digests
+  are exactly what the server accepts.
+- Proven by `tests/lx-content-reviews.integration.test.ts` (4/4).
 
 ### 3.3 Offline capability matrix (declared scope)
 
@@ -162,6 +189,7 @@ it applies on next contact, and erasure **reports** unreachable copies
 | `0327_classroom_live_sessions` | classroom_co_teachers, instructional_groups, _members, classroom_live_sessions, classroom_session_participants, _commands, classroom_help_requests | drops; end live sessions first |
 | `0328_offline_learning_packages` | offline_packages, offline_package_assets, offline_package_grants, offline_reconciliation_ops | drops; devices treat unknown grants as revoked |
 | `0329_learner_voice` | learner_goals, learner_reflections, learner_support_card_revisions, learner_voice_shares, learner_voice_review_items | drops |
+| `0330_learning_content_reviews` | learning_content_reviews (global, not learner-keyed) | drops; every recorded human review is lost, so export the table first |
 
 All additive, no backfill (no historical authorship, consent or assistance is
 invented). Every dropped table is registered in
@@ -317,8 +345,8 @@ No pilot was run; no participant observation exists. Holds that block a
 "verified ready" status:
 
 1. Device/browser evidence (A21) and production-like native builds — none.
-2. Qualified content review of every `draft_pending_review` asset.
-3. Pre-existing lifecycle hold: nine populated `review_required` classes (§5.1) block export/erasure of a realistic learner.
+2. Qualified content review of every `draft_pending_review` asset. The recording mechanism is built; the signed reviews are not. Packet: `content-review-packet.md`.
+3. Pre-existing lifecycle hold: nine populated `review_required` classes (§5.1) block export/erasure of a realistic learner. Legal decision requested: `legal-decision-sheet-data-deletion.md`.
 4. Capacity qualification at class start (A23) via the N6 owner.
 5. Tutor-svc producers for project feedback/suggestions; forwarding of
    qualified artifact evidence (`pending_canonical_intake`) to mastery-svc.
