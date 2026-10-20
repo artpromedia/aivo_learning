@@ -82,10 +82,14 @@ def verify_capacity_context(
     state = get_state()
     now = time.time()
     trust = state.trust(os.environ, now)
+    if trust is None:
+        raise CapacityContextRejected("capacity_context_trust_unavailable")
     claims, _kid, issuer = verify_signed_claims(
         token, trust=trust, state=state, now=now
     )
     subject = claims.get("sub")
+    if not isinstance(subject, str) or not subject:
+        raise CapacityContextRejected("capacity_context_subject_invalid")
     # A trusted signing issuer alone is insufficient: the exact caller also
     # needs an invoke grant and must not be revoked in the existing trust map.
     if (

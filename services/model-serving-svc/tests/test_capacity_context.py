@@ -8,6 +8,7 @@ from unittest.mock import patch
 from model_serving_svc.capacity_context import (
     CapacityContextRejected,
     validate_capacity_claims,
+    verify_capacity_context,
 )
 from model_serving_svc.shared_capacity import configured_policy
 
@@ -49,6 +50,8 @@ class CapacityContextTests(unittest.TestCase):
         self.assertEqual(self.check(), ("a" * 64, "interactive"))
 
     def test_stale_changed_body_model_parent_and_class_are_rejected(self):
+        with patch("model_serving_svc.workload_identity.get_state", return_value=SimpleNamespace(trust=lambda *_: None)), self.assertRaisesRegex(CapacityContextRejected, "trust_unavailable"):
+            verify_capacity_context("synthetic", self.principal, "model", self.body)
         for changes in [
             {"exp": 109},
             {"bodySha256": "b" * 64},
