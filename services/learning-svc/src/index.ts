@@ -56,7 +56,7 @@ import { registerCoLearningRoutes } from "./routes/co-learning.js";
 import { registerContentReviewRoutes } from "./routes/content-reviews.js";
 import { registerProjectRoutes } from "./routes/projects.js";
 import { registerPortfolioRoutes } from "./routes/portfolio.js";
-import { drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
+import { MEDIA_DELETION_DRAIN_JOB, drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
 import { defaultMediaStorage } from "./services/projects/media-storage.js";
 
 const logger = createLogger("learning-svc");
@@ -229,7 +229,7 @@ export async function buildApp() {
     // or an already-absent object completes a task; failures back off and
     // exhaust into `review` (visible as a partial run in the cron ledger).
     const mediaDeletionHandle = startSafeCron({
-      jobName: "project-media-deletion-drain",
+      jobName: MEDIA_DELETION_DRAIN_JOB,
       periodMs: 5 * 60 * 1000,
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),

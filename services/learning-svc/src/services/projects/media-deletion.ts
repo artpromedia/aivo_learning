@@ -13,6 +13,8 @@ import { learnerMediaDeletionTasks as tasks } from "@aivo/db";
 import type { MediaStorage } from "./media-storage.js";
 
 export const MEDIA_DELETION_MAX_ATTEMPTS = 8;
+/** The background drain's job name (its fleet-wide advisory lock and ledger key). */
+export const MEDIA_DELETION_DRAIN_JOB = "project-media-deletion-drain";
 
 export function deletionBackoffMs(attempts: number): number {
   return Math.min(6 * 3_600_000, 60_000 * 2 ** Math.max(0, attempts - 1));

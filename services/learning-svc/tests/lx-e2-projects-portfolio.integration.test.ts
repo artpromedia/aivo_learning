@@ -153,6 +153,27 @@ async function uploadPhoto(f: any, projectId: string, bytes = PNG, mime = "image
   return { intent: intent.body, put: { status: put.statusCode, body: put.json() } };
 }
 
+/**
+ * Hold the media-deletion drain's fleet lock while `fn` runs. Every test
+ * process that builds the full app (without NODE_ENV=test) runs the
+ * background drain, which skips while another session holds this lock;
+ * without it a concurrent drain can claim, and lock mid-transaction, the very
+ * tasks a drain test asserts on.
+ */
+async function withMediaDrainLock<T>(fn: () => Promise<T>): Promise<T> {
+  const { hashJobNameToLockKey } = await import("@aivo/scheduling");
+  const { MEDIA_DELETION_DRAIN_JOB } = await import("../src/services/projects/media-deletion.js");
+  const key = hashJobNameToLockKey(MEDIA_DELETION_DRAIN_JOB).toString();
+  const conn = await db.$client.reserve();
+  try {
+    await conn`SELECT pg_advisory_lock(${key}::bigint)`;
+    return await fn();
+  } finally {
+    await conn`SELECT pg_advisory_unlock(${key}::bigint)`.catch(() => undefined);
+    conn.release();
+  }
+}
+
 test("capability matrix covers every claimed subject and explains unsupported combinations up front", { skip: SKIP }, async () => {
   const f = await seed();
   const r = await api(f.learnerT, "GET", "/api/learning/projects/capabilities");
@@ -458,7 +479,7 @@ test("media: declared limits, digest and magic checks, idempotent upload, scanne
   assert.equal((await api(f.learnerT, "GET", `/api/learning/media/${ok.intent.media.id}`)).status, 409);
 });
 
-test("media deletion drain: confirmed delete or already-absent completes; failures back off then go to review", { skip: SKIP }, async () => {
+test("media deletion drain: confirmed delete or already-absent completes; failures back off then go to review", { skip: SKIP }, () => withMediaDrainLock(async () => {
   const f = await seed();
   const { drainMediaDeletionTasksOnce, MEDIA_DELETION_MAX_ATTEMPTS } = await import("../src/services/projects/media-deletion.js");
   const p = await newProject(f);
@@ -485,7 +506,7 @@ test("media deletion drain: confirmed delete or already-absent completes; failur
   assert.equal(failed.status, "review");
   assert.equal(failed.attempts, MEDIA_DELETION_MAX_ATTEMPTS);
   assert.match(failed.lastError, /bucket unavailable/);
-});
+}));
 
 test("A08: portfolio share pins the chosen revision; revoke, relationship loss, unrelated adults and link expiry", { skip: SKIP }, async () => {
   const f = await seed();
@@ -613,7 +634,7 @@ test("flag off refuses new work but reads, revocation and export keep working", 
   }
 });
 
-test("A20 (E2 slice): N5 export carries project work without locators; erasure removes it and queues the media bytes", { skip: SKIP }, async () => {
+test("A20 (E2 slice): N5 export carries project work without locators; erasure removes it and queues the media bytes", { skip: SKIP }, () => withMediaDrainLock(async () => {
   // Minimal family (no teacher/caregiver links, which remain review_required
   // owners elsewhere and would correctly hold the receipt).
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
@@ -649,4 +670,4 @@ test("A20 (E2 slice): N5 export carries project work without locators; erasure r
   const { drainMediaDeletionTasksOnce } = await import("../src/services/projects/media-deletion.js");
   await drainMediaDeletionTasksOnce(db, storage, { limit: 500 });
   assert.equal(await storage.get(mediaRow.storageKey), null);
-});
+}));
