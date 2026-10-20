@@ -74,7 +74,7 @@ const fromRoot = (f) => path.relative(root, f).replaceAll("\\", "/");
 // Route groups and top-level segments map to the persona that reaches them.
 // A NEW top-level segment MUST be added here (or the gate fails P1) — that is
 // the point: nobody ships a surface without declaring who it is for.
-const GROUP_PERSONAS = { "(auth)": "public", "(marketing)": "public", "(staff)": "staff" };
+const GROUP_PERSONAS = { "(auth)": "public", "(marketing)": "public", "(staff)": "staff", "(iep-workspace)": "staff" };
 const SEGMENT_PERSONAS = {
   "": "public",
   learner: "learner",
