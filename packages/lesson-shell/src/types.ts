@@ -561,9 +561,17 @@ export type ShellPhase = (typeof SHELL_PHASES)[number];
  *     item, try-with-me) modelled this item's answer, recorded in the
  *     durable `adaptive.exposedItemIds` ledger — the item can no longer be
  *     a fresh independent check, across representations and resumes.
+ *   - `adult_co_learning`: an adult was actively coaching (co-learning E1),
+ *     or recorded help on this item that assisted, exposed or could not be
+ *     confirmed (`co_learning_events`). Read-aloud access support never
+ *     sets it; a fresh item after the adult hands back can be independent.
  */
 export type PracticeEvidence = "independent" | "guided";
-export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served" | "answer_exposed_by_support";
+export type PracticeGuidedReason =
+  | "worked_example_narrated"
+  | "worked_example_served"
+  | "answer_exposed_by_support"
+  | "adult_co_learning";
 
 export interface StepOutcome {
   scoringVersion?: "response-validity/v1";

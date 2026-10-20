@@ -962,4 +962,10 @@ export const LEARNER_VOICE_ERROR_CODES = [
   "idempotency_key_conflict",
   "objective_not_authorized",
   "workload_conflict",
+  "reference_not_found",
+  "review_item_not_found",
+  "decided_by_owner",
+  "relationship_required",
+  "invalid_shape",
+  "learner_not_found",
 ] as const;

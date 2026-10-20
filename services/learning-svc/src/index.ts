@@ -50,6 +50,9 @@ import { registerCorrectionRoutes } from "./routes/corrections.js";
 import { registerDomainItemRoutes } from "./routes/domain-items.js";
 import { runPendingCorrectionJobsOnce } from "./services/corrections/jobs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
+import { registerOfflinePackageRoutes } from "./routes/offline-packages.js";
+import { registerClassroomLiveRoutes } from "./routes/classroom-live.js";
+import { registerCoLearningRoutes } from "./routes/co-learning.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
@@ -110,6 +113,11 @@ export async function buildApp() {
   registerCorrectionRoutes(app, db);
   // abc-design §A — domain item bank governance + adult review queue.
   registerDomainItemRoutes(app, db);
+  // Complete Learning Experience E1–E4 (docs/learning-experience/). Each
+  // family is behind its own default-off rollout flag (new work only).
+  registerCoLearningRoutes(app, db);
+  registerClassroomLiveRoutes(app, db);
+  registerOfflinePackageRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).
   registerTestHelperRoutes(app, db);

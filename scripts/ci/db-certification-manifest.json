@@ -69,6 +69,9 @@
         ],
         "ws3-contribution-versions": [
           "test/contribution-versions.test.ts"
+        ],
+        "lx-e5-learner-voice": [
+          "test/lx-e5-learner-voice.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -282,6 +285,10 @@
         {
           "file": "test/learner-team-seats.test.ts",
           "minCases": 11
+        },
+        {
+          "file": "test/lx-e5-learner-voice.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/mastery-normalization.test.ts",
@@ -809,6 +816,15 @@
           "tests/agentic-prepare.integration.test.ts",
           "tests/b3-concept-intake.integration.test.ts",
           "tests/r2-entry-integrity.integration.test.ts"
+        ],
+        "lx-e4-offline-packages": [
+          "tests/lx-e4-offline-packages.integration.test.ts"
+        ],
+        "lx-e3-classroom-live": [
+          "tests/lx-e3-classroom-live.integration.test.ts"
+        ],
+        "lx-e1-co-learning": [
+          "tests/lx-e1-co-learning.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -988,6 +1004,18 @@
         {
           "file": "tests/lesson-source-provenance.test.ts",
           "minCases": 17
+        },
+        {
+          "file": "tests/lx-e1-co-learning.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/lx-e3-classroom-live.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/lx-e4-offline-packages.integration.test.ts",
+          "minCases": 6
         },
         {
           "file": "tests/n5-learning-lifecycle.test.ts",

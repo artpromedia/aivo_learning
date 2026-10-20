@@ -286,7 +286,8 @@ export async function emitExperienceEvent(
   input: {
     feature: ExperienceFeature;
     event: string;
-    tenantId: string;
+    /** null for platform-catalog aggregates (e.g. an offline package with no tenant). */
+    tenantId: string | null;
     aggregateType: string;
     aggregateId: string;
     transitionKey: string;

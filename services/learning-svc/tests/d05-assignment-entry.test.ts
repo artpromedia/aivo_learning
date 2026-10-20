@@ -31,13 +31,16 @@ async function boot() {
 }
 
 async function seed(teacherCount = 1) {
-  const { tenants, users, learners, subscriptions } = await import("@aivo/db");
+  const { tenants, users, learners, learnerTeachers, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `d05-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "D05 Parent", email: `d05-p-${stamp}@t.local`, role: "PARENT" } as any).returning();
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "D05 Kid", email: `d05-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "D05 Kid", gradeLevel: "4" } as any).returning();
   const [teacher] = await db.insert(users).values({ tenantId: t.id, name: "D05 Teacher", email: `d05-t-${stamp}@t.local`, role: "TEACHER" } as any).returning();
+  // A real accepted teacher link: assignment create only accepts learners
+  // the teacher actually teaches (E3 roster integrity).
+  await db.insert(learnerTeachers).values({ tenantId: t.id, learnerId: learner.id, teacherEmail: `d05-t-${stamp}@t.local`, teacherUserId: teacher.id, invitedBy: parent.id, status: "ACCEPTED" } as any);
   await db.insert(subscriptions).values({ tenantId: t.id, userId: parent.id, plan: "premium", stripeStatus: "active", currentPeriodEnd: new Date(Date.now() + 30 * 864e5) } as any);
   return {
     tenantId: t.id, learnerId: learner.id, teacherId: teacher.id,
