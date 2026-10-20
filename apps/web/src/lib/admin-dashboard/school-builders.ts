@@ -325,11 +325,11 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     const rows: Row[] = [];
     if (bag.schoolIep && isCountable(bag.schoolIep) && bag.schoolIep.data.upcomingReviews) {
       for (const r of bag.schoolIep.data.upcomingReviews) {
-        // The learner's school-console detail is the record: campus-scoped
-        // (out-of-campus → not found) with its IEP section gated to the SPED
-        // lead role server-side. The staff /learners/:id/iep route does not
-        // admit school_admin or sped_lead, so it is never the destination.
-        const href = recordPath("/admin/school/learners", r.learnerId);
+        // The learner's IEP workspace is the record an IEP review obligation
+        // names. It admits school_admin and sped_lead (app/(iep-workspace),
+        // lib/iep/workspaceAccess.ts) and every read is re-authorized on the
+        // learner relationship server-side (iep-svc lib/authz.ts).
+        const href = recordPath("/learners", r.learnerId, "/iep");
         rows.push({
           id: `iep-${r.learnerId}`,
           ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: r.learnerName } } } : {}),
