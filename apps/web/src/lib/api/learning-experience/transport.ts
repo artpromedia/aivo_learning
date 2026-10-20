@@ -1,90 +1,105 @@
-import { apiUrl, authHeaders } from "../wire/base";
+import type { Result } from "@/lib/contracts/types";
+import { viaService, viaServiceWrite } from "../wire/transport";
 
-export type LxErrorKind = "unavailable" | "forbidden" | "conflict" | "invalid" | "offline" | "expired";
+type ServiceName = "learning" | "family";
+type WriteMethod = "POST" | "PATCH" | "PUT" | "DELETE";
 
 export type LxResult<T> =
   | { ok: true; data: T }
-  | { ok: false; kind: LxErrorKind; status: number | null; error: string | null; body: unknown };
-
-export interface LxCallInit {
-  method?: string;
-  body?: unknown;
-  idempotencyKey?: string;
-}
+  | { ok: false; kind: "offline" | "forbidden" | "conflict" | "expired" | "invalid" | "unavailable"; status: number | null; body?: unknown; error: string | null };
 
 export function newIdempotencyKey(): string {
-  return crypto.randomUUID();
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function errorValue(body: unknown): string | null {
-  if (!body || typeof body !== "object") return null;
-  const error = (body as { error?: unknown }).error;
-  if (typeof error === "string") return error;
-  if (error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string") {
-    return (error as { message: string }).message;
-  }
-  return null;
+function unavailable<T>(service: ServiceName): Promise<Result<T>> {
+  return Promise.resolve({
+    status: "error",
+    error: { code: "SERVICE_UNCONFIGURED", message: `${service} service is unavailable` },
+  });
 }
 
-function classify(status: number, body: unknown): LxErrorKind | null {
-  const error = errorValue(body);
-  if ([404, 501, 503].includes(status) || error === "feature_disabled") return "unavailable";
-  if (status === 401 || status === 403) return "forbidden";
-  if (status === 409) return "conflict";
-  if (status === 410) return "expired";
-  if (status >= 400 && status < 500) return "invalid";
-  if (status >= 500) return "unavailable";
-  if (status >= 200 && status < 300 && body && typeof body === "object") {
-    const version = (body as { contractVersion?: unknown }).contractVersion;
-    if (version !== undefined && version !== "lx.v1") return "unavailable";
-  }
-  return null;
+export function learningRead<T>(path: string): Promise<Result<T>> {
+  return viaService<unknown, T>("learning", path, (wire) => wire as T, () => unavailable("learning"));
 }
 
-export async function lxCall<T>(path: string, init: LxCallInit = {}): Promise<LxResult<T>> {
-  const method = (init.method ?? (init.body === undefined ? "GET" : "POST")).toUpperCase();
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return { ok: false, kind: "offline", status: null, error: null, body: null };
-  }
+export function familyRead<T>(path: string): Promise<Result<T>> {
+  return viaService<unknown, T>("family", path, (wire) => wire as T, () => unavailable("family"));
+}
 
-  const headers: Record<string, string> = {
-    accept: "application/json",
-    ...authHeaders(),
-  };
-  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
-  if (init.body !== undefined && !isFormData) headers["content-type"] = "application/json";
-  if (method !== "GET") headers["Idempotency-Key"] = init.idempotencyKey ?? newIdempotencyKey();
-
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(path), {
+export function learningWrite<T>(path: string, method: WriteMethod, body?: unknown): Promise<Result<T>> {
+  return viaServiceWrite<unknown, T>(
+    "learning",
+    path,
+    {
       method,
-      headers,
-      credentials: "include",
-      ...(init.body === undefined ? {} : { body: isFormData ? (init.body as FormData) : JSON.stringify(init.body) }),
-    });
-  } catch {
-    return { ok: false, kind: "offline", status: null, error: null, body: null };
+      ...(body === undefined ? {} : { body }),
+      ...(body instanceof Blob ? { contentType: body.type || "application/octet-stream" } : {}),
+    },
+    (wire) => wire as T,
+    () => unavailable("learning"),
+  );
+}
+
+export function familyWrite<T>(path: string, method: WriteMethod, body?: unknown): Promise<Result<T>> {
+  return viaServiceWrite<unknown, T>(
+    "family",
+    path,
+    { method, ...(body === undefined ? {} : { body }) },
+    (wire) => wire as T,
+    () => unavailable("family"),
+  );
+}
+
+export type LearningExperienceResult<T> = Result<T>;
+
+export function isLearningExperienceSuccess<T>(
+  result: Result<T>,
+): result is Result<T> & { status: "success"; data: T } {
+  return result.status === "success";
+}
+
+export async function lxCall<T>(
+  url: string,
+  init: { method?: WriteMethod; body?: unknown; idempotencyKey?: string } = {},
+): Promise<LxResult<T>> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { ok: false, kind: "offline", status: null, error: null };
   }
 
-  const body = (await response.json().catch(() => null)) as unknown;
-  const kind = classify(response.status, body);
-  if (kind) {
-    return { ok: false, kind, status: response.status, error: errorValue(body), body };
-  }
+  const match = url.match(/^\/api\/bff\/([^/]+)(.*)$/);
+  const service = match?.[1] ?? "learning";
+  const path = match?.[2] ?? url;
+  const fallback = () => unavailable<T>(service as ServiceName);
+  const result = init.method
+    ? await viaServiceWrite<unknown, T>(
+        service,
+        path,
+        {
+          method: init.method,
+          ...(init.body === undefined ? {} : { body: init.body }),
+          ...(init.idempotencyKey ? { headers: { "Idempotency-Key": init.idempotencyKey } } : {}),
+        },
+        (wire) => wire as T,
+        fallback,
+      )
+    : await viaService<unknown, T>(service, path, (wire) => wire as T, fallback);
 
-  if (!response.ok) {
-    return {
-      ok: false,
-      kind: "unavailable",
-      status: response.status,
-      error: errorValue(body),
-      body,
-    };
-  }
-
-  if (body && typeof body === "object" && (body as { status?: unknown }).status === "success" && "data" in body) {
-    return { ok: true, data: (body as { data: T }).data };
-  }
-  return { ok: true, data: body as T };
+  if (result.status === "success") return { ok: true, data: result.data as T };
+  const code = result.error?.code ?? "unavailable";
+  const status = Number(result.error?.ref?.match(/AIVO-SVC-(\d+)/)?.[1] ?? 0) || null;
+  const kind =
+    code === "SERVICE_UNREACHABLE" ? "offline"
+    : status === 401 || status === 403 ? "forbidden"
+      : status === 409 ? "conflict"
+        : status === 410 ? "expired"
+          : status === 422 ? "invalid"
+            : "unavailable";
+  return {
+    ok: false,
+    kind,
+    status,
+    body: result.error?.details?.body,
+    error: code,
+  };
 }

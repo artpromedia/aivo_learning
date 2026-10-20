@@ -40,6 +40,21 @@ function serviceError<T>(
   };
 }
 
+function learningExperienceError(body: Record<string, unknown>): { code: string; details: Record<string, unknown> } | null {
+  const error = body.error;
+  if (!error || typeof error !== "object" || typeof (error as Record<string, unknown>).code !== "string") return null;
+  const envelope = error as Record<string, unknown>;
+  return {
+    code: envelope.code as string,
+    details: {
+      retryable: envelope.retryable,
+      currentVersion: envelope.currentVersion,
+      recovery: envelope.recovery,
+      body,
+    },
+  };
+}
+
 export async function viaService<W, T>(
   svc: string,
   path: string,
@@ -53,12 +68,16 @@ export async function viaService<W, T>(
     if (fixtureFallbackEnabled()) return fallback();
     return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
   }
+  let earlyBody: Record<string, unknown> | null = null;
+  let earlyBodyRead = false;
   if (res.status === 502 || res.status === 503) {
-    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
-    const code = body?.error?.code;
+    earlyBody = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    earlyBodyRead = true;
+    const envelope = earlyBody?.error as { code?: string; message?: string } | undefined;
+    const code = envelope && typeof envelope === "object" ? envelope.code : undefined;
     if (fixtureFallbackEnabled() && (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE")) return fallback();
     if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
-      return serviceError<T>(svc, res.status, code, body?.error?.message);
+      return serviceError<T>(svc, res.status, code, envelope?.message);
     }
   }
   if (!res.ok) {
@@ -70,7 +89,13 @@ export async function viaService<W, T>(
     // `authorization_unavailable` (the relationship lookup itself failed —
     // family-svc fails closed) is carried the same way: it must never read
     // as "nothing here yet".
-    const body = (await res.json().catch(() => null)) as { error?: unknown; code?: unknown } | null;
+    const body = earlyBodyRead
+      ? earlyBody
+      : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
+    if (body && typeof body === "object") {
+      const contractError = learningExperienceError(body);
+      if (contractError) return serviceError<T>(svc, res.status, contractError.code, undefined, contractError.details);
+    }
     const policy =
       typeof body?.code === "string" && (body.code.startsWith("policy.") || body.code === "authorization_unavailable")
         ? body.code
@@ -84,6 +109,7 @@ export async function viaService<W, T>(
         : `SVC_${res.status}`;
     return serviceError<T>(svc, res.status, code, message, policy ? { policy } : undefined);
   }
+  if (res.status === 204) return { status: "success", data: adapt(null as W) };
   try {
     const wire = (await res.json()) as W;
     return { status: "success", data: adapt(wire) };
@@ -97,7 +123,12 @@ export async function viaServiceWrite<W, T>(
   path: string,
   // `headers` is additive (e.g. x-step-up-token on gated mutations); the
   // base accept/content-type/auth headers cannot be overridden away.
-  init: { method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown; headers?: Record<string, string> },
+  init: {
+    method: "POST" | "PATCH" | "PUT" | "DELETE";
+    body?: unknown;
+    headers?: Record<string, string>;
+    contentType?: string;
+  },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
@@ -108,10 +139,15 @@ export async function viaServiceWrite<W, T>(
       headers: {
         ...init.headers,
         accept: "application/json",
-        ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
         ...authHeaders(),
       },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      body:
+        init.body === undefined
+          ? undefined
+          : init.contentType
+            ? (init.body as BodyInit)
+            : JSON.stringify(init.body),
     });
   } catch {
     if (fixtureFallbackEnabled()) return fallback();
@@ -143,6 +179,8 @@ export async function viaServiceWrite<W, T>(
       ? earlyBody
       : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
     if (body && typeof body === "object") {
+      const contractError = learningExperienceError(body);
+      if (contractError) return serviceError<T>(svc, res.status, contractError.code, undefined, contractError.details);
       // Preserve structured server codes so callers can branch:
       //   - subscription gate     → SUBSCRIPTION_REQUIRED
       //   - step-up gate          → STEP_UP_REQUIRED (scope carried in details)
@@ -181,6 +219,7 @@ export async function viaServiceWrite<W, T>(
     }
     return serviceError<T>(svc, res.status, `SVC_${res.status}`);
   }
+  if (res.status === 204) return { status: "success", data: adapt(null as W) };
   const wire = (await res.json().catch(() => null)) as W;
   return { status: "success", data: adapt(wire) };
 }

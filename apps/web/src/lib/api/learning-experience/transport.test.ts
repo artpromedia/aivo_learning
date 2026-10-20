@@ -5,7 +5,7 @@ vi.mock("../wire/base", () => ({
   authHeaders: () => ({ "x-session": "session" }),
 }));
 
-import { lxCall, newIdempotencyKey } from "./transport";
+import { familyRead, learningRead, learningWrite, newIdempotencyKey } from "./transport";
 
 const fetchMock = vi.fn();
 
@@ -26,70 +26,45 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("lxCall", () => {
-  it.each([
-    [404, "unavailable"],
-    [501, "unavailable"],
-    [503, "unavailable"],
-    [401, "forbidden"],
-    [403, "forbidden"],
-    [409, "conflict"],
-    [410, "expired"],
-    [422, "invalid"],
-    [500, "unavailable"],
-  ] as const)("maps HTTP %i to %s and preserves the response body", async (status, kind) => {
-    const body = { error: "version_conflict", current: { version: 2 } };
-    respond(status, body);
+describe("learning experience service transport", () => {
+  it("routes learning reads through the learning BFF and returns Result data", async () => {
+    respond(200, { sessions: [] });
 
-    const result = await lxCall("/test");
-
-    expect(result).toMatchObject({ ok: false, kind, status, body });
+    await expect(learningRead("/api/learning/co-learning/sessions")).resolves.toEqual({
+      status: "success",
+      data: { sessions: [] },
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/learning/api/learning/co-learning/sessions",
+      expect.objectContaining({ headers: expect.objectContaining({ accept: "application/json", "x-session": "session" }) }),
+    );
   });
 
-  it("maps a disabled feature and an unknown contract version to unavailable", async () => {
-    respond(200, { error: "feature_disabled" });
-    expect(await lxCall("/test")).toMatchObject({ ok: false, kind: "unavailable", status: 200 });
+  it("routes family reads through the family BFF", async () => {
+    respond(200, { goals: [] });
 
-    respond(200, { contractVersion: "lx.v2" });
-    expect(await lxCall("/test")).toMatchObject({ ok: false, kind: "unavailable", status: 200 });
+    await familyRead("/api/family/learner/voice");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/family/api/family/learner/voice",
+      expect.any(Object),
+    );
   });
 
-  it("unwraps successful envelopes and sends credentials with JSON headers", async () => {
-    respond(200, { status: "success", data: { answer: 42 }, contractVersion: "lx.v1" });
+  it("sends caller-owned idempotency body fields unchanged", async () => {
+    respond(201, { saved: true });
+    const body = { clientRevisionId: newIdempotencyKey(), opId: "intent-1" };
+    await learningWrite("/api/learning/artifacts/a/revisions", "POST", body);
+    await learningWrite("/api/learning/artifacts/a/revisions", "POST", body);
 
-    expect(await lxCall<{ answer: number }>("/test")).toEqual({ ok: true, data: { answer: 42 } });
-    expect(fetchMock).toHaveBeenCalledWith("/test", expect.objectContaining({
-      credentials: "include",
-      headers: expect.objectContaining({ accept: "application/json", "x-session": "session" }),
-    }));
-  });
-
-  it("sends a stable idempotency key for a write retry", async () => {
-    respond(200, { saved: true });
-    const key = newIdempotencyKey();
-    await lxCall("/test", { method: "POST", body: { value: 1 }, idempotencyKey: key });
-    await lxCall("/test", { method: "POST", body: { value: 1 }, idempotencyKey: key });
-
-    expect(fetchMock.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
-      expect.objectContaining({ "Idempotency-Key": key, "content-type": "application/json" }),
-      expect.objectContaining({ "Idempotency-Key": key, "content-type": "application/json" }),
+    expect(fetchMock.mock.calls.map(([, init]) => (init as RequestInit).body)).toEqual([
+      JSON.stringify(body),
+      JSON.stringify(body),
     ]);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/bff/learning/api/learning/artifacts/a/revisions");
   });
 
-  it("generates idempotency keys for writes and maps fetch failures to offline", async () => {
-    respond(200, {});
-    await lxCall("/test", { method: "DELETE" });
-    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
-    expect(headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/i);
-
-    fetchMock.mockRejectedValueOnce(new TypeError("network unavailable"));
-    expect(await lxCall("/test")).toMatchObject({ ok: false, kind: "offline", status: null });
-  });
-
-  it("returns offline without attempting a request when the browser is offline", async () => {
-    vi.stubGlobal("navigator", { onLine: false });
-
-    expect(await lxCall("/test")).toMatchObject({ ok: false, kind: "offline", status: null });
-    expect(fetchMock).not.toHaveBeenCalled();
+  it("generates a contract-compatible request key", () => {
+    expect(newIdempotencyKey()).toMatch(/^[A-Za-z0-9._:-]{1,128}$/);
   });
 });
