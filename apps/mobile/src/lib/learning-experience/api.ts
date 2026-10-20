@@ -1,6 +1,6 @@
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
-import { PORTFOLIO_SHARE_AUDIENCES, VOICE_SHARE_AUDIENCES, type LearnerExpression, type PortfolioShareAudience, type ReflectionPrompt, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
+import { PORTFOLIO_SHARE_AUDIENCES, VOICE_SHARE_AUDIENCES, type ClassroomCommandKind, type EffectiveClassroomState, type LearnerExpression, type PortfolioShareAudience, type ReflectionPrompt, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   acknowledgeLearnerVoiceShare,
   createLearnerVoiceGoal,
@@ -30,7 +30,23 @@ import {
 } from "@/lib/api/learning-experience/co-learning";
 import type { AdultCoLearningStatus, CoLearningStatusView } from "@/lib/api/learning-experience/co-learning";
 import type { Result } from "@/lib/contracts/types";
-import type { ClassroomReview as ApiClassroomReview } from "@/lib/api/learning-experience/classroom";
+import {
+  approveClassroomRecommendation,
+  createClassroomGroup as createClassroomGroupRequest,
+  createClassroomSession as createClassroomSessionRequest,
+  dissolveClassroomGroup,
+  getClassroomGroups,
+  getClassroomPrepare,
+  getClassroomReview as getClassroomReviewRequest,
+  getClassroomSession,
+  getClassroomSignals,
+  getLearnerClassroomSessions,
+  listTeacherAssignments,
+  listTeacherClasses,
+  sendClassroomCommand as sendClassroomCommandRequest,
+  updateClassroomGroup as updateClassroomGroupRequest,
+} from "@/lib/api/learning-experience/classroom";
+import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
 import type {
   ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, ContributionKind, Debrief, LearnerGoal,
   OfflineManifest, OfflineOpResult, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
@@ -55,7 +71,7 @@ function fromVoiceResult<T>(result: Result<T>): LxResult<T> {
     ok: false,
     kind: code === "feature_disabled" ? "unavailable"
       : ["adult_token_required", "adult_relationship_required", "adult_not_invited", "co_learning_not_found", "invite_invalid"].includes(code) ? "forbidden"
-        : ["co_learning_already_live", "stale_version", "illegal_transition", "idempotency_key_conflict", "workload_conflict", "stale_version"].includes(code) ? "conflict"
+      : ["co_learning_already_live", "stale_version", "stale_session", "session_already_live", "illegal_transition", "idempotency_key_conflict", "workload_conflict", "stale_version"].includes(code) ? "conflict"
           : code === "invite_expired" ? "expired"
             : "invalid",
     status,
@@ -757,90 +773,100 @@ export function handBackCoLearning(sessionId: string, expectedVersion: number) {
   return sendCoLearningAction(sessionId, "hand_back", expectedVersion);
 }
 
-export async function getTeacherClasses() {
-  const result = await lxCall<{ classes: any[] }>(`${LEARNING}/teacher/classes`);
-  return result.ok ? { ok: true as const, data: { classes: result.data.classes.map((item) => ({
-    classId: item.classroomId, name: item.name, role: item.role, learnerCount: item.rosterCount,
-  })) } } : result;
+export async function getTeacherClasses(): Promise<LxResult<{ classes: Array<{ classId: string; name: string; role: "lead" | "co_teacher"; learnerCount: number }> }>> {
+  const result = await listTeacherClasses();
+  return result.status === "success" && result.data
+    ? { ok: true as const, data: { classes: result.data.classes.map((item) => ({
+      classId: item.classroomId, name: item.name, role: item.role, learnerCount: item.rosterCount,
+    })) } }
+    : fromVoiceResult(result) as LxResult<{ classes: Array<{ classId: string; name: string; role: "lead" | "co_teacher"; learnerCount: number }> }>;
 }
 
-export async function getClassObjectives(_classroomId: string) {
-  const result = await lxCall<{ assignments: any[] }>(`${LEARNING}/assignments`);
-  return result.ok ? { ok: true as const, data: { objectives: result.data.assignments.map((item) => ({
-    objectiveId: item.id, label: item.title, subject: item.subject,
-  })) } } : result;
+export async function getClassObjectives(_classroomId: string): Promise<LxResult<{ objectives: Array<{ objectiveId: string; label: string; subject: string }> }>> {
+  const result = await listTeacherAssignments();
+  return result.status === "success" && result.data
+    ? { ok: true as const, data: { objectives: result.data.map((item) => ({
+      objectiveId: item.id, label: item.title, subject: item.subject, objectiveRef: item.objectiveSnapshot,
+    })) } }
+    : fromVoiceResult(result) as LxResult<{ objectives: Array<{ objectiveId: string; label: string; subject: string }> }>;
 }
 
-export function getClassPrepare(classroomId: string, assignmentId: string): Promise<LxResult<any>> {
-  return lxCall<any>(`${LEARNING}/classes/${encode(classroomId)}/prepare?${q("assignmentId", assignmentId)}`);
+export function getClassPrepare(classroomId: string, assignmentId: string): Promise<LxResult<ClassroomPrepare>> {
+  return getClassroomPrepare(classroomId, assignmentId).then(fromVoiceResult);
 }
 
 export function createClassGroup(classroomId: string, input: { objectiveId: string; name: string; learnerIds: string[] }) {
-  return lxCall<{ group: { id: string; version: number } }>(`${LEARNING}/classes/${encode(classroomId)}/groups`, {
-    method: "POST", body: { clientRequestId: Crypto.randomUUID(), objectiveRef: input.objectiveId, displayName: input.name, learnerIds: input.learnerIds },
-  }).then((result) => result.ok ? { ok: true as const, data: { groupId: result.data.group.id, version: result.data.group.version } } : result);
+  return createClassroomGroupRequest(classroomId, { objectiveRef: input.objectiveId, displayName: input.name, learnerIds: input.learnerIds })
+    .then((result) => {
+      const mapped = fromVoiceResult(result);
+      return mapped.ok ? { ok: true as const, data: { groupId: mapped.data.groupId, version: mapped.data.version } } : mapped;
+    });
 }
 
-export function updateClassGroup(classroomId: string, groupId: string, input: { name: string; learnerIds: string[]; baseVersion: number }) {
-  void classroomId;
-  return lxCall(`${LEARNING}/groups/${encode(groupId)}`, {
-    method: "PATCH", body: { expectedVersion: input.baseVersion, displayName: input.name },
-  });
+export function updateClassGroup(_classroomId: string, groupId: string, input: { name: string; learnerIds: string[]; baseVersion: number }) {
+  return updateClassroomGroupRequest(groupId, { expectedVersion: input.baseVersion, displayName: input.name }).then(fromVoiceResult);
 }
 
-export function deleteClassGroup(classroomId: string, groupId: string) {
-  void classroomId;
-  return lxCall(`${LEARNING}/groups/${encode(groupId)}/dissolve`, { method: "POST" });
+export function deleteClassGroup(_classroomId: string, groupId: string) {
+  return dissolveClassroomGroup(groupId).then(fromVoiceResult);
+}
+
+export function getClassroomGroupsForClass(classroomId: string) {
+  return getClassroomGroups(classroomId).then(fromVoiceResult);
 }
 
 export function createClassSession(input: { classId: string; objectiveId: string; assignmentIds: string[] }) {
-  const key = `classroom-session:${input.classId}:${input.assignmentIds[0] ?? input.objectiveId}`;
-  return lxCall<any>(`${LEARNING}/classes/${encode(input.classId)}/live-sessions`, {
-    method: "POST", idempotencyKey: intentKey(key),
-    body: { clientRequestId: intentKey(key), assignmentId: input.assignmentIds[0] ?? input.objectiveId },
-  }).then((result) => { if (result.ok) finishIntent(key); return result; });
+  const key = `classroom-session:${input.classId}:${input.objectiveId}`;
+  return createClassroomSessionRequest({ classroomId: input.classId, assignmentId: input.objectiveId, clientRequestId: intentKey(key) })
+    .then((result) => { if (result.status === "success") finishIntent(key); return fromVoiceResult(result); });
 }
 
 export async function getClassroomLive(sessionId: string): Promise<LxResult<ClassroomLive>> {
-  const [session, signals] = await Promise.all([
-    lxCall<any>(`${LEARNING}/classroom-sessions/${encode(sessionId)}`),
-    lxCall<any>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/signals`),
-  ]);
-  if (!session.ok) return session;
-  if (!signals.ok) return signals;
+  const [session, signals] = await Promise.all([getClassroomSession(sessionId), getClassroomSignals(sessionId)]);
+  if (session.status !== "success" || !session.data) return fromVoiceResult(session) as LxResult<ClassroomLive>;
+  if (signals.status !== "success" || !signals.data) return fromVoiceResult(signals) as LxResult<ClassroomLive>;
   if (session.data.sessionId !== sessionId || signals.data.sessionId !== sessionId) {
-    return { ok: false, kind: "invalid", status: 409, error: "stale_session", body: null };
+    return { ok: false, kind: "conflict", status: 409, error: "stale_session", body: null };
   }
-  return { ok: true, data: { ...signals.data, seq: session.data.latestSeq, learners: signals.data.learners } };
+  return { ok: true, data: { ...session.data, ...signals.data, seq: session.data.latestSeq } as ClassroomLive };
 }
 
+const classroomCommandKinds: Record<string, ClassroomCommandKind> = {
+  pause_all: "pause_class",
+  resume_all: "resume_class",
+  start_group: "start_group_instruction",
+  end_group: "end_group_instruction",
+  pause_learner: "stop_learner",
+  resume_learner: "resume_learner",
+  end_session: "end_session",
+};
+
 export function sendClassroomCommand(sessionId: string, input: { type: string; targets?: { learnerIds?: string[]; groupId?: string }; expectedSeq: number }) {
-  const commandMap: Record<string, string> = {
-    pause_all: "pause_class", resume_all: "resume_class", start_group: "start_group_instruction",
-    end_group: "end_group_instruction", pause_learner: "stop_learner", resume_learner: "resume_learner", end_session: "end_session",
-  };
-  const key = `classroom-command:${sessionId}:${input.type}:${input.expectedSeq}`;
-  return lxCall<{ command: { disposition: string } }>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/commands`, {
-    method: "POST", idempotencyKey: intentKey(key),
-    body: {
-      clientCommandId: intentKey(key), kind: commandMap[input.type] ?? input.type,
-      targetKind: input.targets?.groupId ? "group" : input.targets?.learnerIds?.length ? "learner" : "all",
-      ...(input.targets?.groupId ? { groupId: input.targets.groupId } : {}),
-      ...(input.targets?.learnerIds?.[0] ? { learnerId: input.targets.learnerIds[0] } : {}),
-    },
-  }).then((result) => {
-    if (!result.ok) return result;
-    finishIntent(key);
-    return { ok: true as const, data: result.data };
-  });
+  void input.expectedSeq;
+  const key = `classroom-command:${sessionId}:${input.type}:${Crypto.randomUUID()}`;
+  return sendClassroomCommandRequest(sessionId, {
+    kind: classroomCommandKinds[input.type] ?? input.type as ClassroomCommandKind,
+    targetKind: input.targets?.groupId ? "group" : input.targets?.learnerIds?.length ? "learner" : "all",
+    ...(input.targets?.groupId ? { groupId: input.targets.groupId } : {}),
+    ...(input.targets?.learnerIds?.[0] ? { learnerId: input.targets.learnerIds[0] } : {}),
+    clientCommandId: intentKey(key),
+  }).then((result) => { if (result.status === "success") finishIntent(key); return fromVoiceResult(result); });
 }
 
 export function getClassroomReview(sessionId: string): Promise<LxResult<ApiClassroomReview>> {
-  return lxCall<ApiClassroomReview>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/review`);
+  return getClassroomReviewRequest(sessionId).then(fromVoiceResult);
 }
 
-export function getLearnerClassroomSession() {
-  return lxCall<{ active: boolean; state: string }>(`${LEARNING}/learner/classroom-sessions`);
+export async function getLearnerClassroomSession(): Promise<LxResult<{ active: boolean; state: EffectiveClassroomState; session?: { sessionId: string; effectiveState: EffectiveClassroomState } }>> {
+  const result = await getLearnerClassroomSessions();
+  if (result.status !== "success" || !result.data) return fromVoiceResult(result) as LxResult<{ active: boolean; state: EffectiveClassroomState; session?: { sessionId: string; effectiveState: EffectiveClassroomState } }>;
+  const session = result.data.sessions[0];
+  return { ok: true as const, data: { active: Boolean(session), state: session?.effectiveState ?? "working", ...(session ? { session: { sessionId: session.sessionId, effectiveState: session.effectiveState } } : {}) } };
+}
+
+export function approveClassroomNextTeaching(approveVia: ApiClassroomReview["nextTeaching"][number]["approveVia"]) {
+  return approveVia ? approveClassroomRecommendation(approveVia).then(fromVoiceResult)
+    : Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 400, error: "approval_unavailable", body: null });
 }
 
 export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: NonNullable<OfflineManifest["supports"]> }> }>> {

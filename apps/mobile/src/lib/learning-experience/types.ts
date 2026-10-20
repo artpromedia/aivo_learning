@@ -15,6 +15,7 @@ import type {
   SuggestionStatus,
 } from "@aivo/aivo-intelligence-contracts";
 import type { AdultCoLearningStatus } from "@/lib/api/learning-experience/co-learning";
+import type { ClassroomLiveSignals, ClassroomSession } from "@/lib/api/learning-experience/classroom";
 
 export type { LearnerExpression };
 export type LearnerGoalStatus = ContractLearnerGoalStatus;
@@ -146,20 +147,4 @@ export interface OfflineOpResult {
   outcome: "accepted" | "duplicate" | "pending_validation" | "conflict" | "rejected_ineligible";
   reason?: string;
 }
-export interface ClassroomLive {
-  sessionId: string;
-  classroomId: string;
-  seq: number;
-  status: string;
-  state: "active" | "paused" | "ended";
-  classMode: "individual" | "class_paused" | "group_instruction";
-  asOf: string;
-  learners: Array<{
-    learnerId: string; displayName: string;
-    attendance: "joined" | "not_joined" | "absent" | "left";
-    connection: "online" | "stale" | "offline"; personalBreak: boolean; accessIssue: boolean;
-    helpRequest: { requestedAt: string } | null;
-    evidenceSignal: { kind: "progressing" | "insufficient_evidence" | "misconception"; observedAt: string } | null;
-    groupId: string | null;
-  }>;
-}
+export type ClassroomLive = ClassroomSession & ClassroomLiveSignals & { seq: number };

@@ -14,6 +14,8 @@ import { offlinePackageDownloadsAvailable } from "@mobile/lib/learning-experienc
 import { offlineOperationMessage, type QueuedOfflineOperation } from "@mobile/lib/learning-experience/offlineOperations";
 import { offlineOperationStore } from "@mobile/lib/learning-experience/persistence";
 import type { ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, Debrief, LearnerGoal, OfflineManifest, PortfolioEntry, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard } from "@mobile/lib/learning-experience/types";
+import type { ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
+import type { ClassroomGroup } from "@/lib/api/learning-experience/classroom";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 
 type Props = { tablet?: boolean };
@@ -427,10 +429,10 @@ export function ClassroomLearnerBanner() {
   const t = useTranslations("learningExperience");
   const { currentUser } = useApp();
   const classroomAvailable = useLearningExperienceAvailability("classroom");
-  const [state, setState] = React.useState<"paused_by_teacher" | "group" | null>(null);
-  React.useEffect(() => { if (!classroomAvailable) return; void lx.getLearnerClassroomSession().then((r) => setState(r.ok && r.data.active && (r.data.state === "paused_by_teacher" || r.data.state === "group") ? r.data.state : null)); }, [classroomAvailable]);
+  const [state, setState] = React.useState<string | null>(null);
+  React.useEffect(() => { if (!classroomAvailable) return; void lx.getLearnerClassroomSession().then((r) => setState(r.ok && r.data.active && r.data.state !== "working" ? r.data.state : null)); }, [classroomAvailable]);
   if (!state) return null;
-  return <View accessibilityLabel={t(`classroom.learner${state === "group" ? "Group" : "Paused"}`)} style={styles.notice}><Text style={styles.body}>{t(`classroom.learner${state === "group" ? "Group" : "Paused"}`)}</Text></View>;
+  return <View accessibilityLabel={t(`classroom.effectiveStateValues.${state}`)} style={styles.notice}><Text style={styles.body}>{t(`classroom.effectiveStateValues.${state}`)}</Text></View>;
 }
 
 export function ParentCoLearningJoin() {
@@ -574,33 +576,35 @@ export function TeacherTeach() {
   const { navigate } = useApp();
   const [classes, setClasses] = React.useState<Array<{ classId: string; name: string }>>([]);
   const [classId, setClassId] = React.useState("");
-  const [objectives, setObjectives] = React.useState<Array<{ objectiveId: string; label: string }>>([]);
+  const [objectives, setObjectives] = React.useState<Array<{ objectiveId: string; label: string; subject?: string }>>([]);
   const [objectiveId, setObjectiveId] = React.useState("");
-  const [learners, setLearners] = React.useState<Array<{ learnerId: string; displayName: string; accessNeeds: string[]; evidence: string; prerequisiteGap: boolean }>>([]);
+  const [objectiveRef, setObjectiveRef] = React.useState("");
+  const [learners, setLearners] = React.useState<ClassroomPrepare["learners"]>([]);
+  const [groups, setGroups] = React.useState<ClassroomGroup[]>([]);
   const [groupName, setGroupName] = React.useState("");
   const [members, setMembers] = React.useState<string[]>([]);
   const [groupId, setGroupId] = React.useState("");
   const [groupVersion, setGroupVersion] = React.useState(0);
   const [groupMessage, setGroupMessage] = React.useState("");
   React.useEffect(() => { void lx.getTeacherClasses().then((r) => r.ok && setClasses(r.data.classes)); }, []);
-  React.useEffect(() => { setObjectiveId(""); setObjectives([]); setLearners([]); setMembers([]); setGroupId(""); setGroupVersion(0); setGroupName(""); setGroupMessage(""); if (classId) void lx.getClassObjectives(classId).then((r) => r.ok && setObjectives(r.data.objectives)); }, [classId]);
-  React.useEffect(() => { if (classId && objectiveId) void lx.getClassPrepare(classId, objectiveId).then((r) => r.ok && setLearners(r.data.learners)); }, [classId, objectiveId]);
+  React.useEffect(() => { setObjectiveId(""); setObjectiveRef(""); setObjectives([]); setLearners([]); setGroups([]); setMembers([]); setGroupId(""); setGroupVersion(0); setGroupName(""); setGroupMessage(""); if (classId) { void lx.getClassObjectives(classId).then((r) => r.ok && setObjectives(r.data.objectives)); void lx.getClassroomGroupsForClass(classId).then((r) => r.ok && setGroups(r.data.groups.filter((group) => group.status === "active"))); } }, [classId]);
+  React.useEffect(() => { if (classId && objectiveId) void lx.getClassPrepare(classId, objectiveId).then((r) => { if (r.ok) { setLearners(r.data.learners); setObjectiveRef(r.data.assignment.objectiveRef ?? ""); } }); }, [classId, objectiveId]);
   const saveGroup = async () => {
     if (!classId || !objectiveId || !groupName.trim()) return;
     if (!groupId) {
-      const result = await lx.createClassGroup(classId, { objectiveId, name: groupName.trim(), learnerIds: members });
+      const result = await lx.createClassGroup(classId, { objectiveId: objectiveRef || objectiveId, name: groupName.trim(), learnerIds: members });
       if (result.ok) {
         setGroupId(result.data.groupId);
         setGroupVersion(result.data.version);
         setGroupMessage("");
-      } else setGroupMessage(t("classroom.groupFailed"));
+      } else setGroupMessage(t(result.error === "group_name_not_neutral" ? "classroom.groupNameWarning" : "classroom.groupFailed"));
       return;
     }
     const result = await lx.updateClassGroup(classId, groupId, { name: groupName.trim(), learnerIds: members, baseVersion: groupVersion });
     if (result.ok) {
       setGroupVersion(groupVersion + 1);
       setGroupMessage("");
-    } else setGroupMessage(t("classroom.groupFailed"));
+    } else setGroupMessage(t(result.error === "group_name_not_neutral" ? "classroom.groupNameWarning" : "classroom.groupFailed"));
   };
   const removeGroup = async () => {
     if (!classId || !groupId) return;
@@ -612,7 +616,7 @@ export function TeacherTeach() {
       setMembers([]);
     } else setGroupMessage(t("classroom.groupFailed"));
   };
-  return <Page title={t("classroom.prepareTitle")}><View style={styles.card}><Heading>{t("classroom.chooseClass")}</Heading>{classes.map((item) => <Button key={item.classId} label={item.name} selected={classId === item.classId} onPress={() => setClassId(item.classId)} />)}<Heading>{t("classroom.chooseObjective")}</Heading>{objectives.map((item) => <Button key={item.objectiveId} label={item.label} selected={objectiveId === item.objectiveId} onPress={() => setObjectiveId(item.objectiveId)} />)}</View>{learners.map((item) => <View key={item.learnerId} style={styles.card}><Text style={styles.body}>{item.displayName}</Text><Text style={styles.body}>{`${t("classroom.accessNeeds")}: ${item.accessNeeds.join(", ") || t("classroom.none")}`}</Text><Text style={styles.body}>{item.prerequisiteGap ? t("classroom.prerequisiteGap") : t("classroom.noPrerequisiteGap")}</Text><Button label={members.includes(item.learnerId) ? `✓ ${item.displayName}` : item.displayName} selected={members.includes(item.learnerId)} onPress={() => setMembers((old) => old.includes(item.learnerId) ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])} /></View>)}<View style={styles.card}><Heading>{t("classroom.groups")}</Heading><Text style={styles.body}>{t("classroom.groupNameWarning")}</Text><Field label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} /><Button label={t(groupId ? "classroom.renameGroup" : "classroom.createGroup")} onPress={() => void saveGroup()} primary disabled={!classId || !objectiveId || !groupName.trim()} />{groupId ? <Button label={t("classroom.deleteGroup")} onPress={() => void removeGroup()} /> : null}{groupMessage ? <Notice>{groupMessage}</Notice> : null}</View><Button label={t("classroom.startSession")} onPress={() => void lx.createClassSession({ classId, objectiveId, assignmentIds: [] }).then((r) => r.ok && navigate("teacher-teach-live", { intent: navIntent({ canonicalPath: `/teacher/teach/${r.data.sessionId}`, role: "teacher", screen: "teacher-teach-live", params: { sessionId: r.data.sessionId }, parentDestination: "home" }) }))} disabled={!classId || !objectiveId} primary /></Page>;
+  return <Page title={t("classroom.prepareTitle")}><View style={styles.card}><Heading>{t("classroom.chooseClass")}</Heading>{classes.map((item) => <Button key={item.classId} label={item.name} selected={classId === item.classId} onPress={() => setClassId(item.classId)} />)}<Heading>{t("classroom.chooseObjective")}</Heading>{objectives.map((item) => <Button key={item.objectiveId} label={item.label} selected={objectiveId === item.objectiveId} onPress={() => setObjectiveId(item.objectiveId)} />)}</View>{learners.map((item) => <View key={item.learnerId} style={styles.card}><Text style={styles.body}>{item.displayName}</Text><Text style={styles.body}>{item.inAssignment ? t("classroom.assignmentState") : t("classroom.none")}</Text><Button label={members.includes(item.learnerId) ? `✓ ${item.displayName}` : item.displayName} selected={members.includes(item.learnerId)} onPress={() => setMembers((old) => old.includes(item.learnerId) ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])} /></View>)}<View style={styles.card}><Heading>{t("classroom.groups")}</Heading>{groups.map((group) => <Button key={group.groupId} label={group.displayName} selected={groupId === group.groupId} onPress={() => { setGroupId(group.groupId); setGroupVersion(group.version); setGroupName(group.displayName); setMembers(group.learnerIds); }} />)}<Text style={styles.body}>{t("classroom.groupNameWarning")}</Text><Field label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} /><Button label={t(groupId ? "classroom.renameGroup" : "classroom.createGroup")} onPress={() => void saveGroup()} primary disabled={!classId || !objectiveId || !groupName.trim()} />{groupId ? <Button label={t("classroom.deleteGroup")} onPress={() => void removeGroup()} /> : null}{groupMessage ? <Notice>{groupMessage}</Notice> : null}</View><Button label={t("classroom.startSession")} onPress={() => void lx.createClassSession({ classId, objectiveId, assignmentIds: [] }).then((r) => { const body = !r.ok ? r.body as { sessionId?: unknown } | null : null; const sessionId = r.ok ? r.data.sessionId : r.error === "session_already_live" && typeof body?.sessionId === "string" ? body.sessionId : null; if (sessionId) navigate("teacher-teach-live", { intent: navIntent({ canonicalPath: `/teacher/teach/${sessionId}`, role: "teacher", screen: "teacher-teach-live", params: { sessionId }, parentDestination: "home" }) }); })} disabled={!classId || !objectiveId} primary /></Page>;
 }
 
 export function TeacherTeachLive() {
@@ -620,10 +624,12 @@ export function TeacherTeachLive() {
   const { intent } = useApp();
   const sessionId = intent?.params.sessionId ?? "";
   const [live, setLive] = React.useState<ClassroomLive | null>(null);
+  const [groups, setGroups] = React.useState<ClassroomGroup[]>([]);
   const [message, setMessage] = React.useState("");
   const [helpCount, setHelpCount] = React.useState(0);
   const lastAppliedSeq = React.useRef(-1);
-  React.useEffect(() => { lastAppliedSeq.current = -1; const poll = () => void lx.getClassroomLive(sessionId).then((r) => { if (!r.ok || r.data.sessionId !== sessionId || r.data.seq < lastAppliedSeq.current) return; lastAppliedSeq.current = r.data.seq; setLive((old) => { if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.helpRequest).length - old.learners.filter((x) => x.helpRequest).length)); return r.data; }); }); poll(); const handle = setInterval(poll, 5000); return () => clearInterval(handle); }, [sessionId]);
+  React.useEffect(() => { lastAppliedSeq.current = -1; const poll = () => void lx.getClassroomLive(sessionId).then((r) => { if (!r.ok || r.data.sessionId !== sessionId || r.data.seq < lastAppliedSeq.current) return; lastAppliedSeq.current = r.data.seq; setLive((old) => { if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length - old.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length)); return r.data; }); }); poll(); const handle = setInterval(poll, 10_000); return () => clearInterval(handle); }, [sessionId]);
+  React.useEffect(() => { if (!live?.classroomId) return; void lx.getClassroomGroupsForClass(live.classroomId).then((r) => r.ok && setGroups(r.data.groups.filter((group) => group.status === "active"))); }, [live?.classroomId]);
   const command = async (
     type: Parameters<typeof lx.sendClassroomCommand>[1]["type"],
     targets?: { groupId?: string; learnerIds?: string[] },
@@ -634,7 +640,7 @@ export function TeacherTeachLive() {
       setMessage(t(`classroom.commandDisposition.${result.data.command.disposition}`));
       return;
     }
-    if (result.kind === "conflict" && result.error === "stale_command") {
+    if (result.kind === "conflict" && result.error === "stale_session") {
       setMessage(t("classroom.staleCommand"));
       void lx.getClassroomLive(sessionId).then((fresh) => {
         if (!fresh.ok || fresh.data.sessionId !== sessionId || fresh.data.seq < lastAppliedSeq.current) return;
@@ -645,7 +651,7 @@ export function TeacherTeachLive() {
     }
     setMessage(t("classroom.commandFailed"));
   };
-  return <Page title={t("classroom.liveTitle")}><Text accessibilityLiveRegion="polite" style={styles.body}>{helpCount ? t("classroom.newHelpRequests", { count: helpCount }) : ""}</Text><View style={styles.card}><View style={styles.row}><Button label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} /><Button label={t("classroom.resumeAll")} onPress={() => void command("resume_all")} /><Button label={t("classroom.endSession")} onPress={() => void command("end_session")} /></View>{live?.learners.map((learner) => { const stale = learner.evidenceSignal && Date.now() - Date.parse(learner.evidenceSignal.observedAt) > 120_000; const firstInGroup = learner.groupId && live.learners.find((member) => member.groupId === learner.groupId)?.learnerId === learner.learnerId; return <View key={learner.learnerId} style={styles.card}><Heading>{learner.displayName}</Heading><Text style={styles.body}>{t(`classroom.attendanceValues.${learner.attendance}`)} · {t(`classroom.connectionValues.${learner.connection}`)}</Text>{learner.personalBreak ? <Text style={styles.body}>{t("classroom.personalBreak")}</Text> : null}{learner.accessIssue ? <Text style={styles.body}>{t("classroom.accessIssue")}</Text> : null}{learner.helpRequest ? <Text style={styles.body}>{t("classroom.helpAsked", { minutes: Math.max(0, Math.floor((Date.now() - Date.parse(learner.helpRequest.requestedAt)) / 60000)) })}</Text> : null}<Text style={styles.body}>{!learner.evidenceSignal ? t("classroom.evidenceUnknown") : stale ? t("classroom.evidenceStale") : t(`classroom.signalValues.${learner.evidenceSignal.kind}`)}</Text><Button label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", { learnerIds: [learner.learnerId] })} /><Button label={t("classroom.resumeLearner")} onPress={() => void command("resume_learner", { learnerIds: [learner.learnerId] })} />{firstInGroup ? <><Button label={t("classroom.startGroup")} onPress={() => void command("start_group", { groupId: learner.groupId! })} /><Button label={t("classroom.endGroup")} onPress={() => void command("end_group", { groupId: learner.groupId! })} /></> : null}</View>; })}{message ? <Notice>{message}</Notice> : null}</View></Page>;
+  return <Page title={t("classroom.liveTitle")}><Text accessibilityLiveRegion="polite" style={styles.body}>{helpCount ? t("classroom.newHelpRequests", { count: helpCount }) : ""}</Text><View style={styles.card}><View style={styles.row}><Button label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} /><Button label={t("classroom.resumeAll")} onPress={() => void command("resume_all")} /><Button label={t("classroom.endSession")} onPress={() => void command("end_session")} /></View>{groups.map((group) => <View key={group.groupId}><Text style={styles.body}>{group.displayName}</Text><Button label={t("classroom.startGroup")} onPress={() => void command("start_group", { groupId: group.groupId })} /><Button label={t("classroom.endGroup")} onPress={() => void command("end_group", { groupId: group.groupId })} /></View>)}{live?.learners.map((learner) => <View key={learner.learnerId} style={styles.card}><Heading>{learner.displayName}</Heading><Text style={styles.body}>{t(`classroom.attendanceValues.${learner.joinStatus}`)} · {t(`classroom.effectiveStateValues.${learner.effectiveState}`)}</Text>{learner.signals.map((signal, index) => <Text key={`${signal.kind}-${index}`} style={styles.body}>{t(`classroom.signalValues.${signal.kind}`)} · {t(`classroom.freshnessValues.${signal.freshness}`)}</Text>)}<Button label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", { learnerIds: [learner.learnerId] })} /><Button label={t("classroom.resumeLearner")} onPress={() => void command("resume_learner", { learnerIds: [learner.learnerId] })} /></View>)}{message ? <Notice>{message}</Notice> : null}</View></Page>;
 }
 
 export function TeacherTeachReview() {

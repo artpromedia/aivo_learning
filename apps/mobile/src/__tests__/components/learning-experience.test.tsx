@@ -74,6 +74,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getClassObjectives: jest.fn(),
   getClassPrepare: jest.fn(),
   getClassroomLive: jest.fn(),
+  getClassroomGroupsForClass: jest.fn(),
   getCoLearningCoach: jest.fn(),
   getCoLearningSession: jest.fn(),
   heartbeatCoLearning: jest.fn(),
@@ -165,22 +166,30 @@ const portfolioEntry = {
 };
 
 const liveFixture = {
-  contractVersion: "lx.v1" as const,
+  contract: "classroom-signals/v1",
   sessionId: "session-1",
-  classId: "class-1",
+  classroomId: "class-1",
+  assignmentId: "assignment-1",
+  assignmentVersion: 1,
+  objectiveRef: null,
+  status: "live" as const,
+  classMode: "individual" as const,
+  groupInstructionGroupId: null,
+  latestSeq: 3,
+  version: 1,
+  startedAt: "2026-01-01T00:00:00.000Z",
+  endsBy: "2026-01-01T03:00:00.000Z",
+  endedAt: null,
+  endReason: null,
   seq: 3,
-  state: "active" as const,
   asOf: "2026-01-01T00:00:00.000Z",
   learners: [{
     learnerId: "learner-1",
     displayName: "Ari",
-    attendance: "joined" as const,
-    connection: "online" as const,
-    personalBreak: false,
-    accessIssue: false,
-    helpRequest: null,
-    evidenceSignal: { kind: "progressing" as const, observedAt: new Date(Date.now() - 180_000).toISOString() },
-    groupId: "group-1",
+    joinStatus: "joined" as const,
+    effectiveState: "working" as const,
+    signals: [{ kind: "progressing" as const, observedAt: new Date(Date.now() - 240_000).toISOString(), freshness: "stale" as const }],
+    evidence: { attempted: 1, correct: 1, supported: 0, lastEvidenceAt: new Date(Date.now() - 240_000).toISOString() },
   }],
 };
 
@@ -220,12 +229,13 @@ beforeEach(() => {
   api.getSupportCard.mockResolvedValue(failed("not_found"));
   api.getTeacherClasses.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Room 1" }] }));
   api.getClassObjectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "objective-1", label: "Plants", subject: "science" }] }));
-  api.getClassPrepare.mockResolvedValue(ok({ objective: { objectiveId: "objective-1", label: "Plants", subject: "science" }, learners: [{ learnerId: "learner-1", displayName: "Ari", accessNeeds: [], evidence: "emerging", prerequisiteGap: false }], previews: [], assignments: [] }));
+  api.getClassPrepare.mockResolvedValue(ok({ contract: "classroom-prepare/v1", audience: "teacher_only", classroom: { classroomId: "class-1", name: "Room 1", role: "lead" }, assignment: { assignmentId: "objective-1", version: 1, status: "active", title: "Plants", subject: "science", objectiveSnapshot: null, objectiveRef: "plants" }, learners: [{ learnerId: "learner-1", displayName: "Ari", inAssignment: true, evidence: null, accessNeeds: [], preview: { method: "GET", path: "/api/learning/projects/learner-1" }, supportCard: { service: "family-svc", path: "/api/family/support-card/learner-1" } }], representativePreview: null, evidenceNote: "teacher_only" }));
   api.createClassGroup.mockResolvedValue(ok({ groupId: "group-1", version: 4 }));
   api.updateClassGroup.mockResolvedValue(ok({ version: 5 }));
   api.deleteClassGroup.mockResolvedValue(ok({}));
   api.createClassSession.mockResolvedValue(ok({ sessionId: "session-1", classId: "class-1", objectiveId: "objective-1", state: "active", seq: 1 }));
   api.getClassroomLive.mockResolvedValue(ok(liveFixture));
+  api.getClassroomGroupsForClass.mockResolvedValue(ok({ groups: [{ groupId: "group-1", classroomId: "class-1", objectiveRef: "plants", displayName: "Garden team", status: "active", version: 4, learnerIds: ["learner-1"], createdAt: "2026-01-01T00:00:00.000Z", dissolvedAt: null }] }));
   api.sendClassroomCommand.mockResolvedValue(ok({ command: { disposition: "applied" }, session: {}, replayed: false }));
   api.getOfflineCatalog.mockResolvedValue(ok({ packages: [] }));
   api.getLearnerCoLearningStatus.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", status: "invited", version: 1, mode: "paired_device", adultPresent: false, adultDisplayName: null, invite: null, nextActions: ["keep_going_with_tutor"] }));
@@ -445,9 +455,9 @@ describe("mobile learning-experience screens", () => {
     render(<TeacherTeachLive />);
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(screen.getByText("Ari")).toBeTruthy();
-    expect(screen.getByText("classroom.evidenceStale")).toBeTruthy();
-    await act(async () => { jest.advanceTimersByTime(5000); await Promise.resolve(); await Promise.resolve(); });
-    await act(async () => { jest.advanceTimersByTime(5000); await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.getByText("classroom.signalValues.progressing · classroom.freshnessValues.stale")).toBeTruthy();
+    await act(async () => { jest.advanceTimersByTime(10_000); await Promise.resolve(); await Promise.resolve(); });
+    await act(async () => { jest.advanceTimersByTime(10_000); await Promise.resolve(); await Promise.resolve(); });
     expect(screen.queryByText("Wrong session")).toBeNull();
     expect(screen.queryByText("Stale sequence")).toBeNull();
     jest.useRealTimers();
@@ -457,7 +467,7 @@ describe("mobile learning-experience screens", () => {
     expect(screen.getByText("classroom.commandDisposition.applied")).toBeTruthy();
     fireEvent.press(screen.getByLabelText("classroom.startGroup"));
     await waitFor(() => expect(api.sendClassroomCommand).toHaveBeenLastCalledWith("session-1", { type: "start_group", targets: { groupId: "group-1" }, expectedSeq: 3 }));
-    api.sendClassroomCommand.mockResolvedValue(failed("conflict", "stale_command", { error: "stale_command" }));
+    api.sendClassroomCommand.mockResolvedValue(failed("conflict", "stale_session", { error: "stale_session" }));
     fireEvent.press(screen.getByLabelText("classroom.resumeAll"));
     await waitFor(() => expect(screen.getByText("classroom.staleCommand")).toBeTruthy());
   });
@@ -469,7 +479,7 @@ describe("mobile learning-experience screens", () => {
     fireEvent.press(await screen.findByLabelText("Ari"));
     fireEvent.changeText(screen.getByLabelText("classroom.groupName"), "Garden team");
     fireEvent.press(screen.getByLabelText("classroom.createGroup"));
-    await waitFor(() => expect(api.createClassGroup).toHaveBeenCalledWith("class-1", { objectiveId: "objective-1", name: "Garden team", learnerIds: ["learner-1"] }));
+    await waitFor(() => expect(api.createClassGroup).toHaveBeenCalledWith("class-1", { objectiveId: "plants", name: "Garden team", learnerIds: ["learner-1"] }));
     fireEvent.press(screen.getByLabelText("classroom.renameGroup"));
     await waitFor(() => expect(api.updateClassGroup).toHaveBeenCalledWith("class-1", "group-1", { name: "Garden team", learnerIds: ["learner-1"], baseVersion: 4 }));
     fireEvent.press(screen.getByLabelText("classroom.deleteGroup"));
