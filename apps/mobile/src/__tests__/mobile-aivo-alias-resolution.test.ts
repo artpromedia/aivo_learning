@@ -43,9 +43,13 @@ function aliasEntries(): Array<[string, string]> {
   return [...source.matchAll(pattern)].map(([, key, value]) => [key, value]);
 }
 
-/** The specifiers this app's OWN sources import (App.tsx, src/, modules/). */
+/** Include the shared lesson selector and its transitive pedagogy imports. */
 function importedSpecifiers(): string[] {
-  const roots = ["App.tsx", "src", "modules"].map((p) => path.join(projectRoot, p));
+  const roots = [
+    "App.tsx", "src", "modules",
+    "../../packages/lesson-shell/src",
+    "../../packages/pedagogy/src",
+  ].map((p) => path.join(projectRoot, p));
   const files: string[] = [];
   const walk = (target: string) => {
     const stat = fs.statSync(target, { throwIfNoEntry: false });
@@ -113,6 +117,15 @@ test("@aivo/role-tasks is aliased, not tsconfig-only", () => {
   const entry = aliasFor("@aivo/role-tasks", aliasEntries());
   assert.ok(entry, "@aivo/role-tasks has no babel alias");
   assert.ok(resolvesOnDisk(entry[1]), `alias target missing on disk: ${entry[1]}`);
+});
+
+test("@aivo/pedagogy resolves to shared source in Babel and TypeScript", () => {
+  const entry = aliasFor("@aivo/pedagogy", aliasEntries());
+  assert.ok(entry, "the shared lesson selector requires a pedagogy source alias");
+  assert.equal(entry[1], "../../packages/pedagogy/src/index");
+  assert.ok(resolvesOnDisk(entry[1]), `alias target missing on disk: ${entry[1]}`);
+  const tsconfig = JSON.parse(fs.readFileSync(path.join(projectRoot, "tsconfig.json"), "utf8"));
+  assert.deepEqual(tsconfig.compilerOptions.paths["@aivo/pedagogy"], [entry[1]]);
 });
 
 test("every @aivo/* alias target exists on disk", () => {
