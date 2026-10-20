@@ -2354,7 +2354,7 @@ export function useLessonSession(options: {
                 },
           });
         }
-        if (uninterpretableNumber || verdict.advance === false) {
+        if (uninterpretableNumber) {
           pendingAdvanceRef.current = null;
           setPhase("idle");
           setAwaitingNext(false);
@@ -2365,6 +2365,13 @@ export function useLessonSession(options: {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
           return verdict; // retry same step, no advance
+        }
+        if (verdict.advance === false) {
+          pendingAdvanceRef.current = null;
+          setPhase("idle");
+          setAwaitingNext(false);
+          setFinishArmed(false);
+          return verdict;
         }
         setPhase(unscoredSpeech ? "accepted" : verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
         pendingAdvanceRef.current = { nextIndex: verdict.nextStepIndex, completed: verdict.completed };
