@@ -72,6 +72,8 @@ export function PortfolioExperience({ learnerId, enabled }: { learnerId: string;
         {entries.map((entry) => {
           const audience = selected[entry.entryId] || "";
           const sharePreview = previews[entry.entryId];
+          const previewIsCurrent = sharePreview?.audience === audience
+            && sharePreview.revision.revisionId === entry.revisionId;
           return (
             <li key={entry.entryId}>
               <Card>
@@ -82,7 +84,10 @@ export function PortfolioExperience({ learnerId, enabled }: { learnerId: string;
                 {preview === entry.entryId ? (
                   <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
                     <label className="block text-sm font-bold">{t("portfolio.chooseWhoCanSee")}
-                      <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={selected[entry.entryId] ?? ""} onChange={(event) => setSelected({ ...selected, [entry.entryId]: event.target.value as PortfolioShareAudience | "" })}>
+                      <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={selected[entry.entryId] ?? ""} onChange={(event) => {
+                        setSelected({ ...selected, [entry.entryId]: event.target.value as PortfolioShareAudience | "" });
+                        setPreviews((current) => ({ ...current, [entry.entryId]: undefined }));
+                      }}>
                         <option value="">{t("portfolio.chooseSomeone")}</option>
                         {PORTFOLIO_SHARE_AUDIENCES.map((item) => <option key={item} value={item}>{t(`supportRequests.audiences.${item}`)}</option>)}
                       </select>
@@ -94,21 +99,24 @@ export function PortfolioExperience({ learnerId, enabled }: { learnerId: string;
                       else setPreviews({ ...previews, [entry.entryId]: undefined });
                       setPreviewLoading({ ...previewLoading, [entry.entryId]: false });
                     }}>{previewLoading[entry.entryId] ? t("portfolio.loadingRevision") : t("portfolio.previewAs", { audience: t(`supportRequests.audiences.${audience}`) })}</Button> : null}
-                    {sharePreview ? (
+                    {sharePreview && previewIsCurrent ? (
                       <>
                         <p className="mt-3 rounded-lg bg-card p-3 text-sm">{t("portfolio.preview", { audience: sharePreview.members.map((member) => member.displayName).join(", ") || t(`supportRequests.audiences.${sharePreview.audience}`), title: entry.title })}</p>
                         <p className="mt-1 text-xs text-muted">{t("portfolio.pinnedVersion")}</p>
                         <PortfolioRevisionContent state={{ status: "ready", revision: sharePreview.revision }} />
                         <p className="mt-2 text-xs text-muted">{sharePreview.copyNotice}</p>
-                        <Button className="mt-3 min-h-11" size="sm" disabled={!sharePreview.audienceAvailable || !sharePreview.mediaReady} onClick={async () => {
+                      </>
+                    ) : null}
+                    {audience ? (
+                      <Button className="mt-3 min-h-11" size="sm" disabled={!previewIsCurrent || !sharePreview?.audienceAvailable || !sharePreview?.mediaReady} onClick={async () => {
+                          if (!previewIsCurrent) return;
                           const result = await sharePortfolioEntry(entry.entryId, audience as PortfolioShareAudience);
                           if (result.status === "success" && result.data) {
                             const share = result.data;
                             setEntries(entries.map((item) => item.entryId === entry.entryId ? { ...item, visibility: "shared", shares: [...item.shares, share] } : item));
                             setPreview(null);
                           }
-                        }}>{t("portfolio.shareThisVersion")}</Button>
-                      </>
+                      }}>{t("portfolio.shareThisVersion")}</Button>
                     ) : null}
                   </div>
                 ) : null}

@@ -439,8 +439,8 @@ export function TeacherTeachReview({ sessionId, enabled = true }: { sessionId: s
     <h1 className="text-2xl font-black">{t("reviewTitle")}</h1>
     <p>{review.assignment.title} · {t("attendance")}: {Object.entries(review.attendance).map(([status, count]) => `${t(`attendanceValues.${status}`)} ${count}`).join(" · ")}</p>
     <section><h2 className="font-bold">{t("nextTeaching")}</h2><ul className="space-y-3">{review.nextTeaching.map((item, index) => <li key={`${item.kind}:${index}`} className="rounded-xl border border-default p-3">
-      <p>{t("nextTeaching")}</p>
-      {item.approveVia && <button type="button" disabled={approved.includes(`${item.kind}:${index}`)} onClick={() => void approve(index)} className="mt-2 min-h-11 rounded-xl border px-3 font-bold">{approved.includes(`${item.kind}:${index}`) ? t("applied", { count: 1 }) : t("review")}</button>}
+      <p>{item.reason}</p>
+      {item.approveVia && <button type="button" disabled={approved.includes(`${item.kind}:${index}`)} onClick={() => void approve(index)} className="mt-2 min-h-11 rounded-xl border px-3 font-bold">{approved.includes(`${item.kind}:${index}`) ? t("applied", { count: 1 }) : t("approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind })}</button>}
     </li>)}</ul></section>
     <section><h2 className="font-bold">{t("misconceptions")}</h2><ul>{review.misconceptions.map((item) => <li key={item.misconceptionId}>{item.label} ({item.evidenceCount})</li>)}</ul></section>
     <section><h2 className="font-bold">{t("checkIns")}</h2><ul>{review.needsCheckIn.map((item) => <li key={item.learnerId}>{item.displayName}</li>)}</ul></section>

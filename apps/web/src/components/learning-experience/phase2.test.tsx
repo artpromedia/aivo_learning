@@ -43,11 +43,16 @@ const mocks = vi.hoisted(() => ({
   acknowledge: vi.fn(),
   joinClass: vi.fn(),
   approveRecommendation: vi.fn(),
+  parentLearners: { status: "success", learners: [{ id: "kid-1", firstName: "Ari", lastName: "Rivera" }] },
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push }),
   useSearchParams: () => new URLSearchParams(),
+}));
+
+vi.mock("@/components/parent/ParentLearnerContext", () => ({
+  useParentLearners: () => mocks.parentLearners,
 }));
 
 vi.mock("@/lib/api/learning-experience/co-learning", () => ({
@@ -91,7 +96,7 @@ vi.mock("@/lib/api/learning-experience/offline", () => ({ getOfflineCatalog: moc
 
 import { CoLearningLearnerPanel } from "./CoLearningLearnerPanel";
 import { ParentCoLearningJoin, ParentCoLearningSession } from "./ParentCoLearning";
-import { ClassroomLearnerBanner, ClassroomLiveCard, TeacherTeachLive, TeacherTeachPrepare } from "./ClassroomExperience";
+import { ClassroomLearnerBanner, ClassroomLiveCard, TeacherTeachLive, TeacherTeachPrepare, TeacherTeachReview } from "./ClassroomExperience";
 import { DownloadsExperience } from "./DownloadsExperience";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -162,6 +167,8 @@ const live = (overrides: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
+  mocks.parentLearners.status = "success";
+  mocks.parentLearners.learners = [{ id: "kid-1", firstName: "Ari", lastName: "Rivera" }];
   mocks.createInvitation.mockResolvedValue(success(learnerView({
     invite: { code: "AB12CD34", expiresAt: new Date(Date.now() + 60_000).toISOString() },
   })));
@@ -295,7 +302,7 @@ describe("E1 co-learning contract flows", () => {
   it.each([
     ["invite_expired", "This code has expired."],
     ["invite_attempts_exhausted", "This code has expired."],
-    ["adult_relationship_required", "Sign in with an account linked to this learner."],
+    ["adult_relationship_required", "This learner is not linked to the current parent account."],
     ["adult_not_invited", "This invitation is for a different learner."],
   ])("maps %s to localized recovery copy", async (code, copy) => {
     mocks.join.mockResolvedValue({ status: "error", error: { code, message: "ignored backend message" } });
@@ -316,13 +323,22 @@ describe("E1 co-learning contract flows", () => {
     })));
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
-    expect(host.textContent).toContain("Confirm you have the right learner");
+    expect(host.textContent).toContain("Confirm you’re here to help Ari Rivera");
     expect(mocks.getCoach).not.toHaveBeenCalled();
     click("Yes, help this learner");
     await flush();
     expect(host.textContent).toContain("Answers are hidden while your child works on their own.");
     expect(host.textContent).not.toContain("PRIVATE_COACH_CUE");
     expect(mocks.getCoach).toHaveBeenCalled();
+  });
+
+  it("offers only the wrong-child exit when the joined learner is not linked to the parent", async () => {
+    mocks.parentLearners.learners = [];
+    render(<ParentCoLearningSession coLearningId="co-1" />);
+    await flush();
+    expect(host.textContent).toContain("This learner is not linked to the current parent account.");
+    expect([...host.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["That’s not my child"]);
+    expect(mocks.getCoach).not.toHaveBeenCalled();
   });
 
   it("polls session state every five seconds and sends the adult heartbeat every thirty seconds", async () => {
@@ -339,6 +355,7 @@ describe("E1 co-learning contract flows", () => {
   });
 
   it("ends the session before returning when the learner is not the intended child", async () => {
+    mocks.parentLearners.learners = [];
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
     click("That’s not my child");
@@ -397,6 +414,23 @@ describe("E1 co-learning contract flows", () => {
 });
 
 describe("E3 classroom contract flows", () => {
+  it("shows the server recommendation reason and names the assignment created by approval", async () => {
+    mocks.review.mockResolvedValue(success({
+      contract: "classroom-review/v1", sessionId: "teach-1", status: "ended", asOf: new Date().toISOString(),
+      assignment: { id: "a-1", version: 1, title: "Fractions", objectiveRef: "objective-1" },
+      attendance: { joined: 1 }, understanding: [], misconceptions: [], misconceptionsReason: null, needsCheckIn: [],
+      workToReview: [],
+      nextTeaching: [{
+        kind: "small_group_reteach", reason: "consecutive_incorrect_checks", learnerIds: ["kid-1"],
+        approveVia: { method: "POST", path: "/approve", body: { title: "Fractions follow-up" } },
+      }],
+    }));
+    render(<TeacherTeachReview sessionId="teach-1" enabled />);
+    await flush();
+    expect(host.textContent).toContain("consecutive_incorrect_checks");
+    expect(host.textContent).toContain("Create assignment: Fractions follow-up");
+  });
+
   it("clears prepare data when changing class and uses existing assignments", async () => {
     render(<TeacherTeachPrepare />);
     await flush();

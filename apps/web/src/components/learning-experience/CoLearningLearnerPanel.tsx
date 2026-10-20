@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { CoLearningLearnerView } from "@aivo/aivo-intelligence-contracts";
+import { CO_LEARNING_INVITE_POLICY, type CoLearningLearnerView } from "@aivo/aivo-intelligence-contracts";
 import type { Result } from "@/lib/contracts/types";
 import {
   acceptCoLearningOffer,
@@ -166,8 +166,8 @@ export function CoLearningLearnerPanel({
         {!request && <button type="button" disabled={busy} onClick={() => void createInvite()} className="min-h-11 rounded-xl border border-default px-4 py-2 font-bold disabled:opacity-50">{t("createInvitation")}</button>}
         {request?.invite && <>
           <div>
-            <p className="text-sm font-semibold">{common("learnerCodeLabel")}</p>
-            <p className="my-1 text-4xl font-black tracking-[0.3em]" aria-label={common("learnerCodeLabel")}>{request.invite.code}</p>
+            <p className="text-sm font-semibold">{common("learnerCodeLabel", { codeLength: CO_LEARNING_INVITE_POLICY.codeLength })}</p>
+            <p className="my-1 text-4xl font-black tracking-[0.3em]" aria-label={common("learnerCodeLabel", { codeLength: CO_LEARNING_INVITE_POLICY.codeLength })}>{request.invite.code}</p>
             <p className="text-sm">{t("expiresIn", { seconds: secondsLeft })}</p>
           </div>
           <button type="button" disabled={busy} onClick={() => void rotateCode()} className="min-h-11 rounded-xl border border-default px-4 py-2 font-bold disabled:opacity-50">{common("learnerShowAgain")}</button>

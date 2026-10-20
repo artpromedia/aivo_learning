@@ -566,9 +566,33 @@ describe("reflection and portfolio sharing", () => {
     click("Preview as Guardians");
     await settle();
     expect(container!.textContent).toContain("Pinned version text.");
+    setValueAndDispatch(selector!, "teachers");
+    const shareButton = [...container!.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Share this version")!;
+    expect(shareButton.disabled).toBe(true);
+    lxMocks.previewPortfolioShare.mockResolvedValue({
+      status: "success",
+      data: {
+        audience: "teachers",
+        audienceAvailable: true,
+        unavailableReason: null,
+        members: [{ userId: "teacher-1", displayName: "My teacher", relationship: "teacher" }],
+        revision: {
+          revisionId: "revision-1",
+          parentRevisionId: null,
+          createdAt: "2025-01-01T00:00:00.000Z",
+          content: { kind: "text", text: "Pinned version text." },
+          contributions: [],
+        },
+        mediaReady: true,
+        copyNotice: "Copies already downloaded can’t be pulled back.",
+      },
+    });
+    click("Preview as Teachers");
+    await settle();
+    expect(shareButton.disabled).toBe(false);
     click("Share this version");
     await settle();
-    expect(lxMocks.sharePortfolioEntry).toHaveBeenCalled();
+    expect(lxMocks.sharePortfolioEntry).toHaveBeenCalledWith("entry-1", "teachers");
     click("Revoke");
     await settle();
     expect(container!.textContent).toContain("Revoked");
@@ -690,12 +714,12 @@ describe("reflection and portfolio sharing", () => {
       data: {
         subjectKind: "support_card",
         subjectId: "card-revision-5",
-        audienceKind: "teachers",
+        audienceKind: "guardians",
         preview: { strengths: revisedCard.strengths },
-        audience: [{ userId: "teacher-1", displayName: "My teacher", relationship: "teacher" }],
+        audience: [{ userId: "adult-1", displayName: "My grown-up", relationship: "guardian" }],
         audienceAvailable: true,
         policyNotice: { required: false, basis: "not_required", guardiansAlsoNotified: false, notice: null },
-        previewDigest: "a".repeat(64),
+        previewDigest: "b".repeat(64),
       },
     });
     lxMocks.createLearnerVoiceShare.mockResolvedValue({
@@ -709,7 +733,8 @@ describe("reflection and portfolio sharing", () => {
     expect(container!.textContent).not.toContain("Share my card");
     setValueAndDispatch(container!.querySelector<HTMLInputElement>("#support-strengths")!, "More time");
     click("Add");
-    setValueAndDispatch(container!.querySelector<HTMLSelectElement>("select")!, "teachers");
+    const audienceSelect = container!.querySelector<HTMLSelectElement>("select")!;
+    setValueAndDispatch(audienceSelect, "guardians");
     click("Preview before sharing");
     await settle();
     expect(lxMocks.createSupportCardRevision).toHaveBeenCalledWith(expect.objectContaining({
@@ -722,8 +747,32 @@ describe("reflection and portfolio sharing", () => {
     expect(lxMocks.previewLearnerVoiceShare).toHaveBeenCalledWith({
       subjectKind: "support_card",
       subjectId: "card-revision-5",
+      audience: "guardians",
+    });
+    setValueAndDispatch(audienceSelect, "teachers");
+    const shareButton = [...container!.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Share my card")!;
+    expect(shareButton.disabled).toBe(true);
+    lxMocks.previewLearnerVoiceShare.mockResolvedValue({
+      status: "success",
+      data: {
+        subjectKind: "support_card",
+        subjectId: "card-revision-5",
+        audienceKind: "teachers",
+        preview: { strengths: revisedCard.strengths },
+        audience: [{ userId: "teacher-1", displayName: "My teacher", relationship: "teacher" }],
+        audienceAvailable: true,
+        policyNotice: { required: false, basis: "not_required", guardiansAlsoNotified: false, notice: null },
+        previewDigest: "a".repeat(64),
+      },
+    });
+    click("Preview before sharing");
+    await settle();
+    expect(lxMocks.previewLearnerVoiceShare).toHaveBeenLastCalledWith({
+      subjectKind: "support_card",
+      subjectId: "card-revision-5",
       audience: "teachers",
     });
+    expect(shareButton.disabled).toBe(false);
     click("Share my card");
     await settle();
 

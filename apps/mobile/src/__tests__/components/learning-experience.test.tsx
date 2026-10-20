@@ -335,7 +335,20 @@ describe("mobile learning-experience screens", () => {
 
   it("previews the pinned portfolio revision before sharing and preserves revoke/download notes", async () => {
     api.getPortfolio.mockResolvedValue(ok({ entries: [portfolioEntry] }));
-    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" }] }));
+    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [
+      { relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" },
+      { relationshipId: "teacher-1", kind: "teacher", label: "Teacher" },
+    ] }));
+    let resolveTeacherPreview!: () => void;
+    api.previewPortfolioShare.mockImplementation((_entryId, kind) => {
+      const preview = ok({
+        revision: { revisionId: "pinned-revision", content: { kind: "text" as const, text: "Pinned garden plan" } },
+        copyNotice: "portfolio.downloadedCopiesNotice",
+        members: [{ displayName: kind === "teacher" ? "Teacher" : "Caregiver" }],
+      });
+      if (kind === "teacher") return new Promise((resolve) => { resolveTeacherPreview = () => resolve(preview); });
+      return Promise.resolve(preview);
+    });
     api.sharePortfolioEntry.mockResolvedValue(ok({ shareId: "share-2", revisionId: "pinned-revision", audience: [{ kind: "guardian", label: "Caregiver" }], state: "active", createdAt: "2026-01-02T00:00:00.000Z", downloadedCopies: 0 }));
     render(<LearnerPortfolio />);
     fireEvent.press(await screen.findByLabelText("portfolio.previewAsAudience"));
@@ -347,9 +360,13 @@ describe("mobile learning-experience screens", () => {
     fireEvent.press(await screen.findByLabelText("Caregiver"));
     await waitFor(() => expect(api.previewPortfolioShare).toHaveBeenCalledWith("entry-1", "guardian"));
     await waitFor(() => expect(screen.getByLabelText("portfolio.shareThisVersion").props.accessibilityState?.disabled).toBe(false));
+    fireEvent.press(screen.getByLabelText("Teacher"));
+    expect(screen.getByLabelText("portfolio.shareThisVersion").props.accessibilityState?.disabled).toBe(true);
+    await act(async () => { resolveTeacherPreview(); });
+    await waitFor(() => expect(screen.getByLabelText("portfolio.shareThisVersion").props.accessibilityState?.disabled).toBe(false));
     fireEvent.press(screen.getByLabelText("portfolio.shareThisVersion"));
     await waitFor(() => expect(api.sharePortfolioEntry).toHaveBeenCalledWith("entry-1", {
-      audience: [{ kind: "guardian", relationshipId: "guardian-1" }],
+      audience: [{ kind: "teacher", relationshipId: "teacher-1" }],
       revisionId: "pinned-revision",
     }));
     expect(api.previewPortfolioShare.mock.invocationCallOrder[0]).toBeLessThan(api.sharePortfolioEntry.mock.invocationCallOrder[0]);
@@ -387,17 +404,26 @@ describe("mobile learning-experience screens", () => {
       requests: [],
       shares: [],
     }));
-    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" }] }));
+    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [
+      { relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" },
+      { relationshipId: "teacher-1", kind: "teacher", label: "Teacher" },
+    ] }));
     api.shareSupportCard.mockResolvedValue(failed("conflict", "policy_conflict", { error: "policy_conflict" }));
     render(<LearnerVoice />);
     await screen.findByLabelText("voice.cardFields.strengths");
-    expect(screen.queryByLabelText("voice.shareCard")).toBeNull();
+    expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(true);
     const strengths = screen.getByLabelText("voice.cardFields.strengths");
     fireEvent.changeText(strengths, "Pictures and drawing");
     fireEvent.press(screen.getByLabelText("Caregiver"));
     fireEvent.press(screen.getByLabelText("voice.previewBeforeSharing"));
+    await waitFor(() => expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(false));
+    fireEvent.press(screen.getByLabelText("Teacher"));
+    await waitFor(() => expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(true));
+    fireEvent.press(screen.getByLabelText("voice.previewBeforeSharing"));
+    await waitFor(() => expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(false));
     fireEvent.press(screen.getByLabelText("voice.shareCard"));
     await waitFor(() => expect(api.shareSupportCard).toHaveBeenCalled());
+    expect(api.shareSupportCard).toHaveBeenCalledWith(expect.objectContaining({ relationshipIds: ["teacher-1"] }));
     await waitFor(() => expect(screen.getByLabelText("voice.cardFields.strengths").props.value).toBe("Pictures and drawing"));
   });
 

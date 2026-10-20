@@ -92,6 +92,11 @@ export function VoiceExperience({
   const [fields, setFields] = useState<Record<CardField, string[]> | null>(null);
   const [selectedAudience, setSelectedAudience] = useState<VoiceShareAudience | "">("");
   const [preview, setPreview] = useState<LearnerVoicePreview | null>(null);
+  const previewMatchesSelection = Boolean(
+    card && preview && selectedAudience
+      && preview.audienceKind === selectedAudience
+      && preview.subjectId === card.revisionId,
+  );
   const [cardDirty, setCardDirty] = useState(false);
   const [policyMessage, setPolicyMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -222,6 +227,7 @@ export function VoiceExperience({
     setCardDirty(false);
     setPendingCardKey(null);
     setPendingShareKey(null);
+    setPreview(null);
     const conflict = result.data.conflicts.find((item) => item.learnerMessage);
     if (conflict) setPolicyMessage(conflict.learnerMessage);
     return nextCard;
@@ -246,7 +252,7 @@ export function VoiceExperience({
   };
 
   const shareCard = async () => {
-    if (!preview) return;
+    if (!previewMatchesSelection || !preview) return;
     const requestId = pendingShareKey ?? newIdempotencyKey();
     setPendingShareKey(requestId);
     const result = await createLearnerVoiceShare({
@@ -416,7 +422,7 @@ export function VoiceExperience({
           </select>
         </label>
         <Button className="mt-3 min-h-11" variant="secondary" disabled={!selectedAudience} onClick={() => void previewCard()}>{t("voice.previewBeforeSharing")}</Button>
-        {preview ? (
+        {previewMatchesSelection && preview ? (
           <section className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4" aria-label={t("voice.cardPreview")}>
             <h3 className="font-bold text-ink">{t("voice.previewAudience", { audience: preview.audience.map((item) => item.displayName).join(", ") || t("voice.chosenPerson") })}</h3>
             <p className="mt-1 text-xs text-muted">{t("portfolio.pinnedVersion")}</p>
@@ -435,9 +441,9 @@ export function VoiceExperience({
               </ul>;
             })()}
             {preview.policyNotice.notice ? <p className="mt-3 text-sm">{preview.policyNotice.notice}</p> : null}
-            <Button className="mt-3 min-h-11" disabled={!preview.audienceAvailable} onClick={() => void shareCard()}>{t("voice.shareCard")}</Button>
           </section>
         ) : null}
+        {selectedAudience ? <Button className="mt-3 min-h-11" disabled={!previewMatchesSelection || !preview?.audienceAvailable} onClick={() => void shareCard()}>{t("voice.shareCard")}</Button> : null}
         {policyMessage ? <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{policyMessage}</p> : null}
         {card.shares?.length ? (
           <section className="mt-5">

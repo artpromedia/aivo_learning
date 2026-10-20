@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CO_LEARNING_INVITE_POLICY } from "@aivo/aivo-intelligence-contracts";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
+import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import type { CoLearningObservation, CoLearningStatus } from "@aivo/aivo-intelligence-contracts";
 import type { Result } from "@/lib/contracts/types";
 import {
@@ -110,7 +112,7 @@ export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) 
   const [unavailable, setUnavailable] = React.useState(false);
 
   const submit = React.useCallback(async () => {
-    if (code.length !== 8 || busy) return;
+    if (code.length !== CO_LEARNING_INVITE_POLICY.codeLength || busy) return;
     setBusy(true);
     setError("");
     const result = await joinCoLearning(code.toUpperCase());
@@ -133,18 +135,18 @@ export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) 
     <main className="mx-auto max-w-xl space-y-5 p-4 sm:p-6">
       <h1 className="text-2xl font-black">{t("joinTitle")}</h1>
       <form onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 rounded-2xl border border-default bg-card p-5">
-        <label className="block font-bold" htmlFor="co-learning-code">{t("codeLabel")}</label>
+        <label className="block font-bold" htmlFor="co-learning-code">{t("codeLabel", { codeLength: CO_LEARNING_INVITE_POLICY.codeLength })}</label>
         <input
           id="co-learning-code"
           value={code}
-          onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
+          onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CO_LEARNING_INVITE_POLICY.codeLength))}
           autoCapitalize="characters"
           autoComplete="off"
-          maxLength={8}
+          maxLength={CO_LEARNING_INVITE_POLICY.codeLength}
           className="min-h-12 w-full rounded-xl border border-default px-3 text-2xl font-black tracking-[0.3em]"
         />
         {error && <RecoveryMessage code={error} message={t(error)} />}
-        <button type="submit" disabled={busy || code.length !== 8} className="min-h-11 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
+        <button type="submit" disabled={busy || code.length !== CO_LEARNING_INVITE_POLICY.codeLength} className="min-h-11 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
           {t("join")}
         </button>
       </form>
@@ -155,6 +157,7 @@ export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) 
 export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLearningId: string; enabled?: boolean }) {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
+  const { status: learnersStatus, learners } = useParentLearners();
   const [session, setSession] = React.useState<AdultCoLearningStatus | null>(null);
   const [confirmed, setConfirmed] = React.useState(false);
   const [coach, setCoach] = React.useState<CoachView | null>(null);
@@ -168,6 +171,13 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
   const [actionBusy, setActionBusy] = React.useState(false);
   const pendingAction = React.useRef<{ intent: string; id: string } | null>(null);
   const pendingObservation = React.useRef<{ intent: string; id: string } | null>(null);
+  const linkedLearner = session && learnersStatus === "success"
+    ? learners.find((learner) => learner.id === session.learnerId)
+    : undefined;
+  const learnerIsNotLinked = learnersStatus === "success" && !linkedLearner;
+  const learnerName = linkedLearner
+    ? [linkedLearner.firstName, linkedLearner.lastName].filter(Boolean).join(" ")
+    : "";
 
   const handleFailure = React.useCallback((result: Result<unknown>, copy: Record<string, string>) => {
     const code = errorCode(result);
@@ -363,11 +373,16 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
     return (
       <main className="mx-auto max-w-xl space-y-4 p-5">
         <h1 className="text-2xl font-black">{t("joinTitle")}</h1>
-        <p>{t("confirmDescription")}</p>
+        {linkedLearner
+          ? <p>{t("confirmDescription", { learnerName })}</p>
+          : learnerIsNotLinked
+            ? <p role="alert">{t("errors.notLinked")}</p>
+            : <p role="status">{t(learnersStatus === "error" ? "sessionUnavailable" : "loading")}</p>}
         {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button>
-          <button type="button" onClick={() => void wrongLearner()} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button>
+          {linkedLearner ? <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button> : null}
+          {learnerIsNotLinked ? <button type="button" onClick={() => void wrongLearner()} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button> : null}
+          {learnersStatus === "error" ? <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link> : null}
         </div>
       </main>
     );
