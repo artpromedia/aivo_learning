@@ -20,6 +20,7 @@ import {
   bars,
   donutArcs,
   linePath,
+  niceCeil,
   observedSegments,
   trendMarkerIndices,
   type Pt,
@@ -154,7 +155,7 @@ export function AdminTrendChart({
   const allValues = series.flatMap((s) =>
     s.values.filter((v): v is number => typeof v === "number" && Number.isFinite(v)),
   );
-  const max = Math.max(1, ...allValues);
+  const max = niceCeil(Math.max(1, ...allValues));
   const n = Math.max(1, labels.length - 1);
   const pointAt = (index: number, value: number): Pt => ({
     x: padX + (index / n) * innerW,

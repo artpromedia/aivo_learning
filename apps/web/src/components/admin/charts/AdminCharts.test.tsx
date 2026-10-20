@@ -65,11 +65,10 @@ describe("admin chart rendering", () => {
         series={[{ label: "Learners", values: [0, 1_234_567] }]}
         tableLabel="View as table"
         tableEmptyLabel="—"
-        formatNumber={formatDe}
       />,
     );
-    expect(html).toContain(">1.2M<");
-    expect(html).toContain(">1.234.567<");
+    expect(html).toContain(">2M<");
+    expect(html).toContain(">1,234,567<");
   });
 
   it("wraps long labels and many categories while keeping localized exact values", () => {
