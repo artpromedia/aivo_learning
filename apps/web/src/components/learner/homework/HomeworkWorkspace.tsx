@@ -22,8 +22,9 @@
  *
  * D10 adds the board's response bar and support floor. Both render only
  * what this surface can really do: dictation appears where the browser
- * really has speech recognition, read-aloud where it really has speech, and
- * "get help now" is the one control that is never gated in any state. The
+ * really has recognition and the backend capture policy allows it, read-aloud
+ * where it really has speech, and "get help now" is the one control that is
+ * never gated in any state. The
  * two floor ids this surface has no capability behind (show_differently and
  * the AAC board) are absent rather than present-and-dead; the lesson shell
  * tray, which does own them, still offers every id.
@@ -87,6 +88,7 @@ export interface HomeworkWorkspaceProps {
   learnerId: string;
   assignmentId: string;
   session: HomeworkSessionStart;
+  captureEnabled: boolean;
   /** The session's REAL adapted problems (non-empty text only). */
   problems: HomeworkProblem[];
   profile: LearnerSupportProfile;
@@ -98,6 +100,7 @@ export function HomeworkWorkspace({
   learnerId,
   assignmentId,
   session,
+  captureEnabled,
   problems,
   profile,
   tutor,
@@ -293,15 +296,21 @@ export function HomeworkWorkspace({
   const readAloud = speechSupported ? () => speak(text) : null;
 
   // Board 4a response bar: dictation into the SAME typed draft. It renders
-  // only where the browser really has speech recognition AND a per-turn
-  // capture policy allows it (N2 fails closed), so there is never a
-  // microphone button that cannot or may not listen.
+  // only where recognition exists and this problem's capture policy allows
+  // it under the organization flag and speech-capture consent.
   const dictate = useSpeechRecognition((transcript) => {
     setTyped((v) => {
       const current = (v[index] ?? "").trim();
       return { ...v, [index]: current ? `${current} ${transcript}` : transcript };
     });
     setNeedAnswerNudge(false);
+  }, {
+    captureEnabled,
+    captureContext: {
+      kind: "homework",
+      homeworkSessionId: session.sessionId,
+      problemIndex: index,
+    },
   });
 
   /* ----------------------------- §5.17 summary ---------------------------- */

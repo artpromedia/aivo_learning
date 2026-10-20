@@ -48,9 +48,11 @@ function tutorFromSku(tutorSku: string | undefined): TutorShellDefinition | null
 export function HomeworkSessionClient({
   learnerId,
   assignmentId,
+  speechCaptureEnabled,
 }: {
   learnerId: string;
   assignmentId: string;
+  speechCaptureEnabled: boolean;
 }) {
   const t = useTranslations("homeworkHelper");
   const tc = useTranslations("common");
@@ -128,6 +130,7 @@ export function HomeworkSessionClient({
           problems={problems}
           profile={profile}
           tutor={tutor}
+          captureEnabled={speechCaptureEnabled}
         />
       )}
     </div>

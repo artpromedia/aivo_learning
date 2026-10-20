@@ -31,9 +31,10 @@ interface FakeRecognition {
 }
 
 let instances: FakeRecognition[] = [];
+let abortedInstances: FakeRecognition[] = [];
 let startThrows = false;
 let policyAllowed = true;
-let policyLanguage = "es-MX";
+let policyLanguage: string | null = "es-MX";
 
 function installFakeRecognition() {
   class Fake implements FakeRecognition {
@@ -49,7 +50,9 @@ function installFakeRecognition() {
       this.onstart?.();
     }
     stop() {}
-    abort() {}
+    abort() {
+      abortedInstances.push(this);
+    }
     constructor() {
       instances.push(this);
     }
@@ -74,6 +77,24 @@ function Probe({ lang, turnId = "turn-1" }: { lang?: string; turnId?: string }) 
   return null;
 }
 
+function HomeworkProbe({
+  problemIndex,
+  captureEnabled = true,
+}: {
+  problemIndex: number;
+  captureEnabled?: boolean;
+}) {
+  hook = useSpeechRecognition((text) => transcripts.push(text), {
+    captureEnabled,
+    captureContext: {
+      kind: "homework",
+      homeworkSessionId: "homework-session-1",
+      problemIndex,
+    },
+  });
+  return null;
+}
+
 async function renderProbe(lang?: string, turnId = "turn-1") {
   await act(async () => {
     root.render(<Probe lang={lang} turnId={turnId} />);
@@ -83,12 +104,29 @@ async function renderProbe(lang?: string, turnId = "turn-1") {
   });
 }
 
+async function renderHomeworkProbe(problemIndex: number, captureEnabled = true) {
+  await act(async () => {
+    root.render(
+      <HomeworkProbe
+        problemIndex={problemIndex}
+        captureEnabled={captureEnabled}
+      />,
+    );
+  });
+  if (captureEnabled) {
+    await act(async () => {
+      await vi.waitFor(() => expect(hook.policy?.responseLanguage).toBe(policyLanguage));
+    });
+  }
+}
+
 async function mount(lang?: string, turnId?: string) {
   await renderProbe(lang, turnId);
 }
 
 beforeEach(() => {
   instances = [];
+  abortedInstances = [];
   transcripts = [];
   startThrows = false;
   policyAllowed = true;
@@ -343,5 +381,60 @@ describe("useSpeechRecognition — capture ownership", () => {
       hook.start();
     });
     expect(instances[1].lang).toBe("de-DE");
+  });
+});
+
+describe("useSpeechRecognition — homework contexts", () => {
+  it("does not request policy when capture is disabled", async () => {
+    await renderHomeworkProbe(0, false);
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect(hook.eligible).toBe(false);
+  });
+
+  it("requests the policy for the current homework problem", async () => {
+    await renderHomeworkProbe(0);
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toContain(
+      "?context=homework&homeworkSessionId=homework-session-1&problemIndex=0",
+    );
+  });
+
+  it("is eligible only when the policy allows capture and provides a response language", async () => {
+    policyAllowed = false;
+    await renderHomeworkProbe(0);
+    expect(hook.eligible).toBe(false);
+
+    policyAllowed = true;
+    policyLanguage = null;
+    await renderHomeworkProbe(1);
+    expect(hook.eligible).toBe(false);
+
+    policyLanguage = "en-US";
+    await renderHomeworkProbe(2);
+    expect(hook.eligible).toBe(true);
+  });
+
+  it("refetches on problem changes and cancels active recognition", async () => {
+    await renderHomeworkProbe(0);
+    act(() => {
+      hook.start();
+    });
+    expect(hook.listening).toBe(true);
+    const activeRecognition = instances[0];
+
+    await renderHomeworkProbe(1);
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toContain(
+      "problemIndex=0",
+    );
+    expect(String(vi.mocked(fetch).mock.calls[1]?.[0])).toContain(
+      "problemIndex=1",
+    );
+    expect(abortedInstances).toContain(activeRecognition);
+    expect(hook.captureState).toBe("cancelled");
+    expect(hook.listening).toBe(false);
   });
 });
