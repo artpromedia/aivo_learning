@@ -1,0 +1,51 @@
+name: Next-stage dispatch and capacity contracts
+on:
+  pull_request:
+    paths:
+      - "services/comms-svc/**"
+      - "services/data-governance-svc/**"
+      - "services/model-serving-svc/**"
+      - "packages/db/**"
+      - ".github/workflows/next-stage-contracts.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-postgres-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: next_stage_contracts
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d next_stage_contracts"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/next_stage_contracts
+      AIVO_REQUIRE_DB_CERTIFICATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @aivo/db run build:if-stale
+      - run: pnpm --filter @aivo/db run db:migrate
+      - name: Actual database claims, dispatch spy and shared pool SQL
+        run: >-
+          pnpm --filter @aivo/comms-svc exec tsx --test
+          tests/n4-push-dispatch.test.ts
+          ../model-serving-svc/tests/shared-capacity-db.test.ts
+          ../data-governance-svc/src/__tests__/n5-download-claim.test.ts
+          ../data-governance-svc/src/__tests__/n5-download-process.test.ts

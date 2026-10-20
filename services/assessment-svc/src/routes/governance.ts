@@ -1,3 +1,4 @@
+import { fenceDocumentWrites } from "../lib/document-write-fence.js";
 import type { FastifyInstance } from "fastify";
 import {
   registerGovernanceSubscriber,
@@ -5,9 +6,14 @@ import {
   type EraseResult,
   type ExportResult,
 } from "@aivo/enterprise-core";
-import { iepSourceDocuments, iepIngestions, iepIngestionItems, learners } from "@aivo/db";
-import { eq, inArray, or } from "drizzle-orm";
-import { deleteIepDocumentObject } from "../lib/iep-document-storage.js";
+import {
+  iepSourceDocuments,
+  iepIngestions,
+  iepIngestionItems,
+  learners,
+} from "@aivo/db";
+import { and, eq, inArray, or } from "drizzle-orm";
+import { deleteIepDocumentDurably } from "../jobs/iep-document-retention.js";
 
 /**
  * Data-governance subscriber for assessment-svc (WS7) — the erasure path for
@@ -29,25 +35,46 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
     service: "assessment-svc",
 
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
-      if (!db) return { counts: {} };
+      if (!db) throw new Error("assessment_lifecycle_store_unavailable");
       const uid = req.subjectId;
       const learnerRows = await db
-        .select({ id: learners.id })
+        .select({ id: learners.id, userId: learners.userId })
         .from(learners)
-        .where(or(eq(learners.id, uid), eq(learners.userId, uid)));
+        .where(
+          and(
+            or(eq(learners.id, uid), eq(learners.userId, uid)),
+            req.tenantId ? eq(learners.tenantId, req.tenantId) : undefined,
+          ),
+        );
       const learnerIds: string[] = learnerRows.map((r: { id: string }) => r.id);
-      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid)) learnerIds.push(uid);
+      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid))
+        learnerIds.push(uid);
       if (learnerIds.length === 0) {
-        return { counts: { iep_source_documents: 0, iep_ingestions: 0, iep_ingestion_items: 0 } };
+        return {
+          counts: {
+            iep_source_documents: 0,
+            iep_ingestions: 0,
+            iep_ingestion_items: 0,
+          },
+        };
       }
 
-      // Objects first — bytes must never outlive the metadata.
+      await fenceDocumentWrites(
+        db,
+        learnerIds,
+        [uid, ...learnerRows.flatMap((r: any) => [r.id, r.userId])].filter(
+          Boolean,
+        ),
+      );
+      // Objects first — every pre-fence write has drained at this barrier.
       const docs = await db
         .select()
         .from(iepSourceDocuments)
         .where(inArray(iepSourceDocuments.learnerId, learnerIds));
       for (const doc of docs) {
-        await deleteIepDocumentObject(doc.storageKey).catch(() => {});
+        const status = await deleteIepDocumentDurably(db, doc.id);
+        if (status !== "completed")
+          throw new Error(`IEP_DOCUMENT_ERASURE_${status.toUpperCase()}`);
       }
 
       const ingRows = await db
@@ -56,46 +83,71 @@ export function registerAssessmentGovernanceRoutes(app: FastifyInstance): void {
         .where(inArray(iepIngestions.learnerId, learnerIds));
       const ingIds: string[] = ingRows.map((r: { id: string }) => r.id);
 
-      const items =
-        ingIds.length > 0
-          ? await db
-              .delete(iepIngestionItems)
-              .where(inArray(iepIngestionItems.ingestionId, ingIds))
-              .returning({ id: iepIngestionItems.id })
-          : [];
-      const ingestions =
-        ingIds.length > 0
-          ? await db
-              .delete(iepIngestions)
-              .where(inArray(iepIngestions.id, ingIds))
-              .returning({ id: iepIngestions.id })
-          : [];
-      const documents =
-        docs.length > 0
-          ? await db
-              .delete(iepSourceDocuments)
-              .where(inArray(iepSourceDocuments.learnerId, learnerIds))
-              .returning({ id: iepSourceDocuments.id })
-          : [];
+      return db.transaction(async (tx: any) => {
+        const currentDocs = await tx
+          .select()
+          .from(iepSourceDocuments)
+          .where(inArray(iepSourceDocuments.learnerId, learnerIds))
+          .for("update");
+        if (
+          currentDocs.some(
+            (d: any) =>
+              !d.deletedAt || d.deletionStatus !== "completed" || d.legalHold,
+          )
+        )
+          throw new Error("IEP_DOCUMENT_ERASURE_RECONCILIATION_REQUIRED");
+        const items =
+          ingIds.length > 0
+            ? await tx
+                .delete(iepIngestionItems)
+                .where(inArray(iepIngestionItems.ingestionId, ingIds))
+                .returning({ id: iepIngestionItems.id })
+            : [];
+        const ingestions =
+          ingIds.length > 0
+            ? await tx
+                .delete(iepIngestions)
+                .where(inArray(iepIngestions.id, ingIds))
+                .returning({ id: iepIngestions.id })
+            : [];
+        const documents =
+          docs.length > 0
+            ? await tx
+                .delete(iepSourceDocuments)
+                .where(
+                  inArray(
+                    iepSourceDocuments.id,
+                    docs.map((d: any) => d.id),
+                  ),
+                )
+                .returning({ id: iepSourceDocuments.id })
+            : [];
 
-      return {
-        counts: {
-          iep_source_documents: documents.length,
-          iep_ingestions: ingestions.length,
-          iep_ingestion_items: items.length,
-        },
-      };
+        return {
+          counts: {
+            iep_source_documents: documents.length,
+            iep_ingestions: ingestions.length,
+            iep_ingestion_items: items.length,
+          },
+        };
+      });
     },
 
     async export(req: GovernanceSubjectRequest): Promise<ExportResult> {
-      if (!db) return { counts: {}, bundle: {} };
+      if (!db) throw new Error("assessment_lifecycle_store_unavailable");
       const uid = req.subjectId;
       const learnerRows = await db
-        .select({ id: learners.id })
+        .select({ id: learners.id, userId: learners.userId })
         .from(learners)
-        .where(or(eq(learners.id, uid), eq(learners.userId, uid)));
+        .where(
+          and(
+            or(eq(learners.id, uid), eq(learners.userId, uid)),
+            req.tenantId ? eq(learners.tenantId, req.tenantId) : undefined,
+          ),
+        );
       const learnerIds: string[] = learnerRows.map((r: { id: string }) => r.id);
-      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid)) learnerIds.push(uid);
+      if (uid && !learnerIds.includes(uid) && /^[0-9a-f-]{36}$/i.test(uid))
+        learnerIds.push(uid);
       if (learnerIds.length === 0) return { counts: {}, bundle: {} };
 
       const docs = await db

@@ -721,6 +721,13 @@ async def try_self_hosted(
         return None
 
     try:
+        from .capacity_context import capacity_headers
+        headers = capacity_headers(model_id, payload, tenant_id, headers)
+    except (ValueError, OSError, KeyError, TypeError):
+        _fall_back("capacity-context-unavailable")
+        return None
+
+    try:
         async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
             resp = await client.post(
                 f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
@@ -787,3 +794,4 @@ async def try_self_hosted(
         )
     )
     return body
+

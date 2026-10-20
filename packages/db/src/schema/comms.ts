@@ -10,6 +10,25 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { users } from "./users.js";
+import { learners } from "./learners.js";
+
+/** External push transport receipts, not a second learning-task store. */
+export const notificationPushDispatches = pgTable("notification_push_dispatches", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "cascade" }),
+  dedupeKey: text("dedupe_key").notNull().unique(),
+  channel: varchar("channel", { length: 16 }).notNull().default("push"),
+  category: varchar("category", { length: 60 }).notNull(),
+  data: jsonb("data").notNull().default({}),
+  status: varchar("status", { length: 24 }).notNull().default("queued"),
+  reason: varchar("reason", { length: 64 }),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  attemptedAt: timestamp("attempted_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("notification_push_dispatch_due_idx").on(t.status, t.nextAttemptAt), index("notification_push_dispatch_user_idx").on(t.userId, t.attemptedAt)]);
 
 export const contactSubmissions = pgTable(
   "contact_submissions",
@@ -97,3 +116,4 @@ export const emailOutbox = pgTable(
     statusIdx: index("email_outbox_status_idx").on(t.status),
   }),
 );
+

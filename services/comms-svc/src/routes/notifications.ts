@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm";
+import { validNotificationPreferences } from "../lib/notification-preferences.js";
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
-import { sendEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
+import { sendEmail, sendTemplateEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
 // Route-level availability is provider-agnostic: any configured provider
 // (Postmark and/or SendGrid) keeps the email endpoints in service.
 import {
@@ -16,7 +18,7 @@ import { createLogger } from "@aivo/observability";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
-import { sendSms, isSmsConfigured } from "../providers/sms-router.js";
+import { isSmsConfigured } from "../providers/sms-router.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -26,9 +28,7 @@ import {
 } from "../lib/channels.js";
 import {
   registerDeviceToken,
-  listDeviceTargets,
   deleteDeviceToken,
-  deleteInvalidTokens,
   pushToUser,
 } from "../lib/device-tokens.js";
 import {
@@ -235,56 +235,24 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         if (!isChannelAllowedForTenant("sms", tenantId)) {
           return reply.code(200).send(await buildDisabled("tenant_opted_out"));
         }
-        const rendered = renderTemplate(template, data || {});
-        // SMS is text-only: prefer the template's text body, fall back to subject.
-        const body = (rendered.text || rendered.subject || "").trim();
-        const result = await sendSms({ to: recipient, body });
-        if (result.status === "failed") {
-          await emitCommsAudit({
-            db,
-            request,
-            eventType: "NOTIFICATION_FAILED",
-            tenantId,
-            details: { channel, template, error: result.error },
-          });
-          return reply.code(500).send({ error: "Failed to send SMS", details: result.error });
-        }
-        // Defense-in-depth: the adapter should never return `disabled`
-        // here (we gated above), but if a misconfiguration races us,
-        // surface it as channel_disabled rather than a fake send.
-        if (result.status === "disabled") {
-          return reply
-            .code(200)
-            .send(await buildDisabled("provider_not_configured", "adapter returned disabled"));
-        }
-        await emitCommsAudit({
-          db,
-          request,
-          eventType: "NOTIFICATION_SENT",
-          tenantId,
-          resourceId: result.messageId ?? null,
-          details: { channel, template, status: result.status },
-        });
-        return { status: result.status, messageId: result.messageId, channel, template };
+        // There is no canonical, verified recipient phone binding in users.
+        // Do not send to an arbitrary body number without recipient policy.
+        await emitCommsAudit({ db, request, eventType: "NOTIFICATION_SKIPPED", tenantId, details: { channel, template, reason: "recipient_channel_binding_unavailable" } });
+        return { status: "suppressed", channel: "sms", reason: "recipient_channel_binding_unavailable" };
       }
 
-      const queuedId = crypto.randomUUID();
-      await emitCommsAudit({
-        db,
-        request,
-        eventType: "NOTIFICATION_QUEUED",
-        tenantId: (request as any).auth?.tenantId ?? null,
-        resourceId: queuedId,
-        details: { channel, template },
-      });
-      return {
-        status: "queued",
-        messageId: queuedId,
-        channel,
-        recipient,
-        template,
-        queuedAt: new Date().toISOString(),
-      };
+      if (channel === "push") {
+        if (!/^[0-9a-f-]{36}$/i.test(recipient)) return reply.code(400).send({ error: "A registered recipient id is required" });
+        const caller = (request as any).user;
+        if (recipient !== caller?.sub && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(caller?.role)) return reply.code(403).send({ error: "Recipient access denied" });
+        const { users } = await import("@aivo/db");
+        const [target] = await db.select({ id: users.id, tenantId: users.tenantId }).from(users).where(eq(users.id, recipient));
+        if (!target || (caller?.role !== "PLATFORM_ADMIN" && target.tenantId !== caller?.tenantId)) return reply.code(403).send({ error: "Recipient access denied" });
+        const rendered = renderTemplate(template, data || {});
+        const delivery = await pushToUser(db, target.id, { title: rendered.subject, body: rendered.text, data: { ...data, category: template } });
+        return { ...delivery, channel: "push" };
+      }
+      return reply.code(400).send({ error: "Unsupported notification channel" });
     },
   );
 
@@ -432,19 +400,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
       // returned a fake "queued" status without delivering anything.
-      const targets = await listDeviceTargets(db, userId);
-      if (targets.length === 0) {
-        return { status: "no_devices", sent: 0, devices: 0 };
-      }
-      const { defaultPushRouter } = await import("../providers/push-router.js");
-      const results = await defaultPushRouter.send(targets, { title, body, data });
-      const invalid = results.filter((r) => r.invalidToken).map((r) => r.token);
-      if (invalid.length) await deleteInvalidTokens(db, invalid);
-      const sent = results.filter((r) => r.ok).length;
+      const delivery = await pushToUser(db, userId, { title, body, data });
+      const sent = delivery.sent;
+      const targets = { length: delivery.devices };
       await emitCommsAudit({
         db,
         request,
-        eventType: "NOTIFICATION_SENT",
+        eventType: delivery.status === "provider_accepted" ? "NOTIFICATION_SENT" : ["queued", "deferred"].includes(delivery.status) ? "NOTIFICATION_QUEUED" : delivery.status === "suppressed" ? "NOTIFICATION_SKIPPED" : "NOTIFICATION_FAILED",
         tenantId: caller?.tenantId ?? null,
         userId: userId,
         details: {
@@ -452,15 +414,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           template: "direct",
           devices: targets.length,
           sent,
-          pruned: invalid.length,
+          pruned: delivery.pruned,
+          status: delivery.status,
+          reason: delivery.reason,
         },
       });
-      return {
-        status: sent > 0 ? "sent" : "failed",
-        sent,
-        devices: targets.length,
-        pruned: invalid.length,
-      };
+      return delivery;
     },
   );
 
@@ -533,10 +492,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         sms: { enabled: false, available: isSmsConfigured() },
       };
       return {
+        ...stored,
         userId,
+        quietHours: (stored as any).quietHours ?? { enabled: false },
+        deliveryPolicy: { version: "notification-delivery/v1", maxPushPerDay: 12, minPushIntervalMinutes: 15, providerAcceptanceIsRead: false },
         email: { ...defaults.email, ...((stored as any).email ?? {}) },
         push: { ...defaults.push, ...((stored as any).push ?? {}) },
-        sms: { ...defaults.sms, ...((stored as any).sms ?? {}) },
+        sms: { ...defaults.sms, ...((stored as any).sms ?? {}), available: isSmsConfigured() },
       };
     },
   );
@@ -551,6 +513,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return reply.status(403).send({ error: "Access denied" });
       }
       const prefs = (request.body as any) ?? {};
+      if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const existing = await db
@@ -618,13 +581,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         logger.warn({ to }, "MFA code requested but email not configured, code logged for dev");
         return { status: "dev_mode", code };
       }
-      const rendered = renderTemplate("mfa_code", { code, name: name || "there" });
       try {
-        const result = await sendEmail({
+        const result = await sendTemplateEmail({
           to,
-          subject: rendered.subject,
-          htmlBody: rendered.html,
-          textBody: rendered.text,
+          templateAlias: "mfa_code",
+          templateModel: { code, name: name || "there" },
           tag: "mfa_code",
         });
         await emitCommsAudit({
@@ -691,12 +652,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         // the documented events (subscription, baseline, PIN ready, invitations,
         // assignment, curriculum, seat/pilot warnings, payment failure, …) reach
         // push — they already create the in-app row here, so they now push too.
-        void pushToUser(db, parentId, {
+        const pushDelivery = await pushToUser(db, parentId, {
           title: String(title),
           body: body ? String(body) : undefined,
           data: {
             category,
             template,
+            ...(row?.id ? { notificationId: row.id } : {}),
             ...(link ? { link: String(link) } : {}),
             ...(learnerId ? { learnerId: String(learnerId) } : {}),
           },
@@ -711,7 +673,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           resourceId: row.id,
           details: { category, template },
         });
-        return { status: "created", id: row.id };
+        return { status: "created", id: row.id, push: pushDelivery };
       } catch (err: any) {
         logger.error({ err, parentId, template }, "Failed to create in-app notification");
         return reply.code(500).send({ error: "Failed to create in-app notification" });
@@ -1188,13 +1150,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         );
         return { status: "dev_mode", resetUrl };
       }
-      const rendered = renderTemplate("password_reset", { resetUrl, name: name || "there" });
       try {
-        const result = await sendEmail({
+        const result = await sendTemplateEmail({
           to,
-          subject: rendered.subject,
-          htmlBody: rendered.html,
-          textBody: rendered.text,
+          templateAlias: "password_reset",
+          templateModel: { resetUrl, name: name || "there" },
           tag: "password_reset",
         });
         await emitCommsAudit({
@@ -1274,13 +1234,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           return reply.code(500).send({ error: "Failed to send verification email" });
         }
       }
-      const rendered = renderTemplate("verify_email", { verifyUrl, name: name || "there" });
       try {
-        const result = await sendEmail({
+        const result = await sendTemplateEmail({
           to,
-          subject: rendered.subject,
-          htmlBody: rendered.html,
-          textBody: rendered.text,
+          templateAlias: "verify_email",
+          templateModel: { verifyUrl, name: name || "there" },
           tag: "verify_email",
         });
         await emitCommsAudit({
@@ -2676,30 +2634,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       },
     },
     async (request, reply) => {
-      const { defaultPushRouter } = await import("../providers/push-router.js");
       const { targets, message } = request.body as any;
       const user = (request as any).user;
       try {
-        const results = await defaultPushRouter.send(targets, message);
-        const invalidTokens = results.filter((r) => r.invalidToken).map((r) => r.token);
-        const sent = results.filter((r) => r.ok).length;
-        const failed = results.filter((r) => !r.ok).length;
-        await emitCommsAudit({
-          db,
-          request,
-          eventType: "NOTIFICATION_SENT",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: {
-            channel: "push",
-            template: "fanout",
-            targets: targets.length,
-            sent,
-            failed,
-            invalidTokens: invalidTokens.length,
-          },
-        });
-        return { sent, failed, invalidTokens, results };
+        const { deviceTokens, users } = await import("@aivo/db");
+        const { and, eq, inArray } = await import("drizzle-orm");
+        const registered = await db.select({ userId: deviceTokens.userId, token: deviceTokens.token, tenantId: users.tenantId }).from(deviceTokens).innerJoin(users, eq(users.id, deviceTokens.userId)).where(inArray(deviceTokens.token, targets.map((t: any) => t.token)));
+        if (registered.length !== new Set(targets.map((t: any) => t.token)).size || (user.role !== "PLATFORM_ADMIN" && registered.some((r: any) => r.tenantId !== user.tenantId))) return reply.code(403).send({ error: "push_recipient_scope_denied" });
+        const deliveries = [];
+        for (const id of new Set<string>(registered.map((r: any) => r.userId))) deliveries.push(await pushToUser(db, id, message));
+        return { deliveries, sent: deliveries.reduce((n, d) => n + d.sent, 0) };
       } catch (err: any) {
         logger.error({ err }, "push fan-out failed");
         await emitCommsAudit({
@@ -2897,3 +2841,4 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
   });
 }
+

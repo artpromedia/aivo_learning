@@ -237,6 +237,23 @@ async def _admit(
     shape = admission.request_shape(measure, body, limits)
     try:
         lease = await gate.acquire(boundary, model_id, shape)
+        if os.environ.get("AIVO_SHARED_CAPACITY", "off").lower() == "on":
+            from model_serving_svc.capacity_context import verify_capacity_context
+            from model_serving_svc.shared_capacity import acquire_shared_capacity
+            try:
+                tenant_boundary, work_class = verify_capacity_context(request.headers.get("x-aivo-capacity-context", ""), principal, model_id, body)
+                if request.url.path.endswith("/shadow-invoke"):
+                    work_class = "background"
+                lease.shared_lease = await acquire_shared_capacity(tenant=tenant_boundary, workload_class=work_class,
+                    wait_seconds=max(0.001, min(limits.max_queue_wait_seconds, limits.total_deadline_seconds - (time.monotonic() - started))), max_runtime_seconds=limits.total_deadline_seconds)
+            except admission.AdmissionRefused:
+                lease.release(ok=True)
+                raise
+            except BaseException as exc:
+                lease.release(ok=True)
+                if isinstance(exc, __import__("asyncio").CancelledError):
+                    raise
+                raise admission.AdmissionRefused(503, "shared-capacity-context-unavailable", 2.0) from None
     except admission.AdmissionRefused as exc:
         if not admission.is_overload_status(exc.status):
             # A shape ceiling the controller enforces (tokens, media, schema):
@@ -442,6 +459,8 @@ async def invoke(
         remaining = admitted.deadline_at - time.monotonic()
         started = time.monotonic()
         try:
+            if lease.shared_lease is not None:
+                lease.shared_lease.begin_runtime()
             status_code, output = await admission.run_bounded(
                 lambda: _post_to_runtime(
                     runtime, forward_body, min(_runtime_timeout_seconds(), remaining)
@@ -462,6 +481,8 @@ async def invoke(
                 model_id,
                 [f"runtime-unreachable:{model_id}", f"error:{type(exc).__name__}"],
             )
+        if lease.shared_lease is not None:
+            lease.shared_lease.complete_runtime()
         latency_ms = int((time.monotonic() - started) * 1000)
         if status_code != 200:
             runtime_failed = True
@@ -579,6 +600,8 @@ async def shadow_invoke(
         async def disconnected() -> bool:
             return await _client_disconnected(request)
 
+        if lease.shared_lease is not None:
+            lease.shared_lease.begin_runtime()
         served = await _call_runtime(model_id, forward_body, admitted.deadline_at, disconnected)
         if served is _GONE:
             observability.record_admission(model_id, "cancelled")
@@ -587,6 +610,8 @@ async def shadow_invoke(
             runtime_failed = True
             return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
 
+        if lease.shared_lease is not None:
+            lease.shared_lease.complete_runtime()
         # F07-A: the SERVED (production) output is gated by the same
         # fail-closed identity guard as /invoke — the receipt below attaches
         # the production identity, so it must be runtime-proven first. The
@@ -623,6 +648,8 @@ async def shadow_invoke(
             shadow_url = os.environ.get(shadow_runtime_key)
             shadow_output: Any = None
             if shadow_url and is_egress_allowed(shadow_url):
+                if lease.shared_lease is not None:
+                    lease.shared_lease.begin_runtime()
                 shadow_output = await _call_runtime(
                     model_id,
                     forward_body,
@@ -634,6 +661,8 @@ async def shadow_invoke(
                     observability.record_admission(model_id, "cancelled")
                     return Response(status_code=_CLIENT_CLOSED_REQUEST)
                 if shadow_output is not None:
+                    if lease.shared_lease is not None:
+                        lease.shared_lease.complete_runtime()
                     # A leaking shadow candidate is recorded as unavailable for
                     # the comparison, never carried in the diagnostic block.
                     shadow_output, shadow_post = guardrail_hook.post_invoke(
@@ -703,3 +732,4 @@ async def _call_runtime(
     if status_code != 200:
         return None
     return output
+

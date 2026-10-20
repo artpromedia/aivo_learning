@@ -735,6 +735,7 @@ class AdmissionLease:
     boundary: str
     model_id: str
     queue_wait_seconds: float
+    shared_lease: Any = None
     _released: bool = False
 
     def release(self, ok: bool = True) -> None:
@@ -742,6 +743,8 @@ class AdmissionLease:
             return
         self._released = True
         self.gate._release(self.boundary, self.model_id, ok)
+        if self.shared_lease is not None:
+            self.shared_lease.release()
 
 
 class GatewayAdmission:
@@ -996,3 +999,4 @@ def reset_for_tests(replacement: GatewayAdmission | None = None) -> GatewayAdmis
 
 def is_overload_status(status: int) -> bool:
     return status in _OVERLOAD_STATUSES
+

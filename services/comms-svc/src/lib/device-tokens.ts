@@ -85,20 +85,7 @@ export async function pushToUser(
   db: any,
   userId: string,
   msg: PushMessage,
-): Promise<{ sent: number; devices: number; pruned: number }> {
-  try {
-    const targets = await listDeviceTargets(db, userId);
-    if (targets.length === 0) return { sent: 0, devices: 0, pruned: 0 };
-    const { defaultPushRouter } = await import("../providers/push-router.js");
-    const results = await defaultPushRouter.send(targets, {
-      title: msg.title,
-      body: msg.body,
-      data: msg.data,
-    });
-    const invalid = results.filter((r) => r.invalidToken).map((r) => r.token);
-    if (invalid.length) await deleteInvalidTokens(db, invalid);
-    return { sent: results.filter((r) => r.ok).length, devices: targets.length, pruned: invalid.length };
-  } catch {
-    return { sent: 0, devices: 0, pruned: 0 };
-  }
+): Promise<import("./push-delivery.js").PushDeliveryOutcome> {
+  const { queuePushForUser } = await import("./push-delivery.js");
+  return queuePushForUser(db, userId, msg);
 }

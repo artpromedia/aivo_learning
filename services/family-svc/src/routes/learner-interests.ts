@@ -1,3 +1,7 @@
+import { readSpeechCapturePolicy } from "../services/speech-capture-policy.js";
+import { readLearnerDayContext } from "../services/learner-day-context.js";
+import { resolveLearnerCalendar } from "@aivo/db";
+import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
 /**
  * Learner-facing interest controls (design handoff D3).
  *
@@ -16,7 +20,7 @@
  *               interest themself, the self-reported avoid signals are
  *               removed so their own tap is undoable. Avoid signals recorded
  *               by an adult or by the IEP intake are NEVER removed here.
- *   not_today - pause for 20 hours. A pause is not a negative signal: nothing
+ *   not_today - pause until the next midnight in the saved family time zone. A pause is not a negative signal: nothing
  *               is written to learner_interest_signals, so the interest comes
  *               back at full strength tomorrow.
  *   swap      - pause the current one the same way, so the next candidate
@@ -55,12 +59,7 @@ export type LearnerInterestAction = (typeof LEARNER_INTEREST_ACTIONS)[number];
 export const LEARNER_INTEREST_STATES = ["active", "paused", "stopped"] as const;
 export type LearnerInterestState = (typeof LEARNER_INTEREST_STATES)[number];
 
-/**
- * How long "not today" (and the pause half of a swap) lasts. Server clock
- * plus 20 hours: long enough that the interest is gone for the rest of
- * today's sessions, short enough that it is back tomorrow morning without
- * the learner having to remember to un-pause it.
- */
+/** @deprecated Historic value only; new pauses end at the saved civil-day boundary. */
 export const INTEREST_PAUSE_MS = 20 * 60 * 60 * 1000;
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9_-]{0,63}$/;
@@ -259,6 +258,20 @@ async function requireLearnerSelf(
 export async function registerLearnerInterestRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
+  app.get("/api/family/learner/capture-policy", async (request: any, reply: any) => {
+    const self = await requireLearnerSelf(db, request, reply);
+    if (!self) return;
+    return readSpeechCapturePolicy(db, self.learnerId, request.query ?? {});
+  });
+
+  app.get("/api/family/learner/day-context", async (request: any, reply: any) => {
+    const self = await requireLearnerSelf(db, request, reply);
+    if (!self) return;
+    const [learner] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, self.learnerId));
+    if (!learner?.tenantId) return reply.code(404).send({ error: "Learner not found" });
+    return readLearnerDayContext(db, self.learnerId, learner.tenantId);
+  });
+
   app.get(
     "/api/family/learner/interests",
     { schema: getLearnerInterestsSchema },
@@ -304,7 +317,8 @@ export async function registerLearnerInterestRoutes(app: FastifyInstance) {
       const now = new Date();
       const state: LearnerInterestState =
         action === "use" ? "active" : action === "stop" ? "stopped" : "paused";
-      const pausedUntil = state === "paused" ? new Date(now.getTime() + INTEREST_PAUSE_MS) : null;
+      const calendar = await resolveLearnerCalendar(db, learnerId);
+      const pausedUntil = state === "paused" ? civilDayWindow(now, calendar.timezone).end : null;
 
       await db
         .insert(learnerInterestControls)
@@ -385,3 +399,4 @@ export async function registerLearnerInterestRoutes(app: FastifyInstance) {
     },
   );
 }
+

@@ -106,7 +106,7 @@ export async function putIepDocumentObject(
         // S3 verifies the payload against this digest server-side.
         ChecksumSHA256: Buffer.from(digest, "hex").toString("base64"),
         ServerSideEncryption: process.env.IEP_DOCS_S3_SSE === "none" ? undefined : "AES256",
-      }),
+      }), { abortSignal: AbortSignal.timeout(10_000) },
     );
   } else {
     const p = localPathFor(key);
@@ -159,8 +159,10 @@ export async function deleteIepDocumentObject(key: string): Promise<void> {
     const client = await s3();
     await client.send(
       new DeleteObjectCommand({ Bucket: process.env.IEP_DOCS_S3_BUCKET!, Key: key }),
+      { abortSignal: AbortSignal.timeout(10_000) },
     );
     return;
   }
   await fs.rm(localPathFor(key), { force: true });
 }
+

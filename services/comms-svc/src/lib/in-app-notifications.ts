@@ -84,7 +84,7 @@ export async function insertParentInAppNotificationOnce(
   // redeliveries, so a redelivered event can never double-push. Best-effort —
   // push failures must never fail the durable in-app write.
   if (inserted) {
-    void pushToUser(db as unknown as Parameters<typeof pushToUser>[0], input.parentId, {
+    await pushToUser(db as unknown as Parameters<typeof pushToUser>[0], input.parentId, {
       title,
       body,
       data: {
@@ -102,3 +102,4 @@ export async function insertParentInAppNotificationOnce(
   }
   return { inserted };
 }
+

@@ -427,5 +427,31 @@
       ],
       "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
     }
+  ],
+  "0322_iep_document_deletion_retries": [
+    {
+      "table": "iep_source_documents",
+      "columns": [
+        "id",
+        "storage_key",
+        "deletion_status",
+        "deletion_attempts",
+        "deletion_next_retry_at",
+        "deletion_last_error"
+      ]
+    }
+  ],
+  "0323_notification_push_dispatch": [
+    {
+      "table": "notification_push_dispatches"
+    }
+  ],
+  "0324_shared_gateway_capacity": [
+    {
+      "table": "model_serving_capacity_requests"
+    },
+    {
+      "table": "model_serving_capacity_pools"
+    }
   ]
 }

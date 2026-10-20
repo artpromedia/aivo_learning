@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
+from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
@@ -29,6 +30,8 @@ app = FastAPI(
     description="LLM Gateway + Content Generation + Tutor Chat + Homework Helper",
     version="1.1.0",
 )
+
+app.add_middleware(VerifiedCapacityContextMiddleware)
 
 # Structured request logging + /metrics for Prometheus scrape (Supp A).
 add_observability(app, "ai-svc")

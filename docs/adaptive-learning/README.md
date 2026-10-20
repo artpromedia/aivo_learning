@@ -34,3 +34,5 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [child-profile-frontend-inventory.md](./child-profile-frontend-inventory.md) | F1 frontend-only inventory of the learner lesson shell, adult views, entry checks, launch routes, and tests |
 | [child-profile-frontend-consumer-contract.md](./child-profile-frontend-consumer-contract.md) | Frontend consumer contract for the child-profile adaptive teaching changes |
 | [pf-followup-frontend-closure.md](./pf-followup-frontend-closure.md) | Frontend closure matrix for the Platform Promise follow-up (PF01–PF08 and Prompt F2) |
+
+- [Next-stage N1–N6 backend contracts, evidence and Devin handoff](next-stage-implementation-oct-2026.md)

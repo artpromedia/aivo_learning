@@ -51,7 +51,6 @@ import {
   exportArtifactStore,
   hashToken,
   mintDownloadToken,
-  tokenMatches,
 } from "../../services/export-artifact-store.js";
 
 const DSAR_TYPES = new Set<DsarType>([
@@ -572,11 +571,12 @@ export function registerDsarRoutes(app: FastifyInstance): void {
 
     const token = mintDownloadToken();
     const expiresAt = new Date(Date.now() + 15 * 60_000);
-    await exportArtifactStore.update(artifact.id, {
+    const issued = await exportArtifactStore.updateIf(artifact.id, ["ready"], {
       downloadTokenHash: hashToken(token),
       downloadExpiresAt: expiresAt,
       downloadedAt: null,
-    });
+    }, { requireNoActiveFence: true, expectedTokenHash: artifact.downloadTokenHash });
+    if (!issued) return reply.code(409).send({ error: "export changed — request a new download link" });
     void emitAuditEvent({
       actorId: actor.actorId ?? undefined,
       actorRole: actor.actorRole ?? "system",
@@ -597,28 +597,25 @@ export function registerDsarRoutes(app: FastifyInstance): void {
   app.get<{ Querystring: { job?: string; token?: string } }>(
     "/exports/download",
     async (request, reply) => {
+      reply.header("Cache-Control", "private, no-store");
+      reply.header("Referrer-Policy", "no-referrer");
+      reply.header("X-Content-Type-Options", "nosniff");
       const { job, token } = request.query;
       if (!job || !token) return reply.code(400).send({ error: "job and token are required" });
-      const artifact = await exportArtifactStore.getById(job);
-      if (!artifact || !tokenMatches(token, artifact.downloadTokenHash)) {
-        return reply.code(403).send({ error: "invalid download token" });
-      }
-      if (artifact.status !== "ready" || !artifact.storageRef) {
-        return reply.code(410).send({ error: `artifact is ${artifact.status}` });
-      }
-      if (!artifact.downloadExpiresAt || new Date(artifact.downloadExpiresAt) < new Date()) {
-        return reply.code(403).send({ error: "download link expired — mint a new one" });
-      }
-      if (artifact.downloadedAt) {
-        return reply.code(410).send({ error: "download link already used — mint a new one" });
-      }
+      // Consumed at claim, including storage failures and process death. Only an
+      // authorized link remint creates a new generation; this token never reopens.
+      const tokenHash = hashToken(token);
+      const artifact = await exportArtifactStore.claimDownload(job, tokenHash, new Date());
+      if (!artifact?.storageRef) return reply.code(403).send({ error: "download unavailable — request a new link" });
       let body: Buffer;
       try {
         body = await readArtifact(artifact.storageRef);
       } catch {
-        return reply.code(502).send({ error: "artifact storage unavailable" });
+        return reply.code(502).send({ error: "artifact storage unavailable — request a new link", code: "EXPORT_REMINT_REQUIRED" });
       }
-      await exportArtifactStore.update(artifact.id, { downloadedAt: new Date() });
+      if (!(await exportArtifactStore.downloadClaimCurrent(artifact.id, tokenHash, new Date()))) {
+        return reply.code(410).send({ error: "download revoked or replaced before delivery" });
+      }
       void emitAuditEvent({
         actorRole: "system",
         action: "dsar_export_downloaded",
@@ -642,3 +639,4 @@ function canAccess(
     return recordTenantId !== null && recordTenantId === actor.tenantId;
   return false;
 }
+

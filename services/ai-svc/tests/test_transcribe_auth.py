@@ -123,6 +123,15 @@ def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monk
         return _R()
 
     monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    # Auth-focused fixture: explicit purpose/turn approval, separate from JWT auth.
+    async def approved_capture(**context):
+        assert context["session_id"] == "synthetic-session"
+        assert context["turn_id"] == "synthetic-turn"
+        assert context["generation"] == "synthetic-generation"
+        assert context["authorization"].startswith("Bearer ")
+        return {"allowed": True, "responseLanguage": "en-US"}
+    monkeypatch.setattr(transcribe_mod, "require_capture_upload", approved_capture)
+
 
     priv_pem, _, _ = rsa_keys
     token = _sign(priv_pem, {"tenantId": "tenant-transcribe-test"})
@@ -130,7 +139,7 @@ def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monk
     res = client.post(
         ENDPOINT,
         headers={"Authorization": f"Bearer {token}"},
-        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
+        json={"session_id": "synthetic-session", "turn_id": "synthetic-turn", "capture_generation": "synthetic-generation", "locale": "en-US", "audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
     )
     assert res.status_code == 200, res.text
     body = res.json()
@@ -182,6 +191,15 @@ def test_transcribe_accepts_internal_service_with_tenant_header(monkeypatch):
         return _R()
 
     monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    # Auth-focused fixture: explicit purpose/turn approval, separate from JWT auth.
+    async def approved_capture(**context):
+        assert context["session_id"] == "synthetic-session"
+        assert context["turn_id"] == "synthetic-turn"
+        assert context["generation"] == "synthetic-generation"
+        assert context["authorization"].startswith("Bearer ")
+        return {"allowed": True, "responseLanguage": "en-US"}
+    monkeypatch.setattr(transcribe_mod, "require_capture_upload", approved_capture)
+
     monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
     monkeypatch.setenv("NODE_ENV", "test")
     client = TestClient(app)
@@ -191,8 +209,9 @@ def test_transcribe_accepts_internal_service_with_tenant_header(monkeypatch):
             "X-Internal-Auth": "dev-tutor-svc-internal",
             "X-Internal-Service": "speech-eval-svc",
             "X-Tenant-Id": "tenant-speech-eval",
+            "X-Aivo-Learner-Authorization": "Bearer synthetic-learner-credential",
         },
-        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm", "locale": "en-US"},
+        json={"session_id": "synthetic-session", "turn_id": "synthetic-turn", "capture_generation": "synthetic-generation", "locale": "en-US", "audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
     )
     assert res.status_code == 200, res.text
     assert res.json()["transcript"] == "service hello"

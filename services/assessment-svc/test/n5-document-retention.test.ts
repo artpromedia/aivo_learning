@@ -1,0 +1,219 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  createDb,
+  tenants,
+  users,
+  learners,
+  iepSourceDocuments,
+} from "@aivo/db";
+import { eq } from "drizzle-orm";
+import { deleteIepDocumentDurably } from "../src/jobs/iep-document-retention.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+const skip = dbSuiteSkip();
+if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
+  throw new Error("N5 requires DATABASE_URL");
+test(
+  "T13 storage errors retain a durable locator and retry state; a later confirmed delete completes",
+  { skip },
+  async () => {
+    const db = createDb(process.env.DATABASE_URL!);
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: "N5 synthetic", type: "B2C_FAMILY" } as any)
+      .returning();
+    const [user] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "N5 synthetic",
+        role: "LEARNER",
+        email: `n5-${crypto.randomUUID()}@test.local`,
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: user.id,
+        parentId: user.id,
+        name: "N5 synthetic",
+      } as any)
+      .returning();
+    const [doc] = await db
+      .insert(iepSourceDocuments)
+      .values({
+        tenantId: tenant.id,
+        learnerId: learner.id,
+        fileName: "synthetic.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 1,
+        sha256: "a".repeat(64),
+        storageKey: "synthetic-locator",
+      })
+      .returning();
+    const now = new Date();
+    let calls = 0;
+    assert.equal(
+      await deleteIepDocumentDurably(db, doc.id, now, async () => {
+        calls++;
+        throw new Error("controlled outage");
+      }),
+      "retrying",
+    );
+    const [pending] = await db
+      .select()
+      .from(iepSourceDocuments)
+      .where(eq(iepSourceDocuments.id, doc.id));
+    assert.equal(pending.deletedAt, null);
+    assert.equal(pending.storageKey, doc.storageKey);
+    assert.equal(pending.deletionAttempts, 1);
+    assert.equal(
+      await deleteIepDocumentDurably(db, doc.id, now, async () => {
+        calls++;
+      }),
+      "retrying",
+    );
+    assert.equal(calls, 1);
+    const retryAt = new Date(now.getTime() + 31_000);
+    assert.equal(
+      await deleteIepDocumentDurably(db, doc.id, retryAt, async () => {
+        calls++;
+      }),
+      "completed",
+    );
+    const [finished] = await db
+      .select()
+      .from(iepSourceDocuments)
+      .where(eq(iepSourceDocuments.id, doc.id));
+    assert.ok(finished.deletedAt);
+    assert.equal(finished.deletionStatus, "completed");
+    await (db as any).$client?.end?.();
+  },
+);
+
+test(
+  "N5 canonical subject fence prevents a later physical write at the actual storage boundary",
+  { skip },
+  async () => {
+    const { withDocumentWrite, fenceDocumentWrites, DocumentWriteFenced } =
+      await import("../src/lib/document-write-fence.js");
+    const db = createDb(process.env.DATABASE_URL!);
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: "N5 fenced synthetic", type: "B2C_FAMILY" } as any)
+      .returning();
+    const [user] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "Synthetic",
+        role: "LEARNER",
+        email: `n5-${crypto.randomUUID()}@test.local`,
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: user.id,
+        parentId: user.id,
+        name: "Synthetic",
+      } as any)
+      .returning();
+    let writes = 0;
+    await withDocumentWrite(db, learner, async () => {
+      writes++;
+    });
+    await fenceDocumentWrites(db, [learner.id], [learner.id, user.id]);
+    await assert.rejects(
+      withDocumentWrite(db, learner, async () => {
+        writes++;
+      }),
+      DocumentWriteFenced,
+    );
+    assert.equal(writes, 1);
+    await (db as any).$client?.end?.();
+  },
+);
+
+test(
+  "N5 actual subscriber exports live held document metadata and refuses an unconfirmed erasure receipt",
+  { skip },
+  async () => {
+    const Fastify = (await import("fastify")).default;
+    const { registerAssessmentGovernanceRoutes } =
+      await import("../src/routes/governance.js");
+    const db = createDb(process.env.DATABASE_URL!);
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: "N5 held synthetic", type: "B2C_FAMILY" } as any)
+      .returning();
+    const [user] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "Synthetic",
+        role: "LEARNER",
+        email: `n5-${crypto.randomUUID()}@test.local`,
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: user.id,
+        parentId: user.id,
+        name: "Synthetic",
+      } as any)
+      .returning();
+    const [doc] = await db
+      .insert(iepSourceDocuments)
+      .values({
+        tenantId: tenant.id,
+        learnerId: learner.id,
+        fileName: "synthetic.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 1,
+        sha256: "a".repeat(64),
+        storageKey: "synthetic-held-locator",
+        legalHold: true,
+      })
+      .returning();
+    const app = Fastify({ logger: false });
+    app.decorate("db", db);
+    registerAssessmentGovernanceRoutes(app);
+    const request = {
+      method: "POST" as const,
+      headers: {
+        "x-internal-key":
+          process.env.INTERNAL_SERVICE_KEY ?? "aivo-internal-dev-key",
+      },
+      payload: { subjectId: user.id, tenantId: tenant.id },
+    };
+    try {
+      const exported = await app.inject({
+        ...request,
+        url: "/__governance/export",
+      });
+      assert.equal(exported.statusCode, 200, exported.body);
+      assert.equal(exported.json().counts.iep_source_documents, 1);
+      assert.equal(exported.json().ok, true);
+      const erased = await app.inject({
+        ...request,
+        url: "/__governance/erase",
+      });
+      assert.equal(erased.statusCode, 500, erased.body);
+      assert.equal(erased.json().ok, false);
+      const [preserved] = await db
+        .select()
+        .from(iepSourceDocuments)
+        .where(eq(iepSourceDocuments.id, doc.id));
+      assert.equal(preserved.storageKey, doc.storageKey);
+      assert.equal(preserved.deletedAt, null);
+    } finally {
+      await app.close();
+      await (db as any).$client?.end?.();
+    }
+  },
+);

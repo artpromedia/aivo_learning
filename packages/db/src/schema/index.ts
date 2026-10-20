@@ -143,3 +143,6 @@ export * from "./outcome-measurement.js";
 export * from "./support-cases.js";
 export * from "./service-cost.js";
 export * from "./school-deployments.js";
+
+
+export * from "./shared-capacity.js";

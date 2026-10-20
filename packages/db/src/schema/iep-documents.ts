@@ -59,6 +59,11 @@ export const iepSourceDocuments = pgTable(
     retentionMode: varchar("retention_mode", { length: 20 }).notNull().default("transient_delete"),
     retainUntil: timestamp("retain_until", { withTimezone: true }),
     legalHold: boolean("legal_hold").notNull().default(false),
+    /** N5: the document row is the durable deletion task and retains its locator. */
+    deletionStatus: varchar("deletion_status", { length: 16 }).notNull().default("pending"),
+    deletionAttempts: integer("deletion_attempts").notNull().default(0),
+    deletionNextRetryAt: timestamp("deletion_next_retry_at", { withTimezone: true }),
+    deletionLastError: varchar("deletion_last_error", { length: 64 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
@@ -121,3 +126,4 @@ export const iepIngestionItems = pgTable(
   },
   (t) => [index("iep_ingestion_items_ingestion_idx").on(t.ingestionId)],
 );
+

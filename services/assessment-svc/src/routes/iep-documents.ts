@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { withDocumentWrite, DocumentWriteFenced } from "../lib/document-write-fence.js";
+import { deleteIepDocumentDurably } from "../jobs/iep-document-retention.js";
 import { FastifyInstance } from "fastify";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { iepSourceDocuments, iepIngestions, iepIngestionItems } from "@aivo/db";
@@ -5,7 +8,6 @@ import { authenticate, loadLearner, checkIepAccess, assertPdfSafety } from "./ie
 import { scanUploadOrReject } from "../lib/av-scan.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
-  deleteIepDocumentObject,
   newIepDocumentKey,
   putIepDocumentObject,
   readIepDocumentObject,
@@ -311,34 +313,39 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const scanStatus = av.verdict.status === "clean" ? "clean" : "pending_scan";
 
       const storageKey = newIepDocumentKey(learner.tenantId ?? null);
-      let stored;
-      try {
-        stored = await putIepDocumentObject(storageKey, fileBuffer, fileMimetype || "application/octet-stream");
-      } catch (err) {
-        req.log?.error?.({ event: "iep_document.store_failed", message: (err as Error).message });
-        return reply.status(503).send({ error: "Document storage is unavailable right now.", code: "storage_unavailable" });
-      }
-
       const now = new Date();
-      const [doc] = await db
-        .insert(iepSourceDocuments)
-        .values({
-          tenantId: learner.tenantId ?? null,
-          learnerId: learner.id,
-          uploadedBy: typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null,
-          fileName: displayName,
-          mimeType: fileMimetype || "application/octet-stream",
-          sizeBytes: stored.sizeBytes,
-          sha256: stored.sha256,
-          storageKey: stored.storageKey,
-          scanStatus,
-          scanAttempts: av.verdict.status === "skipped" ? 0 : 1,
-          lastScanAt: av.verdict.status === "skipped" ? null : now,
-          extractionStatus: "pending",
-          retentionMode,
-          retainUntil: retentionMode === "retain_30d" ? new Date(now.getTime() + 30 * 86_400_000) : null,
-        })
-        .returning();
+      // Commit the locator before touching the external store. A process crash
+      // leaves an upload_pending row for the existing retention worker.
+      let doc: any;
+      try {
+        doc = await withDocumentWrite(db, learner, async (tx) => {
+          const [pending] = await tx.insert(iepSourceDocuments).values({
+            tenantId: learner.tenantId ?? null, learnerId: learner.id,
+            uploadedBy: typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null,
+            fileName: displayName, mimeType: fileMimetype || "application/octet-stream",
+            sizeBytes: fileBuffer.length, sha256: createHash("sha256").update(fileBuffer).digest("hex"), storageKey,
+            scanStatus: "pending_scan", extractionStatus: "upload_pending", retentionMode,
+            retainUntil: retentionMode === "retain_30d" ? new Date(now.getTime() + 30 * 86_400_000) : null,
+          }).returning();
+          return pending;
+        });
+        const stored = await withDocumentWrite(db, learner, async (tx) => {
+          const [current] = await tx.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, doc.id)).for("update");
+          if (!current || current.deletedAt) throw new DocumentWriteFenced("document_closed");
+          try { await putIepDocumentObject(storageKey, fileBuffer, fileMimetype || "application/octet-stream"); }
+          catch {
+            await tx.update(iepSourceDocuments).set({ extractionStatus: "unavailable", deletionStatus: "retrying", deletionAttempts: 0, deletionNextRetryAt: new Date(), deletionLastError: "store_write_unconfirmed" }).where(eq(iepSourceDocuments.id, doc.id));
+            return null;
+          }
+          const [confirmed] = await tx.update(iepSourceDocuments).set({ scanStatus, extractionStatus: "pending", scanAttempts: av.verdict.status === "skipped" ? 0 : 1, lastScanAt: av.verdict.status === "skipped" ? null : now }).where(eq(iepSourceDocuments.id, doc.id)).returning();
+          return confirmed;
+        });
+        if (!stored) return reply.status(503).send({ error: "Document storage is unavailable right now.", code: "storage_unavailable", documentId: doc.id });
+        doc = stored;
+      } catch (error) {
+        if (error instanceof DocumentWriteFenced) return reply.status(409).send({ error: "Document changes are closed for this request.", code: "document_write_fenced" });
+        throw error;
+      }
 
       await emitAssessmentAudit({
         db,
@@ -350,7 +357,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         resourceType: "iep_source_document",
         details: {
           fileName: displayName,
-          sizeBytes: stored.sizeBytes,
+          sizeBytes: doc.sizeBytes,
           scanStatus,
           retentionMode,
         },
@@ -779,11 +786,8 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         return reply.status(409).send({ error: "This document is under a legal hold and cannot be deleted.", code: "legal_hold" });
       }
 
-      await deleteIepDocumentObject(doc.storageKey).catch(() => {});
-      await db
-        .update(iepSourceDocuments)
-        .set({ deletedAt: new Date(), scanStatus: "deleted" })
-        .where(and(eq(iepSourceDocuments.id, doc.id), isNull(iepSourceDocuments.deletedAt)));
+      const deletion = await deleteIepDocumentDurably(db, doc.id);
+      if (deletion !== "completed") return reply.status(deletion === "retrying" ? 202 : 409).send({ deleted: false, status: deletion, code: `document_deletion_${deletion}` });
 
       await emitAssessmentAudit({
         db,

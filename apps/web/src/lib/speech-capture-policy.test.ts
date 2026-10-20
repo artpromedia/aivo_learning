@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import {
+  captureEligibility,
+  speechPermissionsPolicy,
+} from "./speech-capture-policy";
+describe("N2 document/capture boundary", () => {
+  it("permits only first-party stage documents and keeps restrictive defaults", () => {
+    expect(speechPermissionsPolicy("/learner/stage/sage")).toContain(
+      "microphone=(self)",
+    );
+    for (const path of [
+      "/",
+      "/parent",
+      "/api/ai/transcribe",
+      "/learner/stage/sage/embedded",
+      "https://other.example/learner/stage/sage",
+    ])
+      expect(speechPermissionsPolicy(path)).toContain("microphone=()");
+  });
+  it("never treats an OS permission grant as purpose consent", () => {
+    expect(
+      captureEligibility({
+        organizationEnabled: true,
+        purposeConsented: false,
+        sessionEligible: true,
+        apiSupported: true,
+        permission: "granted",
+        responseLanguage: "ar",
+      }),
+    ).toEqual({
+      productEligible: false,
+      mayRequestPermission: false,
+      mayStart: false,
+    });
+  });
+});
