@@ -1,5 +1,5 @@
 import { linePath, areaPath, donutArcs, bars, clampPct } from "@/lib/charts/geometry";
-import { observedSegments, trendMarkerIndices } from "@aivo/admin-contracts";
+import { niceCeil, observedSegments, trendMarkerIndices } from "@aivo/admin-contracts";
 
 export const fmtNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 export const fmtAxisNumber = (value: number) =>
@@ -133,7 +133,7 @@ export function AccessibleTrendChart({
   const padY = 14;
   const rawMax = Math.max(1, ...series.flatMap((s) => s.values.filter((value): value is number =>
     typeof value === "number" && Number.isFinite(value))));
-  const max = rawMax;
+  const max = niceCeil(rawMax);
   const baselineY = H - padY;
   const plotH = H - padY * 2;
   const ticks = [0, 0.5, 1].map((t) => ({

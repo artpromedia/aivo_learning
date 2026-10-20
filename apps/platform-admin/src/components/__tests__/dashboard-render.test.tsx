@@ -33,9 +33,9 @@ describe("accessible chart contract", () => {
     expect(html).toContain('<title id="t1-title">Platform growth</title>');
     expect(html).toContain('<desc id="t1-desc">Growth of learners and users.</desc>');
     expect(html).toContain('role="img"');
-    // The actual maximum stays at the top of the axis; the midpoint is half.
-    expect(html).toContain(">61<");
-    expect(html).toContain(">31<");
+    // The axis uses a nice ceiling while exact observations remain in the table.
+    expect(html).toContain(">100<");
+    expect(html).toContain(">50<");
     expect(html).toContain(">0<");
     // Table parity: every plotted value appears in the disclosure table.
     expect(html).toContain("View as table");
@@ -93,7 +93,7 @@ describe("accessible chart contract", () => {
         series={[{ label: "Learners", values: [0, 1_234_567] }]}
       />,
     );
-    expect(html).toContain(">1.2M<");
+    expect(html).toContain(">2M<");
     expect(html).toContain(">1,234,567<");
   });
 

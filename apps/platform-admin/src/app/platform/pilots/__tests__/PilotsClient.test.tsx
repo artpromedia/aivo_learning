@@ -25,10 +25,6 @@ vi.mock("@/components/auth/useStepUp", () => ({
   useStepUp: () => ({ run: vi.fn(), node: null }),
 }));
 
-vi.mock("@aivo/overlay-kit", () => ({
-  DialogTrap: () => null,
-}));
-
 import { PilotsClient } from "../PilotsClient";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,6 +57,7 @@ function json(body: unknown, status = 200) {
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
+let opener: HTMLButtonElement | null = null;
 const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
 
 beforeEach(() => {
@@ -76,6 +73,8 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
+  opener?.remove();
+  opener = null;
   vi.unstubAllGlobals();
 });
 
@@ -92,10 +91,6 @@ async function mount() {
 }
 
 const q = <T extends Element>(selector: string) => document.body.querySelector(selector) as T;
-const click = async (element: Element) =>
-  act(async () => {
-    element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-  });
 
 describe("PilotsClient query-addressable drawer", () => {
   it("opens a pilot from the exact-record detail endpoint", async () => {
@@ -105,21 +100,35 @@ describe("PilotsClient query-addressable drawer", () => {
     await mount();
 
     expect(fetchMock.mock.calls[0]![0]).toBe(`${DETAIL_PATH}/${encodeURIComponent(pilotWire.tenantId)}`);
-    expect(q("aside").textContent).toContain("Northgate USD");
+    const dialog = q<HTMLElement>('[role="dialog"]');
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(dialog.getAttribute("aria-labelledby")).toBe("pilot-drawer-title");
+    expect(q("#pilot-drawer-title").textContent).toBe("Northgate USD");
+    expect(dialog.textContent).toContain("Northgate USD");
+    expect(q<HTMLButtonElement>('[aria-label="Close pilot details"]')).not.toBeNull();
+    expect(dialog.contains(document.activeElement)).toBe(true);
     expect(document.querySelector('[role="status"]')).toBeNull();
   });
 
-  it("removes only pilot when closing and preserves the selected tab", async () => {
+  it("closes on Escape, removes only pilot, preserves the tab, and restores focus", async () => {
     search = `tab=Expired&pilot=${encodeURIComponent(pilotWire.tenantId)}`;
     fetchMock.mockResolvedValueOnce(json({ pilot: pilotWire }));
+    opener = document.createElement("button");
+    opener.textContent = "Pilot row";
+    document.body.appendChild(opener);
+    opener.focus();
 
     await mount();
-    expect(document.querySelector("aside")).not.toBeNull();
+    const dialog = q<HTMLElement>('[role="dialog"]');
+    expect(dialog.contains(document.activeElement)).toBe(true);
 
-    await click(q(".fixed.inset-0"));
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
 
     expect(navigation.replace).toHaveBeenCalledWith("/platform/pilots?tab=Expired", { scroll: false });
-    expect(document.querySelector("aside")).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(opener);
   });
 
   it("shows a status notice and clears the pilot parameter when detail returns 404", async () => {

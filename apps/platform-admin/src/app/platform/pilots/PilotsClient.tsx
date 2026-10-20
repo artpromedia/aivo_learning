@@ -204,10 +204,28 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
   );
   return (
     <div className="fixed inset-0 z-[100] flex justify-end bg-slate-900/40 backdrop-blur-sm" onClick={onClose}>
-      <aside className="h-full w-[min(440px,100%)] overflow-y-auto bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pilot-drawer-title"
+        className="h-full w-[min(440px,100%)] overflow-y-auto bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DialogTrap onClose={onClose} />
+        <h2 id="pilot-drawer-title" className="sr-only">{pilot.districtName ?? "Pilot"}</h2>
         <div className="flex items-start justify-between">
           <EntityCell name={pilot.districtName ?? "Pilot"} mono={mono(pilot.districtName)} color={color(pilot.tenantId)} sub={<code className="text-[11px]">{pilot.tenantId}</code>} />
-          <Badge tone={statusTone(pilot.status)}>{pilot.status}</Badge>
+          <div className="flex items-center gap-2">
+            <Badge tone={statusTone(pilot.status)}>{pilot.status}</Badge>
+            <button
+              type="button"
+              aria-label="Close pilot details"
+              onClick={onClose}
+              className="rounded-lg border border-plane-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            >
+              Close
+            </button>
+          </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <Stat label="Plan" value={pilot.plan ?? "—"} />
