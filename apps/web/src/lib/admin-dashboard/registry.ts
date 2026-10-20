@@ -34,6 +34,7 @@ import {
   type SchoolSourceKey,
   type SpedSourceKey,
 } from "./sources/keys";
+import { withDashboardNavigation } from "./navigation";
 import { incidentBannerViews } from "./view-helpers";
 import type { DistrictSourceBag } from "./sources/district";
 import type { SchoolSourceBag } from "./sources/school";
@@ -120,12 +121,15 @@ const ROLE_CATEGORY: Record<CustomerAdminRole, Record<string, string>> = {
 /** Assemble the final view model for a role. Pure. */
 export function buildViewModel(input: BuildInput): CustomerAdminDashboardViewModel {
   const { role, scope, period, bag, readAt } = input;
-  const body =
+  const rawBody =
     role === "district_admin"
       ? buildDistrictViewModel(bag as DistrictSourceBag, scope, period)
       : role === "school_admin"
         ? buildSchoolViewModel(bag as SchoolSourceBag, scope)
         : buildSpedViewModel(bag as SpedSourceBag, scope);
+  // One place adds the selected campus to every school-console link and
+  // return context to record links + attention items (UX pack A-1).
+  const body = withDashboardNavigation(rawBody, scope, period);
 
   const entries = bagEntries(bag as Record<string, AdminSourceResult<unknown> | undefined>);
   const periodAware = body.panels.some((p) => p.kind === "trend");

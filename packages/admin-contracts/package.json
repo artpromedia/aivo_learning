@@ -46,6 +46,22 @@
     "./chart-geometry": {
       "types": "./dist/chart-geometry.d.ts",
       "import": "./dist/chart-geometry.js"
+    },
+    "./metric-format": {
+      "types": "./dist/metric-format.d.ts",
+      "import": "./dist/metric-format.js"
+    },
+    "./chart-series": {
+      "types": "./dist/chart-series.d.ts",
+      "import": "./dist/chart-series.js"
+    },
+    "./chart-cases": {
+      "types": "./dist/chart-cases.d.ts",
+      "import": "./dist/chart-cases.js"
+    },
+    "./record-links": {
+      "types": "./dist/record-links.d.ts",
+      "import": "./dist/record-links.js"
     }
   },
   "scripts": {

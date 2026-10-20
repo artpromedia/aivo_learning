@@ -3,7 +3,8 @@
  * Pure: bag in, view model body out. orgKind only changes TERMINOLOGY keys
  * (label substitution), never the composition — one interface, no fork.
  */
-import { ageBetween, isCountable, pctOf, worstState, type AcademicPeriod, type AdminSourceResult } from "@aivo/admin-contracts";
+import { METRIC_FORMATS, ageBetween, isCountable, pctOf, worstState, type AcademicPeriod, type AdminSourceResult } from "@aivo/admin-contracts";
+import { recordPath } from "./navigation";
 import type { DistrictSourceBag } from "./sources/district";
 import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification-verify";
 import { CUSTOMER_THRESHOLDS } from "./thresholds";
@@ -26,7 +27,10 @@ import {
   finalizeAttention,
   finalizeKpis,
   kpiFrom,
+  metricOf,
   provenanceOf,
+  withCategoryContract,
+  withTrendContract,
 } from "./view-helpers";
 
 type Body = Omit<
@@ -317,11 +321,12 @@ export function buildDistrictViewModel(
     const trend = bag.participationTrend;
     const days = isCountable(trend) ? trend.data.trendDays : [];
     const hasTrend = isCountable(trend) ? trend.data.hasTrend : false;
-    panels.push({
+    panels.push(withTrendContract({
       kind: "trend",
       id: "participation-trend",
       title: { key: "admin.dashboard.panel.participationTrend" },
       unit: { key: "admin.dashboard.unit.percentOfLearners" },
+      format: METRIC_FORMATS.percent,
       // Readable reads label the window the backend ACTUALLY applied; an
       // unreadable read keeps the REQUESTED period's label — with 7d
       // selected the panel stays the 7-day view during a failure (WS-E 3).
@@ -347,16 +352,17 @@ export function buildDistrictViewModel(
           : { key: "admin.dashboard.insight.noObservations" },
       drill: { href: "/admin/district/analytics", label: { key: "admin.nav.analytics" } },
       methodology: { key: "admin.dashboard.methodology.participationTrend" },
-    });
+    }));
   }
   if (bag.learnersBySchool) {
     const lbs = bag.learnersBySchool;
     const slices = isCountable(lbs) ? lbs.data.slices : [];
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "learners-by-school",
       title: { key: `admin.dashboard.panel.learnersBy.${unitTerm}` },
       unit: { key: "admin.dashboard.unit.learners" },
+      format: METRIC_FORMATS.count,
       period: SNAPSHOT_PERIOD,
       scope: scopeChip,
       state: lbs.state,
@@ -377,16 +383,17 @@ export function buildDistrictViewModel(
           ? { key: "admin.dashboard.insight.learnersBySchool", params: { school: slices[0].name, count: slices[0].learners } }
           : { key: "admin.dashboard.insight.noEnrollmentYet" },
       drill: { href: "/admin/district/schools", label: { key: "admin.nav.schools" } },
-    });
+    }));
   }
   if (bag.districtSped) {
     const sped = bag.districtSped;
     const rows = isCountable(sped) ? sped.data.bySchool.slice(0, 6) : [];
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "sped-by-school",
       title: { key: `admin.dashboard.panel.spedBy.${unitTerm}` },
       unit: { key: "admin.dashboard.unit.iepReviews" },
+      format: METRIC_FORMATS.count,
       period: { key: "admin.dashboard.period.next120" },
       scope: scopeChip,
       state: sped.state,
@@ -401,7 +408,7 @@ export function buildDistrictViewModel(
         : { key: "admin.dashboard.insight.notReadable" },
       drill: { href: "/admin/district/iep", label: { key: "admin.nav.compliance" } },
       methodology: { key: "admin.dashboard.methodology.spedRollup" },
-    });
+    }));
   }
 
   // -------------------------------------------------------------- Queue
@@ -418,15 +425,23 @@ export function buildDistrictViewModel(
         { key: "admin.dashboard.queue.col.caseload" },
         { key: "admin.dashboard.queue.col.interventions" },
       ],
-      rows: ranked.slice(0, 5).map((r) => ({
-        id: r.schoolId,
-        cells: [
-          { text: r.schoolName ?? undefined, ...(r.schoolName ? {} : { textKey: { key: "admin.dashboard.label.unnamedSchool" } }), strong: true },
-          { text: String(r.upcomingIepReviews), tone: r.upcomingIepReviews > 0 ? "warn" : "neutral" },
-          { text: String(r.activeCaseloadAssignments) },
-          { text: String(r.activeInterventions) },
-        ],
-      })),
+      identityColumn: 0,
+      rows: ranked.slice(0, 5).map((r) => {
+        // The district school detail (tenant-scoped GET /api/district/schools/:id)
+        // is the record this row names.
+        const href = recordPath("/admin/district/schools", r.schoolId);
+        return {
+          id: r.schoolId,
+          ...(href ? { href } : {}),
+          ...(href && r.schoolName ? { actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: r.schoolName } } } : {}),
+          cells: [
+            { text: r.schoolName ?? undefined, ...(r.schoolName ? {} : { textKey: { key: "admin.dashboard.label.unnamedSchool" } }), strong: true },
+            { text: String(r.upcomingIepReviews), metric: metricOf(r.upcomingIepReviews), tone: r.upcomingIepReviews > 0 ? "warn" : "neutral" },
+            { text: String(r.activeCaseloadAssignments), metric: metricOf(r.activeCaseloadAssignments) },
+            { text: String(r.activeInterventions), metric: metricOf(r.activeInterventions) },
+          ],
+        };
+      }),
       totalInRead: all.length,
       console: { href: "/admin/district/iep", label: { key: "admin.nav.compliance" } },
       state: sped.state,

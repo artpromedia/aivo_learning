@@ -17277,7 +17277,10 @@
         "emptyDistrict": "Nenhuma unidade exige atenção no momento.",
         "emptySchool": "Nenhum aluno ou turma exige atenção no momento.",
         "emptySped": "Nenhuma obrigação SPED vence no momento.",
-        "pausedDetail": "O detalhamento por escola está pausado durante a interrupção."
+        "pausedDetail": "O detalhamento por escola está pausado durante a interrupção.",
+        "action": {
+          "open": "Abrir {name}"
+        }
       },
       "activity": {
         "heading": "Atividade recente (auditada)",

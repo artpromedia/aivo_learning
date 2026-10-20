@@ -373,3 +373,98 @@ describe("email delivery figures use whole-outbox totals", () => {
     expect(vm.attention.find((a) => a.id === "emails-failed")?.count).toBe(100);
   });
 });
+
+describe("queue rows lead to the authorized record (UX pack A-1)", () => {
+  it("links each support case to the console's case drawer with return context", () => {
+    for (const role of ["support", "care"] as const) {
+      const vm = build(role);
+      expect(vm.queue?.identityColumn).toBe(0);
+      const row = vm.queue!.rows[0];
+      expect(row.record).toEqual({
+        href: "/platform/support?record=SUP-1&from=%2Fplatform%3Fperiod%3D30d",
+        label: "Open case",
+      });
+    }
+  });
+
+  it("never invents a record link where the console has no record view", () => {
+    for (const role of ["devops", "engineering", "finance", "marketing", "security"] as const) {
+      const vm = build(role);
+      expect(vm.queue, role).not.toBeNull();
+      expect(vm.queue!.rows.every((r) => r.record === undefined), role).toBe(true);
+    }
+  });
+
+  it("points the identity column at the record name, not a status chip", () => {
+    expect(build("security").queue?.identityColumn).toBe(1);
+    expect(build("devops").queue?.identityColumn).toBe(0);
+  });
+
+  it("drops the link (keeps the row) when a source id fails the shape check", () => {
+    const bag = bagFor("support");
+    bag.support = ok([
+      { id: "../../admin", subject: "Crafted", tenant: "t1", tenantId: "t1", priority: "urgent" as const, status: "open" as const, assigneeId: null, updatedAt: "2026-08-06T08:10:00Z" },
+    ], "admin-svc · support tickets");
+    const vm = build("support", bag);
+    expect(vm.queue!.rows).toHaveLength(1);
+    expect(vm.queue!.rows[0].record).toBeUndefined();
+  });
+
+  it("carries the CURRENT period in the return path", () => {
+    const vm = buildViewModel({ role: "support", operator: OPERATOR, period: "7d", bag: bagFor("support"), readAt: READ_AT });
+    expect(vm.queue!.rows[0].record?.href).toContain("from=%2Fplatform%3Fperiod%3D7d");
+  });
+});
+
+describe("panel data contract (UX pack A-2)", () => {
+  it("declares a metric format on every panel", () => {
+    for (const role of ROLES_ALL) {
+      for (const panel of build(role).panels) expect(panel.format, `${role}/${panel.id}`).toBeDefined();
+    }
+    const fin = build("finance").panels;
+    expect(fin.find((p) => p.id === "seat-util-by-tenant")?.format).toEqual({ kind: "percent" });
+    expect(build("super").panels.find((p) => p.id === "ai-cost-by-tenant")?.format).toEqual({ kind: "currency", currency: "USD" });
+  });
+
+  it("withholds a non-contiguous daily series instead of compressing the x-axis", () => {
+    const bag = bagFor("finance");
+    bag.couponAnalytics = ok({
+      totals: { codes: 1, activeCodes: 1, succeeded: 3, failed: 0 },
+      byType: [], byCampaign: [], failureReasons: [],
+      // 2026-08-02 is missing — the source broke its dense-window contract.
+      last30Days: [
+        { day: "2026-08-01", succeeded: 1, failed: 0 },
+        { day: "2026-08-03", succeeded: 2, failed: 0 },
+      ],
+    }, "billing-svc · coupon ledger");
+    const panel = build("finance", bag).panels.find((p) => p.id === "redemptions");
+    expect(panel?.state).toBe("unavailable");
+    expect(panel?.reasonCode).toBe("invalid_series");
+    expect(panel?.kind === "trend" && panel.labels).toEqual([]);
+  });
+
+  it("keeps a dense series readable and unchanged", () => {
+    const bag = bagFor("finance");
+    bag.couponAnalytics = ok({
+      totals: { codes: 1, activeCodes: 1, succeeded: 3, failed: 0 },
+      byType: [], byCampaign: [], failureReasons: [],
+      last30Days: [
+        { day: "2026-08-01", succeeded: 1, failed: 0 },
+        { day: "2026-08-02", succeeded: 0, failed: 0 },
+        { day: "2026-08-03", succeeded: 2, failed: 0 },
+      ],
+    }, "billing-svc · coupon ledger");
+    const panel = build("finance", bag).panels.find((p) => p.id === "redemptions");
+    expect(panel?.state).toBe("ok");
+    expect(panel?.kind === "trend" && panel.labels).toEqual(["08-01", "08-02", "08-03"]);
+    expect(panel?.kind === "trend" && panel.series[0].values).toEqual([1, 0, 2]);
+  });
+
+  it("withholds bars carrying non-finite values (a leaked presentation fallback)", () => {
+    const bag = bagFor("super");
+    bag.aiCosts = ok([{ tenant: "Riverside", type: "district", requests24h: 1, costUsd24h: Number.NaN, warned: false, exceeded: false }], "admin-svc · ai costs");
+    const panel = build("super", bag).panels.find((p) => p.id === "ai-cost-by-tenant");
+    expect(panel?.state).toBe("unavailable");
+    expect(panel?.reasonCode).toBe("invalid_series");
+  });
+});
