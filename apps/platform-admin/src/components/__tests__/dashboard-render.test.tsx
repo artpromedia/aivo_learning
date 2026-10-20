@@ -33,9 +33,9 @@ describe("accessible chart contract", () => {
     expect(html).toContain('<title id="t1-title">Platform growth</title>');
     expect(html).toContain('<desc id="t1-desc">Growth of learners and users.</desc>');
     expect(html).toContain('role="img"');
-    // y-axis tick values render (niceCeil of 61 → 100; ticks 0/50/100).
-    expect(html).toContain(">100<");
-    expect(html).toContain(">50<");
+    // The actual maximum stays at the top of the axis; the midpoint is half.
+    expect(html).toContain(">61<");
+    expect(html).toContain(">31<");
     expect(html).toContain(">0<");
     // Table parity: every plotted value appears in the disclosure table.
     expect(html).toContain("View as table");
@@ -80,6 +80,21 @@ describe("accessible chart contract", () => {
     );
     expect(html).toContain("Chart data is incomplete — values unavailable, not zero.");
     expect(html).not.toContain("<svg");
+  });
+
+  it("uses compact large-number axis ticks while keeping exact table values", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleTrendChart
+        id="large-trend"
+        title="Learners"
+        description="Large values"
+        unit="learners"
+        labels={["Monday", "Tuesday"]}
+        series={[{ label: "Learners", values: [0, 1_234_567] }]}
+      />,
+    );
+    expect(html).toContain(">1.2M<");
+    expect(html).toContain(">1,234,567<");
   });
 
   it("keeps long labels and exact large values visible for many bar categories", () => {

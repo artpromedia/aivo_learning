@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
@@ -8,8 +8,9 @@ import { EntityCell } from "@/components/ui/StatStrip";
 import { ProgressBar } from "@/components/ui/charts";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
+import { bffGet } from "@/lib/platform-api/client";
 import { cursorFetcher } from "@/lib/platform-api/grid";
-import { parseQuery } from "@aivo/admin-contracts/grid";
+import { getPilotFixture } from "@/lib/platform-api/pilot-fixtures";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
@@ -246,38 +247,57 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
   const [creating, setCreating] = useState(false);
   // The drawer holds the clicked row itself — the grid owns the page of rows.
   const [open, setOpen] = useState<PilotRow | null>(null);
+  const openRef = useRef(open);
+  const [pilotUnavailable, setPilotUnavailable] = useState(false);
   // Bumped after a successful provision so the grid re-fetches its page;
   // router.refresh() re-reads the server-rendered stat strip.
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
+  useEffect(() => { openRef.current = open; }, [open]);
 
   const fetcher = useMemo(() => cursorFetcher("billing/api/billing/admin/pilots", adaptPilot), []);
   const pilotParam = searchParams.get("pilot");
-  const updatePilotParam = (pilotId: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", "Active");
+  const currentQuery = searchParams.toString();
+  const updatePilotParam = useCallback((pilotId: string | null) => {
+    const params = new URLSearchParams(currentQuery);
     if (pilotId) params.set("pilot", pilotId);
     else params.delete("pilot");
     const query = params.toString();
     router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
-  };
+  }, [currentQuery, pathname, router]);
 
   useEffect(() => {
     if (!pilotParam) {
       setOpen(null);
       return;
     }
-    if (open?.tenantId === pilotParam) return;
+    if (openRef.current?.tenantId === pilotParam) return;
     let cancelled = false;
-    void fetcher(parseQuery(new URLSearchParams({ tab: "Active", search: pilotParam })))
-      .then((page) => {
-        if (!cancelled) setOpen(page.rows.find((row) => row.tenantId === pilotParam) ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) setOpen(null);
+    setOpen(null);
+    void bffGet<PilotRow | null>(
+      `billing/api/billing/admin/pilots/${encodeURIComponent(pilotParam)}`,
+      () => {
+        const fixture = getPilotFixture(pilotParam);
+        return fixture ? adaptPilot(fixture) : null;
+      },
+      (json) => {
+        const pilot = (json as { pilot?: unknown } | null)?.pilot;
+        return pilot == null ? null : adaptPilot(pilot);
+      },
+    ).then((result) => {
+      if (cancelled) return;
+      const pilot = result.status === "success" ? result.data : null;
+      if (pilot?.tenantId === pilotParam) {
+        setOpen(pilot);
+        setPilotUnavailable(false);
+        return;
+      }
+      setOpen(null);
+      setPilotUnavailable(true);
+      updatePilotParam(null);
       });
     return () => { cancelled = true; };
-  }, [fetcher, open?.tenantId, pilotParam]);
+  }, [pilotParam, updatePilotParam]);
 
   const columns: GridColumn<PilotRow>[] = [
     { key: "name", label: "Pilot", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? "Pilot"} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
@@ -297,6 +317,11 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
           <Button onClick={() => setCreating(true)}>New pilot…</Button>
         </div>
       ) : null}
+      {pilotUnavailable ? (
+        <p role="status" className="mb-3 rounded-xl border border-plane-100 bg-plane-50 px-3 py-2 text-[12.5px] text-slate-600">
+          This pilot isn&apos;t available to your role or no longer exists.
+        </p>
+      ) : null}
       <AdminDataGrid
         heading="Pilots"
         columns={columns}
@@ -304,7 +329,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
         rowName={(r) => r.districtName ?? "Pilot"}
         canManage={canManage}
         onRowClick={(r) => {
-          setOpen(r);
+          setPilotUnavailable(false);
           updatePilotParam(r.tenantId);
         }}
         // Tab keys mirror the old tab labels so ?tab= deep links keep working.

@@ -1,7 +1,9 @@
-import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
+import { linePath, areaPath, donutArcs, bars, clampPct } from "@/lib/charts/geometry";
 import { observedSegments, trendMarkerIndices } from "@aivo/admin-contracts";
 
 export const fmtNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
+export const fmtAxisNumber = (value: number) =>
+  new Intl.NumberFormat("en-US", { notation: "compact" }).format(value);
 
 /**
  * Dependency-free SVG chart kit for the platform-admin console — v2, the
@@ -35,11 +37,11 @@ export const TONE_FILL: Record<"ok" | "warn" | "danger" | "neutral", string> = {
   neutral: "fill-chart-6",
 };
 
-const TONE_LEGEND: Record<"ok" | "warn" | "danger" | "neutral", string> = {
+const TONE_BAR: Record<"ok" | "warn" | "danger" | "neutral", string> = {
   ok: "bg-aivo-success",
   warn: "bg-aivo-warning",
   danger: "bg-aivo-error",
-  neutral: "bg-chart-6",
+  neutral: "bg-series-1",
 };
 
 const SERIES_LEGEND = ["bg-series-1", "bg-series-2", "bg-chart-3"];
@@ -127,11 +129,11 @@ export function AccessibleTrendChart({
   }
   const W = 640;
   const H = height;
-  const padX = 60;
+  const padX = 8;
   const padY = 14;
   const rawMax = Math.max(1, ...series.flatMap((s) => s.values.filter((value): value is number =>
     typeof value === "number" && Number.isFinite(value))));
-  const max = niceCeil(rawMax);
+  const max = rawMax;
   const baselineY = H - padY;
   const plotH = H - padY * 2;
   const ticks = [0, 0.5, 1].map((t) => ({
@@ -147,7 +149,7 @@ export function AccessibleTrendChart({
     .filter((index) => labels[index] !== undefined);
   return (
     <div>
-      <div className="relative">
+      <div className="relative ps-12">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
@@ -181,9 +183,9 @@ export function AccessibleTrendChart({
           );
         })}
       </svg>
-      {ticks.map((tick) => <span key={tick.y} className="absolute text-xs font-semibold text-slate-500" style={{ insetInlineStart: 0, top: `${tick.y / H * 100}%`, transform: "translateY(-50%)" }}>{fmtNumber(tick.value)}</span>)}
+      {ticks.map((tick) => <span key={tick.y} className="absolute text-end text-xs font-semibold text-slate-500" style={{ insetInlineStart: 0, width: "2.75rem", top: `${tick.y / H * 100}%`, transform: "translateY(-50%)" }}>{fmtAxisNumber(tick.value)}</span>)}
       </div>
-      <div className="mt-1 flex justify-between pl-[60px] pr-2 text-xs font-semibold text-slate-500" dir="ltr">
+      <div className="mt-1 flex justify-between pe-2 text-xs font-semibold text-slate-500" style={{ marginInlineStart: "3rem" }} dir="ltr">
         {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -246,7 +248,7 @@ export function AccessibleBarsChart({
             <div key={datum.label} role="listitem" className="grid grid-cols-[minmax(0,1.3fr)_minmax(3rem,2fr)_auto] items-center gap-2 text-xs">
               <span className="break-words text-slate-600">{datum.label}</span>
               <span className="h-3 overflow-hidden rounded-full bg-plane-100">
-                <span className={`block h-full rounded-full ${TONE_LEGEND[datum.tone ?? "neutral"] === "bg-chart-6" && !datum.tone ? "bg-series-1" : TONE_LEGEND[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
+                <span className={`block h-full rounded-full ${TONE_BAR[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
               </span>
               <strong className="min-w-[3rem] text-end tabular-nums text-ink">{Number.isFinite(datum.value) ? fmtNumber(datum.value) : "—"}</strong>
             </div>
