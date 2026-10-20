@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { categoryPresentation } from "@aivo/admin-contracts";
+import { CATEGORY_CASES, TREND_CASES } from "@aivo/admin-contracts/chart-cases";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
 import { PrimaryKpiCard } from "@/components/dashboard/PrimaryKpiCard";
 import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
@@ -155,6 +157,40 @@ describe("accessible chart contract", () => {
     expect(html).toContain("90%");
     expect(html).toContain("10%");
     expect(html).toContain("View as table");
+  });
+});
+
+describe("shared chart rendering cases", () => {
+  it("renders every mandatory marker and each catalogued category presentation", () => {
+    for (const chartCase of TREND_CASES) {
+      const html = renderToStaticMarkup(
+        <AccessibleTrendChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          labels={chartCase.labels}
+          series={chartCase.series}
+        />,
+      );
+      chartCase.mustMark.forEach((indices, seriesIndex) => {
+        for (const index of indices) expect(html).toContain(`data-marker-id="${seriesIndex}:${index}"`);
+      });
+    }
+
+    for (const chartCase of CATEGORY_CASES) {
+      const html = renderToStaticMarkup(
+        <AccessibleBarsChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          data={chartCase.data}
+        />,
+      );
+      expect(html).toContain(`data-presentation="${chartCase.presentation}"`);
+      expect(categoryPresentation(chartCase.data)).toBe(chartCase.presentation);
+    }
   });
 });
 

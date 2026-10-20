@@ -1,9 +1,19 @@
-import { linePath, areaPath, donutArcs, bars, clampPct } from "@/lib/charts/geometry";
-import { niceCeil, observedSegments, trendMarkerIndices } from "@aivo/admin-contracts";
+import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
+import {
+  categoryPresentation,
+  formatAxisTicks,
+  formatMetric,
+  markerIndices,
+  METRIC_FORMATS,
+  observedSegments,
+  tickIndices,
+  type MetricFormat,
+} from "@aivo/admin-contracts";
+import { PLATFORM_FORMAT_LOCALE } from "@/lib/dashboard/provenance";
 
-export const fmtNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
+export const fmtNumber = (value: number) => formatMetric(value, METRIC_FORMATS.count, PLATFORM_FORMAT_LOCALE) ?? "—";
 export const fmtAxisNumber = (value: number) =>
-  new Intl.NumberFormat("en-US", { notation: "compact" }).format(value);
+  formatMetric(value, METRIC_FORMATS.count, PLATFORM_FORMAT_LOCALE, { compact: true }) ?? "—";
 
 /**
  * Dependency-free SVG chart kit for the platform-admin console — v2, the
@@ -46,10 +56,23 @@ const TONE_BAR: Record<"ok" | "warn" | "danger" | "neutral", string> = {
 
 const SERIES_LEGEND = ["bg-series-1", "bg-series-2", "bg-chart-3"];
 
-function Marker({ shape, x, y, className }: { shape: "circle" | "square" | "triangle"; x: number; y: number; className: string }) {
-  if (shape === "circle") return <circle cx={x} cy={y} r={2.6} className={className} />;
-  if (shape === "square") return <rect x={x - 2.4} y={y - 2.4} width={4.8} height={4.8} className={className} />;
-  return <path d={`M ${x} ${y - 3} L ${x + 2.8} ${y + 2.4} L ${x - 2.8} ${y + 2.4} Z`} className={className} />;
+function Marker({
+  shape,
+  x,
+  y,
+  className,
+  markerId,
+}: {
+  shape: "circle" | "square" | "triangle";
+  x: number;
+  y: number;
+  className: string;
+  markerId?: string;
+}) {
+  const markerProps = markerId ? { "data-marker-id": markerId } : {};
+  if (shape === "circle") return <circle {...markerProps} cx={x} cy={y} r={2.6} className={className} />;
+  if (shape === "square") return <rect {...markerProps} x={x - 2.4} y={y - 2.4} width={4.8} height={4.8} className={className} />;
+  return <path {...markerProps} d={`M ${x} ${y - 3} L ${x + 2.8} ${y + 2.4} L ${x - 2.8} ${y + 2.4} Z`} className={className} />;
 }
 
 /**
@@ -113,6 +136,7 @@ export function AccessibleTrendChart({
   unit,
   labels,
   series,
+  format = METRIC_FORMATS.count,
   height = 180,
 }: {
   /** Stable id — the aria-labelledby anchor. */
@@ -122,6 +146,7 @@ export function AccessibleTrendChart({
   unit: string;
   labels: string[];
   series: TrendSeriesV2[];
+  format?: MetricFormat;
   height?: number;
 }) {
   if (series.some((item) => item.values.length !== labels.length)) {
@@ -136,17 +161,16 @@ export function AccessibleTrendChart({
   const max = niceCeil(rawMax);
   const baselineY = H - padY;
   const plotH = H - padY * 2;
-  const ticks = [0, 0.5, 1].map((t) => ({
-    y: baselineY - plotH * t,
-    value: Math.round(max * t),
+  const ticks = formatAxisTicks(max, format, PLATFORM_FORMAT_LOCALE, { count: 3 }).map((tick, index, all) => ({
+    y: baselineY - plotH * (index / (all.length - 1)),
+    label: tick.label,
   }));
 
   const pointAt = (index: number, value: number) => ({
     x: padX + (index / Math.max(1, labels.length - 1)) * (W - padX - 8),
     y: baselineY - (value / max) * plotH,
   });
-  const labelIndices = [...new Set([0, Math.floor(labels.length / 2), labels.length - 1])]
-    .filter((index) => labels[index] !== undefined);
+  const labelIndices = tickIndices(labels.length, 6);
   return (
     <div>
       <div className="relative ps-12">
@@ -167,7 +191,7 @@ export function AccessibleTrendChart({
               const index = segment.start + offset;
               return pointAt(index, s.values[index] as number);
             }));
-          const markerIndices = new Set(trendMarkerIndices(s.values));
+          const markers = new Set(markerIndices(s.values));
           return (
             <g key={s.label}>
               {points.map((pts, index) => (
@@ -176,14 +200,14 @@ export function AccessibleTrendChart({
                   {pts.length > 1 ? <path d={linePath(pts)} fill="none" strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={style.dash} className={style.stroke} /> : null}
                 </g>
               ))}
-              {s.values.map((value, index) => markerIndices.has(index) && typeof value === "number" && Number.isFinite(value)
-                ? <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} />
+              {s.values.map((value, index) => markers.has(index) && typeof value === "number" && Number.isFinite(value)
+                ? <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} markerId={`${si}:${index}`} />
                 : null)}
             </g>
           );
         })}
       </svg>
-      {ticks.map((tick) => <span key={tick.y} className="absolute text-end text-xs font-semibold text-slate-500" style={{ insetInlineStart: 0, width: "2.75rem", top: `${tick.y / H * 100}%`, transform: "translateY(-50%)" }}>{fmtAxisNumber(tick.value)}</span>)}
+      {ticks.map((tick) => <span key={tick.y} className="absolute text-end text-xs font-semibold text-slate-500" style={{ insetInlineStart: 0, width: "2.75rem", top: `${tick.y / H * 100}%`, transform: "translateY(-50%)" }}>{tick.label}</span>)}
       </div>
       <div className="mt-1 flex justify-between pe-2 text-xs font-semibold text-slate-500" style={{ marginInlineStart: "3rem" }} dir="ltr">
         {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
@@ -205,7 +229,7 @@ export function AccessibleTrendChart({
         caption={`${title} — exact values`}
         columns={["Day", ...series.map((s) => s.label)]}
         rows={labels.map((label, i) => [label, ...series.map((s) =>
-          typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? fmtNumber(s.values[i] as number) : "—")])}
+          typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? formatMetric(s.values[i] as number, format, PLATFORM_FORMAT_LOCALE) ?? "—" : "—")])}
       />
     </div>
   );
@@ -225,6 +249,7 @@ export function AccessibleBarsChart({
   description,
   unit,
   data,
+  format = METRIC_FORMATS.count,
   height = 150,
 }: {
   id: string;
@@ -232,16 +257,18 @@ export function AccessibleBarsChart({
   description: string;
   unit: string;
   data: BarDatumV2[];
+  format?: MetricFormat;
   height?: number;
 }) {
   const W = 640;
   const H = height;
   const padY = 6;
-  const horizontal = data.length > 4 || data.some((datum) => datum.label.length > 14);
+  const presentation = categoryPresentation(data);
+  const horizontal = presentation === "ranked";
   const maxValue = Math.max(1, ...data.map((datum) => Number.isFinite(datum.value) ? datum.value : 0));
   const rects = bars(data.map((d) => Number.isFinite(d.value) ? d.value : 0), { width: W, height: H, gap: Math.max(8, 640 / Math.max(1, data.length) / 3), padY });
   return (
-    <div>
+    <div data-presentation={presentation}>
       {horizontal ? (
         <div role="list" aria-label={`${title}. ${description}`} className="space-y-2">
           {data.map((datum) => (
@@ -250,7 +277,7 @@ export function AccessibleBarsChart({
               <span className="h-3 overflow-hidden rounded-full bg-plane-100">
                 <span className={`block h-full rounded-full ${TONE_BAR[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
               </span>
-              <strong className="min-w-[3rem] text-end tabular-nums text-ink">{Number.isFinite(datum.value) ? fmtNumber(datum.value) : "—"}</strong>
+              <strong className="min-w-[3rem] text-end tabular-nums text-ink">{formatMetric(datum.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</strong>
             </div>
           ))}
         </div>
@@ -268,7 +295,7 @@ export function AccessibleBarsChart({
             {data.map((datum) => (
               <div key={datum.label} className="min-w-0 break-words px-1">
                 {datum.label}
-                <div className="font-extrabold tabular-nums text-ink">{Number.isFinite(datum.value) ? fmtNumber(datum.value) : "—"}</div>
+                <div className="font-extrabold tabular-nums text-ink">{formatMetric(datum.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</div>
               </div>
             ))}
           </div>
@@ -278,7 +305,7 @@ export function AccessibleBarsChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", unit]}
-        rows={data.map((d) => [d.label, Number.isFinite(d.value) ? fmtNumber(d.value) : "—"])}
+        rows={data.map((d) => [d.label, formatMetric(d.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"])}
       />
     </div>
   );
@@ -300,6 +327,7 @@ export function AccessibleDonutChart({
   description,
   slices,
   centerLabel,
+  format = METRIC_FORMATS.count,
   size = 156,
   thickness = 24,
 }: {
@@ -308,15 +336,17 @@ export function AccessibleDonutChart({
   description: string;
   slices: SliceV2[];
   centerLabel: string;
+  format?: MetricFormat;
   size?: number;
   thickness?: number;
 }) {
   const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
   const total = values.reduce((sum, value) => sum + value, 0);
   const arcs = donutArcs(values, { size, thickness });
+  const presentation = categoryPresentation(slices, { partToWhole: true });
   const r = size / 2 - thickness / 2;
   return (
-    <div>
+    <div data-presentation={presentation}>
       <div className="flex items-center gap-4">
         <svg
           viewBox={`0 0 ${size} ${size}`}
@@ -336,7 +366,7 @@ export function AccessibleDonutChart({
             ) : null,
           )}
           <text x={size / 2} y={size / 2 - 4} textAnchor="middle" className="fill-ink font-heading" style={{ fontSize: 21, fontWeight: 600 }}>
-            {fmtNumber(total)}
+            {formatMetric(total, format, PLATFORM_FORMAT_LOCALE) ?? "—"}
           </text>
           <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-chart-axis" style={{ fontSize: 12, fontWeight: 700 }}>
             {centerLabel}
@@ -344,13 +374,13 @@ export function AccessibleDonutChart({
         </svg>
         <ul className="min-w-0 flex-1 space-y-1.5">
           {slices.map((s, i) => {
-            const pct = total > 0 ? Math.round((values[i] / total) * 100) : 0;
+            const pct = total > 0 ? (values[i] / total) * 100 : 0;
             return (
               <li key={s.label} className="flex items-start gap-2 text-xs">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
                 <span className="min-w-0 flex-1 break-words text-slate-600">{s.label}</span>
-                <span className="shrink-0 font-bold tabular-nums text-ink">{Number.isFinite(s.value) ? fmtNumber(s.value) : "—"}</span>
-                <span className="shrink-0 text-right tabular-nums text-slate-500">{pct}%</span>
+                <span className="shrink-0 font-bold tabular-nums text-ink">{formatMetric(s.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</span>
+                <span className="shrink-0 text-right tabular-nums text-slate-500">{formatMetric(pct, METRIC_FORMATS.percent, PLATFORM_FORMAT_LOCALE) ?? "—"}</span>
               </li>
             );
           })}
@@ -359,7 +389,7 @@ export function AccessibleDonutChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", "Count", "Share"]}
-        rows={slices.map((s, i) => [s.label, Number.isFinite(s.value) ? fmtNumber(s.value) : "—", total > 0 ? `${Math.round((values[i] / total) * 100)}%` : "0%"])}
+        rows={slices.map((s, i) => [s.label, formatMetric(s.value, format, PLATFORM_FORMAT_LOCALE) ?? "—", formatMetric(total > 0 ? (values[i] / total) * 100 : 0, METRIC_FORMATS.percent, PLATFORM_FORMAT_LOCALE) ?? "—"])}
       />
     </div>
   );

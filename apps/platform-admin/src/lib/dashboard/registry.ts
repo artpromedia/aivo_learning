@@ -995,7 +995,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
           .slice(0, 5)
           .map((p) => ({
             id: p.tenantId,
-            ...(canSee(role, "pilots") && isSafeRecordId(p.tenantId)
+            ...(canSee(input.role, "pilots") && isSafeRecordId(p.tenantId)
               ? {
                   record: {
                     href: withParams("/platform/pilots?tab=Active", {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { categoryPresentation, INVALID_SERIES_REASON } from "@aivo/admin-contracts";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
 import { isReadable } from "@/lib/dashboard/provenance";
 import type { PanelView } from "@/lib/dashboard/types";
@@ -11,7 +12,7 @@ import { DataProvenance } from "./DataProvenance";
  * explicit chrome — never an empty plot pretending to be zero.
  */
 function PanelBody({ panel }: { panel: PanelView }) {
-  if (!isReadable(panel.state)) {
+  if (panel.reasonCode === INVALID_SERIES_REASON || !isReadable(panel.state)) {
     const label =
       panel.state === "permission_limited"
         ? "Your role does not include access to this data."
@@ -26,8 +27,8 @@ function PanelBody({ panel }: { panel: PanelView }) {
   }
   const empty =
     (panel.kind === "trend" && panel.series.every((s) => s.values.length === 0)) ||
-    (panel.kind === "bars" && panel.data.length === 0) ||
-    (panel.kind === "donut" && panel.slices.length === 0);
+    (panel.kind === "bars" && (panel.data.length === 0 || categoryPresentation(panel.data) === "empty")) ||
+    (panel.kind === "donut" && (panel.slices.length === 0 || categoryPresentation(panel.slices, { partToWhole: true }) === "empty"));
   if (empty) {
     return (
       <div className="grid h-40 place-items-center rounded-card border border-dashed border-ws-border bg-white px-4 text-center">
@@ -46,6 +47,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
           unit={panel.unit}
           labels={panel.labels}
           series={panel.series}
+          format={panel.format}
         />
       );
     case "bars":
@@ -56,6 +58,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
           description={description}
           unit={panel.unit}
           data={panel.data}
+          format={panel.format}
         />
       );
     case "donut":
@@ -66,6 +69,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
           description={description}
           slices={panel.slices}
           centerLabel={panel.centerLabel}
+          format={panel.format}
         />
       );
   }
