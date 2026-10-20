@@ -794,6 +794,7 @@
       "title": "Welcome to Aivo Learning",
       "subtitle": "A few details finish your parent or guardian account.",
       "planPreserved": "{plan} plan saved. Checkout comes after your learner's setup — cancel anytime.",
+      "planPreservedFree": "Your Free plan is saved. Next, add your learner.",
       "verified": "Verified: {identifier}",
       "srVerifiedEmail": "Verified email ending in {domain}",
       "phoneOnly": "Your phone number is your only sign-in method. Add an email in Sign-in & security later so you always have a backup.",
@@ -1424,6 +1425,7 @@
       "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
+      "catalogMismatch": "We couldn't confirm current prices, so paid plans are unavailable right now. You can start on Free.",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
@@ -17947,7 +17949,8 @@
             "title": "Request received",
             "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
             "reference": "Reference {ref}",
-            "another": "Send another request"
+            "another": "Send another request",
+            "nextStep": "Next step: We’ll reply within {days} business days."
           },
           "duplicate": {
             "title": "Already received",
@@ -18262,7 +18265,8 @@
             "title": "Request received",
             "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
             "reference": "Reference {ref}",
-            "another": "Send another enquiry"
+            "another": "Send another enquiry",
+            "nextStep": "Next step: We’ll reply within {days} business days."
           },
           "duplicate": {
             "title": "Already received",
@@ -18585,7 +18589,6 @@
       "noCardRequired": "No card required.",
       "degraded": "Plan details are temporarily unavailable. Nothing is wrong with your account — the catalog could not be read just now, and we would rather show nothing than a wrong number.",
       "degradedCta": "Ask us about plans",
-      "catalogNote": "Prices and trial terms render from plan catalog version {version}. If this page and checkout ever disagree, checkout is correct.",
       "focus": {
         "eyebrow": "Optional add-on",
         "tagline": "Distraction-free AIVO learning",
@@ -18622,6 +18625,8 @@
       "perUnitYear": "/learner/yr",
       "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout is available.",
       "featureRows": {
+        "mobileDetails": "Plan details",
+        "seatsUnspecified": "Not specified by the plan",
         "heading": "What's included",
         "subjectsCore": "{count} core subjects",
         "subjectsPlus": "{count} core subjects + {selectable} more you choose",

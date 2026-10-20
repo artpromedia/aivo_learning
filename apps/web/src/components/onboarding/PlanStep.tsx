@@ -18,6 +18,7 @@ import {
   isSignupPlanId,
   recallSignupPlan,
   startSignupCheckout,
+  type SignupPlanConsistency,
   type SignupPlanId,
   type SignupPlanView,
 } from "@/lib/api/signupPlan";
@@ -66,6 +67,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
 
   const [plans, setPlans] = React.useState<SignupPlanView[] | null>(null);
   const [live, setLive] = React.useState(true);
+  const [consistency, setConsistency] = React.useState<SignupPlanConsistency>("live");
   const [selected, setSelected] = React.useState<SignupPlanId | null>(null);
   const [phase, setPhase] = React.useState<Phase>("choose");
   const [consented, setConsented] = React.useState(false);
@@ -92,6 +94,11 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
       if (cancelled) return;
       setPlans(res.plans);
       setLive(res.live);
+      setConsistency(res.consistency);
+      if (res.consistency === "catalog_mismatch") {
+        setSelected((current) => (current === "free" ? current : null));
+        setConsented(false);
+      }
     })();
     return () => {
       cancelled = true;
@@ -100,24 +107,27 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
 
   const selectable = (plans ?? []).filter((p) => !p.contactSales);
   const enterprise = (plans ?? []).find((p) => p.contactSales);
-  const selectedPlan = selectable.find((p) => p.id === selected);
-  const isPaid = !!selectedPlan && selectedPlan.trialDays > 0 && selectedPlan.id !== "free";
+  const catalogMismatch = consistency === "catalog_mismatch";
+  const selectedPlan = catalogMismatch && selected !== "free" ? undefined : selectable.find((p) => p.id === selected);
+  const isPaid = !catalogMismatch && !!selectedPlan && selectedPlan.trialDays > 0 && selectedPlan.id !== "free";
   const freePlan = selectable.find((p) => p.id === "free");
 
-  const trialDays = selectedPlan?.trialDays ?? 30;
+  const trialDays = selectedPlan?.trialDays;
   const billingStart = React.useMemo(() => {
+    if (trialDays === undefined) return null;
     const d = new Date();
     d.setDate(d.getDate() + trialDays);
     return d;
   }, [trialDays]);
   const billingStartLabel = React.useMemo(
-    () => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(billingStart),
+    () => (billingStart ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(billingStart) : null),
     [locale, billingStart],
   );
 
   const assessmentHref = `/onboarding/assessment?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(learnerName)}`;
 
   const pick = (id: SignupPlanId) => {
+    if (catalogMismatch && id !== "free") return;
     setSelected(id);
     setConsented(false);
     setFreeError(false);
@@ -167,7 +177,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   };
 
   const continuePaid = async () => {
-    if (busy || !selectedPlan || !isPaid || !consented) return;
+    if (busy || catalogMismatch || !selectedPlan || !isPaid || !consented) return;
     if (selectedPlan.id !== "pro" && selectedPlan.id !== "premium") return;
     setBusy(true);
     setPaidError(null);
@@ -256,7 +266,9 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                 // Free with their own profile (per-learner billing model).
                 tp("learnerUncappedFree"),
                 tp("freeTutors"),
-                tp("weeklyMinutes", { minutes: freePlan.weeklyInstructionMinutes ?? 60 }),
+                ...(freePlan.weeklyInstructionMinutes != null
+                  ? [tp("weeklyMinutes", { minutes: freePlan.weeklyInstructionMinutes })]
+                  : []),
                 tp("noCardNote"),
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-[14px] text-muted-strong">
@@ -313,10 +325,17 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       plan={p}
                       selected={selected === p.id}
                       carried={carriedPlan === p.id && selected === p.id}
+                      disabled={catalogMismatch && p.id !== "free"}
+                      priceUnavailable={catalogMismatch && p.id !== "free"}
                       onSelect={() => pick(p.id as SignupPlanId)}
                     />
                   ))}
                 </div>
+                {catalogMismatch ? (
+                  <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+                    {tp("catalogMismatch")}
+                  </p>
+                ) : null}
 
                 {enterprise && (
                   <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-default bg-white/60 px-4 py-3">
@@ -359,10 +378,12 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       {tp("trialTitle", { plan: selectedPlan.name })}
                     </h2>
                     <ul className="mt-3 flex flex-col gap-2 text-[13.5px] leading-relaxed text-muted-strong">
-                      <li className="flex items-start gap-2">
-                        <CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                        {tp("trialLength", { days: selectedPlan.trialDays })}
-                      </li>
+                      {selectedPlan.trialDays > 0 ? (
+                        <li className="flex items-start gap-2">
+                          <CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                          {tp("trialLength", { days: selectedPlan.trialDays })}
+                        </li>
+                      ) : null}
                       <li className="flex items-start gap-2">
                         <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
                         {tp("trialIncludes", { plan: selectedPlan.name })}
@@ -374,12 +395,14 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         <CreditCard className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                         {selectedPlan.requiresPaymentMethodForTrial ? tp("trialCard") : tp("trialNoCard")}
                       </li>
-                      <li className="flex items-start gap-2">
-                        <BadgeDollarSign className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                        {selectedPlan.requiresPaymentMethodForTrial
-                          ? tp("trialBilling", { date: billingStartLabel })
-                          : tp("trialBillingNoCard", { date: billingStartLabel })}
-                      </li>
+                      {billingStartLabel ? (
+                        <li className="flex items-start gap-2">
+                          <BadgeDollarSign className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                          {selectedPlan.requiresPaymentMethodForTrial
+                            ? tp("trialBilling", { date: billingStartLabel })
+                            : tp("trialBillingNoCard", { date: billingStartLabel })}
+                        </li>
+                      ) : null}
                       <li className="flex items-start gap-2">
                         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />
                         {tp("trialCancel")}
@@ -407,12 +430,14 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         className="mt-0.5 size-4 shrink-0 accent-[#7C3AED]"
                       />
                       <span className="text-[13px] leading-relaxed text-muted-strong">
-                        {selectedPlan.requiresPaymentMethodForTrial
-                          ? tp("consentLabel", {
-                              price: formatMonthlyPrice(selectedPlan.amountCents),
-                              date: billingStartLabel,
-                            })
-                          : tp("consentLabelNoCard", { date: billingStartLabel })}
+                        {billingStartLabel
+                          ? selectedPlan.requiresPaymentMethodForTrial
+                            ? tp("consentLabel", {
+                                price: formatMonthlyPrice(selectedPlan.amountCents),
+                                date: billingStartLabel,
+                              })
+                            : tp("consentLabelNoCard", { date: billingStartLabel })
+                          : null}
                       </span>
                     </label>
 

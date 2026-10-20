@@ -2,9 +2,9 @@
  * Warm customer-admin chart kit (redesign Phase 14).
  *
  * Server-rendered SVG — no chart library, no hydration, no client bundle.
- * Geometry is the SHARED pure math in @aivo/admin-contracts; the chrome is
- * customer workspace (AIVO purple + magenta second series, Nunito) and never
- * the platform plane.
+ * Geometry is local to this app; chart-series semantics are shared through
+ * @aivo/admin-contracts. The chrome is customer workspace and never the
+ * platform plane.
  *
  * Accessibility contract (every chart):
  *   - stable id; <title>/<desc> referenced by aria-labelledby,
@@ -16,20 +16,19 @@
  *   - RTL-safe: direction-neutral SVG core with logical-property chrome.
  */
 import {
-  areaPath,
-  bars,
-  donutArcs,
-  linePath,
-  niceCeil,
+  categoryPresentation,
+  formatAxisTicks,
+  formatMetric,
+  markerIndices,
+  METRIC_FORMATS,
   observedSegments,
-  trendMarkerIndices,
-  type Pt,
+  tickIndices,
+  type MetricFormat,
 } from "@aivo/admin-contracts";
+import { areaPath, bars, donutArcs, linePath, niceCeil, type Pt } from "./geometry";
 import type { ReactNode } from "react";
 
-const defaultFormatNumber = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const defaultFormatAxisNumber = (n: number) =>
-  new Intl.NumberFormat("en-US", { notation: "compact" }).format(n);
+const defaultFormatNumber = (n: number) => formatMetric(n, METRIC_FORMATS.count, "en-US") ?? "—";
 const formatSafeNumber = (n: number, formatNumber: (n: number) => string) =>
   Number.isFinite(n) ? formatNumber(n) : "—";
 
@@ -102,10 +101,23 @@ export function ChartDataTable({
   );
 }
 
-function Marker({ shape, x, y, className }: { shape: "circle" | "square" | "triangle"; x: number; y: number; className: string }) {
-  if (shape === "circle") return <circle cx={x} cy={y} r={3.2} className={className} />;
-  if (shape === "square") return <rect x={x - 3} y={y - 3} width={6} height={6} className={className} />;
-  return <path d={`M ${x} ${y - 3.6} L ${x + 3.4} ${y + 2.8} L ${x - 3.4} ${y + 2.8} Z`} className={className} />;
+function Marker({
+  shape,
+  x,
+  y,
+  className,
+  markerId,
+}: {
+  shape: "circle" | "square" | "triangle";
+  x: number;
+  y: number;
+  className: string;
+  markerId?: string;
+}) {
+  const markerProps = markerId ? { "data-marker-id": markerId } : {};
+  if (shape === "circle") return <circle {...markerProps} cx={x} cy={y} r={3.2} className={className} />;
+  if (shape === "square") return <rect {...markerProps} x={x - 3} y={y - 3} width={6} height={6} className={className} />;
+  return <path {...markerProps} d={`M ${x} ${y - 3.6} L ${x + 3.4} ${y + 2.8} L ${x - 3.4} ${y + 2.8} Z`} className={className} />;
 }
 
 /**
@@ -122,8 +134,9 @@ export function AdminTrendChart({
   series,
   tableLabel,
   tableEmptyLabel,
-  formatNumber = defaultFormatNumber,
-  formatAxisNumber = defaultFormatAxisNumber,
+  formatNumber,
+  format = METRIC_FORMATS.count,
+  locale = "en-US",
   height = 180,
 }: {
   id: string;
@@ -135,9 +148,11 @@ export function AdminTrendChart({
   tableLabel: string;
   tableEmptyLabel: string;
   formatNumber?: (n: number) => string;
-  formatAxisNumber?: (n: number) => string;
+  format?: MetricFormat;
+  locale?: string;
   height?: number;
 }) {
+  const formatValue = formatNumber ?? ((value: number) => formatMetric(value, format, locale) ?? "—");
   if (series.some((s) => s.values.length !== labels.length)) {
     return (
       <figure>
@@ -161,13 +176,11 @@ export function AdminTrendChart({
     x: padX + (index / n) * innerW,
     y: padY + innerH - (value / max) * innerH,
   });
-  const midIndex = Math.floor(labels.length / 2);
-  const ticks = [0, 0.5, 1].map((fraction) => ({
-    y: padY + innerH - fraction * innerH,
-    value: Math.round(fraction * max),
+  const ticks = formatAxisTicks(max, format, locale, { count: 3 }).map((tick, index, all) => ({
+    y: padY + innerH - (index / (all.length - 1)) * innerH,
+    label: tick.label,
   }));
-  const labelIndices = [0, midIndex, labels.length - 1]
-    .filter((index, position, values) => labels[index] !== undefined && values.indexOf(index) === position);
+  const labelIndices = tickIndices(labels.length, 6);
   return (
     <figure>
       <div className="relative ps-12">
@@ -192,12 +205,15 @@ export function AdminTrendChart({
           ))}
           {series.map((s, si) => {
             const style = SERIES_STYLE[si % SERIES_STYLE.length];
-            const segments = observedSegments(s.values);
-            const markers = new Set(trendMarkerIndices(s.values));
+            const values = s.values.map((value) =>
+              typeof value === "number" && Number.isFinite(value) ? value : null,
+            );
+            const segments = observedSegments(values);
+            const markers = new Set(markerIndices(values));
             const pointsBySegment = segments.map((segment) =>
               Array.from({ length: segment.end - segment.start + 1 }, (_, offset) => {
                 const index = segment.start + offset;
-                return pointAt(index, s.values[index] as number);
+                return pointAt(index, values[index] as number);
               }),
             );
             return (
@@ -224,9 +240,9 @@ export function AdminTrendChart({
                     />
                   ) : null,
                 )}
-                {s.values.map((value, index) =>
+                {values.map((value, index) =>
                   markers.has(index) && typeof value === "number" && Number.isFinite(value) ? (
-                    <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} />
+                    <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} markerId={`${si}:${index}`} />
                   ) : null,
                 )}
               </g>
@@ -244,7 +260,7 @@ export function AdminTrendChart({
               transform: "translateY(-50%)",
             }}
           >
-            {formatAxisNumber(tick.value)}
+            {tick.label}
           </span>
         ))}
       </div>
@@ -277,11 +293,11 @@ export function AdminTrendChart({
           label,
           ...series.map((s) =>
             typeof s.values[i] === "number" && Number.isFinite(s.values[i])
-              ? formatNumber(s.values[i] as number)
+              ? formatValue(s.values[i] as number)
               : tableEmptyLabel,
           ),
         ])}
-        formatNumber={formatNumber}
+        formatNumber={formatValue}
       />
     </figure>
   );
@@ -295,7 +311,9 @@ export function AdminBarsChart({
   data,
   tableLabel,
   tableEmptyLabel = "—",
-  formatNumber = defaultFormatNumber,
+  formatNumber,
+  format = METRIC_FORMATS.count,
+  locale = "en-US",
   height = 150,
 }: {
   id: string;
@@ -306,17 +324,21 @@ export function AdminBarsChart({
   tableLabel: string;
   tableEmptyLabel?: string;
   formatNumber?: (n: number) => string;
+  format?: MetricFormat;
+  locale?: string;
   height?: number;
 }) {
+  const formatValue = formatNumber ?? ((value: number) => formatMetric(value, format, locale) ?? "—");
   const width = 640;
-  const horizontal = data.length > 4 || data.some((datum) => datum.label.length > 14);
+  const presentation = categoryPresentation(data);
+  const horizontal = presentation === "ranked";
   const maxValue = Math.max(1, ...data.map((datum) => Number.isFinite(datum.value) ? datum.value : 0));
   const rects = bars(
     data.map((d) => Number.isFinite(d.value) ? d.value : 0),
     { width, height, gap: 14, padY: 8 },
   );
   return (
-    <figure>
+    <figure data-presentation={presentation}>
       {horizontal ? (
         <div role="list" aria-label={`${title}. ${description}`} className="space-y-2">
           {data.map((datum) => {
@@ -332,7 +354,7 @@ export function AdminBarsChart({
                   />
                 </span>
                 <strong className="min-w-[3rem] text-end tabular-nums text-ink">
-                  {value === null ? tableEmptyLabel : formatNumber(value)}
+                  {value === null ? tableEmptyLabel : formatValue(value)}
                 </strong>
               </div>
             );
@@ -361,7 +383,7 @@ export function AdminBarsChart({
               <span key={datum.label} className="min-w-0 break-words px-1 text-center">
                 {datum.label}
                 <strong className="block tabular-nums text-ink">
-                  {Number.isFinite(datum.value) ? formatNumber(datum.value) : tableEmptyLabel}
+                  {Number.isFinite(datum.value) ? formatValue(datum.value) : tableEmptyLabel}
                 </strong>
               </span>
             ))}
@@ -374,9 +396,9 @@ export function AdminBarsChart({
         columns={[title, unit]}
         rows={data.map((datum) => [
           datum.label,
-          Number.isFinite(datum.value) ? formatNumber(datum.value) : tableEmptyLabel,
+          Number.isFinite(datum.value) ? formatValue(datum.value) : tableEmptyLabel,
         ])}
-        formatNumber={formatNumber}
+        formatNumber={formatValue}
       />
     </figure>
   );
@@ -390,8 +412,10 @@ export function AdminDonutChart({
   centerLabel,
   tableLabel,
   shareLabel,
-  formatNumber = defaultFormatNumber,
-  formatPercent = (value) => `${Math.round(value * 100)}%`,
+  formatNumber,
+  format,
+  locale = "en-US",
+  formatPercent,
   size = 156,
   thickness = 24,
 }: {
@@ -403,16 +427,22 @@ export function AdminDonutChart({
   tableLabel: string;
   shareLabel: string;
   formatNumber?: (n: number) => string;
+  format?: MetricFormat;
+  locale?: string;
   formatPercent?: (n: number) => string;
   size?: number;
   thickness?: number;
 }) {
+  const metricFormat = format ?? METRIC_FORMATS.count;
+  const formatValue = formatNumber ?? ((value: number) => formatMetric(value, metricFormat, locale) ?? "—");
+  const formatShare = formatPercent ?? ((value: number) => formatMetric(value * 100, METRIC_FORMATS.percent, locale) ?? "—");
   const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
   const arcs = donutArcs(values, { size, thickness });
   const total = values.reduce((sum, value) => sum + value, 0);
+  const presentation = categoryPresentation(slices, { partToWhole: true });
   const FILLS = ["fill-primary", "fill-teal-500", "fill-amber-400", "fill-slate-300"];
   return (
-    <figure className="flex flex-wrap items-center gap-5">
+    <figure className="flex flex-wrap items-center gap-5" data-presentation={presentation}>
       <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-labelledby={`${id}-title ${id}-desc`} className="h-36 w-36 shrink-0">
         <title id={`${id}-title`}>{title}</title>
         <desc id={`${id}-desc`}>{description}</desc>
@@ -420,7 +450,7 @@ export function AdminDonutChart({
           <path key={i} d={arc.d} className={FILLS[i % FILLS.length]} />
         ))}
         <text x={size / 2} y={size / 2 - 2} textAnchor="middle" className="fill-ink text-lg font-bold">
-          {formatNumber(total)}
+          {formatValue(total)}
         </text>
         <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-slate-500 text-xs">
           {centerLabel}
@@ -435,9 +465,9 @@ export function AdminDonutChart({
               </svg>
               <span className="min-w-0 flex-1 break-words text-muted">{s.label}</span>
               <span className="shrink-0 text-end font-semibold tabular-nums text-ink">
-                {formatSafeNumber(s.value, formatNumber)}
+                {formatSafeNumber(s.value, formatValue)}
                 <span className="ms-1 font-normal text-muted">
-                  {total > 0 ? `(${formatPercent(values[i] / total)})` : ""}
+                  {total > 0 ? `(${formatShare(values[i] / total)})` : ""}
                 </span>
               </span>
             </li>
@@ -448,10 +478,10 @@ export function AdminDonutChart({
           columns={[title, centerLabel, shareLabel]}
           rows={slices.map((s, i) => [
             s.label,
-            Number.isFinite(s.value) ? formatNumber(s.value) : "—",
-            total > 0 ? formatPercent(values[i] / total) : "—",
+            Number.isFinite(s.value) ? formatValue(s.value) : "—",
+            total > 0 ? formatShare(values[i] / total) : "—",
           ])}
-          formatNumber={formatNumber}
+          formatNumber={formatValue}
         />
       </div>
     </figure>

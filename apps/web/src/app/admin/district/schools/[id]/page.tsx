@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
+import { readReturnParam } from "@aivo/admin-contracts";
+import { CUSTOMER_RETURN_PREFIXES } from "@/lib/admin-dashboard/navigation";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -19,18 +21,27 @@ const roleLabel = (r: string) =>
 export default function DistrictSchoolDetailPage() {
   const params = useParams<{ id: string }>();
   const id = (params?.id as string) ?? "";
+  const searchParams = useSearchParams();
   const t = useTranslations("admin.district.pages");
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const returnHref = readReturnParam(searchParams, CUSTOMER_RETURN_PREFIXES);
   const res = useResult(() => api.getDistrictSchool(id), [id]);
 
   const back = (
-    <Link
-      href="/admin/district/schools"
-      className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
-    </Link>
+    <div className="mb-4 flex flex-wrap items-center gap-4">
+      <Link
+        href="/admin/district/schools"
+        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
+      </Link>
+      {returnHref ? (
+        <Link href={returnHref} className="text-[13px] font-bold text-primary hover:underline">
+          {tc("actions.backToDashboard")}
+        </Link>
+      ) : null}
+    </div>
   );
 
   if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;

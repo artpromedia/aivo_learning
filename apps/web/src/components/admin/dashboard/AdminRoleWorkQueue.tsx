@@ -4,8 +4,8 @@
  * moves to the browser; a truncated aggregation says so.
  */
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { isReadable } from "@aivo/admin-contracts";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatMetric, isReadable } from "@aivo/admin-contracts";
 import type { QueueView } from "@/lib/admin-dashboard/types";
 import { AdminStaticCard } from "@/components/admin/ui/AdminInteractiveCard";
 import { AdminProvenance, AdminStaleStamp } from "./AdminProvenance";
@@ -20,6 +20,27 @@ const CELL_TONE: Record<string, string> = {
 
 export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
   const t = await getTranslations();
+  const locale = await getLocale();
+  const renderCell = (row: QueueView["rows"][number], cell: QueueView["rows"][number]["cells"][number], index: number) => {
+    const text = cell.metric
+      ? formatMetric(cell.metric.value, cell.metric.format, locale) ?? ""
+      : cell.textKey
+        ? ft(t, cell.textKey)
+        : (cell.text ?? "");
+    const toneClass = cell.tone && cell.tone !== "neutral" ? CELL_TONE[cell.tone] : "";
+    const content = toneClass ? (
+      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${toneClass}`}>{text}</span>
+    ) : (
+      text
+    );
+    if (!row.href || index !== queue.identityColumn) return content;
+    const label = row.actionLabel ? ft(t, row.actionLabel) : text;
+    return (
+      <Link href={row.href} aria-label={`${label}: ${text}`} className="underline underline-offset-2 hover:text-primary">
+        {content}
+      </Link>
+    );
+  };
   return (
     <AdminStaticCard className="flex h-full flex-col gap-3" surface="panel">
       <div className="flex flex-wrap items-center gap-2">
@@ -56,10 +77,8 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
           {ft(t, queue.emptyLabel)}
         </div>
       ) : (
-        // Keyboard-operable scroll region (WCAG 2.1.1): at narrow viewports
-        // the table overflows horizontally and its rows hold no focusable
-        // content, so the container itself must take focus to scroll.
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={ft(t, queue.title)}>
+        <>
+        <div className="hidden overflow-x-auto sm:block" tabIndex={0} role="region" aria-label={ft(t, queue.title)}>
           <table className="w-full min-w-[420px] border-collapse text-sm">
             <thead>
               <tr>
@@ -77,34 +96,33 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
             <tbody>
               {queue.rows.map((row) => (
                 <tr key={row.id}>
-                  {row.cells.map((cell, i) => {
-                    const text = cell.textKey ? ft(t, cell.textKey) : (cell.text ?? "");
-                    const toneClass = cell.tone && cell.tone !== "neutral" ? CELL_TONE[cell.tone] : "";
-                    const inner = toneClass ? (
-                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${toneClass}`}>{text}</span>
-                    ) : (
-                      text
-                    );
-                    return (
-                      <td
-                        key={i}
-                        className={`border-b border-default px-2 py-2 ${cell.strong ? "font-semibold text-ink" : "text-muted"}`}
-                      >
-                        {i === 0 && row.href ? (
-                          <Link href={row.href} className="underline underline-offset-2 hover:text-primary">
-                            {inner}
-                          </Link>
-                        ) : (
-                          inner
-                        )}
-                      </td>
-                    );
-                  })}
+                  {row.cells.map((cell, i) => (
+                    <td key={i} className={`border-b border-default px-2 py-2 ${cell.strong ? "font-semibold text-ink" : "text-muted"}`}>
+                      {renderCell(row, cell, i)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <div className="grid gap-3 sm:hidden">
+          {queue.rows.map((row) => (
+            <article key={row.id} className="rounded-input border border-default bg-card p-3">
+              <dl className="grid gap-2">
+                {row.cells.map((cell, index) => (
+                  <div key={index} className="flex items-start justify-between gap-3">
+                    <dt className="text-xs font-semibold text-muted">{ft(t, queue.columns[index])}</dt>
+                    <dd className={`text-end text-sm ${cell.strong ? "font-semibold text-ink" : "text-muted"}`}>
+                      {renderCell(row, cell, index)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+        </>
       )}
       <AdminProvenance
         state={queue.state}

@@ -90,6 +90,16 @@ export function FamilyPlanCards({
           const price = annual && plan.annualAmountCents ? formatCents(plan.annualAmountCents) : plan.displayPrice;
           const points = t.raw(`plans.${plan.id}.points`) as string[];
           const rows = planFeatureRows(plan, rowFacts);
+          const renderRows = () =>
+            rows.map((row) => {
+              const RowIcon = ROW_ICONS[row.key];
+              return (
+                <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-[13.5px] font-semibold leading-snug text-ink">
+                  <RowIcon className="mt-px size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{t(row.labelKey, row.params)}</span>
+                </li>
+              );
+            });
           return (
             <div
               key={plan.id}
@@ -111,20 +121,16 @@ export function FamilyPlanCards({
                 {plan.amountCents > 0 && discountLive ? t("listNote") : null}
               </p>
               <div className="my-4 h-px bg-subtle" />
-              <div className="mb-4 rounded-2xl bg-surface px-4 py-3" data-testid={`plan-feature-rows-${plan.id}`}>
+              <div className="mb-4 hidden rounded-2xl bg-surface px-4 py-3 sm:block" data-testid={`plan-feature-rows-${plan.id}`}>
                 <p className="font-body text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-muted">{t("featureRows.heading")}</p>
-                <ul className="mt-2 flex flex-col gap-2">
-                  {rows.map((row) => {
-                    const RowIcon = ROW_ICONS[row.key];
-                    return (
-                      <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-[13.5px] font-semibold leading-snug text-ink">
-                        <RowIcon className="mt-px size-4 shrink-0 text-primary" aria-hidden />
-                        <span>{t(row.labelKey, row.params)}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ul className="mt-2 flex flex-col gap-2">{renderRows()}</ul>
               </div>
+              <details className="mb-4 rounded-2xl bg-surface px-4 py-3 sm:hidden">
+                <summary className="cursor-pointer font-body text-[13px] font-bold text-ink">
+                  {t("featureRows.mobileDetails")}
+                </summary>
+                <ul className="mt-3 flex flex-col gap-2">{renderRows()}</ul>
+              </details>
               <ul className="mb-6 flex flex-1 flex-col gap-2.5">
                 {points.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 font-body text-[14.5px] text-muted-strong">

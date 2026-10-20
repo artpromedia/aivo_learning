@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { categoryPresentation } from "@aivo/admin-contracts";
+import { CATEGORY_CASES, TREND_CASES } from "@aivo/admin-contracts/chart-cases";
 import { AdminBarsChart, AdminDonutChart, AdminTrendChart } from "./AdminCharts";
 
 const formatDe = (value: number) => new Intl.NumberFormat("de-DE").format(value);
@@ -109,5 +111,40 @@ describe("admin chart rendering", () => {
     expect(html).toContain("Long learner group label");
     expect(html.replace(/\u00a0/g, " ").match(/100 %/g)).toHaveLength(2);
     expect(html).not.toMatch(/NaN|undefined/);
+  });
+
+  it("renders every mandatory chart-case marker and the catalogued category presentation", () => {
+    for (const chartCase of TREND_CASES) {
+      const html = render(
+        <AdminTrendChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          labels={chartCase.labels}
+          series={chartCase.series}
+          tableLabel="View as table"
+          tableEmptyLabel="No observation"
+        />,
+      );
+      chartCase.mustMark.forEach((indices, seriesIndex) => {
+        for (const index of indices) expect(html).toContain(`data-marker-id="${seriesIndex}:${index}"`);
+      });
+    }
+
+    for (const chartCase of CATEGORY_CASES) {
+      const html = render(
+        <AdminBarsChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          data={chartCase.data}
+          tableLabel="View as table"
+        />,
+      );
+      expect(html).toContain(`data-presentation="${chartCase.presentation}"`);
+      expect(categoryPresentation(chartCase.data)).toBe(chartCase.presentation);
+    }
   });
 });

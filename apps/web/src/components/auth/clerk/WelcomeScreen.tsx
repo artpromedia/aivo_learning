@@ -71,7 +71,11 @@ export function WelcomeScreen({
       <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 space-y-3">
-        {plan && <Banner tone="success">{t("planPreserved", { plan })}</Banner>}
+        {plan ? (
+          <Banner tone="success">
+            {plan.toLowerCase() === "free" ? t("planPreservedFree") : t("planPreserved", { plan })}
+          </Banner>
+        ) : null}
         {maskedEmail ? (
           <div className="flex items-center gap-2.5 rounded-input border border-default bg-surface px-4 py-3">
             <CheckCircle2 className="size-[18px] shrink-0 text-teal-600" aria-hidden />

@@ -168,6 +168,7 @@ describe("IntakeForm (discovery)", () => {
     const card = q('[data-testid="intake-received"]');
     expect(card.getAttribute("data-duplicate")).toBe("false");
     expect(card.textContent).toContain(copy.received.title);
+    expect(q('[data-testid="intake-next-step"]').textContent).toContain("Next step:");
     expect(card.textContent).toContain("This is not a booked meeting yet; we propose times when we reply.");
     expect(q('[data-testid="intake-reference"]').textContent).toBe("Reference AIVO-1A2B3C4D");
     expect(card.textContent).toContain(copy.noLearnerRecords);
@@ -183,17 +184,18 @@ describe("IntakeForm (discovery)", () => {
     for (const key of Object.keys(payload)) expect(key).not.toMatch(/learner|child|student/i);
   });
 
-  it("a failed submit keeps the draft and the retry reuses the SAME idempotency key", async () => {
+  it("a NETWORK error offers email fallback and the retry reuses the SAME idempotency key", async () => {
     submitMock.mockResolvedValueOnce(err("NETWORK")).mockResolvedValueOnce(ok("AIVO-2B3C4D5E"));
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
     await fillValidDraft();
     await click(submitButton());
 
     const banner = q('[data-testid="intake-banner"]');
-    expect(banner.getAttribute("data-state")).toBe("failed");
-    expect(banner.getAttribute("role")).toBe("alert");
-    expect(banner.textContent).toContain(copy.failed.title);
-    expect(banner.textContent).toContain(copy.failed.body);
+    expect(banner.getAttribute("data-state")).toBe("unavailable");
+    expect(banner.getAttribute("data-reason")).toBe("unreachable");
+    expect(banner.textContent).toContain(copy.unavailable.title);
+    expect(banner.textContent).toContain(copy.unavailable.bodyUnreachable);
+    expect(q('[data-testid="intake-email-fallback"]')).toBeTruthy();
     expect(q<HTMLInputElement>("#intake-organization").value).toBe("Lincoln Unified School District");
     expect(q<HTMLSelectElement>("#intake-role").value).toBe("district");
     expect(trackMock).not.toHaveBeenCalledWith(expect.objectContaining({ name: "form_submitted" }));
@@ -284,7 +286,7 @@ describe("IntakeForm (discovery)", () => {
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
     await fillValidDraft();
     await click(submitButton());
-    expect(q('[data-testid="intake-banner"]').getAttribute("data-state")).toBe("failed");
+    expect(q('[data-testid="intake-banner"]').getAttribute("data-state")).toBe("unavailable");
     await typeInto(q("#intake-organization"), "Lincoln Unified — edited");
     await click(q('[data-testid="intake-retry"]'));
 
@@ -665,15 +667,18 @@ describe("IntakeForm (discovery)", () => {
     expect(q('[data-testid="intake-received"]').getAttribute("data-duplicate")).toBe("true");
   });
 
-  it("D01: no terminal state renders without the server field — a 2xx without a reference is not a receipt", async () => {
-    submitMock.mockResolvedValueOnce({ status: "success", data: { success: true } });
+  it("a honeypot 2xx with a null reference shows generic receipt and its server next step", async () => {
+    submitMock.mockResolvedValueOnce({
+      status: "success",
+      data: { success: true, reference: null, duplicate: false, nextStep: { replyWithinBusinessDays: 3 } },
+    });
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
     await fillValidDraft();
     await click(submitButton());
-    // The form treats a reference-less success honestly: the card renders the
-    // received copy but never fabricates a reference line.
     const card = q('[data-testid="intake-received"]');
     expect(card.getAttribute("data-duplicate")).toBe("false");
+    expect(card.textContent).toContain(copy.received.title);
+    expect(q('[data-testid="intake-next-step"]').textContent).toBe(copy.received.nextStep.replace("{days}", "3"));
     expect(document.body.querySelector('[data-testid="intake-reference"]')).toBeNull();
     expect(card.textContent).not.toMatch(/Reference AIVO-/);
   });

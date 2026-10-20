@@ -24,7 +24,7 @@ const roleLabel = (r: string) =>
  * names. School id comes from the server session; the backend pins a
  * SCHOOL_ADMIN to their own school.
  */
-export function SchoolClassroomDetail({ schoolId }: { schoolId: string | null }) {
+export function SchoolClassroomDetail({ schoolId, dashboardHref }: { schoolId: string | null; dashboardHref?: string | null }) {
   const params = useParams<{ id: string }>();
   const id = (params?.id as string) ?? "";
   const t = useTranslations("admin.school.pages");
@@ -43,12 +43,19 @@ export function SchoolClassroomDetail({ schoolId }: { schoolId: string | null })
   );
 
   const back = (
-    <Link
-      href="/admin/school/classes"
-      className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
-    </Link>
+    <div className="mb-4 flex flex-wrap items-center gap-4">
+      <Link
+        href="/admin/school/classes"
+        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
+      </Link>
+      {dashboardHref ? (
+        <Link href={dashboardHref} className="text-[13px] font-bold text-primary hover:underline">
+          {tc("actions.backToDashboard")}
+        </Link>
+      ) : null}
+    </div>
   );
 
   if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;

@@ -760,6 +760,7 @@
       "title": "Boas-vindas ao Aivo Learning",
       "subtitle": "Alguns detalhes concluem sua conta de pai, mãe ou responsável.",
       "planPreserved": "Plano {plan} salvo. O pagamento vem depois da configuração do seu aluno — cancele quando quiser.",
+      "planPreservedFree": "Seu plano Free foi salvo. Agora, adicione seu aluno.",
       "verified": "Verificado: {identifier}",
       "srVerifiedEmail": "E-mail verificado terminado em {domain}",
       "phoneOnly": "Seu número de telefone é seu único método de login. Adicione um e-mail depois em Login e segurança para sempre ter uma alternativa.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Comece com o Free ou inicie um teste grátis de 14 dias de um plano pago. Nada começa até você confirmar sua escolha.",
       "fallbackNotice": "Não foi possível carregar os preços ao vivo — mostrando o catálogo de planos integrado.",
       "fromSignup": "Escolhido no cadastro",
+      "catalogMismatch": "Não foi possível confirmar os preços atuais, então os planos pagos estão indisponíveis no momento. Você pode começar pelo Free.",
       "mostPopular": "Mais popular",
       "perLearnerMonth": "/aluno/mês",
       "freeForever": "Grátis para sempre",
@@ -13671,7 +13673,8 @@
             "title": "Solicitação recebida",
             "body": "Obrigado, sua solicitação está em nossa fila e responderemos em até um dia útil. Ainda não é uma reunião agendada; proporemos horários ao responder.",
             "reference": "Referência {ref}",
-            "another": "Enviar outra solicitação"
+            "another": "Enviar outra solicitação",
+            "nextStep": "Próxima etapa: responderemos em até {days} dias úteis."
           },
           "duplicate": {
             "title": "Já recebida",
@@ -13986,7 +13989,8 @@
             "title": "Solicitação recebida",
             "body": "Obrigado, sua solicitação está em nossa fila e responderemos em até um dia útil. Ainda não é uma reunião agendada; proporemos horários ao responder.",
             "reference": "Referência {ref}",
-            "another": "Enviar outra consulta"
+            "another": "Enviar outra consulta",
+            "nextStep": "Próxima etapa: responderemos em até {days} dias úteis."
           },
           "duplicate": {
             "title": "Já recebida",
@@ -14309,7 +14313,6 @@
       "noCardRequired": "Sem cartão necessário.",
       "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
       "degradedCta": "Pergunte-nos sobre os planos",
-      "catalogNote": "Os preços e as condições de avaliação são exibidos a partir da versão {version} do catálogo de planos. Se esta página e o checkout divergirem, o checkout está correto.",
       "focus": {
         "eyebrow": "Complemento opcional",
         "tagline": "Aprendizado AIVO sem distrações",
@@ -14346,6 +14349,8 @@
       "perUnitYear": "/aluno/ano",
       "annualPending": "Preços mensais exibidos. O preço anual aparecerá quando o pagamento anual estiver disponível.",
       "featureRows": {
+        "mobileDetails": "Detalhes do plano",
+        "seatsUnspecified": "Não especificado no plano.",
         "heading": "O que está incluído",
         "subjectsCore": "{count} matérias principais",
         "subjectsPlus": "{count} matérias principais + {selectable} à sua escolha",

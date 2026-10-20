@@ -760,6 +760,7 @@
       "title": "欢迎来到 Aivo Learning",
       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
       "planPreserved": "已保存{plan}套餐。结账在您的学习者设置完成之后进行——可随时取消。",
+      "planPreservedFree": "已保存 Free 套餐。接下来请添加学习者。",
       "verified": "已验证：{identifier}",
       "srVerifiedEmail": "已验证的邮箱，以 {domain} 结尾",
       "phoneOnly": "手机号是您唯一的登录方式。稍后请在“登录与安全”中添加邮箱，让您始终有备用方式。",
@@ -1390,6 +1391,7 @@
       "subtitle": "从 Free 开始,或开启付费方案的 14 天免费试用。在您确认选择之前,不会开始任何计费。",
       "fallbackNotice": "无法加载实时价格——正在显示内置方案目录。",
       "fromSignup": "注册时已选",
+      "catalogMismatch": "我们无法确认当前价格，因此付费套餐暂不可用。您可以从 Free 套餐开始。",
       "mostPopular": "最受欢迎",
       "perLearnerMonth": "/学习者/月",
       "freeForever": "永久免费",
@@ -13671,7 +13673,8 @@
             "title": "已收到申请",
             "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
             "reference": "参考编号 {ref}",
-            "another": "再提交一份申请"
+            "another": "再提交一份申请",
+            "nextStep": "下一步：我们将在 {days} 个工作日内回复。"
           },
           "duplicate": {
             "title": "此前已收到",
@@ -13986,7 +13989,8 @@
             "title": "已收到申请",
             "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
             "reference": "参考编号 {ref}",
-            "another": "再提交一份咨询"
+            "another": "再提交一份咨询",
+            "nextStep": "下一步：我们将在 {days} 个工作日内回复。"
           },
           "duplicate": {
             "title": "此前已收到",
@@ -14309,7 +14313,6 @@
       "noCardRequired": "无需绑定银行卡。",
       "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
       "degradedCta": "向我们咨询方案",
-      "catalogNote": "价格与试用条款来自套餐目录版本 {version}。如果本页面与结账页面出现不一致，请以结账页面为准。",
       "focus": {
         "eyebrow": "可选加购",
         "tagline": "专注无干扰的 AIVO 学习",
@@ -14346,6 +14349,8 @@
       "perUnitYear": "/学习者/年",
       "annualPending": "当前显示月付价格。年付价格将在年付结账可用后显示。",
       "featureRows": {
+        "mobileDetails": "套餐详情",
+        "seatsUnspecified": "套餐未作说明。",
         "heading": "包含内容",
         "subjectsCore": "{count} 门核心科目",
         "subjectsPlus": "{count} 门核心科目 + 自选 {selectable} 门",

@@ -6,7 +6,14 @@ import { AlertCircle, Check, Clock, Info, Mail, RefreshCw, ShieldCheck } from "l
 import { FieldError } from "@/components/states/FieldError";
 import * as api from "@/lib/api";
 import { track } from "@/lib/marketing/analytics";
-import { ENQUIRY_CLIENT_TIMEOUT_MS, ENQUIRY_ROLES, type EnquiryKind, type EnquiryRole } from "./enquiry-contract";
+import {
+  ENQUIRY_CLIENT_TIMEOUT_MS,
+  ENQUIRY_NEXT_STEP,
+  ENQUIRY_ROLES,
+  type EnquiryKind,
+  type EnquiryNextStep,
+  type EnquiryRole,
+} from "./enquiry-contract";
 
 /**
  * Discovery / partner-enquiry intake island (D01 §1 + §5, M05, C12). The band
@@ -72,7 +79,7 @@ type Errors = Partial<Record<Field, boolean>>;
 type Phase =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "received"; reference: string | null; duplicate: boolean }
+  | { kind: "received"; reference: string | null; duplicate: boolean; nextStep: EnquiryNextStep }
   /**
    * C12 409: the idempotency key already holds a DIFFERENT request.
    * `reference` is the server's original receipt; `original` is the draft this
@@ -235,7 +242,12 @@ export function IntakeForm({
     );
     clearTimeout(timer);
     if (res.status === "success" && res.data) {
-      setPhase({ kind: "received", reference: res.data.reference ?? null, duplicate: res.data.duplicate === true });
+      setPhase({
+        kind: "received",
+        reference: res.data.reference ?? null,
+        duplicate: res.data.duplicate === true,
+        nextStep: res.data.nextStep ?? ENQUIRY_NEXT_STEP[kind],
+      });
       if (kind === "discovery") track({ name: "form_submitted", pilot: "undecided" });
       return;
     }
@@ -246,6 +258,10 @@ export function IntakeForm({
     const code = res.error?.code;
     const details = res.error?.details ?? {};
     const retryAfter = Number(details.retryAfterSeconds);
+    if (code === "NETWORK") {
+      setPhase({ kind: "unavailable", reason: "unreachable" });
+      return;
+    }
     if (code === "RATE_LIMITED" && Number.isFinite(retryAfter) && retryAfter > 0) {
       setPhase({ kind: "rateLimited", seconds: Math.ceil(retryAfter) });
       return;
@@ -372,6 +388,9 @@ export function IntakeForm({
             </h3>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">
               {duplicate ? t("duplicate.body") : t("received.body")}
+            </p>
+            <p data-testid="intake-next-step" className="mt-2 font-body text-sm font-semibold text-ink-2">
+              {t("received.nextStep", { days: phase.nextStep.replyWithinBusinessDays })}
             </p>
             {phase.reference ? (
               <p

@@ -760,6 +760,7 @@
       "title": "Willkommen bei Aivo Learning",
       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
       "planPreserved": "Tarif {plan} gespeichert. Zur Kasse geht es erst nach der Einrichtung Ihres Kindes — jederzeit kündbar.",
+      "planPreservedFree": "Ihr Free-Tarif ist gespeichert. Fügen Sie als Nächstes Ihr Kind hinzu.",
       "verified": "Bestätigt: {identifier}",
       "srVerifiedEmail": "Bestätigte E-Mail-Adresse endet auf {domain}",
       "phoneOnly": "Ihre Telefonnummer ist Ihre einzige Anmeldemethode. Fügen Sie später unter „Anmeldung & Sicherheit“ eine E-Mail-Adresse hinzu, damit Sie immer eine Reserve haben.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Starten Sie mit Free oder beginnen Sie eine 14-tägige kostenlose Testphase eines Bezahltarifs. Nichts startet, bevor Sie Ihre Wahl bestätigen.",
       "fallbackNotice": "Live-Preise konnten nicht geladen werden — es wird der integrierte Tarifkatalog angezeigt.",
       "fromSignup": "Bei der Registrierung gewählt",
+      "catalogMismatch": "Wir konnten die aktuellen Preise nicht bestätigen. Bezahlte Tarife sind deshalb derzeit nicht verfügbar. Sie können mit Free starten.",
       "mostPopular": "Am beliebtesten",
       "perLearnerMonth": "/Lernende:r/Monat",
       "freeForever": "Für immer kostenlos",
@@ -13671,7 +13673,8 @@
             "title": "Anfrage erhalten",
             "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
             "reference": "Referenz {ref}",
-            "another": "Weitere Anfrage senden"
+            "another": "Weitere Anfrage senden",
+            "nextStep": "Nächster Schritt: Wir melden uns innerhalb von {days} Werktagen."
           },
           "duplicate": {
             "title": "Bereits erhalten",
@@ -13986,7 +13989,8 @@
             "title": "Anfrage erhalten",
             "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
             "reference": "Referenz {ref}",
-            "another": "Weitere Anfrage senden"
+            "another": "Weitere Anfrage senden",
+            "nextStep": "Nächster Schritt: Wir melden uns innerhalb von {days} Werktagen."
           },
           "duplicate": {
             "title": "Bereits erhalten",
@@ -14309,7 +14313,6 @@
       "noCardRequired": "Keine Karte erforderlich.",
       "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
       "degradedCta": "Fragen Sie uns zu den Tarifen",
-      "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
       "focus": {
         "eyebrow": "Optionales Add-on",
         "tagline": "AIVO-Lernen ohne Ablenkung",
@@ -14346,6 +14349,8 @@
       "perUnitYear": "/Lernende:r/Jahr",
       "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist.",
       "featureRows": {
+        "mobileDetails": "Plan-Details",
+        "seatsUnspecified": "Zusammenarbeit ist im Tarif nicht angegeben.",
         "heading": "Das ist enthalten",
         "subjectsCore": "{count} Kernfächer",
         "subjectsPlus": "{count} Kernfächer + {selectable} weitere nach Wahl",

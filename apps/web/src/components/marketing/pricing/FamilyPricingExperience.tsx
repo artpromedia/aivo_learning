@@ -70,16 +70,6 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
       ) : null}
 
       <FocusAddOnCard focus={vm.focus} />
-
-      <p className="mx-auto max-w-[1240px] px-6 pb-10 pt-8 text-center font-body text-[13px] text-muted">
-        {t("catalogNote", { version: vm.catalogVersion })}
-        {savings ? (
-          <>
-            {" "}
-            <span className="font-mono text-[12px]">{vm.policy.version}</span>
-          </>
-        ) : null}
-      </p>
     </section>
   );
 }

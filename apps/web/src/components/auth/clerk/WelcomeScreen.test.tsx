@@ -74,6 +74,12 @@ describe("WelcomeScreen plan handoff", () => {
     expect(window.sessionStorage.getItem(SIGNUP_PLAN_STORAGE_KEY)).toBe("pro");
   });
 
+  it("uses the Free-specific saved-plan copy", async () => {
+    await mount({ plan: "Free", carriedPlan: "free", maskedEmail: "j***@example.com" });
+    expect(container!.textContent).toContain("planPreservedFree");
+    expect(container!.textContent).not.toContain('planPreserved{"plan":"Free"}');
+  });
+
   it("without a carried plan, continues to the parent home and stores nothing", async () => {
     await mount({ plan: null, carriedPlan: null, maskedEmail: null });
     expect(container!.textContent).not.toContain("planPreserved");

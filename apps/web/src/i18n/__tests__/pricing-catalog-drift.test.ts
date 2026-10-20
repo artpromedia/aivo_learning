@@ -123,7 +123,6 @@ describe("shared family-pricing copy is complete and ICU-consistent in every loc
     "marketing.familyPricing.degraded",
     "marketing.familyPricing.degradedCta",
     "marketing.familyPricing.degradedRetry",
-    "marketing.familyPricing.catalogNote",
     "marketing.familyPricing.tryFree",
     "marketing.familyPricing.startOn",
     "marketing.familyPricing.cardRequired",
