@@ -11,6 +11,52 @@ export interface Pt {
   y: number;
 }
 
+export interface ObservedSegment {
+  start: number;
+  end: number;
+}
+
+/** Return contiguous ranges of finite observations; every other value is a gap. */
+export function observedSegments(values: ReadonlyArray<number | null | undefined>): ObservedSegment[] {
+  const segments: ObservedSegment[] = [];
+  let start: number | null = null;
+  values.forEach((value, index) => {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      if (start === null) start = index;
+      return;
+    }
+    if (start !== null) {
+      segments.push({ start, end: index - 1 });
+      start = null;
+    }
+  });
+  if (start !== null) segments.push({ start, end: values.length - 1 });
+  return segments;
+}
+
+/** Keep a sparse set of trend markers while preserving every segment boundary. */
+export function trendMarkerIndices(
+  values: ReadonlyArray<number | null | undefined>,
+  maxMarkers = 16,
+): number[] {
+  if (values.length === 0) return [];
+  const step = Math.max(1, Math.ceil(values.length / Math.max(1, maxMarkers)));
+  const observed = (index: number) =>
+    typeof values[index] === "number" && Number.isFinite(values[index]);
+  const indices = new Set<number>();
+  values.forEach((_, index) => {
+    if (index % step === 0 && observed(index)) indices.add(index);
+  });
+  const segments = observedSegments(values);
+  for (const segment of segments) {
+    indices.add(segment.start);
+    indices.add(segment.end);
+  }
+  const last = segments.at(-1);
+  if (last) indices.add(last.end);
+  return [...indices].sort((a, b) => a - b);
+}
+
 /** Round a max up to a "nice" axis ceiling (1/2/5 × 10^n) so gridlines read cleanly. */
 export function niceCeil(max: number): number {
   if (!Number.isFinite(max) || max <= 0) return 1;
