@@ -186,6 +186,21 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     return { row: row ?? null, shell };
   }
 
+  /**
+   * What the lesson is about, for the adult confirming which child and which
+   * lesson they are joining: title, subject and goal only — never step
+   * content or answers (those stay on the coach view).
+   */
+  async function lessonSummaryFor(lessonSessionId: string) {
+    const { row, shell } = await lessonShellFor(lessonSessionId);
+    if (!shell?.lesson) return null;
+    return {
+      title: shell.lesson.title,
+      subject: row?.subject ? String(row.subject).toLowerCase() : null,
+      goal: { objective: shell.lesson.objective, whyItMatters: shell.lesson.why ?? null },
+    };
+  }
+
   async function itemEffectFor(lessonSessionId: string, stepId: string | null): Promise<CoLearningItemEffect> {
     if (!stepId) return "none";
     const rows = await db
@@ -442,7 +457,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
             : refuse(reply, 409, "co_learning_already_live", "this lesson already has a co-learning session", { existingSessionId: result.live.id });
         }
         await audit(request, "CO_LEARNING_REQUESTED", { ...result.session }, { initiatedBy: result.session.initiatedBy, mode, replayed: Boolean(result.replayed) });
-        const view = isLearner ? await learnerView(result.session, result.code) : adultStatusView(result.session);
+        const view = isLearner ? await learnerView(result.session, result.code) : { ...adultStatusView(result.session), lesson: await lessonSummaryFor(result.session.lessonSessionId) };
         return reply.code(result.replayed ? 200 : 201).send({ ...view, replayed: Boolean(result.replayed) });
       } finally {
         done();
@@ -556,7 +571,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       });
       if (!joined) return refuse(reply, 404, "invite_invalid", "that code was already used", { recovery: { action: "ask_child_to_show_code_again" } });
       await audit(request, "CO_LEARNING_JOINED", joined, { relationship, mode: joined.mode });
-      return { ...adultStatusView(joined), joinedByMe: true };
+      return { ...adultStatusView(joined), joinedByMe: true, lesson: await lessonSummaryFor(joined.lessonSessionId) };
     } finally {
       done();
     }
@@ -647,7 +662,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     if (!scope) return;
     session = await expireIfLapsed(session!);
     if (isLearner) return learnerView(session, null);
-    return { ...adultStatusView(session), joinedByMe: session.adultUserId === caller.sub };
+    return { ...adultStatusView(session), joinedByMe: session.adultUserId === caller.sub, lesson: await lessonSummaryFor(session.lessonSessionId) };
   });
 
   // ── 5. adult-only coaching view ──────────────────────────────────────────
