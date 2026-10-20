@@ -62,6 +62,7 @@ import { StepVisualView } from "./StepVisualView";
 import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
+import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
@@ -1171,6 +1172,7 @@ export function LessonShellClient({
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            {view.sessionId && <CoLearningLearnerPanel learnerId={learnerId} sessionId={view.sessionId} />}
             {/* One polite status line for the MOST RECENT applied agent
                 action (spec §2), shown ~4s, never a spinner, never set for
                 refused actions (the hook guarantees that). */}

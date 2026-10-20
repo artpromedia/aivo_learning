@@ -27508,7 +27508,7 @@
     "hiddenCount": "u6709 {n} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
     "notShared": {
       "title": "{owner} u5173u4e8e {field} u7684u56deu7b54u672au4e0eu60a8u5171u4eabfu3002",
-      "body": "u60a8u53efu4ee5u770bu5230u8be5u5b57u6bb5u5df2u88abu66f4u65b0u4ee5u53cau7531u8c01u66f4u65b0u3002u5982u9700u8be6u60c5uff0cu8bf7u8ba9 {owner} u5206u4eabu2014u2014AIVO u4e0du80fdu4ee3u5176u6388u6743u3002",
+      "body": "您可以看到该字段已被更新，以及由谁更新。如需详细信息，请让 {owner} 分享 — AIVO 无法代为授权。",
       "ok": "u597du7684"
     },
     "accessEnded": {
@@ -28293,6 +28293,33 @@
       "shareCard": "共享我的卡片", "peopleSharedWith": "我共享给的人",
       "shareStates": { "sent": "已共享", "acknowledged": "已查看", "routed_for_review": "大人会查看此内容", "revoked": "已取消共享" },
       "revoke": "撤销共享", "backToWork": "返回我的作品"
-    }
+    },
+    "entryPoints": { "helpChildLearn": "帮助孩子学习", "downloads": "下载", "teachClass": "开始课堂教学" },
+    "coLearning": {
+      "learner": { "title": "和大人一起学习", "adultHelping": "有大人在帮助你。", "ask": "请大人帮忙", "createInvitation": "显示加入代码", "codeLabel": "六位代码", "expiresIn": "此代码将在 {seconds} 秒后过期。", "handoff": "把设备交给大人", "keepGoing": "附近没有大人？继续和导师学习", "supportedRoute": "导师会继续帮助你。已发送支持请求。" },
+      "joinTitle": "帮助学习者", "codeLabel": "六位代码", "join": "加入",
+      "errors": { "invitationExpired": "代码已过期。请向学习者索取新代码。", "notLinked": "请使用与此学习者关联的账号登录。", "wrongLearner": "此邀请是发给另一位学习者的。", "wrongTenant": "此邀请属于其他学校或家庭。", "alreadyJoined": "已有其他人加入此邀请。", "joinFailed": "暂时无法加入。请检查代码后重试。" },
+      "sessionUnavailable": "目前无法使用此帮助会话。", "observationFailed": "暂时无法保存此观察记录。", "finishFailed": "暂时无法结束此会话。", "loading": "正在加载帮助会话…",
+      "states": { "adult_disconnected": "大人已断开连接", "expired": "邀请已过期", "revoked": "此邀请已不可用", "ended": "帮助会话已结束" },
+      "recovery": { "adult_disconnected": "返回学习者的课程或重新开始。", "expired": "请学习者创建新邀请。", "revoked": "如果仍需要帮助，请索取新邀请。", "ended": "你可以在下方查看会话摘要。" },
+      "backToJoin": "返回共同学习", "confirmTitle": "你正在帮助 {name} 学习「{objective}」", "confirm": "是的，开始帮助", "notMyChild": "这不是我的孩子",
+      "goal": "学习目标", "currentStep": "当前步骤", "independentCheck": "现在让孩子自己试一试。", "trySaying": "可以这样说", "answerBearing": "仅供你查看——检查时不要读出来。", "listenFor": "留意这些内容", "options": "帮助方式",
+      "option": { "wait": "等待", "ask_question": "提出问题", "demonstrate_example": "演示一个例子", "offer_hint": "给出提示", "take_break": "休息一下", "hand_back": "归还设备", "request_support": "请求支持" },
+      "observationTitle": "快速记录", "observation": { "tried_independently": "独立尝试", "needed_prompt": "需要提示", "needed_demo": "需要示范", "did_not_try": "没有尝试", "other": "其他" },
+      "didTheySeeAnswer": "孩子看到答案了吗？", "exposure": { "true": "是", "false": "否", "unsure": "不确定" }, "saveObservation": "保存记录", "finish": "结束",
+      "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "可选的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
+    },
+    "classroom": {
+      "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",
+      "learners": "学习者", "evidence": "学习证据", "prerequisiteGap": "可能需要关注先修知识", "noPrerequisiteGap": "未发现先修知识缺口", "accessNeeds": "访问需求", "assignmentState": "作业状态", "none": "无",
+      "groups": "临时小组", "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。", "groupName": "小组名称", "renameGroup": "重命名小组", "createGroup": "创建小组", "deleteGroup": "删除小组", "previews": "课程预览", "startSession": "开始课堂", "loading": "正在加载课堂信息…",
+      "newHelpRequests": "{count} 个新的帮助请求", "applied": "已应用于 {count} 人", "skipped": "已跳过 {count} 人", "skippedBreak": "{count} 名学习者继续个人休息", "staleCommand": "课堂已更改——请检查后重试。", "commandFailed": "无法应用此课堂更改。", "liveTitle": "课堂进行中",
+      "attendance": "出勤", "connection": "连接", "personalBreak": "正在个人休息", "accessIssue": "已报告访问问题", "helpAsked": "{minutes} 分钟前请求帮助", "evidenceFreshness": "学习信号", "evidenceStale": "信息可能已过期", "evidenceUnknown": "目前信息不足，无法判断",
+      "pauseAll": "暂停全部", "resumeAll": "恢复全部", "review": "课堂回顾", "pauseLearner": "暂停学习者", "resumeLearner": "恢复学习者", "startGroup": "开始小组活动", "endGroup": "结束小组活动", "endSession": "结束课堂",
+      "attendanceValues": { "joined": "已加入", "not_joined": "尚未加入", "absent": "缺席", "left": "已离开" }, "connectionValues": { "online": "在线", "stale": "连接可能较慢", "offline": "离线" },
+      "reviewTitle": "课堂回顾", "nextTeaching": "后续教学", "misconceptions": "需要再次讲解的误解", "checkIns": "需要跟进的学习者", "workToReview": "待批阅的作品", "projectWork": "项目作品", "assignmentWork": "打开作业批阅", "workItem": "作品", "learnerPaused": "老师暂停了课堂——请先停下。", "learnerGroup": "你正在和老师的小组一起学习。",
+      "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" }, "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "misconception": "需要再次讲解" }
+    },
+    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持" }
   }
 }

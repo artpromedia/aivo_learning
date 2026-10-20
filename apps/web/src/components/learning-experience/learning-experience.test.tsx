@@ -12,6 +12,9 @@ const lxMocks = vi.hoisted(() => ({
     caps: {
       projects: { state: "enabled" },
       learnerVoice: { state: "enabled" },
+      coLearning: { state: "enabled" },
+      classroom: { state: "enabled" },
+      offlinePackages: { state: "enabled", platforms: ["web"] },
     },
   },
   getProject: vi.fn(),
@@ -38,8 +41,8 @@ const lxMocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/api/learning-experience/capabilities", () => ({
   useLxCapabilities: () => lxMocks.capabilities,
-  isLxEnabled: (read: typeof lxMocks.capabilities, experience: "projects" | "learnerVoice") =>
-    read.status === "ready" && read.caps[experience].state === "enabled",
+  isLxEnabled: (read: typeof lxMocks.capabilities, experience: Exclude<keyof typeof lxMocks.capabilities.caps, "contractVersion">) =>
+    read.status === "ready" && read.caps[experience]?.state === "enabled",
 }));
 
 vi.mock("@/lib/api/learning-experience/projects", () => ({
@@ -150,7 +153,13 @@ beforeEach(() => {
   localStorage.clear();
   lxMocks.capabilities = {
     status: "ready",
-    caps: { projects: { state: "enabled" }, learnerVoice: { state: "enabled" } },
+    caps: {
+      projects: { state: "enabled" },
+      learnerVoice: { state: "enabled" },
+      coLearning: { state: "disabled" },
+      classroom: { state: "disabled" },
+      offlinePackages: { state: "disabled", platforms: [] },
+    },
   };
   for (const mock of [
     lxMocks.getProject,
@@ -197,21 +206,31 @@ describe("capability-gated entry points and fail-closed reads", () => {
     lxMocks.capabilities = {
       ...lxMocks.capabilities,
       status: "ready",
-      caps: { projects: { state: "enabled" }, learnerVoice: { state: "enabled" } },
+      caps: {
+        projects: { state: "enabled" },
+        learnerVoice: { state: "enabled" },
+        coLearning: { state: "enabled" },
+        classroom: { state: "enabled" },
+        offlinePackages: { state: "enabled", platforms: ["web"] },
+      },
     };
     render(<CapabilityLinks learnerId="account-1" />);
     expect(container!.textContent).toContain("Projects");
     expect(container!.textContent).toContain("My goals");
+    expect(container!.textContent).toContain("Downloads");
+    expect(container!.querySelector('a[href="/learner/downloads"]')).not.toBeNull();
 
     act(() => root!.unmount());
     root = null;
     container!.remove();
     container = null;
     render(<CapabilityLinks learnerId="account-1" role="parent" />);
+    expect(container!.textContent).toContain("Help my child learn");
     expect(container!.textContent).toContain("Shared work");
     expect(container!.textContent).toContain("Support requests");
     expect(container!.querySelector('a[href="/parent/portfolio"]')).not.toBeNull();
     expect(container!.querySelector('a[href="/parent/support-requests"]')).not.toBeNull();
+    expect(container!.querySelector('a[href="/parent/co-learning"]')).not.toBeNull();
   });
 
   it("renders unavailable rather than project fixtures when a list read fails", async () => {

@@ -28293,6 +28293,33 @@
       "shareCard": "मेरा कार्ड साझा करें", "peopleSharedWith": "जिन लोगों के साथ साझा किया",
       "shareStates": { "sent": "साझा किया गया", "acknowledged": "देखा गया", "routed_for_review": "कोई बड़ा व्यक्ति इसे देखेगा", "revoked": "अब साझा नहीं है" },
       "revoke": "साझा करना रद्द करें", "backToWork": "मेरे काम पर वापस जाएँ"
-    }
+    },
+    "entryPoints": { "helpChildLearn": "मेरे बच्चे को सीखने में मदद करें", "downloads": "डाउनलोड", "teachClass": "कक्षा पढ़ाएँ" },
+    "coLearning": {
+      "learner": { "title": "किसी बड़े के साथ सीखना", "adultHelping": "एक बड़ा व्यक्ति आपकी मदद कर रहा है।", "ask": "किसी बड़े से मदद माँगें", "createInvitation": "जुड़ने का कोड दिखाएँ", "codeLabel": "आपका छह-अक्षर वाला कोड", "expiresIn": "यह कोड {seconds} सेकंड में समाप्त होगा।", "handoff": "डिवाइस किसी बड़े को दें", "keepGoing": "कोई बड़ा पास नहीं है? अपने ट्यूटर के साथ जारी रखें", "supportedRoute": "आपका ट्यूटर मदद करता रहेगा। सहायता अनुरोध भेजा गया।" },
+      "joinTitle": "सीखने वाले की मदद करें", "codeLabel": "छह-अक्षर वाला कोड", "join": "जुड़ें",
+      "errors": { "invitationExpired": "कोड समाप्त हो गया। सीखने वाले से नया कोड माँगें।", "notLinked": "इस सीखने वाले से जुड़े खाते से साइन इन करें।", "wrongLearner": "यह आमंत्रण किसी अन्य सीखने वाले के लिए है।", "wrongTenant": "यह आमंत्रण किसी अन्य स्कूल या परिवार का है।", "alreadyJoined": "कोई पहले ही इस आमंत्रण से जुड़ चुका है।", "joinFailed": "अभी जुड़ नहीं सके। कोड जाँचें और फिर कोशिश करें।" },
+      "sessionUnavailable": "यह सहायता सत्र अभी उपलब्ध नहीं है।", "observationFailed": "यह अवलोकन अभी सहेजा नहीं जा सका।", "finishFailed": "सहायता सत्र अभी समाप्त नहीं हो सका।", "loading": "सहायता सत्र लोड हो रहा है…",
+      "states": { "adult_disconnected": "बड़े व्यक्ति का कनेक्शन टूट गया", "expired": "आमंत्रण समाप्त हो गया", "revoked": "आमंत्रण अब उपलब्ध नहीं है", "ended": "सहायता सत्र समाप्त हो गया" },
+      "recovery": { "adult_disconnected": "सीखने वाले के पाठ पर लौटें या फिर से शुरू करें।", "expired": "सीखने वाले से नया आमंत्रण बनाने को कहें।", "revoked": "मदद की ज़रूरत हो तो नया आमंत्रण माँगें।", "ended": "आप नीचे सत्र का सार देख सकते हैं।" },
+      "backToJoin": "साथ सीखने पर लौटें", "confirmTitle": "आप {objective} में {name} की मदद कर रहे हैं", "confirm": "हाँ, मदद करें", "notMyChild": "यह मेरा बच्चा नहीं है",
+      "goal": "सीखने का लक्ष्य", "currentStep": "वर्तमान चरण", "independentCheck": "अब उसे अपने आप कोशिश करने दें।", "trySaying": "यह कहकर देखें", "answerBearing": "केवल आपके लिए — जाँच के दौरान इसे ज़ोर से न पढ़ें।", "listenFor": "इन बातों पर ध्यान दें", "options": "मदद के तरीके",
+      "option": { "wait": "रुकें", "ask_question": "सवाल पूछें", "demonstrate_example": "उदाहरण दिखाएँ", "offer_hint": "संकेत दें", "take_break": "विराम लें", "hand_back": "डिवाइस वापस दें", "request_support": "सहायता माँगें" },
+      "observationTitle": "छोटा अवलोकन", "observation": { "tried_independently": "अपने आप कोशिश की", "needed_prompt": "संकेत की ज़रूरत थी", "needed_demo": "दिखाने की ज़रूरत थी", "did_not_try": "कोशिश नहीं की", "other": "कुछ और" },
+      "didTheySeeAnswer": "क्या उसने उत्तर देखा?", "exposure": { "true": "हाँ", "false": "नहीं", "unsure": "पक्का नहीं" }, "saveObservation": "अवलोकन सहेजें", "finish": "समाप्त करें",
+      "debrief": { "title": "सत्र का सार", "demonstrated": "उसने क्या दिखाया", "neededSupport": "किस मदद की ज़रूरत थी", "followUp": "वैकल्पिक आगे की मदद: {text}", "nextCheck": "अगली जाँच: {label}", "freshQuestion": "हम स्वतंत्र रूप से जाँचने के लिए नया सवाल पूछेंगे।" }
+    },
+    "classroom": {
+      "unavailable": "कक्षा की जानकारी अभी उपलब्ध नहीं है।", "prepareTitle": "पढ़ाने की तैयारी", "chooseClass": "कक्षा चुनें", "chooseObjective": "सीखने का लक्ष्य चुनें", "groupFailed": "समूह सहेजा नहीं जा सका।", "startFailed": "कक्षा सत्र शुरू नहीं हो सका।",
+      "learners": "सीखने वाले", "evidence": "प्रमाण", "prerequisiteGap": "पहले की किसी सीख पर ध्यान देना पड़ सकता है", "noPrerequisiteGap": "पहले की सीख में कोई कमी दर्ज नहीं", "accessNeeds": "पहुँच संबंधी ज़रूरतें", "assignmentState": "कार्य की स्थिति", "none": "कोई नहीं",
+      "groups": "अस्थायी समूह", "groupNameWarning": "विद्यार्थी समूह के नाम देख सकते हैं — सहायता वाले लेबल न लिखें।", "groupName": "समूह का नाम", "renameGroup": "समूह का नाम बदलें", "createGroup": "समूह बनाएँ", "deleteGroup": "समूह हटाएँ", "previews": "पाठ की झलक", "startSession": "कक्षा सत्र शुरू करें", "loading": "कक्षा की जानकारी लोड हो रही है…",
+      "newHelpRequests": "{count} नए सहायता अनुरोध", "applied": "{count} पर लागू", "skipped": "{count} छोड़े गए", "skippedBreak": "{count} सीखने वाले अपने विराम पर रहेंगे", "staleCommand": "कक्षा बदल गई — जाँचें और फिर कोशिश करें।", "commandFailed": "कक्षा में बदलाव लागू नहीं हो सका।", "liveTitle": "चल रही कक्षा",
+      "attendance": "उपस्थिति", "connection": "कनेक्शन", "personalBreak": "व्यक्तिगत विराम पर", "accessIssue": "पहुँच की समस्या बताई गई", "helpAsked": "{minutes} मिनट पहले मदद माँगी", "evidenceFreshness": "सीखने का संकेत", "evidenceStale": "पुराना हो सकता है", "evidenceUnknown": "अभी बताने के लिए पर्याप्त जानकारी नहीं",
+      "pauseAll": "सभी रोकें", "resumeAll": "सभी फिर शुरू करें", "review": "कक्षा की समीक्षा", "pauseLearner": "सीखने वाले को रोकें", "resumeLearner": "सीखने वाले को फिर शुरू करें", "startGroup": "समूह शुरू करें", "endGroup": "समूह समाप्त करें", "endSession": "कक्षा सत्र समाप्त करें",
+      "attendanceValues": { "joined": "उपस्थित", "not_joined": "अभी नहीं जुड़े", "absent": "अनुपस्थित", "left": "चले गए" }, "connectionValues": { "online": "ऑनलाइन", "stale": "कनेक्शन धीमा हो सकता है", "offline": "ऑफ़लाइन" },
+      "reviewTitle": "कक्षा की समीक्षा", "nextTeaching": "आगे क्या पढ़ाएँ", "misconceptions": "फिर समझाने योग्य बातें", "checkIns": "जिनसे बात करनी है", "workToReview": "समीक्षा के लिए काम", "projectWork": "परियोजना का काम", "assignmentWork": "कार्य समीक्षा खोलें", "workItem": "काम", "learnerPaused": "आपके शिक्षक ने कक्षा रोक दी है — अभी कुछ न करें।", "learnerGroup": "आप अपने शिक्षक के समूह के साथ काम कर रहे हैं।",
+      "evidenceValues": { "none": "अभी कोई प्रमाण नहीं", "emerging": "सीख विकसित हो रही है", "secure": "सीख पक्की है" }, "signalValues": { "progressing": "प्रगति हो रही है", "insufficient_evidence": "अभी पर्याप्त प्रमाण नहीं", "misconception": "फिर से समझाने की ज़रूरत है" }
+    },
+    "offline": { "title": "डाउनलोड किए जा सकने वाले पाठ", "loading": "उपलब्धता जाँची जा रही है…", "appOnly": "डाउनलोड किए जा सकने वाले पाठ फ़ोन और टैबलेट पर AIVO ऐप में काम करते हैं।", "size": "आकार", "bytes": "बाइट", "languages": "भाषाएँ", "accessModes": "पहुँच के तरीके", "supports": "सुविधाएँ", "localPractice": "ऑफ़लाइन अभ्यास", "artifactEditing": "काम में बदलाव", "yes": "हाँ", "no": "नहीं", "availableInApp": "AIVO ऐप में उपलब्ध", "speech": "बोली", "generation": "निर्माण", "onDeviceSpeech": "डिवाइस पर बोली", "unsupported": "समर्थित नहीं" }
   }
 }

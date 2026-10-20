@@ -27,6 +27,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import { TUTORS } from "@/lib/tutors";
 import { Button } from "@/components/primitives/Button";
 import {
@@ -64,9 +65,11 @@ function flagText(
 
 export function TeacherHomeV2({ name }: { name: string }) {
   const t = useTranslations("teacher.home");
+  const lx = useTranslations("learningExperience");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
   const locale = useLocale();
+  const lxCapabilities = useLxCapabilities();
 
   // The roster is the page-critical read; everything else degrades in place.
   const roster = useResult(() => api.listStudentsForTeacher(), []);
@@ -370,6 +373,9 @@ export function TeacherHomeV2({ name }: { name: string }) {
                 { id: "syllabus", label: t("uploadSyllabus"), href: "/teacher/syllabus", icon: "📤" },
                 { id: "messageFamily", label: t("messageFamily"), href: "/teacher/messages", icon: "💬" },
                 { id: "inviteParent", label: t("inviteParent"), onClick: () => setInviteOpen(true), icon: "👤" },
+                ...(isLxEnabled(lxCapabilities, "classroom")
+                ? [{ id: "teachClass", label: lx("entryPoints.teachClass"), href: "/teacher/teach", icon: "🧑‍🏫" }]
+                  : []),
               ]}
             />
             {/* Downstream surface of the syllabus pipeline, via the catalog key
@@ -391,4 +397,3 @@ export function TeacherHomeV2({ name }: { name: string }) {
     </>
   );
 }
-

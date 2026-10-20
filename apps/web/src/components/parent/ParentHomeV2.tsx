@@ -1,5 +1,6 @@
 "use client";
 
+import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
 /**
  * Parent home — Role Home Framework recomposition (boards 1a active,
  * 1b first-run; docs 03/04). The only parent home — the legacy KPI-grid
@@ -436,15 +437,18 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
         </>
       }
       utility={
-        <RoleQuickActions
-          actions={[
-            { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: "📊" },
-            { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
-            { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
-            { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
-            { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
-          ]}
-        />
+        <>
+          <RoleQuickActions
+            actions={[
+              { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: "📊" },
+              { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
+              { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
+              { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
+              { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
+            ]}
+          />
+          <CapabilityLinks learnerId={id} role="parent" />
+        </>
       }
       rail={
         <>

@@ -40,6 +40,8 @@ export function useLxCapabilities(learnerId?: string): LxCapabilitiesRead {
   return read;
 }
 
-export function isLxEnabled(read: LxCapabilitiesRead, experience: "projects" | "learnerVoice"): boolean {
+export type LxExperience = keyof Omit<LxCapabilities, "contractVersion">;
+
+export function isLxEnabled(read: LxCapabilitiesRead, experience: LxExperience): boolean {
   return read.status === "ready" && read.caps?.[experience].state === "enabled";
 }

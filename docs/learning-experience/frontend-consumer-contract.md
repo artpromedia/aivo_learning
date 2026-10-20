@@ -57,6 +57,7 @@ caller-supplied `parentId`; see delta ledger E1-1).
 | `GET /api/tutor/co-learning/:coLearningId/coach` (adult only) | — | `CoachView` |
 | `POST /api/tutor/co-learning/:coLearningId/observations` | `{ kind, helpGiven[], note? , answerExposed: boolean \| "unsure" }` | `{ observationId, countsAs: "observation" }` |
 | `POST /api/tutor/co-learning/:coLearningId/handback` | `{ baseVersion }` | `CoLearningSession` |
+| `POST /api/tutor/co-learning/:coLearningId/leave` (adult) | `{ reason: "wrong_learner" \| "done" }` | `204`; unbinds the adult without ending the learner's lesson |
 | `POST /api/tutor/co-learning/:coLearningId/end` | `{ baseVersion }` | `Debrief` |
 | `GET /api/tutor/co-learning/:coLearningId/debrief` | — | `Debrief` |
 | `GET /api/tutor/session/:sessionId/co-learning` (learner) | — | `LearnerCoLearningStatus` |

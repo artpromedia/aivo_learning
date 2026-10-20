@@ -24,6 +24,7 @@ import { WhyThisDrawer } from "@/components/learner/WhyThisDrawer";
 import { TodayPlanCard } from "./TodayPlanCard";
 import type { LearnerHomeDensity } from "@/components/home/contract";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
+import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
@@ -182,6 +183,7 @@ export function TodayScreen({
         </div>
       </header>
       <CapabilityLinks learnerId={learnerId} />
+      <ClassroomLearnerBanner learnerId={learnerId} />
       {planDay ? <p className="mt-3 text-sm font-bold text-slate-600">{t("planDay", { date: planDay })}</p> : null}
       {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
         <p className="mt-3 text-sm font-bold text-slate-600">
