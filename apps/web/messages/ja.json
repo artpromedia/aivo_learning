@@ -28206,5 +28206,93 @@
       "unresolvedConflict": "未解決の競合",
       "nonclinicalSupportNeed": "非臨床的な支援ニーズ"
     }
+  },
+  "learningExperience": {
+    "shared": {
+      "actions": { "tryAgain": "もう一度試す", "goBack": "戻る" },
+      "offline": "オフラインです。接続を確認して、もう一度お試しください。",
+      "unavailable": { "title": "現在、開くことができません", "body": "作品はそのまま残っています。しばらくしてからもう一度お試しください。" }
+    },
+    "saveStatus": { "saving": "保存中", "saved": "保存しました", "retry": "まだ保存されていません — 再試行します", "device": "このデバイスに保存しました" },
+    "links": { "learnerNavLabel": "学習スペース", "parentNavLabel": "共有された学習", "projects": "プロジェクト", "myGoals": "自分の目標", "sharedWork": "共有された作品", "supportRequests": "サポートの依頼" },
+    "reflection": {
+      "title": "作品を振り返る", "instructions": "答えたい質問に答えるか、スキップできます。",
+      "tried": "何を試しましたか？", "helped": "何が役に立ちましたか？", "nextTry": "次は何を試してみますか？",
+      "helpWanted": "どんな助けがあるとよいですか？", "assistedByAdult": "大人に手伝ってもらって書きました",
+      "save": "振り返りを保存", "skip": "スキップ", "skipped": "振り返りをスキップしました。", "saved": "振り返りを保存しました。",
+      "failed": "まだ保存できませんでした。もう一度お試しください。"
+    },
+    "portfolio": {
+      "addToPortfolio": "ポートフォリオに追加", "anAudience": "共有相手", "chooseSomeone": "相手を選ぶ",
+      "chooseWhoCanSee": "閲覧できる人を選ぶ", "downloadedCopies": "ダウンロード済みのコピー：{count}",
+      "downloadedCopiesNotice": "すでにダウンロードされたコピーは取り消せません。",
+      "empty": "まだ何もありません。準備ができたら、プロジェクトのバージョンをポートフォリオに追加できます。",
+      "entryPrivate": "この項目は非公開です。", "loadingRevision": "共有されたバージョンを読み込み中…",
+      "noSharedWork": "まだ共有された作品はありません。", "opening": "ポートフォリオを開いています…",
+      "otherContent": "この種類の作品はまだプレビューできません。", "photoAltText": "写真の説明：{altText}",
+      "pinnedVersion": "共有されたバージョンに固定されています。", "preview": "{audience}に表示される内容：{title}（選択したバージョン）",
+      "previewAs": "{audience}としてプレビュー", "previewAsAudience": "共有相手としてプレビュー", "private": "非公開",
+      "privateByDefault": "共有を選ぶまでは、項目は非公開です。",
+      "revoke": "共有を取り消す", "revoked": "取り消しました", "revisionUnavailable": "現在、このバージョンを開けません。",
+      "shareFailed": "まだこのバージョンを共有できませんでした。", "shareSuccess": "このポートフォリオのバージョンを共有しました。",
+      "shareThisVersion": "このバージョンを共有", "shared": "共有済み", "sharedWork": "共有された作品",
+      "sharedWorkDescription": "各項目は、共有された時点のバージョンに固定されています。",
+      "thisWasUnshared": "共有が解除されました。", "title": "自分のポートフォリオ"
+    },
+    "supportRequests": {
+      "title": "サポートの依頼", "description": "確認した内容を確認してください。メモは任意です。",
+      "empty": "現在、確認するサポートの依頼はありません。", "shared": "サポートカードが共有されました",
+      "sharedBy": "{learner}がサポートカードを共有しました", "status": "状態：{state}", "note": "メモ（任意）", "acknowledge": "確認",
+      "states": { "sent": "新規", "acknowledged": "確認済み", "routed_for_review": "確認待ち", "revoked": "共有解除済み" }
+    },
+    "projects": {
+      "opening": "プロジェクトを開いています…", "openingProject": "プロジェクトを開いています…", "title": "自分のプロジェクト",
+      "subtitle": "確認済みのテンプレートを選んで、自分らしく作りましょう。", "openProject": "プロジェクトを開く",
+      "spaceReady": "プロジェクトのスペースを使えます", "spaceReadyHint": "準備ができたら、確認済みのテンプレートから始めましょう。",
+      "startTitle": "プロジェクトを始める", "noTemplates": "現在、確認済みのプロジェクトテンプレートはありません。後でもう一度ご確認ください。",
+      "chooseStartingPoint": "出発点を選ぶ", "chooseTemplate": "テンプレートを選ぶ", "questionPrompt": "どんな疑問を探ってみたいですか？",
+      "createProject": "プロジェクトを作成", "startFailed": "まだプロジェクトを開始できませんでした。", "goToPortfolio": "ポートフォリオへ", "myProjects": "自分のプロジェクト",
+      "evidence": { "pendingReview": "先生の確認待ち", "linked": "目標に関連付け済み", "notChecked": "証拠はまだ確認されていません" },
+      "unsupportedMode": "{mode}：このプロジェクトではまだ利用できません", "responseModes": { "drawing": "絵", "audio": "音声", "text": "テキスト", "photo": "写真" },
+      "milestones": "マイルストーン", "done": "完了", "milestoneFailed": "この手順を完了にできませんでした。", "markDone": "完了にする",
+      "finishReflection": "振り返りを仕上げる", "finishReflectionHint": "作品ができたら振り返りをして、バージョンを非公開のポートフォリオに追加できます。",
+      "finishProject": "プロジェクトを完了", "finishSucceeded": "プロジェクトが完了しました。", "finishConflict": "プロジェクトが変更されました。更新したので、作品を確認してもう一度お試しください。",
+      "finishFailed": "まだプロジェクトを完了できませんでした。", "feedback": "フィードバック", "noFeedback": "フィードバックが届くとここに表示されます。",
+      "earlierVersion": "以前のバージョンについて", "tutorIdeas": "チューターのアイデア", "acceptIdeaFailed": "このアイデアをまだ受け入れられませんでした。",
+      "accept": "受け入れる", "notNow": "今はしない", "askTutorFeedback": "チューターにフィードバックを依頼",
+      "feedbackRequestHint": "プロジェクトの作品は変更されません。", "feedbackRequestSent": "チューターへの依頼を送信しました。",
+      "feedbackRequestFailed": "依頼を送信できませんでした。作品は変更されていません。", "askAbout": "{title}について質問",
+      "resolveFailed": "これらのバージョンをまだ解決できませんでした。", "yourWork": "自分の作品", "artifactTextLabel": "{title}のテキスト",
+      "saveVersion": "新しいバージョンを保存", "versionConflict": "バージョンの競合", "workChangedElsewhere": "別の場所で作品が変更されました",
+      "yourVersion": "自分のバージョン", "otherVersion": "もう一方のバージョン", "differentWorkKind": "このバージョンには別の種類の作品が含まれています。",
+      "keepMine": "自分のものを残す", "keepOther": "もう一方を残す", "putBothTogether": "両方をまとめる", "versionHistory": "バージョン履歴",
+      "contributions": { "me": "自分", "adultHelped": "大人が手伝いました", "acceptedTutorIdea": "受け入れたチューターのアイデア" },
+      "addToPortfolio": "このバージョンをポートフォリオに追加", "addToPortfolioFailed": "このバージョンをポートフォリオに追加できませんでした。",
+      "addPhoto": "写真を追加", "photoDescriptionRequired": "写真の説明（必須）", "choosePhoto": "プロジェクトの写真を選ぶ",
+      "photoDescriptionFirst": "写真を選ぶ前に説明を入力してください。", "photoUploadUnavailable": "現在、写真をアップロードできません。",
+      "photoStates": { "pending_upload": "アップロード待ち", "processing": "写真を確認中", "ready": "準備完了", "rejected": "この写真はまだ使用できません" }
+    },
+    "voice": {
+      "goalSaveFailed": "目標をまだ保存できませんでした。", "goalConflict": "目標が変更されました。入力した言葉は残っているので、もう一度お試しください。",
+      "goalUpdateFailed": "目標をまだ更新できませんでした。", "cardSaved": "サポートカードを保存しました。いつでも変更できます。",
+      "cardSaveFailed": "サポートカードをまだ保存できませんでした。", "cardShared": "サポートカードを共有しました。",
+      "policyConflictFallback": "大人が一緒に確認します", "cardShareFailed": "カードをまだ共有できませんでした。",
+      "opening": "学習スペースを開いています…", "title": "自分の目標と気持ち", "subtitle": "選択はいつでも変更できます。",
+      "goalFor": "目標：{objective}", "goalsTitle": "自分の目標", "noGoals": "目標を追加するとここに表示されます。",
+      "saveChanges": "変更を保存", "cancel": "キャンセル", "nextStep": "次のステップ：{step}", "overBudget": "今週は少し多いかも。どれか一つ選びますか？",
+      "changeWords": "言葉を変更", "pause": "一時停止", "startAgain": "もう一度始める", "done": "完了", "goalPrompt": "したいこと…",
+      "goalChoices": { "practice": "何かを練習する", "project": "プロジェクトを完成させる", "independent": "自分でやってみる", "help": "何かについて助けてもらう" },
+      "optionalGoalWords": "自分の言葉を追加（任意）", "goalConnectObjective": "この目標は{objective}に関連付けられます。",
+      "selectedObjective": "選択した学習目標", "goalConnectProject": "この目標はプロジェクトに関連付けられます。",
+      "addGoal": "目標を追加", "cardTitle": "自分のサポートカード",
+      "cardDescription": "周りの人に知ってほしいことです。希望はいつでも変更できます。",
+      "cardFields": { "strengths": "得意なこと", "preferences": "好きなこと", "helpfulSupport": "役に立つサポート", "requests": "助けてほしいこと" },
+      "removeChip": "{chip}を削除", "addToField": "{field}に追加", "add": "追加", "saveCard": "カードを保存",
+      "previewBeforeSharing": "共有前のプレビュー", "cardPreview": "サポートカードのプレビュー", "previewAudience": "{audience}に表示される内容",
+      "chosenPerson": "選んだ相手", "chooseAudience": "閲覧できる人を選ぶ", "chooseSomeone": "相手を選ぶ",
+      "shareCard": "カードを共有", "peopleSharedWith": "共有した相手",
+      "shareStates": { "sent": "共有済み", "acknowledged": "確認済み", "routed_for_review": "大人が確認します", "revoked": "共有解除済み" },
+      "revoke": "共有を取り消す", "backToWork": "自分の作業に戻る"
+    }
   }
 }

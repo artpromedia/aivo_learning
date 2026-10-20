@@ -157,6 +157,7 @@ export function TodayGate({
       <TodayScreen
         envelope={{ ...envelope, data: plan }}
         fallbackName={name}
+        learnerId={userId}
         reload={load}
         density={presentation.density}
         // The profile read is the canonical age axis; the plan's own

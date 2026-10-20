@@ -28206,5 +28206,92 @@
       "unresolvedConflict": "해결되지 않은 충돌",
       "nonclinicalSupportNeed": "비임상 지원 필요"
     }
+  },
+  "learningExperience": {
+    "shared": {
+      "actions": { "tryAgain": "다시 시도", "goBack": "돌아가기" },
+      "offline": "오프라인 상태입니다. 연결을 확인한 후 다시 시도하세요.",
+      "unavailable": { "title": "지금은 열 수 없어요", "body": "작업은 그대로 남아 있어요. 잠시 후 다시 시도하세요." }
+    },
+    "saveStatus": { "saving": "저장 중", "saved": "저장됨", "retry": "아직 저장되지 않았어요 — 다시 시도할게요", "device": "이 기기에 저장됨" },
+    "links": { "learnerNavLabel": "학습 공간", "parentNavLabel": "공유된 학습", "projects": "프로젝트", "myGoals": "내 목표", "sharedWork": "공유된 작업", "supportRequests": "지원 요청" },
+    "reflection": {
+      "title": "작업 돌아보기", "instructions": "질문에 답하거나 건너뛸 수 있어요.",
+      "tried": "무엇을 시도했나요?", "helped": "무엇이 도움이 되었나요?", "nextTry": "다음에는 무엇을 시도해 볼까요?",
+      "helpWanted": "어떤 도움이 필요하나요?", "assistedByAdult": "어른이 글쓰기를 도와주었어요",
+      "save": "돌아보기 저장", "skip": "건너뛰기", "skipped": "돌아보기를 건너뛰었어요.", "saved": "돌아보기를 저장했어요.",
+      "failed": "아직 저장하지 못했어요. 다시 시도하세요."
+    },
+    "portfolio": {
+      "addToPortfolio": "포트폴리오에 추가", "anAudience": "공유 대상", "chooseSomeone": "사람 선택",
+      "chooseWhoCanSee": "누가 볼 수 있는지 선택", "downloadedCopies": "다운로드된 사본: {count}",
+      "downloadedCopiesNotice": "이미 다운로드한 사본은 회수할 수 없어요.",
+      "empty": "아직 아무것도 없어요. 준비되면 프로젝트 버전을 포트폴리오에 추가할 수 있어요.",
+      "entryPrivate": "비공개 항목이에요.", "loadingRevision": "공유된 버전을 불러오는 중…",
+      "noSharedWork": "아직 공유된 작업이 없어요.", "opening": "포트폴리오를 여는 중…",
+      "otherContent": "이 작업 유형은 아직 미리 볼 수 없어요.", "photoAltText": "사진 설명: {altText}",
+      "pinnedVersion": "공유된 버전으로 고정되어 있어요.", "preview": "{audience}에게 표시될 내용: {title}, 선택한 버전",
+      "previewAs": "{audience}(으)로 미리 보기", "previewAsAudience": "공유 대상 미리 보기", "private": "비공개",
+      "privateByDefault": "공유하기로 선택하지 않으면 항목은 비공개예요.",
+      "revoke": "공유 취소", "revoked": "취소됨", "revisionUnavailable": "지금은 이 버전을 열 수 없어요.",
+      "shareFailed": "아직 이 버전을 공유하지 못했어요.", "shareSuccess": "포트폴리오 버전을 공유했어요.",
+      "shareThisVersion": "이 버전 공유", "shared": "공유됨", "sharedWork": "공유된 작업",
+      "sharedWorkDescription": "각 항목은 나와 공유된 버전으로 고정되어 있어요.",
+      "thisWasUnshared": "공유가 취소되었어요.", "title": "내 포트폴리오"
+    },
+    "supportRequests": {
+      "title": "지원 요청", "description": "확인한 내용을 알려 주세요. 메모는 선택 사항이에요.",
+      "empty": "지금은 확인할 지원 요청이 없어요.", "shared": "지원 카드가 공유되었어요",
+      "sharedBy": "{learner}님이 지원 카드를 공유했어요", "status": "상태: {state}", "note": "메모(선택 사항)", "acknowledge": "확인",
+      "states": { "sent": "새 요청", "acknowledged": "확인됨", "routed_for_review": "검토 대기 중", "revoked": "공유 취소됨" }
+    },
+    "projects": {
+      "opening": "프로젝트를 여는 중…", "openingProject": "프로젝트를 여는 중…", "title": "내 프로젝트",
+      "subtitle": "검토된 시작 자료를 선택하고 나만의 프로젝트로 만들어 보세요.", "openProject": "프로젝트 열기",
+      "spaceReady": "프로젝트 공간이 준비되었어요", "spaceReadyHint": "준비되면 검토된 템플릿으로 시작하세요.",
+      "startTitle": "프로젝트 시작", "noTemplates": "아직 검토된 프로젝트 템플릿이 없어요. 나중에 다시 확인하세요.",
+      "chooseStartingPoint": "시작점 선택", "chooseTemplate": "템플릿 선택", "questionPrompt": "어떤 질문을 탐구하고 싶나요?",
+      "createProject": "프로젝트 만들기", "startFailed": "아직 프로젝트를 시작하지 못했어요.", "goToPortfolio": "내 포트폴리오로 이동", "myProjects": "내 프로젝트",
+      "evidence": { "pendingReview": "선생님 검토 대기 중", "linked": "목표에 연결됨", "notChecked": "증거가 아직 확인되지 않았어요" },
+      "unsupportedMode": "{mode}: 이 프로젝트에서는 아직 사용할 수 없어요", "responseModes": { "drawing": "그림", "audio": "오디오", "text": "텍스트", "photo": "사진" },
+      "milestones": "단계", "done": "완료", "milestoneFailed": "아직 이 단계를 완료로 표시하지 못했어요.", "markDone": "완료로 표시",
+      "finishReflection": "돌아보기 마무리", "finishReflectionHint": "작업이 준비되면 돌아보고 버전을 비공개 포트폴리오에 추가할 수 있어요.",
+      "finishProject": "프로젝트 완료", "finishSucceeded": "프로젝트를 완료했어요.", "finishConflict": "프로젝트가 변경되었어요. 새로고침했으니 작업을 확인하고 다시 시도하세요.",
+      "finishFailed": "아직 프로젝트를 완료하지 못했어요.", "feedback": "피드백", "noFeedback": "피드백이 도착하면 여기에 표시돼요.",
+      "earlierVersion": "이전 버전에 대한 내용", "tutorIdeas": "튜터 아이디어", "acceptIdeaFailed": "아직 이 아이디어를 받아들이지 못했어요.",
+      "accept": "받아들이기", "notNow": "나중에", "askTutorFeedback": "튜터에게 피드백 요청",
+      "feedbackRequestHint": "프로젝트 작업은 변경되지 않아요.", "feedbackRequestSent": "튜터에게 피드백을 요청했어요.",
+      "feedbackRequestFailed": "요청을 보내지 못했어요. 작업은 변경되지 않았어요.", "askAbout": "{title}에 대해 질문",
+      "resolveFailed": "아직 버전 문제를 해결하지 못했어요.", "yourWork": "내 작업", "artifactTextLabel": "{title} 텍스트",
+      "saveVersion": "새 버전 저장", "versionConflict": "버전 충돌", "workChangedElsewhere": "다른 곳에서 작업이 변경되었어요",
+      "yourVersion": "내 버전", "otherVersion": "다른 버전", "differentWorkKind": "이 버전에는 다른 종류의 작업이 있어요.",
+      "keepMine": "내 버전 유지", "keepOther": "다른 버전 유지", "putBothTogether": "두 버전 합치기", "versionHistory": "버전 기록",
+      "contributions": { "me": "나", "adultHelped": "어른의 도움", "acceptedTutorIdea": "받아들인 튜터 아이디어" },
+      "addToPortfolio": "이 버전을 내 포트폴리오에 추가", "addToPortfolioFailed": "아직 이 버전을 포트폴리오에 추가하지 못했어요.",
+      "addPhoto": "사진 추가", "photoDescriptionRequired": "사진 설명(필수)", "choosePhoto": "프로젝트 사진 선택",
+      "photoDescriptionFirst": "사진을 선택하기 전에 설명을 추가하세요.", "photoUploadUnavailable": "지금은 사진을 업로드할 수 없어요.",
+      "photoStates": { "pending_upload": "업로드 대기 중", "processing": "사진 확인 중", "ready": "준비됨", "rejected": "이 사진은 아직 사용할 수 없어요" }
+    },
+    "voice": {
+      "goalSaveFailed": "아직 목표를 저장하지 못했어요.", "goalConflict": "목표가 변경되었어요. 입력한 내용은 남아 있으니 다시 시도할 수 있어요.",
+      "goalUpdateFailed": "아직 목표를 업데이트하지 못했어요.", "cardSaved": "지원 카드를 저장했어요. 언제든지 변경할 수 있어요.",
+      "cardSaveFailed": "아직 지원 카드를 저장하지 못했어요.", "cardShared": "지원 카드를 공유했어요.",
+      "policyConflictFallback": "어른이 함께 확인해 줄 거예요", "cardShareFailed": "아직 카드를 공유하지 못했어요.",
+      "opening": "학습 공간을 여는 중…", "title": "내 목표와 목소리", "subtitle": "선택은 언제든지 바꿀 수 있어요.",
+      "goalFor": "목표: {objective}", "goalsTitle": "내 목표", "noGoals": "목표를 추가하면 여기에 표시돼요.",
+      "saveChanges": "변경 사항 저장", "cancel": "취소", "nextStep": "다음 단계: {step}", "overBudget": "이번 주에는 할 일이 많네요. 하나를 골라 볼까요?",
+      "changeWords": "내 말 바꾸기", "pause": "일시 정지", "startAgain": "다시 시작", "done": "완료했어요", "goalPrompt": "나는 …하고 싶어요",
+      "goalChoices": { "practice": "무언가 연습하기", "project": "프로젝트 끝내기", "independent": "혼자 해 보기", "help": "도움이 필요한 일 요청하기" },
+      "optionalGoalWords": "내 말 추가(선택 사항)", "goalConnectObjective": "이 목표를 {objective}에 연결할 수 있어요.",
+      "selectedObjective": "선택한 학습 목표", "goalConnectProject": "이 목표를 프로젝트에 연결할 수 있어요.",
+      "addGoal": "내 목표 추가", "cardTitle": "내 지원 카드", "cardDescription": "다른 사람에게 알리고 싶은 내용이에요. 원하는 점은 언제든지 바꿀 수 있어요.",
+      "cardFields": { "strengths": "내가 잘하는 것", "preferences": "내가 좋아하는 것", "helpfulSupport": "도움이 되는 지원", "requests": "도움이 필요한 것" },
+      "removeChip": "{chip} 삭제", "addToField": "{field}에 추가", "add": "추가", "saveCard": "내 카드 저장",
+      "previewBeforeSharing": "공유 전에 미리 보기", "cardPreview": "지원 카드 미리 보기", "previewAudience": "{audience}에게 표시되는 내용",
+      "chosenPerson": "선택한 사람", "chooseAudience": "누가 볼 수 있는지 선택", "chooseSomeone": "사람 선택",
+      "shareCard": "내 카드 공유", "peopleSharedWith": "공유한 사람",
+      "shareStates": { "sent": "공유됨", "acknowledged": "확인함", "routed_for_review": "어른이 확인할 예정", "revoked": "공유 취소됨" },
+      "revoke": "공유 취소", "backToWork": "내 작업으로 돌아가기"
+    }
   }
 }

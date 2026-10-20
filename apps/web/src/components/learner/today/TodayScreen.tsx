@@ -23,10 +23,12 @@ import { ReadAloudButton } from "@/components/learner/ReadAloudButton";
 import { WhyThisDrawer } from "@/components/learner/WhyThisDrawer";
 import { TodayPlanCard } from "./TodayPlanCard";
 import type { LearnerHomeDensity } from "@/components/home/contract";
+import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
 
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
   fallbackName: string;
+  learnerId: string;
   reload: () => void;
   /**
    * GL-F11: the learner's support density, resolved by TodayGate through the
@@ -49,6 +51,7 @@ export interface TodayScreenProps {
 export function TodayScreen({
   envelope,
   fallbackName,
+  learnerId,
   reload,
   density,
   youngerRegister,
@@ -178,6 +181,7 @@ export function TodayScreen({
           <ReadAloudButton label={t("readAloud")} text={greeting + ". " + subline} />
         </div>
       </header>
+      <CapabilityLinks learnerId={learnerId} />
       {planDay ? <p className="mt-3 text-sm font-bold text-slate-600">{t("planDay", { date: planDay })}</p> : null}
       {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
         <p className="mt-3 text-sm font-bold text-slate-600">

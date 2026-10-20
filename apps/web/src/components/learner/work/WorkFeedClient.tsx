@@ -38,6 +38,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
 import { cn } from "@/lib/cn";
+import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
 
 const TAB_LABEL_KEY: Record<WorkTab, string> = {
   today: "tabToday",
@@ -74,6 +75,7 @@ export function WorkFeedClient({ learnerId }: { learnerId: string }) {
       <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
         {t("subtitle")}
       </p>
+      <CapabilityLinks learnerId={learnerId} />
 
       <Tabs
         className="mt-4"

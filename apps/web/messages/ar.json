@@ -28206,5 +28206,93 @@
       "unresolvedConflict": "تعارض لم يُحل",
       "nonclinicalSupportNeed": "احتياج دعم غير سريري"
     }
+  },
+  "learningExperience": {
+    "shared": {
+      "actions": { "tryAgain": "حاول مرة أخرى", "goBack": "رجوع" },
+      "offline": "أنت غير متصل بالإنترنت. تحقق من اتصالك ثم حاول مرة أخرى.",
+      "unavailable": { "title": "لا يمكننا فتح هذا الآن", "body": "ما زال عملك ملكًا لك. حاول مرة أخرى بعد قليل." }
+    },
+    "saveStatus": { "saving": "جارٍ الحفظ", "saved": "تم الحفظ", "retry": "لم يُحفظ بعد — سنحاول مرة أخرى", "device": "تم الحفظ على هذا الجهاز" },
+    "links": { "learnerNavLabel": "مساحات التعلم الخاصة بك", "parentNavLabel": "التعلم المشترك", "projects": "المشاريع", "myGoals": "أهدافي", "sharedWork": "العمل المشترك", "supportRequests": "طلبات الدعم" },
+    "reflection": {
+      "title": "تأمل في عملك", "instructions": "يمكنك الإجابة عن أي سؤال أو تخطي الأسئلة.",
+      "tried": "ما الذي جربته؟", "helped": "ما الذي ساعدك؟", "nextTry": "ما الذي يمكنك تجربته بعد ذلك؟",
+      "helpWanted": "ما المساعدة التي تريدها؟", "assistedByAdult": "ساعدني شخص بالغ في كتابة هذا",
+      "save": "حفظ التأمل", "skip": "تخطي", "skipped": "لقد تخطيت هذا التأمل.", "saved": "تم حفظ التأمل.",
+      "failed": "لم نتمكن من الحفظ بعد. يُرجى المحاولة مرة أخرى."
+    },
+    "portfolio": {
+      "addToPortfolio": "إضافة إلى ملف الإنجاز", "anAudience": "جهة مشاركة", "chooseSomeone": "اختر شخصًا",
+      "chooseWhoCanSee": "اختر من يمكنه رؤية هذا", "downloadedCopies": "النسخ التي تم تنزيلها: {count}",
+      "downloadedCopiesNotice": "لا يمكن سحب النسخ التي تم تنزيلها بالفعل.",
+      "empty": "لا يوجد شيء هنا بعد. يمكنك إضافة نسخة من مشروع إلى ملف إنجازك عندما تكون مستعدًا.",
+      "entryPrivate": "هذا العنصر خاص.", "loadingRevision": "جارٍ تحميل النسخة المشتركة…",
+      "noSharedWork": "لم تتم مشاركة أي عمل معك بعد.", "opening": "جارٍ فتح ملف إنجازك…",
+      "otherContent": "لا يمكن معاينة هذا النوع من العمل بعد.", "photoAltText": "وصف الصورة: {altText}",
+      "pinnedVersion": "مثبت على النسخة التي تمت مشاركتها.", "preview": "هذا ما ستراه {audience}: {title}، النسخة التي اخترتها.",
+      "previewAs": "معاينة بصفتك {audience}", "previewAsAudience": "معاينة كجهة مشاركة", "private": "خاص",
+      "privateByDefault": "عناصرك خاصة ما لم تختر مشاركتها.",
+      "revoke": "إلغاء المشاركة", "revoked": "تم الإلغاء", "revisionUnavailable": "لا يمكن فتح هذه النسخة الآن.",
+      "shareFailed": "لم نتمكن من مشاركة هذه النسخة بعد.", "shareSuccess": "تمت مشاركة نسخة ملف الإنجاز هذه.",
+      "shareThisVersion": "مشاركة هذه النسخة", "shared": "تمت المشاركة", "sharedWork": "العمل المشترك",
+      "sharedWorkDescription": "يظل كل عنصر مرتبطًا بالنسخة التي تمت مشاركتها معك.",
+      "thisWasUnshared": "تم إلغاء مشاركة هذا العنصر.", "title": "ملف إنجازي"
+    },
+    "supportRequests": {
+      "title": "طلبات الدعم", "description": "أكّد ما شاهدته. الملاحظة اختيارية.",
+      "empty": "لا توجد طلبات دعم لمراجعتها الآن.", "shared": "تمت مشاركة بطاقة دعم",
+      "sharedBy": "شارك {learner} بطاقة دعم", "status": "الحالة: {state}", "note": "ملاحظة (اختيارية)", "acknowledge": "تأكيد",
+      "states": { "sent": "جديد", "acknowledged": "تم التأكيد", "routed_for_review": "بانتظار المراجعة", "revoked": "لم تعد مشتركة" }
+    },
+    "projects": {
+      "opening": "جارٍ فتح مشاريعك…", "openingProject": "جارٍ فتح مشروعك…", "title": "مشاريعي",
+      "subtitle": "اختر نقطة بداية تمت مراجعتها واجعلها خاصة بك.", "openProject": "فتح المشروع",
+      "spaceReady": "مساحة مشروعك جاهزة", "spaceReadyHint": "ابدأ بقالب تمت مراجعته عندما تكون مستعدًا.",
+      "startTitle": "ابدأ مشروعًا", "noTemplates": "لا تتوفر قوالب مشاريع تمت مراجعتها بعد. يمكنك العودة لاحقًا.",
+      "chooseStartingPoint": "اختر نقطة بداية", "chooseTemplate": "اختر قالبًا", "questionPrompt": "ما السؤال الذي تريد استكشافه؟",
+      "createProject": "إنشاء مشروع", "startFailed": "لم نتمكن من بدء مشروعك بعد.", "goToPortfolio": "الانتقال إلى ملف إنجازي", "myProjects": "مشاريعي",
+      "evidence": { "pendingReview": "بانتظار مراجعة المعلم", "linked": "مرتبط بأهدافك", "notChecked": "لم يتم التحقق من الدليل بعد" },
+      "unsupportedMode": "{mode}: غير متاح لهذا المشروع بعد", "responseModes": { "drawing": "الرسم", "audio": "الصوت", "text": "النص", "photo": "الصورة" },
+      "milestones": "المراحل", "done": "تم", "milestoneFailed": "لم نتمكن من إكمال هذه الخطوة بعد.", "markDone": "وضع علامة تم",
+      "finishReflection": "أكمل تأملك", "finishReflectionHint": "عندما يصبح عملك جاهزًا، يمكنك التأمل وإضافة نسخة إلى ملف إنجازك الخاص.",
+      "finishProject": "إنهاء المشروع", "finishSucceeded": "اكتمل مشروعك.", "finishConflict": "تغير مشروعك. حدّثناه — تحقق من عملك وحاول مرة أخرى.",
+      "finishFailed": "لم نتمكن من إنهاء مشروعك بعد.", "feedback": "الملاحظات", "noFeedback": "ستظهر الملاحظات هنا عند وصولها.",
+      "earlierVersion": "حول نسخة سابقة", "tutorIdeas": "أفكار المعلم المساعد", "acceptIdeaFailed": "لم نتمكن من قبول هذه الفكرة بعد.",
+      "accept": "قبول", "notNow": "ليس الآن", "askTutorFeedback": "اطلب ملاحظات من معلمي المساعد",
+      "feedbackRequestHint": "لن يغير هذا عملك في المشروع.", "feedbackRequestSent": "تم إرسال طلب الملاحظات.",
+      "feedbackRequestFailed": "لم نتمكن من إرسال الطلب بعد. لم يتغير عملك.", "askAbout": "اسأل عن {title}",
+      "resolveFailed": "لم نتمكن من حل هذه النسخ بعد.", "yourWork": "عملك", "artifactTextLabel": "نص {title}",
+      "saveVersion": "حفظ نسخة جديدة", "versionConflict": "تعارض في النسخ", "workChangedElsewhere": "تغير عملك في مكان آخر",
+      "yourVersion": "نسختك", "otherVersion": "النسخة الأخرى", "differentWorkKind": "تحتوي هذه النسخة على نوع مختلف من العمل.",
+      "keepMine": "الاحتفاظ بنسختي", "keepOther": "الاحتفاظ بالنسخة الأخرى", "putBothTogether": "جمع النسختين معًا", "versionHistory": "سجل النسخ",
+      "contributions": { "me": "أنا", "adultHelped": "ساعدني شخص بالغ", "acceptedTutorIdea": "فكرة قبلتها من المعلم المساعد" },
+      "addToPortfolio": "إضافة هذه النسخة إلى ملف إنجازي", "addToPortfolioFailed": "لم نتمكن من إضافة هذه النسخة إلى ملف إنجازك بعد.",
+      "addPhoto": "إضافة صورة", "photoDescriptionRequired": "وصف الصورة (مطلوب)", "choosePhoto": "اختر صورة للمشروع",
+      "photoDescriptionFirst": "أضف وصفًا قبل اختيار صورة.", "photoUploadUnavailable": "تحميل الصور غير متاح الآن.",
+      "photoStates": { "pending_upload": "بانتظار التحميل", "processing": "جارٍ التحقق من الصورة", "ready": "جاهزة", "rejected": "لا يمكن استخدام هذه الصورة بعد" }
+    },
+    "voice": {
+      "goalSaveFailed": "لم نتمكن من حفظ هدفك بعد.", "goalConflict": "تغير هذا الهدف. ما كتبته ما زال هنا لتتمكن من المحاولة مرة أخرى.",
+      "goalUpdateFailed": "لم نتمكن من تحديث هدفك بعد.", "cardSaved": "تم حفظ بطاقة الدعم. يمكنك تغييرها في أي وقت.",
+      "cardSaveFailed": "لم نتمكن من حفظ بطاقة الدعم بعد.", "cardShared": "تمت مشاركة بطاقة الدعم.",
+      "policyConflictFallback": "سيراجع شخص بالغ هذا الأمر معك", "cardShareFailed": "لم نتمكن من مشاركة بطاقتك بعد.",
+      "opening": "جارٍ فتح مساحة التعلم…", "title": "أهدافي وصوتي", "subtitle": "يمكنك تغيير اختياراتك في أي وقت.",
+      "goalFor": "الهدف من أجل: {objective}", "goalsTitle": "أهدافي", "noGoals": "ستظهر أهدافك هنا عند إضافة هدف.",
+      "saveChanges": "حفظ التغييرات", "cancel": "إلغاء", "nextStep": "الخطوة التالية: {step}", "overBudget": "هذا كثير لهذا الأسبوع — هل تريد اختيار هدف واحد؟",
+      "changeWords": "تغيير كلماتي", "pause": "إيقاف مؤقت", "startAgain": "البدء من جديد", "done": "انتهيت", "goalPrompt": "أريد أن…",
+      "goalChoices": { "practice": "أتدرب على شيء", "project": "أنهي مشروعي", "independent": "أحاول بنفسي", "help": "أحصل على مساعدة في شيء" },
+      "optionalGoalWords": "أضف كلماتك (اختياري)", "goalConnectObjective": "يمكن ربط هذا الهدف بـ {objective}.",
+      "selectedObjective": "هدف التعلم المحدد", "goalConnectProject": "يمكن ربط هذا الهدف بمشروعك.",
+      "addGoal": "إضافة هدفي", "cardTitle": "بطاقة الدعم الخاصة بي",
+      "cardDescription": "هذه أشياء تريد أن يعرفها الآخرون. يمكنك تغيير تفضيلاتك في أي وقت.",
+      "cardFields": { "strengths": "الأشياء التي أجيدها", "preferences": "الأشياء التي أحبها", "helpfulSupport": "ما يساعدني", "requests": "ما أريد المساعدة فيه" },
+      "removeChip": "إزالة {chip}", "addToField": "إضافة إلى {field}", "add": "إضافة", "saveCard": "حفظ بطاقتي",
+      "previewBeforeSharing": "معاينة قبل المشاركة", "cardPreview": "معاينة بطاقة الدعم", "previewAudience": "هذا ما ستراه {audience}",
+      "chosenPerson": "الشخص الذي اخترته", "chooseAudience": "اختر من يمكنه رؤية هذا", "chooseSomeone": "اختر شخصًا",
+      "shareCard": "مشاركة بطاقتي", "peopleSharedWith": "الأشخاص الذين شاركت معهم",
+      "shareStates": { "sent": "تمت المشاركة", "acknowledged": "تمت المشاهدة", "routed_for_review": "سيراجع شخص بالغ هذا الأمر", "revoked": "لم تعد مشتركة" },
+      "revoke": "إلغاء المشاركة", "backToWork": "العودة إلى عملي"
+    }
   }
 }

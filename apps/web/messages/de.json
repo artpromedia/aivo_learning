@@ -28206,5 +28206,92 @@
       "unresolvedConflict": "Ungelöster Konflikt",
       "nonclinicalSupportNeed": "Nichtklinischer Unterstützungsbedarf"
     }
+  },
+  "learningExperience": {
+    "shared": {
+      "actions": { "tryAgain": "Erneut versuchen", "goBack": "Zurück" },
+      "offline": "Du bist offline. Prüfe deine Verbindung und versuche es erneut.",
+      "unavailable": { "title": "Das können wir gerade nicht öffnen", "body": "Deine Arbeit gehört weiterhin dir. Versuche es später noch einmal." }
+    },
+    "saveStatus": { "saving": "Wird gespeichert", "saved": "Gespeichert", "retry": "Noch nicht gespeichert — erneuter Versuch folgt", "device": "Auf diesem Gerät gespeichert" },
+    "links": { "learnerNavLabel": "Deine Lernbereiche", "parentNavLabel": "Geteiltes Lernen", "projects": "Projekte", "myGoals": "Meine Ziele", "sharedWork": "Geteilte Arbeiten", "supportRequests": "Unterstützungsanfragen" },
+    "reflection": {
+      "title": "Denk über deine Arbeit nach", "instructions": "Du kannst eine oder mehrere Fragen beantworten oder sie überspringen.",
+      "tried": "Was hast du ausprobiert?", "helped": "Was hat dir geholfen?", "nextTry": "Was könntest du als Nächstes versuchen?",
+      "helpWanted": "Welche Hilfe wünschst du dir?", "assistedByAdult": "Ein Erwachsener hat mir beim Schreiben geholfen",
+      "save": "Reflexion speichern", "skip": "Überspringen", "skipped": "Du hast diese Reflexion übersprungen.", "saved": "Reflexion gespeichert.",
+      "failed": "Das konnten wir noch nicht speichern. Bitte versuche es erneut."
+    },
+    "portfolio": {
+      "addToPortfolio": "Zum Portfolio hinzufügen", "anAudience": "einer Person", "chooseSomeone": "Person auswählen",
+      "chooseWhoCanSee": "Wähle aus, wer das sehen darf", "downloadedCopies": "Heruntergeladene Kopien: {count}",
+      "downloadedCopiesNotice": "Bereits heruntergeladene Kopien können nicht zurückgerufen werden.",
+      "empty": "Hier ist noch nichts. Wenn du möchtest, kannst du eine Projektversion zu deinem Portfolio hinzufügen.",
+      "entryPrivate": "Dieser Eintrag ist privat.", "loadingRevision": "Geteilte Version wird geladen…", "noSharedWork": "Es wurde noch keine Arbeit mit dir geteilt.",
+      "opening": "Dein Portfolio wird geöffnet…", "otherContent": "Diese Arbeitsart kann noch nicht in der Vorschau angezeigt werden.",
+      "photoAltText": "Fotobeschreibung: {altText}", "pinnedVersion": "An die geteilte Version gebunden.",
+      "preview": "Das sieht {audience}: {title}, die von dir ausgewählte Version.", "previewAs": "Vorschau für {audience}",
+      "previewAsAudience": "Vorschau für eine Person", "private": "Privat", "privateByDefault": "Deine Einträge sind privat, wenn du sie nicht ausdrücklich teilst.",
+      "revoke": "Widerrufen", "revoked": "Widerrufen", "revisionUnavailable": "Diese Version kann gerade nicht geöffnet werden.",
+      "shareFailed": "Diese Version konnte noch nicht geteilt werden.", "shareSuccess": "Diese Portfolio-Version wurde geteilt.",
+      "shareThisVersion": "Diese Version teilen", "shared": "Geteilt", "sharedWork": "Geteilte Arbeiten",
+      "sharedWorkDescription": "Jeder Eintrag bleibt an die Version gebunden, die mit dir geteilt wurde.",
+      "thisWasUnshared": "Die Freigabe wurde aufgehoben.", "title": "Mein Portfolio"
+    },
+    "supportRequests": {
+      "title": "Unterstützungsanfragen", "description": "Bestätige, was du gesehen hast. Eine Notiz ist optional.",
+      "empty": "Zurzeit gibt es keine Unterstützungsanfragen.", "shared": "Eine Unterstützungskarte wurde geteilt",
+      "sharedBy": "{learner} hat eine Unterstützungskarte geteilt", "status": "Bearbeitungsstand: {state}", "note": "Notiz (optional)", "acknowledge": "Bestätigen",
+      "states": { "sent": "Neu", "acknowledged": "Bestätigt", "routed_for_review": "Wird überprüft", "revoked": "Nicht mehr geteilt" }
+    },
+    "projects": {
+      "opening": "Deine Projekte werden geöffnet…", "openingProject": "Dein Projekt wird geöffnet…", "title": "Meine Projekte",
+      "subtitle": "Wähle einen geprüften Anfang und gestalte ihn selbst.", "openProject": "Projekt öffnen",
+      "spaceReady": "Dein Projektbereich ist bereit", "spaceReadyHint": "Beginne, wenn du möchtest, mit einer geprüften Vorlage.",
+      "startTitle": "Projekt starten", "noTemplates": "Es gibt noch keine geprüften Projektvorlagen. Du kannst später wiederkommen.",
+      "chooseStartingPoint": "Anfang auswählen", "chooseTemplate": "Vorlage auswählen", "questionPrompt": "Welche Frage möchtest du erkunden?",
+      "createProject": "Projekt erstellen", "startFailed": "Dein Projekt konnte noch nicht gestartet werden.", "goToPortfolio": "Zu meinem Portfolio", "myProjects": "Meine Projekte",
+      "evidence": { "pendingReview": "Wartet auf die Prüfung durch die Lehrkraft", "linked": "Mit deinen Zielen verknüpft", "notChecked": "Nachweis noch nicht geprüft" },
+      "unsupportedMode": "{mode}: für dieses Projekt noch nicht verfügbar", "responseModes": { "drawing": "Zeichnung", "audio": "Ton", "text": "Schrift", "photo": "Foto" },
+      "milestones": "Meilensteine", "done": "Erledigt", "milestoneFailed": "Dieser Schritt konnte noch nicht abgeschlossen werden.", "markDone": "Als erledigt markieren",
+      "finishReflection": "Schließe deine Reflexion ab", "finishReflectionHint": "Wenn deine Arbeit fertig ist, kannst du darüber nachdenken und eine Version zu deinem privaten Portfolio hinzufügen.",
+      "finishProject": "Projekt abschließen", "finishSucceeded": "Dein Projekt ist abgeschlossen.", "finishConflict": "Dein Projekt wurde geändert. Wir haben es aktualisiert — prüfe deine Arbeit und versuche es erneut.",
+      "finishFailed": "Dein Projekt konnte noch nicht abgeschlossen werden.", "feedback": "Rückmeldung", "noFeedback": "Rückmeldungen werden hier angezeigt, sobald sie eintreffen.",
+      "earlierVersion": "Zu einer früheren Version", "tutorIdeas": "Ideen der Lernbegleitung", "acceptIdeaFailed": "Diese Idee konnte noch nicht übernommen werden.",
+      "accept": "Übernehmen", "notNow": "Nicht jetzt", "askTutorFeedback": "Meine Lernbegleitung um Rückmeldung bitten",
+      "feedbackRequestHint": "Deine Projektarbeit wird dadurch nicht geändert.", "feedbackRequestSent": "Deine Bitte um Rückmeldung wurde gesendet.",
+      "feedbackRequestFailed": "Die Bitte konnte noch nicht gesendet werden. Deine Arbeit ist unverändert.", "askAbout": "Zu {title} fragen",
+      "resolveFailed": "Diese Versionen konnten noch nicht aufgelöst werden.", "yourWork": "Deine Arbeit", "artifactTextLabel": "Text zu {title}",
+      "saveVersion": "Neue Version speichern", "versionConflict": "Versionskonflikt", "workChangedElsewhere": "Deine Arbeit wurde an anderer Stelle geändert",
+      "yourVersion": "Deine Version", "otherVersion": "Die andere Version", "differentWorkKind": "Diese Version enthält eine andere Arbeitsart.",
+      "keepMine": "Meine behalten", "keepOther": "Die andere behalten", "putBothTogether": "Beide zusammenführen", "versionHistory": "Versionsverlauf",
+      "contributions": { "me": "Ich", "adultHelped": "Erwachsener hat geholfen", "acceptedTutorIdea": "Übernommene Idee der Lernbegleitung" },
+      "addToPortfolio": "Diese Version zu meinem Portfolio hinzufügen", "addToPortfolioFailed": "Diese Version konnte noch nicht zu deinem Portfolio hinzugefügt werden.",
+      "addPhoto": "Foto hinzufügen", "photoDescriptionRequired": "Fotobeschreibung (erforderlich)", "choosePhoto": "Projektfoto auswählen",
+      "photoDescriptionFirst": "Füge eine Beschreibung hinzu, bevor du ein Foto auswählst.", "photoUploadUnavailable": "Der Foto-Upload ist gerade nicht verfügbar.",
+      "photoStates": { "pending_upload": "Wartet auf Upload", "processing": "Foto wird geprüft", "ready": "Bereit", "rejected": "Dieses Foto kann noch nicht verwendet werden" }
+    },
+    "voice": {
+      "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.", "goalConflict": "Dieses Ziel wurde geändert. Deine Worte sind noch da, damit du es erneut versuchen kannst.",
+      "goalUpdateFailed": "Dein Ziel konnte noch nicht aktualisiert werden.", "cardSaved": "Deine Unterstützungskarte ist gespeichert. Du kannst sie jederzeit ändern.",
+      "cardSaveFailed": "Deine Unterstützungskarte konnte noch nicht gespeichert werden.", "cardShared": "Deine Unterstützungskarte wurde geteilt.",
+      "policyConflictFallback": "Ein Erwachsener schaut sich das mit dir an", "cardShareFailed": "Deine Karte konnte noch nicht geteilt werden.",
+      "opening": "Dein Lernbereich wird geöffnet…", "title": "Meine Ziele und meine Stimme", "subtitle": "Du kannst deine Auswahl jederzeit ändern.",
+      "goalFor": "Ziel für: {objective}", "goalsTitle": "Meine Ziele", "noGoals": "Deine Ziele werden hier angezeigt, sobald du eines hinzufügst.",
+      "saveChanges": "Änderungen speichern", "cancel": "Abbrechen", "nextStep": "Nächster Schritt: {step}", "overBudget": "Das ist viel für diese Woche — möchtest du eines auswählen?",
+      "changeWords": "Meine Worte ändern", "pause": "Pausieren", "startAgain": "Erneut starten", "done": "Ich bin fertig", "goalPrompt": "Ich möchte …",
+      "goalChoices": { "practice": "Etwas üben", "project": "Mein Projekt abschließen", "independent": "Es allein versuchen", "help": "Bei etwas Hilfe bekommen" },
+      "optionalGoalWords": "Eigene Worte hinzufügen (optional)", "goalConnectObjective": "Dieses Ziel kann mit {objective} verknüpft werden.",
+      "selectedObjective": "das ausgewählte Lernziel", "goalConnectProject": "Dieses Ziel kann mit deinem Projekt verknüpft werden.",
+      "addGoal": "Mein Ziel hinzufügen", "cardTitle": "Meine Unterstützungskarte",
+      "cardDescription": "Das möchtest du anderen mitteilen. Deine Wünsche können sich jederzeit ändern.",
+      "cardFields": { "strengths": "Was ich gut kann", "preferences": "Was ich mag", "helpfulSupport": "Was mir hilft", "requests": "Wobei ich Hilfe möchte" },
+      "removeChip": "{chip} entfernen", "addToField": "Zu {field} hinzufügen", "add": "Hinzufügen", "saveCard": "Meine Karte speichern",
+      "previewBeforeSharing": "Vorschau vor dem Teilen", "cardPreview": "Vorschau der Unterstützungskarte", "previewAudience": "Das sieht {audience}",
+      "chosenPerson": "die ausgewählte Person", "chooseAudience": "Wähle aus, wer das sehen darf", "chooseSomeone": "Person auswählen",
+      "shareCard": "Meine Karte teilen", "peopleSharedWith": "Personen, mit denen ich geteilt habe",
+      "shareStates": { "sent": "Geteilt", "acknowledged": "Gesehen", "routed_for_review": "Wird von einem Erwachsenen angesehen", "revoked": "Nicht mehr geteilt" },
+      "revoke": "Widerrufen", "backToWork": "Zurück zu Meine Arbeit"
+    }
   }
 }

@@ -28206,5 +28206,106 @@
       "unresolvedConflict": "Conflicto sin resolver",
       "nonclinicalSupportNeed": "Necesidad de apoyo no clínico"
     }
+  },
+  "learningExperience": {
+    "shared": {
+      "actions": { "tryAgain": "Intentarlo de nuevo", "goBack": "Volver" },
+      "offline": "No tienes conexión. Comprueba tu conexión y vuelve a intentarlo.",
+      "unavailable": { "title": "No podemos abrir esto ahora", "body": "Tu trabajo sigue siendo tuyo. Inténtalo de nuevo dentro de un rato." }
+    },
+    "saveStatus": { "saving": "Guardando", "saved": "Guardado", "retry": "Aún no se ha guardado — se volverá a intentar", "device": "Guardado en este dispositivo" },
+    "links": {
+      "learnerNavLabel": "Tus espacios de aprendizaje", "parentNavLabel": "Aprendizaje compartido",
+      "projects": "Proyectos", "myGoals": "Mis objetivos", "sharedWork": "Trabajo compartido", "supportRequests": "Solicitudes de apoyo"
+    },
+    "reflection": {
+      "title": "Piensa en tu trabajo", "instructions": "Puedes responder cualquiera de estas preguntas o saltártelas.",
+      "tried": "¿Qué intentaste?", "helped": "¿Qué te ayudó?", "nextTry": "¿Qué podrías intentar después?",
+      "helpWanted": "¿Qué ayuda te gustaría recibir?", "assistedByAdult": "Un adulto me ayudó a escribir esto",
+      "save": "Guardar reflexión", "skip": "Omitir", "skipped": "Omitiste esta reflexión.", "saved": "Reflexión guardada.",
+      "failed": "Aún no pudimos guardarla. Inténtalo de nuevo."
+    },
+    "portfolio": {
+      "addToPortfolio": "Añadir al portafolio", "anAudience": "una audiencia", "chooseSomeone": "Elige a alguien",
+      "chooseWhoCanSee": "Elige quién puede ver esto", "downloadedCopies": "Copias descargadas: {count}",
+      "downloadedCopiesNotice": "No se pueden retirar las copias que ya se descargaron.",
+      "empty": "Aún no hay nada aquí. Puedes añadir una versión de un proyecto a tu portafolio cuando quieras.",
+      "entryPrivate": "Esta entrada es privada.", "loadingRevision": "Cargando la versión compartida…",
+      "noSharedWork": "Aún no han compartido ningún trabajo contigo.", "opening": "Abriendo tu portafolio…",
+      "otherContent": "Aún no se puede previsualizar este tipo de trabajo.",
+      "photoAltText": "Descripción de la foto: {altText}", "pinnedVersion": "Fijada a la versión que se compartió.",
+      "preview": "Esto es lo que verá {audience}: {title}, la versión que elegiste.", "previewAs": "Vista previa para {audience}",
+      "previewAsAudience": "Vista previa para una audiencia", "private": "Privado",
+      "privateByDefault": "Tus entradas son privadas a menos que elijas compartirlas.",
+      "revoke": "Revocar", "revoked": "Revocado", "revisionUnavailable": "No se puede abrir esta versión ahora.",
+      "shareFailed": "Aún no pudimos compartir esta versión.", "shareSuccess": "Se compartió esta versión del portafolio.",
+      "shareThisVersion": "Compartir esta versión", "shared": "Compartido", "sharedWork": "Trabajo compartido",
+      "sharedWorkDescription": "Cada entrada se mantiene fijada a la versión que se compartió contigo.",
+      "thisWasUnshared": "Se dejó de compartir.", "title": "Mi portafolio"
+    },
+    "supportRequests": {
+      "title": "Solicitudes de apoyo", "description": "Confirma lo que has visto. La nota es opcional.",
+      "empty": "No hay solicitudes de apoyo para revisar ahora.", "shared": "Se compartió una tarjeta de apoyo",
+      "sharedBy": "{learner} compartió una tarjeta de apoyo", "status": "Estado: {state}",
+      "note": "Nota (opcional)", "acknowledge": "Confirmar",
+      "states": { "sent": "Nueva", "acknowledged": "Confirmada", "routed_for_review": "En espera de revisión", "revoked": "Ya no se comparte" }
+    },
+    "projects": {
+      "opening": "Abriendo tus proyectos…", "openingProject": "Abriendo tu proyecto…", "title": "Mis proyectos",
+      "subtitle": "Elige un punto de partida revisado y hazlo tuyo.", "openProject": "Abrir proyecto",
+      "spaceReady": "Tu espacio de proyectos está listo", "spaceReadyHint": "Empieza con una plantilla revisada cuando quieras.",
+      "startTitle": "Empezar un proyecto", "noTemplates": "Aún no hay proyectos iniciales revisados. Puedes volver más tarde.",
+      "chooseStartingPoint": "Elige un punto de partida", "chooseTemplate": "Elige una plantilla",
+      "questionPrompt": "¿Qué pregunta quieres explorar?", "createProject": "Crear proyecto",
+      "startFailed": "Aún no pudimos iniciar tu proyecto.", "goToPortfolio": "Ir a mi portafolio", "myProjects": "Mis proyectos",
+      "evidence": { "pendingReview": "En espera de la revisión del docente", "linked": "Vinculado a tus objetivos", "notChecked": "Aún no se ha revisado la evidencia" },
+      "unsupportedMode": "{mode}: aún no está disponible para este proyecto",
+      "responseModes": { "drawing": "Dibujo", "audio": "Audio", "text": "Texto", "photo": "Foto" },
+      "milestones": "Etapas", "done": "Listo", "milestoneFailed": "Aún no pudimos marcar ese paso como listo.", "markDone": "Marcar como listo",
+      "finishReflection": "Termina tu reflexión", "finishReflectionHint": "Cuando tu trabajo esté listo, puedes reflexionar y añadir una versión a tu portafolio privado.",
+      "finishProject": "Terminar proyecto", "finishSucceeded": "Tu proyecto está terminado.",
+      "finishConflict": "Tu proyecto cambió. Lo actualizamos; revisa tu trabajo e inténtalo de nuevo.",
+      "finishFailed": "Aún no pudimos terminar tu proyecto.", "feedback": "Comentarios",
+      "noFeedback": "Los comentarios aparecerán aquí cuando lleguen.", "earlierVersion": "Sobre una versión anterior",
+      "tutorIdeas": "Ideas del tutor", "acceptIdeaFailed": "Aún no pudimos aceptar esa idea.", "accept": "Aceptar", "notNow": "Ahora no",
+      "askTutorFeedback": "Pedir comentarios a mi tutor", "feedbackRequestHint": "Esto no cambiará tu trabajo del proyecto.",
+      "feedbackRequestSent": "Se envió tu solicitud de comentarios al tutor.", "feedbackRequestFailed": "Aún no pudimos enviar esa solicitud. Tu trabajo no ha cambiado.",
+      "askAbout": "Preguntar sobre {title}", "resolveFailed": "Aún no pudimos resolver esas versiones.", "yourWork": "Tu trabajo",
+      "artifactTextLabel": "Texto de {title}", "saveVersion": "Guardar una versión nueva", "versionConflict": "Conflicto de versiones",
+      "workChangedElsewhere": "Tu trabajo cambió en otro lugar", "yourVersion": "Tu versión", "otherVersion": "La otra versión",
+      "differentWorkKind": "Esta versión contiene otro tipo de trabajo.", "keepMine": "Conservar la mía",
+      "keepOther": "Conservar la otra", "putBothTogether": "Combinar ambas", "versionHistory": "Historial de versiones",
+      "contributions": { "me": "Yo", "adultHelped": "Un adulto ayudó", "acceptedTutorIdea": "Idea del tutor que acepté" },
+      "addToPortfolio": "Añadir esta versión a mi portafolio", "addToPortfolioFailed": "Aún no pudimos añadir esta versión a tu portafolio.",
+      "addPhoto": "Añadir una foto", "photoDescriptionRequired": "Descripción de la foto (obligatoria)",
+      "choosePhoto": "Elegir una foto del proyecto", "photoDescriptionFirst": "Añade una descripción antes de elegir una foto.",
+      "photoUploadUnavailable": "La carga de fotos no está disponible ahora.",
+      "photoStates": { "pending_upload": "En espera de carga", "processing": "Revisando la foto", "ready": "Lista", "rejected": "Aún no se puede usar esta foto" }
+    },
+    "voice": {
+      "goalSaveFailed": "Aún no pudimos guardar tu objetivo.", "goalConflict": "Este objetivo cambió. Tus palabras siguen aquí para que puedas intentarlo de nuevo.",
+      "goalUpdateFailed": "Aún no pudimos actualizar tu objetivo.", "cardSaved": "Tu tarjeta de apoyo está guardada. Puedes cambiarla cuando quieras.",
+      "cardSaveFailed": "Aún no pudimos guardar tu tarjeta de apoyo.", "cardShared": "Se compartió tu tarjeta de apoyo.",
+      "policyConflictFallback": "Un adulto revisará esto contigo.", "cardShareFailed": "Aún no pudimos compartir tu tarjeta.",
+      "opening": "Abriendo tu espacio de aprendizaje…", "title": "Mis objetivos y mi voz", "subtitle": "Puedes cambiar tus decisiones cuando quieras.",
+      "goalFor": "Objetivo para: {objective}", "goalsTitle": "Mis objetivos", "noGoals": "Tus objetivos aparecerán aquí cuando añadas uno.",
+      "saveChanges": "Guardar cambios", "cancel": "Cancelar", "nextStep": "Siguiente paso: {step}",
+      "overBudget": "Es mucho para esta semana. ¿Quieres elegir uno?", "changeWords": "Cambiar mis palabras",
+      "pause": "Pausar", "startAgain": "Volver a empezar", "done": "Ya terminé", "goalPrompt": "Quiero…",
+      "goalChoices": { "practice": "Practicar algo", "project": "Terminar mi proyecto", "independent": "Intentarlo por mi cuenta", "help": "Pedir ayuda con algo" },
+      "optionalGoalWords": "Añade tus propias palabras (opcional)", "goalConnectObjective": "Este objetivo puede vincularse con {objective}.",
+      "selectedObjective": "el objetivo de aprendizaje elegido", "goalConnectProject": "Este objetivo puede vincularse con tu proyecto.",
+      "addGoal": "Añadir mi objetivo", "cardTitle": "Mi tarjeta de apoyo",
+      "cardDescription": "Estas son cosas que quieres que otras personas sepan. Tus preferencias pueden cambiar cuando quieras.",
+      "cardFields": { "strengths": "Lo que se me da bien", "preferences": "Lo que me gusta", "helpfulSupport": "Lo que me ayuda", "requests": "En qué me gustaría recibir ayuda" },
+      "removeChip": "Quitar {chip}", "addToField": "Añadir a {field}", "add": "Añadir", "saveCard": "Guardar mi tarjeta",
+      "previewBeforeSharing": "Vista previa antes de compartir", "cardPreview": "Vista previa de la tarjeta de apoyo",
+      "previewAudience": "Esto es lo que verá {audience}", "chosenPerson": "la persona que elegiste",
+      "chooseAudience": "Elige quién puede ver esto", "chooseSomeone": "Elige a alguien", "shareCard": "Compartir mi tarjeta",
+      "peopleSharedWith": "Personas con quienes compartí", "shareStates": {
+        "sent": "Compartido", "acknowledged": "Visto", "routed_for_review": "Un adulto lo revisará", "revoked": "Ya no se comparte"
+      },
+      "revoke": "Revocar", "backToWork": "Volver a Mi trabajo"
+    }
   }
 }
