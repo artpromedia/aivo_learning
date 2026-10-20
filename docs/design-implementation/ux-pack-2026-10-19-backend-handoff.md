@@ -36,8 +36,8 @@ Evidence level: every result here comes from source plus automated unit and rout
 | Platform · security | Incident queue | **none**: no incident record view | n/a |
 | Platform · sales | Pilot pipeline | not rendered: sales cannot see the pilots console, so the source is never fetched (RBAC wins) | n/a |
 | Customer · district_admin | Schools requiring attention | `/admin/district/schools/<schoolId>` | tenant-scoped `GET /api/district/schools/:id` |
-| Customer · school_admin | Learners & classes | `/admin/school/learners/<learnerId>` (IEP obligations), `/admin/school/classes/<classId>` | campus-scoped learner read (out of campus → not found); IEP section gated to SPED lead server-side |
-| Customer · sped_lead | SPED priorities | `/admin/school/learners/<learnerId>` | same as above; IEP section readable |
+| Customer · school_admin | Learners & classes | `/learners/<learnerId>/iep` (IEP obligations), `/admin/school/classes/<classId>` | the learner IEP workspace admits school_admin and sped_lead (`app/(iep-workspace)`); iep-svc re-authorizes every read on the learner relationship; class detail is campus-scoped |
+| Customer · sped_lead | SPED priorities | `/learners/<learnerId>/iep` | same as above |
 
 Record ids are shape-checked (`isSafeRecordId`). A crafted id yields a row **without** a link, never a guessed URL. A visible link is never the permission check; every destination re-authorizes.
 
@@ -82,12 +82,14 @@ Record ids are shape-checked (`isSafeRecordId`). A crafted id yields a row **wit
 ## 5. Residual findings outside this change
 
 - The jobs, billing, content and security-incident consoles have **no per-record view**, so their queue rows cannot link to a record. Adding one is console feature work.
-- The canonical school SPED workspace links learners to `/learners/:id/iep`, a staff route that admits teacher, therapist and parent only. A `sped_lead` or `school_admin` who follows it gets RoleDenied.
-- billing-svc `POST /api/billing/checkout/session` passes caller `successUrl`/`cancelUrl` to Stripe unvalidated. The web fallback now validates them; billing-svc does not.
 - `apps/help-center/src/content/registry.ts` hardcodes plan prices.
 - `BUILD_TIME` is never injected, so `/api/release.builtAt` is always null.
 - `e2e/global-setup.ts` records the workflow SHA, not the candidate SHA; journey evidence should use `candidate.candidateSha`.
-- `MARKETING_FLAGS` is set in no infra overlay, so every environment runs on `FLAG_DEFAULTS`. `/api/release` now makes this visible.
+
+Fixed in follow-up commits on this branch (no frontend action needed):
+- **SPED workspace → learner IEP**: the learner IEP workspace (`/learners/:id/iep/**`) moved into its own `(iep-workspace)` route group, whose gate also admits `sped_lead` and `school_admin` (same URLs; the rest of `(staff)` is unchanged). Dashboard IEP-review rows now open it.
+- **billing-svc return URLs**: every checkout and portal session resolves caller URLs through `services/billing-svc/src/lib/return-urls.ts` (first-party origins only, https in staging/production, else the configured default). The web portal fallback validates its return URL too.
+- **MARKETING_FLAGS**: declared in `aivo-web-flags` (base = `FLAG_DEFAULTS`) and explicitly in the staging and production overlays; `marketing-flags-deploy.test.ts` fails CI on a missing, incomplete or invalid declaration. Values are unchanged; a flip still needs its owner, and legal sign-off where required.
 
 ## 6. Verification
 
