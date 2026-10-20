@@ -295,7 +295,7 @@ describe("TodayGate — support presentation decides the composition", () => {
     expect(text).toContain("Needed today");
     expect(text).toContain("Read chapter");
     expect(text).toContain("Due");
-    expect(text).toContain("About 10 minutes left today");
+    expect(text).not.toContain("About 10 minutes left today");
     expect(text).toContain("Today's plan may be incomplete");
     expect(text).toContain("A grown-up will help choose what comes first");
     expect(text).not.toContain("35");

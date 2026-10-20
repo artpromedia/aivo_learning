@@ -179,7 +179,7 @@ export function TodayScreen({
         </div>
       </header>
       {planDay ? <p className="mt-3 text-sm font-bold text-slate-600">{t("planDay", { date: planDay })}</p> : null}
-      {typeof plan.workload?.remainingMinutes === "number" ? (
+      {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
         <p className="mt-3 text-sm font-bold text-slate-600">
           {t("remainingToday", { minutes: plan.workload.remainingMinutes })}
         </p>

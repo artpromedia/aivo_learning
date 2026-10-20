@@ -102,7 +102,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function render(realSpeechCapture: boolean, onAnswer = vi.fn(), renderStep: Step = step) {
+function render(
+  realSpeechCapture: boolean,
+  onAnswer = vi.fn(),
+  renderStep: Step = step,
+  verdictProps: { answerVerdictKey?: string | null; interpretationRetryKey?: string | null; turnId?: string | null } = {},
+) {
   act(() => {
     root.render(
       <SpeakPanel
@@ -111,6 +116,9 @@ function render(realSpeechCapture: boolean, onAnswer = vi.fn(), renderStep: Step
         awaitingNext={false}
         largeText={false}
         realSpeechCapture={realSpeechCapture}
+        turnId={verdictProps.turnId ?? "turn-1"}
+        answerVerdictKey={verdictProps.answerVerdictKey}
+        interpretationRetryKey={verdictProps.interpretationRetryKey}
         onAnswer={onAnswer}
         onVoiceUnsupported={vi.fn()}
       />,
@@ -119,20 +127,26 @@ function render(realSpeechCapture: boolean, onAnswer = vi.fn(), renderStep: Step
   return onAnswer;
 }
 
-function renderTalkBar() {
+function renderTalkBar(
+  onAnswerText = vi.fn(),
+  verdictProps: { answerVerdictKey?: string | null; interpretationRetryKey?: string | null; turnId?: string | null } = {},
+) {
   act(() => {
     root.render(
       <TalkBar
         tutor={tutor}
         isSpeakStep
         sessionId="session-1"
-        turnId="turn-1"
+        turnId={verdictProps.turnId ?? "turn-1"}
         captureEnabled
-        onAnswerText={vi.fn()}
+        answerVerdictKey={verdictProps.answerVerdictKey}
+        interpretationRetryKey={verdictProps.interpretationRetryKey}
+        onAnswerText={onAnswerText}
         onChatText={vi.fn()}
       />,
     );
   });
+  return onAnswerText;
 }
 
 const buttons = () => Array.from(container.querySelectorAll("button"));
@@ -192,6 +206,83 @@ describe("SpeakPanel practice mode (no capture consent)", () => {
       input!.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
     expect(onAnswer).toHaveBeenCalledWith({ text: "the cat sat" }, "type");
+  });
+
+  it.each(["invalid", "ambiguous", "unsupported"] as const)(
+    "restores and focuses the submitted text after a %s interpretation retry",
+    (status) => {
+      const onAnswer = render(false);
+      const input = container.querySelector("input")!;
+      act(() => {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        setter.call(input, "  1/0  ");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => {
+        input.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      });
+      expect(onAnswer).toHaveBeenCalledWith({ text: "1/0" }, "type");
+      expect(input.value).toBe("");
+
+      const attemptKey = `numeric-${status}`;
+      render(false, onAnswer, step, {
+        answerVerdictKey: attemptKey,
+        interpretationRetryKey: attemptKey,
+      });
+      expect(container.querySelector("input")!.value).toBe("1/0");
+      expect(document.activeElement).toBe(container.querySelector("input"));
+    },
+  );
+
+  it("keeps the submitted input cleared after a valid-wrong verdict", () => {
+    const onAnswer = render(false);
+    const input = container.querySelector("input")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "17");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      input.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+
+    render(false, onAnswer, step, { answerVerdictKey: "valid-wrong-attempt", interpretationRetryKey: null });
+    expect(container.querySelector("input")!.value).toBe("");
+  });
+
+  it("does not restore an earlier submission after the turn changes", () => {
+    const onAnswer = render(false);
+    const input = container.querySelector("input")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "9");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      input.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+
+    render(false, onAnswer, step, { turnId: "turn-2", answerVerdictKey: "previous-turn-answer", interpretationRetryKey: "previous-turn-answer" });
+    expect(container.querySelector("input")!.value).toBe("");
+  });
+
+  it("restores and focuses TalkBar text after a numeric interpretation retry", () => {
+    const onAnswerText = renderTalkBar();
+    const input = container.querySelector("input")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "120");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(onAnswerText).toHaveBeenCalledWith("120");
+    expect(input.value).toBe("");
+
+    renderTalkBar(onAnswerText, { answerVerdictKey: "numeric-attempt", interpretationRetryKey: "numeric-attempt" });
+    expect(container.querySelector("input")!.value).toBe("120");
+    expect(document.activeElement).toBe(container.querySelector("input"));
   });
 });
 

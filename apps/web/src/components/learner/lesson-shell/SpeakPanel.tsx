@@ -34,6 +34,8 @@ export interface SpeakPanelProps {
   responseMethod?: ResponseMethod | null;
   sessionId?: string | null;
   turnId?: string | null;
+  answerVerdictKey?: string | null;
+  interpretationRetryKey?: string | null;
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, never a hand-narrowed copy of it. */
@@ -84,7 +86,21 @@ type AnswerMode = "say" | "type";
  * read a real AnalyserNode or not exist), and the "▶ Hear me" playback (see the
  * mic-denied block for why capture-to-blob has no consent basis here).
  */
-export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCapture, responseMethod, sessionId, turnId, onAnswer, onVoiceUnsupported, onHearModel }: SpeakPanelProps) {
+export function SpeakPanel({
+  step,
+  tutor,
+  awaitingNext,
+  largeText,
+  realSpeechCapture,
+  responseMethod,
+  sessionId,
+  turnId,
+  answerVerdictKey,
+  interpretationRetryKey,
+  onAnswer,
+  onVoiceUnsupported,
+  onHearModel,
+}: SpeakPanelProps) {
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
@@ -96,6 +112,9 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
   const attestMode = responseInputMode(responseMethod);
   const [howToOpen, setHowToOpen] = React.useState(false);
   const typeInputRef = React.useRef<HTMLInputElement | null>(null);
+  const submittedTextRef = React.useRef<string | null>(null);
+  const previousTurnIdRef = React.useRef(turnId);
+  const previousVerdictKeyRef = React.useRef(answerVerdictKey);
   const tapAttestRef = React.useRef<HTMLButtonElement | null>(null);
   const howToRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -130,6 +149,29 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     if (howToOpen) howToRef.current?.focus();
   }, [howToOpen]);
 
+  React.useEffect(() => {
+    if (previousTurnIdRef.current !== turnId) {
+      previousTurnIdRef.current = turnId;
+      previousVerdictKeyRef.current = answerVerdictKey;
+      submittedTextRef.current = null;
+      setTyped("");
+      setDictated(false);
+      setHeard(null);
+      return;
+    }
+
+    if (answerVerdictKey && answerVerdictKey !== previousVerdictKeyRef.current) {
+      if (interpretationRetryKey === answerVerdictKey && submittedTextRef.current) {
+        setTyped(submittedTextRef.current);
+        setDictated(false);
+        setHeard(null);
+        typeInputRef.current?.focus();
+      }
+      submittedTextRef.current = null;
+    }
+    previousVerdictKeyRef.current = answerVerdictKey;
+  }, [answerVerdictKey, interpretationRetryKey, turnId]);
+
   /**
    * A REAL denial: the browser refused the microphone and said so. `Boolean(…)`
    * because a stubbed hook may omit the field, an absent reason is never a
@@ -145,6 +187,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     event.preventDefault();
     const text = typed.trim();
     if (!text || awaitingNext) return;
+    submittedTextRef.current = text;
     onAnswer(dictated ? { transcript: text } : { text }, dictated ? "voice" : "type");
     setTyped("");
     setDictated(false);

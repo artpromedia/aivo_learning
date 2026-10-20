@@ -15,6 +15,8 @@ export interface TalkBarProps {
   sessionId?: string | null;
   turnId?: string | null;
   captureEnabled?: boolean;
+  answerVerdictKey?: string | null;
+  interpretationRetryKey?: string | null;
   onAnswerText: (text: string) => void;
   onChatText: (text: string) => void;
 }
@@ -23,10 +25,24 @@ export interface TalkBarProps {
  * The always-present voice-first talk bar. Mic dictates into the input;
  * send routes to the step answer (speak steps) or opens the chat drawer.
  */
-export function TalkBar({ tutor, isSpeakStep, sessionId, turnId, captureEnabled, onAnswerText, onChatText }: TalkBarProps) {
+export function TalkBar({
+  tutor,
+  isSpeakStep,
+  sessionId,
+  turnId,
+  captureEnabled,
+  answerVerdictKey,
+  interpretationRetryKey,
+  onAnswerText,
+  onChatText,
+}: TalkBarProps) {
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const submittedTextRef = React.useRef<string | null>(null);
+  const previousTurnIdRef = React.useRef(turnId);
+  const previousVerdictKeyRef = React.useRef(answerVerdictKey);
   const {
     start,
     finish,
@@ -40,12 +56,36 @@ export function TalkBar({ tutor, isSpeakStep, sessionId, turnId, captureEnabled,
     { sessionId, turnId, captureEnabled, locale },
   );
 
+  React.useEffect(() => {
+    if (previousTurnIdRef.current !== turnId) {
+      previousTurnIdRef.current = turnId;
+      previousVerdictKeyRef.current = answerVerdictKey;
+      submittedTextRef.current = null;
+      setText("");
+      return;
+    }
+
+    if (answerVerdictKey && answerVerdictKey !== previousVerdictKeyRef.current) {
+      if (isSpeakStep && interpretationRetryKey === answerVerdictKey && submittedTextRef.current) {
+        setText(submittedTextRef.current);
+        inputRef.current?.focus();
+      }
+      submittedTextRef.current = null;
+    }
+    previousVerdictKeyRef.current = answerVerdictKey;
+  }, [answerVerdictKey, interpretationRetryKey, isSpeakStep, turnId]);
+
   const send = () => {
     if (listening || captureState === "requesting_permission" || captureState === "finishing") return;
     const value = text.trim();
     if (!value) return;
-    if (isSpeakStep) onAnswerText(value);
-    else onChatText(value);
+    if (isSpeakStep) {
+      submittedTextRef.current = value;
+      onAnswerText(value);
+    } else {
+      submittedTextRef.current = null;
+      onChatText(value);
+    }
     setText("");
   };
 
@@ -69,6 +109,7 @@ export function TalkBar({ tutor, isSpeakStep, sessionId, turnId, captureEnabled,
           </button>
         )}
         <input
+          ref={inputRef}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {

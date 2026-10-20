@@ -730,9 +730,14 @@ export function LessonShellClient({
   const step = view.step;
   const lesson = view.lesson;
   const responseInterpretation = view.lastAnswer?.verdict.responseInterpretation;
+  const answerVerdictKey = view.lastAnswer?.attemptKey ?? null;
+  const interpretationRetryKey =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? answerVerdictKey
+      : null;
   const hasNonJudgmentalInterpretation =
-    (responseInterpretation?.version === "numeric-interpretation/v1" &&
-      responseInterpretation.status !== "valid") ||
+    interpretationRetryKey !== null ||
     (responseInterpretation?.version === "speech-interpretation/v1" &&
       responseInterpretation.status === "unscored");
   if (view.status !== "inStep" || !step || !lesson) {
@@ -1236,6 +1241,8 @@ export function LessonShellClient({
                 sessionId={view.sessionId}
                 turnId={step.id}
                 captureEnabled={realSpeechCapture}
+                answerVerdictKey={answerVerdictKey}
+                interpretationRetryKey={interpretationRetryKey}
                 onAnswerText={(text) => void view.answer({ text }, "type")}
                 onChatText={(text) => {
                   view.logChat(text);

@@ -134,6 +134,13 @@ export function StepActivity({
   hostUnavailable,
   hostPending,
 }: StepActivityProps) {
+  const responseInterpretation = hostVerdict?.verdict.responseInterpretation;
+  const answerVerdictKey = hostVerdict?.attemptKey ?? null;
+  const interpretationRetryKey =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? answerVerdictKey
+      : null;
   const largeText = !!renderProfile?.largeText;
   // The chosen method renames the mode only where it truly describes how the
   // control was reached (switch, AAC, partner, look); it never changes what
@@ -310,6 +317,8 @@ export function StepActivity({
           responseMethod={responseMethod}
           sessionId={sessionId}
           turnId={turnId}
+          answerVerdictKey={answerVerdictKey}
+          interpretationRetryKey={interpretationRetryKey}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}

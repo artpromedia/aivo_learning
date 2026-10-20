@@ -485,16 +485,24 @@ function NotificationsTab({ user }: { user: User }) {
   const rows = t.raw("rows") as { label: string; desc: string }[];
   const prefs = useResult(() => api.getNotificationPreferences(user.id), [user.id]);
   const [saving, setSaving] = React.useState(false);
+  const [savingLimitId, setSavingLimitId] = React.useState<string | null>(null);
 
-  const persist = async (patch: Partial<api.NotificationPreferences>) => {
+  const persist = async (
+    patch: Partial<api.NotificationPreferences>,
+    activeLimitId?: string,
+  ): Promise<boolean> => {
     setSaving(true);
+    setSavingLimitId(activeLimitId ?? null);
     const r = await api.updateNotificationPreferences(user.id, { ...(prefs.data ?? {}), ...patch });
     setSaving(false);
+    setSavingLimitId(null);
     if (r.status === "success") {
       prefs.reload();
       toast(tc("states.savedToast"), { tone: "success" });
+      return true;
     } else {
       toast(tc("states.saveFailedToast"), { tone: "error" });
+      return false;
     }
   };
 
@@ -510,7 +518,8 @@ function NotificationsTab({ user }: { user: User }) {
   const persistChannel = (
     channel: "email" | "push" | "sms",
     patch: Partial<api.NotificationChannelPreferences>,
-  ) => void persist({ [channel]: { ...prefs.data?.[channel], ...patch } });
+    activeLimitId?: string,
+  ) => persist({ [channel]: { ...prefs.data?.[channel], ...patch } }, activeLimitId);
   const persistQuietHours = (patch: Partial<NonNullable<api.NotificationPreferences["quietHours"]>>) =>
     void persist({
       quietHours: {
@@ -595,47 +604,113 @@ function NotificationsTab({ user }: { user: User }) {
               )}
             </div>
             {([
-              { key: "email", values: email, disabled: busy || email.enabled === false },
-              { key: "push", values: push, disabled: busy || push.enabled === false },
-              { key: "sms", values: sms, disabled: busy || sms.enabled !== true || sms.available === false },
-            ] as const).map(({ key, values, disabled }) => (
-              <div key={key} className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor={`${key}-max-per-day`}>{t("maxPerDay", { channel: t(key) })}</Label>
-                  <Input
-                    id={`${key}-max-per-day`}
-                    type="number"
-                    min={1}
-                    max={1440}
-                    value={values.maxPerDay ?? (key === "push" ? 12 : 5)}
-                    disabled={disabled || (key === "email" && (email.digest === undefined || email.digest === "daily"))}
-                    onChange={(event) => {
-                      const value = Number.parseInt(event.target.value, 10);
-                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { maxPerDay: value });
-                    }}
-                  />
+              { key: "email", values: email, channelDisabled: email.enabled === false },
+              { key: "push", values: push, channelDisabled: push.enabled === false },
+              { key: "sms", values: sms, channelDisabled: sms.enabled !== true || sms.available === false },
+            ] as const).map(({ key, values, channelDisabled }) => {
+              const maxId = `${key}-max-per-day`;
+              const intervalId = `${key}-min-interval`;
+              const emailDaily = key === "email" && (email.digest === undefined || email.digest === "daily");
+              return (
+                <div key={key} className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor={maxId}>{t("maxPerDay", { channel: t(key) })}</Label>
+                    <FrequencyLimitInput
+                      id={maxId}
+                      value={values.maxPerDay ?? (key === "push" ? 12 : 5)}
+                      disabled={channelDisabled || emailDaily || (busy && savingLimitId !== maxId)}
+                      onCommit={(value) => persistChannel(key, { maxPerDay: value }, maxId)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={intervalId}>{t("minInterval", { channel: t(key) })}</Label>
+                    <FrequencyLimitInput
+                      id={intervalId}
+                      value={values.minIntervalMinutes ?? (key === "push" ? 15 : 60)}
+                      disabled={channelDisabled || emailDaily || (busy && savingLimitId !== intervalId)}
+                      onCommit={(value) => persistChannel(key, { minIntervalMinutes: value }, intervalId)}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label htmlFor={`${key}-min-interval`}>{t("minInterval", { channel: t(key) })}</Label>
-                  <Input
-                    id={`${key}-min-interval`}
-                    type="number"
-                    min={1}
-                    max={1440}
-                    value={values.minIntervalMinutes ?? (key === "push" ? 15 : 60)}
-                    disabled={disabled || (key === "email" && (email.digest === undefined || email.digest === "daily"))}
-                    onChange={(event) => {
-                      const value = Number.parseInt(event.target.value, 10);
-                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { minIntervalMinutes: value });
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Panel>
     </div>
+  );
+}
+
+function FrequencyLimitInput({
+  id,
+  value,
+  disabled,
+  onCommit,
+}: {
+  id: string;
+  value: number;
+  disabled: boolean;
+  onCommit: (value: number) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = React.useState(String(value));
+  const focusedRef = React.useRef(false);
+  const committedDraftRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!focusedRef.current) {
+      setDraft(String(value));
+      committedDraftRef.current = null;
+    }
+  }, [value]);
+
+  const commitDraft = async () => {
+    const raw = draft.trim();
+    const parsed = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+    if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 1440) {
+      setDraft(String(value));
+      committedDraftRef.current = null;
+      return;
+    }
+
+    const normalized = String(parsed);
+    if (normalized === String(value)) {
+      setDraft(normalized);
+      committedDraftRef.current = null;
+      return;
+    }
+    if (committedDraftRef.current === normalized) return;
+
+    committedDraftRef.current = normalized;
+    setDraft(normalized);
+    if (!(await onCommit(parsed))) {
+      committedDraftRef.current = null;
+      setDraft(String(value));
+    }
+  };
+
+  return (
+    <Input
+      id={id}
+      type="text"
+      inputMode="numeric"
+      value={draft}
+      disabled={disabled}
+      onFocus={() => { focusedRef.current = true; }}
+      onChange={(event) => {
+        committedDraftRef.current = null;
+        setDraft(event.target.value);
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        void commitDraft();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
+      }}
+    />
   );
 }
 
