@@ -1,4 +1,6 @@
+import { readReturnParam } from "@aivo/admin-contracts";
 import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
+import { CUSTOMER_RETURN_PREFIXES } from "@/lib/admin-dashboard/navigation";
 import { SchoolClassroomDetail } from "@/components/admin/SchoolClassroomDetail";
 
 /**
@@ -12,6 +14,7 @@ export default async function SchoolClassroomPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { schoolId } = await resolveSchoolPageScope(searchParams);
-  return <SchoolClassroomDetail schoolId={schoolId} />;
+  const [scope, query] = await Promise.all([resolveSchoolPageScope(searchParams), searchParams]);
+  const dashboardHref = readReturnParam(query, CUSTOMER_RETURN_PREFIXES);
+  return <SchoolClassroomDetail schoolId={scope.schoolId} dashboardHref={dashboardHref} />;
 }

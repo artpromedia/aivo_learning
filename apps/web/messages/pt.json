@@ -760,6 +760,7 @@
       "title": "Boas-vindas ao Aivo Learning",
       "subtitle": "Alguns detalhes concluem sua conta de pai, mãe ou responsável.",
       "planPreserved": "Plano {plan} salvo. O pagamento vem depois da configuração do seu aluno — cancele quando quiser.",
+      "planPreservedFree": "Seu plano Free foi salvo. Agora, adicione seu aluno.",
       "verified": "Verificado: {identifier}",
       "srVerifiedEmail": "E-mail verificado terminado em {domain}",
       "phoneOnly": "Seu número de telefone é seu único método de login. Adicione um e-mail depois em Login e segurança para sempre ter uma alternativa.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Comece com o Free ou inicie um teste grátis de 14 dias de um plano pago. Nada começa até você confirmar sua escolha.",
       "fallbackNotice": "Não foi possível carregar os preços ao vivo — mostrando o catálogo de planos integrado.",
       "fromSignup": "Escolhido no cadastro",
+      "catalogMismatch": "Não foi possível confirmar os preços atuais, então os planos pagos estão indisponíveis no momento. Você pode começar pelo Free.",
       "mostPopular": "Mais popular",
       "perLearnerMonth": "/aluno/mês",
       "freeForever": "Grátis para sempre",
@@ -8294,6 +8296,17 @@
         "terms": "Termos",
         "coppa": "Aviso COPPA",
         "ferpa": "Aviso FERPA"
+      },
+      "descriptions": {
+        "howItWorks": "Da primeira avaliação às aulas diárias",
+        "learnerProfile": "Como a Aivo aprende o que funciona para seu filho",
+        "tutors": "Guias por matéria que se adaptam ao estudante",
+        "teams": "Compartilhe o progresso com professores e terapeutas",
+        "insights": "Resumos de progresso para orientar adultos",
+        "iepSupport": "Prática e registros alinhados às metas do IEP",
+        "focus": "Recurso adicional para atenção e ritmo",
+        "aivoPad": "Um tablet de aprendizagem feito para a Aivo",
+        "whyAivo": "O que torna a Aivo diferente"
       }
     },
     "hero": {
@@ -11879,7 +11892,7 @@
     "cta": {
       "startFree": "Comece grátis",
       "startFreeForMyLearner": "Comece grátis para meu aluno",
-      "bookDiscoveryCall": "Agende uma conversa de descoberta",
+      "bookDiscoveryCall": "Solicitar uma conversa de descoberta",
       "explorePartnership": "Explore uma parceria",
       "seeFirstJourney": "Veja a primeira jornada de aprendizado Aivo",
       "seeFamilyPricing": "Veja os preços para famílias",
@@ -11943,7 +11956,7 @@
           "subtitle": "Do Perfil do Aluno dela · atualizado após cada sessão",
           "lessonTitle": "Aquecimento de frações com Nova",
           "lessonMeta": "15 min · ritmo de sessão curta · apoio de áudio ativado",
-          "start": "Começar",
+          "start": "A seguir",
           "whyLabel": "Por que isto, por que agora",
           "why": "Maya confundiu 3/4 e 4/3 na terça-feira. Nova reensina com barras visuais de frações antes de apresentar material novo.",
           "transparency": "Os adultos também veem esse raciocínio. Nada é uma caixa-preta."
@@ -11975,7 +11988,7 @@
           "institution": {
             "title": "Escolas e instituições",
             "job": "\"Ofereça apoio diário a uma população definida de alunos e leve evidências de implementação ao meu conselho.\"",
-            "cta": "Agendar uma chamada de descoberta"
+            "cta": "Solicitar uma conversa de descoberta"
           },
           "partner": {
             "title": "Fornecedores e parceiros estratégicos",
@@ -13112,7 +13125,7 @@
         "hero": {
           "eyebrow": "Preços para famílias",
           "title": "Comece grátis. Faça o upgrade só quando valer a pena.",
-          "lede": "Todas as famílias começam no plano gratuito e veem sessões reais antes de qualquer conversa sobre pagamento. Os preços abaixo vêm do catálogo de planos ativo, nunca de texto de marketing.",
+          "lede": "Todas as famílias começam no plano gratuito e experimentam sessões reais antes de conversar sobre pagamentos.",
           "note": "Planos mensais. Cancele quando quiser."
         },
         "scholarship": {
@@ -13649,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Agende uma chamada de descoberta | Aivo Learning",
+          "title": "Solicitar uma conversa de descoberta | Aivo Learning",
           "description": "Uma sessão de trabalho, não uma apresentação de vendas: sua população de estudantes, seu desafio, seus critérios de sucesso. Respondemos em um dia útil."
         },
         "breadcrumb": "Descoberta",
@@ -13732,7 +13745,8 @@
             "title": "Solicitação recebida",
             "body": "Obrigado, sua solicitação está em nossa fila e responderemos em até um dia útil. Ainda não é uma reunião agendada; proporemos horários ao responder.",
             "reference": "Referência {ref}",
-            "another": "Enviar outra solicitação"
+            "another": "Enviar outra solicitação",
+            "nextStep": "Próxima etapa: responderemos em até {days} dias úteis."
           },
           "duplicate": {
             "title": "Já recebida",
@@ -13773,7 +13787,8 @@
             "email": "Informe um e-mail de trabalho válido.",
             "organization": "Informe sua organização.",
             "role": "Escolha o tipo de organização.",
-            "message": "Esta mensagem é longa demais."
+            "message": "Esta mensagem é longa demais.",
+            "summary": "Corrija os seguintes campos:"
           }
         }
       },
@@ -14046,7 +14061,8 @@
             "title": "Solicitação recebida",
             "body": "Obrigado, sua solicitação está em nossa fila e responderemos em até um dia útil. Ainda não é uma reunião agendada; proporemos horários ao responder.",
             "reference": "Referência {ref}",
-            "another": "Enviar outra consulta"
+            "another": "Enviar outra consulta",
+            "nextStep": "Próxima etapa: responderemos em até {days} dias úteis."
           },
           "duplicate": {
             "title": "Já recebida",
@@ -14087,7 +14103,8 @@
             "email": "Informe um e-mail de trabalho válido.",
             "organization": "Informe sua organização.",
             "role": "Escolha o tipo de organização.",
-            "message": "Esta mensagem é longa demais."
+            "message": "Esta mensagem é longa demais.",
+            "summary": "Corrija os seguintes campos:"
           }
         }
       },
@@ -14345,15 +14362,12 @@
           "points": [
             "Sessões adaptativas com as matérias principais",
             "O Perfil de Aprendizagem Adaptativa Aivo completo",
-            "Resumos de progresso em linguagem simples",
-            "Sua conta de responsável — convide cuidadores, professores e terapeutas em um plano pago"
+            "Resumos de progresso em linguagem simples"
           ]
         },
         "pro": {
           "for": "Para avançar com foco",
           "points": [
-            "Mais tempo de ensino semanal",
-            "Disciplinas adicionais à sua escolha",
             "Prática e documentação de IEP alinhadas aos objetivos",
             "Relatórios completos com exportação"
           ]
@@ -14361,9 +14375,6 @@
         "premium": {
           "for": "Tudo desbloqueado",
           "points": [
-            "Todo o tempo de instrução disponível da Aivo",
-            "Todas as matérias e todos os tutores",
-            "O conjunto completo de assentos de colaboração",
             "Suporte prioritário"
           ]
         }
@@ -14374,7 +14385,6 @@
       "noCardRequired": "Sem cartão necessário.",
       "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
       "degradedCta": "Pergunte-nos sobre os planos",
-      "catalogNote": "Os preços e as condições de avaliação são exibidos a partir da versão {version} do catálogo de planos. Se esta página e o checkout divergirem, o checkout está correto.",
       "focus": {
         "eyebrow": "Complemento opcional",
         "tagline": "Aprendizado AIVO sem distrações",
@@ -14411,6 +14421,8 @@
       "perUnitYear": "/aluno/ano",
       "annualPending": "Preços mensais exibidos. O preço anual aparecerá quando o pagamento anual estiver disponível.",
       "featureRows": {
+        "mobileDetails": "Detalhes do plano",
+        "seatsUnspecified": "Não especificado no plano.",
         "heading": "O que está incluído",
         "subjectsCore": "{count} matérias principais",
         "subjectsPlus": "{count} matérias principais + {selectable} à sua escolha",
@@ -14480,7 +14492,7 @@
       "school": {
         "title": "Você é uma escola?",
         "body": "Pilotos, apoio à implementação e medidas de sucesso são tratados em uma conversa separada.",
-        "cta": "Agendar uma conversa inicial"
+        "cta": "Solicitar uma conversa de descoberta"
       },
       "band": {
         "title": "Comece pela aprendizagem, não por um compromisso de assinatura.",

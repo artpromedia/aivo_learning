@@ -44,7 +44,7 @@ const facts: CatalogFacts = { totalTutors: 14, freeTutors: 2, freeWeeklyMinutes:
 describe("planFeatureRows", () => {
   it("free: core subjects, the weekly minute allowance, primary parent only", () => {
     expect(planFeatureRows(free, facts)).toEqual([
-      { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 2 } },
+      { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 3 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: 60 } },
       { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} },
     ]);
@@ -52,7 +52,7 @@ describe("planFeatureRows", () => {
 
   it("pro: core + chosen subjects, unlimited time, one seat per invitable role (the parent seat not counted)", () => {
     expect(planFeatureRows(pro, facts)).toEqual([
-      { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 2, selectable: 2 } },
+      { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 3, selectable: 2 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
       { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 1 } },
     ]);
@@ -66,15 +66,30 @@ describe("planFeatureRows", () => {
     ]);
   });
 
-  it("figures follow the view model, not the plan id", () => {
-    const rows = planFeatureRows({ ...free, coreSubjectCount: 3, weeklyMinutes: 45 }, facts);
+  it("uses the decision contract rather than duplicate legacy plan fields", () => {
+    const rows = planFeatureRows({
+      ...free,
+      coreSubjectCount: 99,
+      weeklyMinutes: 10,
+      decision: {
+        ...free.decision,
+        subjects: { ...free.decision.subjects, included: 3 },
+        instruction: { kind: "weekly_cap", minutesPerWeek: 45, pooledAcrossSubjects: true },
+      },
+    }, facts);
     expect(rows[0].params).toEqual({ count: 3 });
     expect(rows[1].params).toEqual({ minutes: 45 });
-    expect(planFeatureRows({ ...pro, selectableSubjectLimit: 4 }, facts)[0].params).toEqual({ count: 2, selectable: 4 });
-    expect(planFeatureRows(premium, { ...facts, totalTutors: 16 })[0].params).toEqual({ tutors: 16 });
+    expect(
+      planFeatureRows({
+        ...pro,
+        selectableSubjectLimit: 99,
+        decision: { ...pro.decision, subjects: { ...pro.decision.subjects, chooseUpTo: 4 } },
+      }, facts)[0].params,
+    ).toEqual({ count: 3, selectable: 4 });
+    expect(planFeatureRows(premium, { ...facts, totalTutors: 16 })[0].params).toEqual({ tutors: 14 });
   });
 
-  it("premium falls back to its own included tutors when the cross-plan fact is unset", () => {
+  it("premium uses its decision's catalog-wide tutor count", () => {
     expect(planFeatureRows(premium, { ...facts, totalTutors: null })[0]).toEqual({
       key: "subjects",
       labelKey: "featureRows.subjectsAll",
@@ -83,40 +98,60 @@ describe("planFeatureRows", () => {
   });
 
   it("a paid plan with no selectable subjects never renders '+ 0 you choose'", () => {
-    expect(planFeatureRows({ ...pro, selectableSubjectLimit: 0 }, facts)[0]).toEqual({
+    expect(planFeatureRows({
+      ...pro,
+      selectableSubjectLimit: 0,
+      decision: { ...pro.decision, subjects: { ...pro.decision.subjects, chooseUpTo: 0 } },
+    }, facts)[0]).toEqual({
       key: "subjects",
       labelKey: "featureRows.subjectsCore",
-      params: { count: 2 },
+      params: { count: 3 },
     });
   });
 
   it("unlimited minutes → the unlimited label with no figure", () => {
-    const row = planFeatureRows({ ...free, weeklyMinutes: null }, facts).find((r) => r.key === "weeklyTime");
+    const row = planFeatureRows({
+      ...free,
+      weeklyMinutes: 60,
+      decision: { ...free.decision, instruction: { kind: "unlimited" as const } },
+    }, facts).find((r) => r.key === "weeklyTime");
     expect(row).toEqual({ key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} });
   });
 
-  it("an unset invitable seat count omits the care-team row rather than guessing", () => {
+  it("an unset invitable seat count is explicit rather than guessed", () => {
     for (const seats of [
       { parent: 1, caregiver: null, therapist: 1, teacher: 1 },
       { parent: 1, caregiver: 1, therapist: null, teacher: 1 },
       { parent: 1, caregiver: 1, therapist: 1, teacher: null },
       { parent: null, caregiver: null, therapist: null, teacher: null },
     ]) {
-      const rows = planFeatureRows({ ...pro, seats }, facts);
-      expect(rows.map((r) => r.key)).toEqual(["subjects", "weeklyTime"]);
+      const rows = planFeatureRows({ ...pro, decision: { ...pro.decision, collaboration: seats } }, facts);
+      expect(rows.at(-1)).toEqual({ key: "careTeam", labelKey: "featureRows.seatsUnspecified", params: {} });
     }
-    // An unset PARENT seat alone does not affect the invitable-seat row.
-    expect(planFeatureRows({ ...pro, seats: { parent: null, caregiver: 1, therapist: 1, teacher: 1 } }, facts).at(-1)).toEqual({
+    // Every unspecified collaboration allowance is explicit, including parent.
+    expect(planFeatureRows({
+      ...pro,
+      decision: {
+        ...pro.decision,
+        collaboration: { parent: null, caregiver: 1, therapist: 1, teacher: 1 },
+      },
+    }, facts).at(-1)).toEqual({
       key: "careTeam",
-      labelKey: "featureRows.seatsEach",
-      params: { each: 1 },
+      labelKey: "featureRows.seatsUnspecified",
+      params: {},
     });
   });
 
   it("unequal per-role caps list every role instead of pooling them into one number", () => {
     // A family cannot spend a teacher seat on a second caregiver, so 2/1/1 is
     // never "4 seats": each role keeps its own figure.
-    expect(planFeatureRows({ ...pro, seats: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 } }, facts).at(-1)).toEqual({
+    expect(planFeatureRows({
+      ...pro,
+      decision: {
+        ...pro.decision,
+        collaboration: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 },
+      },
+    }, facts).at(-1)).toEqual({
       key: "careTeam",
       labelKey: "featureRows.seatsPerRole",
       params: { caregiver: 2, teacher: 1, therapist: 1 },
@@ -130,9 +165,21 @@ describe("planFeatureRows", () => {
       pro,
       premium,
       { ...pro, selectableSubjectLimit: 0 },
-      { ...free, weeklyMinutes: null },
-      { ...free, seats: { parent: 1, caregiver: 1, therapist: 0, teacher: 0 } },
-      { ...pro, seats: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 } },
+      { ...free, decision: { ...free.decision, instruction: { kind: "unlimited" as const } } },
+      {
+        ...free,
+        decision: {
+          ...free.decision,
+          collaboration: { parent: 1, caregiver: null, therapist: 0, teacher: 0 },
+        },
+      },
+      {
+        ...pro,
+        decision: {
+          ...pro.decision,
+          collaboration: { parent: 1, caregiver: 2, therapist: 1, teacher: 1 },
+        },
+      },
     ];
     const seen = new Set<string>();
     for (const p of variants) {
@@ -148,7 +195,7 @@ describe("planFeatureRows", () => {
         seen.add(name);
       }
     }
-    expect([...seen].sort()).toEqual(["seatsEach", "seatsNone", "seatsPerRole", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
+    expect([...seen].sort()).toEqual(["seatsEach", "seatsNone", "seatsPerRole", "seatsUnspecified", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
   });
 });
 

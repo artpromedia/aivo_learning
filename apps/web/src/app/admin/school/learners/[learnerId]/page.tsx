@@ -1,6 +1,9 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { readReturnParam } from "@aivo/admin-contracts";
 import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
+import { CUSTOMER_RETURN_PREFIXES } from "@/lib/admin-dashboard/navigation";
 import { getSchoolLearner, type SchoolLearnerSection } from "@/lib/admin-dashboard/sources/school-learner";
 import { SectionRetry } from "@/components/admin/SectionRetry";
 
@@ -33,12 +36,15 @@ export default async function SchoolLearnerPage({
   params: Promise<{ learnerId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ learnerId }, scope] = await Promise.all([
+  const [{ learnerId }, scope, query] = await Promise.all([
     params,
     resolveSchoolPageScope(searchParams),
+    searchParams,
   ]);
+  const returnHref = readReturnParam(query, CUSTOMER_RETURN_PREFIXES);
   const { session, schoolId } = scope;
   const t = await getTranslations("admin.schoolLearner");
+  const tc = await getTranslations("common");
 
   // The layout gates the console by role; an absent session here means the
   // cookie expired between the layout and this read.
@@ -55,6 +61,11 @@ export default async function SchoolLearnerPage({
     const failedStateId: import("@aivo/state-contract").AdminStateId = isPermission ? "perm.narrowed" : "data.unavailable";
     return (
       <div data-state-id={failedStateId} className="mx-auto max-w-lg py-10 text-center">
+        {returnHref ? (
+          <Link href={returnHref} className="mb-4 inline-block text-[13px] font-bold text-primary hover:underline">
+            {tc("actions.backToDashboard")}
+          </Link>
+        ) : null}
         <p className="text-[15px] font-extrabold text-ink">
           {isPermission ? t("permissionTitle") : t("unavailableTitle")}
         </p>
@@ -84,6 +95,11 @@ export default async function SchoolLearnerPage({
         <a href={backHref} className="text-primary underline-offset-2 hover:underline">
           {t("backToDirectory")}
         </a>
+        {returnHref ? (
+          <Link href={returnHref} className="ms-4 text-primary underline-offset-2 hover:underline">
+            {tc("actions.backToDashboard")}
+          </Link>
+        ) : null}
       </nav>
 
       <header className="mb-4">

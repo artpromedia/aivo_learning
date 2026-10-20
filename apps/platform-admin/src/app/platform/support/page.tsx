@@ -1,4 +1,5 @@
-import { readRecordParam } from "@aivo/admin-contracts/record-links";
+import Link from "next/link";
+import { readRecordParam, readReturnParam } from "@aivo/admin-contracts/record-links";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -21,7 +22,9 @@ export default async function SupportPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await requireConsole("support");
-  const initialCaseId = readRecordParam(await searchParams);
+  const params = await searchParams;
+  const initialCaseId = readRecordParam(params);
+  const returnHref = readReturnParam(params, ["/platform"]);
   const canManage = mayManage(session, "support");
   // Server read feeds the stat strip ONLY; the case list itself is fetched by
   // the grid through the cursor endpoint one page at a time.
@@ -41,6 +44,13 @@ export default async function SupportPage({
         subtitle="Cross-tenant support tooling and escalation."
         actions={canManage ? null : <ReadOnlyPill />}
       />
+      {returnHref ? (
+        <div className="mb-3">
+          <Link href={returnHref} className="text-sm font-semibold text-aivo-primary-dark underline-offset-2 hover:underline">
+            Back to dashboard
+          </Link>
+        </div>
+      ) : null}
       <StatStrip
         provenance={src}
         items={[

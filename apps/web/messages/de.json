@@ -760,6 +760,7 @@
       "title": "Willkommen bei Aivo Learning",
       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
       "planPreserved": "Tarif {plan} gespeichert. Zur Kasse geht es erst nach der Einrichtung Ihres Kindes — jederzeit kündbar.",
+      "planPreservedFree": "Ihr Free-Tarif ist gespeichert. Fügen Sie als Nächstes Ihr Kind hinzu.",
       "verified": "Bestätigt: {identifier}",
       "srVerifiedEmail": "Bestätigte E-Mail-Adresse endet auf {domain}",
       "phoneOnly": "Ihre Telefonnummer ist Ihre einzige Anmeldemethode. Fügen Sie später unter „Anmeldung & Sicherheit“ eine E-Mail-Adresse hinzu, damit Sie immer eine Reserve haben.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Starten Sie mit Free oder beginnen Sie eine 14-tägige kostenlose Testphase eines Bezahltarifs. Nichts startet, bevor Sie Ihre Wahl bestätigen.",
       "fallbackNotice": "Live-Preise konnten nicht geladen werden — es wird der integrierte Tarifkatalog angezeigt.",
       "fromSignup": "Bei der Registrierung gewählt",
+      "catalogMismatch": "Wir konnten die aktuellen Preise nicht bestätigen. Bezahlte Tarife sind deshalb derzeit nicht verfügbar. Sie können mit Free starten.",
       "mostPopular": "Am beliebtesten",
       "perLearnerMonth": "/Lernende:r/Monat",
       "freeForever": "Für immer kostenlos",
@@ -8294,6 +8296,17 @@
         "terms": "Nutzungsbedingungen",
         "coppa": "COPPA-Hinweis",
         "ferpa": "FERPA-Hinweis"
+      },
+      "descriptions": {
+        "howItWorks": "Vom ersten Lerncheck zu täglichen Lektionen",
+        "learnerProfile": "Wie Aivo erkennt, was Ihrem Kind hilft",
+        "tutors": "Fachbegleitung, die sich an Lernende anpasst",
+        "teams": "Fortschritte mit Lehrkräften und Therapeut:innen teilen",
+        "insights": "Fortschrittsübersichten für nächste Schritte",
+        "iepSupport": "Übungen und Dokumentation passend zu IEP-Zielen",
+        "focus": "Zusatzangebot für Aufmerksamkeit und Lerntempo",
+        "aivoPad": "Ein Lern-Tablet für Aivo",
+        "whyAivo": "Was Aivo besonders macht"
       }
     },
     "hero": {
@@ -11879,7 +11892,7 @@
     "cta": {
       "startFree": "Kostenlos starten",
       "startFreeForMyLearner": "Kostenlos für mein Kind starten",
-      "bookDiscoveryCall": "Kennenlerngespräch buchen",
+      "bookDiscoveryCall": "Erstgespräch anfragen",
       "explorePartnership": "Partnerschaft entdecken",
       "seeFirstJourney": "Die erste Aivo-Lernreise ansehen",
       "seeFamilyPricing": "Familienpreise ansehen",
@@ -11943,7 +11956,7 @@
           "subtitle": "Aus ihrem Lernendenprofil · nach jeder Sitzung aktualisiert",
           "lessonTitle": "Bruchrechnen-Aufwärmen mit Nova",
           "lessonMeta": "15 Min · kurze Sitzungstaktung · Audiounterstützung aktiv",
-          "start": "Starten",
+          "start": "Als Nächstes",
           "whyLabel": "Warum das, warum jetzt",
           "why": "Maya hat am Dienstag 3/4 und 4/3 verwechselt. Nova erklärt es mit visuellen Bruchbalken neu, bevor neuer Stoff kommt.",
           "transparency": "Auch Erwachsene sehen diese Begründung. Nichts ist eine Blackbox."
@@ -11975,7 +11988,7 @@
           "institution": {
             "title": "Schulen & Institutionen",
             "job": "„Bietet einer definierten Gruppe von Lernenden tägliche Unterstützung und liefert meinem Vorstand Umsetzungsnachweise.“",
-            "cta": "Ein Erstgespräch buchen"
+            "cta": "Erstgespräch anfragen"
           },
           "partner": {
             "title": "Anbieter & strategische Partner",
@@ -13112,7 +13125,7 @@
         "hero": {
           "eyebrow": "Familienpreise",
           "title": "Kostenlos starten. Upgraden nur, wenn es sich lohnt.",
-          "lede": "Jede Familie beginnt mit dem kostenlosen Tarif und erlebt echte Sitzungen, bevor es überhaupt um Bezahlung geht. Die Preise unten stammen aus dem aktuellen Tarifkatalog, niemals aus Marketingtexten.",
+          "lede": "Jede Familie beginnt mit dem kostenlosen Tarif und erlebt echte Sitzungen, bevor es um Zahlungen geht.",
           "note": "Monatliche Tarife. Jederzeit kündbar."
         },
         "scholarship": {
@@ -13649,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Erstgespräch buchen | Aivo Learning",
+          "title": "Erstgespräch anfragen | Aivo Learning",
           "description": "Eine Arbeitssitzung, kein Verkaufsgespräch: Ihre Lernendengruppe, Ihre Herausforderung, Ihre Erfolgskriterien. Antwort innerhalb eines Werktags."
         },
         "breadcrumb": "Erstgespräch",
@@ -13732,7 +13745,8 @@
             "title": "Anfrage erhalten",
             "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
             "reference": "Referenz {ref}",
-            "another": "Weitere Anfrage senden"
+            "another": "Weitere Anfrage senden",
+            "nextStep": "Nächster Schritt: Wir melden uns innerhalb von {days} Werktagen."
           },
           "duplicate": {
             "title": "Bereits erhalten",
@@ -13773,7 +13787,8 @@
             "email": "Geben Sie eine gültige geschäftliche E-Mail an.",
             "organization": "Geben Sie Ihre Organisation an.",
             "role": "Wählen Sie die Art der Organisation.",
-            "message": "Diese Nachricht ist zu lang."
+            "message": "Diese Nachricht ist zu lang.",
+            "summary": "Bitte korrigieren Sie die folgenden Felder:"
           }
         }
       },
@@ -14046,7 +14061,8 @@
             "title": "Anfrage erhalten",
             "body": "Danke, Ihre Anfrage ist in unserer Warteschlange und wir antworten innerhalb eines Werktags. Dies ist noch kein gebuchtes Treffen; wir schlagen bei der Antwort Termine vor.",
             "reference": "Referenz {ref}",
-            "another": "Weitere Anfrage senden"
+            "another": "Weitere Anfrage senden",
+            "nextStep": "Nächster Schritt: Wir melden uns innerhalb von {days} Werktagen."
           },
           "duplicate": {
             "title": "Bereits erhalten",
@@ -14087,7 +14103,8 @@
             "email": "Geben Sie eine gültige geschäftliche E-Mail an.",
             "organization": "Geben Sie Ihre Organisation an.",
             "role": "Wählen Sie die Art der Organisation.",
-            "message": "Diese Nachricht ist zu lang."
+            "message": "Diese Nachricht ist zu lang.",
+            "summary": "Bitte korrigieren Sie die folgenden Felder:"
           }
         }
       },
@@ -14345,15 +14362,12 @@
           "points": [
             "Adaptive Lernsitzungen in den Kernfächern",
             "Das vollständige Aivo Adaptive Learner Profile",
-            "Fortschrittsberichte in verständlicher Sprache",
-            "Ihr Elternkonto – Betreuende, Lehrkräfte und Therapeut:innen in einem kostenpflichtigen Tarif einladen"
+            "Fortschrittsberichte in verständlicher Sprache"
           ]
         },
         "pro": {
           "for": "Für gezielte Fortschritte",
           "points": [
-            "Mehr wöchentliche Lernzeit",
-            "Zusätzliche Fächer nach Wahl",
             "Zielorientierte IEP-Übungen und Dokumentation",
             "Vollständige Berichte mit Exportfunktion"
           ]
@@ -14361,9 +14375,6 @@
         "premium": {
           "for": "Alles freigeschaltet",
           "points": [
-            "Aivos vollständiges Unterrichtszeit-Kontingent",
-            "Jedes Fach und jeder Tutor",
-            "Das komplette Set an Kollaborationsplätzen",
             "Prioritäts-Support"
           ]
         }
@@ -14374,7 +14385,6 @@
       "noCardRequired": "Keine Karte erforderlich.",
       "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
       "degradedCta": "Fragen Sie uns zu den Tarifen",
-      "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
       "focus": {
         "eyebrow": "Optionales Add-on",
         "tagline": "AIVO-Lernen ohne Ablenkung",
@@ -14411,6 +14421,8 @@
       "perUnitYear": "/Lernende:r/Jahr",
       "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist.",
       "featureRows": {
+        "mobileDetails": "Plan-Details",
+        "seatsUnspecified": "Zusammenarbeit ist im Tarif nicht angegeben.",
         "heading": "Das ist enthalten",
         "subjectsCore": "{count} Kernfächer",
         "subjectsPlus": "{count} Kernfächer + {selectable} weitere nach Wahl",
@@ -14480,7 +14492,7 @@
       "school": {
         "title": "Sind Sie eine Schule?",
         "body": "Pilotprojekte, Unterstützung bei der Einführung und Erfolgsmessung werden in einem separaten Gespräch geklärt.",
-        "cta": "Ein Erstgespräch buchen"
+        "cta": "Erstgespräch anfragen"
       },
       "band": {
         "title": "Beginnen Sie mit dem Lernen, nicht mit einer Abo-Verpflichtung.",

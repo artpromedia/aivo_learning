@@ -1,7 +1,9 @@
 import {
   INVALID_SERIES_REASON,
   METRIC_FORMATS,
+  isSafeRecordId,
   recordHref,
+  withParams,
   validateCategoryData,
   validateTrendSeries,
 } from "@aivo/admin-contracts";
@@ -993,6 +995,17 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
           .slice(0, 5)
           .map((p) => ({
             id: p.tenantId,
+            ...(canSee(input.role, "pilots") && isSafeRecordId(p.tenantId)
+              ? {
+                  record: {
+                    href: withParams("/platform/pilots?tab=Active", {
+                      pilot: p.tenantId,
+                      from: overviewReturnPath(period),
+                    }),
+                    label: "Open pilot",
+                  },
+                }
+              : {}),
             cells: [
               { text: p.districtName ?? p.tenantId, strong: true },
               { text: p.seatLimit == null ? fmtInt(p.seatsUsed) : `${fmtInt(p.seatsUsed)} / ${fmtInt(p.seatLimit)}` },

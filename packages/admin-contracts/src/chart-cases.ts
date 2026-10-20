@@ -10,7 +10,7 @@
  * Each case names the truthful presentation it requires, so a regression
  * test asserts behavior, not markup.
  */
-import type { SeriesValue } from "./chart-series.js";
+import type { CategoryPresentation, SeriesValue } from "./chart-series.js";
 
 export interface TrendCase {
   id: string;
@@ -25,6 +25,7 @@ export interface TrendCase {
 export interface CategoryCase {
   id: string;
   expectation: string;
+  presentation: CategoryPresentation;
   data: Array<{ label: string; value: number }>;
 }
 
@@ -103,6 +104,7 @@ export const CATEGORY_CASES: readonly CategoryCase[] = [
   {
     id: "all-zero",
     expectation: "Every category is zero: an empty state, not a zero-height chart that looks like a rendering failure.",
+    presentation: "empty",
     data: [
       { label: "Synthetic A", value: 0 },
       { label: "Synthetic B", value: 0 },
@@ -113,6 +115,7 @@ export const CATEGORY_CASES: readonly CategoryCase[] = [
     id: "long-labels",
     expectation:
       "Long category names: the full name and its exact value stay readable (wrapped, horizontal, or ranked list) — never truncated with the value hidden.",
+    presentation: "ranked",
     data: [
       { label: "Synthetic Unified School District Northern Campus Annex", value: 128 },
       { label: "Synthetic Elementary Academy for Integrated Learning", value: 64 },
@@ -125,11 +128,13 @@ export const CATEGORY_CASES: readonly CategoryCase[] = [
     id: "many-categories",
     expectation:
       "Twelve categories: a comparison view (ranked list or horizontal bars) with explicit counts; no merged 'other' bucket.",
+    presentation: "ranked",
     data: Array.from({ length: 12 }, (_, i) => ({ label: `Synthetic category ${String.fromCharCode(65 + i)}`, value: (12 - i) * 3 })),
   },
   {
     id: "large-numbers",
     expectation: "Values in the millions: values remain exact in labels/tables; ticks may be compact.",
+    presentation: "bars",
     data: [
       { label: "Synthetic A", value: 12_750_000 },
       { label: "Synthetic B", value: 3_100_000 },
@@ -139,6 +144,7 @@ export const CATEGORY_CASES: readonly CategoryCase[] = [
   {
     id: "singleton",
     expectation: "One category: its value is visible; a part-to-whole ring is a full ring, not a degenerate arc.",
+    presentation: "bars",
     data: [{ label: "Synthetic A", value: 42 }],
   },
 ] as const;

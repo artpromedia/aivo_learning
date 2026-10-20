@@ -123,7 +123,6 @@ describe("shared family-pricing copy is complete and ICU-consistent in every loc
     "marketing.familyPricing.degraded",
     "marketing.familyPricing.degradedCta",
     "marketing.familyPricing.degradedRetry",
-    "marketing.familyPricing.catalogNote",
     "marketing.familyPricing.tryFree",
     "marketing.familyPricing.startOn",
     "marketing.familyPricing.cardRequired",
@@ -173,9 +172,9 @@ describe("shared family-pricing copy is complete and ICU-consistent in every loc
     "auth.appPrompt.subtitle",
   ];
   const ARRAYS = [
-    ["marketing.familyPricing.plans.free.points", 4],
-    ["marketing.familyPricing.plans.pro.points", 4],
-    ["marketing.familyPricing.plans.premium.points", 4],
+    ["marketing.familyPricing.plans.free.points", 3],
+    ["marketing.familyPricing.plans.pro.points", 2],
+    ["marketing.familyPricing.plans.premium.points", 1],
     ["marketing.familyPricing.focus.statements", 8],
     ["marketing.familyPricing.enterprise.features", 5],
     ["marketing.pricing.answer.facts", 5],

@@ -45,7 +45,7 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
             {fleet.state === "not_configured"
               ? "The admin service is not configured in this environment."
               : fleet.state === "permission_limited"
-                ? "Limited by backend policy for your role."
+                ? "Your role does not include access to integrations."
                 : "The connection data source is unreachable — connection states are unknown right now, not healthy."}
           </p>
           <p className="font-mono text-[11px] text-slate-400">

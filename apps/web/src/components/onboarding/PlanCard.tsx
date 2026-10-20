@@ -21,12 +21,16 @@ export function PlanCard({
   plan,
   selected,
   carried,
+  disabled = false,
+  priceUnavailable = false,
   onSelect,
 }: {
   plan: SignupPlanView;
   selected: boolean;
   /** True when this plan was chosen on /signup — shows the "Chosen at signup" hint. */
   carried: boolean;
+  disabled?: boolean;
+  priceUnavailable?: boolean;
   onSelect: () => void;
 }) {
   const t = useTranslations("onboarding.plan");
@@ -60,10 +64,12 @@ export function PlanCard({
       type="button"
       role="radio"
       aria-checked={selected}
+      disabled={disabled}
       onClick={onSelect}
       className={cn(
         "relative flex w-full flex-col rounded-2xl border-[1.5px] bg-white p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         selected ? "border-primary bg-primary/5 shadow-[0_10px_30px_-12px_rgba(124,58,237,0.35)]" : "border-default hover:border-primary-light",
+        disabled && "cursor-not-allowed opacity-60 hover:border-default",
       )}
     >
       {carried && (
@@ -90,7 +96,7 @@ export function PlanCard({
             <span className="font-heading text-[26px] font-bold leading-none text-ink">$0</span>
             <span className="ml-1.5 text-[12.5px] font-bold text-muted">{t("freeForever")}</span>
           </>
-        ) : (
+        ) : priceUnavailable ? null : (
           <>
             <span className="font-heading text-[26px] font-bold leading-none text-ink">
               {formatMonthlyPrice(plan.amountCents)}

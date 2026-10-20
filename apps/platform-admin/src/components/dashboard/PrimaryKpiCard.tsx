@@ -43,7 +43,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
                 : "This figure could not be read. It is not zero."
             }
           >
-            {kpi.state === "permission_limited" ? "Limited by policy" : "Unavailable"}
+            {kpi.state === "permission_limited" ? "Not included in your role" : "Unavailable"}
           </div>
         ) : (
           <div className="font-heading text-[32px] font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>

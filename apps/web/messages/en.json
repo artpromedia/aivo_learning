@@ -794,6 +794,7 @@
       "title": "Welcome to Aivo Learning",
       "subtitle": "A few details finish your parent or guardian account.",
       "planPreserved": "{plan} plan saved. Checkout comes after your learner's setup — cancel anytime.",
+      "planPreservedFree": "Your Free plan is saved. Next, add your learner.",
       "verified": "Verified: {identifier}",
       "srVerifiedEmail": "Verified email ending in {domain}",
       "phoneOnly": "Your phone number is your only sign-in method. Add an email in Sign-in & security later so you always have a backup.",
@@ -1424,6 +1425,7 @@
       "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
+      "catalogMismatch": "We couldn't confirm current prices, so paid plans are unavailable right now. You can start on Free.",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
@@ -12599,6 +12601,17 @@
         "terms": "Terms",
         "coppa": "COPPA notice",
         "ferpa": "FERPA notice"
+      },
+      "descriptions": {
+        "howItWorks": "From first assessment to daily lessons",
+        "learnerProfile": "How Aivo learns what works for your child",
+        "tutors": "Subject guides that adjust to your learner",
+        "teams": "Share progress with teachers and therapists",
+        "insights": "Progress summaries adults can act on",
+        "iepSupport": "Practice and records aligned to IEP goals",
+        "focus": "Attention and pacing support add-on",
+        "aivoPad": "A learning tablet made for Aivo",
+        "whyAivo": "What makes Aivo different"
       }
     },
     "hero": {
@@ -16155,7 +16168,7 @@
     "cta": {
       "startFree": "Start free",
       "startFreeForMyLearner": "Start free for my learner",
-      "bookDiscoveryCall": "Book a discovery call",
+      "bookDiscoveryCall": "Request a discovery call",
       "explorePartnership": "Explore a partnership",
       "seeFirstJourney": "See the first Aivo learning journey",
       "seeFamilyPricing": "See family pricing",
@@ -16219,7 +16232,7 @@
           "subtitle": "From her Learner Profile · updated after every session",
           "lessonTitle": "Fractions warm-up with Nova",
           "lessonMeta": "15 min · short-session pacing · audio support on",
-          "start": "Start",
+          "start": "Up next",
           "whyLabel": "Why this, why now",
           "why": "Maya mixed up 3/4 and 4/3 on Tuesday. Nova re-teaches with visual fraction bars before new material.",
           "transparency": "Adults see this reasoning too. Nothing is a black box."
@@ -16251,7 +16264,7 @@
           "institution": {
             "title": "Schools & institutions",
             "job": "\"Give a defined learner population daily support, and bring implementation evidence to my board.\"",
-            "cta": "Book a discovery call"
+            "cta": "Request a discovery call"
           },
           "partner": {
             "title": "Providers & strategic partners",
@@ -17388,7 +17401,7 @@
         "hero": {
           "eyebrow": "Family pricing",
           "title": "Start free. Upgrade only when it earns it.",
-          "lede": "Every family starts on the free plan and sees real sessions before any payment conversation. Prices below come from the live plan catalog, never from marketing copy.",
+          "lede": "Every family starts on the free plan and sees real sessions before any payment conversation.",
           "note": "Monthly plans. Cancel anytime."
         },
         "scholarship": {
@@ -17925,7 +17938,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Book a discovery call | Aivo Learning",
+          "title": "Request a discovery call | Aivo Learning",
           "description": "A working session, not a pitch: your learner population, your challenge, your success criteria. Reply within one business day."
         },
         "breadcrumb": "Discovery",
@@ -18008,7 +18021,8 @@
             "title": "Request received",
             "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
             "reference": "Reference {ref}",
-            "another": "Send another request"
+            "another": "Send another request",
+            "nextStep": "Next step: We’ll reply within {days} business days."
           },
           "duplicate": {
             "title": "Already received",
@@ -18049,7 +18063,8 @@
             "email": "Add a valid work email.",
             "organization": "Add your organization.",
             "role": "Choose your organization type.",
-            "message": "This message is too long."
+            "message": "This message is too long.",
+            "summary": "Please correct the following fields:"
           }
         }
       },
@@ -18322,7 +18337,8 @@
             "title": "Request received",
             "body": "Thanks, your request is in our queue and we reply within one business day. This is not a booked meeting yet; we propose times when we reply.",
             "reference": "Reference {ref}",
-            "another": "Send another enquiry"
+            "another": "Send another enquiry",
+            "nextStep": "Next step: We’ll reply within {days} business days."
           },
           "duplicate": {
             "title": "Already received",
@@ -18363,7 +18379,8 @@
             "email": "Add a valid work email.",
             "organization": "Add your organization.",
             "role": "Choose your organization type.",
-            "message": "This message is too long."
+            "message": "This message is too long.",
+            "summary": "Please correct the following fields:"
           }
         }
       },
@@ -18621,15 +18638,12 @@
           "points": [
             "Adaptive sessions with the core subjects",
             "The full Aivo Adaptive Learner Profile",
-            "Plain-language progress summaries",
-            "Your parent account — invite caregivers, teachers and therapists on a paid plan"
+            "Plain-language progress summaries"
           ]
         },
         "pro": {
           "for": "For focused growth",
           "points": [
-            "More weekly instruction time",
-            "Additional subjects of your choice",
             "Goal-aligned IEP practice and documentation",
             "Full reporting with export"
           ]
@@ -18637,9 +18651,6 @@
         "premium": {
           "for": "Everything unlocked",
           "points": [
-            "Aivo's full instruction time allowance",
-            "Every subject and every tutor",
-            "The complete collaboration seat set",
             "Priority support"
           ]
         }
@@ -18650,7 +18661,6 @@
       "noCardRequired": "No card required.",
       "degraded": "Plan details are temporarily unavailable. Nothing is wrong with your account — the catalog could not be read just now, and we would rather show nothing than a wrong number.",
       "degradedCta": "Ask us about plans",
-      "catalogNote": "Prices and trial terms render from plan catalog version {version}. If this page and checkout ever disagree, checkout is correct.",
       "focus": {
         "eyebrow": "Optional add-on",
         "tagline": "Distraction-free AIVO learning",
@@ -18687,6 +18697,8 @@
       "perUnitYear": "/learner/yr",
       "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout is available.",
       "featureRows": {
+        "mobileDetails": "Plan details",
+        "seatsUnspecified": "Not specified by the plan",
         "heading": "What's included",
         "subjectsCore": "{count} core subjects",
         "subjectsPlus": "{count} core subjects + {selectable} more you choose",
@@ -18756,7 +18768,7 @@
       "school": {
         "title": "Are you a school instead?",
         "body": "Pilots, implementation support and success measures are handled through a separate conversation.",
-        "cta": "Book a discovery call"
+        "cta": "Request a discovery call"
       },
       "band": {
         "title": "Start with learning, not a subscription commitment.",
