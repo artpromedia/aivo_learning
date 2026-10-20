@@ -2,8 +2,7 @@ import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as lx from "@mobile/lib/learning-experience/api";
-import type { OfflineManifest, Project } from "@mobile/lib/learning-experience/types";
-import { downloadOfflinePackage, offlinePackageDownloadsAvailable, type OfflinePackageStore } from "@mobile/lib/learning-experience/offlinePackages";
+import type { Project } from "@mobile/lib/learning-experience/types";
 import {
   CoLearningLearnerPanel,
   LearnerDownloads,
@@ -70,6 +69,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   createClassGroup: jest.fn(),
   createClassSession: jest.fn(),
   createCoLearningInvitation: jest.fn(),
+  createOfflineGrant: jest.fn(),
   createLearnerGoal: jest.fn(),
   createProject: jest.fn(),
   deleteClassGroup: jest.fn(),
@@ -86,6 +86,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getLearnerCoLearningStatus: jest.fn(),
   getLearnerGoals: jest.fn(),
   getOfflineCatalog: jest.fn(),
+  getOfflineManifestKeys: jest.fn(),
   getPinnedRevision: jest.fn(),
   previewPortfolioShare: jest.fn(),
   getProject: jest.fn(),
@@ -100,6 +101,11 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   leaveCoLearning: jest.fn(),
   listProjectTemplates: jest.fn(),
   listProjects: jest.fn(),
+  markOfflineGrantReady: jest.fn(),
+  contactOfflineGrant: jest.fn(),
+  reconcileOfflineGrant: jest.fn(),
+  removeOfflineGrant: jest.fn(),
+  completeOfflineSession: jest.fn(),
   recordCoLearningObservation: jest.fn(),
   rotateCoLearningInviteCode: jest.fn(),
   requestCoLearningHelp: jest.fn(),
@@ -515,48 +521,39 @@ describe("mobile learning-experience screens", () => {
   });
 
   it("shows an honest unavailable download state and queued attempts as Waiting to check", async () => {
-    mockStorage.set("lx:operations:learner-1", JSON.stringify([{
-      opId: "operation-1",
-      kind: "attempt",
+  mockStorage.set("lx:operations:learner-1", JSON.stringify([{
+    opId: "operation-1",
+    kind: "completion_ready",
       createdAt: "2026-01-01T00:00:00.000Z",
       payload: { answer: "work remains local" },
       learnerId: "learner-1",
       packageId: "package-1",
       packageVersion: "v1",
-      outcome: "pending_validation",
+      pendingValidation: true,
     }]));
     render(<LearnerDownloads />);
-    expect(await screen.findByText("offline.nativeUnavailable")).toBeTruthy();
+    expect(await screen.findByText("Can't verify downloads on this build yet.")).toBeTruthy();
     expect(await screen.findByText("Waiting to check")).toBeTruthy();
   });
 
-  it("keeps offline downloads unavailable and never transitions a package to Ready", async () => {
-    const manifest = {
+  it("keeps Ready unreachable and the grant route untouched without a verifier", async () => {
+    api.getOfflineCatalog.mockResolvedValue(ok({ packages: [{
       packageId: "package-1",
-      packageVersion: 1,
-      notAfter: new Date(Date.now() + 60_000).toISOString(),
-      serverTime: new Date().toISOString(),
-      policy: { validDays: 14, maxOfflineHours: 72, rollbackToleranceSeconds: 300 },
-    } as unknown as OfflineManifest;
-    const store = {
-      get: jest.fn().mockResolvedValue(null),
-      put: jest.fn().mockResolvedValue(undefined),
-    } as unknown as OfflinePackageStore;
-    const onReady = jest.fn().mockResolvedValue(true);
-    const verifier = { verify: jest.fn().mockResolvedValue(true) };
-    const record = await downloadOfflinePackage(
-      "learner-1",
-      manifest,
-      store,
-      {} as never,
-      async () => "a".repeat(64),
-      Date.now(),
-      { verifier, manifestKeys: [], onReady },
-    );
-    expect(offlinePackageDownloadsAvailable(async () => "a".repeat(64), verifier)).toBe(false);
-    expect(record.status).toEqual({ state: "failed", reason: "integrity" });
-    expect(record.status.state).not.toBe("ready");
-    expect(onReady).not.toHaveBeenCalled();
+      packageKey: "package-1",
+      version: 1,
+      title: "Offline garden",
+      objectives: [],
+      languages: ["en"],
+      accessModes: ["practice"],
+      totalBytes: 8,
+      worksOffline: ["practice"],
+      notAvailableOffline: ["feedback"],
+      localFeedback: "practice_only",
+    }] }));
+    render(<LearnerDownloads />);
+    expect(await screen.findByText("Can't verify downloads on this build yet.")).toBeTruthy();
+    expect(screen.queryByText("offline.availableInApp")).toBeNull();
+    expect(api.createOfflineGrant).not.toHaveBeenCalled();
   });
 
   it("never renders coach cues or goal text in the learner co-learning panel", async () => {

@@ -49,8 +49,16 @@ import {
 import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
 import type {
   ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, ContributionKind, Debrief, LearnerGoal,
-  OfflineManifest, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
+  OfflineManifest, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
 } from "./types";
+import type {
+  OfflineCatalogPackage,
+  OfflineContactResponse,
+  OfflineGrantResponse,
+  OfflineManifestKeySet,
+  OfflineReadyResponse,
+  OfflineReconcileResponse,
+} from "./offlinePackages";
 import { lxCall, type LxResult } from "./transport";
 
 const LEARNING = "/api/bff/learning/api/learning";
@@ -869,37 +877,56 @@ export function approveClassroomNextTeaching(approveVia: ApiClassroomReview["nex
     : Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 400, error: "approval_unavailable", body: null });
 }
 
-export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: NonNullable<OfflineManifest["supports"]> }> }>> {
+export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: OfflineCatalogPackage[] }>> {
   return lxCall(`${LEARNING}/offline/catalog?${q("learnerId", learnerId)}`);
 }
 
 export function createOfflineGrant(input: {
-  learnerId: string; packageId: string; deviceId: string; platform: "ios" | "android" | "web"; freeBytes: number;
+  accountId: string; learnerId: string; packageId: string; deviceId: string; platform: "ios" | "android" | "web"; freeBytes: number;
 }) {
-  const key = `offline-grant:${input.learnerId}:${input.packageId}:${input.deviceId}`;
-  return lxCall<{ grant: any; manifest: OfflineManifest; assetUrls: Array<{ assetId: string; url: string }> }>(
+  const key = `offline-grant:${input.accountId}:${input.learnerId}:${input.packageId}:${input.deviceId}:${input.platform}:${input.freeBytes}`;
+  return lxCall<OfflineGrantResponse>(
     `${LEARNING}/offline/grants`,
     {
       method: "POST", idempotencyKey: intentKey(key),
-      body: { clientRequestId: intentKey(key), ...input },
+      body: {
+        clientRequestId: intentKey(key),
+        learnerId: input.learnerId,
+        packageId: input.packageId,
+        deviceId: input.deviceId,
+        platform: input.platform,
+        freeBytes: input.freeBytes,
+      },
     },
   ).then((result) => { if (result.ok) finishIntent(key); return result; });
 }
 
 export function getOfflineManifestKeys() {
-  return lxCall<{ algorithm: "Ed25519"; signatureFormat: string; canonicalization: string; keys: Array<{ keyId: string; publicKey: string }> }>(`${LEARNING}/offline/manifest-keys`);
+  return lxCall<OfflineManifestKeySet>(`${LEARNING}/offline/manifest-keys`);
 }
 
 export function markOfflineGrantReady(grantId: string, deviceId: string, verified: Array<{ assetId: string; sha256: string; bytes: number }>, freeBytes: number) {
-  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/ready`, { method: "POST", body: { deviceId, verified, freeBytes } });
+  return lxCall<OfflineReadyResponse>(`${LEARNING}/offline/grants/${encode(grantId)}/ready`, { method: "POST", body: { deviceId, verified, freeBytes } });
 }
 
 export function contactOfflineGrant(grantId: string, input: { deviceId: string; deviceNow: string; lastServerTime: string; monotonicElapsedSinceContactMs: number }) {
-  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/contact`, { method: "POST", body: input });
+  return lxCall<OfflineContactResponse>(`${LEARNING}/offline/grants/${encode(grantId)}/contact`, { method: "POST", body: input });
 }
 
-export function reconcileOfflineGrant(grantId: string, input: { deviceId: string; ops: unknown[] }) {
-  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/reconcile`, { method: "POST", body: input });
+export function reconcileOfflineGrant(grantId: string, input: { deviceId: string; ops: Array<{ opId: string; kind: OfflineOp["kind"]; payload: unknown }> }) {
+  return lxCall<OfflineReconcileResponse>(`${LEARNING}/offline/grants/${encode(grantId)}/reconcile`, { method: "POST", body: input });
+}
+
+export function removeOfflineGrant(grantId: string, deviceId: string) {
+  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/remove`, { method: "POST", body: { deviceId } });
+}
+
+export function completeOfflineSession(sessionId: string, observation: unknown, opId: string) {
+  return lxCall(`${LEARNING}/sessions/${encode(sessionId)}/complete`, {
+    method: "POST",
+    idempotencyKey: opId,
+    body: observation,
+  });
 }
 
 export type AnyLxResult = LxResult<unknown>;

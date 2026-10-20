@@ -7,6 +7,7 @@ export interface QueuedOfflineOperation extends OfflineOp {
   packageVersion: string;
   outcome?: OfflineOperationOutcome;
   reason?: string;
+  pendingValidation?: boolean;
 }
 export interface OfflineOperationStore {
   list(accountId: string): Promise<QueuedOfflineOperation[]>;
@@ -17,7 +18,7 @@ export interface ReconcileOfflineOperationsInput {
   packageId: string;
   packageVersion: string;
   deviceId: string;
-  ops: OfflineOp[];
+  ops: Array<Pick<OfflineOp, "opId" | "kind" | "payload">>;
 }
 export type SendOfflineOperations = (
   input: ReconcileOfflineOperationsInput,
@@ -52,9 +53,16 @@ export async function reconcileOfflineOperationQueue(
     operation.packageId === input.packageId &&
     operation.packageVersion === input.packageVersion);
   if (matching.length === 0) return all;
-  const response = await send({ ...input, ops: matching.map(({ opId, kind, createdAt, payload }) => ({ opId, kind, createdAt, payload })) });
-  if (!response.ok) return all;
-  const outcomes = new Map(response.data.results.map((result) => [result.opId, result]));
+  const outcomes = new Map<OfflineOpResult["opId"], OfflineOpResult>();
+  for (let offset = 0; offset < matching.length; offset += 200) {
+    const batch = matching.slice(offset, offset + 200);
+    const response = await send({
+      ...input,
+      ops: batch.map(({ opId, kind, payload }) => ({ opId, kind, payload })),
+    });
+    if (!response.ok) return all;
+    for (const result of response.data.results) outcomes.set(result.opId, result);
+  }
   const retained = all.flatMap((operation) => {
     const result = outcomes.get(operation.opId);
     if (!result) return [operation];
@@ -66,8 +74,8 @@ export async function reconcileOfflineOperationQueue(
 }
 
 export function offlineOperationMessage(operation: QueuedOfflineOperation): "waiting_to_check" | "needs_connection" | null {
-  if (operation.kind === "attempt" && (!operation.outcome || operation.outcome === "pending_validation")) return "waiting_to_check";
-  if (operation.outcome === "rejected_ineligible" || operation.outcome === "conflict") return "needs_connection";
-  if (operation.outcome === "pending_validation") return "waiting_to_check";
+  if (operation.pendingValidation || operation.kind === "completion_ready" && !operation.outcome) return "waiting_to_check";
+  if (operation.outcome === "rejected_ineligible" || operation.outcome === "conflict" || operation.outcome === "rejected_revoked" || operation.outcome === "rejected_recalled") return "needs_connection";
+  if (operation.outcome === "preserved_unscored") return "waiting_to_check";
   return null;
 }

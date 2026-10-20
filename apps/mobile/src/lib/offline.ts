@@ -53,6 +53,10 @@ import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-e
 let durableAccount: string | null = null;
 
 export function setDurableAccount(accountId: string | null): void {
+  const previousAccountId = durableAccount;
+  if (previousAccountId && accountId && previousAccountId !== accountId) {
+    void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
+  }
   durableAccount = accountId;
 }
 

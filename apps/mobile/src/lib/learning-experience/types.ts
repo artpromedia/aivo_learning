@@ -7,7 +7,10 @@ import type {
   LearnerExpression,
   LearnerGoalStatus as ContractLearnerGoalStatus,
   MilestoneStatus as ContractMilestoneStatus,
+  OfflineEvidenceState,
   OfflineManifest as ContractOfflineManifest,
+  OfflineOpDisposition,
+  OfflineOpKind,
   PortfolioShareAudience,
   ProjectResponseMethod,
   ProjectStatus as ContractProjectStatus,
@@ -22,6 +25,7 @@ export type LearnerGoalStatus = ContractLearnerGoalStatus;
 export type ProjectStatus = ContractProjectStatus;
 export type CoLearningAdultRelationship = ContractCoLearningAdultRelationship;
 export type ContributionKind = ContractContributionKind;
+export type { OfflineEvidenceState };
 
 export interface ArtifactRevision {
   revisionId: string;
@@ -138,13 +142,13 @@ export interface OfflineSupport { localPractice: boolean; artifactEditing: boole
 export type OfflineManifest = ContractOfflineManifest & { supports?: OfflineSupport };
 export interface OfflineOp {
   opId: string;
-  kind: "attempt" | "artifact_revision" | "reflection";
+  kind: OfflineOpKind;
   createdAt: string;
   payload: unknown;
 }
 export interface OfflineOpResult {
   opId: string;
-  outcome: "accepted" | "duplicate" | "pending_validation" | "conflict" | "rejected_ineligible";
+  outcome: OfflineOpDisposition;
   reason?: string;
 }
 export type ClassroomLive = ClassroomSession & ClassroomLiveSignals & { seq: number };
