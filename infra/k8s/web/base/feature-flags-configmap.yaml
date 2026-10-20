@@ -162,3 +162,14 @@ data:
   # (unretired) write paths, matching the flag's documented default-OFF
   # semantics (packages/feature-flags/src/enterprise-flags.ts).
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
+  # ── Complete Learning Experience E1–E5 (Oct 2026 master prompt) ──────────
+  # The web server reads these to show the co-learning, projects/portfolio,
+  # classroom live, downloads and learner-voice entry points. Lockstep with
+  # infra/k8s/base/enterprise/feature-flags-configmap.yaml: dark by default,
+  # enabled per pilot cohort once the acceptance matrix
+  # (docs/learning-experience/integration-record.md) is green for that scope.
+  AIVO_FEATURE_CO_LEARNING_COACH: "false"
+  AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO: "false"
+  AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
+  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
+  AIVO_FEATURE_LEARNER_VOICE: "false"
