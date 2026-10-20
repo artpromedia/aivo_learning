@@ -60,6 +60,7 @@ export async function viaService<W, T>(
   path: string,
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
+  options?: { contractErrors?: boolean },
 ): Promise<Result<T>> {
   let res: Response;
   try {
@@ -93,7 +94,7 @@ export async function viaService<W, T>(
       ? earlyBody
       : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
     if (body && typeof body === "object") {
-      const contractError = learningExperienceError(body);
+      const contractError = options?.contractErrors ? learningExperienceError(body) : null;
       if (contractError) return serviceError<T>(svc, res.status, contractError.code, undefined, contractError.details);
     }
     const policy =
@@ -128,6 +129,7 @@ export async function viaServiceWrite<W, T>(
     body?: unknown;
     headers?: Record<string, string>;
     contentType?: string;
+    contractErrors?: boolean;
   },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
@@ -179,7 +181,7 @@ export async function viaServiceWrite<W, T>(
       ? earlyBody
       : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
     if (body && typeof body === "object") {
-      const contractError = learningExperienceError(body);
+      const contractError = init.contractErrors ? learningExperienceError(body) : null;
       if (contractError) return serviceError<T>(svc, res.status, contractError.code, undefined, contractError.details);
       // Preserve structured server codes so callers can branch:
       //   - subscription gate     → SUBSCRIPTION_REQUIRED

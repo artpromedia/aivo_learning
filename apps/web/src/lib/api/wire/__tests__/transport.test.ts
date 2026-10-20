@@ -150,8 +150,8 @@ describe("learning-experience error envelopes", () => {
   });
 
   it.each([
-    ["read", () => viaService("learning", "/api/learning/projects/p", (wire) => wire, async () => { throw new Error("unexpected fallback"); })],
-    ["write", () => viaServiceWrite("learning", "/api/learning/projects/p", { method: "POST", body: {} }, (wire) => wire, async () => { throw new Error("unexpected fallback"); })],
+    ["read", () => viaService("learning", "/api/learning/projects/p", (wire) => wire, async () => { throw new Error("unexpected fallback"); }, { contractErrors: true })],
+    ["write", () => viaServiceWrite("learning", "/api/learning/projects/p", { method: "POST", body: {}, contractErrors: true }, (wire) => wire, async () => { throw new Error("unexpected fallback"); })],
   ])("preserves the nested code and conflict details for a %s", async (_kind, request) => {
     const result = await request();
     expect(result).toMatchObject({
@@ -167,5 +167,30 @@ describe("learning-experience error envelopes", () => {
       },
     });
     expect((result as { error?: { message?: string } }).error?.message).not.toBe("do not render this");
+  });
+});
+
+describe("opt-in contract error parsing", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn().mockResolvedValue({
+      status: 409,
+      ok: false,
+      json: vi.fn().mockResolvedValue({ error: { code: "revision_conflict" } }),
+    } as unknown as Response);
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["read", () => viaService("legacy", "/items/1", (wire) => wire, async () => { throw new Error("unexpected fallback"); })],
+    ["write", () => viaServiceWrite("legacy", "/items/1", { method: "POST", body: {} }, (wire) => wire, async () => { throw new Error("unexpected fallback"); })],
+  ])("keeps SVC_409 for a non-opted-in %s caller", async (_kind, request) => {
+    const result = await request();
+    expect(result).toMatchObject({ status: "error", error: { code: "SVC_409" } });
   });
 });

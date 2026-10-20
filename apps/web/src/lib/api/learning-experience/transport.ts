@@ -34,11 +34,23 @@ function notifyIfDisabled<T>(path: string, result: Result<T>): Result<T> {
 }
 
 export async function learningRead<T>(path: string): Promise<Result<T>> {
-  return notifyIfDisabled(path, await viaService<unknown, T>("learning", path, (wire) => wire as T, () => unavailable("learning")));
+  return notifyIfDisabled(path, await viaService<unknown, T>(
+    "learning",
+    path,
+    (wire) => wire as T,
+    () => unavailable("learning"),
+    { contractErrors: true },
+  ));
 }
 
 export async function familyRead<T>(path: string): Promise<Result<T>> {
-  return notifyIfDisabled(path, await viaService<unknown, T>("family", path, (wire) => wire as T, () => unavailable("family")));
+  return notifyIfDisabled(path, await viaService<unknown, T>(
+    "family",
+    path,
+    (wire) => wire as T,
+    () => unavailable("family"),
+    { contractErrors: true },
+  ));
 }
 
 export async function learningWrite<T>(path: string, method: WriteMethod, body?: unknown): Promise<Result<T>> {
@@ -49,6 +61,7 @@ export async function learningWrite<T>(path: string, method: WriteMethod, body?:
       method,
       ...(body === undefined ? {} : { body }),
       ...(body instanceof Blob ? { contentType: body.type || "application/octet-stream" } : {}),
+      contractErrors: true,
     },
     (wire) => wire as T,
     () => unavailable("learning"),
@@ -59,7 +72,7 @@ export async function familyWrite<T>(path: string, method: WriteMethod, body?: u
   return notifyIfDisabled(path, await viaServiceWrite<unknown, T>(
     "family",
     path,
-    { method, ...(body === undefined ? {} : { body }) },
+    { method, ...(body === undefined ? {} : { body }), contractErrors: true },
     (wire) => wire as T,
     () => unavailable("family"),
   ));
