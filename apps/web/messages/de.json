@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "Kleingruppen-Wiederholung",
+      "catch_up_for_missed_session": "Verpasste Sitzung nachholen",
+      "address_misconception": "Fehlvorstellung klären",
+      "continue_to_next_objective": "Mit dem nächsten Lernziel weitermachen"
+    },
     "shared": {
       "actions": { "tryAgain": "Erneut versuchen", "goBack": "Zurück" },
       "offline": "Du bist offline. Prüfe deine Verbindung und versuche es erneut.",
@@ -28306,6 +28312,10 @@
       "answersWithheld": "Die Antworten bleiben verborgen, während dein Kind selbstständig arbeitet.",
       "observationNotValidated": "Deine Notizen werden als Beobachtungen eines Erwachsenen gespeichert, nicht als bestätigte Lernnachweise.",
       "confirmDescription": "Bestätige, dass du {learnerName} helfen möchtest, bevor du die Anleitung siehst.",
+      "lessonTitleLabel": "Lektion",
+      "lessonSubjectLabel": "Fach",
+      "lessonObjectiveLabel": "Lernziel",
+      "lessonWhyItMattersLabel": "Warum das wichtig ist",
       "learnerOffer": "Ein Erwachsener möchte bei dieser Lektion helfen.",
       "learnerAccept": "Annehmen",
       "learnerDecline": "Jetzt nicht",

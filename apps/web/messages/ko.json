@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "소그룹으로 다시 배우기",
+      "catch_up_for_missed_session": "놓친 수업 보충하기",
+      "address_misconception": "오개념 바로잡기",
+      "continue_to_next_objective": "다음 목표로 이어가기"
+    },
     "shared": {
       "actions": { "tryAgain": "다시 시도", "goBack": "돌아가기" },
       "offline": "오프라인 상태입니다. 연결을 확인한 후 다시 시도하세요.",
@@ -28306,6 +28312,10 @@
       "answersWithheld": "자녀가 스스로 학습하는 동안 답은 숨겨집니다.",
       "observationNotValidated": "메모는 성인의 관찰로 저장되며 검증된 학습 증거로 처리되지 않습니다.",
       "confirmDescription": "안내를 보기 전에 {learnerName} 학습자를 돕기 위해 왔는지 확인하세요.",
+      "lessonTitleLabel": "수업",
+      "lessonSubjectLabel": "과목",
+      "lessonObjectiveLabel": "목표",
+      "lessonWhyItMattersLabel": "중요한 이유",
       "learnerOffer": "성인이 이 수업을 돕겠다고 제안했습니다.",
       "learnerAccept": "수락",
       "learnerDecline": "지금은 아니요",

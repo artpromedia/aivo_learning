@@ -411,6 +411,7 @@ function TeacherSignalCard({
 
 export function TeacherTeachReview({ sessionId, enabled = true }: { sessionId: string; enabled?: boolean }) {
   const t = useTranslations("learningExperience.classroom");
+  const tRecommendation = useTranslations("learningExperience.recommendationKinds");
   const [review, setReview] = React.useState<ClassroomReview | null>(null);
   const [error, setError] = React.useState("");
   const [approved, setApproved] = React.useState<string[]>([]);
@@ -435,10 +436,17 @@ export function TeacherTeachReview({ sessionId, enabled = true }: { sessionId: s
 
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/teacher" />;
   if (!review) return <main className="p-5"><p role="status">{error || t("loading")}</p></main>;
+  const localizedRecommendationKinds = new Set([
+    "small_group_reteach",
+    "catch_up_for_missed_session",
+    "address_misconception",
+    "continue_to_next_objective",
+  ]);
   return <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
     <h1 className="text-2xl font-black">{t("reviewTitle")}</h1>
     <p>{review.assignment.title} · {t("attendance")}: {Object.entries(review.attendance).map(([status, count]) => `${t(`attendanceValues.${status}`)} ${count}`).join(" · ")}</p>
     <section><h2 className="font-bold">{t("nextTeaching")}</h2><ul className="space-y-3">{review.nextTeaching.map((item, index) => <li key={`${item.kind}:${index}`} className="rounded-xl border border-default p-3">
+      <h3 className="font-semibold">{localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}</h3>
       <p>{item.reason}</p>
       {item.approveVia && <button type="button" disabled={approved.includes(`${item.kind}:${index}`)} onClick={() => void approve(index)} className="mt-2 min-h-11 rounded-xl border px-3 font-bold">{approved.includes(`${item.kind}:${index}`) ? t("applied", { count: 1 }) : t("approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind })}</button>}
     </li>)}</ul></section>

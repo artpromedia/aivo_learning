@@ -378,6 +378,10 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
           : learnerIsNotLinked
             ? <p role="alert">{t("errors.notLinked")}</p>
             : <p role="status">{t(learnersStatus === "error" ? "sessionUnavailable" : "loading")}</p>}
+        {linkedLearner && session.lesson?.title ? <p><strong>{t("lessonTitleLabel")}</strong> {session.lesson.title}</p> : null}
+        {linkedLearner && session.lesson?.subject ? <p><strong>{t("lessonSubjectLabel")}</strong> {session.lesson.subject}</p> : null}
+        {linkedLearner && session.lesson?.goal.objective ? <p><strong>{t("lessonObjectiveLabel")}</strong> {session.lesson.goal.objective}</p> : null}
+        {linkedLearner && session.lesson?.goal.whyItMatters ? <p><strong>{t("lessonWhyItMattersLabel")}</strong> {session.lesson.goal.whyItMatters}</p> : null}
         {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
         <div className="flex flex-wrap gap-3">
           {linkedLearner ? <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button> : null}

@@ -28206,6 +28206,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "Small-group reteach",
+      "catch_up_for_missed_session": "Catch up after a missed session",
+      "address_misconception": "Address a misconception",
+      "continue_to_next_objective": "Continue to the next objective"
+    },
       "shared": {
         "actions": {
           "tryAgain": "Try again",
@@ -28482,6 +28488,10 @@
         "answersWithheld": "Answers are hidden while your child works on their own.",
         "observationNotValidated": "Your notes are saved as adult observations, not verified learning evidence.",
         "confirmDescription": "Confirm you’re here to help {learnerName} before you see the coaching guidance.",
+        "lessonTitleLabel": "Lesson",
+        "lessonSubjectLabel": "Subject",
+        "lessonObjectiveLabel": "Goal",
+        "lessonWhyItMattersLabel": "Why it matters",
         "learnerOffer": "A grown-up has offered to help with this lesson.",
         "learnerAccept": "Accept",
         "learnerDecline": "Not now",

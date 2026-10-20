@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "إعادة الشرح لمجموعة صغيرة",
+      "catch_up_for_missed_session": "تعويض الجلسة الفائتة",
+      "address_misconception": "معالجة مفهوم خاطئ",
+      "continue_to_next_objective": "المتابعة إلى الهدف التالي"
+    },
     "shared": {
       "actions": { "tryAgain": "حاول مرة أخرى", "goBack": "رجوع" },
       "offline": "أنت غير متصل بالإنترنت. تحقق من اتصالك ثم حاول مرة أخرى.",
@@ -28307,6 +28313,10 @@
       "answersWithheld": "الإجابات مخفية بينما يعمل طفلك بمفرده.",
       "observationNotValidated": "حُفظت ملاحظاتك كملاحظات من شخص بالغ، وليست أدلة تعلم تم التحقق منها.",
       "confirmDescription": "أكّد أنك هنا لمساعدة {learnerName} قبل عرض إرشادات المساعدة.",
+      "lessonTitleLabel": "الدرس",
+      "lessonSubjectLabel": "المادة",
+      "lessonObjectiveLabel": "الهدف",
+      "lessonWhyItMattersLabel": "أهمية ذلك",
       "learnerOffer": "يرغب شخص بالغ في المساعدة في هذا الدرس.",
       "learnerAccept": "قبول",
       "learnerDecline": "ليس الآن",

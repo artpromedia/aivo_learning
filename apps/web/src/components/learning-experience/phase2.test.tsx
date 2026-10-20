@@ -133,7 +133,9 @@ const session = (overrides: Record<string, unknown> = {}) => ({
   contract: "co-learning/v1" as const, sessionId: "co-1", learnerId: "kid-1", lessonSessionId: "lesson-1",
   status: "active" as const, version: 4, mode: "paired_device" as const, initiatedBy: "learner" as const,
   joinedByMe: true, joinedAt: null, handedBackAt: null, inviteExpiresAt: null, endedAt: null,
-  debriefAvailable: false, ...overrides,
+  debriefAvailable: false,
+  lesson: { title: "Fractions warm-up", subject: "math", goal: { objective: "Review fractions", whyItMatters: "Build fluency" } },
+  ...overrides,
 });
 const learnerView = (overrides: Record<string, unknown> = {}) => ({
   contract: "co-learning/v1" as const, sessionId: "co-1", lessonSessionId: "lesson-1",
@@ -324,6 +326,8 @@ describe("E1 co-learning contract flows", () => {
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
     expect(host.textContent).toContain("Confirm you’re here to help Ari Rivera");
+    expect(host.textContent).toContain("Fractions warm-up");
+    expect(host.textContent).toContain("Review fractions");
     expect(mocks.getCoach).not.toHaveBeenCalled();
     click("Yes, help this learner");
     await flush();
@@ -421,12 +425,13 @@ describe("E3 classroom contract flows", () => {
       attendance: { joined: 1 }, understanding: [], misconceptions: [], misconceptionsReason: null, needsCheckIn: [],
       workToReview: [],
       nextTeaching: [{
-        kind: "small_group_reteach", reason: "consecutive_incorrect_checks", learnerIds: ["kid-1"],
+        kind: "small_group_reteach", title: "Small-group reteach: Fractions", reason: "consecutive_incorrect_checks", learnerIds: ["kid-1"],
         approveVia: { method: "POST", path: "/approve", body: { title: "Fractions follow-up" } },
       }],
     }));
     render(<TeacherTeachReview sessionId="teach-1" enabled />);
     await flush();
+    expect(host.textContent).toContain("Small-group reteach");
     expect(host.textContent).toContain("consecutive_incorrect_checks");
     expect(host.textContent).toContain("Create assignment: Fractions follow-up");
   });
