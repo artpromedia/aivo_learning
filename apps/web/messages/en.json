@@ -28590,6 +28590,7 @@
         "title": "Downloadable lessons",
         "loading": "Checking lesson availability…",
         "appOnly": "Downloadable lessons work in the AIVO app on phones and tablets.", "nativeUnavailable": "Downloads aren't available on this version of the app.",
+        "waitingToCheck": "Waiting to check", "needsConnection": "Reconnect to review this work. Your work is still here.",
         "size": "Size",
         "bytes": "bytes",
         "languages": "Languages",

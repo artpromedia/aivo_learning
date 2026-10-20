@@ -1,0 +1,450 @@
+import React from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import * as lx from "@mobile/lib/learning-experience/api";
+import type { Project } from "@mobile/lib/learning-experience/types";
+import {
+  CoLearningLearnerPanel,
+  LearnerDownloads,
+  LearnerPortfolio,
+  LearnerProjectWorkspace,
+  LearnerProjects,
+  LearnerVoice,
+  ParentCoLearningJoin,
+  ParentCoLearningSession,
+  ParentPortfolio,
+  TeacherTeach,
+  TeacherTeachLive,
+} from "@mobile/screens/LearningExperience";
+
+let mockUserId = "learner-1";
+let mockIntent: { params: Record<string, string>; query: Record<string, string> } = {
+  params: { projectId: "project-1", coLearningId: "co-learning-1", sessionId: "session-1" },
+  query: { workKind: "project", workId: "project-1" },
+};
+const mockNavigate = jest.fn();
+const mockLogout = jest.fn();
+const mockStrings: Record<string, string> = {
+  "offline.waitingToCheck": "Waiting to check",
+  "offline.needsConnection": "Reconnect to review this work. Your work is still here.",
+};
+const mockStorage = new Map<string, string>();
+
+jest.mock("@mobile/AppContext", () => ({
+  LEARNING_EXPERIENCE_HANDOFF_KEY: "learning-experience-handoff",
+  useApp: () => ({
+    currentUser: { userId: mockUserId },
+    intent: mockIntent,
+    navigate: mockNavigate,
+    logout: mockLogout,
+  }),
+}));
+
+jest.mock("@mobile/i18n", () => ({
+  useTranslations: () => {
+    const translate = ((mockKey: string) => mockStrings[mockKey] ?? mockKey) as ((mockKey: string) => string) & { raw: (mockKey: string) => unknown };
+    translate.raw = (_mockKey: string) => ({ start: "Start with a small step" });
+    return translate;
+  },
+}));
+
+jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
+  useLxCapabilities: () => ({
+    status: "ready",
+    caps: { offlinePackages: { platforms: ["ios", "android"] } },
+  }),
+  isLxEnabled: () => true,
+}));
+
+jest.mock("@mobile/lib/learning-experience/api", () => ({
+  addPortfolioEntry: jest.fn(),
+  acceptTutorSuggestion: jest.fn(),
+  completeMilestone: jest.fn(),
+  completeProject: jest.fn(),
+  createClassGroup: jest.fn(),
+  createClassSession: jest.fn(),
+  createCoLearningInvitation: jest.fn(),
+  createLearnerGoal: jest.fn(),
+  createProject: jest.fn(),
+  deleteClassGroup: jest.fn(),
+  endCoLearning: jest.fn(),
+  getClassObjectives: jest.fn(),
+  getClassPrepare: jest.fn(),
+  getClassroomLive: jest.fn(),
+  getCoLearningCoach: jest.fn(),
+  getCoLearningSession: jest.fn(),
+  getLearnerClassroomSession: jest.fn(),
+  getLearnerCoLearningStatus: jest.fn(),
+  getLearnerGoals: jest.fn(),
+  getOfflineCatalog: jest.fn(),
+  getPinnedRevision: jest.fn(),
+  getProject: jest.fn(),
+  getSharedPortfolio: jest.fn(),
+  getSupportAudiences: jest.fn(),
+  getSupportCard: jest.fn(),
+  getTeacherClasses: jest.fn(),
+  getPortfolio: jest.fn(),
+  handBackCoLearning: jest.fn(),
+  joinCoLearning: jest.fn(),
+  leaveCoLearning: jest.fn(),
+  listProjectTemplates: jest.fn(),
+  listProjects: jest.fn(),
+  recordCoLearningObservation: jest.fn(),
+  requestCoLearningHelp: jest.fn(),
+  requestTutorFeedback: jest.fn(),
+  resolveArtifactConflict: jest.fn(),
+  revokePortfolioShare: jest.fn(),
+  revokeSupportShare: jest.fn(),
+  saveArtifactRevision: jest.fn(),
+  saveReflection: jest.fn(),
+  saveSupportCard: jest.fn(),
+  sendClassroomCommand: jest.fn(),
+  sharePortfolioEntry: jest.fn(),
+  shareSupportCard: jest.fn(),
+  updateClassGroup: jest.fn(),
+  updateLearnerGoal: jest.fn(),
+  uploadProjectPhoto: jest.fn(),
+}));
+
+const api = lx as unknown as Record<string, jest.Mock>;
+const ok = <T,>(data: T) => ({ ok: true as const, data });
+const failed = (kind: string, error = "unavailable", body?: unknown) => ({
+  ok: false as const,
+  kind,
+  error,
+  body,
+});
+
+const projectFixture = {
+  projectId: "project-1",
+  learnerId: "learner-1",
+  title: "A tiny garden",
+  question: "What can we grow?",
+  objectiveId: "objective-1",
+  version: 7,
+  state: "active",
+  artifacts: [{
+    artifactId: "artifact-1",
+    title: "Garden plan",
+    currentRevisionId: "base-revision",
+    revisions: [{
+      revisionId: "base-revision",
+      parentRevisionId: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      content: { kind: "text" as const, text: "Starting plan" },
+      contributions: [{ by: "learner" as const, actorLabel: "Me" }],
+    }],
+  }],
+  milestones: [],
+  feedback: [{ feedbackId: "feedback-1", revisionId: "earlier-revision", text: "An earlier note" }],
+  suggestions: [],
+} as Project;
+
+const portfolioEntry = {
+  entryId: "entry-1",
+  projectId: "project-1",
+  revisionId: "pinned-revision",
+  title: "Garden plan",
+  visibility: "private" as const,
+  shares: [{
+    shareId: "share-1",
+    revisionId: "pinned-revision",
+    audience: [{ kind: "guardian", label: "Caregiver" }],
+    state: "active" as const,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    downloadedCopies: 2,
+  }],
+};
+
+const liveFixture = {
+  contractVersion: "lx.v1" as const,
+  sessionId: "session-1",
+  classId: "class-1",
+  seq: 3,
+  state: "active" as const,
+  asOf: "2026-01-01T00:00:00.000Z",
+  learners: [{
+    learnerId: "learner-1",
+    displayName: "Ari",
+    attendance: "joined" as const,
+    connection: "online" as const,
+    personalBreak: false,
+    accessIssue: false,
+    helpRequest: null,
+    evidenceSignal: { kind: "progressing" as const, observedAt: new Date(Date.now() - 180_000).toISOString() },
+    groupId: "group-1",
+  }],
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.useRealTimers();
+  mockUserId = "learner-1";
+  mockIntent = {
+    params: { projectId: "project-1", coLearningId: "co-learning-1", sessionId: "session-1" },
+    query: { workKind: "project", workId: "project-1" },
+  };
+  mockStorage.clear();
+  (AsyncStorage.getItem as jest.Mock).mockImplementation(async (key: string) => mockStorage.get(key) ?? null);
+  (AsyncStorage.setItem as jest.Mock).mockImplementation(async (key: string, value: string) => { mockStorage.set(key, value); });
+  (AsyncStorage.removeItem as jest.Mock).mockImplementation(async (key: string) => { mockStorage.delete(key); });
+  (AsyncStorage.getAllKeys as jest.Mock).mockImplementation(async () => [...mockStorage.keys()]);
+  (AsyncStorage.multiGet as jest.Mock).mockImplementation(async (keys: string[]) => keys.map((key) => [key, mockStorage.get(key) ?? null]));
+  (AsyncStorage.multiRemove as jest.Mock).mockImplementation(async (keys: string[]) => { keys.forEach((key) => mockStorage.delete(key)); });
+
+  api.getProject.mockResolvedValue(ok(projectFixture));
+  api.saveArtifactRevision.mockResolvedValue(ok({ revisionId: "new-revision" }));
+  api.resolveArtifactConflict.mockResolvedValue(ok({}));
+  api.completeProject.mockResolvedValue(ok({}));
+  api.saveReflection.mockResolvedValue(ok({}));
+  api.addPortfolioEntry.mockResolvedValue(ok(portfolioEntry));
+  api.getPortfolio.mockResolvedValue(ok({ entries: [] }));
+  api.getSharedPortfolio.mockResolvedValue(ok({ entries: [] }));
+  api.getSupportAudiences.mockResolvedValue(ok({ audiences: [] }));
+  api.getPinnedRevision.mockResolvedValue(ok({ revisionId: "pinned-revision", content: { kind: "text", text: "Pinned garden plan" } }));
+  api.revokePortfolioShare.mockResolvedValue(ok({}));
+  api.getLearnerGoals.mockResolvedValue(ok({ goals: [] }));
+  api.getSupportCard.mockResolvedValue(failed("not_found"));
+  api.getTeacherClasses.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Room 1" }] }));
+  api.getClassObjectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "objective-1", label: "Plants", subject: "science" }] }));
+  api.getClassPrepare.mockResolvedValue(ok({ objective: { objectiveId: "objective-1", label: "Plants", subject: "science" }, learners: [{ learnerId: "learner-1", displayName: "Ari", accessNeeds: [], evidence: "emerging", prerequisiteGap: false }], previews: [], assignments: [] }));
+  api.createClassGroup.mockResolvedValue(ok({ groupId: "group-1", version: 4 }));
+  api.updateClassGroup.mockResolvedValue(ok({ version: 5 }));
+  api.deleteClassGroup.mockResolvedValue(ok({}));
+  api.createClassSession.mockResolvedValue(ok({ sessionId: "session-1", classId: "class-1", objectiveId: "objective-1", state: "active", seq: 1 }));
+  api.getClassroomLive.mockResolvedValue(ok(liveFixture));
+  api.sendClassroomCommand.mockResolvedValue(ok({ commandId: "command-1", seq: 4, expiresAt: "", applied: ["learner-1"], skipped: [{ learnerId: "learner-2", reason: "personal_break" }] }));
+  api.getOfflineCatalog.mockResolvedValue(ok({ packages: [] }));
+  api.getLearnerCoLearningStatus.mockResolvedValue(ok({ active: false }));
+  api.createCoLearningInvitation.mockResolvedValue(ok({ invitationId: "inv-1", code: "ABC123", expiresAt: new Date(Date.now() + 60_000).toISOString() }));
+  api.joinCoLearning.mockResolvedValue(failed("forbidden", "not_linked", { error: "not_linked" }));
+  api.getCoLearningSession.mockResolvedValue(ok({ coLearningId: "co-learning-1", learner: { learnerId: "learner-1", displayName: "Ari" }, objective: { label: "Plants" }, state: "active", version: 2 }));
+  api.getCoLearningCoach.mockResolvedValue(ok({ version: 1, asOf: new Date().toISOString(), goalExplanation: "Learn about plants", currentStep: { label: "Look closely" }, lessonState: "independent_check", cue: { text: "SECRET COACH CUE", answerBearing: true }, listenFor: [], options: [] }));
+  api.leaveCoLearning.mockResolvedValue(ok({}));
+});
+
+describe("mobile learning-experience screens", () => {
+  it("sends each conflict resolution with the two distinct revision IDs", async () => {
+    api.saveArtifactRevision.mockResolvedValue(failed("conflict", "revision_conflict", {
+      theirs: { revisionId: "theirs-revision", content: { kind: "text", text: "THEIRS TEXT" } },
+      yours: { revisionId: "mine-revision" },
+    }));
+    render(<LearnerProjectWorkspace />);
+    const editor = await screen.findByLabelText("projects.artifactTextLabel");
+
+    const choices = [
+      {
+        label: "projects.keepMine",
+        body: { keepRevisionId: "mine-revision", discardRevisionId: "theirs-revision" },
+      },
+      {
+        label: "projects.keepOther",
+        body: { keepRevisionId: "theirs-revision", discardRevisionId: "mine-revision" },
+      },
+      {
+        label: "projects.putBothTogether",
+        body: { keepRevisionId: "theirs-revision", mergedContent: { kind: "text", text: "THEIRS TEXT\n\nMINE TEXT" } },
+      },
+    ];
+
+    for (const [index, choice] of choices.entries()) {
+      fireEvent.changeText(editor, "MINE TEXT");
+      fireEvent.press(screen.getByLabelText("projects.saveVersion"));
+      await waitFor(() => expect(screen.getByLabelText("projects.keepMine")).toBeTruthy());
+      fireEvent.press(screen.getByLabelText(choice.label));
+      await waitFor(() => expect(api.resolveArtifactConflict).toHaveBeenCalledTimes(index + 1));
+      expect(api.resolveArtifactConflict.mock.calls[index][2]).toEqual(choice.body);
+    }
+  });
+
+  it("keeps project drafts across remounts but never shows another account's draft", async () => {
+    const first = render(<LearnerProjectWorkspace />);
+    const editor = await screen.findByLabelText("projects.artifactTextLabel");
+    fireEvent.changeText(editor, "Saved only for this account");
+    await waitFor(() => expect(mockStorage.get("lx:draft:learner-1:project-1:artifact-1")).toBe("Saved only for this account"));
+    first.unmount();
+
+    const sameAccount = render(<LearnerProjectWorkspace />);
+    const restored = await screen.findByLabelText("projects.artifactTextLabel");
+    await waitFor(() => expect(restored.props.value).toBe("Saved only for this account"));
+    sameAccount.unmount();
+
+    mockUserId = "learner-2";
+    render(<LearnerProjectWorkspace />);
+    const isolated = await screen.findByLabelText("projects.artifactTextLabel");
+    await waitFor(() => expect(isolated.props.value).not.toBe("Saved only for this account"));
+  });
+
+  it("completes a project using its baseVersion after reflection is skipped", async () => {
+    render(<LearnerProjectWorkspace />);
+    expect(await screen.findByText("projects.contributions.me")).toBeTruthy();
+    expect(screen.getByText(/projects\.earlierVersion/)).toBeTruthy();
+    fireEvent.press(screen.getByLabelText("projects.addToPortfolio"));
+    await waitFor(() => expect(api.addPortfolioEntry).toHaveBeenCalledWith({ projectId: "project-1", revisionId: "base-revision" }));
+    fireEvent.press(await screen.findByLabelText("reflection.skip"));
+    await waitFor(() => expect(api.completeProject).toHaveBeenCalledWith("project-1", 7));
+    expect(api.saveReflection).not.toHaveBeenCalled();
+  });
+
+  it("does not render project list items when project data is unavailable", async () => {
+    api.listProjects.mockResolvedValue(failed("unavailable"));
+    api.listProjectTemplates.mockResolvedValue(failed("unavailable"));
+    render(<LearnerProjects />);
+    await screen.findByText("projects.noTemplates");
+    expect(screen.queryByText("A tiny garden")).toBeNull();
+  });
+
+  it("previews the pinned portfolio revision before sharing and preserves revoke/download notes", async () => {
+    api.getPortfolio.mockResolvedValue(ok({ entries: [portfolioEntry] }));
+    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" }] }));
+    api.sharePortfolioEntry.mockResolvedValue(ok({ shareId: "share-2", revisionId: "pinned-revision", audience: [{ kind: "guardian", label: "Caregiver" }], state: "active", createdAt: "2026-01-02T00:00:00.000Z", downloadedCopies: 0 }));
+    render(<LearnerPortfolio />);
+    fireEvent.press(await screen.findByLabelText("portfolio.previewAsAudience"));
+    await screen.findByText("Pinned garden plan");
+    expect(screen.getByText("portfolio.privateByDefault")).toBeTruthy();
+    expect(screen.getByText("portfolio.downloadedCopies")).toBeTruthy();
+    expect(screen.getByText("portfolio.downloadedCopiesNotice")).toBeTruthy();
+
+    fireEvent.press(await screen.findByLabelText("Caregiver"));
+    fireEvent.press(screen.getByLabelText("portfolio.shareThisVersion"));
+    await waitFor(() => expect(api.sharePortfolioEntry).toHaveBeenCalledWith("entry-1", {
+      audience: [{ kind: "guardian", relationshipId: "guardian-1" }],
+      revisionId: "pinned-revision",
+    }));
+    fireEvent.press(screen.getAllByLabelText("portfolio.revoke")[0]);
+    await waitFor(() => expect(api.revokePortfolioShare).toHaveBeenCalledWith("share-1"));
+  });
+
+  it("labels a forbidden pinned revision as unshared", async () => {
+    api.getSharedPortfolio.mockResolvedValue(ok({ entries: [{ ...portfolioEntry, visibility: "shared" }] }));
+    api.getPinnedRevision.mockResolvedValue(failed("forbidden", "forbidden"));
+    const { getByText } = render(<ParentPortfolio />);
+    expect(await screen.findByText("portfolio.thisWasUnshared")).toBeTruthy();
+    expect(getByText("portfolio.pinnedVersion")).toBeTruthy();
+  });
+
+  it("posts reflection Skip with skipped true", async () => {
+    mockIntent.query = { workKind: "project", workId: "project-1" };
+    render(<LearnerVoice />);
+    fireEvent.press(await screen.findByLabelText("reflection.skip"));
+    await waitFor(() => expect(api.saveReflection).toHaveBeenCalledWith(expect.objectContaining({
+      learnerId: "learner-1",
+      workRef: { kind: "project", id: "project-1" },
+      skipped: true,
+    })));
+  });
+
+  it("requires support-card preview before sharing and retains fields after policy_conflict", async () => {
+    api.getSupportCard.mockResolvedValue(ok({
+      learnerId: "learner-1",
+      version: 3,
+      strengths: ["Curious"],
+      preferences: ["Pictures"],
+      helpfulSupport: ["Time"],
+      requests: [],
+      shares: [],
+    }));
+    api.getSupportAudiences.mockResolvedValue(ok({ audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" }] }));
+    api.shareSupportCard.mockResolvedValue(failed("conflict", "policy_conflict", { error: "policy_conflict" }));
+    render(<LearnerVoice />);
+    await screen.findByLabelText("voice.cardFields.strengths");
+    expect(screen.queryByLabelText("voice.shareCard")).toBeNull();
+    const strengths = screen.getByLabelText("voice.cardFields.strengths");
+    fireEvent.changeText(strengths, "Pictures and drawing");
+    fireEvent.press(screen.getByLabelText("Caregiver"));
+    fireEvent.press(screen.getByLabelText("voice.previewBeforeSharing"));
+    fireEvent.press(screen.getByLabelText("voice.shareCard"));
+    await waitFor(() => expect(api.shareSupportCard).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByLabelText("voice.cardFields.strengths").props.value).toBe("Pictures and drawing"));
+  });
+
+  it("maps parent join errors and confirms before showing the coach, hiding an independent-check cue", async () => {
+    render(<ParentCoLearningJoin />);
+    fireEvent.changeText(screen.getByLabelText("coLearning.codeLabel"), "ABC123");
+    fireEvent.press(screen.getByLabelText("coLearning.join"));
+    expect(await screen.findByText("coLearning.errors.not_linked")).toBeTruthy();
+
+    mockIntent.query = {};
+    const sessionView = render(<ParentCoLearningSession />);
+    await screen.findByLabelText("coLearning.confirm");
+    expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
+    fireEvent.press(screen.getByLabelText("coLearning.confirm"));
+    expect(await screen.findByText("coLearning.independentCheck")).toBeTruthy();
+    expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
+    sessionView.unmount();
+  });
+
+  it("leaves a co-learning session when the adult says this is not their child", async () => {
+    render(<ParentCoLearningSession />);
+    fireEvent.press(await screen.findByLabelText("coLearning.notMyChild"));
+    await waitFor(() => expect(api.leaveCoLearning).toHaveBeenCalledWith("co-learning-1", "wrong_learner"));
+    expect(mockNavigate).toHaveBeenCalledWith("parent-co-learning");
+  });
+
+  it("keeps the live board on the current session and sequence, labels stale evidence, and summarizes command skips", async () => {
+    jest.useFakeTimers();
+    let poll = 0;
+    api.getClassroomLive.mockImplementation(async () => {
+      poll += 1;
+      if (poll === 1) return ok(liveFixture);
+      if (poll === 2) return ok({ ...liveFixture, sessionId: "other-session", seq: 9, learners: [{ ...liveFixture.learners[0], displayName: "Wrong session" }] });
+      return ok({ ...liveFixture, seq: 2, learners: [{ ...liveFixture.learners[0], displayName: "Stale sequence" }] });
+    });
+    render(<TeacherTeachLive />);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.getByText("Ari")).toBeTruthy();
+    expect(screen.getByText("classroom.evidenceStale")).toBeTruthy();
+    await act(async () => { jest.advanceTimersByTime(5000); await Promise.resolve(); await Promise.resolve(); });
+    await act(async () => { jest.advanceTimersByTime(5000); await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.queryByText("Wrong session")).toBeNull();
+    expect(screen.queryByText("Stale sequence")).toBeNull();
+    jest.useRealTimers();
+
+    fireEvent.press(screen.getByLabelText("classroom.pauseAll"));
+    await waitFor(() => expect(api.sendClassroomCommand).toHaveBeenCalledWith("session-1", { type: "pause_all", expectedSeq: 3 }));
+    expect(screen.getByText(/classroom\.applied.*classroom\.skipped.*classroom\.skippedBreak/)).toBeTruthy();
+    fireEvent.press(screen.getByLabelText("classroom.startGroup"));
+    await waitFor(() => expect(api.sendClassroomCommand).toHaveBeenLastCalledWith("session-1", { type: "start_group", targets: { groupId: "group-1" }, expectedSeq: 3 }));
+    api.sendClassroomCommand.mockResolvedValue(failed("conflict", "stale_command", { error: "stale_command" }));
+    fireEvent.press(screen.getByLabelText("classroom.resumeAll"));
+    await waitFor(() => expect(screen.getByText("classroom.staleCommand")).toBeTruthy());
+  });
+
+  it("supports group rename and delete using the version returned at creation", async () => {
+    render(<TeacherTeach />);
+    fireEvent.press(await screen.findByLabelText("Room 1"));
+    fireEvent.press(await screen.findByLabelText("Plants"));
+    fireEvent.press(await screen.findByLabelText("Ari"));
+    fireEvent.changeText(screen.getByLabelText("classroom.groupName"), "Garden team");
+    fireEvent.press(screen.getByLabelText("classroom.createGroup"));
+    await waitFor(() => expect(api.createClassGroup).toHaveBeenCalledWith("class-1", { objectiveId: "objective-1", name: "Garden team", learnerIds: ["learner-1"] }));
+    fireEvent.press(screen.getByLabelText("classroom.renameGroup"));
+    await waitFor(() => expect(api.updateClassGroup).toHaveBeenCalledWith("class-1", "group-1", { name: "Garden team", learnerIds: ["learner-1"], baseVersion: 4 }));
+    fireEvent.press(screen.getByLabelText("classroom.deleteGroup"));
+    await waitFor(() => expect(api.deleteClassGroup).toHaveBeenCalledWith("class-1", "group-1"));
+  });
+
+  it("shows an honest unavailable download state and queued attempts as Waiting to check", async () => {
+    mockStorage.set("lx:operations:learner-1", JSON.stringify([{
+      opId: "operation-1",
+      kind: "attempt",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      payload: { answer: "work remains local" },
+      learnerId: "learner-1",
+      packageId: "package-1",
+      packageVersion: "v1",
+      outcome: "pending_validation",
+    }]));
+    render(<LearnerDownloads />);
+    expect(await screen.findByText("offline.nativeUnavailable")).toBeTruthy();
+    expect(await screen.findByText("Waiting to check")).toBeTruthy();
+  });
+
+  it("never renders coach cues or goal text in the learner co-learning panel", async () => {
+    const panel = render(<CoLearningLearnerPanel sessionId="session-1" />);
+    await act(async () => { await Promise.resolve(); });
+    const rendered = JSON.stringify(panel.toJSON());
+    expect(rendered).not.toContain("SECRET COACH CUE");
+    expect(rendered).not.toContain("Learn about plants");
+  });
+});

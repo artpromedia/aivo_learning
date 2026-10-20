@@ -32,3 +32,15 @@ closed (unavailable state, no fixtures) until then.
 
 Every new route is capability-gated by `GET …/experience-capabilities` and registered in
 `apps/mobile/src/routeParity.ts`.
+
+## Frontend status (this branch)
+
+| Experience | Web | Native | State |
+|---|---|---|---|
+| E1 co-learning | learner panel in lesson shell, parent join/confirm/coach/observe/debrief/leave | same + TutorStage panel | implemented, not integrated |
+| E2 projects/portfolio | list, workspace (drafts, conflicts, history, suggestions, feedback, upload, finish), portfolio share/revoke, adult shared view | same; photo capture shows unsupported when no picker | implemented, not integrated |
+| E3 teach | class/objective, prepare, groups, live board, commands, review; learner banner | same | implemented, not integrated |
+| E4 offline | honest web state | package store/state machine, validity, purge on sign-out, reconcile adapter; Downloads shows unavailable (no native file SHA-256 dependency) | partial: no lesson playback, no op enqueueing |
+| E5 voice | goals, reflection/skip, support card preview/share/revoke, adult acknowledgement | same | implemented, not integrated |
+
+Not done: device verification, visual/screen-reader/RTL verification, real-service integration, pilot validation.

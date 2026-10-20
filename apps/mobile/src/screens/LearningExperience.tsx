@@ -11,6 +11,8 @@ import * as lx from "@mobile/lib/learning-experience/api";
 import { isLxEnabled, useLxCapabilities } from "@mobile/lib/learning-experience/capabilities";
 import { newIdempotencyKey } from "@mobile/lib/learning-experience/transport";
 import { offlinePackageDownloadsAvailable } from "@mobile/lib/learning-experience/offlinePackages";
+import { offlineOperationMessage, type QueuedOfflineOperation } from "@mobile/lib/learning-experience/offlineOperations";
+import { offlineOperationStore } from "@mobile/lib/learning-experience/persistence";
 import type { ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, Debrief, LearnerGoal, OfflineManifest, PortfolioEntry, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard } from "@mobile/lib/learning-experience/types";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 
@@ -42,12 +44,30 @@ function Notice({ children }: { children: React.ReactNode }) { return <View styl
 function Page({ title, children }: { title: string; children: React.ReactNode }) {
   return <ScrollView contentContainerStyle={styles.page}><Text allowFontScaling style={styles.title}>{title}</Text>{children}</ScrollView>;
 }
-function conflictText(body: unknown): { mine: string; theirs: string } | null {
+type ProjectConflict = {
+  mine: string;
+  theirs: string;
+  mineRevisionId: string;
+  theirsRevisionId: string;
+};
+
+function conflictText(body: unknown, mineText: string, otherWorkFallback: string): ProjectConflict | null {
   if (!body || typeof body !== "object") return null;
-  const error = body as { current?: { content?: { text?: string } }; theirs?: { content?: { text?: string } }; mine?: { content?: { text?: string } }; yours?: { content?: { text?: string } } };
-  const theirs = error.current?.content?.text ?? error.theirs?.content?.text;
-  const mine = error.mine?.content?.text ?? error.yours?.content?.text;
-  return typeof mine === "string" && typeof theirs === "string" ? { mine, theirs } : null;
+  const error = body as {
+    current?: { revisionId?: string; content?: { text?: string } };
+    theirs?: { revisionId?: string; content?: { text?: string } };
+    mine?: { revisionId?: string; content?: { text?: string } };
+    yours?: { revisionId?: string; content?: { text?: string } };
+  };
+  const theirs = error.theirs ?? error.current;
+  const mine = error.yours ?? error.mine;
+  if (!mine?.revisionId || !theirs?.revisionId) return null;
+  return {
+    mine: mine.content?.text ?? mineText,
+    theirs: theirs.content?.text ?? otherWorkFallback,
+    mineRevisionId: mine.revisionId,
+    theirsRevisionId: theirs.revisionId,
+  };
 }
 
 export function LearnerProjects({ tablet = false }: Props) {
@@ -82,8 +102,9 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
   const [reflection, setReflection] = React.useState("");
   const [altText, setAltText] = React.useState("");
   const [photoUri, setPhotoUri] = React.useState<string | null>(null);
-  const [conflict, setConflict] = React.useState<{ mine: string; theirs: string } | null>(null);
+  const [conflict, setConflict] = React.useState<ProjectConflict | null>(null);
   const [message, setMessage] = React.useState("");
+  const [portfolioMessage, setPortfolioMessage] = React.useState("");
   const artifact = project?.artifacts[0];
   const editKey = React.useRef(newIdempotencyKey());
   const reload = React.useCallback(async () => { const result = await lx.getProject(projectId); if (result.ok) { setProject(result.data); const initial = result.data.artifacts[0]?.revisions.find((r) => r.revisionId === result.data.artifacts[0]?.currentRevisionId)?.content; if (initial?.kind === "text") setText(initial.text); } }, [projectId]);
@@ -103,8 +124,23 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
     if (!artifact || !revisionId) return;
     const result = await lx.saveArtifactRevision(projectId, artifact.artifactId, { baseRevisionId: revisionId, content: { kind: "text", text }, clientEditId: editKey.current });
     if (result.ok) { await AsyncStorage.removeItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`); editKey.current = newIdempotencyKey(); setConflict(null); setMessage(t("projects.revisionSaved")); await reload(); }
-    else if (result.kind === "conflict") setConflict(conflictText(result.body) ?? { mine: text, theirs: t("projects.workChangedElsewhere") });
+    else if (result.kind === "conflict") setConflict(conflictText(result.body, text, t("projects.differentWorkKind")));
     else setMessage(t("projects.revisionSaveFailed"));
+  };
+  const resolveConflict = async (keepRevisionId: string, discardRevisionId?: string, mergedText?: string) => {
+    if (!artifact) return;
+    const result = await lx.resolveArtifactConflict(projectId, artifact.artifactId, {
+      keepRevisionId,
+      ...(discardRevisionId ? { discardRevisionId } : {}),
+      ...(mergedText !== undefined ? { mergedContent: { kind: "text", text: mergedText } } : {}),
+    });
+    if (!result.ok) {
+      setMessage(t("projects.resolveFailed"));
+      return;
+    }
+    await AsyncStorage.removeItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`);
+    setConflict(null);
+    await reload();
   };
   const finish = async (skipped: boolean) => {
     if (!project) return;
@@ -117,6 +153,11 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
     else if (done.kind === "conflict") { await reload(); setMessage(t("projects.finishConflict")); }
     else setMessage(t("projects.finishFailed"));
   };
+  const addToPortfolio = async () => {
+    if (!artifact || !revisionId) return;
+    const result = await lx.addPortfolioEntry({ projectId, revisionId });
+    setPortfolioMessage(result.ok ? t("portfolio.entryPrivate") : t("projects.addToPortfolioFailed"));
+  };
   const capture = async () => {
     if (!altText.trim()) { setMessage(t("projects.photoDescriptionFirst")); return; }
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -126,12 +167,12 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
   };
   return <Page title={project.question}><View style={tablet ? styles.row : styles.column}>
     <View style={styles.column}><View style={styles.card}><Heading>{t("projects.yourWork")}</Heading>{artifact ? <Field label={t("projects.artifactTextLabel", { title: artifact.title })} value={text} onChangeText={saveDraft} multiline /> : <Notice>{t("projects.differentWorkKind")}</Notice>}<Button label={t("projects.saveVersion")} onPress={() => void save()} primary />{message ? <Notice>{message}</Notice> : null}
-      {conflict ? <View style={styles.card}><Heading>{t("projects.versionConflict")}</Heading><View style={tablet ? styles.row : styles.column}><Notice>{`${t("projects.yourVersion")}: ${conflict.mine}`}</Notice><Notice>{`${t("projects.otherVersion")}: ${conflict.theirs}`}</Notice></View><Button label={t("projects.keepMine")} onPress={() => artifact && void lx.resolveArtifactConflict(projectId, artifact.artifactId, { keepRevisionId: revisionId }).then((r) => r.ok && setConflict(null))} /><Button label={t("projects.keepOther")} onPress={() => artifact && void lx.resolveArtifactConflict(projectId, artifact.artifactId, { keepRevisionId: revisionId, discardRevisionId: revisionId }).then((r) => r.ok && setConflict(null))} /><Button label={t("projects.putBothTogether")} onPress={() => artifact && void lx.resolveArtifactConflict(projectId, artifact.artifactId, { keepRevisionId: revisionId, mergedContent: { kind: "text", text: `${conflict.mine}\n\n${conflict.theirs}` } }).then((r) => r.ok && setConflict(null))} /></View> : null}
+      {conflict ? <View style={styles.card}><Heading>{t("projects.versionConflict")}</Heading><View style={tablet ? styles.row : styles.column}><Notice>{`${t("projects.yourVersion")}: ${conflict.mine}`}</Notice><Notice>{`${t("projects.otherVersion")}: ${conflict.theirs}`}</Notice></View><Button label={t("projects.keepMine")} onPress={() => void resolveConflict(conflict.mineRevisionId, conflict.theirsRevisionId)} /><Button label={t("projects.keepOther")} onPress={() => void resolveConflict(conflict.theirsRevisionId, conflict.mineRevisionId)} /><Button label={t("projects.putBothTogether")} onPress={() => void resolveConflict(conflict.theirsRevisionId, undefined, `${conflict.theirs}\n\n${conflict.mine}`)} /></View> : null}
       <Field label={t("projects.photoDescriptionRequired")} value={altText} onChangeText={setAltText} /><Button label={t("projects.addPhoto")} onPress={() => void capture()} disabled={!altText.trim()} />{photoUri ? <Button label={t("projects.choosePhoto")} onPress={() => void lx.uploadProjectPhoto(projectId, photoUri, altText).then((r) => setMessage(r.ok ? t(`projects.photoStates.${r.data.state}`) : t("projects.photoUploadUnavailable")))} /> : null}
     </View></View>
-    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.feedback")}</Heading>{project.feedback.length ? project.feedback.map((item) => <Notice key={item.feedbackId}>{`${item.text}${item.revisionId !== revisionId ? ` — ${t("projects.earlierVersion")}` : ""}`}</Notice>) : <Text style={styles.body}>{t("projects.noFeedback")}</Text>}<Button label={t("projects.askTutorFeedback")} onPress={() => void lx.requestTutorFeedback(projectId, revisionId).then((r) => setMessage(r.ok ? t("projects.feedbackRequestSent") : t("projects.feedbackRequestFailed")))} /></View>
+    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.versionHistory")}</Heading>{artifact?.revisions.map((revision) => <View key={revision.revisionId} style={styles.notice}><Text style={styles.body}>{new Date(revision.createdAt).toLocaleString()}</Text>{revision.content.kind === "text" ? <Text style={styles.body}>{revision.content.text}</Text> : null}<View style={styles.row}>{revision.contributions.map((contribution, index) => <Text key={`${revision.revisionId}-${index}`} style={styles.body}>{t(`projects.contributions.${contribution.by === "learner" ? "me" : contribution.by === "adult" ? "adultHelped" : "acceptedTutorIdea"}`)}</Text>)}</View></View>)}</View><View style={styles.card}><Heading>{t("projects.feedback")}</Heading>{project.feedback.length ? project.feedback.map((item) => <Notice key={item.feedbackId}>{`${item.text}${item.revisionId !== revisionId ? ` — ${t("projects.earlierVersion")}` : ""}`}</Notice>) : <Text style={styles.body}>{t("projects.noFeedback")}</Text>}<Button label={t("projects.askTutorFeedback")} onPress={() => void lx.requestTutorFeedback(projectId, revisionId).then((r) => setMessage(r.ok ? t("projects.feedbackRequestSent") : t("projects.feedbackRequestFailed")))} /></View>
       <View style={styles.card}><Heading>{t("projects.tutorIdeas")}</Heading>{project.suggestions.filter((s) => s.state === "open").map((suggestion) => <View key={suggestion.suggestionId}><Text style={styles.body}>{suggestion.text}</Text><Button label={t("projects.accept")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "accept").then((r) => { if (r.ok) void reload(); })} /><Button label={t("projects.notNow")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "reject").then((r) => { if (r.ok) void reload(); })} /></View>)}</View>
-      <View style={styles.card}><Heading>{t("projects.milestones")}</Heading>{project.milestones.map((milestone) => <Button key={milestone.milestoneId} label={`${milestone.label} — ${milestone.state === "done" ? t("projects.done") : t("projects.markDone")}`} onPress={() => void lx.completeMilestone(projectId, milestone.milestoneId, project.version).then((r) => { if (r.ok) void reload(); })} />)}<Heading>{t("projects.finishReflection")}</Heading><Field label={t("reflection.tried")} value={reflection} onChangeText={setReflection} multiline /><Button label={t("projects.finishProject")} primary onPress={() => void finish(false)} /><Button label={t("reflection.skip")} onPress={() => void finish(true)} /></View>
+      <View style={styles.card}><Heading>{t("projects.milestones")}</Heading>{project.milestones.map((milestone) => <Button key={milestone.milestoneId} label={`${milestone.label} — ${milestone.state === "done" ? t("projects.done") : t("projects.markDone")}`} onPress={() => void lx.completeMilestone(projectId, milestone.milestoneId, project.version).then((r) => { if (r.ok) void reload(); })} />)}<Heading>{t("projects.finishReflection")}</Heading><Field label={t("reflection.tried")} value={reflection} onChangeText={setReflection} multiline /><Button label={t("projects.finishProject")} primary onPress={() => void finish(false)} /><Button label={t("reflection.skip")} onPress={() => void finish(true)} /><Button label={t("projects.addToPortfolio")} onPress={() => void addToPortfolio()} />{portfolioMessage ? <Notice>{portfolioMessage}</Notice> : null}</View>
     </View></View></Page>;
 }
 
@@ -171,33 +212,145 @@ export function LearnerVoice() {
 
 export function LearnerPortfolio() { return <PortfolioScreen parent={false} />; }
 export function ParentPortfolio() { return <PortfolioScreen parent />; }
+
+type PinnedRevisionState =
+  | { state: "loading" }
+  | { state: "ready"; revision: ArtifactRevision }
+  | { state: "unshared" }
+  | { state: "unavailable" };
+
 function PortfolioScreen({ parent }: { parent: boolean }) {
   const t = useTranslations("learningExperience");
   const { currentUser } = useApp();
-  const [entries, setEntries] = React.useState<PortfolioEntry[]>([]);
-  const [previews, setPreviews] = React.useState<Record<string, ArtifactRevision | null>>({});
+  const learnerId = currentUser?.userId ?? "";
+  const [entries, setEntries] = React.useState<PortfolioEntry[] | null>(null);
+  const [revisions, setRevisions] = React.useState<Record<string, PinnedRevisionState>>({});
+  const [audiences, setAudiences] = React.useState<SupportAudience[]>([]);
+  const [selectedAudience, setSelectedAudience] = React.useState<Record<string, string>>({});
+  const [previewEntryId, setPreviewEntryId] = React.useState<string | null>(null);
+  const [message, setMessage] = React.useState("");
   React.useEffect(() => {
-    const request = parent ? lx.getSharedPortfolio() : lx.getPortfolio(currentUser?.userId ?? "");
-    void request.then((r) => { if (r.ok) setEntries(r.data.entries); });
-  }, [parent, currentUser?.userId]);
-  React.useEffect(() => {
-    for (const entry of entries) void lx.getPinnedRevision(entry.entryId).then((r) => setPreviews((old) => ({ ...old, [entry.entryId]: r.ok ? r.data : null })));
-  }, [entries]);
-  return <Page title={t(parent ? "portfolio.sharedWork" : "portfolio.title")}>{entries.length === 0 ? <Notice>{t(parent ? "portfolio.noSharedWork" : "portfolio.empty")}</Notice> : entries.map((entry) => {
-    const revision = previews[entry.entryId];
-    const content = revision?.content;
-    return <View style={styles.card} key={entry.entryId}><Heading>{entry.title}</Heading><Text style={styles.body}>{t("portfolio.pinnedVersion")}</Text>{revision === null ? <Notice>{t("portfolio.thisWasUnshared")}</Notice> : content?.kind === "text" ? <Text style={styles.body}>{content.text}</Text> : content?.kind === "photo" ? <Text style={styles.body}>{t("portfolio.photoAltText", { altText: content.altText })}</Text> : null}{!parent && entry.visibility === "private" ? <Text style={styles.body}>{t("portfolio.privateByDefault")}</Text> : null}{entry.shares.map((share) => <View key={share.shareId}><Text style={styles.body}>{share.state}</Text>{share.downloadedCopies ? <Text style={styles.body}>{t("portfolio.downloadedCopiesNotice")}</Text> : null}<Button label={t("portfolio.revoke")} onPress={() => void lx.revokePortfolioShare(share.shareId)} /></View>)}</View>;
-  })}</Page>;
+    let active = true;
+    if (!parent && learnerId) {
+      void lx.getSupportAudiences(learnerId).then((result) => {
+        if (active && result.ok) setAudiences(result.data.audiences);
+      });
+    }
+    const request = parent ? lx.getSharedPortfolio() : lx.getPortfolio(learnerId);
+    void request.then(async (result) => {
+      if (!active) return;
+      if (!result.ok) {
+        setEntries(null);
+        return;
+      }
+      setEntries(result.data.entries);
+      setRevisions(Object.fromEntries(result.data.entries.map((entry) => [entry.entryId, { state: "loading" as const }])));
+      const pinned = await Promise.all(result.data.entries.map(async (entry) => ({
+        entryId: entry.entryId,
+        result: await lx.getPinnedRevision(entry.entryId),
+      })));
+      if (!active) return;
+      setRevisions(Object.fromEntries(pinned.map(({ entryId, result: revisionResult }) => [
+        entryId,
+        revisionResult.ok
+          ? { state: "ready" as const, revision: revisionResult.data }
+          : revisionResult.kind === "forbidden"
+            ? { state: "unshared" as const }
+            : { state: "unavailable" as const },
+      ])));
+    });
+    return () => { active = false; };
+  }, [parent, learnerId]);
+
+  const entriesUnavailable = entries === null;
+  return <Page title={t(parent ? "portfolio.sharedWork" : "portfolio.title")}>
+    {!parent ? <Text style={styles.body}>{t("portfolio.privateByDefault")}</Text> : null}
+    {entriesUnavailable ? <Notice>{t("portfolio.revisionUnavailable")}</Notice> : null}
+    {entries?.length === 0 ? <Notice>{t(parent ? "portfolio.noSharedWork" : "portfolio.empty")}</Notice> : null}
+    {entries?.map((entry) => {
+      const pinned = revisions[entry.entryId] ?? { state: "loading" as const };
+      const canPreview = parent || previewEntryId === entry.entryId;
+      const audienceId = selectedAudience[entry.entryId];
+      const audience = audiences.find((item) => item.relationshipId === audienceId);
+      const showPinnedRevision = () => {
+        if (pinned.state === "unshared") return <Notice>{t("portfolio.thisWasUnshared")}</Notice>;
+        if (pinned.state === "unavailable") return <Notice>{t("portfolio.revisionUnavailable")}</Notice>;
+        if (pinned.state === "loading") return <Notice>{t("portfolio.loadingRevision")}</Notice>;
+        const content = pinned.revision.content;
+        if (content.kind === "text") return <Text style={styles.body}>{content.text}</Text>;
+        if (content.kind === "photo") return <Text style={styles.body}>{t("portfolio.photoAltText", { altText: content.altText })}</Text>;
+        return <Notice>{t("portfolio.otherContent")}</Notice>;
+      };
+      return <View style={styles.card} key={entry.entryId}>
+        <Heading>{entry.title}</Heading>
+        <Text style={styles.body}>{t(entry.visibility === "private" ? "portfolio.private" : "portfolio.shared")}</Text>
+        {entry.reflection ? <Text style={styles.body}>{entry.reflection}</Text> : null}
+        {canPreview ? <View style={styles.card}>
+          <Text style={styles.body}>{t("portfolio.pinnedVersion")}</Text>
+          {showPinnedRevision()}
+          {!parent ? <>
+            <Text style={styles.body}>{t("portfolio.chooseWhoCanSee")}</Text>
+            {audiences.filter((item) => ["guardian", "teacher", "care_team"].includes(item.kind)).map((item) => <Button key={item.relationshipId} label={item.label} selected={audienceId === item.relationshipId} onPress={() => setSelectedAudience((old) => ({ ...old, [entry.entryId]: item.relationshipId }))} />)}
+            {audience ? <Notice>{t("portfolio.preview", { audience: audience.label, title: entry.title })}</Notice> : null}
+            <Button label={t("portfolio.shareThisVersion")} disabled={!audience || pinned.state !== "ready"} onPress={() => {
+              if (!audience) return;
+              void lx.sharePortfolioEntry(entry.entryId, {
+                audience: [{ kind: audience.kind as "guardian" | "teacher" | "care_team", relationshipId: audience.relationshipId }],
+                revisionId: entry.revisionId,
+              }).then((result) => {
+                if (!result.ok) {
+                  setMessage(t("portfolio.shareFailed"));
+                  return;
+                }
+                setEntries((old) => old?.map((item) => item.entryId === entry.entryId
+                  ? { ...item, visibility: "shared", shares: [...item.shares, result.data] }
+                  : item) ?? null);
+                setPreviewEntryId(null);
+                setMessage(t("portfolio.shareSuccess"));
+              });
+            }} />
+          </> : null}
+        </View> : !parent ? <Button label={t("portfolio.previewAsAudience")} onPress={() => setPreviewEntryId(entry.entryId)} /> : <View style={styles.card}><Text style={styles.body}>{t("portfolio.pinnedVersion")}</Text>{showPinnedRevision()}</View>}
+        {entry.shares.map((share) => <View style={styles.notice} key={share.shareId}>
+          <Text style={styles.body}>{t(share.state === "active" ? "portfolio.shared" : "portfolio.revoked")}</Text>
+          {(share.downloadedCopies ?? 0) > 0 ? <Text style={styles.body}>{t("portfolio.downloadedCopies", { count: share.downloadedCopies })}</Text> : null}
+          <Text style={styles.body}>{t("portfolio.downloadedCopiesNotice")}</Text>
+          {!parent && share.state === "active" ? <Button label={t("portfolio.revoke")} onPress={() => void lx.revokePortfolioShare(share.shareId).then((result) => {
+            if (!result.ok) return;
+            setEntries((old) => old?.map((item) => item.entryId === entry.entryId ? {
+              ...item,
+              shares: item.shares.map((candidate) => candidate.shareId === share.shareId ? { ...candidate, state: "revoked" } : candidate),
+              visibility: item.shares.every((candidate) => candidate.shareId === share.shareId || candidate.state !== "active") ? "private" : item.visibility,
+            } : item) ?? null);
+          })} /> : null}
+        </View>)}
+      </View>;
+    })}
+    {message ? <Notice>{message}</Notice> : null}
+  </Page>;
 }
 
 export function LearnerDownloads() {
   const t = useTranslations("learningExperience");
   const { currentUser } = useApp();
   const caps = useLxCapabilities(currentUser?.userId);
+  const accountId = currentDurableAccount() ?? currentUser?.userId ?? "";
   const [packages, setPackages] = React.useState<Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: OfflineManifest["supports"] }>>([]);
+  const [operations, setOperations] = React.useState<QueuedOfflineOperation[]>([]);
   React.useEffect(() => { if (currentUser?.userId && isLxEnabled(caps, "offlinePackages")) void lx.getOfflineCatalog(currentUser.userId).then((r) => r.ok && setPackages(r.data.packages)); }, [currentUser?.userId, caps.status]);
-  if (!isLxEnabled(caps, "offlinePackages") || caps.status !== "ready" || !caps.caps?.offlinePackages.platforms.includes(Platform.OS === "ios" ? "ios" : "android")) return <Page title={t("offline.title")}><Notice>{t("offline.appOnly")}</Notice></Page>;
-  return <Page title={t("offline.title")}>{packages.map((item) => <View key={item.packageId} style={styles.card}><Heading>{item.title}</Heading><Text style={styles.body}>{`${t("offline.size")}: ${item.sizeBytes} ${t("offline.bytes")}`}</Text><Text style={styles.body}>{`${t("offline.languages")}: ${item.languages.join(", ")}`}</Text><Text style={styles.body}>{`${t("offline.accessModes")}: ${item.accessModes.join(", ")}`}</Text><Text style={styles.body}>{t("offline.availableInApp")}</Text></View>)}{!offlinePackageDownloadsAvailable() ? <Notice>{t("offline.nativeUnavailable")}</Notice> : null}</Page>;
+  React.useEffect(() => {
+    if (!accountId) return;
+    let active = true;
+    void offlineOperationStore.list(accountId).then((items) => { if (active) setOperations(items); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [accountId]);
+  const supported = isLxEnabled(caps, "offlinePackages") && caps.status === "ready" && !!caps.caps?.offlinePackages.platforms.includes(Platform.OS === "ios" ? "ios" : "android");
+  const queueNotices = operations.flatMap((operation) => {
+    const state = offlineOperationMessage(operation);
+    return state ? [<Notice key={operation.opId}>{t(`offline.${state === "waiting_to_check" ? "waitingToCheck" : "needsConnection"}`)}</Notice>] : [];
+  });
+  if (!supported) return <Page title={t("offline.title")}><Notice>{t("offline.appOnly")}</Notice>{queueNotices}</Page>;
+  return <Page title={t("offline.title")}>{packages.map((item) => <View key={item.packageId} style={styles.card}><Heading>{item.title}</Heading><Text style={styles.body}>{`${t("offline.size")}: ${item.sizeBytes} ${t("offline.bytes")}`}</Text><Text style={styles.body}>{`${t("offline.languages")}: ${item.languages.join(", ")}`}</Text><Text style={styles.body}>{`${t("offline.accessModes")}: ${item.accessModes.join(", ")}`}</Text><Text style={styles.body}>{t("offline.availableInApp")}</Text></View>)}{!offlinePackageDownloadsAvailable() ? <Notice>{t("offline.nativeUnavailable")}</Notice> : null}{queueNotices}</Page>;
 }
 
 export function ParentSupportRequests() {
@@ -288,10 +441,40 @@ export function TeacherTeach() {
   const [learners, setLearners] = React.useState<Array<{ learnerId: string; displayName: string; accessNeeds: string[]; evidence: string; prerequisiteGap: boolean }>>([]);
   const [groupName, setGroupName] = React.useState("");
   const [members, setMembers] = React.useState<string[]>([]);
+  const [groupId, setGroupId] = React.useState("");
+  const [groupVersion, setGroupVersion] = React.useState(0);
+  const [groupMessage, setGroupMessage] = React.useState("");
   React.useEffect(() => { void lx.getTeacherClasses().then((r) => r.ok && setClasses(r.data.classes)); }, []);
-  React.useEffect(() => { setObjectiveId(""); setLearners([]); setMembers([]); if (classId) void lx.getClassObjectives(classId).then((r) => r.ok && setObjectives(r.data.objectives)); }, [classId]);
+  React.useEffect(() => { setObjectiveId(""); setObjectives([]); setLearners([]); setMembers([]); setGroupId(""); setGroupVersion(0); setGroupName(""); setGroupMessage(""); if (classId) void lx.getClassObjectives(classId).then((r) => r.ok && setObjectives(r.data.objectives)); }, [classId]);
   React.useEffect(() => { if (classId && objectiveId) void lx.getClassPrepare(classId, objectiveId).then((r) => r.ok && setLearners(r.data.learners)); }, [classId, objectiveId]);
-  return <Page title={t("classroom.prepareTitle")}><View style={styles.card}><Heading>{t("classroom.chooseClass")}</Heading>{classes.map((item) => <Button key={item.classId} label={item.name} onPress={() => setClassId(item.classId)} />)}<Heading>{t("classroom.chooseObjective")}</Heading>{objectives.map((item) => <Button key={item.objectiveId} label={item.label} onPress={() => setObjectiveId(item.objectiveId)} />)}</View>{learners.map((item) => <View key={item.learnerId} style={styles.card}><Text style={styles.body}>{item.displayName}</Text><Text style={styles.body}>{`${t("classroom.accessNeeds")}: ${item.accessNeeds.join(", ") || t("classroom.none")}`}</Text><Text style={styles.body}>{item.prerequisiteGap ? t("classroom.prerequisiteGap") : t("classroom.noPrerequisiteGap")}</Text><Button label={members.includes(item.learnerId) ? "✓" : item.displayName} onPress={() => setMembers((old) => old.includes(item.learnerId) ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])} /></View>)}<View style={styles.card}><Heading>{t("classroom.groups")}</Heading><Text style={styles.body}>{t("classroom.groupNameWarning")}</Text><Field label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} /><Button label={t("classroom.createGroup")} onPress={() => classId && objectiveId && void lx.createClassGroup(classId, { objectiveId, name: groupName, learnerIds: members })} primary /></View><Button label={t("classroom.startSession")} onPress={() => void lx.createClassSession({ classId, objectiveId, assignmentIds: [] }).then((r) => r.ok && navigate("teacher-teach-live", { intent: navIntent({ canonicalPath: `/teacher/teach/${r.data.sessionId}`, role: "teacher", screen: "teacher-teach-live", params: { sessionId: r.data.sessionId }, parentDestination: "home" }) }))} disabled={!classId || !objectiveId} primary /></Page>;
+  const saveGroup = async () => {
+    if (!classId || !objectiveId || !groupName.trim()) return;
+    if (!groupId) {
+      const result = await lx.createClassGroup(classId, { objectiveId, name: groupName.trim(), learnerIds: members });
+      if (result.ok) {
+        setGroupId(result.data.groupId);
+        setGroupVersion(result.data.version);
+        setGroupMessage("");
+      } else setGroupMessage(t("classroom.groupFailed"));
+      return;
+    }
+    const result = await lx.updateClassGroup(classId, groupId, { name: groupName.trim(), learnerIds: members, baseVersion: groupVersion });
+    if (result.ok) {
+      setGroupVersion(groupVersion + 1);
+      setGroupMessage("");
+    } else setGroupMessage(t("classroom.groupFailed"));
+  };
+  const removeGroup = async () => {
+    if (!classId || !groupId) return;
+    const result = await lx.deleteClassGroup(classId, groupId);
+    if (result.ok) {
+      setGroupId("");
+      setGroupVersion(0);
+      setGroupName("");
+      setMembers([]);
+    } else setGroupMessage(t("classroom.groupFailed"));
+  };
+  return <Page title={t("classroom.prepareTitle")}><View style={styles.card}><Heading>{t("classroom.chooseClass")}</Heading>{classes.map((item) => <Button key={item.classId} label={item.name} selected={classId === item.classId} onPress={() => setClassId(item.classId)} />)}<Heading>{t("classroom.chooseObjective")}</Heading>{objectives.map((item) => <Button key={item.objectiveId} label={item.label} selected={objectiveId === item.objectiveId} onPress={() => setObjectiveId(item.objectiveId)} />)}</View>{learners.map((item) => <View key={item.learnerId} style={styles.card}><Text style={styles.body}>{item.displayName}</Text><Text style={styles.body}>{`${t("classroom.accessNeeds")}: ${item.accessNeeds.join(", ") || t("classroom.none")}`}</Text><Text style={styles.body}>{item.prerequisiteGap ? t("classroom.prerequisiteGap") : t("classroom.noPrerequisiteGap")}</Text><Button label={members.includes(item.learnerId) ? `✓ ${item.displayName}` : item.displayName} selected={members.includes(item.learnerId)} onPress={() => setMembers((old) => old.includes(item.learnerId) ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])} /></View>)}<View style={styles.card}><Heading>{t("classroom.groups")}</Heading><Text style={styles.body}>{t("classroom.groupNameWarning")}</Text><Field label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} /><Button label={t(groupId ? "classroom.renameGroup" : "classroom.createGroup")} onPress={() => void saveGroup()} primary disabled={!classId || !objectiveId || !groupName.trim()} />{groupId ? <Button label={t("classroom.deleteGroup")} onPress={() => void removeGroup()} /> : null}{groupMessage ? <Notice>{groupMessage}</Notice> : null}</View><Button label={t("classroom.startSession")} onPress={() => void lx.createClassSession({ classId, objectiveId, assignmentIds: [] }).then((r) => r.ok && navigate("teacher-teach-live", { intent: navIntent({ canonicalPath: `/teacher/teach/${r.data.sessionId}`, role: "teacher", screen: "teacher-teach-live", params: { sessionId: r.data.sessionId }, parentDestination: "home" }) }))} disabled={!classId || !objectiveId} primary /></Page>;
 }
 
 export function TeacherTeachLive() {
@@ -301,9 +484,35 @@ export function TeacherTeachLive() {
   const [live, setLive] = React.useState<ClassroomLive | null>(null);
   const [message, setMessage] = React.useState("");
   const [helpCount, setHelpCount] = React.useState(0);
-  React.useEffect(() => { let lastSeq = -1; const poll = () => void lx.getClassroomLive(sessionId).then((r) => { if (!r.ok || r.data.sessionId !== sessionId || r.data.seq < lastSeq) return; lastSeq = r.data.seq; setLive((old) => { if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.helpRequest).length - old.learners.filter((x) => x.helpRequest).length)); return r.data; }); }); poll(); const handle = setInterval(poll, 5000); return () => clearInterval(handle); }, [sessionId]);
-  const command = async (type: string, learnerIds?: string[]) => { if (!live) return; const result = await lx.sendClassroomCommand(sessionId, { type, ...(learnerIds ? { targets: { learnerIds } } : {}), expectedSeq: live.seq }); if (result.ok) setMessage(`${t("classroom.applied", { count: result.data.applied.length })} · ${result.data.skipped.length ? t("classroom.skippedBreak", { count: result.data.skipped.length }) : ""}`); else if (result.kind === "conflict") { setMessage(t("classroom.staleCommand")); void lx.getClassroomLive(sessionId).then((fresh) => fresh.ok && fresh.data.sessionId === sessionId && setLive(fresh.data)); } else setMessage(t("classroom.commandFailed")); };
-  return <Page title={t("classroom.liveTitle")}><Text accessibilityLiveRegion="polite" style={styles.body}>{helpCount ? t("classroom.newHelpRequests", { count: helpCount }) : ""}</Text><View style={styles.card}><View style={styles.row}><Button label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} /><Button label={t("classroom.resumeAll")} onPress={() => void command("resume_all")} /><Button label={t("classroom.endSession")} onPress={() => void command("end_session")} /></View>{live?.learners.map((learner) => { const stale = learner.evidenceSignal && Date.now() - Date.parse(learner.evidenceSignal.observedAt) > 120_000; return <View key={learner.learnerId} style={styles.card}><Heading>{learner.displayName}</Heading><Text style={styles.body}>{t(`classroom.attendanceValues.${learner.attendance}`)} · {t(`classroom.connectionValues.${learner.connection}`)}</Text>{learner.personalBreak ? <Text style={styles.body}>{t("classroom.personalBreak")}</Text> : null}{learner.accessIssue ? <Text style={styles.body}>{t("classroom.accessIssue")}</Text> : null}{learner.helpRequest ? <Text style={styles.body}>{t("classroom.helpAsked", { minutes: Math.max(0, Math.floor((Date.now() - Date.parse(learner.helpRequest.requestedAt)) / 60000)) })}</Text> : null}<Text style={styles.body}>{!learner.evidenceSignal ? t("classroom.evidenceUnknown") : stale ? t("classroom.evidenceStale") : t(`classroom.signalValues.${learner.evidenceSignal.kind}`)}</Text><Button label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", [learner.learnerId])} /><Button label={t("classroom.resumeLearner")} onPress={() => void command("resume_learner", [learner.learnerId])} /></View>; })}{message ? <Notice>{message}</Notice> : null}</View></Page>;
+  const lastAppliedSeq = React.useRef(-1);
+  React.useEffect(() => { lastAppliedSeq.current = -1; const poll = () => void lx.getClassroomLive(sessionId).then((r) => { if (!r.ok || r.data.sessionId !== sessionId || r.data.seq < lastAppliedSeq.current) return; lastAppliedSeq.current = r.data.seq; setLive((old) => { if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.helpRequest).length - old.learners.filter((x) => x.helpRequest).length)); return r.data; }); }); poll(); const handle = setInterval(poll, 5000); return () => clearInterval(handle); }, [sessionId]);
+  const command = async (
+    type: Parameters<typeof lx.sendClassroomCommand>[1]["type"],
+    targets?: { groupId?: string; learnerIds?: string[] },
+  ) => {
+    if (!live) return;
+    const result = await lx.sendClassroomCommand(sessionId, { type, ...(targets ? { targets } : {}), expectedSeq: live.seq });
+    if (result.ok) {
+      const skipped = result.data.skipped;
+      const breakCount = skipped.filter((item) => item.reason === "personal_break").length;
+      const skippedMessage = skipped.length
+        ? `${t("classroom.skipped", { count: skipped.length })}${breakCount ? ` · ${t("classroom.skippedBreak", { count: breakCount })}` : ""}`
+        : "";
+      setMessage(`${t("classroom.applied", { count: result.data.applied.length })}${skippedMessage ? ` · ${skippedMessage}` : ""}`);
+      return;
+    }
+    if (result.kind === "conflict" && result.error === "stale_command") {
+      setMessage(t("classroom.staleCommand"));
+      void lx.getClassroomLive(sessionId).then((fresh) => {
+        if (!fresh.ok || fresh.data.sessionId !== sessionId || fresh.data.seq < lastAppliedSeq.current) return;
+        lastAppliedSeq.current = fresh.data.seq;
+        setLive(fresh.data);
+      });
+      return;
+    }
+    setMessage(t("classroom.commandFailed"));
+  };
+  return <Page title={t("classroom.liveTitle")}><Text accessibilityLiveRegion="polite" style={styles.body}>{helpCount ? t("classroom.newHelpRequests", { count: helpCount }) : ""}</Text><View style={styles.card}><View style={styles.row}><Button label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} /><Button label={t("classroom.resumeAll")} onPress={() => void command("resume_all")} /><Button label={t("classroom.endSession")} onPress={() => void command("end_session")} /></View>{live?.learners.map((learner) => { const stale = learner.evidenceSignal && Date.now() - Date.parse(learner.evidenceSignal.observedAt) > 120_000; const firstInGroup = learner.groupId && live.learners.find((member) => member.groupId === learner.groupId)?.learnerId === learner.learnerId; return <View key={learner.learnerId} style={styles.card}><Heading>{learner.displayName}</Heading><Text style={styles.body}>{t(`classroom.attendanceValues.${learner.attendance}`)} · {t(`classroom.connectionValues.${learner.connection}`)}</Text>{learner.personalBreak ? <Text style={styles.body}>{t("classroom.personalBreak")}</Text> : null}{learner.accessIssue ? <Text style={styles.body}>{t("classroom.accessIssue")}</Text> : null}{learner.helpRequest ? <Text style={styles.body}>{t("classroom.helpAsked", { minutes: Math.max(0, Math.floor((Date.now() - Date.parse(learner.helpRequest.requestedAt)) / 60000)) })}</Text> : null}<Text style={styles.body}>{!learner.evidenceSignal ? t("classroom.evidenceUnknown") : stale ? t("classroom.evidenceStale") : t(`classroom.signalValues.${learner.evidenceSignal.kind}`)}</Text><Button label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", { learnerIds: [learner.learnerId] })} /><Button label={t("classroom.resumeLearner")} onPress={() => void command("resume_learner", { learnerIds: [learner.learnerId] })} />{firstInGroup ? <><Button label={t("classroom.startGroup")} onPress={() => void command("start_group", { groupId: learner.groupId! })} /><Button label={t("classroom.endGroup")} onPress={() => void command("end_group", { groupId: learner.groupId! })} /></> : null}</View>; })}{message ? <Notice>{message}</Notice> : null}</View></Page>;
 }
 
 export function TeacherTeachReview() {

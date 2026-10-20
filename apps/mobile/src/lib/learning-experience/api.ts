@@ -124,7 +124,7 @@ export const createClassSession = (body: { classId: string; objectiveId: string;
   lxCall<{ sessionId: string; classId: string; objectiveId: string; state: string; seq: number }>(`${LEARNING}/classroom/sessions`, { method: "POST", body });
 export const getClassroomLive = (sessionId: string) =>
   lxCall<ClassroomLive>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/live`);
-export const sendClassroomCommand = (sessionId: string, body: { type: string; targets?: { groupId?: string; learnerIds?: string[] }; expectedSeq: number }) =>
+export const sendClassroomCommand = (sessionId: string, body: { type: "pause_all" | "resume_all" | "start_group" | "end_group" | "pause_learner" | "resume_learner" | "end_session"; targets?: { groupId?: string; learnerIds?: string[] }; expectedSeq: number }) =>
   lxCall<{ commandId: string; seq: number; expiresAt: string; applied: string[]; skipped: Array<{ learnerId: string; reason: string }> }>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/commands`, { method: "POST", body });
 export const getClassroomReview = (sessionId: string) =>
   lxCall<{ nextTeaching: Array<{ text: string; evidenceRefs: string[] }>; misconceptions: Array<{ label: string; learnerCount: number; evidenceRefs: string[] }>; checkIns: Array<{ learnerId: string; displayName: string; reason: string }>; workToReview: Array<{ learnerId: string; projectId?: string; revisionId?: string; assignmentId?: string }> }>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/review`);

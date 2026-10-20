@@ -28320,6 +28320,6 @@
       "reviewTitle": "课堂回顾", "nextTeaching": "后续教学", "misconceptions": "需要再次讲解的误解", "checkIns": "需要跟进的学习者", "workToReview": "待批阅的作品", "projectWork": "项目作品", "assignmentWork": "打开作业批阅", "workItem": "作品", "learnerPaused": "老师暂停了课堂——请先停下。", "learnerGroup": "你正在和老师的小组一起学习。",
       "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" }, "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "misconception": "需要再次讲解" }
     },
-    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持" }
+    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持" }
   }
 }

@@ -150,6 +150,7 @@ Local drafts: the client keeps unsaved text in account-scoped storage keyed
 | `GET /api/bff/family/api/family/teacher/classes` | `{ classes: Array<{ classId, name, role: "lead" \| "co_teacher", learnerCount }> }` (multi-class read; authority server-side) |
 | `GET /api/bff/learning/api/learning/classes/:classId/prepare?objectiveId=` | `{ objective, learners: Array<{ learnerId, displayName, accessNeeds: string[] /*labels safe for teacher*/, evidence: "none" \| "emerging" \| "secure", prerequisiteGap: boolean }>, previews: Array<{ experienceId, label }>, assignments: Array<{ assignmentId, version, state }> }` |
 | `GET /api/bff/learning/api/learning/classes/:classId/objectives` | `{ objectives: Array<{ objectiveId, label, subject }> }` (current assigned/planned objectives for the class) |
+| `GET /api/bff/learning/api/learning/classes/:classId/groups?objectiveId=` | `{ groups: Array<{ groupId, name, version, learnerIds[] }> }` |
 | `POST /api/bff/learning/api/learning/classes/:classId/groups` | `{ objectiveId, name, learnerIds[] }` → `{ groupId, version }`; `PATCH`/`DELETE /groups/:groupId` |
 | `POST /api/bff/learning/api/learning/classroom/sessions` | `{ classId, objectiveId, assignmentIds[] }` → `ClassroomSession` |
 | `GET /api/bff/learning/api/learning/classroom/sessions/:sessionId/live` | `ClassroomLive` (poll ≤ 5 s; SSE optional later) |
@@ -190,7 +191,14 @@ interface OfflineManifest {
   supports: OfflineSupport;
 }
 interface OfflineSupport { localPractice: boolean; artifactEditing: boolean; speech: "unsupported" | "on_device"; generation: "unsupported" }
-interface OfflineOp { opId: string; kind: "attempt" | "artifact_revision" | "reflection"; createdAt: string; payload: unknown }
+interface OfflineOp {
+  opId: string; createdAt: string;
+  kind: "attempt" | "artifact_revision" | "reflection";
+  payload:
+    | { kind: "attempt"; lessonId: string; itemId: string; response: unknown; startedAt: string; durationMs: number }
+    | { kind: "artifact_revision"; projectId: string; artifactId: string; baseRevisionId: string; content: ArtifactContent; clientEditId: string }
+    | { kind: "reflection"; workRef: { kind: string; id: string }; tried?: string; helped?: string; nextTry?: string; helpWanted?: string; mode: string; skipped: boolean };
+}
 ```
 Package `Ready` only when every `required` asset is stored and its sha256 verified.
 Offline attempts are always shown as "waiting to check"; the client never shows a score.
@@ -221,3 +229,10 @@ interface SupportShare { shareId: string; cardVersion: number; audience: Array<{
 The card never contains diagnoses, restricted notes, inferred emotions or grade-equivalent
 labels; the UI offers free-text/picker fields only and shows a preview before sharing.
 Skipping a reflection is a first-class action (`skipped: true`) with no credit impact.
+
+## Open items for the backend owner (blocking full integration)
+
+1. **Offline lesson payload schema** — the format of a `kind: "lesson"` asset, so the native app can play a downloaded lesson. Until published, Ready packages show "opens when lesson playback ships" and no offline ops are enqueued.
+2. **OfflineOp payload** — the shapes above are the frontend proposal; confirm or replace.
+3. **Co-learning `leave`, project `complete`, portfolio pinned `revision`, class `objectives` and `groups` reads** were added during frontend build; confirm.
+4. **Replace `POST /api/tutor/session/:sessionId/co-learn`** (trusts body `parentId`) with the invitation/join flow.
