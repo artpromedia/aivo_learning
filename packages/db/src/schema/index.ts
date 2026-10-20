@@ -146,3 +146,6 @@ export * from "./school-deployments.js";
 
 
 export * from "./shared-capacity.js";
+
+export * from "./learning-experience.js";
+export * from "./learner-voice.js";

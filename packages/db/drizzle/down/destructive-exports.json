@@ -453,5 +453,118 @@
     {
       "table": "model_serving_capacity_pools"
     }
+  ],
+  "0325_co_learning_sessions": [
+    {
+      "table": "co_learning_followups"
+    },
+    {
+      "table": "co_learning_events"
+    },
+    {
+      "table": "co_learning_sessions"
+    }
+  ],
+  "0326_learner_projects_portfolio": [
+    {
+      "table": "learner_media_deletion_tasks"
+    },
+    {
+      "table": "learner_portfolio_shares"
+    },
+    {
+      "table": "learner_portfolio_entries"
+    },
+    {
+      "table": "learner_project_rubric_reviews"
+    },
+    {
+      "table": "learner_project_suggestions"
+    },
+    {
+      "table": "learner_project_feedback"
+    },
+    {
+      "table": "learner_project_media"
+    },
+    {
+      "table": "learner_project_artifact_revisions"
+    },
+    {
+      "table": "learner_project_artifacts"
+    },
+    {
+      "table": "learner_project_milestones"
+    },
+    {
+      "table": "learner_projects"
+    }
+  ],
+  "0327_classroom_live_sessions": [
+    {
+      "table": "classroom_help_requests"
+    },
+    {
+      "table": "classroom_session_commands"
+    },
+    {
+      "table": "classroom_session_participants"
+    },
+    {
+      "table": "classroom_live_sessions"
+    },
+    {
+      "table": "instructional_group_members"
+    },
+    {
+      "table": "instructional_groups"
+    },
+    {
+      "table": "classroom_co_teachers"
+    }
+  ],
+  "0328_offline_learning_packages": [
+    {
+      "table": "offline_reconciliation_ops"
+    },
+    {
+      "table": "offline_package_grants"
+    },
+    {
+      "table": "offline_package_assets",
+      "columns": [
+        "id",
+        "package_id",
+        "asset_id",
+        "kind",
+        "mime",
+        "byte_size",
+        "sha256",
+        "required",
+        "serves_access_modes",
+        "language",
+        "created_at"
+      ]
+    },
+    {
+      "table": "offline_packages"
+    }
+  ],
+  "0329_learner_voice": [
+    {
+      "table": "learner_voice_review_items"
+    },
+    {
+      "table": "learner_voice_shares"
+    },
+    {
+      "table": "learner_support_card_revisions"
+    },
+    {
+      "table": "learner_reflections"
+    },
+    {
+      "table": "learner_goals"
+    }
   ]
 }

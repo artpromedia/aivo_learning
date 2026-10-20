@@ -50,6 +50,13 @@ import { registerCorrectionRoutes } from "./routes/corrections.js";
 import { registerDomainItemRoutes } from "./routes/domain-items.js";
 import { runPendingCorrectionJobsOnce } from "./services/corrections/jobs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
+import { registerOfflinePackageRoutes } from "./routes/offline-packages.js";
+import { registerClassroomLiveRoutes } from "./routes/classroom-live.js";
+import { registerCoLearningRoutes } from "./routes/co-learning.js";
+import { registerProjectRoutes } from "./routes/projects.js";
+import { registerPortfolioRoutes } from "./routes/portfolio.js";
+import { drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
+import { defaultMediaStorage } from "./services/projects/media-storage.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
@@ -110,6 +117,13 @@ export async function buildApp() {
   registerCorrectionRoutes(app, db);
   // abc-design §A — domain item bank governance + adult review queue.
   registerDomainItemRoutes(app, db);
+  // Complete Learning Experience E1–E4 (docs/learning-experience/). Each
+  // family is behind its own default-off rollout flag (new work only).
+  registerCoLearningRoutes(app, db);
+  registerProjectRoutes(app, db);
+  registerPortfolioRoutes(app, db);
+  registerClassroomLiveRoutes(app, db);
+  registerOfflinePackageRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).
   registerTestHelperRoutes(app, db);
@@ -206,6 +220,28 @@ export async function buildApp() {
         unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 })),
     });
     app.addHook("onClose", async () => unclaimedHandle.stop());
+
+    // E2: physical deletion of project media queued by erasure, learner
+    // deletes and rejected uploads (opaque keys only). Only a confirmed delete
+    // or an already-absent object completes a task; failures back off and
+    // exhaust into `review` (visible as a partial run in the cron ledger).
+    const mediaDeletionHandle = startSafeCron({
+      jobName: "project-media-deletion-drain",
+      periodMs: 5 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const r = await drainMediaDeletionTasksOnce(db, defaultMediaStorage(), { limit: 200 });
+        return {
+          status: r.review > 0 ? ("partial" as const) : ("ok" as const),
+          sent: r.deleted + r.absent,
+          failed: r.retried + r.review,
+        };
+      },
+    });
+    app.addHook("onClose", async () => mediaDeletionHandle.stop());
 
     // F1: drive pending correction jobs (recompute / reconcile) one pass per
     // tick — leased, checkpointed, resumable; a dead-lettered job stays

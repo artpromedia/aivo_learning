@@ -56,7 +56,38 @@ export type LessonRunAuditEventType =
   | "CORRECTION_EXECUTION_REFUSED"
   // Child-profile adaptive teaching (B3): an unmapped concept request opened
   // or re-counted a tenant coverage task (concept_coverage_requests).
-  | "CONCEPT_COVERAGE_REQUESTED";
+  | "CONCEPT_COVERAGE_REQUESTED"
+  // Complete Learning Experience E1–E4 (migrations 0325–0328). Details carry
+  // identifiers and outcome categories only — never child content.
+  | "CO_LEARNING_REQUESTED"
+  | "CO_LEARNING_JOINED"
+  | "CO_LEARNING_JOIN_REFUSED"
+  | "CO_LEARNING_ACCEPTED"
+  | "CO_LEARNING_CUES_READ"
+  | "CO_LEARNING_ACTION_RECORDED"
+  | "CO_LEARNING_ENDED"
+  | "PROJECT_CREATED"
+  | "PROJECT_UPDATED"
+  | "PROJECT_REVISION_SAVED"
+  | "PROJECT_REVISION_CONFLICTED"
+  | "PROJECT_MEDIA_RECORDED"
+  | "PROJECT_FEEDBACK_ADDED"
+  | "PROJECT_SUGGESTION_DECIDED"
+  | "PROJECT_RUBRIC_REVIEWED"
+  | "PORTFOLIO_ENTRY_SAVED"
+  | "PORTFOLIO_SHARED"
+  | "PORTFOLIO_SHARE_REVOKED"
+  | "PORTFOLIO_SHARED_READ"
+  | "CLASSROOM_CO_TEACHER_CHANGED"
+  | "CLASSROOM_GROUP_CHANGED"
+  | "CLASSROOM_SESSION_STARTED"
+  | "CLASSROOM_COMMAND_ISSUED"
+  | "CLASSROOM_SESSION_ENDED"
+  | "CLASSROOM_ROSTER_READ"
+  | "OFFLINE_PACKAGE_CHANGED"
+  | "OFFLINE_GRANT_ISSUED"
+  | "OFFLINE_GRANT_REVOKED"
+  | "OFFLINE_RECONCILED";
 
 export interface EmitLessonAuditInput {
   db: any;

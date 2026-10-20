@@ -19,6 +19,7 @@
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
 import { createHash } from "node:crypto";
+import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
@@ -2763,9 +2764,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A06/J9: an item whose answer an adaptive action modelled (worked
         // example, try-with-me) is guided practice from then on — across
         // representations and resumes — never a fresh independent check.
+        // E1 co-learning: an attempt while an adult is actively coaching, or on
+        // an item an adult assisted / exposed / could not confirm, is guided
+        // practice — the child shows independence on a FRESH item after the
+        // adult hands back (services/co-learning/practice.ts).
         const practice =
           (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
-          (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null);
+          (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null) ??
+          (await coLearningPracticeForStep(tx, sessionId, step.id));
         const applied = applyAnswer({
           state: prior,
           lesson,

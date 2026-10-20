@@ -122,6 +122,27 @@ export const learnerDayContextSchema = {
             },
           },
         },
+        // E2 (additive, optional for older readers): one next milestone per
+        // active learner project, keyed project-milestone:<project>:<milestone>.
+        projectWork: {
+          type: "array",
+          maxItems: 50,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "projectId", "milestoneId", "projectTitle", "title", "minutes", "dueAt", "required"],
+            properties: {
+              id: { type: "string" },
+              projectId: { type: "string" },
+              milestoneId: { type: "string" },
+              projectTitle: { type: "string" },
+              title: { type: "string" },
+              minutes: nullableNumber,
+              dueAt: nullableString,
+              required: { type: "boolean", const: false },
+            },
+          },
+        },
         completed: {
           type: "array",
           maxItems: 200,

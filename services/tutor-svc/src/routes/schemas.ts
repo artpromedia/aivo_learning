@@ -117,7 +117,7 @@ export const sessionBySessionIdCoLearnSchema = {
     properties: { sessionId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const tutorsCurriculumParsePreviewSchema = {

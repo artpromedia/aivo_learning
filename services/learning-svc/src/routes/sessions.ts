@@ -49,6 +49,7 @@ import {
 } from "../services/completion-rollup.js";
 import { resolveTenantId, requireLearnerAccess } from "../lib/tenant.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
+import { offlineCompletionStanding } from "../services/offline/eligibility.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
 import {
   resolveSessionAccess,
@@ -1356,11 +1357,22 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
               clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
             },
+            // E4: the offline outcome recorded with the accepted attempt.
+            ...(priorCompletion && (priorCompletion as { offline?: unknown }).offline
+              ? { offline: (priorCompletion as { offline?: unknown }).offline }
+              : {}),
           };
         }
       }
 
-      const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
+      // E4: an offline-package session was served at download time; its
+      // wall clock since then is not lesson time. Use the observation's own
+      // span (0 = unknown for a legacy body) instead.
+      const durationSeconds = sessionDataBefore.offlinePackage
+        ? verdict?.ok
+          ? Math.max(0, Math.floor((Date.parse(verdict.payload.timings.completedAt) - Date.parse(verdict.payload.timings.startedAt)) / 1000))
+          : 0
+        : Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
 
       // Reconcile the usage ledger for metered (Free-plan) sessions: commit
       // any un-heartbeated tail (capped by the reservation) and release the
@@ -1402,8 +1414,27 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           "completion carries evidence against quarantined content; saved as work, not scored",
         );
       }
+      // E4: an offline-package session's server-graded evidence counts only
+      // while its device grant is still eligible (not revoked / recalled /
+      // quarantined / relationship-ended / expired beyond policy). Otherwise
+      // it completes exactly like the quarantine path — saved work, not
+      // scored — and no observation batch is forwarded to the owner.
+      const offlineStanding =
+        sessionDataBefore.offlinePackage && !alreadyCompleted
+          ? await offlineCompletionStanding(db, session, verdict?.ok ? verdict.payload.timings.completedAt : null)
+          : null;
+      const offlineHold = offlineStanding !== null && !offlineStanding.eligible;
+      const offlineOutcome = offlineStanding
+        ? { evidenceState: offlineStanding.eligible ? ("validated" as const) : ("saved_not_scored" as const), reason: offlineStanding.reason }
+        : null;
+      if (offlineHold) {
+        request.log.warn(
+          { event: "learning.completion_offline_grant_ineligible", sessionId, grantId: offlineStanding?.grantId, reason: offlineStanding?.reason },
+          "offline completion saved as work, not scored",
+        );
+      }
       const masteryEvidence: SessionCorrectness | null =
-        verdict?.ok && verdict.verified && verdict.verified.attempted > 0 && !servingQuarantine
+        verdict?.ok && verdict.verified && verdict.verified.attempted > 0 && !servingQuarantine && !offlineHold
           ? {
               correct: verdict.verified.correct,
               attempted: verdict.verified.attempted,
@@ -1571,6 +1602,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                     },
                   }
                 : {}),
+              ...(offlineOutcome ? { offline: offlineOutcome } : {}),
             }
           : null;
 
@@ -1594,7 +1626,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // `correct` verdict (the server's, never the client's); the batch is
         // re-hashed so the owner's tamper check binds the graded body.
         let observationBatchEmitted = false;
-        if (verdict?.ok) {
+        // F1: a quarantined content version completes as saved work — its
+        // graded items are NOT forwarded as scoring evidence (mastery-svc's
+        // intake does not re-check quarantine, so this gate is the only one).
+        if (verdict?.ok && !offlineHold && !servingQuarantine) {
           const gradedBatchBody = {
             contractVersion: LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
             attemptId: verdict.payload.attemptId,
@@ -1838,6 +1873,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               },
             }
           : {}),
+        // E4: validated vs saved-not-scored for an offline-package session.
+        ...(offlineOutcome ? { offline: offlineOutcome } : {}),
       };
     },
   );

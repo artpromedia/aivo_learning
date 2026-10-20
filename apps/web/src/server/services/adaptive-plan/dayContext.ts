@@ -20,7 +20,23 @@ export interface LearnerDayContext {
     required: boolean;
   }>;
   completed: Array<{ id: string; completedAt: string; minutes: number | null }>;
+  /**
+   * E2 project milestones (additive; absent from older family-svc builds →
+   * treated as none). One next milestone per active project, never required.
+   */
+  projectWork: Array<{
+    id: string;
+    projectId: string;
+    milestoneId: string;
+    projectTitle: string;
+    title: string;
+    minutes: number | null;
+    dueAt: string | null;
+    required: false;
+  }>;
 }
+
+const PROJECT_WORK_ID = /^project-milestone:[0-9a-f-]{36}:[0-9a-f-]{36}$/i;
 /** Reuse the BFF's session-bound service auth; no supplied learner/parent id grants scope. */
 export async function readDayContext(): Promise<LearnerDayContext | null> {
   const base = serviceBaseUrl("family");
@@ -92,7 +108,25 @@ export async function readDayContext(): Promise<LearnerDayContext | null> {
       )
     )
       return null;
-    return data;
+    const projectWork = data.projectWork ?? [];
+    if (
+      !Array.isArray(projectWork) ||
+      projectWork.length > 50 ||
+      projectWork.some(
+        (w: any) =>
+          !w ||
+          typeof w.id !== "string" ||
+          !PROJECT_WORK_ID.test(w.id) ||
+          w.id !== `project-milestone:${w.projectId}:${w.milestoneId}` ||
+          typeof w.title !== "string" ||
+          typeof w.projectTitle !== "string" ||
+          w.required !== false ||
+          !minutes(w.minutes) ||
+          !(w.dueAt === null || Number.isFinite(Date.parse(w.dueAt))),
+      )
+    )
+      return null;
+    return { ...data, projectWork };
   } catch {
     return null;
   }
