@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { fetchIdentityMe } from "@/lib/auth/identity";
 import { mintServiceToken } from "@/lib/services/auth";
@@ -31,13 +32,14 @@ export default async function ParentHomePage() {
   const session = await getSession();
   if (!session) redirect("/signin");
   const firstName = await resolveFirstName(session);
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   // Role Home Framework (design_handoff_home_experience): the recomposed
   // parent home is the only composition — the legacy KPI-grid home is gone.
   return (
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
       <ContextRestoredNote adultUserId={session.userId} />
-      <ParentHomeV2 parentName={firstName} />
+      <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
     </>
   );
 }

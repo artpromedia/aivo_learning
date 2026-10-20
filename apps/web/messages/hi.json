@@ -28301,7 +28301,8 @@
       "shareStates": { "sent": "साझा किया गया", "acknowledged": "देखा गया", "routed_for_review": "कोई बड़ा व्यक्ति इसे देखेगा", "revoked": "अब साझा नहीं है" },
       "revoke": "साझा करना रद्द करें", "backToWork": "मेरे काम पर वापस जाएँ"
     },
-    "entryPoints": { "helpChildLearn": "मेरे बच्चे को सीखने में मदद करें", "downloads": "डाउनलोड", "teachClass": "कक्षा पढ़ाएँ" },
+    "entryPoints": { "helpChildLearn": "मेरे बच्चे को सीखने में मदद करें",
+        "joinLesson": "पाठ में शामिल हों", "downloads": "डाउनलोड", "teachClass": "कक्षा पढ़ाएँ" },
     "coLearning": {
       "answersWithheld": "आपका बच्चा जब स्वयं काम कर रहा हो, तब उत्तर छिपे रहते हैं।",
       "observationNotValidated": "आपकी टिप्पणियाँ वयस्क अवलोकन के रूप में सहेजी जाती हैं, सत्यापित सीखने के प्रमाण के रूप में नहीं।",
@@ -28340,6 +28341,6 @@
       "effectiveStateValues": { "working": "पाठ पर काम कर रहे हैं", "class_paused": "आपके शिक्षक ने कक्षा रोक दी है — अभी कुछ न करें।", "group_instruction": "आप अपने शिक्षक के समूह के साथ काम कर रहे हैं।", "personal_break": "व्यक्तिगत विराम पर हैं", "stopped": "आपके शिक्षक ने आपका काम रोक दिया है।", "access_hold": "पहुँच की समस्या बताई गई", "not_joined": "अभी नहीं जुड़े", "ended": "कक्षा सत्र समाप्त हुआ" },
       "freshnessValues": { "fresh": "नई जानकारी", "aging": "पुरानी हो सकती है", "stale": "पुराना हो सकता है", "unavailable": "अभी बताने के लिए पर्याप्त जानकारी नहीं" }, "classLiveTitle": "आपकी कक्षा चल रही है"
     },
-    "offline": { "title": "डाउनलोड किए जा सकने वाले पाठ", "loading": "उपलब्धता जाँची जा रही है…", "appOnly": "डाउनलोड किए जा सकने वाले पाठ फ़ोन और टैबलेट पर AIVO ऐप में काम करते हैं।", "nativeUnavailable": "ऐप के इस संस्करण में डाउनलोड उपलब्ध नहीं हैं।", "waitingToCheck": "जाँच का इंतज़ार है", "needsConnection": "इस काम की जाँच के लिए फिर से कनेक्ट करें। आपका काम यहीं सुरक्षित है।", "size": "आकार", "bytes": "बाइट", "languages": "भाषाएँ", "accessModes": "पहुँच के तरीके", "supports": "सुविधाएँ", "localPractice": "ऑफ़लाइन अभ्यास", "artifactEditing": "काम में बदलाव", "yes": "हाँ", "no": "नहीं", "availableInApp": "AIVO ऐप में उपलब्ध", "speech": "बोली", "generation": "निर्माण", "onDeviceSpeech": "डिवाइस पर बोली", "unsupported": "समर्थित नहीं" }
+    "offline": { "title": "डाउनलोड किए जा सकने वाले पाठ", "loading": "उपलब्धता जाँची जा रही है…", "appOnly": "डाउनलोड किए जा सकने वाले पाठ फ़ोन और टैबलेट पर AIVO ऐप में काम करते हैं।", "nativeUnavailable": "ऐप के इस संस्करण में डाउनलोड उपलब्ध नहीं हैं।", "waitingToCheck": "जाँच का इंतज़ार है", "needsConnection": "इस काम की जाँच के लिए फिर से कनेक्ट करें। आपका काम यहीं सुरक्षित है।", "size": "आकार", "bytes": "बाइट", "languages": "भाषाएँ", "accessModes": "पहुँच के तरीके", "supports": "सुविधाएँ", "localPractice": "ऑफ़लाइन अभ्यास", "artifactEditing": "काम में बदलाव", "yes": "हाँ", "no": "नहीं", "availableInApp": "AIVO ऐप में उपलब्ध", "speech": "बोली", "generation": "निर्माण", "onDeviceSpeech": "डिवाइस पर बोली", "unsupported": "समर्थित नहीं", "webLimited": "वेब डाउनलोड सीमित हैं।", "reasonStorageEvicted": "ब्राउज़र में संग्रहीत डेटा हट सकता है।", "reasonNoBackgroundDownload": "डाउनलोड बैकग्राउंड में जारी नहीं रह सकते।", "reasonRestartNotGuaranteed": "ऑफ़लाइन पुनः आरंभ की गारंटी नहीं है।", "reasonStorageQuotaVaries": "स्टोरेज की सीमा ब्राउज़र के अनुसार बदलती है।" }
   }
 }

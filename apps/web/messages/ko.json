@@ -28300,7 +28300,8 @@
       "shareStates": { "sent": "공유됨", "acknowledged": "확인함", "routed_for_review": "어른이 확인할 예정", "revoked": "공유 취소됨" },
       "revoke": "공유 취소", "backToWork": "내 작업으로 돌아가기"
     },
-    "entryPoints": { "helpChildLearn": "아이의 학습 돕기", "downloads": "다운로드", "teachClass": "수업 진행" },
+    "entryPoints": { "helpChildLearn": "아이의 학습 돕기",
+        "joinLesson": "수업 참여", "downloads": "다운로드", "teachClass": "수업 진행" },
     "coLearning": {
       "answersWithheld": "자녀가 스스로 학습하는 동안 답은 숨겨집니다.",
       "observationNotValidated": "메모는 성인의 관찰로 저장되며 검증된 학습 증거로 처리되지 않습니다.",
@@ -28339,6 +28340,6 @@
       "effectiveStateValues": { "working": "수업을 진행하고 있어요", "class_paused": "선생님이 수업을 일시 중지했어요. 지금은 기다려 주세요.", "group_instruction": "선생님 그룹과 함께 공부하고 있어요.", "personal_break": "개인 휴식 중", "stopped": "선생님이 학습을 일시 중지했어요.", "access_hold": "접근 문제가 보고됐어요", "not_joined": "참여하지 않음", "ended": "수업이 끝났어요" },
       "freshnessValues": { "fresh": "최신 정보", "aging": "오래된 정보일 수 있어요", "stale": "오래된 정보일 수 있어요", "unavailable": "판단할 정보가 아직 부족해요" }, "classLiveTitle": "수업이 진행 중이에요"
     },
-    "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "nativeUnavailable": "이 앱 버전에서는 다운로드를 사용할 수 없습니다.", "waitingToCheck": "확인 대기 중", "needsConnection": "이 작업을 확인하려면 다시 연결하세요. 작업은 여기에 그대로 있습니다.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음" }
+    "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "nativeUnavailable": "이 앱 버전에서는 다운로드를 사용할 수 없습니다.", "waitingToCheck": "확인 대기 중", "needsConnection": "이 작업을 확인하려면 다시 연결하세요. 작업은 여기에 그대로 있습니다.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음", "webLimited": "웹 다운로드에는 제한이 있어요.", "reasonStorageEvicted": "브라우저 저장 공간이 삭제될 수 있어요.", "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.", "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.", "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요." }
   }
 }

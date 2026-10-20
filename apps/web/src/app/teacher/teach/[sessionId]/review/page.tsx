@@ -1,9 +1,8 @@
-"use client";
-
-import { useParams } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { TeacherTeachReview } from "@/components/learning-experience/ClassroomExperience";
 
-export default function TeacherTeachReviewPage() {
-  const { sessionId } = useParams<{ sessionId: string }>();
-  return <TeacherTeachReview sessionId={sessionId} />;
+export default async function TeacherTeachReviewPage({ params }: { params: Promise<{ sessionId: string }> }) {
+  const { sessionId } = await params;
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  return <TeacherTeachReview sessionId={sessionId} enabled={flags.classroomLiveSessions} />;
 }

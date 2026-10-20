@@ -7,16 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/en.json";
 
 const lxMocks = vi.hoisted(() => ({
-  capabilities: {
-    status: "ready" as "ready" | "failed",
-    caps: {
-      projects: { state: "enabled" },
-      learnerVoice: { state: "enabled" },
-      coLearning: { state: "enabled" },
-      classroom: { state: "enabled" },
-      offlinePackages: { state: "enabled", platforms: ["web"] },
-    },
-  },
+  getAdultLiveLesson: vi.fn(),
   getProject: vi.fn(),
   completeProject: vi.fn(),
   getProjectCapabilities: vi.fn(),
@@ -50,12 +41,6 @@ const lxMocks = vi.hoisted(() => ({
   listPortfolioSharedWithMe: vi.fn(),
   sharePortfolioEntry: vi.fn(),
   revokePortfolioShare: vi.fn(),
-}));
-
-vi.mock("@/lib/api/learning-experience/capabilities", () => ({
-  useLxCapabilities: () => lxMocks.capabilities,
-  isLxEnabled: (read: typeof lxMocks.capabilities, experience: Exclude<keyof typeof lxMocks.capabilities.caps, "contractVersion">) =>
-    read.status === "ready" && read.caps[experience]?.state === "enabled",
 }));
 
 vi.mock("@/lib/api/learning-experience/projects", () => ({
@@ -97,7 +82,13 @@ vi.mock("@/lib/api/learning-experience/learner-voice", () => ({
   acknowledgeLearnerVoiceShare: lxMocks.acknowledgeLearnerVoiceShare,
 }));
 
+vi.mock("@/lib/api/learning-experience/co-learning", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/learning-experience/co-learning")>()),
+  getAdultLiveLesson: lxMocks.getAdultLiveLesson,
+}));
+
 import { CapabilityLinks } from "./CapabilityLinks";
+import { ParentLiveLessonCard } from "./ParentCoLearning";
 import { AdultPortfolio } from "./AdultPortfolio";
 import { AdultSupportRequests } from "./AdultSupportRequests";
 import { PortfolioExperience } from "./PortfolioExperience";
@@ -213,18 +204,9 @@ function setupVoiceReads() {
 
 beforeEach(() => {
   localStorage.clear();
-  lxMocks.capabilities = {
-    status: "ready",
-    caps: {
-      projects: { state: "enabled" },
-      learnerVoice: { state: "enabled" },
-      coLearning: { state: "disabled" },
-      classroom: { state: "disabled" },
-      offlinePackages: { state: "disabled", platforms: [] },
-    },
-  };
   for (const mock of [
     lxMocks.getProject,
+    lxMocks.getAdultLiveLesson,
     lxMocks.completeProject,
     lxMocks.getProjectCapabilities,
     lxMocks.completeProjectMilestone,
@@ -268,10 +250,23 @@ afterEach(() => {
   container = null;
 });
 
-describe("capability-gated entry points and fail-closed reads", () => {
-  it("hides learning links after a failed capability read and shows them only when enabled", () => {
-    lxMocks.capabilities = { ...lxMocks.capabilities, status: "failed" };
-    render(<CapabilityLinks learnerId="account-1" />);
+describe("server-flagged entry points and fail-closed reads", () => {
+  const enabledFlags = {
+    coLearningCoach: true,
+    learnerProjectsPortfolio: true,
+    classroomLiveSessions: true,
+    offlineLearningPackages: true,
+    learnerVoice: true,
+  };
+
+  it("hides links when server flags are off and shows only enabled links", () => {
+    render(<CapabilityLinks learnerId="account-1" flags={{
+      coLearningCoach: false,
+      learnerProjectsPortfolio: false,
+      classroomLiveSessions: false,
+      offlineLearningPackages: false,
+      learnerVoice: false,
+    }} />);
     expect(container!.textContent).not.toContain("Projects");
     expect(container!.textContent).not.toContain("My goals");
 
@@ -279,18 +274,7 @@ describe("capability-gated entry points and fail-closed reads", () => {
     root = null;
     container!.remove();
     container = null;
-    lxMocks.capabilities = {
-      ...lxMocks.capabilities,
-      status: "ready",
-      caps: {
-        projects: { state: "enabled" },
-        learnerVoice: { state: "enabled" },
-        coLearning: { state: "enabled" },
-        classroom: { state: "enabled" },
-        offlinePackages: { state: "enabled", platforms: ["web"] },
-      },
-    };
-    render(<CapabilityLinks learnerId="account-1" />);
+    render(<CapabilityLinks learnerId="account-1" flags={enabledFlags} />);
     expect(container!.textContent).toContain("Projects");
     expect(container!.textContent).toContain("My goals");
     expect(container!.textContent).toContain("Downloads");
@@ -300,7 +284,7 @@ describe("capability-gated entry points and fail-closed reads", () => {
     root = null;
     container!.remove();
     container = null;
-    render(<CapabilityLinks learnerId="account-1" role="parent" />);
+    render(<CapabilityLinks learnerId="account-1" role="parent" flags={enabledFlags} />);
     expect(container!.textContent).toContain("Help my child learn");
     expect(container!.textContent).toContain("Shared work");
     expect(container!.textContent).toContain("Support requests");
@@ -309,11 +293,29 @@ describe("capability-gated entry points and fail-closed reads", () => {
     expect(container!.querySelector('a[href="/parent/co-learning"]')).not.toBeNull();
   });
 
+  it("offers a live parent lesson from the authorized learner live read", async () => {
+    lxMocks.getAdultLiveLesson.mockResolvedValue({
+      status: "success",
+      data: {
+        contract: "co-learning/v1",
+        learnerId: "account-1",
+        relationship: "parent",
+        lessons: [{ lessonSessionId: "lesson-1", status: "live", subject: null, tutorSlug: null, objective: null, startedAt: null }],
+        coLearning: [{ sessionId: "session-1", status: "active", joinedByMe: true }],
+      },
+    });
+    render(<ParentLiveLessonCard learnerId="account-1" enabled />);
+    await settle();
+    expect(lxMocks.getAdultLiveLesson).toHaveBeenCalledWith("account-1");
+    expect(container!.querySelector('a[href="/parent/co-learning/session-1"]')).not.toBeNull();
+    expect(container!.textContent).toContain("Join lesson");
+  });
+
   it("renders unavailable rather than project fixtures when a list read fails", async () => {
     lxMocks.listProjects.mockResolvedValue({ status: "error", error: { code: "not_found", message: "Not found", ref: "AIVO-SVC-404" } });
     lxMocks.listProjectTemplates.mockResolvedValue({ status: "success", data: { templates: [] } });
     lxMocks.getProjectCapabilities.mockResolvedValue({ status: "success", data: { cells: [] } });
-    render(<ProjectsExperience learnerId="account-1" />);
+    render(<ProjectsExperience learnerId="account-1" enabled />);
     await settle();
 
     expect(container!.textContent).toContain("We can’t open this right now");
@@ -325,7 +327,7 @@ describe("capability-gated entry points and fail-closed reads", () => {
     lxMocks.listProjects.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
     lxMocks.listProjectTemplates.mockResolvedValue({ status: "success", data: { templates: [] } });
     lxMocks.getProjectCapabilities.mockResolvedValue({ status: "success", data: { cells: [] } });
-    render(<ProjectsExperience learnerId="account-1" />);
+    render(<ProjectsExperience learnerId="account-1" enabled />);
     await settle();
 
     expect(container!.textContent).toContain("You’re offline.");
@@ -343,7 +345,7 @@ describe("project artifact drafts and conflicts", () => {
     localStorage.setItem(otherAccountKey, "Account one draft");
     localStorage.setItem(activeAccountKey, "Account two draft");
     lxMocks.saveArtifactRevision.mockResolvedValue({ status: "success", data: { ...project.artifacts[0].revisions[0], revisionId: "revision-new" } });
-    render(<ProjectWorkspace learnerId="account-2" projectId="project-1" />);
+    render(<ProjectWorkspace learnerId="account-2" projectId="project-1" enabled />);
     await settle();
 
     const editor = container!.querySelector<HTMLTextAreaElement>('[aria-label="My notes text"]');
@@ -391,7 +393,7 @@ describe("project artifact drafts and conflicts", () => {
       },
     });
     lxMocks.resolveArtifactConflict.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
-    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
+    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" enabled />);
     await settle();
     click("Save a new version");
     await settle();
@@ -417,7 +419,7 @@ describe("project artifact drafts and conflicts", () => {
   it("keeps tutor ideas outside the editor until an accept write succeeds", async () => {
     setupProjectReads();
     lxMocks.decideProjectSuggestion.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Offline" } });
-    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
+    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" enabled />);
     await settle();
 
     const editor = container!.querySelector<HTMLTextAreaElement>('[aria-label="My notes text"]');
@@ -448,7 +450,7 @@ describe("project artifact drafts and conflicts", () => {
       .mockResolvedValueOnce({ status: "success", data: project })
       .mockResolvedValue({ status: "success", data: acceptedProject });
     lxMocks.decideProjectSuggestion.mockResolvedValue({ status: "success", data: {} });
-    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
+    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" enabled />);
     await settle();
 
     const editor = container!.querySelector<HTMLTextAreaElement>('[aria-label="My notes text"]');
@@ -466,7 +468,7 @@ describe("project artifact drafts and conflicts", () => {
       status: "error",
       error: { code: "stale_version", message: "Project changed" },
     });
-    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" />);
+    render(<ProjectWorkspace learnerId="account-1" projectId="project-1" enabled />);
     await settle();
 
     click("Finish project");
@@ -554,7 +556,7 @@ describe("reflection and portfolio sharing", () => {
       },
     });
     lxMocks.revokePortfolioShare.mockResolvedValue({ status: "success", data: {} });
-    render(<PortfolioExperience learnerId="account-1" />);
+    render(<PortfolioExperience learnerId="account-1" enabled />);
     await settle();
 
     expect(container!.textContent).toContain("Private");
@@ -602,7 +604,7 @@ describe("reflection and portfolio sharing", () => {
 
   it("posts skipped reflections to the family service without answers", async () => {
     lxMocks.submitLearnerVoiceReflection.mockResolvedValue({ status: "success", data: { reflection: {} } });
-    render(<VoiceExperience learnerId="account-1" workKind="project" workId="project-1" />);
+    render(<VoiceExperience learnerId="account-1" workKind="project" workId="project-1" enabled />);
     await settle();
     click("Skip");
     await settle();
@@ -644,7 +646,7 @@ describe("reflection and portfolio sharing", () => {
           reviewItems: [],
         },
       });
-    render(<VoiceExperience learnerId="account-1" />);
+    render(<VoiceExperience learnerId="account-1" enabled />);
     await settle();
     click("Get help with something");
     setValueAndDispatch(container!.querySelector<HTMLInputElement>("#voice-minutes-per-week")!, "180");
@@ -700,7 +702,7 @@ describe("reflection and portfolio sharing", () => {
       status: "error",
       error: { code: "audience_unavailable", message: "not rendered", details: {} },
     });
-    render(<VoiceExperience learnerId="account-1" />);
+    render(<VoiceExperience learnerId="account-1" enabled />);
     await settle();
 
     expect(container!.textContent).toContain("I notice details");
@@ -750,7 +752,7 @@ describe("reflection and portfolio sharing", () => {
       .mockResolvedValueOnce({ status: "success", data: { goals: [], shares: [activeShare], reviewItems: [], policy: {} } })
       .mockResolvedValueOnce({ status: "success", data: { goals: [], shares: [{ ...activeShare, status: "revoked" }], reviewItems: [], policy: {} } });
     lxMocks.revokeLearnerVoiceShare.mockResolvedValue({ status: "success", data: { share: { ...activeShare, status: "revoked" } } });
-    render(<VoiceExperience learnerId="account-1" />);
+    render(<VoiceExperience learnerId="account-1" enabled />);
     await settle();
     click("Revoke");
     await settle();

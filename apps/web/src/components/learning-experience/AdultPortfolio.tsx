@@ -19,13 +19,14 @@ interface SharedWork {
   copyNotice?: string;
 }
 
-export function AdultPortfolio({ learners }: { learners: Array<{ id: string; name: string }> }) {
+export function AdultPortfolio({ learners, enabled = true }: { learners: Array<{ id: string; name: string }>; enabled?: boolean }) {
   const t = useTranslations("learningExperience");
   const [items, setItems] = useState<SharedWork[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
 
   const reload = useCallback(async () => {
+    if (!enabled) return;
     const lists = await Promise.all(learners.map(async (learner) => ({
       learner,
       result: await listPortfolioSharedWithMe(learner.id),
@@ -64,11 +65,12 @@ export function AdultPortfolio({ learners }: { learners: Array<{ id: string; nam
     }));
     setFailed(false);
     setOffline(details.some(({ result }) => result.status === "error" && result.error?.code === "SERVICE_UNREACHABLE"));
-  }, [learners]);
+  }, [enabled, learners]);
 
   useEffect(() => { void reload(); }, [reload]);
 
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/parent/home" />;
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/parent/home" />;
   if (failed || !items) return <LxUnavailable onRetry={() => void reload()} backHref="/parent/home" />;
   return (
     <section className="space-y-4">

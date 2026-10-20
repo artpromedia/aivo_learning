@@ -28301,7 +28301,8 @@
       "shareStates": { "sent": "已共享", "acknowledged": "已查看", "routed_for_review": "大人会查看此内容", "revoked": "已取消共享" },
       "revoke": "撤销共享", "backToWork": "返回我的作品"
     },
-    "entryPoints": { "helpChildLearn": "帮助孩子学习", "downloads": "下载", "teachClass": "开始课堂教学" },
+    "entryPoints": { "helpChildLearn": "帮助孩子学习",
+        "joinLesson": "加入课程", "downloads": "下载", "teachClass": "开始课堂教学" },
     "coLearning": {
       "answersWithheld": "孩子独立完成任务时，答案会保持隐藏。",
       "observationNotValidated": "你的记录会作为成人观察保存，而不会作为已验证的学习证据。",
@@ -28340,6 +28341,6 @@
       "effectiveStateValues": { "working": "正在学习课程", "class_paused": "老师暂停了课堂——请先停下。", "group_instruction": "你正在和老师的小组一起学习。", "personal_break": "正在个人休息", "stopped": "老师暂停了你的学习。", "access_hold": "报告了访问问题", "not_joined": "尚未加入", "ended": "课堂已结束" },
       "freshnessValues": { "fresh": "最新", "aging": "可能逐渐过期", "stale": "信息可能已过期", "unavailable": "目前信息不足，无法判断" }, "classLiveTitle": "你的课堂正在进行"
     },
-    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持" }
+    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持", "webLimited": "网页下载功能有限。", "reasonStorageEvicted": "浏览器可能会清除存储的数据。", "reasonNoBackgroundDownload": "下载无法在后台继续。", "reasonRestartNotGuaranteed": "无法保证离线重启可用。", "reasonStorageQuotaVaries": "存储空间因浏览器而异。" }
   }
 }

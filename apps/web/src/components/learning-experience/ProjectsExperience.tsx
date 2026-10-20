@@ -8,7 +8,6 @@ import { Card } from "@/components/primitives/Card";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import type { ProjectCapabilityCell } from "@aivo/aivo-intelligence-contracts";
-import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import {
   createProject,
   getProjectCapabilities,
@@ -18,10 +17,8 @@ import {
   type ProjectTemplate,
 } from "@/lib/api/learning-experience/projects";
 
-export function ProjectsExperience({ learnerId }: { learnerId: string }) {
+export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; enabled: boolean }) {
   const t = useTranslations("learningExperience");
-  const capability = useLxCapabilities(learnerId);
-  const enabled = isLxEnabled(capability, "projects");
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [templates, setTemplates] = useState<ProjectTemplate[] | null>(null);
   const [capabilityCells, setCapabilityCells] = useState<ProjectCapabilityCell[] | null>(null);
@@ -76,7 +73,7 @@ export function ProjectsExperience({ learnerId }: { learnerId: string }) {
     else setMessage(t("projects.startFailed"));
   };
 
-  if (capability.status === "loading" || loading) return <p className="p-6 text-muted">{t("projects.opening")}</p>;
+  if (loading) return <p className="p-6 text-muted">{t("projects.opening")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/work" />;
   if (failed || !projects || !templates || !capabilityCells) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />;

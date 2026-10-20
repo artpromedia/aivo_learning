@@ -28301,7 +28301,8 @@
       "shareStates": { "sent": "تمت المشاركة", "acknowledged": "تمت المشاهدة", "routed_for_review": "سيراجع شخص بالغ هذا الأمر", "revoked": "لم تعد مشتركة" },
       "revoke": "إلغاء المشاركة", "backToWork": "العودة إلى عملي"
     },
-    "entryPoints": { "helpChildLearn": "مساعدة طفلي على التعلم", "downloads": "التنزيلات", "teachClass": "تدريس صف" },
+    "entryPoints": { "helpChildLearn": "مساعدة طفلي على التعلم",
+        "joinLesson": "انضم إلى الدرس", "downloads": "التنزيلات", "teachClass": "تدريس صف" },
     "coLearning": {
       "answersWithheld": "الإجابات مخفية بينما يعمل طفلك بمفرده.",
       "observationNotValidated": "حُفظت ملاحظاتك كملاحظات من شخص بالغ، وليست أدلة تعلم تم التحقق منها.",
@@ -28340,6 +28341,6 @@
       "effectiveStateValues": { "working": "يعمل على الدرس", "class_paused": "أوقف معلمك الصف مؤقتًا — انتظر الآن.", "group_instruction": "أنت تعمل مع مجموعة معلمك.", "personal_break": "في استراحة شخصية", "stopped": "أوقف معلمك عملك مؤقتًا.", "access_hold": "تم الإبلاغ عن مشكلة في الوصول", "not_joined": "لم ينضم", "ended": "انتهت جلسة الصف" },
       "freshnessValues": { "fresh": "حديثة", "aging": "قد تصبح قديمة", "stale": "قد تكون قديمة", "unavailable": "لا توجد معلومات كافية بعد" }, "classLiveTitle": "صفك مباشر الآن"
     },
-    "offline": { "title": "دروس قابلة للتنزيل", "loading": "جارٍ التحقق من توفر الدروس…", "appOnly": "تعمل الدروس القابلة للتنزيل في تطبيق AIVO على الهواتف والأجهزة اللوحية.", "nativeUnavailable": "التنزيلات غير متاحة في هذا الإصدار من التطبيق.", "waitingToCheck": "في انتظار التحقق", "needsConnection": "أعِد الاتصال لمراجعة هذا العمل. سيظل عملك محفوظًا هنا.", "size": "الحجم", "bytes": "بايت", "languages": "اللغات", "accessModes": "طرق الوصول", "supports": "يدعم", "localPractice": "تدريب محلي", "artifactEditing": "تحرير العمل", "yes": "نعم", "no": "لا", "availableInApp": "متاح في تطبيق AIVO", "speech": "الكلام", "generation": "التوليد", "onDeviceSpeech": "كلام على الجهاز", "unsupported": "غير مدعوم" }
+    "offline": { "title": "دروس قابلة للتنزيل", "loading": "جارٍ التحقق من توفر الدروس…", "appOnly": "تعمل الدروس القابلة للتنزيل في تطبيق AIVO على الهواتف والأجهزة اللوحية.", "nativeUnavailable": "التنزيلات غير متاحة في هذا الإصدار من التطبيق.", "waitingToCheck": "في انتظار التحقق", "needsConnection": "أعِد الاتصال لمراجعة هذا العمل. سيظل عملك محفوظًا هنا.", "size": "الحجم", "bytes": "بايت", "languages": "اللغات", "accessModes": "طرق الوصول", "supports": "يدعم", "localPractice": "تدريب محلي", "artifactEditing": "تحرير العمل", "yes": "نعم", "no": "لا", "availableInApp": "متاح في تطبيق AIVO", "speech": "الكلام", "generation": "التوليد", "onDeviceSpeech": "كلام على الجهاز", "unsupported": "غير مدعوم", "webLimited": "التنزيلات عبر الويب محدودة.", "reasonStorageEvicted": "قد يحذف المتصفح البيانات المخزنة.", "reasonNoBackgroundDownload": "لا تستمر التنزيلات في الخلفية.", "reasonRestartNotGuaranteed": "إعادة التشغيل دون اتصال غير مضمونة.", "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح." }
   }
 }

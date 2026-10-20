@@ -17,13 +17,14 @@ interface SharedSupportCard {
   share: LearnerVoiceShare;
 }
 
-export function AdultSupportRequests({ learners }: { learners: Array<{ id: string; name: string }> }) {
+export function AdultSupportRequests({ learners, enabled = true }: { learners: Array<{ id: string; name: string }>; enabled?: boolean }) {
   const t = useTranslations("learningExperience");
   const [items, setItems] = useState<SharedSupportCard[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState("");
 
   const reload = useCallback(async () => {
+    if (!enabled) return;
     setFailed(false);
     const results = await Promise.all(learners.map(async (learner) => ({
       learner,
@@ -43,7 +44,7 @@ export function AdultSupportRequests({ learners }: { learners: Array<{ id: strin
         .filter((share) => share.subjectKind === "support_card" && share.status === "active")
         .map((share) => ({ learnerId: learner.id, learnerLabel: learner.name, share }))
       : []));
-  }, [learners]);
+  }, [enabled, learners]);
 
   useEffect(() => { void reload(); }, [reload]);
 
@@ -62,6 +63,7 @@ export function AdultSupportRequests({ learners }: { learners: Array<{ id: strin
     }
   };
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/parent" />;
   if (failed) return <LxUnavailable onRetry={() => void reload()} backHref="/parent" />;
   if (!items) return <p className="p-6 text-muted">{t("supportRequests.description")}</p>;
 

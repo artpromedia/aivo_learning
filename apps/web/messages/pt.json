@@ -28301,7 +28301,8 @@
       "shareStates": { "sent": "Compartilhado", "acknowledged": "Visto", "routed_for_review": "Um adulto vai analisar", "revoked": "Não é mais compartilhado" },
       "revoke": "Revogar", "backToWork": "Voltar para Meu trabalho"
     },
-    "entryPoints": { "helpChildLearn": "Ajudar meu filho a aprender", "downloads": "Downloads", "teachClass": "Dar aula para uma turma" },
+    "entryPoints": { "helpChildLearn": "Ajudar meu filho a aprender",
+        "joinLesson": "Entrar na aula", "downloads": "Downloads", "teachClass": "Dar aula para uma turma" },
     "coLearning": {
       "answersWithheld": "As respostas ficam ocultas enquanto seu filho trabalha por conta própria.",
       "observationNotValidated": "Suas anotações são salvas como observações de um adulto, não como evidências de aprendizagem verificadas.",
@@ -28340,6 +28341,6 @@
       "effectiveStateValues": { "working": "Trabalhando na aula", "class_paused": "Seu professor pausou a aula — aguarde.", "group_instruction": "Você está trabalhando com o grupo do seu professor.", "personal_break": "Em pausa pessoal", "stopped": "Seu professor pausou seu trabalho.", "access_hold": "Problema de acesso relatado", "not_joined": "Não entrou", "ended": "Sessão encerrada" },
       "freshnessValues": { "fresh": "Atual", "aging": "Pode ficar desatualizado", "stale": "Pode estar desatualizado", "unavailable": "Ainda não há informações suficientes" }, "classLiveTitle": "Sua turma está ao vivo"
     },
-    "offline": { "title": "Aulas para baixar", "loading": "Verificando a disponibilidade…", "appOnly": "As aulas para baixar funcionam no aplicativo AIVO em celulares e tablets.", "nativeUnavailable": "Os downloads não estão disponíveis nesta versão do aplicativo.", "waitingToCheck": "Aguardando verificação", "needsConnection": "Conecte-se novamente para revisar este trabalho. Seu trabalho continua aqui.", "size": "Tamanho", "bytes": "bytes", "languages": "Idiomas", "accessModes": "Modos de acesso", "supports": "Compatível com", "localPractice": "Prática local", "artifactEditing": "Edição do trabalho", "yes": "Sim", "no": "Não", "availableInApp": "Disponível no aplicativo AIVO", "speech": "Fala", "generation": "Geração", "onDeviceSpeech": "Fala no dispositivo", "unsupported": "Não compatível" }
+    "offline": { "title": "Aulas para baixar", "loading": "Verificando a disponibilidade…", "appOnly": "As aulas para baixar funcionam no aplicativo AIVO em celulares e tablets.", "nativeUnavailable": "Os downloads não estão disponíveis nesta versão do aplicativo.", "waitingToCheck": "Aguardando verificação", "needsConnection": "Conecte-se novamente para revisar este trabalho. Seu trabalho continua aqui.", "size": "Tamanho", "bytes": "bytes", "languages": "Idiomas", "accessModes": "Modos de acesso", "supports": "Compatível com", "localPractice": "Prática local", "artifactEditing": "Edição do trabalho", "yes": "Sim", "no": "Não", "availableInApp": "Disponível no aplicativo AIVO", "speech": "Fala", "generation": "Geração", "onDeviceSpeech": "Fala no dispositivo", "unsupported": "Não compatível", "webLimited": "Os downloads na Web são limitados.", "reasonStorageEvicted": "O armazenamento do navegador pode ser removido.", "reasonNoBackgroundDownload": "Os downloads não continuam em segundo plano.", "reasonRestartNotGuaranteed": "A reinicialização offline não é garantida.", "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador." }
   }
 }

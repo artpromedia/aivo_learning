@@ -19,7 +19,13 @@ export default async function LearnerHomePage() {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   return (
     <ReceiptToastProvider>
-      <TodayGate userId={user.id} name={user.name} holidayPlans={flags.holidayPlans} />
+      <TodayGate
+        userId={user.id}
+        name={user.name}
+        holidayPlans={flags.holidayPlans}
+        classroomLiveSessions={flags.classroomLiveSessions}
+        learningExperienceFlags={flags}
+      />
     </ReceiptToastProvider>
   );
 }

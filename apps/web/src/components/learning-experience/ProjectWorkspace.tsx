@@ -10,7 +10,6 @@ import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { PortfolioRevisionContent } from "@/components/learning-experience/PortfolioRevisionContent";
 import { ReflectionForm, type ReflectionAnswers } from "@/components/learning-experience/ReflectionForm";
 import { SaveStatus, type SaveState } from "@/components/learning-experience/SaveStatus";
-import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import { PORTFOLIO_SHARE_AUDIENCES, type ProjectCapabilityCell as ContractProjectCapabilityCell, type PortfolioShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   addPortfolioEntry,
@@ -42,10 +41,8 @@ function draftStorageKey(accountId: string, projectId: string, artifactId: strin
   return `lx:draft:${accountId}:${projectId}:${artifactId}`;
 }
 
-export function ProjectWorkspace({ learnerId, projectId }: { learnerId: string; projectId: string }) {
+export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId: string; projectId: string; enabled: boolean }) {
   const t = useTranslations("learningExperience");
-  const capability = useLxCapabilities(learnerId);
-  const enabled = isLxEnabled(capability, "projects");
   const [project, setProject] = useState<Project | null>(null);
   const [cells, setCells] = useState<ContractProjectCapabilityCell[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -96,7 +93,7 @@ export function ProjectWorkspace({ learnerId, projectId }: { learnerId: string; 
     setFinishing(false);
   };
 
-  if (capability.status === "loading" || loading) return <p className="p-6 text-muted">{t("projects.openingProject")}</p>;
+  if (loading) return <p className="p-6 text-muted">{t("projects.openingProject")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/projects" />;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/projects" />;
   if (failed || !project || !cells) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />;

@@ -28474,6 +28474,7 @@
       },
       "entryPoints": {
         "helpChildLearn": "Help my child learn",
+        "joinLesson": "Join lesson",
         "downloads": "Downloads",
         "teachClass": "Teach a class"
       },
@@ -28661,7 +28662,7 @@
         "speech": "Speech",
         "generation": "Generation",
         "onDeviceSpeech": "On-device speech",
-        "unsupported": "Not supported"
+        "unsupported": "Not supported", "webLimited": "Web downloads are limited.", "reasonStorageEvicted": "Browser storage may be evicted.", "reasonNoBackgroundDownload": "Downloads cannot continue in the background.", "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.", "reasonStorageQuotaVaries": "Storage quota varies by browser."
       }
   }
 }

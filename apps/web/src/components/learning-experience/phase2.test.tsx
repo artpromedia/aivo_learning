@@ -7,17 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/en.json";
 
 const mocks = vi.hoisted(() => ({
-  capabilities: {
-    status: "ready" as "ready" | "failed" | "loading",
-    caps: {
-      contractVersion: "lx.v1" as const,
-      projects: { state: "enabled" as const },
-      learnerVoice: { state: "enabled" as const },
-      coLearning: { state: "enabled" as const },
-      classroom: { state: "enabled" as const },
-      offlinePackages: { state: "enabled" as const, platforms: ["web"] as Array<"web" | "ios" | "android"> },
-    },
-  },
   push: vi.fn(),
   createInvitation: vi.fn(),
   rotateInvite: vi.fn(),
@@ -59,12 +48,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push }),
   useSearchParams: () => new URLSearchParams(),
-}));
-
-vi.mock("@/lib/api/learning-experience/capabilities", () => ({
-  useLxCapabilities: () => mocks.capabilities,
-  isLxEnabled: (read: typeof mocks.capabilities, experience: Exclude<keyof typeof mocks.capabilities.caps, "contractVersion">) =>
-    read.status === "ready" && read.caps[experience].state === "enabled",
 }));
 
 vi.mock("@/lib/api/learning-experience/co-learning", () => ({
@@ -179,8 +162,6 @@ const live = (overrides: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
-  mocks.capabilities.status = "ready";
-  mocks.capabilities.caps.offlinePackages = { state: "enabled", platforms: ["web"] };
   mocks.createInvitation.mockResolvedValue(success(learnerView({
     invite: { code: "AB12CD34", expiresAt: new Date(Date.now() + 60_000).toISOString() },
   })));
@@ -541,12 +522,15 @@ describe("E3 classroom contract flows", () => {
 });
 
 describe("web downloads availability", () => {
-  it("shows the app-only downloads state without buttons", async () => {
-    mocks.capabilities.caps.offlinePackages = { state: "enabled", platforms: ["ios", "android"] };
-    render(<DownloadsExperience learnerId="kid-1" />);
+  it("shows the catalog's limited web capability and reasons", async () => {
+    mocks.catalog.mockResolvedValue(success({
+      packages: [],
+      platforms: { web: { support: "limited", reasons: ["browser_storage_may_be_evicted"] } },
+    }));
+    render(<DownloadsExperience learnerId="kid-1" enabled />);
     await flush();
-    expect(host.textContent).toContain("Downloadable lessons work in the AIVO app");
-    expect(host.querySelectorAll("button")).toHaveLength(0);
-    expect(mocks.catalog).not.toHaveBeenCalled();
+    expect(host.textContent).toContain("downloads are limited");
+    expect(host.textContent).toContain("Browser storage may be evicted");
+    expect(mocks.catalog).toHaveBeenCalled();
   });
 });

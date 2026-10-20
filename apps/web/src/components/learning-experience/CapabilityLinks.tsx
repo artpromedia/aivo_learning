@@ -1,16 +1,47 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
+import {
+  isLearningExperienceDisabled,
+  learningExperienceDisabledEventName,
+  type LearningExperienceFeature,
+  type LearningExperienceFlags,
+} from "@/lib/learning-experience/feature-disabled";
 
-export function CapabilityLinks({ learnerId, role = "learner" }: { learnerId?: string; role?: "learner" | "parent" }) {
+export function CapabilityLinks({
+  learnerId: _learnerId,
+  role = "learner",
+  flags,
+}: {
+  learnerId?: string;
+  role?: "learner" | "parent";
+  flags: LearningExperienceFlags;
+}) {
   const t = useTranslations("learningExperience");
-  const read = useLxCapabilities(learnerId);
-  const projects = isLxEnabled(read, "projects");
-  const voice = isLxEnabled(read, "learnerVoice");
-  const coLearning = isLxEnabled(read, "coLearning");
-  const downloads = isLxEnabled(read, "offlinePackages");
+  const [disabled, setDisabled] = useState<Partial<Record<LearningExperienceFeature, boolean>>>({});
+  useEffect(() => {
+    const syncStored = () => {
+      setDisabled(Object.fromEntries(
+        (["coLearning", "projects", "classroom", "offline", "learnerVoice"] as const)
+          .filter((feature) => isLearningExperienceDisabled(feature))
+          .map((feature) => [feature, true]),
+      ));
+    };
+    const onDisabled = (event: Event) => {
+      const feature = (event as CustomEvent<LearningExperienceFeature>).detail;
+      setDisabled((current) => ({ ...current, [feature]: true }));
+    };
+    syncStored();
+    const eventName = learningExperienceDisabledEventName();
+    window.addEventListener(eventName, onDisabled);
+    return () => window.removeEventListener(eventName, onDisabled);
+  }, []);
+  const projects = flags.learnerProjectsPortfolio && !disabled.projects;
+  const voice = flags.learnerVoice && !disabled.learnerVoice;
+  const coLearning = flags.coLearningCoach && !disabled.coLearning;
+  const downloads = flags.offlineLearningPackages && !disabled.offline;
   if (!projects && !voice && !coLearning && !downloads) return null;
 
   const projectHref = role === "parent" ? "/parent/portfolio" : "/learner/projects";

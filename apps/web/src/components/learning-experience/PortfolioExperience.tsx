@@ -7,7 +7,6 @@ import { Card } from "@/components/primitives/Card";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { PortfolioRevisionContent, type PortfolioRevisionState } from "@/components/learning-experience/PortfolioRevisionContent";
-import { useLxCapabilities, isLxEnabled } from "@/lib/api/learning-experience/capabilities";
 import { PORTFOLIO_SHARE_AUDIENCES, type PortfolioShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   getPortfolioEntryRevision,
@@ -19,10 +18,8 @@ import {
   type PortfolioEntry,
 } from "@/lib/api/learning-experience/projects";
 
-export function PortfolioExperience({ learnerId }: { learnerId: string }) {
+export function PortfolioExperience({ learnerId, enabled }: { learnerId: string; enabled: boolean }) {
   const t = useTranslations("learningExperience");
-  const capability = useLxCapabilities(learnerId);
-  const enabled = isLxEnabled(capability, "projects");
   const [entries, setEntries] = useState<PortfolioEntry[] | null>(null);
   const [revisions, setRevisions] = useState<Record<string, PortfolioRevisionState>>({});
   const [selected, setSelected] = useState<Record<string, PortfolioShareAudience | "">>({});
@@ -60,7 +57,6 @@ export function PortfolioExperience({ learnerId }: { learnerId: string }) {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  if (capability.status === "loading") return <p className="p-6 text-muted">{t("portfolio.opening")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/projects" />;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/projects" />;
   if (failed || !entries) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />;

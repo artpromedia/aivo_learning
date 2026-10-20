@@ -63,6 +63,7 @@ import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
+import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
@@ -163,6 +164,7 @@ export interface LessonShellClientProps {
    * PLATFORM_ADMIN only); a learner or family session never gets it.
    */
   infrastructureDiagnostics?: boolean;
+  classroomLiveSessions?: boolean;
 }
 
 export function LessonShellClient({
@@ -177,6 +179,7 @@ export function LessonShellClient({
   assignmentVersion,
   intakeId,
   infrastructureDiagnostics = false,
+  classroomLiveSessions = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const tStage = useTranslations("learner.stage");
@@ -1172,6 +1175,7 @@ export function LessonShellClient({
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            <ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />
             {view.sessionId && <CoLearningLearnerPanel sessionId={view.sessionId} />}
             {/* One polite status line for the MOST RECENT applied agent
                 action (spec §2), shown ~4s, never a spinner, never set for

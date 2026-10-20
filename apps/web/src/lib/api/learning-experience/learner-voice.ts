@@ -1,4 +1,3 @@
-import { lxCall, type LxResult } from "./transport";
 import type {
   LearnerExpression,
   LearnerGoalStatus,
@@ -212,16 +211,4 @@ export function resolveAdultVoiceReviewItem(
     "POST",
     { resolution },
   );
-}
-
-
-export interface SupportAudience {
-  relationshipId: string;
-  kind: string;
-  label: string;
-  policyRequiredAdult: boolean;
-}
-
-export function listSupportAudiences(learnerId: string): Promise<LxResult<{ audiences: SupportAudience[] }>> {
-  return lxCall(`${FAMILY}/learner/support-card/audiences?learnerId=${encodeURIComponent(learnerId)}`);
 }

@@ -39,6 +39,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
 import { cn } from "@/lib/cn";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
+import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
 
 const TAB_LABEL_KEY: Record<WorkTab, string> = {
   today: "tabToday",
@@ -47,7 +48,13 @@ const TAB_LABEL_KEY: Record<WorkTab, string> = {
   done: "tabDone",
 };
 
-export function WorkFeedClient({ learnerId }: { learnerId: string }) {
+export function WorkFeedClient({
+  learnerId,
+  learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
+}: {
+  learnerId: string;
+  learningExperienceFlags?: LearningExperienceFlags;
+}) {
   const t = useTranslations("learner.work");
   const tc = useTranslations("common");
   // The shell already resolved this learner's presentation; inheriting it
@@ -75,7 +82,7 @@ export function WorkFeedClient({ learnerId }: { learnerId: string }) {
       <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
         {t("subtitle")}
       </p>
-      <CapabilityLinks learnerId={learnerId} />
+      <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
 
       <Tabs
         className="mt-4"

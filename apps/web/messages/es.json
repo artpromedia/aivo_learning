@@ -28314,7 +28314,8 @@
       },
       "revoke": "Revocar", "backToWork": "Volver a Mi trabajo"
     },
-    "entryPoints": { "helpChildLearn": "Ayudar a mi hijo a aprender", "downloads": "Descargas", "teachClass": "Enseñar una clase" },
+    "entryPoints": { "helpChildLearn": "Ayudar a mi hijo a aprender",
+        "joinLesson": "Unirse a la lección", "downloads": "Descargas", "teachClass": "Enseñar una clase" },
     "coLearning": {
       "answersWithheld": "Las respuestas están ocultas mientras tu hijo trabaja por su cuenta.",
       "observationNotValidated": "Tus notas se guardan como observaciones de un adulto, no como evidencia de aprendizaje verificada.",
@@ -28353,6 +28354,6 @@
       "effectiveStateValues": { "working": "Trabajando en la lección", "class_paused": "Tu maestro pausó la clase: espera antes de continuar.", "group_instruction": "Estás trabajando con el grupo de tu maestro.", "personal_break": "Está en una pausa personal", "stopped": "Tu maestro pausó tu trabajo.", "access_hold": "Se informó un problema de acceso", "not_joined": "No se unió", "ended": "La sesión terminó" },
       "freshnessValues": { "fresh": "Actual", "aging": "Podría quedar desactualizada", "stale": "Puede estar desactualizada", "unavailable": "Aún no hay suficiente información" }, "classLiveTitle": "Tu clase está en vivo"
     },
-    "offline": { "title": "Lecciones descargables", "loading": "Comprobando disponibilidad…", "appOnly": "Las lecciones descargables funcionan en la aplicación AIVO para teléfonos y tabletas.", "nativeUnavailable": "Las descargas no están disponibles en esta versión de la aplicación.", "waitingToCheck": "Esperando a que se compruebe", "needsConnection": "Vuelve a conectarte para revisar este trabajo. Tu trabajo sigue aquí.", "size": "Tamaño", "bytes": "bytes", "languages": "Idiomas", "accessModes": "Formas de acceso", "supports": "Incluye", "localPractice": "Práctica local", "artifactEditing": "Editar trabajo", "yes": "Sí", "no": "No", "availableInApp": "Disponible en la aplicación AIVO", "speech": "Voz", "generation": "Generación", "onDeviceSpeech": "Voz en el dispositivo", "unsupported": "No compatible" }
+    "offline": { "title": "Lecciones descargables", "loading": "Comprobando disponibilidad…", "appOnly": "Las lecciones descargables funcionan en la aplicación AIVO para teléfonos y tabletas.", "nativeUnavailable": "Las descargas no están disponibles en esta versión de la aplicación.", "waitingToCheck": "Esperando a que se compruebe", "needsConnection": "Vuelve a conectarte para revisar este trabajo. Tu trabajo sigue aquí.", "size": "Tamaño", "bytes": "bytes", "languages": "Idiomas", "accessModes": "Formas de acceso", "supports": "Incluye", "localPractice": "Práctica local", "artifactEditing": "Editar trabajo", "yes": "Sí", "no": "No", "availableInApp": "Disponible en la aplicación AIVO", "speech": "Voz", "generation": "Generación", "onDeviceSpeech": "Voz en el dispositivo", "unsupported": "No compatible", "webLimited": "Las descargas web son limitadas.", "reasonStorageEvicted": "El navegador puede borrar el almacenamiento.", "reasonNoBackgroundDownload": "Las descargas no continúan en segundo plano.", "reasonRestartNotGuaranteed": "No se garantiza que se pueda reiniciar sin conexión.", "reasonStorageQuotaVaries": "El espacio de almacenamiento varía según el navegador." }
   }
 }

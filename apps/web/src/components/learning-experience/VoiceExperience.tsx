@@ -9,7 +9,6 @@ import { Card } from "@/components/primitives/Card";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { ReflectionForm, type ReflectionAnswers } from "@/components/learning-experience/ReflectionForm";
-import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import {
   createLearnerVoiceGoal,
   createLearnerVoiceShare,
@@ -58,6 +57,7 @@ function supportCardInput(fields: Record<CardField, string[]>) {
 
 export function VoiceExperience({
   learnerId,
+  enabled,
   objectiveId,
   objectiveLabel,
   projectId,
@@ -65,6 +65,7 @@ export function VoiceExperience({
   workId,
 }: {
   learnerId: string;
+  enabled: boolean;
   objectiveId?: string;
   objectiveLabel?: string;
   projectId?: string;
@@ -72,7 +73,6 @@ export function VoiceExperience({
   workId?: string;
 }) {
   const t = useTranslations("learningExperience");
-  const capability = useLxCapabilities(learnerId);
   const [goals, setGoals] = useState<LearnerVoiceGoal[] | null>(null);
   const [card, setCard] = useState<LearnerSupportCard | null>(null);
   const [audiences] = useState<VoiceShareAudience[]>(["guardians", "teachers", "care_team"]);
@@ -101,7 +101,6 @@ export function VoiceExperience({
   const [pendingReflectionKey, setPendingReflectionKey] = useState<string | null>(null);
   const [pendingReflectionDraft, setPendingReflectionDraft] = useState<string | null>(null);
 
-  const enabled = isLxEnabled(capability, "learnerVoice");
   const reload = useCallback(async () => {
     if (!enabled) return;
     setLoading(true);
@@ -301,7 +300,6 @@ export function VoiceExperience({
     setPendingReflectionDraft(null);
   };
 
-  if (capability.status === "loading") return <p className="p-6 text-muted">{t("voice.opening")}</p>;
   if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />;
   if (loading) return <p className="p-6 text-muted">{t("voice.opening")}</p>;
   if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/work" />;

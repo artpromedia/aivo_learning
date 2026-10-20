@@ -28300,7 +28300,8 @@
       "shareStates": { "sent": "Geteilt", "acknowledged": "Gesehen", "routed_for_review": "Wird von einem Erwachsenen angesehen", "revoked": "Nicht mehr geteilt" },
       "revoke": "Widerrufen", "backToWork": "Zurück zu Meine Arbeit"
     },
-    "entryPoints": { "helpChildLearn": "Mein Kind beim Lernen unterstützen", "downloads": "Herunterladen", "teachClass": "Eine Klasse unterrichten" },
+    "entryPoints": { "helpChildLearn": "Mein Kind beim Lernen unterstützen",
+        "joinLesson": "Lektion beitreten", "downloads": "Herunterladen", "teachClass": "Eine Klasse unterrichten" },
     "coLearning": {
       "answersWithheld": "Die Antworten bleiben verborgen, während dein Kind selbstständig arbeitet.",
       "observationNotValidated": "Deine Notizen werden als Beobachtungen eines Erwachsenen gespeichert, nicht als bestätigte Lernnachweise.",
@@ -28339,6 +28340,6 @@
       "effectiveStateValues": { "working": "Arbeitet an der Lektion", "class_paused": "Deine Lehrkraft hat den Unterricht pausiert — bitte warte.", "group_instruction": "Du arbeitest mit der Gruppe deiner Lehrkraft.", "personal_break": "Macht eine persönliche Pause", "stopped": "Deine Lehrkraft hat deine Arbeit pausiert.", "access_hold": "Zugangsproblem gemeldet", "not_joined": "Nicht beigetreten", "ended": "Unterricht beendet" },
       "freshnessValues": { "fresh": "Aktuell", "aging": "Könnte veralten", "stale": "Möglicherweise nicht aktuell", "unavailable": "Noch nicht genug Informationen" }, "classLiveTitle": "Deine Klasse ist live"
     },
-    "offline": { "title": "Lektionen herunterladen", "loading": "Verfügbarkeit wird geprüft…", "appOnly": "Herunterladbare Lektionen funktionieren in der AIVO-App auf Smartphones und Tablets.", "nativeUnavailable": "Downloads sind in dieser App-Version nicht verfügbar.", "waitingToCheck": "Wird geprüft", "needsConnection": "Stelle die Verbindung wieder her, um diese Arbeit zu prüfen. Deine Arbeit bleibt erhalten.", "size": "Größe", "bytes": "Byte", "languages": "Sprachen", "accessModes": "Zugangsarten", "supports": "Unterstützt", "localPractice": "Offline üben", "artifactEditing": "Arbeiten bearbeiten", "yes": "Ja", "no": "Nein", "availableInApp": "In der AIVO-App verfügbar", "speech": "Sprache", "generation": "Erstellung", "onDeviceSpeech": "Sprachausgabe auf dem Gerät", "unsupported": "Nicht unterstützt" }
+    "offline": { "title": "Lektionen herunterladen", "loading": "Verfügbarkeit wird geprüft…", "appOnly": "Herunterladbare Lektionen funktionieren in der AIVO-App auf Smartphones und Tablets.", "nativeUnavailable": "Downloads sind in dieser App-Version nicht verfügbar.", "waitingToCheck": "Wird geprüft", "needsConnection": "Stelle die Verbindung wieder her, um diese Arbeit zu prüfen. Deine Arbeit bleibt erhalten.", "size": "Größe", "bytes": "Byte", "languages": "Sprachen", "accessModes": "Zugangsarten", "supports": "Unterstützt", "localPractice": "Offline üben", "artifactEditing": "Arbeiten bearbeiten", "yes": "Ja", "no": "Nein", "availableInApp": "In der AIVO-App verfügbar", "speech": "Sprache", "generation": "Erstellung", "onDeviceSpeech": "Sprachausgabe auf dem Gerät", "unsupported": "Nicht unterstützt", "webLimited": "Downloads im Web sind eingeschränkt.", "reasonStorageEvicted": "Browserspeicher kann gelöscht werden.", "reasonNoBackgroundDownload": "Downloads laufen nicht im Hintergrund weiter.", "reasonRestartNotGuaranteed": "Ein Neustart ohne Verbindung ist nicht garantiert.", "reasonStorageQuotaVaries": "Der verfügbare Speicher hängt vom Browser ab." }
   }
 }

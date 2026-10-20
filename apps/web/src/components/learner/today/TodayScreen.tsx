@@ -24,7 +24,8 @@ import { WhyThisDrawer } from "@/components/learner/WhyThisDrawer";
 import { TodayPlanCard } from "./TodayPlanCard";
 import type { LearnerHomeDensity } from "@/components/home/contract";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
-import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
+import { ClassroomLiveCard } from "@/components/learning-experience/ClassroomExperience";
+import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
 
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
@@ -47,6 +48,8 @@ export interface TodayScreenProps {
    * greeting register, never the density.
    */
   youngerRegister?: boolean;
+  classroomLiveSessions?: boolean;
+  learningExperienceFlags?: LearningExperienceFlags;
 }
 
 export function TodayScreen({
@@ -56,6 +59,8 @@ export function TodayScreen({
   reload,
   density,
   youngerRegister,
+  classroomLiveSessions = false,
+  learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
 }: TodayScreenProps) {
   const t = useTranslations("learner.today");
   const locale = useLocale();
@@ -182,8 +187,8 @@ export function TodayScreen({
           <ReadAloudButton label={t("readAloud")} text={greeting + ". " + subline} />
         </div>
       </header>
-      <CapabilityLinks learnerId={learnerId} />
-      <ClassroomLearnerBanner learnerId={learnerId} />
+      <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
+      <ClassroomLiveCard enabled={classroomLiveSessions} />
       {planDay ? <p className="mt-3 text-sm font-bold text-slate-600">{t("planDay", { date: planDay })}</p> : null}
       {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
         <p className="mt-3 text-sm font-bold text-slate-600">

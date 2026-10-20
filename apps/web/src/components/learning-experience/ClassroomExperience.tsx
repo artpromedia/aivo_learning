@@ -33,6 +33,7 @@ import {
   type TeacherClass,
 } from "@/lib/api/learning-experience/classroom";
 import { newIdempotencyKey } from "@/lib/api/learning-experience/transport";
+import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import type { ClassroomCommandKind, ClassroomLearnerSignal, EffectiveClassroomState } from "@aivo/aivo-intelligence-contracts";
 
 type ResultError = { code?: string; details?: Record<string, unknown> };
@@ -55,7 +56,7 @@ function responseSessionId(result: { error?: ResultError }): string | undefined 
     : undefined;
 }
 
-export function TeacherTeachPrepare() {
+export function TeacherTeachPrepare({ enabled = true }: { enabled?: boolean }) {
   const t = useTranslations("learningExperience.classroom");
   const router = useRouter();
   const [classes, setClasses] = React.useState<TeacherClass[]>([]);
@@ -216,6 +217,7 @@ export function TeacherTeachPrepare() {
     setError(errorCode(result) === "feature_disabled" ? t("unavailable") : t("startFailed"));
   }
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/teacher" />;
   return <main className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
     <h1 className="text-2xl font-black">{t("prepareTitle")}</h1>
     <label className="block font-bold">{t("chooseClass")}
@@ -270,7 +272,7 @@ export function TeacherTeachPrepare() {
   </main>;
 }
 
-export function TeacherTeachLive({ sessionId }: { sessionId: string }) {
+export function TeacherTeachLive({ sessionId, enabled = true }: { sessionId: string; enabled?: boolean }) {
   const t = useTranslations("learningExperience.classroom");
   const [session, setSession] = React.useState<ClassroomSession | null>(null);
   const [signals, setSignals] = React.useState<ClassroomLiveSignals | null>(null);
@@ -282,6 +284,7 @@ export function TeacherTeachLive({ sessionId }: { sessionId: string }) {
   const commandIds = React.useRef(new Map<string, string>());
 
   const refresh = React.useCallback(async () => {
+    if (!enabled) return;
     const [sessionResult, signalsResult] = await Promise.all([
       getClassroomSession(sessionId),
       getClassroomSignals(sessionId),
@@ -305,9 +308,10 @@ export function TeacherTeachLive({ sessionId }: { sessionId: string }) {
     setSignals(nextSignals);
     const groupResult = await getClassroomGroups(nextSession.classroomId);
     if (groupResult.status === "success" && groupResult.data) setGroups(groupResult.data.groups);
-  }, [sessionId, t]);
+  }, [enabled, sessionId, t]);
 
   React.useEffect(() => {
+    if (!enabled) return;
     lastSeq.current = -1;
     commandIds.current.clear();
     setSession(null);
@@ -316,7 +320,7 @@ export function TeacherTeachLive({ sessionId }: { sessionId: string }) {
     void refresh();
     const timer = window.setInterval(() => { void refresh(); }, 10_000);
     return () => window.clearInterval(timer);
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   async function command(kind: ClassroomCommandKind, target?: { kind: "all" } | { kind: "group"; groupId: string } | { kind: "learner"; learnerId: string }) {
     if (!session) return;
@@ -349,6 +353,7 @@ export function TeacherTeachLive({ sessionId }: { sessionId: string }) {
     } else setError(t("commandFailed"));
   }
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/teacher" />;
   if (!session || !signals) return <main className="p-5"><p role="status">{error || t("loading")}</p></main>;
   return <main className="mx-auto max-w-7xl space-y-4 p-4 sm:p-6">
     <h1 className="text-2xl font-black">{t("liveTitle")}</h1>
@@ -404,12 +409,13 @@ function TeacherSignalCard({
   </li>;
 }
 
-export function TeacherTeachReview({ sessionId }: { sessionId: string }) {
+export function TeacherTeachReview({ sessionId, enabled = true }: { sessionId: string; enabled?: boolean }) {
   const t = useTranslations("learningExperience.classroom");
   const [review, setReview] = React.useState<ClassroomReview | null>(null);
   const [error, setError] = React.useState("");
   const [approved, setApproved] = React.useState<string[]>([]);
   React.useEffect(() => {
+    if (!enabled) return;
     let active = true;
     void getClassroomReview(sessionId).then((result) => {
       if (!active) return;
@@ -417,7 +423,7 @@ export function TeacherTeachReview({ sessionId }: { sessionId: string }) {
       else setError(t("unavailable"));
     });
     return () => { active = false; };
-  }, [sessionId, t]);
+  }, [enabled, sessionId, t]);
 
   async function approve(index: number) {
     const recommendation = review?.nextTeaching[index];
@@ -427,6 +433,7 @@ export function TeacherTeachReview({ sessionId }: { sessionId: string }) {
     else setError(t("commandFailed"));
   }
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/teacher" />;
   if (!review) return <main className="p-5"><p role="status">{error || t("loading")}</p></main>;
   return <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
     <h1 className="text-2xl font-black">{t("reviewTitle")}</h1>

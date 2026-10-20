@@ -27,7 +27,6 @@ import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { isLxEnabled, useLxCapabilities } from "@/lib/api/learning-experience/capabilities";
 import { TUTORS } from "@/lib/tutors";
 import { Button } from "@/components/primitives/Button";
 import {
@@ -45,6 +44,11 @@ import {
 } from "@/components/home";
 import { InviteParentModal } from "./InviteParentModal";
 import { countOfKind, hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
+import {
+  isLearningExperienceDisabled,
+  learningExperienceDisabledEventName,
+  type LearningExperienceFeature,
+} from "@/lib/learning-experience/feature-disabled";
 
 type TeacherT = ReturnType<typeof useTranslations>;
 
@@ -63,13 +67,12 @@ function flagText(
     : { tag: flag.tag, note: flag.note };
 }
 
-export function TeacherHomeV2({ name }: { name: string }) {
+export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: string; classroomLiveSessions?: boolean }) {
   const t = useTranslations("teacher.home");
   const lx = useTranslations("learningExperience");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
   const locale = useLocale();
-  const lxCapabilities = useLxCapabilities();
 
   // The roster is the page-critical read; everything else degrades in place.
   const roster = useResult(() => api.listStudentsForTeacher(), []);
@@ -83,6 +86,17 @@ export function TeacherHomeV2({ name }: { name: string }) {
    */
   const tasks = useResult(() => api.getRoleTasks("teacher"), []);
   const [inviteOpen, setInviteOpen] = React.useState(false);
+  const [classroomDisabled, setClassroomDisabled] = React.useState(false);
+  React.useEffect(() => {
+    const syncStored = () => setClassroomDisabled(isLearningExperienceDisabled("classroom"));
+    const onDisabled = (event: Event) => {
+      if ((event as CustomEvent<LearningExperienceFeature>).detail === "classroom") setClassroomDisabled(true);
+    };
+    syncStored();
+    const eventName = learningExperienceDisabledEventName();
+    window.addEventListener(eventName, onDisabled);
+    return () => window.removeEventListener(eventName, onDisabled);
+  }, []);
 
   if (roster.status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
 
@@ -373,7 +387,7 @@ export function TeacherHomeV2({ name }: { name: string }) {
                 { id: "syllabus", label: t("uploadSyllabus"), href: "/teacher/syllabus", icon: "📤" },
                 { id: "messageFamily", label: t("messageFamily"), href: "/teacher/messages", icon: "💬" },
                 { id: "inviteParent", label: t("inviteParent"), onClick: () => setInviteOpen(true), icon: "👤" },
-                ...(isLxEnabled(lxCapabilities, "classroom")
+                ...(classroomLiveSessions && !classroomDisabled
                 ? [{ id: "teachClass", label: lx("entryPoints.teachClass"), href: "/teacher/teach", icon: "🧑‍🏫" }]
                   : []),
               ]}

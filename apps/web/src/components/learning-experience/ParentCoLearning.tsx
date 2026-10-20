@@ -4,10 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import type { CoLearningObservation, CoLearningStatus } from "@aivo/aivo-intelligence-contracts";
 import type { Result } from "@/lib/contracts/types";
 import {
   endCoLearning,
+  getAdultLiveLesson,
   getCoLearningCoach,
   getCoLearningDebrief,
   getCoLearningSession,
@@ -17,6 +19,7 @@ import {
   recordCoLearningObservation,
   sendCoLearningAction,
   type AdultCoLearningStatus,
+  type AdultLiveLessons,
   type CoachView,
   type Debrief,
 } from "@/lib/api/learning-experience/co-learning";
@@ -39,6 +42,29 @@ const SESSION_ERROR_COPY: Record<string, string> = {
 };
 
 const liveStatuses: readonly CoLearningStatus[] = ["active"];
+
+export function ParentLiveLessonCard({ learnerId, enabled }: { learnerId: string; enabled: boolean }) {
+  const t = useTranslations("learningExperience");
+  const [live, setLive] = React.useState<AdultLiveLessons | null>(null);
+  React.useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    void getAdultLiveLesson(learnerId).then((result) => {
+      if (active && result.status === "success" && result.data?.lessons.length) setLive(result.data);
+    });
+    return () => { active = false; };
+  }, [enabled, learnerId]);
+  if (!enabled || !live) return null;
+  const joined = live.coLearning.find((session) => session.joinedByMe && session.status === "active");
+  return (
+    <Link
+      href={joined ? `/parent/co-learning/${encodeURIComponent(joined.sessionId)}` : "/parent/co-learning"}
+      className="inline-flex min-h-11 items-center rounded-full border border-default bg-card px-4 font-bold text-primary hover:bg-surface"
+    >
+      {t("entryPoints.joinLesson")}
+    </Link>
+  );
+}
 
 function hasData<T>(result: Result<T>): result is Result<T> & { status: "success"; data: T } {
   return result.status === "success" && result.data !== undefined;
@@ -75,7 +101,7 @@ function RecoveryMessage({ code, message }: { code: string; message: string }) {
   return <p role="alert" data-error-code={code}>{message}</p>;
 }
 
-export function ParentCoLearningJoin() {
+export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
   const [code, setCode] = React.useState("");
@@ -98,6 +124,7 @@ export function ParentCoLearningJoin() {
     setError(key);
   }, [busy, code, router]);
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/parent/home" />;
   if (unavailable) {
     return <main className="mx-auto max-w-xl p-5"><p role="status">{t("sessionUnavailable")}</p></main>;
   }
@@ -125,7 +152,7 @@ export function ParentCoLearningJoin() {
   );
 }
 
-export function ParentCoLearningSession({ coLearningId }: { coLearningId: string }) {
+export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLearningId: string; enabled?: boolean }) {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
   const [session, setSession] = React.useState<AdultCoLearningStatus | null>(null);
@@ -153,6 +180,7 @@ export function ParentCoLearningSession({ coLearningId }: { coLearningId: string
   }, [t]);
 
   const refreshSession = React.useCallback(async () => {
+    if (!enabled) return;
     const result = await getCoLearningSession(coLearningId);
     if (!hasData(result)) {
       handleFailure(result, SESSION_ERROR_COPY);
@@ -166,26 +194,29 @@ export function ParentCoLearningSession({ coLearningId }: { coLearningId: string
     setSession(result.data);
     setError("");
     if (!liveStatuses.includes(result.data.status)) setCoach(null);
-  }, [coLearningId, handleFailure, t]);
+  }, [coLearningId, enabled, handleFailure, t]);
 
   const refreshCoach = React.useCallback(async () => {
+    if (!enabled) return;
     const result = await getCoLearningCoach(coLearningId);
     if (hasData(result)) {
       setCoach(result.data);
       return;
     }
     handleFailure(result, SESSION_ERROR_COPY);
-  }, [coLearningId, handleFailure]);
+  }, [coLearningId, enabled, handleFailure]);
 
-  React.useEffect(() => { void refreshSession(); }, [refreshSession]);
+  React.useEffect(() => { if (enabled) void refreshSession(); }, [enabled, refreshSession]);
 
   React.useEffect(() => {
+    if (!enabled) return;
     if (!session || !["invited", "active"].includes(session.status)) return;
     const timer = window.setInterval(() => { void refreshSession(); }, 5000);
     return () => window.clearInterval(timer);
-  }, [refreshSession, session?.status]);
+  }, [enabled, refreshSession, session?.status]);
 
   React.useEffect(() => {
+    if (!enabled) return;
     if (!confirmed || !session || !liveStatuses.includes(session.status)) {
       setCoach(null);
       return;
@@ -193,7 +224,7 @@ export function ParentCoLearningSession({ coLearningId }: { coLearningId: string
     void refreshCoach();
     const timer = window.setInterval(() => { void refreshCoach(); }, 5000);
     return () => window.clearInterval(timer);
-  }, [confirmed, refreshCoach, session?.status]);
+  }, [confirmed, enabled, refreshCoach, session?.status]);
 
   React.useEffect(() => {
     if (!confirmed || session?.status !== "active") return;
@@ -298,6 +329,7 @@ export function ParentCoLearningSession({ coLearningId }: { coLearningId: string
     }
   }
 
+  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/parent/home" />;
   if (closed) {
     return <main className="mx-auto max-w-xl space-y-4 p-5">
       <RecoveryMessage code="sessionUnavailable" message={error || t("sessionUnavailable")} />

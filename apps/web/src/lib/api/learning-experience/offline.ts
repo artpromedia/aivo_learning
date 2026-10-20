@@ -1,23 +1,43 @@
-import { lxCall, type LxResult } from "./transport";
+import type { Result } from "@/lib/contracts/types";
+import { learningRead } from "./transport";
 
-export interface OfflineSupport {
-  localPractice: boolean;
-  artifactEditing: boolean;
-  speech: "unsupported" | "on_device";
-  generation: "unsupported";
-}
-
-export interface OfflinePackage {
+export interface OfflineCatalogPackage {
   packageId: string;
-  version: string;
+  packageKey: string;
+  version: number;
   title: string;
-  objectives: string[];
-  sizeBytes: number;
-  accessModes: string[];
+  subjectKey: string;
+  objectives: Array<{ ref: string; label?: string }>;
   languages: string[];
-  supports: OfflineSupport;
+  accessModes: string[];
+  totalBytes: number;
+  worksOffline: string[];
+  notAvailableOffline: string[];
+  localFeedback: "practice_only" | "none";
+  validity: { validDays: number; maxOfflineHours: number };
 }
 
-export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: OfflinePackage[] }>> {
-  return lxCall(`/api/bff/content/api/content/offline/catalog?learnerId=${encodeURIComponent(learnerId)}`);
+export interface OfflinePlatformCapability {
+  support: "supported" | "limited";
+  offlineRestart: boolean;
+  backgroundDownload: boolean;
+  reasons: string[];
+  verification: string;
+}
+
+export interface OfflineCatalog {
+  contract: "offline-package/v1";
+  learnerId: string;
+  asOf: string;
+  packages: OfflineCatalogPackage[];
+  platforms: Record<"ios" | "android" | "web", OfflinePlatformCapability>;
+  limits: {
+    revocation: string;
+    remoteErasure: string;
+    scoring: string;
+  };
+}
+
+export function getOfflineCatalog(learnerId: string): Promise<Result<OfflineCatalog>> {
+  return learningRead(`/api/learning/offline/catalog?learnerId=${encodeURIComponent(learnerId)}`);
 }

@@ -54,6 +54,7 @@ export default async function TutorStagePage({
       // Syllabus-sync S1: full "Same goal, different path" panel. Off (or no
       // server descriptor) → the legacy WhyLessonChip renders verbatim.
       whyLessonPanel={flags.whyLessonPanel}
+      classroomLiveSessions={flags.classroomLiveSessions}
       // Syllabus-sync WS11: a holiday-card launch pins the parent-approved
       // item; the SERVER validates plan state — a bad/paused id surfaces as
       // an honest error, never a silent normal lesson.

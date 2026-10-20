@@ -28301,7 +28301,8 @@
       "shareStates": { "sent": "共有済み", "acknowledged": "確認済み", "routed_for_review": "大人が確認します", "revoked": "共有解除済み" },
       "revoke": "共有を取り消す", "backToWork": "自分の作業に戻る"
     },
-    "entryPoints": { "helpChildLearn": "子どもの学習を手伝う", "downloads": "ダウンロード", "teachClass": "クラスを教える" },
+    "entryPoints": { "helpChildLearn": "子どもの学習を手伝う",
+        "joinLesson": "レッスンに参加", "downloads": "ダウンロード", "teachClass": "クラスを教える" },
     "coLearning": {
       "answersWithheld": "お子さまが自分で取り組んでいる間、答えは表示されません。",
       "observationNotValidated": "メモは大人の観察として保存され、検証済みの学習証拠にはなりません。",
@@ -28340,6 +28341,6 @@
       "effectiveStateValues": { "working": "レッスンに取り組んでいます", "class_paused": "先生が授業を一時停止しました。今は手を止めてください。", "group_instruction": "先生のグループと一緒に学習しています。", "personal_break": "個人休憩中", "stopped": "先生が作業を一時停止しました。", "access_hold": "利用上の問題が報告されました", "not_joined": "未参加", "ended": "授業が終了しました" },
       "freshnessValues": { "fresh": "新しい情報", "aging": "古くなっている可能性があります", "stale": "古い情報の可能性があります", "unavailable": "判断するには情報が不足しています" }, "classLiveTitle": "クラスの授業中です"
     },
-    "offline": { "title": "ダウンロードできるレッスン", "loading": "利用状況を確認しています…", "appOnly": "ダウンロードできるレッスンは、スマートフォンやタブレットのAIVOアプリで利用できます。", "nativeUnavailable": "このバージョンのアプリではダウンロードを利用できません。", "waitingToCheck": "確認待ち", "needsConnection": "この作品を確認するには再接続してください。作品はここに残っています。", "size": "サイズ", "bytes": "バイト", "languages": "言語", "accessModes": "利用方法", "supports": "対応機能", "localPractice": "オフライン練習", "artifactEditing": "作品の編集", "yes": "はい", "no": "いいえ", "availableInApp": "AIVOアプリで利用できます", "speech": "音声", "generation": "生成", "onDeviceSpeech": "端末内の音声", "unsupported": "非対応" }
+    "offline": { "title": "ダウンロードできるレッスン", "loading": "利用状況を確認しています…", "appOnly": "ダウンロードできるレッスンは、スマートフォンやタブレットのAIVOアプリで利用できます。", "nativeUnavailable": "このバージョンのアプリではダウンロードを利用できません。", "waitingToCheck": "確認待ち", "needsConnection": "この作品を確認するには再接続してください。作品はここに残っています。", "size": "サイズ", "bytes": "バイト", "languages": "言語", "accessModes": "利用方法", "supports": "対応機能", "localPractice": "オフライン練習", "artifactEditing": "作品の編集", "yes": "はい", "no": "いいえ", "availableInApp": "AIVOアプリで利用できます", "speech": "音声", "generation": "生成", "onDeviceSpeech": "端末内の音声", "unsupported": "非対応", "webLimited": "ウェブでのダウンロードには制限があります。", "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。", "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。", "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。", "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。" }
   }
 }
