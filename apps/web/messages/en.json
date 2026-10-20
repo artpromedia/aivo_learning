@@ -28478,6 +28478,15 @@
         "teachClass": "Teach a class"
       },
       "coLearning": {
+        "answersWithheld": "Answers are hidden while your child works on their own.",
+        "observationNotValidated": "Your notes are saved as adult observations, not verified learning evidence.",
+        "confirmDescription": "Confirm you have the right learner before you see the coaching guidance.",
+        "learnerOffer": "A grown-up has offered to help with this lesson.",
+        "learnerAccept": "Accept",
+        "learnerDecline": "Not now",
+        "learnerShowAgain": "Show a new code",
+        "learnerWaiting": "Waiting for the grown-up to join.",
+        "learnerCodeLabel": "Your 8-character code",
         "learner": {
           "title": "Learning with a grown-up",
           "adultHelping": "A grown-up is helping you.",
@@ -28552,7 +28561,7 @@
           "title": "Session summary",
           "demonstrated": "What they showed",
           "neededSupport": "Support that helped",
-          "followUp": "Optional follow-up: {text}",
+          "followUp": "Suggested follow-up: {text}",
           "nextCheck": "Next check: {label}",
           "freshQuestion": "We’ll use a fresh question to check this on their own."
         }

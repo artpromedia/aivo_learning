@@ -28303,6 +28303,15 @@
     },
     "entryPoints": { "helpChildLearn": "मेरे बच्चे को सीखने में मदद करें", "downloads": "डाउनलोड", "teachClass": "कक्षा पढ़ाएँ" },
     "coLearning": {
+      "answersWithheld": "आपका बच्चा जब स्वयं काम कर रहा हो, तब उत्तर छिपे रहते हैं।",
+      "observationNotValidated": "आपकी टिप्पणियाँ वयस्क अवलोकन के रूप में सहेजी जाती हैं, सत्यापित सीखने के प्रमाण के रूप में नहीं।",
+      "confirmDescription": "मार्गदर्शन देखने से पहले पुष्टि करें कि यह सही विद्यार्थी है।",
+      "learnerOffer": "एक वयस्क ने इस पाठ में मदद की पेशकश की है।",
+      "learnerAccept": "स्वीकार करें",
+      "learnerDecline": "अभी नहीं",
+      "learnerShowAgain": "नया कोड दिखाएँ",
+      "learnerWaiting": "वयस्क के शामिल होने की प्रतीक्षा है।",
+      "learnerCodeLabel": "आपका 8-अक्षर का कोड",
       "learner": { "title": "किसी बड़े के साथ सीखना", "adultHelping": "एक बड़ा व्यक्ति आपकी मदद कर रहा है।", "ask": "किसी बड़े से मदद माँगें", "createInvitation": "जुड़ने का कोड दिखाएँ", "codeLabel": "आपका छह-अक्षर वाला कोड", "expiresIn": "यह कोड {seconds} सेकंड में समाप्त होगा।", "handoff": "डिवाइस किसी बड़े को दें", "keepGoing": "कोई बड़ा पास नहीं है? अपने ट्यूटर के साथ जारी रखें", "supportedRoute": "आपका ट्यूटर मदद करता रहेगा। सहायता अनुरोध भेजा गया।" },
       "joinTitle": "सीखने वाले की मदद करें", "codeLabel": "छह-अक्षर वाला कोड", "join": "जुड़ें",
       "errors": { "invitationExpired": "कोड समाप्त हो गया। सीखने वाले से नया कोड माँगें।", "notLinked": "इस सीखने वाले से जुड़े खाते से साइन इन करें।", "wrongLearner": "यह आमंत्रण किसी अन्य सीखने वाले के लिए है।", "wrongTenant": "यह आमंत्रण किसी अन्य स्कूल या परिवार का है।", "alreadyJoined": "कोई पहले ही इस आमंत्रण से जुड़ चुका है।", "joinFailed": "अभी जुड़ नहीं सके। कोड जाँचें और फिर कोशिश करें।" },
@@ -28314,7 +28323,7 @@
       "option": { "wait": "रुकें", "ask_question": "सवाल पूछें", "demonstrate_example": "उदाहरण दिखाएँ", "offer_hint": "संकेत दें", "take_break": "विराम लें", "hand_back": "डिवाइस वापस दें", "request_support": "सहायता माँगें" },
       "observationTitle": "छोटा अवलोकन", "observation": { "tried_independently": "अपने आप कोशिश की", "needed_prompt": "संकेत की ज़रूरत थी", "needed_demo": "दिखाने की ज़रूरत थी", "did_not_try": "कोशिश नहीं की", "other": "कुछ और" },
       "didTheySeeAnswer": "क्या उसने उत्तर देखा?", "exposure": { "true": "हाँ", "false": "नहीं", "unsure": "पक्का नहीं" }, "saveObservation": "अवलोकन सहेजें", "finish": "समाप्त करें",
-      "debrief": { "title": "सत्र का सार", "demonstrated": "उसने क्या दिखाया", "neededSupport": "किस मदद की ज़रूरत थी", "followUp": "वैकल्पिक आगे की मदद: {text}", "nextCheck": "अगली जाँच: {label}", "freshQuestion": "हम स्वतंत्र रूप से जाँचने के लिए नया सवाल पूछेंगे।" }
+      "debrief": { "title": "सत्र का सार", "demonstrated": "उसने क्या दिखाया", "neededSupport": "किस मदद की ज़रूरत थी", "followUp": "सुझाया गया अगला कदम: {text}", "nextCheck": "अगली जाँच: {label}", "freshQuestion": "हम स्वतंत्र रूप से जाँचने के लिए नया सवाल पूछेंगे।" }
     },
     "classroom": {
       "unavailable": "कक्षा की जानकारी अभी उपलब्ध नहीं है।", "prepareTitle": "पढ़ाने की तैयारी", "chooseClass": "कक्षा चुनें", "chooseObjective": "सीखने का लक्ष्य चुनें", "groupFailed": "समूह सहेजा नहीं जा सका।", "startFailed": "कक्षा सत्र शुरू नहीं हो सका।",

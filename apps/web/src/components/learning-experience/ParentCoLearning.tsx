@@ -2,76 +2,124 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import type { CoLearningObservation, CoLearningStatus } from "@aivo/aivo-intelligence-contracts";
+import type { Result } from "@/lib/contracts/types";
 import {
   endCoLearning,
   getCoLearningCoach,
-  getCoLearningSession,
   getCoLearningDebrief,
-  handBackCoLearning,
+  getCoLearningSession,
+  heartbeatCoLearning,
   joinCoLearning,
   leaveCoLearning,
   recordCoLearningObservation,
+  sendCoLearningAction,
+  type AdultCoLearningStatus,
   type CoachView,
-  type CoLearningSession,
   type Debrief,
 } from "@/lib/api/learning-experience/co-learning";
+import { newIdempotencyKey } from "@/lib/api/learning-experience/transport";
 
-const ERROR_COPY: Record<string, string> = {
-  invitation_expired: "invitationExpired",
-  not_linked: "notLinked",
-  wrong_learner: "wrongLearner",
-  wrong_tenant: "wrongTenant",
-  already_joined: "alreadyJoined",
+const JOIN_ERROR_COPY: Record<string, string> = {
+  invite_expired: "errors.invitationExpired",
+  invite_attempts_exhausted: "errors.invitationExpired",
+  adult_relationship_required: "errors.notLinked",
+  adult_not_invited: "errors.wrongLearner",
+  invite_invalid: "errors.joinFailed",
+  feature_disabled: "sessionUnavailable",
 };
 
-function errorCode(result: { error: string | null; body: unknown }): string {
-  if (result.error) return result.error;
-  if (result.body && typeof result.body === "object" && "error" in result.body) {
-    return String((result.body as { error: unknown }).error);
-  }
-  return "joinFailed";
+const SESSION_ERROR_COPY: Record<string, string> = {
+  co_learning_not_found: "sessionUnavailable",
+  adult_relationship_required: "errors.notLinked",
+  adult_not_invited: "errors.wrongLearner",
+  feature_disabled: "sessionUnavailable",
+};
+
+const liveStatuses: readonly CoLearningStatus[] = ["active"];
+
+function hasData<T>(result: Result<T>): result is Result<T> & { status: "success"; data: T } {
+  return result.status === "success" && result.data !== undefined;
+}
+
+function adultStatus(value: unknown): value is AdultCoLearningStatus {
+  return Boolean(value && typeof value === "object" && "learnerId" in value);
+}
+
+function errorCode(result: Result<unknown>): string {
+  return result.status === "error" ? result.error?.code ?? "joinFailed" : "joinFailed";
+}
+
+function actionLabel(action: CoachView["options"][number]["action"]): string {
+  return action === "request_human_support" ? "request_support" : action;
+}
+
+function nextActionLabel(action: string): string {
+  if (action === "keep_going_with_tutor" || action === "try_again_later") return "learner.keepGoing";
+  if (action === "take_a_break") return "option.take_break";
+  if (action === "accept_adult") return "confirm";
+  if (action === "decline_adult") return "notMyChild";
+  return "sessionUnavailable";
+}
+
+function observationLabelKey(observation: string): string {
+  if (observation === "demonstrated") return "observation.tried_independently";
+  if (observation === "partial") return "observation.needed_prompt";
+  if (observation === "not_yet") return "observation.did_not_try";
+  return "observation.other";
+}
+
+function RecoveryMessage({ code, message }: { code: string; message: string }) {
+  return <p role="alert" data-error-code={code}>{message}</p>;
 }
 
 export function ParentCoLearningJoin() {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
-  const search = useSearchParams();
-  const invitationId = search.get("invitationId");
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const autoJoined = React.useRef(false);
+  const [unavailable, setUnavailable] = React.useState(false);
 
-  const submit = React.useCallback(async (input: { code?: string; invitationId?: string }) => {
+  const submit = React.useCallback(async () => {
+    if (code.length !== 8 || busy) return;
     setBusy(true);
-    const result = await joinCoLearning(input);
+    setError("");
+    const result = await joinCoLearning(code.toUpperCase());
     setBusy(false);
-    if (result.ok) {
-      router.push(`/parent/co-learning/${encodeURIComponent(result.data.coLearningId)}`);
-    } else {
-      const key = ERROR_COPY[errorCode(result)] ?? "joinFailed";
-      setError(t(`errors.${key}`));
+    if (hasData(result)) {
+      router.push(`/parent/co-learning/${encodeURIComponent(result.data.sessionId)}`);
+      return;
     }
-  }, [router, t]);
+    const key = JOIN_ERROR_COPY[errorCode(result)] ?? "joinFailed";
+    if (key === "sessionUnavailable") setUnavailable(true);
+    setError(key);
+  }, [busy, code, router]);
 
-  React.useEffect(() => {
-    if (invitationId && !autoJoined.current) {
-      autoJoined.current = true;
-      void submit({ invitationId });
-    }
-  }, [invitationId, submit]);
+  if (unavailable) {
+    return <main className="mx-auto max-w-xl p-5"><p role="status">{t("sessionUnavailable")}</p></main>;
+  }
 
   return (
     <main className="mx-auto max-w-xl space-y-5 p-4 sm:p-6">
       <h1 className="text-2xl font-black">{t("joinTitle")}</h1>
-      <form onSubmit={(event) => { event.preventDefault(); void submit({ code: code.toUpperCase() }); }} className="space-y-4 rounded-2xl border border-default bg-card p-5">
+      <form onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4 rounded-2xl border border-default bg-card p-5">
         <label className="block font-bold" htmlFor="co-learning-code">{t("codeLabel")}</label>
-        <input id="co-learning-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase().slice(0, 6))}
-          autoCapitalize="characters" autoComplete="off" maxLength={6} className="min-h-12 w-full rounded-xl border border-default px-3 text-2xl font-black tracking-[0.3em]" />
-        {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
-        <button type="submit" disabled={busy || code.length !== 6} className="min-h-11 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">{t("join")}</button>
+        <input
+          id="co-learning-code"
+          value={code}
+          onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
+          autoCapitalize="characters"
+          autoComplete="off"
+          maxLength={8}
+          className="min-h-12 w-full rounded-xl border border-default px-3 text-2xl font-black tracking-[0.3em]"
+        />
+        {error && <RecoveryMessage code={error} message={t(error)} />}
+        <button type="submit" disabled={busy || code.length !== 8} className="min-h-11 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
+          {t("join")}
+        </button>
       </form>
     </main>
   );
@@ -80,131 +128,273 @@ export function ParentCoLearningJoin() {
 export function ParentCoLearningSession({ coLearningId }: { coLearningId: string }) {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
-  const [session, setSession] = React.useState<CoLearningSession | null>(null);
+  const [session, setSession] = React.useState<AdultCoLearningStatus | null>(null);
   const [confirmed, setConfirmed] = React.useState(false);
   const [coach, setCoach] = React.useState<CoachView | null>(null);
   const [debrief, setDebrief] = React.useState<Debrief | null>(null);
   const [error, setError] = React.useState("");
-  const [selectedOption, setSelectedOption] = React.useState<CoachView["options"][number] | null>(null);
-  const [kind, setKind] = React.useState<"tried_independently" | "needed_prompt" | "needed_demo" | "did_not_try" | "other">("tried_independently");
-  const [exposed, setExposed] = React.useState<boolean | "unsure">("unsure");
+  const [closed, setClosed] = React.useState(false);
+  const [observation, setObservation] = React.useState<CoLearningObservation>("not_observed");
+  const [observationSaved, setObservationSaved] = React.useState(false);
+  const [supportUnavailable, setSupportUnavailable] = React.useState<string[]>([]);
+  const [supportRequested, setSupportRequested] = React.useState(false);
+  const [actionBusy, setActionBusy] = React.useState(false);
+  const pendingAction = React.useRef<{ intent: string; id: string } | null>(null);
+  const pendingObservation = React.useRef<{ intent: string; id: string } | null>(null);
+
+  const handleFailure = React.useCallback((result: Result<unknown>, copy: Record<string, string>) => {
+    const code = errorCode(result);
+    const key = copy[code] ?? "sessionUnavailable";
+    setError(t(key));
+    if (["co_learning_not_found", "adult_relationship_required", "adult_not_invited", "feature_disabled"].includes(code)) {
+      setClosed(true);
+      setCoach(null);
+    }
+  }, [t]);
 
   const refreshSession = React.useCallback(async () => {
     const result = await getCoLearningSession(coLearningId);
-    if (result.ok) setSession(result.data);
-    else setError(t("sessionUnavailable"));
-  }, [coLearningId, t]);
+    if (!hasData(result)) {
+      handleFailure(result, SESSION_ERROR_COPY);
+      return;
+    }
+    if (!adultStatus(result.data)) {
+      setClosed(true);
+      setError(t("sessionUnavailable"));
+      return;
+    }
+    setSession(result.data);
+    setError("");
+    if (!liveStatuses.includes(result.data.status)) setCoach(null);
+  }, [coLearningId, handleFailure, t]);
+
   const refreshCoach = React.useCallback(async () => {
     const result = await getCoLearningCoach(coLearningId);
-    if (result.ok) setCoach(result.data);
-  }, [coLearningId]);
+    if (hasData(result)) {
+      setCoach(result.data);
+      return;
+    }
+    handleFailure(result, SESSION_ERROR_COPY);
+  }, [coLearningId, handleFailure]);
 
   React.useEffect(() => { void refreshSession(); }, [refreshSession]);
+
   React.useEffect(() => {
-    if (!confirmed || session?.state !== "active") return;
+    if (!session || !["invited", "active"].includes(session.status)) return;
+    const timer = window.setInterval(() => { void refreshSession(); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [refreshSession, session?.status]);
+
+  React.useEffect(() => {
+    if (!confirmed || !session || !liveStatuses.includes(session.status)) {
+      setCoach(null);
+      return;
+    }
     void refreshCoach();
     const timer = window.setInterval(() => { void refreshCoach(); }, 5000);
     return () => window.clearInterval(timer);
-  }, [confirmed, refreshCoach, session?.state]);
+  }, [confirmed, refreshCoach, session?.status]);
+
+  React.useEffect(() => {
+    if (!confirmed || session?.status !== "active") return;
+    const timer = window.setInterval(() => {
+      void heartbeatCoLearning(coLearningId).then((result) => {
+        if (result.status === "error" && ["feature_disabled", "co_learning_not_found", "adult_relationship_required"].includes(result.error?.code ?? "")) {
+          handleFailure(result, SESSION_ERROR_COPY);
+        }
+      });
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [coLearningId, confirmed, handleFailure, session?.status]);
+
+  React.useEffect(() => {
+    if (session?.status !== "ended" || debrief || !session.debriefAvailable) return;
+    void getCoLearningDebrief(coLearningId).then((result) => {
+      if (hasData(result)) setDebrief(result.data);
+      else handleFailure(result, SESSION_ERROR_COPY);
+    });
+  }, [coLearningId, debrief, handleFailure, session?.debriefAvailable, session?.status]);
+
+  async function submitAction(action: CoachView["options"][number]["action"]) {
+    if (!coach || actionBusy) return;
+    setActionBusy(true);
+    const intent = JSON.stringify([coLearningId, action, coach.currentStep?.stepId, coach.version]);
+    if (pendingAction.current?.intent !== intent) {
+      pendingAction.current = { intent, id: newIdempotencyKey() };
+    }
+    const result = await sendCoLearningAction(coLearningId, {
+      action,
+      stepId: coach.currentStep?.stepId,
+      expectedVersion: coach.version,
+    }, pendingAction.current.id);
+    setActionBusy(false);
+    if (!hasData(result)) {
+      if (errorCode(result) === "stale_version") {
+        pendingAction.current = null;
+        await refreshSession();
+        await refreshCoach();
+      } else {
+        handleFailure(result, SESSION_ERROR_COPY);
+      }
+      return;
+    }
+    pendingAction.current = null;
+    setSession(result.data);
+    setCoach(null);
+    if (result.data.supportRequest?.status === "unavailable") {
+      setSupportUnavailable(result.data.supportRequest.nextActions ?? []);
+      setSupportRequested(false);
+    } else if (action === "request_human_support") {
+      setSupportRequested(true);
+      setSupportUnavailable([]);
+    }
+    setError("");
+    await refreshCoach();
+  }
 
   async function submitObservation() {
-    if (!selectedOption) return;
+    if (actionBusy) return;
+    setActionBusy(true);
+    const intent = JSON.stringify([coLearningId, coach?.currentStep?.stepId, observation]);
+    if (pendingObservation.current?.intent !== intent) {
+      pendingObservation.current = { intent, id: newIdempotencyKey() };
+    }
     const result = await recordCoLearningObservation(coLearningId, {
-      kind,
-      helpGiven: [selectedOption],
-      answerExposed: exposed,
-    });
-    if (result.ok) {
-      setSelectedOption(null);
-      await refreshCoach();
-    } else setError(t("observationFailed"));
+      stepId: coach?.currentStep?.stepId,
+      observation,
+    }, pendingObservation.current.id);
+    setActionBusy(false);
+    if (hasData(result)) {
+      pendingObservation.current = null;
+      setObservationSaved(true);
+      setError("");
+    } else {
+      handleFailure(result, SESSION_ERROR_COPY);
+    }
   }
 
   async function finish() {
-    if (!session) return;
-    const result = await endCoLearning(coLearningId, session.version);
-    if (result.ok) {
-      setDebrief(result.data);
-      setSession({ ...session, state: "ended" });
-    } else setError(t("finishFailed"));
+    const result = await endCoLearning(coLearningId);
+    if (!hasData(result)) {
+      handleFailure(result, SESSION_ERROR_COPY);
+      return;
+    }
+    if ("status" in result.data && adultStatus(result.data)) {
+      setSession(result.data);
+      if ("debrief" in result.data && result.data.debrief) setDebrief(result.data.debrief);
+    }
+    if (!debrief) {
+      const followUp = await getCoLearningDebrief(coLearningId);
+      if (hasData(followUp)) setDebrief(followUp.data);
+    }
   }
 
-  React.useEffect(() => {
-    if (session?.state !== "ended" || debrief) return;
-    void getCoLearningDebrief(coLearningId).then((result) => { if (result.ok) setDebrief(result.data); });
-  }, [coLearningId, debrief, session?.state]);
+  async function wrongLearner() {
+    const result = await leaveCoLearning(coLearningId);
+    if (hasData(result)) {
+      router.push("/parent/co-learning");
+    } else {
+      handleFailure(result, SESSION_ERROR_COPY);
+    }
+  }
 
-  if (!session) return <main className="mx-auto max-w-xl p-5"><p role="status">{error || t("loading")}</p></main>;
-  if (["adult_disconnected", "expired", "revoked", "ended", "handed_back"].includes(session.state)) {
-    const recoveryState = session.state === "handed_back" ? "ended" : session.state;
+  if (closed) {
+    return <main className="mx-auto max-w-xl space-y-4 p-5">
+      <RecoveryMessage code="sessionUnavailable" message={error || t("sessionUnavailable")} />
+      <p>{t("observationTitle")}: {t(observationLabelKey(observation))}</p>
+      <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link>
+    </main>;
+  }
+
+  if (!session) {
+    return <main className="mx-auto max-w-xl p-5"><p role="status">{error || t("loading")}</p></main>;
+  }
+
+  if (session.status === "ended" || session.status === "expired" || session.status === "cancelled") {
     return (
       <main className="mx-auto max-w-xl space-y-4 p-5">
-        <h1 className="text-2xl font-black">{t(`states.${session.state === "handed_back" ? "ended" : session.state}`)}</h1>
-        {session.state === "ended" && debrief ? <DebriefView debrief={debrief} /> : <p>{t(`recovery.${recoveryState}`)}</p>}
+        <h1 className="text-2xl font-black">{t(`states.${session.status === "cancelled" ? "ended" : session.status}`)}</h1>
+        {session.status === "ended" && debrief ? <DebriefView debrief={debrief} /> : <p>{t(`recovery.${session.status === "cancelled" ? "ended" : session.status}`)}</p>}
         <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link>
       </main>
     );
   }
 
+  if (session.status === "invited") {
+    return <main className="mx-auto max-w-xl space-y-4 p-5">
+      <p role="status">{t("learnerWaiting")}</p>
+      <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link>
+    </main>;
+  }
+
   if (!confirmed) {
     return (
       <main className="mx-auto max-w-xl space-y-4 p-5">
-        <h1 className="text-2xl font-black">{t("confirmTitle", { name: session.learner.displayName, objective: session.objective.label })}</h1>
-        {error ? <p role="alert">{error}</p> : null}
+        <h1 className="text-2xl font-black">{t("joinTitle")}</h1>
+        <p>{t("confirmDescription")}</p>
+        {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => { setConfirmed(true); void refreshCoach(); }} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button>
-          <button type="button" onClick={async () => {
-            const result = await leaveCoLearning(coLearningId, "wrong_learner");
-            if (result.ok) router.push("/parent/co-learning");
-            else setError(t("sessionUnavailable"));
-          }} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button>
+          <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button>
+          <button type="button" onClick={() => void wrongLearner()} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button>
         </div>
       </main>
     );
   }
 
-  const independentCheck = coach?.lessonState === "independent_check";
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4 sm:p-6">
-      <h1 className="text-xl font-black">{session.objective.label}</h1>
-      {error && <p role="alert">{error}</p>}
-      {coach && <>
-        <section className="rounded-2xl border border-default bg-card p-4">
-          <h2 className="font-bold">{t("goal")}</h2><p>{coach.goalExplanation}</p>
-          <h2 className="mt-3 font-bold">{t("currentStep")}</h2><p>{coach.currentStep.label}</p>
-          {independentCheck ? <p className="mt-3 font-bold">{t("independentCheck")}</p> : coach.cue && (
-            <div className="mt-3 rounded-xl bg-surface p-3">
-              <h2 className="font-bold">{t("trySaying")}</h2><p>{coach.cue.text}</p>
-              {coach.cue.answerBearing && <p className="mt-2 text-sm font-semibold">{t("answerBearing")}</p>}
-            </div>
-          )}
-          <h2 className="mt-3 font-bold">{t("listenFor")}</h2>
-          <ul className="list-disc pl-5">{coach.listenFor.map((item) => <li key={item}>{item}</li>)}</ul>
-        </section>
-        <section className="rounded-2xl border border-default bg-card p-4">
-          <h2 className="font-bold">{t("options")}</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {coach.options.map((option) => option === "hand_back" ? (
-              <button key={option} type="button" onClick={async () => {
-                const result = await handBackCoLearning(coLearningId, session.version);
-                if (result.ok) setSession(result.data); else setError(t("finishFailed"));
-              }} className="min-h-11 rounded-xl border border-default px-3 font-bold">{t(`option.${option}`)}</button>
-            ) : option === "request_support" ? (
-              <Link key={option} href="/parent/messages" className="inline-flex min-h-11 items-center rounded-xl border border-default px-3 font-bold">{t(`option.${option}`)}</Link>
-            ) : (
-              <button key={option} type="button" onClick={() => setSelectedOption(option)} className="min-h-11 rounded-xl border border-default px-3 font-bold">{t(`option.${option}`)}</button>
-            ))}
-          </div>
-        </section>
-      </>}
-      {selectedOption && <section className="rounded-2xl border border-primary/30 bg-card p-4">
+      <h1 className="text-xl font-black">{coach?.status === "active" ? coach.goal.objective : t("loading")}</h1>
+      {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
+      {coach?.status === "active" && coach.answerBearingWithheld && <p role="status" className="rounded-xl bg-surface p-3 font-semibold">{t("answersWithheld")}</p>}
+      {coach?.status === "active" && coach.freshCheckRequired && <p className="rounded-xl bg-surface p-3">{t("independentCheck")}</p>}
+      {coach?.status === "active" && <section className="space-y-3 rounded-2xl border border-default bg-card p-4">
+        <h2 className="font-bold">{t("goal")}</h2>
+        <p>{coach.goal.whyItMatters ?? coach.goal.objective}</p>
+        {coach.currentStep && <>
+          <h2 className="font-bold">{t("currentStep")}</h2>
+          <p>{coach.currentStep.prompt}</p>
+        </>}
+        {coach.status === "active" && coach.cue && <div className="rounded-xl bg-surface p-3">
+          <h2 className="font-bold">{t("trySaying")}</h2>
+          <p>{coach.cue.text}</p>
+          {coach.cue.answerBearing && <p className="mt-2 text-sm font-semibold">{t("answerBearing")}</p>}
+        </div>}
+        {coach.status === "active" && coach.lookFor && <p>{coach.lookFor.text}</p>}
+      </section>}
+      {coach?.status === "active" && <section className="space-y-3 rounded-2xl border border-default bg-card p-4">
+        <h2 className="font-bold">{t("options")}</h2>
+        <div className="flex flex-wrap gap-2">
+          {coach.options.filter((option) => option.available).map((option) => (
+            <button
+              key={option.action}
+              type="button"
+              onClick={() => void submitAction(option.action)}
+              disabled={actionBusy}
+              className="min-h-11 rounded-xl border border-default px-3 font-bold"
+            >
+              {t(`option.${actionLabel(option.action)}`)}
+            </button>
+          ))}
+        </div>
+      </section>}
+      {supportRequested && <p role="status">{t("learner.supportedRoute")}</p>}
+      {supportUnavailable.length > 0 && <section className="rounded-xl border border-default p-3">
+        <p>{t("sessionUnavailable")}</p>
+        <ul className="list-disc pl-5">{supportUnavailable.map((action) => <li key={action}>{t(nextActionLabel(action))}</li>)}</ul>
+      </section>}
+      {coach?.status === "active" && <section className="space-y-3 rounded-2xl border border-default bg-card p-4">
         <h2 className="font-bold">{t("observationTitle")}</h2>
-        <div className="my-2 flex flex-wrap gap-2">{(["tried_independently", "needed_prompt", "needed_demo", "did_not_try", "other"] as const).map((item) =>
-          <button type="button" key={item} aria-pressed={kind === item} onClick={() => setKind(item)} className="min-h-11 rounded-xl border border-default px-3">{t(`observation.${item}`)}</button>)}</div>
-        <p className="font-semibold">{t("didTheySeeAnswer")}</p>
-        <div className="my-2 flex gap-2">{([true, false, "unsure"] as const).map((value) =>
-          <button type="button" key={String(value)} aria-pressed={exposed === value} onClick={() => setExposed(value)} className="min-h-11 rounded-xl border border-default px-3">{t(`exposure.${String(value)}`)}</button>)}</div>
-        <button type="button" onClick={() => void submitObservation()} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("saveObservation")}</button>
+        <label className="block font-semibold" htmlFor="co-learning-observation">{t("observationTitle")}</label>
+        <select id="co-learning-observation" value={observation} onChange={(event) => setObservation(event.target.value as CoLearningObservation)} className="min-h-11 w-full rounded-xl border border-default px-3">
+          {([
+            ["demonstrated", "tried_independently"],
+            ["partial", "needed_prompt"],
+            ["not_yet", "did_not_try"],
+            ["not_observed", "other"],
+          ] as const).map(([value, label]) => <option key={value} value={value}>{t(`observation.${label}`)}</option>)}
+        </select>
+        <button type="button" disabled={actionBusy} onClick={() => void submitObservation()} className="min-h-11 rounded-xl border border-default px-4 font-bold disabled:opacity-50">{t("saveObservation")}</button>
+        {observationSaved && <p role="status">{t("observationNotValidated")}</p>}
       </section>}
       <button type="button" onClick={() => void finish()} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("finish")}</button>
     </main>
@@ -215,10 +405,13 @@ function DebriefView({ debrief }: { debrief: Debrief }) {
   const t = useTranslations("learningExperience.coLearning");
   return <section className="space-y-3 rounded-2xl border border-default bg-card p-4">
     <h2 className="font-bold">{t("debrief.title")}</h2>
-    <p>{t("debrief.demonstrated")}: {debrief.demonstrated.join(", ") || "—"}</p>
-    <p>{t("debrief.neededSupport")}: {debrief.neededSupport.join(", ") || "—"}</p>
-    {debrief.offscreenFollowUp && <p>{t("debrief.followUp", { text: debrief.offscreenFollowUp.text })}</p>}
-    {debrief.nextCheck && <p>{t("debrief.nextCheck", { label: debrief.nextCheck.label })}</p>}
-    {debrief.exposure !== "none" && <p className="font-semibold">{t("debrief.freshQuestion")}</p>}
+    <p>{t("debrief.demonstrated")}: {debrief.demonstrated.map((item) => item.stepId).join(", ") || "—"}</p>
+    <p>{t("debrief.neededSupport")}: {debrief.neededSupport.map((item) => item.stepId).join(", ") || "—"}</p>
+    {debrief.adultObservations.length > 0 && <p>{t("observationTitle")}: {debrief.adultObservations.map((item) => t(observationLabelKey(item.observation))).join(", ")}</p>}
+    {debrief.followUp && <div>
+      <p>{t("debrief.followUp", { text: debrief.followUp.title })}</p>
+    </div>}
+    {debrief.nextCheck && <p>{t("debrief.nextCheck", { label: debrief.nextCheck.note })}</p>}
+    <p className="text-sm">{t("observationNotValidated")}</p>
   </section>;
 }

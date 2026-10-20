@@ -1,137 +1,178 @@
-import { lxCall, type LxResult } from "./transport";
+import type {
+  CoLearningAdultAction,
+  CoLearningAdultRelationship,
+  CoLearningCoachView,
+  CoLearningDebrief,
+  CoLearningHelpGiven,
+  CoLearningInitiator,
+  CoLearningLearnerView,
+  CoLearningMode,
+  CoLearningObservation,
+  CoLearningStatus,
+} from "@aivo/aivo-intelligence-contracts";
+import type { Result } from "@/lib/contracts/types";
+import { learningRead, learningWrite, newIdempotencyKey } from "./transport";
 
-const TUTOR = "/api/bff/tutor/api/tutor";
+export type CoachView = CoLearningCoachView;
+export type Debrief = CoLearningDebrief;
 
-export type CoLearningState =
-  | "invited"
-  | "active"
-  | "handed_back"
-  | "adult_disconnected"
-  | "ended"
-  | "expired"
-  | "revoked";
-
-export interface CoLearningSession {
-  contractVersion: "lx.v1";
-  coLearningId: string;
+export interface AdultCoLearningStatus {
+  contract: "co-learning/v1";
   sessionId: string;
-  state: CoLearningState;
+  learnerId: string;
+  lessonSessionId: string;
+  status: CoLearningStatus;
   version: number;
-  learner: { learnerId: string; displayName: string };
-  adultRole: "parent" | "caregiver" | "teacher" | "therapist";
-  objective: { objectiveId: string; label: string; subject: string };
-  device: "paired" | "shared";
+  mode: CoLearningMode;
+  initiatedBy: CoLearningInitiator;
+  joinedByMe: boolean;
   joinedAt: string | null;
-  expiresAt: string | null;
+  handedBackAt: string | null;
+  inviteExpiresAt: string | null;
+  endedAt: string | null;
+  debriefAvailable: boolean;
 }
 
-export interface CoachView {
-  contractVersion: "lx.v1";
-  asOf: string;
-  version: number;
-  goalExplanation: string;
-  currentStep: { stepId: string; label: string; phase: string };
-  cue: { text: string; answerBearing: boolean } | null;
-  listenFor: string[];
-  options: Array<
-    | "wait"
-    | "ask_question"
-    | "demonstrate_example"
-    | "offer_hint"
-    | "take_break"
-    | "hand_back"
-    | "request_support"
-  >;
-  lessonState: "in_step" | "on_break" | "independent_check" | "complete";
+export type CoLearningStatusView = CoLearningLearnerView | AdultCoLearningStatus;
+
+export interface CoLearningActionResult extends AdultCoLearningStatus {
+  itemEffect?: "none" | "access_support" | "assisted" | "unconfirmed" | "exposed";
+  freshCheckRequired?: boolean;
+  replayed?: boolean;
+  supportRequest?: {
+    status: string;
+    reason?: string;
+    nextActions?: CoLearningLearnerView["nextActions"];
+    caseId?: string;
+  };
 }
 
-export interface Debrief {
-  contractVersion: "lx.v1";
-  demonstrated: string[];
-  neededSupport: string[];
-  offscreenFollowUp: { text: string; materials: string[]; optional: true } | null;
-  nextCheck: { label: string; dueAt: string | null } | null;
-  exposure: "none" | "answer_exposed" | "unconfirmed";
+export interface AdultLiveLessons {
+  contract: "co-learning/v1";
+  learnerId: string;
+  relationship: CoLearningAdultRelationship;
+  lessons: Array<{
+    lessonSessionId: string;
+    status: string;
+    subject: string | null;
+    tutorSlug: string | null;
+    objective: string | null;
+    startedAt: string | null;
+  }>;
+  coLearning: Array<AdultCoLearningStatus & { joinedByMe: boolean }>;
 }
 
-export interface LearnerCoLearningStatus {
-  active: boolean;
-  adultRole?: CoLearningSession["adultRole"];
-  state?: CoLearningState;
+export function createCoLearningInvitation(
+  lessonSessionId: string,
+  mode: CoLearningMode = "paired_device",
+  clientRequestId = newIdempotencyKey(),
+): Promise<Result<CoLearningStatusView>> {
+  return learningWrite("/api/learning/co-learning/sessions", "POST", {
+    clientRequestId,
+    lessonSessionId,
+    mode,
+  });
 }
 
-export function createCoLearningInvitation(sessionId: string): Promise<LxResult<{
-  invitationId: string;
-  code: string;
-  expiresAt: string;
-  sessionId: string;
-}>> {
-  return lxCall(`${TUTOR}/co-learning/invitations`, { method: "POST", body: { sessionId } });
+export function rotateCoLearningInviteCode(sessionId: string): Promise<Result<CoLearningLearnerView>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/invite-code`,
+    "POST",
+  );
 }
 
-export function joinCoLearning(input: { code?: string; invitationId?: string }): Promise<LxResult<CoLearningSession>> {
-  return lxCall(`${TUTOR}/co-learning/join`, { method: "POST", body: input });
+export function joinCoLearning(code: string): Promise<Result<AdultCoLearningStatus>> {
+  return learningWrite("/api/learning/co-learning/join", "POST", { code });
 }
 
-export function getCoLearningSession(coLearningId: string): Promise<LxResult<CoLearningSession>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}`);
+export function acceptCoLearningOffer(sessionId: string, clientEventId = newIdempotencyKey()): Promise<Result<CoLearningLearnerView>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/accept`,
+    "POST",
+    { clientEventId },
+  );
 }
 
-export function getCoLearningCoach(coLearningId: string): Promise<LxResult<CoachView>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/coach`);
+export function declineCoLearningOffer(sessionId: string, clientEventId = newIdempotencyKey()): Promise<Result<CoLearningLearnerView>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/decline`,
+    "POST",
+    { clientEventId },
+  );
+}
+
+export function getCoLearningSession(sessionId: string): Promise<Result<CoLearningStatusView>> {
+  return learningRead(`/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}`);
+}
+
+export function getCoLearningCoach(sessionId: string): Promise<Result<CoachView>> {
+  return learningRead(`/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/coach`);
+}
+
+export function sendCoLearningAction(
+  sessionId: string,
+  input: {
+    action: CoLearningAdultAction;
+    stepId?: string;
+    helpGiven?: CoLearningHelpGiven[];
+    expectedVersion?: number;
+  },
+  clientEventId = newIdempotencyKey(),
+): Promise<Result<CoLearningActionResult>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/actions`,
+    "POST",
+    { ...input, clientEventId },
+  );
 }
 
 export function recordCoLearningObservation(
-  coLearningId: string,
+  sessionId: string,
   input: {
-    kind: "tried_independently" | "needed_prompt" | "needed_demo" | "did_not_try" | "other";
-    helpGiven: CoachView["options"];
+    stepId?: string;
+    observation: CoLearningObservation;
+    helpGiven?: CoLearningHelpGiven[];
     note?: string;
-    answerExposed: boolean | "unsure";
   },
-): Promise<LxResult<{ observationId: string; countsAs: "observation" }>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/observations`, {
-    method: "POST",
-    body: input,
-  });
-}
-
-export function handBackCoLearning(coLearningId: string, baseVersion: number): Promise<LxResult<CoLearningSession>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/handback`, {
-    method: "POST",
-    body: { baseVersion },
-  });
-}
-
-export function leaveCoLearning(
-  coLearningId: string,
-  reason: "wrong_learner" | "done",
-): Promise<LxResult<null>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/leave`, {
-    method: "POST",
-    body: { reason },
-  });
-}
-
-export function endCoLearning(coLearningId: string, baseVersion: number): Promise<LxResult<Debrief>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/end`, {
-    method: "POST",
-    body: { baseVersion },
-  });
-}
-
-export function getCoLearningDebrief(coLearningId: string): Promise<LxResult<Debrief>> {
-  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/debrief`);
-}
-
-export function getLearnerCoLearningStatus(sessionId: string): Promise<LxResult<LearnerCoLearningStatus>> {
-  return lxCall(`${TUTOR}/session/${encodeURIComponent(sessionId)}/co-learning`);
-}
-
-export function requestCoLearningHelp(sessionId: string): Promise<LxResult<{
-  requestId: string;
-  state: "sent" | "no_adult_available";
-  fallback: "supported_route";
+  clientEventId = newIdempotencyKey(),
+): Promise<Result<{
+  recorded: true;
+  replayed: boolean;
+  itemEffect: "none" | "access_support" | "assisted" | "unconfirmed" | "exposed";
+  evidenceStatus: "adult_observation_not_validated";
 }>> {
-  return lxCall(`${TUTOR}/co-learning/help-requests`, { method: "POST", body: { sessionId } });
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/observations`,
+    "POST",
+    { ...input, clientEventId },
+  );
+}
+
+export function heartbeatCoLearning(sessionId: string): Promise<Result<unknown>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/heartbeat`,
+    "POST",
+  );
+}
+
+export function leaveCoLearning(sessionId: string): Promise<Result<CoLearningStatusView>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/end`,
+    "POST",
+  );
+}
+
+export function endCoLearning(sessionId: string): Promise<Result<CoLearningLearnerView | (AdultCoLearningStatus & { debrief: Debrief | null; replayed?: boolean })>> {
+  return learningWrite(
+    `/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/end`,
+    "POST",
+  );
+}
+
+export function getCoLearningDebrief(sessionId: string): Promise<Result<Debrief>> {
+  return learningRead(`/api/learning/co-learning/sessions/${encodeURIComponent(sessionId)}/debrief`);
+}
+
+export function getAdultLiveLesson(learnerId: string): Promise<Result<AdultLiveLessons>> {
+  return learningRead(`/api/learning/co-learning/learners/${encodeURIComponent(learnerId)}/live`);
 }

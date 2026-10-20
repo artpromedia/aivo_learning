@@ -28303,6 +28303,15 @@
     },
     "entryPoints": { "helpChildLearn": "帮助孩子学习", "downloads": "下载", "teachClass": "开始课堂教学" },
     "coLearning": {
+      "answersWithheld": "孩子独立完成任务时，答案会保持隐藏。",
+      "observationNotValidated": "你的记录会作为成人观察保存，而不会作为已验证的学习证据。",
+      "confirmDescription": "查看指导内容前，请确认这是你要帮助的学习者。",
+      "learnerOffer": "一位成人提出帮助你完成本节课程。",
+      "learnerAccept": "接受",
+      "learnerDecline": "暂时不要",
+      "learnerShowAgain": "显示新代码",
+      "learnerWaiting": "正在等待成人加入。",
+      "learnerCodeLabel": "你的 8 位代码",
       "learner": { "title": "和大人一起学习", "adultHelping": "有大人在帮助你。", "ask": "请大人帮忙", "createInvitation": "显示加入代码", "codeLabel": "六位代码", "expiresIn": "此代码将在 {seconds} 秒后过期。", "handoff": "把设备交给大人", "keepGoing": "附近没有大人？继续和导师学习", "supportedRoute": "导师会继续帮助你。已发送支持请求。" },
       "joinTitle": "帮助学习者", "codeLabel": "六位代码", "join": "加入",
       "errors": { "invitationExpired": "代码已过期。请向学习者索取新代码。", "notLinked": "请使用与此学习者关联的账号登录。", "wrongLearner": "此邀请是发给另一位学习者的。", "wrongTenant": "此邀请属于其他学校或家庭。", "alreadyJoined": "已有其他人加入此邀请。", "joinFailed": "暂时无法加入。请检查代码后重试。" },
@@ -28314,7 +28323,7 @@
       "option": { "wait": "等待", "ask_question": "提出问题", "demonstrate_example": "演示一个例子", "offer_hint": "给出提示", "take_break": "休息一下", "hand_back": "归还设备", "request_support": "请求支持" },
       "observationTitle": "快速记录", "observation": { "tried_independently": "独立尝试", "needed_prompt": "需要提示", "needed_demo": "需要示范", "did_not_try": "没有尝试", "other": "其他" },
       "didTheySeeAnswer": "孩子看到答案了吗？", "exposure": { "true": "是", "false": "否", "unsure": "不确定" }, "saveObservation": "保存记录", "finish": "结束",
-      "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "可选的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
+      "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "建议的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
     },
     "classroom": {
       "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",

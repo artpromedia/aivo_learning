@@ -28303,6 +28303,15 @@
     },
     "entryPoints": { "helpChildLearn": "子どもの学習を手伝う", "downloads": "ダウンロード", "teachClass": "クラスを教える" },
     "coLearning": {
+      "answersWithheld": "お子さまが自分で取り組んでいる間、答えは表示されません。",
+      "observationNotValidated": "メモは大人の観察として保存され、検証済みの学習証拠にはなりません。",
+      "confirmDescription": "ガイダンスを表示する前に、対象の学習者であることを確認してください。",
+      "learnerOffer": "大人がこのレッスンの手助けを申し出ています。",
+      "learnerAccept": "承諾",
+      "learnerDecline": "今はしない",
+      "learnerShowAgain": "新しいコードを表示",
+      "learnerWaiting": "大人の参加を待っています。",
+      "learnerCodeLabel": "8文字のコード",
       "learner": { "title": "大人と一緒に学ぶ", "adultHelping": "大人が手伝っています。", "ask": "大人に手伝ってもらう", "createInvitation": "参加コードを見せる", "codeLabel": "6文字のコード", "expiresIn": "このコードはあと{seconds}秒で期限切れです。", "handoff": "端末を大人に渡す", "keepGoing": "近くに大人がいない？先生と続けよう", "supportedRoute": "先生が引き続き手伝います。サポートを依頼しました。" },
       "joinTitle": "学習を手伝う", "codeLabel": "6文字のコード", "join": "参加する",
       "errors": { "invitationExpired": "コードの期限が切れました。学習者に新しいコードを頼んでください。", "notLinked": "この学習者とつながっているアカウントでログインしてください。", "wrongLearner": "この招待は別の学習者向けです。", "wrongTenant": "この招待は別の学校または家族向けです。", "alreadyJoined": "この招待にはすでに参加者がいます。", "joinFailed": "参加できませんでした。コードを確認してもう一度お試しください。" },
@@ -28314,7 +28323,7 @@
       "option": { "wait": "待つ", "ask_question": "質問する", "demonstrate_example": "例を見せる", "offer_hint": "ヒントを出す", "take_break": "休憩する", "hand_back": "端末を返す", "request_support": "サポートを依頼" },
       "observationTitle": "簡単な記録", "observation": { "tried_independently": "一人で試した", "needed_prompt": "声かけが必要だった", "needed_demo": "実演が必要だった", "did_not_try": "試さなかった", "other": "その他" },
       "didTheySeeAnswer": "答えを見ましたか？", "exposure": { "true": "はい", "false": "いいえ", "unsure": "わからない" }, "saveObservation": "記録を保存", "finish": "終了",
-      "debrief": { "title": "セッションのまとめ", "demonstrated": "できたこと", "neededSupport": "必要だったサポート", "followUp": "任意のフォローアップ：{text}", "nextCheck": "次の確認：{label}", "freshQuestion": "一人でできるか、新しい問題で確認します。" }
+      "debrief": { "title": "セッションのまとめ", "demonstrated": "できたこと", "neededSupport": "必要だったサポート", "followUp": "おすすめのフォローアップ：{text}", "nextCheck": "次の確認：{label}", "freshQuestion": "一人でできるか、新しい問題で確認します。" }
     },
     "classroom": {
       "unavailable": "クラス情報を現在利用できません。", "prepareTitle": "授業の準備", "chooseClass": "クラスを選択", "chooseObjective": "学習目標を選択", "groupFailed": "グループを保存できませんでした。", "startFailed": "クラスセッションを開始できませんでした。",

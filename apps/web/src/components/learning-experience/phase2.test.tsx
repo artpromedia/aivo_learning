@@ -20,13 +20,15 @@ const mocks = vi.hoisted(() => ({
   },
   push: vi.fn(),
   createInvitation: vi.fn(),
-  learnerStatus: vi.fn(),
-  requestHelp: vi.fn(),
+  rotateInvite: vi.fn(),
+  acceptOffer: vi.fn(),
+  declineOffer: vi.fn(),
   join: vi.fn(),
   getSession: vi.fn(),
   getCoach: vi.fn(),
   observation: vi.fn(),
-  handback: vi.fn(),
+  heartbeat: vi.fn(),
+  action: vi.fn(),
   leave: vi.fn(),
   end: vi.fn(),
   debrief: vi.fn(),
@@ -57,13 +59,15 @@ vi.mock("@/lib/api/learning-experience/capabilities", () => ({
 
 vi.mock("@/lib/api/learning-experience/co-learning", () => ({
   createCoLearningInvitation: mocks.createInvitation,
-  getLearnerCoLearningStatus: mocks.learnerStatus,
-  requestCoLearningHelp: mocks.requestHelp,
+  rotateCoLearningInviteCode: mocks.rotateInvite,
+  acceptCoLearningOffer: mocks.acceptOffer,
+  declineCoLearningOffer: mocks.declineOffer,
   joinCoLearning: mocks.join,
   getCoLearningSession: mocks.getSession,
   getCoLearningCoach: mocks.getCoach,
+  sendCoLearningAction: mocks.action,
   recordCoLearningObservation: mocks.observation,
-  handBackCoLearning: mocks.handback,
+  heartbeatCoLearning: mocks.heartbeat,
   leaveCoLearning: mocks.leave,
   endCoLearning: mocks.end,
   getCoLearningDebrief: mocks.debrief,
@@ -119,17 +123,36 @@ function setValue(element: HTMLInputElement | HTMLSelectElement, value: string) 
   act(() => element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? "change" : "input", { bubbles: true })));
 }
 const ok = <T,>(data: T) => ({ ok: true as const, data });
-const session = () => ({
-  contractVersion: "lx.v1" as const, coLearningId: "co-1", sessionId: "lesson-1", state: "active" as const,
-  version: 4, learner: { learnerId: "kid-1", displayName: "Ari" }, adultRole: "parent" as const,
-  objective: { objectiveId: "o-1", label: "Fractions", subject: "math" }, device: "shared" as const,
-  joinedAt: null, expiresAt: null,
+const success = <T,>(data: T) => ({ status: "success" as const, data });
+const session = (overrides: Record<string, unknown> = {}) => ({
+  contract: "co-learning/v1" as const, sessionId: "co-1", learnerId: "kid-1", lessonSessionId: "lesson-1",
+  status: "active" as const, version: 4, mode: "paired_device" as const, initiatedBy: "learner" as const,
+  joinedByMe: true, joinedAt: null, handedBackAt: null, inviteExpiresAt: null, endedAt: null,
+  debriefAvailable: false, ...overrides,
+});
+const learnerView = (overrides: Record<string, unknown> = {}) => ({
+  contract: "co-learning/v1" as const, sessionId: "co-1", lessonSessionId: "lesson-1",
+  status: "invited" as const, mode: "paired_device" as const, version: 1, adultPresent: false,
+  adultDisplayName: null, invite: null, nextActions: ["keep_going_with_tutor", "take_a_break"] as Array<"keep_going_with_tutor" | "take_a_break" | "try_again_later" | "accept_adult" | "decline_adult">,
+  ...overrides,
 });
 const coach = (overrides: Record<string, unknown> = {}) => ({
-  contractVersion: "lx.v1" as const, asOf: "2026-01-01T00:00:00Z", version: 4,
-  goalExplanation: "Practice halves", currentStep: { stepId: "s1", label: "Shade one half", phase: "practice" },
-  cue: { text: "PRIVATE_COACH_CUE", answerBearing: true }, listenFor: ["one of two equal parts"],
-  options: ["offer_hint"] as const, lessonState: "in_step" as const, ...overrides,
+  contract: "co-learning-coach/v1", sessionId: "co-1", lessonSessionId: "lesson-1", status: "active",
+  version: 4, adultRole: "guardian", goal: { objective: "Fractions", whyItMatters: "Practice halves" },
+  currentStep: { stepId: "s1", prompt: "Shade one half", isCheck: true },
+  cue: { text: "PRIVATE_COACH_CUE", answerBearing: true }, lookFor: { text: "two equal parts", answerBearing: false },
+  itemEffect: "unconfirmed", freshCheckRequired: false, answerBearingWithheld: false,
+  options: [{ action: "offer_hint", available: true, exposesAnswer: false }],
+  ...overrides,
+});
+const debrief = () => ({
+  contract: "co-learning-debrief/v1",
+  demonstrated: [{ stepId: "s1", independent: true }],
+  neededSupport: [{ stepId: "s2", helpGiven: ["gave_hint"] }],
+  adultObservations: [],
+  followUp: { title: "Try a recipe", reviewStatus: "draft_pending_review" },
+  nextCheck: { note: "We’ll use a fresh question", dueAt: null },
+  evidenceNote: "Adult observation is not validated evidence.",
 });
 const live = (overrides: Record<string, unknown> = {}) => ({
   contractVersion: "lx.v1" as const, sessionId: "teach-1", classId: "class-1", seq: 1,
@@ -141,20 +164,23 @@ beforeEach(() => {
   vi.useRealTimers();
   mocks.capabilities.status = "ready";
   mocks.capabilities.caps.offlinePackages = { state: "enabled", platforms: ["web"] };
-  mocks.learnerStatus.mockResolvedValue(ok({ active: false, coach: { cue: "PRIVATE_COACH_CUE" } }));
-  mocks.createInvitation.mockResolvedValue(ok({ invitationId: "invite-1", code: "AB12CD", expiresAt: new Date(Date.now() + 60_000).toISOString(), sessionId: "lesson-1" }));
-  mocks.requestHelp.mockResolvedValue(ok({ requestId: "help-1", state: "sent", fallback: "supported_route" }));
-  mocks.join.mockResolvedValue(ok(session()));
-  mocks.getSession.mockResolvedValue(ok(session()));
-  mocks.getCoach.mockResolvedValue(ok(coach()));
-  mocks.observation.mockResolvedValue(ok({ observationId: "obs-1", countsAs: "observation" }));
-  mocks.handback.mockResolvedValue(ok({ ...session(), state: "handed_back" }));
-  mocks.leave.mockResolvedValue(ok(null));
-  mocks.end.mockResolvedValue(ok({
-    contractVersion: "lx.v1", demonstrated: ["Named a half"], neededSupport: ["A hint"],
-    offscreenFollowUp: { text: "Try a recipe", materials: [], optional: true }, nextCheck: { label: "Tomorrow", dueAt: null }, exposure: "answer_exposed",
-  }));
-  mocks.debrief.mockResolvedValue(ok({ contractVersion: "lx.v1", demonstrated: [], neededSupport: [], offscreenFollowUp: null, nextCheck: null, exposure: "none" }));
+  mocks.createInvitation.mockResolvedValue(success(learnerView({
+    invite: { code: "AB12CD34", expiresAt: new Date(Date.now() + 60_000).toISOString() },
+  })));
+  mocks.rotateInvite.mockResolvedValue(success(learnerView({
+    invite: { code: "NEWCODE9", expiresAt: new Date(Date.now() + 60_000).toISOString() },
+  })));
+  mocks.acceptOffer.mockResolvedValue(success(learnerView({ status: "active", adultPresent: true, invite: null, nextActions: ["keep_going_with_tutor"] })));
+  mocks.declineOffer.mockResolvedValue(success(learnerView({ status: "cancelled", invite: null, nextActions: [] })));
+  mocks.join.mockResolvedValue(success(session()));
+  mocks.getSession.mockResolvedValue(success(session()));
+  mocks.getCoach.mockResolvedValue(success(coach()));
+  mocks.action.mockResolvedValue(success(session()));
+  mocks.observation.mockResolvedValue(success({ recorded: true, replayed: false, itemEffect: "unconfirmed", evidenceStatus: "adult_observation_not_validated" }));
+  mocks.heartbeat.mockResolvedValue(success(session()));
+  mocks.leave.mockResolvedValue(success(session()));
+  mocks.end.mockResolvedValue(success({ ...session({ status: "ended", debriefAvailable: true }), debrief: debrief() }));
+  mocks.debrief.mockResolvedValue(success(debrief()));
   mocks.classes.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Math", role: "lead", learnerCount: 2 }, { classId: "class-2", name: "Reading", role: "lead", learnerCount: 1 }] }));
   mocks.objectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "obj-1", label: "Fractions", subject: "math" }] }));
   mocks.prepare.mockImplementation(async (classId: string) => ok({
@@ -178,89 +204,163 @@ afterEach(() => {
   host?.remove();
 });
 
-describe("Phase 2 co-learning", () => {
-  it("shows a six-character invitation, expiry countdown, and explicit sign-in handoff without coach cues", async () => {
-    render(<CoLearningLearnerPanel learnerId="kid-1" sessionId="lesson-1" />);
+describe("E1 co-learning contract flows", () => {
+  it("shows the one-time eight-character code and never renders adult coach content in learner markup", async () => {
+    render(<CoLearningLearnerPanel sessionId="lesson-1" />);
     await flush();
     click("Ask a grown-up to help");
     click("Show a grown-up a joining code");
     await flush();
-    expect(host.textContent).toContain("AB12CD");
+    expect(host.textContent).toContain("AB12CD34");
     expect(host.textContent).toMatch(/expires in \d+ seconds/);
-    expect(host.querySelector('a[href*="/signin?returnTo="]')?.getAttribute("href")).toContain("invitationId%3Dinvite-1");
     expect(host.textContent).not.toContain("PRIVATE_COACH_CUE");
     expect(host.innerHTML).not.toContain("PRIVATE_COACH_CUE");
     expect(mocks.getCoach).not.toHaveBeenCalled();
+    expect(mocks.createInvitation).toHaveBeenCalledWith("lesson-1", "paired_device", expect.any(String));
   });
 
-  it("sends a help request and keeps the supported-route message in the learner panel", async () => {
-    render(<CoLearningLearnerPanel learnerId="kid-1" sessionId="lesson-1" />);
+  it("rotates the invitation code when the learner asks to show it again", async () => {
+    render(<CoLearningLearnerPanel sessionId="lesson-1" />);
     await flush();
     click("Ask a grown-up to help");
-    click("No grown-up around? Keep going with your tutor");
+    click("Show a grown-up a joining code");
     await flush();
-    expect(mocks.requestHelp).toHaveBeenCalledWith("lesson-1");
-    expect(host.textContent).toContain("Your tutor can keep helping.");
+    click("Show a new code");
+    await flush();
+    expect(mocks.rotateInvite).toHaveBeenCalledWith("co-1");
+    expect(host.textContent).toContain("NEWCODE9");
+    expect(host.textContent).not.toContain("AB12CD34");
   });
 
-  it("maps an expired invitation code to recovery copy", async () => {
-    mocks.join.mockResolvedValue({ ok: false, kind: "invalid", status: 400, error: "invitation_expired", body: { error: "invitation_expired" } });
+  it("offers adult-initiated invitations through server-provided learner actions", async () => {
+    mocks.getSession.mockResolvedValue(success(learnerView({
+      status: "invited",
+      adultDisplayName: "Ari's grown-up",
+      nextActions: ["accept_adult", "decline_adult"],
+    })));
+    render(<CoLearningLearnerPanel sessionId="lesson-1" offerSessionId="offer-1" />);
+    await flush();
+    expect(host.textContent).toContain("A grown-up has offered to help with this lesson.");
+    expect(host.textContent).toContain("Ari's grown-up");
+    click("Accept");
+    await flush();
+    expect(mocks.acceptOffer).toHaveBeenCalledWith("co-1", expect.any(String));
+  });
+
+  it("offers decline only when the learner view includes decline_adult", async () => {
+    mocks.getSession.mockResolvedValue(success(learnerView({
+      status: "invited",
+      nextActions: ["decline_adult"],
+    })));
+    render(<CoLearningLearnerPanel sessionId="lesson-1" offerSessionId="offer-1" />);
+    await flush();
+    expect(Array.from(host.querySelectorAll("button")).some((button) => button.textContent === "Accept")).toBe(false);
+    click("Not now");
+    await flush();
+    expect(mocks.declineOffer).toHaveBeenCalledWith("co-1", expect.any(String));
+  });
+
+  it.each([
+    ["invite_expired", "This code has expired."],
+    ["invite_attempts_exhausted", "This code has expired."],
+    ["adult_relationship_required", "Sign in with an account linked to this learner."],
+    ["adult_not_invited", "This invitation is for a different learner."],
+  ])("maps %s to localized recovery copy", async (code, copy) => {
+    mocks.join.mockResolvedValue({ status: "error", error: { code, message: "ignored backend message" } });
     render(<ParentCoLearningJoin />);
     const input = host.querySelector<HTMLInputElement>("#co-learning-code")!;
-    setValue(input, "ABC123");
+    setValue(input, "ABC12345");
     click("Join");
     await flush();
-    expect(host.textContent).toContain("This code has expired.");
+    expect(host.textContent).toContain(copy);
+    expect(host.textContent).not.toContain("ignored backend message");
   });
 
-  it("confirms the learner before polling coach content and suppresses cues during an independent check", async () => {
-    mocks.getCoach.mockResolvedValue(ok(coach({ lessonState: "independent_check" })));
+  it("requires adult confirmation before reading the coach view and withholds cues during independent work", async () => {
+    mocks.getCoach.mockResolvedValue(success(coach({
+      answerBearingWithheld: true,
+      cue: null,
+      lookFor: null,
+    })));
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
-    expect(host.textContent).toContain("You’re helping Ari with Fractions");
+    expect(host.textContent).toContain("Confirm you have the right learner");
     expect(mocks.getCoach).not.toHaveBeenCalled();
     click("Yes, help this learner");
     await flush();
-    expect(host.textContent).toContain("Let them try on their own now.");
+    expect(host.textContent).toContain("Answers are hidden while your child works on their own.");
     expect(host.textContent).not.toContain("PRIVATE_COACH_CUE");
+    expect(mocks.getCoach).toHaveBeenCalled();
   });
 
-  it("leaves the adult binding before returning when the learner is not their child", async () => {
+  it("polls session state every five seconds and sends the adult heartbeat every thirty seconds", async () => {
+    vi.useFakeTimers();
+    render(<ParentCoLearningSession coLearningId="co-1" />);
+    await flush();
+    click("Yes, help this learner");
+    await flush();
+    mocks.getSession.mockClear();
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    expect(mocks.getSession).toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(25_000); });
+    expect(mocks.heartbeat).toHaveBeenCalled();
+  });
+
+  it("ends the session before returning when the learner is not the intended child", async () => {
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
     click("That’s not my child");
     await flush();
-    expect(mocks.leave).toHaveBeenCalledWith("co-1", "wrong_learner");
+    expect(mocks.leave).toHaveBeenCalledWith("co-1");
     expect(mocks.push).toHaveBeenCalledWith("/parent/co-learning");
   });
 
-  it("posts an unsure answer-exposure observation and finishes with the fresh-question debrief", async () => {
+  it("records contract observations, sends only available coach actions, and labels follow-ups as suggestions", async () => {
+    mocks.getCoach.mockResolvedValue(success(coach({
+      options: [
+        { action: "offer_hint", available: true, exposesAnswer: false },
+        { action: "hand_back", available: false, exposesAnswer: false },
+      ],
+    })));
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
     click("Yes, help this learner");
     await flush();
-    expect(host.textContent).toContain("Just for you — don’t read this out during a check.");
+    expect(host.textContent).toContain("PRIVATE_COACH_CUE");
+    expect(Array.from(host.querySelectorAll("button")).some((button) => button.textContent?.includes("Hand the device back"))).toBe(false);
     click("Offer a hint");
-    click("Not sure");
+    await flush();
+    expect(mocks.action).toHaveBeenCalledWith("co-1", {
+      action: "offer_hint",
+      stepId: "s1",
+      expectedVersion: 4,
+    }, expect.any(String));
+    setValue(host.querySelector<HTMLSelectElement>("#co-learning-observation")!, "partial");
     click("Save observation");
     await flush();
-    expect(mocks.observation).toHaveBeenCalledWith("co-1", expect.objectContaining({ answerExposed: "unsure" }));
+    expect(mocks.observation).toHaveBeenCalledWith("co-1", { stepId: "s1", observation: "partial" }, expect.any(String));
+    expect(host.textContent).toContain("Your notes are saved as adult observations");
     click("Finish");
     await flush();
-    expect(mocks.end).toHaveBeenCalledWith("co-1", 4);
-    expect(host.textContent).toContain("Optional follow-up: Try a recipe");
-    expect(host.textContent).toContain("We’ll use a fresh question");
+    expect(mocks.end).toHaveBeenCalledWith("co-1");
+    expect(host.textContent).toContain("Suggested follow-up: Try a recipe");
   });
 
-  it("hands the device back using the current session version", async () => {
-    mocks.getCoach.mockResolvedValue(ok(coach({ options: ["hand_back"] })));
+  it("sends a hand_back action only when the server makes it available", async () => {
+    mocks.getCoach.mockResolvedValue(success(coach({
+      options: [{ action: "hand_back", available: true, exposesAnswer: false }],
+    })));
     render(<ParentCoLearningSession coLearningId="co-1" />);
     await flush();
     click("Yes, help this learner");
     await flush();
     click("Hand the device back");
     await flush();
-    expect(mocks.handback).toHaveBeenCalledWith("co-1", 4);
+    expect(mocks.action).toHaveBeenCalledWith("co-1", {
+      action: "hand_back",
+      stepId: "s1",
+      expectedVersion: 4,
+    }, expect.any(String));
   });
 });
 

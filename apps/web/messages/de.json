@@ -28302,6 +28302,15 @@
     },
     "entryPoints": { "helpChildLearn": "Mein Kind beim Lernen unterstützen", "downloads": "Herunterladen", "teachClass": "Eine Klasse unterrichten" },
     "coLearning": {
+      "answersWithheld": "Die Antworten bleiben verborgen, während dein Kind selbstständig arbeitet.",
+      "observationNotValidated": "Deine Notizen werden als Beobachtungen eines Erwachsenen gespeichert, nicht als bestätigte Lernnachweise.",
+      "confirmDescription": "Bestätige, dass es der richtige Lernende ist, bevor du die Anleitung siehst.",
+      "learnerOffer": "Ein Erwachsener möchte bei dieser Lektion helfen.",
+      "learnerAccept": "Annehmen",
+      "learnerDecline": "Jetzt nicht",
+      "learnerShowAgain": "Neuen Code anzeigen",
+      "learnerWaiting": "Warten auf den Beitritt des Erwachsenen.",
+      "learnerCodeLabel": "Dein 8-stelliger Code",
       "learner": { "title": "Mit einem Erwachsenen lernen", "adultHelping": "Ein Erwachsener hilft dir.", "ask": "Einen Erwachsenen um Hilfe bitten", "createInvitation": "Zeige den Beitrittscode", "codeLabel": "Dein sechsstelliger Code", "expiresIn": "Der Code läuft in {seconds} Sekunden ab.", "handoff": "Gib das Gerät deinem Erwachsenen", "keepGoing": "Kein Erwachsener da? Lerne mit deinem Tutor weiter", "supportedRoute": "Dein Tutor hilft weiter. Eine Anfrage wurde gesendet." },
       "joinTitle": "Einem Lernenden helfen", "codeLabel": "Sechsstelliger Code", "join": "Beitreten",
       "errors": { "invitationExpired": "Der Code ist abgelaufen. Bitte den Lernenden um einen neuen.", "notLinked": "Melde dich mit einem verknüpften Konto an.", "wrongLearner": "Diese Einladung ist für einen anderen Lernenden.", "wrongTenant": "Diese Einladung gehört zu einer anderen Schule oder Familie.", "alreadyJoined": "Jemand ist dieser Einladung bereits beigetreten.", "joinFailed": "Beitritt nicht möglich. Prüfe den Code und versuche es erneut." },
@@ -28313,7 +28322,7 @@
       "option": { "wait": "Warten", "ask_question": "Eine Frage stellen", "demonstrate_example": "Ein Beispiel zeigen", "offer_hint": "Einen Hinweis geben", "take_break": "Pause machen", "hand_back": "Gerät zurückgeben", "request_support": "Unterstützung anfragen" },
       "observationTitle": "Kurze Beobachtung", "observation": { "tried_independently": "Selbstständig versucht", "needed_prompt": "Hinweis benötigt", "needed_demo": "Vorführung benötigt", "did_not_try": "Nicht versucht", "other": "Etwas anderes" },
       "didTheySeeAnswer": "Hat das Kind die Antwort gesehen?", "exposure": { "true": "Ja", "false": "Nein", "unsure": "Nicht sicher" }, "saveObservation": "Beobachtung speichern", "finish": "Beenden",
-      "debrief": { "title": "Sitzungsübersicht", "demonstrated": "Das wurde gezeigt", "neededSupport": "Hilfreiche Unterstützung", "followUp": "Optionale Nachbereitung: {text}", "nextCheck": "Nächste Überprüfung: {label}", "freshQuestion": "Wir verwenden eine neue Frage, um es selbstständig zu prüfen." }
+      "debrief": { "title": "Sitzungsübersicht", "demonstrated": "Das wurde gezeigt", "neededSupport": "Hilfreiche Unterstützung", "followUp": "Vorgeschlagene Nachbereitung: {text}", "nextCheck": "Nächste Überprüfung: {label}", "freshQuestion": "Wir verwenden eine neue Frage, um es selbstständig zu prüfen." }
     },
     "classroom": {
       "unavailable": "Klasseninformationen sind derzeit nicht verfügbar.", "prepareTitle": "Unterricht vorbereiten", "chooseClass": "Klasse auswählen", "chooseObjective": "Lernziel auswählen", "groupFailed": "Die Gruppe konnte nicht gespeichert werden.", "startFailed": "Die Unterrichtsstunde konnte nicht gestartet werden.",

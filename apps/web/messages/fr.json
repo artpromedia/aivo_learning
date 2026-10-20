@@ -28302,6 +28302,15 @@
     },
     "entryPoints": { "helpChildLearn": "Aider mon enfant à apprendre", "downloads": "Téléchargements", "teachClass": "Faire cours à une classe" },
     "coLearning": {
+      "answersWithheld": "Les réponses sont masquées pendant que votre enfant travaille seul.",
+      "observationNotValidated": "Vos notes sont enregistrées comme observations d’un adulte, et non comme preuves d’apprentissage vérifiées.",
+      "confirmDescription": "Confirmez qu’il s’agit du bon élève avant d’afficher les conseils.",
+      "learnerOffer": "Un adulte propose de vous aider pour cette leçon.",
+      "learnerAccept": "Accepter",
+      "learnerDecline": "Pas maintenant",
+      "learnerShowAgain": "Afficher un nouveau code",
+      "learnerWaiting": "En attente de l’arrivée de l’adulte.",
+      "learnerCodeLabel": "Votre code à 8 caractères",
       "learner": { "title": "Apprendre avec un adulte", "adultHelping": "Un adulte t’aide.", "ask": "Demander l’aide d’un adulte", "createInvitation": "Afficher un code pour rejoindre", "codeLabel": "Ton code à six caractères", "expiresIn": "Ce code expire dans {seconds} secondes.", "handoff": "Passe cet appareil à un adulte", "keepGoing": "Pas d’adulte à proximité ? Continue avec ton tuteur", "supportedRoute": "Ton tuteur peut continuer à t’aider. Une demande a été envoyée." },
       "joinTitle": "Aider un élève", "codeLabel": "Code à six caractères", "join": "Rejoindre",
       "errors": { "invitationExpired": "Ce code a expiré. Demande-en un nouveau à l’élève.", "notLinked": "Connecte-toi avec un compte lié à cet élève.", "wrongLearner": "Cette invitation est destinée à un autre élève.", "wrongTenant": "Cette invitation appartient à une autre école ou famille.", "alreadyJoined": "Quelqu’un a déjà rejoint cette invitation.", "joinFailed": "Impossible de rejoindre. Vérifie le code et réessaie." },
@@ -28313,7 +28322,7 @@
       "option": { "wait": "Attendre", "ask_question": "Poser une question", "demonstrate_example": "Montrer un exemple", "offer_hint": "Donner un indice", "take_break": "Faire une pause", "hand_back": "Rendre l’appareil", "request_support": "Demander de l’aide" },
       "observationTitle": "Observation rapide", "observation": { "tried_independently": "A essayé seul", "needed_prompt": "A eu besoin d’un indice", "needed_demo": "A eu besoin d’une démonstration", "did_not_try": "N’a pas essayé", "other": "Autre" },
       "didTheySeeAnswer": "A-t-il vu la réponse ?", "exposure": { "true": "Oui", "false": "Non", "unsure": "Pas sûr" }, "saveObservation": "Enregistrer l’observation", "finish": "Terminer",
-      "debrief": { "title": "Résumé de la séance", "demonstrated": "Ce qui a été montré", "neededSupport": "Aide nécessaire", "followUp": "Suivi facultatif : {text}", "nextCheck": "Prochaine vérification : {label}", "freshQuestion": "Nous utiliserons une nouvelle question pour vérifier seul." }
+      "debrief": { "title": "Résumé de la séance", "demonstrated": "Ce qui a été montré", "neededSupport": "Aide nécessaire", "followUp": "Suivi suggéré : {text}", "nextCheck": "Prochaine vérification : {label}", "freshQuestion": "Nous utiliserons une nouvelle question pour vérifier seul." }
     },
     "classroom": {
       "unavailable": "Les informations de classe ne sont pas disponibles.", "prepareTitle": "Préparer le cours", "chooseClass": "Choisir une classe", "chooseObjective": "Choisir un objectif", "groupFailed": "Impossible d’enregistrer ce groupe.", "startFailed": "Impossible de démarrer la séance de classe.",

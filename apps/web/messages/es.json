@@ -28316,6 +28316,15 @@
     },
     "entryPoints": { "helpChildLearn": "Ayudar a mi hijo a aprender", "downloads": "Descargas", "teachClass": "Enseñar una clase" },
     "coLearning": {
+      "answersWithheld": "Las respuestas están ocultas mientras tu hijo trabaja por su cuenta.",
+      "observationNotValidated": "Tus notas se guardan como observaciones de un adulto, no como evidencia de aprendizaje verificada.",
+      "confirmDescription": "Confirma que es el estudiante correcto antes de ver la orientación.",
+      "learnerOffer": "Un adulto se ofreció a ayudar con esta lección.",
+      "learnerAccept": "Aceptar",
+      "learnerDecline": "Ahora no",
+      "learnerShowAgain": "Mostrar un código nuevo",
+      "learnerWaiting": "Esperando a que se una el adulto.",
+      "learnerCodeLabel": "Tu código de 8 caracteres",
       "learner": { "title": "Aprender con un adulto", "adultHelping": "Un adulto te está ayudando.", "ask": "Pedir ayuda a un adulto", "createInvitation": "Mostrar un código para unirse", "codeLabel": "Tu código de seis caracteres", "expiresIn": "El código vence en {seconds} segundos.", "handoff": "Pasa el dispositivo a un adulto", "keepGoing": "¿No hay un adulto? Sigue con tu tutor", "supportedRoute": "Tu tutor puede seguir ayudándote. Se envió una solicitud." },
       "joinTitle": "Ayuda a un estudiante", "codeLabel": "Código de seis caracteres", "join": "Unirse",
       "errors": { "invitationExpired": "El código venció. Pide otro al estudiante.", "notLinked": "Inicia sesión con una cuenta vinculada a este estudiante.", "wrongLearner": "Esta invitación es para otro estudiante.", "wrongTenant": "Esta invitación pertenece a otra escuela o familia.", "alreadyJoined": "Alguien ya se unió a esta invitación.", "joinFailed": "No pudimos unirnos. Revisa el código e inténtalo de nuevo." },
@@ -28327,7 +28336,7 @@
       "option": { "wait": "Esperar", "ask_question": "Hacer una pregunta", "demonstrate_example": "Mostrar un ejemplo", "offer_hint": "Dar una pista", "take_break": "Tomar un descanso", "hand_back": "Devolver el dispositivo", "request_support": "Pedir apoyo" },
       "observationTitle": "Observación rápida", "observation": { "tried_independently": "Lo intentó sin ayuda", "needed_prompt": "Necesitó una indicación", "needed_demo": "Necesitó una demostración", "did_not_try": "No lo intentó", "other": "Otra cosa" },
       "didTheySeeAnswer": "¿Vio la respuesta?", "exposure": { "true": "Sí", "false": "No", "unsure": "No estoy seguro" }, "saveObservation": "Guardar observación", "finish": "Terminar",
-      "debrief": { "title": "Resumen de la sesión", "demonstrated": "Lo que mostró", "neededSupport": "Apoyo que necesitó", "followUp": "Seguimiento opcional: {text}", "nextCheck": "Próxima comprobación: {label}", "freshQuestion": "Usaremos una pregunta nueva para comprobarlo sin ayuda." }
+      "debrief": { "title": "Resumen de la sesión", "demonstrated": "Lo que mostró", "neededSupport": "Apoyo que necesitó", "followUp": "Seguimiento sugerido: {text}", "nextCheck": "Próxima comprobación: {label}", "freshQuestion": "Usaremos una pregunta nueva para comprobarlo sin ayuda." }
     },
     "classroom": {
       "unavailable": "La información de la clase no está disponible ahora.", "prepareTitle": "Preparar la clase", "chooseClass": "Elegir una clase", "chooseObjective": "Elegir una meta", "groupFailed": "No pudimos guardar el grupo.", "startFailed": "No pudimos iniciar la sesión de clase.",
