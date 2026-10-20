@@ -1,13 +1,36 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { consents, learners, lessonSessions } from "@aivo/db";
+import {
+  consents,
+  homeworkAssignments,
+  homeworkSessions,
+  learners,
+  lessonSessions,
+} from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { resolveLearnerInstructionLocale } from "../lib/learner-instruction-locale.js";
+
+export type SpeechCaptureContext = "lesson" | "homework" | "homework_intake";
+
+export interface SpeechCapturePolicyInput {
+  /** Absent = "lesson", the original contract. */
+  context?: string;
+  sessionId?: string;
+  turnId?: string;
+  legacy?: string;
+  homeworkSessionId?: string;
+  problemIndex?: number | string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const present = (value: unknown) => value !== undefined && value !== null && value !== "";
 
 /** Rechecked at upload, using the current persisted turn, purpose consent and response language. */
 export async function readSpeechCapturePolicy(
   db: any,
   learnerId: string,
-  input: { sessionId?: string; turnId?: string; legacy?: string },
+  input: SpeechCapturePolicyInput,
 ) {
+  const context = input.context ?? "lesson";
   const [learner] = await db
     .select()
     .from(learners)
@@ -19,6 +42,8 @@ export async function readSpeechCapturePolicy(
     learnerId,
     tenantId: learner?.tenantId ?? null,
     responseLanguage: null,
+    // Lesson replies keep their original shape; the homework contexts name themselves.
+    ...(context === "homework" || context === "homework_intake" ? { context } : {}),
   });
   if (
     !learner?.tenantId ||
@@ -46,6 +71,12 @@ export async function readSpeechCapturePolicy(
     (consent.effectiveUntil && consent.effectiveUntil <= now)
   )
     return denied("purpose_consent_required");
+  if (context === "homework" || context === "homework_intake")
+    return readHomeworkCapturePolicy(db, learner, context, input, denied);
+  // Partial or mixed context never downgrades: a lesson check carrying homework
+  // fields is refused rather than answered as if they were absent.
+  if (context !== "lesson" || present(input.homeworkSessionId) || present(input.problemIndex))
+    return denied("session_context_required");
   if (
     input.legacy === "true" &&
     !input.sessionId &&
@@ -105,5 +136,80 @@ export async function readSpeechCapturePolicy(
     sessionId: session.id,
     turnId: step.id,
     responseLanguage,
+  };
+}
+
+/**
+ * Homework dictation. The browser's own recognizer fills the typed answer; nothing is
+ * uploaded. The authority is the same organization flag and purpose consent as a lesson
+ * (checked by the caller), plus, for a working session, the learner's own open homework
+ * session and a problem that exists in it. Whether a row exists is never revealed: a
+ * session that is someone else's, ended or unknown all read `capture_turn_inactive`.
+ */
+async function readHomeworkCapturePolicy(
+  db: any,
+  learner: { id: string; tenantId: string },
+  context: Exclude<SpeechCaptureContext, "lesson">,
+  input: SpeechCapturePolicyInput,
+  denied: (reason: string) => Record<string, unknown>,
+) {
+  // Lesson fields never ride on a homework check, and intake carries no session at all.
+  if (present(input.sessionId) || present(input.turnId) || present(input.legacy))
+    return denied("session_context_required");
+  let homework: { homeworkSessionId: string; problemIndex: number } | null = null;
+  if (context === "homework_intake") {
+    if (present(input.homeworkSessionId) || present(input.problemIndex))
+      return denied("session_context_required");
+  } else {
+    const problemIndex = Number(input.problemIndex);
+    if (
+      typeof input.homeworkSessionId !== "string" ||
+      !UUID.test(input.homeworkSessionId) ||
+      !present(input.problemIndex) ||
+      !Number.isSafeInteger(problemIndex) ||
+      problemIndex < 0
+    )
+      return denied("session_context_required");
+    const [row] = await db
+      .select({
+        endedAt: homeworkSessions.endedAt,
+        adaptedProblems: homeworkAssignments.adaptedProblems,
+      })
+      .from(homeworkSessions)
+      .innerJoin(
+        homeworkAssignments,
+        eq(homeworkAssignments.id, homeworkSessions.homeworkAssignmentId),
+      )
+      .where(
+        and(
+          eq(homeworkSessions.id, input.homeworkSessionId),
+          // homework rows carry no tenant column; the self-resolved learner row is the
+          // tenant binding, and the assignment must be that learner's too.
+          eq(homeworkSessions.learnerId, learner.id),
+          eq(homeworkAssignments.learnerId, learner.id),
+        ),
+      )
+      .limit(1);
+    const problems = Array.isArray(row?.adaptedProblems) ? row.adaptedProblems : [];
+    if (!row || row.endedAt || problemIndex >= problems.length)
+      return denied("capture_turn_inactive");
+    homework = { homeworkSessionId: input.homeworkSessionId, problemIndex };
+  }
+  let responseLanguage: string | null = null;
+  try {
+    responseLanguage = await resolveLearnerInstructionLocale(db, learner.id, learner.tenantId);
+  } catch {
+    responseLanguage = null;
+  }
+  if (!responseLanguage) return denied("response_language_unavailable");
+  return {
+    version: "speech-capture/v1",
+    allowed: true,
+    reason: "permitted",
+    learnerId: learner.id,
+    tenantId: learner.tenantId,
+    responseLanguage,
+    context,
+    ...(homework ?? {}),
   };
 }

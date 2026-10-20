@@ -19,9 +19,19 @@ export const learnerCapturePolicySchema = {
     type: "object",
     additionalProperties: false,
     properties: {
+      /** Which surface asks. `lesson` (the default) is the original sessionId/turnId contract. */
+      context: {
+        type: "string",
+        enum: ["lesson", "homework", "homework_intake"],
+        default: "lesson",
+      },
       sessionId: { type: "string", maxLength: 64 },
       turnId: { type: "string", maxLength: 160 },
       legacy: { type: "string", enum: ["true", "false"] },
+      /** context=homework only: the learner's open homework_sessions row. */
+      homeworkSessionId: { type: "string", maxLength: 64 },
+      /** context=homework only: 0-based index into that session's adapted problems. */
+      problemIndex: { type: "integer", minimum: 0 },
     },
   },
   response: {
@@ -48,6 +58,9 @@ export const learnerCapturePolicySchema = {
         sessionId: { type: "string" },
         turnId: { type: "string" },
         responseLanguage: nullableString,
+        context: { type: "string", enum: ["homework", "homework_intake"] },
+        homeworkSessionId: { type: "string" },
+        problemIndex: { type: "integer" },
       },
     },
     400: error,

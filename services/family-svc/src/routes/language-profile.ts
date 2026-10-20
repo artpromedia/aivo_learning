@@ -6,11 +6,9 @@ import {
   aacSyncState,
   familySettings,
   learners,
-  languageCascadeBatches,
-  userLanguagePreferences,
   enqueueAdaptiveEvent,
 } from "@aivo/db";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { EVENTS } from "@aivo/events";
 import {
   ASSESSMENT_READY_READINESS,
@@ -26,6 +24,7 @@ import {
 import { EffectiveLanguageResolver } from "@aivo/i18n-contract/resolver";
 import { learnerLanguageAxesPatchSchema } from "@aivo/i18n-contract/schema";
 import { FamilyLearnerLanguageRepository } from "../lib/learner-language-repository.js";
+import { readFamilyDefaultLocale } from "../lib/learner-instruction-locale.js";
 import { applyCascade, previewCascade, undoCascade } from "../lib/language-cascade.js";
 import { encryptSecret, decryptSecret } from "@aivo/security";
 import { CoughDropSync } from "@aivo/aac-bridge";
@@ -50,48 +49,6 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
     properties: { code: { type: "string" } },
   } as const;
   const passthroughObject = { type: "object", additionalProperties: true } as const;
-
-  /**
-   * The family's default learning language — the tier a learner axis inherits from.
-   *
-   * Defined as "what the guardian last cascaded, and has not undone", falling back to the
-   * guardian's own interface language before any cascade has run. Resolved from the LEARNER's
-   * guardian rather than from the caller, so an administrator reading a learner's axes sees
-   * the family they belong to and not their own account's language.
-   *
-   * Returns null when neither exists; the resolver then falls through to the organization
-   * default and finally to English, rather than this function inventing one.
-   */
-  async function familyDefaultLocale(learnerId: string): Promise<string | null> {
-    const [learner] = await db
-      .select({ parentId: learners.parentId })
-      .from(learners)
-      .where(eq(learners.id, learnerId))
-      .limit(1);
-    const guardianId = learner?.parentId;
-    if (!isUuid(guardianId)) return null;
-
-    const [batch] = await db
-      .select({ locale: languageCascadeBatches.locale })
-      .from(languageCascadeBatches)
-      .where(
-        and(
-          eq(languageCascadeBatches.guardianId, guardianId),
-          // An undone cascade is not the family default any more.
-          isNull(languageCascadeBatches.undoneAt),
-        ),
-      )
-      .orderBy(desc(languageCascadeBatches.createdAt))
-      .limit(1);
-    if (batch?.locale) return batch.locale;
-
-    const [pref] = await db
-      .select({ uiLocale: userLanguagePreferences.uiLocale })
-      .from(userLanguagePreferences)
-      .where(eq(userLanguagePreferences.userId, guardianId))
-      .limit(1);
-    return pref?.uiLocale ?? null;
-  }
 
   app.post(
     "/api/family/language-profile/:learnerId",
@@ -258,7 +215,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       // in; the review screen renders what this returns, verbatim.
       const resolver = new EffectiveLanguageResolver({
         learner: record,
-        familyDefault: await familyDefaultLocale(learnerId),
+        familyDefault: await readFamilyDefaultLocale(db, learnerId),
         readiness: readinessByLocale(),
       });
       const axes = LEARNER_LANGUAGE_SCOPES.map((scope) => {

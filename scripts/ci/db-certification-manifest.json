@@ -227,6 +227,10 @@
           "minCases": 12
         },
         {
+          "file": "test/homework-capture-policy.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/iep-cutover.test.ts",
           "minCases": 3
         },
