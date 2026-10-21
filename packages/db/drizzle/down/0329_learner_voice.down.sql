@@ -8,4 +8,4 @@ DROP TABLE IF EXISTS "learner_voice_review_items";
 DROP TABLE IF EXISTS "learner_voice_shares";
 DROP TABLE IF EXISTS "learner_support_card_revisions";
 DROP TABLE IF EXISTS "learner_reflections";
-DROP TABLE IF EXISTS "learner_goals";
+DROP TABLE IF EXISTS "learner_voice_goals";

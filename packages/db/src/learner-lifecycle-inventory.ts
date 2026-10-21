@@ -543,7 +543,6 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["learnerGoals", "learner_goals", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerInstructionalQueue",
     "learner_instructional_queue",
@@ -693,6 +692,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["learnerGoals", "learner_voice_goals", ["learner_id"], "learning-svc/export+erase"],
   ["learnerVoiceReviewItems", "learner_voice_review_items", ["learner_id"], "learning-svc/export+erase"],
   ["learnerVoiceShares", "learner_voice_shares", ["learner_id"], "learning-svc/export+erase"],
   [

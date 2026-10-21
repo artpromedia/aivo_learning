@@ -30,7 +30,7 @@ export const LEARNING_DATA = [
   ["learner_voice_review_items", s.learnerVoiceReviewItems],
   ["learner_voice_shares", s.learnerVoiceShares],
   ["learner_reflections", s.learnerReflections],
-  ["learner_goals", s.learnerGoals],
+  ["learner_voice_goals", s.learnerGoals],
   ["learner_support_card_revisions", s.learnerSupportCardRevisions],
   ["notification_push_dispatches", s.notificationPushDispatches],
   ["tutor_outcome_receipt_claims", s.tutorOutcomeReceiptClaims],

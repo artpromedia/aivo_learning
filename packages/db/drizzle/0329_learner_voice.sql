@@ -8,7 +8,9 @@
 -- (routed to existing owners — never silently applied). Statements are
 -- expressions, not measured learning evidence. Additive; no backfill.
 
-CREATE TABLE IF NOT EXISTS "learner_goals" (
+-- learner_goals belongs to the legacy goal/progress model on long-lived DBs.
+-- Keep its data, indexes and goal_progress_entries foreign key untouched.
+CREATE TABLE IF NOT EXISTS "learner_voice_goals" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id" uuid NOT NULL,
   "learner_id" uuid NOT NULL,
@@ -27,15 +29,15 @@ CREATE TABLE IF NOT EXISTS "learner_goals" (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS "learner_goals_client_uq" ON "learner_goals" ("tenant_id","learner_id","client_request_id");
+CREATE UNIQUE INDEX IF NOT EXISTS "learner_voice_goals_client_uq" ON "learner_voice_goals" ("tenant_id","learner_id","client_request_id");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "learner_goals_learner_idx" ON "learner_goals" ("tenant_id","learner_id","status");
+CREATE INDEX IF NOT EXISTS "learner_voice_goals_learner_idx" ON "learner_voice_goals" ("tenant_id","learner_id","status");
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "learner_reflections" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id" uuid NOT NULL,
   "learner_id" uuid NOT NULL,
-  "goal_id" uuid REFERENCES "learner_goals"("id"),
+  "goal_id" uuid REFERENCES "learner_voice_goals"("id"),
   "project_id" uuid,
   "portfolio_entry_id" uuid,
   "lesson_session_id" uuid,
