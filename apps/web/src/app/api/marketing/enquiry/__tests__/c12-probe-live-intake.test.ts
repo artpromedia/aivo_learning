@@ -36,6 +36,7 @@ import http from "node:http";
 import net from "node:net";
 import { spawn, type ChildProcess } from "node:child_process";
 import * as jose from "jose";
+import { ENQUIRY_NEXT_STEP } from "@/components/marketing/intake/enquiry-contract";
 
 const DB_URL = process.env.DATABASE_URL;
 if (!DB_URL && process.env.AIVO_REQUIRE_REAL_SERVICE_JOURNEYS === "1") {
@@ -53,9 +54,19 @@ const load = (rel: string): Promise<any> => import(/* @vite-ignore */ `${REPO_RO
 
 type Envelope = {
   status: string;
-  data?: { success: boolean; reference: string | null; duplicate: boolean };
+  data?: { success: boolean; reference: string | null; duplicate: boolean; status?: string; appointment?: null; nextStep?: unknown };
   error?: { code: string; details?: Record<string, unknown> };
 };
+
+/** The full receipt the BFF answers (UX pack M-2): a received request, never an appointment. */
+const receipt = (reference: string, duplicate: boolean) => ({
+  success: true,
+  reference,
+  duplicate,
+  status: "received",
+  appointment: null,
+  nextStep: ENQUIRY_NEXT_STEP.discovery,
+});
 
 describe.skipIf(!DB_URL)("C12 probe: BFF → live comms-svc → real DB → sales list", () => {
   let db: any;
@@ -170,7 +181,7 @@ describe.skipIf(!DB_URL)("C12 probe: BFF → live comms-svc → real DB → sale
     // Lost response / duplicate click through the BFF.
     const again = await post(discovery);
     expect(again.status).toBe(200);
-    expect(again.body.data).toEqual({ success: true, reference: refD, duplicate: true });
+    expect(again.body.data).toEqual(receipt(refD, true));
 
     // Edited after an ambiguous failure, same key, through the BFF.
     const edited = await post({ ...discovery, message: "Edited pilot scope" });
@@ -421,7 +432,7 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
     // A lost response / double click: the same key answers the same reference, no second lead.
     const replay = await post(enquiry);
     expect(replay.status).toBe(200);
-    expect(replay.body.data).toEqual({ success: true, reference, duplicate: true });
+    expect(replay.body.data).toEqual(receipt(reference, true));
     expect(await db.select({ id: leadSubmissions.id }).from(leadSubmissions).where(eq(leadSubmissions.contactSubmissionId, contact.id))).toHaveLength(1);
 
     // 3. admin-svc boots; its own scheduler (admin.outbox-drain, first tick
@@ -467,7 +478,7 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
 
     // 5. A replay after delivery is still the same reference and lands nothing new.
     const late = await post(enquiry);
-    expect(late.body.data).toEqual({ success: true, reference, duplicate: true });
+    expect(late.body.data).toEqual(receipt(reference, true));
     expect((await queue()).total).toBe(1);
     expect(deliveries.filter((d) => d.body?.lead?.id === leadId)).toHaveLength(1);
 

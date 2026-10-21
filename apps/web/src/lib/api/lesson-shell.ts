@@ -557,16 +557,19 @@ type QueuedShellOp =
   | { id: string; kind: "event"; sessionId: string; body: ShellEventInput; queuedAt: number; attempts: number }
   | { id: string; kind: "explainer"; sessionId: string; body: ExplainerEventBody; queuedAt: number; attempts: number };
 
-const SHELL_OUTBOX_KEY = "aivo.lesson-shell.event-outbox.v1";
+export const SHELL_OUTBOX_KEY = "aivo.lesson-shell.event-outbox.v1";
+export function lessonShellOutboxStorageKey(accountId?: string): string {
+  return accountId ? `${SHELL_OUTBOX_KEY}.${encodeURIComponent(accountId)}` : SHELL_OUTBOX_KEY;
+}
 /** Telemetry cap, beyond it the OLDEST events drop (never the lesson). */
 const SHELL_OUTBOX_MAX = 200;
 /** Non-network rejections retry this many flushes, then drop (poison guard). */
 const SHELL_OUTBOX_MAX_ATTEMPTS = 5;
 
-function readShellOutbox(): QueuedShellOp[] {
+function readShellOutbox(accountId?: string): QueuedShellOp[] {
   if (typeof window === "undefined") return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(SHELL_OUTBOX_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(lessonShellOutboxStorageKey(accountId)) ?? "[]");
     return Array.isArray(parsed) ? (parsed as QueuedShellOp[]) : [];
   } catch {
     return []; // corrupt/blocked storage degrades to best-effort, never throws
@@ -600,38 +603,38 @@ function notifyShellOutboxChanged(): void {
   }
 }
 
-function writeShellOutbox(queue: QueuedShellOp[]): void {
+function writeShellOutbox(queue: QueuedShellOp[], accountId?: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(SHELL_OUTBOX_KEY, JSON.stringify(queue.slice(-SHELL_OUTBOX_MAX)));
+    window.localStorage.setItem(lessonShellOutboxStorageKey(accountId), JSON.stringify(queue.slice(-SHELL_OUTBOX_MAX)));
   } catch {
     // Quota/blocked, the event stays best-effort; a lesson never crashes on telemetry.
   }
   notifyShellOutboxChanged();
 }
 
-function enqueueShellOp(op: Omit<QueuedShellOp, "queuedAt" | "attempts">): void {
-  const queue = readShellOutbox();
+function enqueueShellOp(op: Omit<QueuedShellOp, "queuedAt" | "attempts">, accountId?: string): void {
+  const queue = readShellOutbox(accountId);
   if (queue.some((existing) => existing.id === op.id)) return; // idempotent enqueue
-  writeShellOutbox([...queue, { ...op, queuedAt: Date.now(), attempts: 0 } as QueuedShellOp]);
+  writeShellOutbox([...queue, { ...op, queuedAt: Date.now(), attempts: 0 } as QueuedShellOp], accountId);
 }
 
 /** Queue one shell event for the next flush (keyed sessionId+clientEventId). */
-export function queueLessonShellEvent(sessionId: string, body: ShellEventInput): void {
-  enqueueShellOp({ id: `event:${sessionId}:${body.clientEventId}`, kind: "event", sessionId, body });
+export function queueLessonShellEvent(sessionId: string, body: ShellEventInput, accountId?: string): void {
+  enqueueShellOp({ id: `event:${sessionId}:${body.clientEventId}`, kind: "event", sessionId, body }, accountId);
 }
 
 /** Queue one explainer engagement event (ADR 0017) for the next flush. */
-export function queueLessonShellExplainerEvent(sessionId: string, body: ExplainerEventBody): void {
-  enqueueShellOp({ id: `explainer:${sessionId}:${body.clientEventId}`, kind: "explainer", sessionId, body });
+export function queueLessonShellExplainerEvent(sessionId: string, body: ExplainerEventBody, accountId?: string): void {
+  enqueueShellOp({ id: `explainer:${sessionId}:${body.clientEventId}`, kind: "explainer", sessionId, body }, accountId);
 }
 
 /** Pending queued shell/explainer events (all sessions). */
-export function pendingLessonShellEventCount(): number {
-  return readShellOutbox().length;
+export function pendingLessonShellEventCount(accountId?: string): number {
+  return readShellOutbox(accountId).length;
 }
 
-let shellOutboxFlushInFlight = false;
+const shellOutboxFlushInFlight = new Set<string>();
 
 /**
  * Replay queued events in FIFO order through the normal dual transport. A
@@ -639,11 +642,12 @@ let shellOutboxFlushInFlight = false;
  * next flush); any other rejection counts an attempt and the op drops after
  * SHELL_OUTBOX_MAX_ATTEMPTS so one poison event can never wedge the queue.
  */
-export async function flushLessonShellEventOutbox(): Promise<{ sent: number; kept: number }> {
-  if (shellOutboxFlushInFlight) return { sent: 0, kept: pendingLessonShellEventCount() };
-  const queue = readShellOutbox();
+export async function flushLessonShellEventOutbox(accountId?: string): Promise<{ sent: number; kept: number }> {
+  const storageKey = lessonShellOutboxStorageKey(accountId);
+  if (shellOutboxFlushInFlight.has(storageKey)) return { sent: 0, kept: pendingLessonShellEventCount(accountId) };
+  const queue = readShellOutbox(accountId);
   if (queue.length === 0) return { sent: 0, kept: 0 };
-  shellOutboxFlushInFlight = true;
+  shellOutboxFlushInFlight.add(storageKey);
   try {
     const remaining: QueuedShellOp[] = [];
     let sent = 0;
@@ -671,11 +675,11 @@ export async function flushLessonShellEventOutbox(): Promise<{ sent: number; kep
     }
     // Merge back anything enqueued while the flush was awaiting.
     const flushedIds = new Set(queue.map((op) => op.id));
-    const appended = readShellOutbox().filter((op) => !flushedIds.has(op.id));
-    writeShellOutbox([...remaining, ...appended]);
+    const appended = readShellOutbox(accountId).filter((op) => !flushedIds.has(op.id));
+    writeShellOutbox([...remaining, ...appended], accountId);
     return { sent, kept: remaining.length + appended.length };
   } finally {
-    shellOutboxFlushInFlight = false;
+    shellOutboxFlushInFlight.delete(storageKey);
   }
 }
 
@@ -688,18 +692,19 @@ export async function flushLessonShellEventOutbox(): Promise<{ sent: number; kep
 export async function sendLessonShellEventDurable(
   sessionId: string,
   input: ShellEventInput,
+  accountId?: string,
 ): Promise<Result<ShellEventResult>> {
   const queued: Result<ShellEventResult> = {
     status: "success",
     data: { accepted: false, support: null, queued: true },
   };
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    queueLessonShellEvent(sessionId, input);
+    queueLessonShellEvent(sessionId, input, accountId);
     return queued;
   }
   const result = await sendLessonShellEvent(sessionId, input);
   if (result.status === "error" && result.error?.code === "NETWORK") {
-    queueLessonShellEvent(sessionId, input);
+    queueLessonShellEvent(sessionId, input, accountId);
     return queued;
   }
   return result;

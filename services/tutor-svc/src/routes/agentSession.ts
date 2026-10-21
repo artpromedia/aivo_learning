@@ -881,9 +881,19 @@ export function registerAgentSessionRoutes(
     // tutor or missing reviewed pack never blocks the session (deterministic
     // tutoring is the designed degradation), and POST /plan stays idempotent
     // against the row this writes.
+    // The outcome is recorded on the open audit: a session bound to a lesson
+    // run whose objective has no tutor-svc mapping or content runs without
+    // a plan, and operators can see exactly why.
+    let planBinding: { outcome: string; reason?: string } = { outcome: "not_attempted" };
     try {
-      await composeAndPersistPlanForSession(db, request, session, body);
+      const composed = await composeAndPersistPlanForSession(db, request, session, body);
+      planBinding = {
+        outcome: composed.outcome,
+        ...(composed.outcome === "objective_unmapped" ? { reason: composed.reason } : {}),
+      };
     } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code;
+      planBinding = { outcome: typeof code === "string" ? code : "error" };
       request.log?.warn?.(
         { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
         "plan-at-open composition failed (non-blocking)",
@@ -923,6 +933,7 @@ export function registerAgentSessionRoutes(
       details: {
         tutorKey,
         lessonRunId,
+        planBinding,
         functioningLevel: negotiated,
         profileState,
         deliveryLevel,
@@ -1175,9 +1186,9 @@ export function registerAgentSessionRoutes(
     // yet, compose the MINIMAL honest TutorOutcomeRecord — no per-segment
     // observations were carried on the wire, so no correctness is invented:
     // the record anchors the retention schedule and the supports the agent
-    // actually rendered, nothing more. Receipt-backed evidence arrives via
-    // POST /outcome (adult/service callers), which this defers to when one
-    // already exists.
+    // actually rendered, nothing more. PF06: it is stored as PROVISIONAL —
+    // receipt-backed evidence arriving later via POST /outcome enriches it
+    // (never blocked by it), and an outcome that already exists is kept.
     let outcomeRecord: TutorOutcomeRecordV1 | null = null;
     let outcomePlan: TutorLearningPlanV2 | null = null;
     let outcomeNextReviewAt: Date | null = null;
@@ -1197,12 +1208,16 @@ export function registerAgentSessionRoutes(
               ...(countAccepted("offer_break") > 0 ? ["break"] : []),
               ...(countAccepted("switch_modality") > 0 ? ["modality_switch"] : []),
             ];
+            // PF06: PROVISIONAL — closing a session proves no criterion;
+            // POST /outcome is the finalization boundary and enriches this
+            // record in place (history kept) with verified evidence.
             outcomeRecord = composeOutcomeRecord({
               plan,
               sessionId,
               observations: [],
               misconceptions: [],
               supportsUsed: supportsRendered,
+              completeness: "provisional",
             });
             outcomePlan = plan;
             const anchoredAt = new Date(outcomeRecord.retentionSchedule.anchoredAt ?? Date.now());
@@ -1290,6 +1305,7 @@ export function registerAgentSessionRoutes(
             planVersion: outcomeRecord.planVersion,
             document: outcomeRecord,
             nextReviewAt: outcomeNextReviewAt,
+            completeness: "provisional",
           })
           .onConflictDoNothing({
             target: tutorOutcomeRecords.sessionId,

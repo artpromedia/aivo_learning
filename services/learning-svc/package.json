@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts",
     "lesson:eval": "tsx evals/cli.ts",
-    "lesson:eval:test": "tsx --test evals/__tests__/*.test.ts"
+    "lesson:eval:test": "tsx --test evals/__tests__/*.test.ts",
+    "content-review:packet": "tsx scripts/content-review-packet.ts"
   },
   "dependencies": {
     "@aivo/aivo-intelligence-contracts": "workspace:*",
@@ -31,6 +32,7 @@
     "@aivo/scoring": "workspace:*",
     "@aivo/scratch-pad": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@aivo/serving-coverage": "workspace:*",
     "@aivo/skill-graphs": "workspace:*",
     "@aws-sdk/client-s3": "^3.750.0",
     "@fastify/cors": "^11.0.0",

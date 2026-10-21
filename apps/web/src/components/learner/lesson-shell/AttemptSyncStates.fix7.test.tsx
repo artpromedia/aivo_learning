@@ -31,6 +31,7 @@
 };
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "@/lib/lesson-shell/pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -198,7 +199,7 @@ function wrongVerdict(attemptKey: string, stepId: string, feedback: string, reve
 type AnswerInput = { clientEventId: string; stepId: string; response: Record<string, unknown> };
 const answerCalls = (): AnswerInput[] => api.answerLessonShellStep.mock.calls.map((c) => c[1] as AnswerInput);
 const distinctKeys = () => new Set(answerCalls().map((c) => c.clientEventId)).size;
-const RECORD_KEY = "aivo.lesson-shell.pending-attempt.v1";
+const RECORD_KEY = pendingAttemptStorageKey("l1");
 
 let host: HTMLDivElement;
 let root: Root;

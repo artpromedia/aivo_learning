@@ -115,6 +115,16 @@ export function TargetObjectiveCard({ target, learnerId }: { target: NonNullable
           ? `${target.standardCodes[0] ? `${target.standardCodes[0]} — ` : ""}${target.objectiveText}`
           : t("noValidatedObjective", { grade: target.targetGrade })}
       </p>
+      {!target.creditsTargetGrade ? (
+        <p className="mt-2 text-[12.5px] font-semibold text-amber-100">
+          {t("notCreditedYet", { targetGrade: target.targetGrade })}
+        </p>
+      ) : null}
+      {target.boundSkill ? (
+        <p className="mt-1 text-[12.5px] text-white/80">
+          {t("currentlyPractising", { skill: target.boundSkill.title })}
+        </p>
+      ) : null}
       <p className="mt-1 text-[12.5px] text-white/75">
         {[
           target.authority ? t("authority", { authority: target.authority.replace(/_/g, " ") }) : null,

@@ -35,7 +35,8 @@ At trial end, if a payment method is on file, Stripe invoices automatically (con
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PUBLISHABLE_KEY` | Provider credentials (TEST keys outside production). |
 | `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` | Required self-serve prices; must match catalog amounts. |
 | `STRIPE_PRICE_FAMILY` | Legacy grandfathered subscribers only. |
-| `APP_BILLING_SUCCESS_URL` / `APP_BILLING_CANCEL_URL` / `STRIPE_CUSTOMER_PORTAL_RETURN_URL` | Checkout/portal return targets. |
+| `APP_BILLING_SUCCESS_URL` / `APP_BILLING_CANCEL_URL` / `STRIPE_CUSTOMER_PORTAL_RETURN_URL` | Checkout/portal return targets (defaults). |
+| `BILLING_RETURN_URL_ORIGINS` | Optional extra first-party origins for caller-supplied return URLs. A caller's `successUrl` / `cancelUrl` / `returnUrl` is used only when its origin is in `CORS_ORIGINS` (else `APP_URL`), `WEB_APP_URL`, the defaults' origins or this list, and is https in staging/production; otherwise the default applies (`src/lib/return-urls.ts`). |
 | `APP_BASE_URL` | Deep links inside lifecycle emails. |
 
 Test mode: with no Stripe keys the service boots and every provider route answers an honest 503 (`StripeNotConfiguredError`) — no fake success paths. Webhook + lifecycle behavior is covered by DB-backed tests that dispatch synthesized Stripe events (`tests/trial-lifecycle.test.ts`), so no real cards are ever charged by CI.

@@ -6,7 +6,8 @@
  * module cannot even express fetching principal consoles (imports, staff
  * management, integrations).
  */
-import { isCountable } from "@aivo/admin-contracts";
+import { METRIC_FORMATS, isCountable } from "@aivo/admin-contracts";
+import { recordPath } from "./navigation";
 import type { SpedSourceBag } from "./sources/sped";
 import { humanizeAction } from "./school-builders";
 import type {
@@ -25,7 +26,9 @@ import {
   countValue,
   finalizeAttention,
   finalizeKpis,
+  metricOf,
   provenanceOf,
+  withCategoryContract,
 } from "./view-helpers";
 
 type Body = Omit<
@@ -52,6 +55,7 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       id,
       label: { key: labelKey },
       value: value === null ? null : value.toLocaleString("en-US"),
+      ...(value === null ? {} : { metric: metricOf(value) }),
       state: bag.reviewDeadlines.state,
       ...provenanceOf(bag.reviewDeadlines),
       methodology: { key: "admin.dashboard.methodology.iepReviews" },
@@ -111,6 +115,7 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       id: "consent-gaps",
       label: { key: "admin.dashboard.kpi.consentGaps" },
       value: gaps === null ? null : gaps.toLocaleString("en-US"),
+      ...(gaps === null ? {} : { metric: metricOf(gaps) }),
       state: bag.consent.state,
       ...provenanceOf(bag.consent),
       methodology: { key: "admin.dashboard.methodology.consentGaps" },
@@ -189,9 +194,10 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
   const panels: PanelView[] = [];
   if (bag.reviewDeadlines) {
     const rd = bag.reviewDeadlines;
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "review-distribution",
+      format: METRIC_FORMATS.count,
       title: { key: "admin.dashboard.panel.reviewDistribution" },
       unit: { key: "admin.dashboard.unit.reviews" },
       period: { key: "admin.dashboard.period.next120" },
@@ -221,15 +227,16 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
           : { key: "admin.dashboard.insight.reviewsOnTrack" },
       drill: { href: "/admin/school/sped/reviews", label: { key: "admin.nav.spedReviews" } },
       methodology: { key: "admin.dashboard.methodology.iepReviews" },
-    });
+    }));
   }
   if (bag.caseload) {
     const cl = bag.caseload;
     const rows = isCountable(cl) ? cl.data.byTherapist.slice(0, 5) : [];
     const totalTherapists = isCountable(cl) ? cl.data.byTherapist.length : 0;
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "caseload-by-therapist",
+      format: METRIC_FORMATS.count,
       title: { key: "admin.dashboard.panel.caseloadByTherapist" },
       unit: { key: "admin.dashboard.unit.learners" },
       period: SNAPSHOT_PERIOD,
@@ -264,14 +271,15 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
             : { key: "admin.dashboard.insight.noObservations" },
       drill: { href: "/admin/school/sped/caseload", label: { key: "admin.nav.spedCaseload" } },
       methodology: { key: "admin.dashboard.methodology.caseload" },
-    });
+    }));
   }
   if (bag.interventions) {
     const iv = bag.interventions;
     const tiers = isCountable(iv) ? iv.data.byTier : [];
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "interventions-by-tier",
+      format: METRIC_FORMATS.count,
       title: { key: "admin.dashboard.panel.interventionsByTier" },
       unit: { key: "admin.dashboard.unit.interventions" },
       period: SNAPSHOT_PERIOD,
@@ -291,7 +299,7 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
           : { key: "admin.dashboard.insight.interventions", params: { total: iv.data.activeTotal } }
         : { key: "admin.dashboard.insight.noObservations" },
       drill: { href: "/admin/school/sped/interventions", label: { key: "admin.nav.spedInterventions" } },
-    });
+    }));
   }
 
   // -------------------------------------------------------------- Queue
@@ -307,20 +315,26 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
         { key: "admin.dashboard.queue.col.obligation" },
         { key: "admin.dashboard.queue.col.due" },
       ],
-      rows: rows.slice(0, 5).map((r) => ({
-        id: r.learnerId,
-        href: "/admin/school/sped/reviews",
-        cells: [
-          { text: r.learnerName, strong: true },
-          { textKey: { key: "admin.dashboard.queue.cell.obligationIep" } },
-          {
-            textKey: r.overdue
-              ? { key: "admin.dashboard.queue.cell.reviewOverdue", params: { days: Math.abs(r.daysUntilReview) } }
-              : { key: "admin.dashboard.queue.cell.reviewDue", params: { days: r.daysUntilReview } },
-            tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
-          },
-        ],
-      })),
+      identityColumn: 0,
+      rows: rows.slice(0, 5).map((r) => {
+        // The learner's IEP workspace is the record this obligation names
+        // (admits sped_lead; reads re-authorized on the learner relationship).
+        const href = recordPath("/learners", r.learnerId, "/iep");
+        return {
+          id: r.learnerId,
+          ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: r.learnerName } } } : {}),
+          cells: [
+            { text: r.learnerName, strong: true },
+            { textKey: { key: "admin.dashboard.queue.cell.obligationIep" } },
+            {
+              textKey: r.overdue
+                ? { key: "admin.dashboard.queue.cell.reviewOverdue", params: { days: Math.abs(r.daysUntilReview) } }
+                : { key: "admin.dashboard.queue.cell.reviewDue", params: { days: r.daysUntilReview } },
+              tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
+            },
+          ],
+        };
+      }),
       // "Showing N of M": M is the REAL unbounded obligation count; the
       // preview list is capped server-side, and that cap is named.
       totalInRead: totalObligations,

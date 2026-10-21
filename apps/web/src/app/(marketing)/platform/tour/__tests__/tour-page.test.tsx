@@ -55,10 +55,12 @@ vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn(), getConsent: vi.fn(
 vi.mock("@/lib/marketing/family-pricing", () => ({ getFamilyPricingViewModel: vi.fn() }));
 
 import TourPage from "../page";
+import { GtmSubPage } from "@/components/marketing/gtm/GtmSubPage";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
 import { appHostUrl } from "@/lib/marketing-links";
 import { locales } from "@/i18n/config";
+import { planDecision } from "@/lib/marketing/plan-decision";
 
 /* ----------------------------------------------------------------- render */
 
@@ -110,6 +112,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
 const served: FamilyPricingViewModel = {
@@ -169,6 +172,14 @@ const RETIRED: Record<string, string[]> = {
 /* ------------------------------------------------------------------ tests */
 
 describe("/platform/tour composition (rendered tree)", () => {
+  it("omits the family-pricing CTA on its own route but retains it on other family routes", async () => {
+    const pricingPage = dom(await html(<GtmSubPage ns="familyPricing" path="/families/pricing" audience="family" />));
+    expect(pricingPage.querySelector('a[href="/families/pricing"]')).toBeNull();
+
+    const familiesPage = dom(await html(<GtmSubPage ns="families" path="/families" audience="family" />));
+    expect(familiesPage.querySelector('a[href="/families/pricing"]')).not.toBeNull();
+  });
+
   it("has exactly one h1 — the hero title — and keeps the GtmSubPage scaffold around the tour", async () => {
     const doc = dom(await html(<TourPage />));
     const h1s = doc.querySelectorAll("h1");

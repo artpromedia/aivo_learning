@@ -7,7 +7,7 @@ import { Bell, ChevronDown, Check, Sun, User as UserIcon, Settings, Accessibilit
 import type { User } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { Popover } from "@/components/primitives/Popover";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -176,12 +176,12 @@ export function ParentTopbar({ user }: { user: User }) {
                   {t("accessibility")}
                 </Link>
                 <div className="my-1.5 border-t border-subtle" />
-                <form action={signOutAction}>
+                <SignOutForm>
                   <button type="submit" className={cn(menuItem, "text-orange-700")}>
                     <LogOut className="size-4" aria-hidden />
                     {t("signOut")}
                   </button>
-                </form>
+                </SignOutForm>
               </>
             )}
           </Popover>

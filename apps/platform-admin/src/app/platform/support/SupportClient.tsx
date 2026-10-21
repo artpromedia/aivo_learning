@@ -19,6 +19,7 @@ import type {
   SupportPriority,
 } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { RECORD_PARAM } from "@aivo/admin-contracts/record-links";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -67,10 +68,28 @@ const adaptCase = (wire: unknown): SupportTicketRow => {
  * grid re-fetches its page, and router.refresh() so the stat strip follows.
  * Tab keys equal the old DataTable labels — ?tab= deep links keep resolving.
  */
-export function SupportClient({ canManage }: { canManage: boolean }) {
+export function SupportClient({
+  canManage,
+  initialCaseId = null,
+}: {
+  canManage: boolean;
+  /** Case named by `?record=` (validated server-side) — its drawer opens on arrival. */
+  initialCaseId?: string | null;
+}) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialCaseId);
+  // Closing the drawer clears `?record=` so a reload or shared link does not
+  // reopen it; every other parameter (tab, filters, ?from=) is kept.
+  const closeCase = useCallback(() => {
+    setOpenId(null);
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has(RECORD_PARAM)) return;
+    params.delete(RECORD_PARAM);
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, []);
   const [reload, setReload] = useState(0);
 
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/support/tickets", adaptCase), []);
@@ -129,7 +148,7 @@ export function SupportClient({ canManage }: { canManage: boolean }) {
         <CaseDrawer
           id={openId}
           canManage={canManage}
-          onClose={() => setOpenId(null)}
+          onClose={closeCase}
           onChanged={mutated}
         />
       )}

@@ -106,7 +106,7 @@ async function reachConflictWithRestore() {
   mount();
   await fillValidDraft();
   await click(submitButton());
-  expect(banner().getAttribute("data-state")).toBe("failed");
+  expect(banner().getAttribute("data-state")).toBe("unavailable");
   await typeInto(q("#intake-organization"), "Lincoln Unified — edited");
   await click(q('[data-testid="intake-retry"]'));
   expect(banner().getAttribute("data-state")).toBe("conflict");

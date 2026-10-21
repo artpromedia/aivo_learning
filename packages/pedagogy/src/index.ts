@@ -111,3 +111,53 @@ export {
   PROGRESSION_POLICY_VERSION,
   type ProgressionPolicy,
 } from "./adaptive/progression-policy.js";
+
+// Child-Profile Adaptive Teaching pack (Oct 2026): the bounded prerequisite
+// walk, the deterministic help/attempt action policy and concept intake.
+export {
+  walkPrerequisites,
+  PREREQUISITE_WALK_POLICY,
+  PREREQUISITE_WALK_VERSION,
+  type FrontierItem,
+  type PrerequisiteEvidenceStatus,
+  type PrerequisiteGraphNode,
+  type PrerequisiteWalkInput,
+  type PrerequisiteWalkPolicy,
+  type PrerequisiteWalkResult,
+  type PrerequisiteWalkStatus,
+  type PriorWalkState,
+  type WalkNode,
+  type WalkNodeClassification,
+} from "./adaptive/prerequisite-walk.js";
+export {
+  decideAdaptiveAction,
+  ADAPTIVE_ACTION_KINDS,
+  ADAPTIVE_ACTION_LIMITS,
+  ADAPTIVE_ACTION_POLICY_VERSION,
+  LEARNER_SIGNALS,
+  REPRESENTATION_LADDER,
+  type AdaptiveActionDecision,
+  type AdaptiveActionInput,
+  type AdaptiveActionKind,
+  type AdaptiveActionPolicyLimits,
+  type EvidenceEffect,
+  type ItemStrategyHistory,
+  type LearnerSignal,
+  type RepresentationAction,
+  type StepAffordances,
+  type SupportClass,
+} from "./adaptive/adaptive-action-policy.js";
+export {
+  resolveConceptRequest,
+  normalizeConceptText,
+  CONCEPT_INTAKE_VERSION,
+  CONCEPT_REQUEST_MAX_CHARS,
+  type ConceptCoverageTask,
+  type ConceptMapping,
+  type ConceptObjectiveRef,
+  type ConceptRegistry,
+  type ConceptRequestInput,
+  type ConceptResolution,
+  type ConceptReviewStatus,
+  type ConceptSenseOption,
+} from "./adaptive/concept-intake.js";

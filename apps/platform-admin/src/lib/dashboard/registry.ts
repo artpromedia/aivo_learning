@@ -1,9 +1,18 @@
+import {
+  INVALID_SERIES_REASON,
+  METRIC_FORMATS,
+  isSafeRecordId,
+  recordHref,
+  withParams,
+  validateCategoryData,
+  validateTrendSeries,
+} from "@aivo/admin-contracts";
 import { canManage, canSee, type PlatformRole } from "@/lib/rbac/roles";
 import { emailStatusTotal, type EmailEventRow, type OverviewSourceResult } from "@/lib/platform-api/types";
 import {
   SEVERITY_RANK, type AttentionItem, type AttentionSeverity, type DashboardViewModel, type KpiView,
-  type PanelView, type Period, type QueueView, type QuickAction, type SignalRow, type SourceBag,
-  type SourceKey, PERIOD_DAYS,
+  type BarsPanel, type PanelView, type Period, type QueueRecordLink, type QueueView, type QuickAction, type SignalRow,
+  type SourceBag, type SourceKey, type TrendPanel, PERIOD_DAYS,
 } from "./types";
 import { THRESHOLDS, daysUntil } from "./thresholds";
 import { ageBetween, fmtInt, fmtMoney, fmtMoneyCents, isReadable, pctOf, snapshotOf, utcTime, worstState } from "./provenance";
@@ -139,6 +148,55 @@ function sortAttention(items: AttentionItem[]): AttentionItem[] {
 }
 
 const sev = (critical: boolean, high: AttentionSeverity = "high"): AttentionSeverity => (critical ? "critical" : high);
+
+/**
+ * Where "back" returns to from a record opened off this dashboard: the
+ * overview at the SAME period (UX pack A-1 — the operator must not have to
+ * reconstruct their investigation). Consoles validate it with
+ * safeReturnPath before honoring it.
+ */
+export function overviewReturnPath(period: Period): string {
+  return `/platform?period=${period}`;
+}
+
+/**
+ * Series contract at the builder boundary (UX pack A-2). A trend whose
+ * source guarantees a dense daily window (usage-trends, the coupon ledger)
+ * must arrive dense, aligned and finite; anything else is withheld as an
+ * unreadable panel with a reason — never drawn as a plausible wrong line.
+ */
+function withTrendContract(panel: TrendPanel, dayKeys: string[]): TrendPanel {
+  if (!isReadable(panel.state)) return panel;
+  const check = validateTrendSeries(
+    { labels: dayKeys, series: panel.series },
+    { dayKeys: "iso", contiguousDays: true, allowGaps: false },
+  );
+  if (check.ok) return panel;
+  return {
+    ...panel,
+    state: "unavailable",
+    reasonCode: INVALID_SERIES_REASON,
+    insight: "The source returned a malformed series — no figures are shown.",
+    labels: [],
+    series: panel.series.map((s) => ({ ...s, values: [] })),
+  };
+}
+
+/** Category contract: every plotted value finite and non-negative. */
+function withBarsContract(panel: BarsPanel): BarsPanel {
+  if (!isReadable(panel.state)) return panel;
+  const blocking = validateCategoryData(panel.data.map((d) => ({ label: d.label || "—", value: d.value }))).issues.filter(
+    (i) => i.code === "non_finite" || i.code === "negative_value",
+  );
+  if (blocking.length === 0) return panel;
+  return {
+    ...panel,
+    state: "unavailable",
+    reasonCode: INVALID_SERIES_REASON,
+    insight: "The source returned malformed values — no figures are shown.",
+    data: [],
+  };
+}
 
 /* ── module builders (each returns null when its source is absent) ─────────── */
 
@@ -349,9 +407,10 @@ function growthPanel(bag: SourceBag, period: Period): PanelView | null {
   const points = readable ? r.data!.points : [];
   const newLearners = points.reduce((s, p) => s + p.newLearners, 0);
   const newUsers = points.reduce((s, p) => s + p.newUsers, 0);
-  return {
+  return withTrendContract({
     kind: "trend", id: "growth", title: "Platform growth",
     unit: "sign-ups/day", periodLabel: `Last ${days === 1 ? "24h" : `${days}d`}`,
+    format: METRIC_FORMATS.count,
     state: r.state, ...provenance(r),
     insight: readable
       ? `${fmtInt(newLearners)} new learners and ${fmtInt(newUsers)} new users in the window.`
@@ -362,7 +421,7 @@ function growthPanel(bag: SourceBag, period: Period): PanelView | null {
       { label: "New learners", values: points.map((p) => p.newLearners) },
       { label: "New users", values: points.map((p) => p.newUsers) },
     ],
-  };
+  }, points.map((p) => p.day));
 }
 
 function revenueMixPanel(bag: SourceBag): PanelView | null {
@@ -372,9 +431,9 @@ function revenueMixPanel(bag: SourceBag): PanelView | null {
   const current = readable ? r.data!.filter((b) => b.status === "current").length : 0;
   const pastDue = readable ? r.data!.filter((b) => b.status === "past_due").length : 0;
   const canceled = readable ? r.data!.filter((b) => b.status === "canceled").length : 0;
-  return {
+  return withBarsContract({
     kind: "bars", id: "revenue-mix", title: "Subscription status",
-    unit: "accounts", periodLabel: SNAPSHOT, state: r.state, ...provenance(r),
+    unit: "accounts", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
     insight: readable
       ? pastDue > 0
         ? `${fmtInt(pastDue)} of ${fmtInt(r.data!.length)} accounts are past due.`
@@ -386,7 +445,7 @@ function revenueMixPanel(bag: SourceBag): PanelView | null {
       { label: "Past due", value: pastDue, tone: pastDue > 0 ? "warn" : "neutral" },
       { label: "Canceled", value: canceled, tone: "neutral" },
     ],
-  };
+  });
 }
 
 function aiCostPanel(bag: SourceBag): PanelView | null {
@@ -397,9 +456,10 @@ function aiCostPanel(bag: SourceBag): PanelView | null {
     ? [...r.data!].sort((a, b) => b.costUsd24h - a.costUsd24h).slice(0, 6)
     : [];
   const flagged = readable ? r.data!.filter((t) => t.warned || t.exceeded).length : 0;
-  return {
+  return withBarsContract({
     kind: "bars", id: "ai-cost-by-tenant", title: "AI cost by tenant",
-    unit: "USD (24h, estimated)", periodLabel: "Last 24h", state: readable ? "estimated" : r.state,
+    unit: "USD (24h, estimated)", periodLabel: "Last 24h", format: METRIC_FORMATS.usd,
+    state: readable ? "estimated" : r.state,
     ...provenance(r),
     methodology: "Estimated model cost per tenant over the trailing 24h, from metered request counts.",
     insight: readable
@@ -413,7 +473,7 @@ function aiCostPanel(bag: SourceBag): PanelView | null {
       value: Math.round(t.costUsd24h),
       tone: t.exceeded ? "danger" : t.warned ? "warn" : "neutral",
     })),
-  };
+  });
 }
 
 function emailMixPanel(bag: SourceBag): PanelView | null {
@@ -426,7 +486,7 @@ function emailMixPanel(bag: SourceBag): PanelView | null {
   const failed = emailStatusTotal(summary, FAILED_EMAIL);
   return {
     kind: "donut", id: "email-mix", title: "Email delivery",
-    unit: "messages", periodLabel: "Latest outbox read", state: r.state, ...provenance(r),
+    unit: "messages", periodLabel: "Latest outbox read", format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
     insight: readable
       ? failed > 0
         ? `${fmtInt(failed)} message${failed === 1 ? "" : "s"} failed delivery.`
@@ -452,9 +512,9 @@ function seatsPanel(bag: SourceBag): PanelView | null {
         .sort((a, b) => (b.utilizationPct ?? 0) - (a.utilizationPct ?? 0))
         .slice(0, 6)
     : [];
-  return {
+  return withBarsContract({
     kind: "bars", id: "seat-util-by-tenant", title: "Seat utilization by tenant",
-    unit: "% of cap", periodLabel: SNAPSHOT, state: r.state, ...provenance(r),
+    unit: "% of cap", periodLabel: SNAPSHOT, format: METRIC_FORMATS.percent, state: r.state, ...provenance(r),
     insight: readable
       ? top.some((s) => s.status === "over")
         ? "At least one tenant exceeds its seat cap — an upsell or enforcement decision."
@@ -466,7 +526,7 @@ function seatsPanel(bag: SourceBag): PanelView | null {
       value: Math.round(s.utilizationPct ?? 0),
       tone: s.status === "over" ? "danger" : s.status === "warn" ? "warn" : "ok",
     })),
-  };
+  });
 }
 
 function auditActivity(bag: SourceBag, role: PlatformRole) {
@@ -692,6 +752,9 @@ function buildJobsQueue(bag: SourceBag): QueueView | null {
   return {
     title: "Job queue",
     columns: ["Job", "Schedule", "Last run", "Status"],
+    // The jobs console has no per-job record view, so rows carry no record
+    // link — the console link (filtered to Failed) is the honest destination.
+    identityColumn: 0,
     rows: shown.map((j) => ({
       id: j.id,
       cells: [
@@ -787,6 +850,7 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
         return {
           title: "Past-due accounts",
           columns: ["Tenant", "Plan", "MRR", "Status"],
+          identityColumn: 0,
           rows: pastDue.slice(0, 5).map((b, i) => ({
             id: `${b.tenant}-${i}`,
             cells: [
@@ -805,9 +869,10 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
     : null;
 
   const redemptionsPanel: PanelView | null = ca
-    ? {
+    ? withTrendContract({
         kind: "trend", id: "redemptions", title: "Coupon redemptions",
         unit: "redemptions/day", periodLabel: "Last 30d (fixed by source)",
+        format: METRIC_FORMATS.count,
         state: ca.state, ...provenance(ca),
         insight:
           isReadable(ca.state) && ca.data
@@ -819,7 +884,7 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
           { label: "Succeeded", values: (ca.data?.last30Days ?? []).map((d) => d.succeeded) },
           { label: "Failed", values: (ca.data?.last30Days ?? []).map((d) => d.failed) },
         ],
-      }
+      }, (ca.data?.last30Days ?? []).map((d) => d.day))
     : null;
 
   return {
@@ -925,10 +990,22 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     ? {
         title: "Pilot pipeline",
         columns: ["District", "Seats used", "Expires", "Status"],
+        identityColumn: 0,
         rows: (pReadable ? [...activePilots].sort((a, b) => (a.expiresAt ?? "9999") < (b.expiresAt ?? "9999") ? -1 : 1) : [])
           .slice(0, 5)
           .map((p) => ({
             id: p.tenantId,
+            ...(canSee(input.role, "pilots") && isSafeRecordId(p.tenantId)
+              ? {
+                  record: {
+                    href: withParams("/platform/pilots?tab=Active", {
+                      pilot: p.tenantId,
+                      from: overviewReturnPath(period),
+                    }),
+                    label: "Open pilot",
+                  },
+                }
+              : {}),
             cells: [
               { text: p.districtName ?? p.tenantId, strong: true },
               { text: p.seatLimit == null ? fmtInt(p.seatsUsed) : `${fmtInt(p.seatsUsed)} / ${fmtInt(p.seatLimit)}` },
@@ -944,9 +1021,9 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     : null;
 
   const tenantMixPanel: PanelView | null = t
-    ? {
+    ? withBarsContract({
         kind: "bars", id: "tenant-mix", title: "Tenant status",
-        unit: "tenants", periodLabel: SNAPSHOT, state: t.state, ...provenance(t),
+        unit: "tenants", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: t.state, ...provenance(t),
         insight: tReadable
           ? `${fmtInt(t.data!.filter((x) => x.status === "trial").length)} trials in play.`
           : "Tenant source unreadable.",
@@ -956,7 +1033,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
           { label: "Trial", value: tReadable ? t.data!.filter((x) => x.status === "trial").length : 0, tone: "warn" },
           { label: "Suspended", value: tReadable ? t.data!.filter((x) => x.status === "suspended").length : 0, tone: "danger" },
         ],
-      }
+      })
     : null;
 
   return {
@@ -1034,6 +1111,7 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
         return {
           title: "Content review queue",
           columns: ["Title", "Owner", "Updated", "Status"],
+          identityColumn: 0,
           rows: inReview.slice(0, 5).map((x) => ({
             id: x.id,
             cells: [
@@ -1052,9 +1130,9 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
     : null;
 
   const contentMixPanel: PanelView | null = c
-    ? {
+    ? withBarsContract({
         kind: "bars", id: "content-mix", title: "Content pipeline",
-        unit: "packs", periodLabel: SNAPSHOT, state: c.state, ...provenance(c),
+        unit: "packs", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: c.state, ...provenance(c),
         insight:
           isReadable(c.state) && c.data
             ? `${fmtInt(c.data.filter((x) => x.status === "published").length)} published, ${fmtInt(c.data.filter((x) => x.status === "in_review").length)} in review.`
@@ -1065,7 +1143,7 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
           { label: "In review", value: c.data?.filter((x) => x.status === "in_review").length ?? 0, tone: "warn" },
           { label: "Draft", value: c.data?.filter((x) => x.status === "draft").length ?? 0, tone: "neutral" },
         ],
-      }
+      })
     : null;
 
   return {
@@ -1179,6 +1257,8 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
     ? {
         title: "Incident queue",
         columns: ["Severity", "Incident", "Opened", "Status"],
+        // The incident title (not the severity chip) names the record.
+        identityColumn: 1,
         rows: open.slice(0, 5).map((i) => ({
           id: i.id,
           cells: [
@@ -1196,9 +1276,9 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
     : null;
 
   const incidentsPanel: PanelView | null = sec
-    ? {
+    ? withBarsContract({
         kind: "bars", id: "incidents-by-severity", title: "Open incidents by severity",
-        unit: "incidents", periodLabel: SNAPSHOT, state: sec.state, ...provenance(sec),
+        unit: "incidents", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: sec.state, ...provenance(sec),
         insight: secReadable
           ? open.length === 0
             ? "No open incidents."
@@ -1210,7 +1290,7 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
           value: open.filter((i) => i.severity === s).length,
           tone: s === "critical" || s === "high" ? "danger" : s === "medium" ? "warn" : "neutral",
         })),
-      }
+      })
     : null;
 
   return {
@@ -1228,8 +1308,15 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
   };
 }
 
+/** Record link into the support case drawer — only for roles that reach the console. */
+function supportCaseRecord(role: PlatformRole, caseId: string, period: Period): { record?: QueueRecordLink } {
+  if (!canSee(role, "support")) return {};
+  const href = recordHref("/platform/support", caseId, { returnTo: overviewReturnPath(period) });
+  return href ? { record: { href, label: "Open case" } } : {};
+}
+
 function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<DashboardViewModel, "snapshot" | "periodAware" | "readOnly"> {
-  const { bag, period, operator } = input;
+  const { bag, period, operator, role } = input;
   const items: AttentionItem[] = [];
   pushUnreadableAttention(items, "support", bag.support, { consoleLabel: "Support", href: "/platform/support", critical: true });
   pushUnreadableAttention(items, "learners", bag.learners, { consoleLabel: "Learners", href: "/platform/learners" });
@@ -1307,11 +1394,16 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
     ? {
         title: "Case queue",
         columns: ["Case", "Tenant", "Priority", "Status"],
+        identityColumn: 0,
         rows: [...openish]
           .sort((a, b) => (a.priority === "urgent" ? -1 : 0) - (b.priority === "urgent" ? -1 : 0))
           .slice(0, 5)
           .map((r) => ({
             id: r.id,
+            // The support console opens a case by id (?record=) in its case
+            // drawer; admin-svc re-authorizes the read (requireSupportAgent +
+            // tenant scope). A visible link is never the permission check.
+            ...supportCaseRecord(role, r.id, period),
             cells: [
               { text: r.subject, strong: true },
               { text: r.tenant },

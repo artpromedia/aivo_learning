@@ -6,7 +6,7 @@
  * sha256 of a token is ever stored.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { dsarErasureFences, dsarExportArtifacts } from "@aivo/db";
 
 export interface ExportArtifactRecord {
@@ -66,8 +66,11 @@ export interface ExportArtifactStore {
     id: string,
     expect: ExportArtifactRecord["status"][],
     patch: Partial<ExportArtifactRecord>,
-    opts?: { requireNoActiveFence?: boolean },
+    opts?: { requireNoActiveFence?: boolean; expectedTokenHash?: string | null },
   ): Promise<ExportArtifactRecord | undefined>;
+  /** Atomically consume this exact token generation BEFORE releasing any bytes. */
+  claimDownload(id: string, tokenHash: string, now: Date): Promise<ExportArtifactRecord | undefined>;
+  downloadClaimCurrent(id: string, tokenHash: string, now: Date): Promise<boolean>;
   getById(id: string): Promise<ExportArtifactRecord | undefined>;
   latestReadyForDsar(dsarId: string): Promise<ExportArtifactRecord | undefined>;
   listBySubject(subjectId: string): Promise<ExportArtifactRecord[]>;
@@ -136,14 +139,25 @@ class InMemoryExportArtifactStore implements ExportArtifactStore {
     id: string,
     expect: ExportArtifactRecord["status"][],
     patch: Partial<ExportArtifactRecord>,
-    opts?: { requireNoActiveFence?: boolean },
+    opts?: { requireNoActiveFence?: boolean; expectedTokenHash?: string | null },
   ) {
     const row = this.rows.get(id);
     if (!row) return undefined;
     if (!expect.includes(row.status)) return undefined;
     if (opts?.requireNoActiveFence && this.fences.get(row.subjectId)?.active) return undefined;
+    if (opts && "expectedTokenHash" in opts && row.downloadTokenHash !== opts.expectedTokenHash) return undefined;
     Object.assign(row, patch);
     return { ...row };
+  }
+  async claimDownload(id: string, tokenHash: string, now: Date) {
+    const row = this.rows.get(id);
+    if (!row || row.status !== "ready" || !row.storageRef || row.downloadTokenHash !== tokenHash || row.downloadedAt || !row.downloadExpiresAt || row.downloadExpiresAt <= now || this.fences.get(row.subjectId)?.active) return undefined;
+    row.downloadedAt = now;
+    return { ...row };
+  }
+  async downloadClaimCurrent(id: string, tokenHash: string, now: Date) {
+    const row = this.rows.get(id);
+    return !!(row && row.status === "ready" && row.downloadTokenHash === tokenHash && row.downloadedAt && row.downloadExpiresAt && row.downloadExpiresAt > now && !this.fences.get(row.subjectId)?.active);
   }
   async getById(id: string) {
     const row = this.rows.get(id);
@@ -208,7 +222,7 @@ class PostgresExportArtifactStore implements ExportArtifactStore {
     id: string,
     expect: ExportArtifactRecord["status"][],
     patch: Partial<ExportArtifactRecord>,
-    opts?: { requireNoActiveFence?: boolean },
+    opts?: { requireNoActiveFence?: boolean; expectedTokenHash?: string | null },
   ) {
     const conditions = [
       eq(dsarExportArtifacts.id, id),
@@ -222,12 +236,29 @@ class PostgresExportArtifactStore implements ExportArtifactStore {
         sql`NOT EXISTS (SELECT 1 FROM ${dsarErasureFences} WHERE ${dsarErasureFences.subjectId} = ${dsarExportArtifacts.subjectId} AND ${dsarErasureFences.active} = true)`,
       );
     }
+    if (opts && "expectedTokenHash" in opts) conditions.push(opts.expectedTokenHash === null ? isNull(dsarExportArtifacts.downloadTokenHash) : eq(dsarExportArtifacts.downloadTokenHash, opts.expectedTokenHash!));
     const [row] = await this.db
       .update(dsarExportArtifacts)
       .set(patch)
       .where(and(...conditions))
       .returning();
     return row as ExportArtifactRecord | undefined;
+  }
+  private downloadConditions(id: string, tokenHash: string, now: Date) {
+    return and(eq(dsarExportArtifacts.id, id), eq(dsarExportArtifacts.status, "ready"),
+      eq(dsarExportArtifacts.downloadTokenHash, tokenHash), gt(dsarExportArtifacts.downloadExpiresAt, now),
+      sql`${dsarExportArtifacts.storageRef} IS NOT NULL`,
+      sql`NOT EXISTS (SELECT 1 FROM ${dsarErasureFences} WHERE ${dsarErasureFences.subjectId} = ${dsarExportArtifacts.subjectId} AND ${dsarErasureFences.active} = true)`);
+  }
+  async claimDownload(id: string, tokenHash: string, now: Date) {
+    const [row] = await this.db.update(dsarExportArtifacts).set({ downloadedAt: now })
+      .where(and(this.downloadConditions(id, tokenHash, now), isNull(dsarExportArtifacts.downloadedAt))).returning();
+    return row as ExportArtifactRecord | undefined;
+  }
+  async downloadClaimCurrent(id: string, tokenHash: string, now: Date) {
+    const rows = await this.db.select({ id: dsarExportArtifacts.id }).from(dsarExportArtifacts)
+      .where(and(this.downloadConditions(id, tokenHash, now), sql`${dsarExportArtifacts.downloadedAt} IS NOT NULL`));
+    return rows.length === 1;
   }
   async raiseErasureFence(subjectId: string) {
     const [row] = await this.db
@@ -311,8 +342,10 @@ export const exportArtifactStore = {
     id: string,
     expect: ExportArtifactRecord["status"][],
     p: Partial<ExportArtifactRecord>,
-    opts?: { requireNoActiveFence?: boolean },
+    opts?: { requireNoActiveFence?: boolean; expectedTokenHash?: string | null },
   ) => STORE.updateIf(id, expect, p, opts),
+  claimDownload: (id: string, tokenHash: string, now: Date) => STORE.claimDownload(id, tokenHash, now),
+  downloadClaimCurrent: (id: string, tokenHash: string, now: Date) => STORE.downloadClaimCurrent(id, tokenHash, now),
   getById: (id: string) => STORE.getById(id),
   latestReadyForDsar: (dsarId: string) => STORE.latestReadyForDsar(dsarId),
   listBySubject: (subjectId: string) => STORE.listBySubject(subjectId),
@@ -320,3 +353,4 @@ export const exportArtifactStore = {
   getErasureFence: (subjectId: string) => STORE.getErasureFence(subjectId),
   markErasureFenceCompleted: (subjectId: string) => STORE.markErasureFenceCompleted(subjectId),
 };
+

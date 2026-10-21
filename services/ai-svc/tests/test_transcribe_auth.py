@@ -123,6 +123,15 @@ def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monk
         return _R()
 
     monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    # Auth-focused fixture: explicit purpose/turn approval, separate from JWT auth.
+    async def approved_capture(**context):
+        assert context["session_id"] == "synthetic-session"
+        assert context["turn_id"] == "synthetic-turn"
+        assert context["generation"] == "synthetic-generation"
+        assert context["authorization"].startswith("Bearer ")
+        return {"allowed": True, "responseLanguage": "en-US"}
+    monkeypatch.setattr(transcribe_mod, "require_capture_upload", approved_capture)
+
 
     priv_pem, _, _ = rsa_keys
     token = _sign(priv_pem, {"tenantId": "tenant-transcribe-test"})
@@ -130,11 +139,24 @@ def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monk
     res = client.post(
         ENDPOINT,
         headers={"Authorization": f"Bearer {token}"},
-        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
+        json={"session_id": "synthetic-session", "turn_id": "synthetic-turn", "capture_generation": "synthetic-generation", "locale": "en-US", "audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
     )
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["transcript"] == "hello world"
+
+    checks = []
+    async def approved_legacy_capture(**context):
+        assert context["allow_legacy"] is True
+        assert context["session_id"] is context["turn_id"] is context["generation"] is None
+        assert context["authorization"].startswith("Bearer ")
+        checks.append(context)
+        return {"version": "speech-capture/legacy-v1", "allowed": True}
+    monkeypatch.setattr(transcribe_mod, "require_capture_upload", approved_legacy_capture)
+    legacy = client.post(ENDPOINT, headers={"Authorization": f"Bearer {token}"}, json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm", "locale": "en-US"})
+    assert legacy.status_code == 200, legacy.text
+    assert legacy.json()["transcript"] == "hello world"
+    assert len(checks) == 2  # Current consent checked before upload and after completion.
 
 
 def test_transcribe_refuses_a_valid_token_without_a_tenant(rsa_keys, stub_public_key, monkeypatch):
@@ -182,6 +204,15 @@ def test_transcribe_accepts_internal_service_with_tenant_header(monkeypatch):
         return _R()
 
     monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    # Auth-focused fixture: explicit purpose/turn approval, separate from JWT auth.
+    async def approved_capture(**context):
+        assert context["session_id"] == "synthetic-session"
+        assert context["turn_id"] == "synthetic-turn"
+        assert context["generation"] == "synthetic-generation"
+        assert context["authorization"].startswith("Bearer ")
+        return {"allowed": True, "responseLanguage": "en-US"}
+    monkeypatch.setattr(transcribe_mod, "require_capture_upload", approved_capture)
+
     monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
     monkeypatch.setenv("NODE_ENV", "test")
     client = TestClient(app)
@@ -191,8 +222,9 @@ def test_transcribe_accepts_internal_service_with_tenant_header(monkeypatch):
             "X-Internal-Auth": "dev-tutor-svc-internal",
             "X-Internal-Service": "speech-eval-svc",
             "X-Tenant-Id": "tenant-speech-eval",
+            "X-Aivo-Learner-Authorization": "Bearer synthetic-learner-credential",
         },
-        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm", "locale": "en-US"},
+        json={"session_id": "synthetic-session", "turn_id": "synthetic-turn", "capture_generation": "synthetic-generation", "locale": "en-US", "audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
     )
     assert res.status_code == 200, res.text
     assert res.json()["transcript"] == "service hello"

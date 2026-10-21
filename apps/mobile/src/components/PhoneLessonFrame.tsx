@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 /** Standard lesson-column padding, also used as end space with a docked FAB. */
@@ -47,10 +48,13 @@ function useOsReducedMotion(): boolean {
 
 export function PhoneLessonFrame({
   children,
+  back,
   fab,
   revealEnd,
 }: {
   children: React.ReactNode;
+  /** Fixed navigation slot; compact layouts leave it empty. */
+  back?: React.ReactNode | null;
   /** The docked Support control, or null when it is not offered. */
   fab: React.ReactNode | null;
   /** True while the step's advance control is armed (session.awaitingNext). */
@@ -87,16 +91,19 @@ export function PhoneLessonFrame({
   const endSpace = phoneColumnEndSpace(Boolean(fab));
   return (
     <View style={s.root}>
-      <ScrollView
+      <View style={s.backSlot}>{back}</View>
+      <KeyboardAwareScrollView
         ref={scrollRef}
         style={s.scroll}
         testID="lesson-phone-column"
         contentContainerStyle={[s.column, { paddingBottom: endSpace }]}
         onContentSizeChange={onContentSizeChange}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={24}
       >
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       {fab ? (
         <View
           style={[s.fabSlot, { paddingBottom: bottomInset + FAB_EDGE_GAP }]}
@@ -111,6 +118,7 @@ export function PhoneLessonFrame({
 
 const s = StyleSheet.create({
   root: { flex: 1 },
+  backSlot: { flexShrink: 0 },
   scroll: { flex: 1 },
   column: { padding: PHONE_COLUMN_PADDING },
   fabSlot: { alignItems: "flex-end", paddingHorizontal: 16, paddingTop: 8 },

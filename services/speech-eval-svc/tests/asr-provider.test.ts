@@ -61,6 +61,7 @@ const INPUT = {
   filename: "recording.webm",
   language: "en-US",
   tenantId: "tenant-speech-test",
+  sessionId: "synthetic-session", turnId: "synthetic-turn", captureGeneration: "capture-A", learnerAuthorization: "Bearer synthetic-learner",
 };
 
 test("defaults to NullProvider when ASR_PROVIDER is unset", async () => {
@@ -154,6 +155,10 @@ test("ai-svc provider posts base64 audio to /api/ai/transcribe with the internal
   assert.equal(body.audio_base64, INPUT.audio.toString("base64"));
   assert.equal(body.mime_type, "audio/webm");
   assert.equal(body.locale, "en-US");
+  assert.equal(body.session_id, INPUT.sessionId);
+  assert.equal(body.turn_id, INPUT.turnId);
+  assert.equal(body.capture_generation, INPUT.captureGeneration);
+  assert.equal(headers["x-aivo-learner-authorization"], INPUT.learnerAuthorization);
   assert.deepEqual(result, {
     status: "ok",
     provider: "ai-svc-transcribe",
@@ -211,4 +216,12 @@ test("ai-svc refusals and failures surface as unavailable, never as scores", asy
   const brokenResult = await broken.transcribe(INPUT);
   assert.equal(brokenResult.status, "unavailable");
   assert.equal(brokenResult.status === "unavailable" ? brokenResult.reason : "", "ECONNREFUSED");
+});
+
+test("N2 missing capture generation makes zero upload calls", async () => {
+  const calls: Captured[] = [];
+  const provider = new AiSvcTranscribeProvider({ baseUrl: "https://controlled.test", internalToken: "synthetic", fetchImpl: fakeFetch(() => ({ status: 200, body: { transcript: "unexpected" } }), calls) });
+  const result = await provider.transcribe({ ...INPUT, captureGeneration: undefined });
+  assert.equal(result.status === "unavailable" ? result.reason : "", "capture_context_required");
+  assert.equal(calls.length, 0);
 });

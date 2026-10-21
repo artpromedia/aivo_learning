@@ -760,6 +760,7 @@
       "title": "欢迎来到 Aivo Learning",
       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
       "planPreserved": "已保存{plan}套餐。结账在您的学习者设置完成之后进行——可随时取消。",
+      "planPreservedFree": "已保存 Free 套餐。接下来请添加学习者。",
       "verified": "已验证：{identifier}",
       "srVerifiedEmail": "已验证的邮箱，以 {domain} 结尾",
       "phoneOnly": "手机号是您唯一的登录方式。稍后请在“登录与安全”中添加邮箱，让您始终有备用方式。",
@@ -1390,6 +1391,7 @@
       "subtitle": "从 Free 开始,或开启付费方案的 14 天免费试用。在您确认选择之前,不会开始任何计费。",
       "fallbackNotice": "无法加载实时价格——正在显示内置方案目录。",
       "fromSignup": "注册时已选",
+      "catalogMismatch": "我们无法确认当前价格，因此付费套餐暂不可用。您可以从 Free 套餐开始。",
       "mostPopular": "最受欢迎",
       "perLearnerMonth": "/学习者/月",
       "freeForever": "永久免费",
@@ -2294,6 +2296,7 @@
       "completeStars": "星星",
       "completeMinutes": "分钟",
       "completeHints": "提示",
+      "completeReviewLater": "我们稍后会再来看看你是否还记得。",
       "completeMastery": "技能掌握度",
       "completeNextUp": "接下来",
       "completeHomeworkTie": "和作业的联系",
@@ -2548,6 +2551,20 @@
       "hearIt": "听一听",
       "ccLine": "字幕:“{text}”",
       "speakFallback": "我说过了 — 点按也算数",
+      "responseInterpretation": {
+        "invalid": "我看不懂这个数字。你能再写一次吗？",
+        "ambiguous": "这个数字可能有不止一种意思。你能换一种方式写吗？",
+        "unsupported": "试着把它写成普通数字。",
+        "unscoredSpeech": "谢谢你说出来！"
+      },
+      "speechCapture": {
+        "requestingPermission": "正在请求麦克风权限…",
+        "finishing": "正在完成…",
+        "cancelled": "录音已取消。",
+        "failed": "麦克风不可用。你可以改为输入答案。",
+        "done": "完成",
+        "cancel": "取消"
+      },
       "sayItPractice": "大声说出来——说完后，点击下面的按钮！",
       "stage": {
         "a11yDelete": "删除",
@@ -2734,7 +2751,23 @@
           "save": "这节课还没保存上。再试一次吧。",
           "answer": "刚才没保存上。再试一次吧。"
         },
-        "errorRetry": "这节课没能打开。再试一次吧。"
+        "errorRetry": "这节课没能打开。再试一次吧。",
+        "errorBack": "返回",
+        "resolverRetry": "再试一次",
+        "resolverError": {
+          "assignment_not_found": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "objective_unconfirmed": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "not_in_cohort": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "holiday_item_not_found": "此计划活动目前不可用。",
+          "holiday_plan_not_active": "此计划活动目前不可用。",
+          "lesson_generation_unavailable": "我们没能准备好这节课。你的学习内容已保存，请稍后再试。",
+          "content_quarantined": "此活动正在更新。请选择其他活动。"
+        }
+      },
+      "bridge": {
+        "buildIdea": "我们来一起想出一个能帮上忙的点子。",
+        "thenBack": "然后回到：{goal}",
+        "backTo": "回到：{goal}"
       },
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
@@ -2765,7 +2798,11 @@
         "nextHint": "下一个提示",
         "reviewWithTutor": "和{tutor}一起回顾我的答案",
         "repeat": "再说一遍",
-        "repeatSub": "再听一遍这一步"
+        "repeatSub": "再听一遍这一步",
+        "anotherWayUnavailable": "这一步还没有准备好另一种方法。你可以试试提示，或问问{tutor}。",
+        "hintUnavailable": "这一步的提示已经全部用完。你可以问问{tutor}，也可以休息一下。",
+        "failed": "刚才没有成功，请再试一次。",
+        "offline": "此帮助需要网络连接。你的学习内容已保存。"
       },
       "presym": {
         "hearIt": "听一听",
@@ -3697,7 +3734,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "今天为你准备的",
-      "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟"
+      "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟",
+      "planDay": "今天 · {date}",
+      "todayPlan": "今日计划",
+      "neededToday": "今天需要完成",
+      "canWait": "可以稍后",
+      "remainingToday": "今天还剩约 {minutes} 分钟",
+      "planMayBeIncomplete": "今日计划可能不完整",
+      "adultWillHelp": "大人会帮忙决定先做什么",
+      "dueAt": "截止时间：{date}",
+      "savedForAnotherDay": "留到另一天，让今天更轻松",
+      "restDay": "今天是休息日",
+      "fitWhenWeKnowMore": "了解更多后再安排"
     },
     "whyThis": {
       "title": "为什么是这个",
@@ -5377,7 +5425,25 @@
           }
         ],
         "sms": "短信",
-        "title": "通知偏好"
+        "title": "通知偏好",
+        "marketing": "营销邮件",
+        "marketingDesc": "允许促销和营销邮件。",
+        "quietHoursTitle": "安静时段",
+        "quietHoursDesc": "选择通知等待的时间。",
+        "quietHoursEnabled": "启用安静时段",
+        "quietHoursStart": "开始时间",
+        "quietHoursEnd": "结束时间",
+        "recipientTimeZone": "你的时区：{timezone}",
+        "quietHoursPreview": "按你的时间，{start} 至 {end} 保持安静。",
+        "quietHoursOvernightPreview": "按你的时间，{start} 至 {end} 保持安静；夜间消息会等到早上。",
+        "quietHoursAllDay": "按你的时区全天保持安静。",
+        "frequencyTitle": "频率",
+        "emailFrequency": "电子邮件频率",
+        "atMostOnePerDay": "每天最多一次",
+        "customFrequency": "使用自定义频率",
+        "digestNotAssembled": "此设置限制发送频率，不会生成邮件摘要。",
+        "maxPerDay": "每天最多 {channel} 通知数",
+        "minInterval": "{channel} 通知的最短间隔（分钟）"
       },
       "privacyTab": {
         "consentBody": "更改你为每位学习者允许使用的数据和 AI 功能。",
@@ -5584,6 +5650,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",
+      "inSessionEstimate": "本次课程中的估计值",
+      "estimateDisclaimer": "这并不代表已验证掌握——是否掌握要由后续复习和独立检查来判断。",
+      "independentSplit": "独立完成：{solo} · 在支持下：{supported}",
       "finished": "{learner}和{tutor}一起完成了《{lesson}》",
       "completedPill": "课程已完成",
       "statMinutes": "分钟",
@@ -6776,7 +6845,12 @@
         "subjectsNote": "跳过的科目不会安排，除非班级有要求。",
         "focusLabel": "侧重",
         "seePlan": "看 AIVO 的计划 →",
-        "previewing": "正在生成计划…"
+        "previewing": "正在生成计划…",
+        "shortSessionLabel": "短时学习选项",
+        "restDaysLabel": "休息日",
+        "restWeekdays": "工作日休息",
+        "restWeekends": "周末休息",
+        "restEveryDay": "每天休息"
       },
       "previewFailedTitle": "现在没法生成计划",
       "previewFailedBody": "推荐服务没有响应。您的假期选择和偏好已保存——无需重来。请稍后再试。",
@@ -8222,6 +8296,17 @@
         "terms": "条款",
         "coppa": "COPPA 声明",
         "ferpa": "FERPA 声明"
+      },
+      "descriptions": {
+        "howItWorks": "从首次评估到每日课程",
+        "learnerProfile": "Aivo 如何了解适合孩子的学习方式",
+        "tutors": "根据学习者调整的学科指导",
+        "teams": "与教师和治疗师分享进展",
+        "insights": "帮助成人采取行动的进展摘要",
+        "iepSupport": "与 IEP 目标相符的练习和记录",
+        "focus": "支持注意力与学习节奏的附加功能",
+        "aivoPad": "为 Aivo 打造的学习平板",
+        "whyAivo": "Aivo 有何不同"
       }
     },
     "hero": {
@@ -11807,7 +11892,7 @@
     "cta": {
       "startFree": "免费开始",
       "startFreeForMyLearner": "为我的孩子免费开始",
-      "bookDiscoveryCall": "预约咨询通话",
+      "bookDiscoveryCall": "申请一次咨询沟通",
       "explorePartnership": "探索合作机会",
       "seeFirstJourney": "了解首次 Aivo 学习旅程",
       "seeFamilyPricing": "查看家庭价格",
@@ -11871,7 +11956,7 @@
           "subtitle": "来自她的学习者档案 · 每次学习后更新",
           "lessonTitle": "与 Nova 一起做分数热身",
           "lessonMeta": "15 分钟 · 短时段节奏 · 已开启音频支持",
-          "start": "开始",
+          "start": "接下来",
           "whyLabel": "为什么是这个，为什么是现在",
           "why": "Maya 在周二混淆了 3/4 和 4/3。Nova 会先用可视化分数条重新讲解，再进入新内容。",
           "transparency": "成年人也能看到这些推理过程。没有任何黑箱。"
@@ -11903,7 +11988,7 @@
           "institution": {
             "title": "学校与机构",
             "job": "“为特定的学习者群体提供每日支持，并向我的董事会呈现实施证据。”",
-            "cta": "预约探索通话"
+            "cta": "申请一次咨询沟通"
           },
           "partner": {
             "title": "服务方与战略合作伙伴",
@@ -13040,7 +13125,7 @@
         "hero": {
           "eyebrow": "家庭定价",
           "title": "免费开始。值得时再升级。",
-          "lede": "每个家庭都从免费方案开始，在任何付费讨论之前先体验真实的学习。以下价格来自实时方案目录，绝非营销文案。",
+          "lede": "每个家庭都从免费方案开始，在讨论付费之前体验真实课程。",
           "note": "月度方案。随时可取消。"
         },
         "scholarship": {
@@ -13577,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "预约咨询电话 | Aivo Learning",
+          "title": "申请咨询沟通 | Aivo Learning",
           "description": "这是一次工作会谈，而非推销：您的学习者群体、您的挑战、您的成功标准。我们将在一个工作日内回复。"
         },
         "breadcrumb": "咨询",
@@ -13660,7 +13745,8 @@
             "title": "已收到申请",
             "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
             "reference": "参考编号 {ref}",
-            "another": "再提交一份申请"
+            "another": "再提交一份申请",
+            "nextStep": "下一步：我们将在 {days} 个工作日内回复。"
           },
           "duplicate": {
             "title": "此前已收到",
@@ -13701,7 +13787,8 @@
             "email": "请填写有效的工作邮箱。",
             "organization": "请填写你的机构。",
             "role": "请选择机构类型。",
-            "message": "这条留言过长。"
+            "message": "这条留言过长。",
+            "summary": "请更正以下字段："
           }
         }
       },
@@ -13974,7 +14061,8 @@
             "title": "已收到申请",
             "body": "谢谢，你的申请已进入队列，我们会在一个工作日内回复。这尚不是已预约的会议；回复时我们会提出时间。",
             "reference": "参考编号 {ref}",
-            "another": "再提交一份咨询"
+            "another": "再提交一份咨询",
+            "nextStep": "下一步：我们将在 {days} 个工作日内回复。"
           },
           "duplicate": {
             "title": "此前已收到",
@@ -14015,7 +14103,8 @@
             "email": "请填写有效的工作邮箱。",
             "organization": "请填写你的机构。",
             "role": "请选择机构类型。",
-            "message": "这条留言过长。"
+            "message": "这条留言过长。",
+            "summary": "请更正以下字段："
           }
         }
       },
@@ -14273,15 +14362,12 @@
           "points": [
             "涵盖核心科目的自适应学习课程",
             "完整的 Aivo 自适应学习者档案",
-            "通俗易懂的进度总结",
-            "家长账户——在付费方案中邀请照护者、教师和治疗师"
+            "通俗易懂的进度总结"
           ]
         },
         "pro": {
           "for": "专注提升之选",
           "points": [
-            "每周更多教学时间",
-            "自由选择更多学科",
             "与目标一致的 IEP 练习和记录",
             "完整报告并支持导出"
           ]
@@ -14289,9 +14375,6 @@
         "premium": {
           "for": "全部解锁",
           "points": [
-            "Aivo 完整的授课时长额度",
-            "涵盖所有学科和所有导师",
-            "完整的协作席位组合",
             "优先支持服务"
           ]
         }
@@ -14302,7 +14385,6 @@
       "noCardRequired": "无需绑定银行卡。",
       "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
       "degradedCta": "向我们咨询方案",
-      "catalogNote": "价格与试用条款来自套餐目录版本 {version}。如果本页面与结账页面出现不一致，请以结账页面为准。",
       "focus": {
         "eyebrow": "可选加购",
         "tagline": "专注无干扰的 AIVO 学习",
@@ -14339,6 +14421,8 @@
       "perUnitYear": "/学习者/年",
       "annualPending": "当前显示月付价格。年付价格将在年付结账可用后显示。",
       "featureRows": {
+        "mobileDetails": "套餐详情",
+        "seatsUnspecified": "套餐未作说明。",
         "heading": "包含内容",
         "subjectsCore": "{count} 门核心科目",
         "subjectsPlus": "{count} 门核心科目 + 自选 {selectable} 门",
@@ -14408,7 +14492,7 @@
       "school": {
         "title": "您是学校吗？",
         "body": "试点、实施支持与成效衡量通过另一场单独的沟通来安排。",
-        "cta": "预约一次了解通话"
+        "cta": "申请一次咨询沟通"
       },
       "band": {
         "title": "从学习开始，而不是从订阅承诺开始。",
@@ -17277,7 +17361,10 @@
         "emptyDistrict": "目前没有站点需要关注。",
         "emptySchool": "目前没有学习者或班级需要关注。",
         "emptySped": "目前没有到期的 SPED 义务。",
-        "pausedDetail": "中断期间，学校层级的详细数据已暂停显示。"
+        "pausedDetail": "中断期间，学校层级的详细数据已暂停显示。",
+        "action": {
+          "open": "打开{name}"
+        }
       },
       "activity": {
         "heading": "近期活动（已审计）",
@@ -27086,6 +27173,8 @@
         "bridgeOnlyNote": "正在教授的课程是 {objectiveGrade} 年级的基础模块。它是通往 {grade} 年级目标的桥接，不计入该目标。",
         "unresolvedNote": "AIVO 尚未能确认该领域的 {grade} 年级目标；课程固定已标记为待审核。",
         "bridgeGrade": "{grade} 年级",
+        "notCreditedYet": "这个目标上的学习目前还不计入{targetGrade}年级目标。",
+        "currentlyPractising": "目前正在练习：{skill}",
         "bridgeNeverCredits": "桥接永远不计入目标。学习者看到的是热身；成人看到的是桥接及其服务的目标。",
         "readingDemand": "阅读要求：{band} 年级文本（与目标分开）",
         "language": "授课语言：{lang}",
@@ -27434,7 +27523,7 @@
     "hiddenCount": "u6709 {n} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
     "notShared": {
       "title": "{owner} u5173u4e8e {field} u7684u56deu7b54u672au4e0eu60a8u5171u4eabfu3002",
-      "body": "u60a8u53efu4ee5u770bu5230u8be5u5b57u6bb5u5df2u88abu66f4u65b0u4ee5u53cau7531u8c01u66f4u65b0u3002u5982u9700u8be6u60c5uff0cu8bf7u8ba9 {owner} u5206u4eabu2014u2014AIVO u4e0du80fdu4ee3u5176u6388u6743u3002",
+      "body": "您可以看到该字段已被更新，以及由谁更新。如需详细信息，请让 {owner} 分享 — AIVO 无法代为授权。",
       "ok": "u597du7684"
     },
     "accessEnded": {
@@ -28132,5 +28221,151 @@
       "unresolvedConflict": "未解决的冲突",
       "nonclinicalSupportNeed": "非临床支持需求"
     }
+  },
+  "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "小组重新讲解",
+      "catch_up_for_missed_session": "补上错过的课程",
+      "address_misconception": "澄清一个误解",
+      "continue_to_next_objective": "继续下一个目标"
+    },
+    "shared": {
+      "actions": { "tryAgain": "重试", "goBack": "返回" },
+      "offline": "你当前处于离线状态。请检查网络连接后重试。",
+      "unavailable": { "title": "现在无法打开此内容", "body": "你的作品仍属于你。请稍后再试。" }
+    },
+    "saveStatus": { "saving": "正在保存", "saved": "已保存", "retry": "尚未保存 — 将重试", "device": "已保存在此设备上" },
+    "links": { "learnerNavLabel": "你的学习空间", "parentNavLabel": "共享学习", "projects": "项目", "myGoals": "我的目标", "sharedWork": "共享作品", "supportRequests": "支持请求" },
+    "reflection": {
+      "title": "回顾你的作品", "instructions": "你可以回答以下任意问题，也可以跳过。",
+      "tried": "你尝试了什么？", "helped": "什么帮助了你？", "nextTry": "接下来你想尝试什么？",
+      "helpWanted": "你希望得到什么帮助？", "assistedByAdult": "一位大人帮我写了这些内容",
+      "save": "保存回顾", "skip": "跳过", "skipped": "你已跳过这次回顾。", "saved": "回顾已保存。",
+      "failed": "暂时无法保存，请重试。"
+    },
+    "portfolio": {
+      "addToPortfolio": "添加到作品集", "anAudience": "一位查看者", "chooseSomeone": "选择对象",
+      "chooseWhoCanSee": "选择谁可以查看", "downloadedCopies": "已下载副本：{count}",
+      "downloadedCopiesNotice": "已经下载的副本无法撤回。",
+      "empty": "这里还没有内容。准备好后，你可以将项目版本添加到作品集中。",
+      "entryPrivate": "此条目为私密内容。", "loadingRevision": "正在加载共享版本…",
+      "noSharedWork": "还没有人与你共享作品。", "opening": "正在打开你的作品集…",
+      "otherContent": "暂时无法预览此类作品。", "photoAltText": "照片说明：{altText}",
+      "pinnedVersion": "固定为已共享的版本。", "preview": "{audience}将看到以下内容：{title}，即你选择的版本。",
+      "previewAs": "以{audience}身份预览", "previewAsAudience": "以查看者身份预览", "private": "私密",
+      "privateByDefault": "除非你选择共享，否则你的条目都是私密的。",
+      "revoke": "撤销共享", "revoked": "已撤销", "revisionUnavailable": "现在无法打开此版本。", "previewUnavailable": "暂时无法显示此预览。请稍后再试。",
+      "shareFailed": "暂时无法共享此版本。", "shareSuccess": "此作品集版本已共享。",
+      "shareThisVersion": "共享此版本", "shared": "已共享", "sharedWork": "共享作品",
+      "sharedWorkDescription": "每个条目都固定为与你共享的版本。",
+      "thisWasUnshared": "此内容已取消共享。", "title": "我的作品集"
+    },
+    "supportRequests": {
+      "title": "支持请求", "description": "确认你看到的情况。备注为可选。",
+      "empty": "目前没有需要查看的支持请求。", "shared": "有人共享了一张支持卡",
+      "sharedBy": "{learner}共享了一张支持卡", "status": "状态：{state}", "note": "备注（可选）", "acknowledge": "确认",
+      "writtenWithHelp": "由{helper}协助填写", "attributionAdult": "成人", "attributionLearner": "学习者",
+      "audiences": { "guardians": "监护人", "teachers": "教师", "care_team": "支持团队", "specific_adult": "指定成年人" },
+      "states": { "sent": "新请求", "acknowledged": "已确认", "routed_for_review": "等待审核", "revoked": "已取消共享" }
+    },
+    "projects": {
+      "opening": "正在打开你的项目…", "openingProject": "正在打开你的项目…", "title": "我的项目",
+      "subtitle": "选择一个经过审核的起点，并加入自己的想法。", "openProject": "打开项目",
+      "spaceReady": "你的项目空间已准备就绪", "spaceReadyHint": "准备好后，可以从经过审核的模板开始。",
+      "startTitle": "开始一个项目", "noTemplates": "目前还没有经过审核的项目模板。你可以稍后再来。",
+      "chooseStartingPoint": "选择起点", "chooseTemplate": "选择模板", "questionPrompt": "你想探索什么问题？",
+      "createProject": "创建项目", "startFailed": "暂时无法开始你的项目。", "goToPortfolio": "前往我的作品集", "myProjects": "我的项目",
+      "evidence": { "pendingReview": "等待老师审核", "linked": "已关联到你的目标", "notChecked": "证据尚未检查" },
+      "unsupportedMode": "{mode}：此项目暂不支持", "responseModes": { "drawing": "绘画", "audio": "音频", "text": "文本", "photo": "照片" },
+      "milestones": "阶段", "done": "已完成", "milestoneFailed": "暂时无法将此步骤标记为完成。", "markDone": "标记为完成",
+      "finishReflection": "完成回顾", "finishReflectionHint": "作品准备好后，你可以进行回顾，并将一个版本添加到私密作品集中。",
+      "finishProject": "完成项目", "finishSucceeded": "你的项目已完成。", "finishConflict": "项目已更改。我们已重新加载，请检查作品并重试。",
+      "finishFailed": "暂时无法完成你的项目。", "feedback": "反馈", "noFeedback": "收到反馈后会显示在这里。",
+      "earlierVersion": "关于较早的版本", "tutorIdeas": "辅导建议", "tutorSuggestion": "辅导建议", "adultSuggestion": "成人建议", "suggestionStale": "此建议针对较早的作品，现在无法接受。", "acceptIdeaFailed": "暂时无法接受此建议。",
+      "accept": "接受", "notNow": "暂不", "askTutorFeedback": "请辅导老师提供反馈",
+      "feedbackRequestHint": "这不会更改你的项目作品。", "feedbackRequestSent": "已发送反馈请求。",
+      "feedbackRequestFailed": "暂时无法发送请求。你的作品没有更改。", "askAbout": "询问有关{title}的问题",
+      "resolveFailed": "暂时无法解决这些版本的冲突。", "yourWork": "你的作品", "artifactTextLabel": "{title}文本",
+      "saveVersion": "保存新版本", "revisionSaved": "你的新版本已保存。", "revisionSaveFailed": "暂时无法保存此版本。你写的内容仍在这里。", "versionConflict": "版本冲突", "workChangedElsewhere": "你的作品在其他位置发生了更改",
+      "yourVersion": "你的版本", "otherVersion": "另一个版本", "differentWorkKind": "此版本包含不同类型的作品。",
+      "keepMine": "保留我的版本", "keepOther": "保留另一个版本", "putBothTogether": "合并两个版本", "versionHistory": "版本历史",
+      "contributions": { "me": "我", "adultHelped": "大人提供了帮助", "acceptedTutorIdea": "我接受的辅导建议" },
+      "addToPortfolio": "将此版本添加到我的作品集", "addToPortfolioFailed": "暂时无法将此版本添加到你的作品集。",
+      "addPhoto": "添加照片", "photoDescriptionRequired": "照片说明（必填）", "choosePhoto": "选择项目照片",
+      "photoDescriptionFirst": "请先添加说明，再选择照片。", "photoUploadUnavailable": "目前无法上传照片。",
+      "photoStates": { "pending_upload": "等待上传", "pending_validation": "正在检查照片", "processing": "正在检查照片", "ready": "已就绪", "rejected": "暂时无法使用此照片" }
+    },
+    "voice": {
+      "goalSaveFailed": "暂时无法保存你的目标。", "goalConflict": "目标已更改。你的文字仍在这里，可以重试。",
+      "goalUpdateFailed": "暂时无法更新你的目标。", "cardSaved": "支持卡已保存。你随时可以更改。",
+      "cardSaveFailed": "暂时无法保存支持卡。", "cardShared": "支持卡已共享。",
+      "policyConflictFallback": "大人会和你一起查看此内容", "cardShareFailed": "暂时无法共享支持卡。",
+      "staleShareVersion": "支持卡已更改。请查看最新版本，并在共享前重新预览。",
+      "shareAudienceUnavailable": "该群组中的人目前无法查看此卡。请选择其他群组。",
+      "goalStateUnavailable": "此目标已无法更改。",
+      "opening": "正在打开你的学习空间…", "title": "我的目标和想法", "subtitle": "你随时可以更改自己的选择。",
+      "goalFor": "目标：{objective}", "goalsTitle": "我的目标", "noGoals": "添加目标后会显示在这里。",
+      "saveChanges": "保存更改", "cancel": "取消", "nextStep": "下一步：{step}", "overBudget": "这周的事情有点多——要不要选一项？",
+      "minutesPerWeek": "每周分钟数", "goalStates": { "active": "进行中", "paused": "已暂停", "done": "已完成", "withdrawn": "已撤回" },
+      "workloadChoices": { "reduce_minutes": "减少时间", "save_without_time": "不填写时间并保存", "ask_adult": "询问成人" },
+      "changeWords": "修改我的文字", "pause": "暂停", "startAgain": "重新开始", "done": "我完成了", "goalPrompt": "我想要……",
+      "goalChoices": { "practice": "练习一项内容", "project": "完成我的项目", "independent": "自己尝试", "help": "寻求某方面的帮助" },
+      "optionalGoalWords": "添加你自己的文字（可选）", "goalConnectObjective": "此目标可以关联到{objective}。",
+      "selectedObjective": "所选学习目标", "goalConnectProject": "此目标可以关联到你的项目。",
+      "addGoal": "添加我的目标", "cardTitle": "我的支持卡",
+      "cardDescription": "这些是你希望其他人了解的事情。你的偏好随时可以更改。",
+      "cardFields": { "strengths": "我擅长的事情", "preferences": "我喜欢的事情", "helpfulSupport": "对我有帮助的事情", "requests": "我希望获得帮助的事情" },
+      "removeChip": "移除{chip}", "addToField": "添加到{field}", "add": "添加", "saveCard": "保存我的卡片",
+      "previewBeforeSharing": "共享前预览", "cardPreview": "支持卡预览", "previewAudience": "以下是{audience}会看到的内容",
+      "chosenPerson": "你选择的人", "chooseAudience": "选择谁可以查看", "chooseSomeone": "选择对象",
+      "shareCard": "共享我的卡片", "peopleSharedWith": "我共享给的人",
+      "shareStates": { "sent": "已共享", "acknowledged": "已查看", "routed_for_review": "大人会查看此内容", "revoked": "已取消共享" },
+      "revoke": "撤销共享", "backToWork": "返回我的作品"
+    },
+    "entryPoints": { "helpChildLearn": "帮助孩子学习",
+        "joinLesson": "加入课程", "downloads": "下载", "teachClass": "开始课堂教学" },
+    "coLearning": {
+      "answersWithheld": "孩子独立完成任务时，答案会保持隐藏。",
+      "observationNotValidated": "你的记录会作为成人观察保存，而不会作为已验证的学习证据。",
+      "confirmDescription": "请先确认你要帮助 {learnerName}，再查看指导内容。",
+      "lessonTitleLabel": "课程",
+      "lessonSubjectLabel": "科目",
+      "lessonObjectiveLabel": "目标",
+      "lessonWhyItMattersLabel": "重要原因",
+      "learnerOffer": "一位成人提出帮助你完成本节课程。",
+      "learnerAccept": "接受",
+      "learnerDecline": "暂时不要",
+      "learnerShowAgain": "显示新代码",
+      "learnerWaiting": "正在等待成人加入。",
+      "learnerCodeLabel": "你的 {codeLength} 位代码",
+      "learner": { "title": "和大人一起学习", "adultHelping": "有大人在帮助你。", "ask": "请大人帮忙", "createInvitation": "显示加入代码", "codeLabel": "你的 {codeLength} 位代码", "expiresIn": "此代码将在 {seconds} 秒后过期。", "handoff": "把设备交给大人", "keepGoing": "附近没有大人？继续和导师学习", "supportedRoute": "导师会继续帮助你。已发送支持请求。" },
+      "joinTitle": "帮助学习者", "codeLabel": "{codeLength} 位代码", "join": "加入",
+      "errors": { "invitationExpired": "代码已过期。请向学习者索取新代码。", "notLinked": "该学习者未关联到当前家长账户。", "wrongLearner": "此邀请是发给另一位学习者的。", "wrongTenant": "此邀请属于其他学校或家庭。", "alreadyJoined": "已有其他人加入此邀请。", "joinFailed": "暂时无法加入。请检查代码后重试。" },
+      "sessionUnavailable": "目前无法使用此帮助会话。", "observationFailed": "暂时无法保存此观察记录。", "finishFailed": "暂时无法结束此会话。", "loading": "正在加载帮助会话…",
+      "states": { "adult_disconnected": "大人已断开连接", "expired": "邀请已过期", "revoked": "此邀请已不可用", "ended": "帮助会话已结束" },
+      "recovery": { "adult_disconnected": "返回学习者的课程或重新开始。", "expired": "请学习者创建新邀请。", "revoked": "如果仍需要帮助，请索取新邀请。", "ended": "你可以在下方查看会话摘要。" },
+      "backToJoin": "返回共同学习", "confirmTitle": "你正在帮助 {name} 学习「{objective}」", "confirm": "是的，开始帮助", "notMyChild": "这不是我的孩子",
+      "goal": "学习目标", "currentStep": "当前步骤", "independentCheck": "现在让孩子自己试一试。", "trySaying": "可以这样说", "answerBearing": "仅供你查看——检查时不要读出来。", "listenFor": "留意这些内容", "options": "帮助方式",
+      "option": { "wait": "等待", "ask_question": "提出问题", "demonstrate_example": "演示一个例子", "offer_hint": "给出提示", "take_break": "休息一下", "hand_back": "归还设备", "request_support": "请求支持" },
+      "observationTitle": "快速记录", "observation": { "tried_independently": "独立尝试", "needed_prompt": "需要提示", "needed_demo": "需要示范", "did_not_try": "没有尝试", "other": "其他" },
+      "didTheySeeAnswer": "孩子看到答案了吗？", "exposure": { "true": "是", "false": "否", "unsure": "不确定" }, "saveObservation": "保存记录", "finish": "结束",
+      "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "建议的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
+    },
+    "classroom": {
+      "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "chooseAssignment": "选择作业", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",
+      "learners": "学习者", "evidence": "学习证据", "prerequisiteGap": "可能需要关注先修知识", "noPrerequisiteGap": "未发现先修知识缺口", "accessNeeds": "访问需求", "assignmentState": "作业状态", "none": "无",
+      "groups": "临时小组", "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。", "groupName": "小组名称", "renameGroup": "重命名小组", "createGroup": "创建小组", "deleteGroup": "删除小组", "previews": "课程预览", "startSession": "开始课堂", "joinClass": "加入课程", "loading": "正在加载课堂信息…",
+      "newHelpRequests": "{count} 个新的帮助请求", "applied": "已应用于 {count} 人", "skipped": "已跳过 {count} 人", "skippedBreak": "{count} 名学习者继续个人休息", "staleCommand": "课堂已更改——请检查后重试。", "commandFailed": "无法应用此课堂更改。", "commandDisposition": { "applied": "课堂更改已应用。", "refused": "此课堂更改未被应用。" }, "liveTitle": "课堂进行中",
+      "attendance": "出勤", "connection": "连接", "personalBreak": "正在个人休息", "accessIssue": "已报告访问问题", "helpAsked": "{minutes} 分钟前请求帮助", "evidenceFreshness": "学习信号", "evidenceStale": "信息可能已过期", "evidenceUnknown": "目前信息不足，无法判断",
+      "pauseAll": "暂停全部", "resumeAll": "恢复全部", "review": "课堂回顾", "pauseLearner": "暂停学习者", "resumeLearner": "恢复学习者", "startGroup": "开始小组活动", "endGroup": "结束小组活动", "endSession": "结束课堂",
+      "attendanceValues": { "joined": "已加入", "not_joined": "尚未加入", "expected": "预期加入", "removed": "已移除", "absent": "缺席", "left": "已离开" }, "connectionValues": { "online": "在线", "stale": "连接可能较慢", "offline": "离线" },
+      "reviewTitle": "课堂回顾", "nextTeaching": "后续教学", "approveAssignment": "创建作业：{title}", "approveRecommendation": "批准建议", "approved": "建议已批准。", "misconceptions": "需要再次讲解的误解", "checkIns": "需要跟进的学习者", "workToReview": "待批阅的作品", "projectWork": "项目作品", "assignmentWork": "打开作业批阅", "workItem": "作品", "learnerPaused": "老师暂停了课堂——请先停下。", "learnerGroup": "你正在和老师的小组一起学习。",
+      "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" },
+      "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "help_requested": "请求了帮助", "access_issue": "报告了访问问题", "needs_check_in_evidence": "沟通一下可能有帮助", "connection_stale": "连接可能较慢", "not_joined": "尚未加入", "on_personal_break": "正在个人休息" },
+      "classMode": "课堂模式", "classModeValues": { "individual": "独立学习", "class_paused": "课堂已暂停", "group_instruction": "与老师的小组学习" },
+      "effectiveStateValues": { "working": "正在学习课程", "class_paused": "老师暂停了课堂——请先停下。", "group_instruction": "你正在和老师的小组一起学习。", "personal_break": "正在个人休息", "stopped": "老师暂停了你的学习。", "access_hold": "报告了访问问题", "not_joined": "尚未加入", "ended": "课堂已结束" },
+      "freshnessValues": { "fresh": "最新", "aging": "可能逐渐过期", "stale": "信息可能已过期", "unavailable": "目前信息不足，无法判断" }, "classLiveTitle": "你的课堂正在进行"
+    },
+    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持", "webLimited": "网页下载功能有限。", "reasonStorageEvicted": "浏览器可能会清除存储的数据。", "reasonNoBackgroundDownload": "下载无法在后台继续。", "reasonRestartNotGuaranteed": "无法保证离线重启可用。", "reasonStorageQuotaVaries": "存储空间因浏览器而异。" }
   }
 }

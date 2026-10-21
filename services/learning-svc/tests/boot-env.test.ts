@@ -35,3 +35,35 @@ describe("learning-svc boot env contract", () => {
     assert.deepEqual(problems, []);
   });
 });
+
+describe("learning-svc boot env — adaptive serving policy switches (A01/R6)", () => {
+  it("an invalid enforcement or draft-content value refuses to boot in production", () => {
+    const problems = assertBootEnv(bootEnvContract, {
+      env: {
+        DATABASE_URL: "postgres://learning:pw@db:5432/learning",
+        AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT: "enforcce",
+        AIVO_DRAFT_CONCEPT_CONTENT: "maybe",
+      } as NodeJS.ProcessEnv,
+      nodeEnv: "production",
+      collect: true,
+    });
+    assert.equal(problems.length, 2);
+    assert.ok(problems.some((p) => p.includes("AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT")));
+    assert.ok(problems.some((p) => p.includes("AIVO_DRAFT_CONCEPT_CONTENT")));
+  });
+
+  it("valid values and unset values boot", () => {
+    for (const env of [
+      { AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT: "enforce", AIVO_DRAFT_CONCEPT_CONTENT: "deny" },
+      { AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT: "record" },
+      {},
+    ]) {
+      const problems = assertBootEnv(bootEnvContract, {
+        env: { DATABASE_URL: "postgres://learning:pw@db:5432/learning", ...env } as NodeJS.ProcessEnv,
+        nodeEnv: "production",
+        collect: true,
+      });
+      assert.deepEqual(problems, []);
+    }
+  });
+});

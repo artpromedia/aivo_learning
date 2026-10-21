@@ -161,11 +161,14 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
                               <Link
                                 href={item.href}
                                 aria-current={current ? "page" : undefined}
-                                className={`hit-target flex items-center gap-2 rounded-lg px-2.5 py-2.5 font-body text-[15px] font-bold ${
+                                className={`hit-target flex items-start gap-2 rounded-lg px-2.5 py-2.5 font-body text-[15px] font-bold ${
                                   current ? "bg-violet-50 text-primary-dark" : "text-ink"
                                 }`}
                               >
-                                <span>{t(`items.${item.key}`)}</span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block">{t(`items.${item.key}`)}</span>
+                                  {item.description ? <span className="mt-0.5 block text-xs font-medium text-muted-strong">{t(`descriptions.${item.description}`)}</span> : null}
+                                </span>
                                 {item.note ? (
                                   <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-extrabold text-amber-700">
                                     {t(`notes.${item.note}`)}

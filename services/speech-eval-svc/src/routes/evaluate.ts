@@ -222,7 +222,8 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       // Parse multipart parts
       let audioPart: MultipartFile | undefined;
       let targetText = "";
-      let language = "en-US";
+      let language = "";
+      const capture: Record<string, string> = {};
 
       try {
         const parts = (request as any).parts() as AsyncIterable<
@@ -241,7 +242,8 @@ export function registerEvaluateRoute(app: FastifyInstance) {
           } else {
             const field = part as { type: "field"; fieldname: string; value: string };
             if (field.fieldname === "targetText") targetText = String(field.value ?? "");
-            if (field.fieldname === "language") language = String(field.value ?? "en-US");
+            if (field.fieldname === "language") language = String(field.value ?? "");
+            if (["sessionId", "turnId", "captureGeneration"].includes(field.fieldname)) capture[field.fieldname] = String(field.value ?? "").slice(0, 160);
           }
         }
       } catch (err: any) {
@@ -290,6 +292,8 @@ export function registerEvaluateRoute(app: FastifyInstance) {
         filename: audioPart.filename,
         language,
         tenantId: auth.tenantId ?? "",
+        learnerAuthorization: typeof request.headers["x-aivo-learner-authorization"] === "string" ? request.headers["x-aivo-learner-authorization"] : request.headers.authorization,
+        sessionId: capture.sessionId, turnId: capture.turnId, captureGeneration: capture.captureGeneration,
       });
 
       if (asrResult.status === "ok") {
@@ -400,3 +404,4 @@ function tokenize(text: string): string[] {
     .split(/\s+/)
     .filter(Boolean);
 }
+

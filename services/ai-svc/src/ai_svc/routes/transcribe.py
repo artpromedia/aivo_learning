@@ -43,6 +43,7 @@ from ..services.budget_caps import (
     require_tenant_budget,
     tenant_budget_required_envelope,
 )
+from ..services.capture_upload_policy import require_capture_upload
 from ..services.media_gateway import (
     STT_MODEL_PRIORITY,
     MediaEgressFailed,
@@ -105,6 +106,10 @@ def resolve_media_principal(
 
 
 class TranscribeRequest(BaseModel):
+    session_id: str | None = Field(None, max_length=64)
+    turn_id: str | None = Field(None, max_length=160)
+    capture_generation: str | None = Field(None, max_length=64)
+
     audio_base64: str = Field(
         ...,
         description="Base64-encoded audio bytes",
@@ -176,8 +181,14 @@ def _reported_duration(response: object) -> float | None:
 async def transcribe(
     req: TranscribeRequest,
     principal: MediaPrincipal = Depends(resolve_media_principal),
+    authorization: str | None = Header(default=None),
+    learner_authorization: str | None = Header(default=None, alias="X-Aivo-Learner-Authorization"),
 ) -> TranscribeResponse:
-    logger.info("transcribe called by actor=%s kind=%s", principal.actor, principal.kind)
+    async def capture_policy_check():
+        return await require_capture_upload(tenant_id=principal.tenant_id, authorization=learner_authorization if principal.kind == "service" else authorization,
+            session_id=req.session_id, turn_id=req.turn_id, generation=req.capture_generation, locale=req.locale, allow_legacy=True)
+    await capture_policy_check()
+    logger.info("transcribe capture authorized kind=%s", principal.kind)
     try:
         audio_bytes = base64.b64decode(req.audio_base64, validate=True)
     except Exception as exc:
@@ -221,9 +232,11 @@ async def transcribe(
             detail=f"Transcription unavailable: {exc.last_error}",
         ) from exc
 
+    await capture_policy_check()  # Revocation/turn change during transcription discards the result.
     return TranscribeResponse(
         transcript=result.output.text or "",
         language=language,
         model=result.model,
         duration_ms=result.duration_ms,
     )
+

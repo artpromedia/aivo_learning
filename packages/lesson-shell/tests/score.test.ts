@@ -56,9 +56,9 @@ describe("scoring ladder", () => {
     expect(scoreAnswer({ step: order, shell: GRADED, answer: { order: [0, 1, 2] }, priorAttempts: 0, hintsUsed: 0 }).result).toBe("incorrect");
   });
 
-  it("speak steps match gently on shared tokens", () => {
+  it("speak participation is unscored without a qualified rubric", () => {
     const speak: Step = { id: "sp1", stage: "show", kind: "speak", prompt: "Say it", micSeed: "1/3 is bigger because thirds are bigger pieces", hints: [], masteryDelta: 10 };
-    expect(scoreAnswer({ step: speak, shell: GRADED, answer: { transcript: "thirds are bigger" }, priorAttempts: 0, hintsUsed: 0 }).result).toBe("correct");
+    expect(scoreAnswer({ step: speak, shell: GRADED, answer: { transcript: "thirds are bigger" }, priorAttempts: 0, hintsUsed: 0 })).toMatchObject({ result: "accepted", masteryDelta: 0 });
   });
 
   it("gentle tutors never mark a speak attempt wrong", () => {
@@ -125,3 +125,4 @@ describe("I'm-stuck ladder", () => {
     expect(done.starsDelta).toBe(1);
   });
 });
+

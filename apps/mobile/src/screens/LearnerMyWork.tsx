@@ -15,6 +15,7 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { DataState, EmptyState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { navIntent } from "@mobile/routeParity";
+import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 
 /**
@@ -139,6 +140,7 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
     <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }} testID="work-feed-root">
       <Text accessibilityRole="header" style={[s.title, { color: theme.text }]}>{t("title")}</Text>
       <Text style={[s.sub, { color: theme.textMuted }]}>{t("subtitle")}</Text>
+      <LxCapabilityLinks variant="learner" learnerId={learnerId} />
 
       <View style={s.tabRow} accessibilityRole="tablist" accessibilityLabel={t("tabsLabel")}>
         {WORK_TABS.map((key) => (

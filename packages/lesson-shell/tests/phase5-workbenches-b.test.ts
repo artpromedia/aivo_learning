@@ -343,14 +343,16 @@ describe("Lingua — el gato bebe leche", () => {
     expect(outcome.masteryDelta).toBe(buildStep.masteryDelta);
   });
 
-  it("the say-it step seeds the full design sentence, and tapping counts too", () => {
+  it("the say-it step seeds the sentence; speech and taps remain unscored participation", () => {
     expect(speakStep.micSeed).toBe("El gato bebe leche");
     const shell = getTutorShell("lingua")!;
     const spoken = scoreAnswer({ step: speakStep, shell, answer: { transcript: "el gato bebe leche" }, priorAttempts: 0, hintsUsed: 0 });
-    expect(spoken.result).toBe("correct");
+    expect(spoken.result).toBe("accepted");
+    expect(spoken.masteryDelta).toBe(0);
     // "Tap the words instead — both count" must be true of the scorer.
     const tapped = scoreAnswer({ step: speakStep, shell, answer: { saidAloud: true }, priorAttempts: 0, hintsUsed: 0 });
-    expect(tapped.result).toBe("correct");
+    expect(tapped.result).toBe("accepted");
+    expect(tapped.masteryDelta).toBe(0);
     expect(tapped.advance).toBe(true);
   });
 });

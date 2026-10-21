@@ -69,6 +69,9 @@
         ],
         "ws3-contribution-versions": [
           "test/contribution-versions.test.ts"
+        ],
+        "lx-e5-learner-voice": [
+          "test/lx-e5-learner-voice.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -106,6 +109,10 @@
         {
           "file": "test/brain-corrections.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/brain-lens.test.ts",
+          "minCases": 3
         },
         {
           "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",
@@ -168,6 +175,10 @@
           "minCases": 3
         },
         {
+          "file": "test/contribution-versions.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/curriculum-alignment-lifecycle.test.ts",
           "minCases": 5
         },
@@ -200,10 +211,6 @@
           "minCases": 2
         },
         {
-          "file": "test/tutor-entitlement-unlock.test.ts",
-          "minCases": 5
-        },
-        {
           "file": "test/fixture-lease-route.test.ts",
           "minCases": 3
         },
@@ -218,6 +225,10 @@
         {
           "file": "test/holiday-plans.test.ts",
           "minCases": 12
+        },
+        {
+          "file": "test/homework-capture-policy.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/iep-cutover.test.ts",
@@ -280,8 +291,16 @@
           "minCases": 11
         },
         {
+          "file": "test/lx-e5-learner-voice.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/mastery-normalization.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/next-stage-context.test.ts",
+          "minCases": 2
         },
         {
           "file": "test/observation-edit-window.test.ts",
@@ -420,6 +439,10 @@
           "minCases": 28
         },
         {
+          "file": "test/tutor-entitlement-unlock.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/weekly-plan-parse-bridge.test.ts",
           "minCases": 5
         },
@@ -430,14 +453,6 @@
         {
           "file": "test/weekly-plans.test.ts",
           "minCases": 6
-        },
-        {
-          "file": "test/brain-lens.test.ts",
-          "minCases": 3
-        },
-        {
-          "file": "test/contribution-versions.test.ts",
-          "minCases": 4
         }
       ]
     },
@@ -797,6 +812,38 @@
         "f1-learning-error-correction-and-recall": [
           "tests/f1-learning-corrections.test.ts",
           "tests/lesson-shell-quarantine.test.ts"
+        ],
+        "child-profile-adaptive-teaching": [
+          "tests/a03-science-cells-entry-check.integration.test.ts",
+          "tests/a06-adaptive-actions.integration.test.ts",
+          "tests/adaptive-teaching-prepare.integration.test.ts",
+          "tests/agentic-prepare.integration.test.ts",
+          "tests/b3-concept-intake.integration.test.ts",
+          "tests/r2-entry-integrity.integration.test.ts"
+        ],
+        "lx-e4-offline-packages": [
+          "tests/lx-e4-offline-packages.integration.test.ts"
+        ],
+        "lx-e3-classroom-live": [
+          "tests/lx-e3-classroom-live.integration.test.ts"
+        ],
+        "lx-e1-co-learning": [
+          "tests/lx-e1-co-learning.integration.test.ts"
+        ],
+        "lx-a20-learning-experience-lifecycle": [
+          "tests/lx-a20-learning-experience-lifecycle.integration.test.ts"
+        ],
+        "lx-e2-projects-portfolio": [
+          "tests/lx-e2-projects-portfolio.integration.test.ts"
+        ],
+        "lx-a01-connected-journey": [
+          "tests/lx-a01-connected-journey.integration.test.ts"
+        ],
+        "lx-e4-offline-artifact-provenance": [
+          "tests/lx-e4-offline-artifact-provenance.integration.test.ts"
+        ],
+        "lx-content-reviews": [
+          "tests/lx-content-reviews.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -806,15 +853,43 @@
           "minCases": 9
         },
         {
+          "file": "tests/a03-science-cells-entry-check.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/a06-adaptive-actions.integration.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "tests/adaptive-routes.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "tests/adaptive-teaching-prepare.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/agentic-prepare.integration.test.ts",
+          "minCases": 3
         },
         {
           "file": "tests/authored-variant-gate.test.ts",
           "minCases": 8
         },
         {
+          "file": "tests/b3-concept-intake.integration.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/d02-domain-response.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/d05-assignment-entry.test.ts",
           "minCases": 2
         },
         {
@@ -822,12 +897,24 @@
           "minCases": 3
         },
         {
+          "file": "tests/domain-item-scoring.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "tests/entitlement-runtime-tenant-rows.test.ts",
           "minCases": 14
         },
         {
+          "file": "tests/entry-check.integration.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "tests/explainer-quota-freshness.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/f1-learning-corrections.test.ts",
+          "minCases": 5
         },
         {
           "file": "tests/golden-path-adaptive.test.ts",
@@ -922,6 +1009,10 @@
           "minCases": 11
         },
         {
+          "file": "tests/lesson-shell-quarantine.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/lesson-shell-worked-example-practice.test.ts",
           "minCases": 5
         },
@@ -934,6 +1025,50 @@
           "minCases": 17
         },
         {
+          "file": "tests/lx-a01-connected-journey.integration.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/lx-a20-learning-experience-lifecycle.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lx-content-reviews.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/lx-e1-co-learning.integration.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/lx-e2-projects-portfolio.integration.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/lx-e3-classroom-live.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/lx-e4-offline-artifact-provenance.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lx-e4-offline-packages.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/n5-learning-lifecycle.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/p6-objective-pin.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/r2-entry-integrity.integration.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/teacher-target-preview.test.ts",
           "minCases": 3
         },
@@ -944,34 +1079,6 @@
         {
           "file": "tests/weekly-plan-target.test.ts",
           "minCases": 6
-        },
-        {
-          "file": "tests/d02-domain-response.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/d05-assignment-entry.test.ts",
-          "minCases": 2
-        },
-        {
-          "file": "tests/entry-check.integration.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/p6-objective-pin.test.ts",
-          "minCases": 1
-        },
-        {
-          "file": "tests/f1-learning-corrections.test.ts",
-          "minCases": 5
-        },
-        {
-          "file": "tests/domain-item-scoring.test.ts",
-          "minCases": 8
-        },
-        {
-          "file": "tests/lesson-shell-quarantine.test.ts",
-          "minCases": 2
         }
       ]
     },
@@ -1267,11 +1374,11 @@
           "minCases": 9
         },
         {
-          "file": "test/family-learning-profile.test.ts",
+          "file": "test/family-learning-profile-v2.test.ts",
           "minCases": 8
         },
         {
-          "file": "test/family-learning-profile-v2.test.ts",
+          "file": "test/family-learning-profile.test.ts",
           "minCases": 8
         },
         {
@@ -1317,6 +1424,10 @@
         {
           "file": "test/iep-updates-timeline.test.ts",
           "minCases": 15
+        },
+        {
+          "file": "test/n5-document-retention.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/official-evidence-materializer.test.ts",

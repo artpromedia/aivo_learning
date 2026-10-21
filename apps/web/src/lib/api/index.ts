@@ -2723,11 +2723,22 @@ export const markNotificationRead = (ids: ID[] | { all: true }) => {
   );
 };
 
+export interface NotificationChannelPreferences {
+  enabled?: boolean;
+  digest?: string;
+  marketing?: boolean;
+  sessionReminders?: boolean;
+  progressUpdates?: boolean;
+  maxPerDay?: number;
+  minIntervalMinutes?: number;
+}
+
 export interface NotificationPreferences {
-  email?: { enabled?: boolean; digest?: string; marketing?: boolean };
-  push?: { enabled?: boolean; sessionReminders?: boolean; progressUpdates?: boolean };
-  sms?: { enabled?: boolean; available?: boolean };
-  [key: string]: unknown;
+  email?: NotificationChannelPreferences;
+  push?: NotificationChannelPreferences;
+  sms?: NotificationChannelPreferences & { available?: boolean };
+  quietHours?: { enabled: boolean; start?: string; end?: string; timezone?: string };
+  [category: string]: unknown;
 }
 
 export const getNotificationPreferences = (userId: ID) =>
@@ -6524,7 +6535,16 @@ export const submitEnquiry = (input: {
   idempotencyKey: string;
   hp?: string;
 }, init?: { signal?: AbortSignal }) =>
-  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input), signal: init?.signal });
+  // `status` / `appointment` / `nextStep` (UX pack M-2) say what the receipt
+  // IS: a received request with its next step, never a booked meeting.
+  call<{
+    success: boolean;
+    reference: string | null;
+    duplicate: boolean;
+    status?: "received";
+    appointment?: null;
+    nextStep?: { code: "team_reply_with_proposed_times" | "partnerships_team_reply"; replyWithinBusinessDays: number };
+  }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input), signal: init?.signal });
 
 // ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
 // Public intake persists to the BFF's own store (no session): sign-up (409 = already on the
@@ -7195,3 +7215,9 @@ export const decideDomainReview = (
         "AIVO-DOMAINREVIEWS-503",
       ),
   );
+
+export * from "./learning-experience/co-learning";
+export * from "./learning-experience/projects";
+export * from "./learning-experience/classroom";
+export * from "./learning-experience/offline";
+export * from "./learning-experience/learner-voice";

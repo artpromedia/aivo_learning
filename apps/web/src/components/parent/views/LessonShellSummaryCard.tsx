@@ -6,7 +6,7 @@
  * One payload, five audiences: the same SessionSummary renders for parent,
  * teacher, caregiver (view-only), therapist and district surfaces — this
  * component is the shared card. Adult styling (slate, no playful chrome);
- * shows evidence (time, hints, breaks, confidence, mastery movement,
+ * shows evidence (time, hints, breaks, confidence, in-session estimates,
  * observations, next step, homework tie) without transcripts or clinical
  * labels — the payload is learner-safe by construction.
  */
@@ -24,9 +24,9 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
   // Spec 4: audience-trimmed payloads (server-side RBAC) may lack graded
   // numbers and itemized observation strings — absent fields render nothing,
   // never NaN or a crash. Full payloads render exactly as before.
-  const hasMastery = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
-  const masteryFrom = hasMastery ? Math.round(summary.masteryFrom) : 0;
-  const masteryTo = hasMastery ? Math.round(summary.masteryTo) : 0;
+  const hasEstimate = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
+  const estimateFrom = hasEstimate ? Math.round(summary.masteryFrom) : 0;
+  const estimateTo = hasEstimate ? Math.round(summary.masteryTo) : 0;
   const flagsUsed = summary.flagsUsed ?? [];
   const supportsActive = summary.supportsActive ?? [];
   // Honest lesson source (ADR 0014, phase 9): the persisted serve provenance
@@ -63,12 +63,12 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
       </dl>
 
-      {hasMastery && (
+      {hasEstimate && (
         <div className="mt-4">
           <div className="flex items-center justify-between text-[12.5px] font-semibold text-slate-600">
-            <span>{t("mastery")}</span>
+            <span>{t("inSessionEstimate")}</span>
             <span>
-              {masteryFrom}% → <span className="text-emerald-700">{masteryTo}%</span>
+              {estimateFrom}% → {estimateTo}%
             </span>
           </div>
           <div
@@ -76,18 +76,28 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={masteryTo}
-            aria-label={t("mastery")}
+            aria-valuenow={estimateTo}
+            aria-label={t("inSessionEstimate")}
+            aria-valuetext={`${estimateFrom}% → ${estimateTo}%`}
           >
-            <div className="relative h-full rounded-full bg-emerald-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${Math.min(100, masteryTo)}%` }}>
+            <div className="relative h-full rounded-full bg-slate-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${Math.min(100, estimateTo)}%` }}>
               <span
                 aria-hidden
                 className="absolute top-[-2px] h-3.5 w-0.5 bg-slate-400"
-                style={{ left: `${masteryTo > 0 ? Math.min(99, (masteryFrom / Math.max(masteryTo, 1)) * 100) : 0}%` }}
+                style={{ left: `${estimateTo > 0 ? Math.min(99, (estimateFrom / Math.max(estimateTo, 1)) * 100) : 0}%` }}
               />
             </div>
           </div>
+          <p className="mt-1.5 text-[11.5px] text-slate-500">{t("estimateDisclaimer")}</p>
         </div>
+      )}
+      {summary.independent && (
+        <p className={cn("text-[12.5px] font-semibold text-slate-600", hasEstimate ? "mt-1.5" : "mt-4")}>
+          {t("independentSplit", {
+            solo: summary.independent.solo,
+            supported: summary.independent.supported,
+          })}
+        </p>
       )}
 
       {flagsUsed.length > 0 && (

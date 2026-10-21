@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { homeworkIntakes, lessonSessions, teacherLessonAssignments } from "@aivo/db";
 
 /**
@@ -83,18 +83,27 @@ export async function resolveAssignmentEntry(
   // Deep-link replay / cross-device resume: an OPEN shell session started
   // under this assignment+version for this learner is resumed, never
   // duplicated.
-  const [openSession] = await db
+  // R2: search EVERY open session of this learner in this tenant (the old
+  // lookup read only the first row, so a learner with another open lesson
+  // got a duplicate session instead of the replay), newest first.
+  const openSessions = await db
     .select({ id: lessonSessions.id, sessionData: lessonSessions.sessionData })
     .from(lessonSessions)
     .where(
       and(
         eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.tenantId, tenantId),
         eq(lessonSessions.status, "IN_PROGRESS"),
       ),
     )
-    .limit(20);
-  const match = (openSession as any)?.sessionData?.lessonShell?.entry?.assignmentId === assignment.id &&
-    (openSession as any)?.sessionData?.lessonShell?.entry?.assignmentVersion === assignment.version;
+    .orderBy(desc(lessonSessions.startedAt))
+    .limit(50);
+  const openSession = (openSessions as Array<{ id: string; sessionData: any }>).find(
+    (r) =>
+      r.sessionData?.lessonShell?.entry?.assignmentId === assignment.id &&
+      r.sessionData?.lessonShell?.entry?.assignmentVersion === assignment.version,
+  );
+  const match = Boolean(openSession);
   if (match) {
     return {
       ok: true,

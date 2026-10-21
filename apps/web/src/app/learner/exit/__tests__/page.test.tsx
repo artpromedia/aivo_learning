@@ -51,6 +51,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { SessionEndCleanup } from "@/components/learner/setup/SessionEndCleanup";
 import {
   SESSION_PREFS_KEY,
@@ -111,9 +112,11 @@ describe("learner exit screen", () => {
     translate = (full) => EN[full] ?? full;
     const all = nodes(await LearnerExitPage());
 
-    const form = byTag(all, "form")[0];
-    expect(form).toBeDefined();
+    const signOutForm = all.find((n) => n.type === SignOutForm);
+    expect(signOutForm).toBeDefined();
     // The button really does end the session: the form runs the sign-out action.
+    const form = SignOutForm(signOutForm!.props as Parameters<typeof SignOutForm>[0]) as unknown as Node;
+    expect(form.type).toBe("form");
     expect(form.props.action).toBeTypeOf("function");
 
     const cta = byTag(all, "button").find((b) => b.props.type === "submit")!;

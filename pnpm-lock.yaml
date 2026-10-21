@@ -1794,6 +1794,9 @@ importers:
 
   services/comms-svc:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -2415,6 +2418,9 @@ importers:
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
+      '@aivo/serving-coverage':
+        specifier: workspace:*
+        version: link:../../packages/serving-coverage
       '@aivo/skill-graphs':
         specifier: workspace:*
         version: link:../../packages/skill-graphs

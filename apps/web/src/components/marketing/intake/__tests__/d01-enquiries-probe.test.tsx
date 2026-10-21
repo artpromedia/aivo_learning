@@ -114,7 +114,7 @@ describe("D01 enquiries probe — IntakeForm", () => {
     mount();
     await fillValidDraft();
     await click(submitButton());
-    expect(banner().getAttribute("data-state")).toBe("failed");
+    expect(banner().getAttribute("data-state")).toBe("unavailable");
 
     await typeInto(q("#intake-organization"), "Lincoln Unified — B");
     await click(q('[data-testid="intake-retry"]'));
@@ -192,7 +192,7 @@ describe("D01 enquiries probe — IntakeForm", () => {
     await typeInto(q("#intake-organization"), "Lincoln Unified — edited");
     await click(q('[data-testid="intake-retry"]'));
     await click(q('[data-testid="intake-send-as-new"]'));
-    expect(banner().getAttribute("data-state")).toBe("failed");
+    expect(banner().getAttribute("data-state")).toBe("unavailable");
     expect(document.activeElement).toBe(q('[data-testid="intake-retry"]'));
     await click(q('[data-testid="intake-retry"]'));
     expect(submitMock).toHaveBeenCalledTimes(4);

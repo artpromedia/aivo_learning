@@ -55,6 +55,7 @@ export interface EnqueueResult {
 }
 
 export interface ReservedEmailRow {
+  created_at?: Date | string;
   id: string;
   send_kind: "raw" | "template";
   to_email: string;
@@ -181,7 +182,7 @@ export async function reservePendingBatch(
     WHERE e.id = picked.id
     RETURNING e.id, e.send_kind, e.to_email, e.subject, e.html_body, e.text_body,
               e.template_alias, e.template_model, e.tag, e.reply_to, e.metadata,
-              e.attempt, e.max_attempts
+              e.attempt, e.max_attempts, e.created_at
   `);
   return unwrapRows<ReservedEmailRow>(result);
 }

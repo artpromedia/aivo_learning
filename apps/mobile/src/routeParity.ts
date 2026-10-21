@@ -36,6 +36,15 @@ export interface MobileRouteParity {
 export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRouteParity>> = {
   learner: {
     "": { mobileScreen: "home", component: "LearnerHome" },
+    projects: { mobileScreen: "lx-projects", component: "LearnerProjects" },
+    "projects/[projectId]": { mobileScreen: "lx-project-workspace", component: "LearnerProjectWorkspace" },
+    portfolio: { mobileScreen: "lx-portfolio", component: "LearnerPortfolio" },
+    // Learner voice (web /learner/voice): ?objectiveId / ?projectId link a new
+    // goal to the objective or project it came from; ?workKind + ?workId open
+    // the reflection form for that piece of work — the same query the web
+    // VoiceExperience page reads.
+    voice: { mobileScreen: "lx-voice", component: "LearnerVoice", queryKeys: ["objectiveId", "projectId", "workKind", "workId"] },
+    downloads: { mobileScreen: "lx-downloads", component: "LearnerDownloads" },
     // Learner-context adaptive warm-up (web /learner/baseline). Hosts the SAME
     // server-authoritative runner the parent onboarding flow uses; only the
     // identity source and the completion landing differ.
@@ -81,8 +90,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     settings: { mobileScreen: "setup", component: "LearnerSetup" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
-    // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"] },
+    // preserved in the intent and consumed by TutorStage. ?coLearningSessionId
+    // carries a grown-up's co-learning offer, consumed by the stage's
+    // CoLearningLearnerPanel (accept / decline).
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "coLearningSessionId"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.
@@ -101,6 +112,13 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
+    portfolio: { mobileScreen: "parent-lx-portfolio", component: "ParentPortfolio" },
+    "support-requests": { mobileScreen: "parent-support-requests", component: "ParentSupportRequests" },
+    // ?code pre-fills the join code: the learner's "hand off to a grown-up"
+    // action stores parent/co-learning?code=<code> for the adult who signs in
+    // next. Joining is by code only (the co-learning contract API).
+    "co-learning": { mobileScreen: "parent-co-learning", component: "ParentCoLearningJoin", queryKeys: ["code"] },
+    "co-learning/[coLearningId]": { mobileScreen: "parent-co-learning-session", component: "ParentCoLearningSession" },
     // Web's upgrade landing (LearnerPlanManager) = per-learner plan card, Free
     // weekly-usage meter, and the Pro additional-subject picker (server-
     // authoritative getLearnerSubjects/setLearnerSubjects). The mobile Billing
@@ -260,6 +278,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   teacher: {
     "": { mobileScreen: "home", component: "TeacherHome" },
+    teach: { mobileScreen: "teacher-teach", component: "TeacherTeach" },
+    "teach/[sessionId]": { mobileScreen: "teacher-teach-live", component: "TeacherTeachLive" },
+    "teach/[sessionId]/review": { mobileScreen: "teacher-teach-review", component: "TeacherTeachReview" },
     assignments: { mobileScreen: "assignments", component: "TeacherAssignments" },
     calendar: { mobileScreen: "calendar", component: "TeacherCalendar" },
     // Weekly Learning (D03/D07, 2026-09-17 handoff): context chips, the

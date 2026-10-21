@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
@@ -13,6 +13,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -38,6 +39,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
@@ -125,7 +127,7 @@ function newClientEventId(): string {
  *    mirror + network-failed outbox writes), and "resumed" only after a REAL resume;
  *  - system states surface their real gate reason with a real way forward.
  */
-export function TutorStage({ tablet }: { tablet?: boolean }) {
+export function TutorStage() {
   const { setScreen, currentUser, stageTutor, navigate } = useApp();
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
@@ -144,6 +146,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
   const learnerId = currentUser?.userId ?? null;
+  const sizeClass = useSizeClass();
+  const compact = sizeClass === "compact";
+  const wide = !compact;
+  const expanded = sizeClass === "expanded";
 
   // Tutor identity for the header (real entitlement-scoped list, as on web).
   const tutors = useData<Tutor[]>(
@@ -229,7 +235,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     connectivity: { online: queuedWrites === 0 },
     // Explainer engagement events (ADR 0017): surface label + the durable
     // outbox fallback, so a dropped POST replays idempotently on flush.
-    explainerSurface: tablet ? "tablet" : "phone",
+    explainerSurface: wide ? "tablet" : "phone",
     queueExplainerEvent: (sessionId, body) =>
       queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
     // C04: the pending attempt key survives an app kill + relaunch here too
@@ -256,7 +262,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const shellPresentation = lessonShellPresentation(
     lockedShellMode.current ?? resolution.mode,
     resolution.ageBand ?? "g35",
-    { narrow: !tablet, sideNavCapable: tablet },
+    { narrow: !wide, sideNavCapable: wide },
   );
 
   React.useEffect(() => () => stopSpeaking(), []);
@@ -341,6 +347,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
   // W2 §4.7: the ONE consolidated Support control's open state.
   const [supportOpen, setSupportOpen] = React.useState(false);
+  const [exiting, setExiting] = React.useState(false);
+  const exitingRef = React.useRef(false);
   // D1: the in-lesson scratch surface and the response-method sheet open
   // OVER the step. Neither ever navigates away from the lesson.
   const [scratchOpen, setScratchOpen] = React.useState(false);
@@ -375,6 +383,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   }, [session.status, focusSession]);
 
   const exitAndSave = React.useCallback(() => {
+    if (exitingRef.current || exiting) return;
+    exitingRef.current = true;
+    setExiting(true);
     // The server-side pause/save is untouched (session.exitAndSave =
     // pauseLessonShellSession, resumable 7 days). Ending early honors the
     // Pad policy's unlockOn: under "session_end" the device unlocks; under
@@ -387,7 +398,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         setScreen("home");
       });
     });
-  }, [session, setScreen, focusSession]);
+  }, [exiting, session, setScreen, focusSession]);
 
   // Read the current step aloud (accommodation-aware), one path shared by
   // the prompt card's control, the support sheet and the AAC "Again please".
@@ -454,7 +465,6 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   if (!learnerId) {
     const gate = (
       <View>
-        <BackToHome />
         <View style={s.gate}>
           <Text style={s.gateTitle}>{t("states.inactiveTitle")}</Text>
           <Text style={s.gateBody}>{t("states.inactiveSub")}</Text>
@@ -466,9 +476,14 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
       </View>
     );
-    // Phone lesson mode owns its scroll (App.tsx hands over the full column).
-    return tablet ? gate : (
-      <ScrollView contentContainerStyle={s.phoneScroll} showsVerticalScrollIndicator={false}>{gate}</ScrollView>
+    return (
+      <PhoneLessonFrame
+        back={wide ? <BackToHome /> : null}
+        revealEnd={false}
+        fab={null}
+      >
+        {gate}
+      </PhoneLessonFrame>
     );
   }
 
@@ -518,22 +533,22 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onBreak={() => void session.startBreak()}
       />
     );
-    if (tablet) {
-      return (
-        <View>
-          <BackToHome />
-          {presymBody}
-        </View>
-      );
-    }
-    return <View style={[s.phoneRoot, s.phonePresym]}>{presymBody}</View>;
+    return (
+      <PhoneLessonFrame
+        back={wide ? <BackToHome /> : null}
+        revealEnd={false}
+        fab={null}
+      >
+        {presymBody}
+      </PhoneLessonFrame>
+    );
   }
 
   const header = (
     <View>
       <LessonShellHeader
         tutor={shellTutor}
-        narrow={!tablet}
+        narrow={!wide}
         sessionState={chipState}
         sessionLabel={chipLabel}
         onExit={exitAndSave}
@@ -550,6 +565,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
       ) : null}
+      {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
   );
 
@@ -595,20 +611,37 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           }
         />
       );
-    } else
-    body = (
-      <View style={s.gate}>
-        <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
-        <Text style={s.gateBody}>
-          {session.errorCode ? t(`session.error.${session.errorCode}`) : t("states.unavailableSub", { tutor: tutorName })}
-        </Text>
-        <ScanTarget onActivate={() => session.start()} label={t("states.unavailableCta")} radius={RADIUS.md}>
-          <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
-            <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
+    } else {
+      const resolverErrorAction = prepareResolverErrorAction(session.errorCode);
+      body = resolverErrorAction && session.errorCode ? (
+        <View style={s.gate}>
+          <Text style={s.gateBody} accessibilityRole="alert">
+            {t(`session.resolverError.${session.errorCode}`)}
+          </Text>
+          <Pressable
+            onPress={() => resolverErrorAction === "retry" ? session.start() : setScreen("home")}
+            accessibilityRole="button"
+            style={s.gateBtn}
+          >
+            <Text style={s.gateBtnText}>
+              {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
+            </Text>
           </Pressable>
-        </ScanTarget>
-      </View>
-    );
+        </View>
+      ) : (
+        <View style={s.gate}>
+          <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
+          <Text style={s.gateBody}>
+            {session.errorCode ? t(`session.error.${session.errorCode}`) : t("states.unavailableSub", { tutor: tutorName })}
+          </Text>
+          <ScanTarget onActivate={() => session.start()} label={t("states.unavailableCta")} radius={RADIUS.md}>
+            <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
+              <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
+            </Pressable>
+          </ScanTarget>
+        </View>
+      );
+    }
   } else if (session.contentStatus?.quarantined === true) {
     // F1: a served content version that is NOW quarantined renders the
     // saved-work notice — the work is kept, never scored, and the
@@ -778,7 +811,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           tutor={shellTutor}
           largeText={Boolean(session.renderProfile?.largeText)}
           reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
-          tablet={tablet}
+          tablet={wide}
           onBegin={session.beginExplainer}
           onComplete={session.completeExplainer}
           onSkip={session.skipExplainer}
@@ -821,6 +854,27 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
+    const bridgeReturn = session.lessonGoal?.goal ? (
+      step.objectiveRole === "bridge" ? (
+        <View
+          testID="lesson-bridge-return"
+          style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
+        >
+          <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>{t("bridge.buildIdea")}</Text>
+          <Text style={{ color: C.indigoDarkest, marginTop: 4 }}>{t("bridge.thenBack", { goal: session.lessonGoal.goal })}</Text>
+        </View>
+      ) : step.objectiveRole === "target" &&
+        session.lesson.steps[session.stepIndex - 1]?.objectiveRole === "bridge" ? (
+          <View
+            testID="lesson-bridge-return"
+            style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
+          >
+            <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>
+              {t("bridge.backTo", { goal: session.lessonGoal.goal })}
+            </Text>
+          </View>
+        ) : null
+    ) : null;
     const promptCard =
       step.kind !== "welcome" && !workbenchStep && stepPrompt ? (
         <PromptCard
@@ -860,6 +914,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onDiscardUnverified={session.discardAttempt}
         hostUnavailable={attemptUnavailable}
         hostPending={attemptPending}
+        responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
       />
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
@@ -897,6 +952,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           revealedHints={session.revealedHints}
           anotherWayText={session.anotherWayText}
           encouragement={session.encouragement}
+          supportNotice={supportOpen ? null : session.supportNotice}
+          tutorName={tutorName}
+          responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
         />
@@ -929,7 +987,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // exactly as they do on web. Phone → bottom sheet; Pad → 340px side panel.
     const chat = session.chatOpen ? (
       <LessonChat
-        variant={tablet ? "panel" : "sheet"}
+        variant={wide ? "panel" : "sheet"}
         tutor={shellTutor}
         learnerId={learnerId}
         tutorSlug={stageTutor}
@@ -973,49 +1031,48 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
       />
     ) : null;
-    if (tablet) {
-      body = (
-        <View style={s.threeCol}>
-          {/* W2 §4.3: the side rail carries the roadmap ONLY (stage UI hides
-              entirely for Non-Verbal via the shared contract). */}
-          {shellPresentation.stageUi === "side" ? (
-            <View style={s.railCol}>
-              <StageRoadmap variant="side" stageIndex={session.stageIndex} tutor={shellTutor} started={session.step?.kind !== "welcome"} />
-            </View>
-          ) : null}
-          <View style={{ flex: 1.2 }}>{promptCard}{activity}{feedback}{sayBubble}</View>
-          {/* Pad live rail (key words · AAC · brain line) + the ONE Support
-              control's tablet launcher. */}
-          <View style={{ flex: 1 }}>
-            <SupportLauncher variant="pill" onOpen={() => setSupportOpen(true)} />
-            <LessonLiveRail
-              step={session.step}
-              lesson={session.lesson}
+    body = (
+      <View style={[s.composition, compact ? s.compositionCompact : s.compositionWide]}>
+        <View
+          key="rail"
+          style={[s.railSlot, expanded && shellPresentation.stageUi === "side" ? s.railCol : null]}
+        >
+          {expanded && shellPresentation.stageUi === "side" ? (
+            <StageRoadmap
+              variant="side"
+              stageIndex={session.stageIndex}
               tutor={shellTutor}
-              renderProfile={session.renderProfile}
-              aacSlot={aacStrip}
+              started={session.step?.kind !== "welcome"}
             />
-          </View>
-          {chat}
-          {offerSheet}
+          ) : null}
         </View>
-      );
-    } else {
-      // Phone: prompt card above the activity; the AAC strip keeps the rail
-      // order (after the activity + feedback); the say bubble sits at the
-      // column's end. The Support FAB is docked below the scroll column.
-      body = (
-        <>
+        <View key="main" style={[s.mainSlot, compact ? s.mainCompact : s.mainWide]}>
+          {bridgeReturn}
           {promptCard}
           {activity}
           {feedback}
-          {aacStrip}
           {sayBubble}
-          {chat}
-          {offerSheet}
-        </>
-      );
-    }
+        </View>
+        <View key="aside" style={[s.asideSlot, compact ? s.asideCompact : s.asideWide]}>
+          {compact ? (
+            aacStrip
+          ) : (
+            <>
+              <SupportLauncher variant="pill" onOpen={() => setSupportOpen(true)} />
+              <LessonLiveRail
+                step={session.step}
+                lesson={session.lesson}
+                tutor={shellTutor}
+                renderProfile={session.renderProfile}
+                aacSlot={aacStrip}
+              />
+            </>
+          )}
+        </View>
+        {chat}
+        {offerSheet}
+      </View>
+    );
   } else {
     body = null;
   }
@@ -1056,6 +1113,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         presentation={shellPresentation}
         revealedHints={session.revealedHints}
         hintsTotal={session.step.hintCount ?? 0}
+        supportPending={session.supportPending}
+        supportNotice={session.supportNotice}
         onClose={() => setSupportOpen(false)}
         onReadAloud={readCurrentAloud}
         onAnotherWay={() => void session.anotherWay()}
@@ -1155,7 +1214,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {/* W2 §4.3 stage roadmap, phone shape: the top segment bar, driven by
           the SHARED contract (none for Non-Verbal; none for Low-Verbal on
           narrow). The tablet side rail renders inside the body's rail column. */}
-      {inLesson && !tablet && shellPresentation.stageUi === "top" ? (
+      {inLesson && compact && shellPresentation.stageUi === "top" ? (
         <StageRoadmap variant="top" stageIndex={session.stageIndex} tutor={shellTutor} started={session.step?.kind !== "welcome"} />
       ) : null}
       {/* One polite status line for the MOST RECENT applied agent action
@@ -1198,26 +1257,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {scratchSheet}
     </>
   );
-  if (tablet) {
-    // Tablet: in-flow inside the app chrome's ScrollView, as before.
-    return (
-      <View>
-        <BackToHome />
-        {column}
-      </View>
-    );
-  }
-  // Phone lesson mode (spec §2): the stage owns the full column, its own
-  // ScrollView plus the docked Support control below the column
-  // (safe-area aware; the Shell's SafeAreaView covers the top only). Back
-  // navigation folds into the stage header's save-and-exit control, so
-  // exactly one compact header sits above the activity. The frame keeps the
-  // footer clear of the safe area and reveals the scored step's Next when it
-  // arms (PhoneLessonFrame — small-phone reachability).
   return (
     <PhoneLessonFrame
+      back={wide ? <BackToHome /> : null}
       revealEnd={inLesson && session.awaitingNext}
-      fab={inLesson ? <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} /> : null}
+      fab={compact && inLesson ? <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} /> : null}
     >
       {column}
     </PhoneLessonFrame>
@@ -1225,11 +1269,6 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 }
 
 const s = StyleSheet.create({
-  // Phone lesson-mode column (spec §2): the stage owns scrolling; the Support
-  // FAB is docked beneath it.
-  phoneRoot: { flex: 1 },
-  phoneScroll: { padding: 18, paddingBottom: 96 },
-  phonePresym: { padding: 18 },
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
@@ -1240,8 +1279,17 @@ const s = StyleSheet.create({
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.
   nextBtn: { borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 12 },
-  threeCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
+  composition: { gap: 18, alignItems: "flex-start" },
+  compositionCompact: { flexDirection: "column" },
+  compositionWide: { flexDirection: "row" },
+  railSlot: { width: 0, overflow: "hidden" },
   railCol: { width: 188 },
+  mainSlot: { minWidth: 0 },
+  mainCompact: { width: "100%" },
+  mainWide: { flex: 1.4 },
+  asideSlot: { minWidth: 0 },
+  asideCompact: { width: "100%" },
+  asideWide: { flex: 1 },
   usageBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   usageBannerText: { fontWeight: "800", fontSize: 13, color: C.warnInkBrown },
 
@@ -1263,8 +1311,8 @@ const s = StyleSheet.create({
   // few steps without a break, always dismissible.
   nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.slateInk, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
   nudgeText: { flex: 1, color: "#fff", fontSize: 13, fontWeight: "700" },
-  nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" },
+  nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 48, justifyContent: "center" },
   nudgeTakeText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },
-  nudgeDismissBtn: { borderRadius: 999, paddingHorizontal: 10, minHeight: 36, justifyContent: "center" },
+  nudgeDismissBtn: { borderRadius: 999, paddingHorizontal: 10, minHeight: 48, justifyContent: "center" },
   nudgeDismissText: { color: "rgba(255,255,255,0.85)", fontSize: 12.5, fontWeight: "800" },
 });

@@ -1,5 +1,8 @@
 "use client";
 
+import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
+import { ParentLiveLessonCard } from "@/components/learning-experience/ParentCoLearning";
+import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
 /**
  * Parent home — Role Home Framework recomposition (boards 1a active,
  * 1b first-run; docs 03/04). The only parent home — the legacy KPI-grid
@@ -71,7 +74,13 @@ const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
 const openBrainTasks = (tasks: BrainTask[] | null | undefined): BrainTask[] =>
   (tasks ?? []).filter((t) => OPEN_TASK_STATUSES.has(t.status));
 
-export function ParentHomeV2({ parentName }: { parentName: string }) {
+export function ParentHomeV2({
+  parentName,
+  learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
+}: {
+  parentName: string;
+  learningExperienceFlags?: LearningExperienceFlags;
+}) {
   const t = useTranslations("parent.home");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
@@ -108,7 +117,12 @@ export function ParentHomeV2({ parentName }: { parentName: string }) {
       {/* The announcer lives OUTSIDE the keyed subtree: a live region that
           remounts with the content it announces never fires (doc 14). */}
       <LearnerSwitchAnnouncer learnerId={activeLearner.id} name={activeLearner.firstName} />
-      <ParentHomeV2Content key={activeLearner.id} parentName={parentName} learner={activeLearner} />
+      <ParentHomeV2Content
+        key={activeLearner.id}
+        parentName={parentName}
+        learner={activeLearner}
+        learningExperienceFlags={learningExperienceFlags}
+      />
     </>
   );
 }
@@ -138,7 +152,15 @@ function LearnerSwitchAnnouncer({ learnerId, name }: { learnerId: string; name: 
 /* Per-learner content                                                 */
 /* ------------------------------------------------------------------ */
 
-function ParentHomeV2Content({ parentName, learner }: { parentName: string; learner: Learner }) {
+function ParentHomeV2Content({
+  parentName,
+  learner,
+  learningExperienceFlags,
+}: {
+  parentName: string;
+  learner: Learner;
+  learningExperienceFlags: LearningExperienceFlags;
+}) {
   const t = useTranslations("parent.home");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
@@ -436,15 +458,19 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
         </>
       }
       utility={
-        <RoleQuickActions
-          actions={[
-            { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: "📊" },
-            { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
-            { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
-            { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
-            { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
-          ]}
-        />
+        <>
+          <RoleQuickActions
+            actions={[
+              { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: "📊" },
+              { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
+              { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
+              { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
+              { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
+            ]}
+          />
+          <CapabilityLinks learnerId={id} role="parent" flags={learningExperienceFlags} />
+          <ParentLiveLessonCard learnerId={id} enabled={learningExperienceFlags.coLearningCoach} />
+        </>
       }
       rail={
         <>

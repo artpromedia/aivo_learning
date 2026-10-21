@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 347,
+        "routes": 359,
         "apis": 276,
-        "controls": 706
+        "controls": 710
       },
       "platform-admin": {
         "routes": 74,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 90,
-        "registered": 90,
+        "screens": 102,
+        "registered": 102,
         "controls": 324
       }
     },
     "repo": {
-      "routes": 435,
+      "routes": 447,
       "apis": 300,
-      "screens": 90,
-      "controls": 1649
+      "screens": 102,
+      "controls": 1653
     }
   },
   "apps": {
@@ -2581,6 +2581,12 @@
           "controls": []
         },
         {
+          "route": "/learner/downloads",
+          "file": "apps/web/src/app/learner/(app)/downloads/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
           "route": "/learner/entry-check/[sessionId]",
           "file": "apps/web/src/app/learner/(app)/entry-check/[sessionId]/page.tsx",
           "persona": "learner",
@@ -2679,6 +2685,24 @@
         {
           "route": "/learner/pin",
           "file": "apps/web/src/app/learner/pin/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
+          "route": "/learner/portfolio",
+          "file": "apps/web/src/app/learner/(app)/portfolio/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
+          "route": "/learner/projects",
+          "file": "apps/web/src/app/learner/(app)/projects/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
+          "route": "/learner/projects/[projectId]",
+          "file": "apps/web/src/app/learner/(app)/projects/[projectId]/page.tsx",
           "persona": "learner",
           "controls": []
         },
@@ -2961,6 +2985,12 @@
           ]
         },
         {
+          "route": "/learner/voice",
+          "file": "apps/web/src/app/learner/(app)/voice/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
           "route": "/learner/work",
           "file": "apps/web/src/app/learner/(app)/work/page.tsx",
           "persona": "learner",
@@ -2976,7 +3006,7 @@
         },
         {
           "route": "/learners/[learnerId]/iep",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3165,19 +3195,19 @@
         },
         {
           "route": "/learners/[learnerId]/iep/agent",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/agent/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/agent/drafts/[draftId]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/drafts/[draftId]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/agent/drafts/[draftId]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/create",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/create/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/create/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3205,25 +3235,25 @@
         },
         {
           "route": "/learners/[learnerId]/iep/evidence",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/evidence/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/evidence/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/goals/[goalId]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/goals/[goalId]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/goals/[goalId]/plan",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/plan/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/goals/[goalId]/plan/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/ingestion",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/ingestion/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/ingestion/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3258,19 +3288,19 @@
         },
         {
           "route": "/learners/[learnerId]/iep/meetings/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/meetings/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/meetings/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/notices/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/notices/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/notices/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/readiness",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/readiness/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/readiness/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3312,7 +3342,7 @@
         },
         {
           "route": "/learners/[learnerId]/iep/recommendations/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/recommendations/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/recommendations/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },
@@ -3920,6 +3950,34 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/parent/co-learning",
+          "file": "apps/web/src/app/parent/co-learning/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/parent/co-learning/[coLearningId]",
+          "file": "apps/web/src/app/parent/co-learning/[coLearningId]/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
               "auditWired": null
             }
           ]
@@ -5147,6 +5205,20 @@
           ]
         },
         {
+          "route": "/parent/portfolio",
+          "file": "apps/web/src/app/parent/portfolio/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
+              "auditWired": null
+            }
+          ]
+        },
+        {
           "route": "/parent/privacy",
           "file": "apps/web/src/app/parent/privacy/page.tsx",
           "persona": "parent",
@@ -5672,6 +5744,20 @@
               "wire": "service",
               "store": "services/identity-svc",
               "path": "/api/auth/profile",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/parent/support-requests",
+          "file": "apps/web/src/app/parent/support-requests/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "listLearnersForParent",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/parent/learners",
               "auditWired": null
             }
           ]
@@ -6829,6 +6915,24 @@
         {
           "route": "/teacher/syllabus/assistant",
           "file": "apps/web/src/app/teacher/syllabus/assistant/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/teach",
+          "file": "apps/web/src/app/teacher/teach/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/teach/[sessionId]",
+          "file": "apps/web/src/app/teacher/teach/[sessionId]/page.tsx",
+          "persona": "teacher",
+          "controls": []
+        },
+        {
+          "route": "/teacher/teach/[sessionId]/review",
+          "file": "apps/web/src/app/teacher/teach/[sessionId]/review/page.tsx",
           "persona": "teacher",
           "controls": []
         },
@@ -15513,6 +15617,12 @@
           ]
         },
         {
+          "screen": "LearnerDownloads",
+          "file": "apps/mobile/src/screens/LearnerDownloads.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
           "screen": "LearnerHome",
           "file": "apps/mobile/src/screens/LearnerHome.tsx",
           "registered": true,
@@ -15546,6 +15656,24 @@
         {
           "screen": "LearnerMyWork",
           "file": "apps/mobile/src/screens/LearnerMyWork.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "LearnerPortfolio",
+          "file": "apps/mobile/src/screens/LearnerPortfolio.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "LearnerProjectWorkspace",
+          "file": "apps/mobile/src/screens/LearnerProjectWorkspace.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "LearnerProjects",
+          "file": "apps/mobile/src/screens/LearnerProjects.tsx",
           "registered": true,
           "controls": []
         },
@@ -15591,6 +15719,12 @@
               "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit"
             }
           ]
+        },
+        {
+          "screen": "LearnerVoice",
+          "file": "apps/mobile/src/screens/LearnerVoice.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "LearnerWork",
@@ -15751,6 +15885,18 @@
         {
           "screen": "ParentClasswork",
           "file": "apps/mobile/src/screens/ParentClasswork.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "ParentCoLearningJoin",
+          "file": "apps/mobile/src/screens/ParentCoLearningJoin.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "ParentCoLearningSession",
+          "file": "apps/mobile/src/screens/ParentCoLearningSession.tsx",
           "registered": true,
           "controls": []
         },
@@ -16108,6 +16254,12 @@
           ]
         },
         {
+          "screen": "ParentPortfolio",
+          "file": "apps/mobile/src/screens/ParentPortfolio.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
           "screen": "ParentReports",
           "file": "apps/mobile/src/screens/ParentReports.tsx",
           "registered": true,
@@ -16192,6 +16344,12 @@
               "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
             }
           ]
+        },
+        {
+          "screen": "ParentSupportRequests",
+          "file": "apps/mobile/src/screens/ParentSupportRequests.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "PinGate",
@@ -16892,6 +17050,24 @@
               "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards"
             }
           ]
+        },
+        {
+          "screen": "TeacherTeach",
+          "file": "apps/mobile/src/screens/TeacherTeach.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "TeacherTeachLive",
+          "file": "apps/mobile/src/screens/TeacherTeachLive.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "TeacherTeachReview",
+          "file": "apps/mobile/src/screens/TeacherTeachReview.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "TeacherWeekly",

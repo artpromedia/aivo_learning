@@ -34,15 +34,18 @@ import {
   type TutorRepresentationKind,
   type TutorResponseMethod,
   TUTOR_PLAN_PHASE_STAGE,
+  TUTOR_REPRESENTATION_KINDS,
 } from "@aivo/aivo-intelligence-contracts";
 import type { Activity, ContentPack, ResponseMode } from "@aivo/content-pack";
 import { SEED_GRAPHS, type SkillGraph } from "@aivo/skill-graphs";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import type { TutorKey } from "@aivo/brand";
-import { adaptiveStateDigest } from "./adaptive-state.js";
+import { ADAPTIVE_STATE_DIGEST_SCHEME, adaptiveStateDigest } from "./adaptive-state.js";
 
-/** Planner implementation version — pinned into every plan's provenance. */
-export const PLANNER_VERSION = "tutor-learning-planner@2.0.0";
+/** Planner implementation version — pinned into every plan's provenance.
+ *  3.0.0 (PF02/PF03): objective-bound content selection, true response
+ *  compatibility, activity-derived representations, honest interest claims. */
+export const PLANNER_VERSION = "tutor-learning-planner@3.0.0";
 
 export type PlannerErrorCode =
   | "band_not_authored"
@@ -75,6 +78,11 @@ export interface PlannerInput {
   objectiveSkillIds?: string[];
   /** Allow planning a scaffold band (env-gated, mirrors planSession). */
   allowScaffold?: boolean;
+  /**
+   * PF03: activity ids this learner already saw (prior outcome evidence).
+   * Transfer prefers unexposed items; novelty is re-checked at outcome time.
+   */
+  priorExposedActivityIds?: readonly string[];
   /** Clock override for tests. */
   now?: () => Date;
   /** Id factory override for tests (deterministic plans). */
@@ -97,6 +105,19 @@ const RESPONSE_MODE_MAP: Record<ResponseMode, TutorResponseMethod> = {
   drawing: "drawing",
 };
 
+/**
+ * Access methods that can operate a SELECTION response (choosing among
+ * shown options). They change how the learner selects, not what is
+ * measured, so a selection item stays valid under any of them.
+ */
+const SELECTION_ACCESS_METHODS: readonly TutorResponseMethod[] = [
+  "selection",
+  "pointing",
+  "eye_gaze",
+  "switch_scan",
+  "partner_assisted",
+];
+
 function activityLevels(activity: Activity): readonly string[] {
   return activity.adaptations?.functioningLevels ?? [];
 }
@@ -108,20 +129,53 @@ function servesLevel(activity: Activity, level: TutorFunctioningLevel): boolean 
 }
 
 /**
- * Response methods for a segment: the activity's level variant first, then
- * the learner's own methods, intersected so nothing unusable is offered.
+ * The response methods an activity actually accepts at this level, from
+ * its authored variant or its type. `null` = a presentational activity
+ * (narration/video/audio) that asks for no scored response.
  */
-function segmentResponseMethods(
+export function activityResponseMethods(
+  activity: Activity,
+  level: TutorFunctioningLevel,
+): TutorResponseMethod[] | null {
+  const variant = activity.adaptations?.variants?.[level as never] as
+    | { responseMode?: ResponseMode }
+    | undefined;
+  if (variant?.responseMode) {
+    const mapped = RESPONSE_MODE_MAP[variant.responseMode];
+    return mapped === "selection" ? [...SELECTION_ACCESS_METHODS] : [mapped];
+  }
+  switch (activity.type) {
+    case "multiple_choice":
+    case "tap":
+    case "match":
+      return [...SELECTION_ACCESS_METHODS];
+    case "drag_drop":
+      return ["manipulation"];
+    case "voice":
+      return ["verbal", "single_word"];
+    case "draw":
+      return ["drawing"];
+    case "narration":
+    case "video":
+    case "audio":
+      return null;
+  }
+  return null;
+}
+
+/**
+ * PF02: a TRUE intersection — the activity's accepted methods AND the
+ * learner's usable methods, learner preference order kept. Empty means
+ * the activity is not usable by this learner; nothing is unioned in.
+ */
+export function compatibleResponseMethods(
   activity: Activity,
   level: TutorFunctioningLevel,
   learnerMethods: readonly TutorResponseMethod[],
 ): TutorResponseMethod[] {
-  const variant = activity.adaptations?.variants?.[level as never] as
-    | { responseMode?: ResponseMode }
-    | undefined;
-  const fromVariant = variant?.responseMode ? [RESPONSE_MODE_MAP[variant.responseMode]] : [];
-  const merged = [...new Set([...fromVariant, ...learnerMethods])];
-  return merged.length > 0 ? merged : [...learnerMethods];
+  const accepted = activityResponseMethods(activity, level);
+  if (accepted === null) return [...learnerMethods];
+  return learnerMethods.filter((m) => accepted.includes(m));
 }
 
 function variantSupports(activity: Activity, level: TutorFunctioningLevel): string[] {
@@ -131,6 +185,47 @@ function variantSupports(activity: Activity, level: TutorFunctioningLevel): stri
   return variant?.supports ? [...variant.supports] : [];
 }
 
+const REPRESENTATION_SET: ReadonlySet<string> = new Set(TUTOR_REPRESENTATION_KINDS);
+
+/**
+ * PF03: the representation the learner ACTUALLY sees, from the reviewed
+ * activity: an explicit `representation:<kind>` tag wins, otherwise the
+ * activity type and its assets decide. Never a phase-ladder label.
+ */
+export function activityRepresentation(activity: Activity): TutorRepresentationKind {
+  for (const tag of activity.tags ?? []) {
+    const m = /^representation:(.+)$/.exec(tag);
+    if (m && REPRESENTATION_SET.has(m[1]!)) return m[1] as TutorRepresentationKind;
+  }
+  const hasAssets = (activity.assetRefs?.length ?? 0) > 0;
+  switch (activity.type) {
+    case "draw":
+    case "video":
+      return "pictorial";
+    case "drag_drop":
+      return "interactive";
+    case "voice":
+    case "narration":
+      return hasAssets ? "pictorial" : "verbal";
+    case "audio":
+      return "audio";
+    case "multiple_choice":
+    case "tap":
+    case "match":
+      return hasAssets ? "pictorial" : "symbolic";
+  }
+  return "symbolic";
+}
+
+/** PF03: the reviewed context family tag (`context:<family>`), if any. */
+export function activityContextFamily(activity: Activity): string | undefined {
+  for (const tag of activity.tags ?? []) {
+    const m = /^context:(.+)$/.exec(tag);
+    if (m && m[1]) return m[1];
+  }
+  return undefined;
+}
+
 /** Find the graphs backing this tutor, from its declared refs. */
 export function graphsForDefinition(def: TutorDefinition): SkillGraph[] {
   const refs = new Set(def.skillGraphRefs);
@@ -138,7 +233,7 @@ export function graphsForDefinition(def: TutorDefinition): SkillGraph[] {
 }
 
 /** Direct prerequisites of a skill across the tutor's graphs. */
-function directPrerequisites(skillId: string, graphs: readonly SkillGraph[]): string[] {
+export function directPrerequisites(skillId: string, graphs: readonly SkillGraph[]): string[] {
   for (const graph of graphs) {
     const skill = graph.skills.find((s) => s.id === skillId);
     if (skill) return [...skill.prerequisites];
@@ -146,45 +241,144 @@ function directPrerequisites(skillId: string, graphs: readonly SkillGraph[]): st
   return [];
 }
 
-/** Representation choice per phase from the pedagogy ladder + state. */
-function representationFor(
-  phase: TutorPlanPhase,
-  ladder: readonly TutorRepresentationKind[],
-  level: TutorFunctioningLevel,
-): TutorRepresentationKind {
-  const first = ladder[0] ?? "pictorial";
-  const mid = ladder[Math.min(1, ladder.length - 1)] ?? first;
-  const last = ladder[ladder.length - 1] ?? mid;
-  // Below-STANDARD levels stay on earlier, more accessible rungs longer.
-  const accessible = level === "STANDARD" || level === "SUPPORTED";
-  switch (phase) {
-    case "prerequisite_check":
-    case "concept":
-    case "context":
-      return first;
-    case "worked_example":
-    case "guided_practice":
-      return accessible ? mid : first;
-    // Mastery requires success under MULTIPLE representations, so the
-    // independent-channel phases deliberately span two rungs: independent
-    // practice at the bridge rung, application/transfer at the target
-    // rung (one rung earlier for high-support levels).
-    case "independent_practice":
-      return accessible ? mid : first;
-    case "application":
-    case "transfer":
-      return accessible ? last : mid;
-    case "reflection":
-    case "retrieval":
-      return mid;
+/** Plan phase → the content-pack phases that may honestly back it. */
+const PHASE_CONTENT: Readonly<Record<TutorPlanPhase, readonly NonNullable<Activity["phase"]>[]>> = {
+  prerequisite_check: ["formative_check", "independent_practice", "guided_practice"],
+  concept: ["instruction", "reteach"],
+  context: ["instruction"],
+  worked_example: ["guided_practice", "reteach"],
+  guided_practice: ["guided_practice", "reteach"],
+  independent_practice: ["independent_practice", "formative_check"],
+  application: ["summative"],
+  transfer: ["transfer"],
+  reflection: ["summative", "independent_practice", "guided_practice", "instruction", "transfer"],
+  retrieval: ["formative_check", "independent_practice", "summative"],
+};
+
+/**
+ * PF03: semantic validation of a plan against the content it cites and
+ * the skill graph — not just "the ids and phase names exist". Every
+ * activity must exist, teach the segment's skill, belong to a content
+ * phase that can back the segment phase, and accept every response method
+ * the segment offers; probes/bridges must sit on a real prerequisite.
+ */
+export function validatePlanAgainstContent(
+  plan: TutorLearningPlanV2,
+  contentPack: ContentPack,
+  graphs: readonly SkillGraph[],
+): Array<{ code: string; detail: string; path?: string }> {
+  const issues: Array<{ code: string; detail: string; path?: string }> = [];
+  const byId = new Map(contentPack.activities.map((a) => [a.id, a]));
+  const level = plan.functioningLevel as TutorFunctioningLevel;
+  const objective = new Set(plan.objective.skillIds);
+  const prerequisitesOfObjective = new Set(
+    plan.objective.skillIds.flatMap((id) => directPrerequisites(id, graphs)),
+  );
+  for (const segment of plan.segments) {
+    const at = `segments.${segment.segmentId}`;
+    for (const ref of segment.activityRefs) {
+      const activity = byId.get(ref);
+      if (!activity) {
+        issues.push({ code: "activity_not_in_pack", detail: `"${ref}" is not in ${contentPack.id}@${contentPack.version}`, path: at });
+        continue;
+      }
+      if (activity.skillId !== segment.skillId) {
+        issues.push({
+          code: "activity_skill_mismatch",
+          detail: `"${ref}" teaches "${activity.skillId}", segment "${segment.segmentId}" claims "${segment.skillId}"`,
+          path: at,
+        });
+      }
+      const allowed = PHASE_CONTENT[segment.phase];
+      if (!activity.phase || !(allowed.includes(activity.phase) || (segment.phase === "reflection" && activity.freeForm === true))) {
+        issues.push({
+          code: "activity_phase_mismatch",
+          detail: `"${ref}" (${activity.phase ?? "no phase"}) cannot back a ${segment.phase} segment`,
+          path: at,
+        });
+      }
+      const accepted = activityResponseMethods(activity, level);
+      if (accepted !== null) {
+        const unusable = segment.responseMethodOptions.filter((m) => !accepted.includes(m));
+        if (unusable.length > 0) {
+          issues.push({
+            code: "response_method_incompatible",
+            detail: `segment "${segment.segmentId}" offers ${unusable.join(", ")} but "${ref}" accepts ${accepted.join(", ")}`,
+            path: at,
+          });
+        }
+      }
+    }
+    if (plan.learnerAccess) {
+      const outside = segment.responseMethodOptions.filter((m) => !plan.learnerAccess!.responseMethods.includes(m));
+      if (outside.length > 0) {
+        issues.push({
+          code: "response_method_not_usable",
+          detail: `segment "${segment.segmentId}" offers ${outside.join(", ")}, which the learner cannot use`,
+          path: at,
+        });
+      }
+    }
+    if (
+      (segment.objectiveRole === "prerequisite_bridge" || segment.objectiveRole === "prerequisite_probe") &&
+      !objective.has(segment.skillId) &&
+      !prerequisitesOfObjective.has(segment.skillId)
+    ) {
+      issues.push({
+        code: "bridge_not_a_prerequisite",
+        detail: `"${segment.skillId}" is not a graph prerequisite of the objective`,
+        path: at,
+      });
+    }
   }
+  return issues;
 }
 
 /* ------------------------------ planner ------------------------------- */
 
+/** The content-pack activities one objective skill needs for a full loop. */
+interface SkillContent {
+  instruction: Activity[];
+  guided: Activity[];
+  independent: Activity[];
+  transfer: Activity[];
+  summative: Activity[];
+  formative: Activity[];
+  reflection: Activity[];
+}
+
+function skillContent(usable: readonly Activity[], skillId: string): SkillContent {
+  const of = (phase: Activity["phase"]) => usable.filter((a) => a.skillId === skillId && a.phase === phase);
+  const summative = of("summative");
+  return {
+    instruction: of("instruction"),
+    guided: of("guided_practice"),
+    independent: of("independent_practice"),
+    transfer: of("transfer"),
+    summative,
+    formative: of("formative_check"),
+    reflection: [
+      ...usable.filter((a) => a.skillId === skillId && a.freeForm === true),
+      ...summative,
+    ],
+  };
+}
+
+/** Which required content is missing for a skill (empty = complete loop). */
+function missingFor(content: SkillContent): string[] {
+  const missing: string[] = [];
+  if (content.instruction.length === 0) missing.push("instruction");
+  if (content.guided.length === 0) missing.push("guided_practice");
+  if (content.independent.length === 0) missing.push("independent_practice");
+  if (content.transfer.length === 0) missing.push("transfer");
+  if (content.reflection.length === 0) missing.push("reflection (free-form or summative)");
+  return missing;
+}
+
 /**
  * Compose a `TutorLearningPlanV2`. Throws `PlannerError` when the band is
- * not honestly plannable or the content pack cannot close the loop.
+ * not honestly plannable or the content pack cannot close the loop FOR THE
+ * OBJECTIVE — an activity teaching another skill never fills a phase.
  */
 export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   const now = (input.now ?? (() => new Date()))();
@@ -208,131 +402,189 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     );
   }
 
-  // ── Usable activities (this functioning level only) ────────────────────
-  const usable = contentPack.activities.filter((a) => servesLevel(a, level));
-  const byPhase = (phase: Activity["phase"]): Activity[] =>
-    usable.filter((a) => a.phase === phase);
-  const instruction = byPhase("instruction");
-  const guided = byPhase("guided_practice");
-  const independent = byPhase("independent_practice");
-  const formative = byPhase("formative_check");
-  const transfer = byPhase("transfer");
-  const summative = byPhase("summative");
-  if (
-    instruction.length === 0 ||
-    guided.length === 0 ||
-    independent.length === 0 ||
-    transfer.length === 0 ||
-    summative.length === 0
-  ) {
-    throw new PlannerError(
-      "no_usable_content",
-      `content pack "${contentPack.id}" cannot close the loop at level ${level} (needs instruction/guided/independent/transfer/summative activities serving that level)`,
-    );
-  }
+  // ── Usable activities: this level AND a response the learner can make ──
+  const learnerMethods = adaptiveState.responseMethods as readonly TutorResponseMethod[];
+  const usable = contentPack.activities.filter(
+    (a) => servesLevel(a, level) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
+  );
 
-  // ── Objective ──────────────────────────────────────────────────────────
+  // ── Objective (PF03: content is selected FOR it, never by phase alone) ─
   const graphs = graphsForDefinition(def);
   const mastery = adaptiveState.skillMastery;
-  const objectiveSkillIds =
+  const requested =
     input.objectiveSkillIds && input.objectiveSkillIds.length > 0
-      ? [...input.objectiveSkillIds]
-      : (() => {
-          // The least-mastered skill that instruction actually teaches;
-          // pack order breaks ties so plans are deterministic.
-          const taught = [...new Set(instruction.map((a) => a.skillId))];
-          taught.sort((a, b) => (mastery[a] ?? 0) - (mastery[b] ?? 0));
-          return [taught[0] ?? instruction[0]!.skillId];
-        })();
+      ? [...new Set(input.objectiveSkillIds)].slice(0, 4)
+      : null;
+  let objectiveSkillIds: string[];
+  if (requested) {
+    const gaps = requested
+      .map((skillId) => ({ skillId, missing: missingFor(skillContent(usable, skillId)) }))
+      .filter((g) => g.missing.length > 0);
+    if (gaps.length > 0) {
+      throw new PlannerError(
+        "no_usable_content",
+        `content pack "${contentPack.id}@${contentPack.version}" cannot teach the requested objective at level ${level} for this learner's response methods: ` +
+          gaps.map((g) => `${g.skillId} lacks ${g.missing.join(", ")}`).join("; "),
+        gaps.map((g) => ({
+          code: "objective_content_gap",
+          detail: `${g.skillId}: missing ${g.missing.join(", ")}`,
+          path: `objective.skillIds.${g.skillId}`,
+        })),
+      );
+    }
+    objectiveSkillIds = requested;
+  } else {
+    // The least-mastered skill the pack can teach through the WHOLE loop;
+    // pack order breaks ties so plans are deterministic.
+    const order = new Map<string, number>();
+    usable.forEach((a, i) => { if (!order.has(a.skillId)) order.set(a.skillId, i); });
+    const complete = [...order.keys()].filter((id) => missingFor(skillContent(usable, id)).length === 0);
+    if (complete.length === 0) {
+      throw new PlannerError(
+        "no_usable_content",
+        `content pack "${contentPack.id}@${contentPack.version}" has no skill with a complete instruction → guided → independent → transfer → reflection loop at level ${level} for this learner's response methods`,
+        [{ code: "objective_content_gap", detail: `no complete single-skill loop in ${contentPack.id}`, path: "contentPack" }],
+      );
+    }
+    complete.sort((a, b) => (mastery[a] ?? 0) - (mastery[b] ?? 0) || order.get(a)! - order.get(b)!);
+    objectiveSkillIds = [complete[0]!];
+  }
   const primarySkillId = objectiveSkillIds[0]!;
   const objectiveSkill = graphs
     .flatMap((g) => g.skills)
     .find((s) => s.id === primarySkillId);
 
   // ── Segments ───────────────────────────────────────────────────────────
-  const learnerMethods = adaptiveState.responseMethods as readonly TutorResponseMethod[];
-  const ladder = pedagogyPack.representationLadder.map((r) => r.kind);
+  const exposed = new Set(input.priorExposedActivityIds ?? []);
   let seq = 0;
   const makeSegment = (
     phase: TutorPlanPhase,
     activities: Activity[],
+    role: NonNullable<TutorPlanSegment["objectiveRole"]>,
     overrides: Partial<TutorPlanSegment> = {},
   ): TutorPlanSegment => {
     seq += 1;
     const lead = activities[0]!;
+    // Every activity in a segment teaches the segment's skill and accepts
+    // every method the segment offers: an item that shares no usable method
+    // with the ones already grouped is left out, never unioned in.
+    const sameSkill: Activity[] = [];
+    let methods: TutorResponseMethod[] = [...learnerMethods];
+    for (const a of activities) {
+      if (a.skillId !== lead.skillId) continue;
+      const narrowed = methods.filter((m) => compatibleResponseMethods(a, level, learnerMethods).includes(m));
+      if (narrowed.length === 0) continue;
+      methods = narrowed;
+      sameSkill.push(a);
+    }
+    const family = activityContextFamily(lead);
     return {
       segmentId: `seg-${seq}-${phase}`,
       phase,
       stage: TUTOR_PLAN_PHASE_STAGE[phase],
       skillId: lead.skillId,
-      representation: representationFor(phase, ladder, level),
-      activityRefs: activities.map((a) => a.id),
-      responseMethodOptions: segmentResponseMethods(lead, level, learnerMethods),
+      representation: activityRepresentation(lead),
+      representationSource: "activity_metadata",
+      activityRefs: sameSkill.map((a) => a.id),
+      responseMethodOptions: methods,
       supports: variantSupports(lead, level),
       evidenceChannel:
-        phase === "independent_practice" || phase === "application" || phase === "transfer"
+        role === "target" &&
+        (phase === "independent_practice" || phase === "application" || phase === "transfer")
           ? "independent"
           : "supported",
+      objectiveRole: role,
+      ...(family ? { contextFamily: family } : {}),
       ...overrides,
     };
   };
 
-  // Prerequisite probes prefer activities on actual prerequisite skills.
+  // Ready: probe a real graph prerequisite when the pack carries a check
+  // for it; otherwise an assessable item on the objective skill itself.
   const prerequisiteIds = directPrerequisites(primarySkillId, graphs);
-  const probeActivities =
-    formative.filter((a) => prerequisiteIds.includes(a.skillId)).slice(0, 2)
-      .concat(formative.filter((a) => !prerequisiteIds.includes(a.skillId)))
-      .slice(0, 2);
-  const prereqSegment = makeSegment(
-    "prerequisite_check",
-    probeActivities.length > 0 ? probeActivities : [formative[0] ?? instruction[0]!],
+  const primaryContent = skillContent(usable, primarySkillId);
+  const prereqChecks = usable.filter(
+    (a) => a.phase === "formative_check" && prerequisiteIds.includes(a.skillId),
   );
+  const probeLead =
+    prereqChecks[0] ??
+    primaryContent.formative[0] ??
+    primaryContent.independent.find((a) => a.difficulty === "intro") ??
+    primaryContent.guided[0]!;
+  const probeGroup = usable
+    .filter((a) => a.skillId === probeLead.skillId && a.phase === probeLead.phase)
+    .slice(0, 2);
+  const prereqSegment = makeSegment("prerequisite_check", probeGroup.length > 0 ? probeGroup : [probeLead], "prerequisite_probe");
 
-  const conceptSegment = makeSegment("concept", [instruction[0]!]);
-  const contextLead =
-    instruction.find((a, i) => i > 0 && (a.type === "narration" || a.type === "video")) ??
-    instruction[Math.min(1, instruction.length - 1)]!;
-  const contextSegment = makeSegment("context", [contextLead]);
+  const segments: TutorPlanSegment[] = [prereqSegment];
+  const guidedSegmentBySkill = new Map<string, TutorPlanSegment>();
+  const conceptSegmentBySkill = new Map<string, TutorPlanSegment>();
+  const contextSegments: TutorPlanSegment[] = [];
+  const workedSegments: TutorPlanSegment[] = [];
+  const taughtFamilies = new Set<string>();
 
-  const workedLead = guided.find((a) => a.difficulty === "intro") ?? guided[0]!;
-  const workedSegment = makeSegment("worked_example", [workedLead]);
-  const guidedRest = guided.filter((a) => a.id !== workedLead.id);
-  const guidedSegment = makeSegment(
-    "guided_practice",
-    guidedRest.length > 0 ? guidedRest.slice(0, 2) : [guided[0]!],
-    { masterySignal: { criterion: "answers correctly as support fades", threshold: 0.6 } },
-  );
-  const independentSegment = makeSegment("independent_practice", independent.slice(0, 2), {
-    masterySignal: { criterion: "solves without scaffold or hint", threshold: 0.8 },
-  });
-  const applicationSegment = makeSegment("application", [summative[0]!], {
-    masterySignal: { criterion: "applies the skill inside the taught context", threshold: 0.8 },
-  });
-
-  const taughtFamily = pedagogyPack.transferRules.contextFamilies[0] ?? "taught context";
-  const novelFamily =
-    pedagogyPack.transferRules.contextFamilies.find((f) => f !== taughtFamily) ??
-    "a materially new context";
-  const transferSegment = makeSegment("transfer", transfer.slice(0, 2), {
-    novelContextDescriptor: `${novelFamily} — ${transfer[0]!.title}`,
-    masterySignal: { criterion: "chooses a working strategy in a new context", threshold: 0.8 },
-  });
-
-  const reflectionLead =
-    usable.find((a) => a.freeForm === true) ?? summative[summative.length - 1]!;
-  const reflectionSegment = makeSegment("reflection", [reflectionLead]);
-
-  const segments = [
-    prereqSegment,
-    conceptSegment,
-    contextSegment,
-    workedSegment,
-    guidedSegment,
-    independentSegment,
-    applicationSegment,
-    transferSegment,
-    reflectionSegment,
-  ];
+  for (const skillId of objectiveSkillIds) {
+    const c = skillContent(usable, skillId);
+    const concept = makeSegment("concept", [c.instruction[0]!], "target");
+    conceptSegmentBySkill.set(skillId, concept);
+    const contextLead =
+      c.instruction.find((a, i) => i > 0 && (a.type === "narration" || a.type === "video")) ??
+      c.instruction[Math.min(1, c.instruction.length - 1)]!;
+    const context = makeSegment("context", [contextLead], "target");
+    contextSegments.push(context);
+    const workedLead = c.guided.find((a) => a.difficulty === "intro") ?? c.guided[0]!;
+    const worked = makeSegment("worked_example", [workedLead], "target");
+    workedSegments.push(worked);
+    const guidedRest = c.guided.filter((a) => a.id !== workedLead.id);
+    const guided = makeSegment(
+      "guided_practice",
+      guidedRest.length > 0 ? guidedRest.slice(0, 2) : [c.guided[0]!],
+      "target",
+      { masterySignal: { criterion: "answers correctly as support fades", threshold: 0.6 } },
+    );
+    guidedSegmentBySkill.set(skillId, guided);
+    const independent = makeSegment("independent_practice", c.independent.slice(0, 2), "target", {
+      masterySignal: { criterion: "solves without scaffold or hint", threshold: 0.8 },
+    });
+    for (const a of [...c.instruction, ...c.guided, ...c.independent]) {
+      const f = activityContextFamily(a);
+      if (f) taughtFamilies.add(f);
+    }
+    const group = [concept, context, worked, guided, independent];
+    if (c.summative.length > 0) {
+      group.push(
+        makeSegment("application", [c.summative[0]!], "target", {
+          masterySignal: { criterion: "applies the skill inside the taught context", threshold: 0.8 },
+        }),
+      );
+      const f = activityContextFamily(c.summative[0]!);
+      if (f) taughtFamilies.add(f);
+    }
+    // Transfer: unexposed items first; a reviewed context family that was
+    // not taught is described as such, otherwise the descriptor is honest
+    // that novelty is unverified until outcome-time exposure checks.
+    const transferItems = [
+      ...c.transfer.filter((a) => !exposed.has(a.id)),
+      ...c.transfer.filter((a) => exposed.has(a.id)),
+    ].slice(0, 2);
+    const transferFamily = activityContextFamily(transferItems[0]!);
+    const novelFamily =
+      transferFamily && !taughtFamilies.has(transferFamily) ? transferFamily : undefined;
+    group.push(
+      makeSegment("transfer", transferItems, "target", {
+        novelContextDescriptor: novelFamily
+          ? `${novelFamily} — ${transferItems[0]!.title}`
+          : `unverified context — ${transferItems[0]!.title}`,
+        masterySignal: { criterion: "chooses a working strategy in a new context", threshold: 0.8 },
+      }),
+    );
+    const reflectionLead =
+      c.reflection.find((a) => a.freeForm === true) ?? c.reflection[c.reflection.length - 1]!;
+    group.push(makeSegment("reflection", [reflectionLead], "target"));
+    segments.push(...group);
+  }
+  const primaryGuided = guidedSegmentBySkill.get(primarySkillId)!;
+  const primaryConcept = conceptSegmentBySkill.get(primarySkillId)!;
 
   // ── Prerequisite probes / misconception hypotheses ─────────────────────
   const prerequisiteProbes: TutorPrerequisiteProbe[] = prerequisiteIds
@@ -340,17 +592,15 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     .map((skillId, i) => ({
       probeId: `probe-${i + 1}`,
       skillId,
-      activityRef: formative.find((a) => a.skillId === skillId)?.id,
-      onGapSegmentId: conceptSegment.segmentId,
+      activityRef: usable.find((a) => a.skillId === skillId && a.phase === "formative_check")?.id,
+      onGapSegmentId: primaryConcept.segmentId,
     }));
 
   const recentIds = new Set(adaptiveState.recentMisconceptions.map((m) => m.misconceptionId));
   const misconceptionHypotheses: TutorMisconceptionHypothesis[] = pedagogyPack.misconceptionTaxonomy
     .filter((entry) =>
-      entry.skillAreas.some((prefix) =>
-        objectiveSkillIds.some((id) => id.startsWith(prefix)) ||
-        segments.some((s) => s.skillId.startsWith(prefix)),
-      ) || recentIds.has(entry.id),
+      entry.skillAreas.some((prefix) => objectiveSkillIds.some((id) => id.startsWith(prefix))) ||
+      recentIds.has(entry.id),
     )
     .map((entry) => ({
       misconceptionId: entry.id,
@@ -360,7 +610,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
         : (mastery[primarySkillId] ?? 0) < 0.5
           ? ("medium" as const)
           : ("low" as const),
-      checkSegmentId: guidedSegment.segmentId,
+      checkSegmentId: primaryGuided.segmentId,
     }))
     .sort((a, b) => {
       const rank = { high: 0, medium: 1, low: 2 } as const;
@@ -387,30 +637,36 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
       "processingPattern.extraThinkingTimeMs",
     );
   }
-  if (level === "SUPPORTED") {
+  const accessCodes = new Set((adaptiveState.accessProfile?.accommodations ?? []).map((a) => a.code));
+  if (accessCodes.has("extended_time") && !adaptiveState.processingPattern?.extraThinkingTimeMs) {
+    addAdaptation("extra_processing_time", "Extra time is always on for you.", "accessProfile.accommodations");
+  }
+  if (level === "SUPPORTED" || accessCodes.has("chunked_instructions")) {
     addAdaptation(
       "chunked_instructions",
       "One step at a time keeps every step clear.",
-      "functioningLevel",
+      level === "SUPPORTED" ? "functioningLevel" : "accessProfile.accommodations",
     );
+  }
+  if (level === "SUPPORTED") {
     addAdaptation(
       "worked_example_first",
       "Seeing one worked through first makes the next one yours.",
       "functioningLevel",
-      [workedSegment.segmentId],
+      workedSegments.map((s) => s.segmentId),
     );
   }
-  if (level === "LOW_VERBAL") {
+  if (level === "LOW_VERBAL" || accessCodes.has("reduced_choices")) {
     addAdaptation(
       "reduced_choices",
       "Fewer choices keep the focus on the idea.",
-      "functioningLevel",
+      level === "LOW_VERBAL" ? "functioningLevel" : "accessProfile.accommodations",
     );
   }
-  if (level === "NON_VERBAL" || level === "PRE_SYMBOLIC") {
+  if (!learnerMethods.includes("verbal")) {
     addAdaptation(
       "response_method_alternative",
-      "You can answer by touching, moving, or choosing — talking is never required.",
+      "You can answer in the ways that work for you — talking is never required.",
       "responseMethods",
     );
   }
@@ -421,13 +677,29 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
       "sensoryNeeds",
     );
   }
+  // PF03: an interest example is promised ONLY when reviewed content in the
+  // context segment is actually tagged for that interest — a label never
+  // stands in for changed content.
   const interest = adaptiveState.interests[0];
-  if (interest) {
+  const interestKey = interest ? interest.label.trim().toLowerCase() : "";
+  const byId = new Map(contentPack.activities.map((a) => [a.id, a]));
+  const interestSegments = interest
+    ? contextSegments.filter((seg) =>
+        seg.activityRefs.some((ref) =>
+          (byId.get(ref)?.tags ?? []).some((t) => {
+            const tag = t.toLowerCase();
+            return tag === `interest:${interestKey}` || tag === interestKey;
+          }),
+        ),
+      )
+    : [];
+  const interestApplied = interest !== undefined && interestSegments.length > 0;
+  if (interestApplied) {
     addAdaptation(
       "interest_context",
-      `Today's examples are about ${interest.label} because you said you like it.`,
+      `Today's examples are about ${interest!.label} because you said you like it.`,
       "interests",
-      [contextSegment.segmentId],
+      interestSegments.map((s) => s.segmentId),
     );
   }
   if (
@@ -443,6 +715,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   }
 
   // ── Assemble + validate ────────────────────────────────────────────────
+  const ladder = pedagogyPack.representationLadder.map((r) => r.kind);
   const bandRegister = pedagogyPack.gradeBandLadder[band as never];
   const plan: TutorLearningPlanV2 = {
     planId: newId(),
@@ -479,13 +752,14 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
       pedagogyPackVersion: pedagogyPack.packVersion,
       plannerVersion: PLANNER_VERSION,
       adaptiveStateDigest: adaptiveStateDigest(adaptiveState),
+      adaptiveStateDigestScheme: ADAPTIVE_STATE_DIGEST_SCHEME,
       tutorProfileVersion: input.tutorProfileVersion,
     },
     prerequisiteProbes,
     misconceptionHypotheses,
     representationLadder: ladder,
-    contextAnchor: interest
-      ? { label: interest.label, interestProvenance: interest.provenance }
+    contextAnchor: interestApplied
+      ? { label: interest!.label, interestProvenance: interest!.provenance }
       : { label: contentPack.title },
     segments,
     plannedAdaptations: adaptations,
@@ -515,18 +789,31 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
       learnerNote: "We'll keep going with today's planned activities.",
     },
     whyThis: {
-      learnerExplanation: interest
-        ? `Today's ${bandRegister ? "work" : "lesson"} uses ${interest.label} examples because you said you like it, and we practice step by step until you can do it on your own.`
+      learnerExplanation: interestApplied
+        ? `Today's ${bandRegister ? "work" : "lesson"} uses ${interest!.label} examples because you said you like it, and we practice step by step until you can do it on your own.`
         : "We start from what you already know, practice together, then you show it on your own in a brand-new situation.",
       adultExplanation:
         `Plan grounded in ${graphs.map((g) => g.id).join(", ") || "the tutor's skill graphs"}; ` +
+        `objective ${objectiveSkillIds.join(", ")}; ` +
         `content pack ${contentPack.id}@${contentPack.version}; pedagogy pack ${pedagogyPack.packVersion}; ` +
-        `adaptations: ${adaptations.map((a) => a.kind).join(", ") || "none"}.`,
+        `response methods ${learnerMethods.join(", ")} (${adaptiveState.accessProfile?.responseMethodsSource ?? "level_default"}); ` +
+        `adaptations: ${adaptations.map((a) => a.kind).join(", ") || "none"}` +
+        (interest && !interestApplied ? "; no reviewed interest-tagged content, so no interest example is claimed" : "") +
+        ".",
+    },
+    learnerAccess: {
+      responseMethods: [...learnerMethods],
+      requiredAccommodations: (adaptiveState.accessProfile?.accommodations ?? [])
+        .filter((a) => a.required)
+        .map((a) => a.code),
     },
     createdAt: now.toISOString(),
   };
 
-  const issues = validateTutorLearningPlanV2(plan);
+  const issues = [
+    ...validateTutorLearningPlanV2(plan),
+    ...validatePlanAgainstContent(plan, contentPack, graphs),
+  ];
   if (issues.length > 0) {
     throw new PlannerError(
       "plan_invalid",

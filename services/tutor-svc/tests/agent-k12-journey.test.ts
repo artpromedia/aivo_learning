@@ -92,6 +92,11 @@ function journeyPack(tutorKey: string, band: GradeBand): ContentPack {
     difficulty,
     phase,
     adaptations: LEVELS,
+    // Reviewed metadata the planner/outcome updater read (PF03/PF05).
+    tags: [
+      `representation:${id === "solo-2" || id === "apply" ? "abstract" : "pictorial"}`,
+      `context:${phase === "transfer" ? "novel-family" : "taught-family"}`,
+    ],
   });
   return {
     id: `journey-${tutorKey}-${band}`,
@@ -223,19 +228,35 @@ for (const tutorKey of TUTOR_KEYS) {
       assert.deepEqual(validateTutorLearningPlanV2(revised), []);
 
       // Post-remediation: independent, application and novel-transfer
-      // evidence land in the independent channel and satisfy mastery.
+      // evidence land in the independent channel, bound to the activity the
+      // route verified (PF04) — the shape resolveReceiptObservation returns.
       const at = "2026-09-01T12:40:00Z";
       const seg = (phase: string) => revised.segments.find((s) => s.phase === phase)!;
-      const scored = { origin: "deterministic_scorer" as const };
+      const scored = (phase: string, receiptId: string, i = 0) => ({
+        segmentId: seg(phase).segmentId,
+        origin: "deterministic_scorer" as const,
+        receiptId,
+        linkage: {
+          linkStatus: "verified" as const,
+          unverifiedReasons: [],
+          activityRef: seg(phase).activityRefs[i]!,
+          contentPackRef: { packId: pack.id, version: pack.version },
+          supportRecord: "server_recorded" as const,
+          answerExposed: false,
+          receiptKey: `surface_submit:${receiptId}`,
+        },
+      });
       const record = composeOutcomeRecord({
         plan: revised,
         sessionId: SESSION,
+        contentPack: pack,
         observations: [
-          { segmentId: seg("guided_practice").segmentId, ...scored, receiptId: "rg", isCorrect: true, hintsUsed: 1, observationDigest: "g", observedAt: at },
-          { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "ri1", isCorrect: true, observationDigest: "i1", observedAt: at },
-          { segmentId: seg("independent_practice").segmentId, ...scored, receiptId: "ri2", isCorrect: true, observationDigest: "i2", observedAt: at },
-          { segmentId: seg("application").segmentId, ...scored, receiptId: "ra", isCorrect: true, observationDigest: "a", observedAt: at },
-          { segmentId: seg("transfer").segmentId, ...scored, receiptId: "rt", isCorrect: true, observationDigest: "t", observedAt: at },
+          { ...scored("guided_practice", "rg"), isCorrect: true, hintsUsed: 1, observationDigest: "g", observedAt: at },
+          { ...scored("independent_practice", "ri1", 0), isCorrect: true, observationDigest: "i1", observedAt: at },
+          { ...scored("independent_practice", "ri2", 1), isCorrect: true, observationDigest: "i2", observedAt: at },
+          { ...scored("application", "ra"), isCorrect: true, observationDigest: "a", observedAt: at },
+          { ...scored("transfer", "rt"), isCorrect: true, observationDigest: "t", observedAt: at },
+          { ...scored("reflection", "rr"), isCorrect: true, observationDigest: "r", observedAt: at },
         ],
         misconceptions: [
           {
@@ -251,12 +272,45 @@ for (const tutorKey of TUTOR_KEYS) {
         supportsUsed: ["worked example first"],
         now: NOW,
       });
-      const summary = summarizeMastery(record, revised);
-      assert.equal(summary.transferDemonstrated, true, `${tutorKey}: transfer not counted`);
-      assert.equal(summary.criteriaMet, true, `${tutorKey}: mastery criteria unmet`);
-      // Retention closes the loop: the schedule is anchored with intervals.
+      const atClose = summarizeMastery(record, revised, { now: NOW() });
+      const skill = atClose.skills[0]!;
+      assert.equal(skill.criteria.independentSuccesses.status, "met", `${tutorKey}: independent`);
+      assert.equal(skill.criteria.representations.status, "met", `${tutorKey}: representations`);
+      assert.equal(atClose.transferDemonstrated, true, `${tutorKey}: transfer not counted`);
+      assert.equal(skill.criteria.explanation.status, "met", `${tutorKey}: explanation`);
+      // Session end is NOT mastery: the scheduled review is still pending.
+      assert.equal(skill.criteria.retrieval.status, "pending");
+      assert.equal(skill.criteria.retrieval.reason, "scheduled_review_not_yet_due");
+      assert.equal(atClose.criteriaMet, false, `${tutorKey}: retention cannot be claimed at close`);
+      assert.equal(atClose.progress, "transfer_demonstrated");
+      // Retention closes the loop: the schedule is anchored with intervals,
+      // and only REAL later retrieval evidence completes the criteria.
       assert.ok(record.retentionSchedule.anchoredAt);
       assert.ok(record.retentionSchedule.intervals.length >= 1);
+      const later = {
+        evidenceId: "later-1",
+        skillId: revised.objective.skillIds[0]!,
+        planId: revised.planId,
+        planVersion: revised.planVersion,
+        segmentId: "review-1",
+        phase: "retrieval" as const,
+        evidenceChannel: "independent" as const,
+        representation: "abstract" as const,
+        responseMethod: "selection" as const,
+        result: "demonstrated" as const,
+        signalSources: ["deterministic_scorer", "receipt:later"],
+        observedAt: "2026-09-04T12:00:00Z",
+        linkage: {
+          linkStatus: "verified" as const,
+          unverifiedReasons: [],
+          objectiveRole: "target" as const,
+          supportRecord: "server_recorded" as const,
+          answerExposed: false,
+        },
+      };
+      const afterReview = summarizeMastery(record, revised, { laterEvidence: [later], now: new Date("2026-09-04T13:00:00Z") });
+      assert.equal(afterReview.criteriaMet, true, `${tutorKey}: mastery criteria unmet after real retrieval`);
+      assert.equal(afterReview.progress, "retained");
     });
 
     it("withholds mastery when evidence is supported-only or transfer-free", () => {

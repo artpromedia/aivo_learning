@@ -1,4 +1,5 @@
 import type { HouseholdDiscountTier } from "@/lib/billing/householdEstimator";
+import type { PlanDecisionVM } from "./plan-decision";
 
 /**
  * The ONE public family-pricing view model.
@@ -46,6 +47,13 @@ export interface FamilyPlanVM {
   featured: boolean;
   /** appHostUrl("/signup?plan=<id>") — validated plan ids only. */
   signupHref: string;
+  /**
+   * The SAME decision fields for every plan (UX pack 2026-10-19, M-2): charge
+   * and billing period, how it starts, instruction, subject/tutor reach,
+   * collaboration and material restrictions — derived from PLAN_CATALOG,
+   * with open values as explicit states (unlimited / unknown), never guesses.
+   */
+  decision: PlanDecisionVM;
 }
 
 export interface HouseholdPolicyVM {

@@ -25,6 +25,7 @@
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "../pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -52,7 +53,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/api/lesson-shell", () => api);
 vi.mock("@/lib/lesson/source-label", () => ({ readContentProvenance: () => null }));
 
-import { useLessonSession } from "../useLessonSession";
+import { clientTimingForStep, prepareResolverErrorAction, useLessonSession } from "../useLessonSession";
 
 const lesson: Lesson = NOVA_TEMPLATES[0].lesson;
 const guided = lesson.steps.find((s): s is Step => s.kind === "guided")!;
@@ -261,6 +262,100 @@ describe("useLessonSession — one attempt key per attempt across transport retr
   });
 });
 
+describe("useLessonSession — live support feedback and answer timing", () => {
+  it("does not send a second support request while one is pending", async () => {
+    await mount();
+    let resolveSupport!: (value: unknown) => void;
+    api.sendLessonShellEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSupport = resolve;
+      }),
+    );
+
+    let firstRequest!: Promise<unknown>;
+    await act(async () => {
+      firstRequest = view.stuck();
+      await Promise.resolve();
+    });
+    expect(view.supportPending).toBe("hint");
+
+    let secondResult: unknown;
+    await act(async () => {
+      secondResult = await view.anotherWay();
+    });
+    expect(secondResult).toBeNull();
+    expect(api.sendLessonShellEvent).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSupport(ok({ support: { kind: "hint", text: "Look at the first part." } }));
+      await firstRequest;
+    });
+    expect(view.supportPending).toBeNull();
+    expect(api.sendLessonShellEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports unavailable, failed, and offline support without claiming success", async () => {
+    await mount();
+
+    api.sendLessonShellEvent.mockResolvedValueOnce(ok({ support: null }));
+    await act(async () => {
+      await view.anotherWay();
+    });
+    expect(view.supportNotice).toEqual({ control: "another_way", kind: "none_available" });
+
+    api.sendLessonShellEvent.mockResolvedValueOnce(networkError);
+    await act(async () => {
+      await view.stuck();
+    });
+    expect(view.supportNotice).toEqual({ control: "hint", kind: "failed" });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    api.sendLessonShellEvent.mockResolvedValueOnce(networkError);
+    await act(async () => {
+      await view.anotherWay();
+    });
+    expect(view.supportNotice).toEqual({ control: "another_way", kind: "offline" });
+  });
+
+  it("sends bounded integer clientMs only when the step-start timestamp exists", async () => {
+    expect(clientTimingForStep(null, 10_000)).toEqual({});
+    expect(clientTimingForStep(0, 4_000_000)).toEqual({ clientMs: 3_600_000 });
+    expect(clientTimingForStep(2_000, 1_000)).toEqual({ clientMs: 0 });
+
+    const originalNow = Date.now;
+    try {
+      Date.now = () => 10_000;
+      api.answerLessonShellStep.mockImplementation(serverVerdict("correct"));
+      await mount();
+      Date.now = () => 12_345;
+      await answer({ choiceIndex: 1 });
+      expect(answerCalls()[0]).toMatchObject({ clientMs: 2_345 });
+    } finally {
+      Date.now = originalNow;
+    }
+  });
+});
+
+describe("prepare resolver error actions", () => {
+  it.each([
+    "assignment_not_found",
+    "objective_unconfirmed",
+    "not_in_cohort",
+    "holiday_item_not_found",
+    "holiday_plan_not_active",
+    "content_quarantined",
+  ] as const)("returns back for %s", (code) => {
+    expect(prepareResolverErrorAction(code)).toBe("back");
+  });
+
+  it("returns retry only for lesson generation being unavailable", () => {
+    expect(prepareResolverErrorAction("lesson_generation_unavailable")).toBe("retry");
+    expect(prepareResolverErrorAction("prepare")).toBeNull();
+  });
+});
+
 describe("useLessonSession — the observation cites the server's receipt (C04)", () => {
   it("uses the receipt the answer response carried, with its canonical receiptId", async () => {
     api.answerLessonShellStep.mockImplementation(serverVerdict("correct"));
@@ -398,7 +493,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     expect(answerCalls()[1].clientEventId).toBe(lostKey); // the SAME attempt, not attempt #2
     expect(answerCalls()[1].response).toEqual({ choiceIndex: 1 });
     expect(view.attemptSync?.phase).toBe("committed");
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull(); // spent
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1"))).toBeNull(); // spent
 
     // A later attempt (verdict landed → next step) is a fresh key again.
     api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
@@ -413,7 +508,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     await mount();
     expect(await answer({ choiceIndex: 1 })).toBeNull();
     const lostKey = answerCalls()[0].clientEventId;
-    expect(JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")!)["sess-1"].clientEventId).toBe(lostKey);
+    expect(JSON.parse(window.localStorage.getItem(pendingAttemptStorageKey("l1"))!)["sess-1"].clientEventId).toBe(lostKey);
 
     // D01 fix 6: the restarted instance resends the remembered key itself (queued before the mount).
     api.answerLessonShellStep.mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } } });
@@ -425,7 +520,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey);
     expect(view.attemptSync?.phase).toBe("failed");
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull();
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1"))).toBeNull();
 
     api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
     await answer({ choiceIndex: 0 });

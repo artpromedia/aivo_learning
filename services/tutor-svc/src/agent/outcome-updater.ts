@@ -17,15 +17,21 @@ import { randomUUID } from "node:crypto";
 import {
   validateTutorOutcomeRecordV1,
   transferSatisfiesMastery,
+  type TutorCriterionResult,
   type TutorEvidenceChannel,
+  type TutorEvidenceLinkage,
   type TutorLearningPlanV2,
   type TutorMasteryEvidence,
+  type TutorMasterySummaryV2,
   type TutorMisconceptionEvidence,
   type TutorModalityEffectiveness,
   type TutorOutcomeRecordV1,
   type TutorPlanSegment,
+  type TutorRepresentationKind,
   type TutorTransferEvidence,
 } from "@aivo/aivo-intelligence-contracts";
+import type { Activity, ContentPack } from "@aivo/content-pack";
+import { activityContextFamily, activityRepresentation } from "./planner.js";
 
 /** Where an observation's verdict came from — the honest origin label. */
 export type SegmentObservationOrigin = "deterministic_scorer" | "adult_observation";
@@ -53,6 +59,12 @@ export interface SegmentObservationInput {
   score?: number;
   observationDigest: string;
   observedAt: string;
+  /**
+   * PF04: how the route bound this observation to its origin. Absent =
+   * unverified (adult observations, legacy callers): raw evidence is kept,
+   * no skill-specific criterion counts it.
+   */
+  linkage?: Omit<TutorEvidenceLinkage, "objectiveRole" | "representationSource">;
 }
 
 /** A misconception signal recorded during the session. */
@@ -77,6 +89,16 @@ export interface OutcomeUpdaterInput {
   misconceptions: MisconceptionObservationInput[];
   /** Supports the session actually rendered (adaptation kinds + scaffolds). */
   supportsUsed: string[];
+  /**
+   * PF05: the pinned content pack the plan was composed from. Needed to
+   * read the scored activity's real representation and context family;
+   * without it those facts stay unverified (never assumed).
+   */
+  contentPack?: ContentPack;
+  /** PF05: activity ids the learner saw in EARLIER sessions (exposure history). */
+  priorExposedActivityIds?: readonly string[];
+  /** PF06: `provisional` at session close, `final` at the explicit boundary. */
+  completeness?: "provisional" | "final";
   /** Clock override for tests. */
   now?: () => Date;
   /** Id factory override for tests. */
@@ -104,8 +126,33 @@ export function effectiveChannel(
   observation: SegmentObservationInput,
 ): TutorEvidenceChannel {
   if (segment.evidenceChannel === "supported") return "supported";
+  // A support that exposed the answer makes the item guided practice.
+  if (observation.linkage?.answerExposed === true) return "supported";
   const supportConsumed = (observation.hintsUsed ?? 0) + (observation.scaffoldsUsed ?? 0);
   return supportConsumed > 0 ? "supported" : "independent";
+}
+
+/** PF04/PF05: the linkage recorded on an evidence row. */
+function evidenceLinkage(
+  segment: TutorPlanSegment,
+  observation: SegmentObservationInput,
+  activity: Activity | undefined,
+): TutorEvidenceLinkage {
+  const base = observation.linkage;
+  const reasons = [...(base?.unverifiedReasons ?? [])];
+  if (!base) reasons.push(observation.origin === "adult_observation" ? "adult_observation_unscored" : "no_linkage_recorded");
+  if (!segment.objectiveRole) reasons.push("segment_role_unknown_legacy_plan");
+  return {
+    linkStatus: base?.linkStatus === "verified" && reasons.length === 0 ? "verified" : "unverified",
+    unverifiedReasons: reasons,
+    ...(base?.activityRef ? { activityRef: base.activityRef } : {}),
+    ...(base?.contentPackRef ? { contentPackRef: base.contentPackRef } : {}),
+    ...(segment.objectiveRole ? { objectiveRole: segment.objectiveRole } : {}),
+    representationSource: activity ? "activity_metadata" : (segment.representationSource ?? "phase_ladder"),
+    supportRecord: base?.supportRecord ?? "unrecorded",
+    answerExposed: base?.answerExposed === true,
+    ...(base?.receiptKey ? { receiptKey: base.receiptKey } : {}),
+  };
 }
 
 /**
@@ -120,7 +167,20 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
 
   const masteryEvidence: TutorMasteryEvidence[] = [];
   const transferEvidence: TutorTransferEvidence[] = [];
-  const modalityTally = new Map<string, { helped: number; hindered: number; representation: string; responseMethod: string }>();
+  const modalityTally = new Map<string, { correct: number; total: number; representation: string; responseMethod: string }>();
+  const activitiesById = new Map((input.contentPack?.activities ?? []).map((a) => [a.id, a]));
+  // Context families the objective was TAUGHT in (non-transfer target
+  // segments' reviewed activities) — transfer novelty is measured against them.
+  const taughtFamilies = new Set<string>();
+  for (const segment of plan.segments) {
+    if (segment.phase === "transfer" || segment.objectiveRole === "prerequisite_bridge") continue;
+    for (const ref of segment.activityRefs) {
+      const activity = activitiesById.get(ref);
+      const family = activity ? activityContextFamily(activity) : undefined;
+      if (family) taughtFamilies.add(family);
+    }
+  }
+  const priorExposed = new Set(input.priorExposedActivityIds ?? []);
 
   for (const observation of input.observations) {
     const segment = segmentsById.get(observation.segmentId);
@@ -176,24 +236,45 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
             "adult_observation",
             ...(segment.masterySignal ? [`criterion:${segment.masterySignal.criterion}`] : []),
           ];
+    // PF05: the representation is the SCORED activity's real one when the
+    // pinned pack tells us; otherwise the segment label, marked as such.
+    const activity = observation.linkage?.activityRef
+      ? activitiesById.get(observation.linkage.activityRef)
+      : undefined;
+    const linkage = evidenceLinkage(segment, observation, activity);
+    const representation: TutorRepresentationKind = activity
+      ? activityRepresentation(activity)
+      : segment.representation;
 
     // Transfer evidence carries no signalSources, so it stays
     // receipt-backed by construction: adult observations on a transfer
     // segment are recorded as (supported) mastery evidence instead.
     if (segment.phase === "transfer" && observation.origin === "deterministic_scorer") {
+      const family = activity ? activityContextFamily(activity) : undefined;
+      const novelty = !activity
+        ? { verified: false, basis: "activity_metadata_unavailable" }
+        : !family
+          ? { verified: false, basis: "context_metadata_missing" }
+          : taughtFamilies.has(family)
+            ? { verified: false, basis: "context_family_taught" }
+            : priorExposed.has(activity.id)
+              ? { verified: false, basis: "activity_previously_exposed" }
+              : { verified: true, basis: "context_family_unexposed" };
       transferEvidence.push({
         evidenceId: newId(),
         skillId: segment.skillId,
         planId: plan.planId,
         planVersion: plan.planVersion,
         segmentId: segment.segmentId,
-        sourceContextFamily: plan.transferCriteria.contextFamilies[0] ?? plan.contextAnchor.label,
-        novelContextFamily:
-          segment.novelContextDescriptor ?? "a materially new context",
+        sourceContextFamily:
+          [...taughtFamilies][0] ?? plan.transferCriteria.contextFamilies[0] ?? plan.contextAnchor.label,
+        novelContextFamily: family ?? segment.novelContextDescriptor ?? "a materially new context",
         evidenceChannel: channel,
         result,
         responseMethod,
         observedAt: observation.observedAt,
+        linkage,
+        novelty,
       });
     } else {
       masteryEvidence.push({
@@ -204,24 +285,25 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
         segmentId: segment.segmentId,
         phase: segment.phase,
         evidenceChannel: channel,
-        representation: segment.representation,
+        representation,
         responseMethod,
         result,
         score: observation.score,
         signalSources,
         observedAt: observation.observedAt,
+        linkage,
       });
     }
 
-    const key = `${segment.representation}|${responseMethod}`;
+    const key = `${representation}|${responseMethod}`;
     const tally = modalityTally.get(key) ?? {
-      helped: 0,
-      hindered: 0,
-      representation: segment.representation,
+      correct: 0,
+      total: 0,
+      representation,
       responseMethod,
     };
-    if (observation.isCorrect) tally.helped += 1;
-    else tally.hindered += 1;
+    tally.total += 1;
+    if (observation.isCorrect) tally.correct += 1;
     modalityTally.set(key, tally);
   }
 
@@ -243,12 +325,16 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
     };
   });
 
+  // PF05: modality rows are OBSERVATIONS (different tasks, sparse data) —
+  // never a causal "this helped" claim and never a reason to drop methods.
   const modalityEffectiveness: TutorModalityEffectiveness[] = [...modalityTally.values()].map(
     (t) => ({
       representation: t.representation as TutorModalityEffectiveness["representation"],
       responseMethod: t.responseMethod as TutorModalityEffectiveness["responseMethod"],
-      effect:
-        t.helped > t.hindered ? "helped" : t.hindered > t.helped ? "hindered" : "neutral",
+      effect: "neutral",
+      correct: t.correct,
+      total: t.total,
+      qualifier: t.total < MODALITY_MIN_OBSERVATIONS ? "provisional_sparse" : "observed_confounded",
     }),
   );
 
@@ -263,14 +349,23 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
       requiresHumanApproval: true,
     });
   }
-  const hindering = modalityEffectiveness.filter((m) => m.effect === "hindered");
-  if (hindering.length > 0 && modalityEffectiveness.some((m) => m.effect === "helped")) {
-    adultRecommendations.push({
-      proposalId: newId(),
-      kind: "representation_change",
-      summary: "One way of showing the work clearly helped more than another; the plan will lead with what worked.",
-      requiresHumanApproval: true,
-    });
+  const comparable = modalityEffectiveness.filter((m) => (m.total ?? 0) >= MODALITY_MIN_OBSERVATIONS);
+  if (comparable.length >= 2) {
+    const rate = (m: TutorModalityEffectiveness) => (m.correct ?? 0) / Math.max(1, m.total ?? 0);
+    const sorted = [...comparable].sort((a, b) => rate(b) - rate(a));
+    const hi = sorted[0]!;
+    const lo = sorted[sorted.length - 1]!;
+    if (rate(hi) > rate(lo)) {
+      adultRecommendations.push({
+        proposalId: newId(),
+        kind: "representation_change",
+        summary:
+          `Answers were correct more often with ${hi.representation}/${hi.responseMethod} (${hi.correct}/${hi.total}) ` +
+          `than with ${lo.representation}/${lo.responseMethod} (${lo.correct}/${lo.total}) this session. ` +
+          "These were different tasks, so this is an observation to review, not evidence that one way works better — keep offering every way.",
+        requiresHumanApproval: true,
+      });
+    }
   }
 
   // Retention: anchor the plan's schedule at completion time.
@@ -290,6 +385,7 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
     retentionSchedule: { ...plan.retentionSchedule, anchoredAt: now.toISOString() },
     adultRecommendations,
     computedAt: now.toISOString(),
+    completeness: input.completeness ?? "final",
   };
 
   const issues = validateTutorOutcomeRecordV1(record);
@@ -302,35 +398,207 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
   return record;
 }
 
+/** PF05: below this many observations a modality row is "provisional_sparse". */
+export const MODALITY_MIN_OBSERVATIONS = 3;
+
+export interface SummarizeMasteryOptions {
+  /** Later verified retrieval evidence (e.g. a scheduled review's record). */
+  laterEvidence?: readonly TutorMasteryEvidence[];
+  /** Clock override (when is "now" relative to the review schedule). */
+  now?: Date;
+}
+
+const INDEPENDENT_PHASES = new Set(["independent_practice", "application"]);
+
+function criterion(status: TutorCriterionResult["status"], required: number, observed: number, reason: string): TutorCriterionResult {
+  return { status, required, observed, reason };
+}
+
 /**
- * Mastery summary against the plan's criteria — what the arc PROVED, with
- * transfer counted only per `transferSatisfiesMastery`. This is a report,
- * not a write: the learner model moves through the approved scoring path.
+ * Mastery summary against the plan's criteria — what the arc PROVED, per
+ * objective skill and per criterion. A REPORT, not a write: the learner
+ * model moves only through the approved scoring path.
+ *
+ * PF05: only VERIFIED, target-role evidence about each objective skill
+ * counts; prerequisite/bridge evidence and other skills are listed as
+ * excluded. Independent success requires server-recorded support context
+ * (absence of telemetry is not independence) and no answer exposure;
+ * representations count only from rendered-activity metadata, one per
+ * activity; transfer needs `minTransferItems` distinct novel items;
+ * explanation accepts any scored response method (speech never imposed);
+ * a scheduled review stays `pending` until real retrieval evidence lands.
  */
-export function summarizeMastery(record: TutorOutcomeRecordV1, plan: TutorLearningPlanV2): {
-  independentSuccesses: number;
-  representationsDemonstrated: number;
-  transferDemonstrated: boolean;
-  criteriaMet: boolean;
-} {
-  // Only receipt-backed deterministic verdicts count as independent
-  // demonstrations — adult observations and hypotheses never do (F13).
-  const independentDemonstrated = record.masteryEvidence.filter(
-    (e) =>
-      e.evidenceChannel === "independent" &&
-      e.result === "demonstrated" &&
-      e.signalSources.includes("deterministic_scorer"),
-  );
-  const representations = new Set(independentDemonstrated.map((e) => e.representation));
-  const transferDemonstrated = record.transferEvidence.some(transferSatisfiesMastery);
+export function summarizeMastery(
+  record: TutorOutcomeRecordV1,
+  plan: TutorLearningPlanV2,
+  options: SummarizeMasteryOptions = {},
+): TutorMasterySummaryV2 {
+  const now = options.now ?? new Date();
   const criteria = plan.masteryCriteria;
+  const excluded: TutorMasterySummaryV2["excludedEvidence"] = [];
+  const objective = new Set(plan.objective.skillIds);
+
+  const counts = (e: { linkage?: TutorEvidenceLinkage; skillId: string; evidenceId: string }): boolean => {
+    if (!objective.has(e.skillId)) {
+      excluded.push({ evidenceId: e.evidenceId, reason: "skill_outside_objective" });
+      return false;
+    }
+    if (e.linkage?.objectiveRole === "prerequisite_bridge" || e.linkage?.objectiveRole === "prerequisite_probe") {
+      excluded.push({ evidenceId: e.evidenceId, reason: "prerequisite_evidence_not_target" });
+      return false;
+    }
+    if (e.linkage?.linkStatus !== "verified") {
+      excluded.push({
+        evidenceId: e.evidenceId,
+        reason: `unverified_link:${(e.linkage?.unverifiedReasons ?? ["legacy_record"]).join("+")}`,
+      });
+      return false;
+    }
+    return true;
+  };
+  const mastery = record.masteryEvidence.filter(counts);
+  const transfer = record.transferEvidence.filter(counts);
+  const later = (options.laterEvidence ?? []).filter(counts);
+
+  const anchoredAt = record.retentionSchedule.anchoredAt ? new Date(record.retentionSchedule.anchoredAt) : null;
+  const firstInterval = record.retentionSchedule.intervals[0];
+  const reviewDue =
+    anchoredAt && firstInterval ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 86_400_000) : null;
+
+  const skills: TutorMasterySummaryV2["skills"] = plan.objective.skillIds.map((skillId) => {
+    const own = mastery.filter((e) => e.skillId === skillId);
+    const scored = own.filter((e) => e.signalSources.includes("deterministic_scorer"));
+
+    // Independent successes.
+    const independentPhase = scored.filter((e) => INDEPENDENT_PHASES.has(e.phase) && e.evidenceChannel === "independent");
+    const counted = independentPhase.filter(
+      (e) =>
+        e.result === "demonstrated" &&
+        e.linkage?.supportRecord === "server_recorded" &&
+        e.linkage.answerExposed !== true,
+    );
+    const distinctIndependent = new Set(counted.map((e) => e.linkage?.receiptKey ?? e.evidenceId)).size;
+    const independent =
+      distinctIndependent >= criteria.independentSuccessesRequired
+        ? criterion("met", criteria.independentSuccessesRequired, distinctIndependent, "independent_successes_observed")
+        : independentPhase.some((e) => e.result !== "demonstrated" && e.linkage?.supportRecord === "server_recorded")
+          ? criterion("unmet", criteria.independentSuccessesRequired, distinctIndependent, "independent_attempts_not_yet_successful")
+          : independentPhase.some((e) => e.linkage?.supportRecord !== "server_recorded")
+            ? criterion("unavailable", criteria.independentSuccessesRequired, distinctIndependent, "support_use_unrecorded")
+            : criterion("pending", criteria.independentSuccessesRequired, distinctIndependent, "no_independent_evidence_yet");
+
+    // Representations: one per rendered activity, metadata-sourced only.
+    const byActivity = new Map<string, TutorRepresentationKind>();
+    let unlinkedRepresentation = false;
+    for (const e of counted) {
+      if (e.linkage?.representationSource !== "activity_metadata" || !e.linkage.activityRef) {
+        unlinkedRepresentation = true;
+        continue;
+      }
+      if (!byActivity.has(e.linkage.activityRef)) byActivity.set(e.linkage.activityRef, e.representation);
+    }
+    const distinctRepresentations = new Set(byActivity.values()).size;
+    const representations =
+      distinctRepresentations >= criteria.representationsRequired
+        ? criterion("met", criteria.representationsRequired, distinctRepresentations, "distinct_rendered_representations")
+        : counted.length === 0
+          ? criterion("pending", criteria.representationsRequired, 0, "no_independent_evidence_yet")
+          : unlinkedRepresentation && distinctRepresentations === 0
+            ? criterion("unavailable", criteria.representationsRequired, 0, "representation_not_linked_to_rendered_content")
+            : criterion("unmet", criteria.representationsRequired, distinctRepresentations, "fewer_distinct_rendered_representations");
+
+    // Transfer: distinct novel items, verified novelty only.
+    const ownTransfer = transfer.filter((t) => t.skillId === skillId);
+    const satisfying = ownTransfer.filter(transferSatisfiesMastery);
+    const distinctTransfer = new Set(satisfying.map((t) => t.linkage?.activityRef ?? t.evidenceId)).size;
+    const minTransfer = plan.transferCriteria.minTransferItems;
+    const noveltyUnverified = ownTransfer.find(
+      (t) => t.result === "demonstrated" && t.evidenceChannel === "independent" && t.novelty?.verified !== true,
+    );
+    const transferResult =
+      distinctTransfer >= minTransfer
+        ? criterion("met", minTransfer, distinctTransfer, "novel_transfer_items_observed")
+        : distinctTransfer > 0
+          ? criterion("unmet", minTransfer, distinctTransfer, "fewer_transfer_items_than_configured")
+          : noveltyUnverified
+            ? criterion("unavailable", minTransfer, 0, `novelty_unverified:${noveltyUnverified.novelty?.basis ?? "no_novelty_record"}`)
+            : ownTransfer.length > 0
+              ? criterion("unmet", minTransfer, 0, "transfer_not_demonstrated_independently")
+              : criterion("pending", minTransfer, 0, "no_transfer_evidence_yet");
+
+    // Explanation / reasoning: any SCORED response method counts.
+    const reflection = own.filter((e) => e.phase === "reflection");
+    const explanation = !criteria.explanationRequired
+      ? criterion("not_applicable", 0, 0, "not_required_by_plan")
+      : reflection.some((e) => e.result === "demonstrated" && e.signalSources.includes("deterministic_scorer"))
+        ? criterion("met", 1, 1, "scored_explanation_observed")
+        : reflection.some((e) => e.signalSources.includes("deterministic_scorer"))
+          ? criterion("unmet", 1, 0, "explanation_not_yet_demonstrated")
+          : criterion("pending", 1, 0, "no_scored_explanation_evidence_yet");
+
+    // Delayed retrieval: only real later evidence after the review is due.
+    const retrievalRows = later.filter(
+      (e) =>
+        e.skillId === skillId &&
+        e.phase === "retrieval" &&
+        e.evidenceChannel === "independent" &&
+        (!reviewDue || new Date(e.observedAt) >= reviewDue),
+    );
+    const retrieval = !criteria.retrievalRequired
+      ? criterion("not_applicable", 0, 0, "not_required_by_plan")
+      : retrievalRows.some((e) => e.result === "demonstrated")
+        ? criterion("met", 1, 1, "delayed_retrieval_observed")
+        : retrievalRows.length > 0
+          ? criterion("unmet", 1, 0, "delayed_retrieval_not_yet_successful")
+          : reviewDue && now < reviewDue
+            ? criterion("pending", 1, 0, "scheduled_review_not_yet_due")
+            : criterion("pending", 1, 0, "review_due_not_completed");
+
+    const supportedDemonstrated = own.filter((e) => e.evidenceChannel === "supported" && e.result === "demonstrated").length;
+    return {
+      skillId,
+      criteria: { independentSuccesses: independent, representations, transfer: transferResult, explanation, retrieval },
+      performance: {
+        immediateIndependent: distinctIndependent,
+        supported: supportedDemonstrated,
+        transfer: distinctTransfer,
+        retained: retrieval.status === "met" ? 1 : 0,
+      },
+    };
+  });
+
+  const ok = (c: TutorCriterionResult) => c.status === "met" || c.status === "not_applicable";
+  const allMet = (key: keyof TutorMasterySummaryV2["skills"][number]["criteria"]) =>
+    skills.length > 0 && skills.every((s) => ok(s.criteria[key]));
+  const criteriaMet = skills.length > 0 && skills.every((s) => Object.values(s.criteria).every(ok));
+  const anyEvidence = mastery.length + transfer.length > 0;
+  const progress: TutorMasterySummaryV2["progress"] = !anyEvidence
+    ? "no_evidence"
+    : criteriaMet
+      ? "retained"
+      : allMet("transfer") && allMet("independentSuccesses")
+        ? "transfer_demonstrated"
+        : allMet("independentSuccesses")
+          ? "independent_demonstration"
+          : skills.some((s) => s.performance.supported > 0 || s.performance.immediateIndependent > 0)
+            ? "supported_progress"
+            : "not_yet";
+
   return {
-    independentSuccesses: independentDemonstrated.length,
-    representationsDemonstrated: representations.size,
-    transferDemonstrated,
-    criteriaMet:
-      independentDemonstrated.length >= criteria.independentSuccessesRequired &&
-      representations.size >= criteria.representationsRequired &&
-      transferDemonstrated,
+    summaryVersion: "tutor-mastery-summary/2",
+    criteriaMet,
+    progress,
+    skills,
+    excludedEvidence: excluded,
+    modalityObservations: record.modalityEffectiveness.map((m) => ({
+      representation: m.representation,
+      responseMethod: m.responseMethod,
+      correct: m.correct ?? 0,
+      total: m.total ?? 0,
+      qualifier: m.qualifier ?? "provisional_sparse",
+    })),
+    independentSuccesses: skills.reduce((n, s) => n + s.performance.immediateIndependent, 0),
+    representationsDemonstrated: skills.length > 0 ? Math.min(...skills.map((s) => s.criteria.representations.observed)) : 0,
+    transferDemonstrated: allMet("transfer"),
   };
 }

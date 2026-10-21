@@ -182,3 +182,15 @@ data:
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.
+  # ── Complete Learning Experience E1–E5 (Oct 2026 master prompt) ──────────
+  # Rollout gates, dark by default. Disabling refuses NEW sessions / work /
+  # grants / shares only: existing records stay readable, revocable,
+  # exportable and erasable, and recorded adult-assistance effects keep
+  # applying to lesson evidence. Enable per pilot cohort after the acceptance
+  # matrix (docs/learning-experience/integration-record.md) is green for the
+  # declared scope.
+  AIVO_FEATURE_CO_LEARNING_COACH: "false"
+  AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO: "false"
+  AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
+  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
+  AIVO_FEATURE_LEARNER_VOICE: "false"

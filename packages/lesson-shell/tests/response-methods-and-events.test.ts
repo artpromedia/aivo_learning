@@ -71,7 +71,9 @@ const ADDED_SHELL_EVENT_TYPES = [
 // Runtime-owned events appended after the client-accepted additions — they
 // are written by the answer pipeline (verdict rows), never posted by a
 // client, so they are asserted on the tail, not through the request schema.
-const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded"] as const;
+// adaptive_action_applied: the server-applied adaptive action for a learner
+// signal (Child-Profile Adaptive Teaching pack A06/R4) — runtime-owned.
+const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded", "adaptive_action_applied"] as const;
 
 describe("shell event types (D1 additions)", () => {
   it("keeps every pre-existing event name, in the same order", () => {

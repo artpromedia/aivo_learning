@@ -23,6 +23,7 @@ import {
 } from "@aivo/enterprise-core";
 import {
   users,
+  notificationPushDispatches,
   sessions,
   mfaCodes,
   mfaRecoveryCodes,
@@ -103,6 +104,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
       if (!db) return { counts: {} };
       const uid = req.subjectId;
+      const pushDispatches = await db.delete(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid)).returning({ id: notificationPushDispatches.id });
 
       const [sess, mfa, mfaRec, webauthn, pwHistory, pwReset, adminSess, consent, user] =
         await Promise.all([
@@ -137,6 +139,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          notification_push_dispatches: pushDispatches.length,
           sessions: sess.length,
           mfa_codes: mfa.length,
           mfa_recovery_codes: mfaRec.length,
@@ -153,6 +156,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     async export(req: GovernanceSubjectRequest): Promise<ExportResult> {
       if (!db) return { counts: {}, bundle: {} };
       const uid = req.subjectId;
+      const pushDispatches = await db.select().from(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid));
 
       // PROJECTED, not select-all: the excluded columns never leave the
       // database, so they cannot reach a heap dump or a logged object
@@ -179,12 +183,14 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          notification_push_dispatches: pushDispatches.length,
           users: user.length,
           sessions: sess.length,
           webauthn_credentials: webauthn.length,
           consent_records: consent.length,
         },
         bundle: {
+          notification_push_dispatches: pushDispatches,
           users: user,
           sessions: sess,
           webauthn_credentials: webauthn,
@@ -194,3 +200,4 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     },
   });
 }
+

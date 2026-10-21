@@ -12,9 +12,9 @@
  *     AdminProvenance — internal sub-source keys never render).
  * Chart↔table parity comes free from the chart kit.
  */
-import { getTranslations, getFormatter } from "next-intl/server";
+import { getLocale, getTranslations, getFormatter } from "next-intl/server";
 import Link from "next/link";
-import { isReadable } from "@aivo/admin-contracts";
+import { categoryPresentation, INVALID_SERIES_REASON, isReadable } from "@aivo/admin-contracts";
 import type { PanelView } from "@/lib/admin-dashboard/types";
 import {
   AdminBarsChart,
@@ -28,6 +28,7 @@ import { ft, ftLabel } from "./intl";
 export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   const t = await getTranslations();
   const format = await getFormatter();
+  const locale = await getLocale();
   const title = ft(t, panel.title);
   const unit = ft(t, panel.unit);
   const readable = isReadable(panel.state);
@@ -37,7 +38,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   const staleAt = panel.state === "stale" ? (panel.snapshotAt ?? panel.sourceAsOf) : undefined;
 
   let content;
-  if (!readable) {
+  if (panel.reasonCode === INVALID_SERIES_REASON || !readable) {
     content = (
       <div className="rounded-input border border-dashed border-default bg-surface px-4 py-8 text-center text-sm text-muted">
         {panel.state === "permission_limited"
@@ -47,7 +48,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
             : t("admin.dashboard.panelState.unavailable")}
       </div>
     );
-  } else if (panel.state === "empty" || isPanelDataEmpty(panel)) {
+  } else if (panel.state === "empty" || isPanelDataEmpty(panel, t)) {
     content = (
       <div className="rounded-input border border-dashed border-default bg-surface px-4 py-8 text-center text-sm text-muted">
         {t("admin.dashboard.panelState.empty")}
@@ -65,6 +66,8 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         unit={unit}
         labels={labels}
         series={panel.series.map((s) => ({ label: ft(t, s.label), values: s.values }))}
+        format={panel.format}
+        locale={locale}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
         tableEmptyLabel={t("admin.dashboard.chart.noObservation")}
       />
@@ -77,6 +80,8 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         description={description}
         unit={unit}
         data={panel.data.map((d) => ({ label: ftLabel(t, d.label), value: d.value, tone: d.tone }))}
+        format={panel.format}
+        locale={locale}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
       />
     );
@@ -88,6 +93,8 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         description={description}
         slices={panel.slices.map((s) => ({ label: ftLabel(t, s.label), value: s.value }))}
         centerLabel={ft(t, panel.centerLabel)}
+        format={panel.format}
+        locale={locale}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
         shareLabel={t("admin.dashboard.chart.share")}
       />
@@ -113,7 +120,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
             >
               ⓘ
             </summary>
-            <p className="absolute end-0 top-full z-10 mt-1 w-64 rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
+            <p className="absolute end-0 top-full z-10 mt-1 w-[min(16rem,calc(100vw-2rem))] rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
               {ft(t, panel.methodology)}
             </p>
           </details>
@@ -141,8 +148,15 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   );
 }
 
-function isPanelDataEmpty(panel: PanelView): boolean {
+function isPanelDataEmpty(panel: PanelView, t: Awaited<ReturnType<typeof getTranslations>>): boolean {
   if (panel.kind === "trend") return panel.series.every((s) => s.values.every((v) => v === null));
-  if (panel.kind === "bars") return panel.data.length === 0;
-  return panel.slices.length === 0 || panel.slices.every((s) => s.value === 0);
+  if (panel.kind === "bars") {
+    return panel.data.length === 0 || categoryPresentation(
+      panel.data.map((datum) => ({ label: ftLabel(t, datum.label), value: datum.value })),
+    ) === "empty";
+  }
+  return panel.slices.length === 0 || categoryPresentation(
+    panel.slices.map((slice) => ({ label: ftLabel(t, slice.label), value: slice.value })),
+    { partToWhole: true },
+  ) === "empty";
 }

@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { TUTORS } from "@aivo/brand";
-import { tutorSessions, learners } from "@aivo/db";
+import { tutorSessions, learners, resolveLearnerAccess } from "@aivo/db";
 import { internalServiceHeaders } from "@aivo/security";
 import { createLogger, recordSubjectBrainCall } from "@aivo/observability";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
@@ -863,8 +863,20 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     { schema: sessionBySessionIdCoLearnSchema },
     async (request, reply) => {
       const { sessionId } = request.params as any;
-      const { parentId } = request.body as any;
-      if (!parentId) return reply.code(400).send({ error: "parentId required" });
+      // The joining adult is the VERIFIED caller, never a body field. A body
+      // parentId is accepted only as a legacy echo of the caller's own id.
+      const auth = (request as any).auth as { sub?: string; role?: string; tenantId?: string } | undefined;
+      const bodyParentId = (request.body as any)?.parentId;
+      // 401/403 are sent like loadAuthorizedLearner sends them (the route schema
+      // lists only 200/400/404).
+      const deny = reply as FastifyReply;
+      if (!auth?.sub) return deny.code(401).send({ error: "Unauthorized" });
+      if (auth.role === "LEARNER" || auth.role === "service") {
+        return deny.code(403).send({ error: "Forbidden", code: "adult_token_required" });
+      }
+      if (bodyParentId !== undefined && bodyParentId !== auth.sub) {
+        return deny.code(403).send({ error: "Forbidden", code: "parent_id_mismatch" });
+      }
 
       const [session] = await db
         .select()
@@ -874,11 +886,23 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
 
       const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
       if (!authedLearner) return;
+      const decision = await resolveLearnerAccess(db, {
+        actorId: auth.sub,
+        actorRole: typeof auth.role === "string" ? auth.role.toLowerCase() : undefined,
+        actorTenantId: auth.tenantId,
+        learnerId: session.learnerId,
+      });
+      if (!decision.allow || !decision.relationships.some((r) => r === "guardian" || r === "caregiver")) {
+        return deny.code(403).send({ error: "Forbidden", code: "guardian_or_caregiver_required" });
+      }
+      const parentId = auth.sub;
 
       await db
         .update(tutorSessions)
         .set({
-          sessionType: "co-learning",
+          // An agent lesson keeps its session type: overwriting it breaks the
+          // turn/orchestrator/plan routes that require "agent_lesson".
+          ...(session.sessionType === "agent_lesson" ? {} : { sessionType: "co-learning" }),
           brainContext: {
             ...((session.brainContext as any) || {}),
             coLearning: {
@@ -904,8 +928,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         status: "co-learning_activated",
         sessionId,
         parentId,
+        // Live coaching (adult-only cues, recorded help, debrief) is served by
+        // the canonical co-learning owner bound to the learner's lesson session.
+        canonical: { route: "POST /api/learning/co-learning/sessions", contract: "co-learning/v1" },
         message:
-          "Parent has joined the session. The tutor will now provide real-time parent coaching alongside learner instruction.",
+          "Parent has joined the session. Live coaching cues are available through the co-learning lesson view.",
       };
     },
   );

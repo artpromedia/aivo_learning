@@ -1,0 +1,79 @@
+import * as React from "react";
+import { View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import type { TierTheme } from "@mobile/tierTheme";
+import { useApp } from "@mobile/AppContext";
+import { FocusBlockedCard } from "@mobile/components/FocusSessionChrome";
+import { LearnerHeader } from "@mobile/components/LearnerHeader";
+import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
+import { NavRail, LearnerTabBar } from "@mobile/components/navchrome";
+import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
+
+export function LearnerAppLayout({
+  tablet,
+  showNav,
+  lessonMode,
+  theme,
+  screen,
+  body,
+  contentMaxWidth,
+}: {
+  tablet: boolean;
+  showNav: boolean;
+  lessonMode: boolean;
+  theme: TierTheme;
+  screen: string;
+  body: React.ReactNode;
+  contentMaxWidth: number;
+}) {
+  const screenBody = <ErrorBoundary key={screen} scope={screen}>{body}</ErrorBoundary>;
+  const shellBody = lessonMode ? (
+    <View style={{ flex: 1 }}>
+      {screenBody}
+    </View>
+  ) : (
+    <KeyboardAwareScrollView
+      testID="shell-body-learner"
+      contentContainerStyle={
+        tablet
+          ? { padding: 28, paddingBottom: 48, maxWidth: contentMaxWidth, width: "100%", alignSelf: "center" }
+          : { padding: 18, paddingBottom: showNav ? 120 : 40, width: "100%" }
+      }
+      showsVerticalScrollIndicator={false}
+      bottomOffset={24}
+    >
+      {screenBody}
+    </KeyboardAwareScrollView>
+  );
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: tablet && showNav ? "row" : "column",
+        backgroundColor: theme.bg,
+      }}
+      testID="auth-signed-in-shell"
+    >
+      {tablet && showNav ? <NavRail role="learner" tier={theme} /> : null}
+      <View style={{ flex: 1 }}>
+        <NavGuardDialog />
+        <FocusBlockedCard />
+        <LearnerBackRow tint={theme.text} />
+        {lessonMode ? null : <LearnerHeader tablet={tablet} />}
+        {shellBody}
+        {!tablet && showNav && !lessonMode ? <LearnerTabBar /> : null}
+      </View>
+    </View>
+  );
+}
+
+function LearnerBackRow({ tint }: { tint?: string }) {
+  const { canGoBack } = useApp();
+  if (!canGoBack) return null;
+  return (
+    <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
+      <BackButton tint={tint} />
+    </View>
+  );
+}

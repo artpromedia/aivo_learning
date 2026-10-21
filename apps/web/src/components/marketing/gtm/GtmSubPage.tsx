@@ -97,9 +97,11 @@ async function CtaRow({
           <Cta href={appHostUrl("/signup")} external size={size} surface={surface}>
             {t("startFreeForMyLearner")}
           </Cta>
-          <Cta href="/families/pricing" variant="secondary" size={size} surface={surface}>
-            {t("seeFamilyPricing")}
-          </Cta>
+          {path !== "/families/pricing" ? (
+            <Cta href={dest("/families/pricing")} variant="secondary" size={size} surface={surface}>
+              {t("seeFamilyPricing")}
+            </Cta>
+          ) : null}
         </div>
       );
     case "institution":

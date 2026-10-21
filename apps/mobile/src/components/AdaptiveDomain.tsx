@@ -116,6 +116,12 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
                 <>
                   <TargetTag status={target.targetStatus} />
                   <Text style={s.body}>{target.objectiveText ?? t("target.noValidatedObjective", { grade: target.targetGrade })}</Text>
+                  {!target.creditsTargetGrade ? (
+                    <Text style={s.note}>{t("target.notCreditedYet", { targetGrade: target.targetGrade })}</Text>
+                  ) : null}
+                  {target.boundSkill ? (
+                    <Text style={s.note}>{t("target.currentlyPractising", { skill: target.boundSkill.title })}</Text>
+                  ) : null}
                   {target.targetStatus === "bridge_only" && target.objectiveGradeBand ? (
                     <Text style={s.note}>{t("target.bridgeOnlyNote", { objectiveGrade: target.objectiveGradeBand, grade: target.targetGrade })}</Text>
                   ) : null}

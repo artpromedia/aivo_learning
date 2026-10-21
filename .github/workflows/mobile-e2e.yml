@@ -301,6 +301,7 @@ jobs:
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
             scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
+            scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
             scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
@@ -378,7 +379,17 @@ jobs:
     # lease.exclusive. The wait IS the serialization the lease pool provides;
     # it has to be sized to the peer's legitimate window, and the job timeout
     # has to leave room for the converge's own work after the wait.
-    timeout-minutes: 35
+    # 65 not 35: release verification now ALSO waits out an in-progress
+    # Deploy — Staging rollout (DEPLOY_WAIT_MAX_S=1800, bounded by the script)
+    # instead of failing the run that raced it; the timeout has to cover the
+    # lease wait AND a full deploy wait back-to-back plus the converge itself.
+    timeout-minutes: 65
+    # actions: read so staging-release-verify can ask the Actions API whether
+    # a deploy run's rollout jobs are still in progress; contents: read for
+    # checkout. Nothing else in this job needs a broader scope.
+    permissions:
+      actions: read
+      contents: read
     defaults:
       run:
         working-directory: .
@@ -667,6 +678,10 @@ jobs:
           # not) — the certification manifests embed it as their served-
           # service SHAs (P06); it is never re-fetched later.
           RELEASE_VERIFY_OUT: ${{ runner.temp }}/served-release.json
+          # Lets the script wait out an in-progress Deploy — Staging rollout
+          # (bounded) instead of failing the run that raced it.
+          GITHUB_TOKEN: ${{ github.token }}
+          DEPLOY_WAIT_MAX_S: "1800"
         run: node scripts/e2e/staging-release-verify.mjs
 
       - name: Upload the served-release record (verified service SHAs)

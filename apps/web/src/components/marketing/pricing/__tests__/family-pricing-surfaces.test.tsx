@@ -15,7 +15,7 @@
  *     other than the served ones;
  *   • plan cards: the "what is included" rows carry the VM's subject, minute
  *     and seat figures through ICU (changing the fixture changes the rows),
- *     an unset seat count omits its row, and a degraded VM renders no rows.
+ *     an unset seat count is explicit, and a degraded VM renders no rows.
  */
 import { describe, it, expect, vi } from "vitest";
 import * as React from "react";
@@ -46,6 +46,7 @@ import { FamilyCommercialSummary } from "../FamilyCommercialSummary";
 import { FamilyPricingExperience } from "../FamilyPricingExperience";
 import { FamilyPlanCards } from "../FamilyPlanCards";
 import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
+import { planDecision } from "@/lib/marketing/plan-decision";
 
 /** Recursively resolve async server components so renderToStaticMarkup can print the tree. */
 async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
@@ -79,6 +80,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
 const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];
@@ -240,11 +242,11 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     const out = await html(<FamilyPricingExperience vm={base} retryHref="/families/pricing" />);
     expect(out).toContain("What&#x27;s included");
     const free = rowsOf(out, "free");
-    expect(free).toContain("2 core subjects");
+    expect(free).toContain("3 core subjects");
     expect(free).toContain("60 minutes of instruction a week");
-    expect(free).toContain("One care-team seat each"); // fixture seats 1/1/1 — per role, the parent seat is not counted
+    expect(free).toContain("Primary parent account only — no additional care-team seats");
     const pro = rowsOf(out, "pro");
-    expect(pro).toContain("2 core subjects + 2 more you choose");
+    expect(pro).toContain("3 core subjects + 2 more you choose");
     expect(pro).toContain("Unlimited instruction time");
     expect(pro).toContain("One care-team seat each");
     const premium = rowsOf(out, "premium");
@@ -256,7 +258,8 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
       expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(firstPoint(id)));
       expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(`data-testid="plan-cta-${id}"`));
     }
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(9);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
+    expect((out.match(/<details/g) ?? []).length).toBe(3);
   });
 
   it("figures are bound from the view model, never typed: changing the fixture changes the rows", async () => {
@@ -264,10 +267,18 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
       ...base,
       plans: PLANS.map((p) =>
         p.id === "free"
-          ? { ...p, coreSubjectCount: 3, weeklyMinutes: 45, seats: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 } }
+          ? {
+              ...p,
+              decision: {
+                ...p.decision,
+                subjects: { ...p.decision.subjects, included: 3 },
+                instruction: { kind: "weekly_cap" as const, minutesPerWeek: 45, pooledAcrossSubjects: true },
+                collaboration: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+              },
+            }
           : p.id === "pro"
-            ? { ...p, selectableSubjectLimit: 5 }
-            : { ...p, includedTutorCount: 16 },
+            ? { ...p, decision: { ...p.decision, subjects: { ...p.decision.subjects, chooseUpTo: 5 } } }
+            : { ...p, decision: { ...p.decision, tutors: { ...p.decision.tutors, catalogTotal: 16 } } },
       ),
       facts: { ...base.facts, totalTutors: 16 },
     };
@@ -277,27 +288,32 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect(free).toContain("45 minutes of instruction a week");
     expect(free).toContain("Primary parent account only — no additional care-team seats");
     expect(free).not.toMatch(/60|seat each|Care-team seats:/);
-    expect(rowsOf(out, "pro")).toContain("2 core subjects + 5 more you choose");
+    expect(rowsOf(out, "pro")).toContain("3 core subjects + 5 more you choose");
     expect(rowsOf(out, "premium")).toContain("Every subject, all 16 tutors");
     expect(out).not.toContain("all 14 tutors");
     // The copy itself carries no figure in any row label.
     expect(JSON.stringify(lookup("marketing.familyPricing.featureRows"))).not.toMatch(/\d/);
   });
 
-  it("prefers the view model's facts when the caller passes them", async () => {
+  it("uses each plan's decision rather than conflicting cross-plan facts", async () => {
     const out = await html(<FamilyPlanCards plans={PLANS} annualAvailable={false} discountLive={false} facts={{ ...base.facts, totalTutors: 15 }} />);
-    expect(rowsOf(out, "premium")).toContain("Every subject, all 15 tutors");
+    expect(rowsOf(out, "premium")).toContain("Every subject, all 14 tutors");
   });
 
-  it("an unset invitable seat count omits the care-team row instead of guessing", async () => {
-    const plans = PLANS.map((p) => (p.id === "pro" ? { ...p, seats: { parent: 1, caregiver: null, therapist: 1, teacher: 1 } } : p));
+  it("an unset invitable seat count is shown as unspecified instead of guessed", async () => {
+    const plans = PLANS.map((p) =>
+      p.id === "pro"
+        ? { ...p, decision: { ...p.decision, collaboration: { parent: 1, caregiver: null, therapist: 1, teacher: 1 } } }
+        : p,
+    );
     const out = await html(<FamilyPlanCards plans={plans} annualAvailable={false} discountLive={false} />);
     const pro = rowsOf(out, "pro");
     expect(pro).toContain('data-feature-row="subjects"');
     expect(pro).toContain('data-feature-row="weeklyTime"');
-    expect(pro).not.toContain('data-feature-row="careTeam"');
+    expect(pro).toContain('data-feature-row="careTeam"');
+    expect(pro).toContain("Not specified by the plan");
     expect(rowsOf(out, "premium")).toContain('data-feature-row="careTeam"');
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(8);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
   });
 
   it("keeps every existing card element around the rows: CTAs, trial notes, list-price tag and the interval control", async () => {
@@ -312,7 +328,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect(out).toContain("Try AIVO Pro free for 14 days");
     expect(out).toContain("No card required.");
     expect(out).toContain("List price — household savings apply automatically");
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(9);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
   });
 
   it("degraded → no inclusion rows and no figures", async () => {

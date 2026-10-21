@@ -17,6 +17,7 @@ import { authorize, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
+import { journeyReturnUrl } from "@/server/services/billing/checkoutReturn";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,11 +50,14 @@ export async function POST(req: Request) {
       );
     }
 
+    // A caller return URL is honored only when it is same-origin and under a
+    // parent/onboarding path — it used to accept ANY http(s) URL, which made
+    // the portal's "Return" button an open redirect.
     const body = (await req.json().catch(() => null)) as { returnUrl?: string } | null;
+    const baseUrl = appBaseUrl(req);
     const returnUrl =
-      typeof body?.returnUrl === "string" && /^https?:\/\//.test(body.returnUrl)
-        ? body.returnUrl
-        : `${appBaseUrl(req)}/parent/settings?tab=billing`;
+      journeyReturnUrl(typeof body?.returnUrl === "string" ? body.returnUrl : undefined, baseUrl) ??
+      `${baseUrl}/parent/settings?tab=billing`;
 
     // Resolve the tenant's Stripe customer from the most recent settled/pending
     // Checkout Session the BFF fallback persisted.

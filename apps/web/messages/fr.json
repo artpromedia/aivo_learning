@@ -760,6 +760,7 @@
       "title": "Bienvenue sur Aivo Learning",
       "subtitle": "Quelques informations suffisent pour terminer votre compte parent ou tuteur.",
       "planPreserved": "Forfait {plan} enregistré. Le paiement viendra après la configuration de votre élève — annulable à tout moment.",
+      "planPreservedFree": "Votre forfait Free est enregistré. Ajoutez maintenant votre élève.",
       "verified": "Vérifié : {identifier}",
       "srVerifiedEmail": "E-mail vérifié se terminant par {domain}",
       "phoneOnly": "Votre numéro de téléphone est votre seul moyen de connexion. Ajoutez un e-mail plus tard dans Connexion et sécurité pour toujours avoir une solution de repli.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 14 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
       "fallbackNotice": "Impossible de charger les tarifs en direct — affichage du catalogue de forfaits intégré.",
       "fromSignup": "Choisi à l’inscription",
+      "catalogMismatch": "Nous n’avons pas pu confirmer les prix actuels ; les forfaits payants sont donc indisponibles pour le moment. Vous pouvez commencer avec Free.",
       "mostPopular": "Le plus populaire",
       "perLearnerMonth": "/apprenant/mois",
       "freeForever": "Gratuit pour toujours",
@@ -2294,6 +2296,7 @@
       "completeStars": "Étoiles",
       "completeMinutes": "Minutes",
       "completeHints": "Indices",
+      "completeReviewLater": "Nous reviendrons plus tard pour voir si tu t’en souviens.",
       "completeMastery": "Maîtrise de la compétence",
       "completeNextUp": "La suite",
       "completeHomeworkTie": "Lien avec les devoirs",
@@ -2548,6 +2551,20 @@
       "hearIt": "Écoute",
       "ccLine": "CC : « {text} »",
       "speakFallback": "Je l’ai dit — taper compte aussi",
+      "responseInterpretation": {
+        "invalid": "Je n’ai pas pu lire ce nombre. Peux-tu l’écrire à nouveau ?",
+        "ambiguous": "Ce nombre peut avoir plusieurs sens. Peux-tu l’écrire autrement ?",
+        "unsupported": "Essaie de l’écrire comme un nombre simple.",
+        "unscoredSpeech": "Merci de l’avoir dit !"
+      },
+      "speechCapture": {
+        "requestingPermission": "Demande d’autorisation du microphone…",
+        "finishing": "Finalisation…",
+        "cancelled": "Enregistrement annulé.",
+        "failed": "Microphone indisponible. Tu peux écrire ta réponse.",
+        "done": "Terminé",
+        "cancel": "Annuler"
+      },
       "sayItPractice": "Dis-le à voix haute — et quand c'est fait, appuie sur le bouton ci-dessous !",
       "stage": {
         "a11yDelete": "Effacer",
@@ -2734,7 +2751,23 @@
           "save": "Nous n'avons pas encore pu enregistrer cette leçon. Réessaie.",
           "answer": "Ça ne s'est pas enregistré. Réessaie."
         },
-        "errorRetry": "Commencer"
+        "errorRetry": "Commencer",
+        "errorBack": "Retour",
+        "resolverRetry": "Réessayer",
+        "resolverError": {
+          "assignment_not_found": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "objective_unconfirmed": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "not_in_cohort": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "holiday_item_not_found": "Cette activité du programme n’est pas disponible pour le moment.",
+          "holiday_plan_not_active": "Cette activité du programme n’est pas disponible pour le moment.",
+          "lesson_generation_unavailable": "Nous n’avons pas pu préparer cette leçon. Ton travail est enregistré. Réessaie bientôt.",
+          "content_quarantined": "Cette activité est en cours de mise à jour. Choisis-en une autre."
+        }
+      },
+      "bridge": {
+        "buildIdea": "Construisons une idée qui va nous aider.",
+        "thenBack": "Puis, retour à : {goal}",
+        "backTo": "Retour à : {goal}"
       },
       "feedbackOkTitle": "Tu as trouvé en raisonnant !",
       "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
@@ -2765,7 +2798,11 @@
         "nextHint": "Indice suivant",
         "reviewWithTutor": "Revoir mon essai avec {tutor}",
         "repeat": "Répète-le",
-        "repeatSub": "Réécouter cette étape"
+        "repeatSub": "Réécouter cette étape",
+        "anotherWayUnavailable": "Il n’y a pas encore d’autre méthode prête pour cette étape. Tu peux essayer un indice ou demander à {tutor}.",
+        "hintUnavailable": "Tu as vu tous les indices pour cette étape. Tu peux demander à {tutor} ou faire une pause.",
+        "failed": "Ça n’a pas marché. Réessaie, s’il te plaît.",
+        "offline": "Cette aide nécessite une connexion. Ton travail est enregistré."
       },
       "presym": {
         "hearIt": "Écoute",
@@ -3697,7 +3734,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "Préparé pour toi aujourd'hui",
-      "madeForYouPartial": "Préparé pour toi aujourd'hui · environ {minutes} minutes pour l'instant"
+      "madeForYouPartial": "Préparé pour toi aujourd'hui · environ {minutes} minutes pour l'instant",
+      "planDay": "Aujourd’hui · {date}",
+      "todayPlan": "Plan du jour",
+      "neededToday": "À faire aujourd’hui",
+      "canWait": "Peut attendre",
+      "remainingToday": "Environ {minutes} minutes restantes aujourd’hui",
+      "planMayBeIncomplete": "Le plan du jour peut être incomplet",
+      "adultWillHelp": "Un adulte aidera à choisir les priorités",
+      "dueAt": "À rendre le {date}",
+      "savedForAnotherDay": "Gardé pour un autre jour afin que celui-ci reste raisonnable",
+      "restDay": "Aujourd’hui est un jour de repos",
+      "fitWhenWeKnowMore": "Nous organiserons cela quand nous en saurons plus"
     },
     "whyThis": {
       "title": "Pourquoi cette étape",
@@ -5413,7 +5461,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "Préférences de notification"
+        "title": "Préférences de notification",
+        "marketing": "Publicité",
+        "marketingDesc": "Autoriser les e-mails promotionnels et marketing.",
+        "quietHoursTitle": "Heures calmes",
+        "quietHoursDesc": "Choisissez quand les notifications sont mises en attente.",
+        "quietHoursEnabled": "Activer les heures calmes",
+        "quietHoursStart": "Heure de début",
+        "quietHoursEnd": "Heure de fin",
+        "recipientTimeZone": "Votre fuseau horaire : {timezone}",
+        "quietHoursPreview": "Silence de {start} à {end}, selon votre heure.",
+        "quietHoursOvernightPreview": "Silence de {start} à {end}, selon votre heure ; les messages nocturnes attendent le matin.",
+        "quietHoursAllDay": "Silence toute la journée dans votre fuseau horaire.",
+        "frequencyTitle": "Fréquence",
+        "emailFrequency": "Fréquence des e-mails",
+        "atMostOnePerDay": "Au plus une par jour",
+        "customFrequency": "Choisir une fréquence personnalisée",
+        "digestNotAssembled": "Cela limite la fréquence d’envoi ; aucun récapitulatif e-mail n’est assemblé.",
+        "maxPerDay": "Maximum de notifications {channel} par jour",
+        "minInterval": "Intervalle minimal des notifications {channel} (minutes)"
       },
       "privacyTab": {
         "consentBody": "Modifiez les données et les fonctionnalités d’IA que vous autorisez par apprenant.",
@@ -5620,6 +5686,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Résumés de leçons",
+      "inSessionEstimate": "Estimation pendant la séance",
+      "estimateDisclaimer": "Ce n’est pas une maîtrise vérifiée — les révisions ultérieures et les vérifications indépendantes en décideront.",
+      "independentSplit": "En autonomie : {solo} · Avec soutien : {supported}",
       "finished": "{learner} a terminé « {lesson} » avec {tutor}",
       "completedPill": "Leçon terminée",
       "statMinutes": "Minutes",
@@ -6776,7 +6845,12 @@
         "subjectsNote": "Une matière ignorée reste exclue, sauf si la classe l'exige.",
         "focusLabel": "Priorité",
         "seePlan": "Voir le plan d'AIVO →",
-        "previewing": "Création du plan…"
+        "previewing": "Création du plan…",
+        "shortSessionLabel": "Options de séance courte",
+        "restDaysLabel": "Jours de repos",
+        "restWeekdays": "Repos en semaine",
+        "restWeekends": "Repos le week-end",
+        "restEveryDay": "Repos tous les jours"
       },
       "previewFailedTitle": "Impossible de créer le plan pour l'instant",
       "previewFailedBody": "Le service de recommandation n'a pas répondu. Votre choix de congé et vos préférences sont enregistrés — rien à refaire. Réessayez dans un instant.",
@@ -8222,6 +8296,17 @@
         "terms": "Conditions",
         "coppa": "Avis COPPA",
         "ferpa": "Avis FERPA"
+      },
+      "descriptions": {
+        "howItWorks": "De la première évaluation aux leçons quotidiennes",
+        "learnerProfile": "Comment Aivo découvre ce qui aide votre enfant",
+        "tutors": "Des guides par matière adaptés à chaque élève",
+        "teams": "Partager les progrès avec enseignants et thérapeutes",
+        "insights": "Des bilans pour guider les adultes",
+        "iepSupport": "Pratique et suivi alignés sur les objectifs du PEI",
+        "focus": "Option d’aide à l’attention et au rythme",
+        "aivoPad": "Une tablette d’apprentissage conçue pour Aivo",
+        "whyAivo": "Ce qui distingue Aivo"
       }
     },
     "hero": {
@@ -11807,7 +11892,7 @@
     "cta": {
       "startFree": "Commencer gratuitement",
       "startFreeForMyLearner": "Commencer gratuitement pour mon enfant",
-      "bookDiscoveryCall": "Réserver un appel de découverte",
+      "bookDiscoveryCall": "Demander un appel découverte",
       "explorePartnership": "Explorer un partenariat",
       "seeFirstJourney": "Découvrir le premier parcours d'apprentissage Aivo",
       "seeFamilyPricing": "Voir les tarifs familiaux",
@@ -11871,7 +11956,7 @@
           "subtitle": "Issu de son profil d'apprenant · mis à jour après chaque séance",
           "lessonTitle": "Échauffement sur les fractions avec Nova",
           "lessonMeta": "15 min · rythme en séances courtes · soutien audio activé",
-          "start": "Commencer",
+          "start": "À suivre",
           "whyLabel": "Pourquoi ceci, pourquoi maintenant",
           "why": "Maya a confondu 3/4 et 4/3 mardi. Nova réexplique avec des barres de fractions visuelles avant d'aborder de nouvelles notions.",
           "transparency": "Les adultes voient aussi ce raisonnement. Rien n'est une boîte noire."
@@ -11903,7 +11988,7 @@
           "institution": {
             "title": "Écoles et établissements",
             "job": "« Offrez un accompagnement quotidien à une population d'apprenants définie, et apportez des preuves de mise en œuvre à mon conseil. »",
-            "cta": "Réserver un appel de découverte"
+            "cta": "Demander un appel découverte"
           },
           "partner": {
             "title": "Prestataires et partenaires stratégiques",
@@ -13040,7 +13125,7 @@
         "hero": {
           "eyebrow": "Tarifs familiaux",
           "title": "Commencez gratuitement. Passez à l'offre supérieure seulement quand elle le mérite.",
-          "lede": "Chaque famille commence avec la formule gratuite et voit de vraies séances avant toute conversation sur le paiement. Les prix ci-dessous proviennent du catalogue de formules en direct, jamais d'un texte marketing.",
+          "lede": "Chaque famille commence avec la formule gratuite et découvre de vraies séances avant toute discussion sur le paiement.",
           "note": "Formules mensuelles. Annulez à tout moment."
         },
         "scholarship": {
@@ -13577,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Réserver un appel de découverte | AIVO Learning",
+          "title": "Demander un appel découverte | Aivo Learning",
           "description": "Une séance de travail, pas un argumentaire : votre population d'apprenants, votre défi, vos critères de réussite. Réponse sous un jour ouvré."
         },
         "breadcrumb": "Découverte",
@@ -13660,7 +13745,8 @@
             "title": "Demande reçue",
             "body": "Merci, votre demande est dans notre file et nous répondrons sous un jour ouvré. Ce n'est pas encore une réunion planifiée ; nous proposerons des créneaux en répondant.",
             "reference": "Référence {ref}",
-            "another": "Envoyer une autre demande"
+            "another": "Envoyer une autre demande",
+            "nextStep": "Étape suivante : nous répondrons sous {days} jours ouvrés."
           },
           "duplicate": {
             "title": "Déjà reçue",
@@ -13701,7 +13787,8 @@
             "email": "Indiquez un e-mail professionnel valide.",
             "organization": "Indiquez votre organisation.",
             "role": "Choisissez le type d'organisation.",
-            "message": "Ce message est trop long."
+            "message": "Ce message est trop long.",
+            "summary": "Veuillez corriger les champs suivants :"
           }
         }
       },
@@ -13974,7 +14061,8 @@
             "title": "Demande reçue",
             "body": "Merci, votre demande est dans notre file et nous répondrons sous un jour ouvré. Ce n'est pas encore une réunion planifiée ; nous proposerons des créneaux en répondant.",
             "reference": "Référence {ref}",
-            "another": "Envoyer une autre demande"
+            "another": "Envoyer une autre demande",
+            "nextStep": "Étape suivante : nous répondrons sous {days} jours ouvrés."
           },
           "duplicate": {
             "title": "Déjà reçue",
@@ -14015,7 +14103,8 @@
             "email": "Indiquez un e-mail professionnel valide.",
             "organization": "Indiquez votre organisation.",
             "role": "Choisissez le type d'organisation.",
-            "message": "Ce message est trop long."
+            "message": "Ce message est trop long.",
+            "summary": "Veuillez corriger les champs suivants :"
           }
         }
       },
@@ -14273,15 +14362,12 @@
           "points": [
             "Des séances adaptatives couvrant les matières fondamentales",
             "Le profil d'apprenant adaptatif Aivo complet",
-            "Des résumés de progression en langage clair",
-            "Votre compte parent — invitez aidants, enseignants et thérapeutes avec une formule payante"
+            "Des résumés de progression en langage clair"
           ]
         },
         "pro": {
           "for": "Pour progresser avec méthode",
           "points": [
-            "Plus de temps d'enseignement hebdomadaire",
-            "Matières supplémentaires de votre choix",
             "Pratique et documentation IEP alignées sur les objectifs",
             "Rapports complets avec export"
           ]
@@ -14289,9 +14375,6 @@
         "premium": {
           "for": "Tout est débloqué",
           "points": [
-            "L'intégralité du temps d'enseignement d'Aivo",
-            "Toutes les matières et tous les tuteurs",
-            "L'ensemble complet des sièges de collaboration",
             "Assistance prioritaire"
           ]
         }
@@ -14302,7 +14385,6 @@
       "noCardRequired": "Aucune carte requise.",
       "degraded": "Les détails des formules sont temporairement indisponibles. Rien ne va pas avec votre compte — le catalogue n'a pas pu être lu à l'instant, et nous préférons ne rien afficher plutôt qu'un montant erroné.",
       "degradedCta": "Renseignez-vous sur les formules",
-      "catalogNote": "Les prix et les conditions d'essai proviennent de la version {version} du catalogue des forfaits. Si cette page et le paiement diffèrent, c'est le paiement qui fait foi.",
       "focus": {
         "eyebrow": "Option complémentaire",
         "tagline": "Apprentissage AIVO sans distractions",
@@ -14339,6 +14421,8 @@
       "perUnitYear": "/apprenant/an",
       "annualPending": "Tarifs mensuels affichés. Le tarif annuel apparaîtra lorsque le paiement annuel sera disponible.",
       "featureRows": {
+        "mobileDetails": "Détails du forfait",
+        "seatsUnspecified": "Non précisé dans l’offre.",
         "heading": "Ce qui est inclus",
         "subjectsCore": "{count} matières fondamentales",
         "subjectsPlus": "{count} matières fondamentales + {selectable} de votre choix",
@@ -14408,7 +14492,7 @@
       "school": {
         "title": "Vous êtes plutôt une école ?",
         "body": "Les pilotes, l'accompagnement au déploiement et les mesures de réussite se traitent dans une conversation distincte.",
-        "cta": "Réserver un appel découverte"
+        "cta": "Demander un appel découverte"
       },
       "band": {
         "title": "Commencez par l'apprentissage, pas par un engagement d'abonnement.",
@@ -17277,7 +17361,10 @@
         "emptyDistrict": "Aucun site ne nécessite d'attention pour le moment.",
         "emptySchool": "Aucun apprenant ni classe ne nécessite d'attention pour le moment.",
         "emptySped": "Aucune obligation SPED n'est à échéance pour le moment.",
-        "pausedDetail": "Le détail par école est en pause pendant l'interruption."
+        "pausedDetail": "Le détail par école est en pause pendant l'interruption.",
+        "action": {
+          "open": "Ouvrir {name}"
+        }
       },
       "activity": {
         "heading": "Activité récente (auditée)",
@@ -27086,6 +27173,8 @@
         "bridgeOnlyNote": "La leçon enseignée est une brique de base de niveau {objectiveGrade}. C'est une passerelle vers l'objectif de niveau {grade} et elle ne compte pas pour celui-ci.",
         "unresolvedNote": "AIVO n'a pas encore pu confirmer un objectif de niveau {grade} pour ce domaine ; l'épinglage du programme est signalé pour révision.",
         "bridgeGrade": "niveau {grade}",
+        "notCreditedYet": "Le travail sur cet objectif ne compte pas encore pour l’objectif du niveau {targetGrade}.",
+        "currentlyPractising": "En cours de pratique : {skill}",
         "bridgeNeverCredits": "Une passerelle ne crédite jamais la cible. L'apprenant voit un échauffement ; les adultes voient la passerelle et l'objectif qu'elle sert.",
         "readingDemand": "Exigence de lecture : texte de niveau {band} (distincte de la cible)",
         "language": "Enseignement : {lang}",
@@ -28132,5 +28221,150 @@
       "unresolvedConflict": "Conflit non résolu",
       "nonclinicalSupportNeed": "Besoin d’aide non clinique"
     }
+  },
+  "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "Revoir en petit groupe",
+      "catch_up_for_missed_session": "Rattraper une séance manquée",
+      "address_misconception": "Clarifier une idée fausse",
+      "continue_to_next_objective": "Passer au prochain objectif"
+    },
+    "shared": {
+      "actions": { "tryAgain": "Réessayer", "goBack": "Retour" },
+      "offline": "Vous êtes hors ligne. Vérifiez votre connexion, puis réessayez.",
+      "unavailable": { "title": "Impossible d’ouvrir ceci pour le moment", "body": "Votre travail vous appartient toujours. Réessayez dans quelques instants." }
+    },
+    "saveStatus": { "saving": "Enregistrement", "saved": "Enregistré", "retry": "Pas encore enregistré — nouvel essai prévu", "device": "Enregistré sur cet appareil" },
+    "links": { "learnerNavLabel": "Vos espaces d’apprentissage", "parentNavLabel": "Apprentissage partagé", "projects": "Projets", "myGoals": "Mes objectifs", "sharedWork": "Travaux partagés", "supportRequests": "Demandes de soutien" },
+    "reflection": {
+      "title": "Réfléchis à ton travail", "instructions": "Tu peux répondre à une ou plusieurs questions, ou les ignorer.",
+      "tried": "Qu’as-tu essayé ?", "helped": "Qu’est-ce qui t’a aidé ?", "nextTry": "Que pourrais-tu essayer ensuite ?",
+      "helpWanted": "De quelle aide as-tu besoin ?", "assistedByAdult": "Un adulte m’a aidé à écrire ceci",
+      "save": "Enregistrer la réflexion", "skip": "Ignorer", "skipped": "Tu as ignoré cette réflexion.", "saved": "Réflexion enregistrée.",
+      "failed": "Nous n’avons pas encore pu enregistrer ceci. Réessaie."
+    },
+    "portfolio": {
+      "addToPortfolio": "Ajouter au portfolio", "anAudience": "un destinataire", "chooseSomeone": "Choisir une personne",
+      "chooseWhoCanSee": "Choisis qui peut voir ceci", "downloadedCopies": "Copies téléchargées : {count}",
+      "downloadedCopiesNotice": "Les copies déjà téléchargées ne peuvent pas être retirées.",
+      "empty": "Il n’y a encore rien ici. Tu peux ajouter une version de projet à ton portfolio quand tu le souhaites.",
+      "entryPrivate": "Cette entrée est privée.", "loadingRevision": "Chargement de la version partagée…",
+      "noSharedWork": "Aucun travail n’a encore été partagé avec toi.", "opening": "Ouverture de ton portfolio…",
+      "otherContent": "Ce type de travail ne peut pas encore être prévisualisé.", "photoAltText": "Description de la photo : {altText}",
+      "pinnedVersion": "Liée à la version qui a été partagée.", "preview": "Voici ce que verra {audience} : {title}, la version que tu as choisie.",
+      "previewAs": "Aperçu pour {audience}", "previewAsAudience": "Aperçu pour un destinataire", "private": "Privé",
+      "privateByDefault": "Tes entrées restent privées sauf si tu choisis de les partager.",
+      "revoke": "Révoquer", "revoked": "Révoqué", "revisionUnavailable": "Cette version ne peut pas être ouverte pour le moment.", "previewUnavailable": "Nous n’avons pas encore pu afficher cet aperçu. Réessaie dans quelques instants.",
+      "shareFailed": "Nous n’avons pas encore pu partager cette version.", "shareSuccess": "Cette version du portfolio a été partagée.",
+      "shareThisVersion": "Partager cette version", "shared": "Partagé", "sharedWork": "Travaux partagés",
+      "sharedWorkDescription": "Chaque entrée reste liée à la version qui a été partagée avec toi.",
+      "thisWasUnshared": "Le partage a été annulé.", "title": "Mon portfolio"
+    },
+    "supportRequests": {
+      "title": "Demandes de soutien", "description": "Confirme ce que tu as vu. La note est facultative.",
+      "empty": "Aucune demande de soutien à examiner pour le moment.", "shared": "Une fiche de soutien a été partagée",
+      "sharedBy": "{learner} a partagé une fiche de soutien", "status": "État : {state}", "note": "Note (facultative)", "acknowledge": "Confirmer",
+      "writtenWithHelp": "Écrit avec l’aide de {helper}", "attributionAdult": "un adulte", "attributionLearner": "l’apprenant",
+      "audiences": { "guardians": "Responsables", "teachers": "Enseignants", "care_team": "Équipe de soutien", "specific_adult": "Un adulte précis" },
+      "states": { "sent": "Nouvelle", "acknowledged": "Confirmée", "routed_for_review": "En attente d’examen", "revoked": "N’est plus partagée" }
+    },
+    "projects": {
+      "opening": "Ouverture de tes projets…", "openingProject": "Ouverture de ton projet…", "title": "Mes projets",
+      "subtitle": "Choisis un point de départ vérifié et personnalise-le.", "openProject": "Ouvrir le projet",
+      "spaceReady": "Ton espace de projet est prêt", "spaceReadyHint": "Commence par un modèle vérifié quand tu le souhaites.",
+      "startTitle": "Commencer un projet", "noTemplates": "Aucun modèle de projet vérifié n’est disponible pour le moment. Reviens plus tard.",
+      "chooseStartingPoint": "Choisir un point de départ", "chooseTemplate": "Choisir un modèle", "questionPrompt": "Quelle question veux-tu explorer ?",
+      "createProject": "Créer le projet", "startFailed": "Nous n’avons pas encore pu démarrer ton projet.", "goToPortfolio": "Voir mon portfolio", "myProjects": "Mes projets",
+      "evidence": { "pendingReview": "En attente de l’examen de l’enseignant", "linked": "Lié à tes objectifs", "notChecked": "Élément de preuve pas encore vérifié" },
+      "unsupportedMode": "{mode} : pas encore disponible pour ce projet", "responseModes": { "drawing": "Dessin", "audio": "Son", "text": "Texte", "photo": "Image" },
+      "milestones": "Étapes", "done": "Terminé", "milestoneFailed": "Nous n’avons pas encore pu valider cette étape.", "markDone": "Marquer comme terminé",
+      "finishReflection": "Termine ta réflexion", "finishReflectionHint": "Quand ton travail est prêt, tu peux y réfléchir et ajouter une version à ton portfolio privé.",
+      "finishProject": "Terminer le projet", "finishSucceeded": "Ton projet est terminé.", "finishConflict": "Ton projet a changé. Nous l’avons actualisé : vérifie ton travail et réessaie.",
+      "finishFailed": "Nous n’avons pas encore pu terminer ton projet.", "feedback": "Commentaires", "noFeedback": "Les commentaires s’afficheront ici lorsqu’ils arriveront.",
+      "earlierVersion": "À propos d’une version précédente", "tutorIdeas": "Idées du tuteur", "tutorSuggestion": "Idée du tuteur", "adultSuggestion": "Suggestion d’un adulte", "suggestionStale": "Cette suggestion concerne un ancien travail et ne peut plus être acceptée.", "acceptIdeaFailed": "Nous n’avons pas encore pu accepter cette idée.",
+      "accept": "Accepter", "notNow": "Pas maintenant", "askTutorFeedback": "Demander des commentaires à mon tuteur",
+      "feedbackRequestHint": "Cela ne modifiera pas ton travail de projet.", "feedbackRequestSent": "Ta demande de commentaires a été envoyée.",
+      "feedbackRequestFailed": "Nous n’avons pas encore pu envoyer cette demande. Ton travail n’a pas changé.", "askAbout": "Poser une question sur {title}",
+      "resolveFailed": "Nous n’avons pas encore pu résoudre ces versions.", "yourWork": "Ton travail", "artifactTextLabel": "Texte de {title}",
+      "saveVersion": "Enregistrer une nouvelle version", "revisionSaved": "Ta nouvelle version est enregistrée.", "revisionSaveFailed": "Nous n’avons pas encore pu enregistrer cette version. Tes mots sont toujours là.", "versionConflict": "Conflit de versions", "workChangedElsewhere": "Ton travail a changé ailleurs",
+      "yourVersion": "Ta version", "otherVersion": "L’autre version", "differentWorkKind": "Cette version contient un autre type de travail.",
+      "keepMine": "Garder la mienne", "keepOther": "Garder l’autre", "putBothTogether": "Réunir les deux", "versionHistory": "Historique des versions",
+      "contributions": { "me": "Moi", "adultHelped": "Aide d’un adulte", "acceptedTutorIdea": "Idée du tuteur acceptée" },
+      "addToPortfolio": "Ajouter cette version à mon portfolio", "addToPortfolioFailed": "Nous n’avons pas encore pu ajouter cette version à ton portfolio.",
+      "addPhoto": "Ajouter une photo", "photoDescriptionRequired": "Description de la photo (obligatoire)", "choosePhoto": "Choisir une photo du projet",
+      "photoDescriptionFirst": "Ajoute une description avant de choisir une photo.", "photoUploadUnavailable": "L’envoi de photos est indisponible pour le moment.",
+      "photoStates": { "pending_upload": "En attente d’envoi", "pending_validation": "Vérification de la photo", "processing": "Vérification de la photo", "ready": "Prête", "rejected": "Cette photo ne peut pas encore être utilisée" }
+    },
+    "voice": {
+      "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.", "goalConflict": "Cet objectif a changé. Tes mots sont toujours là pour que tu puisses réessayer.",
+      "goalUpdateFailed": "Nous n’avons pas encore pu mettre à jour ton objectif.", "cardSaved": "Ta fiche de soutien est enregistrée. Tu peux la modifier à tout moment.",
+      "cardSaveFailed": "Nous n’avons pas encore pu enregistrer ta fiche de soutien.", "cardShared": "Ta fiche de soutien a été partagée.",
+      "policyConflictFallback": "Un adulte va regarder cela avec toi", "cardShareFailed": "Nous n’avons pas encore pu partager ta fiche.",
+      "staleShareVersion": "Ta fiche a changé. Vérifie la dernière version et affiche à nouveau l’aperçu avant de la partager.",
+      "shareAudienceUnavailable": "Personne dans ce groupe ne peut voir la fiche pour le moment. Choisis un autre groupe.",
+      "goalStateUnavailable": "Cet objectif ne peut plus être modifié.",
+      "opening": "Ouverture de ton espace d’apprentissage…", "title": "Mes objectifs et ma voix", "subtitle": "Tu peux modifier tes choix à tout moment.",
+      "goalFor": "Objectif pour : {objective}", "goalsTitle": "Mes objectifs", "noGoals": "Tes objectifs s’afficheront ici lorsque tu en ajouteras un.",
+      "saveChanges": "Enregistrer les modifications", "cancel": "Annuler", "nextStep": "Prochaine étape : {step}", "overBudget": "C’est beaucoup pour cette semaine — veux-tu en choisir un ?",
+      "minutesPerWeek": "Minutes par semaine", "goalStates": { "active": "Actif", "paused": "En pause", "done": "Terminé", "withdrawn": "Retiré" },
+      "workloadChoices": { "reduce_minutes": "Réduire le temps", "save_without_time": "Enregistrer sans durée", "ask_adult": "Demander à un adulte" },
+      "changeWords": "Modifier mes mots", "pause": "Mettre en pause", "startAgain": "Recommencer", "done": "J’ai terminé", "goalPrompt": "Je veux…",
+      "goalChoices": { "practice": "M’exercer à quelque chose", "project": "Terminer mon projet", "independent": "Essayer par moi-même", "help": "Obtenir de l’aide pour quelque chose" },
+      "optionalGoalWords": "Ajoute tes propres mots (facultatif)", "goalConnectObjective": "Cet objectif peut être lié à {objective}.",
+      "selectedObjective": "l’objectif d’apprentissage sélectionné", "goalConnectProject": "Cet objectif peut être lié à ton projet.",
+      "addGoal": "Ajouter mon objectif", "cardTitle": "Ma fiche de soutien", "cardDescription": "Voici ce que tu veux que les autres sachent. Tes préférences peuvent changer à tout moment.",
+      "cardFields": { "strengths": "Ce que je fais bien", "preferences": "Ce que j’aime", "helpfulSupport": "Ce qui m’aide", "requests": "Pour quoi je voudrais de l’aide" },
+      "removeChip": "Supprimer {chip}", "addToField": "Ajouter à {field}", "add": "Ajouter", "saveCard": "Enregistrer ma fiche",
+      "previewBeforeSharing": "Aperçu avant partage", "cardPreview": "Aperçu de la fiche de soutien", "previewAudience": "Voici ce que verra {audience}",
+      "chosenPerson": "la personne que tu as choisie", "chooseAudience": "Choisis qui peut voir ceci", "chooseSomeone": "Choisir une personne",
+      "shareCard": "Partager ma fiche", "peopleSharedWith": "Personnes avec qui j’ai partagé",
+      "shareStates": { "sent": "Partagée", "acknowledged": "Vue", "routed_for_review": "Un adulte va examiner ceci", "revoked": "N’est plus partagée" },
+      "revoke": "Révoquer", "backToWork": "Retour à Mon travail"
+    },
+    "entryPoints": { "helpChildLearn": "Aider mon enfant à apprendre",
+        "joinLesson": "Rejoindre la leçon", "downloads": "Téléchargements", "teachClass": "Faire cours à une classe" },
+    "coLearning": {
+      "answersWithheld": "Les réponses sont masquées pendant que votre enfant travaille seul.",
+      "observationNotValidated": "Vos notes sont enregistrées comme observations d’un adulte, et non comme preuves d’apprentissage vérifiées.",
+      "confirmDescription": "Confirmez que vous allez aider {learnerName} avant de voir les conseils.",
+      "lessonTitleLabel": "Leçon",
+      "lessonSubjectLabel": "Matière",
+      "lessonObjectiveLabel": "Objectif",
+      "lessonWhyItMattersLabel": "Pourquoi c’est important",
+      "learnerOffer": "Un adulte propose de vous aider pour cette leçon.",
+      "learnerAccept": "Accepter",
+      "learnerDecline": "Pas maintenant",
+      "learnerShowAgain": "Afficher un nouveau code",
+      "learnerWaiting": "En attente de l’arrivée de l’adulte.",
+      "learnerCodeLabel": "Ton code à {codeLength} caractères",
+      "learner": { "title": "Apprendre avec un adulte", "adultHelping": "Un adulte t’aide.", "ask": "Demander l’aide d’un adulte", "createInvitation": "Afficher un code pour rejoindre", "codeLabel": "Ton code à {codeLength} caractères", "expiresIn": "Ce code expire dans {seconds} secondes.", "handoff": "Passe cet appareil à un adulte", "keepGoing": "Pas d’adulte à proximité ? Continue avec ton tuteur", "supportedRoute": "Ton tuteur peut continuer à t’aider. Une demande a été envoyée." },
+      "joinTitle": "Aider un élève", "codeLabel": "Code à {codeLength} caractères", "join": "Rejoindre",
+      "errors": { "invitationExpired": "Ce code a expiré. Demande-en un nouveau à l’élève.", "notLinked": "Cet élève n’est pas lié au compte parent actuel.", "wrongLearner": "Cette invitation est destinée à un autre élève.", "wrongTenant": "Cette invitation appartient à une autre école ou famille.", "alreadyJoined": "Quelqu’un a déjà rejoint cette invitation.", "joinFailed": "Impossible de rejoindre. Vérifie le code et réessaie." },
+      "sessionUnavailable": "Cette séance d’aide n’est pas disponible pour le moment.", "observationFailed": "Impossible d’enregistrer cette observation.", "finishFailed": "Impossible de terminer cette séance pour le moment.", "loading": "Chargement de la séance d’aide…",
+      "states": { "adult_disconnected": "L’adulte a été déconnecté", "expired": "Cette invitation a expiré", "revoked": "Cette invitation n’est plus disponible", "ended": "Cette séance d’aide est terminée" },
+      "recovery": { "adult_disconnected": "Retourne à la leçon de l’élève ou recommence.", "expired": "Demande à l’élève de créer une nouvelle invitation.", "revoked": "Demande une nouvelle invitation si une aide est encore nécessaire.", "ended": "Tu peux consulter le résumé ci-dessous." },
+      "backToJoin": "Retour à l’apprentissage partagé", "confirmTitle": "Tu aides {name} avec {objective}", "confirm": "Oui, aider cet élève", "notMyChild": "Ce n’est pas mon enfant",
+      "goal": "Objectif d’apprentissage", "currentStep": "Étape actuelle", "independentCheck": "Laisse-le essayer seul maintenant.", "trySaying": "Tu peux dire", "answerBearing": "Pour toi seulement — ne le lis pas pendant une vérification.", "listenFor": "Écoute si", "options": "Comment aider",
+      "option": { "wait": "Attendre", "ask_question": "Poser une question", "demonstrate_example": "Montrer un exemple", "offer_hint": "Donner un indice", "take_break": "Faire une pause", "hand_back": "Rendre l’appareil", "request_support": "Demander de l’aide" },
+      "observationTitle": "Observation rapide", "observation": { "tried_independently": "A essayé seul", "needed_prompt": "A eu besoin d’un indice", "needed_demo": "A eu besoin d’une démonstration", "did_not_try": "N’a pas essayé", "other": "Autre" },
+      "didTheySeeAnswer": "A-t-il vu la réponse ?", "exposure": { "true": "Oui", "false": "Non", "unsure": "Pas sûr" }, "saveObservation": "Enregistrer l’observation", "finish": "Terminer",
+      "debrief": { "title": "Résumé de la séance", "demonstrated": "Ce qui a été montré", "neededSupport": "Aide nécessaire", "followUp": "Suivi suggéré : {text}", "nextCheck": "Prochaine vérification : {label}", "freshQuestion": "Nous utiliserons une nouvelle question pour vérifier seul." }
+    },
+    "classroom": {
+      "unavailable": "Les informations de classe ne sont pas disponibles.", "prepareTitle": "Préparer le cours", "chooseClass": "Choisir une classe", "chooseObjective": "Choisir un objectif", "chooseAssignment": "Choisir un devoir", "groupFailed": "Impossible d’enregistrer ce groupe.", "startFailed": "Impossible de démarrer la séance de classe.",
+      "learners": "Élèves", "evidence": "Éléments observés", "prerequisiteGap": "Un prérequis pourrait nécessiter de l’attention", "noPrerequisiteGap": "Aucun prérequis manquant signalé", "accessNeeds": "Besoins d’accès", "assignmentState": "État du devoir", "none": "Aucun",
+      "groups": "Groupes temporaires", "groupNameWarning": "Les élèves voient les noms des groupes — évite les étiquettes de soutien.", "groupName": "Nom du groupe", "renameGroup": "Renommer le groupe", "createGroup": "Créer un groupe", "deleteGroup": "Supprimer le groupe", "previews": "Aperçus des leçons", "startSession": "Démarrer le cours", "joinClass": "Rejoindre la leçon", "loading": "Chargement des informations…",
+      "newHelpRequests": "{count} nouvelles demandes d’aide", "applied": "Appliqué à {count}", "skipped": "{count} ignorés", "skippedBreak": "{count} élèves restent en pause personnelle", "staleCommand": "La classe a changé — vérifie et réessaie.", "commandFailed": "Impossible d’appliquer ce changement.", "commandDisposition": { "applied": "Changement appliqué à la classe.", "refused": "Ce changement n’a pas été appliqué à la classe." }, "liveTitle": "Cours en direct",
+      "attendance": "Présence", "connection": "Connexion", "personalBreak": "En pause personnelle", "accessIssue": "Problème d’accès signalé", "helpAsked": "A demandé de l’aide il y a {minutes} min", "evidenceFreshness": "Signal d’apprentissage", "evidenceStale": "Peut ne pas être à jour", "evidenceUnknown": "Pas encore assez d’informations",
+      "pauseAll": "Tout mettre en pause", "resumeAll": "Tout reprendre", "review": "Examiner le cours", "pauseLearner": "Mettre l’élève en pause", "resumeLearner": "Reprendre l’élève", "startGroup": "Démarrer le groupe", "endGroup": "Terminer le groupe", "endSession": "Terminer le cours",
+      "attendanceValues": { "joined": "Présent", "not_joined": "Pas encore arrivé", "expected": "Attendu", "removed": "Retiré", "absent": "Non présent", "left": "Parti" }, "connectionValues": { "online": "En ligne", "stale": "Connexion peut-être lente", "offline": "Hors ligne" },
+      "reviewTitle": "Bilan du cours", "nextTeaching": "À enseigner ensuite", "approveAssignment": "Créer une activité : {title}", "approveRecommendation": "Approuver la recommandation", "approved": "Recommandation approuvée.", "misconceptions": "Idées à revoir", "checkIns": "Élèves à contacter", "workToReview": "Travaux à vérifier", "projectWork": "Travail de projet", "assignmentWork": "Ouvrir la correction des devoirs", "workItem": "Travail", "learnerPaused": "Ton enseignant a mis le cours en pause — attends un instant.", "learnerGroup": "Tu travailles avec le groupe de ton enseignant.",
+      "evidenceValues": { "none": "Pas encore de preuve", "emerging": "En cours d’acquisition", "secure": "Acquis" },
+      "signalValues": { "progressing": "En progression", "insufficient_evidence": "Pas encore assez de preuves", "help_requested": "A demandé de l’aide", "access_issue": "Problème d’accès signalé", "needs_check_in_evidence": "Un échange pourrait aider", "connection_stale": "Connexion peut-être lente", "not_joined": "Pas encore arrivé", "on_personal_break": "En pause personnelle" },
+      "classMode": "Mode de classe", "classModeValues": { "individual": "Travail autonome", "class_paused": "Cours en pause", "group_instruction": "Groupe avec l’enseignant" },
+      "effectiveStateValues": { "working": "Travaille sur la leçon", "class_paused": "Ton enseignant a mis le cours en pause — attends un instant.", "group_instruction": "Tu travailles avec le groupe de ton enseignant.", "personal_break": "En pause personnelle", "stopped": "Ton enseignant a mis ton travail en pause.", "access_hold": "Problème d’accès signalé", "not_joined": "Pas encore arrivé", "ended": "Séance terminée" },
+      "freshnessValues": { "fresh": "À jour", "aging": "Pourrait devenir obsolète", "stale": "Peut ne pas être à jour", "unavailable": "Pas encore assez d’informations" }, "classLiveTitle": "Ton cours est en direct"
+    },
+    "offline": { "title": "Leçons téléchargeables", "loading": "Vérification de la disponibilité…", "appOnly": "Les leçons téléchargeables fonctionnent dans l’application AIVO sur téléphone et tablette.", "nativeUnavailable": "Les téléchargements ne sont pas disponibles dans cette version de l’application.", "waitingToCheck": "En attente de vérification", "needsConnection": "Reconnectez-vous pour vérifier ce travail. Votre travail est toujours là.", "size": "Taille", "bytes": "octets", "languages": "Langues", "accessModes": "Modes d’accès", "supports": "Fonctions", "localPractice": "Exercices hors ligne", "artifactEditing": "Modifier le travail", "yes": "Oui", "no": "Non", "availableInApp": "Disponible dans l’application AIVO", "speech": "Parole", "generation": "Génération", "onDeviceSpeech": "Parole sur l’appareil", "unsupported": "Non pris en charge", "webLimited": "Les téléchargements sur le Web sont limités.", "reasonStorageEvicted": "Le navigateur peut supprimer les données stockées.", "reasonNoBackgroundDownload": "Les téléchargements ne continuent pas en arrière-plan.", "reasonRestartNotGuaranteed": "Le redémarrage hors ligne n’est pas garanti.", "reasonStorageQuotaVaries": "L’espace de stockage varie selon le navigateur." }
   }
 }

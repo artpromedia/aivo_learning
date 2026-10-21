@@ -67,7 +67,11 @@ export function setEmailOutboxDb(db: OutboxDbLike | null): void {
   outboxDb = db;
 }
 
+function requireDurableDispatch(): void {
+  if ((process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging") && (!outboxDb || process.env.EMAIL_OUTBOX_DISABLED === "1")) throw new Error("notification_dispatch_store_required");
+}
 function outboxEnabled(): boolean {
+  requireDurableDispatch();
   return !!outboxDb && process.env.EMAIL_OUTBOX_DISABLED !== "1";
 }
 

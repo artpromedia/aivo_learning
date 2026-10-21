@@ -6,7 +6,14 @@ import { AlertCircle, Check, Clock, Info, Mail, RefreshCw, ShieldCheck } from "l
 import { FieldError } from "@/components/states/FieldError";
 import * as api from "@/lib/api";
 import { track } from "@/lib/marketing/analytics";
-import { ENQUIRY_CLIENT_TIMEOUT_MS, ENQUIRY_ROLES, type EnquiryKind, type EnquiryRole } from "./enquiry-contract";
+import {
+  ENQUIRY_CLIENT_TIMEOUT_MS,
+  ENQUIRY_NEXT_STEP,
+  ENQUIRY_ROLES,
+  type EnquiryKind,
+  type EnquiryNextStep,
+  type EnquiryRole,
+} from "./enquiry-contract";
 
 /**
  * Discovery / partner-enquiry intake island (D01 §1 + §5, M05, C12). The band
@@ -67,11 +74,12 @@ interface Draft {
   message: string;
 }
 type Field = keyof Draft;
+const FIELD_ORDER: Field[] = ["name", "email", "organization", "role", "message"];
 type Errors = Partial<Record<Field, boolean>>;
 type Phase =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "received"; reference: string | null; duplicate: boolean }
+  | { kind: "received"; reference: string | null; duplicate: boolean; nextStep: EnquiryNextStep }
   /**
    * C12 409: the idempotency key already holds a DIFFERENT request.
    * `reference` is the server's original receipt; `original` is the draft this
@@ -150,6 +158,7 @@ export function IntakeForm({
   const t = useTranslations(NS[kind]);
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [errors, setErrors] = React.useState<Errors>({});
+  const [invalidSubmitCount, setInvalidSubmitCount] = React.useState(0);
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" });
   // Bot honeypot — humans never fill `hp`; the BFF answers 200 but never forwards it.
   const [hp, setHp] = React.useState("");
@@ -168,6 +177,7 @@ export function IntakeForm({
   const focusRef = React.useRef<HTMLButtonElement | null>(null);
   /** The receipt card: when the form unmounts on success, focus lands here instead of <body>. */
   const receivedRef = React.useRef<HTMLDivElement | null>(null);
+  const errorSummaryRef = React.useRef<HTMLDivElement | null>(null);
   const sending = phase.kind === "sending";
 
   // Focus management (D01 §5): when a failure or conflict lands, keyboard and
@@ -181,6 +191,9 @@ export function IntakeForm({
     // keyboard journey ends on the receipt, not on document.body.
     if (phase.kind === "received") receivedRef.current?.focus();
   }, [phase]);
+  React.useEffect(() => {
+    if (invalidSubmitCount > 0) errorSummaryRef.current?.focus();
+  }, [invalidSubmitCount]);
 
   const set =
     (field: Field) =>
@@ -229,7 +242,12 @@ export function IntakeForm({
     );
     clearTimeout(timer);
     if (res.status === "success" && res.data) {
-      setPhase({ kind: "received", reference: res.data.reference ?? null, duplicate: res.data.duplicate === true });
+      setPhase({
+        kind: "received",
+        reference: res.data.reference ?? null,
+        duplicate: res.data.duplicate === true,
+        nextStep: res.data.nextStep ?? ENQUIRY_NEXT_STEP[kind],
+      });
       if (kind === "discovery") track({ name: "form_submitted", pilot: "undecided" });
       return;
     }
@@ -240,6 +258,10 @@ export function IntakeForm({
     const code = res.error?.code;
     const details = res.error?.details ?? {};
     const retryAfter = Number(details.retryAfterSeconds);
+    if (code === "NETWORK") {
+      setPhase({ kind: "unavailable", reason: "unreachable" });
+      return;
+    }
     if (code === "RATE_LIMITED" && Number.isFinite(retryAfter) && retryAfter > 0) {
       setPhase({ kind: "rateLimited", seconds: Math.ceil(retryAfter) });
       return;
@@ -367,6 +389,9 @@ export function IntakeForm({
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">
               {duplicate ? t("duplicate.body") : t("received.body")}
             </p>
+            <p data-testid="intake-next-step" className="mt-2 font-body text-sm font-semibold text-ink-2">
+              {t("received.nextStep", { days: phase.nextStep.replyWithinBusinessDays })}
+            </p>
             {phase.reference ? (
               <p
                 data-testid="intake-reference"
@@ -392,6 +417,12 @@ export function IntakeForm({
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const next = validate(draft);
+    if (hasErrors(next)) {
+      setErrors(next);
+      setInvalidSubmitCount((count) => count + 1);
+      return;
+    }
     void submit();
   };
 
@@ -403,6 +434,26 @@ export function IntakeForm({
         aria-busy={sending}
         className="flex flex-col gap-4"
       >
+        {FIELD_ORDER.some((field) => errors[field]) ? (
+          <div
+            ref={errorSummaryRef}
+            tabIndex={-1}
+            role="alert"
+            aria-labelledby="intake-error-summary-title"
+            className="rounded-input border border-red-300 bg-red-50 p-4 text-sm text-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          >
+            <p id="intake-error-summary-title" className="font-bold">{t("validation.summary")}</p>
+            <ul className="mt-2 list-inside list-disc">
+              {FIELD_ORDER.filter((field) => errors[field]).map((field) => (
+                <li key={field}>
+                  <a href={`#intake-${field}`} className="font-semibold underline underline-offset-2">
+                    {t(`fields.${field}`)}: {t(`validation.${field}`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div>
           <label htmlFor="intake-name" className={LABEL}>{t("fields.name")}</label>
           <input

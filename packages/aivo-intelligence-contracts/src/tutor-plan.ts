@@ -254,8 +254,27 @@ export interface TutorPlanProvenance {
   plannerVersion: string;
   /** SHA-256 digest of the `TutorAdaptiveStateV2` the plan consumed. */
   adaptiveStateDigest: string;
+  /**
+   * PF01: the digest scheme that produced `adaptiveStateDigest`. Absent on
+   * plans written before the scheme was versioned — those digests are the
+   * legacy top-level replacer (`ADAPTIVE_STATE_DIGEST_SCHEME_LEGACY`), which
+   * did NOT cover nested fields; they stay as recorded, never re-attested.
+   */
+  adaptiveStateDigestScheme?: string;
   /** Tutor agent profile version active at planning time. */
   tutorProfileVersion: string;
+}
+
+/** PF01: the legacy scheme label for plans that carry no scheme field. */
+export const ADAPTIVE_STATE_DIGEST_SCHEME_LEGACY = "adaptive-state-digest/1-toplevel" as const;
+
+/**
+ * PF01: what a plan's adaptive-state digest actually attests. A legacy
+ * digest covered top-level scalars only (nested mastery, consent, language
+ * and access fields were dropped by the array replacer).
+ */
+export function adaptiveStateDigestSchemeOf(provenance: TutorPlanProvenance): string {
+  return provenance.adaptiveStateDigestScheme ?? ADAPTIVE_STATE_DIGEST_SCHEME_LEGACY;
 }
 
 /* ------------------------- Prerequisite probes ------------------------ */
@@ -321,6 +340,25 @@ export interface TutorPlanSegment {
   masterySignal?: TutorSegmentMasterySignal;
   /** For transfer segments: what makes the context materially new. */
   novelContextDescriptor?: string;
+  /**
+   * PF03: what this segment serves. `target` segments teach/measure an
+   * objective skill; a `prerequisite_bridge` teaches its own prerequisite
+   * skill, returns to `returnToSegmentId`, and never earns target credit.
+   * `prerequisite_probe` is the Ready-stage readiness check. Absent on
+   * plans composed before objective binding (treated as unverified).
+   */
+  objectiveRole?: "target" | "prerequisite_bridge" | "prerequisite_probe";
+  /** For a prerequisite bridge: the segment the learner returns to. */
+  returnToSegmentId?: string;
+  /**
+   * PF03: where `representation` came from. `activity_metadata` = the
+   * reviewed activity's own type/assets/tags (the rendered content);
+   * `phase_ladder` = a planning label only (legacy) — never evidence that
+   * the learner saw a distinct representation.
+   */
+  representationSource?: "activity_metadata" | "phase_ladder";
+  /** PF03: reviewed context family of the segment's activities, when tagged. */
+  contextFamily?: string;
 }
 
 /* ------------------------- Planned adaptations ------------------------ */
@@ -474,6 +512,16 @@ export interface TutorLearningPlanV2 {
   retentionSchedule: TutorRetentionSchedule;
   fallback: TutorPlanFallback;
   whyThis: TutorPlanWhyThis;
+  /**
+   * PF02/PF03: the learner's usable response methods and required
+   * accommodations the plan was composed under, so a replan recomputes
+   * compatibility for new content instead of copying the old segment.
+   * Absent on plans composed before this field existed.
+   */
+  learnerAccess?: {
+    responseMethods: TutorResponseMethod[];
+    requiredAccommodations: string[];
+  };
   /** RFC3339 creation timestamp. */
   createdAt: string;
 }
@@ -507,7 +555,11 @@ export interface TutorReplanRequest {
   reason: TutorPlanRevisionReason;
   /** Confirmed misconception driving the revision, when applicable. */
   misconceptionId?: string;
-  requestedBy: "turn_agent" | "deterministic_engine" | "adult" | "outcome_updater";
+  /**
+   * PF06: derived from the VERIFIED caller (role / named service), never
+   * from a body label. `learner` = the learner's own help control.
+   */
+  requestedBy: "turn_agent" | "deterministic_engine" | "adult" | "outcome_updater" | "learner";
 }
 
 /**
@@ -529,6 +581,21 @@ export interface TutorPlanRevision {
   /** Segment the learner's cursor continues on after the revision. */
   cursorSegmentId: string;
   appliedAt: string;
+  /**
+   * PF06: digest of the idempotent request content (target, reason, base
+   * version, misconception, verified actor). A retry with the same
+   * requestId and digest replays; the same requestId with different
+   * content is refused. Absent on revisions written before PF06.
+   */
+  requestDigest?: string;
+  /** PF06: server-derived actor attribution for the revision. */
+  requestedBy?: TutorReplanRequest["requestedBy"];
+  /**
+   * PF03: what actually changed in the replacement (content, skill,
+   * representation, response method, prerequisite) — only facts the new
+   * activity metadata supports; a label-only change is never listed.
+   */
+  changes?: Array<"activity" | "skill" | "representation" | "response_method" | "prerequisite" | "supports">;
 }
 
 /* ------------------------ Adaptive state (V2) ------------------------- */
@@ -550,10 +617,88 @@ export type TutorSensoryNeed = (typeof TUTOR_SENSORY_NEEDS)[number];
 export interface TutorAdaptiveFieldProvenance {
   /** Producing system, e.g. "brain-svc", "learner-profile", "session-obs". */
   source: string;
-  /** RFC3339 capture timestamp. */
+  /**
+   * RFC3339 time tutor-svc captured the field (the FETCH, not the
+   * measurement). Kept for compatibility; equals `fetchedAt` when present.
+   */
   capturedAt: string;
   /** RFC3339 expiry after which the field must be re-fetched, if any. */
   staleAfter?: string;
+  /** PF02: when the field was retrieved for this session. */
+  fetchedAt?: string;
+  /**
+   * PF02: when the SOURCE assessed/observed the fact. `null` = the source
+   * did not supply it — the age is unknown, and a new session never makes
+   * it newly assessed.
+   */
+  assessedAt?: string | null;
+  /** PF02: the source record/version the value was read from. */
+  sourceVersion?: string | null;
+  /**
+   * PF02: validity under the owning domain's policy. `unknown_age` when no
+   * assessment time exists; staleness is never derived from the session clock.
+   */
+  validity?: "current" | "stale" | "unknown_age";
+}
+
+/** PF02: closed accommodation vocabulary (instructional meaning only). */
+export const TUTOR_ACCOMMODATION_CODES = [
+  "read_aloud",
+  "extended_time",
+  "chunked_instructions",
+  "visual_supports",
+  "movement_breaks",
+  "reduced_items",
+  "reduced_choices",
+  "alternative_response",
+  "quiet_environment",
+  "repeat_directions",
+  "large_print",
+  "captions",
+  "simplified_language",
+  "graphic_organizer",
+  "word_bank",
+  "calculator",
+  "scribe",
+  "speech_to_text",
+  "keyboard_access",
+  "aac_access",
+  "switch_access",
+  "partner_assistance",
+] as const;
+export type TutorAccommodationCode = (typeof TUTOR_ACCOMMODATION_CODES)[number];
+
+/**
+ * PF02: the minimal, validated access contract the planner and frontend
+ * read. Accommodations are canonical codes with learner-safe labels (the
+ * diagnostic text they arrived with never crosses); response methods name
+ * whether they came from the individual profile or a level default;
+ * anything that could not be resolved safely is listed, never dropped.
+ */
+export interface TutorAccessProfile {
+  contractVersion: "tutor-access-profile/1";
+  accommodations: Array<{ code: TutorAccommodationCode; label: string; required: boolean }>;
+  /** Where `responseMethods` came from. */
+  responseMethodsSource: "individual" | "level_default";
+  /** Methods the individual profile requires the plan to offer. */
+  requiredResponseMethods: TutorResponseMethod[];
+  /** Fields the adapter could not resolve; each needs review, not silence. */
+  unresolvedFields: Array<{
+    field: string;
+    reason:
+      | "clinical_text_needs_review"
+      | "unknown_response_mode"
+      | "unmapped_accommodation";
+    /** Index into the source list (never the raw text). */
+    index?: number;
+  }>;
+  /** Typed conflicts between level defaults and documented individual facts. */
+  conflicts: Array<{
+    kind: "individual_method_outside_level_default" | "level_default_method_not_individual";
+    method: TutorResponseMethod;
+  }>;
+  /** PF02: distinguishes "none" from "no owner wired" for list fields. */
+  fieldStatus: Record<"prerequisiteGaps" | "goalRefs" | "accommodations" | "skillMastery", "present" | "none" | "unmapped" | "unavailable">;
 }
 
 /**
@@ -620,6 +765,8 @@ export interface TutorAdaptiveStateV2 {
   }>;
   /** Per-field provenance/staleness, keyed by top-level field name. */
   fieldProvenance: Record<string, TutorAdaptiveFieldProvenance>;
+  /** PF02: the validated access contract (absent on pre-PF02 states). */
+  accessProfile?: TutorAccessProfile;
 }
 
 /* ------------------------------ Evidence ------------------------------ */
@@ -676,6 +823,33 @@ export interface TutorMasteryEvidence {
   /** The signal source — never one of the insufficient signals alone. */
   signalSources: string[];
   observedAt: string;
+  /** PF04/PF05 evidence linkage (absent on pre-PF04 records = unverified). */
+  linkage?: TutorEvidenceLinkage;
+}
+
+/**
+ * PF04: how an evidence row is bound to its real origin. Only `verified`
+ * links count toward skill-specific criteria; `unverified` rows keep the
+ * raw evidence visible without manufacturing credit.
+ */
+export interface TutorEvidenceLinkage {
+  linkStatus: "verified" | "unverified";
+  /** Why a link is unverified (e.g. "legacy_receipt_without_segment"). */
+  unverifiedReasons: string[];
+  /** Reviewed activity the scorer actually scored, when known. */
+  activityRef?: string;
+  /** Content pack/version the scored activity came from, when known. */
+  contentPackRef?: { packId: string; version: string };
+  /** The segment's role — prerequisite evidence never counts as target. */
+  objectiveRole?: "target" | "prerequisite_bridge" | "prerequisite_probe";
+  /** Where the representation label came from (only metadata counts). */
+  representationSource?: "activity_metadata" | "phase_ladder";
+  /** Whether support use was server-recorded; absence of telemetry ≠ none. */
+  supportRecord: "server_recorded" | "unrecorded";
+  /** Answer exposure by support (guided pass) — never independent. */
+  answerExposed: boolean;
+  /** Canonical receipt key (kind:id) — consumed at most once. */
+  receiptKey?: string;
 }
 
 /**
@@ -697,25 +871,120 @@ export interface TutorTransferEvidence {
   result: TutorEvidenceResult;
   responseMethod: TutorResponseMethod;
   observedAt: string;
+  /** PF04 linkage (absent on pre-PF04 records = unverified). */
+  linkage?: TutorEvidenceLinkage;
+  /**
+   * PF05: novelty established from reviewed context metadata AND exposure
+   * history — a changed context string alone never sets this.
+   */
+  novelty?: {
+    verified: boolean;
+    /** e.g. "context_family_unexposed", "activity_previously_exposed". */
+    basis: string;
+  };
 }
 
-/** Whether a transfer row satisfies the mastery-side transfer requirement. */
+/* --------------------------- Mastery summary -------------------------- */
+
+/** PF05: the honest status of one criterion. */
+export const TUTOR_CRITERION_STATUSES = [
+  "met",
+  "unmet",
+  "pending",
+  "unavailable",
+  "not_applicable",
+] as const;
+export type TutorCriterionStatus = (typeof TUTOR_CRITERION_STATUSES)[number];
+
+export interface TutorCriterionResult {
+  status: TutorCriterionStatus;
+  required: number;
+  observed: number;
+  /** Machine reason, e.g. "scheduled_review_not_yet_due". */
+  reason: string;
+}
+
+/**
+ * PF05: per-skill, per-criterion mastery summary. A REPORT, never a
+ * mastery write. `criteriaMet` is true only when every objective skill has
+ * every criterion `met` or `not_applicable` — a scheduled review is
+ * `pending`, unavailable evidence is unknown (never a pass or a fail).
+ */
+export interface TutorMasterySummaryV2 {
+  summaryVersion: "tutor-mastery-summary/2";
+  criteriaMet: boolean;
+  /** What the evidence supports saying to adults (never a success toast). */
+  progress:
+    | "no_evidence"
+    | "not_yet"
+    | "supported_progress"
+    | "independent_demonstration"
+    | "transfer_demonstrated"
+    | "retained";
+  skills: Array<{
+    skillId: string;
+    criteria: {
+      independentSuccesses: TutorCriterionResult;
+      representations: TutorCriterionResult;
+      transfer: TutorCriterionResult;
+      explanation: TutorCriterionResult;
+      retrieval: TutorCriterionResult;
+    };
+    /** Distinct verified observations, kept apart by kind. */
+    performance: { immediateIndependent: number; supported: number; transfer: number; retained: number };
+  }>;
+  /** Evidence present but not counted (wrong skill, unverified link, bridge). */
+  excludedEvidence: Array<{ evidenceId: string; reason: string }>;
+  /** Qualified, non-causal modality observations (sparse = provisional). */
+  modalityObservations: Array<{
+    representation: TutorRepresentationKind;
+    responseMethod: TutorResponseMethod;
+    correct: number;
+    total: number;
+    qualifier: "provisional_sparse" | "observed_confounded";
+  }>;
+  /** Legacy aggregate fields (derived from the per-skill criteria). */
+  independentSuccesses: number;
+  representationsDemonstrated: number;
+  transferDemonstrated: boolean;
+}
+
+/**
+ * Whether a transfer row satisfies the mastery-side transfer requirement.
+ *
+ * PF05: two different context STRINGS never establish novelty on their
+ * own — the row must carry `novelty.verified` (reviewed context metadata
+ * plus exposure history) and a verified link to its origin. Rows written
+ * before that evidence existed stay as recorded but do not satisfy it.
+ */
 export function transferSatisfiesMastery(evidence: TutorTransferEvidence): boolean {
   return (
     evidence.evidenceChannel === "independent" &&
     evidence.result === "demonstrated" &&
     evidence.novelContextFamily.length > 0 &&
-    evidence.novelContextFamily !== evidence.sourceContextFamily
+    evidence.novelContextFamily !== evidence.sourceContextFamily &&
+    evidence.novelty?.verified === true &&
+    evidence.linkage?.linkStatus === "verified" &&
+    evidence.linkage.answerExposed !== true &&
+    evidence.linkage.supportRecord === "server_recorded"
   );
 }
 
 /* --------------------------- Outcome record --------------------------- */
 
-/** Modality effectiveness observed across the arc. */
+/**
+ * Modality observations across the arc. PF05: correctness on different
+ * tasks is an OBSERVATION, not a causal effect — `effect` is retained for
+ * compatibility and is "neutral" unless the sample is large enough to
+ * describe at all; `qualifier` says how little it can support.
+ */
 export interface TutorModalityEffectiveness {
   representation: TutorRepresentationKind;
   responseMethod: TutorResponseMethod;
   effect: "helped" | "neutral" | "hindered";
+  correct?: number;
+  total?: number;
+  qualifier?: "provisional_sparse" | "observed_confounded";
 }
 
 /**
@@ -748,6 +1017,12 @@ export interface TutorOutcomeRecordV1 {
     requiresHumanApproval: true;
   }>;
   computedAt: string;
+  /**
+   * PF06: `provisional` = written at session close without per-segment
+   * evidence (enrichable later by verified evidence); `final` = the
+   * explicit outcome boundary. Absent on records written before PF06.
+   */
+  completeness?: "provisional" | "final";
 }
 
 /* ------------------------------ Validators ---------------------------- */
@@ -1056,6 +1331,60 @@ export function validateTutorLearningPlanV2(
         code: "transfer_without_novel_context",
         detail: `transfer segment "${segment.segmentId}" must describe its novel context`,
         path: at,
+      });
+    }
+    // PF03: a segment teaches the objective unless it is EXPLICITLY a
+    // prerequisite bridge/probe — an unrelated skill cannot fill a phase.
+    const role = segment.objectiveRole;
+    const onObjective = plan.objective.skillIds.includes(segment.skillId);
+    if (!onObjective && role !== "prerequisite_bridge" && role !== "prerequisite_probe") {
+      issues.push({
+        code: "segment_objective_mismatch",
+        detail: `segment "${segment.segmentId}" teaches "${segment.skillId}", which is not an objective skill and is not marked as a prerequisite bridge/probe`,
+        path: at,
+      });
+    }
+    if (role === "target" && !onObjective) {
+      issues.push({
+        code: "segment_objective_mismatch",
+        detail: `target segment "${segment.segmentId}" skill "${segment.skillId}" is outside the objective`,
+        path: at,
+      });
+    }
+    if (role === "prerequisite_bridge") {
+      if (onObjective) {
+        issues.push({
+          code: "bridge_on_objective_skill",
+          detail: `bridge segment "${segment.segmentId}" must teach its own prerequisite skill, not the objective`,
+          path: at,
+        });
+      }
+      if (segment.evidenceChannel !== "supported") {
+        issues.push({
+          code: "evidence_channel_mismatch",
+          detail: `bridge segment "${segment.segmentId}" cannot produce independent target evidence`,
+          path: at,
+        });
+      }
+    }
+    if (role === "prerequisite_probe" && segment.phase !== "prerequisite_check") {
+      issues.push({
+        code: "probe_outside_ready",
+        detail: `probe segment "${segment.segmentId}" must be a prerequisite_check`,
+        path: at,
+      });
+    }
+  }
+  // Bridges return to a real segment of this plan.
+  for (const segment of plan.segments) {
+    if (
+      segment.objectiveRole === "prerequisite_bridge" &&
+      (!segment.returnToSegmentId || !segmentIds.has(segment.returnToSegmentId))
+    ) {
+      issues.push({
+        code: "bridge_without_return",
+        detail: `bridge segment "${segment.segmentId}" must name the plan segment it returns to`,
+        path: `segments.${segment.segmentId}`,
       });
     }
   }

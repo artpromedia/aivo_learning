@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ProgressBar } from "@/components/ui/charts";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
+import { bffGet } from "@/lib/platform-api/client";
 import { cursorFetcher } from "@/lib/platform-api/grid";
+import { getPilotFixture } from "@/lib/platform-api/pilot-fixtures";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
@@ -202,10 +204,28 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
   );
   return (
     <div className="fixed inset-0 z-[100] flex justify-end bg-slate-900/40 backdrop-blur-sm" onClick={onClose}>
-      <aside className="h-full w-[min(440px,100%)] overflow-y-auto bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pilot-drawer-title"
+        className="h-full w-[min(440px,100%)] overflow-y-auto bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DialogTrap onClose={onClose} />
+        <h2 id="pilot-drawer-title" className="sr-only">{pilot.districtName ?? "Pilot"}</h2>
         <div className="flex items-start justify-between">
           <EntityCell name={pilot.districtName ?? "Pilot"} mono={mono(pilot.districtName)} color={color(pilot.tenantId)} sub={<code className="text-[11px]">{pilot.tenantId}</code>} />
-          <Badge tone={statusTone(pilot.status)}>{pilot.status}</Badge>
+          <div className="flex items-center gap-2">
+            <Badge tone={statusTone(pilot.status)}>{pilot.status}</Badge>
+            <button
+              type="button"
+              aria-label="Close pilot details"
+              onClick={onClose}
+              className="rounded-lg border border-plane-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            >
+              Close
+            </button>
+          </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <Stat label="Plan" value={pilot.plan ?? "—"} />
@@ -240,15 +260,62 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
 
 export function PilotsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [creating, setCreating] = useState(false);
   // The drawer holds the clicked row itself — the grid owns the page of rows.
   const [open, setOpen] = useState<PilotRow | null>(null);
+  const openRef = useRef(open);
+  const [pilotUnavailable, setPilotUnavailable] = useState(false);
   // Bumped after a successful provision so the grid re-fetches its page;
   // router.refresh() re-reads the server-rendered stat strip.
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
+  useEffect(() => { openRef.current = open; }, [open]);
 
   const fetcher = useMemo(() => cursorFetcher("billing/api/billing/admin/pilots", adaptPilot), []);
+  const pilotParam = searchParams.get("pilot");
+  const currentQuery = searchParams.toString();
+  const updatePilotParam = useCallback((pilotId: string | null) => {
+    const params = new URLSearchParams(currentQuery);
+    if (pilotId) params.set("pilot", pilotId);
+    else params.delete("pilot");
+    const query = params.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  }, [currentQuery, pathname, router]);
+
+  useEffect(() => {
+    if (!pilotParam) {
+      setOpen(null);
+      return;
+    }
+    if (openRef.current?.tenantId === pilotParam) return;
+    let cancelled = false;
+    setOpen(null);
+    void bffGet<PilotRow | null>(
+      `billing/api/billing/admin/pilots/${encodeURIComponent(pilotParam)}`,
+      () => {
+        const fixture = getPilotFixture(pilotParam);
+        return fixture ? adaptPilot(fixture) : null;
+      },
+      (json) => {
+        const pilot = (json as { pilot?: unknown } | null)?.pilot;
+        return pilot == null ? null : adaptPilot(pilot);
+      },
+    ).then((result) => {
+      if (cancelled) return;
+      const pilot = result.status === "success" ? result.data : null;
+      if (pilot?.tenantId === pilotParam) {
+        setOpen(pilot);
+        setPilotUnavailable(false);
+        return;
+      }
+      setOpen(null);
+      setPilotUnavailable(true);
+      updatePilotParam(null);
+      });
+    return () => { cancelled = true; };
+  }, [pilotParam, updatePilotParam]);
 
   const columns: GridColumn<PilotRow>[] = [
     { key: "name", label: "Pilot", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? "Pilot"} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
@@ -268,13 +335,21 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
           <Button onClick={() => setCreating(true)}>New pilot…</Button>
         </div>
       ) : null}
+      {pilotUnavailable ? (
+        <p role="status" className="mb-3 rounded-xl border border-plane-100 bg-plane-50 px-3 py-2 text-[12.5px] text-slate-600">
+          This pilot isn&apos;t available to your role or no longer exists.
+        </p>
+      ) : null}
       <AdminDataGrid
         heading="Pilots"
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.districtName ?? "Pilot"}
         canManage={canManage}
-        onRowClick={(r) => setOpen(r)}
+        onRowClick={(r) => {
+          setPilotUnavailable(false);
+          updatePilotParam(r.tenantId);
+        }}
         // Tab keys mirror the old tab labels so ?tab= deep links keep working.
         tabs={[
           { key: "Active", label: "Active" },
@@ -284,7 +359,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
         emptyTitle="No pilots yet"
         emptyBody="Provisioned pilots appear here with live seat, learner, and expiry diagnostics."
       />
-      {open ? <PilotDrawer pilot={open} onClose={() => setOpen(null)} /> : null}
+      {open ? <PilotDrawer pilot={open} onClose={() => { setOpen(null); updatePilotParam(null); }} /> : null}
       {creating ? (
         <NewPilotDialog
           onCancel={() => setCreating(false)}

@@ -45,6 +45,7 @@ import type {
   SupportRepresentation,
   SupportRepresentationId,
 } from "@/components/home/contract";
+import type { LessonSessionView } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
@@ -389,6 +390,8 @@ export interface SupportSheetProps {
   /** SERVER-revealed hints for the current step (view.revealedHints). */
   revealedHints: string[];
   hintsTotal: number;
+  supportPending: LessonSessionView["supportPending"];
+  supportNotice: LessonSessionView["supportNotice"];
   onClose: () => void;
   onReadAloud: () => void;
   onAnotherWay: () => void;
@@ -436,6 +439,8 @@ export function SupportSheet({
   presentation,
   revealedHints,
   hintsTotal,
+  supportPending,
+  supportNotice,
   onClose,
   onReadAloud,
   onAnotherWay,
@@ -483,6 +488,7 @@ export function SupportSheet({
   const tileMinHeight = (rep: SupportRepresentation) =>
     Math.max(rep === "iconic" ? 84 : 72, presentation.vars.hitTarget);
   const press = (item: SupportItem, rep: SupportRepresentation) => {
+    if (supportPending && (item.id === "hint" || item.id === "show_differently")) return;
     trackLearnerEvent("support_used", { id: item.id, representation: rep });
     item.onPress();
   };
@@ -534,12 +540,15 @@ export function SupportSheet({
             <View style={w.sheetGrid}>
               {items.map((item) => {
                 const rep = representationFor(item.id);
+                const isSupportPending =
+                  supportPending !== null && (item.id === "hint" || item.id === "show_differently");
                 return (
                   <ScanTarget key={item.id} onActivate={() => press(item, rep)} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
                     <Pressable
                       onPress={() => press(item, rep)}
                       accessibilityRole="button"
                       accessibilityLabel={item.label}
+                      accessibilityState={{ disabled: isSupportPending, busy: isSupportPending }}
                       testID={`support-item-${item.id}`}
                       style={[w.sheetItem, { minHeight: tileMinHeight(rep) }]}
                     >
@@ -594,6 +603,21 @@ export function SupportSheet({
                   </Text>
                 </Pressable>
               </ScanTarget>
+            </View>
+          ) : null}
+          {supportNotice ? (
+            <View
+              accessibilityLiveRegion="polite"
+              testID="lesson-support-notice"
+              style={{ backgroundColor: C.assistantWash, borderRadius: 12, marginTop: 10, padding: 12 }}
+            >
+              <Text style={{ color: C.indigoDeep, fontSize: 13, fontWeight: "600", lineHeight: 19 }}>
+                {supportNotice.kind === "none_available"
+                  ? supportNotice.control === "hint"
+                    ? t("hintUnavailable", { tutor: tutor.name })
+                    : t("anotherWayUnavailable", { tutor: tutor.name })
+                  : t(supportNotice.kind)}
+              </Text>
             </View>
           ) : null}
           {/* The Modal window occludes the app-root scan bar, host the
@@ -929,7 +953,7 @@ const w = StyleSheet.create({
   subjectPill: { borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
   subjectPillText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
   headerPromise: { fontSize: 12, fontWeight: "600", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
-  exitBtn: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", paddingHorizontal: 13, alignItems: "center", justifyContent: "center" },
+  exitBtn: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", paddingHorizontal: 13, alignItems: "center", justifyContent: "center" },
   exitBtnText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft },
   disabled: { opacity: 0.6 },
 
@@ -991,12 +1015,12 @@ const w = StyleSheet.create({
   methodAdultNote: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.lg, padding: 12, marginTop: 10 },
   methodAdultNoteTitle: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
   methodAdultNoteBody: { fontSize: 12.5, fontWeight: "600", color: C.stateDegradedFg, marginTop: 3, fontFamily: FONT.body },
-  methodAdultBtn: { minHeight: 44, alignSelf: "flex-start", borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.stateDegradedFg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8 },
+  methodAdultBtn: { minHeight: 48, alignSelf: "flex-start", borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.stateDegradedFg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8 },
   methodAdultBtnText: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
   hintBox: { backgroundColor: C.sessionSavingBg, borderWidth: 1.5, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.lg, padding: 12, marginTop: 12 },
   hintHeader: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.sessionSavingFg, marginBottom: 4 },
   hintText: { fontSize: 13, fontWeight: "600", color: C.warnInkBrown, lineHeight: 19, fontFamily: FONT.body, marginBottom: 10 },
-  hintBtn: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.sessionSavingBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  hintBtn: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.sessionSavingBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   hintBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg },
 
   // W2 §3 Pre-Symbolic screen (zero animation by construction).

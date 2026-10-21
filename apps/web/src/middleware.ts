@@ -1,3 +1,4 @@
+import { speechPermissionsPolicy } from "@/lib/speech-capture-policy";
 /**
  * Edge middleware — two responsibilities, applied to every page + /api response:
  *
@@ -73,13 +74,13 @@ const CSP = buildCsp({
   siblingConnect: SIBLING_CONNECT,
 });
 
-function withSecurityHeaders(res: NextResponse): NextResponse {
+function withSecurityHeaders(res: NextResponse, canonicalPath = ""): NextResponse {
   const h = res.headers;
   h.set("Content-Security-Policy", CSP);
   h.set("X-Frame-Options", "DENY");
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), browsing-topics=()");
+  h.set("Permissions-Policy", speechPermissionsPolicy(canonicalPath));
   h.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   h.set("X-DNS-Prefetch-Control", "off");
   return res;
@@ -295,10 +296,10 @@ function coreMiddleware(req: NextRequest): NextResponse {
     url.pathname = rest;
     const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     res.cookies.set(LOCALE_COOKIE, seg, { path: "/", maxAge: ONE_YEAR, sameSite: "lax" });
-    return withAuthNoStore(withSecurityHeaders(res), rest);
+    return withAuthNoStore(withSecurityHeaders(res, rest), rest);
   }
 
-  return withAuthNoStore(withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname), pathname);
+  return withAuthNoStore(withAdminNoindex(withSecurityHeaders(NextResponse.next(), pathname), pathname), pathname);
 }
 
 /**
@@ -359,3 +360,4 @@ export const middleware = CLERK_ENABLED
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|\\.well-known/|.*\\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|mp4)$).*)"],
 };
+

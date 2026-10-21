@@ -61,6 +61,7 @@ export const sendNotificationSchema = {
     200: sendStatusResponse,
     400: errorResponse,
     401: errorResponse,
+    403: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -214,6 +215,7 @@ export const updatePreferencesSchema = {
   body: passthroughObject,
   response: {
     200: passthroughObject,
+    400: errorResponse,
     401: errorResponse,
     403: errorResponse,
   },

@@ -1,7 +1,8 @@
 /**
  * School / program admin dashboard composition (SPEC §8). Pure.
  */
-import { isCountable, type AdminSourceResult } from "@aivo/admin-contracts";
+import { METRIC_FORMATS, isCountable, type AdminSourceResult } from "@aivo/admin-contracts";
+import { recordPath } from "./navigation";
 import type { SchoolSourceBag } from "./sources/school";
 import type { PersonalizationConsentRead, TutorReadinessRead } from "./sources/serve-provenance";
 import { CUSTOMER_THRESHOLDS, daysUntil } from "./thresholds";
@@ -28,7 +29,10 @@ import {
   finalizeAttention,
   finalizeKpis,
   kpiFrom,
+  metricOf,
   provenanceOf,
+  withCategoryContract,
+  withTrendContract,
 } from "./view-helpers";
 
 type Body = Omit<
@@ -125,6 +129,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
       id: "unassigned",
       label: { key: "admin.dashboard.kpi.unassignedLearners" },
       value: unassigned === null ? null : unassigned.toLocaleString("en-US"),
+      ...(unassigned === null ? {} : { metric: metricOf(unassigned) }),
       state: bag.rosterHealth.state,
       ...provenanceOf(bag.rosterHealth),
       methodology: { key: "admin.dashboard.methodology.rostering" },
@@ -143,6 +148,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
       id: "iep-reviews",
       label: { key: "admin.dashboard.kpi.iepReviewsDue" },
       value: windows ? (windows.reviewsOverdue + windows.reviewsDue30).toLocaleString("en-US") : null,
+      ...(windows ? { metric: metricOf(windows.reviewsOverdue + windows.reviewsDue30) } : {}),
       caption: windows
         ? { key: "admin.dashboard.kpi.iepReviewsOverdueCaption", params: { overdue: windows.reviewsOverdue } }
         : undefined,
@@ -228,11 +234,12 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     const la = bag.lessonActivity;
     const days = isCountable(la) && la.data.termTrend ? la.data.termTrend : [];
     const hasActivity = isCountable(la) ? la.data.hasLessonActivity : null;
-    panels.push({
+    panels.push(withTrendContract({
       kind: "trend",
       id: "completion-trend",
       title: { key: "admin.dashboard.panel.completionTrend" },
       unit: { key: "admin.dashboard.unit.percentCompleted" },
+      format: METRIC_FORMATS.percent,
       period: windowLabel(isCountable(la) ? la.data.windowDays : undefined, "admin.dashboard.period.last30"),
       scope: SCHOOL_SCOPE,
       state: hasActivity === false ? "empty" : la.state,
@@ -247,18 +254,19 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
           : { key: "admin.dashboard.insight.noLessonActivity" },
       drill: { href: "/admin/school/reports", label: { key: "admin.nav.reports" } },
       methodology: { key: "admin.dashboard.methodology.lessonCompletion" },
-    });
+    }));
   }
   if (bag.classHealth) {
     const ch = bag.classHealth;
     const classes = isCountable(ch) ? ch.data : [];
     const byStatus = { on_track: 0, at_risk: 0, needs_support: 0, no_data: 0 };
     for (const c of classes) byStatus[c.status] += 1;
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "bars",
       id: "class-health",
       title: { key: "admin.dashboard.panel.classHealth" },
       unit: { key: "admin.dashboard.unit.classes" },
+      format: METRIC_FORMATS.count,
       period: SNAPSHOT_PERIOD,
       scope: SCHOOL_SCOPE,
       state: ch.state,
@@ -277,16 +285,17 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
           : { key: "admin.dashboard.insight.classesHealthy" },
       drill: { href: "/admin/school/classes", label: { key: "admin.nav.classes" } },
       methodology: { key: "admin.dashboard.methodology.classHealth" },
-    });
+    }));
   }
   if (bag.rosterHealth) {
     const rh = bag.rosterHealth;
     const data = isCountable(rh) ? rh.data : null;
-    panels.push({
+    panels.push(withCategoryContract({
       kind: "donut",
       id: "roster-health",
       title: { key: "admin.dashboard.panel.rosterHealth" },
       unit: { key: "admin.dashboard.unit.learners" },
+      format: METRIC_FORMATS.count,
       period: SNAPSHOT_PERIOD,
       scope: SCHOOL_SCOPE,
       state: data && data.total === 0 ? "empty" : rh.state,
@@ -306,19 +315,24 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
           : { key: "admin.dashboard.insight.allRostered" },
       drill: { href: "/admin/school/import", label: { key: "admin.nav.learnerImport" } },
       methodology: { key: "admin.dashboard.methodology.rostering" },
-    });
+    }));
   }
 
   // -------------------------------------------------------------- Queue
   let queue: QueueView | null = null;
   if (bag.schoolIep || bag.classHealth) {
-    type Row = { id: string; href?: string; cells: QueueView["rows"][number]["cells"]; rank: number };
+    type Row = QueueView["rows"][number] & { rank: number };
     const rows: Row[] = [];
     if (bag.schoolIep && isCountable(bag.schoolIep) && bag.schoolIep.data.upcomingReviews) {
       for (const r of bag.schoolIep.data.upcomingReviews) {
+        // The learner's IEP workspace is the record an IEP review obligation
+        // names. It admits school_admin and sped_lead (app/(iep-workspace),
+        // lib/iep/workspaceAccess.ts) and every read is re-authorized on the
+        // learner relationship server-side (iep-svc lib/authz.ts).
+        const href = recordPath("/learners", r.learnerId, "/iep");
         rows.push({
           id: `iep-${r.learnerId}`,
-          href: "/admin/school/sped/reviews",
+          ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: r.learnerName } } } : {}),
           rank: r.daysUntilReview,
           cells: [
             { text: r.learnerName, strong: true },
@@ -336,9 +350,10 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     if (bag.classHealth && isCountable(bag.classHealth)) {
       for (const c of bag.classHealth.data) {
         if (c.status === "needs_support") {
+          const href = recordPath("/admin/school/classes", c.id);
           rows.push({
             id: `class-${c.id}`,
-            href: `/admin/school/classes/${c.id}`,
+            ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: c.name } } } : {}),
             rank: 1000, // after every dated review obligation
             cells: [
               { text: c.name, strong: true },
@@ -348,9 +363,10 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
           });
         }
         if (!c.teacherName) {
+          const href = recordPath("/admin/school/classes", c.id);
           rows.push({
             id: `teacherless-${c.id}`,
-            href: `/admin/school/classes/${c.id}`,
+            ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: c.name } } } : {}),
             rank: 500,
             cells: [
               { text: c.name, strong: true },
@@ -365,6 +381,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     const anchor = bag.schoolIep ?? bag.classHealth!;
     queue = {
       title: { key: "admin.dashboard.queue.titleSchool" },
+      identityColumn: 0,
       columns: [
         { key: "admin.dashboard.queue.col.learnerOrClass" },
         { key: "admin.dashboard.queue.col.issue" },

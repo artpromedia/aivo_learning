@@ -119,7 +119,7 @@ export function EvidencePanel({
       {!readable ? (
         <p className="px-5 pb-4 text-[12.5px] font-semibold text-slate-500">
           {state === "permission_limited"
-            ? "Limited by backend policy for your role."
+            ? "Your role does not include access to evidence."
             : "Couldn’t read the bundle list — it is unavailable, not empty."}
         </p>
       ) : bundles.length === 0 ? (

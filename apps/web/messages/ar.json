@@ -760,6 +760,7 @@
       "title": "مرحبًا بك في Aivo Learning",
       "subtitle": "بعض التفاصيل القليلة تُكمل حسابك كوليّ أمر.",
       "planPreserved": "تم حفظ خطة {plan}. يأتي الدفع بعد إعداد المتعلّم — ويمكنك الإلغاء في أي وقت.",
+      "planPreservedFree": "تم حفظ الخطة المجانية. أضف المتعلّم بعد ذلك.",
       "verified": "تم التحقق: {identifier}",
       "srVerifiedEmail": "بريد إلكتروني مُتحقق منه ينتهي بـ {domain}",
       "phoneOnly": "رقم هاتفك هو وسيلتك الوحيدة لتسجيل الدخول. أضِف بريدًا إلكترونيًا لاحقًا من «تسجيل الدخول والأمان» ليكون لديك بديل دائمًا.",
@@ -1390,6 +1391,7 @@
       "subtitle": "ابدأ بخطة Free، أو ابدأ تجربة مجانية لمدة 14 يومًا لإحدى الخطط المدفوعة. لا يبدأ أي شيء حتى تؤكّد اختيارك.",
       "fallbackNotice": "تعذّر تحميل الأسعار المباشرة — نعرض كتالوج الخطط المدمج.",
       "fromSignup": "تم اختيارها عند التسجيل",
+      "catalogMismatch": "تعذّر التحقق من الأسعار الحالية، لذا فالخطط المدفوعة غير متاحة الآن. يمكنك البدء بالخطة المجانية.",
       "mostPopular": "الأكثر شيوعًا",
       "perLearnerMonth": "/متعلّم/شهر",
       "freeForever": "مجاني للأبد",
@@ -2294,6 +2296,7 @@
       "completeStars": "النجوم",
       "completeMinutes": "الدقائق",
       "completeHints": "التلميحات",
+      "completeReviewLater": "سنعود لاحقًا لنتأكد مما إذا كانت الفكرة قد ثبتت.",
       "completeMastery": "إتقان المهارة",
       "completeNextUp": "التالي",
       "completeHomeworkTie": "الصلة بالواجب",
@@ -2548,6 +2551,20 @@
       "hearIt": "استمع",
       "ccLine": "ترجمة: «{text}»",
       "speakFallback": "قلتُها — النقر يُحتسب أيضًا",
+      "responseInterpretation": {
+        "invalid": "لم أتمكن من قراءة هذا الرقم. هل يمكنك كتابته مرة أخرى؟",
+        "ambiguous": "قد يعني هذا الرقم أكثر من شيء. هل يمكنك كتابته بطريقة أخرى؟",
+        "unsupported": "جرّب كتابته كرقم عادي.",
+        "unscoredSpeech": "شكرًا لأنك قلت ذلك!"
+      },
+      "speechCapture": {
+        "requestingPermission": "جارٍ طلب إذن استخدام الميكروفون…",
+        "finishing": "جارٍ الإنهاء…",
+        "cancelled": "تم إلغاء التسجيل.",
+        "failed": "الميكروفون غير متاح. يمكنك كتابة إجابتك.",
+        "done": "تم",
+        "cancel": "إلغاء"
+      },
       "sayItPractice": "قلها بصوت عالٍ — وعندما تنتهي، اضغط على الزر بالأسفل!",
       "stage": {
         "a11yDelete": "حذف",
@@ -2734,7 +2751,23 @@
           "save": "لم نستطع حفظ هذا الدرس بعد. حاول مرة أخرى.",
           "answer": "لم يُحفظ ذلك. حاول مرة أخرى."
         },
-        "errorRetry": "ابدأ"
+        "errorRetry": "ابدأ",
+        "errorBack": "رجوع",
+        "resolverRetry": "حاول مرة أخرى",
+        "resolverError": {
+          "assignment_not_found": "هذا الدرس غير جاهز لك بعد. اطلب من معلمك أو شخص بالغ التحقق منه.",
+          "objective_unconfirmed": "هذا الدرس غير جاهز لك بعد. اطلب من معلمك أو شخص بالغ التحقق منه.",
+          "not_in_cohort": "هذا الدرس غير جاهز لك بعد. اطلب من معلمك أو شخص بالغ التحقق منه.",
+          "holiday_item_not_found": "نشاط الخطة هذا غير متاح الآن.",
+          "holiday_plan_not_active": "نشاط الخطة هذا غير متاح الآن.",
+          "lesson_generation_unavailable": "لم نتمكن من تجهيز هذا الدرس. عملك محفوظ. حاول مرة أخرى قريبًا.",
+          "content_quarantined": "يتم تحديث هذا النشاط. اختر نشاطًا آخر من فضلك."
+        }
+      },
+      "bridge": {
+        "buildIdea": "لنبنِ فكرة واحدة ستساعدنا في ذلك.",
+        "thenBack": "ثم نعود إلى: {goal}",
+        "backTo": "نعود إلى: {goal}"
       },
       "feedbackOkTitle": "فكّرت ووصلت إلى الحل!",
       "feedbackRetryTitle": "أحسنت التفكير — لم تصل بعد",
@@ -2765,7 +2798,11 @@
         "nextHint": "التلميح التالي",
         "reviewWithTutor": "راجع محاولتي مع {tutor}",
         "repeat": "أعده مرة أخرى",
-        "repeatSub": "اسمع هذه الخطوة من جديد"
+        "repeatSub": "اسمع هذه الخطوة من جديد",
+        "anotherWayUnavailable": "لا توجد طريقة أخرى جاهزة لهذه الخطوة الآن. يمكنك تجربة تلميح أو سؤال {tutor}.",
+        "hintUnavailable": "هذه كل التلميحات لهذه الخطوة. يمكنك سؤال {tutor} أو أخذ استراحة.",
+        "failed": "لم ينجح ذلك. حاول مرة أخرى من فضلك.",
+        "offline": "تحتاج هذه المساعدة إلى اتصال بالإنترنت. عملك محفوظ."
       },
       "presym": {
         "hearIt": "استمع",
@@ -3697,7 +3734,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "أُعدَّ لك اليوم",
-      "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن"
+      "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن",
+      "planDay": "اليوم · {date}",
+      "todayPlan": "خطة اليوم",
+      "neededToday": "المطلوب اليوم",
+      "canWait": "يمكن الانتظار",
+      "remainingToday": "بقي نحو {minutes} دقيقة اليوم",
+      "planMayBeIncomplete": "قد تكون خطة اليوم غير مكتملة",
+      "adultWillHelp": "سيساعدك شخص بالغ في اختيار ما يبدأ أولًا",
+      "dueAt": "الموعد {date}",
+      "savedForAnotherDay": "تم تأجيله ليوم آخر حتى يبقى اليوم مريحًا",
+      "restDay": "اليوم يوم راحة",
+      "fitWhenWeKnowMore": "سنرتب ذلك عندما نعرف المزيد"
     },
     "whyThis": {
       "title": "لماذا هذا التالي",
@@ -5413,7 +5461,25 @@
           }
         ],
         "sms": "الرسائل النصية",
-        "title": "تفضيلات الإشعارات"
+        "title": "تفضيلات الإشعارات",
+        "marketing": "التسويق",
+        "marketingDesc": "السماح برسائل البريد الترويجية والتسويقية.",
+        "quietHoursTitle": "ساعات الهدوء",
+        "quietHoursDesc": "اختر متى تنتظر الإشعارات.",
+        "quietHoursEnabled": "تفعيل ساعات الهدوء",
+        "quietHoursStart": "وقت البدء",
+        "quietHoursEnd": "وقت الانتهاء",
+        "recipientTimeZone": "منطقتك الزمنية: {timezone}",
+        "quietHoursPreview": "هدوء من {start} إلى {end} حسب توقيتك.",
+        "quietHoursOvernightPreview": "هدوء من {start} إلى {end} حسب توقيتك؛ تنتظر رسائل الليل حتى الصباح.",
+        "quietHoursAllDay": "هدوء طوال اليوم في منطقتك الزمنية.",
+        "frequencyTitle": "التكرار",
+        "emailFrequency": "تكرار البريد الإلكتروني",
+        "atMostOnePerDay": "مرة واحدة كحد أقصى يوميًا",
+        "customFrequency": "استخدام تكرار مخصص",
+        "digestNotAssembled": "يحد هذا من وتيرة الإرسال ولا ينشئ ملخصًا بالبريد.",
+        "maxPerDay": "الحد الأقصى لإشعارات {channel} يوميًا",
+        "minInterval": "الحد الأدنى للفاصل بين إشعارات {channel} (بالدقائق)"
       },
       "privacyTab": {
         "consentBody": "غيّر البيانات وميزات الذكاء الاصطناعي التي تسمح بها لكل متعلّم.",
@@ -5620,6 +5686,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "ملخّصات الدروس",
+      "inSessionEstimate": "تقدير خلال الجلسة",
+      "estimateDisclaimer": "هذا ليس إتقانًا مؤكدًا — فالمراجعة اللاحقة والاختبارات المستقلة هي ما يحددان ذلك.",
+      "independentSplit": "مستقلًا {solo} · مع الدعم {supported}",
       "finished": "أنهى {learner} درس «{lesson}» مع {tutor}",
       "completedPill": "اكتمل الدرس",
       "statMinutes": "الدقائق",
@@ -6776,7 +6845,12 @@
         "subjectsNote": "المادة المتخطاة تبقى خارج الخطة ما لم يتطلبها الصف.",
         "focusLabel": "التركيز",
         "seePlan": "عرض خطة AIVO ←",
-        "previewing": "جارٍ إنشاء الخطة…"
+        "previewing": "جارٍ إنشاء الخطة…",
+        "shortSessionLabel": "خيارات الجلسة القصيرة",
+        "restDaysLabel": "أيام الراحة",
+        "restWeekdays": "راحة أيام الأسبوع",
+        "restWeekends": "راحة عطلة نهاية الأسبوع",
+        "restEveryDay": "راحة كل يوم"
       },
       "previewFailedTitle": "تعذّر إنشاء الخطة الآن",
       "previewFailedBody": "لم تستجب خدمة التوصيات. اختيار العطلة وتفضيلاتك محفوظة — لا شيء لإعادته. حاول مجددًا بعد لحظات.",
@@ -8222,6 +8296,17 @@
         "terms": "الشروط",
         "coppa": "إشعار COPPA",
         "ferpa": "إشعار FERPA"
+      },
+      "descriptions": {
+        "howItWorks": "من التقييم الأول إلى الدروس اليومية",
+        "learnerProfile": "كيف يتعرّف Aivo على ما يناسب طفلك",
+        "tutors": "مرشدون للمواد يتكيفون مع المتعلم",
+        "teams": "شارك التقدم مع المعلمين والمعالجين",
+        "insights": "ملخصات تقدم تساعد البالغين على اتخاذ القرار",
+        "iepSupport": "تمارين وسجلات متوافقة مع أهداف IEP",
+        "focus": "إضافة لدعم الانتباه وتنظيم الوتيرة",
+        "aivoPad": "جهاز تعلّم لوحي مصمم لـ Aivo",
+        "whyAivo": "ما الذي يميز Aivo"
       }
     },
     "hero": {
@@ -11807,7 +11892,7 @@
     "cta": {
       "startFree": "ابدأ مجانًا",
       "startFreeForMyLearner": "ابدأ مجانًا لطفلي المتعلم",
-      "bookDiscoveryCall": "احجز مكالمة تعريفية",
+      "bookDiscoveryCall": "اطلب مكالمة تعريفية",
       "explorePartnership": "استكشف الشراكة",
       "seeFirstJourney": "شاهد أول رحلة تعلّم مع Aivo",
       "seeFamilyPricing": "اطّلع على أسعار العائلة",
@@ -11871,7 +11956,7 @@
           "subtitle": "من ملف المتعلّم الخاص بها · يُحدَّث بعد كل جلسة",
           "lessonTitle": "تمرين إحماء الكسور مع Nova",
           "lessonMeta": "15 دقيقة · وتيرة جلسات قصيرة · الدعم الصوتي مُفعّل",
-          "start": "ابدأ",
+          "start": "التالي",
           "whyLabel": "لماذا هذا، ولماذا الآن",
           "why": "خلطت مايا بين 3/4 و4/3 يوم الثلاثاء. تعيد Nova الشرح باستخدام أشرطة الكسور المرئية قبل المادة الجديدة.",
           "transparency": "يرى البالغون هذا الاستدلال أيضًا. لا شيء يبقى صندوقًا مغلقًا."
@@ -11903,7 +11988,7 @@
           "institution": {
             "title": "المدارس والمؤسسات",
             "job": "\"قدّموا لمجموعة محدّدة من المتعلّمين دعمًا يوميًا، وقدّموا أدلة التطبيق إلى مجلس إدارتي.\"",
-            "cta": "احجز مكالمة استكشافية"
+            "cta": "اطلب مكالمة تعريفية"
           },
           "partner": {
             "title": "مقدّمو الخدمات والشركاء الاستراتيجيون",
@@ -13040,7 +13125,7 @@
         "hero": {
           "eyebrow": "أسعار العائلات",
           "title": "ابدأ مجاناً. ارتقِ فقط عندما يستحق الأمر ذلك.",
-          "lede": "كل عائلة تبدأ بالخطة المجانية وترى جلسات حقيقية قبل أي حديث عن الدفع. الأسعار أدناه تأتي من دليل الخطط المباشر، وليس من نصوص تسويقية.",
+          "lede": "تبدأ كل عائلة بالخطة المجانية وتختبر جلسات حقيقية قبل الحديث عن الدفع.",
           "note": "خطط شهرية. ألغِ في أي وقت."
         },
         "scholarship": {
@@ -13577,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "احجز مكالمة استكشافية | Aivo Learning",
+          "title": "طلب مكالمة تعريفية | Aivo Learning",
           "description": "جلسة عمل، وليست عرضًا ترويجيًا: فئة المتعلمين لديك، والتحدي الذي تواجهه، ومعايير نجاحك. نرد خلال يوم عمل واحد."
         },
         "breadcrumb": "الاستكشاف",
@@ -13660,7 +13745,8 @@
             "title": "تم استلام الطلب",
             "body": "شكرًا، طلبك في قائمة الانتظار وسنردّ خلال يوم عمل واحد. هذا ليس اجتماعًا محجوزًا بعد؛ سنقترح مواعيد عند الرد.",
             "reference": "المرجع {ref}",
-            "another": "إرسال طلب آخر"
+            "another": "إرسال طلب آخر",
+            "nextStep": "الخطوة التالية: سنرد خلال {days} أيام عمل."
           },
           "duplicate": {
             "title": "سبق استلامه",
@@ -13701,7 +13787,8 @@
             "email": "أدخل بريد عمل صالحًا.",
             "organization": "أدخل اسم مؤسستك.",
             "role": "اختر نوع المؤسسة.",
-            "message": "هذه الرسالة طويلة جدًا."
+            "message": "هذه الرسالة طويلة جدًا.",
+            "summary": "يرجى تصحيح الحقول التالية:"
           }
         }
       },
@@ -13974,7 +14061,8 @@
             "title": "تم استلام الطلب",
             "body": "شكرًا، طلبك في قائمة الانتظار وسنردّ خلال يوم عمل واحد. هذا ليس اجتماعًا محجوزًا بعد؛ سنقترح مواعيد عند الرد.",
             "reference": "المرجع {ref}",
-            "another": "إرسال استفسار آخر"
+            "another": "إرسال استفسار آخر",
+            "nextStep": "الخطوة التالية: سنرد خلال {days} أيام عمل."
           },
           "duplicate": {
             "title": "سبق استلامه",
@@ -14015,7 +14103,8 @@
             "email": "أدخل بريد عمل صالحًا.",
             "organization": "أدخل اسم مؤسستك.",
             "role": "اختر نوع المؤسسة.",
-            "message": "هذه الرسالة طويلة جدًا."
+            "message": "هذه الرسالة طويلة جدًا.",
+            "summary": "يرجى تصحيح الحقول التالية:"
           }
         }
       },
@@ -14273,15 +14362,12 @@
           "points": [
             "جلسات تكيّفية مع المواد الأساسية",
             "ملف Aivo الكامل للتعلّم التكيّفي للمتعلّم",
-            "ملخّصات للتقدّم بلغة واضحة وبسيطة",
-            "حساب ولي الأمر — ادعُ مقدّمي الرعاية والمعلمين والمعالجين في خطة مدفوعة"
+            "ملخّصات للتقدّم بلغة واضحة وبسيطة"
           ]
         },
         "pro": {
           "for": "لنموّ مركّز",
           "points": [
-            "وقت تعليمي أسبوعي أكثر",
-            "مواد دراسية إضافية من اختيارك",
             "تمارين ووثائق IEP متوافقة مع الأهداف",
             "تقارير شاملة مع إمكانية التصدير"
           ]
@@ -14289,9 +14375,6 @@
         "premium": {
           "for": "كل شيء متاح",
           "points": [
-            "الحد الكامل من وقت التعليم مع Aivo",
-            "كل مادة وكل معلّم",
-            "مجموعة مقاعد التعاون الكاملة",
             "دعم ذو أولوية"
           ]
         }
@@ -14302,7 +14385,6 @@
       "noCardRequired": "لا حاجة لبطاقة.",
       "degraded": "تفاصيل الخطة غير متوفرة مؤقتاً. لا يوجد خطأ في حسابك — تعذّر قراءة الدليل الآن، ونحن نفضّل ألا نعرض شيئاً على عرض رقم خاطئ.",
       "degradedCta": "اسألنا عن الخطط",
-      "catalogNote": "تُعرض الأسعار وشروط التجربة من كتالوج الخطط الإصدار {version}. إذا اختلفت هذه الصفحة يومًا مع صفحة الدفع، فإن صفحة الدفع هي الصحيحة.",
       "focus": {
         "eyebrow": "إضافة اختيارية",
         "tagline": "تعلّم AIVO دون تشتيت",
@@ -14339,6 +14421,8 @@
       "perUnitYear": "/متعلّم/سنة",
       "annualPending": "الأسعار المعروضة شهرية. سيظهر السعر السنوي عندما يصبح الدفع السنوي متاحًا.",
       "featureRows": {
+        "mobileDetails": "تفاصيل الخطة",
+        "seatsUnspecified": "لم تُحدَّد ميزات التعاون في الخطة.",
         "heading": "ما الذي تشمله الخطة",
         "subjectsCore": "{count} من المواد الأساسية",
         "subjectsPlus": "{count} من المواد الأساسية + {selectable} تختارها بنفسك",
@@ -14408,7 +14492,7 @@
       "school": {
         "title": "هل أنت مدرسة؟",
         "body": "تُدار البرامج التجريبية ودعم التطبيق ومقاييس النجاح عبر محادثة منفصلة.",
-        "cta": "احجز مكالمة تعريفية"
+        "cta": "اطلب مكالمة تعريفية"
       },
       "band": {
         "title": "ابدأ بالتعلّم، لا بالتزام اشتراك.",
@@ -17277,7 +17361,10 @@
         "emptyDistrict": "لا موقع يتطلب الانتباه حاليًا.",
         "emptySchool": "لا متعلّم أو صف يتطلب الانتباه حاليًا.",
         "emptySped": "لا التزام SPED مستحق حاليًا.",
-        "pausedDetail": "التفاصيل على مستوى المدرسة متوقفة مؤقتًا أثناء الانقطاع."
+        "pausedDetail": "التفاصيل على مستوى المدرسة متوقفة مؤقتًا أثناء الانقطاع.",
+        "action": {
+          "open": "فتح {name}"
+        }
       },
       "activity": {
         "heading": "النشاط الأخير (مدقَّق)",
@@ -27086,6 +27173,8 @@
         "bridgeOnlyNote": "الدرس المُدرَّس هو لبنة أساسية من الصف {objectiveGrade}. إنه جسر نحو هدف الصف {grade} ولا يُحتسب ضمنه.",
         "unresolvedNote": "لم تتمكن AIVO بعد من تأكيد هدف للصف {grade} في هذا المجال؛ تم وضع علامة على تثبيت المنهج للمراجعة.",
         "bridgeGrade": "الصف {grade}",
+        "notCreditedYet": "العمل على هذا الهدف لا يُحتسب بعد ضمن هدف الصف {targetGrade}.",
+        "currentlyPractising": "تتدرّب الآن: {skill}",
         "bridgeNeverCredits": "الجسر لا يُحتسب أبدًا للهدف. يرى المتعلم إحماءً؛ ويرى البالغون الجسر والهدف الذي يخدمه.",
         "readingDemand": "متطلب القراءة: نص بمستوى الصف {band} (منفصل عن الهدف)",
         "language": "لغة التدريس: {lang}",
@@ -28132,5 +28221,151 @@
       "unresolvedConflict": "تعارض لم يُحل",
       "nonclinicalSupportNeed": "احتياج دعم غير سريري"
     }
+  },
+  "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "إعادة الشرح لمجموعة صغيرة",
+      "catch_up_for_missed_session": "تعويض الجلسة الفائتة",
+      "address_misconception": "معالجة مفهوم خاطئ",
+      "continue_to_next_objective": "المتابعة إلى الهدف التالي"
+    },
+    "shared": {
+      "actions": { "tryAgain": "حاول مرة أخرى", "goBack": "رجوع" },
+      "offline": "أنت غير متصل بالإنترنت. تحقق من اتصالك ثم حاول مرة أخرى.",
+      "unavailable": { "title": "لا يمكننا فتح هذا الآن", "body": "ما زال عملك ملكًا لك. حاول مرة أخرى بعد قليل." }
+    },
+    "saveStatus": { "saving": "جارٍ الحفظ", "saved": "تم الحفظ", "retry": "لم يُحفظ بعد — سنحاول مرة أخرى", "device": "تم الحفظ على هذا الجهاز" },
+    "links": { "learnerNavLabel": "مساحات التعلم الخاصة بك", "parentNavLabel": "التعلم المشترك", "projects": "المشاريع", "myGoals": "أهدافي", "sharedWork": "العمل المشترك", "supportRequests": "طلبات الدعم" },
+    "reflection": {
+      "title": "تأمل في عملك", "instructions": "يمكنك الإجابة عن أي سؤال أو تخطي الأسئلة.",
+      "tried": "ما الذي جربته؟", "helped": "ما الذي ساعدك؟", "nextTry": "ما الذي يمكنك تجربته بعد ذلك؟",
+      "helpWanted": "ما المساعدة التي تريدها؟", "assistedByAdult": "ساعدني شخص بالغ في كتابة هذا",
+      "save": "حفظ التأمل", "skip": "تخطي", "skipped": "لقد تخطيت هذا التأمل.", "saved": "تم حفظ التأمل.",
+      "failed": "لم نتمكن من الحفظ بعد. يُرجى المحاولة مرة أخرى."
+    },
+    "portfolio": {
+      "addToPortfolio": "إضافة إلى ملف الإنجاز", "anAudience": "جهة مشاركة", "chooseSomeone": "اختر شخصًا",
+      "chooseWhoCanSee": "اختر من يمكنه رؤية هذا", "downloadedCopies": "النسخ التي تم تنزيلها: {count}",
+      "downloadedCopiesNotice": "لا يمكن سحب النسخ التي تم تنزيلها بالفعل.",
+      "empty": "لا يوجد شيء هنا بعد. يمكنك إضافة نسخة من مشروع إلى ملف إنجازك عندما تكون مستعدًا.",
+      "entryPrivate": "هذا العنصر خاص.", "loadingRevision": "جارٍ تحميل النسخة المشتركة…",
+      "noSharedWork": "لم تتم مشاركة أي عمل معك بعد.", "opening": "جارٍ فتح ملف إنجازك…",
+      "otherContent": "لا يمكن معاينة هذا النوع من العمل بعد.", "photoAltText": "وصف الصورة: {altText}",
+      "pinnedVersion": "مثبت على النسخة التي تمت مشاركتها.", "preview": "هذا ما ستراه {audience}: {title}، النسخة التي اخترتها.",
+      "previewAs": "معاينة بصفتك {audience}", "previewAsAudience": "معاينة كجهة مشاركة", "private": "خاص",
+      "privateByDefault": "عناصرك خاصة ما لم تختر مشاركتها.",
+      "revoke": "إلغاء المشاركة", "revoked": "تم الإلغاء", "revisionUnavailable": "لا يمكن فتح هذه النسخة الآن.", "previewUnavailable": "لم نتمكن من عرض هذه المعاينة بعد. حاول مرة أخرى بعد قليل.",
+      "shareFailed": "لم نتمكن من مشاركة هذه النسخة بعد.", "shareSuccess": "تمت مشاركة نسخة ملف الإنجاز هذه.",
+      "shareThisVersion": "مشاركة هذه النسخة", "shared": "تمت المشاركة", "sharedWork": "العمل المشترك",
+      "sharedWorkDescription": "يظل كل عنصر مرتبطًا بالنسخة التي تمت مشاركتها معك.",
+      "thisWasUnshared": "تم إلغاء مشاركة هذا العنصر.", "title": "ملف إنجازي"
+    },
+    "supportRequests": {
+      "title": "طلبات الدعم", "description": "أكّد ما شاهدته. الملاحظة اختيارية.",
+      "empty": "لا توجد طلبات دعم لمراجعتها الآن.", "shared": "تمت مشاركة بطاقة دعم",
+      "sharedBy": "شارك {learner} بطاقة دعم", "status": "الحالة: {state}", "note": "ملاحظة (اختيارية)", "acknowledge": "تأكيد",
+      "writtenWithHelp": "كُتبت بمساعدة {helper}", "attributionAdult": "شخص بالغ", "attributionLearner": "المتعلم",
+      "audiences": { "guardians": "الأوصياء", "teachers": "المعلمون", "care_team": "فريق الرعاية", "specific_adult": "شخص بالغ محدد" },
+      "states": { "sent": "جديد", "acknowledged": "تم التأكيد", "routed_for_review": "بانتظار المراجعة", "revoked": "لم تعد مشتركة" }
+    },
+    "projects": {
+      "opening": "جارٍ فتح مشاريعك…", "openingProject": "جارٍ فتح مشروعك…", "title": "مشاريعي",
+      "subtitle": "اختر نقطة بداية تمت مراجعتها واجعلها خاصة بك.", "openProject": "فتح المشروع",
+      "spaceReady": "مساحة مشروعك جاهزة", "spaceReadyHint": "ابدأ بقالب تمت مراجعته عندما تكون مستعدًا.",
+      "startTitle": "ابدأ مشروعًا", "noTemplates": "لا تتوفر قوالب مشاريع تمت مراجعتها بعد. يمكنك العودة لاحقًا.",
+      "chooseStartingPoint": "اختر نقطة بداية", "chooseTemplate": "اختر قالبًا", "questionPrompt": "ما السؤال الذي تريد استكشافه؟",
+      "createProject": "إنشاء مشروع", "startFailed": "لم نتمكن من بدء مشروعك بعد.", "goToPortfolio": "الانتقال إلى ملف إنجازي", "myProjects": "مشاريعي",
+      "evidence": { "pendingReview": "بانتظار مراجعة المعلم", "linked": "مرتبط بأهدافك", "notChecked": "لم يتم التحقق من الدليل بعد" },
+      "unsupportedMode": "{mode}: غير متاح لهذا المشروع بعد", "responseModes": { "drawing": "الرسم", "audio": "الصوت", "text": "النص", "photo": "الصورة" },
+      "milestones": "المراحل", "done": "تم", "milestoneFailed": "لم نتمكن من إكمال هذه الخطوة بعد.", "markDone": "وضع علامة تم",
+      "finishReflection": "أكمل تأملك", "finishReflectionHint": "عندما يصبح عملك جاهزًا، يمكنك التأمل وإضافة نسخة إلى ملف إنجازك الخاص.",
+      "finishProject": "إنهاء المشروع", "finishSucceeded": "اكتمل مشروعك.", "finishConflict": "تغير مشروعك. حدّثناه — تحقق من عملك وحاول مرة أخرى.",
+      "finishFailed": "لم نتمكن من إنهاء مشروعك بعد.", "feedback": "الملاحظات", "noFeedback": "ستظهر الملاحظات هنا عند وصولها.",
+      "earlierVersion": "حول نسخة سابقة", "tutorIdeas": "أفكار المعلم المساعد", "tutorSuggestion": "فكرة من المعلم المساعد", "adultSuggestion": "اقتراح من شخص بالغ", "suggestionStale": "هذا الاقتراح يتعلق بعمل سابق ولا يمكن قبوله الآن.", "acceptIdeaFailed": "لم نتمكن من قبول هذه الفكرة بعد.",
+      "accept": "قبول", "notNow": "ليس الآن", "askTutorFeedback": "اطلب ملاحظات من معلمي المساعد",
+      "feedbackRequestHint": "لن يغير هذا عملك في المشروع.", "feedbackRequestSent": "تم إرسال طلب الملاحظات.",
+      "feedbackRequestFailed": "لم نتمكن من إرسال الطلب بعد. لم يتغير عملك.", "askAbout": "اسأل عن {title}",
+      "resolveFailed": "لم نتمكن من حل هذه النسخ بعد.", "yourWork": "عملك", "artifactTextLabel": "نص {title}",
+      "saveVersion": "حفظ نسخة جديدة", "revisionSaved": "تم حفظ نسختك الجديدة.", "revisionSaveFailed": "لم نتمكن من حفظ هذه النسخة بعد. ما زالت كلماتك هنا.", "versionConflict": "تعارض في النسخ", "workChangedElsewhere": "تغير عملك في مكان آخر",
+      "yourVersion": "نسختك", "otherVersion": "النسخة الأخرى", "differentWorkKind": "تحتوي هذه النسخة على نوع مختلف من العمل.",
+      "keepMine": "الاحتفاظ بنسختي", "keepOther": "الاحتفاظ بالنسخة الأخرى", "putBothTogether": "جمع النسختين معًا", "versionHistory": "سجل النسخ",
+      "contributions": { "me": "أنا", "adultHelped": "ساعدني شخص بالغ", "acceptedTutorIdea": "فكرة قبلتها من المعلم المساعد" },
+      "addToPortfolio": "إضافة هذه النسخة إلى ملف إنجازي", "addToPortfolioFailed": "لم نتمكن من إضافة هذه النسخة إلى ملف إنجازك بعد.",
+      "addPhoto": "إضافة صورة", "photoDescriptionRequired": "وصف الصورة (مطلوب)", "choosePhoto": "اختر صورة للمشروع",
+      "photoDescriptionFirst": "أضف وصفًا قبل اختيار صورة.", "photoUploadUnavailable": "تحميل الصور غير متاح الآن.",
+      "photoStates": { "pending_upload": "بانتظار التحميل", "pending_validation": "جارٍ التحقق من الصورة", "processing": "جارٍ التحقق من الصورة", "ready": "جاهزة", "rejected": "لا يمكن استخدام هذه الصورة بعد" }
+    },
+    "voice": {
+      "goalSaveFailed": "لم نتمكن من حفظ هدفك بعد.", "goalConflict": "تغير هذا الهدف. ما كتبته ما زال هنا لتتمكن من المحاولة مرة أخرى.",
+      "goalUpdateFailed": "لم نتمكن من تحديث هدفك بعد.", "cardSaved": "تم حفظ بطاقة الدعم. يمكنك تغييرها في أي وقت.",
+      "cardSaveFailed": "لم نتمكن من حفظ بطاقة الدعم بعد.", "cardShared": "تمت مشاركة بطاقة الدعم.",
+      "policyConflictFallback": "سيراجع شخص بالغ هذا الأمر معك", "cardShareFailed": "لم نتمكن من مشاركة بطاقتك بعد.",
+      "staleShareVersion": "تغيرت البطاقة. راجع أحدث نسخة واعرضها مرة أخرى قبل المشاركة.",
+      "shareAudienceUnavailable": "لا يمكن لأي شخص في هذه المجموعة رؤية البطاقة الآن. اختر مجموعة أخرى.",
+      "goalStateUnavailable": "لم يعد من الممكن تغيير هذا الهدف.",
+      "opening": "جارٍ فتح مساحة التعلم…", "title": "أهدافي وصوتي", "subtitle": "يمكنك تغيير اختياراتك في أي وقت.",
+      "goalFor": "الهدف من أجل: {objective}", "goalsTitle": "أهدافي", "noGoals": "ستظهر أهدافك هنا عند إضافة هدف.",
+      "saveChanges": "حفظ التغييرات", "cancel": "إلغاء", "nextStep": "الخطوة التالية: {step}", "overBudget": "هذا كثير لهذا الأسبوع — هل تريد اختيار هدف واحد؟",
+      "minutesPerWeek": "دقائق في الأسبوع", "goalStates": { "active": "نشط", "paused": "متوقف مؤقتًا", "done": "مكتمل", "withdrawn": "مسحوب" },
+      "workloadChoices": { "reduce_minutes": "تقليل الوقت", "save_without_time": "الحفظ دون تحديد وقت", "ask_adult": "طلب مساعدة شخص بالغ" },
+      "changeWords": "تغيير كلماتي", "pause": "إيقاف مؤقت", "startAgain": "البدء من جديد", "done": "انتهيت", "goalPrompt": "أريد أن…",
+      "goalChoices": { "practice": "أتدرب على شيء", "project": "أنهي مشروعي", "independent": "أحاول بنفسي", "help": "أحصل على مساعدة في شيء" },
+      "optionalGoalWords": "أضف كلماتك (اختياري)", "goalConnectObjective": "يمكن ربط هذا الهدف بـ {objective}.",
+      "selectedObjective": "هدف التعلم المحدد", "goalConnectProject": "يمكن ربط هذا الهدف بمشروعك.",
+      "addGoal": "إضافة هدفي", "cardTitle": "بطاقة الدعم الخاصة بي",
+      "cardDescription": "هذه أشياء تريد أن يعرفها الآخرون. يمكنك تغيير تفضيلاتك في أي وقت.",
+      "cardFields": { "strengths": "الأشياء التي أجيدها", "preferences": "الأشياء التي أحبها", "helpfulSupport": "ما يساعدني", "requests": "ما أريد المساعدة فيه" },
+      "removeChip": "إزالة {chip}", "addToField": "إضافة إلى {field}", "add": "إضافة", "saveCard": "حفظ بطاقتي",
+      "previewBeforeSharing": "معاينة قبل المشاركة", "cardPreview": "معاينة بطاقة الدعم", "previewAudience": "هذا ما ستراه {audience}",
+      "chosenPerson": "الشخص الذي اخترته", "chooseAudience": "اختر من يمكنه رؤية هذا", "chooseSomeone": "اختر شخصًا",
+      "shareCard": "مشاركة بطاقتي", "peopleSharedWith": "الأشخاص الذين شاركت معهم",
+      "shareStates": { "sent": "تمت المشاركة", "acknowledged": "تمت المشاهدة", "routed_for_review": "سيراجع شخص بالغ هذا الأمر", "revoked": "لم تعد مشتركة" },
+      "revoke": "إلغاء المشاركة", "backToWork": "العودة إلى عملي"
+    },
+    "entryPoints": { "helpChildLearn": "مساعدة طفلي على التعلم",
+        "joinLesson": "انضم إلى الدرس", "downloads": "التنزيلات", "teachClass": "تدريس صف" },
+    "coLearning": {
+      "answersWithheld": "الإجابات مخفية بينما يعمل طفلك بمفرده.",
+      "observationNotValidated": "حُفظت ملاحظاتك كملاحظات من شخص بالغ، وليست أدلة تعلم تم التحقق منها.",
+      "confirmDescription": "أكّد أنك هنا لمساعدة {learnerName} قبل عرض إرشادات المساعدة.",
+      "lessonTitleLabel": "الدرس",
+      "lessonSubjectLabel": "المادة",
+      "lessonObjectiveLabel": "الهدف",
+      "lessonWhyItMattersLabel": "أهمية ذلك",
+      "learnerOffer": "يرغب شخص بالغ في المساعدة في هذا الدرس.",
+      "learnerAccept": "قبول",
+      "learnerDecline": "ليس الآن",
+      "learnerShowAgain": "اعرض رمزًا جديدًا",
+      "learnerWaiting": "في انتظار انضمام الشخص البالغ.",
+      "learnerCodeLabel": "رمزك المكوّن من {codeLength} أحرف",
+      "learner": { "title": "التعلم مع شخص بالغ", "adultHelping": "شخص بالغ يساعدك.", "ask": "اطلب مساعدة شخص بالغ", "createInvitation": "اعرض رمز الانضمام", "codeLabel": "رمزك المكوّن من {codeLength} أحرف", "expiresIn": "تنتهي صلاحية الرمز خلال {seconds} ثانية.", "handoff": "سلّم الجهاز إلى الشخص البالغ", "keepGoing": "لا يوجد شخص بالغ؟ تابع مع معلمك", "supportedRoute": "يمكن لمعلمك مواصلة مساعدتك. تم إرسال طلب دعم." },
+      "joinTitle": "مساعدة متعلم", "codeLabel": "رمز من {codeLength} أحرف", "join": "انضمام",
+      "errors": { "invitationExpired": "انتهت صلاحية الرمز. اطلب من المتعلم رمزًا جديدًا.", "notLinked": "هذا المتعلم غير مرتبط بحساب ولي الأمر الحالي.", "wrongLearner": "هذه الدعوة لمتعلم آخر.", "wrongTenant": "هذه الدعوة تخص مدرسة أو عائلة أخرى.", "alreadyJoined": "انضم شخص آخر إلى هذه الدعوة.", "joinFailed": "تعذر الانضمام الآن. تحقق من الرمز وحاول مجددًا." },
+      "sessionUnavailable": "جلسة المساعدة هذه غير متاحة الآن.", "observationFailed": "تعذر حفظ الملاحظة الآن.", "finishFailed": "تعذر إنهاء الجلسة الآن.", "loading": "جارٍ تحميل جلسة المساعدة…",
+      "states": { "adult_disconnected": "انقطع اتصال الشخص البالغ", "expired": "انتهت صلاحية الدعوة", "revoked": "لم تعد الدعوة متاحة", "ended": "انتهت جلسة المساعدة" },
+      "recovery": { "adult_disconnected": "عُد إلى درس المتعلم أو ابدأ من جديد.", "expired": "اطلب من المتعلم إنشاء دعوة جديدة.", "revoked": "اطلب دعوة جديدة إذا استمرت الحاجة إلى المساعدة.", "ended": "يمكنك مراجعة ملخص الجلسة أدناه." },
+      "backToJoin": "العودة إلى التعلم المشترك", "confirmTitle": "أنت تساعد {name} في {objective}", "confirm": "نعم، سأساعد", "notMyChild": "هذا ليس طفلي",
+      "goal": "هدف التعلم", "currentStep": "الخطوة الحالية", "independentCheck": "دعه يحاول بمفرده الآن.", "trySaying": "جرّب أن تقول", "answerBearing": "لك فقط — لا تقرأ هذا أثناء التحقق.", "listenFor": "استمع إلى", "options": "طرق للمساعدة",
+      "option": { "wait": "انتظر", "ask_question": "اطرح سؤالًا", "demonstrate_example": "اعرض مثالًا", "offer_hint": "قدّم تلميحًا", "take_break": "خذ استراحة", "hand_back": "أعد الجهاز", "request_support": "اطلب الدعم" },
+      "observationTitle": "ملاحظة سريعة", "observation": { "tried_independently": "حاول بمفرده", "needed_prompt": "احتاج إلى تلميح", "needed_demo": "احتاج إلى عرض توضيحي", "did_not_try": "لم يحاول", "other": "شيء آخر" },
+      "didTheySeeAnswer": "هل رأى الإجابة؟", "exposure": { "true": "نعم", "false": "لا", "unsure": "لست متأكدًا" }, "saveObservation": "احفظ الملاحظة", "finish": "إنهاء",
+      "debrief": { "title": "ملخص الجلسة", "demonstrated": "ما أظهره", "neededSupport": "الدعم الذي احتاجه", "followUp": "متابعة مقترحة: {text}", "nextCheck": "التحقق التالي: {label}", "freshQuestion": "سنستخدم سؤالًا جديدًا للتحقق من ذلك بمفرده." }
+    },
+    "classroom": {
+      "unavailable": "معلومات الصف غير متاحة الآن.", "prepareTitle": "الاستعداد للتدريس", "chooseClass": "اختر صفًا", "chooseObjective": "اختر هدفًا تعليميًا", "chooseAssignment": "اختر مهمة", "groupFailed": "تعذر حفظ المجموعة الآن.", "startFailed": "تعذر بدء جلسة الصف.",
+      "learners": "المتعلمون", "evidence": "الأدلة", "prerequisiteGap": "قد تحتاج مهارة سابقة إلى الانتباه", "noPrerequisiteGap": "لم تُسجّل فجوة في المتطلبات السابقة", "accessNeeds": "احتياجات الوصول", "assignmentState": "حالة المهمة", "none": "لا يوجد",
+      "groups": "مجموعات مؤقتة", "groupNameWarning": "يمكن للطلاب رؤية أسماء المجموعات — لا تستخدم تسميات الدعم.", "groupName": "اسم المجموعة", "renameGroup": "إعادة تسمية المجموعة", "createGroup": "إنشاء مجموعة", "deleteGroup": "حذف المجموعة", "previews": "معاينات الدروس", "startSession": "بدء جلسة الصف", "joinClass": "انضم إلى الدرس", "loading": "جارٍ تحميل معلومات الصف…",
+      "newHelpRequests": "{count} طلبات مساعدة جديدة", "applied": "طُبّق على {count}", "skipped": "تم تخطي {count}", "skippedBreak": "{count} من المتعلمين سيبقون في استراحتهم", "staleCommand": "تغيّر الصف — تحقق وحاول مرة أخرى.", "commandFailed": "تعذر تطبيق هذا التغيير.", "commandDisposition": { "applied": "تم تطبيق تغيير الصف.", "refused": "لم يُطبَّق تغيير الصف هذا." }, "liveTitle": "الصف المباشر",
+      "attendance": "الحضور", "connection": "الاتصال", "personalBreak": "في استراحة شخصية", "accessIssue": "تم الإبلاغ عن مشكلة في الوصول", "helpAsked": "طلب المساعدة منذ {minutes} دقيقة", "evidenceFreshness": "إشارة التعلم", "evidenceStale": "قد تكون قديمة", "evidenceUnknown": "لا توجد معلومات كافية بعد",
+      "pauseAll": "إيقاف الكل مؤقتًا", "resumeAll": "استئناف الكل", "review": "مراجعة الصف", "pauseLearner": "إيقاف المتعلم", "resumeLearner": "استئناف المتعلم", "startGroup": "بدء المجموعة", "endGroup": "إنهاء المجموعة", "endSession": "إنهاء جلسة الصف",
+      "attendanceValues": { "joined": "حاضر", "not_joined": "لم ينضم", "expected": "متوقع", "removed": "أُزيل", "absent": "غائب", "left": "غادر" }, "connectionValues": { "online": "متصل", "stale": "قد يكون الاتصال بطيئًا", "offline": "غير متصل" },
+      "reviewTitle": "مراجعة الصف", "nextTeaching": "التدريس التالي", "approveAssignment": "إنشاء مهمة: {title}", "approveRecommendation": "الموافقة على التوصية", "approved": "تمت الموافقة على التوصية.", "misconceptions": "مفاهيم تحتاج إلى مراجعة", "checkIns": "متعلمون للاطمئنان عليهم", "workToReview": "أعمال للمراجعة", "projectWork": "عمل المشروع", "assignmentWork": "افتح مراجعة المهام", "workItem": "عنصر عمل", "learnerPaused": "أوقف معلمك الصف مؤقتًا — انتظر الآن.", "learnerGroup": "أنت تعمل مع مجموعة معلمك.",
+      "evidenceValues": { "none": "لا توجد أدلة بعد", "emerging": "في طور التقدم", "secure": "راسخ" },
+      "signalValues": { "progressing": "يتقدم", "insufficient_evidence": "لا توجد أدلة كافية بعد", "help_requested": "طلب المساعدة", "access_issue": "تم الإبلاغ عن مشكلة في الوصول", "needs_check_in_evidence": "قد يساعد التحقق معه", "connection_stale": "قد يكون الاتصال بطيئًا", "not_joined": "لم ينضم", "on_personal_break": "في استراحة شخصية" },
+      "classMode": "وضع الصف", "classModeValues": { "individual": "عمل مستقل", "class_paused": "الصف متوقف مؤقتًا", "group_instruction": "مجموعة مع المعلم" },
+      "effectiveStateValues": { "working": "يعمل على الدرس", "class_paused": "أوقف معلمك الصف مؤقتًا — انتظر الآن.", "group_instruction": "أنت تعمل مع مجموعة معلمك.", "personal_break": "في استراحة شخصية", "stopped": "أوقف معلمك عملك مؤقتًا.", "access_hold": "تم الإبلاغ عن مشكلة في الوصول", "not_joined": "لم ينضم", "ended": "انتهت جلسة الصف" },
+      "freshnessValues": { "fresh": "حديثة", "aging": "قد تصبح قديمة", "stale": "قد تكون قديمة", "unavailable": "لا توجد معلومات كافية بعد" }, "classLiveTitle": "صفك مباشر الآن"
+    },
+    "offline": { "title": "دروس قابلة للتنزيل", "loading": "جارٍ التحقق من توفر الدروس…", "appOnly": "تعمل الدروس القابلة للتنزيل في تطبيق AIVO على الهواتف والأجهزة اللوحية.", "nativeUnavailable": "التنزيلات غير متاحة في هذا الإصدار من التطبيق.", "waitingToCheck": "في انتظار التحقق", "needsConnection": "أعِد الاتصال لمراجعة هذا العمل. سيظل عملك محفوظًا هنا.", "size": "الحجم", "bytes": "بايت", "languages": "اللغات", "accessModes": "طرق الوصول", "supports": "يدعم", "localPractice": "تدريب محلي", "artifactEditing": "تحرير العمل", "yes": "نعم", "no": "لا", "availableInApp": "متاح في تطبيق AIVO", "speech": "الكلام", "generation": "التوليد", "onDeviceSpeech": "كلام على الجهاز", "unsupported": "غير مدعوم", "webLimited": "التنزيلات عبر الويب محدودة.", "reasonStorageEvicted": "قد يحذف المتصفح البيانات المخزنة.", "reasonNoBackgroundDownload": "لا تستمر التنزيلات في الخلفية.", "reasonRestartNotGuaranteed": "إعادة التشغيل دون اتصال غير مضمونة.", "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح." }
   }
 }

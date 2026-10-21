@@ -1,18 +1,24 @@
 import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { SourceEnvelope, TodayPlanItemVM, TodayPlanVM } from "@aivo/adaptive-states";
+import type { SourceEnvelope, TodayPlanItemVM } from "@aivo/adaptive-states";
 import { planProgress } from "@aivo/adaptive-states";
-import { choosePlanOption, startPlanItem } from "@/lib/api/adaptive-plan";
+import {
+  choosePlanOption,
+  startPlanItem,
+  type DeferredWorkReason,
+  type TodayPlanApiVM,
+} from "@/lib/api/adaptive-plan";
+import { formatDueDateTime, formatPlanDay } from "@/lib/today-plan-display";
 import { useApp } from "@mobile/AppContext";
 import { resolveDeepRoute } from "@mobile/routeParity";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { TodayPlanCard } from "./TodayPlanCard";
 import { WhyThisSheet } from "./WhyThisSheet";
 
 export interface TodayScreenProps {
-  envelope: SourceEnvelope<TodayPlanVM> & { data: TodayPlanVM };
+  envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
   reload: () => void;
   /**
    * GL-F11: the learner's support density (tierTheme a11y), threaded from
@@ -31,6 +37,7 @@ export interface TodayScreenProps {
  */
 export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
   const t = useTranslations("learner.today");
+  const { locale } = useLocale();
   const tm = useTranslations("mobile.pages.learnerHome");
   const { role, navigate } = useApp();
   const [whyItem, setWhyItem] = React.useState<TodayPlanItemVM | null>(null);
@@ -109,6 +116,19 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
   const { done, total } = planProgress(plan.items);
   const banner =
     envelope.state === "partial" ? t("partialBanner") : envelope.state === "degraded" ? t("degradedBanner") : null;
+  const deferredReasons = new Map(
+    (plan.workload?.deferred ?? []).map(({ id, reason }) => [id, reason]),
+  );
+  const canWaitItems = [
+    ...(plan.optionalItems ?? []),
+    ...(plan.deferredItems ?? []),
+  ].filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index);
+  const reasonCopy = (reason: DeferredWorkReason | undefined) => {
+    if (reason === "time_budget") return t("savedForAnotherDay");
+    if (reason === "rest_day" || reason === "offline_day") return t("restDay");
+    return t("fitWhenWeKnowMore");
+  };
+  const planDay = formatPlanDay(plan.day, plan.timezone, locale);
 
   return (
     <View style={{ gap: 14 }} testID="today-plan-root">
@@ -157,6 +177,32 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
           </Text>
         </Pressable>
       </View>
+      {planDay ? <Text style={s.planDay}>{t("planDay", { date: planDay })}</Text> : null}
+      {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
+        <Text style={s.infoLine}>{t("remainingToday", { minutes: plan.workload.remainingMinutes })}</Text>
+      ) : null}
+      {plan.workloadSourceState && plan.workloadSourceState !== "live" ? (
+        <Text style={s.infoLine} accessibilityRole="summary">{t("planMayBeIncomplete")}</Text>
+      ) : null}
+      {plan.workload?.conflict ? (
+        <View style={s.conflict}><Text style={s.conflictText}>{t("adultWillHelp")}</Text></View>
+      ) : null}
+      {plan.requiredWork?.some((item) => item.requiredToday) ? (
+        <View>
+          <Text style={s.sectionHeading}>{t("neededToday")}</Text>
+          {plan.requiredWork.filter((item) => item.requiredToday).map((item) => {
+            const due = formatDueDateTime(item.dueAt, plan.timezone, locale);
+            return (
+              <View key={item.id} style={s.requiredItem}>
+                <Text style={s.requiredTitle}>{item.title}</Text>
+                {due ? <Text style={s.infoLine}>{t("dueAt", { date: due })}</Text> : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+      <View>
+        <Text style={s.sectionHeading}>{t("todayPlan")}</Text>
       <View style={{ gap: 10 }} testID="plan-list">
         {plan.items.map((item) => (
           <TodayPlanCard
@@ -168,6 +214,20 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
           />
         ))}
       </View>
+      </View>
+      {canWaitItems.length ? (
+        <View>
+          <Text style={s.sectionHeading}>{t("canWait")}</Text>
+          <View style={{ gap: 12 }}>
+            {canWaitItems.map((item) => (
+              <View key={item.id}>
+                <TodayPlanCard item={item} onStart={onStart} onWhyThis={setWhyItem} density={density} />
+                <Text style={s.reason}>{reasonCopy(deferredReasons.get(item.id))}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
       <Text style={s.footer}>{t("noTimers")}</Text>
       <WhyThisSheet item={whyItem} onClose={() => setWhyItem(null)} onStart={onStart} onChoose={onChoose} />
     </View>
@@ -207,4 +267,12 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   footer: { fontFamily: FONT.body, fontWeight: "700", fontSize: 11.5, color: C.muted },
+  planDay: { fontFamily: FONT.body, fontWeight: "700", fontSize: 13, color: C.muted, marginTop: -8 },
+  infoLine: { fontFamily: FONT.body, fontWeight: "700", fontSize: 12, color: C.muted },
+  sectionHeading: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink, marginBottom: 8 },
+  requiredItem: { borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, borderRadius: RADIUS.lg, padding: 12, marginBottom: 8 },
+  requiredTitle: { fontFamily: FONT.body, fontWeight: "800", fontSize: 14, color: C.ink },
+  reason: { fontFamily: FONT.body, fontWeight: "600", fontSize: 12, color: C.muted, marginTop: 4, marginHorizontal: 8 },
+  conflict: { backgroundColor: C.primaryWash, borderRadius: RADIUS.lg, padding: 12 },
+  conflictText: { fontFamily: FONT.body, fontWeight: "700", fontSize: 13, color: C.primaryDeep },
 });

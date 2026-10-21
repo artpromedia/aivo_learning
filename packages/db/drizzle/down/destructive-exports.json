@@ -390,5 +390,186 @@
       ],
       "where": "instruction_contract IS NOT NULL OR contract_digest IS NOT NULL OR contract_conformance IS NOT NULL"
     }
+  ],
+  "0321_tutor_evidence_lifecycle": [
+    {
+      "table": "tutor_outcome_receipt_claims"
+    },
+    {
+      "table": "tutor_outcome_records",
+      "columns": [
+        "id",
+        "session_id",
+        "completeness",
+        "summary_revision",
+        "prior_documents",
+        "updated_at"
+      ],
+      "where": "completeness <> 'final' OR summary_revision > 1 OR prior_documents <> '[]'::jsonb"
+    },
+    {
+      "table": "tutor_scoring_receipts",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    },
+    {
+      "table": "tutor_served_surfaces",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    }
+  ],
+  "0322_iep_document_deletion_retries": [
+    {
+      "table": "iep_source_documents",
+      "columns": [
+        "id",
+        "storage_key",
+        "deletion_status",
+        "deletion_attempts",
+        "deletion_next_retry_at",
+        "deletion_last_error"
+      ]
+    }
+  ],
+  "0323_notification_push_dispatch": [
+    {
+      "table": "notification_push_dispatches"
+    }
+  ],
+  "0324_shared_gateway_capacity": [
+    {
+      "table": "model_serving_capacity_requests"
+    },
+    {
+      "table": "model_serving_capacity_pools"
+    }
+  ],
+  "0325_co_learning_sessions": [
+    {
+      "table": "co_learning_followups"
+    },
+    {
+      "table": "co_learning_events"
+    },
+    {
+      "table": "co_learning_sessions"
+    }
+  ],
+  "0326_learner_projects_portfolio": [
+    {
+      "table": "learner_media_deletion_tasks"
+    },
+    {
+      "table": "learner_portfolio_shares"
+    },
+    {
+      "table": "learner_portfolio_entries"
+    },
+    {
+      "table": "learner_project_rubric_reviews"
+    },
+    {
+      "table": "learner_project_suggestions"
+    },
+    {
+      "table": "learner_project_feedback"
+    },
+    {
+      "table": "learner_project_media"
+    },
+    {
+      "table": "learner_project_artifact_revisions"
+    },
+    {
+      "table": "learner_project_artifacts"
+    },
+    {
+      "table": "learner_project_milestones"
+    },
+    {
+      "table": "learner_projects"
+    }
+  ],
+  "0327_classroom_live_sessions": [
+    {
+      "table": "classroom_help_requests"
+    },
+    {
+      "table": "classroom_session_commands"
+    },
+    {
+      "table": "classroom_session_participants"
+    },
+    {
+      "table": "classroom_live_sessions"
+    },
+    {
+      "table": "instructional_group_members"
+    },
+    {
+      "table": "instructional_groups"
+    },
+    {
+      "table": "classroom_co_teachers"
+    }
+  ],
+  "0328_offline_learning_packages": [
+    {
+      "table": "offline_reconciliation_ops"
+    },
+    {
+      "table": "offline_package_grants"
+    },
+    {
+      "table": "offline_package_assets",
+      "columns": [
+        "id",
+        "package_id",
+        "asset_id",
+        "kind",
+        "mime",
+        "byte_size",
+        "sha256",
+        "required",
+        "serves_access_modes",
+        "language",
+        "created_at"
+      ]
+    },
+    {
+      "table": "offline_packages"
+    }
+  ],
+  "0329_learner_voice": [
+    {
+      "table": "learner_voice_review_items"
+    },
+    {
+      "table": "learner_voice_shares"
+    },
+    {
+      "table": "learner_support_card_revisions"
+    },
+    {
+      "table": "learner_reflections"
+    },
+    {
+      "table": "learner_goals"
+    }
+  ],
+  "0330_learning_content_reviews": [
+    {
+      "table": "learning_content_reviews"
+    }
   ]
 }

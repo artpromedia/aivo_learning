@@ -37,7 +37,19 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { Lesson, RenderProfile, Step } from "@aivo/lesson-shell";
+import { ALL_TUTORS_SCENES } from "@aivo/content-pack/scenes";
+import {
+  getAllTemplates,
+  projectSceneForClient,
+  sceneToStep,
+  TUTOR_SHELLS,
+  type ClientLesson,
+  type ClientStep,
+  type Lesson,
+  type RenderProfile,
+  type SceneSpec,
+  type Step,
+} from "@aivo/lesson-shell";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
 import enMessages from "../../../../messages/en.json";
 import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
@@ -253,6 +265,132 @@ function setOnline(next: boolean) {
   onLine = next;
   window.dispatchEvent(new Event(next ? "online" : "offline"));
 }
+
+describe("LessonShellClient numeric StageScene interpretation verdict", () => {
+  it.each([
+    { name: "invalid interpretation", status: "invalid" as const },
+    { name: "valid but incorrect", status: "valid" as const },
+  ])("clears the keypad checking overlay under StrictMode for $name", async ({ status }) => {
+    const numberScene: SceneSpec = {
+      ...ALL_TUTORS_SCENES[0],
+      answer: { kind: "range", target: 5, tolerance: 0 },
+    };
+    const numberStep = {
+      ...sceneToStep(numberScene, { id: "qa-step-1" }),
+      scene: projectSceneForClient(numberScene),
+    } as unknown as ClientStep;
+    const speakStep: ClientStep = {
+      id: "qa-step-2",
+      stage: "practice",
+      kind: "speak",
+      prompt: "Say a word about your day.",
+      micSeed: "hello",
+      hintCount: 1,
+    };
+    const numberLesson: ClientLesson = {
+      ...structuredClone(getAllTemplates()[0].lesson),
+      title: "Number practice",
+      steps: [numberStep, speakStep],
+    };
+    api.prepareLessonShell.mockResolvedValue(
+      ok({
+        status: "ready",
+        sessionId: "qa-session-number",
+        lesson: numberLesson,
+        stepIndex: 0,
+        tutor: TUTOR_SHELLS.nova,
+        renderProfile: { ...rp, visualsFirst: true, reducedMotion: true, brainLine: "" },
+      }),
+    );
+
+    let resolveAnswer: (result: unknown) => void = () => {};
+    api.answerLessonShellStep.mockImplementation(
+      () => new Promise((resolve) => (resolveAnswer = resolve)),
+    );
+
+    await act(async () => {
+      root.render(
+        <React.StrictMode>
+          <LessonShellClient learnerId="liam" tutorSlug="nova" />
+        </React.StrictMode>,
+      );
+    });
+    await settle();
+    await settle();
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    });
+    const letsGo = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent?.trim() === "Let's go",
+    );
+    expect(letsGo).toBeTruthy();
+    await act(async () => letsGo!.click());
+
+    const oneKey = host.querySelector<HTMLButtonElement>('button[aria-label="1"]');
+    expect(oneKey).toBeTruthy();
+    await act(async () => oneKey!.click());
+    const check = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent?.trim().startsWith("Check"),
+    );
+    expect(check).toBeTruthy();
+    await act(async () => check!.click());
+    await settle();
+
+    expect(api.answerLessonShellStep).toHaveBeenCalledWith(
+      "qa-session-number",
+      expect.objectContaining({
+        stepId: "qa-step-1",
+        response: { sceneResponse: { value: 1, placements: [-1, -1, -1, -1, -1] } },
+        hintsUsed: 0,
+        inputMode: "tap",
+      }),
+    );
+    expect(host.querySelector('[data-testid="stage-awaiting"]')?.getAttribute("data-stage-awaiting")).toBe("checking");
+
+    await act(async () => {
+      resolveAnswer(
+        ok({
+          scoringVersion: "response-validity/v1",
+          responseInterpretation: {
+            version: "numeric-interpretation/v1",
+            raw: "1",
+            grammar: { version: "numeric/v1", decimal: "." },
+            status,
+            reason: status === "invalid" ? "fixture_raw_reason_code" : "parsed",
+            value: status === "valid" ? 1 : null,
+            unit: null,
+          },
+          result: "incorrect",
+          feedback: "Try again.",
+          revealHint: "FIXTURE HINT: look closely.",
+          revealAnotherWay: null,
+          masteryDelta: 0,
+          starsDelta: 0,
+          masteryEst: 50,
+          stars: 0,
+          advance: false,
+          nextStepIndex: null,
+          replacementSteps: null,
+          completed: false,
+        }),
+      );
+    });
+    await settle();
+
+    expect(host.querySelector('[data-testid="stage-awaiting"]')).toBeNull();
+    expect(sync()).toBeNull();
+    if (status === "invalid") {
+      expect(text()).toContain("I couldn't read that number. Can you write it again?");
+      expect(text()).not.toContain("Try again.");
+      expect(text()).not.toContain("FIXTURE HINT");
+      expect(text()).not.toContain("fixture_raw_reason_code");
+    } else {
+      expect(text()).toContain("FIXTURE HINT: look closely.");
+      expect(text()).not.toContain("I couldn't read that number.");
+    }
+  });
+});
 
 describe("lesson evidence sync — received / saved (receipt present)", () => {
   it("renders 'Saved' only from the server's receipt: role=status, polite, glyph + word, receipt id on the element", async () => {

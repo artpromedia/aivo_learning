@@ -19,7 +19,7 @@ import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/less
 // `Lesson` / `Step` mean here.
 import type {
   LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
-import type { StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
@@ -139,6 +139,7 @@ export interface StepActivityProps {
    * resend until that verdict lands, so nothing is refused as "busy".
    */
   hostPending?: boolean;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -506,12 +507,21 @@ function MoveCard(props: StepActivityProps) {
  * and the learner never earns unassisted credit for work this device
  * cannot render (A06). Authoring keeps those web-first for v1 (ADR-003).
  */
-function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer }: StepActivityProps) {
+function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer, responseInterpretation }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const scene = step.scene;
   const answer = scene?.answer;
   const [picked, setPicked] = React.useState<number | null>(null);
   const [entry, setEntry] = React.useState("");
+  const entryRef = React.useRef<TextInput>(null);
+  const clarificationStatus =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? responseInterpretation.status
+      : null;
+  React.useEffect(() => {
+    if (clarificationStatus) entryRef.current?.focus();
+  }, [clarificationStatus]);
   const large = Boolean(renderProfile?.largeText);
   const prompt = promptFor(step, renderProfile) || scene?.prompt || "";
   const support = phase === "support";
@@ -565,15 +575,16 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
   if (answer.kind === "count" || answer.kind === "range") {
     const submitEntry = () => {
       if (entry === "" || awaitingNext) return;
-      void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
+      void onAnswer({ sceneResponse: { value: entry } }, "tap");
     };
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
         <TextInput
+          ref={entryRef}
           value={entry}
-          onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
-          keyboardType="number-pad"
+          onChangeText={setEntry}
+          keyboardType="decimal-pad"
           editable={!awaitingNext}
           accessibilityLabel={t("stage.myAnswer")}
           style={s.sceneEntry}
@@ -1066,7 +1077,7 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
  */
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint }: {
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation }: {
   phase: StepPhase;
   feedback: string | null;
   revealedHints: string[];
@@ -1074,10 +1085,42 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   encouragement: string | null;
   /** Retry-card action, advances the real hint ladder (session.stuck). */
   onTryHint?: () => void;
+  supportNotice?: LessonSessionView["supportNotice"];
+  tutorName?: string;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
+  if (
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+  ) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{t(`responseInterpretation.${responseInterpretation.status}`)}</Text>
+      </View>
+    );
+  }
+  if (
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+  ) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{t("responseInterpretation.unscoredSpeech")}</Text>
+      </View>
+    );
+  }
   const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
-  if (!feedback && !hasSupportPanel) return null;
+  if (!feedback && !hasSupportPanel && !supportNotice) return null;
+  const supportNoticeText = supportNotice
+    ? supportNotice.kind === "none_available"
+      ? supportNotice.control === "hint"
+        ? t("support.hintUnavailable", { tutor: tutorName ?? "" })
+        : t("support.anotherWayUnavailable", { tutor: tutorName ?? "" })
+      : supportNotice.kind === "offline"
+        ? t("support.offline")
+        : t("support.failed")
+    : null;
 
   let card: React.ReactNode = null;
   if (feedback && phase === "right") {
@@ -1125,6 +1168,11 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
 
   return (
     <View>
+      {supportNoticeText ? (
+        <View accessibilityLiveRegion="polite" testID="lesson-support-notice">
+          <Text style={s.bannerBody}>{supportNoticeText}</Text>
+        </View>
+      ) : null}
       {card}
       {hasSupportPanel ? (
         <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite">
@@ -1528,6 +1576,8 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
   const conf = summary.confidence;
+  const independent = summary.scored === true ? summary.independent : undefined;
+  const gradedTotal = independent ? independent.solo + independent.supported : 0;
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("completeTitle")}</Text>
@@ -1535,8 +1585,18 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
         <Stat label={t("completeStars")} value={`⭐ ${summary.stars}`} />
         <Stat label={t("completeMinutes")} value={String(summary.mins)} />
         <Stat label={t("completeHints")} value={String(summary.hintsUsed)} />
-        <Stat label={t("completeMastery")} value={`${summary.masteryFrom}→${summary.masteryTo}`} />
       </View>
+      {independent && gradedTotal > 0 ? (
+        <View style={s.completeEvidence}>
+          <Text style={s.completeChecked}>{t("completeChecked")}</Text>
+          <Text testID="complete-independent" style={s.completeEvidenceText}>
+            {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
+          </Text>
+        </View>
+      ) : null}
+      {summary.completed ? (
+        <Text testID="complete-review-later" style={s.completeReviewLater}>{t("completeReviewLater")}</Text>
+      ) : null}
       {/* Confidence journey (design: "How it felt" on the completion sheet).
           Rendered only from REAL captured check-in/reflect chips, a missing
           side shows a dash, never an invented feeling. */}
@@ -1641,19 +1701,19 @@ const s = StyleSheet.create({
   // Number-line representation of the same quantities (design W2 §5.1).
   numberLineRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 18 },
   numberLineEnd: { fontSize: 12.5, fontWeight: "800", color: C.muted },
-  numberLineTrackWrap: { flex: 1, justifyContent: "center", minHeight: 44 },
+  numberLineTrackWrap: { flex: 1, justifyContent: "center", minHeight: 48 },
   numberLineTrack: { height: 10, borderRadius: RADIUS.pill, backgroundColor: C.primarySurfaceAlt },
   numberLinePoint: { position: "absolute", alignItems: "center", transform: [{ translateX: -7 }] },
   numberLineMarker: { width: 14, height: 24, borderRadius: 6 },
   numberLinePointLabel: { fontSize: 12, fontWeight: "800", marginTop: 2 },
   // Reading-control pills + passage body (design W2 §5.2).
-  visualToggle: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  visualToggle: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   visualToggleOn: { borderColor: C.green, backgroundColor: C.successWash },
   visualToggleText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft },
   visualToggleTextOn: { color: C.sessionSavedFg },
   passageBody: { fontSize: 15.5, lineHeight: 26, fontWeight: "600", color: C.ink, fontFamily: FONT.body, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingVertical: 12 },
   passageBodyDyslexia: { fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
-  termChip: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.successBorder, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
+  termChip: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.successBorder, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
   termChipText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg },
   termGloss: { fontSize: 13, fontWeight: "700", color: C.muted, fontFamily: FONT.body },
   resetsLine: { fontSize: 12, fontWeight: "800", color: C.teal, marginTop: 6 },
@@ -1661,6 +1721,10 @@ const s = StyleSheet.create({
   stat: { flex: 1, backgroundColor: C.primaryWash4, borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
   statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
   statLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+  completeEvidence: { alignItems: "center", marginTop: 4 },
+  completeChecked: { color: C.successInkDeep, fontSize: 11.5, fontWeight: "800" },
+  completeEvidenceText: { color: C.ink, fontSize: 13, fontWeight: "800", marginTop: 3 },
+  completeReviewLater: { color: C.muted, fontFamily: FONT.body, fontSize: 13, lineHeight: 19, marginTop: 12, textAlign: "center" },
 
   // Completion confidence line ("How it felt: … → …").
   confRow: { backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.primaryBorderMuted, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, alignItems: "center", marginBottom: 10 },

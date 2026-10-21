@@ -124,6 +124,58 @@ test("a live envelope with items renders the Today plan, not the fallback home",
   expect(screen.getByTestId("plan-card-build")).toBeTruthy();
 });
 
+test("older Today payload stays readable and workload additions remain optional", async () => {
+  mockEnvelope = { state: "live", data: planVM([planItem()]), asOf: "2026-08-27T00:00:00Z" };
+  render(<TodayGate />);
+  await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
+  expect(screen.getByText("Next step with Sage")).toBeTruthy();
+  expect(screen.queryByText("Today's plan may be incomplete")).toBeNull();
+});
+
+test("a workload conflict hides remaining minutes but keeps today's obligations and plan", async () => {
+  mockEnvelope = {
+    state: "live",
+    data: {
+      ...planVM([planItem()]),
+      workload: {
+        availableMinutes: 20,
+        completedMinutes: 0,
+        remainingMinutes: 10,
+        recommendedIds: ["i1"],
+        requiredIds: ["required-1"],
+        deferred: [{ id: "later", reason: "time_budget" }],
+        conflict: {
+          kind: "adult_reprioritization_required",
+          requiredKnownMinutes: 35,
+          unknownRequiredDurations: 1,
+        },
+      },
+      requiredWork: [{
+        id: "required-1",
+        title: "Read chapter",
+        minutes: 15,
+        dueAt: "2026-08-27T09:00:00.000Z",
+        requiredToday: true,
+        href: null,
+      }],
+      deferredItems: [planItem({ id: "later", title: "Extra practice" })],
+      optionalItems: [],
+    },
+    asOf: "2026-08-27T00:00:00Z",
+  };
+  render(<TodayGate />);
+  await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
+
+  expect(screen.queryByText("About 10 minutes left today")).toBeNull();
+  expect(screen.getByText("A grown-up will help choose what comes first")).toBeTruthy();
+  expect(screen.getByText("Needed today")).toBeTruthy();
+  expect(screen.getByText("Read chapter")).toBeTruthy();
+  expect(screen.getByTestId("plan-list")).toBeTruthy();
+  expect(screen.getByText("Can wait")).toBeTruthy();
+  expect(screen.getByText("Saved for another day so today stays manageable")).toBeTruthy();
+  expect(screen.queryByText("35")).toBeNull();
+});
+
 test("a degraded envelope with items is still servable (honest fallback banner, not a hard fail)", async () => {
   mockEnvelope = { state: "degraded", data: planVM([planItem()]), reason: "fallback-policy" };
   render(<TodayGate />);

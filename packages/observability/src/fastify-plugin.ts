@@ -13,8 +13,14 @@ import {
   REQUEST_ID_HEADER,
 } from "./index.js";
 
-export function registerObservabilityPlugin(app: any, serviceName: string) {
-  const logger = createLogger(serviceName);
+/** Only registered route templates enter logs/metrics. Raw URLs can contain
+ * export bearer tokens, including on unmatched/error paths. */
+export function requestLogPath(req: any): string {
+  return typeof req.routeOptions?.url === "string" ? req.routeOptions.url.split("?")[0] : "unmatched";
+}
+
+export function registerObservabilityPlugin(app: any, serviceName: string, options?: { logger?: ReturnType<typeof createLogger> }) {
+  const logger = options?.logger ?? createLogger(serviceName);
   const requestsTotal = createCounter("http_requests_total", ["method", "path", "status"]);
   const requestDuration = createHistogram("http_request_duration_seconds", undefined, [
     "method",
@@ -40,7 +46,7 @@ export function registerObservabilityPlugin(app: any, serviceName: string) {
     const level = statusCode >= 500 ? "error" : "warn";
     logger[level]("request_error", {
       method: req.method ?? "UNKNOWN",
-      path: req.routeOptions?.url ?? req.url ?? "unknown",
+      path: requestLogPath(req),
       status_code: statusCode,
       request_id: req.requestId,
       err: error?.message,
@@ -52,7 +58,7 @@ export function registerObservabilityPlugin(app: any, serviceName: string) {
   // Response logging hook
   app.addHook("onResponse", async (req: any, reply: any) => {
     const durationMs = Date.now() - (req.startMs ?? Date.now());
-    const path = req.routeOptions?.url ?? req.url ?? "unknown";
+    const path = requestLogPath(req);
     const method = req.method ?? "UNKNOWN";
     const statusCode = reply.statusCode;
 

@@ -23,7 +23,27 @@ const Body = z.object({
   mode: z.enum(["lesson", "homework"]).optional(),
   resumeSessionId: z.string().optional(),
   startFresh: z.boolean().optional(),
+  // Objective-pinning entries learning-svc validates and binds (teacher
+  // assignment, confirmed homework intake, holiday-plan item, resolved
+  // concept). They are PARSED here only so the mirror can refuse them
+  // honestly — zod would otherwise strip them and the fallback would serve
+  // an ordinary lesson in place of the pinned objective.
+  entrySource: z.string().optional(),
+  assignmentId: z.string().optional(),
+  assignmentVersion: z.number().optional(),
+  intakeId: z.string().optional(),
+  holidayPlanItemId: z.string().optional(),
+  conceptId: z.string().optional(),
 });
+
+const PINNED_ENTRY_FIELDS = [
+  "entrySource",
+  "assignmentId",
+  "assignmentVersion",
+  "intakeId",
+  "holidayPlanItemId",
+  "conceptId",
+] as const;
 
 export async function POST(req: Request) {
   return guard(async () => {
@@ -47,6 +67,7 @@ export async function POST(req: Request) {
       mode: body.mode === "homework" ? "homework" : "lesson",
       resumeSessionId: body.resumeSessionId,
       startFresh: body.startFresh,
+      pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),
     });
     return ok(response);
   });

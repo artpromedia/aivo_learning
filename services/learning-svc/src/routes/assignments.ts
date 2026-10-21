@@ -1,8 +1,10 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
+import { resolveLearnerAccess, teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
 import { requireLearnerAccess, resolveTenantId } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
+import { callerOf, experienceEnabled, UUID_RE } from "../lib/learning-experience.js";
+import { learnersInCallerClasses } from "../services/classroom/authority.js";
 
 /**
  * D05 teacher assignments — versioned objectives (v1 written at create;
@@ -21,6 +23,8 @@ interface CreateBody {
 }
 
 interface PatchBody {
+  /** Optional compare-and-swap guard: the version the editor read. */
+  expectedVersion?: number;
   objectiveSnapshot?: Record<string, unknown> | null;
   dueAt?: string | null;
   dueTz?: string | null;
@@ -42,6 +46,44 @@ function rowView(r: typeof teacherLessonAssignments.$inferSelect) {
     learnerIds: Array.isArray(r.learnerIds) ? r.learnerIds : [],
     createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : r.createdAt,
   };
+}
+
+/**
+ * E3 class integrity: a teacher may only assign learners they actually
+ * teach — an active per-learner teacher relationship (canonical resolver)
+ * or an active enrollment in a class they lead or co-teach. Returns the
+ * refused ids (empty = all allowed). Never trusts the body's list.
+ */
+async function refusedAssignees(request: any, db: any, learnerIds: string[]): Promise<string[]> {
+  const caller = callerOf(request);
+  if (!caller || caller.isService) return learnerIds;
+  const malformed = learnerIds.filter((id) => !UUID_RE.test(id));
+  const candidates = learnerIds.filter((id) => UUID_RE.test(id));
+  const viaClass = await learnersInCallerClasses(db, caller, candidates);
+  const refused: string[] = [...malformed];
+  for (const id of candidates) {
+    if (viaClass.has(id)) continue;
+    const decision = await resolveLearnerAccess(db, {
+      actorId: caller.sub,
+      actorRole: caller.role.toLowerCase(),
+      actorTenantId: caller.tenantId ?? undefined,
+      learnerId: id,
+    });
+    if (!decision.allow || !decision.relationships.includes("teacher")) refused.push(id);
+  }
+  return refused;
+}
+
+/**
+ * Roster enforcement. Default `enforce`: a learner the teacher does not teach
+ * is refused (403) — a supplied learnerIds list is never authority. The
+ * temporary `AIVO_ASSIGNMENT_ROSTER_ENFORCEMENT=audit` escape hatch keeps the
+ * historical same-tenant behaviour (recording the unverified ids on the audit
+ * row) for a producer that still needs migrating; it is ignored whenever
+ * classroom live sessions are enabled, because E3 depends on cohort integrity.
+ */
+function rosterEnforced(): boolean {
+  return process.env.AIVO_ASSIGNMENT_ROSTER_ENFORCEMENT !== "audit" || experienceEnabled("classroomLiveSessions");
 }
 
 async function teacherAuth(request: any, reply: any, db: any) {
@@ -86,6 +128,25 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     if (!title || !subject) {
       return reply.code(400).send({ error: "title and subject required" });
     }
+    const requestedLearnerIds = Array.isArray(body.learnerIds) ? [...new Set(body.learnerIds.map(String))] : [];
+    let unverifiedLearnerIds: string[] = [];
+    if (requestedLearnerIds.length > 0) {
+      const refused = await refusedAssignees(request, db, requestedLearnerIds);
+      if (refused.length > 0 && !rosterEnforced()) {
+        unverifiedLearnerIds = refused;
+        request.log?.warn?.(
+          { event: "learning.assignment_unverified_learners", count: refused.length },
+          "assignment names learners without a verified teacher relationship (audit mode)",
+        );
+      } else if (refused.length > 0) {
+        return reply.code(403).send({
+          error: "learners_not_authorized",
+          code: "learners_not_authorized",
+          message: "you can only assign learners you teach",
+          refusedLearnerIds: refused,
+        });
+      }
+    }
     const dueAt = body.dueAt ? new Date(body.dueAt) : null;
     const [inserted] = await db
       .insert(teacherLessonAssignments)
@@ -100,7 +161,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
         dueTz: body.dueTz ?? null,
         objectiveSnapshot: body.objectiveSnapshot ?? null,
         version: 1,
-        learnerIds: Array.isArray(body.learnerIds) ? body.learnerIds : [],
+        learnerIds: requestedLearnerIds,
       })
       .returning();
     // Version ledger: v1 is written at create and is immutable thereafter.
@@ -127,6 +188,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
         subject,
         version: 1,
         learnerCount: Array.isArray(inserted.learnerIds) ? inserted.learnerIds.length : 0,
+        ...(unverifiedLearnerIds.length ? { rosterPolicy: "audit", unverifiedLearnerIds } : {}),
       },
     });
     return reply.code(201).send(rowView(inserted));
@@ -210,29 +272,52 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     if (!auth) return;
     const { assignmentId } = request.params as { assignmentId: string };
     const body = (request.body as PatchBody) || {};
-    const [row] = await db
-      .select()
-      .from(teacherLessonAssignments)
-      .where(and(eq(teacherLessonAssignments.id, assignmentId), eq(teacherLessonAssignments.tenantId, auth.tenantId)));
-    if (!row || row.teacherId !== auth.teacherId) return reply.code(404).send({ error: "not found" });
-    const nextVersion = row.version + 1;
-    const dueAt = body.dueAt !== undefined ? (body.dueAt ? new Date(body.dueAt) : null) : row.dueAt;
-    const objective = body.objectiveSnapshot !== undefined ? body.objectiveSnapshot : row.objectiveSnapshot;
-    const dueTz = body.dueTz !== undefined ? body.dueTz : row.dueTz;
-    const [updated] = await db
-      .update(teacherLessonAssignments)
-      .set({ version: nextVersion, objectiveSnapshot: objective, dueAt, dueTz, updatedAt: new Date() })
-      .where(eq(teacherLessonAssignments.id, row.id))
-      .returning();
-    await db.insert(teacherAssignmentVersions).values({
-      assignmentId: row.id,
-      version: nextVersion,
-      objectiveSnapshot: objective ?? {},
-      dueAt: updated.dueAt,
-      dueTz: updated.dueTz,
-      changeReason: body.changeReason ?? null,
-      changedBy: auth.teacherId,
+    if (body.expectedVersion !== undefined && !Number.isInteger(body.expectedVersion)) {
+      return reply.code(400).send({ error: "expectedVersion must be an integer" });
+    }
+    // E3 integrity: the version bump and its immutable version row commit
+    // together under the row lock, so two concurrent edits can never both
+    // claim the same version or leave a bumped row without its history.
+    const outcome = await db.transaction(async (tx: any) => {
+      const [row] = await tx
+        .select()
+        .from(teacherLessonAssignments)
+        .where(and(eq(teacherLessonAssignments.id, assignmentId), eq(teacherLessonAssignments.tenantId, auth.tenantId)))
+        .for("update");
+      if (!row || row.teacherId !== auth.teacherId) return { kind: "not_found" as const };
+      if (body.expectedVersion !== undefined && body.expectedVersion !== row.version) {
+        return { kind: "stale" as const, currentVersion: row.version as number };
+      }
+      const nextVersion = row.version + 1;
+      const dueAt = body.dueAt !== undefined ? (body.dueAt ? new Date(body.dueAt) : null) : row.dueAt;
+      const objective = body.objectiveSnapshot !== undefined ? body.objectiveSnapshot : row.objectiveSnapshot;
+      const dueTz = body.dueTz !== undefined ? body.dueTz : row.dueTz;
+      const [updated] = await tx
+        .update(teacherLessonAssignments)
+        .set({ version: nextVersion, objectiveSnapshot: objective, dueAt, dueTz, updatedAt: new Date() })
+        .where(and(eq(teacherLessonAssignments.id, row.id), eq(teacherLessonAssignments.version, row.version)))
+        .returning();
+      await tx.insert(teacherAssignmentVersions).values({
+        assignmentId: row.id,
+        version: nextVersion,
+        objectiveSnapshot: objective ?? {},
+        dueAt: updated.dueAt,
+        dueTz: updated.dueTz,
+        changeReason: body.changeReason ?? null,
+        changedBy: auth.teacherId,
+      });
+      return { kind: "ok" as const, row, updated, nextVersion };
     });
+    if (outcome.kind === "not_found") return reply.code(404).send({ error: "not found" });
+    if (outcome.kind === "stale") {
+      return reply.code(409).send({
+        error: "stale_version",
+        code: "stale_version",
+        message: "the assignment changed since you opened it",
+        currentVersion: outcome.currentVersion,
+      });
+    }
+    const { row, updated, nextVersion } = outcome;
     await emitLessonAudit({
       db,
       request,

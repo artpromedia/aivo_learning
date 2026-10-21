@@ -127,9 +127,12 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href, pathname) ? "page" : undefined}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-body text-sm font-bold text-ink transition duration-fast hover:bg-violet-50 hover:text-primary-dark"
+                  className="flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 font-body text-sm font-bold text-ink transition duration-fast hover:bg-violet-50 hover:text-primary-dark"
                 >
-                  <span>{t(`items.${item.key}`)}</span>
+                  <span className="min-w-0">
+                    <span className="block">{t(`items.${item.key}`)}</span>
+                    {item.description ? <span className="mt-0.5 block text-xs font-medium text-muted-strong">{t(`descriptions.${item.description}`)}</span> : null}
+                  </span>
                   {item.note ? (
                     <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-extrabold text-amber-700">
                       {t(`notes.${item.note}`)}

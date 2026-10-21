@@ -272,8 +272,8 @@ function buildClosingBeat(plan: SessionPlan): TutorBeat {
  */
 export function deriveServedSurfaceScoring(
   plan: SessionPlan,
-): Array<{ surfaceId: string; scoring: SurfaceScoringSpec }> {
-  const out: Array<{ surfaceId: string; scoring: SurfaceScoringSpec }> = [];
+): Array<{ surfaceId: string; activityId: string; scoring: SurfaceScoringSpec }> {
+  const out: Array<{ surfaceId: string; activityId: string; scoring: SurfaceScoringSpec }> = [];
   for (const activity of plan.activities ?? []) {
     // Must match buildSurface(activity, "surface") — the id the client
     // echoes back on submit.
@@ -284,7 +284,7 @@ export function deriveServedSurfaceScoring(
       case "match": {
         const correct = (activity.choices ?? []).find((c) => c.correct === true);
         if (correct) {
-          out.push({ surfaceId, scoring: { mode: "exact", correctAnswer: correct.id } });
+          out.push({ surfaceId, activityId: activity.id, scoring: { mode: "exact", correctAnswer: correct.id } });
         }
         break;
       }
@@ -292,6 +292,7 @@ export function deriveServedSurfaceScoring(
         if (activity.freeForm !== true && activity.expectedAnswer) {
           out.push({
             surfaceId,
+            activityId: activity.id,
             scoring: { mode: "exact", correctAnswer: activity.expectedAnswer },
           });
         }
@@ -300,7 +301,7 @@ export function deriveServedSurfaceScoring(
       case "draw":
         // Scratchpad work is process-scored (visible engagement), the same
         // semantics the scorer applies — the mode itself is server-chosen.
-        out.push({ surfaceId, scoring: { mode: "process" } });
+        out.push({ surfaceId, activityId: activity.id, scoring: { mode: "process" } });
         break;
       default:
         break;

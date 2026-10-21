@@ -1,6 +1,7 @@
 import * as React from "react";
 // Aliased: this file's context-state interface is already named AppState.
 import { AppState as RNAppState, BackHandler } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
@@ -48,6 +49,7 @@ export type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
 /** P04: how often a signed-in app replays its durable outbox while it stays in the foreground. */
 const OUTBOX_REPLAY_INTERVAL_MS = 20_000;
+export const LEARNING_EXPERIENCE_HANDOFF_KEY = "lx:adult-handoff";
 
 /**
  * A deep link that arrived before it could be routed (signed out, or awaiting
@@ -246,6 +248,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (t) void savePendingInviteToken(t);
     else void clearPendingInviteToken();
   }, []);
+  React.useEffect(() => {
+    if (!authRole) return;
+    void AsyncStorage.getItem(LEARNING_EXPERIENCE_HANDOFF_KEY).then((raw) => {
+      if (!raw) return;
+      void AsyncStorage.removeItem(LEARNING_EXPERIENCE_HANDOFF_KEY);
+      try {
+        const handoff = JSON.parse(raw) as PendingDeepLink;
+        const age = Date.now() - Date.parse(handoff.receivedAt);
+        if (!Array.isArray(handoff.segments) || age < 0 || age > 15 * 60 * 1000) return;
+        setPendingDeepLink(handoff);
+      } catch {
+        return;
+      }
+    }).catch(() => undefined);
+  }, [authRole, currentUser?.userId, setPendingDeepLink]);
   // Ref mirror for the launch-decision emission below: the restore effect must
   // read the CURRENT hold without re-running on hold changes.
   const pendingInviteTokenRef = React.useRef<string | null>(null);

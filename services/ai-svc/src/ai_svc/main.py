@@ -23,12 +23,15 @@ from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
+from .services.capacity_context import VerifiedCapacityContextMiddleware
 
 app = FastAPI(
     title="AIVO AI Service",
     description="LLM Gateway + Content Generation + Tutor Chat + Homework Helper",
     version="1.1.0",
 )
+
+app.add_middleware(VerifiedCapacityContextMiddleware)
 
 # Structured request logging + /metrics for Prometheus scrape (Supp A).
 add_observability(app, "ai-svc")

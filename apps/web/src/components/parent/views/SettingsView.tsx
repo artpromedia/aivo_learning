@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   User as UserIcon,
@@ -42,6 +42,7 @@ import { LanguagePreferencesPanel } from "@/components/i18n/LanguagePreferencesP
 import { useParentLearners } from "../ParentLearnerContext";
 import { PadDepositsPanel } from "../PadDepositsPanel";
 import { FocusAddonCard } from "../FocusAddonCard";
+import { formatQuietHoursPreview, localTimeZone } from "@/lib/notification-preferences-display";
 
 type Tab = "account" | "notifications" | "privacy" | "billing" | "team" | "security";
 const TABS: Tab[] = ["account", "notifications", "privacy", "billing", "team", "security"];
@@ -479,27 +480,54 @@ function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void })
 function NotificationsTab({ user }: { user: User }) {
   const t = useTranslations("parent.settings.notifPrefs");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const { toast } = useToast();
   const rows = t.raw("rows") as { label: string; desc: string }[];
   const prefs = useResult(() => api.getNotificationPreferences(user.id), [user.id]);
   const [saving, setSaving] = React.useState(false);
+  const [savingLimitId, setSavingLimitId] = React.useState<string | null>(null);
 
-  const persist = async (patch: Partial<api.NotificationPreferences>) => {
+  const persist = async (
+    patch: Partial<api.NotificationPreferences>,
+    activeLimitId?: string,
+  ): Promise<boolean> => {
     setSaving(true);
+    setSavingLimitId(activeLimitId ?? null);
     const r = await api.updateNotificationPreferences(user.id, { ...(prefs.data ?? {}), ...patch });
     setSaving(false);
+    setSavingLimitId(null);
     if (r.status === "success") {
       prefs.reload();
       toast(tc("states.savedToast"), { tone: "success" });
+      return true;
     } else {
       toast(tc("states.saveFailedToast"), { tone: "error" });
+      return false;
     }
   };
 
   const email = prefs.data?.email ?? {};
   const push = prefs.data?.push ?? {};
   const sms = prefs.data?.sms ?? {};
+  const quietHours = prefs.data?.quietHours ?? { enabled: false };
+  const timeZone = quietHours.timezone ?? localTimeZone();
   const busy = saving || prefs.status !== "success";
+  const preview = quietHours.enabled
+    ? formatQuietHoursPreview(quietHours.start ?? "21:00", quietHours.end ?? "07:00", timeZone, locale)
+    : null;
+  const persistChannel = (
+    channel: "email" | "push" | "sms",
+    patch: Partial<api.NotificationChannelPreferences>,
+    activeLimitId?: string,
+  ) => persist({ [channel]: { ...prefs.data?.[channel], ...patch } }, activeLimitId);
+  const persistQuietHours = (patch: Partial<NonNullable<api.NotificationPreferences["quietHours"]>>) =>
+    void persist({
+      quietHours: {
+        ...quietHours,
+        ...patch,
+        timezone: patch.timezone ?? timeZone,
+      },
+    });
 
   return (
     <div className="max-w-[780px]">
@@ -511,16 +539,178 @@ function NotificationsTab({ user }: { user: User }) {
         {prefs.status === "success" && (
           <div className="flex flex-col gap-4">
             <PrefRow title={t("email")} on={email.enabled !== false} disabled={busy} onChange={(v) => void persist({ email: { ...email, enabled: v } })} />
+            <PrefRow title={t("marketing")} desc={t("marketingDesc")} on={email.marketing === true} disabled={busy || email.enabled === false} onChange={(v) => persistChannel("email", { marketing: v })} />
             <Divider />
             <PrefRow title={t("push")} on={push.enabled !== false} disabled={busy} onChange={(v) => void persist({ push: { ...push, enabled: v } })} />
             <PrefRow title={rows[0].label} desc={rows[0].desc} on={push.progressUpdates !== false} disabled={busy || push.enabled === false} indent onChange={(v) => void persist({ push: { ...push, progressUpdates: v } })} />
             <PrefRow title={rows[2].label} desc={rows[2].desc} on={push.sessionReminders !== false} disabled={busy || push.enabled === false} indent onChange={(v) => void persist({ push: { ...push, sessionReminders: v } })} />
             <Divider />
             <PrefRow title={t("sms")} on={sms.enabled === true} disabled={busy || sms.available === false} onChange={(v) => void persist({ sms: { ...sms, enabled: v } })} />
+            <Divider />
+            <h3 className="font-heading text-sm font-bold text-ink">{t("quietHoursTitle")}</h3>
+            <p className="text-xs text-muted">{t("quietHoursDesc")}</p>
+            <PrefRow
+              title={t("quietHoursEnabled")}
+              on={quietHours.enabled === true}
+              disabled={busy}
+              onChange={(enabled) => persistQuietHours({
+                enabled,
+                start: quietHours.start ?? "21:00",
+                end: quietHours.end ?? "07:00",
+              })}
+            />
+            <p className="text-xs font-semibold text-muted">{t("recipientTimeZone", { timezone: timeZone })}</p>
+            {quietHours.enabled ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="quiet-hours-start">{t("quietHoursStart")}</Label>
+                  <Input id="quiet-hours-start" type="time" value={quietHours.start ?? "21:00"} disabled={busy} onChange={(event) => persistQuietHours({ start: event.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="quiet-hours-end">{t("quietHoursEnd")}</Label>
+                  <Input id="quiet-hours-end" type="time" value={quietHours.end ?? "07:00"} disabled={busy} onChange={(event) => persistQuietHours({ end: event.target.value })} />
+                </div>
+              </div>
+            ) : null}
+            {quietHours.enabled && preview ? (
+              <p role="status" className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-muted">
+                {preview.allDay
+                  ? t("quietHoursAllDay", { start: preview.start })
+                  : preview.crossesMidnight
+                    ? t("quietHoursOvernightPreview", { start: preview.start, end: preview.end })
+                    : t("quietHoursPreview", { start: preview.start, end: preview.end })}
+              </p>
+            ) : null}
+            <Divider />
+            <h3 className="font-heading text-sm font-bold text-ink">{t("frequencyTitle")}</h3>
+            <div>
+              <Label htmlFor="email-frequency">{t("emailFrequency")}</Label>
+              <select
+                id="email-frequency"
+                className="mt-1 min-h-11 rounded-xl border border-default bg-card px-3 text-sm"
+                value={email.digest === undefined || email.digest === "daily" ? "daily" : "custom"}
+                disabled={busy || email.enabled === false}
+                onChange={(event) => persistChannel("email", event.target.value === "daily"
+                  ? { digest: "daily", maxPerDay: 1, minIntervalMinutes: 1440 }
+                  : { digest: "custom", maxPerDay: email.maxPerDay ?? 5, minIntervalMinutes: email.minIntervalMinutes ?? 60 })}
+              >
+                <option value="daily">{t("atMostOnePerDay")}</option>
+                <option value="custom">{t("customFrequency")}</option>
+              </select>
+              {email.digest !== undefined && email.digest !== "daily" ? (
+                <p className="mt-1 text-xs text-muted">{t("digestNotAssembled")}</p>
+              ) : (
+                <p className="mt-1 text-xs text-muted">{t("digestNotAssembled")}</p>
+              )}
+            </div>
+            {([
+              { key: "email", values: email, channelDisabled: email.enabled === false },
+              { key: "push", values: push, channelDisabled: push.enabled === false },
+              { key: "sms", values: sms, channelDisabled: sms.enabled !== true || sms.available === false },
+            ] as const).map(({ key, values, channelDisabled }) => {
+              const maxId = `${key}-max-per-day`;
+              const intervalId = `${key}-min-interval`;
+              const emailDaily = key === "email" && (email.digest === undefined || email.digest === "daily");
+              return (
+                <div key={key} className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor={maxId}>{t("maxPerDay", { channel: t(key) })}</Label>
+                    <FrequencyLimitInput
+                      id={maxId}
+                      value={values.maxPerDay ?? (key === "push" ? 12 : 5)}
+                      disabled={channelDisabled || emailDaily || (busy && savingLimitId !== maxId)}
+                      onCommit={(value) => persistChannel(key, { maxPerDay: value }, maxId)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={intervalId}>{t("minInterval", { channel: t(key) })}</Label>
+                    <FrequencyLimitInput
+                      id={intervalId}
+                      value={values.minIntervalMinutes ?? (key === "push" ? 15 : 60)}
+                      disabled={channelDisabled || emailDaily || (busy && savingLimitId !== intervalId)}
+                      onCommit={(value) => persistChannel(key, { minIntervalMinutes: value }, intervalId)}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </Panel>
     </div>
+  );
+}
+
+function FrequencyLimitInput({
+  id,
+  value,
+  disabled,
+  onCommit,
+}: {
+  id: string;
+  value: number;
+  disabled: boolean;
+  onCommit: (value: number) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = React.useState(String(value));
+  const focusedRef = React.useRef(false);
+  const committedDraftRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!focusedRef.current) {
+      setDraft(String(value));
+      committedDraftRef.current = null;
+    }
+  }, [value]);
+
+  const commitDraft = async () => {
+    const raw = draft.trim();
+    const parsed = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+    if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 1440) {
+      setDraft(String(value));
+      committedDraftRef.current = null;
+      return;
+    }
+
+    const normalized = String(parsed);
+    if (normalized === String(value)) {
+      setDraft(normalized);
+      committedDraftRef.current = null;
+      return;
+    }
+    if (committedDraftRef.current === normalized) return;
+
+    committedDraftRef.current = normalized;
+    setDraft(normalized);
+    if (!(await onCommit(parsed))) {
+      committedDraftRef.current = null;
+      setDraft(String(value));
+    }
+  };
+
+  return (
+    <Input
+      id={id}
+      type="text"
+      inputMode="numeric"
+      value={draft}
+      disabled={disabled}
+      onFocus={() => { focusedRef.current = true; }}
+      onChange={(event) => {
+        committedDraftRef.current = null;
+        setDraft(event.target.value);
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        void commitDraft();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
+      }}
+    />
   );
 }
 

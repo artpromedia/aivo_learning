@@ -1,3 +1,6 @@
+import { allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-intelligence-contracts";
+import { getTutorKeyForSubject, isSubjectId } from "@aivo/billing-entitlements";
+import { readDayContext } from "./dayContext";
 /**
  * Day-One Adaptive Intelligence — web-local Today Plan composer + retention
  * scheduler (design_handoff_aivo_day_one_intelligence, backend deps 1–2, in
@@ -33,7 +36,7 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { resolvePlanAccess, shellOf } from "../lesson-shell/store";
 
-export const PLAN_POLICY_VERSION = "web-plan-v1";
+export const PLAN_POLICY_VERSION = "web-plan-v2-civil-capacity";
 export const RETENTION_POLICY_VERSION = "web-retention-v1";
 
 /** First delayed retrieval after a completed lesson (days). */
@@ -49,7 +52,7 @@ const DAY_MS = 86_400_000;
 /** Due review cards per plan (protected capacity, never a wall of reviews). */
 const MAX_REVIEW_CARDS = 2;
 
-const dayKey = (d: Date): string => d.toISOString().slice(0, 10);
+
 
 function tutorRef(slug: string): TutorRef {
   const shell = getTutorShell(slug);
@@ -200,7 +203,7 @@ export async function dueRetentionChecks(
         lte(s.webRetentionChecks.scheduledFor, now),
       ),
     )
-    .orderBy(s.webRetentionChecks.scheduledFor);
+    .orderBy(s.webRetentionChecks.scheduledFor).limit(101);
 }
 
 /** Learner-safe wire shape for one check — correctness flags NEVER leave the server. */
@@ -344,7 +347,7 @@ async function gatherInputs(
       ),
     )
     .orderBy(desc(s.webLessonShellSessions.completedAt))
-    .limit(20);
+    .limit(201);
 
   const access = await resolvePlanAccess(db, tenantId, learnerId);
   return {
@@ -649,7 +652,16 @@ export function composeItems(
 }
 
 export interface TodayPlanRead {
-  plan: TodayPlanVM;
+  plan: TodayPlanVM & {
+    day: string; timezone: string; workloadSourceState: "live" | "unavailable" | "partial";
+    workload: ReturnType<typeof allocateDayWorkload>;
+    deferredItems: TodayPlanItemVM[];
+    pendingReviewCount: number; pendingReviewCountIsLowerBound: boolean;
+    optionalItems: TodayPlanItemVM[];
+    requiredWork: Array<{ id: string; title: string; minutes: number | null; dueAt: string | null; requiredToday: boolean; href: string | null }>;
+    /** E2 project milestones: one per active project, planned through the same allocator (never a second Today task). */
+    projectWork: Array<{ id: string; projectId: string; title: string; projectTitle: string; minutes: number | null; dueAt: string | null; recommended: boolean; href: string }>;
+  };
   planRow: s.WebAdaptiveDailyPlan;
 }
 
@@ -660,8 +672,19 @@ export interface TodayPlanRead {
 export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<TodayPlanRead> {
   const tenantId = actor.tenantId;
   const learnerId = actor.id;
-  const planDate = dayKey(now);
-  const planDateStart = new Date(planDate + "T00:00:00.000Z");
+  const dayContext = await readDayContext();
+  let timezone = dayContext?.timezone ?? "UTC";
+  // Pin a started learner-day until its original civil midnight. Travelling or
+  // changing a preference cannot reset accepted choices/work in mid-day.
+  const [latest] = await db.select().from(s.webAdaptiveDailyPlans).where(and(eq(s.webAdaptiveDailyPlans.tenantId, tenantId), eq(s.webAdaptiveDailyPlans.learnerId, learnerId))).orderBy(desc(s.webAdaptiveDailyPlans.createdAt)).limit(1);
+  if (latest) {
+    const [contextEvent] = await db.select().from(s.webAdaptivePlanEvents).where(and(eq(s.webAdaptivePlanEvents.tenantId, tenantId), eq(s.webAdaptivePlanEvents.learnerId, learnerId), eq(s.webAdaptivePlanEvents.planId, latest.id), eq(s.webAdaptivePlanEvents.eventType, "civil_day_context"))).limit(1);
+    const pinned = contextEvent?.payload as { timezone?: string; end?: string } | undefined;
+    if (validTimeZone(pinned?.timezone) && pinned?.end && now < new Date(pinned.end)) timezone = pinned.timezone;
+  }
+  const dayWindow = civilDayWindow(now, timezone);
+  const planDate = dayWindow.day;
+  const planDateStart = dayWindow.start;
 
   const [learner] = await db
     .select({ firstName: s.learners.firstName, grade: s.learners.grade })
@@ -711,6 +734,8 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       )[0];
   }
   if (!planRow) throw new Error("plan row unavailable after upsert");
+  await db.insert(s.webAdaptivePlanEvents).values({ tenantId, learnerId, planId: planRow.id, itemId: "day", eventType: "civil_day_context",
+    payload: { timezone, day: planDate, start: dayWindow.start.toISOString(), end: dayWindow.end.toISOString() }, clientOpId: `civil-day:${planRow.id}` }).onConflictDoNothing();
 
   const events = await db
     .select()
@@ -737,15 +762,60 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     .set({ itemsJson: composed.stored, updatedAt: now })
     .where(eq(s.webAdaptiveDailyPlans.id, planRow.id));
 
+  const matchDay = (days: string[]) => days.some((d) => d === planDate || d.toLowerCase() === new Intl.DateTimeFormat("en", { timeZone: timezone, weekday: "long" }).format(now).toLowerCase());
+  const completed = new Map<string, { minutes: number | null }>();
+  for (const r of dayContext?.completed ?? []) if (new Date(r.completedAt) >= dayWindow.start && new Date(r.completedAt) < dayWindow.end) completed.set(r.id, r);
+  // Canonical activity wins when a web mirror carries its canonical session id.
+  const canonicalCompletedIds = new Set(completed.keys());
+  const completionHistoryPartial = inputs.recentCompleted.length >= 201 && (inputs.recentCompleted.at(-1)?.completedAt?.getTime() ?? 0) >= dayWindow.start.getTime();
+  let identityAccountingPartial = completionHistoryPartial;
+  for (const r of inputs.recentCompleted) {
+    if (!r.completedAt || r.completedAt < dayWindow.start || r.completedAt >= dayWindow.end) continue;
+    const data = r as unknown as { platformSessionId?: string; sessionData?: { platformSessionId?: string } };
+    if (canonicalCompletedIds.size && !data.platformSessionId && !data.sessionData?.platformSessionId && !canonicalCompletedIds.has(r.id)) identityAccountingPartial = true;
+    const key = data.platformSessionId ?? data.sessionData?.platformSessionId ?? r.id;
+    if (!completed.has(key)) { const ms = shellOf(r)?.state.activeMs; completed.set(key, { minutes: typeof ms === "number" && ms > 0 ? ms / 60_000 : null }); }
+  }
+  const requiredWork = (dayContext?.assignments ?? []).map((a) => {
+    const subject = a.subject.toLowerCase();
+    const tutor = isSubjectId(subject) ? getTutorKeyForSubject(subject) : null;
+    return { id: a.id, title: a.title, minutes: a.minutes, dueAt: a.dueAt, requiredToday: a.dueAt === null || new Date(a.dueAt) < dayWindow.end,
+      href: tutor ? `/learner/stage/${tutor}?assignmentId=${encodeURIComponent(a.assignmentId)}&assignmentVersion=${a.version}` : null };
+  });
+  const workload = allocateDayWorkload({ availableMinutes: dayContext?.availableMinutes ?? null,
+    completedMinutes: [...completed.values()].reduce((sum, c) => sum + (c.minutes ?? 0), 0),
+    completedDurationUnknown: !!dayContext?.truncated || identityAccountingPartial || [...completed.values()].some((c) => c.minutes === null),
+    restDay: matchDay(dayContext?.restDays ?? []), offlineDay: matchDay(dayContext?.offlineDays ?? []),
+    items: [...requiredWork.map((a) => ({ id: a.id, minutes: a.minutes, required: a.requiredToday, priority: a.requiredToday ? 0 : 3 })),
+      // Project work carries its stable project-milestone identity, so the
+      // allocator's id merge consumes its time exactly once.
+      ...(dayContext?.projectWork ?? []).map((w) => ({ id: w.id, minutes: w.minutes, required: false, priority: 3 })),
+      ...composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed").map((i) => ({ id: i.id, minutes: i.estMinutes ?? null, required: false, priority: i.kind === "resume" ? 1 : i.kind === "review" ? 2 : 3 }))] });
+  const recommended = new Set(workload.recommendedIds);
+  // Unknown capacity (no saved daily limit, or no day context) never invents a
+  // time fit, but it does not hide the day's work either: the composed plan
+  // stays visible with its own known-estimate total, and the explicit
+  // capacity_unknown deferrals still travel on `workload`. A known limit and
+  // rest/offline days (capacity 0) keep the allocator's recommendation.
+  const capacityUnknown = workload.remainingMinutes === null;
+  const visible = capacityUnknown ? composed.items : composed.items.filter((i) => i.kind === "reset" || i.itemState === "completed" || recommended.has(i.id));
+  const deferredItems = capacityUnknown ? [] : composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed" && !recommended.has(i.id));
   return {
     plan: {
+      day: planDate, timezone, workloadSourceState: !dayContext ? "unavailable" : dayContext.truncated || identityAccountingPartial || dayContext.timezoneSource === "unavailable" ? "partial" : "live",
+      workload, deferredItems, requiredWork,
+      projectWork: (dayContext?.projectWork ?? []).map((w) => ({ id: w.id, projectId: w.projectId, title: w.title, projectTitle: w.projectTitle, minutes: w.minutes, dueAt: w.dueAt,
+        recommended: recommended.has(w.id), href: `/learner/projects/${encodeURIComponent(w.projectId)}` })),
+      pendingReviewCount: Math.max(0, inputs.dueChecks.length - composed.items.filter(i => i.kind === "review").length),
+      pendingReviewCountIsLowerBound: inputs.dueChecks.length > 100,
+      optionalItems: deferredItems.filter(i => workload.deferred.some(d => d.id === i.id && d.reason === "capacity_unknown")),
       greetingName,
       ageBand,
-      estMinutesTotal: composed.estMinutesTotal,
+      estMinutesTotal: capacityUnknown ? composed.estMinutesTotal : identityAccountingPartial || !!dayContext?.truncated || [...completed.values()].some(c => c.minutes === null) ? null : workload.recommendedMinutes,
       // The coverage travels to the client so the greeting can say whether
       // the total covers the whole plan.
-      estMinutesKnownOf: composed.estMinutesKnownOf,
-      items: composed.items,
+      estMinutesKnownOf: capacityUnknown ? composed.estMinutesKnownOf : { known: workload.recommendedIds.length, total: workload.recommendedIds.length + workload.deferred.filter(d => d.reason === "duration_unknown").length },
+      items: visible,
       planId: planRow.id,
       asOf: now.toISOString(),
       sourceState: "live",
@@ -769,3 +839,4 @@ export async function checkDelayDays(db: Db, check: s.WebRetentionCheck): Promis
   if (!from) return FIRST_REVIEW_DELAY_DAYS * check.cycle;
   return Math.max(1, Math.round((check.scheduledFor.getTime() - from) / DAY_MS));
 }
+

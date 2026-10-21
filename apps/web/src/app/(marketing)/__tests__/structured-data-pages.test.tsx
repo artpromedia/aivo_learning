@@ -58,6 +58,7 @@ import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/famil
 import { SITE_URL } from "@/lib/seo";
 import { AIVO_PAD_CONFIG } from "@/lib/aivo-pad";
 import { locales } from "@/i18n/config";
+import { planDecision } from "@/lib/marketing/plan-decision";
 
 /* ----------------------------------------------------------------- render */
 
@@ -129,6 +130,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
 const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];

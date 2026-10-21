@@ -18,6 +18,7 @@ import type {
   ReviewCheckVM,
   ReviewOutcomeVM,
   SourceEnvelope,
+  TodayPlanItemVM,
   TodayPlanVM,
 } from "@aivo/adaptive-states";
 import { apiUrl, authHeaders } from "./wire/base";
@@ -38,6 +39,48 @@ interface WireResult<T> {
   data?: T;
   error?: { code: string; message: string; ref?: string };
 }
+
+export type DeferredWorkReason =
+  | "capacity_unknown"
+  | "duration_unknown"
+  | "time_budget"
+  | "rest_day"
+  | "offline_day"
+  | "accounting_partial";
+
+export interface DayWorkloadVM {
+  availableMinutes: number | null;
+  completedMinutes: number;
+  remainingMinutes: number | null;
+  recommendedIds: string[];
+  requiredIds: string[];
+  deferred: Array<{ id: string; reason: DeferredWorkReason }>;
+  conflict: {
+    kind: "adult_reprioritization_required";
+    requiredKnownMinutes: number;
+    unknownRequiredDurations: number;
+  } | null;
+}
+
+export interface RequiredWorkVM {
+  id: string;
+  title: string;
+  minutes: number | null;
+  dueAt: string | null;
+  requiredToday: boolean;
+  href: string | null;
+}
+
+/** Optional workload additions remain compatible with older plan servers. */
+export type TodayPlanApiVM = TodayPlanVM & {
+  day?: string;
+  timezone?: string;
+  workloadSourceState?: "live" | "unavailable" | "partial";
+  workload?: DayWorkloadVM;
+  deferredItems?: TodayPlanItemVM[];
+  optionalItems?: TodayPlanItemVM[];
+  requiredWork?: RequiredWorkVM[];
+};
 
 function opId(): string {
   return typeof globalThis.crypto?.randomUUID === "function"
@@ -116,7 +159,7 @@ async function postMutation<T>(path: string, payload: Record<string, unknown>): 
 type MutationSuccess = Extract<MutationResult, { ok: true }>;
 
 export const fetchTodayPlan = (signal?: AbortSignal) =>
-  getEnvelope<TodayPlanVM>(PLAN_URL, signal);
+  getEnvelope<TodayPlanApiVM>(PLAN_URL, signal);
 
 export const startPlanItem = (planId: string, itemId: string) =>
   postMutation(PLAN_URL + "/items/" + encodeURIComponent(itemId) + "/start", { planId });

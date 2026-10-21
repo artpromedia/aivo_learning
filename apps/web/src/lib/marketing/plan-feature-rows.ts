@@ -4,7 +4,7 @@ import type { CatalogFacts, FamilyPlanVM } from "./family-pricing-types";
  * Quantitative "what is included" rows for the family plan cards.
  *
  * Pure: every figure (subject counts, weekly minutes, care-team seats) is
- * read from the FamilyPlanVM / CatalogFacts a surface already holds and
+ * read from FamilyPlanVM.decision and
  * handed back as ICU values, so the message catalogs stay figure-free and
  * the drift gate keeps them that way. No server imports — client islands
  * share this.
@@ -25,11 +25,13 @@ export interface FeatureRow {
  * of them. The caps are PER ROLE (a family cannot spend a teacher seat on a
  * second caregiver), so the row never pools them into one number: equal caps
  * read "one seat each for …", unequal caps list every role. Any unset cap
- * omits the row rather than guessing.
+ * is shown as unspecified rather than guessed.
  */
-function careTeamRow(seats: FamilyPlanVM["seats"]): FeatureRow | null {
+function careTeamRow(seats: FamilyPlanVM["decision"]["collaboration"]): FeatureRow {
   const { caregiver, therapist, teacher } = seats;
-  if (caregiver === null || therapist === null || teacher === null) return null;
+  if (seats.parent === null || caregiver === null || therapist === null || teacher === null) {
+    return { key: "careTeam", labelKey: "featureRows.seatsUnspecified", params: {} };
+  }
   if (caregiver + therapist + teacher === 0) return { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} };
   if (caregiver === therapist && therapist === teacher) {
     return { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: caregiver } };
@@ -37,34 +39,36 @@ function careTeamRow(seats: FamilyPlanVM["seats"]): FeatureRow | null {
   return { key: "careTeam", labelKey: "featureRows.seatsPerRole", params: { caregiver, teacher, therapist } };
 }
 
-function subjectsRow(plan: FamilyPlanVM, facts: CatalogFacts): FeatureRow {
+function subjectsRow(plan: FamilyPlanVM): FeatureRow {
   if (plan.id === "premium") {
-    return { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: facts.totalTutors ?? plan.includedTutorCount } };
+    return { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: plan.decision.tutors.catalogTotal } };
   }
-  if (plan.selectableSubjectLimit > 0) {
+  if (plan.decision.subjects.chooseUpTo > 0) {
     return {
       key: "subjects",
       labelKey: "featureRows.subjectsPlus",
-      params: { count: plan.coreSubjectCount, selectable: plan.selectableSubjectLimit },
+      params: { count: plan.decision.subjects.included, selectable: plan.decision.subjects.chooseUpTo },
     };
   }
-  return { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: plan.coreSubjectCount } };
+  return { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: plan.decision.subjects.included } };
 }
 
 /**
- * Rows in display order: subjects → weekly time → care team. The care-team
- * row is omitted (not guessed) when the catalog leaves any invitable seat
- * count unset.
+ * Rows in display order: subjects → weekly time → care team. An unset
+ * collaboration allowance is rendered explicitly, never guessed.
  */
-export function planFeatureRows(plan: FamilyPlanVM, facts: CatalogFacts): FeatureRow[] {
-  const rows: FeatureRow[] = [subjectsRow(plan, facts)];
+export function planFeatureRows(plan: FamilyPlanVM, _facts: CatalogFacts): FeatureRow[] {
+  const rows: FeatureRow[] = [subjectsRow(plan)];
   rows.push(
-    plan.weeklyMinutes === null
+    plan.decision.instruction.kind === "unlimited"
       ? { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} }
-      : { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: plan.weeklyMinutes } },
+      : {
+          key: "weeklyTime",
+          labelKey: "featureRows.weeklyMinutes",
+          params: { minutes: plan.decision.instruction.minutesPerWeek },
+        },
   );
-  const careTeam = careTeamRow(plan.seats);
-  if (careTeam) rows.push(careTeam);
+  rows.push(careTeamRow(plan.decision.collaboration));
   return rows;
 }
 

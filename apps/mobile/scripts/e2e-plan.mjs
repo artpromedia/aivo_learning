@@ -875,7 +875,7 @@ export const RUN_LEASE_TTL_MINUTES = 540;
  * timeout-minutes). seed-preflight counts WHOLE: the converge stamps
  * createdAt before its lease wait (up to 1800 s) and before its own work.
  */
-export const PRE_ADOPTION_JOB_MINUTES = Object.freeze({ seedPreflight: 35, androidBuild: 50, iosBuild: 60 });
+export const PRE_ADOPTION_JOB_MINUTES = Object.freeze({ seedPreflight: 65, androidBuild: 50, iosBuild: 60 });
 /** Runner queueing across the chain's job boundaries (macOS runners queue); the pre-P06 300-minute TTL kept 45 over its 255-minute chain. */
 export const RUN_LEASE_QUEUE_MARGIN_MINUTES = 45;
 

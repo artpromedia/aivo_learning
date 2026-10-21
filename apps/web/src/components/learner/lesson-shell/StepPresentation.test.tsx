@@ -36,6 +36,7 @@ vi.mock("next-intl", async () => {
   const resolve = (parts: string[]): unknown =>
     parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
   return {
+    useLocale: () => "en",
     useTranslations: (ns?: string) => {
       const t = (key: string, vals?: Record<string, unknown>) => {
         const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);

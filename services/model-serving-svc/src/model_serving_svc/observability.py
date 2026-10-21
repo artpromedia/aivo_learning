@@ -22,6 +22,8 @@ from typing import Any
 
 #: The closed, low-cardinality label vocabulary. Anything else is refused.
 ALLOWED_METRIC_LABELS: tuple[str, ...] = (
+    "workload_class",
+    "le",
     "model_id",
     "model_version",
     "deployment_id",
@@ -48,6 +50,14 @@ ALLOWED_METRIC_LABELS: tuple[str, ...] = (
 
 #: The metric families the plane exports (names only; values at runtime).
 METRIC_FAMILIES: tuple[str, ...] = (
+    "aivo_shared_capacity_probes_total",
+    "aivo_shared_capacity_wait_seconds",
+    "aivo_shared_capacity_active",
+    "aivo_shared_capacity_queued",
+    "aivo_shared_capacity_oldest_wait_seconds",
+    "aivo_shared_capacity_active_tenants",
+    "aivo_shared_capacity_peak_tenant_active",
+    "aivo_shared_capacity_observed_at_seconds",
     "aivo_model_requests_total",
     "aivo_model_request_latency_ms",
     "aivo_model_queue_time_ms",

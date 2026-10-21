@@ -760,6 +760,7 @@
       "title": "Aivo Learning에 오신 것을 환영해요",
       "subtitle": "몇 가지 정보만 더 입력하면 부모 또는 보호자 계정이 완성돼요.",
       "planPreserved": "{plan} 플랜이 저장되었어요. 결제는 학습자 설정이 끝난 뒤에 진행돼요 — 언제든 취소할 수 있어요.",
+      "planPreservedFree": "Free 플랜이 저장되었어요. 다음으로 학습자를 추가하세요.",
       "verified": "확인됨: {identifier}",
       "srVerifiedEmail": "{domain}(으)로 끝나는 확인된 이메일",
       "phoneOnly": "지금은 전화번호가 유일한 로그인 방법이에요. 나중에 ‘로그인 및 보안’에서 이메일을 추가해 언제나 예비 수단을 갖춰 두세요.",
@@ -1390,6 +1391,7 @@
       "subtitle": "Free로 시작하거나 유료 플랜의 14일 무료 체험을 시작하세요. 선택을 확정하기 전에는 아무것도 시작되지 않습니다.",
       "fallbackNotice": "실시간 요금을 불러오지 못해 내장 플랜 카탈로그를 표시합니다.",
       "fromSignup": "가입 시 선택됨",
+      "catalogMismatch": "현재 가격을 확인할 수 없어 유료 플랜을 지금은 이용할 수 없습니다. Free로 시작할 수 있습니다.",
       "mostPopular": "가장 인기",
       "perLearnerMonth": "/학습자/월",
       "freeForever": "영원히 무료",
@@ -2294,6 +2296,7 @@
       "completeStars": "별",
       "completeMinutes": "분",
       "completeHints": "힌트",
+      "completeReviewLater": "나중에 잘 기억하고 있는지 다시 확인해 볼게요.",
       "completeMastery": "실력 익히기",
       "completeNextUp": "다음에 할 것",
       "completeHomeworkTie": "숙제와의 연결",
@@ -2548,6 +2551,20 @@
       "hearIt": "들어 보기",
       "ccLine": "자막: “{text}”",
       "speakFallback": "말했어요 — 탭도 인정돼요",
+      "responseInterpretation": {
+        "invalid": "이 숫자를 읽지 못했어요. 다시 써 볼래요?",
+        "ambiguous": "이 숫자는 여러 가지 뜻일 수 있어요. 다른 방식으로 써 볼래요?",
+        "unsupported": "일반 숫자로 써 보세요.",
+        "unscoredSpeech": "말해 줘서 고마워요!"
+      },
+      "speechCapture": {
+        "requestingPermission": "마이크 권한을 요청하고 있어요…",
+        "finishing": "마무리하고 있어요…",
+        "cancelled": "녹음이 취소됐어요.",
+        "failed": "마이크를 사용할 수 없어요. 답을 입력해도 돼요.",
+        "done": "완료",
+        "cancel": "취소"
+      },
       "sayItPractice": "소리 내어 말해 보세요. 다 말했으면 아래 버튼을 눌러 주세요!",
       "stage": {
         "a11yDelete": "지우기",
@@ -2734,7 +2751,23 @@
           "save": "이 수업을 아직 저장하지 못했어요. 다시 해 보세요.",
           "answer": "저장되지 않았어요. 다시 해 보세요."
         },
-        "errorRetry": "시작"
+        "errorRetry": "시작",
+        "errorBack": "뒤로",
+        "resolverRetry": "다시 시도",
+        "resolverError": {
+          "assignment_not_found": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "objective_unconfirmed": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "not_in_cohort": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "holiday_item_not_found": "이 계획 활동은 지금 이용할 수 없어요.",
+          "holiday_plan_not_active": "이 계획 활동은 지금 이용할 수 없어요.",
+          "lesson_generation_unavailable": "수업을 준비하지 못했어요. 학습 내용은 저장되어 있으니 잠시 후 다시 시도해 주세요.",
+          "content_quarantined": "이 활동을 업데이트하고 있어요. 다른 활동을 골라 주세요."
+        }
+      },
+      "bridge": {
+        "buildIdea": "도움이 될 아이디어 하나를 함께 만들어 봐요.",
+        "thenBack": "그다음 다시: {goal}",
+        "backTo": "다시 돌아갈 곳: {goal}"
       },
       "feedbackOkTitle": "스스로 생각해서 풀었네요!",
       "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
@@ -2765,7 +2798,11 @@
         "nextHint": "다음 힌트",
         "reviewWithTutor": "{tutor}와 내가 푼 것 돌아보기",
         "repeat": "다시 말해 줘",
-        "repeatSub": "이 단계를 다시 들어요"
+        "repeatSub": "이 단계를 다시 들어요",
+        "anotherWayUnavailable": "이 단계에는 아직 다른 풀이가 준비되지 않았어요. 힌트를 보거나 {tutor}에게 물어볼 수 있어요.",
+        "hintUnavailable": "이 단계의 힌트가 모두 끝났어요. {tutor}에게 묻거나 잠시 쉬어도 돼요.",
+        "failed": "요청이 처리되지 않았어요. 다시 시도해 주세요.",
+        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요."
       },
       "presym": {
         "hearIt": "들어 보기",
@@ -3697,7 +3734,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "오늘 너를 위해 준비했어",
-      "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분"
+      "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분",
+      "planDay": "오늘 · {date}",
+      "todayPlan": "오늘의 계획",
+      "neededToday": "오늘 필요한 일",
+      "canWait": "나중에 해도 돼요",
+      "remainingToday": "오늘 약 {minutes}분 남았어요",
+      "planMayBeIncomplete": "오늘 계획이 완전하지 않을 수 있어요",
+      "adultWillHelp": "어른이 무엇을 먼저 할지 함께 정할 거예요",
+      "dueAt": "기한 {date}",
+      "savedForAnotherDay": "오늘을 편안하게 보내도록 다른 날로 미뤘어요",
+      "restDay": "오늘은 쉬는 날이에요",
+      "fitWhenWeKnowMore": "더 알게 되면 계획할게요"
     },
     "whyThis": {
       "title": "왜 이걸 다음에 할까요",
@@ -5270,7 +5318,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "알림 환경설정"
+        "title": "알림 환경설정",
+        "marketing": "마케팅",
+        "marketingDesc": "프로모션 및 마케팅 이메일 허용.",
+        "quietHoursTitle": "알림 조용한 시간",
+        "quietHoursDesc": "알림을 기다리게 할 시간을 선택하세요.",
+        "quietHoursEnabled": "조용한 시간 사용",
+        "quietHoursStart": "시작 시간",
+        "quietHoursEnd": "종료 시간",
+        "recipientTimeZone": "내 시간대: {timezone}",
+        "quietHoursPreview": "내 시간 기준 {start}~{end}에는 조용히 합니다.",
+        "quietHoursOvernightPreview": "내 시간 기준 {start}~{end}에는 조용히 하고 밤중 알림은 아침까지 기다립니다.",
+        "quietHoursAllDay": "내 시간대에서 하루 종일 조용히 합니다.",
+        "frequencyTitle": "빈도",
+        "emailFrequency": "이메일 빈도",
+        "atMostOnePerDay": "하루 최대 한 번",
+        "customFrequency": "직접 빈도 설정",
+        "digestNotAssembled": "전달 빈도를 제한하며 이메일 요약을 만들지는 않습니다.",
+        "maxPerDay": "하루 최대 {channel} 알림 수",
+        "minInterval": "{channel} 알림 최소 간격(분)"
       },
       "privacyTab": {
         "consentBody": "학습자별로 허용하는 데이터와 AI 기능을 변경하세요.",
@@ -5477,6 +5543,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "레슨 요약",
+      "inSessionEstimate": "이번 수업 중 추정치",
+      "estimateDisclaimer": "숙달이 확인된 것은 아닙니다. 이후 복습과 독립적인 확인으로 판단합니다.",
+      "independentSplit": "독립적으로: {solo} · 도움을 받아: {supported}",
       "finished": "{learner} 님이 {tutor}와(과) 함께 “{lesson}” 레슨을 마쳤습니다",
       "completedPill": "레슨 완료",
       "statMinutes": "분",
@@ -6776,7 +6845,12 @@
         "subjectsNote": "뺀 과목은 학급에서 요구하지 않는 한 계획에 들어가지 않아요.",
         "focusLabel": "중점",
         "seePlan": "AIVO의 계획 보기 →",
-        "previewing": "계획 만드는 중…"
+        "previewing": "계획 만드는 중…",
+        "shortSessionLabel": "짧은 세션 선택",
+        "restDaysLabel": "휴식일",
+        "restWeekdays": "평일 휴식",
+        "restWeekends": "주말 휴식",
+        "restEveryDay": "매일 휴식"
       },
       "previewFailedTitle": "지금은 계획을 만들 수 없어요",
       "previewFailedBody": "추천 서비스가 응답하지 않았어요. 방학 선택과 설정은 저장되어 있어 다시 할 필요 없어요. 잠시 후 다시 시도해 주세요.",
@@ -8222,6 +8296,17 @@
         "terms": "이용약관",
         "coppa": "COPPA 고지",
         "ferpa": "FERPA 고지"
+      },
+      "descriptions": {
+        "howItWorks": "첫 평가부터 매일의 수업까지",
+        "learnerProfile": "Aivo가 자녀에게 맞는 방식을 알아가는 과정",
+        "tutors": "학습자에게 맞춰 조정되는 과목 가이드",
+        "teams": "교사 및 치료사와 진척 공유",
+        "insights": "성인이 활용할 수 있는 진척 요약",
+        "iepSupport": "IEP 목표에 맞춘 연습과 기록",
+        "focus": "집중과 학습 속도를 돕는 추가 기능",
+        "aivoPad": "Aivo 학습을 위한 태블릿",
+        "whyAivo": "Aivo만의 차별점"
       }
     },
     "hero": {
@@ -11807,7 +11892,7 @@
     "cta": {
       "startFree": "무료로 시작하기",
       "startFreeForMyLearner": "우리 아이를 위해 무료로 시작하기",
-      "bookDiscoveryCall": "상담 예약하기",
+      "bookDiscoveryCall": "상담 요청하기",
       "explorePartnership": "파트너십 알아보기",
       "seeFirstJourney": "첫 번째 Aivo 학습 여정 살펴보기",
       "seeFamilyPricing": "가족 요금제 보기",
@@ -11871,7 +11956,7 @@
           "subtitle": "학습자 프로필에서 · 매 세션 후 업데이트",
           "lessonTitle": "Nova와 함께하는 분수 준비 활동",
           "lessonMeta": "15분 · 짧은 세션 진행 · 오디오 지원 켜짐",
-          "start": "시작하기",
+          "start": "다음 순서",
           "whyLabel": "왜 이것을, 왜 지금",
           "why": "Maya는 화요일에 3/4와 4/3을 헷갈렸어요. Nova는 새로운 내용을 배우기 전에 분수 막대 그림으로 다시 가르쳐 줘요.",
           "transparency": "어른들도 이 이유를 함께 볼 수 있어요. 그 어떤 것도 블랙박스가 아닙니다."
@@ -11903,7 +11988,7 @@
           "institution": {
             "title": "학교 및 기관",
             "job": "\"정해진 학습자 집단에 일일 지원을 제공하고, 이사회에 실행 증거를 제시하세요.\"",
-            "cta": "탐색 통화 예약하기"
+            "cta": "상담 요청하기"
           },
           "partner": {
             "title": "제공기관 및 전략적 파트너",
@@ -13040,7 +13125,7 @@
         "hero": {
           "eyebrow": "가족 요금제",
           "title": "무료로 시작하세요. 가치를 입증할 때만 업그레이드하세요.",
-          "lede": "모든 가정은 무료 요금제로 시작하며, 결제 이야기를 하기 전에 실제 세션을 먼저 경험합니다. 아래 가격은 마케팅 문구가 아니라 실시간 요금제 카탈로그에서 제공됩니다.",
+          "lede": "모든 가정은 무료 요금제로 시작하며 결제 논의 전에 실제 세션을 경험합니다.",
           "note": "월간 요금제. 언제든지 취소하세요."
         },
         "scholarship": {
@@ -13577,7 +13662,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "디스커버리 콜 예약하기 | Aivo Learning",
+          "title": "상담 요청 | Aivo Learning",
           "description": "영업 제안이 아닌 실무 세션입니다: 귀하의 학습자 집단, 과제, 성공 기준. 영업일 기준 하루 이내에 답변드립니다."
         },
         "breadcrumb": "디스커버리",
@@ -13660,7 +13745,8 @@
             "title": "요청이 접수되었습니다",
             "body": "감사합니다. 요청이 대기열에 들어갔으며 영업일 기준 하루 안에 답변드립니다. 아직 예약된 회의가 아니며, 답변 시 일정을 제안드립니다.",
             "reference": "참조번호 {ref}",
-            "another": "다른 요청 보내기"
+            "another": "다른 요청 보내기",
+            "nextStep": "다음 단계: 영업일 기준 {days}일 이내에 답변드릴게요."
           },
           "duplicate": {
             "title": "이미 접수된 요청입니다",
@@ -13701,7 +13787,8 @@
             "email": "유효한 업무용 이메일을 입력해 주세요.",
             "organization": "조직을 입력해 주세요.",
             "role": "조직 유형을 선택해 주세요.",
-            "message": "메시지가 너무 깁니다."
+            "message": "메시지가 너무 깁니다.",
+            "summary": "다음 항목을 수정해 주세요:"
           }
         }
       },
@@ -13974,7 +14061,8 @@
             "title": "요청이 접수되었습니다",
             "body": "감사합니다. 요청이 대기열에 들어갔으며 영업일 기준 하루 안에 답변드립니다. 아직 예약된 회의가 아니며, 답변 시 일정을 제안드립니다.",
             "reference": "참조번호 {ref}",
-            "another": "다른 문의 보내기"
+            "another": "다른 문의 보내기",
+            "nextStep": "다음 단계: 영업일 기준 {days}일 이내에 답변드릴게요."
           },
           "duplicate": {
             "title": "이미 접수된 요청입니다",
@@ -14015,7 +14103,8 @@
             "email": "유효한 업무용 이메일을 입력해 주세요.",
             "organization": "조직을 입력해 주세요.",
             "role": "조직 유형을 선택해 주세요.",
-            "message": "메시지가 너무 깁니다."
+            "message": "메시지가 너무 깁니다.",
+            "summary": "다음 항목을 수정해 주세요:"
           }
         }
       },
@@ -14273,15 +14362,12 @@
           "points": [
             "핵심 과목의 적응형 학습 세션",
             "완전한 Aivo 적응형 학습자 프로필",
-            "쉬운 언어로 된 학습 진행 요약",
-            "학부모 계정 — 돌봄 제공자·교사·치료사 초대는 유료 요금제에서"
+            "쉬운 언어로 된 학습 진행 요약"
           ]
         },
         "pro": {
           "for": "집중 성장용",
           "points": [
-            "주간 학습 시간 확대",
-            "원하는 과목 추가 선택",
             "목표에 맞춘 IEP 연습 및 문서화",
             "내보내기 기능이 포함된 전체 리포트"
           ]
@@ -14289,9 +14375,6 @@
         "premium": {
           "for": "모든 기능 이용",
           "points": [
-            "Aivo의 전체 학습 시간 이용권",
-            "모든 과목과 모든 튜터",
-            "완전한 협업 좌석 세트",
             "우선 지원"
           ]
         }
@@ -14302,7 +14385,6 @@
       "noCardRequired": "카드가 필요 없습니다.",
       "degraded": "요금제 세부 정보를 일시적으로 이용할 수 없습니다. 계정에는 아무 문제가 없습니다 — 지금 카탈로그를 읽지 못했으며, 잘못된 숫자를 보여드리느니 아무것도 보여드리지 않는 편을 택합니다.",
       "degradedCta": "요금제에 대해 문의하기",
-      "catalogNote": "가격과 체험 조건은 요금제 카탈로그 버전 {version} 기준으로 표시됩니다. 이 페이지와 결제 화면이 다를 경우, 결제 화면이 정확합니다.",
       "focus": {
         "eyebrow": "선택형 부가 서비스",
         "tagline": "방해 없는 AIVO 학습",
@@ -14339,6 +14421,8 @@
       "perUnitYear": "/학습자/년",
       "annualPending": "월간 요금을 표시하고 있습니다. 연간 결제가 가능해지면 연간 요금이 표시됩니다.",
       "featureRows": {
+        "mobileDetails": "플랜 세부 정보",
+        "seatsUnspecified": "플랜에 명시되어 있지 않습니다.",
         "heading": "포함 내용",
         "subjectsCore": "핵심 과목 {count}개",
         "subjectsPlus": "핵심 과목 {count}개 + 직접 고르는 {selectable}개",
@@ -14408,7 +14492,7 @@
       "school": {
         "title": "학교이신가요?",
         "body": "파일럿, 도입 지원, 성과 측정은 별도의 상담을 통해 진행됩니다.",
-        "cta": "상담 통화 예약"
+        "cta": "상담 요청하기"
       },
       "band": {
         "title": "구독 약정이 아니라 학습부터 시작하세요.",
@@ -17277,7 +17361,10 @@
         "emptyDistrict": "지금 주의가 필요한 기관이 없습니다.",
         "emptySchool": "지금 주의가 필요한 학습자나 학급이 없습니다.",
         "emptySped": "지금 기한이 도래한 SPED 의무가 없습니다.",
-        "pausedDetail": "중단 기간 동안 학교별 세부 정보가 일시 중지되어 있습니다."
+        "pausedDetail": "중단 기간 동안 학교별 세부 정보가 일시 중지되어 있습니다.",
+        "action": {
+          "open": "{name} 열기"
+        }
       },
       "activity": {
         "heading": "최근 활동(감사 기록)",
@@ -27086,6 +27173,8 @@
         "bridgeOnlyNote": "가르치는 수업은 {objectiveGrade}학년의 기초 단원입니다. {grade}학년 목표로 가는 브리지이며 그 목표에 반영되지 않습니다.",
         "unresolvedNote": "AIVO가 이 영역의 {grade}학년 목표를 아직 확인하지 못했습니다. 교육과정 지정이 검토 대상으로 표시되었습니다.",
         "bridgeGrade": "{grade}학년",
+        "notCreditedYet": "이 목표에서의 학습은 아직 {targetGrade}학년 목표에 반영되지 않아요.",
+        "currentlyPractising": "현재 연습 중: {skill}",
         "bridgeNeverCredits": "브리지는 절대 목표에 반영되지 않습니다. 학습자에게는 워밍업으로, 어른에게는 브리지와 그것이 돕는 목표로 보입니다.",
         "readingDemand": "읽기 요구 수준: {band}학년 텍스트 (목표와 별개)",
         "language": "수업 언어: {lang}",
@@ -28132,5 +28221,150 @@
       "unresolvedConflict": "해결되지 않은 충돌",
       "nonclinicalSupportNeed": "비임상 지원 필요"
     }
+  },
+  "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "소그룹으로 다시 배우기",
+      "catch_up_for_missed_session": "놓친 수업 보충하기",
+      "address_misconception": "오개념 바로잡기",
+      "continue_to_next_objective": "다음 목표로 이어가기"
+    },
+    "shared": {
+      "actions": { "tryAgain": "다시 시도", "goBack": "돌아가기" },
+      "offline": "오프라인 상태입니다. 연결을 확인한 후 다시 시도하세요.",
+      "unavailable": { "title": "지금은 열 수 없어요", "body": "작업은 그대로 남아 있어요. 잠시 후 다시 시도하세요." }
+    },
+    "saveStatus": { "saving": "저장 중", "saved": "저장됨", "retry": "아직 저장되지 않았어요 — 다시 시도할게요", "device": "이 기기에 저장됨" },
+    "links": { "learnerNavLabel": "학습 공간", "parentNavLabel": "공유된 학습", "projects": "프로젝트", "myGoals": "내 목표", "sharedWork": "공유된 작업", "supportRequests": "지원 요청" },
+    "reflection": {
+      "title": "작업 돌아보기", "instructions": "질문에 답하거나 건너뛸 수 있어요.",
+      "tried": "무엇을 시도했나요?", "helped": "무엇이 도움이 되었나요?", "nextTry": "다음에는 무엇을 시도해 볼까요?",
+      "helpWanted": "어떤 도움이 필요하나요?", "assistedByAdult": "어른이 글쓰기를 도와주었어요",
+      "save": "돌아보기 저장", "skip": "건너뛰기", "skipped": "돌아보기를 건너뛰었어요.", "saved": "돌아보기를 저장했어요.",
+      "failed": "아직 저장하지 못했어요. 다시 시도하세요."
+    },
+    "portfolio": {
+      "addToPortfolio": "포트폴리오에 추가", "anAudience": "공유 대상", "chooseSomeone": "사람 선택",
+      "chooseWhoCanSee": "누가 볼 수 있는지 선택", "downloadedCopies": "다운로드된 사본: {count}",
+      "downloadedCopiesNotice": "이미 다운로드한 사본은 회수할 수 없어요.",
+      "empty": "아직 아무것도 없어요. 준비되면 프로젝트 버전을 포트폴리오에 추가할 수 있어요.",
+      "entryPrivate": "비공개 항목이에요.", "loadingRevision": "공유된 버전을 불러오는 중…",
+      "noSharedWork": "아직 공유된 작업이 없어요.", "opening": "포트폴리오를 여는 중…",
+      "otherContent": "이 작업 유형은 아직 미리 볼 수 없어요.", "photoAltText": "사진 설명: {altText}",
+      "pinnedVersion": "공유된 버전으로 고정되어 있어요.", "preview": "{audience}에게 표시될 내용: {title}, 선택한 버전",
+      "previewAs": "{audience}(으)로 미리 보기", "previewAsAudience": "공유 대상 미리 보기", "private": "비공개",
+      "privateByDefault": "공유하기로 선택하지 않으면 항목은 비공개예요.",
+      "revoke": "공유 취소", "revoked": "취소됨", "revisionUnavailable": "지금은 이 버전을 열 수 없어요.", "previewUnavailable": "아직 이 미리보기를 표시하지 못했어요. 잠시 후 다시 시도하세요.",
+      "shareFailed": "아직 이 버전을 공유하지 못했어요.", "shareSuccess": "포트폴리오 버전을 공유했어요.",
+      "shareThisVersion": "이 버전 공유", "shared": "공유됨", "sharedWork": "공유된 작업",
+      "sharedWorkDescription": "각 항목은 나와 공유된 버전으로 고정되어 있어요.",
+      "thisWasUnshared": "공유가 취소되었어요.", "title": "내 포트폴리오"
+    },
+    "supportRequests": {
+      "title": "지원 요청", "description": "확인한 내용을 알려 주세요. 메모는 선택 사항이에요.",
+      "empty": "지금은 확인할 지원 요청이 없어요.", "shared": "지원 카드가 공유되었어요",
+      "sharedBy": "{learner}님이 지원 카드를 공유했어요", "status": "상태: {state}", "note": "메모(선택 사항)", "acknowledge": "확인",
+      "writtenWithHelp": "{helper}의 도움으로 작성", "attributionAdult": "어른", "attributionLearner": "학습자",
+      "audiences": { "guardians": "보호자", "teachers": "교사", "care_team": "돌봄팀", "specific_adult": "특정 성인" },
+      "states": { "sent": "새 요청", "acknowledged": "확인됨", "routed_for_review": "검토 대기 중", "revoked": "공유 취소됨" }
+    },
+    "projects": {
+      "opening": "프로젝트를 여는 중…", "openingProject": "프로젝트를 여는 중…", "title": "내 프로젝트",
+      "subtitle": "검토된 시작 자료를 선택하고 나만의 프로젝트로 만들어 보세요.", "openProject": "프로젝트 열기",
+      "spaceReady": "프로젝트 공간이 준비되었어요", "spaceReadyHint": "준비되면 검토된 템플릿으로 시작하세요.",
+      "startTitle": "프로젝트 시작", "noTemplates": "아직 검토된 프로젝트 템플릿이 없어요. 나중에 다시 확인하세요.",
+      "chooseStartingPoint": "시작점 선택", "chooseTemplate": "템플릿 선택", "questionPrompt": "어떤 질문을 탐구하고 싶나요?",
+      "createProject": "프로젝트 만들기", "startFailed": "아직 프로젝트를 시작하지 못했어요.", "goToPortfolio": "내 포트폴리오로 이동", "myProjects": "내 프로젝트",
+      "evidence": { "pendingReview": "선생님 검토 대기 중", "linked": "목표에 연결됨", "notChecked": "증거가 아직 확인되지 않았어요" },
+      "unsupportedMode": "{mode}: 이 프로젝트에서는 아직 사용할 수 없어요", "responseModes": { "drawing": "그림", "audio": "오디오", "text": "텍스트", "photo": "사진" },
+      "milestones": "단계", "done": "완료", "milestoneFailed": "아직 이 단계를 완료로 표시하지 못했어요.", "markDone": "완료로 표시",
+      "finishReflection": "돌아보기 마무리", "finishReflectionHint": "작업이 준비되면 돌아보고 버전을 비공개 포트폴리오에 추가할 수 있어요.",
+      "finishProject": "프로젝트 완료", "finishSucceeded": "프로젝트를 완료했어요.", "finishConflict": "프로젝트가 변경되었어요. 새로고침했으니 작업을 확인하고 다시 시도하세요.",
+      "finishFailed": "아직 프로젝트를 완료하지 못했어요.", "feedback": "피드백", "noFeedback": "피드백이 도착하면 여기에 표시돼요.",
+      "earlierVersion": "이전 버전에 대한 내용", "tutorIdeas": "튜터 아이디어", "tutorSuggestion": "튜터 아이디어", "adultSuggestion": "어른의 제안", "suggestionStale": "이 제안은 이전 작업에 관한 것으로 지금은 수락할 수 없어요.", "acceptIdeaFailed": "아직 이 아이디어를 받아들이지 못했어요.",
+      "accept": "받아들이기", "notNow": "나중에", "askTutorFeedback": "튜터에게 피드백 요청",
+      "feedbackRequestHint": "프로젝트 작업은 변경되지 않아요.", "feedbackRequestSent": "튜터에게 피드백을 요청했어요.",
+      "feedbackRequestFailed": "요청을 보내지 못했어요. 작업은 변경되지 않았어요.", "askAbout": "{title}에 대해 질문",
+      "resolveFailed": "아직 버전 문제를 해결하지 못했어요.", "yourWork": "내 작업", "artifactTextLabel": "{title} 텍스트",
+      "saveVersion": "새 버전 저장", "revisionSaved": "새 버전을 저장했어요.", "revisionSaveFailed": "아직 이 버전을 저장하지 못했어요. 작성한 내용은 그대로 남아 있어요.", "versionConflict": "버전 충돌", "workChangedElsewhere": "다른 곳에서 작업이 변경되었어요",
+      "yourVersion": "내 버전", "otherVersion": "다른 버전", "differentWorkKind": "이 버전에는 다른 종류의 작업이 있어요.",
+      "keepMine": "내 버전 유지", "keepOther": "다른 버전 유지", "putBothTogether": "두 버전 합치기", "versionHistory": "버전 기록",
+      "contributions": { "me": "나", "adultHelped": "어른의 도움", "acceptedTutorIdea": "받아들인 튜터 아이디어" },
+      "addToPortfolio": "이 버전을 내 포트폴리오에 추가", "addToPortfolioFailed": "아직 이 버전을 포트폴리오에 추가하지 못했어요.",
+      "addPhoto": "사진 추가", "photoDescriptionRequired": "사진 설명(필수)", "choosePhoto": "프로젝트 사진 선택",
+      "photoDescriptionFirst": "사진을 선택하기 전에 설명을 추가하세요.", "photoUploadUnavailable": "지금은 사진을 업로드할 수 없어요.",
+      "photoStates": { "pending_upload": "업로드 대기 중", "pending_validation": "사진 확인 중", "processing": "사진 확인 중", "ready": "준비됨", "rejected": "이 사진은 아직 사용할 수 없어요" }
+    },
+    "voice": {
+      "goalSaveFailed": "아직 목표를 저장하지 못했어요.", "goalConflict": "목표가 변경되었어요. 입력한 내용은 남아 있으니 다시 시도할 수 있어요.",
+      "goalUpdateFailed": "아직 목표를 업데이트하지 못했어요.", "cardSaved": "지원 카드를 저장했어요. 언제든지 변경할 수 있어요.",
+      "cardSaveFailed": "아직 지원 카드를 저장하지 못했어요.", "cardShared": "지원 카드를 공유했어요.",
+      "policyConflictFallback": "어른이 함께 확인해 줄 거예요", "cardShareFailed": "아직 카드를 공유하지 못했어요.",
+      "staleShareVersion": "카드가 변경되었어요. 최신 버전을 확인하고 공유 전에 미리보기를 다시 하세요.",
+      "shareAudienceUnavailable": "지금은 이 그룹의 누구도 카드를 볼 수 없어요. 다른 그룹을 선택하세요.",
+      "goalStateUnavailable": "이 목표는 더 이상 변경할 수 없어요.",
+      "opening": "학습 공간을 여는 중…", "title": "내 목표와 목소리", "subtitle": "선택은 언제든지 바꿀 수 있어요.",
+      "goalFor": "목표: {objective}", "goalsTitle": "내 목표", "noGoals": "목표를 추가하면 여기에 표시돼요.",
+      "saveChanges": "변경 사항 저장", "cancel": "취소", "nextStep": "다음 단계: {step}", "overBudget": "이번 주에는 할 일이 많네요. 하나를 골라 볼까요?",
+      "minutesPerWeek": "주당 시간(분)", "goalStates": { "active": "진행 중", "paused": "일시 중지", "done": "완료", "withdrawn": "철회" },
+      "workloadChoices": { "reduce_minutes": "시간 줄이기", "save_without_time": "시간 없이 저장", "ask_adult": "어른에게 물어보기" },
+      "changeWords": "내 말 바꾸기", "pause": "일시 정지", "startAgain": "다시 시작", "done": "완료했어요", "goalPrompt": "나는 …하고 싶어요",
+      "goalChoices": { "practice": "무언가 연습하기", "project": "프로젝트 끝내기", "independent": "혼자 해 보기", "help": "도움이 필요한 일 요청하기" },
+      "optionalGoalWords": "내 말 추가(선택 사항)", "goalConnectObjective": "이 목표를 {objective}에 연결할 수 있어요.",
+      "selectedObjective": "선택한 학습 목표", "goalConnectProject": "이 목표를 프로젝트에 연결할 수 있어요.",
+      "addGoal": "내 목표 추가", "cardTitle": "내 지원 카드", "cardDescription": "다른 사람에게 알리고 싶은 내용이에요. 원하는 점은 언제든지 바꿀 수 있어요.",
+      "cardFields": { "strengths": "내가 잘하는 것", "preferences": "내가 좋아하는 것", "helpfulSupport": "도움이 되는 지원", "requests": "도움이 필요한 것" },
+      "removeChip": "{chip} 삭제", "addToField": "{field}에 추가", "add": "추가", "saveCard": "내 카드 저장",
+      "previewBeforeSharing": "공유 전에 미리 보기", "cardPreview": "지원 카드 미리 보기", "previewAudience": "{audience}에게 표시되는 내용",
+      "chosenPerson": "선택한 사람", "chooseAudience": "누가 볼 수 있는지 선택", "chooseSomeone": "사람 선택",
+      "shareCard": "내 카드 공유", "peopleSharedWith": "공유한 사람",
+      "shareStates": { "sent": "공유됨", "acknowledged": "확인함", "routed_for_review": "어른이 확인할 예정", "revoked": "공유 취소됨" },
+      "revoke": "공유 취소", "backToWork": "내 작업으로 돌아가기"
+    },
+    "entryPoints": { "helpChildLearn": "아이의 학습 돕기",
+        "joinLesson": "수업 참여", "downloads": "다운로드", "teachClass": "수업 진행" },
+    "coLearning": {
+      "answersWithheld": "자녀가 스스로 학습하는 동안 답은 숨겨집니다.",
+      "observationNotValidated": "메모는 성인의 관찰로 저장되며 검증된 학습 증거로 처리되지 않습니다.",
+      "confirmDescription": "안내를 보기 전에 {learnerName} 학습자를 돕기 위해 왔는지 확인하세요.",
+      "lessonTitleLabel": "수업",
+      "lessonSubjectLabel": "과목",
+      "lessonObjectiveLabel": "목표",
+      "lessonWhyItMattersLabel": "중요한 이유",
+      "learnerOffer": "성인이 이 수업을 돕겠다고 제안했습니다.",
+      "learnerAccept": "수락",
+      "learnerDecline": "지금은 아니요",
+      "learnerShowAgain": "새 코드 표시",
+      "learnerWaiting": "성인이 참여하기를 기다리는 중입니다.",
+      "learnerCodeLabel": "내 {codeLength}자리 코드",
+      "learner": { "title": "어른과 함께 배우기", "adultHelping": "어른이 도와주고 있어요.", "ask": "어른에게 도움 요청하기", "createInvitation": "참여 코드를 보여 주세요", "codeLabel": "내 {codeLength}자리 코드", "expiresIn": "이 코드는 {seconds}초 후 만료돼요.", "handoff": "기기를 어른에게 건네세요", "keepGoing": "주변에 어른이 없나요? 튜터와 계속해요", "supportedRoute": "튜터가 계속 도와줄 수 있어요. 지원 요청을 보냈어요." },
+      "joinTitle": "학습자 돕기", "codeLabel": "{codeLength}자리 코드", "join": "참여",
+      "errors": { "invitationExpired": "코드가 만료됐어요. 학습자에게 새 코드를 요청하세요.", "notLinked": "이 학습자는 현재 보호자 계정에 연결되어 있지 않습니다.", "wrongLearner": "이 초대는 다른 학습자를 위한 거예요.", "wrongTenant": "이 초대는 다른 학교나 가족에 속해 있어요.", "alreadyJoined": "이미 누군가 이 초대에 참여했어요.", "joinFailed": "지금 참여할 수 없어요. 코드를 확인하고 다시 시도하세요." },
+      "sessionUnavailable": "이 도움 세션을 지금 사용할 수 없어요.", "observationFailed": "관찰 내용을 저장하지 못했어요.", "finishFailed": "도움 세션을 아직 끝내지 못했어요.", "loading": "도움 세션을 불러오는 중…",
+      "states": { "adult_disconnected": "어른의 연결이 끊겼어요", "expired": "초대가 만료됐어요", "revoked": "초대를 더 이상 사용할 수 없어요", "ended": "도움 세션이 끝났어요" },
+      "recovery": { "adult_disconnected": "학습자의 수업으로 돌아가거나 다시 시작하세요.", "expired": "학습자에게 새 초대를 만들어 달라고 하세요.", "revoked": "도움이 더 필요하면 새 초대를 요청하세요.", "ended": "아래에서 세션 요약을 확인할 수 있어요." },
+      "backToJoin": "함께 배우기로 돌아가기", "confirmTitle": "{name}의 {objective} 학습을 돕고 있어요", "confirm": "네, 도울게요", "notMyChild": "내 아이가 아니에요",
+      "goal": "학습 목표", "currentStep": "현재 단계", "independentCheck": "이제 혼자 해 보게 해 주세요.", "trySaying": "이렇게 말해 보세요", "answerBearing": "어른만 볼 수 있어요. 확인 중에는 소리 내어 읽지 마세요.", "listenFor": "이런 말을 들어 보세요", "options": "도움 방법",
+      "option": { "wait": "기다리기", "ask_question": "질문하기", "demonstrate_example": "예시 보여 주기", "offer_hint": "힌트 주기", "take_break": "쉬기", "hand_back": "기기 돌려주기", "request_support": "지원 요청하기" },
+      "observationTitle": "간단한 관찰", "observation": { "tried_independently": "혼자 시도함", "needed_prompt": "힌트가 필요함", "needed_demo": "시범이 필요함", "did_not_try": "시도하지 않음", "other": "기타" },
+      "didTheySeeAnswer": "답을 보았나요?", "exposure": { "true": "예", "false": "아니요", "unsure": "잘 모르겠어요" }, "saveObservation": "관찰 저장", "finish": "마치기",
+      "debrief": { "title": "세션 요약", "demonstrated": "보여 준 내용", "neededSupport": "필요했던 도움", "followUp": "권장 후속 안내: {text}", "nextCheck": "다음 확인: {label}", "freshQuestion": "혼자 할 수 있는지 새 질문으로 확인할게요." }
+    },
+    "classroom": {
+      "unavailable": "수업 정보를 지금 사용할 수 없어요.", "prepareTitle": "수업 준비", "chooseClass": "반 선택", "chooseObjective": "학습 목표 선택", "chooseAssignment": "과제 선택", "groupFailed": "그룹을 저장하지 못했어요.", "startFailed": "수업 세션을 시작하지 못했어요.",
+      "learners": "학습자", "evidence": "학습 근거", "prerequisiteGap": "선행 학습을 확인해야 할 수 있어요", "noPrerequisiteGap": "선행 학습 공백이 표시되지 않았어요", "accessNeeds": "접근 지원", "assignmentState": "과제 상태", "none": "없음",
+      "groups": "임시 그룹", "groupNameWarning": "학생에게 그룹 이름이 보여요. 지원 관련 이름은 사용하지 마세요.", "groupName": "그룹 이름", "renameGroup": "그룹 이름 변경", "createGroup": "그룹 만들기", "deleteGroup": "그룹 삭제", "previews": "수업 미리 보기", "startSession": "수업 시작", "joinClass": "수업 참여", "loading": "수업 정보를 불러오는 중…",
+      "newHelpRequests": "새 도움 요청 {count}건", "applied": "{count}명에게 적용", "skipped": "{count}명 건너뜀", "skippedBreak": "{count}명은 개인 휴식을 계속해요", "staleCommand": "수업이 변경됐어요. 확인하고 다시 시도하세요.", "commandFailed": "수업 변경을 적용하지 못했어요.", "commandDisposition": { "applied": "수업 변경을 적용했어요.", "refused": "이 수업 변경은 적용되지 않았어요." }, "liveTitle": "실시간 수업",
+      "attendance": "출석", "connection": "연결", "personalBreak": "개인 휴식 중", "accessIssue": "접근 문제 보고됨", "helpAsked": "{minutes}분 전에 도움 요청", "evidenceFreshness": "학습 신호", "evidenceStale": "오래된 정보일 수 있어요", "evidenceUnknown": "판단할 정보가 아직 부족해요",
+      "pauseAll": "모두 일시 중지", "resumeAll": "모두 다시 시작", "review": "수업 검토", "pauseLearner": "학습자 일시 중지", "resumeLearner": "학습자 다시 시작", "startGroup": "그룹 시작", "endGroup": "그룹 종료", "endSession": "수업 종료",
+      "attendanceValues": { "joined": "참여 중", "not_joined": "참여하지 않음", "expected": "참여 예정", "removed": "제외됨", "absent": "결석", "left": "나감" }, "connectionValues": { "online": "온라인", "stale": "연결이 느릴 수 있음", "offline": "오프라인" },
+      "reviewTitle": "수업 검토", "nextTeaching": "다음 수업 내용", "approveAssignment": "과제 만들기: {title}", "approveRecommendation": "추천 승인", "approved": "추천을 승인했어요.", "misconceptions": "다시 살펴볼 오개념", "checkIns": "확인할 학습자", "workToReview": "검토할 과제", "projectWork": "프로젝트 작업", "assignmentWork": "과제 검토 열기", "workItem": "작업", "learnerPaused": "선생님이 수업을 일시 중지했어요. 지금은 기다려 주세요.", "learnerGroup": "선생님 그룹과 함께 공부하고 있어요.",
+      "evidenceValues": { "none": "아직 근거 없음", "emerging": "발달 중", "secure": "안정적으로 습득함" },
+      "signalValues": { "progressing": "진행 중", "insufficient_evidence": "아직 판단할 근거가 부족해요", "help_requested": "도움을 요청했어요", "access_issue": "접근 문제가 보고됐어요", "needs_check_in_evidence": "대화를 나누면 도움이 될 수 있어요", "connection_stale": "연결이 느릴 수 있어요", "not_joined": "참여하지 않음", "on_personal_break": "개인 휴식 중" },
+      "classMode": "수업 모드", "classModeValues": { "individual": "독립 과제", "class_paused": "수업 일시 중지", "group_instruction": "선생님 그룹" },
+      "effectiveStateValues": { "working": "수업을 진행하고 있어요", "class_paused": "선생님이 수업을 일시 중지했어요. 지금은 기다려 주세요.", "group_instruction": "선생님 그룹과 함께 공부하고 있어요.", "personal_break": "개인 휴식 중", "stopped": "선생님이 학습을 일시 중지했어요.", "access_hold": "접근 문제가 보고됐어요", "not_joined": "참여하지 않음", "ended": "수업이 끝났어요" },
+      "freshnessValues": { "fresh": "최신 정보", "aging": "오래된 정보일 수 있어요", "stale": "오래된 정보일 수 있어요", "unavailable": "판단할 정보가 아직 부족해요" }, "classLiveTitle": "수업이 진행 중이에요"
+    },
+    "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "nativeUnavailable": "이 앱 버전에서는 다운로드를 사용할 수 없습니다.", "waitingToCheck": "확인 대기 중", "needsConnection": "이 작업을 확인하려면 다시 연결하세요. 작업은 여기에 그대로 있습니다.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음", "webLimited": "웹 다운로드에는 제한이 있어요.", "reasonStorageEvicted": "브라우저 저장 공간이 삭제될 수 있어요.", "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.", "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.", "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요." }
   }
 }

@@ -195,3 +195,23 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     expect(container.querySelector('[data-testid="onboarding-plan-active"]')).toBeNull();
   });
 });
+
+describe("web PlanStep — catalog mismatch", () => {
+  it("withholds paid prices and selection while leaving Free selectable", async () => {
+    fetchMock.mockResolvedValueOnce(
+      respond(200, {
+        plans: [{ id: "free" }, { id: "pro", amountCents: 1 }, { id: "premium" }],
+      }),
+    );
+    await mount();
+
+    const radios = [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(radios).toHaveLength(3);
+    expect(radios.find((radio) => radio.textContent?.includes("AIVO Free"))?.disabled).toBe(false);
+    expect(radios.find((radio) => radio.textContent?.includes("AIVO Pro"))?.disabled).toBe(true);
+    expect(radios.find((radio) => radio.textContent?.includes("AIVO Premium"))?.disabled).toBe(true);
+    expect(container.textContent).toContain("We couldn't confirm current prices");
+    expect(container.textContent).not.toContain("$39.99");
+    expect(container.textContent).not.toContain("$59.99");
+  });
+});

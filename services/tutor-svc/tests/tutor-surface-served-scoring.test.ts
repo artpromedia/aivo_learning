@@ -130,9 +130,11 @@ describe("deriveServedSurfaceScoring — specs come from the activity's own answ
   it("derives exact specs from correct choices / expectedAnswer, process for draw, nothing else", () => {
     const served = deriveServedSurfaceScoring(plan);
     assert.deepEqual(served, [
-      { surfaceId: "act-mc-surface", scoring: { mode: "exact", correctAnswer: "c-right" } },
-      { surfaceId: "act-voice-surface", scoring: { mode: "exact", correctAnswer: "three" } },
-      { surfaceId: "act-draw-surface", scoring: { mode: "process" } },
+      // PF04: each served spec names the activity it came from, so the
+      // receipt minted on it can be verified against a plan segment.
+      { surfaceId: "act-mc-surface", activityId: "act-mc", scoring: { mode: "exact", correctAnswer: "c-right" } },
+      { surfaceId: "act-voice-surface", activityId: "act-voice", scoring: { mode: "exact", correctAnswer: "three" } },
+      { surfaceId: "act-draw-surface", activityId: "act-draw", scoring: { mode: "process" } },
     ]);
   });
 

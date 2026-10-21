@@ -113,7 +113,9 @@ describe("D01 enquiries probe (round 3) — IntakeForm", () => {
     expect(submitMock).toHaveBeenCalledTimes(1);
     expect(q('[data-testid="intake-form"]').getAttribute("data-phase")).toBe("idle");
     expect(maybe('[data-testid="intake-banner"]')).toBeNull();
-    expect(maybe('[role="alert"]')).toBeNull();
+    const summary = q('[role="alert"]');
+    expect(summary.querySelector('a[href="#intake-email"]')).not.toBeNull();
+    expect(summary.querySelector('a[href="#intake-organization"]')).not.toBeNull();
     for (const field of ["email", "organization"] as const) {
       const input = q<HTMLInputElement>(`#intake-${field}`);
       expect(input.getAttribute("aria-invalid")).toBe("true");

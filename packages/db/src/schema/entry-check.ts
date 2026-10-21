@@ -47,6 +47,11 @@ export const entryCheckSessions = pgTable(
     tenantId: uuid("tenant_id").notNull(),
     learnerId: uuid("learner_id").notNull(),
     domain: text("domain").notNull(),
+    /**
+     * Concept the check diagnoses (migration 0320), e.g.
+     * "science.cells.plant-animal". NULL = a domain-wide check (EC-MUSIC@v1).
+     */
+    conceptId: text("concept_id"),
     policyVersion: text("policy_version").notNull(),
     constructs: text("constructs").array().notNull(),
     status: text("status", { enum: ENTRY_CHECK_STATUSES }).notNull().default("offered"),
@@ -64,10 +69,10 @@ export const entryCheckSessions = pgTable(
   },
   (t) => [
     index("entry_check_sessions_learner_idx").on(t.learnerId, t.domain),
-    // One OPEN session per (tenant, learner, domain) — a duplicate offer
-    // returns the existing row instead of minting a second check.
+    // One OPEN session per (tenant, learner, domain, concept) — a duplicate
+    // offer returns the existing row instead of minting a second check.
     uniqueIndex("uq_entry_check_sessions_open")
-      .on(t.tenantId, t.learnerId, t.domain)
+      .on(t.tenantId, t.learnerId, t.domain, sql`coalesce(${t.conceptId}, '')`)
       .where(sql`status in ('offered','access_setup','active','paused')`),
   ],
 );

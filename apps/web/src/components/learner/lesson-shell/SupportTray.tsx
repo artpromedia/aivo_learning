@@ -30,6 +30,7 @@ import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { HintLadder } from "@aivo/learner-ui";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
+import type { LessonSessionView } from "@/lib/lesson-shell/useLessonSession";
 import type {
   LessonShellPresentation,
   SupportFloorId,
@@ -85,6 +86,8 @@ export interface SupportTrayProps {
   /** Server-revealed hints for the current step (view.revealedHints). */
   revealedHints: string[];
   hintsTotal: number;
+  supportPending: LessonSessionView["supportPending"];
+  supportNotice: LessonSessionView["supportNotice"];
   onReadAloud: () => void;
   onAnotherWay: () => void;
   onHint: () => void;
@@ -120,6 +123,8 @@ export function SupportTray({
   wide,
   revealedHints,
   hintsTotal,
+  supportPending,
+  supportNotice,
   onReadAloud,
   onAnotherWay,
   onHint,
@@ -198,6 +203,7 @@ export function SupportTray({
     presentation.supportRepresentation[id] ?? "full";
 
   const press = (item: Pick<TrayItem, "id" | "onPress">) => {
+    if (supportPending && (item.id === "hint" || item.id === "show_differently")) return;
     trackLearnerEvent("support_used", { id: item.id, representation: representationFor(item.id) });
     item.onPress();
   };
@@ -262,6 +268,8 @@ export function SupportTray({
   const row = (item: TrayItem) => {
     const rep = representationFor(item.id);
     const iconic = rep === "iconic";
+    const isSupportPending =
+      supportPending !== null && (item.id === "hint" || item.id === "show_differently");
     return (
       <button
         key={item.id}
@@ -269,6 +277,8 @@ export function SupportTray({
         data-tray-id={item.id}
         data-testid={SUPPORT_TESTIDS[item.id]}
         data-representation={rep}
+        aria-disabled={isSupportPending}
+        aria-busy={isSupportPending}
         onClick={() => press(item)}
         className={cn(
           "rounded-[14px] bg-white px-3 py-2 text-left hover:border-[#C4B5FD] hover:bg-[#FBFAFF]",
@@ -311,6 +321,21 @@ export function SupportTray({
   const list = (
     <div className={cn(wide ? "flex flex-col gap-2" : "grid grid-cols-2 gap-2")}>{items.map(row)}</div>
   );
+
+  const supportNoticeLine = supportNotice ? (
+    <p
+      role="status"
+      aria-live="polite"
+      data-testid="lesson-support-notice"
+      className="rounded-[12px] bg-[#F5F3FF] px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
+    >
+      {supportNotice.kind === "none_available"
+        ? supportNotice.control === "hint"
+          ? t("hintUnavailable", { tutor: tutor.name })
+          : t("anotherWayUnavailable", { tutor: tutor.name })
+        : t(supportNotice.kind)}
+    </p>
+  ) : null;
 
   // Pinned emergency help. It is not part of the representation ladder: it is
   // the same size and the same words at every mode, it is never gated behind
@@ -368,6 +393,7 @@ export function SupportTray({
           {list}
           {emergency}
           {hintBox}
+          {supportNoticeLine}
         </aside>
       </>
     );
@@ -386,6 +412,7 @@ export function SupportTray({
         {list}
         {emergency}
         {hintBox && <div className="mt-3">{hintBox}</div>}
+        {supportNoticeLine && <div className="mt-3">{supportNoticeLine}</div>}
       </div>
     </>
   );

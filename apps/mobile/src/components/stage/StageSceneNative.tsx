@@ -110,7 +110,8 @@ export interface StageSceneNativeProps {
 }
 
 /** The verdict fields the Stage renders (win = `feedback`, wrong #1 nudge = `revealHint`). */
-type StageVerdict = Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
+type StageVerdict = Pick<AnswerResponse, "result" | "reveal" | "feedback"> &
+  Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay" | "responseInterpretation">>;
 
 /** One support rung the SERVER served. */
 export interface StuckSupport {
@@ -141,7 +142,12 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   /** One help request on the wire at a time. */
   const helpPendingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
-  React.useEffect(() => () => void (mountedRef.current = false), []);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
   const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
   const stateRef = React.useRef(state);
@@ -221,6 +227,15 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
 
   /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */
   const renderLandedVerdict = (landed: StageVerdict, attempts: number) => {
+    const interpretation = landed.responseInterpretation;
+    if (
+      interpretation?.version === "numeric-interpretation/v1" &&
+      interpretation.status !== "valid"
+    ) {
+      setRevealedValue(null);
+      setState((s) => resumeWorking(s));
+      return;
+    }
     emitEvent("stage_answer_submit", { verdict: landed.result, attempts: attempts + 1 });
     const revealed = landed.result === "support" ? landed.reveal?.sceneResponse?.value : undefined;
     setRevealedValue(revealed === undefined ? null : String(revealed));

@@ -29,6 +29,58 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "LearnerProjectWorkspace",
+    consumes: ["projectId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.projectId"],
+  },
+  {
+    // Learner voice (web /learner/voice): goal links + reflection target.
+    component: "LearnerVoice",
+    consumes: [],
+    optionalQuery: ["objectiveId", "projectId", "workKind", "workId"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.query.objectiveId", "intent?.query.projectId", "intent?.query.workKind", "intent?.query.workId"],
+  },
+  {
+    // ?code pre-fills the join code (the learner's hand-off stores it); the
+    // co-learning contract API joins by code only — there is no invitation-id
+    // join any more.
+    component: "ParentCoLearningJoin",
+    consumes: [],
+    optionalQuery: ["code"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.query.code"],
+  },
+  {
+    component: "ParentCoLearningSession",
+    consumes: ["coLearningId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.coLearningId"],
+  },
+  {
+    component: "TeacherTeachLive",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.sessionId"],
+  },
+  {
+    component: "TeacherTeachReview",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.sessionId"],
+  },
+  {
     component: "LearnerDetail",
     consumes: ["learnerId"],
     optionalQuery: ["change", "run"],
@@ -137,8 +189,10 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     component: "TutorStage",
     consumes: ["tutorId"],
     // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads
-    // the plan item into the Lesson Shell prepare call.
-    optionalQuery: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"],
+    // the plan item into the Lesson Shell prepare call. ?coLearningSessionId
+    // (a grown-up's co-learning offer) is consumed by the stage's
+    // CoLearningLearnerPanel (@mobile/components/learning-experience).
+    optionalQuery: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "coLearningSessionId"],
     fragments: [],
     subviews: [],
     evidence: ["stageTutor", "intent?.mode", "holidayItem", "intent?.query?.intakeId", "intent?.query?.assignmentId", "intent?.query?.assignmentVersion"],

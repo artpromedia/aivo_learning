@@ -1,3 +1,4 @@
+import { drainPushDeliveries } from "./lib/push-delivery.js";
 // @aivo/comms-svc – email dispatch, postmark webhooks
 import Fastify from "fastify";
 import cors from "@fastify/cors";
@@ -229,6 +230,8 @@ async function start() {
     run: () => runBrainChangeReminderForScheduler(db),
   });
 
+  startSafeCron({ jobName: "comms.push-dispatch", periodMs: 30_000, lock, ledger, log: logger, run: () => drainPushDeliveries(db) });
+
   // Durable email outbox drainer. Every replica may drain concurrently: row
   // reservation uses SELECT ... FOR UPDATE SKIP LOCKED, so no two workers can
   // claim the same email. EMAIL_OUTBOX_WORKER_DISABLED=1 is local-only and the
@@ -263,3 +266,4 @@ if (isMain) {
     process.exit(1);
   });
 }
+

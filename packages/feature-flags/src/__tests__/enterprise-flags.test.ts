@@ -109,6 +109,11 @@ describe("resolveEnterpriseFlags", () => {
       lessonExplainerStoryboardPilot: false,
       // Ed-Fi SEDM 6.1 early-access export adapter: dark launch, per-tenant opt-in.
       edfiSedm61: false,
+      coLearningCoach: false,
+      learnerProjectsPortfolio: false,
+      classroomLiveSessions: false,
+      offlineLearningPackages: false,
+      learnerVoice: false,
       // District IEP replacement platform cutover (DATA_MIGRATION_PLAN.md
       // §Pipeline step 7): OFF everywhere until a tenant override flips it.
       iepCanonicalCutover: false,

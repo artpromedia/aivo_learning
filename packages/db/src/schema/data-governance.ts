@@ -242,7 +242,7 @@ export const dsarExportArtifacts = pgTable(
     /** sha256(download token); the token itself is never stored. */
     downloadTokenHash: varchar("download_token_hash", { length: 64 }),
     downloadExpiresAt: timestamp("download_expires_at"),
-    /** Set on first successful download — tokens are single-use. */
+    /** Set by the atomic download CLAIM before storage access; failure requires remint. */
     downloadedAt: timestamp("downloaded_at"),
     error: text("error"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -308,3 +308,4 @@ export const legalHolds = pgTable(
   },
   (table) => [index("legal_holds_scope_idx").on(table.tenantId, table.scopeType, table.scopeId)],
 );
+

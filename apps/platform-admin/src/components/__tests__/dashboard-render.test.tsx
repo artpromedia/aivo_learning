@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { categoryPresentation } from "@aivo/admin-contracts";
+import { CATEGORY_CASES, TREND_CASES } from "@aivo/admin-contracts/chart-cases";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
 import { PrimaryKpiCard } from "@/components/dashboard/PrimaryKpiCard";
 import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
@@ -33,7 +35,7 @@ describe("accessible chart contract", () => {
     expect(html).toContain('<title id="t1-title">Platform growth</title>');
     expect(html).toContain('<desc id="t1-desc">Growth of learners and users.</desc>');
     expect(html).toContain('role="img"');
-    // y-axis tick values render (niceCeil of 61 → 100; ticks 0/50/100).
+    // The axis uses a nice ceiling while exact observations remain in the table.
     expect(html).toContain(">100<");
     expect(html).toContain(">50<");
     expect(html).toContain(">0<");
@@ -42,6 +44,77 @@ describe("accessible chart contract", () => {
     for (const v of ["40", "55", "61", "4", "6", "7"]) expect(html).toContain(`>${v}<`);
     // Non-color differentiation: second series is dashed.
     expect(html).toContain("stroke-dasharray");
+  });
+
+  it("keeps gaps, zeros, singleton observations, and sparse samples truthful", () => {
+    for (const values of [
+      [null, null, null],
+      [0, 0, 0],
+      [7],
+      Array.from({ length: 32 }, (_, index) => index === 1 ? 11 : null),
+    ] as Array<Array<number | null>>) {
+      const html = renderToStaticMarkup(
+        <AccessibleTrendChart
+          id="sparse"
+          title="Sparse trend"
+          description="Observed values"
+          unit="learners"
+          labels={values.map((_, index) => `Day ${index}`)}
+          series={[{ label: "Learners", values }]}
+        />,
+      );
+      expect(html).not.toMatch(/NaN|undefined/);
+      if (values.every((value) => value === null)) expect(html).toContain("—");
+      if (values.includes(0)) expect(html).toContain(">0<");
+    }
+  });
+
+  it("shows the unavailable message instead of padding incomplete series", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleTrendChart
+        id="incomplete"
+        title="Trend"
+        description="Incomplete"
+        unit="learners"
+        labels={["Day 1", "Day 2"]}
+        series={[{ label: "Learners", values: [5] }]}
+      />,
+    );
+    expect(html).toContain("Chart data is incomplete — values unavailable, not zero.");
+    expect(html).not.toContain("<svg");
+  });
+
+  it("uses compact large-number axis ticks while keeping exact table values", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleTrendChart
+        id="large-trend"
+        title="Learners"
+        description="Large values"
+        unit="learners"
+        labels={["Monday", "Tuesday"]}
+        series={[{ label: "Learners", values: [0, 1_234_567] }]}
+      />,
+    );
+    expect(html).toContain(">2M<");
+    expect(html).toContain(">1,234,567<");
+  });
+
+  it("keeps long labels and exact large values visible for many bar categories", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleBarsChart
+        id="many-bars"
+        title="Learners"
+        description="Counts by category"
+        unit="learners"
+        data={Array.from({ length: 8 }, (_, index) => ({
+          label: index === 0 ? "A long category that should wrap" : `Group ${index}`,
+          value: index === 0 ? 1_234_567 : 0,
+        }))}
+      />,
+    );
+    expect(html).toContain("A long category that should wrap");
+    expect(html).toContain("1,234,567");
+    expect(html).not.toMatch(/NaN|undefined/);
   });
 
   it("keeps bars↔table parity and labels the unit", () => {
@@ -87,6 +160,40 @@ describe("accessible chart contract", () => {
   });
 });
 
+describe("shared chart rendering cases", () => {
+  it("renders every mandatory marker and each catalogued category presentation", () => {
+    for (const chartCase of TREND_CASES) {
+      const html = renderToStaticMarkup(
+        <AccessibleTrendChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          labels={chartCase.labels}
+          series={chartCase.series}
+        />,
+      );
+      chartCase.mustMark.forEach((indices, seriesIndex) => {
+        for (const index of indices) expect(html).toContain(`data-marker-id="${seriesIndex}:${index}"`);
+      });
+    }
+
+    for (const chartCase of CATEGORY_CASES) {
+      const html = renderToStaticMarkup(
+        <AccessibleBarsChart
+          id={chartCase.id}
+          title={chartCase.id}
+          description={chartCase.expectation}
+          unit="learners"
+          data={chartCase.data}
+        />,
+      );
+      expect(html).toContain(`data-presentation="${chartCase.presentation}"`);
+      expect(categoryPresentation(chartCase.data)).toBe(chartCase.presentation);
+    }
+  });
+});
+
 describe("KPI card truthful states", () => {
   const base: KpiView = {
     id: "x", label: "Failed jobs", value: "3", periodLabel: "Current snapshot",
@@ -115,11 +222,11 @@ describe("KPI card truthful states", () => {
     expect(html).not.toContain(">0<");
   });
 
-  it("says Limited by policy for a backend refusal", () => {
+  it("uses role-oriented copy for a permission refusal", () => {
     const html = renderToStaticMarkup(
       <PrimaryKpiCard kpi={{ ...base, value: null, state: "permission_limited" }} />,
     );
-    expect(html).toContain("Limited by policy");
+    expect(html).toContain("Not included in your role");
   });
 
   it("shows provenance (source + freshness) on every card", () => {
@@ -157,7 +264,7 @@ describe("insight panel degraded chrome", () => {
   it("renders explicit unavailable chrome, never an empty plot", () => {
     const panel: PanelView = {
       kind: "bars", id: "p1", title: "Subscription status", unit: "accounts",
-      periodLabel: "Current snapshot", state: "unavailable",
+      periodLabel: "Current snapshot", state: "unavailable", format: { kind: "count" },
       source: "admin-svc · billing accounts", readAt: READ_AT,
       insight: "Billing accounts unreadable.", data: [],
     };

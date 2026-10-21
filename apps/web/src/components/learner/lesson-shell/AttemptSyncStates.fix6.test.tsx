@@ -31,6 +31,7 @@
 };
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "@/lib/lesson-shell/pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -446,6 +447,6 @@ describe("fix 6 / F3 — a tab restored ONLINE resends the remembered attempt at
     expect(text()).toContain(M.savedReplayedBody);
     expect(alerts()).toHaveLength(0);
     expect(chip()?.dataset.state).toBe("saved");
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1"), "the record is spent").toBeNull();
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1")), "the record is spent").toBeNull();
   });
 });

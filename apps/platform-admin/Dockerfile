@@ -43,6 +43,11 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     DEPLOYMENT_MARKER=platform-admin
+# Exact-SHA identity (UX pack 2026-10-19, Q01/Q17): CI passes GIT_COMMIT
+# (platform-admin-image.yml, reusable-docker-build); /api/health exposes it
+# as `sha` so a release check can tie admin evidence to the build, as the web
+# app already does. The ARG default "unknown" reports as null, never a match.
+ENV GIT_SHA=${GIT_COMMIT}
 WORKDIR /app
 
 # Runtime never executes a package manager (CMD is plain `node server.js`).

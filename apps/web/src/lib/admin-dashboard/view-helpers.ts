@@ -12,14 +12,29 @@
  *     failure domains, request ids, or internal source keys survive it.
  */
 import {
+  INVALID_SERIES_REASON,
+  METRIC_FORMATS,
   isCountable,
+  isReadable,
+  validateCategoryData,
+  validateTrendSeries,
   type AdminSourceResult,
+  type MetricFormat,
   type OperationalIncident,
   MAX_PRIMARY_KPIS,
   sortAttentionBy,
 } from "@aivo/admin-contracts";
 import { categoryKeyOf } from "./source-categories";
-import type { AttentionItemView, IncidentBannerView, IntlText, KpiView } from "./types";
+import type {
+  AttentionItemView,
+  BarsPanelView,
+  DonutPanelView,
+  IncidentBannerView,
+  IntlText,
+  KpiView,
+  MetricValue,
+  TrendPanelView,
+} from "./types";
 
 /** Provenance spread for any view carrying source facts. */
 export function provenanceOf(result: AdminSourceResult<unknown>): {
@@ -70,15 +85,72 @@ export function countOf<T>(
  */
 export function kpiFrom<T>(
   result: AdminSourceResult<T> | undefined,
-  view: Omit<KpiView, "value" | "state" | "source" | "readAt" | "sourceAsOf" | "snapshotAt" | "sourceCategory">,
+  view: Omit<KpiView, "value" | "metric" | "state" | "source" | "readAt" | "sourceAsOf" | "snapshotAt" | "sourceCategory">,
   pick: (data: T) => number | null | undefined,
 ): KpiView | null {
   if (!result) return null; // source absent for this role — no widget at all
+  const n = countOf(result, pick);
   return {
     ...view,
     value: countValue(result, pick),
+    ...(n === null ? {} : { metric: metricOf(n) }),
     state: result.state,
     ...provenanceOf(result),
+  };
+}
+
+/**
+ * Raw number + format for locale-aware rendering, or undefined for a value
+ * that must not render as a number (null / NaN / ±Infinity).
+ */
+export function metricOf(value: number | null | undefined, format: MetricFormat = METRIC_FORMATS.count): MetricValue | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? { value, format } : undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Series contract at the builder boundary (UX pack A-2)
+// ---------------------------------------------------------------------------
+
+/**
+ * A daily trend from admin-svc arrives as a DENSE window of ISO day keys
+ * with null for unobserved days. Anything else (misaligned values or
+ * observation counts, non-finite numbers, missing/out-of-order days) is
+ * withheld as an unreadable panel with a reason — never drawn as a
+ * plausible wrong line, and gaps are never turned into zeros.
+ */
+export function withTrendContract(panel: TrendPanelView): TrendPanelView {
+  if (!isReadable(panel.state) || panel.labels.length === 0) return panel;
+  const check = validateTrendSeries(
+    { labels: panel.labels, series: panel.series.map((s) => ({ label: s.label.key, values: s.values })) },
+    { dayKeys: "iso", contiguousDays: true, allowGaps: true },
+  );
+  const observationsAligned = panel.observations === undefined || panel.observations.length === panel.labels.length;
+  if (check.ok && observationsAligned) return panel;
+  return {
+    ...panel,
+    state: "unavailable",
+    reasonCode: INVALID_SERIES_REASON,
+    insight: { key: "admin.dashboard.insight.notReadable" },
+    labels: [],
+    series: panel.series.map((s) => ({ ...s, values: [] })),
+    ...(panel.observations ? { observations: [] } : {}),
+  };
+}
+
+/** Category contract: every plotted value finite and non-negative. */
+export function withCategoryContract<P extends BarsPanelView | DonutPanelView>(panel: P): P {
+  if (!isReadable(panel.state)) return panel;
+  const points = panel.kind === "bars" ? panel.data : panel.slices;
+  const blocking = validateCategoryData(points.map((d, i) => ({ label: `#${i}`, value: d.value }))).issues.filter(
+    (i) => i.code === "non_finite" || i.code === "negative_value",
+  );
+  if (blocking.length === 0) return panel;
+  return {
+    ...panel,
+    state: "unavailable",
+    reasonCode: INVALID_SERIES_REASON,
+    insight: { key: "admin.dashboard.insight.notReadable" },
+    ...(panel.kind === "bars" ? { data: [] } : { slices: [] }),
   };
 }
 

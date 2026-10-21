@@ -35,7 +35,7 @@ function buildMultipartPayload(
   const boundary = `----aivotest${Math.random().toString(16).slice(2)}`;
   const CRLF = "\r\n";
   const chunks: Buffer[] = [];
-  for (const [name, value] of Object.entries(fields)) {
+  for (const [name, value] of Object.entries({ sessionId: "synthetic-session", turnId: "synthetic-turn", captureGeneration: "capture-A", ...fields })) {
     chunks.push(
       Buffer.from(
         `--${boundary}${CRLF}Content-Disposition: form-data; name="${name}"${CRLF}${CRLF}${value}${CRLF}`,
@@ -72,6 +72,7 @@ async function postEvaluate(
       // The tenant ai-svc charges the governed ASR call to; the provider
       // refuses an empty tenant before any egress.
       "x-tenant-id": "tenant-test",
+      "x-aivo-learner-authorization": "Bearer synthetic-learner",
     },
     payload: body,
   });

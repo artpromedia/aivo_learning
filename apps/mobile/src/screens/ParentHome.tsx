@@ -19,6 +19,7 @@ import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
+import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 import {
   CompactEmptyState,
   HomeContextHeader,
@@ -470,6 +471,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             switcher={switcher}
             freshness={dashFailed ? { unavailable: true } : { updatedAtLabel: dashUpdatedAtLabel }}
           />
+          <LxCapabilityLinks variant="parent" learnerId={active.id} />
 
           <PrimaryActionCard
             icon={primary.icon}
@@ -585,6 +587,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     <View>
       <Text style={s.title}>{rosterView ? t("yourLearners") : t("greeting", { name: currentUser?.firstName ?? t("there") })}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
+      {!rosterView ? <LxCapabilityLinks variant="parent" learnerId={activeLearnerId || undefined} /> : null}
       {/* Multi-learner families: the same chip row every other guardian surface
           renders, so "whose data is this?" is answered on the screen itself. */}
       <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />

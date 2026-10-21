@@ -15,7 +15,8 @@
  * A body that carries its own score is refused outright (A06 / C04).
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { lessonShellEvents, tutorScoringReceipts } from "@aivo/db";
+import { lessonSessions, lessonShellEvents, tutorScoringReceipts } from "@aivo/db";
+import type { TutorLearningPlanV2 } from "@aivo/aivo-intelligence-contracts";
 import type { SegmentObservationInput } from "../agent/outcome-updater.js";
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -130,6 +131,9 @@ export function parseObservationRefs(raw: unknown): ParsedObservationRefs {
           lessonSessionId: receipt.lessonSessionId,
           stepId: receipt.stepId,
           clientEventId: receipt.clientEventId,
+          ...(typeof receipt.receiptId === "string" && UUID_RE.test(receipt.receiptId)
+            ? { receiptId: receipt.receiptId }
+            : {}),
         },
       });
     } else {
@@ -144,19 +148,74 @@ export function parseObservationRefs(raw: unknown): ParsedObservationRefs {
 }
 
 /**
- * Resolve one receipt reference to a server-derived observation. Every
- * verdict field (isCorrect, score, digest, observedAt) comes from the
- * server row — never the request body. The WHERE clauses scope by
- * learner/session/tenant and the returned row is re-verified in code, so
- * a foreign or stale receipt resolves to nothing.
+ * PF04: why a receipt reference could not be bound to the nominated plan
+ * segment. Each is actionable: the caller nominated the wrong segment, the
+ * evidence belongs to another lesson run / content version, or the receipt
+ * does not exist for this learner. Raw evidence is never altered.
+ */
+export type ReceiptBindingErrorCode =
+  | "receipt_not_found"
+  | "receipt_segment_unknown"
+  | "receipt_lesson_run_mismatch"
+  | "receipt_predates_session"
+  | "receipt_segment_mismatch"
+  | "receipt_activity_not_in_segment"
+  | "receipt_content_version_mismatch"
+  | "receipt_step_unknown"
+  | "receipt_stage_mismatch"
+  | "receipt_bridge_for_target";
+
+export type ReceiptResolution =
+  | { ok: true; observation: SegmentObservationInput }
+  | { ok: false; code: ReceiptBindingErrorCode; detail: string };
+
+/** The agent session as the resolver needs it (all server-held). */
+export interface ReceiptSessionScope {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  startedAt?: Date | string | null;
+  agentState?: unknown;
+}
+
+const fail = (code: ReceiptBindingErrorCode, detail: string): ReceiptResolution => ({ ok: false, code, detail });
+const isoOf = (v: unknown): string =>
+  v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString();
+
+/**
+ * Resolve one receipt reference to a server-derived observation BOUND to
+ * its real origin. Every verdict field (isCorrect, score, digest,
+ * observedAt) comes from the server row — never the request body — and
+ * the nominated segment must be compatible with what the server knows:
+ *
+ *   surface_submit — the receipt's session, recorded segment, the served
+ *     ACTIVITY (must be one of the segment's activityRefs) and the exact
+ *     content pack version (must be the plan's pinned version);
+ *   lesson_shell_step — the lesson run the agent session was opened for
+ *     (agentState.lessonRunId), an event no older than the agent session,
+ *     the step's stage (must equal the segment's stage) and its objective
+ *     role (a bridge step is never target evidence).
+ *
+ * Incompatible associations are refused with a typed code. Links the
+ * server cannot establish (a legacy receipt with no segment/activity, a
+ * lesson-shell skill code with no reviewed mapping onto the plan's skill
+ * graph) resolve as UNVERIFIED: the evidence is recorded, but no
+ * skill-specific criterion counts it.
  */
 export async function resolveReceiptObservation(
   db: any,
-  session: { id: string; tenantId: string; learnerId: string },
+  session: ReceiptSessionScope,
   ref: ObservationReceiptRef,
-): Promise<SegmentObservationInput | null> {
+  plan: TutorLearningPlanV2,
+): Promise<ReceiptResolution> {
+  const segment = plan.segments.find((s) => s.segmentId === ref.segmentId);
+  if (!segment) {
+    return fail("receipt_segment_unknown", `segment "${ref.segmentId}" is not in plan ${plan.planId} v${plan.planVersion}`);
+  }
+  const pinned = plan.provenance.contentPackRefs[0];
+
   if (ref.receipt.kind === "surface_submit") {
-    if (!UUID_RE.test(ref.receipt.receiptId)) return null;
+    if (!UUID_RE.test(ref.receipt.receiptId)) return fail("receipt_not_found", "malformed receipt id");
     const [receipt] = await db
       .select()
       .from(tutorScoringReceipts)
@@ -176,41 +235,73 @@ export async function resolveReceiptObservation(
       receipt.learnerId !== session.learnerId ||
       receipt.tenantId !== session.tenantId
     ) {
-      return null;
+      return fail("receipt_not_found", "no scoring receipt with that id for this learner/session");
     }
     // Segment binding: a receipt that RECORDS which plan segment it scored
-    // (surfaceSubmit persists segment_id at verdict time) can only back an
-    // observation for that exact segment. Without this, one genuine correct
-    // verdict could be re-attributed to any client-chosen segment —
-    // including transfer-phase segments — to fabricate mastery breadth.
-    if (
-      typeof receipt.segmentId === "string" &&
-      receipt.segmentId.length > 0 &&
-      receipt.segmentId !== ref.segmentId
-    ) {
-      return null;
+    // can only back an observation for that exact segment.
+    if (typeof receipt.segmentId === "string" && receipt.segmentId.length > 0 && receipt.segmentId !== ref.segmentId) {
+      return fail("receipt_segment_mismatch", `receipt was scored for segment "${receipt.segmentId}"`);
     }
+    // The served activity is server-held truth: it must be content this
+    // segment actually serves (a guided item cannot be re-labelled transfer).
+    const activityId = typeof receipt.activityId === "string" && receipt.activityId ? receipt.activityId : null;
+    if (activityId && !segment.activityRefs.includes(activityId)) {
+      return fail("receipt_activity_not_in_segment", `activity "${activityId}" is not served by segment "${ref.segmentId}"`);
+    }
+    const packId = typeof receipt.contentPackId === "string" && receipt.contentPackId ? receipt.contentPackId : null;
+    const packVersion =
+      typeof receipt.contentPackVersion === "string" && receipt.contentPackVersion ? receipt.contentPackVersion : null;
+    if (packId && pinned && (packId !== pinned.packId || packVersion !== pinned.version)) {
+      return fail(
+        "receipt_content_version_mismatch",
+        `receipt scored ${packId}@${packVersion ?? "?"}; the plan pinned ${pinned.packId}@${pinned.version}`,
+      );
+    }
+    const unverifiedReasons: string[] = [];
+    if (!receipt.segmentId) unverifiedReasons.push("legacy_receipt_without_segment");
+    if (!activityId) unverifiedReasons.push("receipt_without_activity");
+    if (!packId) unverifiedReasons.push("receipt_without_content_version");
     return {
-      segmentId: ref.segmentId,
-      origin: "deterministic_scorer",
-      receiptId: String(receipt.id),
-      isCorrect: receipt.correct === true,
-      score:
-        typeof receipt.score === "number" && receipt.score >= 0 && receipt.score <= 1
-          ? receipt.score
-          : undefined,
-      responseMethod: ref.responseMethod,
-      observationDigest: String(receipt.responseDigest ?? "").slice(0, 64) || "unreported",
-      observedAt:
-        receipt.createdAt instanceof Date
-          ? receipt.createdAt.toISOString()
-          : new Date(String(receipt.createdAt)).toISOString(),
+      ok: true,
+      observation: {
+        segmentId: ref.segmentId,
+        origin: "deterministic_scorer",
+        receiptId: String(receipt.id),
+        isCorrect: receipt.correct === true,
+        score:
+          typeof receipt.score === "number" && receipt.score >= 0 && receipt.score <= 1
+            ? receipt.score
+            : undefined,
+        responseMethod: ref.responseMethod,
+        observationDigest: String(receipt.responseDigest ?? "").slice(0, 64) || "unreported",
+        observedAt: isoOf(receipt.createdAt),
+        linkage: {
+          linkStatus: unverifiedReasons.length === 0 ? "verified" : "unverified",
+          unverifiedReasons,
+          ...(activityId ? { activityRef: activityId } : {}),
+          ...(packId && packVersion ? { contentPackRef: { packId, version: packVersion } } : {}),
+          // The surface flow records no per-submission support telemetry;
+          // absence of telemetry is NOT proof of independent work.
+          supportRecord: "unrecorded",
+          answerExposed: false,
+          receiptKey: `surface_submit:${String(receipt.id).toLowerCase()}`,
+        },
+      },
     };
   }
 
   // lesson_shell_step: the append-only lesson-shell event log is the
   // receipt (same shared Postgres — the established cross-domain pattern).
-  if (!UUID_RE.test(ref.receipt.lessonSessionId)) return null;
+  // It must come from the lesson run THIS agent session was opened for.
+  const agentState = (session.agentState ?? null) as { lessonRunId?: unknown } | null;
+  const lessonRunId = typeof agentState?.lessonRunId === "string" ? agentState.lessonRunId : null;
+  if (!UUID_RE.test(ref.receipt.lessonSessionId)) return fail("receipt_not_found", "malformed lesson session id");
+  if (!lessonRunId || lessonRunId.toLowerCase() !== ref.receipt.lessonSessionId.toLowerCase()) {
+    return fail(
+      "receipt_lesson_run_mismatch",
+      "the lesson event belongs to a lesson run this agent session was not opened for",
+    );
+  }
   const [event] = await db
     .select()
     .from(lessonShellEvents)
@@ -229,12 +320,56 @@ export async function resolveReceiptObservation(
     !event ||
     event.learnerId !== session.learnerId ||
     event.tenantId !== session.tenantId ||
-    (event.eventType !== "answer_correct" && event.eventType !== "answer_incorrect")
+    (event.eventType !== "answer_correct" && event.eventType !== "answer_incorrect") ||
+    (ref.receipt.receiptId && String(event.id).toLowerCase() !== ref.receipt.receiptId.toLowerCase())
   ) {
-    return null;
+    return fail("receipt_not_found", "no lesson-shell verdict with that step/event for this learner");
   }
-  // Support consumption comes from sibling scaffold rows, not the body.
-  const scaffoldRows = (await db
+  if (session.startedAt) {
+    const startedMs = new Date(session.startedAt as string).getTime();
+    const eventMs = new Date(event.createdAt as string).getTime();
+    if (Number.isFinite(startedMs) && Number.isFinite(eventMs) && eventMs < startedMs) {
+      return fail("receipt_predates_session", "the lesson event was recorded before this agent session began");
+    }
+  }
+
+  // The step as the shell served it: its stage must match the segment's,
+  // and a bridge step can never be target evidence.
+  const unverifiedReasons: string[] = [];
+  const [lessonRow] = (await db
+    .select()
+    .from(lessonSessions)
+    .where(and(eq(lessonSessions.id, ref.receipt.lessonSessionId), eq(lessonSessions.learnerId, session.learnerId)))
+    .limit(1)) as Array<{ sessionData?: unknown; learnerId?: unknown }>;
+  const lesson = (lessonRow?.sessionData as { lessonShell?: { lesson?: { skillCode?: unknown; steps?: unknown } } } | undefined)
+    ?.lessonShell?.lesson;
+  const steps = Array.isArray(lesson?.steps)
+    ? (lesson!.steps as Array<{ id?: unknown; stage?: unknown; objectiveRole?: unknown; constructId?: unknown }>)
+    : null;
+  if (!steps) {
+    unverifiedReasons.push("lesson_step_unavailable");
+  } else {
+    const stepId = ref.receipt.stepId;
+    const step = steps.find((st) => st.id === stepId);
+    if (!step) return fail("receipt_step_unknown", `step "${stepId}" is not in the served lesson`);
+    if (typeof step.stage === "string" && step.stage !== segment.stage) {
+      return fail(
+        "receipt_stage_mismatch",
+        `step is a "${step.stage}" step; segment "${ref.segmentId}" is "${segment.stage}"`,
+      );
+    }
+    const isBridge = step.objectiveRole === "bridge";
+    if (isBridge && segment.objectiveRole !== "prerequisite_bridge") {
+      return fail("receipt_bridge_for_target", "a prerequisite-bridge step cannot back target-skill evidence");
+    }
+    const stepSkill = isBridge && typeof step.constructId === "string" ? step.constructId : lesson?.skillCode;
+    if (stepSkill !== segment.skillId) unverifiedReasons.push("no_reviewed_scoring_mapping");
+  }
+
+  // Support consumption comes from server-written sibling rows, not the
+  // body: learner hint requests, scaffolds, and answer exposure (a guided
+  // pass recorded on the verdict row itself).
+  const supportRows = (await db
     .select()
     .from(lessonShellEvents)
     .where(
@@ -242,21 +377,32 @@ export async function resolveReceiptObservation(
         eq(lessonShellEvents.lessonSessionId, ref.receipt.lessonSessionId),
         eq(lessonShellEvents.stepId, ref.receipt.stepId),
         eq(lessonShellEvents.learnerId, session.learnerId),
-        eq(lessonShellEvents.eventType, "scaffold_applied"),
+        inArray(lessonShellEvents.eventType, ["scaffold_applied", "hint_requested"]),
       ),
     )) as Array<Record<string, unknown>>;
+  const scaffolds = supportRows.filter((r) => r.eventType === "scaffold_applied").length;
+  const hints = supportRows.filter((r) => r.eventType === "hint_requested").length;
+  const verdict = (event.payload as { verdict?: { practice?: unknown } } | null)?.verdict;
   return {
-    segmentId: ref.segmentId,
-    origin: "deterministic_scorer",
-    receiptId: String(event.id),
-    isCorrect: event.eventType === "answer_correct",
-    scaffoldsUsed: scaffoldRows.length > 0 ? scaffoldRows.length : undefined,
-    responseMethod: ref.responseMethod,
-    observationDigest: String(event.id).slice(0, 64),
-    observedAt:
-      event.createdAt instanceof Date
-        ? event.createdAt.toISOString()
-        : new Date(String(event.createdAt)).toISOString(),
+    ok: true,
+    observation: {
+      segmentId: ref.segmentId,
+      origin: "deterministic_scorer",
+      receiptId: String(event.id),
+      isCorrect: event.eventType === "answer_correct",
+      scaffoldsUsed: scaffolds > 0 ? scaffolds : undefined,
+      hintsUsed: hints > 0 ? hints : undefined,
+      responseMethod: ref.responseMethod,
+      observationDigest: String(event.id).slice(0, 64),
+      observedAt: isoOf(event.createdAt),
+      linkage: {
+        linkStatus: unverifiedReasons.length === 0 ? "verified" : "unverified",
+        unverifiedReasons,
+        supportRecord: "server_recorded",
+        answerExposed: verdict?.practice === "guided",
+        receiptKey: `lesson_shell_step:${String(event.id).toLowerCase()}`,
+      },
+    },
   };
 }
 
