@@ -543,7 +543,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["learnerGoals", "learner_goals", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerGoals", "learner_voice_goals", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerInstructionalQueue",
     "learner_instructional_queue",
