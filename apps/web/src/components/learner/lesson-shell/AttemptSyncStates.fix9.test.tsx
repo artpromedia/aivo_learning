@@ -34,6 +34,7 @@
 };
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "@/lib/lesson-shell/pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -208,7 +209,7 @@ const shellEvents = (type: string) =>
 const submitEvents = () => shellEvents("stage_answer_submit");
 /** `stage_help_request` learner events (the auto-carded nudge is rung 0, `auto: true`). */
 const helpEvents = () => shellEvents("stage_help_request");
-const RECORD_KEY = "aivo.lesson-shell.pending-attempt.v1";
+const RECORD_KEY = pendingAttemptStorageKey("l1");
 
 let host: HTMLDivElement;
 let root: Root;

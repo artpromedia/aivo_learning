@@ -67,7 +67,8 @@ function valueLooksSensitive(value: string): boolean {
     US_PHONE_RE.test(value) ||
     JWT_RE.test(value) ||
     API_KEY_PREFIX_RE.test(value) ||
-    BEARER_TOKEN_RE.test(value)
+    BEARER_TOKEN_RE.test(value) ||
+    /[?&](?:token|downloadToken|access_token|key)=/i.test(value)
   );
 }
 

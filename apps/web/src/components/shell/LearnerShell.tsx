@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { initialsFrom } from "@aivo/identity-display";
 import type { User } from "@/lib/contracts/types";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { Avatar } from "@/components/primitives/Avatar";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "./ResponsiveNavigation";
 import { SkipLink } from "./Topbar";
@@ -32,7 +32,7 @@ export async function LearnerShell({ user, children }: { user: User; children: R
           <div className="ms-auto flex items-center gap-3">
             <Avatar src={user.avatarUrl} initials={initialsFrom(user.name) || user.initials} alt={user.name} size="sm" />
             <span className="hidden text-sm font-extrabold text-ink sm:inline">{user.name}</span>
-            <form action={signOutAction}>
+            <SignOutForm>
               <button
                 type="submit"
                 aria-label={t("auth.shell.signOut")}
@@ -41,7 +41,7 @@ export async function LearnerShell({ user, children }: { user: User; children: R
                 <LogOut className="size-4" aria-hidden />
                 <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>
               </button>
-            </form>
+            </SignOutForm>
           </div>
         </header>
         <main id="main" className={`px-5 py-8 sm:px-8 ${CONTENT_BOTTOM_PADDING}`}>{children}</main>

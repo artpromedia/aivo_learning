@@ -22,6 +22,21 @@
  * Env: BASE (staging base URL), EXPECTED_SHA, MODE=strict|consistent,
  *      RETRIES (default 5), RETRY_DELAY_S (default 15 — CDN caches and
  *      rollout stragglers get a bounded window, never an unbounded wait),
+ *      DEPLOY WAIT: when the retry loop ends unverified, one bounded wait
+ *      asks the Actions API whether a Deploy — Staging rollout is still
+ *      in progress (the mismatch may just be a half-rolled deployment,
+ *      #240 run 39177652009 attempt 1) and then re-runs the SAME retry loop
+ *      once. A deploy run whose rollout jobs all completed is never waited
+ *      on — the exact-release lane is dispatched by its own still-running
+ *      deploy run, so waiting on "run in_progress" alone would deadlock
+ *      on itself. Env: DEPLOY_WORKFLOW (default deploy-staging.yml),
+ *      DEPLOY_WAIT_MAX_S (default 1800 — the observed straggler was ~17
+ *      min), DEPLOY_POLL_S (default 30),
+ *      GITHUB_TOKEN (or GH_TOKEN), GITHUB_REPOSITORY, GITHUB_API_URL.
+ *      Missing credentials or any API error skip the wait and fail closed
+ *      exactly as before — the wait is an availability improvement, never
+ *      a gate change.
+ *
  *      RELEASE_VERIFY_OUT (optional path): the observation as a
  *      machine-readable record (schema aivo.staging-release-verify/v1 —
  *      mode, expected sha, verified, and each surface's HTTP status + served
@@ -40,6 +55,12 @@ const EXPECTED = (process.env.EXPECTED_SHA || "").trim();
 const MODE = process.env.MODE === "consistent" ? "consistent" : "strict";
 const RETRIES = Number(process.env.RETRIES || 5);
 const RETRY_DELAY_S = Number(process.env.RETRY_DELAY_S || 15);
+const DEPLOY_WORKFLOW = process.env.DEPLOY_WORKFLOW || "deploy-staging.yml";
+const DEPLOY_WAIT_MAX_S = Number(process.env.DEPLOY_WAIT_MAX_S ?? 1800);
+const DEPLOY_POLL_S = Number(process.env.DEPLOY_POLL_S ?? 30);
+const API = (process.env.GITHUB_API_URL || "https://api.github.com").replace(/\/$/, "");
+const REPO = process.env.GITHUB_REPOSITORY || "";
+const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 
 if (MODE === "strict" && !/^[0-9a-f]{40}$/i.test(EXPECTED)) {
   console.error("::error title=Release verify misconfigured::MODE=strict requires EXPECTED_SHA to be a full 40-hex commit.");
@@ -71,17 +92,111 @@ async function readSha(url) {
 
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
+/** Jobs that roll the release out — a deploy run's OTHER jobs (gates, the
+ *  `dispatch-mobile-e2e` tail that spawned this lane) may still run after
+ *  the rollout finished and must not count as "still deploying". */
+const ROLLOUT_JOB = /^(deploy|deploy-backend|smoke-backend)( \/ .+)?$/;
+
+/** Deploy — Staging runs whose ROLLOUT is still unfinished. */
+async function pendingRollouts() {
+  if (!TOKEN || !REPO) return { ok: false, reason: "GITHUB_TOKEN/GH_TOKEN or GITHUB_REPOSITORY unset" };
+  const headers = { accept: "application/vnd.github+json", authorization: `Bearer ${TOKEN}` };
+  let runsRes;
+  try {
+    runsRes = await fetch(`${API}/repos/${REPO}/actions/workflows/${DEPLOY_WORKFLOW}/runs?per_page=10`, { headers });
+  } catch (err) {
+    return { ok: false, reason: `runs list request threw: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  if (runsRes.status !== 200) return { ok: false, reason: `runs list answered HTTP ${runsRes.status}` };
+  const runs = ((await runsRes.json().catch(() => null))?.workflow_runs ?? []).filter((r) => r.status !== "completed");
+  const pending = [];
+  for (const run of runs) {
+    let jobsRes;
+    try {
+      jobsRes = await fetch(`${API}/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=100`, { headers });
+    } catch (err) {
+      return { ok: false, reason: `jobs list for run ${run.id} threw: ${err instanceof Error ? err.message : String(err)}` };
+    }
+    if (jobsRes.status !== 200) return { ok: false, reason: `jobs list for run ${run.id} answered HTTP ${jobsRes.status}` };
+    const jobs = (await jobsRes.json().catch(() => null))?.jobs ?? [];
+    const rollout = jobs.filter((j) => ROLLOUT_JOB.test(String(j.name)));
+    // No rollout job listed yet → the run is still in its gates (pending).
+    // Rollout jobs all completed → the rollout is DONE; a still-running
+    // non-rollout tail (this lane's dispatcher) is not a deploy in progress.
+    if (rollout.length === 0 || rollout.some((j) => j.status !== "completed")) {
+      pending.push({
+        id: run.id,
+        headSha: run.head_sha,
+        jobs: rollout.length === 0 ? ["(rollout not listed yet)"] : rollout.filter((j) => j.status !== "completed").map((j) => String(j.name)),
+      });
+    }
+  }
+  return { ok: true, pending };
+}
+
+/** One full health-read pass, identical to the main retry loop's body. */
+async function readAll() {
+  return Promise.all(SURFACES.map(async (s) => ({ ...s, ...(await readSha(s.url)) })));
+}
+
+function allMatch(rs) {
+  const ref = MODE === "strict" ? EXPECTED : rs[0]?.sha;
+  return Boolean(ref) && rs.every((r) => r.status === 200 && r.sha && r.sha.toLowerCase() === ref.toLowerCase());
+}
+
+async function retryLoop() {
+  for (let attempt = 1; attempt <= RETRIES; attempt++) {
+    const rs = await readAll();
+    if (allMatch(rs)) return { ok: true, results: rs };
+    if (attempt < RETRIES) {
+      console.error(`attempt ${attempt}/${RETRIES}: not all surfaces report the expected release yet — retrying in ${RETRY_DELAY_S}s`);
+      await sleep(RETRY_DELAY_S);
+    }
+  }
+  return { ok: false };
+}
+
 let results = [];
-for (let attempt = 1; attempt <= RETRIES; attempt++) {
-  results = await Promise.all(SURFACES.map(async (s) => ({ ...s, ...(await readSha(s.url)) })));
-  const reference = MODE === "strict" ? EXPECTED : results[0].sha; // web is the consistent-mode reference
-  const allOk =
-    reference &&
-    results.every((r) => r.status === 200 && r.sha && r.sha.toLowerCase() === reference.toLowerCase());
-  if (allOk) break;
-  if (attempt < RETRIES) {
-    console.error(`attempt ${attempt}/${RETRIES}: not all surfaces report the expected release yet — retrying in ${RETRY_DELAY_S}s`);
-    await sleep(RETRY_DELAY_S);
+{
+  const first = await retryLoop();
+  if (first.ok) results = first.results;
+  else {
+    // Unverified — before failing closed, give an in-progress Deploy —
+    // Staging rollout a bounded window to finish and re-verify once.
+    const check = await pendingRollouts();
+    if (!check.ok) {
+      console.error(`::warning title=Deploy wait unavailable::cannot check for an in-progress staging deploy (${check.reason}) — failing closed on the mismatch`);
+      results = await readAll();
+    } else if (check.pending.length === 0) {
+      // No rollout in flight: the mismatch is real — behave exactly as
+      // before (one final read to report, no extra delay, no retry).
+      results = await readAll();
+    } else {
+      let pending = check.pending;
+      const deadline = Date.now() + DEPLOY_WAIT_MAX_S * 1000;
+      while (pending.length > 0 && Date.now() < deadline) {
+        const run = pending[0];
+        const elapsed = Math.round((DEPLOY_WAIT_MAX_S * 1000 - (deadline - Date.now())) / 1000);
+        console.log(`waiting for Deploy — Staging run ${run.id} (${String(run.headSha).slice(0, 12)}) to finish rolling out (${run.jobs.join(", ")}) — ${elapsed}s/${DEPLOY_WAIT_MAX_S}s`);
+        await sleep(DEPLOY_POLL_S);
+        const again = await pendingRollouts();
+        if (!again.ok) {
+          console.error(`::warning title=Deploy wait unavailable::cannot check for an in-progress staging deploy (${again.reason}) — failing closed on the mismatch`);
+          pending = [];
+          break;
+        }
+        pending = again.pending;
+      }
+      if (pending.length > 0) {
+        console.error(`✗ Deploy — Staging run ${pending[0].id} was still rolling out after ${DEPLOY_WAIT_MAX_S}s`);
+        results = await readAll();
+      } else {
+        if (check.pending.length > 0) console.log("deploy rollout finished — re-verifying all surfaces");
+        const second = await retryLoop();
+        if (second.ok) results = second.results;
+        else results = await readAll();
+      }
+    }
   }
 }
 

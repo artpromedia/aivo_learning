@@ -215,6 +215,48 @@ describe("StageScene choice answers", () => {
     expect(container.textContent).toContain(choiceScene().win!);
   });
 
+  it("clears keypad pending when a contract-shaped numeric interpretation verdict lands", async () => {
+    const numeric = choiceScene({ answer: { kind: "count", target: 5 } });
+    const onSubmit = vi.fn(async (): Promise<SceneSubmitResult> => ({
+      result: "incorrect",
+      reveal: null,
+      feedback: "Incorrect answer",
+      revealHint: "Let's revisit this",
+      revealAnotherWay: null,
+      responseInterpretation: {
+        version: "numeric-interpretation/v1",
+        raw: "4/0",
+        grammar: { version: "numeric/v1", decimal: "." },
+        status: "invalid",
+        reason: "zero_denominator",
+        value: null,
+        unit: null,
+      },
+    }));
+    renderWorking(numeric, { onSubmit });
+
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="4"]')!.click());
+    const check = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (button) => button.textContent === "check",
+    )!;
+    act(() => check.click());
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      { sceneResponse: { value: 4, placements: [-1, -1] } },
+      { hintsUsed: 0 },
+    );
+    expect(container.querySelector('[data-testid="stage-awaiting"]')?.textContent).toContain("checking");
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(container.querySelector('[data-testid="stage-awaiting"]')).toBeNull();
+    expect(container.textContent).toContain("responseInterpretation.invalid");
+    expect(container.textContent).not.toContain("Incorrect answer");
+    expect(container.textContent).not.toContain("Let's revisit this");
+    expect(container.querySelector('span[role="status"]')?.textContent).toBe("4");
+  });
+
   it("a wrong pick is SUBMITTED (the Stage cannot judge it); the server's incorrect keeps the work on the board and reopens the retry", async () => {
     const onSubmit = fakeServer(choiceScene());
     renderWorking(choiceScene(), { onSubmit });

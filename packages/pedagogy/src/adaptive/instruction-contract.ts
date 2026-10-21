@@ -266,6 +266,11 @@ export interface BuildLessonInstructionContractInput {
     sourceType?: string | null;
     plannerTargetSource?: string | null;
     modifiedCurriculum?: { grade: string; authorizedBy: string } | null;
+    /**
+     * Objective text when no CurriculumTarget is bound (homework: the
+     * learner's confirmed assignment). Never upgrades the target status.
+     */
+    objectiveText?: string | null;
   };
   skills: {
     targetSkill: ContractSkillRef | null;
@@ -404,7 +409,7 @@ export function buildLessonInstructionContract(input: BuildLessonInstructionCont
       unitId: input.curriculum.unitId ?? null,
       unitTitle: target?.unit ?? null,
       objectiveId: input.curriculum.objectiveId ?? null,
-      objectiveText: target?.lessonObjective ?? null,
+      objectiveText: target?.lessonObjective ?? input.curriculum.objectiveText ?? null,
       standardCodes,
       framework: target?.framework ?? null,
       enrolledGrade: input.curriculum.enrolledGrade,

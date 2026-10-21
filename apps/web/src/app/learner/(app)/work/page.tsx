@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
 import { WorkFeedClient } from "@/components/learner/work/WorkFeedClient";
 
@@ -17,5 +18,6 @@ import { WorkFeedClient } from "@/components/learner/work/WorkFeedClient";
 export default async function LearnerWorkPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <WorkFeedClient learnerId={user.id} />;
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  return <WorkFeedClient learnerId={user.id} learningExperienceFlags={flags} />;
 }

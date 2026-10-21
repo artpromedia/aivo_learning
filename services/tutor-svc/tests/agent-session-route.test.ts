@@ -9,7 +9,9 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
+  adaptiveLessonPlans,
   learners,
+  lessonSessions,
   lessonShellEvents,
   tutorSessions,
   tutorDecisionTraces,
@@ -35,6 +37,7 @@ import { composeLearningPlan } from "../src/agent/planner.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
 import { mathTutor } from "../src/modes/mathTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
+import { objectiveFixturePack } from "./helpers/objective-fixture-pack.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -236,6 +239,10 @@ function makeFakeDb(opts: {
    *  Served whole (the fake evaluates no WHERE); the resolver's in-code
    *  re-verification is what keeps foreign rows out. */
   lessonShellEventRows?: Record<string, unknown>[];
+  /** The lesson run (lesson_sessions) and learning-svc's plan row for it —
+   *  the server-held objective an agent plan binds to. */
+  lessonRunRows?: Record<string, unknown>[];
+  lessonPlanRows?: Record<string, unknown>[];
   /** C05: pre-existing decision records (a decided one replays; an
    *  in-progress one with a live lease reports in-progress). */
   decisionRows?: Record<string, unknown>[];
@@ -269,6 +276,8 @@ function makeFakeDb(opts: {
           if (table === tutorLearningPlans) return rowChain(() => opts.planRows ?? []);
           if (table === tutorOutcomeRecords) return rowChain(() => opts.outcomeRecordRows ?? []);
           if (table === lessonShellEvents) return rowChain(() => opts.lessonShellEventRows ?? []);
+          if (table === lessonSessions) return rowChain(() => opts.lessonRunRows ?? []);
+          if (table === adaptiveLessonPlans) return rowChain(() => opts.lessonPlanRows ?? []);
           if (table === tutorAgentDecisions || table === tutorAgentEffects) {
             const rows = table === tutorAgentDecisions ? decisionRows : effectRows;
             let whereClause: unknown = null;
@@ -367,8 +376,13 @@ function makeFakeDb(opts: {
             };
           }
           if (table === tutorLearningPlans) {
-            opts.captured.planInserts.push(v);
-            return { returning: () => Promise.resolve([{ id: "plan-row-1", ...v }]) };
+            // The root insert arbitrates on the session-root unique index
+            // (migration 0321) through onConflictDoNothing.
+            const insertRow = () => {
+              opts.captured.planInserts.push(v);
+              return Promise.resolve([{ id: "plan-row-1", ...v }]);
+            };
+            return { returning: insertRow, onConflictDoNothing: () => ({ returning: insertRow }) };
           }
           if (table === auditEvents) {
             opts.captured.auditInserts.push(v);
@@ -465,6 +479,8 @@ function makeApp(opts: {
   planRows?: Record<string, unknown>[];
   outcomeRecordRows?: Record<string, unknown>[];
   lessonShellEventRows?: Record<string, unknown>[];
+  lessonRunRows?: Record<string, unknown>[];
+  lessonPlanRows?: Record<string, unknown>[];
   decisionRows?: Record<string, unknown>[];
   failAgentOutcomeInserts?: { remaining: number };
   claimRejects?: boolean;
@@ -748,7 +764,9 @@ describe("POST /api/tutor/agent/session/open", () => {
   });
 
   // ── F06c: the pre-session plan binds at open, server-side ───────────────
-  it("open composes and persists plan v1 when a reviewed pack matches (plan-at-open)", async () => {
+  it("open does NOT bind a filler plan when no reviewed pack can teach one objective (PF03)", async () => {
+    // Nova's reviewed K packs are skill samplers: no skill has its own
+    // instruction → guided → independent → transfer → reflection loop.
     const app = makeApp({
       sessionRow: null,
       captured,
@@ -760,22 +778,72 @@ describe("POST /api/tutor/agent/session/open", () => {
       url: "/api/tutor/agent/session/open",
       payload: openPayload({ gradeBand: "K" }),
     });
+    assert.equal(res.statusCode, 200, "the session still opens (deterministic tutoring)");
+    assert.equal(captured.planInserts.length, 0, "no plan whose segments teach another skill");
+  });
+
+  // The lesson run the client opens the agent session for, and learning-svc's
+  // persisted plan row naming its target skill (a skill Sage's reviewed K
+  // starter pack teaches through the whole loop).
+  const LESSON_RUN = "99999999-9999-4999-8999-999999999999";
+  const lessonRunRows = [{ id: LESSON_RUN, tenantId: TENANT, learnerId: LEARNER }];
+  const lessonPlanRows = (skillId: string) => [
+    { instructionContract: { skills: { targetSkill: { id: skillId } } }, masteryEvidencePlan: [{ skillId }] },
+  ];
+
+  it("open binds plan v1 to the lesson run's own objective (plan-at-open)", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+      lessonRunRows,
+      lessonPlanRows: lessonPlanRows("ccss-ela.K.RF.2"),
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage", lessonRunId: LESSON_RUN, objectiveSkillIds: ["ccss-writing.K.W.1"] }),
+    });
     assert.equal(res.statusCode, 200);
     assert.equal(captured.planInserts.length, 1, "plan v1 inserted at open");
     const planRow = captured.planInserts[0] as {
       sessionId: string;
       planVersion: number;
       status: string;
-      document: { segments: unknown[] };
+      document: { segments: unknown[]; objective: { skillIds: string[] } };
     };
     assert.equal(planRow.sessionId, SESSION);
     assert.equal(planRow.planVersion, 1);
     assert.equal(planRow.status, "active");
     assert.ok(planRow.document.segments.length > 0);
+    // The lesson run's objective — not the client's, not one the planner picked.
+    assert.deepEqual(planRow.document.objective.skillIds, ["ccss-ela.K.RF.2"]);
     assert.ok(
       captured.auditInserts.some((a) => a.eventType === "TUTOR_LEARNING_PLAN_CREATED"),
       "plan creation audited",
     );
+    assert.deepEqual(openedAudit(captured)!.details.planBinding, { outcome: "created" });
+  });
+
+  it("open binds NO plan when the lesson run's objective is unknown to the tutor; the session still opens", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage" }), // lessonRunId "run-1" is no real run
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.planInserts.length, 0, "never a substitute objective");
+    assert.deepEqual(openedAudit(captured)!.details.planBinding, {
+      outcome: "objective_unmapped",
+      reason: "lesson_run_not_found",
+    });
   });
 
   it("open still serves when no reviewed pack matches the pinned band (no plan, no refusal)", async () => {
@@ -1622,7 +1690,7 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
       tutorKey: "nova",
       def: mathTutor,
       pedagogyPack: novaPedagogyPack,
-      contentPack: getStarterContentPack("nova")!,
+      contentPack: objectiveFixturePack(),
       adaptiveState: state,
       tenantId: TENANT,
       learnerId: LEARNER,
@@ -1668,6 +1736,9 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
     assert.equal(row.document.masteryEvidence.length, 0);
     assert.equal(row.document.transferEvidence.length, 0);
     assert.deepEqual(row.document.supportsUsed, ["scaffold"]);
+    // PF06: closing a session proves no criterion — the record is provisional.
+    assert.equal((row as { completeness?: string }).completeness, "provisional");
+    assert.equal((row.document as { completeness?: string }).completeness, "provisional");
     assert.ok(row.document.retentionSchedule.anchoredAt, "retention schedule anchored");
     assert.ok(row.nextReviewAt instanceof Date, "review checkpoint scheduled");
   });

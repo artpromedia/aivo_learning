@@ -80,6 +80,8 @@ export interface ApplyAnswerInput {
   clientEventId: string;
   now: Date;
   outcome: {
+    scoringVersion?: "response-validity/v1";
+    responseInterpretation?: import("./score.js").ResponseInterpretation;
     result: AnswerResult;
     masteryDelta: number;
     starsDelta: number;
@@ -132,6 +134,10 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     next = { ...next, confidenceEnd: chipText };
   }
 
+  // N1: notation clarification is not a knowledge attempt and reveals no answer.
+  if (!outcome.advance && outcome.responseInterpretation && outcome.responseInterpretation.status !== "valid") {
+    return { state: { ...next, phase: "idle" }, duplicate: false, completedLesson: false, nextStepIndex: next.stepIndex };
+  }
   const attempts = next.attempts + 1;
 
   if (!outcome.advance) {
@@ -163,6 +169,8 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     isCheck: Boolean(step.isCheck),
     skillCode,
     answeredAt: now.toISOString(),
+    scoringVersion: outcome.scoringVersion,
+    responseInterpretation: outcome.responseInterpretation,
     ...(practice ? { practice: practice.mode, practiceReason: practice.reason } : {}),
     ...(outcome.banked ? { bankedItem: outcome.banked } : {}),
   };
@@ -251,3 +259,4 @@ export function activeMinutes(state: LessonShellState, now: Date): number {
   const ticked = tickClock(state, now);
   return Math.max(1, Math.round(ticked.activeMs / 60_000));
 }
+

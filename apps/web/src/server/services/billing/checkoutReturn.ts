@@ -1,9 +1,10 @@
 /**
- * Caller-supplied Stripe return URLs for the web checkout fallback
- * (app/api/billing/checkout/session). The signup journey passes the step
- * after plan selection so a new parent resumes onboarding (UX pack
- * 2026-10-19, M-2); every other value falls back to the route's billing
- * defaults, so this can never become an open redirect.
+ * Caller-supplied Stripe return URLs for the web checkout and billing-portal
+ * fallbacks (app/api/billing/checkout/session, app/api/billing/portal/session).
+ * The signup journey passes the step after plan selection so a new parent
+ * resumes onboarding (UX pack 2026-10-19, M-2), and the portal returns to the
+ * parent page it was opened from; every other value falls back to the route's
+ * billing defaults, so this can never become an open redirect.
  */
 
 /** Paths a caller-supplied checkout return URL may point at (same origin only). */

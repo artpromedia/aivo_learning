@@ -59,17 +59,44 @@ vi.mock("next-intl", async () => {
 // only where the browser really has recognition, so the mock reports both
 // halves and the "no recognition" case is asserted separately below.
 let recognitionSupported = true;
+let speechPolicyAvailable = false;
+let speechPolicyAllowed = false;
+let speechResponseLanguage: string | null = null;
+let speechOptions: {
+  captureEnabled?: boolean;
+  captureContext?: {
+    kind: string;
+    homeworkSessionId?: string;
+    problemIndex?: number;
+  };
+} | null = null;
 vi.mock("@/lib/useSpeech", () => ({
   useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: true }),
-  useSpeechRecognition: () => ({
-    start: vi.fn(),
-    stop: vi.fn(),
-    listening: false,
-    supported: recognitionSupported,
-    error: null,
-    permissionDenied: false,
-    noSpeechHeard: false,
-  }),
+  useSpeechRecognition: (
+    _callback: (text: string) => void,
+    options?: typeof speechOptions,
+  ) => {
+    speechOptions = options ?? null;
+    return {
+      start: vi.fn(),
+      stop: vi.fn(),
+      listening: false,
+      supported: recognitionSupported,
+      eligible:
+        recognitionSupported &&
+        options?.captureEnabled === true &&
+        speechPolicyAvailable &&
+        speechPolicyAllowed &&
+        !!speechResponseLanguage,
+      policy:
+        speechPolicyAvailable
+          ? { allowed: speechPolicyAllowed, responseLanguage: speechResponseLanguage }
+          : null,
+      error: null,
+      permissionDenied: false,
+      noSpeechHeard: false,
+    };
+  },
 }));
 
 // Learner analytics: the closed-vocabulary transport is inert until a client
@@ -148,6 +175,7 @@ async function render(props: Partial<HomeworkWorkspaceProps> = {}) {
     learnerId: "L1",
     assignmentId: "hw_205",
     session,
+    captureEnabled: false,
     problems,
     profile: "standard",
     tutor: nova,
@@ -181,6 +209,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   apiMock.__rows.clear();
   recognitionSupported = true;
+  speechPolicyAvailable = false;
+  speechPolicyAllowed = false;
+  speechResponseLanguage = null;
+  speechOptions = null;
 });
 
 afterEach(() => {
@@ -327,21 +359,62 @@ describe("HomeworkWorkspace", () => {
     expect(host.querySelector('[data-testid="homework-exit-btn"]')).toBeTruthy();
   });
 
-  it("D10 response bar offers dictation only where speech recognition really exists", async () => {
-    await render();
+  it("does not show dictation when no policy response is available", async () => {
+    speechPolicyAvailable = false;
+    await render({ captureEnabled: true });
     expect(host.querySelector('[data-testid="homework-response-bar"]')).toBeTruthy();
-    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeTruthy();
-    // Scratchpad and read-aloud sit in the same bar (board 4a).
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
     expect(host.querySelector('[data-testid="homework-scratchpad"]')).toBeTruthy();
     expect(host.querySelector('[data-testid="homework-read-to-me"]')).toBeTruthy();
+  });
+
+  it("does not show dictation when the policy denies capture", async () => {
+    speechPolicyAvailable = true;
+    speechPolicyAllowed = false;
+    speechResponseLanguage = "en-US";
+    await render({ captureEnabled: true });
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
+  });
+
+  it("does not show dictation when capture is disabled", async () => {
+    speechPolicyAvailable = true;
+    speechPolicyAllowed = true;
+    speechResponseLanguage = "en-US";
+    await render({ captureEnabled: false });
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
+  });
+
+  it("does not show dictation when recognition or the response language is missing", async () => {
+    speechPolicyAvailable = true;
+    speechPolicyAllowed = true;
+    speechResponseLanguage = "en-US";
+    recognitionSupported = false;
+    await render({ captureEnabled: true });
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
 
     act(() => root?.unmount());
     host.remove();
-    recognitionSupported = false;
-    await render();
-    // No recognition, no microphone button. A dead mic is worse than none.
+    recognitionSupported = true;
+    speechResponseLanguage = null;
+    await render({ captureEnabled: true });
     expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
-    expect(host.querySelector('[data-testid="homework-response-bar"]')).toBeTruthy();
+  });
+
+  it("shows dictation only for supported recognition with enabled, allowed policy and response language", async () => {
+    speechPolicyAvailable = true;
+    speechPolicyAllowed = true;
+    speechResponseLanguage = "en-US";
+    await render({ captureEnabled: true });
+
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeTruthy();
+    expect(speechOptions).toEqual({
+      captureEnabled: true,
+      captureContext: {
+        kind: "homework",
+        homeworkSessionId: session.sessionId,
+        problemIndex: 0,
+      },
+    });
   });
 
   it("D10 trust note is real text on the page, never aria-hidden", async () => {

@@ -2,13 +2,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { LivingIEP } from "@/components/iep/LivingIEP";
 import { LearnerOverviewCanonical } from "@/components/iep-canonical/LearnerOverviewCanonical";
 import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
-
-// Where "Back to caseload" returns, per the viewer's role.
-const BACK: Record<string, string> = {
-  teacher: "/teacher/iep",
-  therapist: "/therapist/clients",
-  parent: "/parent/learners",
-};
+import { iepWorkspaceBackHref } from "@/lib/iep/workspaceAccess";
 
 /**
  * `/learners/:learnerId/iep` — this is the ONE route the `iep_canonical_cutover`
@@ -34,5 +28,5 @@ export default async function StaffIepPage({ params }: { params: Promise<{ learn
 
   // currentUserId scopes the signature affordance to the caller's own signer
   // row (signatures are personal legal acts — ADR 0010).
-  return <LivingIEP learnerId={learnerId} backHref={BACK[role] ?? "/teacher/iep"} readOnly={role === "parent"} currentUserId={user?.id} />;
+  return <LivingIEP learnerId={learnerId} backHref={iepWorkspaceBackHref(user?.role)} readOnly={role === "parent"} currentUserId={user?.id} />;
 }

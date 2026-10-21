@@ -1,3 +1,4 @@
+import type { ResponseInterpretation } from "./score.js";
 /**
  * Adaptive Lesson Shell: the shared contract between the learning brain,
  * the lesson runtime (learning-svc + the web in-process fallback) and the
@@ -555,12 +556,26 @@ export type ShellPhase = (typeof SHELL_PHASES)[number];
  *     narration was reached (completed, or progress past the scene start);
  *   - `worked_example_served`: the narrating script was served with the
  *     session (the key was on the device) but the ledger cannot confirm the
- *     learner reached it (no events, skipped early, not started).
+ *     learner reached it (no events, skipped early, not started);
+ *   - `answer_exposed_by_support`: an adaptive action (worked example on the
+ *     item, try-with-me) modelled this item's answer, recorded in the
+ *     durable `adaptive.exposedItemIds` ledger — the item can no longer be
+ *     a fresh independent check, across representations and resumes.
+ *   - `adult_co_learning`: an adult was actively coaching (co-learning E1),
+ *     or recorded help on this item that assisted, exposed or could not be
+ *     confirmed (`co_learning_events`). Read-aloud access support never
+ *     sets it; a fresh item after the adult hands back can be independent.
  */
 export type PracticeEvidence = "independent" | "guided";
-export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served";
+export type PracticeGuidedReason =
+  | "worked_example_narrated"
+  | "worked_example_served"
+  | "answer_exposed_by_support"
+  | "adult_co_learning";
 
 export interface StepOutcome {
+  scoringVersion?: "response-validity/v1";
+  responseInterpretation?: ResponseInterpretation;
   stepId: string;
   kind: StepKind;
   stage: LessonStage;
@@ -641,6 +656,25 @@ export interface LessonShellState {
       practice?: "guided";
     }>;
   };
+  /**
+   * Adaptive action ledger (Child-Profile Adaptive Teaching pack, A06/R4;
+   * see adaptive-insertion.ts). Optional for sessions persisted before it:
+   * absent reads as plan version 0, nothing exposed, nothing tried.
+   */
+  adaptive?: AdaptiveShellLedger;
+}
+
+/** Durable per-session record of adaptive actions (server-owned). */
+export interface AdaptiveShellLedger {
+  /** Bumped by every STRUCTURAL revision; clients send it back as basePlanVersion. */
+  planVersion: number;
+  /** Items whose answer an adaptive action modelled: never independent evidence again. */
+  exposedItemIds: string[];
+  /** Per-item strategy history (keyed by the item's root step id). */
+  items: Record<string, { representationsTried: string[]; representationsNotHelpful: string[]; reteaches: number }>;
+  reteachesInSession: number;
+  /** The most recent decision, for adult surfaces and resume. */
+  lastAction: { requestId: string; action: string; signal: string; at: string; stepId: string } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -785,6 +819,49 @@ export interface PrepareLessonResponse {
   } | null;
   /** Resume candidate offered alongside `status: "resume"`. */
   resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  /**
+   * Child-Profile Adaptive Teaching pack (A01/R6): whether this serve is
+   * qualified target instruction or labelled unqualified practice, and which
+   * mandatory checks are unresolved. Operator/adult data — never learner copy.
+   */
+  servingQualification?: {
+    status: "qualified" | "unqualified_practice";
+    cellState: string;
+    blockingChecks: string[];
+  } | null;
+  /** A07: the governing-profile outcome that shaped the plan. */
+  profileStatus?: "approved" | "none_on_file";
+  /**
+   * B3/B8: the concept request this lesson teaches (null for curriculum or
+   * homework lessons). `diagrams` are structured, code-renderable models
+   * with progressive labels and check-safe accessible descriptions.
+   */
+  concept?: {
+    conceptId: string;
+    label: string;
+    bundleId: string | null;
+    reviewStatus: "draft_pending_review" | "reviewed" | null;
+    diagrams: Array<{
+      id: string;
+      kind: string;
+      title: string;
+      modelDisclaimer: string;
+      labels: Array<{ id: string; label: string; description: string; revealOrder: number }>;
+      accessibleDescription: string;
+      checkSafeDescription: string;
+    }>;
+  } | null;
+  /**
+   * R5: resume reconciliation — the governing profile revision changed since
+   * this session was prepared. Saved work is preserved; the client applies
+   * the CURRENT required accommodations (never the stale set).
+   */
+  reconciliation?: { profileRevisionChanged: boolean; requiredAccommodations: string[] } | null;
+  /**
+   * A06/R4: the adaptive plan version the client echoes as `basePlanVersion`
+   * on POST /lesson-shell/:sessionId/adapt; bumped by every structural change.
+   */
+  planVersion?: number;
   /** F1: the served content version digest, echoed on ready/resume so the
    * client can revalidate it before claiming credit (contract #f1). */
   contentVersion?: string;
@@ -901,6 +978,8 @@ export interface AnswerReveal {
 }
 
 export interface AnswerResponse {
+  scoringVersion?: "response-validity/v1";
+  responseInterpretation?: ResponseInterpretation;
   result: AnswerResult;
   /** Learner-facing feedback line (encourage, never shame). */
   feedback: string;
@@ -1036,6 +1115,11 @@ export const SHELL_EVENT_TYPES = [
   // D02/D03: the verdict row for a domain response the runtime has no
   // scorer for — recorded, never graded (result "recorded", delta 0).
   "response_recorded",
+  // Child-Profile Adaptive Teaching pack (A06/R4): the server applied a
+  // deterministic adaptive action for a learner signal (help control, input
+  // failure, timeout) — payload carries the action, support class, evidence
+  // effect and plan version. Runtime-owned: never client-posted.
+  "adaptive_action_applied",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
@@ -1067,6 +1151,7 @@ export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
   "lesson_abandoned",
   "lesson_paused",
   "lesson_resumed",
+  "adaptive_action_applied",
 ] as const satisfies readonly ShellEventType[];
 export type RuntimeOwnedShellEventType = (typeof RUNTIME_OWNED_SHELL_EVENT_TYPES)[number];
 const RUNTIME_OWNED_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(RUNTIME_OWNED_SHELL_EVENT_TYPES);
@@ -1208,3 +1293,4 @@ export interface LessonTemplate {
   difficultyBand: DifficultyBand;
   lesson: Lesson;
 }
+

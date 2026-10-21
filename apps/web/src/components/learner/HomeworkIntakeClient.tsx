@@ -9,9 +9,9 @@
  *   workspace at /learner/homework/[assignmentId].
  * · Typed / voice / subject chip → the REAL local intake
  *   (lessonShellHomeworkIntake) → the subject tutor's shell in homework mode.
- *   Voice renders only where SpeechRecognition really exists and dictates
- *   into the SAME free-text intake; a refused microphone is surfaced from
- *   the browser's own error, never invented.
+ *   Voice also requires the server's intake capture policy after the
+ *   organization flag and speech-capture consent; a refused microphone is
+ *   surfaced from the browser's own error, never invented.
  * · Support-profile deltas (§10: short title, hidden subtitles, Non-Verbal's
  *   3-option trim) come from the SHARED contract resolver
  *   (homeworkCapturePresentation), never per-screen hand-coding.
@@ -104,7 +104,13 @@ type Screen =
 /** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
 
-export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
+export function HomeworkIntakeClient({
+  learnerId,
+  speechCaptureEnabled,
+}: {
+  learnerId: string;
+  speechCaptureEnabled: boolean;
+}) {
   const { t, msg } = useHomeworkCopy();
   const router = useRouter();
   const online = useOnline();
@@ -216,6 +222,10 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
 
   const speech = useSpeechRecognition((heard) =>
     setText((prev) => (prev ? `${prev} ${heard}` : heard)),
+    {
+      captureEnabled: speechCaptureEnabled,
+      captureContext: { kind: "homework_intake" },
+    },
   );
 
   const detect = async (subject?: string) => {
@@ -296,9 +306,9 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     ...(pres.showTypedPath
       ? [{ id: "type", emoji: "⌨️", label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
       : []),
-    // Voice renders ONLY where SpeechRecognition really exists; it dictates
-    // into the same free-text intake below.
-    ...(pres.showTypedPath && speech.supported
+    // Voice renders only when recognition exists and the intake capture policy
+    // allows it under the organization flag and speech-capture consent.
+    ...(pres.showTypedPath && speech.supported && speech.eligible
       ? [{
           id: "voice",
           emoji: "🎤",

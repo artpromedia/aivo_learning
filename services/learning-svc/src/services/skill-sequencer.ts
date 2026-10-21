@@ -10,9 +10,12 @@
  *     graphs, lowest grade band first;
  *   - windowed to [deliveryLevel .. gradeTarget] — the learner walks a real
  *     gap-closing path from their ability band toward their enrolled grade;
- *   - mastered skills are skipped; a skill is eligible only when its
- *     prerequisites are mastered or sit BELOW the window (placement already
- *     vouches for material under the learner's delivery level);
+ *   - mastered skills are skipped; a skill is eligible only when each
+ *     prerequisite is mastered or sits BELOW the window with no contrary
+ *     evidence — a PROVISIONAL assumption (Child-Profile Adaptive Teaching
+ *     pack A05), recorded as such in the decision and overturned by a
+ *     recorded gap. A prerequisite id missing from the graph is UNRESOLVED,
+ *     never satisfied;
  *   - recent skills are avoided so sessions rotate rather than repeat.
  *
  * Pure and deterministic; the route supplies mastery/recency from durable
@@ -88,10 +91,16 @@ export interface PickNextSkillInput {
   focusSkillIds?: ReadonlySet<string>;
   /** Validated standard codes of the canonical objective (same purpose). */
   focusStandardCodes?: ReadonlySet<string>;
+  /**
+   * A05: skills with credible evidence the learner LACKS them (regressed,
+   * not demonstrated, a failed entry-check construct). A below-window
+   * prerequisite in this set is NOT assumed satisfied.
+   */
+  gapSkillIds?: ReadonlySet<string>;
 }
 
 /** Version stamp persisted with every decision record. */
-export const SEQUENCER_VERSION = "skill-sequencer/2" as const;
+export const SEQUENCER_VERSION = "skill-sequencer/3" as const;
 
 /** How many evaluated candidates keep full detail in a decision record;
  *  beyond the cap only the counts survive (flagged as truncated). */
@@ -177,14 +186,31 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     const idx = bandIndexOf(s.gradeBand);
     return idx !== null && idx >= floor && idx <= ceil;
   };
+  const gaps = input.gapSkillIds ?? new Set<string>();
+  type PrereqStatus = "met" | "assumed_provisional" | "gap" | "unresolved" | "unmet";
+  const prereqStatus = (pid: string): PrereqStatus => {
+    if (input.masteredSkillIds.has(pid)) return "met";
+    const p = byId.get(pid);
+    // A05: a reference the graph cannot resolve is NOT satisfied.
+    if (!p) return "unresolved";
+    if (gaps.has(pid)) return "gap";
+    const idx = bandIndexOf(p.gradeBand);
+    // Below the window with no contrary evidence: a provisional assumption
+    // from placement — eligibility only, never mastery.
+    return idx !== null && idx < floor ? "assumed_provisional" : "unmet";
+  };
   const prereqsSatisfied = (s: Skill) =>
     (s.prerequisites ?? []).every((pid: string) => {
-      if (input.masteredSkillIds.has(pid)) return true;
-      const p = byId.get(pid);
-      if (!p) return true; // cross-graph ref — placement vouches
-      const idx = bandIndexOf(p.gradeBand);
-      return idx !== null && idx < floor;
+      const st = prereqStatus(pid);
+      return st === "met" || st === "assumed_provisional";
     });
+  /** Why a skill's prerequisites block it (most specific first). */
+  const prereqBlockReason = (s: Skill): string => {
+    const statuses = (s.prerequisites ?? []).map(prereqStatus);
+    if (statuses.includes("unresolved")) return "prerequisite-unresolved";
+    if (statuses.includes("gap")) return "prerequisite-gap-evidence";
+    return "prerequisite-not-met";
+  };
 
   // One evaluation pass over the ordered walk: every exclusion gets a
   // reason code, so "why wasn't X chosen" is answerable from the record.
@@ -196,7 +222,7 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     const idx = bandIndexOf(s.gradeBand);
     if (idx === null) return "unresolvable-grade-band";
     if (input.masteredSkillIds.has(s.id)) return "already-mastered";
-    if (!prereqsSatisfied(s)) return "prerequisite-not-met";
+    if (!prereqsSatisfied(s)) return prereqBlockReason(s);
     if (!inWindow(s)) return "out-of-window";
     return null;
   };
@@ -243,9 +269,15 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
       graphFramework: graphOf.get(s.id)?.framework ?? "AIVO",
       eligible: true,
       viaFallback: usedNearestBandFallback,
-      reasonCodes: usedNearestBandFallback
-        ? [bandIndexOf(s.gradeBand)! < floor ? "nearest-band-below-window" : "nearest-band-overshoot"]
-        : ["in-window"],
+      reasonCodes: [
+        ...(usedNearestBandFallback
+          ? [bandIndexOf(s.gradeBand)! < floor ? "nearest-band-below-window" : "nearest-band-overshoot"]
+          : ["in-window"]),
+        // The provisional assumption stays visible on the record.
+        ...((s.prerequisites ?? []).some((pid) => prereqStatus(pid) === "assumed_provisional")
+          ? ["prerequisite-assumed-provisional"]
+          : []),
+      ],
     }));
 
   const base: Omit<SkillSequencerDecision, "selected" | "selectionReasonCodes"> = {

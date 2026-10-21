@@ -22,7 +22,7 @@ import { RecoveryCard } from "@mobile/components/RecoveryCard";
  *     addressed to one child can never paint another child's session.
  *
  * Everything on screen comes from the SessionSummary payload: tutor + lesson,
- * date, minutes, hints, breaks, stars, mastery movement, the confidence
+ * date, minutes, hints, breaks, stars, the in-session estimate, the confidence
  * check-in, tutor observations, active supports, the recommended next step and
  * the homework tie. Absent fields render nothing — no provenance is invented,
  * and the payload carries no provider/model identity for this screen to leak.
@@ -57,6 +57,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
   const { navigate, goBack, canGoBack } = useApp();
   const intent = useRouteIntent("session-review");
   const t = useTranslations("mobile.pages.sessionReview");
+  const summaryT = useTranslations("parent.lessonSummary");
 
   const learnerId = intent?.params.learnerId ?? intent?.learnerContext ?? "";
   const sessionId = intent?.params.sessionId ?? "";
@@ -105,7 +106,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
           // The link named a learner: prove the session is THAT learner's
           // before rendering a word of it.
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
-          return <SummaryBody summary={summary} t={t} />;
+          return <SummaryBody summary={summary} t={t} summaryT={summaryT} />;
         }}
       </DataState>
     </View>
@@ -115,12 +116,14 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
 function SummaryBody({
   summary,
   t,
+  summaryT,
 }: {
   summary: SessionSummary;
   t: (key: string, vals?: Record<string, string | number>) => string;
+  summaryT: (key: string, vals?: Record<string, string | number>) => string;
 }) {
-  const masteryFrom = Math.round(summary.masteryFrom);
-  const masteryTo = Math.round(summary.masteryTo);
+  const estimateFrom = Math.round(summary.masteryFrom);
+  const estimateTo = Math.round(summary.masteryTo);
   const parsedDate = Date.parse(summary.date);
   const dateText = Number.isFinite(parsedDate)
     ? new Date(parsedDate).toLocaleDateString()
@@ -150,18 +153,27 @@ function SummaryBody({
         <Stat label={t("statStars")} value={String(summary.stars)} />
       </View>
 
-      <View style={s.masteryHead}>
-        <Text style={s.masteryLabel}>{t("mastery")}</Text>
-        <Text style={s.masteryValue}>{`${masteryFrom}% → ${masteryTo}%`}</Text>
+      <View style={s.estimateHead}>
+        <Text style={s.estimateLabel}>{summaryT("inSessionEstimate")}</Text>
+        <Text style={s.estimateValue}>{`${estimateFrom}% → ${estimateTo}%`}</Text>
       </View>
       <View
-        style={s.masteryTrack}
+        style={s.estimateTrack}
         accessibilityRole="progressbar"
-        accessibilityLabel={t("mastery")}
-        accessibilityValue={{ min: 0, max: 100, now: masteryTo }}
+        accessibilityLabel={summaryT("inSessionEstimate")}
+        accessibilityValue={{ min: 0, max: 100, now: estimateTo }}
       >
-        <View style={[s.masteryFill, { width: `${Math.max(0, Math.min(100, masteryTo))}%` }]} />
+        <View style={[s.estimateFill, { width: `${Math.max(0, Math.min(100, estimateTo))}%` }]} />
       </View>
+      <Text style={s.estimateDisclaimer}>{summaryT("estimateDisclaimer")}</Text>
+      {summary.independent ? (
+        <Text style={s.estimateSplit}>
+          {summaryT("independentSplit", {
+            solo: summary.independent.solo,
+            supported: summary.independent.supported,
+          })}
+        </Text>
+      ) : null}
 
       {summary.flagsUsed.length > 0 ? (
         <>
@@ -270,23 +282,25 @@ const s = StyleSheet.create({
     color: C.muted,
     marginTop: 1,
   },
-  masteryHead: {
+  estimateHead: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
     marginTop: 16,
   },
-  masteryLabel: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
-  masteryValue: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.successInkDeep },
-  masteryTrack: {
+  estimateLabel: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
+  estimateValue: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
+  estimateTrack: {
     height: 9,
     borderRadius: 999,
     backgroundColor: C.divider,
     overflow: "hidden",
     marginTop: 6,
   },
-  masteryFill: { height: 9, borderRadius: 999, backgroundColor: C.successAccent },
+  estimateFill: { height: 9, borderRadius: 999, backgroundColor: C.primary },
+  estimateDisclaimer: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.muted, marginTop: 9 },
+  estimateSplit: { fontFamily: FONT.adultBold, fontSize: 12.5, lineHeight: 18, color: C.ink2, marginTop: 5 },
   sectionHead: {
     fontFamily: FONT.adultBold,
     fontSize: 11.5,

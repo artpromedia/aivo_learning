@@ -2,10 +2,11 @@
  * D01 bounded entry check routes (design handoff §15/§16, briefs P2/P2b).
  *
  *   POST /api/learning/learners/:learnerId/entry-check
- *       offer a check for {domain}: the registered policy yields an 'offered'
- *       session; a domain with no policy answers {status:'unavailable',
- *       reason}. A second offer returns the existing open session (partial
- *       unique index on open status).
+ *       offer a check for {domain, conceptId?}: the registered policy for
+ *       that domain (+ concept) yields an 'offered' session; no policy, or a
+ *       draft item bank the content policy does not allow, answers
+ *       {status:'unavailable', reason}. A second offer returns the existing
+ *       open session (partial unique index on open status per concept).
  *   GET  /api/learning/learners/:learnerId/entry-check/:sessionId
  *       session + attempt ledger + currentTask (the server-owned projection
  *       of the next task — answer keys never leave the server) + progress.
@@ -20,8 +21,10 @@
  *               override allowed); missing calibration on an auditory
  *               timing task => inconclusive.
  *       choice  {attemptKey, taskId, choiceId} — scored against the
- *               server-side key: valid + correct/incorrect; missing or
- *               unknown choiceId => 400.
+ *               server-side key by the POLICY's bank: valid +
+ *               correct/incorrect; a concept check's "unsure" option is a
+ *               valid response recorded as not-yet-known (score null),
+ *               never a miss; missing or unknown choiceId => 400.
  *       {playbackFailed:true} => access_barrier. Idempotent on
  *       (session, attempt_key): a replay returns the stored row.
  *   POST .../entry-check/:sessionId/pause | /resume | /skip | /complete
@@ -33,18 +36,17 @@
  * the lesson-shell pause/answer routes use.
  */
 import { FastifyInstance } from "fastify";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
-  choiceKeyFor,
-  constructForTask,
   entryCheckPolicyFor,
   scoreRhythmTiming,
-  taskSequence,
+  type EntryCheckPolicy,
   type EntryCheckTask,
 } from "../services/entry-check/policy.js";
+import { draftContentDecision } from "../services/concepts/registry.js";
 
 const OPEN_STATUSES = ["offered", "access_setup", "active", "paused"] as const;
 
@@ -53,6 +55,7 @@ function publicSession(row: any) {
     id: row.id,
     learnerId: row.learnerId,
     domain: row.domain,
+    conceptId: row.conceptId ?? null,
     policyVersion: row.policyVersion,
     constructs: row.constructs,
     status: row.status,
@@ -68,20 +71,30 @@ function publicSession(row: any) {
 /** Client projection of a task — NEVER carries an answer key. */
 function projectTask(task: EntryCheckTask | undefined) {
   if (!task) return null;
-  return task.kind === "timing"
-    ? { taskId: task.taskId, kind: "timing", modality: task.modality, bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats }
-    : { taskId: task.taskId, kind: "choice", modality: task.modality, pulse: task.pulse, options: task.options };
+  if (task.kind === "timing") {
+    return { taskId: task.taskId, kind: "timing", modality: task.modality, bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats };
+  }
+  if (task.kind === "concept_choice") {
+    return { taskId: task.taskId, kind: "concept_choice", modality: task.modality, prompt: task.prompt, options: task.options, unsureOptionId: task.unsureOptionId };
+  }
+  return { taskId: task.taskId, kind: "choice", modality: task.modality, pulse: task.pulse, options: task.options };
+}
+
+/** The registered policy a session row was offered under. */
+function policyForRow(row: any): EntryCheckPolicy | null {
+  return entryCheckPolicyFor(row.domain, row.conceptId ?? null);
 }
 
 /** Progress + next-task block attached to every read/mutation response. */
 async function progressFor(db: any, row: any) {
-  const seq = row.taskSet ? taskSequence(row.taskSet) : [];
+  const rowPolicy = policyForRow(row);
+  const seq = row.taskSet && rowPolicy ? rowPolicy.bank.sequence(row.taskSet) : [];
   const attempts = await db
     .select({ taskId: entryCheckAttempts.taskId, result: entryCheckAttempts.result })
     .from(entryCheckAttempts)
     .where(eq(entryCheckAttempts.sessionId, row.id));
   const scored = new Set(attempts.filter((a: any) => a.result === "valid").map((a: any) => a.taskId)).size;
-  const policy = entryCheckPolicyFor(row.domain);
+  const policy = rowPolicy;
   // A task stays CURRENT while its latest result is inconclusive and retries
   // remain: the opportunity advances only on a definitive result (valid or
   // access_barrier) or when the inconclusive retry budget is exhausted.
@@ -135,25 +148,39 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId);
     if (!access) return;
-    const { domain } = request.body as { domain: string };
+    const { domain, conceptId: rawConceptId } = (request.body ?? {}) as { domain: string; conceptId?: unknown };
     if (!domain) return reply.code(400).send({ error: "domain is required" });
+    if (rawConceptId != null && typeof rawConceptId !== "string") {
+      return reply.code(400).send({ error: "conceptId must be a string" });
+    }
+    const conceptId = typeof rawConceptId === "string" && rawConceptId ? rawConceptId : null;
 
-    const policy = entryCheckPolicyFor(domain);
+    const policy = entryCheckPolicyFor(domain, conceptId);
     if (!policy) {
-      return reply.send({ status: "unavailable", reason: `no entry-check policy for domain '${domain}'` });
+      return reply.send({
+        status: "unavailable",
+        reason: conceptId
+          ? `no entry-check policy for concept '${conceptId}' in domain '${domain}'`
+          : `no entry-check policy for domain '${domain}'`,
+      });
+    }
+    // A draft item bank serves only where the content policy allows it
+    // (fail closed): unreviewed items never reach a learner by default.
+    if (policy.contentReviewStatus !== "reviewed" && !draftContentDecision({ reviewStatus: policy.contentReviewStatus }).serve) {
+      return reply.send({ status: "unavailable", reason: "content_pending_review", policyVersion: policy.version });
     }
 
+    const openFor = and(
+      eq(entryCheckSessions.tenantId, access.tenantId),
+      eq(entryCheckSessions.learnerId, learnerId),
+      eq(entryCheckSessions.domain, domain),
+      conceptId ? eq(entryCheckSessions.conceptId, conceptId) : isNull(entryCheckSessions.conceptId),
+      inArray(entryCheckSessions.status, [...OPEN_STATUSES]),
+    );
     const [existing] = await db
       .select()
       .from(entryCheckSessions)
-      .where(
-        and(
-          eq(entryCheckSessions.tenantId, access.tenantId),
-          eq(entryCheckSessions.learnerId, learnerId),
-          eq(entryCheckSessions.domain, domain),
-          inArray(entryCheckSessions.status, [...OPEN_STATUSES]),
-        ),
-      )
+      .where(openFor)
       .limit(1);
     if (existing) {
       return reply.send({ session: publicSession(existing), ...(await progressFor(db, existing)) });
@@ -166,6 +193,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         tenantId: access.tenantId,
         learnerId,
         domain,
+        conceptId,
         policyVersion: policy.version,
         constructs: policy.constructs.map((c) => c.constructId),
         status: "offered",
@@ -179,14 +207,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       const [again] = await db
         .select()
         .from(entryCheckSessions)
-        .where(
-          and(
-            eq(entryCheckSessions.tenantId, access.tenantId),
-            eq(entryCheckSessions.learnerId, learnerId),
-            eq(entryCheckSessions.domain, domain),
-            inArray(entryCheckSessions.status, [...OPEN_STATUSES]),
-          ),
-        )
+        .where(openFor)
         .limit(1);
       return reply.send({ session: publicSession(again), ...(await progressFor(db, again)) });
     }
@@ -280,9 +301,9 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     if (!body.attemptKey || !body.taskId) {
       return reply.code(400).send({ error: "attemptKey and taskId are required" });
     }
-    const policy = entryCheckPolicyFor(row.domain);
+    const policy = policyForRow(row);
     if (!policy) return reply.code(409).send({ error: "session domain has no registered policy" });
-    const seq = taskSequence(row.taskSet ?? "visual");
+    const seq = policy.bank.sequence(row.taskSet ?? "visual");
     const task = seq.find((t) => t.taskId === body.taskId);
     if (!task) return reply.code(422).send({ error: `task '${body.taskId}' is not in the ${policy.version} ${row.taskSet} sequence` });
 
@@ -330,16 +351,18 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         }
       }
     } else {
-      // Choice: scored against the server-side key. Missing/unknown
-      // choiceId is a client error, never a silent 'valid'.
-      if (typeof body.choiceId !== "string" || !task.options.some((o) => o.id === body.choiceId)) {
+      // Choice: scored against the POLICY's server-side key. Missing/unknown
+      // choiceId is a client error, never a silent 'valid'; a concept
+      // check's "not sure yet" is valid and recorded with no score.
+      const scored = typeof body.choiceId === "string" ? policy.bank.scoreChoice(body.taskId, body.choiceId) : undefined;
+      if (scored === undefined) {
         return reply.code(400).send({ error: "choiceId must be one of the task's option ids" });
       }
       result = "valid";
-      scoreCorrect = body.choiceId === choiceKeyFor(body.taskId);
+      scoreCorrect = scored;
     }
 
-    const constructId = constructForTask(body.taskId)!;
+    const constructId = policy.bank.constructFor(body.taskId)!;
     const opportunityIndex = seq.indexOf(task);
     const [inserted] = await db
       .insert(entryCheckAttempts)
@@ -425,7 +448,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       return reply.send({ session: publicSession(row), evidence, ...(await progressFor(db, row)) });
     }
 
-    const policy = entryCheckPolicyFor(row.domain);
+    const policy = policyForRow(row);
     const attempts = await db
       .select()
       .from(entryCheckAttempts)

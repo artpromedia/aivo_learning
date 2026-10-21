@@ -8,6 +8,8 @@ import {
   type PlanId,
 } from "@aivo/billing-entitlements";
 import { STRIPE_PRICE_FOCUS_ENV } from "@aivo/mobile-store-contract";
+import { createLogger } from "@aivo/observability";
+import { resolveReturnUrl, type ReturnUrlKind } from "./return-urls.js";
 
 /**
  * Lazy Stripe client. The service can boot without keys (for local dev
@@ -113,6 +115,21 @@ export function getReturnUrl(kind: "billing_success" | "billing_cancel" | "porta
   const v = env[kind];
   if (!v) throw new StripeNotConfiguredError(kind.toUpperCase());
   return v;
+}
+
+const returnUrlLog = createLogger("billing-svc.return-urls");
+
+/**
+ * The return URL a Stripe session may redirect to: the caller's only when it
+ * points at a trusted first-party origin (lib/return-urls.ts), else the
+ * configured default. Every checkout and portal session goes through here,
+ * so a caller-supplied URL can never turn a first-party checkout into an open
+ * redirect. The refused ORIGIN is logged (never the URL — it can carry ids).
+ */
+export function callerReturnUrl(raw: string | undefined, kind: ReturnUrlKind): string {
+  return resolveReturnUrl(raw, kind, () => getReturnUrl(kind), {
+    onReject: ({ origin }) => returnUrlLog.warn("untrusted return url ignored; using configured default", { kind, origin }),
+  });
 }
 
 /** Plans that have a self-serve Stripe recurring price. */
@@ -274,8 +291,8 @@ export async function createPlanCheckoutSession(
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
-      success_url: args.successUrl ?? getReturnUrl("billing_success"),
-      cancel_url: args.cancelUrl ?? getReturnUrl("billing_cancel"),
+      success_url: callerReturnUrl(args.successUrl, "billing_success"),
+      cancel_url: callerReturnUrl(args.cancelUrl, "billing_cancel"),
       customer: args.customerId ?? undefined,
       customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
       line_items: [
@@ -424,8 +441,8 @@ export async function createHouseholdLearnerCheckoutSession(
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
-      success_url: args.successUrl ?? getReturnUrl("billing_success"),
-      cancel_url: args.cancelUrl ?? getReturnUrl("billing_cancel"),
+      success_url: callerReturnUrl(args.successUrl, "billing_success"),
+      cancel_url: callerReturnUrl(args.cancelUrl, "billing_cancel"),
       customer: args.customerId ?? undefined,
       customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
       // ONE item, quantity 1: this checkout is attributable to exactly one
@@ -477,7 +494,7 @@ export async function createBillingPortalSession(
   return stripe.billingPortal.sessions.create(
     {
       customer: args.customerId,
-      return_url: args.returnUrl ?? getReturnUrl("portal_return"),
+      return_url: callerReturnUrl(args.returnUrl, "portal_return"),
     },
     {
       idempotencyKey: `portal:${args.customerId}:${minuteBucket}`,
@@ -654,8 +671,8 @@ export async function createAddOnCheckoutSession(
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
-      success_url: args.successUrl ?? getReturnUrl("billing_success"),
-      cancel_url: args.cancelUrl ?? getReturnUrl("billing_cancel"),
+      success_url: callerReturnUrl(args.successUrl, "billing_success"),
+      cancel_url: callerReturnUrl(args.cancelUrl, "billing_cancel"),
       customer: args.customerId ?? undefined,
       customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
       line_items: [{ price: getPriceIdForAddOn(args.addOnId), quantity: 1 }],

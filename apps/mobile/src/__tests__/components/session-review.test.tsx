@@ -7,7 +7,7 @@
  *   • the read is issued for the sessionId carried by the RouteIntent — a
  *     different link fetches a different session;
  *   • the payload renders honestly (tutor + lesson, date, minutes, hints,
- *     breaks, stars, mastery movement, observations, supports, next step) and
+ *     breaks, stars, the in-session estimate, observations, supports, next step) and
  *     absent optional fields render NOTHING;
  *   • a 404 and a summary belonging to another learner both end on the honest
  *     not-found recovery — never a stand-in session;
@@ -99,8 +99,14 @@ describe("SessionReview", () => {
     await waitFor(() => expect(mockGetSummary).toHaveBeenCalledWith("s-99"));
   });
 
-  it("renders the payload honestly — tutor, lesson, stats, mastery movement, observations, supports, next step", async () => {
-    mockGetSummary.mockImplementation(() => ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }));
+  it("renders the payload honestly — tutor, lesson, stats, in-session estimate, observations, supports, next step", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-42",
+        summary: summaryFixture({ independent: { solo: 3, supported: 1 } }),
+        createdAt: "2026-08-01T15:30:00.000Z",
+      }),
+    );
     render(<SessionReview />);
 
     await waitFor(() => expect(screen.getByText("Ada finished “Comparing fractions” with Nova")).toBeTruthy());
@@ -110,8 +116,12 @@ describe("SessionReview", () => {
     expect(screen.getByText("3")).toBeTruthy();
     expect(screen.getByText("1")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
-    // Mastery movement is the rounded from → to of the real numbers.
+    // In-session estimate numbers are rounded from the real payload.
+    expect(screen.getByText("In-session estimate")).toBeTruthy();
     expect(screen.getByText("41% → 63%")).toBeTruthy();
+    expect(screen.getByText("Not verified mastery — later review and independent checks decide that.")).toBeTruthy();
+    expect(screen.getByText("Independent 3 · With support 1")).toBeTruthy();
+    expect(screen.queryByText("Skill mastery")).toBeNull();
     expect(screen.getByText("•  Used fraction bars")).toBeTruthy();
     expect(screen.getByText("•  Asked for another way once")).toBeTruthy();
     expect(screen.getByText("Supports active: Read aloud · Extra time")).toBeTruthy();

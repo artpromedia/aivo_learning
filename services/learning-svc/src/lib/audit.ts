@@ -53,7 +53,54 @@ export type LessonRunAuditEventType =
   | "CORRECTION_JOB_REQUESTED"
   | "CORRECTION_INCIDENT_CLOSED"
   | "CORRECTION_INCIDENT_CANCELLED"
-  | "CORRECTION_EXECUTION_REFUSED";
+  | "CORRECTION_EXECUTION_REFUSED"
+  // Child-profile adaptive teaching (B3): an unmapped concept request opened
+  // or re-counted a tenant coverage task (concept_coverage_requests).
+  | "CONCEPT_COVERAGE_REQUESTED"
+  // Complete Learning Experience E1–E4 (migrations 0325–0328). Details carry
+  // identifiers and outcome categories only — never child content.
+  | "CO_LEARNING_REQUESTED"
+  | "CO_LEARNING_JOINED"
+  | "CO_LEARNING_JOIN_REFUSED"
+  | "CO_LEARNING_ACCEPTED"
+  | "CO_LEARNING_CUES_READ"
+  | "CO_LEARNING_ACTION_RECORDED"
+  | "CO_LEARNING_ENDED"
+  | "PROJECT_CREATED"
+  | "PROJECT_UPDATED"
+  | "PROJECT_MILESTONE_ADDED"
+  | "PROJECT_MILESTONE_UPDATED"
+  | "PROJECT_ARTIFACT_CREATED"
+  | "PROJECT_REVISION_SAVED"
+  | "PROJECT_REVISION_CONFLICTED"
+  | "PROJECT_REVISION_RECONCILED"
+  | "PROJECT_MEDIA_RECORDED"
+  | "PROJECT_FEEDBACK_ADDED"
+  | "PROJECT_SUGGESTION_ADDED"
+  | "PROJECT_SUGGESTION_DECIDED"
+  | "PROJECT_RUBRIC_REVIEWED"
+  | "PORTFOLIO_ENTRY_SAVED"
+  | "PORTFOLIO_ENTRY_UPDATED"
+  | "PORTFOLIO_SHARED"
+  | "PORTFOLIO_SHARE_REVOKED"
+  | "PORTFOLIO_SHARE_PREVIEWED"
+  | "PORTFOLIO_SHARED_READ"
+  | "CLASSROOM_CO_TEACHER_CHANGED"
+  | "CLASSROOM_GROUP_CHANGED"
+  | "CLASSROOM_SESSION_STARTED"
+  | "CLASSROOM_COMMAND_ISSUED"
+  | "CLASSROOM_SESSION_ENDED"
+  | "CLASSROOM_ROSTER_READ"
+  // Learner-side classroom actions (attributed to the learner + live session).
+  | "CLASSROOM_SESSION_JOINED"
+  | "CLASSROOM_COMMAND_ACKNOWLEDGED"
+  | "CLASSROOM_BREAK_CHANGED"
+  | "CLASSROOM_HELP_REQUESTED"
+  | "CLASSROOM_CONNECTION_RESTORED"
+  | "OFFLINE_PACKAGE_CHANGED"
+  | "OFFLINE_GRANT_ISSUED"
+  | "OFFLINE_GRANT_REVOKED"
+  | "OFFLINE_RECONCILED";
 
 export interface EmitLessonAuditInput {
   db: any;
@@ -62,6 +109,9 @@ export interface EmitLessonAuditInput {
   tenantId: string;
   learnerId: string;
   sessionId?: string | null;
+  /** Resource the event is about; defaults to the lesson session. */
+  resourceType?: string;
+  resourceId?: string | null;
   details?: Record<string, unknown>;
 }
 
@@ -73,8 +123,8 @@ export async function emitLessonAudit(input: EmitLessonAuditInput): Promise<void
       userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
       onBehalfOfId: null,
       eventType: input.eventType,
-      resourceType: "lesson_session",
-      resourceId: input.sessionId ?? null,
+      resourceType: input.resourceType ?? "lesson_session",
+      resourceId: input.resourceId !== undefined ? input.resourceId : (input.sessionId ?? null),
       details: {
         learnerId: input.learnerId,
         callerRole: auth.role ?? null,

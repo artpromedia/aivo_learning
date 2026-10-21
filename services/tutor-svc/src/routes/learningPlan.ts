@@ -20,13 +20,20 @@
  * stages, goal, and the clinical-language-free "Why this?".
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { and, desc, eq, sql } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
-import { tutorLearningPlans, tutorOutcomeRecords, tutorSessions } from "@aivo/db";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  tutorLearningPlans,
+  tutorOutcomeReceiptClaims,
+  tutorOutcomeRecords,
+  tutorSessions,
+} from "@aivo/db";
 import { getSeededPack, type ContentPack } from "@aivo/content-pack";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   type TutorLearningPlanV2,
+  type TutorOutcomeRecordV1,
+  type TutorPlanContentPackRef,
   type TutorPlanRevision,
   type TutorReplanRequest,
   TUTOR_PLAN_REVISION_REASONS,
@@ -39,7 +46,7 @@ import {
   AdaptiveStateError,
   buildAdaptiveStateV2,
 } from "../agent/adaptive-state.js";
-import { composeLearningPlan, PlannerError } from "../agent/planner.js";
+import { composeLearningPlan, graphsForDefinition, PlannerError } from "../agent/planner.js";
 import { applyPlanRevision, composePlanRevision } from "../agent/replan.js";
 import {
   composeOutcomeRecord,
@@ -53,8 +60,63 @@ import { isScaffoldAllowedByEnv } from "../lib/learnerContext.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { parseObservationRefs, resolveReceiptObservation } from "../lib/receipt-observation.js";
+import { resolveLessonRunObjective } from "../lib/lesson-run-objective.js";
 
 const REVISION_REASONS = new Set<string>(TUTOR_PLAN_REVISION_REASONS);
+
+/** Client-supplied replan idempotency key (same charset rule as attempt keys). */
+const REQUEST_ID_RE = /^[A-Za-z0-9._-]{1,128}$/;
+
+/** Postgres unique-violation (23505), however the driver wraps it. */
+function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+/** Thrown inside the replan transaction when the base is no longer active. */
+class PlanVersionConflict extends Error {
+  constructor() {
+    super("plan_version_conflict");
+    this.name = "PlanVersionConflict";
+  }
+}
+
+const SERVICE_COMPONENT_LABELS = new Set<TutorReplanRequest["requestedBy"]>([
+  "turn_agent",
+  "deterministic_engine",
+  "outcome_updater",
+]);
+
+/**
+ * PF06: the replan actor, derived from the VERIFIED caller. A learner is
+ * `learner`, an adult role is `adult`; only an authenticated, NAMED service
+ * may say which internal component it is — and the service name, not the
+ * label, is the recorded identity.
+ */
+export function verifiedActor(
+  request: FastifyRequest,
+  body: Record<string, unknown>,
+): { requestedBy: TutorReplanRequest["requestedBy"]; role: string; actorId: string } {
+  const auth = (request as { auth?: { role?: string; sub?: string; userId?: string; serviceName?: string } }).auth ?? {};
+  const role = typeof auth.role === "string" ? auth.role : "unknown";
+  if (role === "LEARNER") {
+    return { requestedBy: "learner", role, actorId: String(auth.sub ?? auth.userId ?? "learner") };
+  }
+  if (role === "service") {
+    const header = request.headers["x-internal-service"];
+    const serviceName =
+      (typeof auth.serviceName === "string" && auth.serviceName) ||
+      (typeof header === "string" && header.trim()) ||
+      "unnamed-service";
+    const label = body.requestedBy as TutorReplanRequest["requestedBy"];
+    return {
+      requestedBy: SERVICE_COMPONENT_LABELS.has(label) ? label : "turn_agent",
+      role,
+      actorId: `service:${serviceName}`,
+    };
+  }
+  return { requestedBy: "adult", role, actorId: String(auth.sub ?? auth.userId ?? "adult") };
+}
 
 /** Learner-safe projection of a plan (no provenance, no hypotheses). */
 export function learnerPlanView(plan: TutorLearningPlanV2): Record<string, unknown> {
@@ -76,31 +138,94 @@ function isLearnerCaller(request: FastifyRequest): boolean {
   return (request as { auth?: { role?: string } }).auth?.role === "LEARNER";
 }
 
-/** Resolve the content pack a plan composes from, honestly sourced. */
-function resolvePlanContentPack(
+/**
+ * The reviewed content packs a plan may compose from, honestly sourced and
+ * in preference order (explicit → tutor defaults → starter). PF03: the
+ * composer tries them in order and keeps the first that can teach the
+ * objective through the whole loop — a pack that cannot is skipped, never
+ * padded with another skill's activities.
+ */
+function resolvePlanContentPacks(
   tutorKey: string,
   requestedPackId: string | undefined,
   gradeBand: string | undefined,
-): { pack: ContentPack; source: string } | null {
+): Array<{ pack: ContentPack; source: string }> {
   if (requestedPackId) {
     const pack = getSeededPack(requestedPackId);
-    return pack ? { pack, source: `seeded:${requestedPackId}` } : null;
+    return pack ? [{ pack, source: `seeded:${requestedPackId}` }] : [];
   }
+  const out: Array<{ pack: ContentPack; source: string }> = [];
   const def = getTutorDefinition(tutorKey);
   for (const ref of def?.defaultContentPackRefs ?? []) {
     const pack = getSeededPack(ref);
     if (pack && (!gradeBand || pack.gradeBand === gradeBand)) {
-      return { pack, source: `default:${ref}` };
+      out.push({ pack, source: `default:${ref}` });
     }
   }
+  // A grade-mismatched starter is acceptable ONLY when no band was pinned;
+  // a pinned band with no matching pack is an honest refusal.
   const starter = getStarterContentPack(tutorKey);
   if (starter && (!gradeBand || starter.gradeBand === gradeBand)) {
-    return { pack: starter, source: "starter" };
+    out.push({ pack: starter, source: "starter" });
   }
-  // Grade-mismatched starter is better than nothing ONLY when no band was
-  // pinned; a pinned band with no matching pack is an honest refusal.
-  if (starter && !gradeBand) return { pack: starter, source: "starter" };
+  return out;
+}
+
+/**
+ * PF03/Q12: resolve the EXACT content the plan pinned — id, version and
+ * (when both sides carry one) review digest. A current or starter pack is
+ * never substituted under an old plan's provenance; `null` means the
+ * caller must recover explicitly (compose a new, validated plan version).
+ */
+export function resolvePinnedContentPack(
+  tutorKey: string,
+  ref: TutorPlanContentPackRef | undefined,
+): ContentPack | null {
+  if (!ref) return null;
+  const candidates = [getSeededPack(ref.packId), getStarterContentPack(tutorKey)].filter(
+    (p): p is ContentPack => !!p,
+  );
+  for (const pack of candidates) {
+    if (pack.id !== ref.packId || pack.version !== ref.version) continue;
+    const digest = pack.review?.contentDigest;
+    if (ref.contentDigest && digest && ref.contentDigest !== digest) continue;
+    return pack;
+  }
   return null;
+}
+
+/** Activity ids the learner already met in EARLIER sessions (exposure). */
+async function loadPriorExposures(
+  db: any,
+  learnerId: string,
+  tutorKey: string,
+  excludeSessionId: string,
+): Promise<string[]> {
+  try {
+    const rows = await db
+      .select()
+      .from(tutorOutcomeRecords)
+      .where(
+        and(
+          eq(tutorOutcomeRecords.learnerId, learnerId),
+          eq(tutorOutcomeRecords.tutorKey, tutorKey),
+          ne(tutorOutcomeRecords.sessionId, excludeSessionId),
+        ),
+      )
+      .orderBy(desc(tutorOutcomeRecords.createdAt))
+      .limit(20);
+    const out = new Set<string>();
+    for (const row of rows as Array<{ document?: TutorOutcomeRecordV1 }>) {
+      for (const e of [...(row.document?.masteryEvidence ?? []), ...(row.document?.transferEvidence ?? [])]) {
+        if (e.linkage?.activityRef) out.add(e.linkage.activityRef);
+      }
+    }
+    return [...out];
+  } catch {
+    // Unknown exposure history never fabricates novelty: callers treat an
+    // empty list as "nothing known", and novelty also needs metadata.
+    return [];
+  }
 }
 
 async function loadAgentSession(db: any, sessionId: string) {
@@ -111,15 +236,32 @@ async function loadAgentSession(db: any, sessionId: string) {
   return session ?? null;
 }
 
-/** Latest plan version row for a session (any status). */
+/**
+ * Latest plan version row for a session (any status) — of the session's
+ * CANONICAL root plan (PF06): the earliest non-duplicate v1 names the
+ * planId, and only that lineage's versions are considered.
+ */
 export async function loadLatestPlanRow(db: any, sessionId: string) {
+  const [root] = await db
+    .select()
+    .from(tutorLearningPlans)
+    .where(
+      and(
+        eq(tutorLearningPlans.sessionId, sessionId),
+        eq(tutorLearningPlans.planVersion, 1),
+        ne(tutorLearningPlans.status, "duplicate_root"),
+      ),
+    )
+    .orderBy(asc(tutorLearningPlans.createdAt))
+    .limit(1);
+  if (!root) return null;
   const [row] = await db
     .select()
     .from(tutorLearningPlans)
-    .where(eq(tutorLearningPlans.sessionId, sessionId))
+    .where(and(eq(tutorLearningPlans.sessionId, sessionId), eq(tutorLearningPlans.planId, root.planId)))
     .orderBy(desc(tutorLearningPlans.planVersion), desc(tutorLearningPlans.createdAt))
     .limit(1);
-  return row ?? null;
+  return row ?? root;
 }
 
 /** Recent misconception evidence for a learner+tutor (previous sessions). */
@@ -173,7 +315,10 @@ export type PlanComposition =
   | { outcome: "created"; plan: TutorLearningPlanV2 }
   | { outcome: "existing"; plan: TutorLearningPlanV2 }
   | { outcome: "not_plannable"; detail: string }
-  | { outcome: "content_unavailable"; detail: string };
+  | { outcome: "content_unavailable"; detail: string }
+  /** The session is bound to a lesson run whose objective cannot be mapped
+   *  onto this tutor's skill graphs — no plan rather than another goal. */
+  | { outcome: "objective_unmapped"; detail: string; reason: string };
 
 /**
  * F06c: the composition core of POST /plan, extracted so the agent open
@@ -216,12 +361,12 @@ export async function composeAndPersistPlanForSession(
   const gradeBand =
     (typeof body.gradeBand === "string" && body.gradeBand) ||
     (typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined);
-  const resolved = resolvePlanContentPack(
+  const candidates = resolvePlanContentPacks(
     tutorKey,
     typeof body.contentPackId === "string" ? body.contentPackId : undefined,
     gradeBand,
   );
-  if (!resolved) {
+  if (candidates.length === 0) {
     return {
       outcome: "content_unavailable",
       detail: `no reviewed content pack available for ${tutorKey}${gradeBand ? ` at grade band ${gradeBand}` : ""}`,
@@ -235,44 +380,117 @@ export async function composeAndPersistPlanForSession(
     aiPersonalizationConsent: agentState.consent.aiPersonalization,
     recentMisconceptions: await loadRecentMisconceptions(db, session.learnerId, tutorKey),
   });
-  const plan = composeLearningPlan({
-    tutorKey: tutorKey as never,
-    def,
-    pedagogyPack,
-    contentPack: resolved.pack,
-    adaptiveState,
-    tenantId: session.tenantId,
-    learnerId: session.learnerId,
-    tutorProfileVersion: profile.profileVersion,
-    objectiveSkillIds: Array.isArray(body.objectiveSkillIds)
-      ? (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4)
-      : undefined,
-    allowScaffold: isScaffoldAllowedByEnv(),
+  const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, tutorKey, sessionId);
+  // A session opened for a lesson run plans THAT run's objective, read from
+  // learning-svc's persisted plan row — never the client's body and never an
+  // objective the planner picks on its own (the tutor model is told it).
+  let objectiveSkillIds: string[] | undefined;
+  let objectiveSource: "lesson_run" | "request" | "derived" = "derived";
+  if (typeof agentState.lessonRunId === "string" && agentState.lessonRunId) {
+    const lessonObjective = await resolveLessonRunObjective(
+      db,
+      { tenantId: session.tenantId, learnerId: session.learnerId, lessonRunId: agentState.lessonRunId },
+      graphsForDefinition(def),
+    );
+    if (lessonObjective.status !== "bound") {
+      return {
+        outcome: "objective_unmapped",
+        reason: lessonObjective.reason,
+        detail: `lesson run ${agentState.lessonRunId} has no objective this tutor can plan (${lessonObjective.reason}${lessonObjective.skillIds ? `: ${lessonObjective.skillIds.join(", ")}` : ""})`,
+      };
+    }
+    objectiveSkillIds = lessonObjective.skillIds;
+    objectiveSource = "lesson_run";
+  } else if (Array.isArray(body.objectiveSkillIds)) {
+    objectiveSkillIds = (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4);
+    objectiveSource = "request";
+  }
+  let plan: TutorLearningPlanV2 | null = null;
+  let resolved = candidates[0]!;
+  const gaps: PlannerError[] = [];
+  for (const candidate of candidates) {
+    try {
+      plan = composeLearningPlan({
+        tutorKey: tutorKey as never,
+        def,
+        pedagogyPack,
+        contentPack: candidate.pack,
+        adaptiveState,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        tutorProfileVersion: profile.profileVersion,
+        objectiveSkillIds,
+        allowScaffold: isScaffoldAllowedByEnv(),
+        priorExposedActivityIds,
+      });
+      resolved = candidate;
+      break;
+    } catch (err) {
+      if (err instanceof PlannerError && err.code === "no_usable_content") {
+        gaps.push(err);
+        continue;
+      }
+      throw err;
+    }
+  }
+  if (!plan) {
+    // Every reviewed candidate lacks a full loop for the objective: report
+    // each pack's gap (the coverage task), never a filler plan.
+    throw new PlannerError(
+      "no_usable_content",
+      gaps.map((g) => g.message).join(" | "),
+      gaps.flatMap((g) => g.issues),
+    );
+  }
+  // PF06: the root insert and its audit commit together, and the session
+  // root unique index (migration 0321) arbitrates concurrent first
+  // creation — the loser adopts the winner's plan, never a second root.
+  const created = await db.transaction(async (tx: any) => {
+    const inserted = await tx
+      .insert(tutorLearningPlans)
+      .values({
+        planId: plan.planId,
+        planVersion: plan.planVersion,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        tutorKey,
+        status: "active",
+        document: plan,
+      })
+      .onConflictDoNothing({
+        target: tutorLearningPlans.sessionId,
+        where: sql`"plan_version" = 1 AND "session_id" IS NOT NULL AND "status" <> 'duplicate_root'`,
+      })
+      .returning({ id: tutorLearningPlans.id });
+    if (!inserted || inserted.length === 0) return false;
+    await emitTutorAudit({
+      db: tx,
+      request,
+      eventType: "TUTOR_LEARNING_PLAN_CREATED",
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      sessionId,
+      details: {
+        planId: plan.planId,
+        contentPackSource: resolved.source,
+        contentPack: `${resolved.pack.id}@${resolved.pack.version}`,
+        objectiveSource,
+        lessonRunId: agentState.lessonRunId ?? null,
+        skippedPacksWithoutObjectiveLoop: gaps.length,
+        pedagogyPackVersion: pedagogyPack.packVersion,
+        segments: plan.segments.length,
+        objectiveSkillIds: plan.objective.skillIds,
+        adaptiveStateDigestScheme: plan.provenance.adaptiveStateDigestScheme ?? null,
+      },
+    });
+    return true;
   });
-  await db.insert(tutorLearningPlans).values({
-    planId: plan.planId,
-    planVersion: plan.planVersion,
-    tenantId: session.tenantId,
-    learnerId: session.learnerId,
-    sessionId,
-    tutorKey,
-    status: "active",
-    document: plan,
-  });
-  await emitTutorAudit({
-    db,
-    request,
-    eventType: "TUTOR_LEARNING_PLAN_CREATED",
-    tenantId: session.tenantId,
-    learnerId: session.learnerId,
-    sessionId,
-    details: {
-      planId: plan.planId,
-      contentPackSource: resolved.source,
-      pedagogyPackVersion: pedagogyPack.packVersion,
-      segments: plan.segments.length,
-    },
-  });
+  if (!created) {
+    const winner = await loadLatestPlanRow(db, sessionId);
+    if (!winner) throw new Error(`plan root conflict for session ${sessionId} without a visible winner`);
+    return { outcome: "existing", plan: winner.document as unknown as TutorLearningPlanV2 };
+  }
   return { outcome: "created", plan };
 }
 
@@ -294,6 +512,9 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       }
       if (result.outcome === "content_unavailable") {
         return reply.code(409).send({ error: result.detail, code: "CONTENT_UNAVAILABLE" });
+      }
+      if (result.outcome === "objective_unmapped") {
+        return reply.code(409).send({ error: result.detail, code: "objective_unmapped", reason: result.reason });
       }
       return {
         created: result.outcome === "created",
@@ -328,6 +549,18 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
   });
 
   // ── POST /replan — server-authoritative revision ──────────────────────
+  //
+  // Child-Profile Adaptive Teaching pack (R4) + platform follow-up (PF03/
+  // PF06): a replan is a versioned, idempotent write against the EXACT
+  // content the plan pinned. The caller may name its own `requestId`; the
+  // request content (target, reason, base version, misconception, verified
+  // actor) is digested, so a retry with the same key and content replays
+  // the stored revision while the same key with different content is a
+  // 409. Attribution comes from the VERIFIED caller — a body label never
+  // establishes identity. The new version row, the compare-and-swap
+  // supersede of its base and the audit event commit in ONE transaction; a
+  // concurrent revision of the same base is a 409 carrying the current
+  // version — the caller re-reads, nothing is overwritten.
   app.post("/api/tutor/agent/session/:sessionId/replan", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const body = (request.body ?? {}) as Record<string, unknown>;
@@ -345,6 +578,42 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
         error: "targetSegmentId, a known reason, and integer basePlanVersion are required",
       });
     }
+    const clientRequestId = body.requestId;
+    if (clientRequestId != null && (typeof clientRequestId !== "string" || !REQUEST_ID_RE.test(clientRequestId))) {
+      return reply.code(400).send({ error: "requestId must be 1-128 characters of [A-Za-z0-9._-]", code: "invalid_request_id" });
+    }
+    const requestId = typeof clientRequestId === "string" ? clientRequestId : randomUUID();
+    const actor = verifiedActor(request, body);
+    const misconceptionId = typeof body.misconceptionId === "string" ? body.misconceptionId : undefined;
+    const requestDigest = createHash("sha256")
+      .update(
+        JSON.stringify([targetSegmentId, reason, basePlanVersion, misconceptionId ?? null, actor.requestedBy, actor.actorId]),
+      )
+      .digest("hex");
+
+    // Idempotent replay: this request already committed a revision.
+    if (typeof clientRequestId === "string") {
+      const [prior] = await db
+        .select()
+        .from(tutorLearningPlans)
+        .where(
+          and(
+            eq(tutorLearningPlans.sessionId, sessionId),
+            sql`${tutorLearningPlans.revision}->>'requestId' = ${clientRequestId}`,
+          ),
+        )
+        .limit(1);
+      if (prior?.revision) {
+        const stored = prior.revision as TutorPlanRevision;
+        if (stored.requestDigest && stored.requestDigest !== requestDigest) {
+          return reply.code(409).send({
+            error: "requestId was already used for a different replan request",
+            code: "idempotency_key_conflict",
+          });
+        }
+        return { revision: stored, replayed: true };
+      }
+    }
 
     const row = await loadLatestPlanRow(db, sessionId);
     if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
@@ -352,68 +621,109 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     const agentState = (session.agentState ?? null) as AgentSessionState | null;
     const tutorKey = agentState?.tutorKey ?? plan.tutorKey;
     const pedagogyPack = getPedagogyPack(tutorKey);
-    const packRef = plan.fallback.contentPackRef;
-    const contentPack = getSeededPack(packRef.packId) ?? getStarterContentPack(tutorKey);
-    if (!pedagogyPack || !contentPack) {
+    const def = getTutorDefinition(tutorKey);
+    if (!pedagogyPack) {
       return reply.code(409).send({ error: `revision material unavailable for "${tutorKey}"` });
+    }
+    // Q12: the exact pinned version (id + version + digest) or an explicit
+    // recovery — never a current/starter pack under the old provenance.
+    const pinnedRef = plan.provenance.contentPackRefs[0] ?? plan.fallback.contentPackRef;
+    const contentPack = resolvePinnedContentPack(tutorKey, pinnedRef);
+    if (!contentPack) {
+      return reply.code(409).send({
+        error: `the plan's pinned content ${pinnedRef?.packId ?? "?"}@${pinnedRef?.version ?? "?"} is no longer available`,
+        code: "pinned_content_unavailable",
+        recovery: {
+          action: "compose_new_plan",
+          detail: "start a new session plan from currently reviewed content; this plan's evidence stays attributed to its pinned version",
+        },
+        currentPlanVersion: plan.planVersion,
+      });
     }
 
     const replanRequest: TutorReplanRequest = {
-      requestId: randomUUID(),
+      requestId,
       planId: plan.planId,
       basePlanVersion,
       targetSegmentId,
       reason: reason as TutorReplanRequest["reason"],
-      misconceptionId:
-        typeof body.misconceptionId === "string" ? body.misconceptionId : undefined,
-      requestedBy:
-        body.requestedBy === "deterministic_engine" || body.requestedBy === "adult"
-          ? body.requestedBy
-          : "turn_agent",
+      misconceptionId,
+      requestedBy: actor.requestedBy,
     };
-    const revision: TutorPlanRevision = composePlanRevision({
+    const composed: TutorPlanRevision = composePlanRevision({
       plan,
       request: replanRequest,
       contentPack,
       pedagogyPack,
+      graphs: def ? graphsForDefinition(def) : [],
     });
-    if (revision.disposition !== "refused") {
-      const revised = applyPlanRevision(plan, revision, replanRequest);
-      await db.insert(tutorLearningPlans).values({
-        planId: revised.planId,
-        planVersion: revised.planVersion,
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        sessionId,
-        tutorKey,
-        status: "active",
-        document: revised,
-        revision,
+    if (composed.disposition === "refused") {
+      // Honest refusal (stale base, unknown segment, no material): the
+      // current version rides along so the caller can re-read and retry.
+      return { revision: composed, currentPlanVersion: plan.planVersion };
+    }
+    const revision: TutorPlanRevision = { ...composed, requestDigest };
+    const revised = applyPlanRevision(plan, revision, replanRequest);
+    try {
+      await db.transaction(async (tx: any) => {
+        // CAS: only an ACTIVE base of exactly this version may be superseded.
+        const superseded = await tx
+          .update(tutorLearningPlans)
+          .set({ status: "superseded" })
+          .where(
+            and(
+              eq(tutorLearningPlans.planId, plan.planId),
+              eq(tutorLearningPlans.planVersion, plan.planVersion),
+              eq(tutorLearningPlans.status, "active"),
+            ),
+          )
+          .returning({ id: tutorLearningPlans.id });
+        if (!superseded || superseded.length === 0) throw new PlanVersionConflict();
+        await tx.insert(tutorLearningPlans).values({
+          planId: revised.planId,
+          planVersion: revised.planVersion,
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey,
+          status: "active",
+          document: revised,
+          revision,
+        });
+        await emitTutorAudit({
+          db: tx,
+          request,
+          eventType: "TUTOR_LEARNING_PLAN_REVISED",
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          details: {
+            planId: plan.planId,
+            requestId,
+            basePlanVersion,
+            newPlanVersion: revision.newPlanVersion,
+            disposition: revision.disposition,
+            reason: replanRequest.reason,
+            requestedBy: actor.requestedBy,
+            actor: { role: actor.role, id: actor.actorId },
+            changes: revision.changes ?? [],
+            contentPack: `${contentPack.id}@${contentPack.version}`,
+            misconceptionId: replanRequest.misconceptionId ?? null,
+          },
+        });
       });
-      await db
-        .update(tutorLearningPlans)
-        .set({ status: "superseded" })
-        .where(
-          and(
-            eq(tutorLearningPlans.planId, plan.planId),
-            eq(tutorLearningPlans.planVersion, plan.planVersion),
-          ),
-        );
-      await emitTutorAudit({
-        db,
-        request,
-        eventType: "TUTOR_LEARNING_PLAN_REVISED",
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        sessionId,
-        details: {
-          planId: plan.planId,
-          newPlanVersion: revision.newPlanVersion,
-          disposition: revision.disposition,
-          reason: replanRequest.reason,
-          misconceptionId: replanRequest.misconceptionId ?? null,
-        },
-      });
+    } catch (err) {
+      if (err instanceof PlanVersionConflict || isUniqueViolation(err)) {
+        // A concurrent revision took this version first: re-read, never overwrite.
+        const latest = await loadLatestPlanRow(db, sessionId);
+        return reply.code(409).send({
+          error: "plan_version_conflict",
+          code: "plan_version_conflict",
+          retryable: true,
+          currentPlanVersion: latest?.planVersion ?? null,
+        });
+      }
+      throw err;
     }
     return { revision };
   });
@@ -426,6 +736,19 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
   // exact learner+session, plus optional adult observations from adult
   // callers. Inline client scores (isCorrect / score / hintsUsed) are
   // refused outright, and learners can never certify their own outcomes.
+  //
+  // PF04: each reference must be bound to its real origin (lesson run,
+  // segment activity, pinned content version, step stage/role) or the
+  // request is refused with a typed code; unverifiable links are kept as
+  // unverified evidence. Each receipt is CLAIMED (migration 0321) by at
+  // most one outcome record per tenant, so a replay never counts twice.
+  //
+  // PF06: session close writes a PROVISIONAL record; this route is the
+  // finalization boundary. A provisional record is enriched in place by
+  // compare-and-swap on its summary revision, with the replaced document
+  // kept in `prior_documents` and the close-time review anchor preserved.
+  // A final record replays idempotently for the same receipts; new
+  // evidence after finalization is refused (correction review owns it).
   app.post("/api/tutor/agent/session/:sessionId/outcome", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const body = (request.body ?? {}) as Record<string, unknown>;
@@ -444,31 +767,26 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
     const plan = row.document as unknown as TutorLearningPlanV2;
 
-    // Idempotency: one outcome record per session.
-    const [existing] = await db
-      .select()
-      .from(tutorOutcomeRecords)
-      .where(eq(tutorOutcomeRecords.sessionId, sessionId))
-      .limit(1);
-    if (existing) {
-      return { created: false, outcomeRecordId: existing.id };
-    }
-
     const parsed = parseObservationRefs(body.observations);
     if (!parsed.ok) {
       return reply.code(422).send({ error: parsed.error, code: parsed.code });
     }
     const observations: SegmentObservationInput[] = [];
     for (const ref of parsed.refs) {
-      const resolved = await resolveReceiptObservation(db, session, ref);
-      if (!resolved) {
+      const resolved = await resolveReceiptObservation(db, session, ref, plan);
+      if (!resolved.ok) {
         return reply.code(422).send({
-          error: "observation receipt could not be verified for this learner/session",
-          code: "unverified_observation",
+          error: resolved.detail,
+          code: resolved.code === "receipt_not_found" ? "unverified_observation" : resolved.code,
+          bindingCode: resolved.code,
+          segmentId: ref.segmentId,
         });
       }
-      observations.push(resolved);
+      observations.push(resolved.observation);
     }
+    const receiptKeys = observations
+      .map((o) => o.linkage?.receiptKey)
+      .filter((k): k is string => typeof k === "string");
 
     const adultCaller = isAdultObserverCaller(request);
     const adultRaw = Array.isArray(body.adultObservations) ? body.adultObservations : [];
@@ -490,92 +808,251 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
           .filter((s): s is string => typeof s === "string")
           .slice(0, 40)
       : [];
+    const pinnedPack =
+      resolvePinnedContentPack(plan.tutorKey, plan.provenance.contentPackRefs[0]) ?? undefined;
+    const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, plan.tutorKey, sessionId);
 
+    let record: TutorOutcomeRecordV1;
     try {
-      const record = composeOutcomeRecord({
+      record = composeOutcomeRecord({
         plan,
         sessionId,
         observations,
         misconceptions,
         supportsUsed,
+        contentPack: pinnedPack,
+        priorExposedActivityIds,
+        completeness: "final",
       });
-      const anchoredAt = new Date(record.retentionSchedule.anchoredAt ?? Date.now());
-      const firstInterval = record.retentionSchedule.intervals[0];
-      const nextReviewAt = firstInterval
-        ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 24 * 60 * 60 * 1000)
-        : null;
-      // The idempotency pre-read above is racy by itself: a concurrent
-      // close (agentSession.ts) can commit its minimal record between the
-      // read and this insert. The unique partial index (migration 0280,
-      // tutor_outcome_records_session_uq) enforces one record per session;
-      // on conflict this write defers to the surviving row and replays as
-      // created:false — the route's existing idempotent contract.
-      const [inserted] = await db
-        .insert(tutorOutcomeRecords)
-        .values({
-          tenantId: session.tenantId,
-          learnerId: session.learnerId,
-          sessionId,
-          tutorKey: record.tutorKey,
-          planId: record.planId,
-          planVersion: record.planVersion,
-          document: record,
-          nextReviewAt,
-        })
-        .onConflictDoNothing({
-          target: tutorOutcomeRecords.sessionId,
-          // Arbiter = the PARTIAL unique index; the installed drizzle
-          // renders the index predicate through the legacy `where` key.
-          where: sql`"session_id" IS NOT NULL`,
-        })
-        .returning();
-      if (!inserted) {
-        const [winner] = await db
-          .select()
-          .from(tutorOutcomeRecords)
-          .where(eq(tutorOutcomeRecords.sessionId, sessionId))
-          .limit(1);
-        return { created: false, outcomeRecordId: winner?.id ?? null };
-      }
-      await db
-        .update(tutorLearningPlans)
-        .set({ status: "completed" })
-        .where(
-          and(
-            eq(tutorLearningPlans.planId, plan.planId),
-            eq(tutorLearningPlans.planVersion, plan.planVersion),
-          ),
-        );
-      await emitTutorAudit({
-        db,
-        request,
-        eventType: "TUTOR_OUTCOME_RECORD_WRITTEN",
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        sessionId,
-        details: {
-          outcomeRecordId: inserted?.id ?? null,
-          planId: record.planId,
-          masteryEvidence: record.masteryEvidence.length,
-          transferEvidence: record.transferEvidence.length,
-          misconceptionEvidence: record.misconceptionEvidence.length,
-          receiptBackedObservations: parsed.refs.length,
-          adultObservations: adultRaw.length,
-        },
-      });
-      return {
-        created: true,
-        outcomeRecordId: inserted?.id ?? null,
-        masterySummary: summarizeMastery(record, plan),
-        nextReviewAt: nextReviewAt?.toISOString() ?? null,
-      };
     } catch (err) {
       if (err instanceof OutcomeError) {
         return reply.code(422).send({ error: err.message, code: "outcome_invalid" });
       }
       throw err;
     }
+    const segmentOf = new Map(observations.map((o) => [o.linkage?.receiptKey, o.segmentId]));
+    const unverifiedObservations = observations
+      .filter((o) => o.linkage && o.linkage.linkStatus !== "verified")
+      .map((o) => ({ segmentId: o.segmentId, reasons: o.linkage!.unverifiedReasons }));
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const [existing] = await db
+        .select()
+        .from(tutorOutcomeRecords)
+        .where(eq(tutorOutcomeRecords.sessionId, sessionId))
+        .limit(1);
+
+      if (existing && existing.completeness !== "provisional") {
+        // Finalized: an identical evidence set replays; anything else is a
+        // correction, not a silent second write.
+        const claims = (await db
+          .select()
+          .from(tutorOutcomeReceiptClaims)
+          .where(eq(tutorOutcomeReceiptClaims.outcomeRecordId, existing.id))) as Array<{ receiptKey: string }>;
+        const claimed = new Set(claims.map((c) => c.receiptKey));
+        // Pre-0321 final records carry no claims: compare by the receipt ids
+        // their evidence cites instead (never assume equality).
+        const legacyIds = new Set(
+          claims.length > 0
+            ? []
+            : ((existing.document as TutorOutcomeRecordV1 | null)?.masteryEvidence ?? []).flatMap((e) =>
+                e.signalSources.filter((src) => src.startsWith("receipt:")).map((src) => src.slice(8).toLowerCase()),
+              ),
+        );
+        const same =
+          claims.length > 0
+            ? receiptKeys.length === claimed.size && receiptKeys.every((k) => claimed.has(k))
+            : receiptKeys.every((k) => legacyIds.has(k.slice(k.indexOf(":") + 1)));
+        if (same) {
+          const doc = existing.document as TutorOutcomeRecordV1;
+          return {
+            created: false,
+            replayed: true,
+            outcomeRecordId: existing.id,
+            completeness: "final",
+            masterySummary: summarizeMastery(doc, plan),
+            nextReviewAt: existing.nextReviewAt ? new Date(existing.nextReviewAt).toISOString() : null,
+          };
+        }
+        return reply.code(409).send({
+          error: "this session's outcome is already final; later evidence goes through correction review",
+          code: "outcome_already_final",
+          outcomeRecordId: existing.id,
+        });
+      }
+
+      const anchoredAt = new Date(record.retentionSchedule.anchoredAt ?? Date.now());
+      const firstInterval = record.retentionSchedule.intervals[0];
+      const computedNextReview = firstInterval
+        ? new Date(anchoredAt.getTime() + firstInterval.afterDays * 24 * 60 * 60 * 1000)
+        : null;
+
+      try {
+        const result = await db.transaction(async (tx: any) => {
+          let outcomeRecordId: string;
+          let nextReviewAt: Date | null;
+          let enriched = false;
+          let finalDoc = record;
+          if (existing) {
+            // Enrich the provisional close record: keep its retention anchor
+            // (the review job already keys on it) and its history.
+            const provisional = (existing.document ?? {}) as Partial<TutorOutcomeRecordV1>;
+            finalDoc = {
+              ...record,
+              outcomeRecordId: provisional.outcomeRecordId ?? record.outcomeRecordId,
+              retentionSchedule: provisional.retentionSchedule ?? record.retentionSchedule,
+              supportsUsed: [...new Set([...(provisional.supportsUsed ?? []), ...record.supportsUsed])],
+            };
+            nextReviewAt = existing.nextReviewAt ? new Date(existing.nextReviewAt) : computedNextReview;
+            const updated = await tx
+              .update(tutorOutcomeRecords)
+              .set({
+                document: finalDoc,
+                completeness: "final",
+                summaryRevision: Number(existing.summaryRevision ?? 1) + 1,
+                priorDocuments: sql`${tutorOutcomeRecords.priorDocuments} || ${JSON.stringify([provisional])}::jsonb`,
+                nextReviewAt,
+                planVersion: record.planVersion,
+                updatedAt: new Date(),
+              })
+              .where(
+                and(
+                  eq(tutorOutcomeRecords.id, existing.id),
+                  eq(tutorOutcomeRecords.summaryRevision, Number(existing.summaryRevision ?? 1)),
+                  eq(tutorOutcomeRecords.completeness, "provisional"),
+                ),
+              )
+              .returning({ id: tutorOutcomeRecords.id });
+            if (!updated || updated.length === 0) throw new OutcomeRace();
+            outcomeRecordId = existing.id;
+            enriched = true;
+          } else {
+            const [inserted] = await tx
+              .insert(tutorOutcomeRecords)
+              .values({
+                tenantId: session.tenantId,
+                learnerId: session.learnerId,
+                sessionId,
+                tutorKey: record.tutorKey,
+                planId: record.planId,
+                planVersion: record.planVersion,
+                document: record,
+                nextReviewAt: computedNextReview,
+                completeness: "final",
+              })
+              .onConflictDoNothing({
+                target: tutorOutcomeRecords.sessionId,
+                // Arbiter = the PARTIAL unique index (migration 0280).
+                where: sql`"session_id" IS NOT NULL`,
+              })
+              .returning();
+            if (!inserted) throw new OutcomeRace();
+            outcomeRecordId = inserted.id;
+            nextReviewAt = computedNextReview;
+          }
+          // Canonical receipt consumption: one outcome per receipt, ever.
+          for (const key of receiptKeys) {
+            const claimed = await tx
+              .insert(tutorOutcomeReceiptClaims)
+              .values({
+                tenantId: session.tenantId,
+                learnerId: session.learnerId,
+                receiptKey: key,
+                outcomeRecordId,
+                sessionId,
+                segmentId: String(segmentOf.get(key) ?? "").slice(0, 96),
+              })
+              .onConflictDoNothing({
+                target: [tutorOutcomeReceiptClaims.tenantId, tutorOutcomeReceiptClaims.receiptKey],
+              })
+              .returning({ id: tutorOutcomeReceiptClaims.id });
+            if (!claimed || claimed.length === 0) {
+              const [holder] = await tx
+                .select()
+                .from(tutorOutcomeReceiptClaims)
+                .where(
+                  and(
+                    eq(tutorOutcomeReceiptClaims.tenantId, session.tenantId),
+                    eq(tutorOutcomeReceiptClaims.receiptKey, key),
+                  ),
+                )
+                .limit(1);
+              if (!holder || holder.outcomeRecordId !== outcomeRecordId) throw new ReceiptAlreadyConsumed(key);
+            }
+          }
+          await tx
+            .update(tutorLearningPlans)
+            .set({ status: "completed" })
+            .where(
+              and(
+                eq(tutorLearningPlans.planId, plan.planId),
+                eq(tutorLearningPlans.planVersion, plan.planVersion),
+              ),
+            );
+          await emitTutorAudit({
+            db: tx,
+            request,
+            eventType: "TUTOR_OUTCOME_RECORD_WRITTEN",
+            tenantId: session.tenantId,
+            learnerId: session.learnerId,
+            sessionId,
+            details: {
+              outcomeRecordId,
+              planId: record.planId,
+              enrichedProvisional: enriched,
+              masteryEvidence: record.masteryEvidence.length,
+              transferEvidence: record.transferEvidence.length,
+              misconceptionEvidence: record.misconceptionEvidence.length,
+              receiptBackedObservations: parsed.refs.length,
+              unverifiedObservations: unverifiedObservations.length,
+              adultObservations: adultRaw.length,
+            },
+          });
+          return { outcomeRecordId, nextReviewAt, enriched, finalDoc };
+        });
+        return {
+          created: !result.enriched,
+          enriched: result.enriched,
+          completeness: "final",
+          outcomeRecordId: result.outcomeRecordId,
+          masterySummary: summarizeMastery(result.finalDoc, plan),
+          unverifiedObservations,
+          nextReviewAt: result.nextReviewAt?.toISOString() ?? null,
+        };
+      } catch (err) {
+        if (err instanceof ReceiptAlreadyConsumed) {
+          return reply.code(409).send({
+            error: "a referenced receipt already backs another outcome record",
+            code: "receipt_already_consumed",
+            receiptKey: err.receiptKey,
+          });
+        }
+        if (err instanceof OutcomeRace || isUniqueViolation(err)) continue; // re-read and reconcile
+        throw err;
+      }
+    }
+    return reply.code(409).send({
+      error: "the session outcome changed concurrently; retry",
+      code: "outcome_conflict",
+      retryable: true,
+    });
   });
+}
+
+/** A concurrent close/outcome changed the record under us — re-read. */
+class OutcomeRace extends Error {
+  constructor() {
+    super("outcome_race");
+    this.name = "OutcomeRace";
+  }
+}
+
+/** The receipt is already claimed by another outcome record. */
+class ReceiptAlreadyConsumed extends Error {
+  constructor(public readonly receiptKey: string) {
+    super("receipt_already_consumed");
+    this.name = "ReceiptAlreadyConsumed";
+  }
 }
 
 /* --------------------------- body parsing ----------------------------- */

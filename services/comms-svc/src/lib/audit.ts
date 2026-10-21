@@ -55,7 +55,9 @@ export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<void> 
       userId:
         input.userId ?? (typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null),
       onBehalfOfId: null,
-      eventType: input.eventType,
+      eventType: input.eventType === "NOTIFICATION_SENT" && ["queued", "deferred"].includes(String(input.details?.status)) ? "NOTIFICATION_QUEUED"
+        : input.eventType === "NOTIFICATION_SENT" && input.details?.status === "suppressed" ? "NOTIFICATION_SKIPPED"
+        : input.eventType,
       resourceType: "notification",
       resourceId: input.resourceId ?? null,
       details: {

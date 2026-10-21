@@ -207,7 +207,18 @@ export type FamilyAuditEventType =
   | "RECORD_LINK_ENDED"
   | "DUPLICATE_CANDIDATE_DISCOVERED"
   | "DUPLICATE_CANDIDATE_RESOLVED"
-  | "ACCOUNT_MANAGER_RECOVERED";
+  | "ACCOUNT_MANAGER_RECOVERED"
+  // E5 — learner voice (contract learner-voice/v1). Details carry ids, closed
+  // keys and outcome categories only — never what the learner expressed.
+  | "LEARNER_GOAL_CREATED"
+  | "LEARNER_GOAL_UPDATED"
+  | "LEARNER_REFLECTION_RECORDED"
+  | "LEARNER_SUPPORT_CARD_REVISED"
+  | "LEARNER_VOICE_SHARED"
+  | "LEARNER_VOICE_SHARE_REVOKED"
+  | "LEARNER_VOICE_SHARE_ACKNOWLEDGED"
+  | "LEARNER_VOICE_SHARED_READ"
+  | "LEARNER_VOICE_REVIEW_RESOLVED";
 
 export interface EmitFamilyAuditInput {
   db: any;

@@ -57,23 +57,29 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
+import type { SourceEnvelope } from "@aivo/adaptive-states";
+import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { HomeSkeleton } from "@/components/home";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { TodayScreen } from "./TodayScreen";
+import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
 
 export function TodayGate({
   userId,
   name,
   holidayPlans = false,
+  classroomLiveSessions = false,
+  learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
 }: {
   userId: string;
   name: string;
   /** syllabus-sync S5 flag, forwarded untouched to the fallback home. */
   holidayPlans?: boolean;
+  classroomLiveSessions?: boolean;
+  learningExperienceFlags?: LearningExperienceFlags;
 }) {
   const th = useTranslations("home.common");
   // Inherited from LearnerAppShell's context when present, so consulting the
@@ -83,7 +89,7 @@ export function TodayGate({
   // what "narrow" means.
   const narrow = useMediaFlag("(max-width: 699px)", false);
   const home = presentation.homePresentation({ narrow });
-  const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanVM> | null>(null);
+  const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanApiVM> | null>(null);
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
 
@@ -156,11 +162,14 @@ export function TodayGate({
       <TodayScreen
         envelope={{ ...envelope, data: plan }}
         fallbackName={name}
+        learnerId={userId}
         reload={load}
         density={presentation.density}
         // The profile read is the canonical age axis; the plan's own
         // `ageBand` remains the fallback inside TodayScreen.
         youngerRegister={home.ageBand === "prek2" || home.ageBand === "g35"}
+        classroomLiveSessions={classroomLiveSessions}
+        learningExperienceFlags={learningExperienceFlags}
       />
     </main>
   );

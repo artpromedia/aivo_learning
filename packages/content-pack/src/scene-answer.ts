@@ -7,6 +7,9 @@
  * in a component (GROUNDRULES; Session 4 §3).
  */
 import type { SceneSpec } from "./scene-spec.js";
+import { interpretNumeric } from "./numeric-interpretation.js";
+export { interpretNumeric } from "./numeric-interpretation.js";
+export type { NumericGrammar, NumericInterpretation } from "./numeric-interpretation.js";
 
 /** One arrow chip of a code-grid plan (Pixel `code` scenes). */
 export type CodeDirection = "u" | "d" | "l" | "r";
@@ -131,8 +134,8 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       return normalize(response.value) === normalize(answer.correct) ? "correct" : "incorrect";
     }
     case "count": {
-      const value = typeof response.value === "string" ? Number.parseInt(response.value, 10) : response.value;
-      return value === answer.target ? "correct" : "incorrect";
+      const parsed = interpretNumeric(response.value, "count", answer.numericGrammar);
+      return parsed.status === "valid" && parsed.value === answer.target ? "correct" : "incorrect";
     }
     case "placement":
       return isPlacementComplete(scene, response.placements ?? []) ? "correct" : "incorrect";
@@ -148,9 +151,8 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       if (!isCodePlan(response.plan) || response.plan.length === 0) return "incorrect";
       return simulateCodePlan(scene, response.plan).reachedGoal ? "correct" : "incorrect";
     case "range": {
-      const value = typeof response.value === "string" ? Number.parseFloat(response.value) : response.value;
-      if (typeof value !== "number" || Number.isNaN(value)) return "incorrect";
-      return Math.abs(value - answer.target) <= answer.tolerance ? "correct" : "incorrect";
+      const parsed = interpretNumeric(response.value, "range", answer.numericGrammar);
+      return parsed.status === "valid" && parsed.value !== null && Math.abs(parsed.value - answer.target) <= answer.tolerance ? "correct" : "incorrect";
     }
     case "values": {
       const got = response.values;
@@ -217,3 +219,4 @@ export function expandedZones(
   }
   return [];
 }
+

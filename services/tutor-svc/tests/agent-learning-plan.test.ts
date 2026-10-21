@@ -36,6 +36,7 @@ import { renderPedagogyContext } from "../src/agent/pedagogy-context.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
 import { mathTutor } from "../src/modes/mathTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
+import { objectiveFixturePack, FIXTURE_SKILL } from "./helpers/objective-fixture-pack.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -71,7 +72,7 @@ function makePlan(): TutorLearningPlanV2 {
     tutorKey: "nova",
     def: mathTutor,
     pedagogyPack: novaPedagogyPack,
-    contentPack: getStarterContentPack("nova")!,
+    contentPack: objectiveFixturePack(),
     adaptiveState: makeState(),
     tenantId: TENANT,
     learnerId: LEARNER,
@@ -92,12 +93,25 @@ describe("buildAdaptiveStateV2", () => {
     // The preferred visual modality leads the method order.
     assert.equal(state.responseMethods[0], "selection");
     assert.ok(state.fieldProvenance.skillMastery?.source === "brain-svc");
-    assert.ok(state.fieldProvenance.skillMastery?.staleAfter);
+    // PF02: a session fetch never makes old evidence newly assessed — the
+    // brain row carries no assessment time, so the age stays unknown and no
+    // staleness horizon is invented from the session clock.
+    assert.equal(state.fieldProvenance.skillMastery?.assessedAt, null);
+    assert.equal(state.fieldProvenance.skillMastery?.validity, "unknown_age");
+    assert.equal(state.fieldProvenance.skillMastery?.staleAfter, undefined);
+    assert.equal(state.fieldProvenance.skillMastery?.fetchedAt, NOW().toISOString());
   });
 
-  it("drops clinically-phrased accommodations instead of forwarding them", () => {
+  it("maps accommodations to canonical instructional meaning; unmappable clinical text is reported, never forwarded", () => {
     const state = makeState();
-    assert.deepEqual(state.accommodations, ["extra thinking time"]);
+    assert.deepEqual(state.accommodations, ["Extra time"]);
+    assert.deepEqual(state.accessProfile?.accommodations, [
+      { code: "extended_time", label: "Extra time", required: true },
+    ]);
+    assert.deepEqual(state.accessProfile?.unresolvedFields, [
+      { field: "accommodations", reason: "clinical_text_needs_review", index: 1 },
+    ]);
+    assert.ok(!JSON.stringify(state).includes("ADHD"));
   });
 
   it("strips personalization fields without consent", () => {
@@ -159,7 +173,7 @@ describe("composeLearningPlan", () => {
       assert.ok(phases.has(phase as never), `plan missing ${phase}`);
     }
     // Every segment references reviewed activities from the pack.
-    const pack = getStarterContentPack("nova")!;
+    const pack = objectiveFixturePack();
     const activityIds = new Set(pack.activities.map((a) => a.id));
     for (const segment of plan.segments) {
       for (const ref of segment.activityRefs) {
@@ -167,25 +181,62 @@ describe("composeLearningPlan", () => {
       }
     }
     // Provenance pins the exact versions consumed.
-    assert.equal(plan.provenance.plannerVersion, "tutor-learning-planner@2.0.0");
+    assert.equal(plan.provenance.plannerVersion, "tutor-learning-planner@3.0.0");
+    assert.equal(plan.provenance.adaptiveStateDigestScheme, "adaptive-state-digest/2");
+    // PF03: every segment serves the objective skill (the probe may sit on a
+    // prerequisite) — never the other skill listed first in the pack.
+    for (const segment of plan.segments) {
+      assert.equal(segment.skillId, FIXTURE_SKILL, `${segment.segmentId} drifted to ${segment.skillId}`);
+      assert.equal(segment.representationSource, "activity_metadata");
+    }
     assert.equal(plan.provenance.pedagogyPackVersion, novaPedagogyPack.packVersion);
     assert.equal(plan.provenance.contentPackRefs[0]!.packId, pack.id);
     assert.ok(plan.provenance.adaptiveStateDigest.length === 64);
   });
 
-  it("targets the least-mastered taught skill", () => {
+  it("targets the least-mastered skill the pack can teach through the WHOLE loop", () => {
     const plan = makePlan();
-    const pack = getStarterContentPack("nova")!;
-    const state = makeState();
-    const taught = [
-      ...new Set(pack.activities.filter((a) => a.phase === "instruction").map((a) => a.skillId)),
-    ];
-    const masteryOf = (id: string) => state.skillMastery[id] ?? 0;
-    const minMastery = Math.min(...taught.map(masteryOf));
-    assert.equal(
-      masteryOf(plan.objective.skillIds[0]!),
-      minMastery,
-      `objective ${plan.objective.skillIds[0]} is not a least-mastered taught skill`,
+    // The other skill is less mastered (absent = 0) and listed first, but the
+    // pack cannot take it through guided → independent → transfer → reflection.
+    assert.deepEqual(plan.objective.skillIds, [FIXTURE_SKILL]);
+  });
+
+  it("PF03/Q06: refuses honestly when the pack cannot teach the objective (no unrelated filler)", () => {
+    // The starter Nova pack is a skill sampler — no single skill has a full loop.
+    assert.throws(
+      () =>
+        composeLearningPlan({
+          tutorKey: "nova",
+          def: mathTutor,
+          pedagogyPack: novaPedagogyPack,
+          contentPack: getStarterContentPack("nova")!,
+          adaptiveState: makeState(),
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          tutorProfileVersion: "1.0.0",
+          now: NOW,
+        }),
+      (err: unknown) => err instanceof PlannerError && err.code === "no_usable_content",
+    );
+    // An explicit objective the pack cannot teach names exactly what is missing.
+    assert.throws(
+      () =>
+        composeLearningPlan({
+          tutorKey: "nova",
+          def: mathTutor,
+          pedagogyPack: novaPedagogyPack,
+          contentPack: objectiveFixturePack(),
+          adaptiveState: makeState(),
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          tutorProfileVersion: "1.0.0",
+          objectiveSkillIds: ["ccss-math.K.OA.A.2"],
+          now: NOW,
+        }),
+      (err: unknown) =>
+        err instanceof PlannerError &&
+        err.code === "no_usable_content" &&
+        err.issues.some((i) => i.code === "objective_content_gap" && i.detail.includes("guided_practice")),
     );
   });
 
@@ -194,10 +245,35 @@ describe("composeLearningPlan", () => {
     const kinds = plan.plannedAdaptations.map((a) => a.kind);
     assert.ok(kinds.includes("extra_processing_time"));
     assert.ok(kinds.includes("chunked_instructions"));
-    assert.ok(kinds.includes("interest_context"));
     for (const adaptation of plan.plannedAdaptations) {
       assert.ok(adaptation.sourceField.length > 0);
     }
+  });
+
+  it("PF03: promises an interest example only when reviewed content actually carries it", () => {
+    // No interest-tagged content → no interest claim, honest adult note.
+    const plain = makePlan();
+    assert.ok(!plain.plannedAdaptations.some((a) => a.kind === "interest_context"));
+    assert.ok(!plain.whyThis.learnerExplanation.includes("space missions"));
+    assert.ok(plain.whyThis.adultExplanation.includes("no interest example is claimed"));
+    // Interest-tagged context content → the claim names the real segment.
+    const pack = objectiveFixturePack();
+    for (const a of pack.activities) if (a.id === "fx-inst-02") a.tags = [...(a.tags ?? []), "interest:space missions"];
+    const tagged = composeLearningPlan({
+      tutorKey: "nova",
+      def: mathTutor,
+      pedagogyPack: novaPedagogyPack,
+      contentPack: pack,
+      adaptiveState: makeState(),
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorProfileVersion: "1.0.0",
+      now: NOW,
+    });
+    const interest = tagged.plannedAdaptations.find((a) => a.kind === "interest_context");
+    assert.ok(interest);
+    const target = tagged.segments.find((s) => s.segmentId === interest!.segmentIds[0]);
+    assert.ok(target?.activityRefs.includes("fx-inst-02"));
   });
 
   it("refuses to plan a scaffold band without the explicit affordance", () => {
@@ -234,7 +310,7 @@ describe("composeLearningPlan", () => {
       tutorKey: "nova",
       def: mathTutor,
       pedagogyPack: novaPedagogyPack,
-      contentPack: getStarterContentPack("nova")!,
+      contentPack: objectiveFixturePack(),
       adaptiveState: standardState,
       tenantId: TENANT,
       learnerId: "44444444-4444-4444-8444-444444444444",
@@ -254,7 +330,7 @@ describe("composeLearningPlan", () => {
 });
 
 describe("composePlanRevision", () => {
-  const pack = () => getStarterContentPack("nova")!;
+  const pack = () => objectiveFixturePack();
 
   function makeRequest(plan: TutorLearningPlanV2, overrides: Partial<TutorReplanRequest> = {}): TutorReplanRequest {
     const guided = plan.segments.find((s) => s.phase === "guided_practice")!;
@@ -367,8 +443,10 @@ describe("composeOutcomeRecord", () => {
     assert.ok(independentRows.every((e) => e.evidenceChannel === "independent"));
   });
 
-  it("meets mastery criteria only with independent + transfer evidence", () => {
+  it("never meets criteria from unlinked observations (PF04/PF05)", () => {
     const plan = makePlan();
+    // observationsFor() carries no server linkage — the raw evidence is
+    // recorded, but no skill-specific criterion may count it.
     const full = composeOutcomeRecord({
       plan,
       sessionId: SESSION,
@@ -377,19 +455,11 @@ describe("composeOutcomeRecord", () => {
       supportsUsed: [],
       now: NOW,
     });
-    assert.equal(summarizeMastery(full, plan).transferDemonstrated, true);
-    assert.equal(summarizeMastery(full, plan).criteriaMet, true);
-
-    // Without the transfer observation, mastery is NOT met.
-    const noTransfer = composeOutcomeRecord({
-      plan,
-      sessionId: SESSION,
-      observations: observationsFor(plan).slice(0, 4),
-      misconceptions: [],
-      supportsUsed: [],
-      now: NOW,
-    });
-    assert.equal(summarizeMastery(noTransfer, plan).criteriaMet, false);
+    const summary = summarizeMastery(full, plan, { now: NOW() });
+    assert.equal(summary.criteriaMet, false);
+    assert.equal(summary.transferDemonstrated, false);
+    assert.ok(summary.excludedEvidence.length > 0);
+    assert.ok(summary.excludedEvidence.every((e) => e.reason.startsWith("unverified_link")));
   });
 
   it("keeps transfer honest: supported or same-context transfer never counts", () => {

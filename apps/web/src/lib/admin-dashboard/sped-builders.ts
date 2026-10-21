@@ -317,9 +317,9 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       ],
       identityColumn: 0,
       rows: rows.slice(0, 5).map((r) => {
-        // The learner's school-console detail (campus-scoped; IEP section
-        // readable by the SPED lead role) is the record this obligation names.
-        const href = recordPath("/admin/school/learners", r.learnerId);
+        // The learner's IEP workspace is the record this obligation names
+        // (admits sped_lead; reads re-authorized on the learner relationship).
+        const href = recordPath("/learners", r.learnerId, "/iep");
         return {
           id: r.learnerId,
           ...(href ? { href, actionLabel: { key: "admin.dashboard.queue.action.open", params: { name: r.learnerName } } } : {}),

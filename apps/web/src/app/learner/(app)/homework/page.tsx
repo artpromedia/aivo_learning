@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getDb } from "@/server/db/client";
+import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { HomeworkIntakeClient } from "@/components/learner/HomeworkIntakeClient";
 
 /**
@@ -10,5 +13,16 @@ import { HomeworkIntakeClient } from "@/components/learner/HomeworkIntakeClient"
 export default async function HomeworkHelperPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <HomeworkIntakeClient learnerId={user.id} />;
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  let speechCaptureEnabled = false;
+  if (flags.stageRealSpeechCapture && user.tenantId) {
+    const db = await getDb();
+    speechCaptureEnabled = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
+  }
+  return (
+    <HomeworkIntakeClient
+      learnerId={user.id}
+      speechCaptureEnabled={speechCaptureEnabled}
+    />
+  );
 }

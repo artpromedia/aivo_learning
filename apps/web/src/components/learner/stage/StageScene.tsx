@@ -72,7 +72,8 @@ import { StageWorlds } from "./worlds";
  * goes back to `working`, no offline copy).
  */
 export type SceneSubmitResult =
-  | (Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>)
+  | (Pick<AnswerResponse, "result" | "reveal" | "feedback"> &
+      Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay" | "responseInterpretation">>)
   | AnswerNotSent
   | null;
 
@@ -170,6 +171,7 @@ export function StageScene({
   onDiscardUnverified,
 }: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
+  const tLesson = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   /** Latest state for async help requests (the server round trip outlives the closure). */
   const stateRef = React.useRef(state);
@@ -183,7 +185,12 @@ export function StageScene({
   /** In-flight submission guard (one snapshot on the wire at a time). */
   const submittingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
-  React.useEffect(() => () => void (mountedRef.current = false), []);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
   const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
   const wrongDropsRef = React.useRef(0);
@@ -470,6 +477,16 @@ export function StageScene({
 
   /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */
   const renderLandedVerdict = (verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>>, attempts: number) => {
+    const interpretation = verdict.responseInterpretation;
+    if (
+      interpretation?.version === "numeric-interpretation/v1" &&
+      interpretation.status !== "valid"
+    ) {
+      setRevealedValue(null);
+      setState((s) => setCoach(resumeWorking(s), tLesson(`responseInterpretation.${interpretation.status}`)));
+      stageRef.current?.focus();
+      return;
+    }
     emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
     const serverVerdict = toServerVerdict(verdict.result);
     const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
@@ -661,6 +678,7 @@ export function StageScene({
       <div className="relative mx-auto overflow-hidden rounded-[22px]" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
         <div
           ref={stageRef}
+          tabIndex={-1}
           className="absolute left-0 top-0 select-none"
           style={{
             width: 1280,

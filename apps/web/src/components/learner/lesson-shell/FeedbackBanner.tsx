@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { AnswerResponse } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
-import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import type { LessonSessionView, StepPhase } from "@/lib/lesson-shell/useLessonSession";
 
 /**
  * W2 §4.6 feedback card (Aivo redesign): strengths-based verdict with the
@@ -18,71 +19,112 @@ export function FeedbackBanner({
   phase,
   text,
   onTryHint,
+  supportNotice,
+  tutorName,
+  responseInterpretation,
 }: {
   phase: StepPhase;
   text: string | null;
   /** Retry card action — opens the real hint ladder (view.stuck). */
   onTryHint?: () => void;
+  supportNotice?: LessonSessionView["supportNotice"];
+  tutorName?: string;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
-  if (phase === "idle" || !text) return null;
+  if (
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+  ) {
+    return (
+      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+        {t(`responseInterpretation.${responseInterpretation.status}`)}
+      </div>
+    );
+  }
+  if (
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+  ) {
+    return (
+      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+        {t("responseInterpretation.unscoredSpeech")}
+      </div>
+    );
+  }
+  const supportNoticeLine = supportNotice ? (
+    <p role="status" aria-live="polite" data-testid="lesson-support-notice">
+      {supportNotice.kind === "none_available"
+        ? supportNotice.control === "hint"
+          ? t("support.hintUnavailable", { tutor: tutorName ?? "" })
+          : t("support.anotherWayUnavailable", { tutor: tutorName ?? "" })
+        : t(`support.${supportNotice.kind}`)}
+    </p>
+  ) : null;
+  if (phase === "idle" || !text) return supportNoticeLine;
 
   if (phase === "right") {
     return (
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
-        style={{
-          background: "var(--session-saved-bg, #ECFDF5)",
-          border: "1.5px solid var(--session-saved-border, #A7F3D0)",
-        }}
-      >
-        <span className="text-[22px] leading-none" aria-hidden>🌟</span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-extrabold" style={{ color: "#065F46" }}>
-            {t("feedbackOkTitle")}
+      <>
+        {supportNoticeLine}
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+          style={{
+            background: "var(--session-saved-bg, #ECFDF5)",
+            border: "1.5px solid var(--session-saved-border, #A7F3D0)",
+          }}
+        >
+          <span className="text-[22px] leading-none" aria-hidden>🌟</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[14.5px] font-extrabold" style={{ color: "#065F46" }}>
+              {t("feedbackOkTitle")}
+            </div>
+            <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#065F46" }}>
+              {text}
+            </p>
           </div>
-          <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#065F46" }}>
-            {text}
-          </p>
         </div>
-      </div>
+      </>
     );
   }
 
   if (phase === "wrong") {
     return (
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
-        style={{
-          background: "var(--session-saving-bg, #FFFBEB)",
-          border: "1.5px solid var(--session-saving-border, #FDE68A)",
-        }}
-      >
-        <span className="text-[22px] leading-none" aria-hidden>💭</span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-extrabold" style={{ color: "#713F12" }}>
-            {t("feedbackRetryTitle")}
+      <>
+        {supportNoticeLine}
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+          style={{
+            background: "var(--session-saving-bg, #FFFBEB)",
+            border: "1.5px solid var(--session-saving-border, #FDE68A)",
+          }}
+        >
+          <span className="text-[22px] leading-none" aria-hidden>💭</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[14.5px] font-extrabold" style={{ color: "#713F12" }}>
+              {t("feedbackRetryTitle")}
+            </div>
+            <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#713F12" }}>
+              {text}
+            </p>
           </div>
-          <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#713F12" }}>
-            {text}
-          </p>
+          {onTryHint && (
+            <button
+              type="button"
+              onClick={onTryHint}
+              className={cn(
+                "inline-flex min-h-12 shrink-0 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-white",
+                FOCUS_RING,
+              )}
+              style={{ background: "#B45309" }}
+            >
+              {t("tryHint")}
+            </button>
+          )}
         </div>
-        {onTryHint && (
-          <button
-            type="button"
-            onClick={onTryHint}
-            className={cn(
-              "inline-flex min-h-12 shrink-0 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-white",
-              FOCUS_RING,
-            )}
-            style={{ background: "#B45309" }}
-          >
-            {t("tryHint")}
-          </button>
-        )}
-      </div>
+      </>
     );
   }
 
@@ -93,14 +135,17 @@ export function FeedbackBanner({
   const { cls, emoji } = styles[phase];
 
   return (
-    <div role="status" className={cn("flex items-start gap-3 rounded-[16px] border px-4 py-3.5 motion-safe:animate-pop-in", cls)}>
-      <span className="text-[20px] leading-none" aria-hidden>{emoji}</span>
-      <div className="min-w-0 flex-1">
-        {phase === "support" && (
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("solveTogether")}</div>
-        )}
-        <p className="text-[14.5px] font-bold leading-relaxed">{text}</p>
+    <>
+      {supportNoticeLine}
+      <div role="status" className={cn("flex items-start gap-3 rounded-[16px] border px-4 py-3.5 motion-safe:animate-pop-in", cls)}>
+        <span className="text-[20px] leading-none" aria-hidden>{emoji}</span>
+        <div className="min-w-0 flex-1">
+          {phase === "support" && (
+            <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("solveTogether")}</div>
+          )}
+          <p className="text-[14.5px] font-bold leading-relaxed">{text}</p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

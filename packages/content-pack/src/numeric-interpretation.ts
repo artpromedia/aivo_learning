@@ -1,0 +1,179 @@
+/** N1: whole-response, item-owned numeric grammar. Never infer grammar from UI locale. */
+export const NUMERIC_INTERPRETATION_VERSION =
+  "numeric-interpretation/v1" as const;
+
+export interface NumericGrammar {
+  version: "numeric/v1";
+  decimal: "." | "," | "٫";
+  grouping?: "," | "." | "٬" | "space";
+  fraction?: boolean;
+  exponent?: boolean;
+  /** Only reviewed, explicitly enumerated conversions; no inferred units. */
+  units?: Array<{ label: string; multiplier: number }>;
+  canonicalUnit?: string;
+  percent?: boolean;
+}
+
+export interface NumericInterpretation {
+  version: typeof NUMERIC_INTERPRETATION_VERSION;
+  raw: number | string | null;
+  grammar: NumericGrammar;
+  status: "valid" | "invalid" | "ambiguous" | "unsupported";
+  reason: string;
+  value: number | null;
+  unit: string | null;
+}
+
+const DEFAULT_GRAMMAR: NumericGrammar = { version: "numeric/v1", decimal: "." };
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Approved digits: ASCII, Arabic-Indic, Eastern Arabic-Indic and full-width. */
+function normalize(raw: string): string {
+  return raw
+    .replace(/[٠-٩۰-۹０-９]/g, (c) => {
+      const n = c.charCodeAt(0);
+      return String(
+        n >= 0xff10 ? n - 0xff10 : n >= 0x06f0 ? n - 0x06f0 : n - 0x0660,
+      );
+    })
+    .replace(/−/g, "-")
+    .replace(/[\u00a0\u202f]/g, " ")
+    .trim();
+}
+
+export function interpretNumeric(
+  raw: number | string | undefined,
+  construct: "count" | "range",
+  supplied?: NumericGrammar,
+): NumericInterpretation {
+  const grammar = supplied ?? DEFAULT_GRAMMAR;
+  const result = (
+    status: NumericInterpretation["status"],
+    reason: string,
+    value: number | null = null,
+    unit: string | null = null,
+  ): NumericInterpretation => ({
+    version: NUMERIC_INTERPRETATION_VERSION,
+    raw: raw ?? null,
+    grammar,
+    status,
+    reason,
+    value,
+    unit,
+  });
+  if (
+    grammar.version !== "numeric/v1" ||
+    ![".", ",", "٫"].includes(grammar.decimal) ||
+    grammar.decimal === grammar.grouping
+  ) {
+    return result("unsupported", "grammar_unavailable");
+  }
+  if (typeof raw === "number") {
+    if (!Number.isFinite(raw)) return result("invalid", "non_finite");
+    if (
+      (Number.isInteger(raw) && !Number.isSafeInteger(raw)) ||
+      (construct === "count" && !Number.isSafeInteger(raw))
+    )
+      return result("unsupported", "precision_or_integer_required");
+    // Units/percent require the original string so the representation is known.
+    if (grammar.units?.length || grammar.percent)
+      return result("unsupported", "representation_required");
+    return result(
+      "valid",
+      "parsed",
+      Object.is(raw, -0) ? 0 : raw,
+      grammar.canonicalUnit ?? null,
+    );
+  }
+  if (typeof raw !== "string" || !raw.trim()) return result("invalid", "empty");
+  if (raw.length > 128) return result("unsupported", "representation_too_long");
+  let text = normalize(raw);
+  let multiplier = 1;
+  if (grammar.units?.length) {
+    const matched = [...grammar.units]
+      .sort((a, b) => b.label.length - a.label.length)
+      .find((u) => u.label.length > 0 && text.endsWith(u.label));
+    if (
+      !matched ||
+      !Number.isFinite(matched.multiplier) ||
+      matched.multiplier <= 0
+    )
+      return result("unsupported", "unit_not_approved");
+    text = text.slice(0, -matched.label.length).trim();
+    multiplier = matched.multiplier;
+  }
+  if (text.endsWith("%") || text.endsWith("٪")) {
+    if (!grammar.percent || construct === "count")
+      return result("unsupported", "percent_not_approved");
+    text = text.slice(0, -1).trim();
+    multiplier /= 100;
+  }
+  if (text.includes("/")) {
+    if (!grammar.fraction || construct === "count")
+      return result("unsupported", "fraction_not_approved");
+    const m = /^([+-]?\d+)\s*\/\s*(\d+)$/.exec(text);
+    if (
+      !m ||
+      !Number.isSafeInteger(Number(m[1])) ||
+      !Number.isSafeInteger(Number(m[2])) ||
+      Number(m[2]) === 0
+    )
+      return result("invalid", "invalid_fraction");
+    const value = (Number(m[1]) / Number(m[2])) * multiplier;
+    return Number.isFinite(value) && !(value === 0 && Number(m[1]) !== 0)
+      ? result(
+          "valid",
+          "parsed",
+          value === 0 ? 0 : value,
+          grammar.canonicalUnit ?? null,
+        )
+      : result("unsupported", "precision_overflow");
+  }
+  if (/[eE]/.test(text) && (!grammar.exponent || construct === "count"))
+    return result("unsupported", "exponent_not_approved");
+  const grouping = grammar.grouping === "space" ? " " : grammar.grouping;
+  // Unknown separators cannot be guessed as decimal points or stripped away.
+  if (
+    [",", ".", "٫", "٬"].some(
+      (s) => text.includes(s) && s !== grammar.decimal && s !== grouping,
+    )
+  )
+    return result("ambiguous", "separator_not_declared");
+  const d = escape(grammar.decimal);
+  const integer = grouping
+    ? `(?:\\d+|\\d{1,3}(?:${escape(grouping)}\\d{3})+)`
+    : "\\d+";
+  const decimal = construct === "range" ? `(?:${d}\\d+)?` : "";
+  const exponent =
+    grammar.exponent && construct === "range" ? "(?:[eE][+-]?\\d{1,3})?" : "";
+  if (!new RegExp(`^[+-]?${integer}${decimal}${exponent}$`).test(text))
+    return result("invalid", "malformed_number");
+  let canonical = grouping ? text.split(grouping).join("") : text;
+  canonical = canonical.replace(grammar.decimal, ".");
+  const mantissa = canonical.split(/[eE]/)[0];
+  if (
+    mantissa.includes(".") &&
+    mantissa
+      .replace(/^[+-]?0*/, "")
+      .replace(".", "")
+      .replace(/0+$/, "").length > 15
+  )
+    return result("unsupported", "precision_exceeds_contract");
+  const parsed = Number(canonical);
+  const value = parsed * multiplier;
+  if (
+    !Number.isFinite(value) ||
+    (value === 0 && /[1-9]/.test(canonical.split(/[eE]/)[0]))
+  )
+    return result("unsupported", "precision_overflow_or_underflow");
+  if (Number.isInteger(value) && !Number.isSafeInteger(value))
+    return result("unsupported", "precision_overflow");
+  if (construct === "count" && !Number.isSafeInteger(value))
+    return result("invalid", "integer_required");
+  return result(
+    "valid",
+    "parsed",
+    value === 0 ? 0 : value,
+    grammar.canonicalUnit ?? null,
+  );
+}

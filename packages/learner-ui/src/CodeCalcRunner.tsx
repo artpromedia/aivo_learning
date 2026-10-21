@@ -177,13 +177,13 @@ export function CodeCalcRunner({
   const runningRef = React.useRef(false);
   const stepIndexRef = React.useRef(0);
   const mountedRef = React.useRef(true);
-  React.useEffect(
-    () => () => {
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
       mountedRef.current = false;
       runningRef.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const valueRef = React.useRef(value);
   valueRef.current = value;

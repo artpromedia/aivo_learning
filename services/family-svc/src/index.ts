@@ -41,6 +41,7 @@ import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
 import { registerLearnerInterestRoutes } from "./routes/learner-interests.js";
 import { registerAccommodationRequestRoutes } from "./routes/accommodation-requests.js";
+import { registerLearnerVoiceRoutes } from "./routes/learner-voice.js";
 import { registerLearnerNotifyRoutes } from "./routes/learner-notify.js";
 import { registerRecognitionRoutes } from "./routes/recognition.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
@@ -136,6 +137,8 @@ export async function buildApp() {
   // LEARNER token itself rather than on a parent session.
   await registerLearnerInterestRoutes(app);
   await registerAccommodationRequestRoutes(app);
+  // E5 — My learning, my voice (contract learner-voice/v1).
+  await registerLearnerVoiceRoutes(app);
   await registerLearnerNotifyRoutes(app);
   await registerRecognitionRoutes(app);
   await registerFamilyGoalsRoutes(app);

@@ -1,4 +1,9 @@
 import type { BootEnvContract } from "@aivo/security";
+import {
+  INSTRUCTION_CONTRACT_ENFORCEMENT_ENV,
+  validateInstructionContractEnforcementValue,
+} from "./services/instruction-contract-enforcement.js";
+import { DRAFT_CONCEPT_CONTENT_ENV } from "./services/concepts/registry.js";
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -23,5 +28,24 @@ export const bootEnvContract: BootEnvContract = {
     { name: "PROBLEM_SESSION_SVC_URL", kind: "url", required: false },
     { name: "RESPONSIBLE_AI_SVC_URL", kind: "url", required: false },
     { name: "SUBJECT_BRAIN_SVC_URL", kind: "url", required: false },
+    // Child-Profile Adaptive Teaching pack (A01/R6): serving-policy switches
+    // are validated when set — an invalid value refuses to boot in
+    // production/staging instead of silently weakening a gate (the runtime
+    // also fails closed: enforce / deny).
+    {
+      name: INSTRUCTION_CONTRACT_ENFORCEMENT_ENV,
+      kind: "string",
+      required: false,
+      validate: validateInstructionContractEnforcementValue,
+    },
+    {
+      name: DRAFT_CONCEPT_CONTENT_ENV,
+      kind: "string",
+      required: false,
+      validate: (v) =>
+        ["allow", "deny"].includes(v.trim().toLowerCase())
+          ? null
+          : `${DRAFT_CONCEPT_CONTENT_ENV} must be "allow" or "deny" (got ${JSON.stringify(v)})`,
+    },
   ],
 };

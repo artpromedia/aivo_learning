@@ -21,6 +21,7 @@ import {
   configureLearnerAnalytics,
   flushLearnerAnalytics,
 } from "@/lib/learner-analytics";
+import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
 
 /**
  * Full-screen learner shell: warm canvas, registry-driven side or bottom
@@ -70,6 +71,10 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
       _resetLearnerAnalytics();
     };
   }, []);
+
+  React.useEffect(() => {
+    activateLessonShellAccount(user.id);
+  }, [user.id]);
 
   const presentation = useLearnerPresentation(user.id);
   const p = presentation.homePresentation({

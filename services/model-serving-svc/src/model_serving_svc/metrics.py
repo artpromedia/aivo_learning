@@ -126,6 +126,8 @@ def render_metrics() -> str:
         lines.append(
             f"aivo_model_kill_switch_engaged{_labels(labels)} {1.0 if model_id in engaged else 0.0}"
         )
+    from model_serving_svc.capacity_metrics import text_lines
+    lines.extend(text_lines(_labels))
     return "\n".join(lines) + "\n"
 
 

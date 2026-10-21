@@ -19,6 +19,7 @@
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
 import { createHash } from "node:crypto";
+import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
@@ -35,6 +36,7 @@ import {
   lessonSessions,
   lessonShellEvents,
   lessonSessionSummaries,
+  lessonShellPlanRevisions,
 } from "@aivo/db";
 import { resolveAssignmentEntry } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
@@ -68,10 +70,18 @@ import {
   nextStuckSupport,
   pauseForExit,
   planContinuation,
+  HOMEWORK_TEMPLATE,
   projectLessonForClient,
   projectStepsForClient,
   projectSummaryForAudience,
   recordHint,
+  adaptiveLedgerOf,
+  applyAdaptation,
+  isItemExposed,
+  composeAdaptation,
+  inPlaceTextOf,
+  itemHistoryFor,
+  stepAffordancesFor,
   revealFor,
   RESPONSE_METHODS,
   resumeShell,
@@ -147,6 +157,10 @@ import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   buildLessonInstructionContract,
   checkLessonConformance,
+  decideAdaptiveAction,
+  skillCodeMatchesSkill,
+  type AdaptiveActionDecision,
+  type PrerequisiteEvidenceStatus,
   extractProseFromLesson,
   fleschKincaidGrade,
   readabilityBandFor,
@@ -154,7 +168,28 @@ import {
   type LessonConformanceResult,
   type LessonInstructionContract,
 } from "@aivo/pedagogy";
-import { instructionContractEnforcement } from "../services/instruction-contract-enforcement.js";
+import {
+  decideServingQualification,
+  instructionContractEnforcementConfig,
+  type ServingQualification,
+} from "../services/instruction-contract-enforcement.js";
+import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import {
+  conceptTargetFrom,
+  loadEntryCheckPrerequisiteEvidence,
+  loadPriorWalk,
+  persistPrerequisiteFrontier,
+  servingCellFor,
+  type PriorFrontierRow,
+} from "../services/adaptive-teaching-prepare.js";
+import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import {
+  adaptiveContextFor,
+  CLIENT_ADAPT_SIGNALS,
+  isClientAdaptSignal,
+  revisionReasonFor,
+} from "../services/lesson-shell-adaptive.js";
+import type { ConceptContentBundle } from "../services/concepts/types.js";
 import {
   deriveSkillEvidenceState,
   masteredSkillIdsFrom,
@@ -191,6 +226,9 @@ import {
   persistAdaptiveLessonPlan,
   persistMasteryEvidence,
   planAdaptiveLesson,
+  planHomeworkSupport,
+  prerequisiteEvidenceFromSkillState,
+  type ConceptTargetInput,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
 import {
@@ -212,6 +250,7 @@ import {
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
+import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -233,6 +272,14 @@ interface ShellSessionData {
     /** How the served template relates to the contract's objective. */
     objectiveBinding?: string | null;
     servedRole?: "target" | "bridge" | "unbound" | null;
+    /**
+     * B3/B8: the concept request + reviewed bundle this serve teaches; the
+     * adaptive-action route reads the bundle's representations and
+     * prerequisite teaching from it. Null/absent for other lessons.
+     */
+    concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null } | null;
+    /** A07: the governing profile revision the plan was built from (resume reconciliation). */
+    governingProfileRevisionId?: string | null;
     /** D05: the entry provenance (teacher_assigned | homework_upload) the
      * serve was bound under — persisted with the session so a deep-link
      * replay resolves it and the completion ledger cites the version. */
@@ -566,21 +613,49 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { intakeId } = request.params as { intakeId: string };
-    const body = (request.body ?? {}) as { objective?: Record<string, unknown> };
+    const body = (request.body ?? {}) as { objective?: unknown };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
     if (!access) return;
+    // R2: only a PENDING intake can be confirmed (a rejected or already-
+    // confirmed intake is not silently re-bound), and the confirming adult
+    // may only STATE the goal in words (title, objectiveText) — the server
+    // keeps the detected subject and tutor, and a client-supplied standard
+    // code / skill ids / curriculum version / grade (an unverified official
+    // claim) never binds. Uploaded/typed homework is untrusted task content:
+    // it can never carry policy, routing or profile fields into the lesson
+    // objective.
+    if (intake.status !== "pending") {
+      return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
+    }
+    const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
+    const stated = (key: "title" | "objectiveText"): string => {
+      const o = body.objective as Record<string, unknown> | null | undefined;
+      const v = o && typeof o === "object" ? o[key] : undefined;
+      // Plain words only: control characters stripped, bounded length.
+      return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200) : "";
+    };
+    const clientTitle = stated("title");
+    const clientObjectiveText = stated("objectiveText");
+    const confirmedObjective = {
+      ...guess,
+      ...(clientTitle ? { title: clientTitle } : {}),
+      ...(clientObjectiveText ? { objectiveText: clientObjectiveText } : {}),
+    };
     const [confirmed] = await db
       .update(homeworkIntakes)
       .set({
         status: "confirmed",
-        confirmedObjective: body.objective ?? intake.objectiveGuess,
+        confirmedObjective,
         confirmedBy: (request as any).auth?.sub ?? null,
         confirmedAt: new Date(),
       })
-      .where(eq(homeworkIntakes.id, intakeId))
+      .where(and(eq(homeworkIntakes.id, intakeId), eq(homeworkIntakes.status, "pending")))
       .returning();
+    if (!confirmed) {
+      return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending" });
+    }
     return { intakeId: confirmed.id, status: confirmed.status, objective: confirmed.confirmedObjective, tutorSlug: confirmed.tutorSlug };
   });
 
@@ -628,6 +703,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           assignmentVersion: { type: "number" },
           intakeId: { type: "string" },
           /**
+           * A concept resolved through concept intake (POST
+           * /api/learning/learners/:learnerId/concepts/resolve). The server
+           * re-validates it against the registry and the tutor's domain.
+           */
+          conceptId: { type: "string" },
+          /**
            * The locale the CLIENT's chrome is rendering in. Recorded, never
            * authoritative: the lesson's language comes from the learner's
            * stored instructional axis, and the response says which language
@@ -656,6 +737,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       assignmentId?: string;
       assignmentVersion?: number;
       intakeId?: string;
+      /** B3: a concept resolved through concept intake (server re-validates). */
+      conceptId?: string;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -673,6 +756,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+    // Agentic discovery runs alongside the gate chain (bounded, never
+    // throws) and is only awaited on the ready paths: a lesson the learner
+    // can start tells the client whether tutor-svc may run an agent session
+    // over it. Absent/unavailable keeps the deterministic lesson unchanged.
+    const agenticProbe = resolveAgenticForPrepare(tutorSlug);
 
     // ---- D05 entry source (additive) ---------------------------------------
     // Resolved BEFORE the gate chain: a withdrawn or re-versioned assignment
@@ -716,6 +804,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
+          agentic: await agenticProbe,
         };
       }
       assignmentEntry = {
@@ -843,6 +932,75 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       (learnerRow.gradeLevel ?? null);
     if (!gradeLevel) {
       return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
+    }
+
+    // ---- Governing profile (Child-Profile Adaptive Teaching pack, A07) ----
+    // Typed outcomes, for lessons AND homework, BEFORE resume or planning: a
+    // temporary read failure is a recoverable "preparing" state (the lesson
+    // may not be served without its required accommodations), positive
+    // evidence of withdrawn authority (consent withdrawn/expired, guardian
+    // requested changes) blocks new processing, and "none on file" is the
+    // only case that plans without an approved revision.
+    const profileLookup = await lookupGoverningProfile(db, { tenantId, learnerId });
+    if (profileLookup.status === "temporarily_unavailable") {
+      request.log.warn(
+        { event: "lesson_shell.profile_temporarily_unavailable", learnerId, tutorSlug, mode, err: profileLookup.error },
+        "governing profile read failed after retry; returning a recoverable preparing state (no lesson served without its accommodations)",
+      );
+      return reply.code(503).send({
+        error: "profile_temporarily_unavailable",
+        code: "profile_temporarily_unavailable",
+        retryable: true,
+        state: "preparing",
+        languageState,
+      });
+    }
+    if (profileLookup.status === "authority_withdrawn") {
+      request.log.info(
+        { event: "lesson_shell.profile_authority_withdrawn", learnerId, tutorSlug, reason: profileLookup.reason },
+        "governing profile authority withdrawn; no new adaptive processing",
+      );
+      return state("missing_brain", { stateContext: { reason: profileLookup.reason } });
+    }
+    const approvedRevision = profileLookup.status === "approved" ? profileLookup.revision : null;
+    const requiredAccommodations = profileLookup.status === "approved" ? profileLookup.requiredAccommodations : [];
+
+    // ---- Concept request (B3): server re-validation of a resolved concept --
+    // The client may only NAME a concept the intake route resolved; the
+    // registry, the tutor's domain and the content review policy decide.
+    let conceptTarget: ConceptTargetInput | null = null;
+    let conceptBundle: ConceptContentBundle | null = null;
+    if (typeof body.conceptId === "string" && body.conceptId) {
+      const entry = conceptCatalogEntry(body.conceptId);
+      if (!entry) {
+        return reply.code(404).send({ error: "Unknown concept", code: "concept_unknown", conceptId: body.conceptId });
+      }
+      if (mode !== "lesson") {
+        return reply.code(409).send({ error: "A concept request starts a lesson, not homework", code: "concept_requires_lesson_mode" });
+      }
+      if (entry.mapping.subjectKey !== canonicalSubjectKey(identity.subject)) {
+        return reply.code(409).send({
+          error: `“${entry.mapping.label}” belongs to another tutor`,
+          code: "concept_outside_tutor_domain",
+          conceptId: entry.mapping.conceptId,
+          conceptSubjectKey: entry.mapping.subjectKey,
+        });
+      }
+      if (entry.bundle) {
+        const draft = draftContentDecision(entry.bundle);
+        if (!draft.serve) {
+          return state("empty_curriculum", {
+            stateContext: { reason: "concept_content_pending_review", subject: identity.subject, conceptId: entry.mapping.conceptId },
+          });
+        }
+        conceptBundle = entry.bundle;
+      }
+      conceptTarget = conceptTargetFrom(entry, identity.subject);
+      if (!conceptTarget) {
+        return state("empty_curriculum", {
+          stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: entry.mapping.conceptId },
+        });
+      }
     }
 
     // ---- Instructional LanguageContext (Workstream 9) ----------------
@@ -981,6 +1139,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // The session comes back the way the learner left it (D1).
           ...(resumed.state.responseMethod ? { responseMethod: resumed.state.responseMethod } : {}),
           ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
+          // R5: the CURRENT governing revision is reconciled before new
+          // scored work; a changed revision is reported with the required
+          // accommodations now in force (saved work is kept).
+          profileStatus: profileLookup.status,
+          reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
+          planVersion: resumed.state.adaptive?.planVersion ?? 0,
+          agentic: await agenticProbe,
         });
       }
       // Fall through to fresh prepare when the resume target evaporated.
@@ -1194,6 +1359,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     };
     let instructionContract: LessonInstructionContract | null = null;
     let contractConformance: LessonConformanceResult | null = null;
+    let servingQualification: ServingQualification | null = null;
+    /** A05: the persisted frontier row this prepare read (optimistic-lock base). */
+    let priorFrontier: PriorFrontierRow | null = null;
     try {
       const recent = await db
         .select({
@@ -1231,55 +1399,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .filter((s): s is string => typeof s === "string"),
       );
 
-      // Phase 4 / AIVO-P1-11: the governed profile revision is an INPUT to
-      // planning, not a post-hoc stamp. Read the newest APPROVED revision
-      // BEFORE the plan resolves so its access/cognitive evidence shapes the
-      // access plan (reading demand included), and pin exactly that revision
-      // on the persisted plan. No revision → nulls, never fabricated; a read
-      // failure degrades to the same nulls rather than blocking the lesson.
-      let approvedRevision: {
-        id: string;
-        profileVersion: number;
-        accessProfile: unknown;
-        cognitiveProfile: unknown;
-        enrolledGrade: string | null;
-        targetCurriculumGrade: string | null;
-        curriculumFramework: string | null;
-        academicPlacements: unknown;
-        synthesisProfile: unknown;
-        accommodations: unknown;
-      } | null = null;
-      if (mode === "lesson") {
-        try {
-          const [revisionRow] = await db
-            .select({
-              id: learnerAdaptiveProfiles.id,
-              profileVersion: learnerAdaptiveProfiles.profileVersion,
-              accessProfile: learnerAdaptiveProfiles.accessProfile,
-              cognitiveProfile: learnerAdaptiveProfiles.cognitiveProfile,
-              enrolledGrade: learnerAdaptiveProfiles.enrolledGrade,
-              targetCurriculumGrade: learnerAdaptiveProfiles.targetCurriculumGrade,
-              curriculumFramework: learnerAdaptiveProfiles.curriculumFramework,
-              academicPlacements: learnerAdaptiveProfiles.academicPlacements,
-              synthesisProfile: learnerAdaptiveProfiles.synthesisProfile,
-              accommodations: learnerAdaptiveProfiles.accommodations,
-            })
-            .from(learnerAdaptiveProfiles)
-            .where(and(
-              eq(learnerAdaptiveProfiles.learnerId, learnerId),
-              eq(learnerAdaptiveProfiles.tenantId, tenantId),
-              eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-            ))
-            .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-            .limit(1);
-          approvedRevision = revisionRow ?? null;
-        } catch (err) {
-          request.log.warn(
-            { event: "lesson_shell.profile_revision_read_failed", err: String(err) },
-            "approved profile revision read failed; planning without access-profile evidence",
-          );
-        }
-      }
+      // Phase 4 / AIVO-P1-11 → A07: the governed profile revision is an
+      // INPUT to planning, not a post-hoc stamp. It was read ONCE above
+      // (typed lookup, both modes) and is pinned on the persisted plan.
 
       // ADAPTIVE PLANNER (Correction Initiative §8): the single assembly
       // point — curriculum target × access plan × mastery evidence ×
@@ -1297,7 +1419,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .where(eq(districtSettings.tenantId, tenantId))
           .limit(1);
         const foundationPolicy = resolveFoundationPolicy(districtRow?.featureOverrides ?? null);
-        adaptivePlan = planAdaptiveLesson({
+        // A05: concept-specific evidence for the prerequisite walk — the
+        // canonical session evidence, plus (for a concept request) the
+        // learner's latest provisional entry check for that concept. A
+        // recorded gap overturns a band assumption; stale/supported stay
+        // distinct from met.
+        const prerequisiteEvidence = new Map<string, PrerequisiteEvidenceStatus>();
+        for (const [id, st] of skillEvidence) prerequisiteEvidence.set(id, prerequisiteEvidenceFromSkillState(st.status));
+        if (conceptTarget) {
+          try {
+            const fromEntryCheck = await loadEntryCheckPrerequisiteEvidence(db, {
+              tenantId,
+              learnerId,
+              domain: canonicalSubjectKey(identity.subject) ?? identity.subject,
+              conceptId: conceptTarget.conceptId,
+              now,
+            });
+            for (const [id, st] of fromEntryCheck) {
+              if (!prerequisiteEvidence.has(id) || prerequisiteEvidence.get(id) === "unknown") prerequisiteEvidence.set(id, st);
+            }
+          } catch (err) {
+            request.log.warn({ event: "lesson_shell.entry_check_evidence_read_failed", err: String(err) }, "entry-check evidence unreadable; those prerequisites stay unknown (never assumed met)");
+          }
+        }
+        const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
+        const planInput: Parameters<typeof planAdaptiveLesson>[0] = {
           learnerId,
           tenantId,
           tutorSlug,
@@ -1349,6 +1495,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null,
           masteredSkillIds,
           recentSkillIds,
+          prerequisiteEvidence,
+          gapSkillIds,
+          conceptTarget,
           foundation: {
             evidenceBySkill: skillEvidence,
             medianGainPerSession: medianSessionGain(
@@ -1357,6 +1506,58 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             policy: foundationPolicy,
             masteryThreshold: PROGRESSION_POLICY.masteryScoreThreshold,
           },
+        };
+        adaptivePlan = planAdaptiveLesson(planInput);
+        // A05: continue this target's persisted walk — spent probe/session
+        // budgets carry across sessions (restart-safe). Planning is pure and
+        // deterministic, so the re-plan keeps the same target.
+        if (adaptivePlan?.skill) {
+          try {
+            const prior = await loadPriorWalk(db, {
+              tenantId,
+              learnerId,
+              subjectKey: canonicalSubjectKey(identity.subject) ?? identity.subject,
+              targetSkillId: adaptivePlan.skill.skillId,
+            });
+            priorFrontier = prior.row;
+            if (prior.prior) adaptivePlan = planAdaptiveLesson({ ...planInput, priorWalk: prior.prior }) ?? adaptivePlan;
+          } catch (err) {
+            request.log.warn({ event: "lesson_shell.prior_frontier_read_failed", err: String(err) }, "persisted prerequisite frontier unreadable; this walk cannot see spent budgets (the write will report a conflict, never overwrite)");
+          }
+        }
+      } else {
+        // A04: homework traverses the same governed profile → access plan →
+        // contract → conformance → plan-row path; only the objective (the
+        // learner's own confirmed homework) and the absent skill walk differ.
+        adaptivePlan = planHomeworkSupport({
+          learnerId,
+          tenantId,
+          tutorSlug,
+          subject: identity.subject,
+          alignment,
+          learnerGradeLevel: learnerRow.gradeLevel ?? null,
+          functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
+          scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
+          scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
+          difficultyBand: adaptation.difficultyBand,
+          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
+          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
+          profileRevision: approvedRevision
+            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
+            : null,
+          baseline: profileRow
+            ? {
+                modalityOrder: Array.isArray(profileRow.modalityFit)
+                  ? (profileRow.modalityFit as Array<{ modality?: string }>)
+                      .map((m) => m?.modality)
+                      .filter((m): m is string => typeof m === "string")
+                  : undefined,
+                frustrationTolerance:
+                  (profileRow.frustrationTolerance as "low" | "moderate" | "high" | null) ?? undefined,
+              }
+            : null,
+          homeworkObjectiveText: homeworkObjectiveTextOf(assignmentEntry?.objective ?? null),
         });
       }
 
@@ -1367,7 +1568,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // uncertainty, reading demand, language of instruction, required
       // accommodations, scoring/retention policy and source requirements —
       // and signs it. Every serving branch below is checked against it.
-      if (adaptivePlan && mode === "lesson") {
+      // A04: homework builds the SAME contract (no target skill, the
+      // learner's confirmed homework as the objective text).
+      if (adaptivePlan) {
         const subjectContext = resolveSubjectInstructionalContext({
           requestedSubject: identity.subject,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
@@ -1389,13 +1592,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? null,
           scaffoldRung: adaptivePlan.scaffoldRung,
         });
-        const accommodationEntries = Array.isArray(approvedRevision?.accommodations)
-          ? (approvedRevision!.accommodations as Array<{ accommodation?: unknown; required?: unknown }>)
-          : [];
-        const requiredAccommodations = accommodationEntries
-          .filter((a) => a && a.required === true && typeof a.accommodation === "string")
-          .map((a) => a.accommodation as string);
+        // Required accommodations come from the typed governing-profile
+        // lookup above (A07) — never silently dropped by a read failure.
         const boundSkill = adaptivePlan.skill;
+        // A02: the serving coverage cell for this scope, read verbatim from
+        // the committed matrix (an unknown curriculum never inherits a cell).
+        const coverageCell = servingCellFor({
+          subject: identity.subject,
+          targetGrade: adaptivePlan.targets.gradeTarget,
+          servedLocale,
+          curriculumFramework: approvedRevision?.curriculumFramework ?? null,
+        });
+        // A concept request or homework is not the published classroom
+        // objective: no curriculum ids are pinned for either.
+        const unpinnedObjective = body.supplemental === true || conceptTarget !== null || mode === "homework";
         const skillEv = boundSkill ? skillEvidence.get(boundSkill.skillId) ?? null : null;
         const authoritySourceType = targetBundle.canonicalForPlanner?.sourceType ?? null;
         const tenantScopedSource =
@@ -1430,15 +1640,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             deliveryLevel: adaptivePlan.targets.deliveryLevel,
             gradeTargetSource: adaptivePlan.targets.source,
             curriculumVersionId:
-              (body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId) ??
+              (unpinnedObjective ? null : targetBundle.provenance.curriculumVersionId) ??
               curriculumVersionPin?.curriculumVersionId ??
               null,
             curriculumDigest: curriculumVersionPin?.digest ?? null,
-            unitId: body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+            unitId: unpinnedObjective ? null : targetBundle.provenance.curriculumUnitId,
             objectiveId:
-              body.supplemental === true ? null : (targetBundle.provenance.curriculumObjectiveIds[0] ?? null),
-            sourceType: authoritySourceType,
-            plannerTargetSource: targetBundle.plannerTargetSource,
+              unpinnedObjective ? null : (targetBundle.provenance.curriculumObjectiveIds[0] ?? null),
+            sourceType: mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : authoritySourceType,
+            plannerTargetSource:
+              mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : targetBundle.plannerTargetSource,
+            objectiveText: mode === "homework" ? homeworkObjectiveTextOf(assignmentEntry?.objective ?? null) : null,
           },
           skills: {
             targetSkill: boundSkill
@@ -1484,19 +1696,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             targetLanguage: null,
           },
           sequence: { scoringMode: getTutorShell(tutorSlug)?.scoringMode ?? "graded" },
-          sources: {
-            // No chunk-level curriculum retrieval is bound to prepare today
-            // (GAP_LEDGER row 6): nothing is pinned and nothing is REQUIRED,
-            // and the contract says so. When a cell declares sources
-            // required with none pinned, the generator refuses (R03).
-            required: false,
-            pinned: [],
-            authorizationScope: tenantScopedSource ? "tenant" : "global",
-            // Serving qualification is owned by the coverage matrix
-            // (ml/evals/coverage/supported-matrix.json, WS7); learning-svc
-            // does not read it yet, so the cell state is truthfully unknown.
-            qualification: { cellState: "unknown", cellRef: null },
-          },
+          sources: conceptBundle
+            ? {
+                // A02/B6: a concept bundle IS authoritative authored
+                // material: its digests are pinned and REQUIRED, so the
+                // served artifact must cite them (a generated or other
+                // template cannot silently stand in for it).
+                required: true,
+                pinned: conceptBundle.sources.map((src) => ({ sourceId: src.sourceId, contentHash: src.contentHash })),
+                authorizationScope: "global",
+                qualification: { cellState: coverageCell.cellState, cellRef: coverageCell.cellRef },
+              }
+            : {
+                // No chunk-level curriculum retrieval is bound to prepare
+                // for graph lessons (GAP_LEDGER row 6): nothing is pinned
+                // and nothing is REQUIRED, and the contract says so. When a
+                // cell declares sources required with none pinned, the
+                // generator refuses (R03).
+                required: false,
+                pinned: [],
+                authorizationScope: tenantScopedSource ? "tenant" : "global",
+                // A02: the coverage matrix (ml/evals/coverage/supported-
+                // matrix.json via @aivo/serving-coverage) is now READ; an
+                // uncovered scope is "unsupported", never assumed.
+                qualification: { cellState: coverageCell.cellState, cellRef: coverageCell.cellRef },
+              },
           provenance: {
             plannerVersion: adaptivePlan.plannerVersion,
             sequencerVersion: adaptivePlan.skillDecision.sequencerVersion,
@@ -1509,7 +1733,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Authored selection — objective-first when a contract exists (WS3):
       // a template teaching the bound target wins, then one teaching a
       // bridge, and a band-only pick is labelled "unbound", never aligned.
-      selection = selectLesson({
+      // B8: a concept bundle's lesson is selected ONLY through its resolved
+      // concept request — it is never registered for band selection, so it
+      // cannot reach a learner who did not ask for that concept.
+      selection = conceptBundle
+        ? {
+            template: conceptBundle.template,
+            context: {
+              tutorSlug,
+              subject: adaptation.subject,
+              skillCode: conceptBundle.template.skillCode,
+              templateId: conceptBundle.template.id,
+              lessonVersion: conceptBundle.template.version,
+              difficultyBand: adaptation.difficultyBand,
+              objectiveBinding: "target" as const,
+              rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
+              learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
+            },
+          }
+        : selectLesson({
         tutorSlug,
         adaptation,
         mode,
@@ -1546,7 +1788,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // skill is the cell.
       let template = selection.template;
       effectiveSkillCode = selection.context.skillCode;
-      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only") {
+      // A concept bundle's reviewed, source-pinned authored lesson is served
+      // as authored content: generation never replaces it (B6).
+      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
@@ -1833,12 +2077,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT=enforce and a recorded,
     // visible unverified serve under the default `record`.
     if (instructionContract) {
+      // A02/B6: the bundle's authored lesson cites the bundle digest it was
+      // pinned with; anything else served under a bundle contract cites
+      // nothing, and required_sources stays unresolved (never relabelled).
+      const servedBundleTemplate = conceptBundle !== null && composed.templateId === conceptBundle.template.id;
       contractConformance = checkLessonConformance(instructionContract, {
         skillCode: effectiveSkillCode,
         locale: servedLocale,
         contentSource: provenance.contentSource,
         measuredReadabilityGrade: persistedReadability,
+        citedSourceIds: servedBundleTemplate
+          ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
+          : [],
       });
+      // A01/R6: the per-serve enforcement decision — a qualified cell always
+      // enforces, an invalid setting fails closed, and an unverified serve
+      // is labelled unqualified practice, never a qualified target lesson.
+      servingQualification = decideServingQualification(
+        instructionContract,
+        contractConformance,
+        instructionContractEnforcementConfig(process.env, (msg) => request.log.warn({ event: "lesson_shell.enforcement_config_invalid" }, msg)),
+      );
       provenance = {
         ...provenance,
         qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
@@ -1851,6 +2110,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             servedRole: contractConformance.servedRole,
           },
           contractConformance,
+          servingQualification,
         }),
       };
       const failed = contractConformance.checks.filter((c) => c.verdict === "fail").map((c) => c.check);
@@ -1868,13 +2128,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           fullyVerified: contractConformance.fullyVerified,
           failed,
           unresolved,
+          servingQualification: servingQualification.status,
+          cellState: servingQualification.cellState,
+          enforcement: servingQualification.enforcement,
+          enforcementReason: servingQualification.enforcementReason,
         },
         "served content checked against the lesson instruction contract",
       );
-      if (contractConformance.hardFailure && instructionContractEnforcement() === "enforce") {
+      if (servingQualification.refuse) {
         request.log.warn(
-          { event: "lesson_shell.contract_conformance_refused", learnerId, tutorSlug, contractDigest: instructionContract.digest, failed },
-          "served content fails the instruction contract; refusing under enforce mode (no session created)",
+          { event: "lesson_shell.contract_conformance_refused", learnerId, tutorSlug, contractDigest: instructionContract.digest, failed, blockingChecks: servingQualification.blockingChecks, enforcementReason: servingQualification.enforcementReason },
+          "served content fails the instruction contract under an enforcing policy; refusing (no session created)",
         );
         return state("empty_curriculum", {
           stateContext: {
@@ -1884,9 +2148,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             targetStatus: instructionContract.curriculum.targetStatus,
             servedRole: contractConformance.servedRole,
             failedChecks: failed.join(","),
+            blockingChecks: servingQualification.blockingChecks.join(","),
             remediation: instructionContract.curriculum.remediation,
           },
         });
+      }
+      // B3: a concept request is answered with that concept's content or an
+      // honest unavailable state — never silently with a different lesson.
+      if (conceptTarget) {
+        const conceptRef = { id: conceptTarget.skill.id, title: conceptTarget.skill.title, gradeBand: conceptTarget.skill.gradeBand, standardCode: conceptTarget.skill.standardCode };
+        if (!skillCodeMatchesSkill(effectiveSkillCode, conceptRef)) {
+          request.log.warn(
+            { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId, servedSkillCode: effectiveSkillCode, contentSource: provenance.contentSource },
+            "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
+          );
+          return state("empty_curriculum", {
+            stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: conceptTarget.conceptId },
+          });
+        }
       }
     }
 
@@ -1939,6 +2218,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         objectiveBinding: selection.context.objectiveBinding ?? null,
         servedRole: contractConformance?.servedRole ?? null,
         entry: assignmentEntry,
+        concept: conceptTarget
+          ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
+          : null,
+        governingProfileRevisionId: approvedRevision?.id ?? null,
       },
     };
 
@@ -2115,6 +2398,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       } catch (err) {
         request.log.warn({ event: "lesson_shell.plan_persist_failed", err: String(err) }, "adaptive plan persistence failed (non-fatal)");
       }
+      // A05/B3: persist the walk's frontier + spent budgets for the next
+      // session (optimistic lock on the version read before planning; a
+      // concurrent writer's newer frontier stands and is reported).
+      if (adaptivePlan.prerequisiteWalk) {
+        try {
+          const frontierWrite = await persistPrerequisiteFrontier(db, {
+            tenantId,
+            learnerId,
+            subjectKey: canonicalSubjectKey(identity.subject) ?? identity.subject,
+            walk: adaptivePlan.prerequisiteWalk,
+            objectiveId: instructionContract?.curriculum.objectiveId ?? null,
+            lessonSessionId: session.id,
+            prior: priorFrontier,
+          });
+          if (frontierWrite.conflict) {
+            request.log.info(
+              { event: "lesson_shell.frontier_write_conflict", learnerId, targetSkillId: adaptivePlan.prerequisiteWalk.targetSkillId },
+              "prerequisite frontier changed concurrently; the newer frontier stands (not overwritten)",
+            );
+          }
+        } catch (err) {
+          request.log.warn({ event: "lesson_shell.frontier_persist_failed", err: String(err) }, "prerequisite frontier persistence failed (non-fatal; next session re-walks)");
+        }
+      }
     }
     publishShellCoview(learnerId, "created", {
       id: session.id, status: session.status, subject: session.subject, tutorSku, startedAt: session.startedAt,
@@ -2287,6 +2594,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       generationMode: provenance.generationMode,
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       ...(explainer ? { explainer } : {}),
+      // Child-Profile Adaptive Teaching pack: qualification label (adult /
+      // operator data), the governing-profile outcome, the concept request
+      // with its code-renderable diagrams, and the adaptive plan version.
+      servingQualification: servingQualification
+        ? { status: servingQualification.status, cellState: servingQualification.cellState, blockingChecks: servingQualification.blockingChecks }
+        : null,
+      profileStatus: profileLookup.status,
+      concept: conceptTarget
+        ? {
+            conceptId: conceptTarget.conceptId,
+            label: conceptTarget.label,
+            bundleId: conceptBundle?.bundleId ?? null,
+            reviewStatus: conceptBundle?.reviewStatus ?? null,
+            diagrams: conceptBundle?.diagrams ?? [],
+          }
+        : null,
+      planVersion: 0,
+      agentic: await agenticProbe,
     });
   });
 
@@ -2436,7 +2761,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
         // + its receipt snapshot, so no client derives mastery credit alone.
-        const practice = await practiceEvidenceFor(tx, sessionId, lesson, step);
+        // A06/J9: an item whose answer an adaptive action modelled (worked
+        // example, try-with-me) is guided practice from then on — across
+        // representations and resumes — never a fresh independent check.
+        // E1 co-learning: an attempt while an adult is actively coaching, or on
+        // an item an adult assisted / exposed / could not confirm, is guided
+        // practice — the child shows independence on a FRESH item after the
+        // adult hands back (services/co-learning/practice.ts).
+        const practice =
+          (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
+          (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null) ??
+          (await coLearningPracticeForStep(tx, sessionId, step.id));
         const applied = applyAnswer({
           state: prior,
           lesson,
@@ -2446,7 +2781,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           outcome,
           response: body.response,
           hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
-          skillCode: lesson.skillCode,
+          // Bridge credit stays separate from target credit (B7): a
+          // bridge-role step that names the prerequisite it evidences is
+          // recorded against THAT skill, never the lesson's target skill.
+          skillCode: step.objectiveRole === "bridge" && step.constructId ? step.constructId : lesson.skillCode,
           practice,
         });
         if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
@@ -2488,6 +2826,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // response is replayed verbatim, never re-derived.
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
+          scoringVersion: "scoringVersion" in outcome ? outcome.scoringVersion : undefined,
+          responseInterpretation: "responseInterpretation" in outcome ? outcome.responseInterpretation : undefined,
           feedback: outcome.feedback,
           revealHint: outcome.revealHint,
           revealAnotherWay: outcome.revealAnotherWay,
@@ -2672,26 +3012,61 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
           break;
         }
-        case "another_way_requested": {
-          // C03 fix-3: the alternate representation is SERVED here from the
-          // stored step (the wire step carries `hasAnotherWay` only) and
+        case "another_way_requested":
+        case "explain_again_requested": {
+          // C03 fix-3: the FIRST another-way on an item is served here from
+          // the stored step (the wire step carries `hasAnotherWay` only) and
           // charged as one support rung — the same rule the stuck ladder
           // applies when it reaches the another-way rung — so the credit the
           // answer route computes rests on server-recorded hint levels.
+          //
+          // A06 (Child-Profile Adaptive Teaching pack): asking AGAIN, or
+          // "explain again", used to repeat the same line / only tick the
+          // clock. Both now run through the deterministic action policy and
+          // return a DIFFERENT representation, recorded in the adaptive
+          // ledger. This legacy route delivers it IN PLACE (a client that
+          // cannot apply replacementSteps never has its step list changed
+          // underneath it); the structural version is POST /adapt.
           const step = shellData.lesson.steps[state.stepIndex];
-          // The step's own line, else its scene's (`effectiveScaffolds`).
-          const anotherWay = step ? effectiveScaffolds(step).anotherWay : undefined;
-          if (anotherWay) {
-            supportText = anotherWay;
-            supportKind = "another_way";
-            state = recordHint(state, now, state.hintLevel + 1);
+          if (!step) {
+            state = tickClock(state, now);
+            break;
+          }
+          const firstAnotherWay =
+            body.eventType === "another_way_requested" && itemHistoryFor(state, step.id).representationsTried.length === 0;
+          const { ctx } = adaptiveContextFor({ ...shellData, state }, step);
+          const decision = decideAdaptiveAction({
+            signal: body.eventType === "another_way_requested" ? "explain_another_way" : "explain_again",
+            step: stepAffordancesFor(ctx),
+            history: itemHistoryFor(state, step.id),
+            prerequisiteAvailable: Boolean(ctx.prerequisite),
+          });
+          // Legacy first rung: the stored alternate or nothing at all.
+          const usable = !firstAnotherWay || decision.action === "alternate_explanation";
+          const composed = usable
+            ? composeAdaptation(ctx, decision, { nextPlanVersion: adaptiveLedgerOf(state).planVersion + 1 })
+            : null;
+          const text = composed ? inPlaceTextOf(composed) : null;
+          if (composed && text) {
+            supportText = text;
+            supportKind = decision.action === "alternate_explanation" ? "another_way" : decision.action;
+            // Record the representation (history rotates; no steps change).
+            state = applyAdaptation({
+              lesson: shellData.lesson,
+              state,
+              step,
+              decision,
+              composed: { insertedSteps: [], supportText: text, returnStepId: step.id },
+              requestId: body.clientEventId,
+              at: now.toISOString(),
+            }).state;
+            state = decision.chargesHint ? recordHint(state, now, state.hintLevel + 1) : tickClock(state, now);
           } else {
             state = tickClock(state, now);
           }
           break;
         }
         case "read_aloud_requested":
-        case "explain_again_requested":
         case "voice_fallback_used":
         case "chat_message":
           state = tickClock(state, now);
@@ -2716,6 +3091,225 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       support: supportText ? { kind: supportKind, text: supportText } : null,
       shellState: pickShellState(state),
     };
+  });
+
+  // ---- Adaptive actions (Child-Profile Adaptive Teaching pack A06/R4) ------
+  // POST /api/learning/lesson-shell/:sessionId/adapt
+  //   {signal, stepId, requestId, basePlanVersion, term?}
+  // A learner signal (help control, input failure, timeout, "I'm ready")
+  // resolves to ONE typed action through the deterministic policy; a
+  // structural action changes the served lesson through the same
+  // replacementSteps protocol the answer route uses, under a new plan
+  // version. Versioned (stale base → 409 with the current version + cursor,
+  // re-read, never overwrite), idempotent (a retried requestId replays the
+  // stored revision), and every decision — including a refusal — is a
+  // durable lesson_shell_plan_revisions row with its adult explanation.
+  app.post("/api/learning/lesson-shell/:sessionId/adapt", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "adaptLessonShellStep",
+      summary: "Apply the deterministic adaptive action for a learner signal (help control, input failure, timeout)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const raw = (request.body ?? {}) as {
+      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown;
+    };
+    if (!isClientAdaptSignal(raw.signal)) {
+      return reply.code(400).send({ error: "invalid_signal", code: "invalid_signal", allowed: CLIENT_ADAPT_SIGNALS });
+    }
+    if (typeof raw.stepId !== "string" || !raw.stepId) {
+      return reply.code(400).send({ error: "stepId is required", code: "invalid_request" });
+    }
+    if (!isValidAttemptKey(raw.requestId)) {
+      return reply.code(400).send({ error: "invalid_request_id", code: "invalid_request_id", message: ATTEMPT_KEY_INVALID_MESSAGE });
+    }
+    if (typeof raw.basePlanVersion !== "number" || !Number.isInteger(raw.basePlanVersion) || raw.basePlanVersion < 0) {
+      return reply.code(400).send({ error: "basePlanVersion must be a non-negative integer", code: "invalid_request" });
+    }
+    const signal = raw.signal;
+    const stepId = raw.stepId;
+    const requestId = raw.requestId as string;
+    const basePlanVersion = raw.basePlanVersion;
+    const term = typeof raw.term === "string" ? raw.term.slice(0, 80) : null;
+
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    type AdaptOutcome =
+      | { kind: "reply"; status: 200 | 409; body: Record<string, unknown> }
+      | { kind: "applied"; body: Record<string, unknown>; event: Record<string, unknown>; tutorSlug: string };
+    let outcome: AdaptOutcome;
+    try {
+      outcome = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<AdaptOutcome> => {
+        if (!locked || !shellData) return { kind: "reply", status: 409, body: { error: "not_a_lesson_shell_session" } };
+        const now = new Date();
+        const ledger = adaptiveLedgerOf(shellData.state);
+
+        // 1. Idempotent replay: this request already produced a decision.
+        const [prior] = await tx
+          .select()
+          .from(lessonShellPlanRevisions)
+          .where(and(eq(lessonShellPlanRevisions.sessionId, sessionId), eq(lessonShellPlanRevisions.requestId, requestId)))
+          .limit(1);
+        if (prior) {
+          const inserted = new Set<string>(prior.insertedStepIds ?? []);
+          const startIdx = shellData.lesson.steps.findIndex((s) => inserted.has(s.id));
+          const decision = prior.decision as AdaptiveActionDecision & { supportText?: string | null };
+          return {
+            kind: "reply",
+            status: 200,
+            body: {
+              accepted: prior.disposition !== "refused",
+              replayed: true,
+              revision: revisionBody(prior),
+              support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
+              replacementSteps:
+                prior.disposition === "inserted" && startIdx >= 0
+                  ? projectStepsForClient(shellData.lesson.steps.slice(startIdx), shellData.renderProfile)
+                  : null,
+              learnerMessage: decision.learnerMessage,
+              planVersion: ledger.planVersion,
+              shellState: pickShellState(shellData.state),
+            },
+          };
+        }
+
+        // 2. Cursor + version validation: re-read rather than overwrite.
+        const step = shellData.lesson.steps[shellData.state.stepIndex];
+        if (shellData.state.completedAt || !step) {
+          return { kind: "reply", status: 409, body: { error: "lesson_completed", code: "lesson_completed", planVersion: ledger.planVersion } };
+        }
+        if (basePlanVersion !== ledger.planVersion) {
+          return {
+            kind: "reply",
+            status: 409,
+            body: { error: "plan_version_conflict", code: "plan_version_conflict", retryable: true, currentPlanVersion: ledger.planVersion, cursorStepId: step.id },
+          };
+        }
+        if (step.id !== stepId) {
+          return {
+            kind: "reply",
+            status: 409,
+            body: { error: "stale_cursor", code: "stale_cursor", retryable: true, cursorStepId: step.id, currentPlanVersion: ledger.planVersion },
+          };
+        }
+
+        // 3. Decide (pure policy) and compose (authored/reviewed material only).
+        const { ctx } = adaptiveContextFor(shellData, step);
+        const decision = decideAdaptiveAction({
+          signal,
+          term,
+          step: stepAffordancesFor(ctx),
+          history: itemHistoryFor(shellData.state, step.id),
+          prerequisiteAvailable: Boolean(ctx.prerequisite),
+        });
+        const composed = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+
+        let lesson = shellData.lesson;
+        let state = shellData.state;
+        let remaining: Step[] | null = null;
+        let disposition: "inserted" | "in_place" | "refused" = "refused";
+        let supportText: string | null = null;
+        let newPlanVersion = ledger.planVersion;
+        if (composed) {
+          const applied = applyAdaptation({ lesson, state, step, decision, composed, requestId, at: now.toISOString() });
+          lesson = applied.lesson;
+          state = applied.state;
+          remaining = applied.remaining;
+          newPlanVersion = applied.planVersion;
+          disposition = applied.structural ? "inserted" : "in_place";
+          supportText = composed.supportText;
+        }
+        // Clock + support accounting: instructional support charges one rung
+        // of the hint ladder (the credit the answer route computes rests on
+        // it); access never does; a break opens the break timer.
+        if (disposition !== "refused" && decision.chargesHint) state = recordHint(state, now, state.hintLevel + 1);
+        else if (decision.action === "pause") state = startBreak(state, now);
+        else state = tickClock(state, now);
+
+        await saveShell(tx, sessionId, locked, { ...shellData, lesson, state });
+        const insertedStepIds = composed?.insertedSteps.map((s) => s.id) ?? [];
+        const reason = revisionReasonFor(decision);
+        const [revisionRow] = await tx
+          .insert(lessonShellPlanRevisions)
+          .values({
+            tenantId: access.tenantId,
+            learnerId: row.learnerId,
+            sessionId,
+            requestId,
+            basePlanVersion,
+            newPlanVersion,
+            disposition,
+            signal,
+            action: decision.action,
+            reason,
+            supportClass: decision.supportClass,
+            evidenceEffect: decision.evidenceEffect,
+            exposesAnswer: decision.exposesAnswer,
+            targetStepId: step.id,
+            insertedStepIds,
+            cursorStepId: insertedStepIds[0] ?? step.id,
+            returnStepId: composed?.returnStepId ?? step.id,
+            policyVersion: decision.policyVersion,
+            decision: { ...decision, supportText, refusalReason: composed ? null : "material_unavailable" },
+            contractDigest: shellData.instructionContractDigest ?? null,
+          })
+          .returning();
+        const body = {
+          accepted: disposition !== "refused",
+          replayed: false,
+          revision: revisionBody(revisionRow),
+          support: supportText ? { kind: decision.action, text: supportText } : null,
+          replacementSteps: remaining ? projectStepsForClient(remaining, shellData.renderProfile) : null,
+          learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
+          // What the client may offer next (honest, from the decision).
+          nextActions:
+            decision.action === "response_mode_change"
+              ? { responseMethods: stepAffordancesFor(ctx).alternateResponseMethods }
+              : decision.action === "adult_help"
+                ? { options: ["pause", "ask_adult"] }
+                : null,
+          planVersion: newPlanVersion,
+          shellState: pickShellState(state),
+        };
+        return {
+          kind: "applied",
+          body,
+          tutorSlug: shellData.tutorSlug,
+          event: {
+            signal,
+            action: decision.action,
+            disposition,
+            supportClass: decision.supportClass,
+            evidenceEffect: decision.evidenceEffect,
+            exposesAnswer: decision.exposesAnswer,
+            basePlanVersion,
+            newPlanVersion,
+            reasonCodes: decision.reasonCodes,
+            policyVersion: decision.policyVersion,
+          },
+        };
+      });
+    } catch (err) {
+      if (isUniqueViolationError(err)) {
+        // A concurrent request took this request id or plan version first.
+        return reply.code(409).send({ error: "plan_version_conflict", code: "plan_version_conflict", retryable: true });
+      }
+      request.log.error({ event: "lesson_shell.adapt_failed", sessionId, err: String(err) }, "adaptive action commit failed; nothing was saved");
+      return reply.code(500).send({ error: "adapt_not_saved", retryable: true, requestId });
+    }
+    if (outcome.kind === "reply") return reply.code(outcome.status as 200 | 409).send(outcome.body);
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: outcome.tutorSlug,
+      eventType: "adaptive_action_applied", stepId, clientEventId: requestId, payload: outcome.event,
+    });
+    return outcome.body;
   });
 
   // ---- Response method (D1) -------------------------------------------------
@@ -3484,6 +4078,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               .map((b) => b.skillId)
               .filter((x): x is string => typeof x === "string"),
           );
+          // Steps the lesson taught AS a bridge (authored warm-ups, inserted
+          // prerequisite branches) are bridge evidence too: they never carry
+          // the target standard.
+          for (const st of shellData.lesson.steps) {
+            if (st.objectiveRole === "bridge" && st.constructId) bridgeSkillIds.add(st.constructId);
+          }
           const perSkillWithSupports = new Map(
             [...perSkill.entries()].map(([skillCode, sst]) => [
               skillCode,
@@ -3875,6 +4475,64 @@ async function practiceEvidenceFor(
   }
 }
 
+/** Wire shape of a lesson_shell_plan_revisions row (A06/R4). */
+function revisionBody(r: any) {
+  const decision = (r?.decision ?? {}) as { reasonCodes?: string[] };
+  return {
+    requestId: r.requestId,
+    basePlanVersion: r.basePlanVersion,
+    newPlanVersion: r.newPlanVersion,
+    disposition: r.disposition,
+    action: r.action,
+    signal: r.signal,
+    reason: r.reason,
+    supportClass: r.supportClass,
+    evidenceEffect: r.evidenceEffect,
+    exposesAnswer: r.exposesAnswer,
+    targetStepId: r.targetStepId,
+    insertedStepIds: r.insertedStepIds ?? [],
+    cursorStepId: r.cursorStepId,
+    returnStepId: r.returnStepId,
+    reasonCodes: decision.reasonCodes ?? [],
+    policyVersion: r.policyVersion,
+  };
+}
+
+/** Postgres unique-violation (23505), however the driver wraps it. */
+function isUniqueViolationError(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+/**
+ * The learner-confirmed homework objective as plain text, when the intake
+ * carried one (confirmed objective shapes vary: {title} | {text} |
+ * {objective} | a bare string). Never invents one.
+ */
+function homeworkObjectiveTextOf(objective: Record<string, unknown> | string | null): string | null {
+  if (typeof objective === "string") return objective.trim() || null;
+  if (!objective) return null;
+  for (const k of ["title", "text", "objective", "topic"]) {
+    const v = objective[k];
+    if (typeof v === "string" && v.trim()) return v.trim().slice(0, 300);
+  }
+  return null;
+}
+
+/**
+ * R5 resume reconciliation: sessions prepared before the field existed
+ * (undefined) report nothing; otherwise a different governing revision is
+ * flagged with the required accommodations currently in force.
+ */
+function resumeReconciliation(
+  stored: string | null | undefined,
+  current: string | null,
+  requiredAccommodations: string[],
+): { profileRevisionChanged: boolean; requiredAccommodations: string[] } | null {
+  if (stored === undefined) return null;
+  return { profileRevisionChanged: (stored ?? null) !== current, requiredAccommodations };
+}
+
 function pickShellState(state: LessonShellState) {
   return {
     stars: state.stars,
@@ -3892,6 +4550,8 @@ function pickShellState(state: LessonShellState) {
 type VerdictSnapshot = Pick<
   AnswerResponse,
   | "result"
+  | "scoringVersion"
+  | "responseInterpretation"
   | "feedback"
   | "revealHint"
   | "revealAnotherWay"
@@ -4136,3 +4796,4 @@ function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
 }
 
 void IS_PROD;
+

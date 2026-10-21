@@ -37,6 +37,8 @@ import { IepCanonicalCache } from "./iepCanonicalCache";
 import { LearningProfileCache } from "./learningProfileCache";
 import { LearningProfileAckOutbox } from "./learningProfileAckOutbox";
 import { boundFetch } from "./boundFetch";
+import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-experience/persistence";
+import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
 
 /**
  * P04: the signed-in account the durable learner stores belong to. The
@@ -51,6 +53,10 @@ import { boundFetch } from "./boundFetch";
 let durableAccount: string | null = null;
 
 export function setDurableAccount(accountId: string | null): void {
+  const previousAccountId = durableAccount;
+  if (previousAccountId && accountId && previousAccountId !== accountId) {
+    void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
+  }
   durableAccount = accountId;
 }
 
@@ -195,6 +201,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       // returns), like the other outboxes.
       learningProfileCache.clear(),
       learningProfileAckOutbox.purgeForSignOut(accountId),
+      purgeLearningExperienceDurableStores(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }
@@ -234,7 +241,10 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
  * is sent as soon as its account is back — not only when its screen mounts.
  */
 export async function flushAccountDurableQueues(): Promise<void> {
-  await Promise.all([flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections(), flushLearningProfileAcks()]);
+  await Promise.all([
+    flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections(),
+    flushLearningProfileAcks(), flushLearningExperienceOfflineOperations(durableAccount),
+  ]);
 }
 
 let autoFlushArmed = false;
@@ -250,12 +260,14 @@ export function startOutboxAutoFlush(): void {
   void flushAssessmentSubmits();
   void flushBrainCorrections();
   void flushLearningProfileAcks();
+  void flushLearningExperienceOfflineOperations(durableAccount);
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void flushOutbox();
       void flushAssessmentSubmits();
       void flushBrainCorrections();
       void flushLearningProfileAcks();
+      void flushLearningExperienceOfflineOperations(durableAccount);
     }
   });
 }

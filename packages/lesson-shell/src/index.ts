@@ -19,6 +19,7 @@ export * from "./compose.js";
 export * from "./score.js";
 export * from "./machine.js";
 export * from "./reteach.js";
+export * from "./adaptive-insertion.js";
 export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Accessibility, LifeBuoy, LogOut, X } from "lucide-react";
 import { moreMenu, type NavRole } from "@aivo/nav-registry";
 import { initialsFrom } from "@aivo/identity-display";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import type { Role } from "@/lib/contracts/types";
@@ -139,7 +139,7 @@ export function MoreMenu({
             <Accessibility className="size-[18px]" aria-hidden />
             {t("nav.accessibilitySettings")}
           </Link>
-          <form action={signOutAction}>
+          <SignOutForm>
             <button
               type="submit"
               className="flex min-h-[--nav-tap-min] w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -147,7 +147,7 @@ export function MoreMenu({
               <LogOut className="size-[18px]" aria-hidden />
               {t("nav.signOut")}
             </button>
-          </form>
+          </SignOutForm>
         </div>
       </div>
     </div>

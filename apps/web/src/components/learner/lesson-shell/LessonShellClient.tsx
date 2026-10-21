@@ -28,6 +28,7 @@ import {
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
@@ -61,6 +62,8 @@ import { StepVisualView } from "./StepVisualView";
 import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
+import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
+import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
@@ -161,6 +164,7 @@ export interface LessonShellClientProps {
    * PLATFORM_ADMIN only); a learner or family session never gets it.
    */
   infrastructureDiagnostics?: boolean;
+  classroomLiveSessions?: boolean;
 }
 
 export function LessonShellClient({
@@ -175,6 +179,7 @@ export function LessonShellClient({
   assignmentVersion,
   intakeId,
   infrastructureDiagnostics = false,
+  classroomLiveSessions = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const tStage = useTranslations("learner.stage");
@@ -495,7 +500,10 @@ export function LessonShellClient({
     awaitingNext: view.awaitingNext,
     onBreak: !!view.onBreak,
     online: view.online,
-    errorCode: view.errorCode ?? null,
+    errorCode:
+      view.errorCode === "prepare" || view.errorCode === "save" || view.errorCode === "answer"
+        ? view.errorCode
+        : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
   const started = lessonStarted(sessionSnapshot);
@@ -593,6 +601,25 @@ export function LessonShellClient({
             context={view.stateContext}
             onRetry={() => view.start()}
           />
+        </ShellStateRoot>
+      );
+    }
+    const resolverErrorAction = prepareResolverErrorAction(view.errorCode);
+    if (resolverErrorAction && view.errorCode) {
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <div className="mx-auto max-w-md px-4 py-16 text-center">
+            <p role="alert" className="font-semibold text-ink">
+              {t(`session.resolverError.${view.errorCode}`)}
+            </p>
+            <button
+              type="button"
+              onClick={() => resolverErrorAction === "retry" ? view.start() : router.push("/learner/stages")}
+              className="mt-4 rounded-pill bg-violet-700 px-5 py-3 font-bold text-white"
+            >
+              {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
+            </button>
+          </div>
         </ShellStateRoot>
       );
     }
@@ -706,6 +733,17 @@ export function LessonShellClient({
   // ---------------------------------------------------------------- inStep
   const step = view.step;
   const lesson = view.lesson;
+  const responseInterpretation = view.lastAnswer?.verdict.responseInterpretation;
+  const answerVerdictKey = view.lastAnswer?.attemptKey ?? null;
+  const interpretationRetryKey =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? answerVerdictKey
+      : null;
+  const hasNonJudgmentalInterpretation =
+    interpretationRetryKey !== null ||
+    (responseInterpretation?.version === "speech-interpretation/v1" &&
+      responseInterpretation.status === "unscored");
   if (view.status !== "inStep" || !step || !lesson) {
     return (
       <ShellStateRoot uiState="error-terminal">
@@ -891,6 +929,25 @@ export function LessonShellClient({
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
       <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+      {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
+        <div
+          data-testid="lesson-bridge-return"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+        >
+          <p>{t("bridge.buildIdea")}</p>
+          <p className="mt-1">{t("bridge.thenBack", { goal: view.lessonGoal.goal })}</p>
+        </div>
+      ) : null}
+      {view.lessonGoal?.goal &&
+      step.objectiveRole === "target" &&
+      lesson.steps[view.stepIndex - 1]?.objectiveRole === "bridge" ? (
+        <div
+          data-testid="lesson-bridge-return"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+        >
+          {t("bridge.backTo", { goal: view.lessonGoal.goal })}
+        </div>
+      ) : null}
 
       {/* Applied switch_modality (spec §2): one polite SR line per applied
           re-presentation of this step, same idea, new way, named plainly.
@@ -956,6 +1013,8 @@ export function LessonShellClient({
           onStuck={view.stuck}
           explainerSlot={explainerSlot}
           responseMethod={view.responseMethod}
+          sessionId={view.sessionId}
+          turnId={step.id}
           online={view.online}
           hostVerdict={view.lastAnswer}
           onDiscardUnverified={view.discardAttempt}
@@ -1010,13 +1069,20 @@ export function LessonShellClient({
         />
       )}
 
-      {(view.phase !== "idle" || view.feedback) && !isStageStep && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && (
         <div className="mt-4">
-          <FeedbackBanner phase={view.phase} text={view.feedback} onTryHint={() => void view.stuck()} />
+          <FeedbackBanner
+            phase={view.phase}
+            text={view.feedback}
+            responseInterpretation={responseInterpretation}
+            onTryHint={() => void view.stuck()}
+            supportNotice={supportOpen ? null : view.supportNotice}
+            tutorName={tutor.name}
+          />
         </div>
       )}
 
-      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement || view.showMeText) && !isStageStep && (
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement || view.showMeText) && !isStageStep && !hasNonJudgmentalInterpretation && (
         <div className="mt-4">
           <HintPanel
             hints={view.revealedHints}
@@ -1109,6 +1175,8 @@ export function LessonShellClient({
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            <ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />
+            {view.sessionId && <CoLearningLearnerPanel sessionId={view.sessionId} />}
             {/* One polite status line for the MOST RECENT applied agent
                 action (spec §2), shown ~4s, never a spinner, never set for
                 refused actions (the hook guarantees that). */}
@@ -1176,6 +1244,11 @@ export function LessonShellClient({
               <TalkBar
                 tutor={tutor}
                 isSpeakStep={isSpeakStep}
+                sessionId={view.sessionId}
+                turnId={step.id}
+                captureEnabled={realSpeechCapture}
+                answerVerdictKey={answerVerdictKey}
+                interpretationRetryKey={interpretationRetryKey}
                 onAnswerText={(text) => void view.answer({ text }, "type")}
                 onChatText={(text) => {
                   view.logChat(text);
@@ -1213,6 +1286,8 @@ export function LessonShellClient({
         wide={wideSupport}
         revealedHints={view.revealedHints}
         hintsTotal={step.hintCount ?? 0}
+        supportPending={view.supportPending}
+        supportNotice={supportOpen ? view.supportNotice : null}
         onReadAloud={() => readAloudWithSweep(readText)}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}

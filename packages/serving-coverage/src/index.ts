@@ -167,3 +167,90 @@ export function coverageCounts(matrix: CoverageMatrix = COVERAGE_MATRIX): Record
   for (const p of Object.values(matrix.pools)) for (const c of p.cells) counts[c.state] += 1;
   return counts;
 }
+
+/** Grade band the matrix uses for a single enrolled/target grade. */
+export function matrixGradeBandFor(grade: string | null | undefined): string | null {
+  if (!grade) return null;
+  const g = grade.trim().toUpperCase();
+  if (g === "K" || g === "PRE_K" || g === "PRE-K") return "K-2";
+  const n = Number(g.split("-")[0]);
+  if (!Number.isInteger(n)) return null;
+  if (n <= 2) return "K-2";
+  if (n <= 5) return "3-5";
+  if (n <= 8) return "6-8";
+  if (n <= 12) return "9-12";
+  return null;
+}
+
+export interface CoverageScope {
+  pool: string;
+  /** Canonical tutor subject key (@aivo/scoring), e.g. "science". */
+  subjectKey: string | null;
+  /** Target grade of the objective (not the delivery band). */
+  targetGrade: string | null;
+  /** Instruction language, e.g. "en". */
+  language: string;
+  /** Modality of the served content ("text" for the lesson shell). */
+  modality: string;
+  jurisdiction?: string | null;
+  curriculum?: string | null;
+}
+
+export interface CoverageCellDecision {
+  matrixVersion: string;
+  /** The cell's state, or the pool default when no cell covers the scope. */
+  cellState: CoverageState;
+  /** `<pool>/<subject>/<band>/<language>/<jurisdiction>/<curriculum>` or null when no cell matched. */
+  cellRef: string | null;
+  modalityState: CoverageState;
+  reason: string;
+  matched: boolean;
+}
+
+/**
+ * Read the ONE matrix cell covering a serving scope (Child-Profile Adaptive
+ * Teaching pack — A02). A scope no cell names reads the pool default, never
+ * an optimistic guess; a jurisdiction/curriculum the caller does not know is
+ * NOT assumed to match a cell that names one, so an unknown curriculum can
+ * never inherit another curriculum's qualification. The effective state is
+ * the weaker of the cell and the modality.
+ */
+export function coverageCellFor(scope: CoverageScope, matrix: CoverageMatrix = COVERAGE_MATRIX): CoverageCellDecision {
+  const pool = matrix.pools[scope.pool];
+  if (!pool) {
+    return { matrixVersion: matrix.version, cellState: "unsupported", cellRef: null, modalityState: "unsupported", reason: `pool "${scope.pool}" is not in the coverage matrix`, matched: false };
+  }
+  const modality = pool.modalities[scope.modality];
+  const modalityState: CoverageState = modality?.state ?? "unsupported";
+  const subject = scope.subjectKey ? SUBJECT_KEY_TO_MATRIX[scope.subjectKey] ?? scope.subjectKey : null;
+  const band = matrixGradeBandFor(scope.targetGrade);
+  const cell = subject && band
+    ? pool.cells.find(
+        (c) =>
+          c.subject === subject &&
+          c.gradeBand === band &&
+          c.language === scope.language &&
+          scope.jurisdiction != null && c.jurisdiction === scope.jurisdiction &&
+          scope.curriculum != null && c.curriculum === scope.curriculum,
+      )
+    : undefined;
+  if (!cell) {
+    return {
+      matrixVersion: matrix.version,
+      cellState: pool.defaultState,
+      cellRef: null,
+      modalityState,
+      reason: `no coverage cell names ${subject ?? "an unknown subject"} / ${band ?? "an unknown band"} / ${scope.language} / ${scope.jurisdiction ?? "unknown jurisdiction"} / ${scope.curriculum ?? "unknown curriculum"}: ${pool.defaultReason}`,
+      matched: false,
+    };
+  }
+  const weaker = STATE_RANK[modalityState] < STATE_RANK[cell.state] ? modalityState : cell.state;
+  return {
+    matrixVersion: matrix.version,
+    cellState: weaker,
+    cellRef: `${scope.pool}/${cell.subject}/${cell.gradeBand}/${cell.language}/${cell.jurisdiction}/${cell.curriculum}`,
+    modalityState,
+    reason: weaker === cell.state ? cell.reason : (modality?.reason ?? cell.reason),
+    matched: true,
+  };
+}

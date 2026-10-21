@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { AuthCard } from "@/components/auth/clerk/AuthCard";
 import { SessionEndCleanup } from "@/components/learner/setup/SessionEndCleanup";
 
@@ -41,14 +41,14 @@ export default async function LearnerExitPage() {
           </p>
           <h1 className="mt-1.5 text-center font-heading text-3xl font-bold text-ink">{t("adultOnly")}</h1>
           <p className="mt-2 text-center text-[15px] leading-relaxed text-muted">{t("exitBody")}</p>
-          <form action={signOutAction} className="mt-6">
+          <SignOutForm className="mt-6">
             <button
               type="submit"
               className="flex min-h-[54px] w-full items-center justify-center rounded-input bg-gradient-primary-br font-heading text-lg font-semibold text-white shadow-purple transition-all duration-[var(--dur-fast)] hover:brightness-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
             >
               {t("exitCta")}
             </button>
-          </form>
+          </SignOutForm>
           <p className="mt-4 text-center">
             <Link
               href="/learner"

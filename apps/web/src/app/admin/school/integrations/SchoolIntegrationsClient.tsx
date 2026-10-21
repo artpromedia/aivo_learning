@@ -71,7 +71,12 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
   const providers = useResult(() => getClassroomSyncProviders(), []);
 
   const aliveRef = React.useRef(true);
-  React.useEffect(() => () => { aliveRef.current = false; }, []);
+  React.useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
 
   const rows = integrations.data?.rostering ?? [];
   const instructionalIds = React.useMemo(

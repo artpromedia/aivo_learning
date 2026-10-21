@@ -33,3 +33,29 @@ describe("@aivo/serving-coverage", () => {
     expect(COVERAGE_MATRIX.states["evaluated-limited"]).toMatch(/prohibit learner traffic/);
   });
 });
+
+describe("coverageCellFor (A02)", () => {
+  it("returns the measured cell only when every scope field matches", async () => {
+    const { coverageCellFor } = await import("./index.js");
+    const hit = coverageCellFor({ pool: "aivo-tutor", subjectKey: "math", targetGrade: "4", language: "en", modality: "text", jurisdiction: "US", curriculum: "us-ccss" });
+    expect(hit.matched).toBe(true);
+    expect(hit.cellState).toBe("evaluated-limited");
+    expect(hit.cellRef).toBe("aivo-tutor/math/3-5/en/US/us-ccss");
+  });
+
+  it("science is outside every measured cell; an unknown curriculum never inherits a cell", async () => {
+    const { coverageCellFor } = await import("./index.js");
+    const sci = coverageCellFor({ pool: "aivo-tutor", subjectKey: "science", targetGrade: "7", language: "en", modality: "text", jurisdiction: "US", curriculum: "ngss" });
+    expect(sci.matched).toBe(false);
+    expect(sci.cellState).toBe("unsupported");
+    const unknownCurriculum = coverageCellFor({ pool: "aivo-tutor", subjectKey: "math", targetGrade: "4", language: "en", modality: "text" });
+    expect(unknownCurriculum.matched).toBe(false);
+    expect(unknownCurriculum.cellState).toBe("unsupported");
+  });
+
+  it("the weaker of cell and modality wins", async () => {
+    const { coverageCellFor } = await import("./index.js");
+    const img = coverageCellFor({ pool: "aivo-tutor", subjectKey: "math", targetGrade: "4", language: "en", modality: "image", jurisdiction: "US", curriculum: "us-ccss" });
+    expect(img.cellState).toBe("unsupported");
+  });
+});

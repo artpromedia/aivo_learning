@@ -28,6 +28,8 @@
  * (bad address, blocked recipient, etc.) are treated as permanent — no
  * point retrying a malformed envelope, on this provider or any other.
  */
+import { deliverEmailWithPolicy } from "./email-delivery-policy.js";
+import { sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import {
   reservePendingBatch,
@@ -157,7 +159,12 @@ export async function runEmailOutboxDrainOnce(
 
   for (const row of batch) {
     try {
-      const { messageId } = await deliverOne(row, opts.senders);
+      const delivery = await deliverEmailWithPolicy(db, row, () => deliverOne(row, opts.senders));
+      if (delivery.status !== "provider_accepted") {
+        await db.execute(sql`UPDATE email_outbox SET status=${delivery.status === "deferred" ? "pending" : "superseded"}, next_retry_at=${delivery.nextAttemptAt ?? new Date()}, last_error=${"policy:" + delivery.reason}, updated_at=now() WHERE id=${row.id}::uuid`);
+        continue;
+      }
+      const { messageId } = delivery.result;
       await markSent(db, row.id, messageId);
       out.sent++;
     } catch (err) {

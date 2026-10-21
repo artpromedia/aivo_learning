@@ -99,6 +99,13 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Dark-launch default OFF per tenant: the upstream Ed-Fi data-standard
   // domain is itself early access and unpinned upstream.
   edfiSedm61: "AIVO_FEATURE_EDFI_SEDM_61",
+  // Complete Learning Experience E1–E5 (Oct 2026). Rollout gates, default OFF;
+  // disabling preserves existing work (reads/export/erasure keep working).
+  coLearningCoach: "AIVO_FEATURE_CO_LEARNING_COACH",
+  learnerProjectsPortfolio: "AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO",
+  classroomLiveSessions: "AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS",
+  offlineLearningPackages: "AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES",
+  learnerVoice: "AIVO_FEATURE_LEARNER_VOICE",
   // District IEP replacement platform cutover (docs/iep-platform/
   // DATA_MIGRATION_PLAN.md §Pipeline step 7). Per-tenant: OFF (default)
   // leaves a tenant on the legacy apps/web Living IEP write paths unchanged;
@@ -371,6 +378,11 @@ export function resolveEnterpriseFlags(
       false,
     ),
     edfiSedm61: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.edfiSedm61, false),
+    coLearningCoach: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.coLearningCoach, false),
+    learnerProjectsPortfolio: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerProjectsPortfolio, false),
+    classroomLiveSessions: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.classroomLiveSessions, false),
+    offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
+    learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
@@ -967,6 +979,56 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "Graduated additional-learner discount for consumer households (versioned policy household-graduated.v3: paid positions 1/2/3/4/5+ → 0/15/25/35/40% off, ranked by original paid activation). Enforcement owner: billing-svc's householdDiscountPolicyEnabled — same value vocabulary; ABSENT resolves ON outside production and OFF in production, so production dark-launches via the aivo-enterprise-flags ConfigMap. OFF is a safe hold, not a teardown: every learner keeps their individually attributable subscription and every paid position prices at list (0% off) under the auditable household-flat-list.v1 ledger version. Entitlements never read discount state, so flipping either way cannot touch learner access.",
     surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  coLearningCoach: {
+    key: "coLearningCoach",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.coLearningCoach,
+    label: "Co-learning coach (E1)",
+    description:
+      "Complete Learning Experience E1 (learning-svc /api/learning/co-learning/*). ON: a learner can ask for adult help and an authorized adult can join the learner's live lesson by a short-lived single-use code or a learner-accepted request, see adult-only coaching cues, record help/observations and get a debrief. OFF (default): new co-learning sessions are refused with feature_disabled; existing records stay readable, exportable and erasable, and the lesson answer route still honours recorded adult-assistance effects so a disabled feature never re-credits assisted work as independent.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  learnerProjectsPortfolio: {
+    key: "learnerProjectsPortfolio",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.learnerProjectsPortfolio,
+    label: "Projects and learner portfolio (E2)",
+    description:
+      "Complete Learning Experience E2 (learning-svc /api/learning/projects/*, /portfolio/*). ON: durable multi-session projects, artifact revisions with conflict preservation, private media, learner-decided suggestions, revision-pinned feedback and portfolio shares. OFF (default): creating projects, revisions, uploads and new shares is refused; reads, revocation, export and erasure of existing work keep working so disabling never strands a child's work.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  classroomLiveSessions: {
+    key: "classroomLiveSessions",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomLiveSessions,
+    label: "Classroom live sessions (E3)",
+    description:
+      "Complete Learning Experience E3 (learning-svc /api/learning/classroom-sessions/*). ON: teachers (and co-teachers with canonical scope) start a live session bound to one assignment version, issue ordered expiring class commands, see fresh/stale signals and help requests and review next teaching. OFF (default): no new session or command; learners continue their own assignment lessons through the existing lesson-shell path, and any live session can still be ended.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  offlineLearningPackages: {
+    key: "offlineLearningPackages",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages,
+    label: "Offline learning packages (E4)",
+    description:
+      "Complete Learning Experience E4 (learning-svc /api/learning/offline/*). ON: approved packages can be granted to a device with a signed manifest and bounded offline validity; reconnection reconciles per operation. OFF (default): no new grants; existing grants still reconcile (work is preserved) and still learn of revocation/recall on contact.",
+    surface: "ux",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  learnerVoice: {
+    key: "learnerVoice",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.learnerVoice,
+    label: "My learning, my voice (E5)",
+    description:
+      "Complete Learning Experience E5 (family-svc /api/family/learner/voice/*). ON: learner-owned goals, optional reflections, a learner-editable support card with previewed audience shares and conflict routing to existing adult review owners. OFF (default): new goals/reflections/shares are refused; existing entries stay readable, revocable, exportable and erasable.",
+    surface: "ux",
     riskBand: "medium",
     defaultValue: false,
   },

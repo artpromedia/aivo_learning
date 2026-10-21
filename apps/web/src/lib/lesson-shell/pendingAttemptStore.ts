@@ -78,6 +78,9 @@ export interface PendingAttemptKeyValueStore {
 }
 
 export const PENDING_ATTEMPT_STORAGE_KEY = "aivo.lesson-shell.pending-attempt.v1";
+export function pendingAttemptStorageKey(accountId?: string): string {
+  return accountId ? `${PENDING_ATTEMPT_STORAGE_KEY}.${encodeURIComponent(accountId)}` : PENDING_ATTEMPT_STORAGE_KEY;
+}
 /** Sessions remembered at once by the aggregate (localStorage) layout; oldest dropped beyond this. */
 export const PENDING_ATTEMPT_MAX_SESSIONS = 8;
 /** A remembered attempt older than this is stale (the lesson moved on elsewhere). */
@@ -152,13 +155,17 @@ function defaultWebStorage(): StorageLike | null {
  * blocked storage (private mode, native runtime without a window) reads as
  * nothing remembered and writes as no-ops — never throws.
  */
-export function createLocalStoragePendingAttemptStore(storage: () => StorageLike | null = defaultWebStorage): PendingAttemptStore {
+export function createLocalStoragePendingAttemptStore(
+  storage: () => StorageLike | null = defaultWebStorage,
+  accountId?: string,
+): PendingAttemptStore {
+  const storageKey = pendingAttemptStorageKey(accountId);
   return {
     read(sessionId) {
       try {
         const s = storage();
         if (!s) return null;
-        return readPendingAttemptFromAggregate(s.getItem(PENDING_ATTEMPT_STORAGE_KEY), sessionId);
+        return readPendingAttemptFromAggregate(s.getItem(storageKey), sessionId);
       } catch {
         return null;
       }
@@ -167,10 +174,10 @@ export function createLocalStoragePendingAttemptStore(storage: () => StorageLike
       try {
         const s = storage();
         if (!s) return;
-        const next = writePendingAttemptToAggregate(s.getItem(PENDING_ATTEMPT_STORAGE_KEY), sessionId, attempt);
+        const next = writePendingAttemptToAggregate(s.getItem(storageKey), sessionId, attempt);
         if (!next.changed) return;
-        if (next.raw == null) s.removeItem(PENDING_ATTEMPT_STORAGE_KEY);
-        else s.setItem(PENDING_ATTEMPT_STORAGE_KEY, next.raw);
+        if (next.raw == null) s.removeItem(storageKey);
+        else s.setItem(storageKey, next.raw);
       } catch {
         // Quota / blocked storage: the in-memory key still covers this instance.
       }

@@ -101,7 +101,7 @@ describe("all-tutors acceptance (design README §10)", () => {
     expect(state.masteryEst).toBe(state.masteryStart);
   });
 
-  it("Echo practice speak lands accepted at half weight with a star (gentle)", () => {
+  it("Echo practice speech earns encouragement without mastery credit", () => {
     const tpl = template("echo");
     const speak = tpl.lesson.steps.find((s) => s.kind === "speak")!;
     const out = scoreAnswer({
@@ -110,7 +110,7 @@ describe("all-tutors acceptance (design README §10)", () => {
     });
     expect(out.result).toBe("accepted");
     expect(out.starsDelta).toBe(1);
-    expect(out.masteryDelta).toBe(Math.round((speak.masteryDelta ?? 8) * 0.5));
+    expect(out.masteryDelta).toBe(0);
   });
 
   it("miss twice in Guided → solve-together: quarter credit, no star, lesson never blocks", () => {

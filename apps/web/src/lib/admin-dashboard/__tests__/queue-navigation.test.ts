@@ -92,30 +92,35 @@ describe("navigation helpers", () => {
   it("refuses to build a record path from an unsafe id", () => {
     expect(recordPath("/admin/school/learners", "learner-1")).toBe("/admin/school/learners/learner-1");
     expect(recordPath("/admin/school/learners", "../x")).toBeUndefined();
+    expect(recordPath("/learners", "learner-1", "/iep")).toBe("/learners/learner-1/iep");
   });
 });
 
 describe("queue rows lead to the record they name (A-1)", () => {
-  it("school_admin: IEP obligations open the learner's school-console record, classes open the class", () => {
+  it("school_admin: IEP obligations open the learner's IEP workspace, classes open the class", () => {
     const vm = buildViewModel({ role: "school_admin", scope: primaryCampus, period: "30d", bag: schoolBag, readAt: READ_AT });
     const q = vm.queue!;
     expect(q.identityColumn).toBe(0);
     const iep = q.rows.find((r) => r.id === "iep-learner-1")!;
-    expect(iep.href).toBe("/admin/school/learners/learner-1?from=%2Fadmin%3Fperiod%3D30d");
+    expect(iep.href).toBe("/learners/learner-1/iep?from=%2Fadmin%3Fperiod%3D30d");
     expect(iep.actionLabel).toEqual({ key: "admin.dashboard.queue.action.open", params: { name: "Synthetic Learner A" } });
     const cls = q.rows.find((r) => r.id === "class-class-9")!;
     expect(cls.href).toBe("/admin/school/classes/class-9?from=%2Fadmin%3Fperiod%3D30d");
-    // Never the staff IEP route (it does not admit school_admin / sped_lead).
-    expect(q.rows.every((r) => !r.href?.startsWith("/learners/"))).toBe(true);
+    // The IEP workspace takes no campus parameter: access is decided on the
+    // learner relationship, so no ?school= is attached to it.
+    expect(new URL(iep.href!, "http://x").searchParams.get("school")).toBeNull();
   });
 
-  it("a selected campus survives into the record link AND the return path", () => {
+  it("a selected campus survives into school-console record links AND the return path", () => {
     const vm = buildViewModel({ role: "school_admin", scope: selectedCampus, period: "7d", bag: schoolBag, readAt: READ_AT });
-    const iep = vm.queue!.rows.find((r) => r.id === "iep-learner-1")!;
-    const url = new URL(iep.href!, "http://x");
-    expect(url.pathname).toBe("/admin/school/learners/learner-1");
+    const cls = vm.queue!.rows.find((r) => r.id === "class-class-9")!;
+    const url = new URL(cls.href!, "http://x");
+    expect(url.pathname).toBe("/admin/school/classes/class-9");
     expect(url.searchParams.get("school")).toBe("school-88");
     expect(url.searchParams.get("from")).toBe("/admin?period=7d&school=school-88");
+    // The IEP record keeps the return path to the selected campus's dashboard.
+    const iep = vm.queue!.rows.find((r) => r.id === "iep-learner-1")!;
+    expect(new URL(iep.href!, "http://x").searchParams.get("from")).toBe("/admin?period=7d&school=school-88");
     // The console link and drill-downs keep the campus too.
     expect(new URL(vm.queue!.console.href, "http://x").searchParams.get("school")).toBe("school-88");
     for (const panel of vm.panels) {
@@ -125,9 +130,9 @@ describe("queue rows lead to the record they name (A-1)", () => {
     }
   });
 
-  it("sped_lead: review obligations open the learner record", () => {
+  it("sped_lead: review obligations open the learner's IEP workspace", () => {
     const vm = buildViewModel({ role: "sped_lead", scope: { ...primaryCampus, kind: "caseload" }, period: "30d", bag: spedBag, readAt: READ_AT });
-    expect(vm.queue!.rows[0].href).toBe("/admin/school/learners/learner-1?from=%2Fadmin%3Fperiod%3D30d");
+    expect(vm.queue!.rows[0].href).toBe("/learners/learner-1/iep?from=%2Fadmin%3Fperiod%3D30d");
   });
 
   it("district_admin: school rows open the district school detail; a crafted id gets no link", () => {

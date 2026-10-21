@@ -244,6 +244,7 @@ Required hosts and their routing are in
 | `ghcr-pull-secret` | aivo-staging / aivo-prod | imagePullSecret (GHCR read) |
 | `aivo-common-env` | aivo-staging / aivo-prod | DATABASE_URL, INTERNAL_SERVICE_TOKEN, ASSESSMENT_SVC_URL (Vault→ESO) |
 | `aivo-enterprise-flags` (ConfigMap) | aivo-prod | feature flags |
+| `aivo-web-flags` (ConfigMap) | aivo-staging / aivo-prod | web-pod flags incl. `MARKETING_FLAGS` (declared per environment in `infra/k8s/web` overlays; validated by apps/web `marketing-flags-deploy.test.ts`) |
 | Per-service `*-secrets` | per ns | identity/billing/comms/etc. (Vault→ESO) |
 
 Namespaces: **`aivo-staging`** and **`aivo-prod`** (+ `vault`, `external-secrets`,

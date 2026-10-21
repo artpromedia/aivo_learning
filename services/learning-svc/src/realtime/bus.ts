@@ -9,6 +9,11 @@
  *
  * Subjects this service publishes:
  *   session.coview.<learnerId>          — lesson-session row created/updated
+ *   classroom.session.<liveSessionId>   — E3 classroom live state changed
+ *                                         (applied command / learner state);
+ *                                         payload is ids + seq only, every
+ *                                         subscriber re-reads authoritative
+ *                                         state under its own authorization
  *
  * See the comms-svc copy for the full rationale and lazy-NATS pattern.
  */
@@ -190,4 +195,5 @@ export async function _resetRealtimeBusForTest(): Promise<void> {
 
 export const subjects = {
   sessionCoview: (learnerId: string) => `session.coview.${learnerId}`,
+  classroomSession: (liveSessionId: string) => `classroom.session.${liveSessionId}`,
 } as const;

@@ -1,6 +1,12 @@
 "use client";
 
 import * as React from "react";
+import {
+  getSpeechCapturePolicyForContext,
+  type SpeechCaptureContext,
+  type SpeechCapturePolicy,
+} from "@/lib/api/speech-capture-policy";
+import { captureEligibility } from "@/lib/speech-capture-policy";
 
 /**
  * Text-to-speech via the Web Speech API (window.speechSynthesis). Real, on-device speech with
@@ -79,9 +85,10 @@ type RecognitionErrorEvent = { error?: unknown };
 
 type RecognitionCtor = new () => {
   lang: string; interimResults: boolean; continuous: boolean;
-  start: () => void; stop: () => void;
+  start: () => void; stop: () => void; abort?: () => void;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null; onerror: ((e?: RecognitionErrorEvent) => void) | null;
+  onstart?: (() => void) | null;
 };
 
 /**
@@ -98,10 +105,100 @@ type RecognitionCtor = new () => {
  * Return shape is additive: `start`, `stop`, `listening`, `supported` are
  * unchanged for existing callers.
  */
-export function useSpeechRecognition(onTranscript: (text: string) => void, lang = "en-US") {
+export type SpeechCaptureState =
+  | "idle"
+  | "requesting_permission"
+  | "listening"
+  | "finishing"
+  | "cancelled"
+  | "failed";
+
+export interface SpeechRecognitionOptions {
+  sessionId?: string | null;
+  turnId?: string | null;
+  captureContext?: SpeechCaptureContext;
+  captureEnabled?: boolean;
+  locale?: string;
+}
+
+interface ActiveRecognition {
+  id: number;
+  responseLanguage: string;
+  contextKey: string;
+  recognition: InstanceType<RecognitionCtor>;
+  transcript: string;
+  finishing: boolean;
+}
+
+function serializeSpeechCaptureContext(context: SpeechCaptureContext | null): string {
+  if (!context) return "";
+  if (context.kind === "lesson") {
+    return JSON.stringify(["lesson", context.sessionId, context.turnId]);
+  }
+  if (context.kind === "homework") {
+    return JSON.stringify(["homework", context.homeworkSessionId, context.problemIndex]);
+  }
+  return JSON.stringify(["homework_intake"]);
+}
+
+export function useSpeechRecognition(
+  onTranscript: (text: string) => void,
+  optionsOrLegacyLocale: SpeechRecognitionOptions | string = {},
+) {
+  const options = typeof optionsOrLegacyLocale === "string" ? {} : optionsOrLegacyLocale;
+  const localeHint = typeof optionsOrLegacyLocale === "string" ? optionsOrLegacyLocale : options.locale ?? null;
+  const sessionId = options.sessionId ?? null;
+  const turnId = options.turnId ?? null;
+  const captureEnabled = options.captureEnabled === true;
+  const captureContextKind = options.captureContext?.kind ?? null;
+  const explicitSessionId =
+    options.captureContext?.kind === "lesson" ? options.captureContext.sessionId : null;
+  const explicitTurnId =
+    options.captureContext?.kind === "lesson" ? options.captureContext.turnId : null;
+  const homeworkSessionId =
+    options.captureContext?.kind === "homework" ? options.captureContext.homeworkSessionId : null;
+  const problemIndex =
+    options.captureContext?.kind === "homework" ? options.captureContext.problemIndex : null;
+  const effectiveContext = React.useMemo<SpeechCaptureContext | null>(() => {
+    if (
+      captureContextKind === "lesson" &&
+      explicitSessionId !== null &&
+      explicitTurnId !== null
+    ) {
+      return { kind: "lesson", sessionId: explicitSessionId, turnId: explicitTurnId };
+    }
+    if (
+      captureContextKind === "homework" &&
+      homeworkSessionId !== null &&
+      problemIndex !== null
+    ) {
+      return { kind: "homework", homeworkSessionId, problemIndex };
+    }
+    if (captureContextKind === "homework_intake") return { kind: "homework_intake" };
+    if (!captureContextKind && sessionId && turnId) {
+      return { kind: "lesson", sessionId, turnId };
+    }
+    return null;
+  }, [
+    captureContextKind,
+    explicitSessionId,
+    explicitTurnId,
+    homeworkSessionId,
+    problemIndex,
+    sessionId,
+    turnId,
+  ]);
+  const serializedContext = serializeSpeechCaptureContext(effectiveContext);
+  const policyRequestKey = `${serializedContext}:${captureEnabled}:${localeHint ?? ""}`;
   const [listening, setListening] = React.useState(false);
+  const [captureState, setCaptureState] = React.useState<SpeechCaptureState>("idle");
+  const [permission, setPermission] = React.useState<"unknown" | "granted" | "denied">("unknown");
+  const [policyState, setPolicyState] = React.useState<{ key: string; policy: SpeechCapturePolicy | null } | null>(null);
+  const policy = policyState?.key === policyRequestKey ? policyState.policy : null;
   const [error, setError] = React.useState<SpeechRecognitionErrorKind | null>(null);
-  const recRef = React.useRef<InstanceType<RecognitionCtor> | null>(null);
+  const activeRef = React.useRef<ActiveRecognition | null>(null);
+  const generationRef = React.useRef(0);
+  const mountedRef = React.useRef(true);
   const cbRef = React.useRef(onTranscript);
   cbRef.current = onTranscript;
 
@@ -112,48 +209,202 @@ export function useSpeechRecognition(onTranscript: (text: string) => void, lang 
       : undefined;
   const supported = !!Ctor;
 
-  const stop = React.useCallback(() => { recRef.current?.stop(); }, []);
+  React.useEffect(() => {
+    if (!captureEnabled || !effectiveContext) {
+      setPolicyState(null);
+      return;
+    }
+    const controller = new AbortController();
+    setPolicyState(null);
+    void getSpeechCapturePolicyForContext(effectiveContext, controller.signal).then((result) => {
+      if (!controller.signal.aborted) setPolicyState({ key: policyRequestKey, policy: result });
+    });
+    return () => controller.abort();
+  }, [captureEnabled, effectiveContext, localeHint, policyRequestKey]);
 
-  const start = React.useCallback(() => {
-    if (!Ctor) return false;
-    const rec = new Ctor();
-    rec.lang = lang;
-    rec.interimResults = false;
-    rec.continuous = false;
-    rec.onresult = (e) => {
-      const text = Array.from({ length: e.results.length }, (_, i) => e.results[i][0].transcript).join(" ");
-      cbRef.current(text);
-    };
-    // `onend` fires after `onerror` too — it must NOT clear the reason we just
-    // learned, or the denial would vanish before the UI could render it.
-    rec.onend = () => setListening(false);
-    rec.onerror = (e) => {
-      setError(normalizeError(e?.error));
+  const contextKey = `${serializedContext}:${policy?.allowed === true}:${policy?.responseLanguage ?? ""}:${captureEnabled}:${localeHint ?? ""}`;
+  const contextKeyRef = React.useRef(contextKey);
+  contextKeyRef.current = contextKey;
+  React.useEffect(() => {
+    const active = activeRef.current;
+    if (active && active.contextKey !== contextKey) {
+      activeRef.current = null;
+      generationRef.current += 1;
+      active.recognition.onresult = null;
+      active.recognition.onerror = null;
+      active.recognition.onend = null;
+      active.recognition.onstart = null;
+      try {
+        active.recognition.abort?.();
+      } catch {}
       setListening(false);
-    };
-    recRef.current = rec;
-    // A fresh attempt clears the previous reason — otherwise a stale "denied"
-    // would outlive a permission the grown-up has since granted.
-    setError(null);
-    setListening(true);
+      setCaptureState("cancelled");
+    }
+  }, [contextKey]);
+
+  const eligibility = captureEligibility({
+    organizationEnabled: captureEnabled,
+    purposeConsented: captureEnabled,
+    sessionEligible: policy?.allowed === true,
+    apiSupported: supported,
+    permission,
+    responseLanguage: policy?.responseLanguage ?? null,
+  });
+
+  const cancel = React.useCallback((showCancelled = true) => {
+    const active = activeRef.current;
+    if (active) {
+      activeRef.current = null;
+      generationRef.current += 1;
+      active.recognition.onresult = null;
+      active.recognition.onerror = null;
+      active.recognition.onend = null;
+      active.recognition.onstart = null;
+      try {
+        active.recognition.abort?.();
+      } catch {}
+    }
+    if (mountedRef.current) {
+      setListening(false);
+      if (showCancelled) setCaptureState("cancelled");
+    }
+  }, []);
+
+  const finish = React.useCallback(() => {
+    const active = activeRef.current;
+    if (!active || active.contextKey !== contextKey) return false;
+    active.finishing = true;
+    setCaptureState("finishing");
     try {
-      rec.start();
+      active.recognition.stop();
     } catch {
-      // start() throws synchronously (InvalidStateError, or a hard platform
-      // refusal) — nothing is listening, so never leave the UI saying it is.
-      setError("other");
-      setListening(false);
+      cancel();
       return false;
     }
     return true;
-  }, [Ctor, lang]);
+  }, [cancel, contextKey]);
 
-  React.useEffect(() => () => recRef.current?.stop(), []);
+  const start = React.useCallback(() => {
+    if (
+      !Ctor ||
+      activeRef.current ||
+      !effectiveContext ||
+      !policy?.allowed ||
+      !policy.responseLanguage ||
+      !(eligibility.mayStart || eligibility.mayRequestPermission)
+    ) {
+      return false;
+    }
+    const generation = ++generationRef.current;
+    const rec = new Ctor();
+    rec.lang = policy.responseLanguage;
+    rec.interimResults = false;
+    rec.continuous = false;
+    const active: ActiveRecognition = {
+      id: generation,
+      responseLanguage: policy.responseLanguage,
+      contextKey,
+      recognition: rec,
+      transcript: "",
+      finishing: false,
+    };
+    activeRef.current = active;
+    setError(null);
+    setCaptureState(permission === "unknown" ? "requesting_permission" : "listening");
+    rec.onstart = () => {
+      if (activeRef.current?.id !== generation || active.contextKey !== contextKeyRef.current) return;
+      setPermission("granted");
+      setCaptureState("listening");
+      setListening(false);
+      setListening(true);
+    };
+    rec.onresult = (event) => {
+      if (activeRef.current?.id !== generation || active.contextKey !== contextKeyRef.current) return;
+      active.transcript = Array.from({ length: event.results.length }, (_, index) =>
+        event.results[index]?.[0]?.transcript ?? "",
+      ).join(" ").trim();
+    };
+    rec.onerror = (event) => {
+      if (activeRef.current?.id !== generation || active.contextKey !== contextKeyRef.current) return;
+      const kind = normalizeError(event?.error);
+      if (kind === "not-allowed" || kind === "service-not-allowed") setPermission("denied");
+      setError(kind);
+      activeRef.current = null;
+      generationRef.current += 1;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      rec.onstart = null;
+      try {
+        rec.abort?.();
+      } catch {}
+      setListening(false);
+      setCaptureState("failed");
+    };
+    rec.onend = () => {
+      if (activeRef.current?.id !== generation || active.contextKey !== contextKeyRef.current) return;
+      activeRef.current = null;
+      generationRef.current += 1;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      rec.onstart = null;
+      setListening(false);
+      setCaptureState("idle");
+      if (active.transcript) cbRef.current(active.transcript);
+    };
+    try {
+      rec.start();
+    } catch {
+      activeRef.current = null;
+      generationRef.current += 1;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      rec.onstart = null;
+      setError("other");
+      setListening(false);
+      setCaptureState("failed");
+      return false;
+    }
+    return true;
+  }, [Ctor, contextKey, effectiveContext, eligibility.mayRequestPermission, eligibility.mayStart, permission, policy]);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const active = activeRef.current;
+      if (!active) return;
+      activeRef.current = null;
+      generationRef.current += 1;
+      active.recognition.onresult = null;
+      active.recognition.onerror = null;
+      active.recognition.onend = null;
+      active.recognition.onstart = null;
+      try {
+        active.recognition.abort?.();
+      } catch {}
+    };
+  }, []);
 
   /** The microphone permission was refused — the only honest trigger for a mic-denied UI. */
   const permissionDenied = error === "not-allowed" || error === "service-not-allowed";
   /** The mic worked; nothing was said. Not a failure, and never a denial. */
   const noSpeechHeard = error === "no-speech";
 
-  return { start, stop, listening, supported, error, permissionDenied, noSpeechHeard };
+  return {
+    start,
+    finish,
+    stop: finish,
+    cancel,
+    listening,
+    supported,
+    error,
+    permissionDenied,
+    noSpeechHeard,
+    captureState,
+    eligible: eligibility.productEligible && (eligibility.mayStart || eligibility.mayRequestPermission),
+    policy,
+  };
 }

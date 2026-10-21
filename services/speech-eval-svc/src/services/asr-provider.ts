@@ -47,6 +47,10 @@ export type AsrResult =
   | { status: "unavailable"; provider: string; reason: string };
 
 export interface AsrInput {
+  learnerAuthorization?: string;
+  sessionId?: string;
+  turnId?: string;
+  captureGeneration?: string;
   /** Raw audio bytes (webm / mp4 / ogg / wav). */
   audio: Buffer;
   /** Original mimetype as advertised by the multipart upload. */
@@ -132,6 +136,7 @@ export class AiSvcTranscribeProvider implements AsrProvider {
     if (input.audio.length === 0) {
       return { status: "unavailable", provider: this.name, reason: "empty_audio" };
     }
+    if (!input.sessionId || !input.turnId || !input.captureGeneration || !input.language || !input.learnerAuthorization?.startsWith("Bearer ")) return { status: "unavailable", provider: this.name, reason: "capture_context_required" };
     try {
       const res = await this.fetchImpl(`${this.baseUrl}/api/ai/transcribe`, {
         method: "POST",
@@ -140,9 +145,13 @@ export class AiSvcTranscribeProvider implements AsrProvider {
           "x-internal-auth": this.internalToken,
           "x-internal-service": "speech-eval-svc",
           "x-tenant-id": tenantId,
+          ...(input.learnerAuthorization ? { "x-aivo-learner-authorization": input.learnerAuthorization } : {}),
         },
         body: JSON.stringify({
           audio_base64: input.audio.toString("base64"),
+          session_id: input.sessionId,
+          turn_id: input.turnId,
+          capture_generation: input.captureGeneration,
           mime_type: input.mimetype || "audio/webm",
           locale: input.language || null,
         }),
@@ -222,3 +231,4 @@ export function getAsrProvider(): AsrProvider {
 export function __resetAsrProvider(): void {
   _instance = null;
 }
+

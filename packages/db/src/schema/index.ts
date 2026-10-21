@@ -96,6 +96,7 @@ export * from "./help-center.js";
 export * from "./lesson-shell.js";
 export * from "./adaptive.js";
 export * from "./entry-check.js";
+export * from "./adaptive-teaching.js";
 export * from "./main-brain.js";
 export * from "./assessment-bank.js";
 export * from "./measurement-scale-artifacts.js";
@@ -142,3 +143,9 @@ export * from "./outcome-measurement.js";
 export * from "./support-cases.js";
 export * from "./service-cost.js";
 export * from "./school-deployments.js";
+
+
+export * from "./shared-capacity.js";
+
+export * from "./learning-experience.js";
+export * from "./learner-voice.js";

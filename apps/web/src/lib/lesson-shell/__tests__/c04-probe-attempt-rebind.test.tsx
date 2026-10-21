@@ -21,6 +21,7 @@
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "../pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -198,7 +199,7 @@ describe("useLessonSession — attempt key rebinding edges (C04 probe)", () => {
     await mount(guided.id);
     expect(await answer({ choiceIndex: 1 })).toBeNull();
     const lostKey = answerCalls()[0].clientEventId;
-    expect(JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")!)["sess-1"].clientEventId).toBe(lostKey);
+    expect(JSON.parse(window.localStorage.getItem(pendingAttemptStorageKey("l1"))!)["sess-1"].clientEventId).toBe(lostKey);
 
     // The lost response had in fact committed: resume lands one step later.
     act(() => root.unmount());
@@ -213,7 +214,7 @@ describe("useLessonSession — attempt key rebinding edges (C04 probe)", () => {
     expect(calls[1].stepId).toBe(afterGuided.id);
     expect(calls[1].clientEventId).not.toBe(lostKey);
     // The stale record was replaced/cleared, never left pointing at the old step.
-    const store = JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1") ?? "{}");
+    const store = JSON.parse(window.localStorage.getItem(pendingAttemptStorageKey("l1")) ?? "{}");
     expect(store["sess-1"]?.clientEventId).not.toBe(lostKey);
   });
 

@@ -37,7 +37,7 @@ test("TutorStage wires all four offer answers to the hook's actions", () => {
   assert.match(stage, /session\.confirmAgentEndEarly\(\); exitAndSave\(\);/);
 });
 
-test("TutorStage renders the status line near the roadmap and the say bubble at the column's end", () => {
+test("TutorStage renders the status line after the roadmap and keeps the say bubble in the stable main slot", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   // Status line sits in the chrome column right after the W2 roadmap row.
   const roadmapIdx = stage.indexOf('<StageRoadmap variant="top" stageIndex={session.stageIndex}');
@@ -47,8 +47,20 @@ test("TutorStage renders the status line near the roadmap and the say bubble at 
   // accommodation-aware path, mounted for every non-welcome step kind.
   assert.match(stage, /<AgentSayBubble text=\{session\.agentSay\} tutor=\{shellTutor\} onSpeak=\{\(line\) => session\.readAloud\(line\)\} \/>/);
   assert.match(stage, /const sayBubble = session\.step\.kind !== "welcome" \?/);
-  // The phone column keeps the bubble above the pinned support bar footer.
-  assert.match(stage, /\{sayBubble\}\s*\{chat\}\s*\{offerSheet\}/);
+  // The main slot keeps the bubble before the responsive aside and overlays.
+  const mainSlotIdx = stage.indexOf('<View key="main"');
+  const sayBubbleIdx = stage.indexOf("{sayBubble}", mainSlotIdx);
+  const asideSlotIdx = stage.indexOf('<View key="aside"', mainSlotIdx);
+  const chatIdx = stage.indexOf("{chat}", asideSlotIdx);
+  const offerSheetIdx = stage.indexOf("{offerSheet}", chatIdx);
+  assert.ok(
+    mainSlotIdx > -1 &&
+      mainSlotIdx < sayBubbleIdx &&
+      sayBubbleIdx < asideSlotIdx &&
+      asideSlotIdx < chatIdx &&
+      chatIdx < offerSheetIdx,
+    "say bubble must stay in the main slot before the responsive aside and overlays",
+  );
 });
 
 test("AgentOfferSheet: keep-going is the default — hardware back declines, never accepts", () => {

@@ -38,11 +38,11 @@ export function dashboardReturnPath(scope: CustomerAdminScope, period: AcademicP
 }
 
 /**
- * Canonical record path `${base}/${id}`, or undefined when the id fails the
+ * Canonical record path `${base}/${id}${suffix}`, or undefined when the id fails the
  * shape check — the row then renders WITHOUT a link rather than a guessed URL.
  */
-export function recordPath(base: string, id: unknown): string | undefined {
-  return isSafeRecordId(id) ? `${base}/${encodeURIComponent(id)}` : undefined;
+export function recordPath(base: string, id: unknown, suffix = ""): string | undefined {
+  return isSafeRecordId(id) ? `${base}/${encodeURIComponent(id)}${suffix}` : undefined;
 }
 
 function isSchoolConsoleHref(href: string): boolean {
