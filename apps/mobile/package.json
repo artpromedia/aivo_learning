@@ -39,7 +39,7 @@
     "@noble/curves": "1.9.7",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~54.0.37",
-    "expo-asset": "~12.0.13",
+    "expo-asset": "~12.0.14",
     "expo-audio": "~1.1.1",
     "expo-auth-session": "~7.0.11",
     "expo-build-properties": "~1.0.10",
