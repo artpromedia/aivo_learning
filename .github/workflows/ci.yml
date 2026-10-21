@@ -1549,9 +1549,11 @@ jobs:
     # the curriculum-sync + curriculum PG-store + ai-svc steps. The sibling
     # migration-cycle job shows billing+identity alone take ~10 min on these
     # runners, so 20 min never fit the full chain — it only stayed green when
-    # a failing suite aborted it early under `bash -e`. Sized to the other
-    # heavy DB jobs (verify=55, agent-eval=45) so the whole chain completes.
-    timeout-minutes: 55
+    # a failing suite aborted it early under `bash -e`. It measured 48 min on
+    # main before the E1–E5 learning-svc suites landed and 50–55 min after
+    # (main CI 39519003389 hit the old 55 at 55m01s), so 75 leaves headroom
+    # instead of turning normal runner variance into a cancelled run.
+    timeout-minutes: 75
     services:
       redis:
         image: redis:7-alpine

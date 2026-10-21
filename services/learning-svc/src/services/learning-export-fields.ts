@@ -1040,7 +1040,7 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "result",
     "receivedAt",
   ],
-  learner_goals: [
+  learner_voice_goals: [
     "id",
     "tenantId",
     "learnerId",

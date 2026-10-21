@@ -188,7 +188,7 @@ it applies on next contact, and erasure **reports** unreachable copies
 | `0326_learner_projects_portfolio` | learner_projects, _milestones, _artifacts, _artifact_revisions, _media, _feedback, _suggestions, _rubric_reviews, learner_portfolio_entries, _shares, learner_media_deletion_tasks | drops; drain or export the deletion queue first (only locator for pending object deletes) |
 | `0327_classroom_live_sessions` | classroom_co_teachers, instructional_groups, _members, classroom_live_sessions, classroom_session_participants, _commands, classroom_help_requests | drops; end live sessions first |
 | `0328_offline_learning_packages` | offline_packages, offline_package_assets, offline_package_grants, offline_reconciliation_ops | drops; devices treat unknown grants as revoked |
-| `0329_learner_voice` | learner_goals, learner_reflections, learner_support_card_revisions, learner_voice_shares, learner_voice_review_items | drops |
+| `0329_learner_voice` | learner_voice_goals, learner_reflections, learner_support_card_revisions, learner_voice_shares, learner_voice_review_items | drops |
 | `0330_learning_content_reviews` | learning_content_reviews (global, not learner-keyed) | drops; every recorded human review is lost, so export the table first |
 
 All additive, no backfill (no historical authorship, consent or assistance is

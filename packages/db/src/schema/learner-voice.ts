@@ -17,7 +17,7 @@ const ts = (name: string) => timestamp(name, { withTimezone: true });
 const emptyArray = sql`'[]'::jsonb`;
 
 export const learnerGoals = pgTable(
-  "learner_goals",
+  "learner_voice_goals",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: uuid("tenant_id").notNull(),
@@ -45,8 +45,8 @@ export const learnerGoals = pgTable(
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex("learner_goals_client_uq").on(t.tenantId, t.learnerId, t.clientRequestId),
-    index("learner_goals_learner_idx").on(t.tenantId, t.learnerId, t.status),
+    uniqueIndex("learner_voice_goals_client_uq").on(t.tenantId, t.learnerId, t.clientRequestId),
+    index("learner_voice_goals_learner_idx").on(t.tenantId, t.learnerId, t.status),
   ],
 );
 

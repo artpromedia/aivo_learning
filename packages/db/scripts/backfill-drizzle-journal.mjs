@@ -202,6 +202,27 @@ const unq = (s) => (s?.startsWith('"') ? s.slice(1, -1) : s);
 // captures optional schema + name from a (schema-)qualified identifier
 const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)`;
 
+function indexReplacementUnits(units) {
+  const dropped = new Map();
+  const replacements = new Map();
+  const dropRe = new RegExp(
+    String.raw`^\s*DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?${QNAME}\s*(?:RESTRICT|CASCADE)?\s*$`,
+    "i",
+  );
+  for (const [i, unit] of units.entries()) {
+    const drop = dropRe.exec(stripSqlNoise(unit));
+    if (drop) dropped.set(unq(drop[2]).toLowerCase(), i);
+    for (const probe of extractProbes(unit)) {
+      const key = probeKey(probe);
+      if (probe.kind === "index" && dropped.has(key)) {
+        replacements.set(dropped.get(key), key);
+        replacements.set(i, key);
+      }
+    }
+  }
+  return replacements;
+}
+
 function extractProbes(sql) {
   const s = stripSqlNoise(sql);
   const probes = [];
@@ -534,9 +555,15 @@ async function main() {
       };
       const recorded = maxDb !== null && e.when <= maxDb; // migrator already skips it
       const later = supersededAfter[e.pos];
+      const replacements = indexReplacementUnits(e.units);
       for (let i = 0; i < e.units.length; i++) {
         const cs = { i, state: null, present: [], missing: [] };
-        for (const p of extractProbes(e.units[i])) {
+        const replacement = replacements.get(i);
+        // An old index with the same name does not prove an unrecorded
+        // DROP/CREATE replacement ran. Replay both statements, not just ADD COLUMN.
+        const replay = !recorded && replacement && !later.has(replacement);
+        if (replay) cs.missing.push(`index ${replacement} (unrecorded replacement)`);
+        for (const p of replay ? [] : extractProbes(e.units[i])) {
           const key = probeKey(p);
           // A dropped/renamed table also supersedes probes for its columns
           // and constraints.

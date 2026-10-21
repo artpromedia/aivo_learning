@@ -46,7 +46,7 @@ const NEW_CLASSES = [
   "classroom_help_requests",
   "offline_package_grants",
   "offline_reconciliation_ops",
-  "learner_goals",
+  "learner_voice_goals",
   "learner_reflections",
   "learner_support_card_revisions",
   "learner_voice_shares",

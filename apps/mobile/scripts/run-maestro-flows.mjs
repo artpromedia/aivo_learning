@@ -39,11 +39,13 @@
  *  - Exit 0 iff every selected flow's final status is passed.
  */
 import { execSync, spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream, readdirSync, statSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
+export const DEFAULT_MAESTRO_DEBUG_ROOT = join(homedir(), ".maestro", "tests");
 
 /**
  * Parse `--flow-timeout "name=seconds,name2=seconds"` into { name: seconds }.
@@ -100,6 +102,9 @@ export const INFRA_SIGNATURES = [
   /No running emulator/i,
 ];
 
+/** Run 37144077693: iOS simulator launch after reinstall failed because FrontBoard did not know the app. */
+export const LAUNCH_INFRA_SIGNATURES = [/is unknown to FrontBoard/i];
+
 /**
  * Failure signatures that identify STATE CONTAMINATION: the flow tripped
  * inside the normalize-auth-state contract — a PREVIOUS flow's residue (a
@@ -124,7 +129,7 @@ export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
  *  - "infrastructure"      no verdict was produced (missing/empty JUnit,
  *    timeout kill before evidence, or an infra signature in the log).
  */
-export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
+export function classifyAttempt({ exitCode, timedOut, junitText, logText, debugLogText }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
   if (hasFailure) {
@@ -133,6 +138,8 @@ export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
     // failure text (and the attempt log) against the infra signatures first.
     const evidence = `${junitText}\n${typeof logText === "string" ? logText : ""}`;
     if (INFRA_SIGNATURES.some((re) => re.test(evidence))) return "infrastructure";
+    const launchEvidence = `${evidence}\n${typeof debugLogText === "string" ? debugLogText : ""}`;
+    if (LAUNCH_INFRA_SIGNATURES.some((re) => re.test(launchEvidence))) return "infrastructure";
     if (CONTAMINATION_SIGNATURES.some((re) => re.test(junitText))) return "state-contamination";
     return "product-failure";
   }
@@ -146,6 +153,27 @@ export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
     return "infrastructure";
   }
   return "infrastructure"; // no verdict of any kind → not a product signal
+}
+
+export function readAttemptDebugLog(root, startedAtMs) {
+  if (!Number.isFinite(startedAtMs)) return "";
+  try {
+    const newest = readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => {
+        const path = join(root, entry.name);
+        try {
+          return { path, mtimeMs: statSync(path).mtimeMs };
+        } catch {
+          return null;
+        }
+      })
+      .filter((entry) => entry !== null && entry.mtimeMs >= startedAtMs)
+      .sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
+    return newest ? readFileSync(join(newest.path, "maestro.log"), "utf8") : "";
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -292,6 +320,7 @@ export async function runFlows(opts) {
     mergedJunitPath,
     suiteName,
     maestroBin = "maestro",
+    maestroDebugRoot = DEFAULT_MAESTRO_DEBUG_ROOT,
     perFlowTimeoutSeconds = DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
     /** { [flow basename]: seconds } — see parseFlowTimeoutOverrides. */
     flowTimeoutOverrides = {},
@@ -427,7 +456,8 @@ export async function runFlows(opts) {
       });
       const junitText = existsSync(junitPath) ? readFileSync(junitPath, "utf8") : null;
       const logText = existsSync(logPath) ? readFileSync(logPath, "utf8") : "";
-      const classification = classifyAttempt({ ...res, junitText, logText });
+      const debugLogText = readAttemptDebugLog(maestroDebugRoot, Date.parse(res.startedAt));
+      const classification = classifyAttempt({ ...res, junitText, logText, debugLogText });
       journal({ kind: "attempt", flow, attempt, ...res, classification, junit: junitText ? junitPath : null });
 
       if (classification === "passed") {
@@ -526,6 +556,7 @@ if (isMain) {
     mergedJunitPath: arg("merged-junit", join(reportDir, "report.xml")),
     suiteName: arg("suite-name", "maestro"),
     maestroBin: arg("maestro-bin", "maestro"),
+    maestroDebugRoot: arg("maestro-debug-root", DEFAULT_MAESTRO_DEBUG_ROOT),
     perFlowTimeoutSeconds: Number(arg("per-flow-timeout", String(DEFAULT_PER_FLOW_TIMEOUT_SECONDS))),
     flowTimeoutOverrides: parseFlowTimeoutOverrides(arg("flow-timeout", "")),
     budgetSeconds: budget === "" ? null : Number(budget),

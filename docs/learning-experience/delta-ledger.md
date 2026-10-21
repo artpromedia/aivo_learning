@@ -81,7 +81,7 @@ alone.
 
 | Requirement | Current behaviour (evidence) | Class | Owner | Change | Acceptance |
 |---|---|---|---|---|---|
-| Learner-owned goals | All goal tables adult-written; `personal_goal` recognition kind has no producer. | absent | **family-svc** (API) + learning-svc (lifecycle) | `learner_goals` with authorized objective refs and workload fit. | A17 |
+| Learner-owned goals | All goal tables adult-written; `personal_goal` recognition kind has no producer. | absent | **family-svc** (API) + learning-svc (lifecycle) | `learner_voice_goals` with authorized objective refs and workload fit; legacy `learner_goals` remains separate. | A17 |
 | Optional reflections | Reflect step stores chip text; exit ticket → `learnerVoice`. | partial | family-svc | `learner_reflections`, skip first-class, never evidence. | A17 |
 | Support card + previewed shares | Preferences and accommodation requests exist (closed keys, parent decides). | partial | family-svc | Revisioned card, pinned audience shares, acknowledgement. | A17 |
 | Conflicts routed to adult review | Accommodation requests → parent; no learner route to IEP/role tasks; workload conflict display-only. | partial | family-svc → existing owners | Review items routed to `accommodation_change_requests` / `notification_tasks`. | A18 |
