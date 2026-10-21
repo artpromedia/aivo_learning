@@ -12,11 +12,19 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { runFlows, classifyAttempt, renderMergedJunit, parseFlowTimeoutOverrides, validateExclusiveFlows, maestroEnv } from "../../scripts/run-maestro-flows.mjs";
+import {
+  runFlows,
+  classifyAttempt,
+  renderMergedJunit,
+  parseFlowTimeoutOverrides,
+  validateExclusiveFlows,
+  maestroEnv,
+  readAttemptDebugLog,
+} from "../../scripts/run-maestro-flows.mjs";
 
 /**
  * Fake maestro: behavior keyed on the FLOW FILE NAME.
@@ -33,8 +41,8 @@ function makeFakeMaestro(dir: string): string {
   writeFileSync(
     bin,
     `#!/usr/bin/env node
-import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
-import { basename } from "node:path";
+import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync } from "node:fs";
+import { basename, join } from "node:path";
 const flow = process.argv[3];
 const out = process.argv[process.argv.indexOf("--output") + 1];
 const stem = basename(flow, ".yaml");
@@ -43,6 +51,13 @@ const calls = (existsSync(countFile) ? Number(readFileSync(countFile, "utf8")) :
 writeFileSync(countFile, String(calls));
 const green = '<?xml version="1.0"?><testsuite tests="1" failures="0"><testcase name="' + stem + '"/></testsuite>';
 appendFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "order.log"), stem + "\\n");
+const writeDebugLog = (text) => {
+  const root = process.env.MAESTRO_TEST_DEBUG_ROOT;
+  if (!root) return;
+  const dir = join(root, new Date().toISOString().replace(/[:.]/g, "-") + "-" + calls);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "maestro.log"), text);
+};
 if (stem === "envprobe") {
   writeFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "envprobe.json"), JSON.stringify({
     token: process.env.FIXTURE_AUTH_TOKEN ?? null,
@@ -53,7 +68,13 @@ if (stem === "envprobe") {
 }
 const red = '<?xml version="1.0"?><testsuite tests="1" failures="1"><testcase name="' + stem + '"><failure message="Assertion is false: Calm Space is visible"/></testcase></testsuite>';
 if (stem === "pass" || stem === "pass2" || stem.startsWith("writer")) { writeFileSync(out, green); process.exit(0); }
-if (stem === "product-fail") { writeFileSync(out, red); process.exit(1); }
+if (stem === "product-fail") { writeDebugLog("ConnectException: Failed to connect to /127.0.0.1:56118\\nConnection refused"); writeFileSync(out, red); process.exit(1); }
+if (stem === "launch-flaky") {
+  if (calls >= 2) { writeFileSync(out, green); process.exit(0); }
+  writeDebugLog('Simulator device failed to launch com.aivolearning.aivo: The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.aivolearning.aivo" is unknown to FrontBoard")');
+  const launchRed = '<?xml version="1.0"?><testsuite tests="1" failures="1"><testcase name="' + stem + '"><failure message="Unknown error">Unknown error</failure></testcase></testsuite>';
+  writeFileSync(out, launchRed); process.exit(1);
+}
 if (stem === "infra-flaky") { if (calls >= 2) { writeFileSync(out, green); process.exit(0); } console.error("MaestroDriverStartupException: device offline"); process.exit(1); }
 if (stem === "infra-dead") { console.error("adb: no devices"); process.exit(1); }
 if (stem === "hang") { setTimeout(() => process.exit(0), 120000); }
@@ -67,7 +88,7 @@ function setup() {
   const dir = mkdtempSync(join(tmpdir(), "runner-"));
   const flowsDir = join(dir, "flows");
   mkdirSync(flowsDir);
-  for (const f of ["pass", "product-fail", "infra-flaky", "infra-dead", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
+  for (const f of ["pass", "product-fail", "launch-flaky", "infra-flaky", "infra-dead", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
     writeFileSync(join(flowsDir, `${f}.yaml`), "appId: com.aivo.mobile\n---\n- launchApp\n");
   }
   return {
@@ -77,6 +98,7 @@ function setup() {
     reportDir: join(dir, "report"),
     journalPath: join(dir, "report", "journal.jsonl"),
     mergedJunitPath: join(dir, "report", "merged.xml"),
+    debugRoot: join(dir, "maestro-tests"),
   };
 }
 
@@ -124,6 +146,39 @@ test("product assertion failure is FINAL: exactly one attempt, no retry, red", a
   const junit = readFileSync(s.mergedJunitPath, "utf8");
   assert.match(junit, /Assertion is false: Calm Space is visible/);
   assert.match(junit, /failures="1"/);
+});
+
+test("FrontBoard launch failure in Maestro debug log retries once and recovers", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["launch-flaky.yaml"],
+      maestroDebugRoot: s.debugRoot,
+      env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot },
+    }),
+  );
+
+  assert.equal(r.ok, true);
+  assert.equal(readFileSync(join(s.dir, "calls-launch-flaky.count"), "utf8"), "2");
+  const final = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l))
+    .find((entry) => entry.kind === "flow-final");
+  assert.equal(final.status, "passed");
+  assert.equal(final.attempts, 2);
+});
+
+test("benign debug-log connection noise does not retry a product failure", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["product-fail.yaml"],
+      maestroDebugRoot: s.debugRoot,
+      env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot },
+    }),
+  );
+
+  assert.equal(r.ok, false);
+  assert.equal(readFileSync(join(s.dir, "calls-product-fail.count"), "utf8"), "1");
+  assert.equal(r.records[0].classification, "product-failure");
 });
 
 test("infrastructure failure gets EXACTLY one retry — flaky recovers green with attempts=2", async () => {
@@ -227,6 +282,41 @@ test("classifyAttempt: verdict-bearing JUnit beats exit codes; no verdict = infr
     classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "" }),
     "product-failure",
   );
+});
+
+test("classifyAttempt: FrontBoard launch diagnostics are narrowly scoped to the debug log", () => {
+  const red = '<testsuite><testcase name="x"><failure message="Unknown error">Unknown error</failure></testcase></testsuite>';
+  const frontBoard =
+    'Simulator device failed to launch com.aivolearning.aivo: The request was denied by service delegate (SBMainWorkspace) for reason: NotFound ("Application "com.aivolearning.aivo" is unknown to FrontBoard")';
+  const benignNoise = "ConnectException: Failed to connect to /127.0.0.1:56118\nConnection refused";
+
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "", debugLogText: frontBoard }),
+    "infrastructure",
+  );
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "", debugLogText: benignNoise }),
+    "product-failure",
+  );
+  assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "" }), "product-failure");
+});
+
+test("readAttemptDebugLog returns the newest fresh direct log and tolerates missing paths", () => {
+  const root = mkdtempSync(join(tmpdir(), "runner-debug-"));
+  const startedAtMs = Date.now();
+  const staleDir = join(root, "stale");
+  const firstFreshDir = join(root, "fresh-1");
+  const newestDir = join(root, "fresh-2");
+  for (const dir of [staleDir, firstFreshDir, newestDir]) mkdirSync(dir);
+  writeFileSync(join(staleDir, "maestro.log"), "stale");
+  writeFileSync(join(firstFreshDir, "maestro.log"), "older fresh");
+  writeFileSync(join(newestDir, "maestro.log"), "newest fresh");
+  utimesSync(staleDir, new Date(startedAtMs - 2_000), new Date(startedAtMs - 2_000));
+  utimesSync(firstFreshDir, new Date(startedAtMs + 1_000), new Date(startedAtMs + 1_000));
+  utimesSync(newestDir, new Date(startedAtMs + 2_000), new Date(startedAtMs + 2_000));
+
+  assert.equal(readAttemptDebugLog(root, startedAtMs), "newest fresh");
+  assert.equal(readAttemptDebugLog(join(root, "missing"), startedAtMs), "");
 });
 
 test("parseFlowTimeoutOverrides: name=seconds map, .yaml suffix normalized, malformed entries fail loudly", () => {
