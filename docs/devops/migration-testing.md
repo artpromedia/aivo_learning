@@ -188,3 +188,17 @@ the missing statements and verifies the objects appeared before committing.
 Anything ambiguous aborts with a full classification report (also uploaded
 as a `migrations-audit/` artifact on every run). Everything runs in one
 advisory-locked transaction on the same key the preflight serializes on.
+
+For an unrecorded migration that drops and recreates an index under the same
+name, the old index is not proof that the replacement ran. The planner keeps
+both statements together so the migrator or healer applies the new definition.
+Already-recorded replacements and indexes superseded by later migrations are
+not replayed.
+
+Migration `0329_learner_voice` uses `learner_voice_goals`, not the pre-existing
+legacy `learner_goals` table. Both forward and rollback paths leave legacy goal
+rows, indexes and `goal_progress_entries` foreign keys untouched. The Drizzle
+mapping, learner export/erasure inventories and destructive rollback exports
+use the new physical table name consistently. This correction was made before
+0329 was recorded in either staging or production; do not mark the failed
+staging reconciliation as applied or drop the legacy table to bypass it.

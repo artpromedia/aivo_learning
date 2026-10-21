@@ -470,7 +470,7 @@ async function journey(p: JourneyParams) {
   // Pin that hold honestly: none of the NEW E1–E5 classes is among the
   // blockers (they are all owned), and nothing is partially exported.
   const { learningData } = await import("../src/services/learning-data-lifecycle.js");
-  const NEW_CLASSES = ["co_learning_sessions", "co_learning_events", "co_learning_followups", "learner_projects", "learner_project_milestones", "learner_project_artifacts", "learner_project_artifact_revisions", "learner_project_media", "learner_project_feedback", "learner_portfolio_entries", "learner_portfolio_shares", "classroom_session_participants", "classroom_help_requests", "learner_goals", "learner_reflections", "learner_support_card_revisions", "learner_voice_shares"];
+  const NEW_CLASSES = ["co_learning_sessions", "co_learning_events", "co_learning_followups", "learner_projects", "learner_project_milestones", "learner_project_artifacts", "learner_project_artifact_revisions", "learner_project_media", "learner_project_feedback", "learner_portfolio_entries", "learner_portfolio_shares", "classroom_session_participants", "classroom_help_requests", "learner_voice_goals", "learner_reflections", "learner_support_card_revisions", "learner_voice_shares"];
   const refusedExport = await learningData(db, { subjectId: w.learnerId, tenantId: w.tenantId }).then(() => null, (e: Error) => e);
   assert.ok(refusedExport, "a realistic learner's export is held by pre-existing unowned classes");
   const blockers = refusedExport.message.replace(/^learner_lifecycle_owner_review_required:/, "").split(",");
