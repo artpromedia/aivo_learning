@@ -986,8 +986,9 @@ export function LessonShellClient({
           <DomainTaskPanel
             step={step}
             onRespond={(value) =>
-              void view.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })
+              view.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })
             }
+            readAloud={view.readAloud}
           />
         ) : null}
         <StepActivity

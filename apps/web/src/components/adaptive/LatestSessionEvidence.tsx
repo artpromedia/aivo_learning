@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
 import { getLatestSessionAdaptiveSummary, getSessionAdaptiveSummary } from "@/lib/api/adaptive-learning";
 import { Card } from "@/components/primitives/Card";
-import { EvidenceTriad, LastingVsDone, NextChangeList, PermissionLanes, RecentChanges, SessionHeader } from "./SessionPanels";
+import { ComponentEvidence, EvidenceTriad, LastingVsDone, NextChangeList, PermissionLanes, RecentChanges, SessionHeader } from "./SessionPanels";
 
 /**
  * WS8 F — the evidence panels for the latest completed session (or the one
@@ -39,6 +39,7 @@ export function LatestSessionEvidence({ learnerId }: { learnerId: string }) {
     <div className="space-y-4">
       <SessionHeader s={s} learnerId={learnerId} />
       <EvidenceTriad s={s} />
+      <ComponentEvidence s={s} />
       <div className="grid gap-4 md:grid-cols-2">
         <NextChangeList s={s} />
         <LastingVsDone s={s} />

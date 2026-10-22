@@ -231,3 +231,58 @@ export function PermissionLanes({ learnerId, s }: { learnerId: string; s: Sessio
     </Card>
   );
 }
+
+const DEMANDS = new Set(["recognition", "reconstruction", "combining", "cued", "independent", "transfer", "unscored"]);
+const STATUSES = new Set(["demonstrated", "not_yet", "uncertain", "unscored", "needs_review"]);
+const ASSISTS = new Set(["access", "strategy", "linguistic_cue", "partial_model", "complete_model"]);
+
+/**
+ * Comprehension-language component evidence from persisted receipts: keeps
+ * "chose the past-tense form" apart from "used it in a new sentence", and
+ * names assistance and response method without treating access (read-aloud,
+ * AAC, switch) as lower independence. No diagnosis, no plan changes.
+ */
+export function ComponentEvidence({ s }: { s: SessionAdaptiveSummary }) {
+  const t = useTranslations("adaptive.progress.components");
+  const rows = s.componentEvidence;
+  if (!rows || rows.length === 0) return null;
+  return (
+    <Card padding="md">
+      <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-[12.5px]" data-testid="component-evidence">
+          <thead>
+            <tr className="text-muted">
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.target")}</th>
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.component")}</th>
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.demand")}</th>
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.assistance")}</th>
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.method")}</th>
+              <th scope="col" className="py-1 font-bold">{t("col.status")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={`${r.taskId}-${r.component}-${i}`} className="border-t border-slate-100 align-top text-ink" data-demand={r.demand}>
+                <td className="py-1.5 pe-3">{r.subjectTarget}</td>
+                <td className="py-1.5 pe-3">{r.component}</td>
+                <td className="py-1.5 pe-3 font-bold">{DEMANDS.has(r.demand) ? t(`demand.${r.demand}`) : r.demand}</td>
+                <td className="py-1.5 pe-3">
+                  {r.assistance.length === 0
+                    ? t("assist.none")
+                    : r.assistance.map((a) => (ASSISTS.has(a) ? t(`assist.${a}`) : a)).join(", ")}
+                </td>
+                <td className="py-1.5 pe-3">{r.responseMethod}</td>
+                <td className="py-1.5">
+                  {STATUSES.has(r.status) ? t(`status.${r.status}`) : r.status}
+                  {r.uncertainty ? <span className="block text-[11px] text-muted">{r.uncertainty}</span> : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-[11.5px] text-muted">{t("note")}</p>
+    </Card>
+  );
+}

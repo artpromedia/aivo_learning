@@ -288,6 +288,23 @@ export interface SessionAdaptiveSummary {
   };
   recentChanges: Array<{ at: string | null; text: string; kind: "decision" | "regression" }>;
   policyVersion: string;
+  /**
+   * Comprehension-language receipts (proposed, backend-owned): which
+   * component was observed, under what demand, assistance and response
+   * method. Absent = the server doesn't send it yet and nothing renders.
+   */
+  componentEvidence?: ComponentEvidenceRow[];
+}
+
+export interface ComponentEvidenceRow {
+  taskId: string;
+  subjectTarget: string;
+  component: string;
+  demand: "recognition" | "reconstruction" | "combining" | "cued" | "independent" | "transfer" | "unscored";
+  assistance: Array<"access" | "strategy" | "linguistic_cue" | "partial_model" | "complete_model">;
+  responseMethod: string;
+  status: "demonstrated" | "not_yet" | "uncertain" | "unscored" | "needs_review";
+  uncertainty: string | null;
 }
 
 export interface AdaptiveConformance {

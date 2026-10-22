@@ -27328,6 +27328,42 @@
         "unchanged": "Unchanged",
         "none": "No changes recorded for this lesson."
       },
+      "components": {
+        "heading": "What each task showed",
+        "col": {
+          "target": "Subject target",
+          "component": "Component observed",
+          "demand": "Task demand",
+          "assistance": "Help used",
+          "method": "Response method",
+          "status": "Result"
+        },
+        "demand": {
+          "recognition": "Chose from options",
+          "reconstruction": "Rebuilt a shown model",
+          "combining": "Joined given sentences",
+          "cued": "Used a frame or cue",
+          "independent": "Made it independently",
+          "transfer": "Used it in a new context",
+          "unscored": "Not scored (communication or reflection)"
+        },
+        "assist": {
+          "none": "None",
+          "access": "Access support (doesn't lower independence)",
+          "strategy": "Strategy prompt",
+          "linguistic_cue": "Language cue",
+          "partial_model": "Partial model",
+          "complete_model": "Complete model shown"
+        },
+        "status": {
+          "demonstrated": "Shown",
+          "not_yet": "Not yet",
+          "uncertain": "Not enough evidence yet",
+          "unscored": "Not scored",
+          "needs_review": "Needs teacher review"
+        },
+        "note": "From saved answer receipts. Choosing a correct form is not the same as using it in a new sentence. This is not a diagnosis and does not change any plan by itself."
+      },
       "lasting": {
         "heading": "Lasting vs. done",
         "completed": "Sessions completed",
@@ -27538,6 +27574,161 @@
     }
   },
   "domain": {
+    "cl": {
+      "contentUnavailable": "This activity can't be shown right now. Nothing was marked — please try again later or ask your teacher.",
+      "retry": "Try sending again",
+      "remove": "Remove",
+      "check": "Check",
+      "imageDescribed": "Picture: {alt}",
+      "clausesAria": "Sentences to join",
+      "frameAria": "Sentence parts to use",
+      "state": {
+        "submitting": "Sending…",
+        "pendingSync": "Saved on this device. It will be checked when you're back online — no result yet.",
+        "notSent": "Still working on your last answer — try again in a moment.",
+        "stalePlan": "This activity changed since it was opened. Your work is kept; reload to get the latest version.",
+        "scorerUnavailable": "Saved. Checking isn't available right now, so this wasn't marked right or wrong.",
+        "needsReview": "Saved. A teacher will look at this one.",
+        "recorded": "Saved. This one isn't marked right or wrong.",
+        "retriable": "Couldn't send. Your work is kept.",
+        "unavailable": "This can't be sent right now. Your work is kept."
+      },
+      "dimension": {
+        "comprehension": "Understanding the question",
+        "relationship": "How the numbers are related",
+        "representation": "Showing the problem",
+        "strategy": "Choosing a way to solve",
+        "calculation": "Working it out",
+        "interpretation": "What the answer means",
+        "reasonableness": "Checking it makes sense",
+        "meaning": "What the sentence says",
+        "word_order": "Word order",
+        "agreement": "Words that match",
+        "punctuation": "Punctuation",
+        "tense_form": "Verb form",
+        "tense_meaning": "When it happens",
+        "detail": "Adding detail",
+        "other": "This part"
+      },
+      "status": {
+        "demonstrated": "You showed this",
+        "not_yet": "Not yet — keep going",
+        "uncertain": "Not sure yet",
+        "unscored": "Not marked",
+        "needs_review": "A teacher will check"
+      },
+      "evidence": {
+        "recognition": "Chose from options",
+        "reconstruction": "Rebuilt from a model",
+        "combining": "Joined given sentences",
+        "cued": "Used a sentence frame",
+        "independent": "Made it yourself",
+        "transfer": "Used it somewhere new"
+      },
+      "revision": {
+        "title": "One thing to try",
+        "idea": "Idea:",
+        "yourTurn": "Change your sentence yourself if you'd like — nothing is changed for you.",
+        "yourDraft": "Your sentence:"
+      },
+      "supports": {
+        "aria": "Help understanding the task",
+        "what_is_it_asking": "What is it asking?",
+        "read_aloud": "Read it to me",
+        "repeat": "Say it again",
+        "vocabulary": "Word help",
+        "visual_model": "Show me a picture",
+        "noted": "Your teacher can see when you use this help.",
+        "unavailable": "This help isn't available right now."
+      },
+      "wp": {
+        "original": "The problem",
+        "stagesAria": "Steps for this problem",
+        "stage": {
+          "understand": "Understand",
+          "show": "Show it",
+          "solve": "Solve",
+          "check": "Check"
+        },
+        "done": "done",
+        "skipped": "skipped",
+        "finished": "All steps saved.",
+        "prompt": {
+          "understand": "What is the question asking, and what do you need?",
+          "show": "Show how the numbers are related.",
+          "solve": "Work out the answer.",
+          "check": "Does your answer make sense?"
+        },
+        "questionPart": "Which part is the question?",
+        "factsNeeded": "Which facts do you need?",
+        "notEnoughInfo": "There isn't enough information to answer",
+        "relation": "How are the numbers related?",
+        "rel": {
+          "part_whole": "Parts make a whole",
+          "compare": "Comparing two amounts",
+          "equal_groups": "Equal groups"
+        },
+        "parts": "Parts of your model",
+        "partLabel": "Part {n} name",
+        "partValue": "Part {n} amount",
+        "unknown": "Unknown (?)",
+        "removePart": "Remove part {n}",
+        "addPart": "Add a part",
+        "noRepresentation": "No model is needed for this one — save to go on.",
+        "strategy": "How will you solve it?",
+        "answerGroup": "Your answer with its unit",
+        "answer": "Answer",
+        "unit": "Unit",
+        "pickUnit": "Choose a unit",
+        "makesSense": "Does your answer make sense?",
+        "sense": {
+          "yes": "Yes",
+          "no": "No, I want to change it"
+        },
+        "explain": "Why? (optional)",
+        "saveStage": "Save this step"
+      },
+      "composer": {
+        "methodAria": "How do you want to answer?",
+        "method": {
+          "chips": "Use word cards",
+          "typed": "Type it"
+        },
+        "empty": "Tap word cards to build your sentence",
+        "tokenAria": "{word}, word {n} of {total}",
+        "tokenTools": "Move or remove the chosen word",
+        "earlier": "Move earlier",
+        "later": "Move later",
+        "bankAfter": "Word cards — adds after “{word}”",
+        "bank": "Word cards",
+        "added": "Added {word} at place {n}",
+        "moved": "{word} moved to place {n} of {total}",
+        "undo": "Undo",
+        "clear": "Start over",
+        "yourSentence": "Your sentence"
+      },
+      "demand": {
+        "reconstruct": "Rebuild the model sentence",
+        "combine": "Join the sentences",
+        "frame": "Use the sentence frame",
+        "create": "Make your own sentence"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Choose the verb that fits the time",
+          "produce": "Tell it in your own words"
+        },
+        "timeClue": "Time clue:",
+        "timelineAria": "When it happens",
+        "eventHere": "(this is when it happens)",
+        "mode": {
+          "select": "Choose",
+          "build": "Use word cards",
+          "type": "Type it"
+        },
+        "choose": "Choose one"
+      }
+    },
     "genericFallback": "This tutor's own activity isn't ready yet — this is general practice.",
     "continue": "Continue",
     "check": "Check",
