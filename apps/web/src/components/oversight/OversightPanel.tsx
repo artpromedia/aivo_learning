@@ -90,7 +90,8 @@ function SectionStatus({ section, onRetry }: { section: OversightSection<unknown
   );
 }
 
-type ActionState = "idle" | "sending" | "opened" | "merged" | "unavailable" | "stale" | "ownPath" | "done" | "failed";
+type ActionResult = "opened" | "merged" | "unavailable" | "stale" | "ownPath" | "done" | "failed";
+type ActionState = "idle" | "sending" | ActionResult;
 
 function refusalCode(details: unknown): string | null {
   if (!details || typeof details !== "object") return null;
@@ -122,9 +123,10 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
     );
   }
   if (state !== "idle" && state !== "sending") {
+    const shownResult: ActionResult = state;
     return (
-      <p role="status" className="text-[12.5px] font-bold text-ink-2" data-testid="oversight-action-result" data-result={state}>
-        {t(`actionResult.${state}`)}
+      <p role="status" className="text-[12.5px] font-bold text-ink-2" data-testid="oversight-action-result" data-result={shownResult}>
+        {t(`actionResult.${shownResult}`)}
       </p>
     );
   }
