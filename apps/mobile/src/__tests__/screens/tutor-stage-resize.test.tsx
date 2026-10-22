@@ -312,8 +312,10 @@ test("keeps typed response state and activity mounted while responsive compositi
     expect(screen.getByTestId("typed-response").props.value).toBe("my answer");
     if (width === 1024) {
       expect(screen.getByTestId("lesson-roadmap-side")).toBeTruthy();
+      expect(screen.queryByTestId("lesson-roadmap-top")).toBeNull();
     } else {
       expect(screen.queryByTestId("lesson-roadmap-side")).toBeNull();
+      expect(screen.getByTestId("lesson-roadmap-top")).toBeTruthy();
     }
     if (width === 390) expect(screen.getByTestId("support-fab")).toBeTruthy();
     else expect(screen.getByTestId("support-pill")).toBeTruthy();
@@ -321,6 +323,17 @@ test("keeps typed response state and activity mounted while responsive compositi
 
   expect(mockStepActivityMounts.count).toBe(1);
   expect(mockOnAnswer).not.toHaveBeenCalled();
+});
+
+test("renders exactly one top roadmap during an active step at iPad portrait width", () => {
+  mockWindow.width = 820;
+
+  render(<TutorStage />);
+
+  expect(screen.getByTestId("typed-response")).toBeTruthy();
+  expect(screen.getByTestId("lesson-roadmap-top")).toBeTruthy();
+  expect(screen.queryByTestId("lesson-roadmap-side")).toBeNull();
+  expect(screen.getAllByTestId(/lesson-roadmap-(top|side)/)).toHaveLength(1);
 });
 
 test("keeps an offline awaiting attempt and its activity mounted across resize", () => {

@@ -266,7 +266,7 @@ export function TutorStage() {
   const shellPresentation = lessonShellPresentation(
     lockedShellMode.current ?? resolution.mode,
     resolution.ageBand ?? "g35",
-    { narrow: !wide, sideNavCapable: wide },
+    { narrow: !wide, sideNavCapable: expanded },
   );
 
   React.useEffect(() => () => stopSpeaking(), []);
@@ -1263,10 +1263,10 @@ export function TutorStage() {
           </Text>
         </View>
       ) : null}
-      {/* W2 §4.3 stage roadmap, phone shape: the top segment bar, driven by
-          the SHARED contract (none for Non-Verbal; none for Low-Verbal on
-          narrow). The tablet side rail renders inside the body's rail column. */}
-      {inLesson && compact && shellPresentation.stageUi === "top" ? (
+      {/* W2 §4.3 stage roadmap, phone/tablet-portrait shape: the top segment bar,
+          driven by the SHARED contract. The tablet landscape side rail renders
+          inside the body's rail column. */}
+      {inLesson && !expanded && shellPresentation.stageUi === "top" ? (
         <StageRoadmap variant="top" stageIndex={session.stageIndex} tutor={shellTutor} started={session.step?.kind !== "welcome"} />
       ) : null}
       {/* One polite status line for the MOST RECENT applied agent action
