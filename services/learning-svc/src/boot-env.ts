@@ -4,6 +4,11 @@ import {
   validateInstructionContractEnforcementValue,
 } from "./services/instruction-contract-enforcement.js";
 import { DRAFT_CONCEPT_CONTENT_ENV } from "./services/concepts/registry.js";
+import { DRAFT_EXPLANATION_CONTENT_ENV } from "./services/lesson-explanations.js";
+import { EXPLAINER_RENDER_DAILY_CAP_ENV, EXPLAINER_RENDER_QUEUE_MAX_ENV } from "./services/explainer-render-jobs.js";
+
+const nonNegativeInt = (name: string) => (v: string) =>
+  /^\d+$/.test(v.trim()) ? null : `${name} must be a non-negative integer (got ${JSON.stringify(v)})`;
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -47,5 +52,21 @@ export const bootEnvContract: BootEnvContract = {
           ? null
           : `${DRAFT_CONCEPT_CONTENT_ENV} must be "allow" or "deny" (got ${JSON.stringify(v)})`,
     },
+    // Profile Visibility & Recap pack: draft explanation extensions (same
+    // allow|deny switch, prod default deny) and the render admission bounds.
+    {
+      name: DRAFT_EXPLANATION_CONTENT_ENV,
+      kind: "string",
+      required: false,
+      validate: (v) =>
+        ["allow", "deny"].includes(v.trim().toLowerCase())
+          ? null
+          : `${DRAFT_EXPLANATION_CONTENT_ENV} must be "allow" or "deny" (got ${JSON.stringify(v)})`,
+    },
+    { name: EXPLAINER_RENDER_DAILY_CAP_ENV, kind: "string", required: false, validate: nonNegativeInt(EXPLAINER_RENDER_DAILY_CAP_ENV) },
+    { name: EXPLAINER_RENDER_QUEUE_MAX_ENV, kind: "string", required: false, validate: nonNegativeInt(EXPLAINER_RENDER_QUEUE_MAX_ENV) },
+    // Encoded explainer media storage: S3 when a bucket is set, else local disk.
+    { name: "EXPLAINER_MEDIA_S3_BUCKET", kind: "string", required: false },
+    { name: "EXPLAINER_MEDIA_S3_ENDPOINT", kind: "url", required: false },
   ],
 };
