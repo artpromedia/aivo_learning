@@ -154,8 +154,14 @@ function makeAgentDb() {
         from(table: unknown) {
           return {
             where() {
-              if (table === learners) return Promise.resolve([{ tenantId: TENANT }]);
-              return Promise.resolve([]);
+              const rows = table === learners ? [{ tenantId: TENANT }] : [];
+              // The governed-profile lookup chains orderBy/limit: no revision
+              // and no consent row on file → `none_on_file` (the gate under
+              // test is the flag/evidence decision, not the profile).
+              const result = Promise.resolve(rows) as Promise<unknown[]> & { orderBy: () => unknown; limit: () => unknown };
+              result.orderBy = () => ({ limit: () => Promise.resolve(rows) });
+              result.limit = () => Promise.resolve(rows);
+              return result;
             },
           };
         },

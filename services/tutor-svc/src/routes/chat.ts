@@ -20,8 +20,8 @@ import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import { fetchBrainContext as fetchBrainState, brainIdentityFrom } from "../lib/brain.js";
-import { resolveInstructionalContextForLearner } from "../lib/instructional-context.js";
-import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
+import { governedRefusal, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
+import { screenLearnerMessage, type SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import {
@@ -480,6 +480,30 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         timestamp: new Date().toISOString(),
       });
 
+      // Learner safety route (shared with the in-lesson chat and homework
+      // helper): before any curriculum, brain or model call — the
+      // deterministic safe line is reachable whatever else is down. The
+      // caller (web BFF) records the escalation with the safety notifier.
+      const safety = screenLearnerMessage(message);
+      if (safety.route === "safety_route") {
+        existingMessages.push({ role: "assistant", content: safety.reply, timestamp: new Date().toISOString(), safetyRoute: true });
+        try {
+          await db.update(tutorSessions).set({ messages: existingMessages }).where(eq(tutorSessions.id, sessionId));
+        } catch (err) {
+          logger.error("tutor chat safety-route transcript write failed (reply still served)", { err: String(err), sessionId });
+        }
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_SAFETY_ROUTE_SERVED",
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          details: { channel: "tutor_chat", policy: safety.version },
+        }).catch(() => undefined);
+        return { response: safety.reply, safetyRoute: true, learnerId: session.learnerId, messageCount: existingMessages.length };
+      }
+
       const chatMessages = existingMessages.map((m: any) => ({ role: m.role, content: m.content }));
 
       const liveBrainContext: Record<string, unknown> = {
@@ -554,18 +578,21 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       // never a guessed grade.
       let instructionalContext: SubjectInstructionalContext | undefined;
       if (liveSubject && session.tenantId) {
-        try {
-          instructionalContext = await resolveInstructionalContextForLearner(db, {
-            tenantId: session.tenantId as string,
-            learnerId: session.learnerId,
-            subject: liveSubject,
-          });
-        } catch (err) {
-          logger.error("instructional context resolve failed (non-blocking)", {
-            err: String(err),
-            learnerId: session.learnerId,
-          });
+        // Same governed-profile outcomes as the lesson shell: withdrawn
+        // authority stops new processing; an unreadable profile is a
+        // recoverable refusal — never a reply planned without the learner's
+        // required accommodations.
+        const governed = await resolveGovernedInstructionalContext(db, {
+          tenantId: session.tenantId as string,
+          learnerId: session.learnerId,
+          subject: liveSubject,
+        });
+        if (governed.status !== "governed") {
+          await db.update(tutorSessions).set({ messages: existingMessages }).where(eq(tutorSessions.id, sessionId)).catch(() => undefined);
+          const r = governedRefusal(governed);
+          return reply.code(r.status).send(r.body);
         }
+        instructionalContext = governed.context;
       }
 
       try {

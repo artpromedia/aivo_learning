@@ -5,6 +5,13 @@
  * returns the PrepareLessonResponse contract from @aivo/lesson-shell —
  * explicit shell states, never a bare chat prompt. Mirrors learning-svc's
  * /api/learning/lesson-shell/prepare against the web-local stores.
+ *
+ * What the mirror does NOT do (stated, never implied): it reads no governing
+ * profile revision, enforces no required support (support-requirements/1),
+ * binds no instruction contract and records no support decision. It is the
+ * self-contained topology's engine only — a configured learning-svc's
+ * refusals (typed 502/503 included) are never answered here
+ * (lib/api/lesson-shell.ts dual()).
  */
 import { z } from "zod";
 import { authorize, ok, fail, guard } from "@/server/core/http";

@@ -85,6 +85,7 @@ const EXPECTED_TITLES: Record<LessonStateScreenState, string> = {
   weekly_limit_reached: "You did ALL your learning this week!",
   tutor_unavailable: "Nova is fixing something",
   content_variant_unavailable: "Your lesson is getting ready",
+  support_unavailable: "Let's get your helper working",
   resume: "Welcome back! Want to keep going?",
   offline: "The internet is taking a nap",
 };

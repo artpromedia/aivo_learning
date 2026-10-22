@@ -16,6 +16,8 @@ import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 import { childDataGateLearnerId } from "@/lib/services/childDataGates";
+import { learnerMessageGate, learnerMessageOf } from "@/lib/services/learnerSafetyGates";
+import { CHAT_SAFETY_REPLY, screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
@@ -172,15 +174,29 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     init.body = await req.arrayBuffer();
   }
 
+  // Learner safety route (Profile Visibility & Recap §1): the service chats
+  // answer safety language with the shared deterministic safe line; the
+  // durable adult notification is owned here. Screened locally too, so the
+  // safe line still reaches the learner when the service cannot.
+  const safetyGate = req.method === "POST" ? learnerMessageGate(svc, segments) : null;
+  const learnerMessage = safetyGate ? learnerMessageOf(init.body as ArrayBuffer | undefined) : null;
+  const safetyScreened = learnerMessage !== null && screenLearnerMessage(learnerMessage).route === "safety_route";
+  const serveSafetyLine = async () => {
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null);
+    return NextResponse.json({ response: CHAT_SAFETY_REPLY, safetyRoute: true }, { status: 200 });
+  };
+
   let upstream: Response;
   try {
     upstream = await fetch(target, init);
   } catch {
+    if (safetyScreened) return serveSafetyLine();
     return NextResponse.json(
       { status: "error", error: { code: "SERVICE_UNREACHABLE", message: `Could not reach "${svc}"`, ref: "AIVO-BFF-502" } },
       { status: 502 },
     );
   }
+  if (safetyScreened && upstream.status >= 500) return serveSafetyLine();
 
   // Pass the upstream response straight through (status + body). Forward content-type plus the
   // cache-related headers: this lets per-user reads that explicitly opt in (e.g.
@@ -190,6 +206,18 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   // additive — caching is opt-in at the service, not a blanket proxy default.
   // A 429/503 additionally keeps the rate-limit contract (RATE_LIMIT_HEADERS).
   const body = await upstream.arrayBuffer();
+  if (safetyScreened && upstream.ok) {
+    // The service served the safe line (or, on an older build, replied anyway):
+    // either way the learner used safety language — escalate it.
+    let learnerId: string | null = null;
+    try {
+      const json = JSON.parse(Buffer.from(body).toString("utf8")) as { learnerId?: unknown };
+      learnerId = typeof json?.learnerId === "string" ? json.learnerId : null;
+    } catch {
+      learnerId = null;
+    }
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
+  }
   const resHeaders = new Headers();
   const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
   for (const h of relayed) {
@@ -197,6 +225,19 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     if (v) resHeaders.set(h, v);
   }
   return new NextResponse(body, { status: upstream.status, headers: resHeaders });
+}
+
+/** Record the escalation through the web safety owner; never fails the learner's reply. */
+async function escalateSafetyRoute(channel: "homework_helper" | "tutor_chat", message: string, learnerId: string | null): Promise<void> {
+  try {
+    const { getActor } = await import("@/server/core/http");
+    const actor = await getActor();
+    if (!actor) return;
+    const { recordServiceSafetyRoute } = await import("@/server/services/safety/service-safety-route");
+    await recordServiceSafetyRoute({ actor, learnerId, message, channel });
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "bff_safety_route_escalation_error", channel, err: String(err) }));
+  }
 }
 
 type Ctx = { params: Promise<{ svc: string; path?: string[] }> };
