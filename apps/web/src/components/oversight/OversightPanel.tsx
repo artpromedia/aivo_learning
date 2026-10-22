@@ -122,7 +122,10 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
           setState(res.data.status);
           onDone();
         } else {
-          setState("failed");
+          // A 503 whose body is the server's own `{ status: "unavailable" }` receipt
+          // is a declined request (e.g. review service not configured), not a lost one.
+          const details = res.status === "error" ? (res.error?.details as { status?: unknown } | undefined) : undefined;
+          setState(details?.status === "unavailable" ? "unavailable" : "failed");
         }
       }}
       className="min-h-11 rounded-xl border border-default bg-card px-3 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -280,7 +283,7 @@ function SubjectRow({ card, learnerId }: { card: OversightSubjectCard; learnerId
     <li className="rounded-[14px] border border-default bg-surface p-4" data-testid="oversight-subject" data-tutor={card.tutorSlug}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[13.5px] font-extrabold capitalize text-ink">{card.subject}</span>
-        <StateChip state={card.state} reason={card.reason} />
+        <StateChip state={card.state} reason={card.reason ?? (card.lastActivityAt ? undefined : "no_data")} />
       </div>
       {card.objectiveText && <p className="mt-1 text-[13px] text-ink-2">{card.objectiveText}</p>}
       <p className="mt-1 text-[12px] text-muted">

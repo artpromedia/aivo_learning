@@ -70,6 +70,18 @@ describe("OversightPanel", () => {
     expect(rows[0]!.querySelector('[data-state="partial"]')).not.toBeNull();
     expect(rows[1]!.querySelector('[data-state="unavailable_support"]')).not.toBeNull();
   });
+
+  it("a live subject with no activity reads as no data, never 'up to date'", async () => {
+    api.getLearnerOversight.mockResolvedValue({
+      status: "success",
+      data: {
+        subjects: { state: "live", data: [{ tutorSlug: "echo", subject: "social studies", state: "live", objectiveText: null, lastActivityAt: null, openGaps: 0 }] },
+        corrections: { state: "live", data: [] },
+      },
+    });
+    const el = await mount(<OversightPanel learnerId="l1" />);
+    expect(el.querySelector('[data-testid="oversight-subject"] [data-state="no_data"]')).not.toBeNull();
+  });
 });
 
 describe("ClassOversightExceptions", () => {
