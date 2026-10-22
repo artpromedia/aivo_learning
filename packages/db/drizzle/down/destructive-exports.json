@@ -622,5 +622,15 @@
     {
       "table": "lesson_support_decisions"
     }
+  ],
+  "0336_explainer_rendition_purge": [
+    {
+      "table": "lesson_explainer_renditions",
+      "columns": [
+        "id",
+        "purged_at"
+      ],
+      "where": "purged_at IS NOT NULL"
+    }
   ]
 }

@@ -27,6 +27,7 @@ import {
   finalizeRenderJob,
   heartbeatRenderJob,
   retireRenderJob,
+  purgeRetiredRenditions,
   type ClaimedRenderJob,
 } from "../services/explainer-render-jobs.js";
 import { defaultExplainerMediaStorage, explainerMediaKey, type ExplainerMediaStorage } from "../services/explainer-media-storage.js";
@@ -179,6 +180,15 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
         opts.log?.warn({ event: "explainer_render.tick_error", err: String(err) }, "worker tick failed");
       }
       lastTick = { at: new Date().toISOString(), outcome };
+      if (outcome === "idle") {
+        // Idle capacity runs the retention sweep (retired / expired bytes).
+        try {
+          const swept = await purgeRetiredRenditions(db, opts.storage);
+          if (swept.purged || swept.failed || swept.retiredExpired) opts.log?.info({ event: "explainer_render.retention_sweep", ...swept }, "rendition retention sweep");
+        } catch (err) {
+          opts.log?.warn({ event: "explainer_render.retention_sweep_failed", err: String(err) }, "retention sweep failed");
+        }
+      }
       if (outcome === "idle" || outcome === "error") await new Promise((r) => setTimeout(r, opts.pollMs ?? 5000));
     }
   })();

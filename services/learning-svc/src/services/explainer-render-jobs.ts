@@ -24,7 +24,7 @@
  *     no learner identity). session_unique assets are never rendered.
  */
 import { createHash } from "node:crypto";
-import { and, asc, eq, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   lessonExplainerAssets,
   lessonExplainerRenderJobs,
@@ -424,4 +424,43 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
     job: { id: job.id, status: job.status as RenderJobStatus, lastError: job.lastError ?? null, attempts: job.attempts, maxAttempts: job.maxAttempts },
     renditions,
   };
+}
+
+/**
+ * Retention sweep (§9): renditions whose asset was retired, or whose
+ * retention window expired, lose their stored bytes. Expired-but-active
+ * rows are first retired ("retention_expired") so delivery stops before the
+ * bytes go; each purge is stamped (purged_at) and the row stays as the
+ * record of what was produced. A storage failure leaves the row unpurged
+ * for the next sweep. Shared content only: no learner data lives here.
+ */
+export async function purgeRetiredRenditions(
+  db: any,
+  storage: { delete: (key: string) => Promise<unknown> },
+  args: { limit?: number; now?: Date } = {},
+): Promise<{ retiredExpired: number; purged: number; failed: number }> {
+  const now = args.now ?? new Date();
+  const expired = await db
+    .update(lessonExplainerRenditions)
+    .set({ status: "retired", retiredAt: now, retireReason: "retention_expired" })
+    .where(and(eq(lessonExplainerRenditions.status, "active"), lte(lessonExplainerRenditions.expiresAt, now)))
+    .returning({ id: lessonExplainerRenditions.id });
+  const due = await db
+    .select({ id: lessonExplainerRenditions.id, storageKey: lessonExplainerRenditions.storageKey })
+    .from(lessonExplainerRenditions)
+    .where(and(eq(lessonExplainerRenditions.status, "retired"), isNull(lessonExplainerRenditions.purgedAt)))
+    .orderBy(asc(lessonExplainerRenditions.retiredAt))
+    .limit(args.limit ?? 50);
+  let purged = 0;
+  let failed = 0;
+  for (const row of due as Array<{ id: string; storageKey: string }>) {
+    try {
+      await storage.delete(row.storageKey);
+      await db.update(lessonExplainerRenditions).set({ purgedAt: now }).where(eq(lessonExplainerRenditions.id, row.id));
+      purged += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+  return { retiredExpired: (expired as unknown[]).length, purged, failed };
 }
