@@ -228,6 +228,10 @@ export const adaptiveLessonPlans = pgTable(
      *  per-prerequisite session estimates + mastery exit criteria, district
      *  policy version pinned. Nullable = plan written before the rule ran. */
     foundationPlan: jsonb("foundation_plan"),
+    /** Profile Visibility & Recap pack (migration 0332): `support-requirements/1`
+     *  and `support-readiness/1` for this serve. Nullable = not evaluated. */
+    supportRequirements: jsonb("support_requirements"),
+    supportReadiness: jsonb("support_readiness"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     completedAt: timestamp("completed_at"),
   },

@@ -1,0 +1,312 @@
+import { describe, expect, it } from "vitest";
+import { LEARNER_SUBJECTS } from "@aivo/brand";
+import {
+  accessBarrierFor,
+  applyRequiredSupportFloor,
+  evaluateSupportReadiness,
+  requiredRenderFlags,
+  resolveSupportRequirements,
+  supportKeyForToken,
+  type ServedTaskSupportFacts,
+} from "../adaptive/support-requirements.js";
+import {
+  responseMethodEvidences,
+  subjectAccessPolicyFor,
+  subjectAccessPolicyForTask,
+  SUBJECT_ACCESS_POLICY,
+} from "../adaptive/subject-access-policy.js";
+import { buildLessonInstructionContract, checkLessonConformance } from "../adaptive/instruction-contract.js";
+import type { AccessPlan } from "../adaptive/types.js";
+
+const OFFERED = ["tap", "voice", "type", "move", "aac", "switch", "partner", "look"];
+
+const PLAN: AccessPlan = {
+  languageComplexity: "3",
+  readingDemand: "3",
+  visualSupport: "light",
+  audioSupport: false,
+  responseMode: "touch",
+  choiceCount: 4,
+  stepSize: "standard",
+  examplesRequired: 1,
+  hintPolicy: "on_request",
+  promptHierarchy: [],
+  breakPolicy: "minimal",
+  estimatedSessionLengthMinutes: 20,
+  scaffoldLevel: "independent",
+};
+
+function served(overrides: Partial<ServedTaskSupportFacts> = {}): ServedTaskSupportFacts {
+  return {
+    renderFlags: {},
+    acceptedResponseMethods: OFFERED,
+    includesMedia: false,
+    mediaCaptioned: false,
+    mediaDescribed: false,
+    hasTimedItems: false,
+    ...overrides,
+  };
+}
+
+describe("support requirements (support-requirements/1)", () => {
+  it("maps stored tokens to canonical supports and keeps unknown tokens unmapped, never assumed met", () => {
+    expect(supportKeyForToken("Read-Aloud")).toBe("read_aloud");
+    expect(supportKeyForToken("extended time")).toBe("extended_time");
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [
+        { token: "read_aloud", authority: "iep" },
+        { token: "sign_language_interpreter", authority: "iep" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(s.requirements.map((r) => [r.key, r.level])).toEqual([["read_aloud", "required"]]);
+    expect(s.unmappedRequired).toEqual([{ token: "sign_language_interpreter", authority: "iep" }]);
+    expect(s.requirements[0]!.fadeable).toBe(false);
+  });
+
+  it("required outranks recommended and learner-selected; a learner 'off' on a required support is a conflict, not a removal (P08)", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "captions", authority: "iep" }],
+      activeAccommodations: ["captions", "large_text"],
+      learnerPreferences: [
+        { token: "captions", preference: "off" },
+        { token: "high_contrast", preference: "on" },
+      ],
+      measuredConstructs: ["scientific_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const levels = Object.fromEntries(s.requirements.map((r) => [r.key, r.level]));
+    expect(levels).toEqual({ captions: "required", large_text: "recommended", high_contrast: "learner_selected" });
+    expect(s.conflicts).toEqual([
+      { key: "captions", kind: "learner_off_preference_vs_required", resolution: "required_support_kept", reviewRoute: "profile_review" },
+    ]);
+  });
+
+  it("read-aloud is valid access for math but a declared construct change for reading comprehension (B5)", () => {
+    const math = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "read_aloud", authority: "iep" }],
+      measuredConstructs: subjectAccessPolicyFor("math")!.defaultTaskConstructs,
+      offeredResponseMethods: OFFERED,
+    });
+    const reading = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "read_aloud", authority: "iep" }],
+      measuredConstructs: subjectAccessPolicyFor("reading")!.defaultTaskConstructs,
+      offeredResponseMethods: OFFERED,
+    });
+    expect(math.requirements[0]!.taskValidity).toBe("valid");
+    expect(reading.requirements[0]!.taskValidity).toBe("declared_change");
+    expect(reading.requirements[0]!.affectedConstructs).toEqual(["reading_comprehension"]);
+  });
+
+  it("a subject can declare a support inapplicable to its tasks", () => {
+    const art = subjectAccessPolicyFor("art")!;
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "calculator", authority: "iep" }],
+      measuredConstructs: art.defaultTaskConstructs,
+      offeredResponseMethods: OFFERED,
+      inapplicableSupports: art.inapplicableSupports,
+    });
+    const r = evaluateSupportReadiness({ supports: s, served: served() });
+    expect(s.requirements[0]!.taskValidity).toBe("not_applicable");
+    expect(r.status).toBe("ready");
+  });
+
+  it("required supports never fade: the access plan floor survives an independent rung (P06)", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [
+        { token: "read_aloud", authority: "iep" },
+        { token: "chunking", authority: "therapist" },
+        { token: "aac", authority: "iep" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const floored = applyRequiredSupportFloor({ ...PLAN, scaffoldLevel: "independent" }, s);
+    expect(floored.audioSupport).toBe(true);
+    expect(floored.stepSize).toBe("small");
+    expect(floored.responseMode).toBe("aac");
+    expect(requiredRenderFlags(s).sort()).toEqual(["chunking", "readAloudAuto"]);
+    // A plan with no required supports is returned unchanged.
+    expect(applyRequiredSupportFloor(PLAN, { requirements: [] })).toBe(PLAN);
+  });
+
+  it("aac required puts AAC first among compatible methods without removing any method", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "aac", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(s.compatibleResponseMethods[0]).toBe("aac");
+    expect([...s.compatibleResponseMethods].sort()).toEqual([...OFFERED].sort());
+  });
+});
+
+describe("support readiness (support-readiness/1)", () => {
+  const readAloud = () =>
+    resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "read_aloud", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+
+  it("instructed + declared capability → ready with client_declared verification", () => {
+    const r = evaluateSupportReadiness({
+      supports: readAloud(),
+      served: served({ renderFlags: { readAloudAuto: true } }),
+      clientCapabilities: { tts: true },
+    });
+    expect(r.status).toBe("ready");
+    expect(r.supports[0]).toMatchObject({ key: "read_aloud", state: "available", route: "primary", verification: "client_declared" });
+    expect(r.check.verdict).toBe("pass");
+  });
+
+  it("undeclared capability is unverified (recorded), never claimed delivered", () => {
+    const r = evaluateSupportReadiness({ supports: readAloud(), served: served({ renderFlags: { readAloudAuto: true } }) });
+    expect(r.status).toBe("ready_unverified");
+    expect(r.supports[0]).toMatchObject({ state: "unknown", verification: "server_instructed", reasonCode: "client_capability_undeclared" });
+    expect(r.check.verdict).toBe("unresolved");
+  });
+
+  it("missing TTS with no equivalent blocks recoverably (P07); an adult attestation is an approved equivalent", () => {
+    const blocked = evaluateSupportReadiness({
+      supports: readAloud(),
+      served: served({ renderFlags: { readAloudAuto: true } }),
+      clientCapabilities: { tts: false },
+    });
+    expect(blocked.status).toBe("blocked_recoverable");
+    expect(blocked.check.verdict).toBe("fail");
+    expect(blocked.recoveryActions).toEqual(["retry", "adult_attest_support", "save_and_exit"]);
+    expect(blocked.reasonCodes).toContain("client_capability_missing");
+
+    const attested = evaluateSupportReadiness({
+      supports: readAloud(),
+      served: served({ renderFlags: { readAloudAuto: true } }),
+      clientCapabilities: { tts: false },
+      adultAttestations: ["read_aloud"],
+    });
+    expect(attested.status).toBe("ready_with_equivalent");
+    expect(attested.supports[0]).toMatchObject({ route: "adult_provided", verification: "adult_attested" });
+  });
+
+  it("a payload that does not instruct the renderer is a known undeliverable support, never a silent default", () => {
+    const r = evaluateSupportReadiness({ supports: readAloud(), served: served({ renderFlags: { readAloudAuto: false } }), clientCapabilities: { tts: true } });
+    expect(r.status).toBe("blocked_recoverable");
+    expect(r.reasonCodes).toContain("required_support_undeliverable");
+  });
+
+  it("an unmapped required token is recorded for adult review, not enforced", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "sign_language_interpreter", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const r = evaluateSupportReadiness({ supports: s, served: served() });
+    expect(r.status).toBe("ready_unverified");
+    expect(r.recoveryActions).toEqual(["request_profile_review"]);
+    expect(r.check.note).toContain("sign_language_interpreter");
+  });
+
+  it("captions apply only when media is served, and must be present then", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "captions", authority: "iep" }],
+      measuredConstructs: ["scientific_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(evaluateSupportReadiness({ supports: s, served: served() }).supports[0]!.state).toBe("not_applicable");
+    expect(evaluateSupportReadiness({ supports: s, served: served({ includesMedia: true, mediaCaptioned: true }) }).status).toBe("ready");
+    expect(evaluateSupportReadiness({ supports: s, served: served({ includesMedia: true, mediaCaptioned: false }) }).status).toBe("blocked_recoverable");
+  });
+
+  it("recommended supports are reported but never block", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "none_on_file",
+      required: [],
+      activeAccommodations: ["calculator"],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const r = evaluateSupportReadiness({ supports: s, served: served() });
+    expect(r.status).toBe("ready");
+    expect(r.check.verdict).toBe("not_applicable");
+    expect(r.supports[0]).toMatchObject({ key: "calculator", level: "recommended", state: "unavailable" });
+  });
+
+  it("an outcome given while a required support was unavailable is an access barrier, not a miss", () => {
+    expect(accessBarrierFor({ requiredKeys: ["read_aloud"], unavailableKeys: ["read_aloud"] })).toEqual({ barrier: true, keys: ["read_aloud"] });
+    expect(accessBarrierFor({ requiredKeys: ["read_aloud"], unavailableKeys: ["captions"] }).barrier).toBe(false);
+  });
+
+  it("the required-support verdict rides the conformance checks without masquerading as an objective failure", () => {
+    const supports = readAloud();
+    const contract = buildLessonInstructionContract({
+      builtAt: "2026-10-22T00:00:00.000Z",
+      scope: {
+        tenantId: "t", learnerId: "l", tutorSlug: "nova", subject: "Math", subjectKey: "math", mode: "lesson",
+        profileRevisionId: "rev-1", profileVersion: 2, profileReviewStatus: "approved",
+        brainStateId: null, brainVersion: null, brainApprovalStatus: null, consentEffective: null,
+      },
+      curriculum: { target: null, enrolledGrade: "3", targetGrade: "3", deliveryLevel: "3", gradeTargetSource: "enrolled" },
+      skills: { targetSkill: null, bridgeSkills: [] },
+      access: { plan: PLAN, requiredAccommodations: ["read_aloud"], scaffoldRung: 0 },
+      language: { instructionLanguage: "en" },
+      sequence: { scoringMode: "graded" },
+      provenance: { plannerVersion: "p", sequencerVersion: null, selectionReasonCodes: [], scriptMode: null },
+      supports,
+    });
+    expect(contract.contractVersion).toBe("lesson-instruction-contract/2");
+    expect(contract.supports?.version).toBe("support-requirements/1");
+    const readiness = evaluateSupportReadiness({ supports, served: served({ renderFlags: { readAloudAuto: false } }), clientCapabilities: { tts: true } });
+    const conformance = checkLessonConformance(contract, { skillCode: "x", locale: "en", contentSource: "authored", requiredSupport: readiness.check });
+    expect(conformance.checks.find((c) => c.check === "required_support")?.verdict).toBe("fail");
+    expect(conformance.hardFailure).toBe(false);
+    expect(conformance.fullyVerified).toBe(false);
+  });
+});
+
+describe("canonical subject access policy (subject-access-policy/1)", () => {
+  it("has exactly one explicit row per brand subject — none silently missing", () => {
+    const brand = LEARNER_SUBJECTS.map((s) => `${s.slug}:${s.tutorKey}`).sort();
+    const policy = SUBJECT_ACCESS_POLICY.map((r) => `${r.slug}:${r.tutorKey}`).sort();
+    expect(policy).toEqual(brand);
+    expect(SUBJECT_ACCESS_POLICY).toHaveLength(16);
+  });
+
+  it("every row names constructs, a meaningful method, a real scorer path and its responsibility", () => {
+    for (const row of SUBJECT_ACCESS_POLICY) {
+      expect(row.constructs.length, row.slug).toBeGreaterThan(0);
+      expect(row.defaultTaskConstructs.every((c) => row.constructs.includes(c)), row.slug).toBe(true);
+      expect(row.responseMethods.meaningful.length, row.slug).toBeGreaterThan(0);
+      expect(row.responseMethods.meaningful.every((m) => OFFERED.includes(m)), row.slug).toBe(true);
+      expect(row.scoring.scorers[0], row.slug).toBe("lesson-shell/score@response-validity/v1");
+      expect(row.responsibility.length, row.slug).toBeGreaterThan(20);
+    }
+  });
+
+  it("a written explanation can never evidence motor performance; dictation never evidences spelling", () => {
+    const pe = subjectAccessPolicyFor("physical-education")!;
+    expect(responseMethodEvidences(pe, "motor_performance", "type")).toBe(false);
+    expect(responseMethodEvidences(pe, "motor_performance", "move")).toBe(true);
+    const writing = subjectAccessPolicyFor("writing")!;
+    expect(responseMethodEvidences(writing, "spelling_transcription", "voice")).toBe(false);
+    expect(responseMethodEvidences(writing, "written_composition", "voice")).toBe(true);
+  });
+
+  it("umbrella tutors resolve their row from the served skill", () => {
+    expect(subjectAccessPolicyForTask({ tutorSlug: "sage", skillCode: "ELA.3.R.7" })?.slug).toBe("reading");
+    expect(subjectAccessPolicyForTask({ tutorSlug: "sage", skillCode: "ccss-writing.K.W.1" })?.slug).toBe("writing");
+    expect(subjectAccessPolicyForTask({ tutorSlug: "compass", skillCode: "EF.4" })?.slug).toBe("executive-function");
+    expect(subjectAccessPolicyForTask({ tutorSlug: "compass", skillCode: "life-skills.K.independence" })?.slug).toBe("life");
+    expect(subjectAccessPolicyForTask({ tutorSlug: "nova", skillCode: "3.NF.A.2" })?.slug).toBe("math");
+  });
+});

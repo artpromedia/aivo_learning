@@ -33,6 +33,7 @@
  */
 import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
+import { consents } from "./schema/data-governance.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
@@ -183,4 +184,125 @@ export async function selectRevisionForBaselineSession(
     )
     .limit(1);
   return (row as LearnerAdaptiveProfileRevision | undefined) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Typed governing-profile lookup (Child-Profile Adaptive Teaching pack A07,
+// shared by the Profile Visibility & Recap pack so EVERY instructional
+// entrypoint — lesson prepare, homework helper, chat guards — answers the
+// same four outcomes; moved here from learning-svc unchanged in behaviour).
+//
+//   approved                — the governing revision plus its required
+//                             accommodations (with the authority that set them);
+//   none_on_file            — truthfully no approved revision;
+//   authority_withdrawn     — positive evidence the revision may not govern new
+//                             processing (guardian requested changes; the
+//                             latest child_data_collection consent withdrawn or
+//                             expired). Never revived as "last known good";
+//   temporarily_unavailable — the reads failed after one retry: callers return
+//                             a recoverable state, never a plan missing its
+//                             required accommodations.
+// ---------------------------------------------------------------------------
+
+/** Where a required accommodation's authority comes from (AccommodationEntry.source). */
+export type RequiredAccommodationAuthority = "iep" | "therapist" | "parent" | "teacher" | "baseline" | "system";
+
+export interface RequiredAccommodationSource {
+  accommodation: string;
+  authority: RequiredAccommodationAuthority;
+}
+
+export type GoverningProfileLookup =
+  | {
+      status: "approved";
+      revision: LearnerAdaptiveProfileRevision;
+      requiredAccommodations: string[];
+      requiredAccommodationSources: RequiredAccommodationSource[];
+    }
+  | { status: "none_on_file" }
+  | {
+      status: "authority_withdrawn";
+      reason: "guardian_changes_requested" | "consent_withdrawn" | "consent_expired";
+      revisionId: string | null;
+    }
+  | { status: "temporarily_unavailable"; error: string };
+
+export type GoverningProfileStatus = GoverningProfileLookup["status"];
+
+const AUTHORITIES: ReadonlySet<string> = new Set(["iep", "therapist", "parent", "teacher", "baseline", "system"]);
+
+/** Required (never-fade) accommodations recorded on a revision, with their authority. */
+export function requiredAccommodationSourcesOf(revision: { accommodations?: unknown } | null): RequiredAccommodationSource[] {
+  const entries = Array.isArray(revision?.accommodations)
+    ? (revision!.accommodations as Array<{ accommodation?: unknown; required?: unknown; source?: unknown }>)
+    : [];
+  return entries
+    .filter((a) => a && a.required === true && typeof a.accommodation === "string")
+    .map((a) => ({
+      accommodation: a.accommodation as string,
+      // An unrecognised source is recorded as "system" authority rather than
+      // dropped: the requirement still governs, its provenance is reported.
+      authority: (typeof a.source === "string" && AUTHORITIES.has(a.source) ? a.source : "system") as RequiredAccommodationAuthority,
+    }))
+    .sort((x, y) => x.accommodation.localeCompare(y.accommodation));
+}
+
+/** Required (never-fade) accommodation tokens recorded on a revision. */
+export function requiredAccommodationsOf(revision: { accommodations?: unknown } | null): string[] {
+  return requiredAccommodationSourcesOf(revision).map((a) => a.accommodation);
+}
+
+async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: Date): Promise<GoverningProfileLookup> {
+  const revision = await selectGoverningRevision(db, scope);
+
+  // Only the LATEST decision for the teaching-relevant purpose counts: a
+  // re-grant after a withdrawal reopens processing; absence is legacy
+  // (enforced upstream at build time), never a withdrawal.
+  const [latestConsent] = await db
+    .select({
+      granted: consents.granted,
+      revokedAt: consents.revokedAt,
+      effectiveUntil: consents.effectiveUntil,
+    })
+    .from(consents)
+    .where(and(eq(consents.subjectId, scope.learnerId), eq(consents.consentType, "child_data_collection")))
+    .orderBy(desc(consents.createdAt))
+    .limit(1);
+  if (latestConsent) {
+    if (latestConsent.granted === false || latestConsent.revokedAt) {
+      return { status: "authority_withdrawn", reason: "consent_withdrawn", revisionId: revision?.id ?? null };
+    }
+    if (latestConsent.effectiveUntil && new Date(latestConsent.effectiveUntil).getTime() < now.getTime()) {
+      return { status: "authority_withdrawn", reason: "consent_expired", revisionId: revision?.id ?? null };
+    }
+  }
+
+  if (!revision) return { status: "none_on_file" };
+  if (revision.guardianReviewStatus === "changes_requested") {
+    return { status: "authority_withdrawn", reason: "guardian_changes_requested", revisionId: revision.id };
+  }
+  const requiredAccommodationSources = requiredAccommodationSourcesOf(revision);
+  return {
+    status: "approved",
+    revision,
+    requiredAccommodations: requiredAccommodationSources.map((a) => a.accommodation),
+    requiredAccommodationSources,
+  };
+}
+
+export async function lookupGoverningProfile(
+  db: DbLike,
+  scope: GovernedProfileScope,
+  opts: { now?: Date; retries?: number } = {},
+): Promise<GoverningProfileLookup> {
+  const attempts = 1 + Math.max(0, opts.retries ?? 1);
+  let lastError = "unknown";
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await readGoverningOnce(db, scope, opts.now ?? new Date());
+    } catch (err) {
+      lastError = String(err);
+    }
+  }
+  return { status: "temporarily_unavailable", error: lastError };
 }

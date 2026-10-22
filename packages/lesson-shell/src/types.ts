@@ -18,6 +18,8 @@ import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
+import type { LessonSupportsWire } from "./support-wire.js";
+import { answerPinsSchema } from "./support-wire.js";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -700,6 +702,15 @@ export const PREPARE_STATUSES = [
    * silently-served high-reading-demand text and never a lowered target.
    */
   "content_variant_unavailable",
+  /**
+   * Profile Visibility & Recap pack (B3/P07): a REQUIRED support on the
+   * governing profile cannot be delivered by the chosen task on this client
+   * and no approved equivalent is in force. A recoverable refusal — never a
+   * silently inaccessible lesson. `supports.readiness.recoveryActions` says
+   * what can be done; on resume the saved session is untouched
+   * (`resume.sessionId`).
+   */
+  "support_unavailable",
 ] as const;
 export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
 
@@ -832,6 +843,13 @@ export interface PrepareLessonResponse {
   /** A07: the governing-profile outcome that shaped the plan. */
   profileStatus?: "approved" | "none_on_file";
   /**
+   * Profile Visibility & Recap pack: the supports in force for this task
+   * (required / recommended / learner-selected), whether this task and
+   * client can deliver them, and the recovery actions when not. Learner-safe
+   * projection (no authority, no raw tokens). Absent on older servers.
+   */
+  supports?: LessonSupportsWire | null;
+  /**
    * B3/B8: the concept request this lesson teaches (null for curriculum or
    * homework lessons). `diagrams` are structured, code-renderable models
    * with progressive labels and check-safe accessible descriptions.
@@ -956,6 +974,13 @@ export const answerRequestSchema = z.object({
    * schema the verdict is `unscored` / `scorer_pending`, never graded here.
    */
   domainResponse: domainResponseBodySchema,
+  /**
+   * Profile Visibility & Recap pack (P12/P13): the support-plan revision,
+   * adaptive plan version and governing revision the client rendered this
+   * attempt under. Optional; an attempt made under an older revision stays
+   * attributable to it and never rewrites the current plan.
+   */
+  pins: answerPinsSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -1120,6 +1145,13 @@ export const SHELL_EVENT_TYPES = [
   // failure, timeout) — payload carries the action, support class, evidence
   // effect and plan version. Runtime-owned: never client-posted.
   "adaptive_action_applied",
+  // Profile Visibility & Recap pack: the support plan's readiness verdict at
+  // prepare/reconcile, a validated client delivery claim (presented / used /
+  // unavailable / restored — written by the support-delivery route, never
+  // the /event route), and a safe-boundary profile reconciliation.
+  "support_readiness_evaluated",
+  "support_delivery_reported",
+  "profile_reconciled",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
@@ -1152,6 +1184,9 @@ export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
   "lesson_paused",
   "lesson_resumed",
   "adaptive_action_applied",
+  "support_readiness_evaluated",
+  "support_delivery_reported",
+  "profile_reconciled",
 ] as const satisfies readonly ShellEventType[];
 export type RuntimeOwnedShellEventType = (typeof RUNTIME_OWNED_SHELL_EVENT_TYPES)[number];
 const RUNTIME_OWNED_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(RUNTIME_OWNED_SHELL_EVENT_TYPES);

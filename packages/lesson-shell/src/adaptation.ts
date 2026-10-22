@@ -307,3 +307,24 @@ export function standardRenderProfile(): RenderProfile {
     brainLine: "I picked this because you're ready for the next step.",
   };
 }
+
+/**
+ * Required render flags (Profile Visibility & Recap pack, B3/P06): the
+ * render profile is derived from brain accommodations, but an accommodation
+ * REQUIRED on the governing profile revision must reach the renderer even
+ * when the brain copy lacks it — and can never be faded away by a later
+ * derivation. Sets each flag and adds its learner-safe chip (required chips
+ * lead so the five-chip cap can never drop one). Pure; returns a new profile.
+ */
+export function withRequiredRenderFlags(
+  profile: RenderProfile,
+  flags: ReadonlyArray<keyof Omit<RenderProfile, "supports" | "brainLine">>,
+): RenderProfile {
+  if (flags.length === 0) return profile;
+  const next: RenderProfile = { ...profile };
+  for (const flag of flags) (next as Record<string, unknown>)[flag] = true;
+  const requiredChips = flags.map((f) => SUPPORT_CHIP[f]).filter((c): c is string => Boolean(c));
+  const chips = [...new Set([...requiredChips, ...profile.supports])];
+  next.supports = chips.slice(0, Math.max(5, requiredChips.length));
+  return next;
+}

@@ -37,6 +37,7 @@ import {
   lessonShellEvents,
   lessonSessionSummaries,
   lessonShellPlanRevisions,
+  lessonSessionExplainers,
 } from "@aivo/db";
 import { resolveAssignmentEntry } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
@@ -93,6 +94,7 @@ import {
   summaryAudienceForRole,
   tickClock,
   HOMEWORK_SHELL,
+  clientCapabilitiesSchema,
   type Lesson,
   type LessonShellState,
   type PrepareLessonResponse,
@@ -155,6 +157,7 @@ import {
 import { completionReceipt } from "../services/completion-receipt.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
+  applyRequiredSupportFloor,
   buildLessonInstructionContract,
   checkLessonConformance,
   decideAdaptiveAction,
@@ -174,6 +177,19 @@ import {
   type ServingQualification,
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import type { GoverningProfileLookup } from "@aivo/db";
+import {
+  attestationsFor,
+  capabilitiesOrNull,
+  enforceRequiredRenderFlags,
+  newSupportLedger,
+  projectSupportsForClient,
+  reconcileShellSupports,
+  reevaluateReadiness,
+  requiredKeysOf,
+  resolveSessionSupports,
+  type SessionSupportLedger,
+} from "../services/support-delivery.js";
 import {
   conceptTargetFrom,
   loadEntryCheckPrerequisiteEvidence,
@@ -280,6 +296,12 @@ interface ShellSessionData {
     concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null } | null;
     /** A07: the governing profile revision the plan was built from (resume reconciliation). */
     governingProfileRevisionId?: string | null;
+    /**
+     * Profile Visibility & Recap pack: the support plan in force, its
+     * readiness verdict and the validated delivery claims (support-ledger/1).
+     * Absent on sessions prepared before it (read as "not evaluated").
+     */
+    supportLedger?: SessionSupportLedger | null;
     /** D05: the entry provenance (teacher_assigned | homework_upload) the
      * serve was bound under — persisted with the session so a deep-link
      * replay resolves it and the completion ledger cites the version. */
@@ -717,7 +739,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           locale: { type: "string" },
         },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -739,6 +761,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       intakeId?: string;
       /** B3: a concept resolved through concept intake (server re-validates). */
       conceptId?: string;
+      /** Profile Visibility & Recap pack: capabilities this client declares (absent key = undeclared). */
+      clientCapabilities?: unknown;
+      /** Supports an ADULT caller attests they are providing (ignored from a learner token). */
+      supportAttestations?: unknown;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -964,6 +990,43 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const approvedRevision = profileLookup.status === "approved" ? profileLookup.revision : null;
     const requiredAccommodations = profileLookup.status === "approved" ? profileLookup.requiredAccommodations : [];
+    const governedLookup = profileLookup as Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
+
+    // ---- Supports (Profile Visibility & Recap pack, B3/P06/P07) -----------
+    // The client may DECLARE what it can do (TTS, switch scanning, …) and an
+    // adult may ATTEST a support they are providing; neither is authority
+    // over the profile. Undeclared = unknown, never assumed delivered.
+    const capabilityParse = body.clientCapabilities === undefined ? null : clientCapabilitiesSchema.safeParse(body.clientCapabilities);
+    if (capabilityParse && !capabilityParse.success) {
+      return reply.code(400).send({ error: "invalid_client_capabilities", code: "invalid_client_capabilities", issues: capabilityParse.error.issues });
+    }
+    const clientCapabilities = capabilityParse?.success ? capabilitiesOrNull(capabilityParse.data) : null;
+    const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
+    // The learner's own stored accessibility preferences (learner-selected
+    // supports + the described-narration variant). Best-effort: unreadable
+    // means no learner selections, never a lost REQUIRED support.
+    let accessibilityPrefs: unknown = null;
+    try {
+      const [prefsRow] = await db
+        .select({ prefs: learnerAccessibilityPrefs.prefs })
+        .from(learnerAccessibilityPrefs)
+        .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
+      accessibilityPrefs = prefsRow?.prefs ?? null;
+    } catch (err) {
+      request.log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err: String(err) }, "accessibility prefs unreadable; no learner-selected supports this serve");
+    }
+    const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
+    // Required tokens shape the access plan alongside the brain's own: an
+    // approved requirement is never lost because the brain copy lacks it.
+    const governedAccommodations = [...new Set([...brainAccommodations, ...requiredAccommodations])];
+    const earlySupports = resolveSessionSupports({
+      lookup: governedLookup,
+      tutorSlug,
+      skillCode: null,
+      activeAccommodations: brainAccommodations,
+      accessPlan: null,
+      prefs: accessibilityPrefs,
+    }).supports;
 
     // ---- Concept request (B3): server re-validation of a resolved concept --
     // The client may only NAME a concept the intake route resolved; the
@@ -1098,11 +1161,67 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const resumed = row
         ? await withLockedShell(db, row.id, async (tx, locked, s) => {
             if (!locked || !s) return null;
-            const next = { ...s, state: resumeShell(s.state, now) };
+            // Profile Visibility & Recap pack (P12): resume is a safe
+            // boundary — the CURRENT governing outcome re-resolves the
+            // support plan before any new scored work; saved work is kept.
+            const [assigned] = await tx
+              .select({ id: lessonSessionExplainers.id })
+              .from(lessonSessionExplainers)
+              .where(eq(lessonSessionExplainers.lessonSessionId, row.id))
+              .limit(1);
+            const supportRec = reconcileShellSupports({
+              previous: s.supportLedger ?? null,
+              renderProfile: s.renderProfile,
+              lookup: governedLookup,
+              tutorSlug,
+              skillCode: s.lesson.skillCode ?? null,
+              activeAccommodations: brainAccommodations,
+              accessPlan: null,
+              prefs: accessibilityPrefs,
+              clientCapabilities,
+              adultAttestations,
+              explainerServed: Boolean(assigned),
+              describedVariant: Boolean((accessibilityPrefs as { audioFirst?: unknown } | null)?.audioFirst),
+            });
+            if (supportRec.ledger.readiness.status === "blocked_recoverable") {
+              // A required support cannot be delivered here: keep the saved
+              // session exactly as it was (clock not resumed), record the plan.
+              await saveShell(tx, row.id, locked, { ...s, renderProfile: supportRec.renderProfile, supportLedger: supportRec.ledger });
+              return { ...s, renderProfile: supportRec.renderProfile, supportLedger: supportRec.ledger, supportBlocked: true as const, supportChanged: supportRec.changed };
+            }
+            const next = { ...s, state: resumeShell(s.state, now), renderProfile: supportRec.renderProfile, supportLedger: supportRec.ledger };
             await saveShell(tx, row.id, locked, next, { status: "IN_PROGRESS" });
-            return next;
+            return { ...next, supportBlocked: false as const, supportChanged: supportRec.changed };
           })
         : null;
+      if (row && resumed && resumed.supportLedger) {
+        await logShellEvent(db, {
+          sessionId: row.id, tenantId, learnerId, tutorSlug,
+          eventType: resumed.supportChanged ? "profile_reconciled" : "support_readiness_evaluated",
+          payload: {
+            boundary: "resume",
+            revision: resumed.supportLedger.revision,
+            status: resumed.supportLedger.readiness.status,
+            reasonCodes: resumed.supportLedger.readiness.reasonCodes,
+            requiredKeys: requiredKeysOf(resumed.supportLedger),
+          },
+        });
+      }
+      if (row && resumed?.supportBlocked) {
+        return state("support_unavailable", {
+          sessionId: row.id,
+          resume: {
+            sessionId: row.id,
+            stepIndex: resumed.state.stepIndex,
+            lessonTitle: resumed.lesson.title,
+            savedAt: resumed.state.pausedAt ?? resumed.state.clockAt,
+          },
+          supports: projectSupportsForClient(resumed.supportLedger!),
+          profileStatus: profileLookup.status,
+          reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
+          stateContext: { reason: "required_support_unavailable", subject: identity.subject },
+        });
+      }
       if (row && resumed) {
         await logShellEvent(db, {
           sessionId: row.id, tenantId, learnerId, tutorSlug,
@@ -1144,6 +1263,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // accommodations now in force (saved work is kept).
           profileStatus: profileLookup.status,
           reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
+          supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
           agentic: await agenticProbe,
         });
@@ -1188,6 +1308,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       gradeLevel,
       log: request.log,
     });
+    // B3/P06: an approved REQUIRED accommodation reaches the renderer even
+    // when the brain-derived render profile lacks it, before composition
+    // (chunking, reduced choices … shape the composed steps).
+    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
     // authoritative target — live brain-svc resolver + policy-filtered
@@ -1362,6 +1486,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let servingQualification: ServingQualification | null = null;
     /** A05: the persisted frontier row this prepare read (optimistic-lock base). */
     let priorFrontier: PriorFrontierRow | null = null;
+    /** Profile Visibility & Recap pack: the task's support plan (resolved after planning). */
+    let taskSupports = { supports: earlySupports, subjectSlug: null as string | null };
     try {
       const recent = await db
         .select({
@@ -1475,7 +1601,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
+          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           accessProfile: (approvedRevision?.accessProfile ?? null) as never,
           cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
@@ -1537,7 +1663,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
+          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
           difficultyBand: adaptation.difficultyBand,
@@ -1560,6 +1686,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           homeworkObjectiveText: homeworkObjectiveTextOf(assignmentEntry?.objective ?? null),
         });
       }
+
+      // P06: required supports floor the access plan — an independent rung may
+      // shed instructional prompts, never the approved access in force.
+      if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
+      // The support plan for THIS task, judged against the served subject's
+      // constructs (canonical subject access policy).
+      taskSupports = resolveSessionSupports({
+        lookup: governedLookup,
+        tutorSlug,
+        skillCode: adaptivePlan?.skill?.skillId ?? null,
+        activeAccommodations: brainAccommodations,
+        accessPlan: adaptivePlan?.accessPlan ?? null,
+        prefs: accessibilityPrefs,
+      });
 
       // LESSON INSTRUCTION CONTRACT (Devin WS1): built from the plan BEFORE
       // any content is selected. Binds scope, the approved revision, the
@@ -1727,6 +1867,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             selectionReasonCodes: adaptivePlan.skillDecision.selectionReasonCodes,
             scriptMode,
           },
+          supports: taskSupports.supports,
         });
       }
 
@@ -2070,6 +2211,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const persistedReadability = servedVariant?.actualReadability ?? servedReadability;
 
+    // REQUIRED-SUPPORT READINESS (Profile Visibility & Recap pack, B3/P07):
+    // can the chosen task, on this client, deliver every required support?
+    // A known undeliverable requirement with no approved equivalent is a
+    // recoverable refusal (no session row) — never the inaccessible default
+    // labelled personalized. An unmapped token / undeclared capability is
+    // recorded (ready_unverified) and surfaced for adult review.
+    const explainerPlanned = await lessonExplainersEnabledForTenant(db, tenantId);
+    const describedVariant =
+      Boolean((accessibilityPrefs as { audioFirst?: unknown } | null)?.audioFirst) ||
+      requiredKeysOf(taskSupports).includes("audio_description");
+    let supportReadiness = reevaluateReadiness({
+      supports: taskSupports.supports,
+      renderProfile: adaptation.renderProfile,
+      explainerServed: explainerPlanned,
+      describedVariant,
+      clientCapabilities,
+      adultAttestations,
+    });
+    let supportLedger = newSupportLedger({
+      supports: taskSupports.supports,
+      readiness: supportReadiness,
+      subjectSlug: taskSupports.subjectSlug,
+      profileRevisionId: approvedRevision?.id ?? null,
+      clientCapabilities,
+      adultAttestations,
+    });
+    if (supportReadiness.status === "blocked_recoverable") {
+      request.log.warn(
+        { event: "lesson_shell.required_support_unavailable", learnerId, tutorSlug, reasonCodes: supportReadiness.reasonCodes, blocked: supportReadiness.supports.filter((x) => x.level === "required" && x.state === "unavailable").map((x) => x.key) },
+        "a required support cannot be delivered by this task/client; recoverable refusal (no session created)",
+      );
+      return state("support_unavailable", {
+        supports: projectSupportsForClient(supportLedger),
+        profileStatus: governedLookup.status,
+        stateContext: { reason: "required_support_unavailable", subject: identity.subject },
+      });
+    }
+
     // CONTRACT CONFORMANCE (Devin WS1): every content source — generated,
     // authored, certified variant, authored_fallback — is checked against
     // the SAME contract. Verdicts are persisted on the session and the plan
@@ -2089,6 +2268,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         citedSourceIds: servedBundleTemplate
           ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
           : [],
+        requiredSupport: supportReadiness.check,
       });
       // A01/R6: the per-serve enforcement decision — a qualified cell always
       // enforces, an invalid setting fails closed, and an unverified serve
@@ -2222,6 +2402,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
           : null,
         governingProfileRevisionId: approvedRevision?.id ?? null,
+        supportLedger,
       },
     };
 
@@ -2379,6 +2560,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // served content's conformance verdicts.
           instructionContract,
           contractConformance,
+          supportRequirements: taskSupports.supports,
+          supportReadiness,
           // A7 decision pins: the same teach-gated revision identity the
           // session row records, plus the access-plan version in force.
           brainStateId: (brainRow as any)?.id ?? null,
@@ -2466,16 +2649,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Composition-relevant accessibility pref (design §19): audioFirst
         // selects the described-narration variant. Stored canonical profile,
         // best-effort read — absent row means the standard variant.
-        let audioDescriptionPreferred = false;
-        try {
-          const [prefsRow] = await db
-            .select({ prefs: learnerAccessibilityPrefs.prefs })
-            .from(learnerAccessibilityPrefs)
-            .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
-          audioDescriptionPreferred = Boolean((prefsRow?.prefs as { audioFirst?: unknown } | null)?.audioFirst);
-        } catch {
-          /* prefs unreadable → standard variant */
-        }
+        // A REQUIRED audio-description support selects it too (read above).
+        const audioDescriptionPreferred = describedVariant;
         // GL-A2-4: the explainer's freshness contract is an EXACT SHA-256
         // binding. Without a real content hash there is nothing truthful to
         // bind an asset to, so the session gets no preview — the former
@@ -2510,6 +2685,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_explainer.ensure_failed", err: String(err) }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
       }
     }
+
+    // The readiness verdict was taken with the explainer PLANNED; when the
+    // descriptor did not attach (compose failure, retired cell) the media
+    // supports are re-judged on what was actually served.
+    if (Boolean(explainer) !== explainerPlanned) {
+      supportReadiness = reevaluateReadiness({
+        supports: taskSupports.supports,
+        renderProfile: adaptation.renderProfile,
+        explainerServed: Boolean(explainer),
+        describedVariant,
+        clientCapabilities,
+        adultAttestations,
+      });
+      supportLedger = { ...supportLedger, readiness: supportReadiness };
+      sessionData.lessonShell.supportLedger = supportLedger;
+      await saveShell(db, session.id, { sessionData: session.sessionData }, sessionData.lessonShell).catch((err: unknown) =>
+        request.log.warn({ event: "lesson_shell.support_ledger_update_failed", err: String(err) }, "support ledger re-evaluation not persisted"),
+      );
+    }
+    await logShellEvent(db, {
+      sessionId: session.id, tenantId, learnerId, tutorSlug,
+      eventType: "support_readiness_evaluated",
+      payload: {
+        boundary: "prepare",
+        revision: supportLedger.revision,
+        status: supportReadiness.status,
+        reasonCodes: supportReadiness.reasonCodes,
+        requiredKeys: requiredKeysOf(supportLedger),
+        fingerprint: supportLedger.supports.fingerprint,
+      },
+    });
 
     // F1 (lesson-shell): the composed lesson's served content version is
     // never served while quarantined — prepare refuses with the same
@@ -2601,6 +2807,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? { status: servingQualification.status, cellState: servingQualification.cellState, blockingChecks: servingQualification.blockingChecks }
         : null,
       profileStatus: profileLookup.status,
+      supports: projectSupportsForClient(supportLedger),
       concept: conceptTarget
         ? {
             conceptId: conceptTarget.conceptId,

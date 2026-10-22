@@ -73,7 +73,17 @@ const ADDED_SHELL_EVENT_TYPES = [
 // client, so they are asserted on the tail, not through the request schema.
 // adaptive_action_applied: the server-applied adaptive action for a learner
 // signal (Child-Profile Adaptive Teaching pack A06/R4) — runtime-owned.
-const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded", "adaptive_action_applied"] as const;
+// support_readiness_evaluated / support_delivery_reported / profile_reconciled
+// (Profile Visibility & Recap pack): the support plan verdict, a validated
+// client delivery claim and a safe-boundary reconciliation — written by the
+// runtime's own routes, never accepted through /event.
+const ADDED_RUNTIME_OWNED_EVENT_TYPES = [
+  "response_recorded",
+  "adaptive_action_applied",
+  "support_readiness_evaluated",
+  "support_delivery_reported",
+  "profile_reconciled",
+] as const;
 
 describe("shell event types (D1 additions)", () => {
   it("keeps every pre-existing event name, in the same order", () => {

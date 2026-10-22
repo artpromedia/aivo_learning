@@ -571,5 +571,19 @@
     {
       "table": "learning_content_reviews"
     }
+  ],
+  "0332_profile_support_delivery": [
+    {
+      "table": "adaptive_lesson_plans",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "lesson_session_id",
+        "support_requirements",
+        "support_readiness"
+      ],
+      "where": "support_requirements IS NOT NULL OR support_readiness IS NOT NULL"
+    }
   ]
 }

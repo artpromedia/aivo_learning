@@ -935,6 +935,22 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.19.21)(jsdom@29.1.1(@noble/hashes@2.2.0))(terser@5.48.0)
 
+  packages/lesson-media-render:
+    dependencies:
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../lesson-media
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.21
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.19.21)(jsdom@29.1.1(@noble/hashes@2.2.0))(terser@5.48.0)
+
   packages/lesson-shell:
     dependencies:
       '@aivo/aivo-intelligence-contracts':
@@ -1093,6 +1109,9 @@ importers:
         specifier: workspace:*
         version: link:../scoring
     devDependencies:
+      '@aivo/brand':
+        specifier: workspace:*
+        version: link:../brand
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.21

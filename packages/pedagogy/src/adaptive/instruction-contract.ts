@@ -32,6 +32,7 @@
  */
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import { PROGRESSION_POLICY, type ProgressionPolicy } from "./progression-policy.js";
+import type { ContractSupports, RequiredSupportCheck } from "./support-requirements.js";
 import type {
   AccessPlan,
   CurriculumSource,
@@ -41,7 +42,15 @@ import type {
   ResponseMode,
 } from "./types.js";
 
-export const LESSON_INSTRUCTION_CONTRACT_VERSION = "lesson-instruction-contract/1" as const;
+/**
+ * v2 (Profile Visibility & Recap pack, Oct 2026) adds `supports` — the
+ * learner's required / recommended / learner-selected supports with their
+ * authority and task validity. v1 contracts persisted before it stay valid:
+ * readers treat an absent `supports` block as "not evaluated", never as
+ * "no supports required".
+ */
+export const LESSON_INSTRUCTION_CONTRACT_VERSION = "lesson-instruction-contract/2" as const;
+export type LessonInstructionContractVersion = "lesson-instruction-contract/1" | typeof LESSON_INSTRUCTION_CONTRACT_VERSION;
 
 /* ------------------------------- Shapes -------------------------------- */
 
@@ -232,7 +241,7 @@ export interface ContractProvenance {
 }
 
 export interface LessonInstructionContract {
-  contractVersion: typeof LESSON_INSTRUCTION_CONTRACT_VERSION;
+  contractVersion: LessonInstructionContractVersion;
   builtAt: string;
   scope: ContractScope;
   curriculum: ContractCurriculum;
@@ -243,6 +252,12 @@ export interface LessonInstructionContract {
   sequence: ContractSequence;
   sources: ContractSources;
   provenance: ContractProvenance;
+  /**
+   * v2: the supports the task must honour (support-requirements/1). Null on
+   * a v2 contract only when the caller had no governing-profile outcome to
+   * evaluate (never for a prepare-built contract); absent on v1 contracts.
+   */
+  supports?: ContractSupports | null;
   /** sha256:<hex64> over every field above (stable key order). */
   digest: string;
 }
@@ -297,6 +312,8 @@ export interface BuildLessonInstructionContractInput {
   sources?: Partial<ContractSources> | null;
   provenance: ContractProvenance;
   policy?: ProgressionPolicy;
+  /** v2: resolved supports (`resolveSupportRequirements`). */
+  supports?: ContractSupports | null;
 }
 
 /* ------------------------------ Helpers -------------------------------- */
@@ -484,6 +501,7 @@ export function buildLessonInstructionContract(input: BuildLessonInstructionCont
     },
     sources,
     provenance: { ...input.provenance, selectionReasonCodes: [...input.provenance.selectionReasonCodes] },
+    supports: input.supports ?? null,
   };
   return { ...body, digest: lessonInstructionContractDigest(body) };
 }
@@ -499,18 +517,24 @@ export interface ConformanceCheck {
     | "instruction_language"
     | "objective_equivalence"
     | "required_sources"
-    | "reading_demand";
+    | "reading_demand"
+    | "required_support";
   verdict: ConformanceVerdict;
   note: string;
 }
 
 export interface LessonConformanceResult {
-  contractVersion: typeof LESSON_INSTRUCTION_CONTRACT_VERSION;
+  contractVersion: LessonInstructionContractVersion;
   contractDigest: string;
   /** What the served content IS relative to the contract. */
   servedRole: "target" | "bridge" | "unbound";
   checks: ConformanceCheck[];
-  /** True when any check FAILED. "unresolved" is not a pass, but not a hard fail. */
+  /**
+   * True when any CONTENT/OBJECTIVE check failed. `required_support` is
+   * excluded: it is enforced by its own versioned policy
+   * (support-conformance-policy/1) as a recoverable support state before
+   * this check runs, never relabelled as an objective failure.
+   */
   hardFailure: boolean;
   /** True when every check is pass or not_applicable. */
   fullyVerified: boolean;
@@ -526,6 +550,8 @@ export interface ServedLessonFacts {
   measuredReadabilityGrade?: number | null;
   /** Source chunk ids the served artifact cites, when any. */
   citedSourceIds?: readonly string[];
+  /** v2: the required-support verdict from `evaluateSupportReadiness`. */
+  requiredSupport?: RequiredSupportCheck | null;
 }
 
 /** Normalize an authored/graph skill code for matching ("4.NF.A.1 — …" → "4.nf.a.1"). */
@@ -642,7 +668,11 @@ export function checkLessonConformance(
     checks.push({ check: "reading_demand", verdict: "fail", note: `measured FK grade ${measured.toFixed(1)} exceeds reading demand ${contract.access.readingDemand}` });
   }
 
-  const hardFailure = checks.some((c) => c.verdict === "fail");
+  if (served.requiredSupport) {
+    checks.push({ check: "required_support", verdict: served.requiredSupport.verdict, note: served.requiredSupport.note });
+  }
+
+  const hardFailure = checks.some((c) => c.verdict === "fail" && c.check !== "required_support");
   const fullyVerified = checks.every((c) => c.verdict === "pass" || c.verdict === "not_applicable");
   return {
     contractVersion: contract.contractVersion,

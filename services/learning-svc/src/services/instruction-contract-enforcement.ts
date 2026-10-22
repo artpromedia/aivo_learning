@@ -80,6 +80,9 @@ export const MANDATORY_QUALIFIED_CHECKS = [
   "instruction_language",
   "objective_equivalence",
   "required_sources",
+  // Profile Visibility & Recap pack: a serve cannot claim qualification
+  // while a REQUIRED support is undelivered or unverified.
+  "required_support",
 ] as const;
 
 export interface ServingQualification {

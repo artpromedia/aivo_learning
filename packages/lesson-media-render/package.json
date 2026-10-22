@@ -1,0 +1,23 @@
+{
+  "name": "@aivo/lesson-media-render",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic narrated-video renderer for lesson explanations (Node-only; runs in the isolated media worker, never in web/native or a request thread).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/lesson-media": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

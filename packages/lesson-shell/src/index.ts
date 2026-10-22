@@ -58,3 +58,5 @@ export {
 export type { SceneAnswer, SceneSpec } from "@aivo/content-pack/scene-spec";
 export * from "./homework-journey.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";
+
+export * from "./support-wire.js";

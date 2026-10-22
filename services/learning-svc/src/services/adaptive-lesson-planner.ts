@@ -662,6 +662,9 @@ export async function persistAdaptiveLessonPlan(
     contentLocale?: string | null;
     actualReadability?: number | null;
     readabilityBand?: string | null;
+    /** Profile Visibility & Recap pack (migration 0332): support plan + readiness. */
+    supportRequirements?: unknown | null;
+    supportReadiness?: unknown | null;
   },
 ): Promise<PersistedPlanReceipt> {
   await db.insert(adaptiveLessonPlans).values({
@@ -716,6 +719,8 @@ export async function persistAdaptiveLessonPlan(
     contentVersion: args.contentVersion ?? null,
     contentLocale: args.contentLocale ?? null,
     foundationPlan: (args.plan.foundationPlan ?? null) as never,
+    supportRequirements: (args.supportRequirements ?? null) as never,
+    supportReadiness: (args.supportReadiness ?? null) as never,
   });
   if (args.plan.explanations.length > 0) {
     await db.insert(adaptiveExplainabilityEvents).values(

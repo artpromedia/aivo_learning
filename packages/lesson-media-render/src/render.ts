@@ -1,0 +1,349 @@
+/**
+ * Deterministic narrated-video renderer (Profile Visibility & Recap pack,
+ * Prompt 1 §8–§9). Turns a validated storyboard (quick `lesson-explainer/1`
+ * or expanded `lesson-explainer-expanded/1`) into real, playable renditions:
+ *
+ *   mp4          1280×720 H.264 + AAC, faststart, soft caption track (mov_text)
+ *   low_data_mp4 640×360, lower bitrate, same audio and captions
+ *   audio        AAC audio-only (no-video path)
+ *   poster       PNG of the first idea scene
+ *   captions     WebVTT timed to the ACTUAL narration audio
+ *   transcript   JSON: per-scene narration + visual description, actual times
+ *
+ * Narration is synthesized cue by cue with the approved speech engine
+ * (FFmpeg's libflite, voice `slt`, English only) and every cue's real audio
+ * duration is MEASURED; the scene and caption timeline is built from those
+ * measurements, so captions are aligned to the audio that exists, not to a
+ * planned estimate. The planned storyboard duration stays the intended
+ * content rendition; the encoded timeline is reported beside it.
+ *
+ * Nothing here holds learner identity: inputs are the PII-free storyboard
+ * and render parameters; every file name is fixed (`scene-3.png`,
+ * `narration.wav`), never derived from a learner or a lesson title.
+ */
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, stat, writeFile, copyFile, mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { MIN_CUE_DURATION_MS, type ExplainerScene } from "@aivo/lesson-media";
+import { buildWebVttFromTimeline, type RenderTimeline, type TimelineScene } from "./timeline.js";
+import { layoutScene, FRAME_HEIGHT, FRAME_WIDTH, type LayoutFinding } from "./layout.js";
+import { runProcess } from "./process.js";
+import { runQualityChecks, type QualityReport } from "./qc.js";
+
+export const RENDERER_VERSION = "deterministic-video-renderer/1" as const;
+/** The approved speech engine + voice. Its language is the ONLY narration language rendered. */
+export const NARRATION_ENGINE = { engine: "libflite", voice: "slt", language: "en" } as const;
+/** Languages this renderer can narrate truthfully. */
+export const RENDER_LANGUAGES = ["en"] as const;
+
+export const RENDITION_KINDS = ["mp4", "low_data_mp4", "audio", "poster", "captions", "transcript"] as const;
+export type RenditionKind = (typeof RENDITION_KINDS)[number];
+
+export const CONTENT_TYPES: Record<RenditionKind, string> = {
+  mp4: "video/mp4",
+  low_data_mp4: "video/mp4",
+  audio: "audio/mp4",
+  poster: "image/png",
+  captions: "text/vtt",
+  transcript: "application/json",
+};
+
+/** The storyboard shape the renderer consumes (both schema versions satisfy it). */
+export interface RenderableScript {
+  schemaVersion: string;
+  locale: string;
+  tutorName: string;
+  lessonTitle: string;
+  totalDurationMs: number;
+  scenes: ExplainerScene[];
+  sections?: Array<{ title: string; sceneIds: string[] }>;
+}
+
+export interface RenderArtifact {
+  kind: RenditionKind;
+  /** Local path inside the render's output dir (the worker uploads it). */
+  path: string;
+  fileName: string;
+  contentType: string;
+  bytes: number;
+  /** sha256:<hex> */
+  checksum: string;
+  width?: number;
+  height?: number;
+  durationMs?: number;
+}
+
+export interface RenderResult {
+  rendererVersion: typeof RENDERER_VERSION;
+  ffmpegVersion: string;
+  narration: typeof NARRATION_ENGINE;
+  timeline: RenderTimeline;
+  artifacts: RenderArtifact[];
+  qc: QualityReport;
+  timings: { narrationMs: number; framesMs: number; encodeMs: number; qcMs: number; totalMs: number };
+  outDir: string;
+}
+
+export class RenderRefusal extends Error {
+  constructor(public readonly reason: "language_unsupported" | "empty_script", message: string) {
+    super(message);
+    this.name = "RenderRefusal";
+  }
+}
+
+export interface RenderOptions {
+  ffmpegPath?: string;
+  ffprobePath?: string;
+  /** Per-process wall-clock limit. */
+  stepTimeoutMs?: number;
+  /** Total encode budget for one rendition. */
+  encodeTimeoutMs?: number;
+  signal?: AbortSignal;
+  /** Where artifacts land (created). Defaults to a fresh temp dir. */
+  outDir?: string;
+  /** Keep the scratch working dir (debugging). */
+  keepWorkDir?: boolean;
+}
+
+const CUE_GAP_MS = 250;
+const SCENE_SETTLE_MS = 900;
+
+function sha256File(buf: Buffer): string {
+  return `sha256:${createHash("sha256").update(buf).digest("hex")}`;
+}
+
+function safeText(text: string): string {
+  // Control characters out; the text goes to a file the TTS reads, never a filter string.
+  return text.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+async function probeDurationMs(ffprobe: string, file: string, opts: RenderOptions): Promise<number> {
+  const r = await runProcess(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { timeoutMs: opts.stepTimeoutMs ?? 30_000, signal: opts.signal });
+  const seconds = Number(r.stdout.trim());
+  if (!Number.isFinite(seconds) || seconds <= 0) throw new Error(`could not measure duration of ${path.basename(file)}`);
+  return Math.round(seconds * 1000);
+}
+
+async function silence(ffmpeg: string, file: string, ms: number, opts: RenderOptions): Promise<void> {
+  await runProcess(
+    ffmpeg,
+    ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", (ms / 1000).toFixed(3), "-c:a", "pcm_s16le", file],
+    { timeoutMs: opts.stepTimeoutMs ?? 30_000, signal: opts.signal },
+  );
+}
+
+function sectionTitleFor(script: RenderableScript, sceneId: string): string | null {
+  return script.sections?.find((s) => s.sceneIds.includes(sceneId))?.title ?? null;
+}
+
+export async function renderExplainerVideo(script: RenderableScript, options: RenderOptions = {}): Promise<RenderResult> {
+  const t0 = Date.now();
+  const ffmpeg = options.ffmpegPath ?? "ffmpeg";
+  const ffprobe = options.ffprobePath ?? "ffprobe";
+  const lang = String(script.locale).toLowerCase().split("-")[0]!;
+  if (!(RENDER_LANGUAGES as readonly string[]).includes(lang)) {
+    // UI locale never masquerades as narration language: an unqualified
+    // narration language is refused, not rendered in English and relabelled.
+    throw new RenderRefusal("language_unsupported", `narration language ${script.locale} is not qualified for rendering (qualified: ${RENDER_LANGUAGES.join(", ")})`);
+  }
+  if (script.scenes.length === 0) throw new RenderRefusal("empty_script", "script has no scenes");
+
+  const work = await mkdtemp(path.join(tmpdir(), "aivo-render-"));
+  if (/[:'\\\s]/.test(work)) throw new Error("render work dir must not contain filter-special characters");
+  const outDir = options.outDir ?? (await mkdtemp(path.join(tmpdir(), "aivo-render-out-")));
+  await mkdir(outDir, { recursive: true });
+  const versionRun = await runProcess(ffmpeg, ["-hide_banner", "-version"], { timeoutMs: 10_000, signal: options.signal });
+  const ffmpegVersion = versionRun.stdout.split("\n")[0]?.trim() ?? "unknown";
+
+  try {
+    // ---- 1. Narration: synthesize + measure every cue ----------------------
+    const tNarr = Date.now();
+    const gapFile = path.join(work, "gap.wav");
+    const settleFile = path.join(work, "settle.wav");
+    await silence(ffmpeg, gapFile, CUE_GAP_MS, options);
+    await silence(ffmpeg, settleFile, SCENE_SETTLE_MS, options);
+    const audioList: string[] = [];
+    const scenes: TimelineScene[] = [];
+    let cursor = 0;
+    for (const [si, scene] of script.scenes.entries()) {
+      const sceneStart = cursor;
+      const cues: TimelineScene["cues"] = [];
+      for (const [ci, cue] of scene.cues.entries()) {
+        const text = safeText(cue.text);
+        const textFile = path.join(work, `cue-${si}-${ci}.txt`);
+        const wavFile = path.join(work, `cue-${si}-${ci}.wav`);
+        await writeFile(textFile, text, "utf8");
+        await runProcess(
+          ffmpeg,
+          ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", `flite=textfile=${textFile}:voice=${NARRATION_ENGINE.voice}`, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wavFile],
+          { timeoutMs: options.stepTimeoutMs ?? 60_000, signal: options.signal },
+        );
+        const spoken = await probeDurationMs(ffprobe, wavFile, options);
+        audioList.push(`file '${wavFile}'`);
+        // A caption must stay up long enough to read (≥ 1.2 s): a short cue's
+        // audio is followed by stillness rather than flashing the caption.
+        const ms = Math.max(spoken, MIN_CUE_DURATION_MS);
+        if (ms > spoken) {
+          const padFile = path.join(work, `pad-${si}-${ci}.wav`);
+          await silence(ffmpeg, padFile, ms - spoken, options);
+          audioList.push(`file '${padFile}'`);
+        }
+        cues.push({ startMs: cursor, endMs: cursor + ms, text });
+        cursor += ms;
+        if (ci < scene.cues.length - 1) {
+          audioList.push(`file '${gapFile}'`);
+          cursor += CUE_GAP_MS;
+        }
+      }
+      audioList.push(`file '${settleFile}'`);
+      cursor += SCENE_SETTLE_MS;
+      scenes.push({
+        sceneId: scene.id,
+        label: scene.label,
+        section: sectionTitleFor(script, scene.id),
+        startMs: sceneStart,
+        durationMs: cursor - sceneStart,
+        plannedDurationMs: scene.durationMs,
+        cues,
+        description: scene.accessibilityDescription,
+      });
+    }
+    const audioListFile = path.join(work, "audio-list.txt");
+    await writeFile(audioListFile, audioList.join("\n") + "\n", "utf8");
+    const narrationWav = path.join(work, "narration.wav");
+    await runProcess(
+      ffmpeg,
+      ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", audioListFile, "-c:a", "pcm_s16le", narrationWav],
+      { timeoutMs: options.encodeTimeoutMs ?? 300_000, signal: options.signal },
+    );
+    const timeline: RenderTimeline = {
+      plannedDurationMs: script.totalDurationMs,
+      encodedDurationMs: cursor,
+      scenes,
+      language: NARRATION_ENGINE.language,
+    };
+    const narrationMs = Date.now() - tNarr;
+
+    // ---- 2. Frames: deterministic SVG → PNG per scene ----------------------
+    const tFrames = Date.now();
+    const layoutFindings: LayoutFinding[] = [];
+    const rendered: Array<{ sceneId: string; strings: string[] }> = [];
+    const videoList: string[] = [];
+    let lastPng = "";
+    for (const [si, scene] of script.scenes.entries()) {
+      const layout = layoutScene(scene, { tutorName: script.tutorName, chapter: sectionTitleFor(script, scene.id) });
+      layoutFindings.push(...layout.findings);
+      rendered.push({ sceneId: scene.id, strings: layout.renderedStrings });
+      const svgFile = path.join(work, `scene-${si}.svg`);
+      const pngFile = path.join(work, `scene-${si}.png`);
+      await writeFile(svgFile, layout.svg, "utf8");
+      await runProcess(ffmpeg, ["-hide_banner", "-loglevel", "error", "-y", "-i", svgFile, "-frames:v", "1", pngFile], { timeoutMs: options.stepTimeoutMs ?? 60_000, signal: options.signal });
+      videoList.push(`file '${pngFile}'`, `duration ${(scenes[si]!.durationMs / 1000).toFixed(3)}`);
+      lastPng = pngFile;
+    }
+    // The concat demuxer needs the last file repeated to honour its duration.
+    videoList.push(`file '${lastPng}'`);
+    const videoListFile = path.join(work, "video-list.txt");
+    await writeFile(videoListFile, videoList.join("\n") + "\n", "utf8");
+    const framesMs = Date.now() - tFrames;
+
+    // ---- 3. Captions + transcript from the ACTUAL timeline -----------------
+    const vtt = buildWebVttFromTimeline(timeline);
+    const captionsFile = path.join(outDir, "captions.vtt");
+    await writeFile(captionsFile, vtt, "utf8");
+    const transcriptFile = path.join(outDir, "transcript.json");
+    await writeFile(
+      transcriptFile,
+      JSON.stringify(
+        {
+          language: NARRATION_ENGINE.language,
+          narration: "computer-generated voice (not a live person)",
+          sections: script.sections?.map((s) => s.title) ?? [],
+          blocks: scenes.map((s) => ({ sceneId: s.sceneId, label: s.label, section: s.section, startMs: s.startMs, text: s.cues.map((c) => c.text).join(" "), description: s.description })),
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+
+    // ---- 4. Encode the renditions ------------------------------------------
+    const tEncode = Date.now();
+    const mp4 = path.join(outDir, "explainer.mp4");
+    const lowData = path.join(outDir, "explainer-low-data.mp4");
+    const audio = path.join(outDir, "explainer-audio.m4a");
+    const poster = path.join(outDir, "poster.png");
+    const encode = (out: string, width: number, height: number, crf: number, audioKbps: number) =>
+      runProcess(
+        ffmpeg,
+        [
+          "-hide_banner", "-loglevel", "error", "-y",
+          "-f", "concat", "-safe", "0", "-i", videoListFile,
+          "-i", narrationWav,
+          "-i", captionsFile,
+          "-map", "0:v", "-map", "1:a", "-map", "2:s",
+          "-vf", `scale=${width}:${height}:flags=lanczos,fps=15,format=yuv420p`,
+          "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", String(crf), "-g", "150",
+          "-c:a", "aac", "-b:a", `${audioKbps}k`, "-ar", "44100",
+          "-c:s", "mov_text",
+          "-metadata:s:a:0", "language=eng", "-metadata:s:s:0", "language=eng",
+          "-metadata", "title=Lesson explanation",
+          "-movflags", "+faststart",
+          "-t", (timeline.encodedDurationMs / 1000).toFixed(3),
+          out,
+        ],
+        { timeoutMs: options.encodeTimeoutMs ?? 600_000, signal: options.signal },
+      );
+    await encode(mp4, FRAME_WIDTH, FRAME_HEIGHT, 28, 64);
+    await encode(lowData, 640, 360, 33, 48);
+    await runProcess(
+      ffmpeg,
+      ["-hide_banner", "-loglevel", "error", "-y", "-i", narrationWav, "-c:a", "aac", "-b:a", "64k", "-ar", "44100", "-metadata:s:a:0", "language=eng", "-movflags", "+faststart", audio],
+      { timeoutMs: options.encodeTimeoutMs ?? 300_000, signal: options.signal },
+    );
+    const posterIndex = Math.max(0, script.scenes.findIndex((s) => s.kind === "concept"));
+    await copyFile(path.join(work, `scene-${posterIndex}.png`), poster);
+    const encodeMs = Date.now() - tEncode;
+
+    // ---- 5. Artifacts + quality checks ------------------------------------
+    const artifact = async (kind: RenditionKind, file: string, extra: Partial<RenderArtifact> = {}): Promise<RenderArtifact> => {
+      const buf = await readFile(file);
+      const st = await stat(file);
+      return { kind, path: file, fileName: path.basename(file), contentType: CONTENT_TYPES[kind], bytes: st.size, checksum: sha256File(buf), ...extra };
+    };
+    const artifacts: RenderArtifact[] = [
+      await artifact("mp4", mp4, { width: FRAME_WIDTH, height: FRAME_HEIGHT, durationMs: timeline.encodedDurationMs }),
+      await artifact("low_data_mp4", lowData, { width: 640, height: 360, durationMs: timeline.encodedDurationMs }),
+      await artifact("audio", audio, { durationMs: timeline.encodedDurationMs }),
+      await artifact("poster", poster, { width: FRAME_WIDTH, height: FRAME_HEIGHT }),
+      await artifact("captions", captionsFile),
+      await artifact("transcript", transcriptFile),
+    ];
+    const tQc = Date.now();
+    const qc = await runQualityChecks({
+      ffmpeg,
+      ffprobe,
+      script,
+      timeline,
+      narrationWav,
+      artifacts,
+      layoutFindings,
+      rendered,
+      options,
+    });
+    const qcMs = Date.now() - tQc;
+    return {
+      rendererVersion: RENDERER_VERSION,
+      ffmpegVersion,
+      narration: NARRATION_ENGINE,
+      timeline,
+      artifacts,
+      qc,
+      timings: { narrationMs, framesMs, encodeMs, qcMs, totalMs: Date.now() - t0 },
+      outDir,
+    };
+  } finally {
+    if (!options.keepWorkDir) await rm(work, { recursive: true, force: true });
+  }
+}
