@@ -12,6 +12,12 @@
  * per-step feedback presentation state. Components render it purely.
  */
 import * as React from "react";
+import type { LessonSupportsWire, SupportDeliveryReport } from "@aivo/lesson-shell";
+
+type SupportKey = SupportDeliveryReport["supportKey"];
+type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
+import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
+import { detectClientCapabilities } from "./clientCapabilities";
 import {
   type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
@@ -197,6 +203,12 @@ export interface LessonSessionView {
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
+  /** The server-decided support plan for this session; null when none was sent. */
+  supports: LessonSupportsWire | null;
+  /** Report a support delivery fact (presented/used/unavailable/restored). Never authority. */
+  reportSupport: (supportKey: SupportKey, state: "presented" | "used" | "unavailable" | "restored", cause?: SupportUnavailableCause) => void;
+  /** Safe-boundary reconcile after a profile change; adopts the server's new plan, keeps work. */
+  reconcileSupports: () => Promise<void>;
   /** D05 §16 progress rows + 409 entry error for the banner. */
   entryProgress: {
     warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
@@ -1265,6 +1277,11 @@ export function useLessonSession(options: {
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
+  // Prompt 2: the server-decided support plan for THIS session (null = the
+  // server sent none — nothing is invented client-side).
+  const [supports, setSupports] = React.useState<LessonSupportsWire | null>(null);
+  const supportsRef = React.useRef<LessonSupportsWire | null>(null);
+  supportsRef.current = supports;
   const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
@@ -1676,6 +1693,7 @@ export function useLessonSession(options: {
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
       ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
+      clientCapabilities: detectClientCapabilities(),
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;
@@ -1698,6 +1716,7 @@ export function useLessonSession(options: {
       // Keep the registry-seeded skin when prepare carries no identity.
       setTutor((prev) => data.tutor ?? prev);
       setStateContext(data.stateContext ?? null);
+      setSupports(data.supports ?? null);
       if (data.status === "resume") {
         setResume(data.resume ?? null);
         setStatus("resumeOffer");
@@ -2214,6 +2233,9 @@ export function useLessonSession(options: {
           // D02/D03: a domain surface's structured response — persisted
           // verbatim; unscored while the schema has no scorer.
           ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
+          // Pin the support plan the learner was actually rendering, so a
+          // mid-session profile change is attributed, never back-applied.
+          ...(supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
         });
         if (result.status !== "success" || !result.data) {
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
@@ -2278,7 +2300,10 @@ export function useLessonSession(options: {
         const unscoredSpeech =
           interpretation?.version === "speech-interpretation/v1" &&
           interpretation.status === "unscored";
-        const nonJudgmentalInterpretation = uninterpretableNumber || unscoredSpeech;
+        // An answer given while a REQUIRED support was unavailable is an
+        // access barrier: never a miss, never stars/mastery, never a reteach.
+        const accessBarrier = Boolean(verdict.accessBarrier && verdict.accessBarrier.supportKeys.length > 0);
+        const nonJudgmentalInterpretation = uninterpretableNumber || unscoredSpeech || accessBarrier;
         // D01 §1 (fix 4): a discarded attempt whose send DID land is a
         // committed attempt like any other (the server scored it); the
         // discard only ever cancels a resend, never a receipt.
@@ -2356,7 +2381,7 @@ export function useLessonSession(options: {
                 },
           });
         }
-        if (uninterpretableNumber) {
+        if (uninterpretableNumber || accessBarrier) {
           pendingAdvanceRef.current = null;
           setPhase("idle");
           setAwaitingNext(false);
@@ -2812,10 +2837,40 @@ export function useLessonSession(options: {
     void completionIntentStoreRef.current?.setAside?.(sid).catch(() => {});
   }, [completionSync?.sessionId, sessionId, status]);
 
+  const reportedSupportRef = React.useRef<Set<string>>(new Set());
+  const reportSupport = React.useCallback<LessonSessionView["reportSupport"]>(
+    (supportKey, state, cause) => {
+      const plan = supportsRef.current;
+      if (!sessionId || !plan) return;
+      const stepId = lesson?.steps[stepIndex]?.id;
+      // presented/restored are reported once per step; used/unavailable every time.
+      const dedupe = `${plan.revision}:${supportKey}:${state}:${stepId ?? ""}`;
+      if ((state === "presented" || state === "restored") && reportedSupportRef.current.has(dedupe)) return;
+      reportedSupportRef.current.add(dedupe);
+      void reportSupportDelivery(sessionId, {
+        supportKey,
+        state,
+        ...(state === "unavailable" ? { cause: cause ?? "other_system_fault" } : {}),
+        ...(stepId ? { stepId } : {}),
+        supportsRevision: plan.revision,
+        clientEventId: `sup-${supportKey}-${state}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      }).catch(() => {});
+    },
+    [sessionId, lesson, stepIndex],
+  );
+  const reconcileSupports = React.useCallback(async () => {
+    if (!sessionId) return;
+    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: detectClientCapabilities() });
+    if (res.status === "success" && res.data?.supports) setSupports(res.data.supports);
+  }, [sessionId]);
+
   return {
     status,
     systemState,
     stateContext,
+    supports,
+    reportSupport,
+    reconcileSupports,
     entryProgress,
     entryError,
     tutor,

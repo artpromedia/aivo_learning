@@ -5633,6 +5633,51 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "Your helpers for this lesson",
+        "title": "Your helpers",
+        "status": {
+          "on": "on",
+          "equivalent": "another way",
+          "unavailable": "not working yet",
+          "checking": "getting ready"
+        },
+        "unavailableHelp": "A helper isn't working. Your answers won't count against you.",
+        "retry": "Try again",
+        "retrying": "Trying…",
+        "barrier": "A helper wasn't working, so that answer doesn't count. Let's try again when it's back.",
+        "barrierNamed": "{supports} wasn't working, so that answer doesn't count. Let's try again when it's back."
+      },
+      "expanded": {
+        "loading": "Getting it ready…",
+        "optional": "Optional — you can start practice any time.",
+        "offer": {
+          "preview": "Show me a longer explanation",
+          "recap": "Show me a recap",
+          "reteach": "Explain it another way"
+        },
+        "error": "The explanation couldn't load right now.",
+        "retry": "Try again",
+        "notApplicable": "There isn't a longer explanation for this lesson yet.",
+        "unavailable": "The longer explanation isn't available right now.",
+        "title": {
+          "preview": "Longer explanation",
+          "recap": "Recap",
+          "reteach": "Another way to see it"
+        },
+        "duration": "About {minutes} min",
+        "language": "Language: {language}",
+        "syntheticVoice": "Computer voice",
+        "captions": "Captions",
+        "render": {
+          "pending": "The video is still being made. You can read it below.",
+          "failed": "The video isn't available. You can read it below.",
+          "textOnly": "Read it at your own pace below."
+        },
+        "sections": "Parts",
+        "showTranscript": "Show the words",
+        "hideTranscript": "Hide the words"
+      },
       "stages": {
         "ready": "Get Ready",
         "learn": "Learn",
@@ -5799,6 +5844,11 @@
         "variantPreparingSub": "{tutor} is putting together a version that fits you just right. Nothing is lost, check back soon!",
         "variantPreparingCta": "Try again",
         "variantPreparingCta2": "Back to my tutors",
+        "supportUnavailableTitle": "{tutor} is getting your helpers ready",
+        "supportUnavailableSub": "One of the tools that helps you learn isn't working on this device yet. Your work is saved.",
+        "supportUnavailableAdult": "A grown-up can help set it up.",
+        "supportUnavailableCta": "Try again",
+        "supportUnavailableCta2": "Save and go back",
         "weeklyLimitTitle": "You did ALL your learning this week!",
         "weeklyLimitSub": "Your brain grows while you rest, too.",
         "weeklyLimitCta": "See my other tutors",
@@ -28698,5 +28748,155 @@
         "onDeviceSpeech": "On-device speech",
         "unsupported": "Not supported", "webLimited": "Web downloads are limited.", "reasonStorageEvicted": "Browser storage may be evicted.", "reasonNoBackgroundDownload": "Downloads cannot continue in the background.", "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.", "reasonStorageQuotaVaries": "Storage quota varies by browser."
       }
+  },
+  "oversight": {
+    "title": "Learning oversight",
+    "subtitle": "What was taught, which supports were in place, and what the evidence shows — per subject.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "sending": "Sending…",
+    "needsApproval": "needs approval",
+    "since": "Since {date}",
+    "state": {
+      "ok": "Up to date",
+      "no_data": "No sessions yet",
+      "insufficient_evidence": "Too little evidence",
+      "unavailable_support": "Support unavailable",
+      "partial": "Partial",
+      "stale": "Not recent",
+      "service_unavailable": "Temporarily unavailable",
+      "unauthorized": "Not permitted"
+    },
+    "stateHelp": {
+      "no_data": "No lessons in this area yet — this is not a score of zero.",
+      "insufficient_evidence": "Not enough independent work yet to draw a conclusion.",
+      "unavailable_support": "A required support could not be delivered. This reflects access, not ability.",
+      "partial": "Some information could not be loaded; what is shown is incomplete.",
+      "stale": "This information is from a while ago and may have changed.",
+      "service_unavailable": "We couldn't load this right now. Nothing has been lost.",
+      "unauthorized": "You don't have access to this learner's information."
+    },
+    "actionOwner": {
+      "family": "The family manages this.",
+      "teacher": "The teacher manages this.",
+      "school_review": "The school's review team manages this.",
+      "support_team": "The support team manages this.",
+      "content_review": "The content review team manages this."
+    },
+    "actionResult": {
+      "opened": "Review requested. You'll see the outcome here once it's reviewed.",
+      "merged": "A review is already open for this; your request was added to it.",
+      "unavailable": "Reviews can't be requested right now. Please try again later.",
+      "failed": "The request didn't go through. Nothing was changed."
+    },
+    "action": {
+      "request_support_review": "Ask for a support review",
+      "request_profile_change": "Request a profile correction",
+      "view_profile": "View learning profile",
+      "review_profile_revision": "Review the profile update",
+      "pin_objective": "Set the objective",
+      "assign_practice": "Assign practice",
+      "retry": "Try again"
+    },
+    "gap": {
+      "support_unavailable": "A required support could not be delivered",
+      "access_barrier": "Answers given without a required support (not counted)",
+      "unmapped_required_support": "A required support has no delivery route yet",
+      "support_conflict": "Supports conflict and need a decision",
+      "content_gap": "No suitable content is available yet",
+      "contract_unverified": "Support delivery could not be verified",
+      "profile_pending_review": "A profile update is awaiting review",
+      "profile_unavailable": "The learning profile couldn't be read",
+      "evidence_stale": "No recent evidence"
+    },
+    "objectiveHeading": "Objective",
+    "objectiveUnknown": "No objective recorded yet",
+    "contentServed": "Lesson taught: {title}",
+    "bridgeActive": "Working on a prerequisite first",
+    "teacherPinned": "Objective set by the teacher",
+    "supportsHeading": "Supports",
+    "profileStatus": {
+      "approved": "From the approved learning profile (version {version})",
+      "none_on_file": "No approved learning profile on file",
+      "authority_withdrawn": "The profile's approval was withdrawn",
+      "temporarily_unavailable": "The profile couldn't be read right now"
+    },
+    "pendingRevision": "A profile update is waiting for review and is not in use yet.",
+    "noSupports": "No supports are required for this subject.",
+    "level": {
+      "required": "required",
+      "recommended": "recommended",
+      "learner_selected": "chosen by the learner"
+    },
+    "outcome": {
+      "delivered_verified": "Delivered",
+      "delivered_reported": "Reported as used by the device",
+      "equivalent": "Provided another approved way",
+      "unverified": "Not confirmed",
+      "unavailable": "Could not be delivered",
+      "not_applicable": "Not needed for this task"
+    },
+    "unmappedRequired": "A required support can't be delivered by this lesson yet; it has been flagged for review.",
+    "evidenceHeading": "Evidence",
+    "independentCount": "{count, plural, one {# independent demonstration} other {# independent demonstrations}}",
+    "helpedCount": "{count, plural, one {# with help} other {# with help}}",
+    "accessBarrierCount": "{count, plural, one {# answer not counted (support unavailable)} other {# answers not counted (support unavailable)}}",
+    "confidence": {
+      "none": "No confidence yet",
+      "early": "Early signal",
+      "moderate": "Moderate confidence",
+      "high": "High confidence"
+    },
+    "freshness": {
+      "fresh": "recent",
+      "aging": "getting older",
+      "stale": "not recent",
+      "none": "no evidence yet"
+    },
+    "lastSeen": "last on {date}",
+    "adaptationHeading": "Why the lesson adapted, and what's next",
+    "next": {
+      "start_learning": "Next: start the first lesson",
+      "continue_objective": "Next: keep working on this objective",
+      "bridge_prerequisite": "Next: practise a prerequisite skill",
+      "retention_check": "Next: a quick check that it stuck",
+      "transfer_check": "Next: try it in a new situation",
+      "entry_check": "Next: a short starting-point check",
+      "resolve_support": "Next: resolve the support issue so practice is fair",
+      "await_review": "Next: waiting for a review decision"
+    },
+    "gapsHeading": "Open issues",
+    "recapHeading": "Explanations offered",
+    "recapNotEvidence": "Watching or skipping an explanation is not counted as learning evidence.",
+    "recapKind": {
+      "quick_preview": "Quick preview",
+      "expanded_preview": "Longer explanation",
+      "recap": "Recap",
+      "reteach": "Re-explanation"
+    },
+    "recapStatus": {
+      "offered": "offered",
+      "not_applicable": "not available for this lesson",
+      "unavailable": "could not be prepared"
+    },
+    "recapWatched": "watched",
+    "recapSkipped": "skipped",
+    "lastActivity": "Last activity {date}",
+    "noActivity": "No activity yet",
+    "openGaps": "{count, plural, one {# open issue} other {# open issues}}",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "correctionsHeading": "Corrections",
+    "correction": {
+      "pending": "Correction pending",
+      "applied": "Correction applied"
+    },
+    "class": {
+      "title": "Class exceptions",
+      "titleNamed": "Exceptions · {name}",
+      "subtitle": "Learners in roster order with an access or content issue to act on.",
+      "none": "No exceptions right now.",
+      "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
+    }
   }
 }

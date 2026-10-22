@@ -45,7 +45,8 @@ export type PrepareStatus =
   | "weekly_limit_reached"
   | "tutor_unavailable"
   | "learner_inactive"
-  | "content_variant_unavailable";
+  | "content_variant_unavailable"
+  | "support_unavailable";
 
 /** prepare.status → initial UI state ("resume" lands on welcome with the resume offer). */
 export function uiStateForPrepareStatus(status: PrepareStatus): LessonShellUiState {
@@ -59,6 +60,7 @@ export function uiStateForPrepareStatus(status: PrepareStatus): LessonShellUiSta
       return "profile-missing";
     case "tutor_unavailable":
     case "content_variant_unavailable":
+    case "support_unavailable":
       return "service-unavailable";
     case "subscription_needed":
       return "subscription-needed";

@@ -28,6 +28,7 @@ import { useResult } from "@/lib/api/useResult";
 import { getLatestSessionAdaptiveSummary, listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import { AdultEntryCheckSummary } from "@/components/learner/entry-check/AdultEntryCheckSummary";
 import { ObjectivePinSection } from "@/components/adaptive/ObjectivePinSection";
+import { OversightPanel } from "@/components/oversight/OversightPanel";
 
 /** D08 staff surface: when the latest lesson carried planned bridge work,
  *  name it as a prerequisite — wording never changes scoring. */
@@ -96,6 +97,7 @@ export default function TeacherAdaptivePage() {
           "Add your input" routes to the existing teacher assessment instrument
           (no teacher-authored recommendation composer exists yet — the label
           matches the real destination rather than promising one). */}
+      <OversightPanel learnerId={learnerId} />
       <TeamBrainSection
         learnerId={learnerId}
         role="teacher"

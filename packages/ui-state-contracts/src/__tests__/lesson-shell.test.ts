@@ -28,7 +28,7 @@ test("every prepare status maps to a UI state, and gates keep the kebab of their
   const statuses: PrepareStatus[] = [
     "ready", "resume", "baseline_required", "missing_brain", "empty_curriculum",
     "subscription_needed", "weekly_limit_reached", "tutor_unavailable",
-    "learner_inactive", "content_variant_unavailable",
+    "learner_inactive", "content_variant_unavailable", "support_unavailable",
   ];
   const expected: Record<PrepareStatus, string> = {
     ready: "welcome",
@@ -41,6 +41,7 @@ test("every prepare status maps to a UI state, and gates keep the kebab of their
     tutor_unavailable: "service-unavailable",
     learner_inactive: "learner-inactive",
     content_variant_unavailable: "service-unavailable",
+    support_unavailable: "service-unavailable",
   };
   for (const s of statuses) {
     const ui = uiStateForPrepareStatus(s);

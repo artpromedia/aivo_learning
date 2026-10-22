@@ -26,6 +26,7 @@ export const STATE_ICONS: Record<LessonStateScreenState, string> = {
   weekly_limit_reached: "⏳",
   tutor_unavailable: "🔧",
   content_variant_unavailable: "🪄",
+  support_unavailable: "🧩",
   resume: "📖",
   offline: "📡",
 };
@@ -182,6 +183,19 @@ export function LessonStateScreen({
       ctas = [
         { label: t("states.variantPreparingCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.variantPreparingCta2"), "ghost"),
+      ];
+      break;
+    case "support_unavailable":
+      // A support this learner needs could not be set up on this device or
+      // for this lesson. Never the inaccessible default lesson, never a
+      // diagnosis — a calm retry, a way back, and (when the server offers
+      // it) a pointer to the grown-up who can help.
+      title = t("states.supportUnavailableTitle", { tutor: name });
+      sub = t("states.supportUnavailableSub");
+      if (context?.adultHelp === "yes") extra = t("states.supportUnavailableAdult");
+      ctas = [
+        { label: t("states.supportUnavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
+        backCta(t("states.supportUnavailableCta2"), "ghost"),
       ];
       break;
     case "learner_inactive":

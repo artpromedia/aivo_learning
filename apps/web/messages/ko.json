@@ -2212,6 +2212,51 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "이 수업의 도우미",
+        "title": "나의 도우미",
+        "status": {
+          "on": "켜짐",
+          "equivalent": "다른 방법",
+          "unavailable": "아직 안 돼요",
+          "checking": "준비 중"
+        },
+        "unavailableHelp": "도우미 하나가 작동하지 않아요. 답이 불리하게 계산되지 않아요.",
+        "retry": "다시 시도",
+        "retrying": "시도 중…",
+        "barrier": "도우미가 작동하지 않아서 그 답은 계산되지 않아요. 돌아오면 다시 해 봐요.",
+        "barrierNamed": "{supports}이(가) 작동하지 않아서 그 답은 계산되지 않아요. 돌아오면 다시 해 봐요."
+      },
+      "expanded": {
+        "loading": "준비 중…",
+        "optional": "선택 사항이에요 — 언제든 연습을 시작할 수 있어요.",
+        "offer": {
+          "preview": "더 긴 설명 보기",
+          "recap": "요약 보기",
+          "reteach": "다른 방법으로 설명해 줘"
+        },
+        "error": "지금은 설명을 불러올 수 없어요.",
+        "retry": "다시 시도",
+        "notApplicable": "이 수업에는 아직 긴 설명이 없어요.",
+        "unavailable": "긴 설명은 지금 이용할 수 없어요.",
+        "title": {
+          "preview": "긴 설명",
+          "recap": "요약",
+          "reteach": "다르게 보는 방법"
+        },
+        "duration": "약 {minutes}분",
+        "language": "언어: {language}",
+        "syntheticVoice": "컴퓨터 음성",
+        "captions": "자막",
+        "render": {
+          "pending": "영상은 아직 만드는 중이에요. 아래에서 읽을 수 있어요.",
+          "failed": "영상을 이용할 수 없어요. 아래에서 읽을 수 있어요.",
+          "textOnly": "아래에서 천천히 읽어 보세요."
+        },
+        "sections": "부분",
+        "showTranscript": "글 보기",
+        "hideTranscript": "글 숨기기"
+      },
       "stages": {
         "ready": "준비해요",
         "learn": "배워요",
@@ -2378,6 +2423,11 @@
         "variantPreparingSub": "{tutor} 선생님이 너에게 딱 맞는 수업을 만들고 있어요. 아무것도 사라지지 않아요 — 조금 있다가 다시 확인해 봐!",
         "variantPreparingCta": "다시 해 보기",
         "variantPreparingCta2": "내 선생님들에게 돌아가기",
+        "supportUnavailableTitle": "{tutor}가 도우미를 준비하고 있어요",
+        "supportUnavailableSub": "학습을 돕는 도구 하나가 아직 이 기기에서 작동하지 않아요. 작업은 저장되어 있어요.",
+        "supportUnavailableAdult": "어른이 설정을 도와줄 수 있어요.",
+        "supportUnavailableCta": "다시 시도",
+        "supportUnavailableCta2": "저장하고 돌아가기",
         "weeklyLimitTitle": "이번 주 배움을 전부 다 했어요!",
         "weeklyLimitSub": "쉬는 동안에도 네 머리는 자라고 있어요.",
         "weeklyLimitCta": "다른 튜터 보러 가기",
@@ -28366,5 +28416,155 @@
       "freshnessValues": { "fresh": "최신 정보", "aging": "오래된 정보일 수 있어요", "stale": "오래된 정보일 수 있어요", "unavailable": "판단할 정보가 아직 부족해요" }, "classLiveTitle": "수업이 진행 중이에요"
     },
     "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "nativeUnavailable": "이 앱 버전에서는 다운로드를 사용할 수 없습니다.", "waitingToCheck": "확인 대기 중", "needsConnection": "이 작업을 확인하려면 다시 연결하세요. 작업은 여기에 그대로 있습니다.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음", "webLimited": "웹 다운로드에는 제한이 있어요.", "reasonStorageEvicted": "브라우저 저장 공간이 삭제될 수 있어요.", "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.", "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.", "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요." }
+  },
+  "oversight": {
+    "title": "학습 현황",
+    "subtitle": "과목별로 무엇을 배웠는지, 어떤 지원이 있었는지, 근거가 무엇을 보여 주는지 확인합니다.",
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "sending": "보내는 중…",
+    "needsApproval": "승인 필요",
+    "since": "{date}부터",
+    "state": {
+      "ok": "최신",
+      "no_data": "아직 세션 없음",
+      "insufficient_evidence": "근거 부족",
+      "unavailable_support": "지원 이용 불가",
+      "partial": "일부",
+      "stale": "최근 아님",
+      "service_unavailable": "일시적으로 이용 불가",
+      "unauthorized": "권한 없음"
+    },
+    "stateHelp": {
+      "no_data": "이 영역의 수업이 아직 없어요 — 0점이라는 뜻이 아니에요.",
+      "insufficient_evidence": "결론을 내리기에는 아직 독립 수행이 부족해요.",
+      "unavailable_support": "필요한 지원을 제공하지 못했어요. 능력이 아니라 접근성 문제예요.",
+      "partial": "일부 정보를 불러오지 못해 표시 내용이 불완전해요.",
+      "stale": "이 정보는 시간이 좀 지나 바뀌었을 수 있어요.",
+      "service_unavailable": "지금은 불러올 수 없어요. 잃어버린 것은 없어요.",
+      "unauthorized": "이 학습자의 정보에 접근할 권한이 없어요."
+    },
+    "actionOwner": {
+      "family": "가족이 관리해요.",
+      "teacher": "선생님이 관리해요.",
+      "school_review": "학교 검토팀이 관리해요.",
+      "support_team": "지원팀이 관리해요.",
+      "content_review": "콘텐츠 검토팀이 관리해요."
+    },
+    "actionResult": {
+      "opened": "검토를 요청했어요. 검토 후 결과가 여기에 표시돼요.",
+      "merged": "이미 진행 중인 검토가 있어 요청을 추가했어요.",
+      "unavailable": "지금은 검토를 요청할 수 없어요. 나중에 다시 시도하세요.",
+      "failed": "요청이 전송되지 않았어요. 바뀐 것은 없어요."
+    },
+    "action": {
+      "request_support_review": "지원 검토 요청",
+      "request_profile_change": "프로필 수정 요청",
+      "view_profile": "학습 프로필 보기",
+      "review_profile_revision": "프로필 업데이트 검토",
+      "pin_objective": "목표 설정",
+      "assign_practice": "연습 배정",
+      "retry": "다시 시도"
+    },
+    "gap": {
+      "support_unavailable": "필요한 지원을 제공하지 못함",
+      "access_barrier": "필요한 지원 없이 한 답(미반영)",
+      "unmapped_required_support": "필요한 지원의 제공 방법이 아직 없음",
+      "support_conflict": "지원이 충돌해 결정이 필요함",
+      "content_gap": "적합한 콘텐츠가 아직 없음",
+      "contract_unverified": "지원 제공을 확인하지 못함",
+      "profile_pending_review": "프로필 업데이트 검토 대기 중",
+      "profile_unavailable": "학습 프로필을 읽지 못함",
+      "evidence_stale": "최근 근거 없음"
+    },
+    "objectiveHeading": "목표",
+    "objectiveUnknown": "기록된 목표 없음",
+    "contentServed": "진행한 수업: {title}",
+    "bridgeActive": "먼저 선수 학습 중",
+    "teacherPinned": "선생님이 정한 목표",
+    "supportsHeading": "지원",
+    "profileStatus": {
+      "approved": "승인된 학습 프로필(버전 {version}) 기준",
+      "none_on_file": "승인된 학습 프로필 없음",
+      "authority_withdrawn": "프로필 승인이 철회됨",
+      "temporarily_unavailable": "지금은 프로필을 읽을 수 없음"
+    },
+    "pendingRevision": "프로필 업데이트가 검토 대기 중이며 아직 적용되지 않았어요.",
+    "noSupports": "이 과목에 필요한 지원은 없어요.",
+    "level": {
+      "required": "필수",
+      "recommended": "권장",
+      "learner_selected": "학습자가 선택"
+    },
+    "outcome": {
+      "delivered_verified": "제공됨",
+      "delivered_reported": "기기에서 사용 보고됨",
+      "equivalent": "승인된 다른 방법으로 제공",
+      "unverified": "확인되지 않음",
+      "unavailable": "제공하지 못함",
+      "not_applicable": "이 과제에는 필요 없음"
+    },
+    "unmappedRequired": "이 수업은 아직 필수 지원을 제공할 수 없어 검토 대상으로 표시했어요.",
+    "evidenceHeading": "근거",
+    "independentCount": "{count, plural, other {독립 수행 #건}}",
+    "helpedCount": "{count, plural, other {도움 받음 #건}}",
+    "accessBarrierCount": "{count, plural, other {미반영 답 #건(지원 이용 불가)}}",
+    "confidence": {
+      "none": "신뢰도 없음",
+      "early": "초기 신호",
+      "moderate": "중간 신뢰도",
+      "high": "높은 신뢰도"
+    },
+    "freshness": {
+      "fresh": "최근",
+      "aging": "오래되는 중",
+      "stale": "최근 아님",
+      "none": "아직 근거 없음"
+    },
+    "lastSeen": "마지막 {date}",
+    "adaptationHeading": "수업이 조정된 이유와 다음 단계",
+    "next": {
+      "start_learning": "다음: 첫 수업 시작",
+      "continue_objective": "다음: 이 목표를 계속 학습",
+      "bridge_prerequisite": "다음: 선수 기술 연습",
+      "retention_check": "다음: 기억 확인",
+      "transfer_check": "다음: 새로운 상황에 적용",
+      "entry_check": "다음: 짧은 시작점 확인",
+      "resolve_support": "다음: 공정한 연습을 위해 지원 문제 해결",
+      "await_review": "다음: 검토 결정 대기"
+    },
+    "gapsHeading": "미해결 항목",
+    "recapHeading": "제공된 설명",
+    "recapNotEvidence": "설명을 보거나 건너뛴 것은 학습 근거로 계산되지 않아요.",
+    "recapKind": {
+      "quick_preview": "짧은 미리보기",
+      "expanded_preview": "긴 설명",
+      "recap": "요약",
+      "reteach": "재설명"
+    },
+    "recapStatus": {
+      "offered": "제공됨",
+      "not_applicable": "이 수업에는 없음",
+      "unavailable": "준비하지 못함"
+    },
+    "recapWatched": "시청함",
+    "recapSkipped": "건너뜀",
+    "lastActivity": "마지막 활동 {date}",
+    "noActivity": "아직 활동 없음",
+    "openGaps": "{count, plural, other {미해결 #건}}",
+    "showDetails": "자세히 보기",
+    "hideDetails": "자세히 숨기기",
+    "correctionsHeading": "정정",
+    "correction": {
+      "pending": "정정 대기 중",
+      "applied": "정정 적용됨"
+    },
+    "class": {
+      "title": "학급 예외 사항",
+      "titleNamed": "예외 사항 · {name}",
+      "subtitle": "명단 순서로 접근성·콘텐츠 조치가 필요한 학습자를 보여 줘요.",
+      "none": "현재 예외 사항이 없어요.",
+      "unavailable": "{count, plural, other {학습자 #명의 기록을 읽지 못했어요}}"
+    }
   }
 }

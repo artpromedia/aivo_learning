@@ -1461,6 +1461,7 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
   empty_curriculum: { title: "states.emptyCurriculumTitle", sub: "states.emptyCurriculumSub" },
   tutor_unavailable: { title: "states.unavailableTitle", sub: "states.unavailableSub", retry: true },
   content_variant_unavailable: { title: "states.variantPreparingTitle", sub: "states.variantPreparingSub", retry: true },
+  support_unavailable: { title: "states.supportUnavailableTitle", sub: "states.supportUnavailableSub", retry: true },
   learner_inactive: { title: "states.inactiveTitle", sub: "states.inactiveSub" },
 };
 

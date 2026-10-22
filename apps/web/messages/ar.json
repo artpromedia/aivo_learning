@@ -2212,6 +2212,51 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "أدوات المساعدة لهذا الدرس",
+        "title": "أدوات مساعدتك",
+        "status": {
+          "on": "مفعّلة",
+          "equivalent": "بطريقة أخرى",
+          "unavailable": "لا تعمل بعد",
+          "checking": "قيد التجهيز"
+        },
+        "unavailableHelp": "إحدى أدوات المساعدة لا تعمل. لن تُحسب إجاباتك ضدك.",
+        "retry": "حاول مرة أخرى",
+        "retrying": "جارٍ المحاولة…",
+        "barrier": "لم تكن إحدى أدوات المساعدة تعمل، لذلك لا تُحسب تلك الإجابة. لنحاول مجددًا عندما تعود.",
+        "barrierNamed": "{supports} لم تكن تعمل، لذلك لا تُحسب تلك الإجابة. لنحاول مجددًا عندما تعود."
+      },
+      "expanded": {
+        "loading": "جارٍ التجهيز…",
+        "optional": "اختياري — يمكنك بدء التدريب في أي وقت.",
+        "offer": {
+          "preview": "أرني شرحًا أطول",
+          "recap": "أرني ملخصًا",
+          "reteach": "اشرحها بطريقة أخرى"
+        },
+        "error": "تعذّر تحميل الشرح الآن.",
+        "retry": "حاول مرة أخرى",
+        "notApplicable": "لا يوجد شرح أطول لهذا الدرس بعد.",
+        "unavailable": "الشرح الأطول غير متاح الآن.",
+        "title": {
+          "preview": "شرح أطول",
+          "recap": "ملخص",
+          "reteach": "طريقة أخرى لرؤيتها"
+        },
+        "duration": "حوالي {minutes} دقيقة",
+        "language": "اللغة: {language}",
+        "syntheticVoice": "صوت حاسوبي",
+        "captions": "ترجمة نصية",
+        "render": {
+          "pending": "لا يزال الفيديو قيد الإنشاء. يمكنك قراءته أدناه.",
+          "failed": "الفيديو غير متاح. يمكنك قراءته أدناه.",
+          "textOnly": "اقرأه على مهلك أدناه."
+        },
+        "sections": "الأجزاء",
+        "showTranscript": "اعرض الكلمات",
+        "hideTranscript": "أخفِ الكلمات"
+      },
       "stages": {
         "ready": "استعدّ",
         "learn": "تعلَّم",
@@ -2378,6 +2423,11 @@
         "variantPreparingSub": "يقوم {tutor} بتجهيز نسخة تناسبك تمامًا. لم يضِع شيء — عُد قريبًا للتحقق!",
         "variantPreparingCta": "حاول مرة أخرى",
         "variantPreparingCta2": "العودة إلى معلّميّ",
+        "supportUnavailableTitle": "{tutor} يجهّز أدوات المساعدة لك",
+        "supportUnavailableSub": "إحدى الأدوات التي تساعدك على التعلّم لا تعمل على هذا الجهاز بعد. عملك محفوظ.",
+        "supportUnavailableAdult": "يمكن لشخص بالغ أن يساعد في إعدادها.",
+        "supportUnavailableCta": "حاول مرة أخرى",
+        "supportUnavailableCta2": "احفظ وارجع",
         "weeklyLimitTitle": "أنجزت كل تعلّمك لهذا الأسبوع!",
         "weeklyLimitSub": "دماغك ينمو وأنت ترتاح أيضًا.",
         "weeklyLimitCta": "عرض معلّميّ الآخرين",
@@ -28367,5 +28417,155 @@
       "freshnessValues": { "fresh": "حديثة", "aging": "قد تصبح قديمة", "stale": "قد تكون قديمة", "unavailable": "لا توجد معلومات كافية بعد" }, "classLiveTitle": "صفك مباشر الآن"
     },
     "offline": { "title": "دروس قابلة للتنزيل", "loading": "جارٍ التحقق من توفر الدروس…", "appOnly": "تعمل الدروس القابلة للتنزيل في تطبيق AIVO على الهواتف والأجهزة اللوحية.", "nativeUnavailable": "التنزيلات غير متاحة في هذا الإصدار من التطبيق.", "waitingToCheck": "في انتظار التحقق", "needsConnection": "أعِد الاتصال لمراجعة هذا العمل. سيظل عملك محفوظًا هنا.", "size": "الحجم", "bytes": "بايت", "languages": "اللغات", "accessModes": "طرق الوصول", "supports": "يدعم", "localPractice": "تدريب محلي", "artifactEditing": "تحرير العمل", "yes": "نعم", "no": "لا", "availableInApp": "متاح في تطبيق AIVO", "speech": "الكلام", "generation": "التوليد", "onDeviceSpeech": "كلام على الجهاز", "unsupported": "غير مدعوم", "webLimited": "التنزيلات عبر الويب محدودة.", "reasonStorageEvicted": "قد يحذف المتصفح البيانات المخزنة.", "reasonNoBackgroundDownload": "لا تستمر التنزيلات في الخلفية.", "reasonRestartNotGuaranteed": "إعادة التشغيل دون اتصال غير مضمونة.", "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح." }
+  },
+  "oversight": {
+    "title": "متابعة التعلّم",
+    "subtitle": "ما الذي تم تدريسه، وما أدوات الدعم المتوفرة، وما تُظهره الأدلة — لكل مادة.",
+    "loading": "جارٍ التحميل…",
+    "retry": "حاول مرة أخرى",
+    "sending": "جارٍ الإرسال…",
+    "needsApproval": "يتطلب موافقة",
+    "since": "منذ {date}",
+    "state": {
+      "ok": "محدّث",
+      "no_data": "لا توجد جلسات بعد",
+      "insufficient_evidence": "أدلة قليلة جدًا",
+      "unavailable_support": "الدعم غير متاح",
+      "partial": "جزئي",
+      "stale": "غير حديث",
+      "service_unavailable": "غير متاح مؤقتًا",
+      "unauthorized": "غير مسموح"
+    },
+    "stateHelp": {
+      "no_data": "لا توجد دروس في هذا المجال بعد — هذا ليس درجة صفر.",
+      "insufficient_evidence": "لا يوجد عمل مستقل كافٍ بعد لاستخلاص نتيجة.",
+      "unavailable_support": "تعذّر تقديم دعم مطلوب. هذا يتعلق بالوصول وليس بالقدرة.",
+      "partial": "تعذّر تحميل بعض المعلومات؛ المعروض غير مكتمل.",
+      "stale": "هذه المعلومات قديمة نوعًا ما وربما تغيّرت.",
+      "service_unavailable": "تعذّر التحميل الآن. لم يُفقد أي شيء.",
+      "unauthorized": "ليس لديك صلاحية الوصول إلى معلومات هذا المتعلّم."
+    },
+    "actionOwner": {
+      "family": "تتولى العائلة ذلك.",
+      "teacher": "يتولى المعلّم ذلك.",
+      "school_review": "يتولى فريق المراجعة في المدرسة ذلك.",
+      "support_team": "يتولى فريق الدعم ذلك.",
+      "content_review": "يتولى فريق مراجعة المحتوى ذلك."
+    },
+    "actionResult": {
+      "opened": "تم طلب المراجعة. ستظهر النتيجة هنا بعد المراجعة.",
+      "merged": "توجد مراجعة مفتوحة بالفعل؛ أُضيف طلبك إليها.",
+      "unavailable": "لا يمكن طلب المراجعة الآن. حاول لاحقًا.",
+      "failed": "لم يتم إرسال الطلب. لم يتغير شيء."
+    },
+    "action": {
+      "request_support_review": "اطلب مراجعة الدعم",
+      "request_profile_change": "اطلب تصحيح الملف",
+      "view_profile": "عرض ملف التعلّم",
+      "review_profile_revision": "راجع تحديث الملف",
+      "pin_objective": "حدّد الهدف",
+      "assign_practice": "كلّف بتدريب",
+      "retry": "حاول مرة أخرى"
+    },
+    "gap": {
+      "support_unavailable": "تعذّر تقديم دعم مطلوب",
+      "access_barrier": "إجابات بدون دعم مطلوب (غير محتسبة)",
+      "unmapped_required_support": "لا يوجد مسار تقديم لدعم مطلوب بعد",
+      "support_conflict": "تعارض في الدعم ويحتاج قرارًا",
+      "content_gap": "لا يتوفر محتوى مناسب بعد",
+      "contract_unverified": "تعذّر التحقق من تقديم الدعم",
+      "profile_pending_review": "تحديث الملف بانتظار المراجعة",
+      "profile_unavailable": "تعذّرت قراءة ملف التعلّم",
+      "evidence_stale": "لا توجد أدلة حديثة"
+    },
+    "objectiveHeading": "الهدف",
+    "objectiveUnknown": "لم يُسجَّل هدف بعد",
+    "contentServed": "الدرس المقدَّم: {title}",
+    "bridgeActive": "العمل على متطلب سابق أولًا",
+    "teacherPinned": "الهدف حدّده المعلّم",
+    "supportsHeading": "الدعم",
+    "profileStatus": {
+      "approved": "من ملف التعلّم المعتمد (الإصدار {version})",
+      "none_on_file": "لا يوجد ملف تعلّم معتمد",
+      "authority_withdrawn": "تم سحب اعتماد الملف",
+      "temporarily_unavailable": "تعذّرت قراءة الملف الآن"
+    },
+    "pendingRevision": "تحديث الملف بانتظار المراجعة ولم يُطبَّق بعد.",
+    "noSupports": "لا يلزم دعم لهذه المادة.",
+    "level": {
+      "required": "مطلوب",
+      "recommended": "موصى به",
+      "learner_selected": "اختاره المتعلّم"
+    },
+    "outcome": {
+      "delivered_verified": "تم تقديمه",
+      "delivered_reported": "أبلغ الجهاز عن استخدامه",
+      "equivalent": "قُدّم بطريقة معتمدة أخرى",
+      "unverified": "غير مؤكد",
+      "unavailable": "تعذّر تقديمه",
+      "not_applicable": "غير مطلوب لهذه المهمة"
+    },
+    "unmappedRequired": "لا يمكن لهذا الدرس تقديم دعم مطلوب بعد؛ وتم الإبلاغ عنه للمراجعة.",
+    "evidenceHeading": "الأدلة",
+    "independentCount": "{count, plural, one {# إثبات مستقل} other {# إثباتات مستقلة}}",
+    "helpedCount": "{count, plural, one {# بمساعدة} other {# بمساعدة}}",
+    "accessBarrierCount": "{count, plural, one {# إجابة غير محتسبة (الدعم غير متاح)} other {# إجابات غير محتسبة (الدعم غير متاح)}}",
+    "confidence": {
+      "none": "لا توجد ثقة بعد",
+      "early": "مؤشر مبكر",
+      "moderate": "ثقة متوسطة",
+      "high": "ثقة عالية"
+    },
+    "freshness": {
+      "fresh": "حديث",
+      "aging": "يتقادم",
+      "stale": "غير حديث",
+      "none": "لا أدلة بعد"
+    },
+    "lastSeen": "آخرها في {date}",
+    "adaptationHeading": "لماذا تكيّف الدرس وما التالي",
+    "next": {
+      "start_learning": "التالي: بدء الدرس الأول",
+      "continue_objective": "التالي: مواصلة العمل على هذا الهدف",
+      "bridge_prerequisite": "التالي: التدرّب على مهارة سابقة",
+      "retention_check": "التالي: تحقق سريع من التذكّر",
+      "transfer_check": "التالي: التجربة في موقف جديد",
+      "entry_check": "التالي: تحقق قصير من نقطة البداية",
+      "resolve_support": "التالي: حل مشكلة الدعم ليكون التدريب عادلًا",
+      "await_review": "التالي: بانتظار قرار المراجعة"
+    },
+    "gapsHeading": "مسائل مفتوحة",
+    "recapHeading": "الشروحات المقدَّمة",
+    "recapNotEvidence": "مشاهدة الشرح أو تخطيه لا يُحتسب دليلًا على التعلّم.",
+    "recapKind": {
+      "quick_preview": "معاينة سريعة",
+      "expanded_preview": "شرح أطول",
+      "recap": "ملخص",
+      "reteach": "إعادة شرح"
+    },
+    "recapStatus": {
+      "offered": "مقدَّم",
+      "not_applicable": "غير متاح لهذا الدرس",
+      "unavailable": "تعذّر تجهيزه"
+    },
+    "recapWatched": "تمت مشاهدته",
+    "recapSkipped": "تم تخطيه",
+    "lastActivity": "آخر نشاط {date}",
+    "noActivity": "لا يوجد نشاط بعد",
+    "openGaps": "{count, plural, one {# مسألة مفتوحة} other {# مسائل مفتوحة}}",
+    "showDetails": "عرض التفاصيل",
+    "hideDetails": "إخفاء التفاصيل",
+    "correctionsHeading": "التصحيحات",
+    "correction": {
+      "pending": "تصحيح قيد الانتظار",
+      "applied": "تم تطبيق التصحيح"
+    },
+    "class": {
+      "title": "استثناءات الصف",
+      "titleNamed": "استثناءات · {name}",
+      "subtitle": "المتعلّمون بترتيب القائمة ممن لديهم مسألة وصول أو محتوى تتطلب إجراءً.",
+      "none": "لا توجد استثناءات حاليًا.",
+      "unavailable": "{count, plural, one {تعذّرت قراءة سجل # متعلّم} other {تعذّرت قراءة سجلات # متعلّمين}}"
+    }
   }
 }
