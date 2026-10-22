@@ -1055,6 +1055,7 @@ export const answerRequestSchema = z.object({
    * attributable to it and never rewrites the current plan.
    */
   pins: answerPinsSchema.optional(),
+  /**
    * task-support@v1: the item version and plan version the client composed
    * this response against. REQUIRED for NOVA-WP / LANG-SENT / LANG-TENSE
    * steps: a response for another item version or a superseded plan is
@@ -1147,6 +1148,7 @@ export interface AnswerResponse {
    * learner stays on the step and answers again once the support is back.
    */
   accessBarrier?: { supportKeys: string[] } | null;
+  /**
    * task-support@v1: the per-dimension evidence receipt for this attempt
    * (what was demonstrated, the demand actually evidenced, independence per
    * dimension, the next workspace stage, a clarification request). Server
