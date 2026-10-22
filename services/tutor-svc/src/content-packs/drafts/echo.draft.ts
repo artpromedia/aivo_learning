@@ -67,7 +67,7 @@ const speechK: DraftPackSupplement = {
       type: "drag_drop",
       phase: "independent_practice",
       prompt:
-        "Art time! You need the glue stick, and it is in the supply bin across the table. Build your ask on the sentence strip all by yourself: I + WANT + GLUE.",
+        "Art time! You need the glue stick, and it is in the supply bin across the table. Build your ask for it on the sentence strip all by yourself.",
       difficulty: "core",
       assetRefs: ["img-sentence-strip"],
       choices: [
