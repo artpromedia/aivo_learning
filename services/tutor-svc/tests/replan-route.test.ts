@@ -19,6 +19,8 @@ import { composeLearningPlan } from "../src/agent/planner.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { elaTutor } from "../src/modes/elaTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
+import { withDraftSupplements } from "../src/content-packs/draft-supplements.js";
+import { getSeededPack } from "@aivo/content-pack";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -50,6 +52,47 @@ function makePlan(): TutorLearningPlanV2 {
     now: NOW,
     idFactory: () => `lp-${++n}`,
   });
+}
+
+// A Sage plan at NON_VERBAL that can only close its loop with the writing
+// pack's draft (pending-review) supplement, so it pins draft provenance.
+function makeDraftPlan(): TutorLearningPlanV2 {
+  const { pack, draft } = withDraftSupplements(getSeededPack("writing-k-fall-2026")!, { serve: true });
+  const state = buildAdaptiveStateV2({
+    brainContext: { grade_band: "K", functioning_level_profile: { level: "NON_VERBAL" }, mastery_levels: {} },
+    functioningLevel: "NON_VERBAL",
+    def: elaTutor,
+    aiPersonalizationConsent: false,
+    now: NOW,
+  });
+  let n = 0;
+  const plan = composeLearningPlan({
+    tutorKey: "sage",
+    def: elaTutor,
+    pedagogyPack: getPedagogyPack("sage")!,
+    contentPack: pack,
+    adaptiveState: state,
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    tutorProfileVersion: "1.0.0",
+    objectiveSkillIds: ["ccss-writing.K.W.1"],
+    draftSupplement: draft,
+    now: NOW,
+    idFactory: () => `lp-draft-${++n}`,
+  });
+  assert.ok(plan.provenance.contentPackRefs[0]!.draftSupplement, "fixture must cite draft content");
+  return plan;
+}
+
+async function withDraftPolicy<T>(value: string, fn: () => Promise<T>): Promise<T> {
+  const prior = process.env.AIVO_DRAFT_TUTOR_CONTENT;
+  process.env.AIVO_DRAFT_TUTOR_CONTENT = value;
+  try {
+    return await fn();
+  } finally {
+    if (prior === undefined) delete process.env.AIVO_DRAFT_TUTOR_CONTENT;
+    else process.env.AIVO_DRAFT_TUTOR_CONTENT = prior;
+  }
 }
 
 function chain(get: () => unknown[]): any {
@@ -237,6 +280,37 @@ describe("POST /replan — versioned, idempotent, conflict-safe (R4)", () => {
     assert.equal(res.statusCode, 409);
     assert.equal(res.json().code, "pinned_content_unavailable");
     assert.equal(res.json().recovery.action, "compose_new_plan");
+    assert.equal(store.rows.length, 1, "nothing written under the old provenance");
+  });
+
+  it("drafts: a plan pinned to a draft supplement replans on exactly that supplement while drafts are allowed", async () => {
+    const plan = makeDraftPlan();
+    const pinned = plan.provenance.contentPackRefs[0]!.draftSupplement!;
+    const store: Store = { rows: [], audits: [], transactions: 0, conflictOnInsert: false };
+    const a = app(fakeDb(plan, store), PARENT_AUTH);
+    const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
+    const res = await withDraftPolicy("allow", () =>
+      replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestId: "draft-1" }),
+    );
+    assert.equal(res.statusCode, 200);
+    assert.notEqual(res.json().code, "pinned_content_unavailable");
+    const latest = [...store.rows].sort((x, y) => y.planVersion - x.planVersion)[0]!;
+    const doc = latest.document as TutorLearningPlanV2;
+    assert.deepEqual(doc.provenance.contentPackRefs[0]!.draftSupplement, pinned, "the draft pin survives the revision");
+  });
+
+  it("drafts: when the policy now denies drafts, a draft-pinned plan gets explicit recovery — never a silent drop", async () => {
+    const plan = makeDraftPlan();
+    const pinned = plan.provenance.contentPackRefs[0]!.draftSupplement!;
+    const store: Store = { rows: [], audits: [], transactions: 0, conflictOnInsert: false };
+    const a = app(fakeDb(plan, store), PARENT_AUTH);
+    const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
+    const res = await withDraftPolicy("deny", () =>
+      replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestId: "draft-2" }),
+    );
+    assert.equal(res.statusCode, 409);
+    assert.equal(res.json().code, "pinned_content_unavailable");
+    assert.equal(res.json().pinnedDraftSupplement, pinned.digest);
     assert.equal(store.rows.length, 1, "nothing written under the old provenance");
   });
 
