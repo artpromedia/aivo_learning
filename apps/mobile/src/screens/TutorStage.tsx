@@ -31,6 +31,7 @@ import { navIntent } from "@mobile/routeParity";
 import { lessonShellPresentation, type LearnerPresentationMode } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
+import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -803,7 +804,7 @@ export function TutorStage() {
     const step = session.step;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
-    const explainerSlot =
+    const quickExplainerSlot =
       step.kind === "welcome" && session.explainer && session.explainerView !== "hidden" ? (
         <ExplainerCardNative
           explainer={session.explainer}
@@ -819,6 +820,23 @@ export function TutorStage() {
           onEvent={session.logExplainerEvent}
         />
       ) : null;
+    // Optional longer explanation beside (never instead of) the quick one; never a gate.
+    const expandedSlot =
+      step.kind === "welcome" && session.sessionId ? <ExpandedExplanationNative sessionId={session.sessionId} purpose="preview" /> : null;
+    const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
+    // Required supports stay visible on every step; an access-barrier answer is never a miss.
+    const supportsStrip = (
+      <>
+        <RequiredSupportsStripNative
+          supports={session.supports}
+          stepId={step.id}
+          onReport={session.reportSupport}
+          onRetry={session.reconcileSupports}
+          notice={session.supportsNotice}
+        />
+        <AccessBarrierNoticeNative supportKeys={session.lastAnswer?.verdict.accessBarrier?.supportKeys ?? []} supports={session.supports} />
+      </>
+    );
     // W2 §4.4 prompt card: the shell owns the prompt for card-style steps;
     // workbench surfaces (stage scenes / pads / ink / code) keep their own
     // prompt treatment. Short prompt = the EXISTING simplified-copy path
@@ -1049,6 +1067,7 @@ export function TutorStage() {
         <View key="main" style={[s.mainSlot, compact ? s.mainCompact : s.mainWide]}>
           {bridgeReturn}
           {promptCard}
+          {supportsStrip}
           {activity}
           {feedback}
           {sayBubble}

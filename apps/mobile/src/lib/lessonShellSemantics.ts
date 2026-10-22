@@ -97,6 +97,7 @@ function gateState(status: string): LessonShellUiState {
       return "learner-inactive";
     case "tutor_unavailable":
     case "content_variant_unavailable":
+    case "support_unavailable":
     default:
       return "service-unavailable";
   }

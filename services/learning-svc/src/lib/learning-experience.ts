@@ -159,6 +159,23 @@ export async function requireLearnerRelationshipAccess(
     }
     return { learnerId, tenantId: row.tenantId, relationship: "service", relationships: ["service"], learner: row, caller };
   }
+  // A learner PIN session identifies the learner by its `learnerId` claim
+  // (identity-svc pin-login) or, for web-minted learner sessions, by `sub`;
+  // neither equals `learners.userId`, so the shared resolver would not see
+  // "self". Same tenant-bound rule as requireSignedInLearner.
+  const claimLearnerId = (req as { auth?: { learnerId?: unknown } }).auth?.learnerId;
+  if (caller.role === "LEARNER" && caller.tenantId && allowed.includes("self") && (claimLearnerId === learnerId || caller.sub === learnerId)) {
+    const [row] = await (db as any)
+      .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId, parentId: learners.parentId, userId: learners.userId })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, caller.tenantId)))
+      .limit(1);
+    if (!row) {
+      refuse(reply, 404, "learner_not_found", "learner not found");
+      return null;
+    }
+    return { learnerId, tenantId: row.tenantId, relationship: "self", relationships: ["self"], learner: row, caller };
+  }
   const decision = await resolveLearnerAccess(db as never, {
     actorId: caller.sub,
     actorRole: caller.role.toLowerCase(),

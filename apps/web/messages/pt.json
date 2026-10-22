@@ -2212,6 +2212,56 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "Suas ajudas para esta lição",
+        "title": "Suas ajudas",
+        "status": {
+          "on": "ligada",
+          "equivalent": "de outro jeito",
+          "unavailable": "ainda não funciona",
+          "checking": "preparando"
+        },
+        "unavailableHelp": "Uma ajuda não está funcionando. Suas respostas não vão contar contra você.",
+        "retry": "Tentar de novo",
+        "retrying": "Tentando…",
+        "barrier": "Uma ajuda não estava funcionando, então essa resposta não conta. Vamos tentar de novo quando ela voltar.",
+        "barrierNamed": "{supports} não estava funcionando, então essa resposta não conta. Vamos tentar de novo quando voltar.",
+        "reconcile": {
+          "authorityWithdrawn": "Seu trabalho está salvo. Um adulto precisa verificar as configurações da sua lição antes de novas práticas.",
+          "temporarilyUnavailable": "Não foi possível atualizar suas ajudas agora. Seu trabalho está salvo, pode continuar.",
+          "failed": "Não foi possível verificar suas ajudas agora. Seu trabalho está salvo."
+        }
+      },
+      "expanded": {
+        "loading": "Preparando…",
+        "optional": "Opcional — você pode começar a praticar quando quiser.",
+        "offer": {
+          "preview": "Mostre uma explicação mais longa",
+          "recap": "Mostre um resumo",
+          "reteach": "Explique de outro jeito"
+        },
+        "error": "A explicação não pôde carregar agora.",
+        "retry": "Tentar de novo",
+        "notApplicable": "Ainda não há uma explicação mais longa para esta lição.",
+        "unavailable": "A explicação mais longa não está disponível agora.",
+        "title": {
+          "preview": "Explicação mais longa",
+          "recap": "Resumo",
+          "reteach": "Outro jeito de ver"
+        },
+        "duration": "Cerca de {minutes} min",
+        "language": "Idioma: {language}",
+        "syntheticVoice": "Voz de computador",
+        "captions": "Legendas",
+        "render": {
+          "pending": "O vídeo ainda está sendo feito. Você pode ler abaixo.",
+          "failed": "O vídeo não está disponível. Você pode ler abaixo.",
+          "textOnly": "Leia abaixo no seu ritmo."
+        },
+        "sections": "Partes",
+        "showTranscript": "Mostrar o texto",
+        "hideTranscript": "Ocultar o texto"
+      },
       "stages": {
         "ready": "Prepare-se",
         "learn": "Aprenda",
@@ -28371,5 +28421,159 @@
       "freshnessValues": { "fresh": "Atual", "aging": "Pode ficar desatualizado", "stale": "Pode estar desatualizado", "unavailable": "Ainda não há informações suficientes" }, "classLiveTitle": "Sua turma está ao vivo"
     },
     "offline": { "title": "Aulas para baixar", "loading": "Verificando a disponibilidade…", "appOnly": "As aulas para baixar funcionam no aplicativo AIVO em celulares e tablets.", "nativeUnavailable": "Os downloads não estão disponíveis nesta versão do aplicativo.", "waitingToCheck": "Aguardando verificação", "needsConnection": "Conecte-se novamente para revisar este trabalho. Seu trabalho continua aqui.", "size": "Tamanho", "bytes": "bytes", "languages": "Idiomas", "accessModes": "Modos de acesso", "supports": "Compatível com", "localPractice": "Prática local", "artifactEditing": "Edição do trabalho", "yes": "Sim", "no": "Não", "availableInApp": "Disponível no aplicativo AIVO", "speech": "Fala", "generation": "Geração", "onDeviceSpeech": "Fala no dispositivo", "unsupported": "Não compatível", "webLimited": "Os downloads na Web são limitados.", "reasonStorageEvicted": "O armazenamento do navegador pode ser removido.", "reasonNoBackgroundDownload": "Os downloads não continuam em segundo plano.", "reasonRestartNotGuaranteed": "A reinicialização offline não é garantida.", "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador." }
+  },
+  "oversight": {
+    "title": "Acompanhamento da aprendizagem",
+    "subtitle": "O que foi ensinado, quais apoios estavam ativos e o que as evidências mostram — por matéria.",
+    "loading": "Carregando…",
+    "retry": "Tentar novamente",
+    "sending": "Enviando…",
+    "needsApproval": "requer aprovação",
+    "since": "Desde {date}",
+    "state": {
+      "ok": "Atualizado",
+      "no_data": "Ainda sem sessões",
+      "insufficient_evidence": "Evidências insuficientes",
+      "unavailable_support": "Apoio indisponível",
+      "partial": "Parcial",
+      "stale": "Não recente",
+      "service_unavailable": "Temporariamente indisponível",
+      "unauthorized": "Não permitido"
+    },
+    "stateHelp": {
+      "no_data": "Ainda não há lições nesta área — isso não é nota zero.",
+      "insufficient_evidence": "Ainda não há trabalho independente suficiente para concluir.",
+      "unavailable_support": "Um apoio obrigatório não pôde ser oferecido. Isso reflete acesso, não capacidade.",
+      "partial": "Algumas informações não carregaram; o que aparece está incompleto.",
+      "stale": "Esta informação é antiga e pode ter mudado.",
+      "service_unavailable": "Não foi possível carregar agora. Nada foi perdido.",
+      "unauthorized": "Você não tem acesso às informações deste aluno."
+    },
+    "actionOwner": {
+      "family": "A família gerencia isso.",
+      "teacher": "O professor gerencia isso.",
+      "school_review": "A equipe de revisão da escola gerencia isso.",
+      "support_team": "A equipe de suporte gerencia isso.",
+      "content_review": "A equipe de revisão de conteúdo gerencia isso."
+    },
+    "actionsHeading": "Ações",
+    "actionResult": {
+      "opened": "Revisão solicitada. O resultado aparecerá aqui após a revisão.",
+      "merged": "Já existe uma revisão aberta; seu pedido foi adicionado.",
+      "unavailable": "Não é possível solicitar revisões agora. Tente mais tarde.",
+      "failed": "O pedido não foi enviado. Nada foi alterado.",
+      "stale": "Este ponto mudou desde que você o abriu. A visualização foi atualizada.",
+      "ownPath": "Este ponto tem seu próprio caminho de revisão. Use a opção indicada.",
+      "done": "Enviado."
+    },
+    "action": {
+      "request_support_review": "Pedir revisão do apoio",
+      "request_profile_change": "Pedir correção do perfil",
+      "view_profile": "Ver perfil de aprendizagem",
+      "review_profile_revision": "Revisar a atualização do perfil",
+      "pin_objective": "Definir o objetivo",
+      "assign_practice": "Atribuir prática",
+      "retry": "Tentar novamente"
+    },
+    "gap": {
+      "support_unavailable": "Apoio obrigatório não oferecido",
+      "access_barrier": "Respostas sem apoio obrigatório (não contam)",
+      "unmapped_required_support": "Um apoio obrigatório ainda não tem forma de entrega",
+      "support_conflict": "Apoios em conflito precisam de decisão",
+      "content_gap": "Ainda não há conteúdo adequado",
+      "contract_unverified": "Não foi possível verificar o apoio",
+      "profile_pending_review": "Atualização do perfil aguardando revisão",
+      "profile_unavailable": "Não foi possível ler o perfil",
+      "evidence_stale": "Sem evidências recentes"
+    },
+    "objectiveHeading": "Objetivo",
+    "objectiveUnknown": "Nenhum objetivo registrado",
+    "contentServed": "Lição dada: {title}",
+    "bridgeActive": "Trabalhando primeiro um pré-requisito",
+    "teacherPinned": "Objetivo definido pelo professor",
+    "supportsHeading": "Apoios",
+    "profileStatus": {
+      "approved": "Do perfil de aprendizagem aprovado (versão {version})",
+      "none_on_file": "Nenhum perfil de aprendizagem aprovado",
+      "authority_withdrawn": "A aprovação do perfil foi retirada",
+      "temporarily_unavailable": "Não foi possível ler o perfil agora"
+    },
+    "pendingRevision": "Uma atualização do perfil aguarda revisão e ainda não está em uso.",
+    "noSupports": "Nenhum apoio é necessário nesta matéria.",
+    "level": {
+      "required": "obrigatório",
+      "recommended": "recomendado",
+      "learner_selected": "escolhido pelo aluno"
+    },
+    "outcome": {
+      "delivered_verified": "Oferecido",
+      "delivered_reported": "Uso informado pelo dispositivo",
+      "equivalent": "Oferecido de outro jeito aprovado",
+      "unverified": "Não confirmado",
+      "unavailable": "Não pôde ser oferecido",
+      "not_applicable": "Não necessário nesta tarefa"
+    },
+    "unmappedRequired": "Esta lição ainda não oferece um apoio obrigatório; foi sinalizado para revisão.",
+    "evidenceHeading": "Evidências",
+    "independentCount": "{count, plural, one {# demonstração independente} other {# demonstrações independentes}}",
+    "helpedCount": "{count, plural, one {# com ajuda} other {# com ajuda}}",
+    "accessBarrierCount": "{count, plural, one {# resposta não contada (apoio indisponível)} other {# respostas não contadas (apoio indisponível)}}",
+    "confidence": {
+      "none": "Ainda sem confiança",
+      "early": "Sinal inicial",
+      "moderate": "Confiança moderada",
+      "high": "Confiança alta"
+    },
+    "freshness": {
+      "fresh": "recente",
+      "aging": "envelhecendo",
+      "stale": "não recente",
+      "none": "ainda sem evidências"
+    },
+    "lastSeen": "último em {date}",
+    "adaptationHeading": "Por que a lição se adaptou e o que vem a seguir",
+    "next": {
+      "start_learning": "Próximo: começar a primeira lição",
+      "continue_objective": "Próximo: continuar neste objetivo",
+      "bridge_prerequisite": "Próximo: praticar uma habilidade prévia",
+      "retention_check": "Próximo: verificar se foi memorizado",
+      "transfer_check": "Próximo: aplicar em uma nova situação",
+      "entry_check": "Próximo: breve verificação inicial",
+      "resolve_support": "Próximo: resolver o apoio para a prática ser justa",
+      "await_review": "Próximo: aguardando decisão da revisão"
+    },
+    "gapsHeading": "Pendências",
+    "recapHeading": "Explicações oferecidas",
+    "recapNotEvidence": "Assistir ou pular uma explicação não conta como evidência de aprendizagem.",
+    "recapKind": {
+      "quick_preview": "Prévia rápida",
+      "expanded_preview": "Explicação mais longa",
+      "recap": "Resumo",
+      "reteach": "Nova explicação"
+    },
+    "recapStatus": {
+      "offered": "oferecida",
+      "not_applicable": "indisponível para esta lição",
+      "unavailable": "não pôde ser preparada"
+    },
+    "recapWatched": "assistida",
+    "recapSkipped": "pulada",
+    "lastActivity": "Última atividade {date}",
+    "noActivity": "Ainda sem atividade",
+    "openGaps": "{count, plural, one {# pendência} other {# pendências}}",
+    "showDetails": "Ver detalhes",
+    "hideDetails": "Ocultar detalhes",
+    "correctionsHeading": "Correções",
+    "correction": {
+      "pending": "Correção pendente",
+      "applied": "Correção aplicada"
+    },
+    "class": {
+      "title": "Exceções da turma",
+      "titleNamed": "Exceções · {name}",
+      "subtitle": "Alunos em ordem da lista com uma questão de acesso ou conteúdo a resolver.",
+      "none": "Nenhuma exceção no momento.",
+      "unavailable": "{count, plural, one {O registro de # aluno não pôde ser lido} other {Os registros de # alunos não puderam ser lidos}}"
+    }
   }
 }

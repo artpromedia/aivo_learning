@@ -2212,6 +2212,56 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "このレッスンのおてつだい",
+        "title": "おてつだい",
+        "status": {
+          "on": "オン",
+          "equivalent": "べつのほうほう",
+          "unavailable": "まだうごかない",
+          "checking": "じゅんびちゅう"
+        },
+        "unavailableHelp": "おてつだいがうごいていないよ。こたえがきみのマイナスになることはないよ。",
+        "retry": "もういちど",
+        "retrying": "ためしています…",
+        "barrier": "おてつだいがうごいていなかったので、そのこたえはかぞえないよ。もどったらもういちどやろう。",
+        "barrierNamed": "{supports}がうごいていなかったので、そのこたえはかぞえないよ。もどったらもういちどやろう。",
+        "reconcile": {
+          "authorityWithdrawn": "学習内容は保存されています。新しい練習の前に、大人がレッスンの設定を確認する必要があります。",
+          "temporarilyUnavailable": "今はサポートを更新できませんでした。学習内容は保存されているので、そのまま続けられます。",
+          "failed": "今はサポートを確認できませんでした。学習内容は保存されています。"
+        }
+      },
+      "expanded": {
+        "loading": "じゅんびちゅう…",
+        "optional": "すきなときにれんしゅうをはじめられるよ。",
+        "offer": {
+          "preview": "もっとくわしくせつめいして",
+          "recap": "ふりかえりをみる",
+          "reteach": "べつのほうほうでせつめいして"
+        },
+        "error": "いまはせつめいをよみこめなかったよ。",
+        "retry": "もういちど",
+        "notApplicable": "このレッスンには、まだくわしいせつめいがないよ。",
+        "unavailable": "くわしいせつめいは、いまはつかえないよ。",
+        "title": {
+          "preview": "くわしいせつめい",
+          "recap": "ふりかえり",
+          "reteach": "べつのみかた"
+        },
+        "duration": "やく{minutes}ふん",
+        "language": "ことば：{language}",
+        "syntheticVoice": "コンピューターのこえ",
+        "captions": "じまく",
+        "render": {
+          "pending": "どうがはまだつくっているところだよ。したでよめるよ。",
+          "failed": "どうがはつかえないよ。したでよめるよ。",
+          "textOnly": "したで、じぶんのペースでよもう。"
+        },
+        "sections": "パート",
+        "showTranscript": "ことばをみる",
+        "hideTranscript": "ことばをかくす"
+      },
       "stages": {
         "ready": "じゅんびしよう",
         "learn": "まなぼう",
@@ -28371,5 +28421,159 @@
       "freshnessValues": { "fresh": "新しい情報", "aging": "古くなっている可能性があります", "stale": "古い情報の可能性があります", "unavailable": "判断するには情報が不足しています" }, "classLiveTitle": "クラスの授業中です"
     },
     "offline": { "title": "ダウンロードできるレッスン", "loading": "利用状況を確認しています…", "appOnly": "ダウンロードできるレッスンは、スマートフォンやタブレットのAIVOアプリで利用できます。", "nativeUnavailable": "このバージョンのアプリではダウンロードを利用できません。", "waitingToCheck": "確認待ち", "needsConnection": "この作品を確認するには再接続してください。作品はここに残っています。", "size": "サイズ", "bytes": "バイト", "languages": "言語", "accessModes": "利用方法", "supports": "対応機能", "localPractice": "オフライン練習", "artifactEditing": "作品の編集", "yes": "はい", "no": "いいえ", "availableInApp": "AIVOアプリで利用できます", "speech": "音声", "generation": "生成", "onDeviceSpeech": "端末内の音声", "unsupported": "非対応", "webLimited": "ウェブでのダウンロードには制限があります。", "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。", "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。", "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。", "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。" }
+  },
+  "oversight": {
+    "title": "学習の見守り",
+    "subtitle": "教えた内容、使われた支援、根拠が示すことを教科ごとに表示します。",
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "sending": "送信中…",
+    "needsApproval": "承認が必要",
+    "since": "{date}から",
+    "state": {
+      "ok": "最新",
+      "no_data": "まだセッションなし",
+      "insufficient_evidence": "根拠が不十分",
+      "unavailable_support": "支援が利用不可",
+      "partial": "一部のみ",
+      "stale": "最近ではない",
+      "service_unavailable": "一時的に利用不可",
+      "unauthorized": "権限なし"
+    },
+    "stateHelp": {
+      "no_data": "この分野のレッスンはまだありません。0点という意味ではありません。",
+      "insufficient_evidence": "結論を出すには、まだ自力での取り組みが足りません。",
+      "unavailable_support": "必要な支援を提供できませんでした。これはアクセスの問題で、能力の問題ではありません。",
+      "partial": "一部の情報を読み込めませんでした。表示内容は不完全です。",
+      "stale": "この情報は少し前のもので、変わっている可能性があります。",
+      "service_unavailable": "いまは読み込めませんでした。データは失われていません。",
+      "unauthorized": "この学習者の情報へのアクセス権がありません。"
+    },
+    "actionOwner": {
+      "family": "ご家庭が管理します。",
+      "teacher": "先生が管理します。",
+      "school_review": "学校の審査チームが管理します。",
+      "support_team": "サポートチームが管理します。",
+      "content_review": "コンテンツ審査チームが管理します。"
+    },
+    "actionsHeading": "操作",
+    "actionResult": {
+      "opened": "確認を依頼しました。確認後、結果がここに表示されます。",
+      "merged": "すでに確認中のため、依頼を追加しました。",
+      "unavailable": "現在は確認を依頼できません。後でもう一度お試しください。",
+      "failed": "依頼は送信されませんでした。変更はありません。",
+      "stale": "開いた後にこの項目が変更されました。表示を更新しました。",
+      "ownPath": "この項目には専用の確認手順があります。表示されている方法を使ってください。",
+      "done": "送信しました。"
+    },
+    "action": {
+      "request_support_review": "支援の確認を依頼",
+      "request_profile_change": "プロフィールの修正を依頼",
+      "view_profile": "学習プロフィールを見る",
+      "review_profile_revision": "プロフィール更新を確認",
+      "pin_objective": "目標を設定",
+      "assign_practice": "練習を割り当て",
+      "retry": "再試行"
+    },
+    "gap": {
+      "support_unavailable": "必要な支援を提供できなかった",
+      "access_barrier": "必要な支援なしの回答（集計外）",
+      "unmapped_required_support": "必要な支援の提供方法がまだない",
+      "support_conflict": "支援が競合しており判断が必要",
+      "content_gap": "適切な教材がまだない",
+      "contract_unverified": "支援の提供を確認できなかった",
+      "profile_pending_review": "プロフィール更新が確認待ち",
+      "profile_unavailable": "学習プロフィールを読み込めなかった",
+      "evidence_stale": "最近の根拠なし"
+    },
+    "objectiveHeading": "目標",
+    "objectiveUnknown": "目標はまだ記録されていません",
+    "contentServed": "実施したレッスン：{title}",
+    "bridgeActive": "まず前提となる内容に取り組み中",
+    "teacherPinned": "先生が設定した目標",
+    "supportsHeading": "支援",
+    "profileStatus": {
+      "approved": "承認済み学習プロフィール（バージョン{version}）より",
+      "none_on_file": "承認済みの学習プロフィールはありません",
+      "authority_withdrawn": "プロフィールの承認は取り消されました",
+      "temporarily_unavailable": "現在プロフィールを読み込めません"
+    },
+    "pendingRevision": "プロフィール更新は確認待ちで、まだ使われていません。",
+    "noSupports": "この教科に必要な支援はありません。",
+    "level": {
+      "required": "必須",
+      "recommended": "推奨",
+      "learner_selected": "学習者が選択"
+    },
+    "outcome": {
+      "delivered_verified": "提供済み",
+      "delivered_reported": "端末から使用の報告あり",
+      "equivalent": "承認済みの別の方法で提供",
+      "unverified": "未確認",
+      "unavailable": "提供できなかった",
+      "not_applicable": "この課題では不要"
+    },
+    "unmappedRequired": "このレッスンでは必要な支援をまだ提供できないため、確認対象としてフラグを付けました。",
+    "evidenceHeading": "根拠",
+    "independentCount": "{count, plural, other {自力での達成 #件}}",
+    "helpedCount": "{count, plural, other {支援あり #件}}",
+    "accessBarrierCount": "{count, plural, other {集計外の回答 #件（支援が利用不可）}}",
+    "confidence": {
+      "none": "信頼度なし",
+      "early": "初期の兆候",
+      "moderate": "中程度の信頼度",
+      "high": "高い信頼度"
+    },
+    "freshness": {
+      "fresh": "最近",
+      "aging": "古くなりつつある",
+      "stale": "最近ではない",
+      "none": "根拠はまだない"
+    },
+    "lastSeen": "最終 {date}",
+    "adaptationHeading": "レッスンが調整された理由と次のステップ",
+    "next": {
+      "start_learning": "次：最初のレッスンを始める",
+      "continue_objective": "次：この目標に取り組み続ける",
+      "bridge_prerequisite": "次：前提となるスキルを練習",
+      "retention_check": "次：定着の確認",
+      "transfer_check": "次：新しい場面で試す",
+      "entry_check": "次：短いスタート確認",
+      "resolve_support": "次：公平に練習できるよう支援の問題を解決",
+      "await_review": "次：確認結果を待っています"
+    },
+    "gapsHeading": "未解決の項目",
+    "recapHeading": "提示された説明",
+    "recapNotEvidence": "説明を見たり飛ばしたりしても、学習の根拠には数えません。",
+    "recapKind": {
+      "quick_preview": "短いプレビュー",
+      "expanded_preview": "くわしい説明",
+      "recap": "ふりかえり",
+      "reteach": "再説明"
+    },
+    "recapStatus": {
+      "offered": "提示済み",
+      "not_applicable": "このレッスンでは利用不可",
+      "unavailable": "準備できなかった"
+    },
+    "recapWatched": "視聴済み",
+    "recapSkipped": "スキップ",
+    "lastActivity": "最終活動 {date}",
+    "noActivity": "活動はまだありません",
+    "openGaps": "{count, plural, other {未解決 #件}}",
+    "showDetails": "詳細を表示",
+    "hideDetails": "詳細を隠す",
+    "correctionsHeading": "修正",
+    "correction": {
+      "pending": "修正待ち",
+      "applied": "修正済み"
+    },
+    "class": {
+      "title": "クラスの要対応事項",
+      "titleNamed": "要対応事項 · {name}",
+      "subtitle": "名簿順に、アクセスや教材の対応が必要な学習者を表示します。",
+      "none": "現在、要対応事項はありません。",
+      "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
+    }
   }
 }

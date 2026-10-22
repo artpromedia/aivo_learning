@@ -2212,6 +2212,56 @@
       }
     },
     "lesson": {
+      "requiredSupports": {
+        "label": "这节课的小帮手",
+        "title": "你的小帮手",
+        "status": {
+          "on": "已开启",
+          "equivalent": "换一种方式",
+          "unavailable": "暂时不能用",
+          "checking": "准备中"
+        },
+        "unavailableHelp": "有个小帮手不能用。你的回答不会算你错。",
+        "retry": "再试一次",
+        "retrying": "正在尝试…",
+        "barrier": "刚才小帮手不能用，所以那个回答不算。等它好了我们再试。",
+        "barrierNamed": "刚才{supports}不能用，所以那个回答不算。等它好了我们再试。",
+        "reconcile": {
+          "authorityWithdrawn": "你的作业已保存。开始新的练习前，需要一位大人检查你的课程设置。",
+          "temporarilyUnavailable": "暂时无法更新你的辅助功能。你的作业已保存，可以继续。",
+          "failed": "暂时无法检查你的辅助功能。你的作业已保存。"
+        }
+      },
+      "expanded": {
+        "loading": "正在准备…",
+        "optional": "可选——你随时可以开始练习。",
+        "offer": {
+          "preview": "给我看更详细的讲解",
+          "recap": "给我看回顾",
+          "reteach": "换一种方式讲解"
+        },
+        "error": "讲解暂时无法加载。",
+        "retry": "再试一次",
+        "notApplicable": "这节课还没有更详细的讲解。",
+        "unavailable": "更详细的讲解暂时不可用。",
+        "title": {
+          "preview": "详细讲解",
+          "recap": "回顾",
+          "reteach": "换个角度看"
+        },
+        "duration": "约{minutes}分钟",
+        "language": "语言：{language}",
+        "syntheticVoice": "电脑语音",
+        "captions": "字幕",
+        "render": {
+          "pending": "视频还在制作中。你可以在下面阅读。",
+          "failed": "视频不可用。你可以在下面阅读。",
+          "textOnly": "按你自己的节奏在下面阅读。"
+        },
+        "sections": "部分",
+        "showTranscript": "显示文字",
+        "hideTranscript": "隐藏文字"
+      },
       "stages": {
         "ready": "准备好",
         "learn": "学一学",
@@ -28371,5 +28421,159 @@
       "freshnessValues": { "fresh": "最新", "aging": "可能逐渐过期", "stale": "信息可能已过期", "unavailable": "目前信息不足，无法判断" }, "classLiveTitle": "你的课堂正在进行"
     },
     "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持", "webLimited": "网页下载功能有限。", "reasonStorageEvicted": "浏览器可能会清除存储的数据。", "reasonNoBackgroundDownload": "下载无法在后台继续。", "reasonRestartNotGuaranteed": "无法保证离线重启可用。", "reasonStorageQuotaVaries": "存储空间因浏览器而异。" }
+  },
+  "oversight": {
+    "title": "学习概览",
+    "subtitle": "按学科查看所教内容、提供的支持以及证据显示的情况。",
+    "loading": "加载中…",
+    "retry": "重试",
+    "sending": "发送中…",
+    "needsApproval": "需审批",
+    "since": "自{date}起",
+    "state": {
+      "ok": "最新",
+      "no_data": "尚无课程记录",
+      "insufficient_evidence": "证据不足",
+      "unavailable_support": "支持不可用",
+      "partial": "部分",
+      "stale": "不是最新",
+      "service_unavailable": "暂时不可用",
+      "unauthorized": "无权限"
+    },
+    "stateHelp": {
+      "no_data": "该领域尚无课程——这不代表零分。",
+      "insufficient_evidence": "独立完成的练习还不足以下结论。",
+      "unavailable_support": "未能提供必需的支持。这反映的是使用条件，而非能力。",
+      "partial": "部分信息无法加载，显示内容不完整。",
+      "stale": "这些信息已有一段时间，可能已变化。",
+      "service_unavailable": "暂时无法加载，数据没有丢失。",
+      "unauthorized": "你无权查看该学习者的信息。"
+    },
+    "actionOwner": {
+      "family": "由家庭管理。",
+      "teacher": "由老师管理。",
+      "school_review": "由学校审核团队管理。",
+      "support_team": "由支持团队管理。",
+      "content_review": "由内容审核团队管理。"
+    },
+    "actionsHeading": "操作",
+    "actionResult": {
+      "opened": "已请求审核，审核后结果会显示在这里。",
+      "merged": "已有进行中的审核，你的请求已加入。",
+      "unavailable": "暂时无法请求审核，请稍后再试。",
+      "failed": "请求未成功，未做任何更改。",
+      "stale": "此问题在你打开后已更改，视图已刷新。",
+      "ownPath": "此问题有专门的审核途径，请使用所示选项。",
+      "done": "已发送。"
+    },
+    "action": {
+      "request_support_review": "请求审核支持",
+      "request_profile_change": "请求更正档案",
+      "view_profile": "查看学习档案",
+      "review_profile_revision": "审核档案更新",
+      "pin_objective": "设定目标",
+      "assign_practice": "布置练习",
+      "retry": "重试"
+    },
+    "gap": {
+      "support_unavailable": "未能提供必需支持",
+      "access_barrier": "缺少必需支持时的作答（不计入）",
+      "unmapped_required_support": "某项必需支持尚无提供方式",
+      "support_conflict": "支持之间有冲突，需要决定",
+      "content_gap": "尚无合适的内容",
+      "contract_unverified": "无法确认支持已提供",
+      "profile_pending_review": "档案更新待审核",
+      "profile_unavailable": "无法读取学习档案",
+      "evidence_stale": "没有近期证据"
+    },
+    "objectiveHeading": "目标",
+    "objectiveUnknown": "尚未记录目标",
+    "contentServed": "已授课程：{title}",
+    "bridgeActive": "先学习前置内容",
+    "teacherPinned": "老师设定的目标",
+    "supportsHeading": "支持",
+    "profileStatus": {
+      "approved": "来自已批准的学习档案（第{version}版）",
+      "none_on_file": "没有已批准的学习档案",
+      "authority_withdrawn": "档案批准已撤回",
+      "temporarily_unavailable": "暂时无法读取档案"
+    },
+    "pendingRevision": "档案更新正在等待审核，尚未生效。",
+    "noSupports": "本学科无需支持。",
+    "level": {
+      "required": "必需",
+      "recommended": "推荐",
+      "learner_selected": "学习者选择"
+    },
+    "outcome": {
+      "delivered_verified": "已提供",
+      "delivered_reported": "设备报告已使用",
+      "equivalent": "以其他批准方式提供",
+      "unverified": "未确认",
+      "unavailable": "未能提供",
+      "not_applicable": "此任务不需要"
+    },
+    "unmappedRequired": "本课程暂时无法提供某项必需支持，已标记待审核。",
+    "evidenceHeading": "证据",
+    "independentCount": "{count, plural, other {独立完成 #次}}",
+    "helpedCount": "{count, plural, other {在帮助下 #次}}",
+    "accessBarrierCount": "{count, plural, other {#个回答未计入（支持不可用）}}",
+    "confidence": {
+      "none": "尚无可信度",
+      "early": "初步迹象",
+      "moderate": "中等可信度",
+      "high": "高可信度"
+    },
+    "freshness": {
+      "fresh": "近期",
+      "aging": "渐旧",
+      "stale": "不是最新",
+      "none": "尚无证据"
+    },
+    "lastSeen": "最近一次 {date}",
+    "adaptationHeading": "课程调整原因及下一步",
+    "next": {
+      "start_learning": "下一步：开始第一节课",
+      "continue_objective": "下一步：继续这个目标",
+      "bridge_prerequisite": "下一步：练习前置技能",
+      "retention_check": "下一步：巩固检查",
+      "transfer_check": "下一步：在新情境中尝试",
+      "entry_check": "下一步：简短的起点检查",
+      "resolve_support": "下一步：解决支持问题，确保练习公平",
+      "await_review": "下一步：等待审核决定"
+    },
+    "gapsHeading": "待解决问题",
+    "recapHeading": "提供的讲解",
+    "recapNotEvidence": "观看或跳过讲解不计为学习证据。",
+    "recapKind": {
+      "quick_preview": "快速预览",
+      "expanded_preview": "详细讲解",
+      "recap": "回顾",
+      "reteach": "重新讲解"
+    },
+    "recapStatus": {
+      "offered": "已提供",
+      "not_applicable": "本课不提供",
+      "unavailable": "未能准备"
+    },
+    "recapWatched": "已观看",
+    "recapSkipped": "已跳过",
+    "lastActivity": "最近活动 {date}",
+    "noActivity": "尚无活动",
+    "openGaps": "{count, plural, other {#个待解决问题}}",
+    "showDetails": "显示详情",
+    "hideDetails": "隐藏详情",
+    "correctionsHeading": "更正",
+    "correction": {
+      "pending": "更正待处理",
+      "applied": "更正已应用"
+    },
+    "class": {
+      "title": "班级例外情况",
+      "titleNamed": "例外情况 · {name}",
+      "subtitle": "按名单顺序列出需处理使用或内容问题的学习者。",
+      "none": "目前没有例外情况。",
+      "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
+    }
   }
 }

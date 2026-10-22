@@ -12,6 +12,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
+import { OversightPanel } from "@/components/oversight/OversightPanel";
 import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
 import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
 
@@ -85,6 +86,7 @@ export default function OverviewTab() {
       {/* Why lessons look the way they do: per-subject progress toward the
           enrolled grade + persisted adaptation decisions (learning-svc).
           Renders nothing when the service isn't wired in this topology. */}
+      <OversightPanel learnerId={learnerId} />
       <AdaptationExplainabilityCard learnerId={learnerId} />
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">

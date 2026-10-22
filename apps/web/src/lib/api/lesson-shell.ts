@@ -8,6 +8,7 @@
  * topology, local dev, e2e) fall back to the in-process first-party routes
  * under /api/lesson-shell/*, the SAME engine, never a fixture.
  */
+import type { ClientCapabilities } from "@aivo/lesson-shell";
 import type {
   AnswerRequest,
   AnswerResponse,
@@ -289,6 +290,7 @@ export function prepareLessonShell(input: {
   assignmentId?: string;
   assignmentVersion?: number;
   intakeId?: string;
+  clientCapabilities?: ClientCapabilities;
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
 }
@@ -308,6 +310,7 @@ export function answerLessonShellStep(
      */
     inputMode: AnswerRequest["inputMode"];
     clientEventId: string;
+    pins?: AnswerRequest["pins"];
   },
 ): Promise<Result<AnswerResponse>> {
   const id = encodeURIComponent(sessionId);

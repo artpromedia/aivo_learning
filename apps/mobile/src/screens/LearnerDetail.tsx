@@ -8,6 +8,7 @@ import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clon
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
+import { OversightCard } from "@mobile/components/OversightCard";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { DataState } from "@mobile/components/StateKit";
@@ -243,6 +244,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
                         : null}
+                      {role === "parent" || role === "teacher" ? <OversightCard learnerId={id} /> : null}
                     </View>
                   ) :
                   tab === "goals" ? <Goals iep={iep.data} /> :

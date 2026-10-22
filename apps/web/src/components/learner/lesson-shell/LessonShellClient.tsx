@@ -70,6 +70,8 @@ import { WhyLessonPanel } from "./WhyLessonPanel";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
+import { ExpandedExplanation } from "./explainer/ExpandedExplanation";
+import { AccessBarrierNotice, RequiredSupportsStrip } from "./RequiredSupportsStrip";
 import {
   LESSON_IDS,
   deriveLessonShellUiState,
@@ -898,6 +900,14 @@ export function LessonShellClient({
         onEvent={view.logExplainerEvent}
       />
     ) : null;
+  // Prompt 2 §4: the optional longer explanation, offered on the welcome step
+  // beside (never instead of) the quick explainer and never gating the start.
+  const expandedSlot =
+    step.kind === "welcome" && view.sessionId ? (
+      <ExpandedExplanation sessionId={view.sessionId} purpose="preview" reducedMotion={reducedMotion} />
+    ) : null;
+  const welcomeExplainerSlot = explainerSlot || expandedSlot ? <>{explainerSlot}{expandedSlot}</> : null;
+  const accessBarrierKeys = view.lastAnswer?.verdict.accessBarrier?.supportKeys ?? [];
 
   const canvas = (
     <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
@@ -980,6 +990,14 @@ export function LessonShellClient({
       {!visualsLead && visualBlock}
 
       <div className="mt-5">
+        <RequiredSupportsStrip
+          supports={view.supports}
+          stepId={step.id}
+          onReport={view.reportSupport}
+          onRetry={view.reconcileSupports}
+          notice={view.supportsNotice}
+        />
+        {accessBarrierKeys.length > 0 && <AccessBarrierNotice supportKeys={accessBarrierKeys} supports={view.supports} />}
         {/* D02/D03: the step's versioned domain activity (registry-keyed,
             honest "general practice" note for an unknown schema). */}
         {step.domainTask ? (
@@ -1011,7 +1029,7 @@ export function LessonShellClient({
           speak={(text, opts) => view.readAloud(text, opts)}
           onLearnerEvent={view.stageEvent}
           onStuck={view.stuck}
-          explainerSlot={explainerSlot}
+          explainerSlot={welcomeExplainerSlot}
           responseMethod={view.responseMethod}
           sessionId={view.sessionId}
           turnId={step.id}

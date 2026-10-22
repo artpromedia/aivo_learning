@@ -1,0 +1,29 @@
+import type { ClientCapabilities } from "@aivo/lesson-shell";
+
+/**
+ * What THIS client can actually deliver, declared to prepare/reconcile so the
+ * server can decide support readiness. Only capabilities we can observe are
+ * declared; anything we cannot detect (e.g. a switch-scan device, or any
+ * DOM capability on a non-DOM runtime) is left undeclared rather than
+ * guessed, so the server answers `client_capability_undeclared` honestly.
+ */
+export function detectClientCapabilities(): ClientCapabilities {
+  // React Native (the same hook drives the native lesson): expo-speech TTS and the
+  // explainer's own caption track are real; video/recognition stay undeclared.
+  if (typeof navigator !== "undefined" && navigator.product === "ReactNative") {
+    return { tts: true, audio_output: true, captions: true, keyboard: true };
+  }
+  if (typeof window === "undefined" || typeof document === "undefined" || typeof document.createElement !== "function") return {};
+  const caps: ClientCapabilities = { keyboard: true, captions: true };
+  caps.tts = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  caps.audio_output = typeof window.Audio !== "undefined";
+  const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+  caps.speech_recognition = Boolean(w.SpeechRecognition ?? w.webkitSpeechRecognition);
+  try {
+    const v = document.createElement("video");
+    caps.video_playback = typeof v.canPlayType === "function" && v.canPlayType("video/mp4") !== "";
+  } catch {
+    caps.video_playback = false;
+  }
+  return caps;
+}

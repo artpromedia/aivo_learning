@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
+import { ClassOversightExceptions } from "@/components/oversight/ClassOversightExceptions";
 
 // How each learner reached this teacher's roster — the two onboarding tracks converging
 // (family-svc /api/teacher/roster `source`). Labels are English source-of-truth; lift to
@@ -39,6 +40,14 @@ export default function TeacherStudentsPage() {
     () => new Map((roster.data ?? []).map((e) => [e.learnerId, e])),
     [roster.data],
   );
+  // Classes come from the server roster only (never inferred); first-seen order.
+  const classrooms = React.useMemo(() => {
+    const seen = new Map<string, string | undefined>();
+    for (const e of roster.data ?? []) {
+      if (e.classroomId && !seen.has(e.classroomId)) seen.set(e.classroomId, e.classroomName ?? undefined);
+    }
+    return [...seen].map(([id, name]) => ({ id, name }));
+  }, [roster.data]);
   const [selected, setSelected] = React.useState<RosterStudent | null>(null);
   const selectedEnrollment = selected ? enrollmentById.get(selected.id) : undefined;
 
@@ -96,6 +105,14 @@ export default function TeacherStudentsPage() {
           </div>
         )}
       </div>
+
+      {classrooms.length > 0 && (
+        <div className="mt-6 space-y-4" data-testid="teacher-class-exceptions">
+          {classrooms.map((c) => (
+            <ClassOversightExceptions key={c.id} classroomId={c.id} classroomName={c.name} />
+          ))}
+        </div>
+      )}
 
       <Modal
         open={selected !== null}
