@@ -27330,6 +27330,42 @@
         "unchanged": "Unverändert",
         "none": "Für diese Lektion wurden keine Änderungen erfasst."
       },
+      "components": {
+        "heading": "Was jede Aufgabe gezeigt hat",
+        "col": {
+          "target": "Fachliches Ziel",
+          "component": "Beobachtete Komponente",
+          "demand": "Anforderung der Aufgabe",
+          "assistance": "Genutzte Hilfe",
+          "method": "Antwortform",
+          "status": "Ergebnis"
+        },
+        "demand": {
+          "recognition": "Aus Optionen gewählt",
+          "reconstruction": "Ein gezeigtes Modell nachgebaut",
+          "combining": "Vorgegebene Sätze verbunden",
+          "cued": "Mit Satzrahmen oder Hinweis",
+          "independent": "Selbstständig erstellt",
+          "transfer": "In einem neuen Zusammenhang genutzt",
+          "unscored": "Nicht bewertet (Kommunikation oder Reflexion)"
+        },
+        "assist": {
+          "none": "Keine",
+          "access": "Zugangshilfe (mindert die Selbstständigkeit nicht)",
+          "strategy": "Strategiehinweis",
+          "linguistic_cue": "Sprachlicher Hinweis",
+          "partial_model": "Teilmodell",
+          "complete_model": "Vollständiges Modell gezeigt"
+        },
+        "status": {
+          "demonstrated": "Gezeigt",
+          "not_yet": "Noch nicht",
+          "uncertain": "Noch nicht genug Belege",
+          "unscored": "Nicht bewertet",
+          "needs_review": "Prüfung durch Lehrkraft nötig"
+        },
+        "note": "Aus gespeicherten Antwortbelegen. Die richtige Form auszuwählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan."
+      },
       "lasting": {
         "heading": "Bleibend vs. erledigt",
         "completed": "Abgeschlossene Sitzungen",
@@ -27540,6 +27576,161 @@
     }
   },
   "domain": {
+    "cl": {
+      "contentUnavailable": "Diese Aktivität kann gerade nicht angezeigt werden. Nichts wurde bewertet – versuche es später noch einmal oder frag deine Lehrkraft.",
+      "retry": "Erneut senden",
+      "remove": "Entfernen",
+      "check": "Prüfen",
+      "imageDescribed": "Bild: {alt}",
+      "clausesAria": "Sätze zum Verbinden",
+      "frameAria": "Satzteile zum Verwenden",
+      "state": {
+        "submitting": "Wird gesendet…",
+        "pendingSync": "Auf diesem Gerät gespeichert. Es wird geprüft, sobald du wieder online bist – noch kein Ergebnis.",
+        "notSent": "Deine letzte Antwort wird noch bearbeitet – versuche es gleich noch einmal.",
+        "stalePlan": "Diese Aktivität hat sich seit dem Öffnen geändert. Deine Arbeit bleibt erhalten; lade neu, um die neueste Version zu bekommen.",
+        "scorerUnavailable": "Gespeichert. Die Prüfung ist gerade nicht verfügbar, daher wurde nichts als richtig oder falsch markiert.",
+        "needsReview": "Gespeichert. Eine Lehrkraft sieht sich das an.",
+        "recorded": "Gespeichert. Hier gibt es kein Richtig oder Falsch.",
+        "retriable": "Senden fehlgeschlagen. Deine Arbeit bleibt erhalten.",
+        "unavailable": "Das kann gerade nicht gesendet werden. Deine Arbeit bleibt erhalten."
+      },
+      "dimension": {
+        "comprehension": "Die Frage verstehen",
+        "relationship": "Wie die Zahlen zusammenhängen",
+        "representation": "Die Aufgabe darstellen",
+        "strategy": "Einen Lösungsweg wählen",
+        "calculation": "Ausrechnen",
+        "interpretation": "Was die Antwort bedeutet",
+        "reasonableness": "Prüfen, ob es Sinn ergibt",
+        "meaning": "Was der Satz aussagt",
+        "word_order": "Wortstellung",
+        "agreement": "Wörter, die zusammenpassen",
+        "punctuation": "Zeichensetzung",
+        "tense_form": "Verbform",
+        "tense_meaning": "Wann es passiert",
+        "detail": "Details ergänzen",
+        "other": "Dieser Teil"
+      },
+      "status": {
+        "demonstrated": "Das hast du gezeigt",
+        "not_yet": "Noch nicht – mach weiter",
+        "uncertain": "Noch nicht sicher",
+        "unscored": "Nicht bewertet",
+        "needs_review": "Eine Lehrkraft prüft das"
+      },
+      "evidence": {
+        "recognition": "Aus Optionen gewählt",
+        "reconstruction": "Nach einem Modell nachgebaut",
+        "combining": "Vorgegebene Sätze verbunden",
+        "cued": "Mit einem Satzrahmen",
+        "independent": "Selbst erstellt",
+        "transfer": "An neuer Stelle genutzt"
+      },
+      "revision": {
+        "title": "Eine Sache zum Ausprobieren",
+        "idea": "Idee:",
+        "yourTurn": "Ändere deinen Satz selbst, wenn du möchtest – für dich wird nichts geändert.",
+        "yourDraft": "Dein Satz:"
+      },
+      "supports": {
+        "aria": "Hilfe zum Verstehen der Aufgabe",
+        "what_is_it_asking": "Was wird gefragt?",
+        "read_aloud": "Lies es mir vor",
+        "repeat": "Noch einmal sagen",
+        "vocabulary": "Worthilfe",
+        "visual_model": "Zeig mir ein Bild",
+        "noted": "Deine Lehrkraft kann sehen, wann du diese Hilfe nutzt.",
+        "unavailable": "Diese Hilfe ist gerade nicht verfügbar."
+      },
+      "wp": {
+        "original": "Die Aufgabe",
+        "stagesAria": "Schritte für diese Aufgabe",
+        "stage": {
+          "understand": "Verstehen",
+          "show": "Darstellen",
+          "solve": "Lösen",
+          "check": "Prüfen"
+        },
+        "done": "erledigt",
+        "skipped": "übersprungen",
+        "finished": "Alle Schritte gespeichert.",
+        "prompt": {
+          "understand": "Was wird gefragt, und was brauchst du?",
+          "show": "Zeig, wie die Zahlen zusammenhängen.",
+          "solve": "Rechne die Antwort aus.",
+          "check": "Ergibt deine Antwort Sinn?"
+        },
+        "questionPart": "Welcher Teil ist die Frage?",
+        "factsNeeded": "Welche Angaben brauchst du?",
+        "notEnoughInfo": "Es gibt nicht genug Informationen für eine Antwort",
+        "relation": "Wie hängen die Zahlen zusammen?",
+        "rel": {
+          "part_whole": "Teile ergeben ein Ganzes",
+          "compare": "Zwei Mengen vergleichen",
+          "equal_groups": "Gleich große Gruppen"
+        },
+        "parts": "Teile deines Modells",
+        "partLabel": "Name von Teil {n}",
+        "partValue": "Menge von Teil {n}",
+        "unknown": "Unbekannt (?)",
+        "removePart": "Teil {n} entfernen",
+        "addPart": "Teil hinzufügen",
+        "noRepresentation": "Hier ist kein Modell nötig – speichere, um weiterzumachen.",
+        "strategy": "Wie willst du es lösen?",
+        "answerGroup": "Deine Antwort mit Einheit",
+        "answer": "Antwort",
+        "unit": "Einheit",
+        "pickUnit": "Wähle eine Einheit",
+        "makesSense": "Ist deine Antwort sinnvoll?",
+        "sense": {
+          "yes": "Ja",
+          "no": "Nein, ich möchte sie ändern"
+        },
+        "explain": "Warum? (optional)",
+        "saveStage": "Diesen Schritt speichern"
+      },
+      "composer": {
+        "methodAria": "Wie möchtest du antworten?",
+        "method": {
+          "chips": "Wortkarten nutzen",
+          "typed": "Eintippen"
+        },
+        "empty": "Tippe auf Wortkarten, um deinen Satz zu bauen",
+        "tokenAria": "{word}, Wort {n} von {total}",
+        "tokenTools": "Gewähltes Wort verschieben oder entfernen",
+        "earlier": "Nach vorne",
+        "later": "Nach hinten",
+        "bankAfter": "Wortkarten – wird nach „{word}“ eingefügt",
+        "bank": "Wortkarten",
+        "added": "{word} an Stelle {n} eingefügt",
+        "moved": "{word} an Stelle {n} von {total} verschoben",
+        "undo": "Rückgängig",
+        "clear": "Neu anfangen",
+        "yourSentence": "Dein Satz"
+      },
+      "demand": {
+        "reconstruct": "Bau den Mustersatz nach",
+        "combine": "Verbinde die Sätze",
+        "frame": "Nutze den Satzrahmen",
+        "create": "Bilde deinen eigenen Satz"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Wähle das Verb, das zur Zeit passt",
+          "produce": "Erzähl es mit deinen eigenen Worten"
+        },
+        "timeClue": "Zeithinweis:",
+        "timelineAria": "Wann es passiert",
+        "eventHere": "(hier passiert es)",
+        "mode": {
+          "select": "Auswählen",
+          "build": "Wortkarten nutzen",
+          "type": "Eintippen"
+        },
+        "choose": "Wähle eine Antwort"
+      }
+    },
     "genericFallback": "Die eigene Aktivität dieses Tutors ist noch nicht bereit — dies ist allgemeine Übung.",
     "continue": "Weiter",
     "check": "Prüfen",

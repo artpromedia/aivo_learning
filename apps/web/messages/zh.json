@@ -27330,6 +27330,42 @@
         "unchanged": "不变",
         "none": "本课未记录任何更改。"
       },
+      "components": {
+        "heading": "每项任务显示了什么",
+        "col": {
+          "target": "学科目标",
+          "component": "观察到的部分",
+          "demand": "任务要求",
+          "assistance": "使用的帮助",
+          "method": "作答方式",
+          "status": "结果"
+        },
+        "demand": {
+          "recognition": "从选项中选择",
+          "reconstruction": "按展示的范例重建",
+          "combining": "合并给定的句子",
+          "cued": "借助句式框架或提示",
+          "independent": "独立完成",
+          "transfer": "在新情境中使用",
+          "unscored": "不计分（交流或反思）"
+        },
+        "assist": {
+          "none": "无",
+          "access": "无障碍支持（不降低独立性）",
+          "strategy": "策略提示",
+          "linguistic_cue": "语言提示",
+          "partial_model": "部分范例",
+          "complete_model": "展示了完整范例"
+        },
+        "status": {
+          "demonstrated": "已展示",
+          "not_yet": "尚未",
+          "uncertain": "证据尚不充分",
+          "unscored": "不计分",
+          "needs_review": "需要老师审核"
+        },
+        "note": "来自已保存的作答记录。选出正确的形式不等于能在新句子中使用它。这不是诊断，本身也不会改变任何计划。"
+      },
       "lasting": {
         "heading": "持久 vs. 完成",
         "completed": "已完成会话",
@@ -27540,6 +27576,161 @@
     }
   },
   "domain": {
+    "cl": {
+      "contentUnavailable": "这个活动现在无法显示。没有任何评分——请稍后再试，或者问问你的老师。",
+      "retry": "重新发送",
+      "remove": "移除",
+      "check": "检查",
+      "imageDescribed": "图片：{alt}",
+      "clausesAria": "要合并的句子",
+      "frameAria": "可使用的句子成分",
+      "state": {
+        "submitting": "正在发送…",
+        "pendingSync": "已保存在此设备上。重新联网后会进行检查——暂时还没有结果。",
+        "notSent": "仍在处理你上一个答案——请稍后再试。",
+        "stalePlan": "这个活动在打开后有了变化。你的作答已保留；请重新加载以获取最新版本。",
+        "scorerUnavailable": "已保存。目前无法检查，所以没有判对或判错。",
+        "needsReview": "已保存。老师会查看这一题。",
+        "recorded": "已保存。这一题不判对错。",
+        "retriable": "发送失败。你的作答已保留。",
+        "unavailable": "现在无法发送。你的作答已保留。"
+      },
+      "dimension": {
+        "comprehension": "理解问题",
+        "relationship": "数字之间的关系",
+        "representation": "表示问题",
+        "strategy": "选择解题方法",
+        "calculation": "计算",
+        "interpretation": "答案的含义",
+        "reasonableness": "检查是否合理",
+        "meaning": "句子的意思",
+        "word_order": "词序",
+        "agreement": "词语搭配一致",
+        "punctuation": "标点符号",
+        "tense_form": "动词形式",
+        "tense_meaning": "发生的时间",
+        "detail": "补充细节",
+        "other": "这一部分"
+      },
+      "status": {
+        "demonstrated": "你做到了",
+        "not_yet": "还没有——继续加油",
+        "uncertain": "还不确定",
+        "unscored": "不评分",
+        "needs_review": "老师会检查"
+      },
+      "evidence": {
+        "recognition": "从选项中选择",
+        "reconstruction": "按范例重建",
+        "combining": "合并给定的句子",
+        "cued": "使用了句式框架",
+        "independent": "自己完成",
+        "transfer": "用在了新的地方"
+      },
+      "revision": {
+        "title": "可以试试一件事",
+        "idea": "想法：",
+        "yourTurn": "如果你愿意，可以自己修改句子——系统不会替你修改。",
+        "yourDraft": "你的句子："
+      },
+      "supports": {
+        "aria": "理解任务的帮助",
+        "what_is_it_asking": "它在问什么？",
+        "read_aloud": "读给我听",
+        "repeat": "再说一遍",
+        "vocabulary": "词语帮助",
+        "visual_model": "给我看图片",
+        "noted": "你使用这个帮助时，老师可以看到。",
+        "unavailable": "这个帮助现在不可用。"
+      },
+      "wp": {
+        "original": "题目",
+        "stagesAria": "这道题的步骤",
+        "stage": {
+          "understand": "理解",
+          "show": "表示",
+          "solve": "解答",
+          "check": "检查"
+        },
+        "done": "已完成",
+        "skipped": "已跳过",
+        "finished": "所有步骤已保存。",
+        "prompt": {
+          "understand": "问题在问什么？你需要什么？",
+          "show": "表示出数字之间的关系。",
+          "solve": "算出答案。",
+          "check": "你的答案合理吗？"
+        },
+        "questionPart": "哪一部分是问题？",
+        "factsNeeded": "你需要哪些信息？",
+        "notEnoughInfo": "信息不足，无法回答",
+        "relation": "数字之间有什么关系？",
+        "rel": {
+          "part_whole": "部分组成整体",
+          "compare": "比较两个数量",
+          "equal_groups": "相等的组"
+        },
+        "parts": "你的模型的各部分",
+        "partLabel": "第 {n} 部分名称",
+        "partValue": "第 {n} 部分数量",
+        "unknown": "未知数（?）",
+        "removePart": "移除第 {n} 部分",
+        "addPart": "添加一个部分",
+        "noRepresentation": "这道题不需要模型——保存后继续。",
+        "strategy": "你打算怎么解？",
+        "answerGroup": "你的答案和单位",
+        "answer": "答案",
+        "unit": "单位",
+        "pickUnit": "选择单位",
+        "makesSense": "你的答案合理吗？",
+        "sense": {
+          "yes": "合理",
+          "no": "不合理，我想修改"
+        },
+        "explain": "为什么？（可选）",
+        "saveStage": "保存这一步"
+      },
+      "composer": {
+        "methodAria": "你想怎样作答？",
+        "method": {
+          "chips": "使用词卡",
+          "typed": "打字输入"
+        },
+        "empty": "点按词卡来组成你的句子",
+        "tokenAria": "{word}，第 {n} 个词，共 {total} 个",
+        "tokenTools": "移动或移除所选的词",
+        "earlier": "往前移",
+        "later": "往后移",
+        "bankAfter": "词卡——添加在“{word}”之后",
+        "bank": "词卡",
+        "added": "已在第 {n} 个位置添加 {word}",
+        "moved": "{word} 已移到第 {n} 个位置，共 {total} 个",
+        "undo": "撤销",
+        "clear": "重新开始",
+        "yourSentence": "你的句子"
+      },
+      "demand": {
+        "reconstruct": "重建范例句子",
+        "combine": "合并句子",
+        "frame": "使用句式框架",
+        "create": "造一个自己的句子"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "选择符合时间的动词",
+          "produce": "用自己的话说出来"
+        },
+        "timeClue": "时间线索：",
+        "timelineAria": "发生的时间",
+        "eventHere": "（事情发生在这里）",
+        "mode": {
+          "select": "选择",
+          "build": "使用词卡",
+          "type": "打字输入"
+        },
+        "choose": "选一个"
+      }
+    },
     "genericFallback": "这位导师的专属活动还没准备好 — 这是一般练习。",
     "continue": "继续",
     "check": "检查",

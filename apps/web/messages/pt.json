@@ -27330,6 +27330,42 @@
         "unchanged": "Sem alteração",
         "none": "Nenhuma alteração registrada para esta lição."
       },
+      "components": {
+        "heading": "O que cada tarefa mostrou",
+        "col": {
+          "target": "Objetivo da disciplina",
+          "component": "Componente observado",
+          "demand": "Exigência da tarefa",
+          "assistance": "Ajuda usada",
+          "method": "Forma de resposta",
+          "status": "Resultado"
+        },
+        "demand": {
+          "recognition": "Escolheu entre opções",
+          "reconstruction": "Reconstruiu um modelo mostrado",
+          "combining": "Uniu frases dadas",
+          "cued": "Usou uma estrutura ou pista",
+          "independent": "Fez de forma independente",
+          "transfer": "Usou em um novo contexto",
+          "unscored": "Sem pontuação (comunicação ou reflexão)"
+        },
+        "assist": {
+          "none": "Nenhuma",
+          "access": "Apoio de acesso (não reduz a independência)",
+          "strategy": "Dica de estratégia",
+          "linguistic_cue": "Pista de linguagem",
+          "partial_model": "Modelo parcial",
+          "complete_model": "Modelo completo mostrado"
+        },
+        "status": {
+          "demonstrated": "Demonstrado",
+          "not_yet": "Ainda não",
+          "uncertain": "Ainda não há evidências suficientes",
+          "unscored": "Sem pontuação",
+          "needs_review": "Precisa de revisão do professor"
+        },
+        "note": "Com base nos registros de respostas salvas. Escolher a forma correta não é o mesmo que usá-la em uma frase nova. Isto não é um diagnóstico e não muda nenhum plano por si só."
+      },
       "lasting": {
         "heading": "Duradouro vs. concluído",
         "completed": "Sessões concluídas",
@@ -27540,6 +27576,161 @@
     }
   },
   "domain": {
+    "cl": {
+      "contentUnavailable": "Esta atividade não pode ser exibida agora. Nada foi corrigido — tente mais tarde ou pergunte ao seu professor.",
+      "retry": "Tentar enviar de novo",
+      "remove": "Remover",
+      "check": "Verificar",
+      "imageDescribed": "Imagem: {alt}",
+      "clausesAria": "Frases para unir",
+      "frameAria": "Partes da frase para usar",
+      "state": {
+        "submitting": "Enviando…",
+        "pendingSync": "Salvo neste dispositivo. Será verificado quando você estiver on-line de novo — ainda sem resultado.",
+        "notSent": "Sua última resposta ainda está sendo processada — tente de novo em um instante.",
+        "stalePlan": "Esta atividade mudou desde que foi aberta. Seu trabalho foi mantido; recarregue para ver a versão mais recente.",
+        "scorerUnavailable": "Salvo. A verificação não está disponível agora, então nada foi marcado como certo ou errado.",
+        "needsReview": "Salvo. Um professor vai olhar esta.",
+        "recorded": "Salvo. Esta não é marcada como certa ou errada.",
+        "retriable": "Não foi possível enviar. Seu trabalho foi mantido.",
+        "unavailable": "Isto não pode ser enviado agora. Seu trabalho foi mantido."
+      },
+      "dimension": {
+        "comprehension": "Entender a pergunta",
+        "relationship": "Como os números se relacionam",
+        "representation": "Representar o problema",
+        "strategy": "Escolher um jeito de resolver",
+        "calculation": "Fazer a conta",
+        "interpretation": "O que a resposta significa",
+        "reasonableness": "Ver se faz sentido",
+        "meaning": "O que a frase diz",
+        "word_order": "Ordem das palavras",
+        "agreement": "Palavras que concordam",
+        "punctuation": "Pontuação",
+        "tense_form": "Forma do verbo",
+        "tense_meaning": "Quando acontece",
+        "detail": "Acrescentar detalhes",
+        "other": "Esta parte"
+      },
+      "status": {
+        "demonstrated": "Você mostrou isso",
+        "not_yet": "Ainda não — continue",
+        "uncertain": "Ainda não está claro",
+        "unscored": "Sem correção",
+        "needs_review": "Um professor vai verificar"
+      },
+      "evidence": {
+        "recognition": "Escolheu entre opções",
+        "reconstruction": "Reconstruiu a partir de um modelo",
+        "combining": "Uniu frases dadas",
+        "cued": "Usou uma estrutura de frase",
+        "independent": "Fez sozinho",
+        "transfer": "Usou em um lugar novo"
+      },
+      "revision": {
+        "title": "Uma coisa para tentar",
+        "idea": "Ideia:",
+        "yourTurn": "Mude sua frase você mesmo, se quiser — nada é alterado por você.",
+        "yourDraft": "Sua frase:"
+      },
+      "supports": {
+        "aria": "Ajuda para entender a tarefa",
+        "what_is_it_asking": "O que está sendo perguntado?",
+        "read_aloud": "Leia para mim",
+        "repeat": "Diga de novo",
+        "vocabulary": "Ajuda com palavras",
+        "visual_model": "Mostre uma imagem",
+        "noted": "Seu professor pode ver quando você usa esta ajuda.",
+        "unavailable": "Esta ajuda não está disponível agora."
+      },
+      "wp": {
+        "original": "O problema",
+        "stagesAria": "Etapas deste problema",
+        "stage": {
+          "understand": "Entender",
+          "show": "Representar",
+          "solve": "Resolver",
+          "check": "Verificar"
+        },
+        "done": "feito",
+        "skipped": "pulado",
+        "finished": "Todas as etapas salvas.",
+        "prompt": {
+          "understand": "O que a pergunta quer saber e do que você precisa?",
+          "show": "Mostre como os números se relacionam.",
+          "solve": "Calcule a resposta.",
+          "check": "Sua resposta faz sentido?"
+        },
+        "questionPart": "Qual parte é a pergunta?",
+        "factsNeeded": "De quais informações você precisa?",
+        "notEnoughInfo": "Não há informações suficientes para responder",
+        "relation": "Como os números se relacionam?",
+        "rel": {
+          "part_whole": "As partes formam um todo",
+          "compare": "Comparar duas quantidades",
+          "equal_groups": "Grupos iguais"
+        },
+        "parts": "Partes do seu modelo",
+        "partLabel": "Nome da parte {n}",
+        "partValue": "Quantidade da parte {n}",
+        "unknown": "Desconhecido (?)",
+        "removePart": "Remover a parte {n}",
+        "addPart": "Adicionar uma parte",
+        "noRepresentation": "Este não precisa de modelo — salve para continuar.",
+        "strategy": "Como você vai resolver?",
+        "answerGroup": "Sua resposta com a unidade",
+        "answer": "Resposta",
+        "unit": "Unidade",
+        "pickUnit": "Escolha uma unidade",
+        "makesSense": "Sua resposta faz sentido?",
+        "sense": {
+          "yes": "Sim",
+          "no": "Não, quero mudar"
+        },
+        "explain": "Por quê? (opcional)",
+        "saveStage": "Salvar esta etapa"
+      },
+      "composer": {
+        "methodAria": "Como você quer responder?",
+        "method": {
+          "chips": "Usar cartões de palavras",
+          "typed": "Digitar"
+        },
+        "empty": "Toque nos cartões de palavras para montar sua frase",
+        "tokenAria": "{word}, palavra {n} de {total}",
+        "tokenTools": "Mover ou remover a palavra escolhida",
+        "earlier": "Mover para antes",
+        "later": "Mover para depois",
+        "bankAfter": "Cartões de palavras — adiciona depois de “{word}”",
+        "bank": "Cartões de palavras",
+        "added": "{word} adicionada na posição {n}",
+        "moved": "{word} movida para a posição {n} de {total}",
+        "undo": "Desfazer",
+        "clear": "Recomeçar",
+        "yourSentence": "Sua frase"
+      },
+      "demand": {
+        "reconstruct": "Reconstrua a frase modelo",
+        "combine": "Una as frases",
+        "frame": "Use a estrutura de frase",
+        "create": "Crie sua própria frase"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Escolha o verbo que combina com o tempo",
+          "produce": "Conte com suas próprias palavras"
+        },
+        "timeClue": "Pista de tempo:",
+        "timelineAria": "Quando acontece",
+        "eventHere": "(é aqui que acontece)",
+        "mode": {
+          "select": "Escolher",
+          "build": "Usar cartões de palavras",
+          "type": "Digitar"
+        },
+        "choose": "Escolha uma"
+      }
+    },
     "genericFallback": "A atividade própria deste tutor ainda não está pronta — esta é prática geral.",
     "continue": "Continuar",
     "check": "Verificar",
