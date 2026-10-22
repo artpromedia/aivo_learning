@@ -296,13 +296,44 @@ binding enforced, ledger advanced by the shared pure transitions. The api
 client uses the standard dual transport (BFF first, local on
 setup-degrade), so dev/e2e exercise the full feature without learning-svc.
 
+## Encoded video and expanded explanations (Oct 2026, ADR 0017 Decision 12)
+
+- **Expanded / recap / reteach** — `POST|GET /api/learning/lesson-shell/:sessionId/explainer/expanded`
+  (`lesson-explainer-expanded/1`, composer `explainer-expanded-composer/1`);
+  per-session requests in `lesson_session_explanation_requests` (learner
+  lifecycle). Draft (unreviewed) extensions serve only where
+  `AIVO_DRAFT_EXPLANATION_CONTENT` allows (production default deny) and are
+  labelled `draft_pending_review` to adults.
+- **Render jobs** — `requestExplainerRender` admits one job per shared asset
+  (`idempotency_key`), bounded by `AIVO_EXPLAINER_RENDER_QUEUE_MAX` (500) and a
+  per-tenant daily cap `AIVO_EXPLAINER_RENDER_DAILY_CAP` (200); refusals are
+  typed (`capacity_exhausted`, `render_quota_exhausted`, `language_unsupported`,
+  `target_language_voice_unqualified`, `session_unique_not_rendered`).
+  States `queued → running → quality_check → ready | failed | cancelled | retired`.
+- **Worker** — `services/learning-svc/src/workers/explainer-render-worker.ts`,
+  image `docker/Dockerfile.explainer-render-worker`; env `DATABASE_URL`,
+  `AIVO_EXPLAINER_RENDER_LEASE_MS` (120000), `_POLL_MS` (5000),
+  `_STEP_TIMEOUT_MS` (60000), `_ENCODE_TIMEOUT_MS` (600000),
+  `AIVO_EXPLAINER_RENDITION_RETENTION_DAYS` (unset = until retired),
+  `EXPLAINER_MEDIA_S3_BUCKET` / `_REGION` / `_ENDPOINT` / `_FORCE_PATH_STYLE` /
+  `_ACCESS_KEY_ID` / `_SECRET_ACCESS_KEY` (else `EXPLAINER_MEDIA_LOCAL_DIR`).
+  `--self-check` renders one authored lesson and requires every QC check.
+- **Delivery** — `GET …/explainer/media/:renditionId`: relationship-checked,
+  session-bound, content-scope enforced, single Range, private bounded cache,
+  checksum ETag; 410 for retired/expired.
+- **Lifecycle** — asset retirement retires renditions and unfinished jobs in one
+  transaction; a late worker result is discarded and its uploads deleted; a
+  changed support plan detaches the session's requests and cancels renders no
+  other session wants; the idle-tick retention sweep purges bytes and stamps
+  `purged_at` (0336).
+
 ## Deliberately deferred (recorded, not silently dropped)
 
-- Encoded MP4/HLS renditions, private object storage, authenticated range
-  delivery, `lesson-media-svc` (attach behind the same descriptor;
-  requirements in ADR 0017). Concretely blocked here on real render
-  infrastructure (no FFmpeg in the build/deploy images yet) — must not be
-  faked.
+- HLS packaging and a CDN in front of the private media route; the render
+  worker's registration as a deployable component (ci/components.json, Helm
+  values, S3 credentials) — the image is built and self-checked in CI.
+- Narration in languages other than English (needs a qualified voice per
+  language; until then those explanations stay storyboard/transcript).
 - ai-svc `LESSON_EXPLAINER_STORYBOARD` generative narration (must consume
   the same whitelisted input and pass the same gates + a sealed scorecard).
 - Generative clips (`optional_generated_clip` is contract-reserved,

@@ -161,9 +161,9 @@ Migration `0196_lesson_explainers` ships with a reviewed `.down.sql`
 - Kill switch `AIVO_KILL_LESSON_EXPLAINERS` — wins over everything.
 - Mode env `AIVO_LESSON_EXPLAINER_MODE = off | storyboard_only |
   deterministic_video | deterministic_plus_generated_clips`; production
-  default `off`; only `off` and `storyboard_only` are implemented — the
-  video modes fail closed (treated as `storyboard_only`-pending until the
-  render pipeline exists, never fabricated).
+  default `off`. `deterministic_video` is implemented (Decision 12);
+  `deterministic_plus_generated_clips` renders the same deterministic
+  video and never claims a generated clip (none is implemented).
 - Flag off / kill switch on ⇒ the descriptor is **absent** and the ready
   stage renders byte-identical to today. No dead states, no learner-visible
   flags.
@@ -207,14 +207,39 @@ Explainer playback does **not** deduct from weekly interactive tutoring
 minutes in v1 (it is optional orientation, not tutoring), and it emits no
 usage-ledger writes. Revisiting requires an approved billing policy change.
 
+## Decision 12 — Expanded explanations and the encoded-video pipeline (Oct 2026 addendum)
+
+Status: Accepted · 2026-10-22 (Profile Visibility & Recap pack, Prompt 1 §7–§9).
+
+- **Expanded explanation** (`lesson-explainer-expanded/1`): an optional
+  180–300 s sectioned preview or recap, or a 45–300 s targeted reteach,
+  composed only from the validated lesson plus a reviewed (digest-bound)
+  explanation extension — never padded; honestly `not_applicable` when the
+  reviewed material is too thin. The v1 quick contract is unchanged.
+- **Exposure**: every keyed item an explanation narrates enters the
+  session's durable exposure ledger before the script leaves the server;
+  playback events stay engagement only.
+- **One render pipeline** for every tutor: durable, leased, idempotent jobs
+  (`lesson_explainer_render_jobs`) for SHARED assets only, rendered by an
+  isolated worker image (`docker/Dockerfile.explainer-render-worker`) with
+  FFmpeg + libflite + librsvg; QC (duration, caption-to-audio sync, layout
+  overflow, contrast, fidelity, language, learner safety) gates every
+  rendition; storage is private (local disk or S3) behind an authenticated,
+  relationship-checked range route. Late results never attach to a retired
+  asset; a retention sweep purges retired/expired bytes.
+- **Language**: narration is English-only; non-English and target-language
+  (Lingua) assets are never voiced by the renderer.
+- Details: `docs/personalized-lesson-explainer.md` §"Encoded video and
+  expanded explanations".
+
 ## Consequences
 
 - v1 ships with zero new external dependencies, zero provider spend, and
   no new privacy surface; the whole §30 QA contract is testable in-repo.
 - The encoded-video pipeline, private object storage, authenticated range
-  delivery, generative-clip adapters, per-tenant budget caps and the
-  platform-operations console attach later behind the same descriptor and
-  status vocabulary; their requirements are recorded in
+  delivery and per-tenant render caps landed behind the same descriptor and
+  status vocabulary (Decision 12); generative-clip adapters and the
+  platform-operations console remain deferred, recorded in
   `docs/personalized-lesson-explainer.md` so the contract does not drift.
 - The explainer's copy set joins the learner-safe copy audit; its strings
   live in the standard i18n catalogs under `learner.lesson.explainer.*`.

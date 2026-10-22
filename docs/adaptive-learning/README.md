@@ -33,6 +33,8 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [tutor-objective-coverage-ledger.md](./tutor-objective-coverage-ledger.md) | Generated 14-tutor × pack × functioning-level objective-coverage ledger |
 | [child-profile-frontend-inventory.md](./child-profile-frontend-inventory.md) | F1 frontend-only inventory of the learner lesson shell, adult views, entry checks, launch routes, and tests |
 | [child-profile-frontend-consumer-contract.md](./child-profile-frontend-consumer-contract.md) | Frontend consumer contract for the child-profile adaptive teaching changes |
+| [profile-visibility-recap-frontend-handoff.md](./profile-visibility-recap-frontend-handoff.md) | Profile Visibility & Recap (Oct 22 2026): FROZEN backend contract for the frontend — supports, delivery claims, reconcile, explanations/media, adult oversight, safety route; server-produced fixtures in `fixtures/profile-visibility-recap/` |
+| [profile-visibility-recap-backend-report.md](./profile-visibility-recap-backend-report.md) | Profile Visibility & Recap backend report: P01–P30 status, migrations 0332–0336 + rollback and merge-order hazard, worker image, test results, remaining qualification by owner |
 | [pf-followup-frontend-closure.md](./pf-followup-frontend-closure.md) | Frontend closure matrix for the Platform Promise follow-up (PF01–PF08 and Prompt F2) |
 
 - [Next-stage N1–N6 backend contracts, evidence and Devin handoff](next-stage-implementation-oct-2026.md)
