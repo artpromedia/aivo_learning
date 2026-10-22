@@ -26,7 +26,7 @@ export const STATE_ICONS: Record<LessonStateScreenState, string> = {
   weekly_limit_reached: "⏳",
   tutor_unavailable: "🔧",
   content_variant_unavailable: "🪄",
-  support_unavailable: "🧩",
+  support_unavailable: "🧰",
   resume: "📖",
   offline: "📡",
 };
@@ -186,13 +186,13 @@ export function LessonStateScreen({
       ];
       break;
     case "support_unavailable":
-      // A support this learner needs could not be set up on this device or
-      // for this lesson. Never the inaccessible default lesson, never a
-      // diagnosis — a calm retry, a way back, and (when the server offers
-      // it) a pointer to the grown-up who can help.
-      title = t("states.supportUnavailableTitle", { tutor: name });
+      // A REQUIRED support (e.g. read-aloud) cannot be delivered on this
+      // device/task, so the lesson waits rather than run without it. An
+      // access fact, never the learner's weakness; nothing was lost (no
+      // session was created). The retry re-runs prepare, where a device fix
+      // or an adult providing the support is taken into account.
+      title = t("states.supportUnavailableTitle");
       sub = t("states.supportUnavailableSub");
-      if (context?.adultHelp === "yes") extra = t("states.supportUnavailableAdult");
       ctas = [
         { label: t("states.supportUnavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.supportUnavailableCta2"), "ghost"),

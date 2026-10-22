@@ -22,6 +22,8 @@ export type TutorAuditEventType =
   | "TUTOR_HOMEWORK_SESSION_STARTED"
   | "TUTOR_HOMEWORK_SESSION_COMPLETED"
   | "TUTOR_HOMEWORK_HINT_REQUESTED"
+  // Learner safety route served (deterministic safe line; escalation is the caller's).
+  | "TUTOR_SAFETY_ROUTE_SERVED"
   | "TUTOR_SAFETY_INTERVENTION"
   | "TUTOR_EF_PLAN_CREATED"
   | "TUTOR_EF_STEP_COMPLETED"

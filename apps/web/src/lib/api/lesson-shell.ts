@@ -101,6 +101,21 @@ export async function jsonCall<T>(
 }
 
 /**
+ * The typed refusal code a service body carries (`{ code }` or the
+ * learning-experience envelope `{ error: { code } }`), or null for an
+ * untyped/infrastructure body. Exported for the sibling dual transports.
+ */
+export function typedServiceRefusalCode(details: unknown): string | null {
+  if (!details || typeof details !== "object") return null;
+  const d = details as { code?: unknown; error?: unknown; status?: unknown };
+  if (d.status === "error") return null; // the BFF's own envelope (SERVICE_UNCONFIGURED/UNREACHABLE)
+  if (typeof d.code === "string" && d.code.length > 0) return d.code;
+  const inner = d.error as { code?: unknown } | null;
+  if (inner && typeof inner === "object" && typeof inner.code === "string" && inner.code.length > 0) return inner.code;
+  return null;
+}
+
+/**
  * Try the learning-svc BFF route; on setup-degrade run the local route.
  *
  * Exported so the other learning-svc-backed learner clients (lib/api/
@@ -123,6 +138,13 @@ export async function jsonCall<T>(
 export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method);
   if (viaSvc.status === "success") return viaSvc;
+  // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
+  // profile_temporarily_unavailable, lesson_generation_unavailable) is the
+  // configured service declining, not a lost response: the web-local mirror
+  // must never answer it — that mirror plans without the governing profile,
+  // so falling back would serve a lesson missing required accommodations
+  // (Profile Visibility & Recap §1, A07 regression).
+  if (viaSvc.error && typedServiceRefusalCode(viaSvc.error.details) !== null) return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
     const viaLocal = await jsonCall<T>(localPath, body, method);
     if (

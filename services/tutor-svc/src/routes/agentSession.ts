@@ -21,7 +21,9 @@ import {
   tutorAgentOutcomes,
   tutorLearningPlans,
   tutorOutcomeRecords,
+  lookupGoverningProfile,
 } from "@aivo/db";
+import { refusalForLookup } from "../lib/instructional-context.js";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
@@ -740,6 +742,14 @@ export function registerAgentSessionRoutes(
     if (!tenantId) {
       return reply.code(400).send({ error: "Unable to resolve tenantId for learner" });
     }
+
+    // Profile Visibility & Recap §1: the same governed-profile outcomes as
+    // the lesson shell and the homework helper — withdrawn consent / a
+    // guardian change request opens no new adaptive session; an unreadable
+    // profile is a recoverable refusal, never a session planned without the
+    // learner's required accommodations.
+    const governRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId, learnerId }));
+    if (governRefusal) return reply.code(governRefusal.status).send(governRefusal.body);
 
     // Server-side entitlement enforcement. A frontend lock badge is not a
     // security control: opening an agent session must verify the tutor is

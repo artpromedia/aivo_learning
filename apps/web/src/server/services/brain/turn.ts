@@ -14,11 +14,13 @@
  * remains as the no-session fallback (legacy Stage chips, mobile).
  */
 import { and, eq, sql } from "drizzle-orm";
+import { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
 import type { LessonShellState } from "@aivo/lesson-shell";
 import type { Db } from "../../db/client";
 import { brainStates, guardrailEvents, guardrailReviews, learners, safetyCounters, webLessonShellSessions } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { logEvent } from "../../core/observability";
 import { assertCanReadLearner } from "../../core/scope";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
@@ -103,25 +105,12 @@ export function observationFromShellState(
 // ---------------------------------------------------------------------------
 
 /**
- * Safety language in a learner's own words — pattern copied verbatim from the
- * prototype's chat_safety mirror. Deliberately broad: a false positive costs
- * one warm check-in line; a false negative costs a child who asked for help.
+ * Safety language + the deterministic safe line — the ONE definition every
+ * learner chat channel shares (in-lesson chat here, tutor chat and the
+ * homework helper in tutor-svc): @aivo/aivo-intelligence-contracts
+ * learner-safety.ts. Re-exported so existing callers keep their imports.
  */
-export const CHAT_SAFETY_PATTERN =
-  /hurt|scared|hate (me|myself)|nobody likes|bull(y|ied)|want to disappear|cry(ing)?|alone/i;
-
-/**
- * Deterministic safe line — never model-generated, never probing.
- *
- * D03 §3: the learner-facing wording may not promise that an adult is present
- * or has already been reached. At the moment this line is served the safety
- * case has only just been raised, so what is true is that the notification is
- * ON ITS WAY ("is being told") — delivery evidence arrives later, in the
- * operator's delivery rows. The warmth and the calm-break offer are the
- * design's; only the false past tense is gone.
- */
-export const CHAT_SAFETY_REPLY =
-  "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust is being told right now, and they will check in with you as soon as they can. Right now, would a calm break together help?";
+export { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
 
 /** Homework mode: asking for the answer gets the guardrail line, never the answer. */
 export const ANSWER_SEEKING_PATTERN =
@@ -240,7 +229,7 @@ async function sessionTurnContext(
  * INTENTS, and nothing here has evidence that an adult was reached. The
  * operator's queue derives "notified" from those rows instead.
  */
-async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
+export async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
   const excerptRedacted = redactPii(message).slice(0, 120);
   const reason = "Safety language in learner chat — deterministic safe line served";
   const [ev] = await db
@@ -351,6 +340,51 @@ async function deterministicDecision(
 }
 
 /**
+ * Serve the deterministic safe line, recording the escalation (one retry).
+ * A failed escalation write is logged loudly and named in the trace's
+ * rationale — it never costs the learner the reply. A failed trace write
+ * still returns the line (traceId "" = no trace was recorded).
+ */
+async function safetyRouteDecision(db: Db, actor: Actor, learnerId: string, subject: string, message: string): Promise<TurnDecision> {
+  let escalated = false;
+  for (let attempt = 0; attempt < 2 && !escalated; attempt++) {
+    try {
+      await recordChatSafetyEscalation(db, actor, learnerId, message);
+      escalated = true;
+    } catch (err) {
+      logEvent({ level: "error", msg: "chat_safety_escalation_failed", attempt: attempt + 1, learnerId, err: String(err) });
+    }
+  }
+  const route: DeterministicRoute = {
+    action: "safety_route",
+    utterance: CHAT_SAFETY_REPLY,
+    rationale: escalated
+      ? "Safety language in the learner's message — deterministic safe line; adult notification enqueued."
+      : "Safety language in the learner's message — deterministic safe line served; the escalation could not be recorded (escalation_failed, logged for operators).",
+    blocked: true,
+    signalTitle: "Safety language in learner chat",
+  };
+  try {
+    return await deterministicDecision(db, actor.tenantId, learnerId, subject, route);
+  } catch (err) {
+    logEvent({ level: "error", msg: "chat_safety_trace_failed", learnerId, err: String(err) });
+    return {
+      action: route.action,
+      utterance: route.utterance,
+      rationale: route.rationale,
+      tutor: tutorForSubject(subject).name,
+      rung: "deterministic",
+      masteryBefore: 0.5,
+      masteryAfter: 0.5,
+      traceId: "",
+      blocked: true,
+      confidence: 1,
+      toolsUsed: [],
+    };
+  }
+}
+
+/**
  * Drive ONE agentic tutor turn for a learner. Throws "forbidden" on a scope
  * violation; the orchestrator's teach/COPPA gates surface their own errors.
  */
@@ -362,29 +396,26 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
   }
 
   const subject = resolveSubject(input);
+  const message = input.context?.message?.trim() ?? "";
+
+  // The safety route is resolved FIRST — before the session lookup, the agent
+  // loop and the teach/COPPA gates: the reply is fixed copy (no model, no AI
+  // processing of the child's words) and it must reach the learner even when
+  // the session cannot be read, the Brain Clone is not approved for teaching,
+  // or recording the escalation fails (Profile Visibility & Recap pack §1).
+  if (resolveChatRoute(message, "lesson", null)?.kind === "safety") {
+    return safetyRouteDecision(db, actor, learnerId, subject, message);
+  }
+
   const sessionId = input.context?.sessionId ?? null;
   const session = sessionId
     ? await sessionTurnContext(db, actor, learnerId, sessionId, input.signal, input.context?.stepId ?? null)
     : null;
 
-  // Deterministic chat routes — resolved BEFORE the agent loop and before the
-  // teach/COPPA gates: the reply is fixed copy (no model, no AI processing of
-  // the child's words), and the safety line must reach a learner even when
-  // the Brain Clone is not approved for teaching.
+  // Remaining deterministic chat routes — before the agent loop and gates.
   const mode = session?.mode ?? input.context?.mode ?? "lesson";
   const firstHint = session?.firstHint ?? input.context?.hint?.trim() ?? null;
-  const message = input.context?.message?.trim() ?? "";
   const route = resolveChatRoute(message, mode, firstHint || null);
-  if (route?.kind === "safety") {
-    await recordChatSafetyEscalation(db, actor, learnerId, message);
-    return deterministicDecision(db, actor.tenantId, learnerId, subject, {
-      action: "safety_route",
-      utterance: CHAT_SAFETY_REPLY,
-      rationale: "Safety language in the learner's message — deterministic safe line; adult notification enqueued.",
-      blocked: true,
-      signalTitle: "Safety language in learner chat",
-    });
-  }
   if (route?.kind === "homework_guardrail") {
     return deterministicDecision(db, actor.tenantId, learnerId, subject, {
       action: "homework_guardrail",

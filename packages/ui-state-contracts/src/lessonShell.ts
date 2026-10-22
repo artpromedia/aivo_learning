@@ -46,6 +46,7 @@ export type PrepareStatus =
   | "tutor_unavailable"
   | "learner_inactive"
   | "content_variant_unavailable"
+  /** A required support cannot be delivered on this device/task (recoverable; no session was created). */
   | "support_unavailable";
 
 /** prepare.status → initial UI state ("resume" lands on welcome with the resume offer). */

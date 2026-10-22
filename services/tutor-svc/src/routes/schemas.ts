@@ -63,7 +63,7 @@ export const sessionBySessionIdMessageSchema = {
     properties: { sessionId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse, 503: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const sessionBySessionIdCompleteSchema = {
@@ -225,8 +225,10 @@ export const tutorsHomeworkUploadSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    409: errorResponse,
     500: errorResponse,
     502: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -267,6 +269,8 @@ export const tutorsHomeworkSessionStartSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -300,6 +304,7 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    409: errorResponse,
     503: errorResponse,
   },
 } as const;
@@ -497,6 +502,7 @@ export const agentSessionOpenSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

@@ -1,13 +1,14 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
+import { homeworkAssignments, homeworkSessions, learners, lookupGoverningProfile } from "@aivo/db";
+import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { supportReasonFrom } from "../lib/scope.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
-import { resolveInstructionalContextForLearner } from "../lib/instructional-context.js";
+import { governedRefusal, refusalForLookup, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
 import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import {
   fetchCurriculumContext,
@@ -393,6 +394,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(learners.id, learnerId));
       const uploadTenantId: string | null = uploadTenantRow?.tenantId ?? null;
 
+      // Profile Visibility & Recap §1: the same governed-profile outcomes as
+      // the lesson shell, decided BEFORE the child's homework is sent to OCR
+      // or adaptation — withdrawn consent / a guardian change request stops
+      // new processing; an unreadable profile is a recoverable refusal, never
+      // an adaptation silently missing required accommodations.
+      const uploadLookup = uploadTenantId ? await lookupGoverningProfile(db, { tenantId: uploadTenantId, learnerId }) : null;
+      const uploadRefusal = uploadLookup ? refusalForLookup(uploadLookup) : null;
+      if (uploadRefusal) return reply.code(uploadRefusal.status).send(uploadRefusal.body);
+
       try {
         const ocrRes = await fetch(`${AI_SVC_URL}/api/ai/homework/ocr`, {
           method: "POST",
@@ -450,19 +460,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         // (the subject band + reading demand), not the aggregate. Persisted on
         // the assignment so a later homework session can detect staleness.
         let instructionalContext: SubjectInstructionalContext | undefined;
-        if (uploadTenantId) {
-          try {
-            instructionalContext = await resolveInstructionalContextForLearner(db, {
-              tenantId: uploadTenantId,
-              learnerId,
-              subject: detectedSubject.toLowerCase(),
-            });
-          } catch (err) {
-            logger.error("instructional context resolve failed at upload (non-blocking)", {
-              err: String(err),
-              learnerId,
-            });
-          }
+        if (uploadTenantId && uploadLookup) {
+          const governed = await resolveGovernedInstructionalContext(db, {
+            tenantId: uploadTenantId,
+            learnerId,
+            subject: detectedSubject.toLowerCase(),
+            lookup: uploadLookup,
+          });
+          if (governed.status === "governed") instructionalContext = governed.context;
         }
 
         let adaptedProblems: any[] = [];
@@ -651,6 +656,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .select({ tenantId: learners.tenantId })
         .from(learners)
         .where(eq(learners.id, learnerId));
+      if (learnerTenantRow?.tenantId) {
+        const startRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId: learnerTenantRow.tenantId, learnerId }));
+        if (startRefusal) return reply.code(startRefusal.status).send(startRefusal.body);
+      }
 
       // Server-side entitlement gate: homework help is tutor time. The
       // detected subject maps to its tutor, and the same per-learner policy
@@ -843,6 +852,38 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         timestamp: new Date().toISOString(),
       });
 
+      // Learner safety route (@aivo/aivo-intelligence-contracts, shared with
+      // the in-lesson and tutor chats): screened BEFORE any recognizer or
+      // model call, answered with the deterministic safe line, so it stays
+      // reachable when ai-svc is down or the profile cannot govern. The
+      // caller (web BFF) records the escalation with the safety notifier;
+      // this service never claims an adult was reached.
+      const safety = screenLearnerMessage(message);
+      if (safety.route === "safety_route") {
+        existingMessages.push({ role: "assistant", content: safety.reply, timestamp: new Date().toISOString(), safetyRoute: true });
+        try {
+          await db.update(homeworkSessions).set({ messages: existingMessages }).where(eq(homeworkSessions.id, sessionId));
+        } catch (err) {
+          logger.error("homework safety-route transcript write failed (reply still served)", { err: String(err), sessionId });
+        }
+        const [safetyTenant] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, session.learnerId)).catch(() => [] as Array<{ tenantId: string }>);
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_SAFETY_ROUTE_SERVED",
+          tenantId: safetyTenant?.tenantId ?? null,
+          learnerId: session.learnerId,
+          sessionId,
+          details: { channel: "homework_helper", policy: safety.version },
+        }).catch(() => undefined);
+        return {
+          response: safety.reply,
+          safetyRoute: true,
+          learnerId: session.learnerId,
+          messageCount: existingMessages.length,
+        };
+      }
+
       // Sprint 04: recognizer enrichment when flag is on. The recognizer
       // summary is attached to the most recent user message as analysis
       // metadata so the tutor prompt can pick it up via `homework_context`
@@ -926,12 +967,19 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .limit(1);
       const msgTenantId: string | null = msgTenantRow?.tenantId ?? null;
       if (msgTenantId) {
-        try {
-          instructionalContext = await resolveInstructionalContextForLearner(db, {
-            tenantId: msgTenantId,
-            learnerId: session.learnerId,
-            subject: focusSubject,
-          });
+        const governed = await resolveGovernedInstructionalContext(db, {
+          tenantId: msgTenantId,
+          learnerId: session.learnerId,
+          subject: focusSubject,
+        });
+        if (governed.status !== "governed") {
+          // Nothing new is processed; the learner's message is kept.
+          await db.update(homeworkSessions).set({ messages: existingMessages }).where(eq(homeworkSessions.id, sessionId)).catch(() => undefined);
+          const r = governedRefusal(governed);
+          return reply.code(r.status).send(r.body);
+        }
+        instructionalContext = governed.context;
+        {
           const assignedFp =
             (assignment as { instructionalContextFingerprint?: string | null } | undefined)
               ?.instructionalContextFingerprint ?? null;
@@ -941,11 +989,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             !!instructionalContext &&
             ((assignedFp !== null && assignedFp !== instructionalContext.fingerprint) ||
               (assignedRev !== null && assignedRev !== instructionalContext.governedProfileRevisionId));
-        } catch (err) {
-          logger.error("instructional context resolve failed on homework message (non-blocking)", {
-            err: String(err),
-            learnerId: session.learnerId,
-          });
         }
       }
 
@@ -1042,7 +1085,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
-        return reply.code(503).send({ error: "Homework chat failed", detail: err.message });
+        logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
+        return reply.code(503).send({
+          error: "Homework chat failed",
+          code: "homework_chat_unavailable",
+          retryable: true,
+          detail: err.message,
+        });
       }
     },
   );
