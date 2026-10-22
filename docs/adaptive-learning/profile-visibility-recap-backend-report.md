@@ -111,7 +111,7 @@ allow|deny, production default deny — **staging serves drafts unless it sets
 
 | Suite | Result |
 |---|---|
-| learning-svc full (`tests/`, `src/routes/__tests__/`, `evals/__tests__/`, real Postgres 16) | see §5.1 |
+| learning-svc full (`tests/`, `src/routes/__tests__/`, `evals/__tests__/`, real Postgres 16) | 789/789, 0 skipped (§5.1) |
 | learning-svc new DB suites | pv-supports 7/7 · pv-media 8/8 (real FFmpeg render; expanded 222 s video rendered in 31 s) · pv-oversight 6/6 |
 | tutor-svc full (real Postgres) | 1135/1135 |
 | @aivo/pedagogy | 124/124 |
@@ -132,8 +132,10 @@ real Postgres 16): **789 tests, 786 pass, 3 fail**. All three failures were in
 `lx-content-reviews.integration.test.ts`: its first case pinned the review
 registry at 11 items, and the five explanation extensions make it 16; the
 other two cascaded from that case aborting before it recorded a review. Fixed
-in `efd313ec`; that suite now passes 4/4. A clean rerun of the full suite is
-recorded below when it completes.
+in `efd313ec`; that suite now passes 4/4.
+
+Clean rerun on `efd313ec` (same command): **789 tests, 789 pass, 0 fail,
+0 skipped, 0 cancelled** (34 suites, 557 s).
 
 Not run here: the mobile app (its dependencies are not installed in this
 environment), Playwright/Maestro journeys, and any deployed-environment smoke.
@@ -151,5 +153,5 @@ environment), Playwright/Maestro journeys, and any deployed-environment smoke.
 
 ## 7. Tested SHAs
 
-Commits `7669835a` … `a687f738` (and this report's commit) on
+Commits `7669835a` … `efd313ec` (and the docs commits after it) on
 `claude/gallant-lovelace-oesmo8`; see `git log 2bac2db3..HEAD`.
