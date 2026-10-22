@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 /**
  * Profile Visibility & Recap pack — expanded explanations and the shared
  * render pipeline, against a real Postgres and the REAL FFmpeg renderer.
@@ -325,6 +326,25 @@ test("P21/P24: an expanded preview is 3–5 min, sectioned, exposes only guided 
   assert.equal(job.qcReport.passed, true);
   assert.ok(Number(job.renderSeconds) > 0);
   console.log(`[pv-media] expanded render: ${job.renderSeconds}s wall for ${mp4.durationMs}ms encoded`);
+});
+
+test("P21: the learner's own PIN session (learnerId claim or learner sub) may open an expanded explanation; another learner may not", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const r = await prepare(fam);
+  const sessionId = r.body.sessionId;
+  const url = `/api/learning/lesson-shell/${sessionId}/explainer/expanded`;
+  const claimToken = await signJWT({ sub: randomUUID(), tenantId: fam.tenantId, role: "LEARNER", learnerId: fam.learnerId } as any);
+  const viaClaim = await call(fam, "POST", url, { purpose: "preview" }, {}, claimToken);
+  assert.equal(viaClaim.status, 200, JSON.stringify(viaClaim.body).slice(0, 300));
+  const subToken = await signJWT({ sub: fam.learnerId, tenantId: fam.tenantId, role: "LEARNER" });
+  const viaSub = await call(fam, "GET", `${url}?purpose=preview`, undefined, {}, subToken);
+  assert.equal(viaSub.status, 200, JSON.stringify(viaSub.body).slice(0, 300));
+  const other = await seedFamily();
+  const foreign = await signJWT({ sub: randomUUID(), tenantId: other.tenantId, role: "LEARNER", learnerId: other.learnerId } as any);
+  const denied = await call(fam, "POST", url, { purpose: "preview" }, {}, foreign);
+  assert.ok(denied.status === 403 || denied.status === 404, String(denied.status));
+  const sameTenantOther = await signJWT({ sub: randomUUID(), tenantId: fam.tenantId, role: "LEARNER", learnerId: other.learnerId } as any);
+  assert.ok([403, 404].includes((await call(fam, "POST", url, { purpose: "preview" }, {}, sameTenantOther)).status));
 });
 
 test("P21: a recap needs worked items (honest not_applicable); a reteach never narrates the item it re-checks", { skip: SKIP }, async () => {
