@@ -100,7 +100,8 @@ export interface SupportTrayProps {
   onAskTutor: () => void;
   onBreak: () => void;
   /** Replays the current step prompt and its read-aloud script. */
-  onRepeat: () => void;
+  /** Absent when the task forbids read-aloud: "say it again" replays the prompt aloud. */
+  onRepeat?: () => void;
   /** Opens the in-lesson response-method sheet. Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
@@ -195,7 +196,7 @@ export function SupportTray({
     { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
-    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
+    ...(onRepeat ? [{ id: "repeat" as const, emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];

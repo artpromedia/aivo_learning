@@ -1318,7 +1318,7 @@ export function LessonShellClient({
           setSupportOpen(false);
           setScratchOpen(true);
         }}
-        onRepeat={() => repeatStep()}
+        onRepeat={readAloudPermitted(step) ? () => repeatStep() : undefined}
         onAacInput={() => {
           // Stays IN the lesson: the sheet opens over the step instead of
           // navigating to settings and abandoning the work in progress. The

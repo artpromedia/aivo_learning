@@ -1166,7 +1166,7 @@ export function TutorStage() {
           setSupportOpen(false);
           void session.startBreak();
         }}
-        onRepeat={repeatStep}
+        onRepeat={session.step && readAloudPermitted(session.step) ? repeatStep : undefined}
         onAacInput={() => {
           // D1: stays IN the lesson. The response-method sheet opens over
           // the step instead of deep-linking to the Settings screen and

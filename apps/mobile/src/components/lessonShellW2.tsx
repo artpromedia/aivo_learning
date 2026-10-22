@@ -407,7 +407,8 @@ export interface SupportSheetProps {
   onAskTutor: () => void;
   onBreak: () => void;
   /** Replays THIS step's prompt (and read-aloud script) via the speak seam. */
-  onRepeat: () => void;
+  /** Absent when the task forbids read-aloud: "say it again" replays the prompt aloud. */
+  onRepeat?: () => void;
   /** Opens the in-lesson response-method sheet (board 2c). Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
@@ -478,7 +479,7 @@ export function SupportSheet({
     { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
-    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
+    ...(onRepeat ? [{ id: "repeat" as const, emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];

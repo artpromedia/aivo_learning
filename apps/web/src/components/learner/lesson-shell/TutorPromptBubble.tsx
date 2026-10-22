@@ -80,10 +80,10 @@ export function TutorPromptBubble({
             )}
           </h2>
         </div>
+        {onReadAloud ? (
         <button
           type="button"
           onClick={onReadAloud}
-          hidden={!onReadAloud}
           aria-label={t("a11y.readQuestionAloud")}
           className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white", FOCUS_RING)}
           style={{
@@ -93,6 +93,7 @@ export function TutorPromptBubble({
         >
           <Volume2 className="size-4" aria-hidden />
         </button>
+        ) : null}
       </div>
       {autoRead && (
         <span
