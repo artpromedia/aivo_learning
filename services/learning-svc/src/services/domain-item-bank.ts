@@ -74,7 +74,7 @@ const CALIBRATION_HIGH = 0.95;
  * race), then the flag is computed from the POST-update row inside the same
  * statement's RETURNING read.
  */
-async function updateCalibrationStats(db: any, item: DomainItemRow, correct: boolean): Promise<void> {
+export async function updateCalibrationStats(db: any, item: DomainItemRow, correct: boolean): Promise<void> {
   const [row] = await db
     .insert(domainItemStats)
     .values({

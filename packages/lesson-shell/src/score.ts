@@ -60,6 +60,17 @@ export type ResponseInterpretation =
       raw: string | null;
       status: "unscored";
       reason: "qualified_scorer_required" | "participation_only";
+    }
+  /**
+   * task-support@v1: the response could not be evaluated yet and is NOT a
+   * knowledge attempt — unconfirmed handwriting recognition, a scorer or
+   * stored key that is unavailable, or a presentation the server never
+   * approved. The work is saved; the learner confirms or retries.
+   */
+  | {
+      version: "task-support-interpretation/v1";
+      status: "needs_clarification";
+      reason: "recognition_unconfirmed" | "scorer_unavailable" | "presentation_not_approved";
     };
 
 export interface ScoreOutcome {

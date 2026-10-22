@@ -26,6 +26,7 @@
  * "learning-outbox-drain"; `completionBacklog` powers the read-only
  * /internal/completion-backlog visibility endpoint.
  */
+import { taskObservationFields } from "./task-support/runtime.js";
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveEventOutbox,
@@ -429,6 +430,8 @@ async function backfillSession(
         // C03: guided practice (the explainer narrated this step's answer)
         // is emitted as supported, never as fresh independent mastery.
         supported: o.result === "support" || o.practice === "guided",
+        // task-support@v1: same demand-aware fields as the completion route.
+        ...taskObservationFields(o),
       })),
     });
     applied.observations += 1;

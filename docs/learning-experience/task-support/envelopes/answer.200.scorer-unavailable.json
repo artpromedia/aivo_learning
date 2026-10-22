@@ -1,0 +1,63 @@
+{
+  "result": "accepted",
+  "responseInterpretation": {
+    "version": "task-support-interpretation/v1",
+    "status": "needs_clarification",
+    "reason": "scorer_unavailable"
+  },
+  "feedback": "Your work is saved. We can't check it right now, so try sending it again in a moment.",
+  "revealHint": null,
+  "revealAnotherWay": null,
+  "masteryDelta": 0,
+  "starsDelta": 0,
+  "masteryEst": 50,
+  "stars": 0,
+  "advance": false,
+  "nextStepIndex": 0,
+  "completed": false,
+  "practice": null,
+  "taskEvidence": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.combine-because.6-8-004",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": null
+    },
+    "declaredDemand": "cued_formulation",
+    "evidencedDemand": "cued_formulation",
+    "result": "needs_clarification",
+    "sufficiency": "not_assessed",
+    "method": "text",
+    "dimensions": [],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": {
+      "reason": "scorer_unavailable"
+    }
+  },
+  "validity": "inconclusive",
+  "reasonCode": "scorer_unavailable",
+  "countsTowardMastery": false,
+  "reveal": null,
+  "replacementSteps": null,
+  "usage": null,
+  "receipt": {
+    "kind": "lesson_shell_step",
+    "receiptId": "<uuid>",
+    "lessonSessionId": "<uuid>",
+    "stepId": "ts-broken-1dc07d",
+    "attemptKey": "<client-key>",
+    "clientEventId": "ts-<uuid>:verdict",
+    "eventType": "response_submitted",
+    "recordedAt": "<timestamp>"
+  },
+  "replayed": false,
+  "progress": {
+    "warmup": null,
+    "assignment": null
+  }
+}

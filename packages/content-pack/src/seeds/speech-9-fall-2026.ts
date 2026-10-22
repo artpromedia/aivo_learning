@@ -365,6 +365,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Teacher version of 'gonna be late, my bad.' Read the polite card aloud, or say 'sorry, late.'",
             responseMode: "single_word",
+            evidenceClaim: { demand: "reconstruction", note: "Reads a supplied polite card or a two-word form: evidences choosing the polite register with a model, not formulating the polite sentence." },
             supports: ["scripted polite-sentence card to read", "two-word answer accepted"],
           },
         },

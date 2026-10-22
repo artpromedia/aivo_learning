@@ -333,7 +333,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "domainItemResponses",
     "domain_item_responses",
     ["learner_id"],
-    "review_required",
+    "learning-svc/export+erase",
   ],
   [
     "efSessionOutcomes",

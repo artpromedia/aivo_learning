@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "relationship_required",
+    "message": "this relationship cannot use this route",
+    "retryable": false
+  }
+}

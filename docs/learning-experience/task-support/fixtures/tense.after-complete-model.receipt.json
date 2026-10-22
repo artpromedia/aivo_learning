@@ -1,0 +1,72 @@
+{
+  "kind": "evaluated",
+  "feedback": "Your sentence shows when it happened.",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-TENSE@v1",
+    "family": "tense",
+    "itemKey": "sage.tense.past-produce.k2-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "tense-past-produce@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "reconstruction",
+    "result": "correct",
+    "sufficiency": "sufficient",
+    "method": "text",
+    "dimensions": [
+      {
+        "dimension": "completeness",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "assistance_complete_model",
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "time_meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "assistance_complete_model"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "verb_form",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "assistance_complete_model"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [
+      {
+        "supportId": "sp-model",
+        "kind": "complete_model",
+        "source": "task_support"
+      }
+    ],
+    "nextStage": null,
+    "clarification": null
+  }
+}

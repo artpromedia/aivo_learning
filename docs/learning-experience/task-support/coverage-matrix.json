@@ -1,0 +1,1474 @@
+{
+  "contractVersion": "task-support@v1",
+  "generatedFrom": "services/learning-svc/src/services/task-support (content set) × @aivo/lesson-shell SUBJECT_TASK_SUPPORT_POLICIES",
+  "subjects": [
+    {
+      "subject": "math",
+      "tutor": "nova",
+      "adapter": "nova.word_problem",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "comparative",
+          "quantity",
+          "negation",
+          "temporal",
+          "condition",
+          "reference",
+          "multi_step"
+        ],
+        "domainSchemas": [
+          "NOVA-RATIO@v1"
+        ]
+      },
+      "explicitInstruction": [
+        "word_problem"
+      ],
+      "expression": "optional_support",
+      "grammarScoring": "only_when_targeted",
+      "notApplicable": [
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "reading",
+      "tutor": "sage",
+      "adapter": "sage.comprehension",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "reference",
+          "vocabulary",
+          "causal",
+          "negation",
+          "temporal"
+        ],
+        "domainSchemas": [
+          "SAGE-COMP@v1",
+          "SAGE-FLU@v1"
+        ]
+      },
+      "explicitInstruction": [
+        "sentence"
+      ],
+      "expression": "optional_support",
+      "grammarScoring": "only_when_targeted",
+      "notApplicable": [
+        "word_problem",
+        "tense"
+      ]
+    },
+    {
+      "subject": "writing",
+      "tutor": "sage",
+      "adapter": "sage.composition",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "sentence_structure",
+          "temporal",
+          "reference"
+        ],
+        "domainSchemas": [
+          "SAGE-WRI@v1"
+        ]
+      },
+      "explicitInstruction": [
+        "sentence",
+        "tense"
+      ],
+      "expression": "targeted",
+      "grammarScoring": "only_when_targeted",
+      "notApplicable": [
+        "word_problem"
+      ]
+    },
+    {
+      "subject": "science",
+      "tutor": "spark",
+      "adapter": "spark.claim_evidence",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "causal",
+          "condition",
+          "temporal",
+          "comparative",
+          "multi_step"
+        ],
+        "domainSchemas": [
+          "SPARK-POE@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "adapter": "chrono.chronology_sources",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "temporal",
+          "causal",
+          "reference",
+          "negation"
+        ],
+        "domainSchemas": [
+          "CHR-SEQ@v1",
+          "CHR-SRC@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "coding",
+      "tutor": "pixel",
+      "adapter": "pixel.goal_conditions",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "condition",
+          "multi_step",
+          "temporal",
+          "negation"
+        ],
+        "domainSchemas": [
+          "PIXEL-CODE@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "speech",
+      "tutor": "echo",
+      "adapter": "echo.language",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "sentence_structure",
+          "temporal",
+          "reference",
+          "multi_step"
+        ],
+        "domainSchemas": [
+          "ECHO-COMM@v1"
+        ]
+      },
+      "explicitInstruction": [
+        "sentence",
+        "tense"
+      ],
+      "expression": "targeted",
+      "grammarScoring": "only_when_targeted",
+      "notApplicable": [
+        "word_problem"
+      ]
+    },
+    {
+      "subject": "social",
+      "tutor": "harmony",
+      "adapter": "harmony.scenario",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "reference",
+          "negation",
+          "causal"
+        ],
+        "domainSchemas": [
+          "HAR-ID@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "unscored_only",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "geography",
+      "tutor": "atlas",
+      "adapter": "atlas.spatial",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "spatial",
+          "comparative",
+          "multi_step"
+        ],
+        "domainSchemas": [
+          "ATL-MAP@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "music",
+      "tutor": "cadence",
+      "adapter": "cadence.directions",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "multi_step",
+          "vocabulary",
+          "temporal"
+        ],
+        "domainSchemas": [
+          "CAD-BEAT@v1",
+          "CAD-NOTE@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "unscored_only",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "adapter": "vigor.safe_instructions",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "multi_step",
+          "condition",
+          "negation",
+          "spatial"
+        ],
+        "domainSchemas": [
+          "VIG-HLTH@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "unscored_only",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "adapter": "lingua.target_language",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "vocabulary",
+          "sentence_structure",
+          "temporal"
+        ],
+        "domainSchemas": [
+          "LING-L@v1",
+          "LING-R@v1",
+          "LING-S@v1",
+          "LING-W@v1"
+        ]
+      },
+      "explicitInstruction": [
+        "sentence",
+        "tense"
+      ],
+      "expression": "targeted",
+      "grammarScoring": "only_when_targeted",
+      "notApplicable": [
+        "word_problem"
+      ]
+    },
+    {
+      "subject": "engineering",
+      "tutor": "forge",
+      "adapter": "forge.constraints",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "constraint",
+          "condition",
+          "multi_step",
+          "comparative"
+        ],
+        "domainSchemas": [
+          "FRG-OUT@v1",
+          "FRG-PROC@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "executive-function",
+      "tutor": "compass",
+      "adapter": "compass.plan_steps",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "multi_step",
+          "temporal",
+          "condition"
+        ],
+        "domainSchemas": [
+          "COMP-SEQ@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "life",
+      "tutor": "compass",
+      "adapter": "compass.daily_living",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "temporal",
+          "quantity",
+          "multi_step",
+          "condition"
+        ],
+        "domainSchemas": [
+          "COMP-SEQ@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "optional_support",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    },
+    {
+      "subject": "art",
+      "tutor": "muse",
+      "adapter": "muse.brief_process",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "multi_step",
+          "vocabulary"
+        ],
+        "domainSchemas": [
+          "MUSE-PROC@v1"
+        ]
+      },
+      "explicitInstruction": [],
+      "expression": "unscored_only",
+      "grammarScoring": "never",
+      "notApplicable": [
+        "word_problem",
+        "sentence",
+        "tense"
+      ]
+    }
+  ],
+  "cells": [
+    {
+      "subject": "math",
+      "family": "word_problem",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "nova.wp.combine-distractor.k2-008",
+        "nova.wp.compare-smaller.k2-001",
+        "nova.wp.explain-agreement.k2-009",
+        "nova.wp.missing-start.k2-003",
+        "nova.wp.start-unknown.k2-007"
+      ],
+      "demands": [
+        "independent_generation"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "dictation",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "math",
+      "family": "word_problem",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "nova.wp.equal-groups-size.3-5-005",
+        "nova.wp.measure-convert.3-5-004",
+        "nova.wp.multistep-groups.3-5-002",
+        "nova.wp.times-as-much.3-5-006"
+      ],
+      "demands": [
+        "independent_generation"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "dictation",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "math",
+      "family": "word_problem",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "math",
+      "family": "word_problem",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "reading",
+      "family": "sentence",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.sent.compose-picture.k2-002"
+      ],
+      "demands": [
+        "cued_formulation"
+      ],
+      "methods": [
+        "aac",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "choice",
+        "dictation",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "reading",
+      "family": "sentence",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "reading",
+      "family": "sentence",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "reading",
+      "family": "sentence",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "writing",
+      "family": "sentence",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.sent.compose-picture.k2-002",
+        "sage.sent.generate-picture.k2-003",
+        "sage.sent.reconstruct-model.k2-001"
+      ],
+      "demands": [
+        "cued_formulation",
+        "independent_generation",
+        "reconstruction"
+      ],
+      "methods": [
+        "aac",
+        "dictation",
+        "handwriting",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "choice"
+      ]
+    },
+    {
+      "subject": "writing",
+      "family": "sentence",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "writing",
+      "family": "sentence",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.sent.combine-because.6-8-004",
+        "sage.sent.connector-select.6-8-005"
+      ],
+      "demands": [
+        "cued_formulation",
+        "recognition"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "dictation",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "writing",
+      "family": "sentence",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "writing",
+      "family": "tense",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.tense.past-produce.k2-002",
+        "sage.tense.past-select.k2-001"
+      ],
+      "demands": [
+        "independent_generation",
+        "recognition"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "dictation",
+        "handwriting",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": []
+    },
+    {
+      "subject": "writing",
+      "family": "tense",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.tense.now-vs-yesterday.3-5-003"
+      ],
+      "demands": [
+        "cued_formulation"
+      ],
+      "methods": [
+        "aac",
+        "dictation",
+        "text"
+      ],
+      "missingMethods": [
+        "choice",
+        "tokens",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "writing",
+      "family": "tense",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.tense.reported-truth.6-8-004"
+      ],
+      "demands": [
+        "cued_formulation"
+      ],
+      "methods": [
+        "dictation",
+        "text"
+      ],
+      "missingMethods": [
+        "choice",
+        "tokens",
+        "aac",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "writing",
+      "family": "tense",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "sentence",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "sentence",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "sentence",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.sent.combine-because.6-8-004",
+        "sage.sent.connector-select.6-8-005"
+      ],
+      "demands": [
+        "cued_formulation",
+        "recognition"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "dictation",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "speech",
+      "family": "sentence",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "tense",
+      "gradeBand": "K-2",
+      "language": "en",
+      "state": "practice_only",
+      "items": [
+        "sage.tense.past-produce.k2-002",
+        "sage.tense.past-select.k2-001"
+      ],
+      "demands": [
+        "independent_generation",
+        "recognition"
+      ],
+      "methods": [
+        "aac",
+        "choice",
+        "dictation",
+        "handwriting",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "tense",
+      "gradeBand": "3-5",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "tense",
+      "gradeBand": "6-8",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "speech",
+      "family": "tense",
+      "gradeBand": "9-12",
+      "language": "en",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "sentence",
+      "gradeBand": "K-2",
+      "language": "es",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "sentence",
+      "gradeBand": "3-5",
+      "language": "es",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "sentence",
+      "gradeBand": "6-8",
+      "language": "es",
+      "state": "practice_only",
+      "items": [
+        "lingua.sent.build-order.es-6-8-003"
+      ],
+      "demands": [
+        "cued_formulation"
+      ],
+      "methods": [
+        "aac",
+        "text",
+        "tokens"
+      ],
+      "missingMethods": [
+        "choice",
+        "dictation",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "world-languages",
+      "family": "sentence",
+      "gradeBand": "9-12",
+      "language": "es",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "tense",
+      "gradeBand": "K-2",
+      "language": "es",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "tense",
+      "gradeBand": "3-5",
+      "language": "es",
+      "state": "awaiting_reviewed_content",
+      "items": [],
+      "demands": [],
+      "methods": [],
+      "missingMethods": []
+    },
+    {
+      "subject": "world-languages",
+      "family": "tense",
+      "gradeBand": "6-8",
+      "language": "es",
+      "state": "practice_only",
+      "items": [
+        "lingua.tense.present-ar-select.es-6-8-001"
+      ],
+      "demands": [
+        "recognition"
+      ],
+      "methods": [
+        "aac",
+        "choice"
+      ],
+      "missingMethods": [
+        "tokens",
+        "text",
+        "dictation",
+        "handwriting"
+      ]
+    },
+    {
+      "subject": "world-languages",
+      "family": "tense",
+      "gradeBand": "9-12",
+      "language": "es",
+      "state": "practice_only",
+      "items": [
+        "lingua.tense.preterite-ar-frame.es-9-12-002"
+      ],
+      "demands": [
+        "cued_formulation"
+      ],
+      "methods": [
+        "aac",
+        "text"
+      ],
+      "missingMethods": [
+        "choice",
+        "tokens",
+        "dictation",
+        "handwriting"
+      ]
+    }
+  ],
+  "wordProblemStructures": [
+    {
+      "structure": "add_change",
+      "items": [
+        "nova.wp.explain-agreement.k2-009",
+        "nova.wp.missing-start.k2-003",
+        "nova.wp.start-unknown.k2-007"
+      ],
+      "unknowns": [
+        "result",
+        "start"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "add_combine",
+      "items": [
+        "nova.wp.combine-distractor.k2-008"
+      ],
+      "unknowns": [
+        "whole"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "add_compare",
+      "items": [
+        "nova.wp.compare-smaller.k2-001"
+      ],
+      "unknowns": [
+        "smaller"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "equal_groups",
+      "items": [
+        "nova.wp.equal-groups-size.3-5-005"
+      ],
+      "unknowns": [
+        "group_size"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "mult_compare",
+      "items": [
+        "nova.wp.times-as-much.3-5-006"
+      ],
+      "unknowns": [
+        "product"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "multi_step",
+      "items": [
+        "nova.wp.multistep-groups.3-5-002"
+      ],
+      "unknowns": [
+        "result"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "rate",
+      "items": [],
+      "unknowns": [],
+      "state": "gap"
+    },
+    {
+      "structure": "measurement",
+      "items": [
+        "nova.wp.measure-convert.3-5-004"
+      ],
+      "unknowns": [
+        "result"
+      ],
+      "state": "covered_in_review"
+    },
+    {
+      "structure": "fraction_operations",
+      "items": [],
+      "unknowns": [],
+      "state": "unsupported"
+    },
+    {
+      "structure": "ratio_proportion",
+      "items": [],
+      "unknowns": [],
+      "state": "unsupported"
+    },
+    {
+      "structure": "percent",
+      "items": [],
+      "unknowns": [],
+      "state": "unsupported"
+    },
+    {
+      "structure": "algebraic_systems",
+      "items": [],
+      "unknowns": [],
+      "state": "unsupported"
+    }
+  ],
+  "items": [
+    {
+      "itemKey": "lingua.sent.build-order.es-6-8-003",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "world-languages"
+      ],
+      "gradeBand": "6-8",
+      "language": "es",
+      "demand": "cued_formulation",
+      "methods": [
+        "tokens",
+        "aac",
+        "text"
+      ],
+      "status": "in_review",
+      "progression": "clause"
+    },
+    {
+      "itemKey": "lingua.tense.present-ar-select.es-6-8-001",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "world-languages"
+      ],
+      "gradeBand": "6-8",
+      "language": "es",
+      "demand": "recognition",
+      "methods": [
+        "choice",
+        "aac"
+      ],
+      "status": "in_review",
+      "phase": "guided"
+    },
+    {
+      "itemKey": "lingua.tense.preterite-ar-frame.es-9-12-002",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "world-languages"
+      ],
+      "gradeBand": "9-12",
+      "language": "es",
+      "demand": "cued_formulation",
+      "methods": [
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "phase": "guided"
+    },
+    {
+      "itemKey": "nova.wp.combine-distractor.k2-008",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "add_combine",
+      "unknown": "whole"
+    },
+    {
+      "itemKey": "nova.wp.compare-smaller.k2-001",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "add_compare",
+      "unknown": "smaller"
+    },
+    {
+      "itemKey": "nova.wp.equal-groups-size.3-5-005",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "3-5",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "equal_groups",
+      "unknown": "group_size"
+    },
+    {
+      "itemKey": "nova.wp.explain-agreement.k2-009",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "add_change",
+      "unknown": "result"
+    },
+    {
+      "itemKey": "nova.wp.measure-convert.3-5-004",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "3-5",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "measurement",
+      "unknown": "result"
+    },
+    {
+      "itemKey": "nova.wp.missing-start.k2-003",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "add_change",
+      "unknown": "result"
+    },
+    {
+      "itemKey": "nova.wp.multistep-groups.3-5-002",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "3-5",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "multi_step",
+      "unknown": "result"
+    },
+    {
+      "itemKey": "nova.wp.start-unknown.k2-007",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "add_change",
+      "unknown": "start"
+    },
+    {
+      "itemKey": "nova.wp.times-as-much.3-5-006",
+      "schema": "NOVA-WP@v1",
+      "family": "word_problem",
+      "subjects": [
+        "math"
+      ],
+      "gradeBand": "3-5",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "status": "in_review",
+      "structure": "mult_compare",
+      "unknown": "product"
+    },
+    {
+      "itemKey": "sage.sent.combine-because.6-8-004",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "writing",
+        "speech"
+      ],
+      "gradeBand": "6-8",
+      "language": "en",
+      "demand": "cued_formulation",
+      "methods": [
+        "text",
+        "tokens",
+        "dictation",
+        "aac",
+        "choice"
+      ],
+      "status": "in_review",
+      "progression": "combine"
+    },
+    {
+      "itemKey": "sage.sent.compose-picture.k2-002",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "writing",
+        "reading"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "cued_formulation",
+      "methods": [
+        "tokens",
+        "aac",
+        "text"
+      ],
+      "status": "in_review",
+      "progression": "expand"
+    },
+    {
+      "itemKey": "sage.sent.connector-select.6-8-005",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "writing",
+        "speech"
+      ],
+      "gradeBand": "6-8",
+      "language": "en",
+      "demand": "recognition",
+      "methods": [
+        "choice",
+        "aac"
+      ],
+      "status": "in_review",
+      "progression": "combine"
+    },
+    {
+      "itemKey": "sage.sent.generate-picture.k2-003",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "writing"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "text",
+        "aac",
+        "tokens",
+        "dictation",
+        "handwriting"
+      ],
+      "status": "in_review",
+      "progression": "generate"
+    },
+    {
+      "itemKey": "sage.sent.reconstruct-model.k2-001",
+      "schema": "LANG-SENT@v1",
+      "family": "sentence",
+      "subjects": [
+        "writing"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "reconstruction",
+      "methods": [
+        "tokens",
+        "aac",
+        "text"
+      ],
+      "status": "in_review",
+      "progression": "parts"
+    },
+    {
+      "itemKey": "sage.tense.now-vs-yesterday.3-5-003",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "writing"
+      ],
+      "gradeBand": "3-5",
+      "language": "en",
+      "demand": "cued_formulation",
+      "methods": [
+        "text",
+        "dictation",
+        "aac"
+      ],
+      "status": "in_review",
+      "phase": "contrast"
+    },
+    {
+      "itemKey": "sage.tense.past-produce.k2-002",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "writing",
+        "speech"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "independent_generation",
+      "methods": [
+        "text",
+        "dictation",
+        "aac",
+        "handwriting",
+        "tokens"
+      ],
+      "status": "in_review",
+      "phase": "produce"
+    },
+    {
+      "itemKey": "sage.tense.past-select.k2-001",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "writing",
+        "speech"
+      ],
+      "gradeBand": "K-2",
+      "language": "en",
+      "demand": "recognition",
+      "methods": [
+        "choice",
+        "aac"
+      ],
+      "status": "in_review",
+      "phase": "guided"
+    },
+    {
+      "itemKey": "sage.tense.reported-truth.6-8-004",
+      "schema": "LANG-TENSE@v1",
+      "family": "tense",
+      "subjects": [
+        "writing"
+      ],
+      "gradeBand": "6-8",
+      "language": "en",
+      "demand": "cued_formulation",
+      "methods": [
+        "text",
+        "dictation"
+      ],
+      "status": "in_review",
+      "phase": "produce"
+    }
+  ],
+  "gaps": [
+    "no content: math × word_problem × 6-8 × en",
+    "no content: math × word_problem × 9-12 × en",
+    "no content: reading × sentence × 3-5 × en",
+    "no content: reading × sentence × 6-8 × en",
+    "no content: reading × sentence × 9-12 × en",
+    "no content: writing × sentence × 3-5 × en",
+    "no content: writing × sentence × 9-12 × en",
+    "no content: writing × tense × 9-12 × en",
+    "no content: speech × sentence × K-2 × en",
+    "no content: speech × sentence × 3-5 × en",
+    "no content: speech × sentence × 9-12 × en",
+    "no content: speech × tense × 3-5 × en",
+    "no content: speech × tense × 6-8 × en",
+    "no content: speech × tense × 9-12 × en",
+    "no content: world-languages × sentence × K-2 × es",
+    "no content: world-languages × sentence × 3-5 × es",
+    "no content: world-languages × sentence × 9-12 × es",
+    "no content: world-languages × tense × K-2 × es",
+    "no content: world-languages × tense × 3-5 × es",
+    "no word-problem item for structure rate",
+    "no item is approved: every combination is practice_only until a named reviewer approves content"
+  ]
+}

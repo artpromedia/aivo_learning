@@ -1,0 +1,175 @@
+{
+  "id": "ts-nova.wp.compare-smaller.k2-001@1",
+  "stage": "practice",
+  "kind": "teach",
+  "title": "Story problem",
+  "prompt": "Mina has 12 cards. Mina has 5 more cards than Jo. How many cards does Jo have?",
+  "readAloud": "Mina has 12 cards. Mina has 5 more cards than Jo. How many cards does Jo have?",
+  "purpose": "practice",
+  "constructId": "math.word_problem.add_compare.smaller_unknown",
+  "objectiveRole": "target",
+  "domainTask": {
+    "schema": "NOVA-WP@v1",
+    "construct": "math.word_problem.add_compare.smaller_unknown",
+    "scored": true,
+    "payload": {
+      "units": [
+        "cards"
+      ],
+      "demand": "independent_generation",
+      "family": "word_problem",
+      "stages": [
+        "understand",
+        "facts",
+        "represent",
+        "strategy",
+        "solve",
+        "check"
+      ],
+      "problem": {
+        "text": "Mina has 12 cards. Mina has 5 more cards than Jo. How many cards does Jo have?",
+        "segments": [
+          {
+            "id": "s1",
+            "text": "Mina has 12 cards."
+          },
+          {
+            "id": "s2",
+            "text": "Mina has 5 more cards than Jo."
+          },
+          {
+            "id": "s3",
+            "text": "How many cards does Jo have?"
+          }
+        ]
+      },
+      "language": {
+        "target": null,
+        "response": "en",
+        "instruction": "en"
+      },
+      "subjects": [
+        "math"
+      ],
+      "supports": [
+        {
+          "id": "sp-read",
+          "label": "Read it to me",
+          "category": "read_aloud"
+        },
+        {
+          "id": "sp-ask",
+          "label": "What is it asking?",
+          "category": "what_is_it_asking"
+        },
+        {
+          "id": "sp-plain",
+          "label": "Say it another way",
+          "category": "plain_language"
+        },
+        {
+          "id": "sp-vocab",
+          "label": "What does “more than” mean here?",
+          "category": "vocabulary"
+        },
+        {
+          "id": "sp-first",
+          "label": "Show me how to start",
+          "category": "first_step"
+        },
+        {
+          "id": "sp-worked",
+          "label": "Solve it with me",
+          "category": "worked_solution"
+        }
+      ],
+      "gradeBand": "K-2",
+      "readAloud": "permitted",
+      "ageNeutral": true,
+      "checkChoices": [
+        {
+          "id": "c1",
+          "text": "Jo has 7 cards, which is fewer than Mina's 12"
+        },
+        {
+          "id": "c2",
+          "text": "Jo has 17 cards"
+        },
+        {
+          "id": "c3",
+          "text": "Mina has 7 cards"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "original",
+          "kind": "original",
+          "text": "Mina has 12 cards. Mina has 5 more cards than Jo. How many cards does Jo have?"
+        },
+        {
+          "id": "plain",
+          "kind": "plain_language",
+          "text": "Mina has 12 cards. Jo has some cards. Mina has 5 more cards than Jo. How many cards does Jo have?"
+        }
+      ],
+      "contractVersion": "task-support@v1",
+      "languageDemands": [
+        "comparative",
+        "quantity",
+        "reference"
+      ],
+      "questionChoices": [
+        {
+          "id": "q1",
+          "text": "How many cards Jo has"
+        },
+        {
+          "id": "q2",
+          "text": "How many cards Mina has"
+        },
+        {
+          "id": "q3",
+          "text": "How many cards they have together"
+        }
+      ],
+      "representations": [
+        "equation",
+        "bar_model",
+        "objects"
+      ],
+      "responseMethods": [
+        "choice",
+        "tokens",
+        "text",
+        "aac"
+      ],
+      "strategyChoices": [
+        {
+          "id": "st1",
+          "text": "Take the extra 5 away from Mina's 12"
+        },
+        {
+          "id": "st2",
+          "text": "Add 12 and 5"
+        },
+        {
+          "id": "st3",
+          "text": "Count up from 5 to 12"
+        }
+      ],
+      "allowNotEnoughInfo": true
+    },
+    "itemRef": {
+      "itemKey": "nova.wp.compare-smaller.k2-001",
+      "version": 1
+    },
+    "taskSupport": {
+      "contractVersion": "task-support@v1",
+      "capability": "usable",
+      "entryStage": null,
+      "role": "target"
+    }
+  },
+  "hintCount": 0,
+  "hasAnotherWay": false
+}

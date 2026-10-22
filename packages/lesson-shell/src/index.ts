@@ -26,6 +26,9 @@ export * from "./answer-key.js";
 export * from "./practice-evidence.js";
 export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";
+// task-support@v1: word problems, sentence construction, tense/time and
+// cross-subject task-understanding support with per-dimension evidence.
+export * from "./task-support/index.js";
 // C03: the scene client/server contract rides along on the lesson-runtime
 // import surface, so a service that grades scenes (learning-svc) and a
 // client that renders them need one dependency, not two.

@@ -184,6 +184,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "The frame says 'Me llamo ___'. Say just your name to finish it — I'll say the 'me llamo' part for you.",
             responseMode: "single_word",
+            evidenceClaim: { demand: "cued_formulation", note: "The learner supplies only their name; the app says 'me llamo': evidences completing the frame, not producing it." },
             supports: ["tutor voices the sentence frame", "learner completes with a single word (their name)"],
           },
         },
@@ -659,6 +660,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Señora Ruiz says '¡Buenos días!' Say 'días' back, then your name when I cue 'me llamo...'.",
             responseMode: "single_word",
+            evidenceClaim: { demand: "cued_formulation", note: "Echoes 'días' and gives a name after a supplied 'me llamo' cue: evidences the cued exchange, not the full greeting-plus-introduction." },
             supports: ["exchange broken into two one-word turns", "tutor carries the sentence frames"],
           },
         },

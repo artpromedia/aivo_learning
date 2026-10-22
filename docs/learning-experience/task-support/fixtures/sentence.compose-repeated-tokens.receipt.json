@@ -1,0 +1,48 @@
+{
+  "kind": "evaluated",
+  "feedback": "Your sentence says what you meant.",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.compose-picture.k2-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "sent-compose-picture@1"
+    },
+    "declaredDemand": "cued_formulation",
+    "evidencedDemand": "cued_formulation",
+    "result": "correct",
+    "sufficiency": "sufficient",
+    "method": "tokens",
+    "dimensions": [
+      {
+        "dimension": "meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "cued_formulation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "completeness",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "cued_formulation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

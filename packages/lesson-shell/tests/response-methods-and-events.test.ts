@@ -73,7 +73,9 @@ const ADDED_SHELL_EVENT_TYPES = [
 // client, so they are asserted on the tail, not through the request schema.
 // adaptive_action_applied: the server-applied adaptive action for a learner
 // signal (Child-Profile Adaptive Teaching pack A06/R4) — runtime-owned.
-const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded", "adaptive_action_applied"] as const;
+// task_support_served: a classified task-support@v1 support the server served
+// (its accommodation/strategy/cue/model/reveal class is the server's own).
+const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded", "adaptive_action_applied", "task_support_served"] as const;
 
 describe("shell event types (D1 additions)", () => {
   it("keeps every pre-existing event name, in the same order", () => {

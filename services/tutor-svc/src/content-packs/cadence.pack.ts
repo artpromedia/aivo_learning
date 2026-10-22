@@ -403,6 +403,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ncas.music.k2.perform.echo",
       type: "voice",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "Echo of a modelled clap pattern with supplied pattern words: evidences rhythm reproduction, not composition." },
       prompt:
         "Your echo, all by yourself! Listen to my claps: clap, quiet, clap, clap. Clap it back, then say the pattern words: ta, rest, ta, ta.",
       expectedAnswer: "ta rest ta ta|ta, rest, ta, ta|clap rest clap clap",
@@ -622,6 +623,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ncas.music.k2.perform.echo",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "Echo of a modelled clap pattern with supplied pattern words: evidences rhythm reproduction, not composition." },
       prompt:
         "The grand echo challenge! Listen carefully — this one ends with the quiet: clap, clap, clap, quiet. Clap it back with steady beats, then say the pattern words: ta, ta, ta, rest.",
       expectedAnswer: "ta ta ta rest|ta, ta, ta, rest|clap clap clap rest",

@@ -1,0 +1,126 @@
+{
+  "kind": "evaluated",
+  "feedback": "You showed how the amounts are related. Your math is right! Say it with “she has”: “She has seven cards.”",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "NOVA-WP@v1",
+    "family": "word_problem",
+    "itemKey": "nova.wp.explain-agreement.k2-009",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": "wp-explain-agreement@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "independent_generation",
+    "result": "correct",
+    "sufficiency": "provisional",
+    "method": "text",
+    "dimensions": [
+      {
+        "dimension": "question",
+        "role": "target",
+        "status": "not_assessed",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "not_elicited"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "quantities",
+        "role": "target",
+        "status": "not_assessed",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "not_elicited"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "relationship",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "strategy",
+        "role": "target",
+        "status": "not_assessed",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "not_elicited"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "calculation",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "interpretation",
+        "role": "target",
+        "status": "uncertain",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "outside_rubric"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "meaning",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "agreement",
+        "role": "companion",
+        "status": "not_demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "companion_role"
+        ],
+        "feedbackCode": "agreement.she_has",
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

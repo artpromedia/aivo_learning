@@ -1,0 +1,181 @@
+{
+  "contractVersion": "task-support@v1",
+  "learnerId": "<uuid>",
+  "relationship": "guardian",
+  "receipts": [
+    {
+      "responseId": "<uuid>",
+      "sessionId": "<uuid>",
+      "stepId": "ts-nova.wp.compare-smaller.k2-001@1",
+      "itemKey": "nova.wp.compare-smaller.k2-001",
+      "itemReviewStatus": "approved",
+      "construct": "math.word_problem.add_compare.smaller_unknown",
+      "subjects": [
+        "math"
+      ],
+      "recordedAt": "<timestamp>",
+      "storedResult": "correct",
+      "response": {
+        "value": {
+          "check": {
+            "choiceId": "c1"
+          },
+          "facts": {
+            "quantities": [
+              {
+                "unit": "cards",
+                "value": 12,
+                "segmentId": "s1"
+              },
+              {
+                "unit": "cards",
+                "value": 5,
+                "segmentId": "s2"
+              }
+            ]
+          },
+          "solve": {
+            "unit": "cards",
+            "value": 7
+          },
+          "method": "choice",
+          "strategy": {
+            "choiceId": "st1"
+          },
+          "represent": {
+            "kind": "equation",
+            "equations": [
+              "12 - 5 = ?"
+            ]
+          },
+          "understand": {
+            "choiceId": "q1"
+          }
+        },
+        "schema": "NOVA-WP@v1"
+      },
+      "evidence": {
+        "family": "word_problem",
+        "method": "choice",
+        "result": "correct",
+        "schema": "NOVA-WP@v1",
+        "scorer": {
+          "version": "task-support-scorer@v1",
+          "qualified": true,
+          "rubricVersion": null
+        },
+        "itemKey": "nova.wp.compare-smaller.k2-001",
+        "nextStage": null,
+        "assistance": [
+          {
+            "kind": "accommodation",
+            "source": "task_support",
+            "supportId": "sp-read"
+          },
+          {
+            "kind": "linguistic_cue",
+            "source": "task_support",
+            "supportId": "sp-vocab"
+          },
+          {
+            "kind": "strategy_prompt",
+            "source": "hint_ladder",
+            "supportId": "verdict.targeted_feedback"
+          }
+        ],
+        "dimensions": [
+          {
+            "role": "target",
+            "demand": "independent_generation",
+            "status": "demonstrated",
+            "dimension": "question",
+            "reasonCodes": [],
+            "feedbackCode": null,
+            "independence": "independent",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": true
+          },
+          {
+            "role": "target",
+            "demand": "independent_generation",
+            "status": "demonstrated",
+            "dimension": "quantities",
+            "reasonCodes": [],
+            "feedbackCode": null,
+            "independence": "independent",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": true
+          },
+          {
+            "role": "target",
+            "demand": "cued_formulation",
+            "status": "demonstrated",
+            "dimension": "relationship",
+            "reasonCodes": [
+              "assistance_linguistic_cue",
+              "assistance_strategy_prompt"
+            ],
+            "feedbackCode": null,
+            "independence": "supported",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": false
+          },
+          {
+            "role": "target",
+            "demand": "independent_generation",
+            "status": "demonstrated",
+            "dimension": "strategy",
+            "reasonCodes": [],
+            "feedbackCode": null,
+            "independence": "independent",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": true
+          },
+          {
+            "role": "target",
+            "demand": "independent_generation",
+            "status": "demonstrated",
+            "dimension": "calculation",
+            "reasonCodes": [
+              "assistance_strategy_prompt"
+            ],
+            "feedbackCode": null,
+            "independence": "supported",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": false
+          },
+          {
+            "role": "target",
+            "demand": "independent_generation",
+            "status": "demonstrated",
+            "dimension": "interpretation",
+            "reasonCodes": [],
+            "feedbackCode": null,
+            "independence": "independent",
+            "accessConditions": [
+              "read_aloud"
+            ],
+            "countsTowardMastery": true
+          }
+        ],
+        "itemVersion": 1,
+        "sufficiency": "sufficient",
+        "clarification": null,
+        "declaredDemand": "independent_generation",
+        "contractVersion": "task-support@v1",
+        "evidencedDemand": "cued_formulation"
+      }
+    }
+  ],
+  "supportRecommendations": []
+}

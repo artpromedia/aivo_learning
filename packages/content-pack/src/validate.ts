@@ -227,8 +227,106 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
 
   checkDuplicatePrompts(pack.activities ?? [], issues);
   checkTemplateDistractors(pack.activities ?? [], issues);
+  for (const activity of pack.activities ?? []) checkEvidenceClaim(activity, pack.subject, issues);
 
   return issues;
+}
+
+/* ------------------------- task-support@v1 claims ------------------------ */
+
+/** Phases whose label claims the learner's own, unaided work. */
+const INDEPENDENT_PHASES = new Set(["independent_practice", "transfer", "summative"]);
+/** Claims an activity that supplies its own answer can honestly make. */
+const SUPPLIED_ANSWER_CLAIMS = new Set(["recognition", "reconstruction"]);
+/** Response modes that cannot carry a full sentence. */
+const NON_SENTENCE_MODES = new Set(["single_word", "selection", "pointing", "eye_gaze", "gesture"]);
+/** Packs whose construct is language itself. */
+const LANGUAGE_TARGET_SUBJECTS = new Set(["ela", "writing", "world_languages"]);
+/**
+ * Speech skills whose construct is sentence-level language (syntax,
+ * grammar, morphology, semantics, narrative, vocabulary, register) — not
+ * articulation, fluency, AAC request function or turn-taking, where a
+ * single word still evidences the target.
+ */
+const SPEECH_LANGUAGE_SKILL = /\.(syn|gram|grammar|morph|sem|narr|sentence|vocab|audience)(\.|$)/;
+
+/**
+ * Whether narrowing a sentence response to a word/selection changes the
+ * claim: only when language is the construct. Where language is an access
+ * layer (science, SEL, music…), a single-word answer still evidences the
+ * concept and the concept claim stands.
+ */
+function languageIsTarget(subject: string | undefined, activity: Activity): boolean {
+  if (subject && LANGUAGE_TARGET_SUBJECTS.has(subject)) return true;
+  return subject === "speech" && SPEECH_LANGUAGE_SKILL.test(activity.skillId);
+}
+
+function normClaimText(s: string): string {
+  return s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+/** The sentence an activity builds from ordered slots (drag_drop "slot-N" values), if any. */
+function slottedSentence(activity: Activity): string | null {
+  const slotted = (activity.choices ?? [])
+    .map((c) => ({ c, n: /^slot-(\d+)$/.exec(c.value ?? "")?.[1] }))
+    .filter((x): x is { c: NonNullable<Activity["choices"]>[number]; n: string } => x.n !== undefined)
+    .sort((a, b) => Number(a.n) - Number(b.n));
+  return slotted.length >= 3 ? normClaimText(slotted.map((x) => x.c.label).join(" ")) : null;
+}
+
+/** Multi-word accepted answers (sentences) the activity elicits. */
+function sentenceAnswers(activity: Activity): string[] {
+  const slotted = slottedSentence(activity);
+  const voiced = activity.type === "voice" && activity.expectedAnswer
+    ? activity.expectedAnswer.split("|").map(normClaimText).filter((a) => a.split(" ").length >= 3)
+    : [];
+  return [...(slotted ? [slotted] : []), ...voiced];
+}
+
+/**
+ * An activity whose prompt prints its own answer (the ordered words of the
+ * sentence to build, or an accepted spoken answer) practises reconstruction
+ * or recognition. In an independent phase it must SAY so; and no activity
+ * that supplies its answer may claim independent generation or transfer.
+ * A variant that narrows a sentence task to a single word / selection must
+ * declare what it now elicits (the access mode is fine; the demand moved).
+ */
+function checkEvidenceClaim(activity: Activity, subject: string | undefined, issues: ContentPackIssue[]): void {
+  const prompt = ` ${normClaimText(activity.prompt ?? "")} `;
+  const supplied = sentenceAnswers(activity).find((a) => prompt.includes(` ${a} `)) ?? null;
+  const claim = activity.evidenceClaim;
+  if (supplied) {
+    if (claim && !SUPPLIED_ANSWER_CLAIMS.has(claim.demand)) {
+      issues.push({
+        code: "claim_exceeds_elicited_demand",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" prints its answer ("${supplied}") but claims ${claim.demand}; it can evidence reconstruction or recognition only.`,
+      });
+    } else if (!claim && activity.phase && INDEPENDENT_PHASES.has(activity.phase)) {
+      issues.push({
+        code: "answer_supplied_in_prompt",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" is ${activity.phase} but its prompt supplies the answer ("${supplied}"): declare evidenceClaim reconstruction/recognition, or remove the answer to elicit generation.`,
+      });
+    }
+  }
+  if (sentenceAnswers(activity).length === 0 || !languageIsTarget(subject, activity)) return;
+  for (const [level, variant] of Object.entries(activity.adaptations?.variants ?? {})) {
+    if (!variant || !NON_SENTENCE_MODES.has(variant.responseMode)) continue;
+    if (!variant.evidenceClaim) {
+      issues.push({
+        code: "variant_changes_demand_unclaimed",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" elicits a sentence, but its ${level} variant answers by ${variant.responseMode}: declare the variant's evidenceClaim (what it elicits instead).`,
+      });
+    } else if (variant.evidenceClaim.demand === "independent_generation" || variant.evidenceClaim.demand === "transfer") {
+      issues.push({
+        code: "claim_exceeds_elicited_demand",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" ${level} variant answers by ${variant.responseMode} and cannot claim ${variant.evidenceClaim.demand}.`,
+      });
+    }
+  }
 }
 
 /** Duplicate learner-facing prompts (normalized) indicate copy-paste

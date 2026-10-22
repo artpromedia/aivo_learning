@@ -1,0 +1,52 @@
+{
+  "kind": "evaluated",
+  "feedback": "Your sentence says what you meant.",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.reconstruct-model.k2-001",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "sent-reconstruct@1"
+    },
+    "declaredDemand": "reconstruction",
+    "evidencedDemand": "reconstruction",
+    "result": "correct",
+    "sufficiency": "sufficient",
+    "method": "tokens",
+    "dimensions": [
+      {
+        "dimension": "meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [
+          "model_copied"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "completeness",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [
+          "model_copied"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

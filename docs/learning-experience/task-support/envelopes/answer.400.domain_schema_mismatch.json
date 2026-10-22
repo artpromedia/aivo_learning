@@ -1,0 +1,5 @@
+{
+  "error": "domain_schema_mismatch",
+  "expected": "NOVA-WP@v1",
+  "stepId": "ts-nova.wp.compare-smaller.k2-001@1"
+}

@@ -1,0 +1,145 @@
+{
+  "id": "ts-sage.tense.past-produce.k2-002@1",
+  "stage": "practice",
+  "kind": "teach",
+  "title": "Build a sentence",
+  "prompt": "Think about a trip to the park yesterday. Write or say one sentence about where you went.",
+  "readAloud": "Think about a trip to the park yesterday. Write or say one sentence about where you went.",
+  "purpose": "practice",
+  "constructId": "language.tense.past_irregular.generation",
+  "objectiveRole": "target",
+  "domainTask": {
+    "schema": "LANG-TENSE@v1",
+    "construct": "language.tense.past_irregular.generation",
+    "scored": true,
+    "payload": {
+      "contractVersion": "task-support@v1",
+      "subjects": [
+        "writing",
+        "speech"
+      ],
+      "family": "tense",
+      "readAloud": "permitted",
+      "ageNeutral": true,
+      "languageDemands": [
+        "temporal",
+        "sentence_structure"
+      ],
+      "supports": [
+        {
+          "id": "sp-hint",
+          "category": "verb_hint",
+          "label": "Help with the action word"
+        },
+        {
+          "id": "sp-model",
+          "category": "show_a_model",
+          "label": "Show me a sentence like it"
+        }
+      ],
+      "demand": "independent_generation",
+      "gradeBand": "K-2",
+      "language": {
+        "instruction": "en",
+        "target": "en",
+        "response": "en"
+      },
+      "phase": "produce",
+      "target": {
+        "feature": "past_simple_irregular_go",
+        "label": "Telling about yesterday",
+        "reference": "past",
+        "aspect": "simple"
+      },
+      "time": {
+        "cue": "Yesterday",
+        "timeline": [
+          {
+            "id": "y",
+            "label": "Yesterday",
+            "when": "past"
+          },
+          {
+            "id": "n",
+            "label": "Now",
+            "when": "present"
+          }
+        ]
+      },
+      "prompt": "Think about a trip to the park yesterday. Write or say one sentence about where you went.",
+      "stimulus": {
+        "kind": "event",
+        "text": "A trip to the park, yesterday."
+      },
+      "responseMethods": [
+        "text",
+        "dictation",
+        "aac",
+        "handwriting",
+        "tokens"
+      ],
+      "tokens": [
+        {
+          "id": "p1",
+          "text": "I"
+        },
+        {
+          "id": "p2",
+          "text": "we"
+        },
+        {
+          "id": "p3",
+          "text": "go"
+        },
+        {
+          "id": "p4",
+          "text": "went"
+        },
+        {
+          "id": "p5",
+          "text": "goed"
+        },
+        {
+          "id": "p6",
+          "text": "to"
+        },
+        {
+          "id": "p7",
+          "text": "the"
+        },
+        {
+          "id": "p8",
+          "text": "park"
+        },
+        {
+          "id": "p9",
+          "text": "yesterday"
+        },
+        {
+          "id": "p10",
+          "text": "walked"
+        },
+        {
+          "id": "p11",
+          "text": "will"
+        },
+        {
+          "id": "p12",
+          "text": "store"
+        }
+      ]
+    },
+    "itemRef": {
+      "itemKey": "sage.tense.past-produce.k2-002",
+      "version": 1
+    },
+    "taskSupport": {
+      "contractVersion": "task-support@v1",
+      "capability": "usable",
+      "entryStage": null,
+      "role": "target"
+    }
+  },
+  "hintCount": 0,
+  "hasAnotherWay": false
+}

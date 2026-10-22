@@ -627,6 +627,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "life-skills.K.independence",
       type: "drag_drop",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "The prompt states the routine in order: evidences following the stated hand-washing routine and leaving out the distractor card, not independent recall of the sequence." },
       prompt:
         "Time to show everything you learned! Here are five cards — one extra sneaked in. Build the hand-washing strip in order: water on, soap, scrub with bubbles, dry hands. Leave the card that doesn't belong off the strip.",
       difficulty: "core",
