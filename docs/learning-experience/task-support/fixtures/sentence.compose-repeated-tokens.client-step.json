@@ -1,0 +1,112 @@
+{
+  "id": "ts-sage.sent.compose-picture.k2-002@1",
+  "stage": "practice",
+  "kind": "teach",
+  "title": "Build a sentence",
+  "prompt": "Look at the picture. Build a sentence that tells what happened. Add a describing word if you like.",
+  "readAloud": "Look at the picture. Build a sentence that tells what happened. Add a describing word if you like.",
+  "purpose": "practice",
+  "constructId": "writing.sentence.compose_with_word_bank",
+  "objectiveRole": "target",
+  "domainTask": {
+    "schema": "LANG-SENT@v1",
+    "construct": "writing.sentence.compose_with_word_bank",
+    "scored": true,
+    "payload": {
+      "contractVersion": "task-support@v1",
+      "subjects": [
+        "writing",
+        "reading"
+      ],
+      "family": "sentence",
+      "readAloud": "permitted",
+      "ageNeutral": true,
+      "languageDemands": [
+        "sentence_structure"
+      ],
+      "supports": [],
+      "demand": "cued_formulation",
+      "gradeBand": "K-2",
+      "language": {
+        "instruction": "en",
+        "target": "en",
+        "response": "en"
+      },
+      "progression": "expand",
+      "prompt": "Look at the picture. Build a sentence that tells what happened. Add a describing word if you like.",
+      "stimulus": {
+        "kind": "picture",
+        "imageRef": "img-dog-cat-yard",
+        "alt": "A brown dog runs after a small cat across a yard."
+      },
+      "tokens": [
+        {
+          "id": "t1",
+          "text": "The"
+        },
+        {
+          "id": "t2",
+          "text": "the"
+        },
+        {
+          "id": "t3",
+          "text": "cat"
+        },
+        {
+          "id": "t4",
+          "text": "big"
+        },
+        {
+          "id": "t5",
+          "text": "dog"
+        },
+        {
+          "id": "t6",
+          "text": "chased"
+        },
+        {
+          "id": "t7",
+          "text": "little"
+        },
+        {
+          "id": "t8",
+          "text": "was"
+        },
+        {
+          "id": "t9",
+          "text": "by"
+        },
+        {
+          "id": "t10",
+          "text": "a"
+        },
+        {
+          "id": "t11",
+          "text": "sat"
+        }
+      ],
+      "guides": [
+        "who",
+        "action",
+        "detail"
+      ],
+      "responseMethods": [
+        "tokens",
+        "aac",
+        "text"
+      ]
+    },
+    "itemRef": {
+      "itemKey": "sage.sent.compose-picture.k2-002",
+      "version": 1
+    },
+    "taskSupport": {
+      "contractVersion": "task-support@v1",
+      "capability": "usable",
+      "entryStage": null,
+      "role": "target"
+    }
+  },
+  "hintCount": 0,
+  "hasAnotherWay": false
+}

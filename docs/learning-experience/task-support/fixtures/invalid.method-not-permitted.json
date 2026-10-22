@@ -1,0 +1,9 @@
+{
+  "kind": "method_not_permitted",
+  "method": "dictation",
+  "permitted": [
+    "tokens",
+    "aac",
+    "text"
+  ]
+}

@@ -121,6 +121,8 @@ describe("resolveEnterpriseFlags", () => {
       // resolves ON outside production (an empty source has no NODE_ENV) so
       // dev/test exercise the real ladder; production defaults OFF below.
       householdDiscountPolicy: true,
+      // task-support@v1 binding: dark until approved content is qualified.
+      taskSupportBinding: false,
     });
   });
 

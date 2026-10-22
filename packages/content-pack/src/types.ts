@@ -148,6 +148,36 @@ export interface LevelVariant {
   responseMode: ResponseMode;
   /** Concrete supports, e.g. "modeled example", "AAC core board overlay". */
   supports: string[];
+  /**
+   * What THIS variant elicits, when it differs from the base activity (a
+   * connector-only answer to a sentence-combining task, a single word for a
+   * sentence). The validator requires it whenever a variant narrows a
+   * sentence-production demand: the access mode is fine, the changed
+   * demand must be represented.
+   */
+  evidenceClaim?: EvidenceClaim;
+}
+
+/**
+ * task-support@v1 task demand vocabulary (mirrors @aivo/lesson-shell
+ * TASK_DEMANDS minus `access_support`; twin-tested there). What an activity
+ * actually ELICITS — the evidence it can support is bound to this, never
+ * to its phase label alone.
+ */
+export const EVIDENCE_DEMANDS = [
+  "recognition",
+  "reconstruction",
+  "cued_formulation",
+  "independent_generation",
+  "transfer",
+  "unscored_expression",
+] as const;
+export type EvidenceDemand = (typeof EVIDENCE_DEMANDS)[number];
+
+export interface EvidenceClaim {
+  demand: EvidenceDemand;
+  /** Teacher-facing note: what this activity can and cannot show. */
+  note: string;
 }
 
 /**
@@ -239,6 +269,14 @@ export interface Activity {
   adaptations?: AdaptationProfile;
   /** Free-form tags for content-router experiments / cohort selection. */
   tags?: string[];
+  /**
+   * task-support@v1: the demand this activity actually elicits. REQUIRED by
+   * the validator when an independent-phase activity supplies its own
+   * answer (an ordered sentence or an accepted answer printed in the
+   * prompt): such an activity practises reconstruction or recognition and
+   * cannot certify independent generation.
+   */
+  evidenceClaim?: EvidenceClaim;
 }
 
 /**
@@ -343,6 +381,10 @@ export type ContentPackIssueCode =
   | "duplicate_activity_prompt"
   | "template_distractors"
   | "voice_expected_answer_empty"
+  // task-support@v1 evidence-claim rules (validateContentPack)
+  | "answer_supplied_in_prompt"
+  | "claim_exceeds_elicited_demand"
+  | "variant_changes_demand_unclaimed"
   // Publish-floor rules (validateAuthoredPackFloor)
   | "missing_review"
   | "incomplete_review"

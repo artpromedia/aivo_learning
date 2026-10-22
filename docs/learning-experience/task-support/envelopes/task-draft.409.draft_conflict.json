@@ -1,0 +1,17 @@
+{
+  "error": "draft_conflict",
+  "retryable": false,
+  "current": {
+    "draft": {
+      "understand": {
+        "choiceId": "q1"
+      }
+    },
+    "stage": "understand",
+    "itemKey": "nova.wp.compare-smaller.k2-001",
+    "savedAt": "<timestamp>",
+    "revision": 1,
+    "itemVersion": 1,
+    "planVersion": 0
+  }
+}

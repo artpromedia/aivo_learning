@@ -88,6 +88,8 @@ export interface ApplyAnswerInput {
     advance: boolean;
     /** Banked-item evidence (item bank scored this attempt). */
     banked?: { itemId: string; itemVersion: number; scorerVersion: string };
+    /** task-support@v1 per-dimension evidence summary for this attempt. */
+    taskEvidence?: import("./types.js").StepTaskEvidence;
   };
   response: unknown;
   hintsUsedThisStep: number;
@@ -173,6 +175,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     responseInterpretation: outcome.responseInterpretation,
     ...(practice ? { practice: practice.mode, practiceReason: practice.reason } : {}),
     ...(outcome.banked ? { bankedItem: outcome.banked } : {}),
+    ...(outcome.taskEvidence ? { taskEvidence: outcome.taskEvidence } : {}),
   };
 
   const atLast = next.stepIndex >= lesson.steps.length - 1;

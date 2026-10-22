@@ -283,6 +283,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Break the ice means helping people start to ___. Say the one missing word.",
             responseMode: "single_word",
+            evidenceClaim: { demand: "cued_formulation", note: "One missing word in a supplied frame: evidences the idiom's meaning with a cue, not a full-sentence explanation." },
             supports: ["cloze frame reduces the target to one word", "talk and chat both accepted"],
           },
         },
@@ -375,6 +376,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.school.flu.strategy",
       type: "voice",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "Reading a supplied, phrase-mapped sentence: evidences fluency-strategy use (breath, easy onset), not formulation." },
       prompt: "Your turn at the mic, no co-host. Read the mapped sentence aloud, breathing at every slash and easing into each phrase: 'When I got to school / I saw the door / was locked.'",
       expectedAnswer: "when i got to school i saw the door was locked|when i got to school, i saw the door was locked",
       difficulty: "core",
@@ -423,6 +425,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Which connector welds these two sentences — because, although, or while? Say just the connector.",
             responseMode: "single_word",
+            evidenceClaim: { demand: "recognition", note: "Connector selection only (because / although / while): evidences choosing the causal connector, not producing the combined sentence." },
             supports: ["connector-only spoken target", "both sentences stay on screen"],
           },
         },

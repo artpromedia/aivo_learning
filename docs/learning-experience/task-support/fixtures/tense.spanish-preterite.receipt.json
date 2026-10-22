@@ -1,0 +1,48 @@
+{
+  "kind": "evaluated",
+  "feedback": "Casi. En pasado, “yo hablé” lleva acento: hablé.",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-TENSE@v1",
+    "family": "tense",
+    "itemKey": "lingua.tense.preterite-ar-frame.es-9-12-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "es-preterite-ar-frame@1"
+    },
+    "declaredDemand": "cued_formulation",
+    "evidencedDemand": "cued_formulation",
+    "result": "incorrect",
+    "sufficiency": "sufficient",
+    "method": "text",
+    "dimensions": [
+      {
+        "dimension": "time_meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "cued_formulation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "verb_form",
+        "role": "target",
+        "status": "not_demonstrated",
+        "demand": "cued_formulation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": "verbo.acento_preterito",
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "ts-sage.sent.reconstruct-model.k2-001@1",
+  "stage": "practice",
+  "kind": "teach",
+  "title": "Build a sentence",
+  "prompt": "Build the sentence from the model.",
+  "readAloud": "Build the sentence from the model.",
+  "purpose": "practice",
+  "constructId": "writing.sentence.reconstruct_model",
+  "objectiveRole": "target",
+  "domainTask": {
+    "schema": "LANG-SENT@v1",
+    "construct": "writing.sentence.reconstruct_model",
+    "scored": true,
+    "payload": {
+      "contractVersion": "task-support@v1",
+      "subjects": [
+        "writing"
+      ],
+      "family": "sentence",
+      "readAloud": "permitted",
+      "ageNeutral": true,
+      "languageDemands": [
+        "sentence_structure"
+      ],
+      "supports": [
+        {
+          "id": "sp-read",
+          "category": "read_aloud",
+          "label": "Read it to me"
+        }
+      ],
+      "demand": "reconstruction",
+      "gradeBand": "K-2",
+      "language": {
+        "instruction": "en",
+        "target": "en",
+        "response": "en"
+      },
+      "progression": "parts",
+      "prompt": "Build the sentence from the model.",
+      "stimulus": {
+        "kind": "idea",
+        "text": "Tell what you like."
+      },
+      "model": {
+        "text": "I like the park.",
+        "shownAs": "instructional_model"
+      },
+      "tokens": [
+        {
+          "id": "w1",
+          "text": "I"
+        },
+        {
+          "id": "w2",
+          "text": "like"
+        },
+        {
+          "id": "w3",
+          "text": "the"
+        },
+        {
+          "id": "w4",
+          "text": "park"
+        }
+      ],
+      "responseMethods": [
+        "tokens",
+        "aac",
+        "text"
+      ]
+    },
+    "itemRef": {
+      "itemKey": "sage.sent.reconstruct-model.k2-001",
+      "version": 1
+    },
+    "taskSupport": {
+      "contractVersion": "task-support@v1",
+      "capability": "usable",
+      "entryStage": null,
+      "role": "target"
+    }
+  },
+  "hintCount": 0,
+  "hasAnotherWay": false
+}

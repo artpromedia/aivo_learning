@@ -1,0 +1,21 @@
+{
+  "planVersion": 0,
+  "taskSupport": {
+    "drafts": {
+      "ts-nova.wp.compare-smaller.k2-001@1": {
+        "draft": {
+          "understand": {
+            "choiceId": "q1"
+          }
+        },
+        "stage": "understand",
+        "itemKey": "nova.wp.compare-smaller.k2-001",
+        "savedAt": "<timestamp>",
+        "revision": 1,
+        "itemVersion": 1,
+        "planVersion": 0
+      }
+    },
+    "served": {}
+  }
+}

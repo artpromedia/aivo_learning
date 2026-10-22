@@ -697,6 +697,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.early.artic.initial",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "The picture names are modelled in the prompt: evidences /s/ articulation on imitation, not spontaneous naming." },
       prompt:
         "Show me everything you learned about the snake sound! Walk across the three pictures and say each name: sun... sock... soap. Say all three.",
       expectedAnswer: "sun sock soap|sun, sock, soap|ssun ssock ssoap",

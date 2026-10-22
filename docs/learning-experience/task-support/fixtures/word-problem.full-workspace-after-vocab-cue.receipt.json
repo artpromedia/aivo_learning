@@ -1,0 +1,117 @@
+{
+  "kind": "evaluated",
+  "feedback": "You showed what we need to find.",
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "NOVA-WP@v1",
+    "family": "word_problem",
+    "itemKey": "nova.wp.compare-smaller.k2-001",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": null
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "cued_formulation",
+    "result": "correct",
+    "sufficiency": "sufficient",
+    "method": "choice",
+    "dimensions": [
+      {
+        "dimension": "question",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      },
+      {
+        "dimension": "quantities",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      },
+      {
+        "dimension": "relationship",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "cued_formulation",
+        "independence": "supported",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "assistance_linguistic_cue"
+        ],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      },
+      {
+        "dimension": "strategy",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      },
+      {
+        "dimension": "calculation",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      },
+      {
+        "dimension": "interpretation",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": [
+          "read_aloud"
+        ]
+      }
+    ],
+    "assistance": [
+      {
+        "supportId": "sp-read",
+        "kind": "accommodation",
+        "source": "task_support"
+      },
+      {
+        "supportId": "sp-vocab",
+        "kind": "linguistic_cue",
+        "source": "task_support"
+      }
+    ],
+    "nextStage": null,
+    "clarification": null
+  }
+}

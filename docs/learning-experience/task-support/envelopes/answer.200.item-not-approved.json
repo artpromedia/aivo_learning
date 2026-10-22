@@ -1,0 +1,70 @@
+{
+  "result": "recorded",
+  "feedback": "Your work is saved.",
+  "revealHint": null,
+  "revealAnotherWay": null,
+  "masteryDelta": 0,
+  "starsDelta": 0,
+  "masteryEst": 50,
+  "stars": 0,
+  "advance": true,
+  "nextStepIndex": 1,
+  "completed": false,
+  "practice": null,
+  "taskEvidence": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.connector-select.6-8-005",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": "sent-connector-select@1"
+    },
+    "declaredDemand": "recognition",
+    "evidencedDemand": "recognition",
+    "result": "not_scored",
+    "sufficiency": "insufficient",
+    "method": "choice",
+    "dimensions": [
+      {
+        "dimension": "connective",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "recognition",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "item_not_approved"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  },
+  "validity": "unscored",
+  "reasonCode": "item_not_approved",
+  "countsTowardMastery": false,
+  "reveal": null,
+  "replacementSteps": null,
+  "usage": null,
+  "receipt": {
+    "kind": "lesson_shell_step",
+    "receiptId": "<uuid>",
+    "lessonSessionId": "<uuid>",
+    "stepId": "ts-pending-f21814",
+    "attemptKey": "<client-key>",
+    "clientEventId": "ts-<uuid>:verdict",
+    "eventType": "response_recorded",
+    "recordedAt": "<timestamp>"
+  },
+  "replayed": false,
+  "progress": {
+    "warmup": null,
+    "assignment": null
+  }
+}

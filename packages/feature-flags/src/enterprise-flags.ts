@@ -127,6 +127,11 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // household-flat-list.v1); entitlements and learner access never read
   // discount state, so the flag can flip either way without touching access.
   householdDiscountPolicy: "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY",
+  // task-support@v1 (word problems, sentence construction, tense/time):
+  // binds an APPROVED, objective-aligned item into prepared lessons.
+  // Default OFF. Disabling stops new bindings only; already-bound sessions
+  // keep scoring, drafts and receipts (work is preserved).
+  taskSupportBinding: "AIVO_FEATURE_TASK_SUPPORT_BINDING",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -383,6 +388,7 @@ export function resolveEnterpriseFlags(
     classroomLiveSessions: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.classroomLiveSessions, false),
     offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
+    taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
@@ -1028,6 +1034,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "My learning, my voice (E5)",
     description:
       "Complete Learning Experience E5 (family-svc /api/family/learner/voice/*). ON: learner-owned goals, optional reflections, a learner-editable support card with previewed audience shares and conflict routing to existing adult review owners. OFF (default): new goals/reflections/shares are refused; existing entries stay readable, revocable, exportable and erasable.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  taskSupportBinding: {
+    key: "taskSupportBinding",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding,
+    label: "Task-understanding & expression support binding",
+    description:
+      "learning-svc lesson-shell prepare (task-support@v1). ON: one APPROVED domain item (NOVA-WP / LANG-SENT / LANG-TENSE) whose alignment matches the lesson's own skill code, subject, grade band and reviewed target language is bound into the lesson, scored per dimension. OFF (default): nothing new is bound; sessions already bound keep their drafts, supports and receipts. Unapproved (in_review) items never bind regardless of this flag.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,

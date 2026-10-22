@@ -1,0 +1,71 @@
+{
+  "flagsUsed": [
+    "Got 1 of 2 show-what-you-know checks right",
+    "Used 2 hints",
+    "Explained thinking out loud",
+    "Solved a story problem and showed how the amounts relate with support"
+  ],
+  "scaffoldsUsed": [
+    {
+      "name": "hint",
+      "count": 2
+    },
+    {
+      "name": "task_support",
+      "count": 1
+    }
+  ],
+  "independent": {
+    "solo": 6,
+    "supported": 1
+  },
+  "taskEvidence": {
+    "byDemand": [
+      {
+        "demand": "cued_formulation",
+        "supported": 1,
+        "uncertain": 0,
+        "independent": 0
+      }
+    ],
+    "observed": [
+      {
+        "dimension": "calculation",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      },
+      {
+        "dimension": "interpretation",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      },
+      {
+        "dimension": "quantities",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      },
+      {
+        "dimension": "question",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      },
+      {
+        "dimension": "relationship",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      },
+      {
+        "dimension": "strategy",
+        "uncertain": 0,
+        "demonstrated": 1,
+        "notDemonstrated": 0
+      }
+    ],
+    "contractVersion": "task-support@v1"
+  }
+}

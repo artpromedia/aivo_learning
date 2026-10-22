@@ -1,0 +1,105 @@
+{
+  "id": "ts-sage.tense.now-vs-yesterday.3-5-003@1",
+  "stage": "practice",
+  "kind": "teach",
+  "title": "Build a sentence",
+  "prompt": "Finish both sentences with an action word that fits the time.",
+  "readAloud": "Finish both sentences with an action word that fits the time.",
+  "purpose": "practice",
+  "constructId": "language.tense.progressive_vs_past.contrast",
+  "objectiveRole": "target",
+  "domainTask": {
+    "schema": "LANG-TENSE@v1",
+    "construct": "language.tense.progressive_vs_past.contrast",
+    "scored": true,
+    "payload": {
+      "contractVersion": "task-support@v1",
+      "subjects": [
+        "writing"
+      ],
+      "family": "tense",
+      "readAloud": "permitted",
+      "ageNeutral": true,
+      "languageDemands": [
+        "temporal"
+      ],
+      "supports": [],
+      "demand": "cued_formulation",
+      "gradeBand": "3-5",
+      "language": {
+        "instruction": "en",
+        "target": "en",
+        "response": "en"
+      },
+      "phase": "contrast",
+      "target": {
+        "feature": "present_progressive_vs_past_simple",
+        "label": "Right now vs. yesterday",
+        "reference": "past",
+        "aspect": "progressive"
+      },
+      "time": {
+        "timeline": [
+          {
+            "id": "n",
+            "label": "Right now",
+            "when": "present"
+          },
+          {
+            "id": "y",
+            "label": "Yesterday",
+            "when": "past"
+          }
+        ]
+      },
+      "prompt": "Finish both sentences with an action word that fits the time.",
+      "stimulus": {
+        "kind": "scenario",
+        "text": "Sam goes to school a different way some days."
+      },
+      "frame": {
+        "parts": [
+          {
+            "kind": "text",
+            "text": "Right now, Sam"
+          },
+          {
+            "kind": "slot",
+            "id": "now",
+            "guide": "verb"
+          },
+          {
+            "kind": "text",
+            "text": "to school. Yesterday, Sam"
+          },
+          {
+            "kind": "slot",
+            "id": "past",
+            "guide": "verb"
+          },
+          {
+            "kind": "text",
+            "text": "to school."
+          }
+        ]
+      },
+      "responseMethods": [
+        "text",
+        "dictation",
+        "aac"
+      ]
+    },
+    "itemRef": {
+      "itemKey": "sage.tense.now-vs-yesterday.3-5-003",
+      "version": 1
+    },
+    "taskSupport": {
+      "contractVersion": "task-support@v1",
+      "capability": "usable",
+      "entryStage": null,
+      "role": "target"
+    }
+  },
+  "hintCount": 0,
+  "hasAnotherWay": false
+}

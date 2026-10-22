@@ -1,0 +1,63 @@
+{
+  "kind": "evaluated",
+  "feedback": null,
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-TENSE@v1",
+    "family": "tense",
+    "itemKey": "sage.tense.past-produce.k2-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": "tense-past-produce@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "independent_generation",
+    "result": "needs_review",
+    "sufficiency": "insufficient",
+    "method": "dictation",
+    "dimensions": [
+      {
+        "dimension": "completeness",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "time_meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "verb_form",
+        "role": "target",
+        "status": "uncertain",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "recognition_may_normalize_form"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

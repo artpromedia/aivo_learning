@@ -1,0 +1,65 @@
+{
+  "kind": "evaluated",
+  "feedback": null,
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.generate-picture.k2-003",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": "sent-generate-picture@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "independent_generation",
+    "result": "needs_review",
+    "sufficiency": "insufficient",
+    "method": "text",
+    "dimensions": [
+      {
+        "dimension": "meaning",
+        "role": "target",
+        "status": "uncertain",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "outside_rubric"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "completeness",
+        "role": "target",
+        "status": "uncertain",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "outside_rubric"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "punctuation",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

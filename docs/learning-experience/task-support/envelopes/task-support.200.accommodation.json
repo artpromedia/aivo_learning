@@ -1,0 +1,26 @@
+{
+  "accepted": true,
+  "replayed": false,
+  "support": {
+    "id": "sp-read",
+    "category": "read_aloud",
+    "content": "Mina has 12 cards. Mina has 5 more cards than Jo. How many cards does Jo have?",
+    "presentation": null
+  },
+  "assistance": {
+    "kind": "accommodation",
+    "supportClass": "access",
+    "evidenceEffect": "access_only",
+    "affects": "all",
+    "exposesAnswer": false
+  },
+  "planVersion": 0,
+  "shellState": {
+    "stars": 4,
+    "masteryEst": 58,
+    "masteryStart": 50,
+    "hintsUsed": 0,
+    "breaks": 0,
+    "mode": "lesson"
+  }
+}

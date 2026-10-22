@@ -548,6 +548,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-writing.K.W.1",
       type: "drag_drop",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "The prompt and frame supply 'I like the park.' in order: model-reconstruction practice. It does not evidence independent sentence generation (LANG-SENT generation items elicit that)." },
       prompt:
         "Be a sentence builder! Drag the word cards into the frame in order to make: 'I like the park.' — I, like, the, park.",
       difficulty: "core",

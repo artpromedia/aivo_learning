@@ -79,6 +79,14 @@ export const domainItemResponses = pgTable(
     result: text("result").notNull(),
     scoredAt: timestamp("scored_at", { withTimezone: true }),
     idempotencyKey: text("idempotency_key").notNull(),
+    /**
+     * task-support@v1 (migration 0331): the server-derived per-dimension
+     * evidence receipt for this attempt (TaskEvidenceReceipt). Null for
+     * other schemas and for rows written before 0331.
+     */
+    evidence: jsonb("evidence"),
+    /** task-support@v1: adaptive plan version the attempt was bound to. */
+    planVersion: integer("plan_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
@@ -87,6 +95,7 @@ export const domainItemResponses = pgTable(
     // clientEventId get independent rows.
     uq: uniqueIndex("uq_domain_item_responses_idem").on(t.tenantId, t.sessionId, t.stepId, t.idempotencyKey),
     idx: index("idx_domain_item_responses_learner").on(t.tenantId, t.learnerId),
+    learnerItemIdx: index("idx_domain_item_responses_learner_item").on(t.tenantId, t.learnerId, t.itemId, t.createdAt),
   }),
 );
 

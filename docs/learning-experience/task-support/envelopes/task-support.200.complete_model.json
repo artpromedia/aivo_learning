@@ -1,0 +1,26 @@
+{
+  "accepted": true,
+  "replayed": false,
+  "support": {
+    "id": "sp-model",
+    "category": "show_a_model",
+    "content": "Here is a sentence like it: “Yesterday I went to the park.”",
+    "presentation": null
+  },
+  "assistance": {
+    "kind": "complete_model",
+    "supportClass": "instructional",
+    "evidenceEffect": "supported",
+    "affects": "all",
+    "exposesAnswer": true
+  },
+  "planVersion": 0,
+  "shellState": {
+    "stars": 0,
+    "masteryEst": 50,
+    "masteryStart": 50,
+    "hintsUsed": 1,
+    "breaks": 0,
+    "mode": "lesson"
+  }
+}

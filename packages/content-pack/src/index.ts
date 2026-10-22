@@ -40,7 +40,10 @@ export type {
   RubricCriterion,
   RubricLevel,
   Subject,
+  EvidenceClaim,
+  EvidenceDemand,
 } from "./types.js";
+export { EVIDENCE_DEMANDS } from "./types.js";
 
 export { validateContentPack, isContentPackValid } from "./validate.js";
 

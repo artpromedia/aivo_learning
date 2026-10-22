@@ -40,6 +40,10 @@ export const LEARNING_DATA = [
   ["tutor_learning_plans", s.tutorLearningPlans],
   ["tutor_agent_outcomes", s.tutorAgentOutcomes],
   ["lesson_shell_plan_revisions", s.lessonShellPlanRevisions],
+  // Banked domain responses + task-support@v1 evidence receipts (0319/0331).
+  // Their adult-review rows (keyed by response id, no learner column) are
+  // exported/erased first as children in learningData below.
+  ["domain_item_responses", s.domainItemResponses],
   ["learner_prerequisite_frontiers", s.learnerPrerequisiteFrontiers],
   ["adaptive_policy_outcomes", s.adaptivePolicyOutcomes],
   ["lesson_session_summaries", s.lessonSessionSummaries],
@@ -239,6 +243,13 @@ export async function learningData(
       .from(s.offlinePackageGrants)
       .where(and(scope(s.offlinePackageGrants), inArray(s.offlinePackageGrants.status, ["issued", "ready"])));
     counts.offline_device_copies_unconfirmed = liveGrants.length;
+    const domainResponseIds = await selectIds(s.domainItemResponses);
+    await child(
+      "domain_response_reviews",
+      s.domainResponseReviews,
+      s.domainResponseReviews.responseId,
+      domainResponseIds,
+    );
     const runIds = await selectIds(s.lessonRuns);
     await child(
       "generated_lesson_plans",

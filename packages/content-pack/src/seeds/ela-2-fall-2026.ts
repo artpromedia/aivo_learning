@@ -508,6 +508,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-ela.2.RF.4",
       type: "voice",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "Oral reading of a supplied sentence: evidences reading fluency (phrasing, rate, expression), not sentence formulation." },
       prompt:
         "Read this sentence out loud all by yourself, smooth like talking, not choppy like a robot: 'We planted seeds in spring, and now our garden is full of flowers.'",
       expectedAnswer: "we planted seeds in spring and now our garden is full of flowers",
@@ -770,6 +771,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-ela.2.RF.4",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "Oral reading of a supplied passage: evidences reading fluency (phrasing, rate, expression), not sentence formulation." },
       prompt:
         "Here is your reading test passage. Read it out loud smoothly, with a just-right speed and feeling: 'Maya opened the door. Rain! She grabbed her red boots and jumped in every puddle on the way to school.'",
       expectedAnswer:
