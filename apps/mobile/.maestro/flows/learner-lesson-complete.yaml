@@ -269,6 +269,24 @@ tags:
                 notVisible:
                   id: "lesson-support-sheet"
                 timeout: 1000
+            # REVEAL THE STEP'S CONTROL (run 39670593949, ios small-iphone):
+            # header content above the roadmap (Why-this-lesson, co-learning)
+            # can push a step's answers below the fold on a 375×667 phone; every
+            # tap below is visibility-gated, so the walk spun 40 iterations
+            # tapping nothing. Scroll like a learner until a control shows.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-root-step"
+                  notVisible:
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|feedback-(ok|support|accepted|retry))"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move)"
+                      direction: DOWN
+                      timeout: 10000
+                      optional: true
             # No centerElement on these reveals: Next is the column's last element
             # and can never be centered; iOS ran out the timeout (35853001348).
             - runFlow:
