@@ -104,7 +104,9 @@ export type LessonRunAuditEventType =
   // Adult oversight read model (adult-oversight/1).
   | "OVERSIGHT_SUBJECT_READ"
   | "OVERSIGHT_CLASS_EXCEPTIONS_READ"
-  | "OVERSIGHT_REVIEW_REQUESTED";
+  | "OVERSIGHT_REVIEW_REQUESTED"
+  // Optional expanded / recap / reteach explanation requested (its narrated items become guided practice).
+  | "LESSON_EXPLANATION_REQUESTED";
 
 export interface EmitLessonAuditInput {
   db: any;
