@@ -2225,7 +2225,12 @@
         "retry": "再试一次",
         "retrying": "正在尝试…",
         "barrier": "刚才小帮手不能用，所以那个回答不算。等它好了我们再试。",
-        "barrierNamed": "刚才{supports}不能用，所以那个回答不算。等它好了我们再试。"
+        "barrierNamed": "刚才{supports}不能用，所以那个回答不算。等它好了我们再试。",
+        "reconcile": {
+          "authorityWithdrawn": "你的作业已保存。开始新的练习前，需要一位大人检查你的课程设置。",
+          "temporarilyUnavailable": "暂时无法更新你的辅助功能。你的作业已保存，可以继续。",
+          "failed": "暂时无法检查你的辅助功能。你的作业已保存。"
+        }
       },
       "expanded": {
         "loading": "正在准备…",

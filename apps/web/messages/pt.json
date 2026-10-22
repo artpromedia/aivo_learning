@@ -2225,7 +2225,12 @@
         "retry": "Tentar de novo",
         "retrying": "Tentando…",
         "barrier": "Uma ajuda não estava funcionando, então essa resposta não conta. Vamos tentar de novo quando ela voltar.",
-        "barrierNamed": "{supports} não estava funcionando, então essa resposta não conta. Vamos tentar de novo quando voltar."
+        "barrierNamed": "{supports} não estava funcionando, então essa resposta não conta. Vamos tentar de novo quando voltar.",
+        "reconcile": {
+          "authorityWithdrawn": "Seu trabalho está salvo. Um adulto precisa verificar as configurações da sua lição antes de novas práticas.",
+          "temporarilyUnavailable": "Não foi possível atualizar suas ajudas agora. Seu trabalho está salvo, pode continuar.",
+          "failed": "Não foi possível verificar suas ajudas agora. Seu trabalho está salvo."
+        }
       },
       "expanded": {
         "loading": "Preparando…",

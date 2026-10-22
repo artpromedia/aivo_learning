@@ -220,3 +220,26 @@ describe("prepare fixtures", () => {
     expect(onReport).not.toHaveBeenCalledWith("read_aloud", "presented");
   });
 });
+
+describe("reconcile fixtures", () => {
+  it("reconcile.authority-withdrawn → learner notice, plan in force kept", async () => {
+    const { reconcileNotice } = await import("@/lib/lesson-shell/useLessonSession");
+    const body = fx("reconcile.authority-withdrawn");
+    expect(reconcileNotice({ status: "error", error: { code: "SVC_409", message: "x", ref: "r", details: body } } as never)).toBe("authority_withdrawn");
+    expect(reconcileNotice({ status: "success", data: fx("reconcile.revised-profile") } as never)).toBeNull();
+    expect(
+      reconcileNotice({ status: "error", error: { code: "SVC_503", message: "x", ref: "r", details: { code: "profile_temporarily_unavailable", workPreserved: true } } } as never),
+    ).toBe("temporarily_unavailable");
+    expect(reconcileNotice({ status: "error", error: { code: "NETWORK", message: "x", ref: "r" } } as never)).toBe("failed");
+  });
+
+  it("the strip shows the withdrawn notice and offers no retry", async () => {
+    const plan = fx("prepare.ready.required-read-aloud");
+    const unavailable = { ...plan, supports: plan.supports.map((s: { state: string }) => ({ ...s, state: "unavailable" })) };
+    const el = await mount(
+      <RequiredSupportsStrip supports={unavailable} stepId="s1" onReport={vi.fn()} onRetry={async () => {}} notice="authority_withdrawn" />,
+    );
+    expect(el.querySelector('[data-testid="supports-reconcile-notice"]')?.getAttribute("data-notice")).toBe("authority_withdrawn");
+    expect(el.querySelector('[data-testid="required-supports-retry"]')).toBeNull();
+  });
+});

@@ -12,7 +12,8 @@
  * per-step feedback presentation state. Components render it purely.
  */
 import * as React from "react";
-import type { LessonSupportsWire, SupportDeliveryReport } from "@aivo/lesson-shell";
+import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell";
+import type { Result } from "@/lib/contracts/types";
 
 type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
@@ -70,6 +71,7 @@ import {
   sendLessonShellExplainerEvent,
   setLessonShellResponseMethod,
   subscribeLessonShellOutbox,
+  typedServiceRefusalCode,
   type AgentObservationInput,
   type AgentObservationReceipt,
   type AgentTurnDecision,
@@ -199,6 +201,20 @@ function readLanguageState(payload: Record<string, unknown>): LessonLanguageStat
  */
 export type ExplainerViewState = "hidden" | "offer" | "playing" | "completed" | "settled";
 
+export type SupportsReconcileNotice = "authority_withdrawn" | "temporarily_unavailable" | "failed";
+
+/** Reconcile outcome → learner notice (handoff §7): a refusal never drops the plan in force. */
+export function reconcileNotice(res: Result<SupportReconcileResponse>): SupportsReconcileNotice | null {
+  if (res.status === "success") {
+    const st = res.data?.profileStatus;
+    return st === "authority_withdrawn" ? "authority_withdrawn" : st === "temporarily_unavailable" ? "temporarily_unavailable" : null;
+  }
+  const code = typedServiceRefusalCode(res.status === "error" ? res.error?.details : undefined);
+  if (code === "profile_authority_withdrawn") return "authority_withdrawn";
+  if (code === "profile_temporarily_unavailable") return "temporarily_unavailable";
+  return "failed";
+}
+
 export interface LessonSessionView {
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
@@ -209,6 +225,8 @@ export interface LessonSessionView {
   reportSupport: (supportKey: SupportKey, state: "presented" | "used" | "unavailable" | "restored", cause?: SupportUnavailableCause) => void;
   /** Safe-boundary reconcile after a profile change; adopts the server's new plan, keeps work. */
   reconcileSupports: () => Promise<void>;
+  /** Why the last reconcile could not adopt a new plan; the plan in force and saved work stay. */
+  supportsNotice: SupportsReconcileNotice | null;
   /** D05 §16 progress rows + 409 entry error for the banner. */
   entryProgress: {
     warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
@@ -1280,6 +1298,7 @@ export function useLessonSession(options: {
   // Prompt 2: the server-decided support plan for THIS session (null = the
   // server sent none — nothing is invented client-side).
   const [supports, setSupports] = React.useState<LessonSupportsWire | null>(null);
+  const [supportsNotice, setSupportsNotice] = React.useState<SupportsReconcileNotice | null>(null);
   const supportsRef = React.useRef<LessonSupportsWire | null>(null);
   supportsRef.current = supports;
   const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
@@ -2861,7 +2880,9 @@ export function useLessonSession(options: {
   const reconcileSupports = React.useCallback(async () => {
     if (!sessionId) return;
     const res = await reconcileLessonSupports(sessionId, { clientCapabilities: detectClientCapabilities() });
-    if (res.status === "success" && res.data?.supports) setSupports(res.data.supports);
+    const notice = reconcileNotice(res);
+    setSupportsNotice(notice);
+    if (!notice && res.status === "success" && res.data?.supports) setSupports(res.data.supports);
   }, [sessionId]);
 
   return {
@@ -2871,6 +2892,7 @@ export function useLessonSession(options: {
     supports,
     reportSupport,
     reconcileSupports,
+    supportsNotice,
     entryProgress,
     entryError,
     tutor,

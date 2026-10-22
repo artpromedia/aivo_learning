@@ -5646,7 +5646,12 @@
         "retry": "Try again",
         "retrying": "Trying…",
         "barrier": "A helper wasn't working, so that answer doesn't count. Let's try again when it's back.",
-        "barrierNamed": "{supports} wasn't working, so that answer doesn't count. Let's try again when it's back."
+        "barrierNamed": "{supports} wasn't working, so that answer doesn't count. Let's try again when it's back.",
+        "reconcile": {
+          "authorityWithdrawn": "Your work is saved. A grown-up needs to check your lesson settings before new practice.",
+          "temporarilyUnavailable": "Your helpers couldn't be updated right now. Your work is saved, so keep going.",
+          "failed": "We couldn't check your helpers right now. Your work is saved."
+        }
       },
       "expanded": {
         "loading": "Getting it ready…",

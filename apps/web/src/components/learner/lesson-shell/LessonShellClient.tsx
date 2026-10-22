@@ -995,6 +995,7 @@ export function LessonShellClient({
           stepId={step.id}
           onReport={view.reportSupport}
           onRetry={view.reconcileSupports}
+          notice={view.supportsNotice}
         />
         {accessBarrierKeys.length > 0 && <AccessBarrierNotice supportKeys={accessBarrierKeys} supports={view.supports} />}
         {/* D02/D03: the step's versioned domain activity (registry-keyed,

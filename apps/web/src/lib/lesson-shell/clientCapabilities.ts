@@ -8,6 +8,11 @@ import type { ClientCapabilities } from "@aivo/lesson-shell";
  * guessed, so the server answers `client_capability_undeclared` honestly.
  */
 export function detectClientCapabilities(): ClientCapabilities {
+  // React Native (the same hook drives the native lesson): expo-speech TTS and the
+  // explainer's own caption track are real; video/recognition stay undeclared.
+  if (typeof navigator !== "undefined" && navigator.product === "ReactNative") {
+    return { tts: true, audio_output: true, captions: true, keyboard: true };
+  }
   if (typeof window === "undefined" || typeof document === "undefined" || typeof document.createElement !== "function") return {};
   const caps: ClientCapabilities = { keyboard: true, captions: true };
   caps.tts = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";

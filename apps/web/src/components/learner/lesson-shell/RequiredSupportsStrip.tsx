@@ -12,16 +12,24 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { LessonSupportsWire } from "@aivo/lesson-shell";
-import type { LessonSessionView } from "@/lib/lesson-shell/useLessonSession";
+import type { LessonSessionView, SupportsReconcileNotice } from "@/lib/lesson-shell/useLessonSession";
 
 export interface RequiredSupportsStripProps {
   supports: LessonSupportsWire | null;
   stepId: string | null;
   onReport: LessonSessionView["reportSupport"];
   onRetry: () => void | Promise<void>;
+  /** The last reconcile's refusal; the plan in force and saved work stay. */
+  notice?: SupportsReconcileNotice | null;
 }
 
-export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry }: RequiredSupportsStripProps) {
+const NOTICE_KEY: Record<SupportsReconcileNotice, string> = {
+  authority_withdrawn: "reconcile.authorityWithdrawn",
+  temporarily_unavailable: "reconcile.temporarilyUnavailable",
+  failed: "reconcile.failed",
+};
+
+export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry, notice }: RequiredSupportsStripProps) {
   const t = useTranslations("learner.lesson.requiredSupports");
   const [retrying, setRetrying] = React.useState(false);
   const shown = React.useMemo(
@@ -36,7 +44,12 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry }: R
     }
   }, [shown, stepId, onReport]);
 
-  if (!supports || shown.length === 0) return null;
+  const noticeEl = notice ? (
+    <p role="status" data-testid="supports-reconcile-notice" data-notice={notice} className="mx-auto mb-3 max-w-3xl rounded-xl border border-default bg-surface px-4 py-2 text-[13.5px] text-ink-2">
+      {t(NOTICE_KEY[notice])}
+    </p>
+  ) : null;
+  if (!supports || shown.length === 0) return noticeEl;
   const anyUnavailable = shown.some((s) => s.state === "unavailable");
   return (
     <section
@@ -68,7 +81,8 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry }: R
           );
         })}
       </ul>
-      {anyUnavailable && (
+      {noticeEl}
+      {anyUnavailable && notice !== "authority_withdrawn" && (
         <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
           <span>{t("unavailableHelp")}</span>
           <button

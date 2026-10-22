@@ -2225,7 +2225,12 @@
         "retry": "Réessayer",
         "retrying": "Essai…",
         "barrier": "Une aide ne fonctionnait pas, donc cette réponse ne compte pas. On réessaie quand elle revient.",
-        "barrierNamed": "{supports} ne fonctionnait pas, donc cette réponse ne compte pas. On réessaie quand ça revient."
+        "barrierNamed": "{supports} ne fonctionnait pas, donc cette réponse ne compte pas. On réessaie quand ça revient.",
+        "reconcile": {
+          "authorityWithdrawn": "Ton travail est enregistré. Un adulte doit vérifier les réglages de ta leçon avant de nouveaux exercices.",
+          "temporarilyUnavailable": "Tes aides n'ont pas pu être mises à jour. Ton travail est enregistré, tu peux continuer.",
+          "failed": "Impossible de vérifier tes aides pour l'instant. Ton travail est enregistré."
+        }
       },
       "expanded": {
         "loading": "Préparation…",

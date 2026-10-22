@@ -2225,7 +2225,12 @@
         "retry": "다시 시도",
         "retrying": "시도 중…",
         "barrier": "도우미가 작동하지 않아서 그 답은 계산되지 않아요. 돌아오면 다시 해 봐요.",
-        "barrierNamed": "{supports}이(가) 작동하지 않아서 그 답은 계산되지 않아요. 돌아오면 다시 해 봐요."
+        "barrierNamed": "{supports}이(가) 작동하지 않아서 그 답은 계산되지 않아요. 돌아오면 다시 해 봐요.",
+        "reconcile": {
+          "authorityWithdrawn": "작업이 저장되었어요. 새 연습 전에 어른이 수업 설정을 확인해야 해요.",
+          "temporarilyUnavailable": "지금은 도우미를 업데이트할 수 없어요. 작업은 저장되었으니 계속하세요.",
+          "failed": "지금은 도우미를 확인할 수 없어요. 작업은 저장되었어요."
+        }
       },
       "expanded": {
         "loading": "준비 중…",

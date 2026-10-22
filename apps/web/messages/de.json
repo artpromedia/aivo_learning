@@ -2225,7 +2225,12 @@
         "retry": "Nochmal versuchen",
         "retrying": "Wird versucht…",
         "barrier": "Eine Hilfe hat nicht funktioniert, darum zählt die Antwort nicht. Wir versuchen es nochmal, wenn sie wieder da ist.",
-        "barrierNamed": "{supports} hat nicht funktioniert, darum zählt die Antwort nicht. Wir versuchen es nochmal, wenn es wieder geht."
+        "barrierNamed": "{supports} hat nicht funktioniert, darum zählt die Antwort nicht. Wir versuchen es nochmal, wenn es wieder geht.",
+        "reconcile": {
+          "authorityWithdrawn": "Deine Arbeit ist gespeichert. Ein Erwachsener muss deine Lektionseinstellungen prüfen, bevor du weiter übst.",
+          "temporarilyUnavailable": "Deine Hilfen konnten gerade nicht aktualisiert werden. Deine Arbeit ist gespeichert, mach einfach weiter.",
+          "failed": "Deine Hilfen konnten gerade nicht geprüft werden. Deine Arbeit ist gespeichert."
+        }
       },
       "expanded": {
         "loading": "Wird vorbereitet…",
