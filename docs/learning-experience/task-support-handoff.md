@@ -436,7 +436,7 @@ Local Postgres 16 was migrated with `pnpm --filter @aivo/db run db:migrate`
 | `pnpm --filter @aivo/lesson-shell exec vitest run` | 38 files, 445 tests passed (includes the new `task-support-scoring.test.ts`, 53 cases) |
 | `pnpm --filter @aivo/content-pack exec vitest run` | 11 files, 329 tests passed (includes `evidence-claims.test.ts`); seed registry valid with the new rule |
 | `pnpm --filter @aivo/feature-flags exec vitest run` | 138 passed |
-| `DATABASE_URL=… tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` (learning-svc) | 772 / 772 passed against real Postgres, including `task-support-runtime.test.ts` (4 DB cases). Re-run after later edits; see the PR body. |
+| `DATABASE_URL=… tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` (learning-svc) | 778 / 778 passed against real Postgres on the final tree, including `task-support-runtime.test.ts` (4 DB cases) and `task-support-coverage.test.ts` (6) |
 | `tsx --test tests/task-support-coverage.test.ts` (learning-svc) | 6 / 6 |
 | tutor-svc planner suites (`agent-learning-plan`, `starter-content-packs`, `curriculum-coverage-gate`, `learning-plan-route`, `replan-route`) | 76 / 76 |
 | `node packages/db/scripts/generate-down-migrations.mjs --check` | OK (349 migrations) |
