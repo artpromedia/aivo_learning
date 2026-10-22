@@ -9,6 +9,7 @@ import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
@@ -145,6 +146,7 @@ export function TutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const tRoot = useTranslations();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
   const compact = sizeClass === "compact";
@@ -886,7 +888,21 @@ export function TutorStage() {
           onReadAloud={readCurrentAloud}
         />
       ) : null;
+    // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
+    // same answer wire as web's LessonShellClient — the response travels as
+    // answer.domainResponse and only the server's receipt is rendered.
+    const domainPanel = step.domainTask ? (
+      <DomainTaskPanel
+        key={`domain-${step.id}`}
+        step={step}
+        t={tRoot}
+        onRespond={(value) => session.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })}
+        readAloud={session.readAloud}
+      />
+    ) : null;
     const activity = (
+      <>
+      {domainPanel}
       <StepActivity
         key={step.id}
         step={step}
@@ -916,6 +932,7 @@ export function TutorStage() {
         hostPending={attemptPending}
         responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
       />
+      </>
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
     // failure / verified), each from the server's receipt and verdict fields
