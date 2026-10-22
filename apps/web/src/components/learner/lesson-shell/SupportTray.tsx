@@ -88,7 +88,8 @@ export interface SupportTrayProps {
   hintsTotal: number;
   supportPending: LessonSessionView["supportPending"];
   supportNotice: LessonSessionView["supportNotice"];
-  onReadAloud: () => void;
+  /** Absent when the task forbids read-aloud: the tray offers no read-aloud. */
+  onReadAloud?: () => void;
   onAnotherWay: () => void;
   onHint: () => void;
   /**
@@ -188,7 +189,7 @@ export function SupportTray({
   }, [open, presentation.mode]);
 
   const items: TrayItem[] = [
-    { id: "read_aloud", emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud },
+    ...(onReadAloud ? [{ id: "read_aloud" as const, emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud }] : []),
     { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
     { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },

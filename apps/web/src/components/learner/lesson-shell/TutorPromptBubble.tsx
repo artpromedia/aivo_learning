@@ -16,7 +16,8 @@ export interface TutorPromptBubbleProps {
   largeText: boolean;
   /** readAloudAuto flag → "Auto read-aloud on" badge. */
   autoRead: boolean;
-  onReadAloud: () => void;
+  /** Absent when the task forbids read-aloud (a reading construct): no control is shown. */
+  onReadAloud?: () => void;
   /**
    * Word index the read-aloud sweep is on (320 ms/word, SPECS §3), or -1
    * when idle. Highlight only — the text itself never moves.
@@ -82,6 +83,7 @@ export function TutorPromptBubble({
         <button
           type="button"
           onClick={onReadAloud}
+          hidden={!onReadAloud}
           aria-label={t("a11y.readQuestionAloud")}
           className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white", FOCUS_RING)}
           style={{
