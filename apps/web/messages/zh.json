@@ -27334,37 +27334,60 @@
         "heading": "每项任务显示了什么",
         "col": {
           "target": "学科目标",
-          "component": "观察到的部分",
+          "component": "观察到的要素",
           "demand": "任务要求",
           "assistance": "使用的帮助",
           "method": "作答方式",
-          "status": "结果"
+          "status": "结果",
+          "review": "题目状态"
         },
         "demand": {
-          "recognition": "从选项中选择",
-          "reconstruction": "按展示的范例重建",
-          "combining": "合并给定的句子",
-          "cued": "借助句式框架或提示",
-          "independent": "独立完成",
-          "transfer": "在新情境中使用",
-          "unscored": "不计分（交流或反思）"
+          "access_support": "仅使用了无障碍支持",
+          "recognition": "选出了形式",
+          "reconstruction": "重建了示范",
+          "cued_formulation": "借助句式框架完成",
+          "independent_generation": "自己造句或作答",
+          "transfer": "在新情境中运用",
+          "unscored_expression": "不评分（交流或反思）"
         },
         "assist": {
           "none": "无",
-          "access": "无障碍支持（不降低独立性）",
-          "strategy": "策略提示",
+          "access": "无障碍支持（不降低独立程度）",
+          "accommodation": "无障碍支持（不降低独立程度）",
+          "strategy_prompt": "策略提示",
           "linguistic_cue": "语言提示",
-          "partial_model": "部分范例",
-          "complete_model": "展示了完整范例"
+          "partial_model": "部分示范",
+          "complete_model": "展示了完整示范",
+          "answer_reveal": "展示了答案"
+        },
+        "method": {
+          "choice": "选择了选项",
+          "tokens": "词卡",
+          "aac": "AAC",
+          "text": "打字",
+          "dictation": "口述（听写）",
+          "handwriting": "手写"
         },
         "status": {
           "demonstrated": "已展示",
-          "not_yet": "尚未",
-          "uncertain": "证据尚不充分",
-          "unscored": "不计分",
-          "needs_review": "需要老师审核"
+          "not_demonstrated": "还没有",
+          "uncertain": "证据还不够"
         },
-        "note": "来自已保存的作答记录。选出正确的形式不等于能在新句子中使用它。这不是诊断，本身也不会改变任何计划。"
+        "independence": {
+          "supported": "有支持",
+          "guided": "有引导"
+        },
+        "notMastery": "不计入掌握",
+        "clarification": {
+          "recognition_unconfirmed": "学习者未确认识别出的词语，因此未评判",
+          "scorer_unavailable": "没有合格的评分器可用，因此未评判",
+          "presentation_not_approved": "以尚未批准的版本呈现，因此未评判"
+        },
+        "review": {
+          "approved": "已批准的题目",
+          "notApproved": "非已批准课程（状态：{status}）"
+        },
+        "note": "来自服务器保存的作答记录。选出正确形式并不等于能在新句子中使用它。这不是诊断，本身也不会改变任何计划。"
       },
       "lasting": {
         "heading": "持久 vs. 完成",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "返回",
+        "next": "下一步",
+        "connective": "连接词",
+        "model": "示范句：",
+        "noMethod": "此活动暂时无法在这台设备上接收答案。没有进行任何评判。",
+        "recordedNoReceipt": "已保存。这一题还没有被判为对或错。",
+        "stale": "你作答时这个活动已更新。你的作业已保留——请检查后再次提交。",
+        "withHelp": "有帮助",
+        "clarification": {
+          "recognition_unconfirmed": "请确认我们正确识别了你的话，然后再次提交。",
+          "scorer_unavailable": "已保存。现在无法检查，所以没有判为对或错。",
+          "presentation_not_approved": "已保存。这个版本的题目还不能评判，所以没有进行任何评判。"
+        },
+        "result": {
+          "correct": "正确。",
+          "incorrect": "还差一点——再试一次。",
+          "needs_clarification": "评判之前我们需要确认一件事。",
+          "needs_review": "已保存。老师会查看这一题。",
+          "not_scored": "已作为练习保存。这一题不评分。"
+        },
+        "status": {
+          "demonstrated": "你做到了",
+          "not_demonstrated": "还没有",
+          "uncertain": "还不确定"
+        },
+        "draft": {
+          "saved": "你的作业已保存。",
+          "local": "你的作业已保存在这台设备上。",
+          "conflict": "这个活动有更新的已保存作业。你在这里的作业保留在这台设备上。"
+        },
+        "dimension": {
+          "question": "理解问题",
+          "quantities": "找出数字",
+          "relationship": "数字之间的关系",
+          "strategy": "选择解题方法",
+          "calculation": "计算",
+          "interpretation": "答案的含义",
+          "meaning": "句子的意思",
+          "completeness": "完整的句子",
+          "agreement": "词语搭配一致",
+          "morphology": "词尾变化",
+          "connective": "连接词",
+          "punctuation": "标点",
+          "spelling": "拼写",
+          "time_meaning": "什么时候发生",
+          "verb_form": "动词形式",
+          "consistency": "保持同一时态"
+        },
+        "guide": {
+          "who": "谁",
+          "action": "做什么",
+          "detail": "更多细节",
+          "when": "什么时候",
+          "where": "在哪里",
+          "connector": "连接词",
+          "verb": "动词",
+          "blank": "填空"
+        },
+        "wp": {
+          "factsPrompt": "你需要哪些数字？它们表示什么？",
+          "number": "数字",
+          "notNeeded": "不需要",
+          "representPrompt": "你要怎样表示这道题？",
+          "equations": "你的算式（每行一个）",
+          "barKind": "哪种线段图？",
+          "repOwn": "用实物或画图来表示，然后继续。",
+          "rep": {
+            "equation": "算式",
+            "bar_model": "线段图",
+            "number_line": "数轴",
+            "table": "表格",
+            "objects": "实物"
+          },
+          "bar": {
+            "part_whole": "部分组成整体",
+            "compare": "比较两个数量",
+            "equal_groups": "平均分组"
+          },
+          "barField": {
+            "whole": "整体",
+            "parts_0": "部分 1",
+            "parts_1": "部分 2",
+            "larger": "较大的数量",
+            "smaller": "较小的数量",
+            "difference": "相差",
+            "groups": "组数",
+            "perGroup": "每组",
+            "total": "总数"
+          },
+          "stage": {
+            "understand": "理解",
+            "facts": "信息",
+            "represent": "表示",
+            "strategy": "计划",
+            "solve": "解答",
+            "check": "检查"
+          }
+        }
+      },
       "contentUnavailable": "这个活动现在无法显示。没有任何评分——请稍后再试，或者问问你的老师。",
       "retry": "重新发送",
       "remove": "移除",

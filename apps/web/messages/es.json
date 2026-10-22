@@ -27335,36 +27335,59 @@
         "col": {
           "target": "Objetivo de la materia",
           "component": "Componente observado",
-          "demand": "Exigencia de la tarea",
+          "demand": "Qué pedía la tarea",
           "assistance": "Ayuda usada",
-          "method": "Forma de respuesta",
-          "status": "Resultado"
+          "method": "Forma de responder",
+          "status": "Resultado",
+          "review": "Estado del ítem"
         },
         "demand": {
-          "recognition": "Eligió entre opciones",
-          "reconstruction": "Reconstruyó un modelo mostrado",
-          "combining": "Unió oraciones dadas",
-          "cued": "Usó un marco o una pista",
-          "independent": "Lo hizo de forma independiente",
+          "access_support": "Solo usó apoyo de acceso",
+          "recognition": "Eligió la forma",
+          "reconstruction": "Reconstruyó un modelo",
+          "cued_formulation": "Construyó con un marco",
+          "independent_generation": "Hizo su propia oración o respuesta",
           "transfer": "Lo usó en un contexto nuevo",
-          "unscored": "Sin calificar (comunicación o reflexión)"
+          "unscored_expression": "Sin puntuar (comunicación o reflexión)"
         },
         "assist": {
           "none": "Ninguna",
           "access": "Apoyo de acceso (no reduce la independencia)",
-          "strategy": "Indicación de estrategia",
+          "accommodation": "Apoyo de acceso (no reduce la independencia)",
+          "strategy_prompt": "Pista de estrategia",
           "linguistic_cue": "Pista de lenguaje",
           "partial_model": "Modelo parcial",
-          "complete_model": "Se mostró el modelo completo"
+          "complete_model": "Se mostró un modelo completo",
+          "answer_reveal": "Se mostró la respuesta"
+        },
+        "method": {
+          "choice": "Eligió una opción",
+          "tokens": "Tarjetas de palabras",
+          "aac": "CAA",
+          "text": "Escribió",
+          "dictation": "Habló (dictado)",
+          "handwriting": "Escritura a mano"
         },
         "status": {
           "demonstrated": "Demostrado",
-          "not_yet": "Todavía no",
-          "uncertain": "Aún no hay suficiente evidencia",
-          "unscored": "Sin calificar",
-          "needs_review": "Necesita revisión del docente"
+          "not_demonstrated": "Todavía no",
+          "uncertain": "Aún no hay suficiente evidencia"
         },
-        "note": "Según los registros de respuestas guardadas. Elegir la forma correcta no es lo mismo que usarla en una oración nueva. Esto no es un diagnóstico y no cambia ningún plan por sí solo."
+        "independence": {
+          "supported": "Con apoyo",
+          "guided": "Guiado"
+        },
+        "notMastery": "No cuenta para el dominio",
+        "clarification": {
+          "recognition_unconfirmed": "El estudiante no confirmó las palabras reconocidas, así que no se marcó",
+          "scorer_unavailable": "No había un evaluador calificado disponible, así que no se marcó",
+          "presentation_not_approved": "Se mostró en una versión aún no aprobada, así que no se marcó"
+        },
+        "review": {
+          "approved": "Ítem aprobado",
+          "notApproved": "Currículo no aprobado (estado: {status})"
+        },
+        "note": "Según los comprobantes de respuesta guardados por el servidor. Elegir una forma correcta no es lo mismo que usarla en una oración nueva. Esto no es un diagnóstico y no cambia ningún plan por sí solo."
       },
       "lasting": {
         "heading": "Lo que perdura vs. lo terminado",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "Atrás",
+        "next": "Siguiente",
+        "connective": "Palabra de enlace",
+        "model": "Oración modelo:",
+        "noMethod": "Esta actividad aún no puede recibir una respuesta en este dispositivo. No se marcó nada.",
+        "recordedNoReceipt": "Guardado. Esta no está marcada como correcta ni incorrecta todavía.",
+        "stale": "Esta actividad se actualizó mientras trabajabas. Tu trabajo se conserva: revísalo y envíalo de nuevo.",
+        "withHelp": "con ayuda",
+        "clarification": {
+          "recognition_unconfirmed": "Comprueba que entendimos bien tus palabras y luego envía de nuevo.",
+          "scorer_unavailable": "Guardado. La revisión no está disponible ahora, así que no se marcó como correcta ni incorrecta.",
+          "presentation_not_approved": "Guardado. Esta versión de la pregunta aún no se puede marcar, así que no se marcó nada."
+        },
+        "result": {
+          "correct": "¡Correcto!",
+          "incorrect": "Todavía no: inténtalo otra vez.",
+          "needs_clarification": "Necesitamos comprobar una cosa antes de marcar esto.",
+          "needs_review": "Guardado. Un docente revisará esta.",
+          "not_scored": "Guardado como práctica. Esta no se marca."
+        },
+        "status": {
+          "demonstrated": "Lo mostraste",
+          "not_demonstrated": "Todavía no",
+          "uncertain": "Aún no es seguro"
+        },
+        "draft": {
+          "saved": "Tu trabajo está guardado.",
+          "local": "Tu trabajo está guardado en este dispositivo.",
+          "conflict": "Hay un trabajo guardado más reciente para esta actividad. Tu trabajo aquí se conserva en este dispositivo."
+        },
+        "dimension": {
+          "question": "Entender la pregunta",
+          "quantities": "Encontrar los números",
+          "relationship": "Cómo se relacionan los números",
+          "strategy": "Elegir cómo resolver",
+          "calculation": "Hacer el cálculo",
+          "interpretation": "Qué significa la respuesta",
+          "meaning": "Lo que dice la oración",
+          "completeness": "Una oración completa",
+          "agreement": "Palabras que concuerdan",
+          "morphology": "Terminaciones de palabras",
+          "connective": "Palabras de enlace",
+          "punctuation": "Puntuación",
+          "spelling": "Ortografía",
+          "time_meaning": "Cuándo ocurre",
+          "verb_form": "Forma del verbo",
+          "consistency": "Mantener el mismo tiempo"
+        },
+        "guide": {
+          "who": "Quién",
+          "action": "Hace qué",
+          "detail": "Más detalle",
+          "when": "Cuándo",
+          "where": "Dónde",
+          "connector": "Palabra de enlace",
+          "verb": "Verbo",
+          "blank": "Completa"
+        },
+        "wp": {
+          "factsPrompt": "¿Qué números necesitas y qué cuentan?",
+          "number": "Número",
+          "notNeeded": "No se necesita",
+          "representPrompt": "¿Cómo vas a mostrar el problema?",
+          "equations": "Tu enunciado numérico (uno por línea)",
+          "barKind": "¿Qué tipo de modelo de barras?",
+          "repOwn": "Usa objetos o un dibujo para mostrarlo y luego continúa.",
+          "rep": {
+            "equation": "Enunciado numérico",
+            "bar_model": "Modelo de barras",
+            "number_line": "Recta numérica",
+            "table": "Tabla",
+            "objects": "Objetos"
+          },
+          "bar": {
+            "part_whole": "Las partes forman un todo",
+            "compare": "Comparar dos cantidades",
+            "equal_groups": "Grupos iguales"
+          },
+          "barField": {
+            "whole": "Total",
+            "parts_0": "Parte 1",
+            "parts_1": "Parte 2",
+            "larger": "Cantidad mayor",
+            "smaller": "Cantidad menor",
+            "difference": "Diferencia",
+            "groups": "Grupos",
+            "perGroup": "En cada grupo",
+            "total": "Total"
+          },
+          "stage": {
+            "understand": "Entender",
+            "facts": "Datos",
+            "represent": "Muéstralo",
+            "strategy": "Plan",
+            "solve": "Resolver",
+            "check": "Comprobar"
+          }
+        }
+      },
       "contentUnavailable": "Esta actividad no se puede mostrar ahora. No se calificó nada: inténtalo más tarde o pregunta a tu docente.",
       "retry": "Intentar enviar de nuevo",
       "remove": "Quitar",

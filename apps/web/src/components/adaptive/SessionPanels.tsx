@@ -17,6 +17,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ASSISTANCE_KINDS, COMPOSITION_METHODS, EVIDENCE_DIMENSIONS, TASK_DEMANDS } from "@aivo/lesson-shell";
+import { getLearnerTaskEvidence } from "@/lib/api/adaptive-learning";
+import { useResult } from "@/lib/api/useResult";
 import type { SessionAdaptiveSummary } from "@/lib/api/adaptive-learning";
 import { SixStateChip } from "@/components/brain/state-kit";
 import { Card } from "@/components/primitives/Card";
@@ -232,25 +235,34 @@ export function PermissionLanes({ learnerId, s }: { learnerId: string; s: Sessio
   );
 }
 
-const DEMANDS = new Set(["recognition", "reconstruction", "combining", "cued", "independent", "transfer", "unscored"]);
-const STATUSES = new Set(["demonstrated", "not_yet", "uncertain", "unscored", "needs_review"]);
-const ASSISTS = new Set(["access", "strategy", "linguistic_cue", "partial_model", "complete_model"]);
+const ADULT_DEMANDS = new Set<string>(TASK_DEMANDS);
+const ADULT_ASSISTS = new Set<string>(ASSISTANCE_KINDS);
+const ADULT_METHODS = new Set<string>(COMPOSITION_METHODS);
+const ADULT_STATUSES = new Set(["demonstrated", "not_demonstrated", "uncertain"]);
+const ADULT_DIMENSIONS = new Set<string>(EVIDENCE_DIMENSIONS);
 
 /**
- * Comprehension-language component evidence from persisted receipts: keeps
- * "chose the past-tense form" apart from "used it in a new sentence", and
- * names assistance and response method without treating access (read-aloud,
- * AAC, switch) as lower independence. No diagnosis, no plan changes.
+ * task-support@v1 evidence from the server's receipts (authorized adults):
+ * keeps "chose the form" apart from "made their own sentence", names the
+ * help used without treating access (read-aloud, AAC) as lower
+ * independence, and shows each item's review status. Uncertainty stays
+ * visible. No diagnosis, no plan changes. Renders nothing when the route
+ * is unavailable or refuses (learner token, other tenant).
  */
-export function ComponentEvidence({ s }: { s: SessionAdaptiveSummary }) {
+export function TaskSupportEvidence({ learnerId }: { learnerId: string }) {
   const t = useTranslations("adaptive.progress.components");
-  const rows = s.componentEvidence;
-  if (!rows || rows.length === 0) return null;
+  const td = useTranslations("domain.cl.ts.dimension");
+  const r = useResult(() => getLearnerTaskEvidence(learnerId), [learnerId]);
+  if (r.status !== "success" || !r.data) return null;
+  const rows = r.data.receipts.flatMap((rc) =>
+    rc.evidence.dimensions.filter((d) => d.status !== "not_assessed").map((d) => ({ rc, d })),
+  );
+  if (rows.length === 0) return null;
   return (
     <Card padding="md">
       <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-[12.5px]" data-testid="component-evidence">
+        <table className="w-full min-w-[640px] text-left text-[12.5px]" data-testid="component-evidence">
           <thead>
             <tr className="text-muted">
               <th scope="col" className="py-1 pe-3 font-bold">{t("col.target")}</th>
@@ -258,27 +270,36 @@ export function ComponentEvidence({ s }: { s: SessionAdaptiveSummary }) {
               <th scope="col" className="py-1 pe-3 font-bold">{t("col.demand")}</th>
               <th scope="col" className="py-1 pe-3 font-bold">{t("col.assistance")}</th>
               <th scope="col" className="py-1 pe-3 font-bold">{t("col.method")}</th>
-              <th scope="col" className="py-1 font-bold">{t("col.status")}</th>
+              <th scope="col" className="py-1 pe-3 font-bold">{t("col.status")}</th>
+              <th scope="col" className="py-1 font-bold">{t("col.review")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={`${r.taskId}-${r.component}-${i}`} className="border-t border-slate-100 align-top text-ink" data-demand={r.demand}>
-                <td className="py-1.5 pe-3">{r.subjectTarget}</td>
-                <td className="py-1.5 pe-3">{r.component}</td>
-                <td className="py-1.5 pe-3 font-bold">{DEMANDS.has(r.demand) ? t(`demand.${r.demand}`) : r.demand}</td>
-                <td className="py-1.5 pe-3">
-                  {r.assistance.length === 0
-                    ? t("assist.none")
-                    : r.assistance.map((a) => (ASSISTS.has(a) ? t(`assist.${a}`) : a)).join(", ")}
-                </td>
-                <td className="py-1.5 pe-3">{r.responseMethod}</td>
-                <td className="py-1.5">
-                  {STATUSES.has(r.status) ? t(`status.${r.status}`) : r.status}
-                  {r.uncertainty ? <span className="block text-[11px] text-muted">{r.uncertainty}</span> : null}
-                </td>
-              </tr>
-            ))}
+            {rows.map(({ rc, d }) => {
+              const kinds = [...new Set(rc.evidence.assistance.map((a) => a.kind).filter((k) => k !== "accommodation"))];
+              const access = d.accessConditions.length > 0 || rc.evidence.assistance.some((a) => a.kind === "accommodation");
+              const help = [
+                ...(access ? [t("assist.access")] : []),
+                ...kinds.map((k) => (ADULT_ASSISTS.has(k) ? t(`assist.${k}`) : k)),
+              ];
+              const clar = rc.evidence.clarification?.reason;
+              return (
+                <tr key={`${rc.responseId}-${d.dimension}`} className="border-t border-slate-100 align-top text-ink" data-demand={d.demand}>
+                  <td className="py-1.5 pe-3">{rc.construct}</td>
+                  <td className="py-1.5 pe-3">{ADULT_DIMENSIONS.has(d.dimension) ? td(d.dimension) : d.dimension}</td>
+                  <td className="py-1.5 pe-3 font-bold">{ADULT_DEMANDS.has(d.demand) ? t(`demand.${d.demand}`) : d.demand}</td>
+                  <td className="py-1.5 pe-3">{help.length ? help.join(", ") : t("assist.none")}</td>
+                  <td className="py-1.5 pe-3">{ADULT_METHODS.has(rc.evidence.method) ? t(`method.${rc.evidence.method}`) : rc.evidence.method}</td>
+                  <td className="py-1.5 pe-3">
+                    {ADULT_STATUSES.has(d.status) ? t(`status.${d.status}`) : d.status}
+                    {d.independence !== "independent" ? <span className="block text-[11px] text-muted">{t(`independence.${d.independence}`)}</span> : null}
+                    {!d.countsTowardMastery ? <span className="block text-[11px] text-muted">{t("notMastery")}</span> : null}
+                    {clar ? <span className="block text-[11px] text-muted">{t(`clarification.${clar}`)}</span> : null}
+                  </td>
+                  <td className="py-1.5">{rc.itemReviewStatus === "approved" ? t("review.approved") : t("review.notApproved", { status: rc.itemReviewStatus })}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -16,6 +16,10 @@ import type {
   ResponseMethod,
   ClientShellEventType,
   SessionSummary,
+  TaskBinding,
+  TaskDraftRequest,
+  TaskSupportRequest,
+  TaskSupportResumeState,
   TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
@@ -286,6 +290,10 @@ export function answerLessonShellStep(
      */
     inputMode: AnswerRequest["inputMode"];
     clientEventId: string;
+    /** D02/D03: a domain surface's structured response. */
+    domainResponse?: { schema: string; value: unknown };
+    /** task-support@v1: required for NOVA-WP / LANG-SENT / LANG-TENSE steps. */
+    taskBinding?: TaskBinding;
   },
 ): Promise<Result<AnswerResponse>> {
   const id = encodeURIComponent(sessionId);
@@ -294,6 +302,45 @@ export function answerLessonShellStep(
     `/api/lesson-shell/${id}/answer`,
     input,
   );
+}
+
+/** task-support@v1: the server's record of one served support. */
+export interface TaskSupportServed {
+  accepted: boolean;
+  replayed: boolean;
+  support: { id: string; category: string | null; content: string | null; presentation: unknown };
+  /** Server-owned classification; adult surfaces only. */
+  assistance: { kind: string; supportClass: string; evidenceEffect: string; affects: unknown; exposesAnswer: boolean };
+  planVersion: number;
+}
+
+export interface TaskDraftSaved {
+  saved: boolean;
+  replayed: boolean;
+  revision: number;
+  savedAt: string;
+}
+
+/**
+ * task-support@v1 supports and drafts live only on learning-svc; the
+ * web-local runtime has neither, so its 404 reads as "not available here".
+ */
+export function requestLessonShellTaskSupport(sessionId: string, input: TaskSupportRequest): Promise<Result<TaskSupportServed>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/task-support`, `/api/lesson-shell/${id}/task-support`, input);
+}
+
+export function saveLessonShellTaskDraft(sessionId: string, input: TaskDraftRequest): Promise<Result<TaskDraftSaved>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/task-draft`, `/api/lesson-shell/${id}/task-draft`, input, "PUT");
+}
+
+/** Re-read the session's plan version + task-support resume state (stale binding recovery). */
+export function getLessonShellTaskSupportState(
+  sessionId: string,
+): Promise<Result<{ planVersion?: number; taskSupport?: TaskSupportResumeState | null }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}`, `/api/lesson-shell/${id}`);
 }
 
 /**

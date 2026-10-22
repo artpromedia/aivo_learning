@@ -27335,36 +27335,59 @@
         "col": {
           "target": "교과 목표",
           "component": "관찰된 요소",
-          "demand": "과제 요구",
+          "demand": "과제가 요구한 것",
           "assistance": "사용한 도움",
-          "method": "응답 방식",
-          "status": "결과"
+          "method": "응답 방법",
+          "status": "결과",
+          "review": "문항 상태"
         },
         "demand": {
-          "recognition": "보기에서 골랐어요",
-          "reconstruction": "제시된 본보기를 다시 만들었어요",
-          "combining": "주어진 문장을 이었어요",
-          "cued": "문장 틀이나 단서를 사용했어요",
-          "independent": "스스로 만들었어요",
-          "transfer": "새로운 상황에서 사용했어요",
-          "unscored": "채점 안 함(의사소통 또는 성찰)"
+          "access_support": "접근 지원만 사용",
+          "recognition": "형태를 골랐어요",
+          "reconstruction": "본보기를 다시 만들었어요",
+          "cued_formulation": "틀을 사용해 만들었어요",
+          "independent_generation": "스스로 문장이나 답을 만들었어요",
+          "transfer": "새로운 곳에서 사용했어요",
+          "unscored_expression": "채점 안 함 (의사소통 또는 성찰)"
         },
         "assist": {
           "none": "없음",
-          "access": "접근 지원(독립성을 낮추지 않음)",
-          "strategy": "전략 힌트",
-          "linguistic_cue": "언어 단서",
+          "access": "접근 지원 (독립성을 낮추지 않음)",
+          "accommodation": "접근 지원 (독립성을 낮추지 않음)",
+          "strategy_prompt": "전략 힌트",
+          "linguistic_cue": "언어 힌트",
           "partial_model": "부분 본보기",
-          "complete_model": "완전한 본보기 제시"
+          "complete_model": "완전한 본보기 제시",
+          "answer_reveal": "답 제시"
+        },
+        "method": {
+          "choice": "선택지 고름",
+          "tokens": "낱말 카드",
+          "aac": "AAC",
+          "text": "입력함",
+          "dictation": "말함 (받아쓰기)",
+          "handwriting": "손글씨"
         },
         "status": {
           "demonstrated": "보여 줌",
-          "not_yet": "아직",
-          "uncertain": "아직 근거가 충분하지 않음",
-          "unscored": "채점 안 함",
-          "needs_review": "교사 검토 필요"
+          "not_demonstrated": "아직",
+          "uncertain": "아직 근거가 충분하지 않음"
         },
-        "note": "저장된 답안 기록을 바탕으로 합니다. 올바른 형태를 고르는 것과 새 문장에서 사용하는 것은 같지 않습니다. 이것은 진단이 아니며 그 자체로 어떤 계획도 바꾸지 않습니다."
+        "independence": {
+          "supported": "지원 받음",
+          "guided": "안내 받음"
+        },
+        "notMastery": "숙달에 포함되지 않음",
+        "clarification": {
+          "recognition_unconfirmed": "인식된 말을 학습자가 확인하지 않아 채점하지 않았어요",
+          "scorer_unavailable": "자격을 갖춘 채점기가 없어 채점하지 않았어요",
+          "presentation_not_approved": "아직 승인되지 않은 버전으로 제시되어 채점하지 않았어요"
+        },
+        "review": {
+          "approved": "승인된 문항",
+          "notApproved": "승인된 교육과정 아님 (상태: {status})"
+        },
+        "note": "서버에 저장된 응답 기록을 바탕으로 합니다. 올바른 형태를 고르는 것은 새 문장에서 사용하는 것과 같지 않습니다. 이것은 진단이 아니며, 이것만으로 계획이 바뀌지 않습니다."
       },
       "lasting": {
         "heading": "오래 남는 것 vs. 끝낸 것",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "뒤로",
+        "next": "다음",
+        "connective": "이음말",
+        "model": "본보기 문장:",
+        "noMethod": "이 활동은 아직 이 기기에서 답을 받을 수 없어요. 아무것도 채점되지 않았어요.",
+        "recordedNoReceipt": "저장했어요. 아직 맞음이나 틀림으로 표시되지 않았어요.",
+        "stale": "작업하는 동안 이 활동이 업데이트되었어요. 작업은 그대로 있어요. 확인하고 다시 보내 주세요.",
+        "withHelp": "도움을 받아",
+        "clarification": {
+          "recognition_unconfirmed": "우리가 말을 제대로 받았는지 확인한 뒤 다시 보내 주세요.",
+          "scorer_unavailable": "저장했어요. 지금은 확인할 수 없어서 맞음이나 틀림으로 표시하지 않았어요.",
+          "presentation_not_approved": "저장했어요. 이 버전의 문제는 아직 채점할 수 없어서 아무것도 채점하지 않았어요."
+        },
+        "result": {
+          "correct": "맞아요.",
+          "incorrect": "아직이에요. 다시 해 봐요.",
+          "needs_clarification": "채점하기 전에 한 가지를 확인해야 해요.",
+          "needs_review": "저장했어요. 선생님이 확인할 거예요.",
+          "not_scored": "연습으로 저장했어요. 이건 채점하지 않아요."
+        },
+        "status": {
+          "demonstrated": "보여 주었어요",
+          "not_demonstrated": "아직",
+          "uncertain": "아직 확실하지 않아요"
+        },
+        "draft": {
+          "saved": "작업이 저장되었어요.",
+          "local": "작업이 이 기기에 저장되었어요.",
+          "conflict": "이 활동에 더 최근에 저장된 작업이 있어요. 여기서 한 작업은 이 기기에 남아 있어요."
+        },
+        "dimension": {
+          "question": "문제 이해하기",
+          "quantities": "수 찾기",
+          "relationship": "수들의 관계",
+          "strategy": "푸는 방법 고르기",
+          "calculation": "계산하기",
+          "interpretation": "답의 의미",
+          "meaning": "문장의 뜻",
+          "completeness": "완전한 문장",
+          "agreement": "서로 맞는 낱말",
+          "morphology": "낱말의 끝",
+          "connective": "이음말",
+          "punctuation": "문장 부호",
+          "spelling": "맞춤법",
+          "time_meaning": "언제 일어나는지",
+          "verb_form": "동사 형태",
+          "consistency": "같은 시제 유지하기"
+        },
+        "guide": {
+          "who": "누가",
+          "action": "무엇을 하는지",
+          "detail": "더 자세히",
+          "when": "언제",
+          "where": "어디서",
+          "connector": "이음말",
+          "verb": "동사",
+          "blank": "빈칸 채우기"
+        },
+        "wp": {
+          "factsPrompt": "어떤 수가 필요하고, 그 수는 무엇을 세나요?",
+          "number": "수",
+          "notNeeded": "필요 없음",
+          "representPrompt": "문제를 어떻게 나타낼까요?",
+          "equations": "식 (한 줄에 하나)",
+          "barKind": "어떤 막대 모델인가요?",
+          "repOwn": "물건이나 그림으로 나타낸 다음 계속해요.",
+          "rep": {
+            "equation": "식",
+            "bar_model": "막대 모델",
+            "number_line": "수직선",
+            "table": "표",
+            "objects": "물건"
+          },
+          "bar": {
+            "part_whole": "부분이 모여 전체",
+            "compare": "두 양 비교하기",
+            "equal_groups": "똑같은 묶음"
+          },
+          "barField": {
+            "whole": "전체",
+            "parts_0": "부분 1",
+            "parts_1": "부분 2",
+            "larger": "더 큰 양",
+            "smaller": "더 작은 양",
+            "difference": "차이",
+            "groups": "묶음 수",
+            "perGroup": "한 묶음에",
+            "total": "합계"
+          },
+          "stage": {
+            "understand": "이해하기",
+            "facts": "정보",
+            "represent": "나타내기",
+            "strategy": "계획",
+            "solve": "풀기",
+            "check": "확인하기"
+          }
+        }
+      },
       "contentUnavailable": "이 활동은 지금 보여 줄 수 없어요. 채점된 것은 없어요. 나중에 다시 해 보거나 선생님께 물어보세요.",
       "retry": "다시 보내기",
       "remove": "빼기",

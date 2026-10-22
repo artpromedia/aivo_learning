@@ -20,7 +20,8 @@
  * can all import it without pulling the hook module in.
  */
 
-export type AnswerNotSentReason = "no_session" | "busy" | "awaiting_next";
+/** stale_task_binding: the server refused a task-support answer bound to an old plan/item; the hook re-read the session, nothing was recorded. */
+export type AnswerNotSentReason = "no_session" | "busy" | "awaiting_next" | "stale_task_binding";
 
 export interface AnswerNotSent {
   readonly notSent: true;

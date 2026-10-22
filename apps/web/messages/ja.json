@@ -27335,36 +27335,59 @@
         "col": {
           "target": "教科の目標",
           "component": "観察された要素",
-          "demand": "課題の求めるもの",
-          "assistance": "使ったサポート",
-          "method": "回答方法",
-          "status": "結果"
+          "demand": "課題が求めたこと",
+          "assistance": "使った手助け",
+          "method": "答え方",
+          "status": "結果",
+          "review": "問題の状態"
         },
         "demand": {
-          "recognition": "選択肢から選んだ",
-          "reconstruction": "示された見本を組み立て直した",
-          "combining": "与えられた文をつないだ",
-          "cued": "文型やヒントを使った",
-          "independent": "自分の力で作った",
+          "access_support": "アクセス支援のみ使用",
+          "recognition": "形を選んだ",
+          "reconstruction": "お手本を組み立て直した",
+          "cued_formulation": "文の型を使って組み立てた",
+          "independent_generation": "自分で文や答えを作った",
           "transfer": "新しい場面で使った",
-          "unscored": "採点なし（コミュニケーションまたは振り返り）"
+          "unscored_expression": "採点なし（コミュニケーションや振り返り）"
         },
         "assist": {
           "none": "なし",
           "access": "アクセス支援（自立度は下がりません）",
-          "strategy": "方略のヒント",
+          "accommodation": "アクセス支援（自立度は下がりません）",
+          "strategy_prompt": "方略のヒント",
           "linguistic_cue": "ことばのヒント",
-          "partial_model": "部分的な見本",
-          "complete_model": "完全な見本を表示"
+          "partial_model": "部分的なお手本",
+          "complete_model": "完全なお手本を表示",
+          "answer_reveal": "答えを表示"
+        },
+        "method": {
+          "choice": "選択肢を選んだ",
+          "tokens": "ことばカード",
+          "aac": "AAC",
+          "text": "入力した",
+          "dictation": "話した（音声入力）",
+          "handwriting": "手書き"
         },
         "status": {
           "demonstrated": "できた",
-          "not_yet": "まだ",
-          "uncertain": "まだ根拠が十分ではありません",
-          "unscored": "採点なし",
-          "needs_review": "先生の確認が必要"
+          "not_demonstrated": "まだ",
+          "uncertain": "まだ根拠が十分でない"
         },
-        "note": "保存された回答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。"
+        "independence": {
+          "supported": "支援あり",
+          "guided": "誘導あり"
+        },
+        "notMastery": "習得には数えません",
+        "clarification": {
+          "recognition_unconfirmed": "認識されたことばを学習者が確認していないため、採点していません",
+          "scorer_unavailable": "資格のある採点が利用できなかったため、採点していません",
+          "presentation_not_approved": "まだ承認されていない表示で出されたため、採点していません"
+        },
+        "review": {
+          "approved": "承認済みの問題",
+          "notApproved": "承認されたカリキュラムではありません（状態：{status}）"
+        },
+        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。"
       },
       "lasting": {
         "heading": "定着 vs. 完了",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "もどる",
+        "next": "つぎへ",
+        "connective": "つなぎことば",
+        "model": "お手本の文：",
+        "noMethod": "この活動はこの端末ではまだ答えを受け付けられません。何も採点されていません。",
+        "recordedNoReceipt": "保存しました。まだ正解・不正解はつけていません。",
+        "stale": "作業中にこの活動が更新されました。あなたの作業は残っています。確かめてもう一度送ってください。",
+        "withHelp": "手助けあり",
+        "clarification": {
+          "recognition_unconfirmed": "ことばを正しく受け取れたか確かめてから、もう一度送ってください。",
+          "scorer_unavailable": "保存しました。今は確認できないため、正解・不正解はつけていません。",
+          "presentation_not_approved": "保存しました。この問題の表示はまだ採点できないため、何も採点していません。"
+        },
+        "result": {
+          "correct": "正解です。",
+          "incorrect": "もう少し。もう一度やってみよう。",
+          "needs_clarification": "採点の前に、ひとつ確かめることがあります。",
+          "needs_review": "保存しました。先生が確認します。",
+          "not_scored": "練習として保存しました。これは採点しません。"
+        },
+        "status": {
+          "demonstrated": "できていました",
+          "not_demonstrated": "まだ",
+          "uncertain": "まだはっきりしません"
+        },
+        "draft": {
+          "saved": "作業を保存しました。",
+          "local": "作業をこの端末に保存しました。",
+          "conflict": "この活動には、より新しい保存済みの作業があります。ここでの作業はこの端末に残っています。"
+        },
+        "dimension": {
+          "question": "問題を理解する",
+          "quantities": "数を見つける",
+          "relationship": "数どうしの関係",
+          "strategy": "解き方を選ぶ",
+          "calculation": "計算する",
+          "interpretation": "答えの意味",
+          "meaning": "文の意味",
+          "completeness": "完全な文",
+          "agreement": "ことばの一致",
+          "morphology": "語尾",
+          "connective": "つなぎことば",
+          "punctuation": "句読点",
+          "spelling": "つづり",
+          "time_meaning": "いつのことか",
+          "verb_form": "動詞の形",
+          "consistency": "時制をそろえる"
+        },
+        "guide": {
+          "who": "だれが",
+          "action": "何をする",
+          "detail": "くわしく",
+          "when": "いつ",
+          "where": "どこで",
+          "connector": "つなぎことば",
+          "verb": "動詞",
+          "blank": "空らん"
+        },
+        "wp": {
+          "factsPrompt": "どの数が必要で、それは何を数えていますか？",
+          "number": "数",
+          "notNeeded": "いらない",
+          "representPrompt": "問題をどうやって表しますか？",
+          "equations": "式（1行に1つ）",
+          "barKind": "どんなテープ図にしますか？",
+          "repOwn": "物や絵を使って表してから、つぎへ進もう。",
+          "rep": {
+            "equation": "式",
+            "bar_model": "テープ図",
+            "number_line": "数直線",
+            "table": "表",
+            "objects": "物"
+          },
+          "bar": {
+            "part_whole": "部分を合わせて全体",
+            "compare": "2つの量をくらべる",
+            "equal_groups": "同じ数ずつのまとまり"
+          },
+          "barField": {
+            "whole": "全体",
+            "parts_0": "部分1",
+            "parts_1": "部分2",
+            "larger": "大きい量",
+            "smaller": "小さい量",
+            "difference": "ちがい",
+            "groups": "まとまりの数",
+            "perGroup": "1つのまとまりの数",
+            "total": "合計"
+          },
+          "stage": {
+            "understand": "理解する",
+            "facts": "情報",
+            "represent": "表す",
+            "strategy": "計画",
+            "solve": "解く",
+            "check": "確かめる"
+          }
+        }
+      },
       "contentUnavailable": "この活動はいま表示できません。採点はされていません。あとでもう一度ためすか、先生に聞いてください。",
       "retry": "もう一度送る",
       "remove": "取り除く",

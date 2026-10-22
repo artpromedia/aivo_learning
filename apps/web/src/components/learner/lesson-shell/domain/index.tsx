@@ -13,27 +13,28 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientStep } from "@aivo/lesson-shell";
-import { CL_SCHEMAS, parseTaskSupport, type SupportKind } from "@/lib/comprehension-language/contract";
-import {
-  SentenceBuilderSurface,
-  TaskSupportBar,
-  TenseTimeSurface,
-  WordProblemSurface,
-  type SupportContent,
-} from "./comprehension";
+import type { TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
+
+/** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
+export interface TaskSupportCtx {
+  planVersion: number | null;
+  resume: TaskSupportResumeState | null;
+  requestSupport: LessonSessionActions["requestTaskSupport"];
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+}
 
 export interface DomainTaskCtx {
   step: ClientStep;
   /** Send {schema, value} back — travels as answer.domainResponse. Resolves
    *  with the shared hook's outcome (verdict · null offline · not-sent) for
    *  surfaces that render the server receipt. */
-  onRespond: (value: unknown) => void | Promise<unknown>;
+  onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
   /** Access support: speak text with the lesson's TTS (never lowers independence). */
   readAloud?: (text: string, opts?: { lang?: string }) => void;
-  /** Server-recorded content support (what-is-it-asking, vocabulary, visual
-   *  model). Absent until the backend route exists — those supports are then
-   *  not offered at all. */
-  requestSupport?: (kind: SupportKind) => Promise<SupportContent | null>;
+  task?: TaskSupportCtx;
   /** Reduced-motion rendering (switch/keyboard always work). */
   reducedMotion?: boolean;
 }
@@ -222,38 +223,13 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "FRG-PROC@v1": ForgeSurface,
   "COMP-SEQ@v1": CompassSeqSurface,
   "HAR-ID@v1": HarmonyFeelingsSurface,
-  [CL_SCHEMAS.wordProblem]: WordProblemSurface,
-  [CL_SCHEMAS.sentence]: SentenceBuilderSurface,
-  [CL_SCHEMAS.tense]: TenseTimeSurface,
+  [TS_SCHEMAS.wordProblem]: WordProblemSurface,
+  [TS_SCHEMAS.sentence]: SentenceBuilderSurface,
+  [TS_SCHEMAS.tense]: TenseTimeSurface,
 };
 
-/** The text a read-aloud support speaks: the task's own wording, verbatim. */
-function supportReadText(step: ClientStep): string {
-  const p = (step.domainTask?.payload ?? {}) as { problem?: { text?: unknown }; scenario?: unknown; prompt?: unknown };
-  const fromPayload = [p.problem?.text, p.scenario, p.prompt].find((x): x is string => typeof x === "string" && x.length > 0);
-  return fromPayload ?? step.prompt ?? "";
-}
-
 export function DomainTaskPanel(props: DomainTaskCtx) {
-  const Surface = props.step.domainTask ? DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema] : undefined;
   if (!props.step.domainTask) return null;
-  // Task-understanding supports for ANY subject's task: framed by the
-  // server's domain-native copy; language stays an access layer unless the
-  // task says otherwise.
-  const support = parseTaskSupport((props.step.domainTask.payload as { taskSupport?: unknown }).taskSupport);
-  const lang = (props.step.domainTask.payload as { problem?: { language?: { targetLanguage?: unknown } } }).problem?.language?.targetLanguage;
-  return (
-    <>
-      {support ? (
-        <TaskSupportBar
-          support={support}
-          readText={supportReadText(props.step)}
-          lang={typeof lang === "string" ? lang : null}
-          readAloud={props.readAloud}
-          requestSupport={props.requestSupport}
-        />
-      ) : null}
-      {Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />}
-    </>
-  );
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
 }

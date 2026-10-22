@@ -31,6 +31,9 @@ import {
   type ClientLesson as Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
+  type TaskBinding,
+  type TaskDraftRequest,
+  type TaskSupportResumeState,
   type RenderProfile,
   type ResponseMethod,
   type SessionSummary,
@@ -57,6 +60,9 @@ import {
   pauseLessonShellSession,
   pendingLessonShellEventCount,
   prepareLessonShell,
+  getLessonShellTaskSupportState,
+  requestLessonShellTaskSupport,
+  saveLessonShellTaskDraft,
   queueLessonShellExplainerEvent,
   sendAgentObservation,
   sendLessonShellEvent,
@@ -79,6 +85,13 @@ import {
 } from "@/lib/lesson-shell/readiness";
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import {
+  isStaleTaskBinding,
+  newTaskRequestId,
+  taskSupportErrorCode,
+  type TaskDraftOutcome,
+  type TaskSupportOutcome,
+} from "@/lib/comprehension-language/taskSupport";
 import {
   answerFailureRetryable,
   attemptSyncFromFailure,
@@ -249,6 +262,10 @@ export interface LessonSessionView {
   contentVersion: string | null;
   /** F1: live serving status — quarantined → saved-work notice. */
   contentStatus: PrepareLessonResponse["contentStatus"] | null;
+  /** task-support@v1: the plan version task answers/supports/drafts bind to (null = server sent none). */
+  planVersion: number | null;
+  /** task-support@v1 resume state: server drafts + served supports per step. */
+  taskSupport: TaskSupportResumeState | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   summary: SessionSummary | null;
   /** breakReminders flag: nudge after this many steps without a break. */
@@ -412,7 +429,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Choose how to answer this session. Adding or switching is ALWAYS allowed
@@ -431,6 +448,10 @@ export interface LessonSessionActions {
    * it — the wire scene carries no nudge/another copy (C03). Null when
    * nothing was served (offline, no session, or no authored rung).
    */
+  /** task-support@v1: ask the SERVER for one declared support (it classifies and records it). */
+  requestTaskSupport: (input: { stepId: string; supportId: string; binding: TaskBinding }) => Promise<TaskSupportOutcome>;
+  /** task-support@v1: save partial work (never scored) with optimistic concurrency. */
+  saveTaskDraft: (input: Omit<TaskDraftRequest, "stage"> & { stage?: TaskDraftRequest["stage"] }) => Promise<TaskDraftOutcome>;
   stuck: () => Promise<StuckSupport | null>;
   /**
    * "Another way": the SERVER's alternate representation for the current
@@ -1196,6 +1217,16 @@ export function useLessonSession(options: {
   const [usage, setUsage] = React.useState<LessonSessionView["usage"]>(null);
   const [contentVersion, setContentVersion] = React.useState<string | null>(null);
   const [contentStatus, setContentStatus] = React.useState<PrepareLessonResponse["contentStatus"] | null>(null);
+  const [planVersion, setPlanVersion] = React.useState<number | null>(null);
+  const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
+  // task-support@v1 §16: after a stale binding / draft conflict, re-read the
+  // session and re-bind; the stale body is never resent.
+  const refreshTaskSupportState = React.useCallback(async (id: string) => {
+    const r = await getLessonShellTaskSupportState(id);
+    if (r.status !== "success" || !r.data) return;
+    if (typeof r.data.planVersion === "number") setPlanVersion(r.data.planVersion);
+    if (r.data.taskSupport !== undefined) setTaskSupport(r.data.taskSupport ?? null);
+  }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
@@ -1730,6 +1761,8 @@ export function useLessonSession(options: {
       // revalidation). Absent = the server said nothing; never invented.
       setContentVersion(typeof data.contentVersion === "string" ? data.contentVersion : null);
       setContentStatus(data.contentStatus ?? null);
+      setPlanVersion(typeof data.planVersion === "number" ? data.planVersion : null);
+      setTaskSupport(data.taskSupport ?? null);
       setLesson(data.lesson ?? null);
       setEntryError(null);
       setEntryProgress(data.progress ?? null);
@@ -2122,7 +2155,7 @@ export function useLessonSession(options: {
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding }) => {
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
       const hookResend = hookResendRef.current;
@@ -2214,6 +2247,7 @@ export function useLessonSession(options: {
           // D02/D03: a domain surface's structured response — persisted
           // verbatim; unscored while the schema has no scorer.
           ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
+          ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
         });
         if (result.status !== "success" || !result.data) {
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
@@ -2260,6 +2294,13 @@ export function useLessonSession(options: {
             // check" or resend it by itself (the card's exit is the recovery).
             pendingAttemptRef.current = { ...pendingAttemptRef.current, refused: true };
             void writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
+          }
+          // task-support@v1 §16: a stale binding recorded nothing. Re-read
+          // the session so the surface re-binds; never resend this body.
+          if (isStaleTaskBinding(result.error)) {
+            setAttemptSync(null);
+            void refreshTaskSupportState(sessionId);
+            return answerNotSent("stale_task_binding");
           }
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.
@@ -2388,7 +2429,7 @@ export function useLessonSession(options: {
         busyRef.current = false;
       }
     },
-    [awaitingNext, lesson, observeForAgent, revealedHints.length, sessionId, step, stepIndex],
+    [awaitingNext, lesson, observeForAgent, refreshTaskSupportState, revealedHints.length, sessionId, step, stepIndex],
   );
 
   // D01 §1: resend the lost attempt — same response ⇒ `answer` reuses the
@@ -2812,6 +2853,35 @@ export function useLessonSession(options: {
     void completionIntentStoreRef.current?.setAside?.(sid).catch(() => {});
   }, [completionSync?.sessionId, sessionId, status]);
 
+  const requestTaskSupport = React.useCallback<LessonSessionActions["requestTaskSupport"]>(
+    async (input) => {
+      if (!sessionId) return { kind: "unavailable" };
+      const r = await requestLessonShellTaskSupport(sessionId, { ...input, requestId: newTaskRequestId() });
+      if (r.status === "success" && r.data?.accepted) return { kind: "served", served: r.data };
+      if (isStaleTaskBinding(r.error)) {
+        void refreshTaskSupportState(sessionId);
+        return { kind: "stale" };
+      }
+      return { kind: "unavailable" };
+    },
+    [sessionId, refreshTaskSupportState],
+  );
+
+  const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(
+    async (input) => {
+      if (!sessionId) return { kind: "local_only" };
+      const r = await saveLessonShellTaskDraft(sessionId, { ...input, stage: input.stage ?? null });
+      if (r.status === "success" && r.data?.saved) return { kind: "saved", revision: r.data.revision };
+      const code = taskSupportErrorCode(r.error);
+      if (code === "draft_conflict" || code === "stale_cursor" || code === "stale_task_binding") {
+        void refreshTaskSupportState(sessionId);
+        return { kind: code === "stale_task_binding" ? "stale" : "conflict" };
+      }
+      return { kind: "local_only" };
+    },
+    [sessionId, refreshTaskSupportState],
+  );
+
   return {
     status,
     systemState,
@@ -2846,6 +2916,8 @@ export function useLessonSession(options: {
     usage,
     contentVersion,
     contentStatus,
+    planVersion,
+    taskSupport,
     resume,
     summary,
     breakNudge,
@@ -2881,6 +2953,8 @@ export function useLessonSession(options: {
     stuck,
     anotherWay,
     readAloud,
+    requestTaskSupport,
+    saveTaskDraft,
     startBreak,
     endBreak,
     exitAndSave,

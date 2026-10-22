@@ -5,7 +5,8 @@
  */
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import type { ClientStep as Step } from "@aivo/lesson-shell";
+import type { ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
   SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
@@ -13,17 +14,24 @@ import {
   CompassSeqSurface, HarmonyFeelingsSurface, RatioTableSurface,
 } from "./lessonShellDomainSurfaces";
 import { C as TC } from "@mobile/theme";
-import { CL_SCHEMAS, parseTaskSupport, type SupportKind } from "@/lib/comprehension-language/contract";
-import { SentenceBuilderSurface, TaskSupportBar, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
+import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
+import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
+
+/** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
+export interface TaskSupportCtx {
+  planVersion: number | null;
+  resume: TaskSupportResumeState | null;
+  requestSupport: LessonSessionActions["requestTaskSupport"];
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+}
 
 export interface DomainTaskCtx {
   step: Step;
   /** Resolves with the shared hook's outcome for receipt-rendering surfaces. */
-  onRespond: (value: unknown) => void | Promise<unknown>;
+  onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
   /** Access support: the lesson's TTS (never lowers independence). */
   readAloud?: (text: string, opts?: { lang?: string }) => void;
-  /** Server-recorded content support; absent = not offered. */
-  requestSupport?: (kind: SupportKind) => Promise<{ text: string } | null>;
+  task?: TaskSupportCtx;
 }
 
 const C = { ink: TC.warmInk, soft: TC.warmInkSoft, emerald: TC.successInk, emeraldBg: TC.successWash, indigo: TC.indigoMid, slate: TC.slateInkMid };
@@ -129,31 +137,15 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "FRG-PROC@v1": ForgeSurface,
   "COMP-SEQ@v1": CompassSeqSurface,
   "HAR-ID@v1": HarmonyFeelingsSurface,
-  [CL_SCHEMAS.wordProblem]: WordProblemSurface,
-  [CL_SCHEMAS.sentence]: SentenceBuilderSurface,
-  [CL_SCHEMAS.tense]: TenseTimeSurface,
+  [TS_SCHEMAS.wordProblem]: WordProblemSurface,
+  [TS_SCHEMAS.sentence]: SentenceBuilderSurface,
+  [TS_SCHEMAS.tense]: TenseTimeSurface,
 };
 
-function supportReadText(step: Step): string {
-  const p = (step.domainTask?.payload ?? {}) as { problem?: { text?: unknown }; scenario?: unknown; prompt?: unknown };
-  const fromPayload = [p.problem?.text, p.scenario, p.prompt].find((x): x is string => typeof x === "string" && x.length > 0);
-  return fromPayload ?? step.prompt ?? "";
-}
-
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
-  const Surface = props.step.domainTask ? DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema] : undefined;
   if (!props.step.domainTask) return null;
-  const payload = props.step.domainTask.payload as { taskSupport?: unknown; problem?: { language?: { targetLanguage?: unknown } } };
-  const support = parseTaskSupport(payload.taskSupport);
-  const lang = payload.problem?.language?.targetLanguage;
-  return (
-    <>
-      {support ? (
-        <TaskSupportBar support={support} readText={supportReadText(props.step)} lang={typeof lang === "string" ? lang : null} readAloud={props.readAloud} requestSupport={props.requestSupport} t={props.t} />
-      ) : null}
-      {Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />}
-    </>
-  );
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
 }
 
 const s = StyleSheet.create({

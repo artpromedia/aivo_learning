@@ -12,6 +12,7 @@
  * (AdaptationExplainabilityCard) renders nothing — a quiet surface, never a
  * parent-facing error.
  */
+import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "./wire/transport";
 
@@ -288,23 +289,6 @@ export interface SessionAdaptiveSummary {
   };
   recentChanges: Array<{ at: string | null; text: string; kind: "decision" | "regression" }>;
   policyVersion: string;
-  /**
-   * Comprehension-language receipts (proposed, backend-owned): which
-   * component was observed, under what demand, assistance and response
-   * method. Absent = the server doesn't send it yet and nothing renders.
-   */
-  componentEvidence?: ComponentEvidenceRow[];
-}
-
-export interface ComponentEvidenceRow {
-  taskId: string;
-  subjectTarget: string;
-  component: string;
-  demand: "recognition" | "reconstruction" | "combining" | "cued" | "independent" | "transfer" | "unscored";
-  assistance: Array<"access" | "strategy" | "linguistic_cue" | "partial_model" | "complete_model">;
-  responseMethod: string;
-  status: "demonstrated" | "not_yet" | "uncertain" | "unscored" | "needs_review";
-  uncertainty: string | null;
 }
 
 export interface AdaptiveConformance {
@@ -414,5 +398,46 @@ export function unpinTeacherObjective(learnerId: string, tutorSlug: string): Pro
     { method: "DELETE" },
     (w) => w as { ok: true },
     () => unavailable(),
+  );
+}
+
+/** One server-authoritative task-support receipt as an authorized adult sees it. */
+export interface AdultTaskEvidenceReceipt {
+  responseId: string;
+  sessionId: string;
+  stepId: string;
+  itemKey: string;
+  /** The item's review state — anything but "approved" is not approved curriculum. */
+  itemReviewStatus: string;
+  construct: string;
+  subjects: string[];
+  recordedAt: string;
+  storedResult: string;
+  response: { schema: string; value: unknown };
+  evidence: TaskEvidenceReceipt;
+}
+
+export interface AdultTaskEvidence {
+  contractVersion: "task-support@v1";
+  learnerId: string;
+  relationship: string;
+  receipts: AdultTaskEvidenceReceipt[];
+  supportRecommendations: unknown[];
+}
+
+/**
+ * task-support@v1 adult evidence (authorized adults only; a learner token
+ * gets 403). Receipts whose evidence doesn't parse are dropped, never guessed.
+ */
+export function getLearnerTaskEvidence(learnerId: string, limit = 20): Promise<Result<AdultTaskEvidence>> {
+  return viaService<AdultTaskEvidence, AdultTaskEvidence>(
+    SVC,
+    `/api/learning/task-support/learners/${encodeURIComponent(learnerId)}/evidence?limit=${limit}`,
+    (w) => ({
+      ...w,
+      receipts: (Array.isArray(w?.receipts) ? w.receipts : []).filter((r) => taskEvidenceReceiptSchema.safeParse(r?.evidence).success),
+      supportRecommendations: Array.isArray(w?.supportRecommendations) ? w.supportRecommendations : [],
+    }),
+    () => unavailable<AdultTaskEvidence>(),
   );
 }

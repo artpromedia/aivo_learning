@@ -1,10 +1,12 @@
 /**
- * Draft persistence for in-progress learner work, keyed by canonical task
- * identity (task + item version + plan revision). The server's `savedWork`
- * is the cross-device truth and always wins; a local draft only bridges a
- * refresh before the server has the work. Drafts never carry a verdict.
+ * Local copy of in-progress task work, keyed by canonical task identity
+ * (step + item key + item version + plan version). The server draft
+ * (`PUT task-draft`, resumed from `taskSupport.drafts`) is the cross-device
+ * truth and always wins; a local copy only bridges offline / a refresh
+ * before the server has it. Drafts never carry a verdict.
  */
-import type { TaskIdentity } from "./contract";
+import type { TaskDraftRecord } from "@aivo/lesson-shell";
+import type { TaskRef } from "./contract";
 
 export interface DraftStore {
   get(key: string): string | null;
@@ -13,10 +15,19 @@ export interface DraftStore {
   keys(): string[];
 }
 
-const PREFIX = "aivo.cl.draft.v1:";
+export interface LoadedDraft {
+  draft: Record<string, unknown>;
+  stage: TaskDraftRecord["stage"];
+  /** The server revision this work is based on (the next PUT's baseRevision). */
+  revision: number;
+  source: "server" | "local";
+}
 
-export function draftKey(task: TaskIdentity): string {
-  return `${PREFIX}${task.taskId}:${task.itemVersion}:${task.planRevision}`;
+const PREFIX = "aivo.ts.draft.v1:";
+const taskPrefix = (ref: TaskRef) => `${PREFIX}${ref.stepId}|${ref.itemKey}|`;
+
+export function draftKey(ref: TaskRef, planVersion: number | null): string {
+  return `${taskPrefix(ref)}${ref.itemVersion}|${planVersion ?? "na"}`;
 }
 
 export function memoryDraftStore(): DraftStore {
@@ -37,7 +48,11 @@ export function browserDraftStore(): DraftStore {
     return {
       get: (k) => s.getItem(k),
       set: (k, v) => {
-        try { s.setItem(k, v); } catch { /* quota: drafts are best-effort */ }
+        try {
+          s.setItem(k, v);
+        } catch {
+          /* quota: local copies are best-effort */
+        }
       },
       remove: (k) => s.removeItem(k),
       keys: () => Array.from({ length: s.length }, (_, i) => s.key(i)).filter((k): k is string => k != null),
@@ -47,27 +62,28 @@ export function browserDraftStore(): DraftStore {
   }
 }
 
-export function loadDraft<T>(store: DraftStore, task: TaskIdentity, serverSaved: T | null): T | null {
-  // Any draft from an older plan revision / item version of this task is stale.
-  const keep = draftKey(task);
-  for (const k of store.keys()) {
-    if (k.startsWith(`${PREFIX}${task.taskId}:`) && k !== keep) store.remove(k);
+export function loadDraft(store: DraftStore, ref: TaskRef, planVersion: number | null, server: TaskDraftRecord | null | undefined): LoadedDraft | null {
+  const keep = draftKey(ref, planVersion);
+  for (const k of store.keys()) if (k.startsWith(taskPrefix(ref)) && k !== keep) store.remove(k);
+  if (server && server.itemKey === ref.itemKey && server.itemVersion === ref.itemVersion) {
+    return { draft: server.draft, stage: server.stage, revision: server.revision, source: "server" };
   }
-  if (serverSaved != null) return serverSaved;
   const raw = store.get(keep);
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as T;
+    const v = JSON.parse(raw) as Partial<LoadedDraft>;
+    if (!v || typeof v.draft !== "object" || v.draft === null) throw new Error("bad");
+    return { draft: v.draft, stage: v.stage ?? null, revision: typeof v.revision === "number" ? v.revision : 0, source: "local" };
   } catch {
     store.remove(keep);
     return null;
   }
 }
 
-export function saveDraft(store: DraftStore, task: TaskIdentity, work: unknown): void {
-  store.set(draftKey(task), JSON.stringify(work));
+export function saveLocalDraft(store: DraftStore, ref: TaskRef, planVersion: number | null, value: Omit<LoadedDraft, "source">): void {
+  store.set(draftKey(ref, planVersion), JSON.stringify(value));
 }
 
-export function clearDraft(store: DraftStore, task: TaskIdentity): void {
-  store.remove(draftKey(task));
+export function clearDraft(store: DraftStore, ref: TaskRef, planVersion: number | null): void {
+  store.remove(draftKey(ref, planVersion));
 }

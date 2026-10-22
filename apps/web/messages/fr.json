@@ -27333,38 +27333,61 @@
       "components": {
         "heading": "Ce que chaque tâche a montré",
         "col": {
-          "target": "Objectif disciplinaire",
+          "target": "Objectif de la matière",
           "component": "Composante observée",
-          "demand": "Exigence de la tâche",
+          "demand": "Ce que demandait la tâche",
           "assistance": "Aide utilisée",
           "method": "Mode de réponse",
-          "status": "Résultat"
+          "status": "Résultat",
+          "review": "Statut de l'item"
         },
         "demand": {
-          "recognition": "A choisi parmi des options",
-          "reconstruction": "A reconstitué un modèle affiché",
-          "combining": "A relié des phrases données",
-          "cued": "A utilisé une trame ou un indice",
-          "independent": "L’a fait de façon autonome",
-          "transfer": "L’a utilisé dans un nouveau contexte",
-          "unscored": "Non noté (communication ou réflexion)"
+          "access_support": "A seulement utilisé une aide d'accès",
+          "recognition": "A choisi la forme",
+          "reconstruction": "A reconstruit un modèle",
+          "cued_formulation": "A construit avec une trame",
+          "independent_generation": "A produit sa propre phrase ou réponse",
+          "transfer": "L'a utilisé dans un nouveau contexte",
+          "unscored_expression": "Non noté (communication ou réflexion)"
         },
         "assist": {
           "none": "Aucune",
-          "access": "Aide d’accès (ne réduit pas l’autonomie)",
-          "strategy": "Piste de stratégie",
+          "access": "Aide d'accès (ne réduit pas l'autonomie)",
+          "accommodation": "Aide d'accès (ne réduit pas l'autonomie)",
+          "strategy_prompt": "Indice de stratégie",
           "linguistic_cue": "Indice de langue",
           "partial_model": "Modèle partiel",
-          "complete_model": "Modèle complet affiché"
+          "complete_model": "Modèle complet montré",
+          "answer_reveal": "Réponse montrée"
+        },
+        "method": {
+          "choice": "A choisi une option",
+          "tokens": "Cartes de mots",
+          "aac": "CAA",
+          "text": "A tapé",
+          "dictation": "A parlé (dictée)",
+          "handwriting": "Écriture manuscrite"
         },
         "status": {
-          "demonstrated": "Démontré",
-          "not_yet": "Pas encore",
-          "uncertain": "Pas encore assez d’éléments",
-          "unscored": "Non noté",
-          "needs_review": "À vérifier par l’enseignant"
+          "demonstrated": "Montré",
+          "not_demonstrated": "Pas encore",
+          "uncertain": "Pas encore assez d'éléments"
         },
-        "note": "D’après les reçus de réponses enregistrées. Choisir la bonne forme n’est pas la même chose que l’utiliser dans une nouvelle phrase. Ceci n’est pas un diagnostic et ne modifie aucun plan à lui seul."
+        "independence": {
+          "supported": "Avec aide",
+          "guided": "Guidé"
+        },
+        "notMastery": "Ne compte pas pour la maîtrise",
+        "clarification": {
+          "recognition_unconfirmed": "Les mots reconnus n'ont pas été confirmés par l'élève, donc rien n'a été noté",
+          "scorer_unavailable": "Aucun correcteur qualifié n'était disponible, donc rien n'a été noté",
+          "presentation_not_approved": "Présenté dans une version pas encore approuvée, donc rien n'a été noté"
+        },
+        "review": {
+          "approved": "Item approuvé",
+          "notApproved": "Programme non approuvé (statut : {status})"
+        },
+        "note": "D'après les reçus de réponse enregistrés par le serveur. Choisir une forme correcte n'est pas la même chose que l'utiliser dans une nouvelle phrase. Ce n'est pas un diagnostic et cela ne change aucun plan à lui seul."
       },
       "lasting": {
         "heading": "Ce qui reste vs. ce qui est fait",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "Retour",
+        "next": "Suivant",
+        "connective": "Mot de liaison",
+        "model": "Phrase modèle :",
+        "noMethod": "Cette activité ne peut pas encore recevoir de réponse sur cet appareil. Rien n'a été noté.",
+        "recordedNoReceipt": "Enregistré. Cette réponse n'est pas encore notée juste ou fausse.",
+        "stale": "Cette activité a été mise à jour pendant que tu travaillais. Ton travail est conservé : vérifie-le et renvoie-le.",
+        "withHelp": "avec de l'aide",
+        "clarification": {
+          "recognition_unconfirmed": "Vérifie que nous avons bien compris tes mots, puis renvoie.",
+          "scorer_unavailable": "Enregistré. La vérification n'est pas disponible pour le moment, donc rien n'a été noté juste ou faux.",
+          "presentation_not_approved": "Enregistré. Cette version de la question ne peut pas encore être notée, donc rien n'a été noté."
+        },
+        "result": {
+          "correct": "C'est juste.",
+          "incorrect": "Pas encore : réessaie.",
+          "needs_clarification": "Nous devons vérifier une chose avant de noter ceci.",
+          "needs_review": "Enregistré. Un enseignant va regarder celle-ci.",
+          "not_scored": "Enregistré comme entraînement. Celle-ci n'est pas notée."
+        },
+        "status": {
+          "demonstrated": "Tu l'as montré",
+          "not_demonstrated": "Pas encore",
+          "uncertain": "Pas encore sûr"
+        },
+        "draft": {
+          "saved": "Ton travail est enregistré.",
+          "local": "Ton travail est enregistré sur cet appareil.",
+          "conflict": "Un travail enregistré plus récent existe pour cette activité. Ton travail ici est conservé sur cet appareil."
+        },
+        "dimension": {
+          "question": "Comprendre la question",
+          "quantities": "Trouver les nombres",
+          "relationship": "Comment les nombres sont liés",
+          "strategy": "Choisir une façon de résoudre",
+          "calculation": "Faire le calcul",
+          "interpretation": "Ce que la réponse veut dire",
+          "meaning": "Ce que dit la phrase",
+          "completeness": "Une phrase complète",
+          "agreement": "Des mots qui s'accordent",
+          "morphology": "Terminaisons des mots",
+          "connective": "Mots de liaison",
+          "punctuation": "Ponctuation",
+          "spelling": "Orthographe",
+          "time_meaning": "Quand cela se passe",
+          "verb_form": "Forme du verbe",
+          "consistency": "Garder le même temps"
+        },
+        "guide": {
+          "who": "Qui",
+          "action": "Fait quoi",
+          "detail": "Plus de détails",
+          "when": "Quand",
+          "where": "Où",
+          "connector": "Mot de liaison",
+          "verb": "Verbe",
+          "blank": "À compléter"
+        },
+        "wp": {
+          "factsPrompt": "De quels nombres as-tu besoin, et que comptent-ils ?",
+          "number": "Nombre",
+          "notNeeded": "Pas utile",
+          "representPrompt": "Comment vas-tu montrer le problème ?",
+          "equations": "Ton calcul (un par ligne)",
+          "barKind": "Quel type de modèle en barres ?",
+          "repOwn": "Utilise des objets ou un dessin pour le montrer, puis continue.",
+          "rep": {
+            "equation": "Calcul",
+            "bar_model": "Modèle en barres",
+            "number_line": "Droite numérique",
+            "table": "Tableau",
+            "objects": "Objets"
+          },
+          "bar": {
+            "part_whole": "Les parties forment un tout",
+            "compare": "Comparer deux quantités",
+            "equal_groups": "Groupes égaux"
+          },
+          "barField": {
+            "whole": "Tout",
+            "parts_0": "Partie 1",
+            "parts_1": "Partie 2",
+            "larger": "Plus grande quantité",
+            "smaller": "Plus petite quantité",
+            "difference": "Écart",
+            "groups": "Groupes",
+            "perGroup": "Dans chaque groupe",
+            "total": "Total"
+          },
+          "stage": {
+            "understand": "Comprendre",
+            "facts": "Données",
+            "represent": "Montrer",
+            "strategy": "Plan",
+            "solve": "Résoudre",
+            "check": "Vérifier"
+          }
+        }
+      },
       "contentUnavailable": "Cette activité ne peut pas s’afficher pour le moment. Rien n’a été noté : réessaie plus tard ou demande à ton enseignant.",
       "retry": "Renvoyer",
       "remove": "Retirer",

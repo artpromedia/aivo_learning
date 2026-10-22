@@ -1,43 +1,49 @@
 /**
  * Sentence composer state: a pure reducer shared by web and mobile.
  *
- * Every placed word is a token INSTANCE with a stable id, so repeated words
- * ("I think that that is right") are two separate, independently movable
- * tokens — unlike the free AAC board, which toggles unique symbols and stays
- * a communication surface, not a grammar editor.
+ * task-support@v1 bank chips are already INSTANCES — each has its own server
+ * id, and repeated words ("The" / "the") are separate chips. A chip is placed
+ * at most once; the response is the ordered instance ids. Unlike the free AAC
+ * board this is a language-form editor, never a communication surface.
  */
-import type { BankToken, ComposerSnapshot } from "./contract";
+import type { LanguageTaskResponse, SentenceToken } from "@aivo/lesson-shell";
 
 export interface TokenInstance {
   instanceId: string;
-  tokenId: string | null;
   text: string;
 }
 
+export type ComposerMethod = "tokens" | "text";
+
 export interface ComposerState {
-  method: "chips" | "typed";
+  method: ComposerMethod;
   tokens: TokenInstance[];
   text: string;
-  /** Past token arrangements for undo (most recent last). */
-  history: Array<{ tokens: TokenInstance[]; text: string; method: "chips" | "typed" }>;
-  seq: number;
+  history: Array<{ tokens: TokenInstance[]; text: string; method: ComposerMethod }>;
+}
+
+/** What a draft stores: learner work only, never a verdict. */
+export interface ComposerDraft {
+  method: ComposerMethod;
+  tokens: string[];
+  text: string;
 }
 
 export type ComposerAction =
-  | { type: "add"; token: BankToken; at?: number }
+  | { type: "add"; token: SentenceToken; at?: number }
   | { type: "remove"; instanceId: string }
   | { type: "move"; instanceId: string; to: number }
   | { type: "setText"; text: string }
-  | { type: "setMethod"; method: "chips" | "typed" }
+  | { type: "setMethod"; method: ComposerMethod }
   | { type: "undo" }
   | { type: "clear" }
-  | { type: "restore"; snapshot: ComposerSnapshot };
+  | { type: "restore"; draft: ComposerDraft; bank: readonly SentenceToken[] };
 
 const HISTORY_LIMIT = 50;
 
-export function initialComposer(snapshot?: ComposerSnapshot | null): ComposerState {
-  const base: ComposerState = { method: "chips", tokens: [], text: "", history: [], seq: 0 };
-  return snapshot ? composerReducer(base, { type: "restore", snapshot }) : base;
+export function initialComposer(draft?: ComposerDraft | null, bank: readonly SentenceToken[] = []): ComposerState {
+  const base: ComposerState = { method: "tokens", tokens: [], text: "", history: [] };
+  return draft ? composerReducer(base, { type: "restore", draft, bank }) : base;
 }
 
 function push(state: ComposerState): ComposerState["history"] {
@@ -50,11 +56,11 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
 export function composerReducer(state: ComposerState, action: ComposerAction): ComposerState {
   switch (action.type) {
     case "add": {
-      const seq = state.seq + 1;
-      const inst: TokenInstance = { instanceId: `${action.token.tokenId}#${seq}`, tokenId: action.token.tokenId, text: action.token.text };
+      if (state.tokens.some((t) => t.instanceId === action.token.id)) return state;
+      const inst: TokenInstance = { instanceId: action.token.id, text: action.token.text };
       const at = clamp(action.at ?? state.tokens.length, 0, state.tokens.length);
       const tokens = [...state.tokens.slice(0, at), inst, ...state.tokens.slice(at)];
-      return { ...state, method: "chips", tokens, history: push(state), seq };
+      return { ...state, method: "tokens", tokens, history: push(state) };
     }
     case "remove": {
       if (!state.tokens.some((t) => t.instanceId === action.instanceId)) return state;
@@ -71,8 +77,7 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       return { ...state, tokens, history: push(state) };
     }
     case "setText":
-      // Typing is coalesced: one undo entry per switch into typing, not per key.
-      return { ...state, method: "typed", text: action.text, history: state.method === "typed" ? state.history : push(state) };
+      return { ...state, method: "text", text: action.text, history: state.method === "text" ? state.history : push(state) };
     case "setMethod":
       return state.method === action.method ? state : { ...state, method: action.method };
     case "undo": {
@@ -84,11 +89,16 @@ export function composerReducer(state: ComposerState, action: ComposerAction): C
       if (state.tokens.length === 0 && state.text === "") return state;
       return { ...state, tokens: [], text: "", history: push(state) };
     case "restore": {
-      const s = action.snapshot;
-      // Re-issue ids that are unique within this composer, preserving order.
-      let seq = state.seq;
-      const tokens = s.tokens.map((t) => ({ instanceId: `${t.tokenId ?? "typed"}#${++seq}`, tokenId: t.tokenId, text: t.text }));
-      return { method: s.method, tokens, text: s.text, history: [], seq };
+      const byId = new Map(action.bank.map((t) => [t.id, t]));
+      const seen = new Set<string>();
+      const tokens: TokenInstance[] = [];
+      for (const id of action.draft.tokens) {
+        const t = byId.get(id);
+        if (!t || seen.has(id)) continue;
+        seen.add(id);
+        tokens.push({ instanceId: t.id, text: t.text });
+      }
+      return { method: action.draft.method === "text" ? "text" : "tokens", tokens, text: action.draft.text ?? "", history: [] };
     }
   }
 }
@@ -106,17 +116,23 @@ export function joinTokens(tokens: TokenInstance[]): string {
 }
 
 export function composerText(state: ComposerState): string {
-  return state.method === "typed" ? state.text : joinTokens(state.tokens);
+  return state.method === "text" ? state.text : joinTokens(state.tokens);
 }
 
-export function composerSnapshot(state: ComposerState): ComposerSnapshot {
-  return {
-    method: state.method,
-    tokens: state.method === "chips" ? state.tokens.map(({ instanceId, tokenId, text }) => ({ instanceId, tokenId, text })) : [],
-    text: composerText(state),
-  };
+export function composerDraft(state: ComposerState): ComposerDraft {
+  return { method: state.method, tokens: state.tokens.map((t) => t.instanceId), text: state.method === "text" ? state.text : "" };
 }
 
 export function isComposerEmpty(state: ComposerState): boolean {
   return composerText(state).trim().length === 0;
+}
+
+/**
+ * The LANG-SENT / LANG-TENSE response. `tokenMethod` is "aac" when the
+ * learner composed with their AAC method rather than chips.
+ */
+export function composerResponse(state: ComposerState, tokenMethod: "tokens" | "aac" = "tokens"): LanguageTaskResponse {
+  return state.method === "text"
+    ? { method: "text", text: state.text.trim() }
+    : { method: tokenMethod, tokens: state.tokens.map((t) => t.instanceId) };
 }

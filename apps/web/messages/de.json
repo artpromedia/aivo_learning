@@ -27333,38 +27333,61 @@
       "components": {
         "heading": "Was jede Aufgabe gezeigt hat",
         "col": {
-          "target": "Fachliches Ziel",
+          "target": "Fachziel",
           "component": "Beobachtete Komponente",
-          "demand": "Anforderung der Aufgabe",
+          "demand": "Was die Aufgabe verlangte",
           "assistance": "Genutzte Hilfe",
-          "method": "Antwortform",
-          "status": "Ergebnis"
+          "method": "Antwortweise",
+          "status": "Ergebnis",
+          "review": "Status der Aufgabe"
         },
         "demand": {
-          "recognition": "Aus Optionen gewählt",
-          "reconstruction": "Ein gezeigtes Modell nachgebaut",
-          "combining": "Vorgegebene Sätze verbunden",
-          "cued": "Mit Satzrahmen oder Hinweis",
-          "independent": "Selbstständig erstellt",
-          "transfer": "In einem neuen Zusammenhang genutzt",
-          "unscored": "Nicht bewertet (Kommunikation oder Reflexion)"
+          "access_support": "Nur Zugangshilfe genutzt",
+          "recognition": "Hat die Form gewählt",
+          "reconstruction": "Hat ein Muster nachgebaut",
+          "cued_formulation": "Hat mit einem Satzrahmen gebaut",
+          "independent_generation": "Hat einen eigenen Satz oder eine eigene Antwort gebildet",
+          "transfer": "Hat es in einem neuen Zusammenhang genutzt",
+          "unscored_expression": "Nicht bewertet (Kommunikation oder Reflexion)"
         },
         "assist": {
           "none": "Keine",
-          "access": "Zugangshilfe (mindert die Selbstständigkeit nicht)",
-          "strategy": "Strategiehinweis",
-          "linguistic_cue": "Sprachlicher Hinweis",
-          "partial_model": "Teilmodell",
-          "complete_model": "Vollständiges Modell gezeigt"
+          "access": "Zugangshilfe (senkt die Selbstständigkeit nicht)",
+          "accommodation": "Zugangshilfe (senkt die Selbstständigkeit nicht)",
+          "strategy_prompt": "Strategiehinweis",
+          "linguistic_cue": "Sprachhinweis",
+          "partial_model": "Teilmuster",
+          "complete_model": "Vollständiges Muster gezeigt",
+          "answer_reveal": "Antwort gezeigt"
+        },
+        "method": {
+          "choice": "Option gewählt",
+          "tokens": "Wortkarten",
+          "aac": "UK",
+          "text": "Getippt",
+          "dictation": "Gesprochen (Diktat)",
+          "handwriting": "Handschrift"
         },
         "status": {
           "demonstrated": "Gezeigt",
-          "not_yet": "Noch nicht",
-          "uncertain": "Noch nicht genug Belege",
-          "unscored": "Nicht bewertet",
-          "needs_review": "Prüfung durch Lehrkraft nötig"
+          "not_demonstrated": "Noch nicht",
+          "uncertain": "Noch nicht genug Nachweise"
         },
-        "note": "Aus gespeicherten Antwortbelegen. Die richtige Form auszuwählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan."
+        "independence": {
+          "supported": "Mit Unterstützung",
+          "guided": "Angeleitet"
+        },
+        "notMastery": "Zählt nicht zur Beherrschung",
+        "clarification": {
+          "recognition_unconfirmed": "Die erkannten Wörter wurden vom Kind nicht bestätigt, daher nicht bewertet",
+          "scorer_unavailable": "Keine qualifizierte Bewertung verfügbar, daher nicht bewertet",
+          "presentation_not_approved": "In einer noch nicht freigegebenen Fassung gezeigt, daher nicht bewertet"
+        },
+        "review": {
+          "approved": "Freigegebene Aufgabe",
+          "notApproved": "Kein freigegebener Lehrplaninhalt (Status: {status})"
+        },
+        "note": "Aus den vom Server gespeicherten Antwortbelegen. Eine richtige Form zu wählen ist nicht dasselbe, wie sie in einem neuen Satz zu verwenden. Dies ist keine Diagnose und ändert für sich allein keinen Plan."
       },
       "lasting": {
         "heading": "Bleibend vs. erledigt",
@@ -27577,6 +27600,106 @@
   },
   "domain": {
     "cl": {
+      "ts": {
+        "back": "Zurück",
+        "next": "Weiter",
+        "connective": "Bindewort",
+        "model": "Mustersatz:",
+        "noMethod": "Diese Aktivität kann auf diesem Gerät noch keine Antwort annehmen. Nichts wurde bewertet.",
+        "recordedNoReceipt": "Gespeichert. Das ist noch nicht als richtig oder falsch bewertet.",
+        "stale": "Diese Aktivität wurde aktualisiert, während du gearbeitet hast. Deine Arbeit bleibt erhalten – prüfe sie und sende sie erneut.",
+        "withHelp": "mit Hilfe",
+        "clarification": {
+          "recognition_unconfirmed": "Prüfe, ob wir deine Wörter richtig verstanden haben, und sende dann erneut.",
+          "scorer_unavailable": "Gespeichert. Die Prüfung ist gerade nicht verfügbar, daher wurde nichts als richtig oder falsch bewertet.",
+          "presentation_not_approved": "Gespeichert. Diese Version der Frage kann noch nicht bewertet werden, daher wurde nichts bewertet."
+        },
+        "result": {
+          "correct": "Das ist richtig.",
+          "incorrect": "Noch nicht ganz – versuch es noch einmal.",
+          "needs_clarification": "Wir müssen eine Sache prüfen, bevor wir das bewerten.",
+          "needs_review": "Gespeichert. Eine Lehrkraft schaut sich das an.",
+          "not_scored": "Als Übung gespeichert. Das wird nicht bewertet."
+        },
+        "status": {
+          "demonstrated": "Das hast du gezeigt",
+          "not_demonstrated": "Noch nicht",
+          "uncertain": "Noch nicht sicher"
+        },
+        "draft": {
+          "saved": "Deine Arbeit ist gespeichert.",
+          "local": "Deine Arbeit ist auf diesem Gerät gespeichert.",
+          "conflict": "Für diese Aktivität gibt es neuere gespeicherte Arbeit. Deine Arbeit hier bleibt auf diesem Gerät erhalten."
+        },
+        "dimension": {
+          "question": "Die Frage verstehen",
+          "quantities": "Die Zahlen finden",
+          "relationship": "Wie die Zahlen zusammenhängen",
+          "strategy": "Einen Lösungsweg wählen",
+          "calculation": "Ausrechnen",
+          "interpretation": "Was die Antwort bedeutet",
+          "meaning": "Was der Satz sagt",
+          "completeness": "Ein ganzer Satz",
+          "agreement": "Wörter, die zusammenpassen",
+          "morphology": "Wortendungen",
+          "connective": "Bindewörter",
+          "punctuation": "Satzzeichen",
+          "spelling": "Rechtschreibung",
+          "time_meaning": "Wann es passiert",
+          "verb_form": "Verbform",
+          "consistency": "Dieselbe Zeit beibehalten"
+        },
+        "guide": {
+          "who": "Wer",
+          "action": "Macht was",
+          "detail": "Mehr Details",
+          "when": "Wann",
+          "where": "Wo",
+          "connector": "Bindewort",
+          "verb": "Tätigkeitswort",
+          "blank": "Ausfüllen"
+        },
+        "wp": {
+          "factsPrompt": "Welche Zahlen brauchst du, und was zählen sie?",
+          "number": "Zahl",
+          "notNeeded": "Nicht nötig",
+          "representPrompt": "Wie zeigst du die Aufgabe?",
+          "equations": "Deine Rechnung (eine pro Zeile)",
+          "barKind": "Welche Art Balkenmodell?",
+          "repOwn": "Zeig es mit Gegenständen oder einer Zeichnung und mach dann weiter.",
+          "rep": {
+            "equation": "Rechnung",
+            "bar_model": "Balkenmodell",
+            "number_line": "Zahlenstrahl",
+            "table": "Tabelle",
+            "objects": "Gegenstände"
+          },
+          "bar": {
+            "part_whole": "Teile ergeben ein Ganzes",
+            "compare": "Zwei Mengen vergleichen",
+            "equal_groups": "Gleiche Gruppen"
+          },
+          "barField": {
+            "whole": "Ganzes",
+            "parts_0": "Teil 1",
+            "parts_1": "Teil 2",
+            "larger": "Größere Menge",
+            "smaller": "Kleinere Menge",
+            "difference": "Unterschied",
+            "groups": "Gruppen",
+            "perGroup": "In jeder Gruppe",
+            "total": "Gesamt"
+          },
+          "stage": {
+            "understand": "Verstehen",
+            "facts": "Fakten",
+            "represent": "Zeigen",
+            "strategy": "Vorgehen",
+            "solve": "Lösen",
+            "check": "Prüfen"
+          }
+        }
+      },
       "contentUnavailable": "Diese Aktivität kann gerade nicht angezeigt werden. Nichts wurde bewertet – versuche es später noch einmal oder frag deine Lehrkraft.",
       "retry": "Erneut senden",
       "remove": "Entfernen",

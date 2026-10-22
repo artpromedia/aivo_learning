@@ -1,48 +1,58 @@
 "use client";
 
 /**
- * Comprehension & language surfaces (comprehension-language/v1, proposed —
- * docs/comprehension-language/frontend-consumer-contract.md):
+ * task-support@v1 surfaces (Claude's backend contract:
+ * docs/learning-experience/task-support-handoff.md §16):
  *
- *  - TaskSupportBar     — permitted "what is it asking?" / read-aloud /
- *                         repeat / vocabulary / visual-model supports, only
- *                         those the server declares AND this client can serve.
- *  - WordProblemSurface — staged understand → show → solve → check workspace
- *                         that keeps the original question visible.
- *  - SentenceBuilderSurface — token-instance composer (repeats, insert,
- *                         reorder, undo, typed alternative) per demand.
- *  - TenseTimeSurface   — time cue + timeline; recognition vs production.
- *  - ComponentOutcome   — the server receipt per component, or the truthful
- *                         pending / stale / unavailable state.
+ *  - WordProblemSurface   — NOVA-WP@v1 staged workspace (understand → facts →
+ *                           represent → strategy → solve → check), original
+ *                           wording always visible, server anchors highlighted.
+ *  - SentenceBuilderSurface / TenseTimeSurface — LANG-SENT@v1 / LANG-TENSE@v1:
+ *                           chip-instance composer, frames, clauses, choices,
+ *                           typed alternative; tense time cue + timeline.
+ *  - TaskSupports         — only the supports the item declares, each requested
+ *                           through POST task-support (the server classifies it).
+ *  - TaskOutcomeView      — the server's evidence receipt, or the truthful
+ *                           pending / stale / recorded state.
  *
- * Nothing here grades: every verdict is the server's `componentResults`.
+ * Nothing here grades, and a pending offline submission is never a result.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type {
+  SentencePayload,
+  SentenceToken,
+  SupportDescriptor,
+  TaskDraftRecord,
+  TaskEvidenceReceipt,
+  TaskUnderstanding,
+  TensePayload,
+  WordProblemPayload,
+} from "@aivo/lesson-shell";
 import type { DomainTaskCtx } from "./index";
 import {
-  parseSentence,
-  parseTense,
-  parseWordProblem,
-  responseEnvelope,
-  type BankToken,
-  type ComposerSnapshot,
-  type SupportKind,
-  type TaskIdentity,
-  type TaskSupport,
-  type WpStageId,
-  type WpWork,
+  bindingOf,
+  parseSentenceStep,
+  parseTenseStep,
+  parseWordProblemStep,
+  promptPieces,
+  readAloudPermitted,
+  type TaskRef,
+  type TaskStep,
 } from "@/lib/comprehension-language/contract";
 import {
   composerReducer,
-  composerSnapshot,
-  composerText,
+  composerResponse,
+  composerDraft,
   initialComposer,
   isComposerEmpty,
+  type ComposerAction,
+  type ComposerDraft,
   type ComposerState,
 } from "@/lib/comprehension-language/composer";
-import { classifyError, classifyOutcome, type ClOutcome, type ComponentReceipt } from "@/lib/comprehension-language/receipt";
-import { browserDraftStore, clearDraft, loadDraft, saveDraft, type DraftStore } from "@/lib/comprehension-language/drafts";
+import { classifyTaskOutcome, learnerDimensions, type TaskOutcome } from "@/lib/comprehension-language/receipt";
+import { BAR_FIELDS, BAR_KINDS, emptyBar, getBarField, num, setBarField, typedMethod, type Bar, type WpWork } from "@/lib/comprehension-language/wordProblem";
+import { browserDraftStore, clearDraft, loadDraft, saveLocalDraft, type DraftStore, type LoadedDraft } from "@/lib/comprehension-language/drafts";
 
 const btn =
   "rounded-full bg-slate-700 px-4 py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
@@ -52,91 +62,166 @@ const card = "rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3";
 const input =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500";
 const chip = (on: boolean) =>
-  `rounded-lg border px-3 py-1.5 text-[14px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 ${
+  `rounded-lg border px-3 py-1.5 text-[14px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-40 ${
     on ? "border-slate-700 bg-slate-700 text-white" : "border-slate-300 bg-white text-slate-800"
   }`;
+const legendCls = "text-[13px] font-extrabold text-slate-800";
 
 /* ------------------------------------------------------------------ */
 /* shared plumbing                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Submit through the shared hook and classify ONLY what the server sent. */
-function useSubmit(onRespond: DomainTaskCtx["onRespond"], task: TaskIdentity | null) {
-  const [state, setState] = React.useState<{ busy: boolean; outcome: ClOutcome | null }>({ busy: false, outcome: null });
-  const last = React.useRef<unknown>(null);
-  const inFlight = React.useRef(false);
-  const send = React.useCallback(
-    async (value: unknown) => {
-      // Duplicate clicks while a send is on the wire are dropped (T20); the
-      // hook's attempt key also dedupes server-side.
-      if (inFlight.current) return;
-      inFlight.current = true;
-      last.current = value;
-      setState({ busy: true, outcome: null });
-      try {
-        const result = await onRespond(value);
-        setState({ busy: false, outcome: classifyOutcome(result, task ?? undefined) });
-      } catch (err) {
-        setState({ busy: false, outcome: classifyError(err) });
-      } finally {
-        inFlight.current = false;
-      }
-    },
-    [onRespond, task],
-  );
-  const retry = React.useCallback(() => {
-    if (last.current != null) void send(last.current);
-  }, [send]);
-  return { ...state, send, retry };
-}
-
-function useDraftStore(): DraftStore {
-  return React.useMemo(() => browserDraftStore(), []);
-}
-
 function ContentUnavailable() {
   const t = useTranslations("domain.cl");
   return (
-    <div data-testid="cl-content-unavailable" role="status" className={card}>
-      <p className="text-[13px] font-bold text-slate-700">{t("contentUnavailable")}</p>
+    <p role="status" className={card}>
+      {t("contentUnavailable")}
+    </p>
+  );
+}
+
+type ShownDraft = "saved" | "local" | "conflict";
+type DraftState = "idle" | ShownDraft;
+
+/** Server draft wins; a local copy bridges offline. Saves are debounced PUTs with baseRevision. */
+function useTaskDraft<D extends Record<string, unknown>>(ctx: DomainTaskCtx, ref: TaskRef) {
+  const store = React.useMemo<DraftStore>(() => browserDraftStore(), []);
+  const pv = ctx.task?.planVersion ?? null;
+  const [loaded] = React.useState<LoadedDraft | null>(() => loadDraft(store, ref, pv, ctx.task?.resume?.drafts?.[ref.stepId]));
+  const revision = React.useRef(loaded?.revision ?? 0);
+  const [state, setState] = React.useState<DraftState>("idle");
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveDraft = ctx.task?.saveDraft;
+  const save = React.useCallback(
+    (draft: D, stage: TaskDraftRecord["stage"] = null) => {
+      saveLocalDraft(store, ref, pv, { draft, stage, revision: revision.current });
+      const binding = bindingOf(ref, pv);
+      if (!binding || !saveDraft) {
+        setState("local");
+        return;
+      }
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        void saveDraft({ stepId: ref.stepId, binding, baseRevision: revision.current, stage, draft }).then((r) => {
+          if (r.kind === "saved") {
+            revision.current = r.revision;
+            setState("saved");
+          } else setState(r.kind === "conflict" ? "conflict" : "local");
+        });
+      }, 800);
+    },
+    [store, ref, pv, saveDraft],
+  );
+  React.useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const clear = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    clearDraft(store, ref, pv);
+  }, [store, ref, pv]);
+  return { initial: (loaded?.draft ?? null) as D | null, initialStage: loaded?.stage ?? null, state, save, clear };
+}
+
+function DraftNote({ state }: { state: DraftState }) {
+  const tt = useTranslations("domain.cl.ts");
+  const shown: ShownDraft | null = state === "idle" ? null : state;
+  if (!shown) return null;
+  return (
+    <p role="status" className="mt-1 text-[12px] text-slate-500">
+      {tt(`draft.${shown}`)}
+    </p>
+  );
+}
+
+function useTaskSubmit(ctx: DomainTaskCtx, ref: TaskRef, onSent?: () => void) {
+  const [busy, setBusy] = React.useState(false);
+  const [outcome, setOutcome] = React.useState<TaskOutcome | null>(null);
+  const inflight = React.useRef(false);
+  const last = React.useRef<unknown>(null);
+  const planVersion = ctx.task?.planVersion ?? null;
+  const { onRespond } = ctx;
+  const submit = React.useCallback(
+    async (value: unknown) => {
+      if (inflight.current) return;
+      inflight.current = true;
+      setBusy(true);
+      last.current = value;
+      // Bound to the CURRENT plan version: after a stale refusal the shell
+      // re-read the session, so a resend carries a fresh binding.
+      const binding = bindingOf(ref, planVersion);
+      try {
+        const r = await onRespond(value, binding ? { taskBinding: binding } : undefined);
+        const o = classifyTaskOutcome(r, ref);
+        setOutcome(o);
+        if (o.kind === "receipt" || o.kind === "recorded") onSent?.();
+      } catch {
+        setOutcome({ kind: "error" });
+      } finally {
+        inflight.current = false;
+        setBusy(false);
+      }
+    },
+    [onRespond, ref, planVersion, onSent],
+  );
+  const retry = React.useCallback(() => {
+    if (last.current != null) void submit(last.current);
+  }, [submit]);
+  return { busy, outcome, submit, retry };
+}
+
+const STATUS_GLYPH: Record<string, string> = { demonstrated: "✓", not_demonstrated: "↻", uncertain: "?" };
+
+function ReceiptView({ receipt, feedback }: { receipt: TaskEvidenceReceipt; feedback: string | null }) {
+  const t = useTranslations("domain.cl");
+  const tt = useTranslations("domain.cl.ts");
+  const headline = receipt.clarification ? tt(`clarification.${receipt.clarification.reason}`) : tt(`result.${receipt.result}`);
+  const rows = learnerDimensions(receipt);
+  return (
+    <div role="status" aria-live="polite" className={card}>
+      <p className="text-[14px] font-extrabold text-slate-800">{headline}</p>
+      {feedback ? <p className="mt-1 text-[14px] text-slate-700">{feedback}</p> : null}
+      {rows.length ? (
+        <ul className="mt-2 space-y-1 text-[13px] text-slate-700">
+          {rows.map((d) => (
+            <li key={d.dimension}>
+              <span aria-hidden="true">{STATUS_GLYPH[d.status] ?? "·"} </span>
+              <span className="font-bold">{tt.has(`dimension.${d.dimension}`) ? tt(`dimension.${d.dimension}`) : t("dimension.other")}</span>
+              {": "}
+              {tt(`status.${d.status}`)}
+              {d.independence !== "independent" ? ` · ${tt("withHelp")}` : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
 
-const STATUS_ICON: Record<string, string> = { demonstrated: "✓", not_yet: "↻", uncertain: "?", unscored: "–", needs_review: "👀" };
-
-export function ComponentOutcome({ busy, outcome, onRetry }: { busy: boolean; outcome: ClOutcome | null; onRetry: () => void }) {
+export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; outcome: TaskOutcome | null; onRetry: () => void }) {
   const t = useTranslations("domain.cl");
+  const tt = useTranslations("domain.cl.ts");
   if (busy) {
     return (
-      <p data-testid="cl-outcome" data-state="submitting" role="status" className="mt-2 text-[13px] font-bold text-slate-600">
+      <p role="status" aria-live="polite" className="mt-2 text-[13px] text-slate-600">
         {t("state.submitting")}
       </p>
     );
   }
   if (!outcome) return null;
-  if (outcome.kind === "confirmed") return <ReceiptView receipt={outcome.receipt} />;
-  const msg =
-    outcome.kind === "pending_sync"
-      ? t("state.pendingSync")
-      : outcome.kind === "not_sent"
-        ? t("state.notSent")
-        : outcome.kind === "stale_plan"
-          ? t("state.stalePlan")
+  if (outcome.kind === "receipt") return <ReceiptView receipt={outcome.receipt} feedback={outcome.feedback} />;
+  const body =
+    outcome.kind === "not_sent"
+      ? t("state.notSent")
+      : outcome.kind === "pending_sync"
+        ? t("state.pendingSync")
+        : outcome.kind === "stale_binding"
+          ? tt("stale")
           : outcome.kind === "recorded"
-            ? outcome.reason === "scorer_unavailable"
-              ? t("state.scorerUnavailable")
-              : outcome.reason === "needs_review"
-                ? t("state.needsReview")
-                : t("state.recorded")
-            : outcome.retriable
-              ? t("state.retriable")
-              : t("state.unavailable");
+            ? tt("recordedNoReceipt")
+            : t("state.retriable");
   return (
-    <div data-testid="cl-outcome" data-state={outcome.kind} role="status" className="mt-2 flex flex-wrap items-center gap-2">
-      <p className="text-[13px] font-bold text-slate-700">{msg}</p>
-      {outcome.kind === "error" && outcome.retriable ? (
-        <button type="button" className={ghost} onClick={onRetry} data-testid="cl-retry">
+    <div role="status" aria-live="polite" className={`${card} mt-2 text-[13px] text-slate-700`}>
+      {body}
+      {outcome.kind === "error" ? (
+        <button type="button" className={`${ghost} ms-2`} onClick={onRetry}>
           {t("retry")}
         </button>
       ) : null}
@@ -144,513 +229,512 @@ export function ComponentOutcome({ busy, outcome, onRetry }: { busy: boolean; ou
   );
 }
 
-const KNOWN_DIMENSIONS = new Set([
-  "comprehension",
-  "relationship",
-  "representation",
-  "strategy",
-  "calculation",
-  "interpretation",
-  "reasonableness",
-  "meaning",
-  "word_order",
-  "agreement",
-  "punctuation",
-  "tense_form",
-  "tense_meaning",
-  "detail",
-]);
-const KNOWN_EVIDENCE = new Set(["recognition", "reconstruction", "combining", "cued", "independent", "transfer", "unscored"]);
-
-function ReceiptView({ receipt }: { receipt: ComponentReceipt }) {
-  const t = useTranslations("domain.cl");
+/** The ORIGINAL wording, with the server's anchors marked (never rewritten). */
+function PromptText({ text, understanding }: { text: string; understanding: TaskUnderstanding | null }) {
+  const pieces = promptPieces(text, understanding);
   return (
-    <div data-testid="cl-outcome" data-state="confirmed" role="status" className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-      <ul className="flex flex-col gap-1">
-        {receipt.dimensions.map((d) => (
-          <li key={d.dimension} data-dimension={d.dimension} data-status={d.status} className="text-[13px] text-slate-800">
-            <span aria-hidden="true" className="me-1 font-extrabold">
-              {STATUS_ICON[d.status]}
-            </span>
-            <span className="font-extrabold">{KNOWN_DIMENSIONS.has(d.dimension) ? t(`dimension.${d.dimension}`) : t("dimension.other")}</span>
-            {": "}
-            <span className="font-bold">{t(`status.${d.status}`)}</span>
-            {KNOWN_EVIDENCE.has(d.evidence) && d.evidence !== "unscored" ? (
-              <span className="ms-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-600">{t(`evidence.${d.evidence}`)}</span>
-            ) : null}
-            {d.message ? <span className="block text-[12px] text-slate-600">{d.message}</span> : null}
-          </li>
+    <p className="text-[16px] leading-relaxed text-slate-900">
+      {pieces.map((p, i) =>
+        p.demand ? (
+          <mark key={i} className="rounded bg-amber-100 px-0.5 text-slate-900 underline decoration-dotted underline-offset-4">
+            {p.text}
+          </mark>
+        ) : p.question ? (
+          <strong key={i}>{p.text}</strong>
+        ) : (
+          <React.Fragment key={i}>{p.text}</React.Fragment>
+        ),
+      )}
+    </p>
+  );
+}
+
+const isReadSupport = (s: SupportDescriptor) => s.category === "read_aloud" || s.category === "repeat";
+
+/**
+ * The item's declared supports, labelled with the server's own copy. Each is
+ * requested through POST task-support; the server classifies and records it.
+ * Read-aloud is access: it is spoken even when the route is unavailable, and
+ * never offered when the construct is reading (`readAloud: "not_permitted"`).
+ */
+export function TaskSupports({
+  ctx,
+  taskRef,
+  supports,
+  readText,
+  lang,
+}: {
+  ctx: DomainTaskCtx;
+  taskRef: TaskRef;
+  supports: readonly SupportDescriptor[];
+  readText: string;
+  lang: string | null;
+}) {
+  const t = useTranslations("domain.cl");
+  const tt = useTranslations("domain.cl.ts");
+  const [served, setServed] = React.useState<Array<{ id: string; text: string }>>([]);
+  const [pending, setPending] = React.useState<string | null>(null);
+  const [note, setNote] = React.useState<string | null>(null);
+  const allowRead = readAloudPermitted(ctx.step) && !!ctx.readAloud;
+  const list = supports.filter((s) => (isReadSupport(s) ? allowRead : true));
+  if (!list.length) return null;
+  const ask = async (s: SupportDescriptor) => {
+    const binding = bindingOf(taskRef, ctx.task?.planVersion ?? null);
+    const request = ctx.task?.requestSupport;
+    setNote(null);
+    let outcome: Awaited<ReturnType<NonNullable<typeof request>>> | null = null;
+    if (binding && request) {
+      setPending(s.id);
+      outcome = await request({ stepId: taskRef.stepId, supportId: s.id, binding });
+      setPending(null);
+    }
+    if (isReadSupport(s)) {
+      ctx.readAloud?.(readText, lang ? { lang } : undefined);
+      return;
+    }
+    if (!outcome || outcome.kind !== "served") {
+      setNote(outcome?.kind === "stale" ? tt("stale") : t("supports.unavailable"));
+      return;
+    }
+    const content = outcome.served.support.content;
+    if (content) setServed((m) => (m.some((x) => x.id === s.id) ? m : [...m, { id: s.id, text: content }]));
+  };
+  return (
+    <div className={`${card} mt-3`} role="group" aria-label={t("supports.aria")}>
+      <div className="flex flex-wrap gap-2">
+        {list.map((s) => (
+          <button key={s.id} type="button" className={ghost} disabled={pending === s.id} onClick={() => void ask(s)}>
+            {s.label}
+          </button>
         ))}
-      </ul>
-      {receipt.revisionFocus ? (
-        <div data-testid="cl-revision-focus" className="mt-2 rounded-md bg-amber-50 px-3 py-2">
-          <p className="text-[12px] font-extrabold text-amber-900">{t("revision.title")}</p>
-          <p className="text-[13px] text-amber-900">{receipt.revisionFocus.note}</p>
-          {receipt.revisionFocus.suggestion ? (
-            <p className="mt-1 text-[12px] text-amber-900">
-              {t("revision.idea")} <q>{receipt.revisionFocus.suggestion}</q>
-            </p>
-          ) : null}
-          <p className="mt-1 text-[11px] font-bold text-amber-800">{t("revision.yourTurn")}</p>
-        </div>
+      </div>
+      {served.map((s) => (
+        <p key={s.id} className="mt-2 text-[14px] text-slate-800">
+          {s.text}
+        </p>
+      ))}
+      {note ? (
+        <p role="status" className="mt-1 text-[12px] text-slate-600">
+          {note}
+        </p>
       ) : null}
+      <p className="mt-1 text-[11px] text-slate-500">{t("supports.noted")}</p>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* task supports                                                         */
-/* ------------------------------------------------------------------ */
-
-export interface SupportContent {
-  text: string;
+function Choices({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: ReadonlyArray<{ id: string; text: string }>;
+  value: string | undefined;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <fieldset className="mt-2">
+      <legend className={legendCls}>{legend}</legend>
+      <div className="mt-1 flex flex-col gap-1">
+        {options.map((o) => (
+          <label key={o.id} className="flex items-center gap-2 text-[14px] text-slate-800">
+            <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} />
+            {o.text}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
-export function TaskSupportBar({
-  support,
-  readText,
-  lang,
-  readAloud,
-  requestSupport,
-}: {
-  support: TaskSupport;
-  /** The original question/task text, read verbatim (access support). */
-  readText: string;
-  lang?: string | null;
-  readAloud?: (text: string, opts?: { lang?: string }) => void;
-  /** Server-recorded support request; absent = content supports are not offered. */
-  requestSupport?: (kind: SupportKind) => Promise<SupportContent | null>;
-}) {
+
+/* ------------------------------------------------------------------ */
+/* NOVA-WP@v1                                                           */
+/* ------------------------------------------------------------------ */
+
+
+export function WordProblemSurface(ctx: DomainTaskCtx) {
+  const task = React.useMemo(() => parseWordProblemStep(ctx.step), [ctx.step]);
+  if (!task) return <ContentUnavailable />;
+  return <WordProblemWorkspace key={`${task.ref.itemKey}@${task.ref.itemVersion}`} ctx={ctx} task={task} />;
+}
+
+function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<WordProblemPayload> }) {
   const t = useTranslations("domain.cl");
-  const [shown, setShown] = React.useState<{ kind: SupportKind; text: string | null; state: "loading" | "ready" | "unavailable" } | null>(null);
-  const offered = support.supports.filter((s) =>
-    s.kind === "read_aloud" || s.kind === "repeat" ? Boolean(readAloud) && readText.length > 0 : Boolean(requestSupport),
-  );
-  if (offered.length === 0 && !support.framing) return null;
-  const use = async (kind: SupportKind) => {
-    if (kind === "read_aloud" || kind === "repeat") {
-      readAloud?.(readText, lang ? { lang } : undefined);
-      return;
-    }
-    setShown({ kind, text: null, state: "loading" });
-    try {
-      const res = await requestSupport!(kind);
-      setShown(res ? { kind, text: res.text, state: "ready" } : { kind, text: null, state: "unavailable" });
-    } catch {
-      setShown({ kind, text: null, state: "unavailable" });
-    }
+  const tt = useTranslations("domain.cl.ts");
+  const p = task.payload;
+  const stages = p.stages;
+  const draft = useTaskDraft<{ response: WpWork }>(ctx, task.ref);
+  const start = draft.initialStage ?? task.binding?.entryStage ?? stages[0];
+  const [stage, setStage] = React.useState(() => Math.max(0, stages.indexOf(start as (typeof stages)[number])));
+  const [work, setWork] = React.useState<WpWork>(() => draft.initial?.response ?? {});
+  const { busy, outcome, submit, retry } = useTaskSubmit(ctx, task.ref, draft.clear);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const current = stages[stage]!;
+  const last = stage === stages.length - 1;
+
+  React.useEffect(() => {
+    const next = outcome?.kind === "receipt" ? outcome.receipt.nextStage : null;
+    if (next && stages.includes(next)) setStage(stages.indexOf(next));
+  }, [outcome, stages]);
+
+  const update = (patch: WpWork) => {
+    const n = { ...work, ...patch };
+    setWork(n);
+    draft.save({ response: n }, current);
   };
-  return (
-    <section data-testid="cl-support-bar" aria-label={t("supports.aria")} className="mb-2">
-      {support.framing ? <p className="mb-1 text-[13px] font-bold text-slate-700">{support.framing}</p> : null}
-      {offered.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {offered.map((s) => (
-            <button
-              key={s.kind}
-              type="button"
-              className={ghost}
-              data-support={s.kind}
-              aria-describedby={s.countsAs === "access" ? undefined : "cl-support-noted"}
-              onClick={() => void use(s.kind)}
-            >
-              {t(`supports.${s.kind}`)}
-            </button>
+  const go = (i: number) => {
+    setStage(i);
+    draft.save({ response: work }, stages[i] ?? null);
+    requestAnimationFrame(() => headingRef.current?.focus());
+  };
+  const understanding = p.problem.text === ctx.step.prompt ? task.understanding : null;
+  const qty = new Map((work.facts?.quantities ?? []).map((q) => [q.segmentId, q]));
+  const irrelevant = new Set(work.facts?.irrelevantSegmentIds ?? []);
+  const setFacts = (f: NonNullable<WpWork["facts"]>) => update({ facts: { ...work.facts, ...f } });
+  const unitSelect = (value: string | null | undefined, onChange: (u: string | null) => void, label: string) =>
+    (p.units ?? []).length ? (
+      <label className="block">
+        <span className="sr-only">{label}</span>
+        <select className={input} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
+          <option value="">{t("wp.pickUnit")}</option>
+          {(p.units ?? []).map((u) => (
+            <option key={u} value={u}>
+              {u}
+            </option>
           ))}
-        </div>
-      ) : null}
-      {offered.some((s) => s.countsAs !== "access") ? (
-        <p id="cl-support-noted" className="mt-1 text-[11px] font-bold text-slate-500">
-          {t("supports.noted")}
-        </p>
-      ) : null}
-      <div aria-live="polite">
-        {shown ? (
-          <div data-testid="cl-support-content" data-state={shown.state} className="mt-2 rounded-md bg-sky-50 px-3 py-2 text-[13px] text-sky-900">
-            {shown.state === "loading" ? t("state.submitting") : shown.state === "unavailable" ? t("supports.unavailable") : shown.text}
-          </div>
+        </select>
+      </label>
+    ) : null;
+
+  let body: React.ReactNode = null;
+  if (current === "understand") {
+    const segs = new Set(work.understand?.segmentIds ?? []);
+    body = (
+      <>
+        {p.questionChoices?.length ? (
+          <Choices
+            legend={t("wp.prompt.understand")}
+            name={`${task.ref.stepId}-q`}
+            options={p.questionChoices}
+            value={work.understand?.choiceId}
+            onChange={(id) => update({ understand: { ...work.understand, choiceId: id } })}
+          />
         ) : null}
+        <fieldset className="mt-3">
+          <legend className={legendCls}>{t("wp.questionPart")}</legend>
+          <div className="mt-1 flex flex-col gap-1">
+            {p.problem.segments.map((s) => (
+              <label key={s.id} className="flex items-center gap-2 text-[14px]">
+                <input
+                  type="checkbox"
+                  checked={segs.has(s.id)}
+                  onChange={() => {
+                    const n = new Set(segs);
+                    if (n.has(s.id)) n.delete(s.id);
+                    else n.add(s.id);
+                    update({ understand: { ...work.understand, segmentIds: [...n] } });
+                  }}
+                />
+                {s.text}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </>
+    );
+  } else if (current === "facts") {
+    body = (
+      <fieldset className="mt-2">
+        <legend className={legendCls}>{tt("wp.factsPrompt")}</legend>
+        <div className="mt-1 space-y-2">
+          {p.problem.segments.map((s) => {
+            const q = qty.get(s.id);
+            const setQ = (value: number | null, unit: string | null | undefined) => {
+              const rest = (work.facts?.quantities ?? []).filter((x) => x.segmentId !== s.id);
+              setFacts({ quantities: value == null ? rest : [...rest, { segmentId: s.id, value, ...(unit ? { unit } : {}) }] });
+            };
+            return (
+              <div key={s.id} className="rounded-lg border border-slate-200 bg-white p-2">
+                <p className="text-[14px] text-slate-800">{s.text}</p>
+                <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="text-[12px] font-bold text-slate-600">{tt("wp.number")}</span>
+                    <input className={input} inputMode="decimal" value={q?.value ?? ""} onChange={(e) => setQ(num(e.target.value), q?.unit)} />
+                  </label>
+                  {unitSelect(q?.unit, (u) => setQ(q?.value ?? null, u), t("wp.unit"))}
+                  <label className="flex items-center gap-2 text-[13px]">
+                    <input
+                      type="checkbox"
+                      checked={irrelevant.has(s.id)}
+                      onChange={() => {
+                        const n = new Set(irrelevant);
+                        if (n.has(s.id)) n.delete(s.id);
+                        else n.add(s.id);
+                        setFacts({ irrelevantSegmentIds: [...n] });
+                      }}
+                    />
+                    {tt("wp.notNeeded")}
+                  </label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {p.allowNotEnoughInfo ? (
+          <label className="mt-2 flex items-center gap-2 text-[14px]">
+            <input type="checkbox" checked={!!work.facts?.missingInfo} onChange={(e) => setFacts({ missingInfo: e.target.checked })} />
+            {t("wp.notEnoughInfo")}
+          </label>
+        ) : null}
+      </fieldset>
+    );
+  } else if (current === "represent") {
+    const rep = work.represent;
+    body = (
+      <>
+        <Choices
+          legend={tt("wp.representPrompt")}
+          name={`${task.ref.stepId}-rep`}
+          options={p.representations.map((r) => ({ id: r, text: tt(`wp.rep.${r}`) }))}
+          value={rep?.kind}
+          onChange={(k) => update({ represent: { kind: k as NonNullable<WpWork["represent"]>["kind"] } })}
+        />
+        {rep?.kind === "equation" ? (
+          <label className="mt-2 block">
+            <span className={legendCls}>{tt("wp.equations")}</span>
+            <textarea
+              className={input}
+              rows={2}
+              value={(rep.equations ?? []).join("\n")}
+              onChange={(e) => update({ represent: { ...rep, equations: e.target.value.split("\n").filter((l) => l.trim()).slice(0, 4) } })}
+            />
+          </label>
+        ) : rep?.kind === "bar_model" ? (
+          <div className="mt-2">
+            <Choices
+              legend={tt("wp.barKind")}
+              name={`${task.ref.stepId}-bar`}
+              options={BAR_KINDS.map((k) => ({ id: k, text: tt(`wp.bar.${k}`) }))}
+              value={rep.bar?.kind}
+              onChange={(k) => update({ represent: { ...rep, bar: emptyBar(k as Bar["kind"]) } })}
+            />
+            {rep.bar ? (
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {BAR_FIELDS[rep.bar.kind].map(({ field: f, key: fk }) => (
+                  <label key={f} className="block">
+                    <span className="text-[12px] font-bold text-slate-600">{tt(`wp.barField.${fk}`)}</span>
+                    <input
+                      className={input}
+                      inputMode="decimal"
+                      value={getBarField(rep.bar!, f) ?? ""}
+                      onChange={(e) => update({ represent: { ...rep, bar: setBarField(rep.bar!, f, num(e.target.value)) } })}
+                    />
+                  </label>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : rep ? (
+          <p className="mt-2 text-[13px] text-slate-600">{tt("wp.repOwn")}</p>
+        ) : null}
+      </>
+    );
+  } else if (current === "strategy") {
+    body = p.strategyChoices?.length ? (
+      <Choices
+        legend={t("wp.strategy")}
+        name={`${task.ref.stepId}-st`}
+        options={p.strategyChoices}
+        value={work.strategy?.choiceId}
+        onChange={(id) => update({ strategy: { choiceId: id } })}
+      />
+    ) : null;
+  } else if (current === "solve") {
+    const s = work.solve ?? {};
+    body = (
+      <fieldset className="mt-2">
+        <legend className={legendCls}>{t("wp.prompt.solve")}</legend>
+        <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-[12px] font-bold text-slate-600">{t("wp.answer")}</span>
+            <input className={input} inputMode="decimal" value={s.value ?? ""} disabled={!!s.notEnoughInfo} onChange={(e) => update({ solve: { ...s, value: num(e.target.value) } })} />
+          </label>
+          {unitSelect(s.unit, (u) => update({ solve: { ...s, unit: u } }), t("wp.unit"))}
+        </div>
+        {p.allowNotEnoughInfo ? (
+          <label className="mt-2 flex items-center gap-2 text-[14px]">
+            <input type="checkbox" checked={!!s.notEnoughInfo} onChange={(e) => update({ solve: { ...s, notEnoughInfo: e.target.checked, ...(e.target.checked ? { value: null } : {}) } })} />
+            {t("wp.notEnoughInfo")}
+          </label>
+        ) : null}
+      </fieldset>
+    );
+  } else if (current === "check") {
+    const c = work.check ?? {};
+    body = (
+      <>
+        {p.checkChoices?.length ? (
+          <Choices legend={t("wp.prompt.check")} name={`${task.ref.stepId}-c`} options={p.checkChoices} value={c.choiceId} onChange={(id) => update({ check: { ...c, choiceId: id } })} />
+        ) : null}
+        <label className="mt-2 block">
+          <span className={legendCls}>{t("wp.explain")}</span>
+          <textarea
+            className={input}
+            rows={2}
+            value={c.explanation?.text ?? ""}
+            onChange={(e) => {
+              const text = e.target.value;
+              const { explanation: _drop, ...rest } = c;
+              update({ check: text.trim() ? { ...rest, explanation: { text } } : rest });
+            }}
+          />
+        </label>
+      </>
+    );
+  }
+
+  return (
+    <section className="mt-3 space-y-3" aria-label={t("wp.original")}>
+      <div className={card}>
+        <p className="text-[12px] font-extrabold uppercase tracking-wide text-slate-500">{t("wp.original")}</p>
+        <PromptText text={p.problem.text} understanding={understanding} />
       </div>
+      <TaskSupports ctx={ctx} taskRef={task.ref} supports={p.supports} readText={p.problem.text} lang={p.language.instruction} />
+      <nav aria-label={t("wp.stagesAria")}>
+        <ol className="flex flex-wrap gap-2">
+          {stages.map((s, i) => (
+            <li key={s}>
+              <button type="button" className={chip(i === stage)} aria-current={i === stage ? "step" : undefined} onClick={() => go(i)}>
+                {i + 1}. {tt(`wp.stage.${s}`)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className={card}>
+        <h3 ref={headingRef} tabIndex={-1} className="text-[15px] font-extrabold text-slate-900 focus:outline-none">
+          {tt(`wp.stage.${current}`)}
+        </h3>
+        {body}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {stage > 0 ? (
+            <button type="button" className={ghost} onClick={() => go(stage - 1)}>
+              {tt("back")}
+            </button>
+          ) : null}
+          {last ? (
+            <button type="button" className={btn} disabled={busy} onClick={() => void submit({ ...work, method: typedMethod(work), presentationId: "original" })}>
+              {t("check")}
+            </button>
+          ) : (
+            <button type="button" className={btn} onClick={() => go(stage + 1)}>
+              {tt("next")}
+            </button>
+          )}
+        </div>
+        <DraftNote state={draft.state} />
+      </div>
+      <TaskOutcomeView busy={busy} outcome={outcome} onRetry={retry} />
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* word problems                                                         */
-/* ------------------------------------------------------------------ */
-
-const RELATIONS = ["part_whole", "compare", "equal_groups"] as const;
-
-function currentStageOf(stages: Array<{ id: WpStageId; status: string }>): WpStageId {
-  return (stages.find((s) => s.status === "current") ?? stages.find((s) => s.status === "upcoming") ?? stages[stages.length - 1]!).id;
-}
-
-export function WordProblemSurface({ step, onRespond }: DomainTaskCtx) {
-  const t = useTranslations("domain.cl");
-  const p = React.useMemo(() => parseWordProblem(step.domainTask?.payload), [step.domainTask?.payload]);
-  const store = useDraftStore();
-  const [work, setWork] = React.useState<WpWork>(() => (p ? loadDraft<WpWork>(store, p.task, p.savedWork) ?? {} : {}));
-  const [stages, setStages] = React.useState(p?.stages ?? []);
-  const submit = useSubmit(onRespond, p?.task ?? null);
-  const headingRef = React.useRef<HTMLHeadingElement>(null);
-
-  React.useEffect(() => {
-    if (p) saveDraft(store, p.task, work);
-  }, [p, store, work]);
-
-  // The server owns stage progression: advance only on a confirmed receipt.
-  const outcome = submit.outcome;
-  React.useEffect(() => {
-    if (outcome?.kind === "confirmed" && outcome.receipt.stages?.length) {
-      setStages(outcome.receipt.stages);
-      headingRef.current?.focus();
-    }
-  }, [outcome]);
-
-  if (!p) return <ContentUnavailable />;
-  const stage = currentStageOf(stages);
-  const anchors = p.problem.anchors;
-  const u = work.understand ?? { questionAnchorId: null, factAnchorIds: [], notEnoughInfo: false };
-  const sh = work.show ?? { relation: null, parts: [] };
-  const so = work.solve ?? { strategyId: null, value: "", unit: null };
-  const ch = work.check ?? { makesSense: null, explanation: "" };
-  const patch = <K extends keyof WpWork>(k: K, v: WpWork[K]) => setWork((w) => ({ ...w, [k]: v }));
-  const canSubmit =
-    stage === "understand"
-      ? u.notEnoughInfo || u.questionAnchorId != null
-      : stage === "show"
-        ? sh.parts.length >= 2 && sh.relation != null
-        : stage === "solve"
-          ? so.value.trim().length > 0
-          : ch.makesSense != null;
-  const onSubmit = () => {
-    void submit.send(responseEnvelope(p.task, { stage, work: { [stage]: work[stage] ?? (stage === "understand" ? u : stage === "show" ? sh : stage === "solve" ? so : ch) } }));
-  };
-  const finished = stages.every((s) => s.status === "done" || s.status === "skipped");
-  if (finished) clearDraft(store, p.task);
-
-  return (
-    <div data-testid="cl-word-problem" className={card} dir={p.problem.language.dir}>
-      <figure className="rounded-lg border border-slate-300 bg-white px-3 py-2">
-        <figcaption className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{t("wp.original")}</figcaption>
-        <blockquote data-testid="cl-wp-original" lang={p.problem.language.targetLanguage ?? undefined} className="mt-1 text-[15px] font-bold text-slate-900">
-          {p.problem.text}
-        </blockquote>
-      </figure>
-
-      <ol className="mt-3 flex flex-wrap gap-2" aria-label={t("wp.stagesAria")}>
-        {stages.map((s, i) => (
-          <li
-            key={s.id}
-            data-stage={s.id}
-            data-status={s.status}
-            aria-current={s.id === stage && !finished ? "step" : undefined}
-            className={`rounded-full px-3 py-1 text-[12px] font-extrabold ${s.id === stage && !finished ? "bg-slate-700 text-white" : "bg-slate-100 text-slate-600"}`}
-          >
-            {i + 1}. {t(`wp.stage.${s.id}`)}
-            {s.status === "done" ? ` ✓ ${t("wp.done")}` : s.status === "skipped" ? ` – ${t("wp.skipped")}` : ""}
-          </li>
-        ))}
-      </ol>
-
-      {finished ? (
-        <p data-testid="cl-wp-finished" className="mt-3 text-[13px] font-bold text-slate-700">{t("wp.finished")}</p>
-      ) : (
-        <fieldset className="mt-3" data-testid={`cl-wp-stage-${stage}`} disabled={submit.busy}>
-          <legend>
-            <h3 ref={headingRef} tabIndex={-1} className="text-[14px] font-extrabold text-slate-800 focus:outline-none">
-              {t(`wp.prompt.${stage}`)}
-            </h3>
-          </legend>
-
-          {stage === "understand" ? (
-            <div className="mt-2 flex flex-col gap-3">
-              <div role="radiogroup" aria-label={t("wp.questionPart")}>
-                <p className="text-[12px] font-bold text-slate-600">{t("wp.questionPart")}</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {anchors.map((a) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={u.questionAnchorId === a.id}
-                      className={chip(u.questionAnchorId === a.id)}
-                      onClick={() => patch("understand", { ...u, questionAnchorId: a.id, notEnoughInfo: false })}
-                    >
-                      {a.text}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-[12px] font-bold text-slate-600" id="cl-wp-facts">{t("wp.factsNeeded")}</p>
-                <div className="mt-1 flex flex-wrap gap-2" role="group" aria-labelledby="cl-wp-facts">
-                  {anchors.map((a) => {
-                    const on = u.factAnchorIds.includes(a.id);
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        aria-pressed={on}
-                        className={chip(on)}
-                        onClick={() =>
-                          patch("understand", { ...u, factAnchorIds: on ? u.factAnchorIds.filter((x) => x !== a.id) : [...u.factAnchorIds, a.id] })
-                        }
-                      >
-                        {on ? "✓ " : ""}
-                        {a.text}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              {p.allowNotEnoughInfo ? (
-                <label className="flex items-center gap-2 text-[13px] font-bold text-slate-700">
-                  <input type="checkbox" checked={u.notEnoughInfo} onChange={(e) => patch("understand", { ...u, notEnoughInfo: e.target.checked })} />
-                  {t("wp.notEnoughInfo")}
-                </label>
-              ) : null}
-            </div>
-          ) : null}
-
-          {stage === "show" ? (
-            p.representation ? (
-              <div className="mt-2 flex flex-col gap-3">
-                <div role="radiogroup" aria-label={t("wp.relation")}>
-                  <p className="text-[12px] font-bold text-slate-600">{t("wp.relation")}</p>
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {RELATIONS.map((r) => (
-                      <button key={r} type="button" role="radio" aria-checked={sh.relation === r} className={chip(sh.relation === r)} onClick={() => patch("show", { ...sh, relation: r })}>
-                        {t(`wp.rel.${r}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <ul className="flex flex-col gap-2" aria-label={t("wp.parts")}>
-                  {sh.parts.map((part, i) => (
-                    <li key={part.id} className="flex flex-wrap items-end gap-2" data-testid="cl-wp-part">
-                      <label className="flex-1">
-                        <span className="text-[11px] font-bold text-slate-600">{t("wp.partLabel", { n: i + 1 })}</span>
-                        <input className={input} value={part.label} onChange={(e) => patch("show", { ...sh, parts: sh.parts.map((x) => (x.id === part.id ? { ...x, label: e.target.value } : x)) })} />
-                      </label>
-                      <label className="w-28">
-                        <span className="text-[11px] font-bold text-slate-600">{t("wp.partValue", { n: i + 1 })}</span>
-                        <input
-                          className={input}
-                          inputMode="decimal"
-                          value={part.unknown ? "" : part.value}
-                          disabled={part.unknown}
-                          onChange={(e) => patch("show", { ...sh, parts: sh.parts.map((x) => (x.id === part.id ? { ...x, value: e.target.value } : x)) })}
-                        />
-                      </label>
-                      <label className="flex items-center gap-1 pb-2 text-[12px] font-bold text-slate-700">
-                        <input type="checkbox" checked={part.unknown} onChange={(e) => patch("show", { ...sh, parts: sh.parts.map((x) => (x.id === part.id ? { ...x, unknown: e.target.checked } : x)) })} />
-                        {t("wp.unknown")}
-                      </label>
-                      <button type="button" className={ghost} aria-label={t("wp.removePart", { n: i + 1 })} onClick={() => patch("show", { ...sh, parts: sh.parts.filter((x) => x.id !== part.id) })}>
-                        {t("remove")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className={`${ghost} self-start`}
-                  disabled={sh.parts.length >= p.representation.maxParts}
-                  onClick={() => patch("show", { ...sh, parts: [...sh.parts, { id: `part-${Date.now().toString(36)}-${sh.parts.length}`, label: "", value: "", unknown: false }] })}
-                >
-                  {t("wp.addPart")}
-                </button>
-              </div>
-            ) : (
-              <p className="mt-2 text-[13px] font-bold text-slate-600">{t("wp.noRepresentation")}</p>
-            )
-          ) : null}
-
-          {stage === "solve" ? (
-            <div className="mt-2 flex flex-col gap-3">
-              {p.strategies.length > 0 ? (
-                <div role="radiogroup" aria-label={t("wp.strategy")}>
-                  <p className="text-[12px] font-bold text-slate-600">{t("wp.strategy")}</p>
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {p.strategies.map((s) => (
-                      <button key={s.id} type="button" role="radio" aria-checked={so.strategyId === s.id} className={chip(so.strategyId === s.id)} onClick={() => patch("solve", { ...so, strategyId: s.id })}>
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              {/* Quantity and unit stay together in one group. */}
-              <div role="group" aria-label={t("wp.answerGroup")} className="flex flex-wrap items-end gap-2">
-                <label className="w-36">
-                  <span className="text-[12px] font-bold text-slate-600">{t("wp.answer")}</span>
-                  <input data-testid="cl-wp-answer" className={input} inputMode="decimal" value={so.value} onChange={(e) => patch("solve", { ...so, value: e.target.value })} />
-                </label>
-                {p.unitOptions.length > 0 ? (
-                  <label className="w-40">
-                    <span className="text-[12px] font-bold text-slate-600">{t("wp.unit")}</span>
-                    <select className={input} value={so.unit ?? ""} onChange={(e) => patch("solve", { ...so, unit: e.target.value || null })}>
-                      <option value="">{t("wp.pickUnit")}</option>
-                      {p.unitOptions.map((u2) => (
-                        <option key={u2} value={u2}>
-                          {u2}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-
-          {stage === "check" ? (
-            <div className="mt-2 flex flex-col gap-3">
-              <div role="radiogroup" aria-label={t("wp.makesSense")}>
-                <p className="text-[12px] font-bold text-slate-600">{t("wp.makesSense")}</p>
-                <div className="mt-1 flex gap-2">
-                  {(["yes", "no"] as const).map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={ch.makesSense === v} className={chip(ch.makesSense === v)} onClick={() => patch("check", { ...ch, makesSense: v })}>
-                      {t(`wp.sense.${v}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <label>
-                <span className="text-[12px] font-bold text-slate-600">{t("wp.explain")}</span>
-                <textarea className={`${input} mt-1 min-h-16`} value={ch.explanation} onChange={(e) => patch("check", { ...ch, explanation: e.target.value })} />
-              </label>
-            </div>
-          ) : null}
-
-          <button type="button" className={`${btn} mt-3`} disabled={!canSubmit || submit.busy} onClick={onSubmit} data-testid="cl-wp-submit">
-            {t("wp.saveStage")}
-          </button>
-        </fieldset>
-      )}
-      <ComponentOutcome busy={submit.busy} outcome={submit.outcome} onRetry={submit.retry} />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* sentence composer                                                     */
+/* LANG-SENT@v1 / LANG-TENSE@v1                                         */
 /* ------------------------------------------------------------------ */
 
 export function ComposerEditor({
-  bank,
-  allowTyping,
   state,
   dispatch,
-  dir,
-  lang,
-  label,
+  bank,
+  canTokens,
+  canText,
 }: {
-  bank: BankToken[];
-  allowTyping: boolean;
   state: ComposerState;
-  dispatch: React.Dispatch<Parameters<typeof composerReducer>[1]>;
-  dir: "ltr" | "rtl";
-  lang?: string | null;
-  label: string;
+  dispatch: React.Dispatch<ComposerAction>;
+  bank: readonly SentenceToken[];
+  canTokens: boolean;
+  canText: boolean;
 }) {
-  const t = useTranslations("domain.cl");
-  const [selected, setSelected] = React.useState<string | null>(null);
-  const tokenRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const t = useTranslations("domain.cl.composer");
+  const tRoot = useTranslations("domain.cl");
   const [announce, setAnnounce] = React.useState("");
-  const sel = selected ? state.tokens.findIndex((x) => x.instanceId === selected) : -1;
-  const insertAt = sel >= 0 ? sel + 1 : state.tokens.length;
-  const textId = React.useId();
-
-  React.useEffect(() => {
-    if (selected && !state.tokens.some((x) => x.instanceId === selected)) setSelected(null);
-  }, [selected, state.tokens]);
-
-  const move = (delta: number) => {
-    if (sel < 0 || !selected) return;
-    const to = sel + delta;
-    if (to < 0 || to >= state.tokens.length) return;
-    dispatch({ type: "move", instanceId: selected, to });
-    setAnnounce(t("composer.moved", { word: state.tokens[sel]!.text, n: to + 1, total: state.tokens.length }));
-    requestAnimationFrame(() => tokenRefs.current.get(selected)?.focus());
-  };
-
-  const typing = allowTyping && state.method === "typed";
+  const placed = new Set(state.tokens.map((x) => x.instanceId));
+  const typed = state.method === "text" || !canTokens;
+  const total = state.tokens.length;
   return (
-    <div data-testid="cl-composer" dir={dir} lang={lang ?? undefined}>
-      {allowTyping && bank.length > 0 ? (
-        <div role="radiogroup" aria-label={t("composer.methodAria")} className="mb-2 flex gap-2">
-          {(["chips", "typed"] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={state.method === m} className={chip(state.method === m)} onClick={() => dispatch({ type: "setMethod", method: m })}>
-              {t(`composer.method.${m}`)}
-            </button>
-          ))}
+    <div className="mt-3">
+      {canTokens && canText ? (
+        <div role="radiogroup" aria-label={t("methodAria")} className="flex flex-wrap gap-2">
+          <button type="button" role="radio" aria-checked={!typed} className={chip(!typed)} onClick={() => dispatch({ type: "setMethod", method: "tokens" })}>
+            {t("method.chips")}
+          </button>
+          <button type="button" role="radio" aria-checked={typed} className={chip(typed)} onClick={() => dispatch({ type: "setMethod", method: "text" })}>
+            {t("method.typed")}
+          </button>
         </div>
       ) : null}
-
-      {typing || bank.length === 0 ? (
-        <label htmlFor={textId} className="block">
-          <span className="text-[12px] font-bold text-slate-600">{label}</span>
-          <textarea id={textId} data-testid="cl-composer-text" dir={dir} className={`${input} mt-1 min-h-16`} value={state.text} onChange={(e) => dispatch({ type: "setText", text: e.target.value })} />
+      {typed ? (
+        <label className="mt-2 block">
+          <span className={legendCls}>{t("yourSentence")}</span>
+          <textarea className={input} rows={2} value={state.text} onChange={(e) => dispatch({ type: "setText", text: e.target.value })} />
         </label>
       ) : (
         <>
-          <p className="text-[12px] font-bold text-slate-600" id={`${textId}-l`}>
-            {label}
-          </p>
-          <ol data-testid="cl-composer-line" aria-labelledby={`${textId}-l`} className="mt-1 flex min-h-12 flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-slate-400 bg-white px-2 py-2">
-            {state.tokens.length === 0 ? <li className="text-[13px] text-slate-400">{t("composer.empty")}</li> : null}
-            {state.tokens.map((tok, i) => (
-              <li key={tok.instanceId}>
-                <button
-                  ref={(el) => {
-                    if (el) tokenRefs.current.set(tok.instanceId, el);
-                    else tokenRefs.current.delete(tok.instanceId);
-                  }}
-                  type="button"
-                  data-instance={tok.instanceId}
-                  aria-pressed={selected === tok.instanceId}
-                  aria-label={t("composer.tokenAria", { word: tok.text, n: i + 1, total: state.tokens.length })}
-                  className={chip(selected === tok.instanceId)}
-                  onClick={() => setSelected((s) => (s === tok.instanceId ? null : tok.instanceId))}
-                  onKeyDown={(e) => {
-                    if (selected !== tok.instanceId) return;
-                    const fwd = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-                    const back = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
-                    if (e.key === fwd || e.key === back) {
-                      e.preventDefault();
-                      move(e.key === fwd ? 1 : -1);
-                    } else if (e.key === "Delete" || e.key === "Backspace") {
-                      e.preventDefault();
-                      dispatch({ type: "remove", instanceId: tok.instanceId });
-                    }
-                  }}
-                >
-                  {tok.text}
-                </button>
-              </li>
-            ))}
+          <p className={`${legendCls} mt-2`}>{t("yourSentence")}</p>
+          <ol aria-label={t("yourSentence")} className="mt-1 flex min-h-[44px] flex-wrap gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-2">
+            {total === 0 ? (
+              <li className="text-[13px] text-slate-500">{t("empty")}</li>
+            ) : (
+              state.tokens.map((tok, i) => (
+                <li key={tok.instanceId} className="flex items-center gap-1" aria-label={t("tokenAria", { word: tok.text, n: i + 1, total })}>
+                  <span className={chip(true)}>{tok.text}</span>
+                  <span role="group" aria-label={t("tokenTools")} className="flex gap-1">
+                    <button
+                      type="button"
+                      className={ghost}
+                      disabled={i === 0}
+                      onClick={() => {
+                        dispatch({ type: "move", instanceId: tok.instanceId, to: i - 1 });
+                        setAnnounce(t("moved", { word: tok.text, n: i, total }));
+                      }}
+                    >
+                      {t("earlier")}
+                    </button>
+                    <button
+                      type="button"
+                      className={ghost}
+                      disabled={i === total - 1}
+                      onClick={() => {
+                        dispatch({ type: "move", instanceId: tok.instanceId, to: i + 1 });
+                        setAnnounce(t("moved", { word: tok.text, n: i + 2, total }));
+                      }}
+                    >
+                      {t("later")}
+                    </button>
+                    <button type="button" className={ghost} onClick={() => dispatch({ type: "remove", instanceId: tok.instanceId })}>
+                      {tRoot("remove")}
+                    </button>
+                  </span>
+                </li>
+              ))
+            )}
           </ol>
-          {sel >= 0 ? (
-            <div role="toolbar" aria-label={t("composer.tokenTools")} className="mt-2 flex flex-wrap gap-2">
-              <button type="button" className={ghost} disabled={sel === 0} onClick={() => move(-1)}>{t("composer.earlier")}</button>
-              <button type="button" className={ghost} disabled={sel === state.tokens.length - 1} onClick={() => move(1)}>{t("composer.later")}</button>
-              <button type="button" className={ghost} onClick={() => dispatch({ type: "remove", instanceId: selected! })}>{t("remove")}</button>
-            </div>
-          ) : null}
-          <p className="mt-2 text-[12px] font-bold text-slate-600" id={`${textId}-b`}>
-            {sel >= 0 ? t("composer.bankAfter", { word: state.tokens[sel]!.text }) : t("composer.bank")}
-          </p>
-          <div role="group" aria-labelledby={`${textId}-b`} className="mt-1 flex flex-wrap gap-1.5" data-testid="cl-composer-bank">
+          <div role="group" aria-label={t("bank")} className="mt-2 flex flex-wrap gap-2">
             {bank.map((b) => (
               <button
-                key={b.tokenId}
+                key={b.id}
                 type="button"
-                data-token={b.tokenId}
                 className={chip(false)}
+                disabled={placed.has(b.id)}
                 onClick={() => {
-                  dispatch({ type: "add", token: b, at: insertAt });
-                  setAnnounce(t("composer.added", { word: b.text, n: insertAt + 1 }));
+                  dispatch({ type: "add", token: b });
+                  setAnnounce(t("added", { word: b.text, n: total + 1 }));
                 }}
               >
                 {b.text}
@@ -659,12 +743,12 @@ export function ComposerEditor({
           </div>
         </>
       )}
-      <div className="mt-2 flex gap-2">
-        <button type="button" className={ghost} disabled={state.history.length === 0} onClick={() => dispatch({ type: "undo" })} data-testid="cl-composer-undo">
-          {t("composer.undo")}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className={ghost} disabled={state.history.length === 0} onClick={() => dispatch({ type: "undo" })}>
+          {t("undo")}
         </button>
-        <button type="button" className={ghost} disabled={isComposerEmpty(state)} onClick={() => dispatch({ type: "clear" })}>
-          {t("composer.clear")}
+        <button type="button" className={ghost} onClick={() => dispatch({ type: "clear" })}>
+          {t("clear")}
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
@@ -674,148 +758,140 @@ export function ComposerEditor({
   );
 }
 
-function useComposerDraft(task: TaskIdentity | null, saved: ComposerSnapshot | null) {
-  const store = useDraftStore();
-  const [state, dispatch] = React.useReducer(composerReducer, null, () =>
-    initialComposer(task ? loadDraft<ComposerSnapshot>(store, task, saved) : null),
-  );
-  React.useEffect(() => {
-    if (task) saveDraft(store, task, composerSnapshot(state));
-  }, [store, task, state]);
-  return [state, dispatch] as const;
+type LangDraft = { composer?: ComposerDraft; choiceId?: string; connectiveId?: string; slots?: Record<string, string> };
+
+export function SentenceBuilderSurface(ctx: DomainTaskCtx) {
+  const task = React.useMemo(() => parseSentenceStep(ctx.step), [ctx.step]);
+  if (!task) return <ContentUnavailable />;
+  return <LanguageWorkspace key={`${task.ref.itemKey}@${task.ref.itemVersion}`} ctx={ctx} task={task} />;
 }
 
-export function SentenceBuilderSurface({ step, onRespond }: DomainTaskCtx) {
-  const t = useTranslations("domain.cl");
-  const p = React.useMemo(() => parseSentence(step.domainTask?.payload), [step.domainTask?.payload]);
-  const [state, dispatch] = useComposerDraft(p?.task ?? null, p?.savedWork ?? null);
-  const submit = useSubmit(onRespond, p?.task ?? null);
-  const [submitted, setSubmitted] = React.useState<string | null>(null);
-  if (!p) return <ContentUnavailable />;
-  const onSubmit = () => {
-    const snap = composerSnapshot(state);
-    setSubmitted(snap.text);
-    void submit.send(responseEnvelope(p.task, snap));
-  };
-  return (
-    <div data-testid="cl-sentence" data-demand={p.demand} className={card} dir={p.language.dir}>
-      <p data-testid="cl-sentence-demand" className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
-        {t(`demand.${p.demand}`)}
-      </p>
-      {p.prompt ? <p className="mt-1 text-[14px] font-extrabold text-slate-800">{p.prompt}</p> : null}
-      {p.stimulus?.text ? <p className="mt-1 text-[14px] text-slate-800">{p.stimulus.text}</p> : null}
-      {p.stimulus?.imageAlt ? <p className="mt-1 text-[12px] italic text-slate-600">{t("imageDescribed", { alt: p.stimulus.imageAlt })}</p> : null}
-      {p.model ? (
-        <p data-testid="cl-sentence-model" lang={p.language.targetLanguage ?? undefined} className="mt-2 rounded-md bg-white px-3 py-2 text-[15px] font-bold text-slate-900">
-          {p.model}
-        </p>
-      ) : null}
-      {p.clauses.length > 0 ? (
-        <ul aria-label={t("clausesAria")} className="mt-2 flex flex-col gap-1">
-          {p.clauses.map((c, i) => (
-            <li key={i} className="rounded-md bg-white px-3 py-1.5 text-[14px] text-slate-900">{c}</li>
-          ))}
-        </ul>
-      ) : null}
-      {p.frame.length > 0 ? (
-        <ul aria-label={t("frameAria")} className="mt-2 flex flex-wrap gap-2" data-testid="cl-sentence-frame">
-          {p.frame.map((f) => (
-            <li key={f.id} data-role={f.role} className="rounded-md border border-dashed border-slate-400 px-2 py-1 text-[12px] font-bold text-slate-600">{f.label}</li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="mt-3">
-        <ComposerEditor bank={p.bank} allowTyping={p.allowTyping} state={state} dispatch={dispatch} dir={p.language.dir} lang={p.language.responseLanguage} label={t("composer.yourSentence")} />
-      </div>
-      <button type="button" className={`${btn} mt-3`} disabled={isComposerEmpty(state) || submit.busy} onClick={onSubmit} data-testid="cl-sentence-submit">
-        {t("check")}
-      </button>
-      {submitted && submit.outcome?.kind === "confirmed" && submit.outcome.receipt.revisionFocus ? (
-        <p data-testid="cl-sentence-original" className="mt-2 text-[12px] text-slate-600">
-          {t("revision.yourDraft")} <q>{submitted}</q>
-        </p>
-      ) : null}
-      <ComponentOutcome busy={submit.busy} outcome={submit.outcome} onRetry={submit.retry} />
-    </div>
-  );
+export function TenseTimeSurface(ctx: DomainTaskCtx) {
+  const task = React.useMemo(() => parseTenseStep(ctx.step), [ctx.step]);
+  if (!task) return <ContentUnavailable />;
+  return <LanguageWorkspace key={`${task.ref.itemKey}@${task.ref.itemVersion}`} ctx={ctx} task={task} />;
 }
 
-/* ------------------------------------------------------------------ */
-/* tense & time                                                          */
-/* ------------------------------------------------------------------ */
-
-export function TenseTimeSurface({ step, onRespond }: DomainTaskCtx) {
+function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<SentencePayload | TensePayload> }) {
   const t = useTranslations("domain.cl");
-  const p = React.useMemo(() => parseTense(step.domainTask?.payload), [step.domainTask?.payload]);
-  const [mode, setMode] = React.useState<"select" | "build" | "type">(() => p?.savedWork?.mode ?? p?.responseModes[0] ?? "select");
-  const [choiceId, setChoiceId] = React.useState<string | null>(p?.savedWork?.choiceId ?? null);
-  const [state, dispatch] = useComposerDraft(p?.task ?? null, p?.savedWork?.composer ?? null);
-  const submit = useSubmit(onRespond, p?.task ?? null);
+  const tt = useTranslations("domain.cl.ts");
+  const p = task.payload;
+  const tense = p.family === "tense" ? p : null;
+  const bank = p.tokens ?? [];
+  const methods = p.responseMethods;
+  const draft = useTaskDraft<LangDraft>(ctx, task.ref);
+  const init = draft.initial;
+  const [composer, dispatch] = React.useReducer(composerReducer, undefined, () => initialComposer(init?.composer ?? null, bank));
+  const [choiceId, setChoiceId] = React.useState<string | undefined>(init?.choiceId);
+  const [connectiveId, setConnectiveId] = React.useState<string | undefined>(init?.connectiveId);
+  const [slots, setSlots] = React.useState<Record<string, string>>(init?.slots ?? {});
+  const { busy, outcome, submit, retry } = useTaskSubmit(ctx, task.ref, draft.clear);
+  const first = React.useRef(true);
+  const { save } = draft;
   React.useEffect(() => {
-    if (mode === "type" && state.method !== "typed") dispatch({ type: "setMethod", method: "typed" });
-    if (mode === "build" && state.method !== "chips") dispatch({ type: "setMethod", method: "chips" });
-  }, [mode, state.method, dispatch]);
-  if (!p) return <ContentUnavailable />;
-  const empty = mode === "select" ? choiceId == null : isComposerEmpty(state);
-  const onSubmit = () => {
-    void submit.send(
-      responseEnvelope(p.task, mode === "select" ? { mode, choiceId, composer: null } : { mode, choiceId: null, composer: composerSnapshot(state) }),
-    );
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    save({ composer: composerDraft(composer), ...(choiceId ? { choiceId } : {}), ...(connectiveId ? { connectiveId } : {}), slots });
+  }, [composer, choiceId, connectiveId, slots, save]);
+
+  const canTokens = bank.length > 0 && (methods.includes("tokens") || methods.includes("aac"));
+  const canText = methods.includes("text");
+  const isChoice = !!p.choices?.length && methods.includes("choice");
+  const slotIds = (p.frame?.parts ?? []).flatMap((x) => (x.kind === "slot" ? [x.id] : []));
+  const isFrame = slotIds.length > 0 && !isChoice;
+  const canSend = isChoice ? !!choiceId : isFrame ? slotIds.every((id) => (slots[id] ?? "").trim()) : !isComposerEmpty(composer);
+  const send = () => {
+    const extra = p.connectives?.length && connectiveId ? { connectiveId } : {};
+    const value = isChoice
+      ? { method: "choice" as const, choiceId, ...extra }
+      : isFrame
+        ? { method: "text" as const, slots, ...extra }
+        : { ...composerResponse(composer, methods.includes("tokens") ? "tokens" : "aac"), ...extra };
+    void submit(value);
   };
-  const markerIdx = p.timeline ? p.timeline.points.findIndex((x) => x.id === p.timeline!.markerId) : -1;
+  const understanding = p.prompt === ctx.step.prompt ? task.understanding : null;
+  const readText = [p.prompt, p.stimulus.text].filter(Boolean).join(" ");
+
   return (
-    <div data-testid="cl-tense" data-demand={p.demand} className={card} dir={p.language.dir}>
-      <p className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{t(`tense.demand.${p.demand}`)}</p>
-      <p className="mt-1 text-[14px] font-bold text-slate-800" lang={p.language.targetLanguage ?? undefined}>{p.scenario}</p>
-      <p data-testid="cl-tense-cue" className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-[13px] text-indigo-900">
-        <span className="font-extrabold">{t("tense.timeClue")}</span>
-        <span lang={p.language.targetLanguage ?? undefined}>{p.timeCue.text}</span>
-        <span className="font-bold">({p.timeCue.label})</span>
-      </p>
-      {p.timeline ? (
-        <ol data-testid="cl-tense-timeline" aria-label={t("tense.timelineAria")} className="mt-2 flex items-center gap-1">
-          {p.timeline.points.map((pt, i) => (
-            <li
-              key={pt.id}
-              aria-current={i === markerIdx ? "true" : undefined}
-              className={`flex-1 rounded-md border px-2 py-1 text-center text-[12px] font-bold ${i === markerIdx ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}
-            >
-              {i === markerIdx ? "● " : ""}
-              {pt.label}
-              {i === markerIdx ? <span className="sr-only"> {t("tense.eventHere")}</span> : null}
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      {p.stem ? <p className="mt-2 text-[14px] text-slate-800" lang={p.language.targetLanguage ?? undefined}>{p.stem}</p> : null}
-
-      {p.responseModes.length > 1 ? (
-        <div role="radiogroup" aria-label={t("composer.methodAria")} className="mt-2 flex gap-2">
-          {p.responseModes.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} className={chip(mode === m)} onClick={() => setMode(m)}>
-              {t(`tense.mode.${m}`)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="mt-2">
-        {mode === "select" ? (
-          <div role="radiogroup" aria-label={t("tense.choose")} className="flex flex-wrap gap-2">
-            {p.choices.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={choiceId === c.id} lang={p.language.targetLanguage ?? undefined} className={chip(choiceId === c.id)} onClick={() => setChoiceId(c.id)}>
-                {c.label}
-              </button>
-            ))}
+    <section className="mt-3 space-y-3">
+      <div className={card}>
+        <PromptText text={p.prompt} understanding={understanding} />
+        {p.stimulus.imageRef && p.stimulus.alt ? <p className="mt-2 text-[14px] text-slate-700">{t("imageDescribed", { alt: p.stimulus.alt })}</p> : null}
+        {p.stimulus.text ? <p className="mt-2 text-[14px] text-slate-700">{p.stimulus.text}</p> : null}
+        {p.model ? (
+          <p className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[14px]">
+            <span className="font-extrabold">{tt("model")} </span>
+            {p.model.text}
+          </p>
+        ) : null}
+        {tense ? (
+          <div className="mt-2">
+            {tense.time.cue ? (
+              <p className="text-[14px]">
+                <span className="font-extrabold">{t("tense.timeClue")} </span>
+                {tense.time.cue}
+              </p>
+            ) : null}
+            {tense.time.timeline?.length ? (
+              <ol aria-label={t("tense.timelineAria")} className="mt-1 flex flex-wrap gap-2">
+                {tense.time.timeline.map((m) => (
+                  <li key={m.id} className={`${chip(m.when === tense.target.reference)} cursor-default`}>
+                    {m.label}
+                    {m.when === tense.target.reference ? <span className="sr-only"> {t("tense.eventHere")}</span> : null}
+                  </li>
+                ))}
+              </ol>
+            ) : null}
           </div>
-        ) : (
-          <ComposerEditor bank={mode === "build" ? p.bank : []} allowTyping={false} state={state} dispatch={dispatch} dir={p.language.dir} lang={p.language.responseLanguage} label={t("composer.yourSentence")} />
-        )}
+        ) : null}
       </div>
-      <button type="button" className={`${btn} mt-3`} disabled={empty || submit.busy} onClick={onSubmit} data-testid="cl-tense-submit">
-        {t("check")}
-      </button>
-      <ComponentOutcome busy={submit.busy} outcome={submit.outcome} onRetry={submit.retry} />
-    </div>
+      <TaskSupports ctx={ctx} taskRef={task.ref} supports={p.supports} readText={readText} lang={p.language.instruction} />
+      <div className={card}>
+        {p.clauses?.length ? (
+          <ul aria-label={t("clausesAria")} className="space-y-1 text-[14px]">
+            {p.clauses.map((c) => (
+              <li key={c.id}>{c.text}</li>
+            ))}
+          </ul>
+        ) : null}
+        {p.connectives?.length ? (
+          <Choices legend={tt("connective")} name={`${task.ref.stepId}-conn`} options={p.connectives} value={connectiveId} onChange={setConnectiveId} />
+        ) : null}
+        {isChoice ? (
+          <Choices legend={t("tense.choose")} name={`${task.ref.stepId}-ch`} options={p.choices!} value={choiceId} onChange={setChoiceId} />
+        ) : isFrame ? (
+          <div role="group" aria-label={t("frameAria")} className="mt-2 flex flex-wrap items-center gap-2 text-[15px]">
+            {p.frame!.parts.map((part, i) =>
+              part.kind === "text" ? (
+                <span key={i}>{part.text}</span>
+              ) : (
+                <label key={part.id} className="inline-block">
+                  <span className="sr-only">{tt(`guide.${part.guide ?? "blank"}`)}</span>
+                  <input
+                    className={`${input} w-32`}
+                    placeholder={tt(`guide.${part.guide ?? "blank"}`)}
+                    value={slots[part.id] ?? ""}
+                    onChange={(e) => setSlots((s) => ({ ...s, [part.id]: e.target.value }))}
+                  />
+                </label>
+              ),
+            )}
+          </div>
+        ) : canTokens || canText ? (
+          <ComposerEditor state={composer} dispatch={dispatch} bank={bank} canTokens={canTokens} canText={canText} />
+        ) : (
+          <p className="text-[13px] text-slate-600">{tt("noMethod")}</p>
+        )}
+        <div className="mt-3">
+          <button type="button" className={btn} disabled={busy || !canSend} onClick={send}>
+            {t("check")}
+          </button>
+        </div>
+        <DraftNote state={draft.state} />
+      </div>
+      <TaskOutcomeView busy={busy} outcome={outcome} onRetry={retry} />
+    </section>
   );
 }
