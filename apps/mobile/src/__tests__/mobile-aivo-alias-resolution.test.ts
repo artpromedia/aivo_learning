@@ -50,17 +50,22 @@ function importedSpecifiers(): string[] {
     "../../packages/lesson-shell/src",
     "../../packages/pedagogy/src",
   ].map((p) => path.join(projectRoot, p));
+  const sharedRoots = roots.slice(3);
   const files: string[] = [];
-  const walk = (target: string) => {
+  const walk = (target: string, shared: boolean) => {
     const stat = fs.statSync(target, { throwIfNoEntry: false });
     if (!stat) return;
     if (stat.isFile()) {
+      // A shared package's own tests run under that package's runner and are
+      // never bundled or run by the mobile app, so they need no alias here.
+      if (shared && /\.test\.tsx?$/.test(target)) return;
       if (/\.(ts|tsx)$/.test(target)) files.push(target);
       return;
     }
-    for (const entry of fs.readdirSync(target)) walk(path.join(target, entry));
+    if (shared && path.basename(target) === "__tests__") return;
+    for (const entry of fs.readdirSync(target)) walk(path.join(target, entry), shared);
   };
-  roots.forEach(walk);
+  roots.forEach((root) => walk(root, sharedRoots.includes(root)));
 
   const found = new Set<string>();
   for (const file of files) {

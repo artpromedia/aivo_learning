@@ -2,7 +2,7 @@
   "name": "@aivo/pedagogy",
   "version": "0.1.0",
   "private": true,
-  "description": "Pedagogical strategy primitives \u2014 scaffolding, retrieval practice, spaced repetition (SM-2 / Leitner), error correction. Pure functions consumed by tutor-runtime to schedule the next beat for a learner (\u00a79.3 Greenfield 6\u20138w).",
+  "description": "Pedagogical strategy primitives — scaffolding, retrieval practice, spaced repetition (SM-2 / Leitner), error correction. Pure functions consumed by tutor-runtime to schedule the next beat for a learner (§9.3 Greenfield 6–8w).",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
