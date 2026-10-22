@@ -24,6 +24,7 @@
     "@aivo/feature-flags": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
+    "@aivo/lesson-media-render": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",

@@ -7,3 +7,4 @@ export * from "./fallback.js";
 export * from "./state.js";
 export * from "./safety.js";
 export * from "./adult.js";
+export * from "./expanded.js";

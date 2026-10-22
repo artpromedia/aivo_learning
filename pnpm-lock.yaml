@@ -2413,6 +2413,9 @@ importers:
       '@aivo/lesson-media':
         specifier: workspace:*
         version: link:../../packages/lesson-media
+      '@aivo/lesson-media-render':
+        specifier: workspace:*
+        version: link:../../packages/lesson-media-render
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../../packages/lesson-shell

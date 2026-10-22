@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 11 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 16 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -37,6 +37,11 @@ Until every listed group has approved an item, the product keeps showing it as *
 9. Co-learning follow-up activity (for parents): **Tell it back** (`ela.tell-it-back` v1)
 10. Co-learning follow-up activity (for parents): **Teach me one thing** (`general.teach-me` v1)
 11. Co-learning coaching cues (for parents): **Generic coaching cues for parents** (`co-learning.generic-cues` v1)
+12. Expanded-explanation material (narrated to learners): **Expanded explanation material for nova.comparing-fractions.v1** (`nova.comparing-fractions.v1#explain/1` v1)
+13. Expanded-explanation material (narrated to learners): **Expanded explanation material for sage.reading-for-meaning.v1** (`sage.reading-for-meaning.v1#explain/1` v1)
+14. Expanded-explanation material (narrated to learners): **Expanded explanation material for spark.what-plants-need.v1** (`spark.what-plants-need.v1#explain/1` v1)
+15. Expanded-explanation material (narrated to learners): **Expanded explanation material for chrono.life-long-ago-vs-today.v1** (`chrono.life-long-ago-vs-today.v1#explain/1` v1)
+16. Expanded-explanation material (narrated to learners): **Expanded explanation material for atlas.continents-and-oceans.v1** (`atlas.continents-and-oceans.v1#explain/1` v1)
 
 ---
 
@@ -920,6 +925,502 @@ Until every listed group has approved an item, the product keeps showing it as *
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
     "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | family_engagement_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 12. Expanded-explanation material (narrated to learners): Expanded explanation material for nova.comparing-fractions.v1
+
+`explanation_extension` · key `nova.comparing-fractions.v1#explain/1` · version 1 · fingerprint `433fa64c5cfcd023860847becf258afeae77a6fa5b0674916d23505e35375e46`
+
+**Where it is used:** Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson nova.comparing-fractions.v1 (grade band 3) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.
+
+### Content
+
+**Lesson:** `nova.comparing-fractions.v1` (version 1)
+
+**Real-world connections:**
+
+- You compare fractions every time you decide which slice of a pizza or a granola bar is bigger.
+
+**Idea: What the two numbers tell you**
+
+- A fraction has two numbers.
+- The bottom number tells how many equal pieces the whole is cut into.
+- The top number tells how many of those pieces we have.
+- When the bottom numbers match, the pieces are the same size, so the bigger top number wins.
+- When the top numbers match, compare the piece size: fewer cuts make bigger pieces.
+
+**Worked example 1:** Compare 3/8 and 5/8.
+
+1. Both bottom numbers are 8, so both wholes are cut into eighths.
+2. Eighths are the same size, so I just count the pieces.
+3. Five pieces is more than three pieces.
+
+Answer said aloud: "5/8 is bigger, so 3/8 < 5/8" — then: "Check with a picture: shade 3 of 8 bars and 5 of 8 bars. The 5 shaded pieces cover more."
+
+**Worked example 2:** Compare 2/5 and 2/8.
+
+1. Both top numbers are 2, so we have two pieces each time.
+2. Fifths come from 5 cuts. Eighths come from 8 cuts.
+3. Fewer cuts means bigger pieces, so a fifth is bigger than an eighth.
+
+Answer said aloud: "2/5 is bigger, so 2/5 > 2/8"
+
+**Misconceptions contrasted:**
+
+| Mix-up | Correction |
+|---|---|
+| Some people think a bigger bottom number means a bigger fraction, because 8 is bigger than 5. | The bottom number counts the cuts. More cuts make smaller pieces, so one eighth is smaller than one fifth. |
+| Some people compare fractions of two different wholes, like half of a small cookie and half of a giant pizza. | To compare fair and square, both wholes must be the same size. |
+
+### Checklist
+
+- [ ] Every fact, number and example is correct for the stated subject and grade band.
+- [ ] The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).
+- [ ] Each misconception is a real, common one, and its correction is accurate and kind.
+- [ ] Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.
+- [ ] Nothing here assumes a learner's ability from a diagnosis or response method.
+
+### Sign-off
+
+**Certified mathematics teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.comparing-fractions.v1#explain/1-v1-<reviewer>",
+  "contentKind": "explanation_extension",
+  "contentKey": "nova.comparing-fractions.v1#explain/1",
+  "contentVersion": 1,
+  "contentDigest": "433fa64c5cfcd023860847becf258afeae77a6fa5b0674916d23505e35375e46",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 13. Expanded-explanation material (narrated to learners): Expanded explanation material for sage.reading-for-meaning.v1
+
+`explanation_extension` · key `sage.reading-for-meaning.v1#explain/1` · version 1 · fingerprint `6ed89bd717bb7ccc770d54987ebfce6d542d326151c2b240394ce49e278f77c2`
+
+**Where it is used:** Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson sage.reading-for-meaning.v1 (grade band 3) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.
+
+### Content
+
+**Lesson:** `sage.reading-for-meaning.v1` (version 1)
+
+**Real-world connections:**
+
+- Readers ask why all the time: why did the hero go back, why did the friend say sorry.
+
+**Idea: The reason can come first or last**
+
+- Sometimes the reason comes at the end: Maya took an umbrella because it was raining.
+- Sometimes the reason comes at the start: Because it was raining, Maya took an umbrella.
+- Either way, find the word because and read what comes right after it.
+- If the story does not say because, look at what happened just before the character acted.
+
+**Worked example 1:** Read: Sam whispered, because the baby was asleep. Why did Sam whisper?
+
+1. First, I look for the signal word. I see because.
+2. Next, I read the words right after because: the baby was asleep.
+3. Then I say it in my own words: Sam did not want to wake the baby.
+
+Answer said aloud: "Sam whispered because the baby was asleep" — then: "Check: does the reason make sense? Yes. People talk softly near a sleeping baby."
+
+**Misconceptions contrasted:**
+
+| Mix-up | Correction |
+|---|---|
+| Some readers guess a reason from their own life instead of reading the story. | The reason a character acts is right there in the words. Point to the sentence that tells you. |
+| Some readers think the reason is always the first part of the sentence. | The reason can come first or last. Look for because and read what follows it. |
+
+### Checklist
+
+- [ ] Every fact, number and example is correct for the stated subject and grade band.
+- [ ] The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).
+- [ ] Each misconception is a real, common one, and its correction is accurate and kind.
+- [ ] Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.
+- [ ] Nothing here assumes a learner's ability from a diagnosis or response method.
+
+### Sign-off
+
+**Certified reading teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-sage.reading-for-meaning.v1#explain/1-v1-<reviewer>",
+  "contentKind": "explanation_extension",
+  "contentKey": "sage.reading-for-meaning.v1#explain/1",
+  "contentVersion": 1,
+  "contentDigest": "6ed89bd717bb7ccc770d54987ebfce6d542d326151c2b240394ce49e278f77c2",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 14. Expanded-explanation material (narrated to learners): Expanded explanation material for spark.what-plants-need.v1
+
+`explanation_extension` · key `spark.what-plants-need.v1#explain/1` · version 1 · fingerprint `33b8ef30bdf6d2679021853ed140e479741fadd31c1e6649140f56db76d21649`
+
+**Where it is used:** Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson spark.what-plants-need.v1 (grade band 3) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.
+
+### Content
+
+**Lesson:** `spark.what-plants-need.v1` (version 1)
+
+**Real-world connections:**
+
+- Gardeners and farmers check these same four needs every day to keep their plants healthy.
+
+**Idea: What each need does**
+
+- Light gives the plant energy to make its own food.
+- Water travels up from the roots to every leaf.
+- Air gives the leaves a gas they use to make food.
+- Soil holds the roots steady and holds the water the roots drink.
+- A plant needs all four together. Missing just one makes it weak.
+
+**Worked example 1:** A cactus sits in a sunny window, in soil, in open air, and gets a little water each week. Does it have what it needs?
+
+1. Light: yes, the window is sunny.
+2. Soil: yes, it is planted in soil.
+3. Air: yes, it is in open air.
+4. Water: yes, a little water each week.
+
+Answer said aloud: "Yes, it has all four needs: light, water, air and soil" — then: "Scientists check each need one at a time, just like a list."
+
+**Misconceptions contrasted:**
+
+| Mix-up | Correction |
+|---|---|
+| Some people think plants eat their food from the soil. | Plants make their own food using sunlight, water and air. Soil holds the roots and the water. |
+| Some people think a plant only needs water. | Water is one need of four. Light, air and soil matter too. |
+
+### Checklist
+
+- [ ] Every fact, number and example is correct for the stated subject and grade band.
+- [ ] The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).
+- [ ] Each misconception is a real, common one, and its correction is accurate and kind.
+- [ ] Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.
+- [ ] Nothing here assumes a learner's ability from a diagnosis or response method.
+
+### Sign-off
+
+**Certified science teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-spark.what-plants-need.v1#explain/1-v1-<reviewer>",
+  "contentKind": "explanation_extension",
+  "contentKey": "spark.what-plants-need.v1#explain/1",
+  "contentVersion": 1,
+  "contentDigest": "33b8ef30bdf6d2679021853ed140e479741fadd31c1e6649140f56db76d21649",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 15. Expanded-explanation material (narrated to learners): Expanded explanation material for chrono.life-long-ago-vs-today.v1
+
+`explanation_extension` · key `chrono.life-long-ago-vs-today.v1#explain/1` · version 1 · fingerprint `149699f28839f6b9f38a2d8ddd3061fdcba800c50c487f4a4fd397e0f6777bf1`
+
+**Where it is used:** Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson chrono.life-long-ago-vs-today.v1 (grade band 2) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.
+
+### Content
+
+**Lesson:** `chrono.life-long-ago-vs-today.v1` (version 1)
+
+**Real-world connections:**
+
+- Your family may have old photos that show how life looked before you were born.
+
+**Idea: How we know about long ago**
+
+- Historians are like detectives for the past.
+- They look at clues: old photos, letters, diaries, and things people used, like a slate or a lantern.
+- Each clue tells a little about how people lived.
+- Comparing clues from then with our lives now shows what changed and what stayed the same.
+
+**Worked example 1:** THEN: Ruth's family washed clothes by hand in a big tub. NOW: how do many families wash clothes?
+
+1. First I name the job: getting clothes clean.
+2. Then I think about the tool used now for the same job.
+3. Many homes and laundromats use a washing machine.
+
+Answer said aloud: "With a washing machine" — then: "The job stayed the same. The tool changed."
+
+**Misconceptions contrasted:**
+
+| Mix-up | Correction |
+|---|---|
+| Some people think people long ago were not as clever as people today. | People long ago were just as clever. They solved problems with the tools they had. |
+| Some people think everything changed since long ago. | Many things stayed the same. Families still cook meals, kids still learn, and friends still play. |
+
+### Checklist
+
+- [ ] Every fact, number and example is correct for the stated subject and grade band.
+- [ ] The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).
+- [ ] Each misconception is a real, common one, and its correction is accurate and kind.
+- [ ] Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.
+- [ ] Nothing here assumes a learner's ability from a diagnosis or response method.
+
+### Sign-off
+
+**Certified social studies teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-chrono.life-long-ago-vs-today.v1#explain/1-v1-<reviewer>",
+  "contentKind": "explanation_extension",
+  "contentKey": "chrono.life-long-ago-vs-today.v1#explain/1",
+  "contentVersion": 1,
+  "contentDigest": "149699f28839f6b9f38a2d8ddd3061fdcba800c50c487f4a4fd397e0f6777bf1",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 16. Expanded-explanation material (narrated to learners): Expanded explanation material for atlas.continents-and-oceans.v1
+
+`explanation_extension` · key `atlas.continents-and-oceans.v1#explain/1` · version 1 · fingerprint `ae99712ed3f4ccb8327022a50f8889ed15ff59b6db1a3bca46cc4b7aea785bfd`
+
+**Where it is used:** Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson atlas.continents-and-oceans.v1 (grade band 3) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.
+
+### Content
+
+**Lesson:** `atlas.continents-and-oceans.v1` (version 1)
+
+**Real-world connections:**
+
+- Every place you will ever visit is on one of the seven continents or near one of the five oceans.
+
+**Idea: Land inside land**
+
+- Places fit inside bigger places, like boxes inside boxes.
+- A city is inside a country. A country is inside a continent.
+- Most continents hold many countries. Africa holds more than fifty.
+- Oceans are giant bodies of salt water. Rivers and lakes are much smaller.
+
+**Worked example 1:** Which of these is a continent: Europe, London, or the Indian Ocean?
+
+1. London is a city, so it is too small.
+2. The Indian Ocean is water, so it is an ocean, not land.
+3. Europe is a giant piece of land that holds many countries.
+
+Answer said aloud: "Europe is the continent" — then: "Check the size: a continent holds countries, and countries hold cities."
+
+**Misconceptions contrasted:**
+
+| Mix-up | Correction |
+|---|---|
+| Some people think a country is the same thing as a continent. | A continent is bigger. Most continents hold many countries. |
+| Some people think any big water, like a lake, is an ocean. | There are only five oceans. Lakes and rivers are separate, smaller bodies of water. |
+
+### Checklist
+
+- [ ] Every fact, number and example is correct for the stated subject and grade band.
+- [ ] The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).
+- [ ] Each misconception is a real, common one, and its correction is accurate and kind.
+- [ ] Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.
+- [ ] Nothing here assumes a learner's ability from a diagnosis or response method.
+
+### Sign-off
+
+**Certified geography teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-atlas.continents-and-oceans.v1#explain/1-v1-<reviewer>",
+  "contentKind": "explanation_extension",
+  "contentKey": "atlas.continents-and-oceans.v1#explain/1",
+  "contentVersion": 1,
+  "contentDigest": "ae99712ed3f4ccb8327022a50f8889ed15ff59b6db1a3bca46cc4b7aea785bfd",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
     "qualificationDetail": "<subject, grade band, licence>"
   },
   "decision": "<approved | changes_requested>",

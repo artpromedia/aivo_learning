@@ -22,6 +22,7 @@ import {
   pgTable,
   text,
   integer,
+  bigint,
   uuid,
   jsonb,
   timestamp,
@@ -64,6 +65,15 @@ export const lessonExplainerAssets = pgTable(
     qualityGateResult: jsonb("quality_gate_result"),
     retiredAt: timestamp("retired_at"),
     retirementReason: text("retirement_reason"),
+    /** Migration 0333: quick (v1 ~90 s) | expanded (180–300 s) | targeted (reteach). */
+    format: text("format").notNull().default("quick"),
+    /** Migration 0333: preview | recap | reteach. */
+    purpose: text("purpose").notNull().default("preview"),
+    /** Migration 0333: global, or tenant:<id> for tenant-private content (never crosses tenants). */
+    contentScope: varchar("content_scope", { length: 160 }).notNull().default("global"),
+    /** Migration 0333: the reviewed explanation extension composed in, when any. */
+    extensionId: text("extension_id"),
+    extensionDigest: varchar("extension_digest", { length: 80 }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -171,5 +181,129 @@ export const lessonExplainerServeReceipts = pgTable(
   (t) => ({
     sessionIdx: index("lesson_explainer_serve_receipts_session_idx").on(t.lessonSessionId),
     learnerIdx: index("lesson_explainer_serve_receipts_learner_idx").on(t.learnerId, t.createdAt),
+  }),
+);
+
+/**
+ * Profile Visibility & Recap pack (migration 0333): the optional expanded /
+ * recap / targeted-reteach explanation a session requested — the asset served
+ * (or the honest not_applicable reason), the keyed steps it narrated
+ * (exposure accounting) and its own cross-device playback ledger. Engagement
+ * only: nothing here is learning evidence.
+ */
+export const lessonSessionExplanationRequests = pgTable(
+  "lesson_session_explanation_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    purpose: text("purpose").notNull(),
+    format: text("format").notNull(),
+    /** reteach: the failed check targeted ('' for preview/recap). */
+    focusStepId: text("focus_step_id").notNull().default(""),
+    /** ready | not_applicable | unavailable */
+    status: text("status").notNull(),
+    reasonCode: text("reason_code"),
+    assetId: uuid("asset_id"),
+    lessonContentHash: varchar("lesson_content_hash", { length: 80 }).notNull(),
+    narratedStepIds: jsonb("narrated_step_ids").notNull().default([]),
+    exposureAppliedAt: timestamp("exposure_applied_at"),
+    playbackState: text("playback_state").notNull().default("not_started"),
+    progressMs: integer("progress_ms"),
+    completedAt: timestamp("completed_at"),
+    skippedAt: timestamp("skipped_at"),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    sessionPurposeUq: uniqueIndex("lesson_session_explanation_requests_uq").on(t.lessonSessionId, t.purpose, t.focusStepId),
+    learnerIdx: index("lesson_session_explanation_requests_learner_idx").on(t.learnerId, t.tenantId, t.createdAt),
+    assetIdx: index("lesson_session_explanation_requests_asset_idx").on(t.assetId),
+  }),
+);
+
+/**
+ * Durable, leased render jobs (migration 0333) for SHARED explainer assets.
+ * No learner identity: cost is attributed to the requesting tenant only.
+ * queued → running → quality_check → ready | failed | cancelled | retired.
+ */
+export const lessonExplainerRenderJobs = pgTable(
+  "lesson_explainer_render_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    assetId: uuid("asset_id").notNull(),
+    renditionSet: text("rendition_set").notNull(),
+    rendererVersion: text("renderer_version").notNull(),
+    /** sha256(asset | rendition set | renderer version) — coalesces duplicates. */
+    idempotencyKey: varchar("idempotency_key", { length: 80 }).notNull(),
+    status: text("status").notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(3),
+    leaseOwner: text("lease_owner"),
+    leaseExpiresAt: timestamp("lease_expires_at"),
+    nextAttemptAt: timestamp("next_attempt_at").notNull().defaultNow(),
+    requestedByTenantId: varchar("requested_by_tenant_id", { length: 128 }),
+    lastError: text("last_error"),
+    qcReport: jsonb("qc_report"),
+    timings: jsonb("timings"),
+    /** Measured render wall-clock seconds — the cost meter. */
+    renderSeconds: integer("render_seconds"),
+    queuedAt: timestamp("queued_at").notNull().defaultNow(),
+    startedAt: timestamp("started_at"),
+    finishedAt: timestamp("finished_at"),
+    cancelledAt: timestamp("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    idemUq: uniqueIndex("lesson_explainer_render_jobs_idem_uq").on(t.idempotencyKey),
+    claimIdx: index("lesson_explainer_render_jobs_claim_idx").on(t.status, t.nextAttemptAt),
+    assetIdx: index("lesson_explainer_render_jobs_asset_idx").on(t.assetId),
+  }),
+);
+
+/** Encoded artifacts of a ready render job (migration 0333); opaque storage keys only. */
+export const lessonExplainerRenditions = pgTable(
+  "lesson_explainer_renditions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jobId: uuid("job_id").notNull(),
+    assetId: uuid("asset_id").notNull(),
+    /** mp4 | low_data_mp4 | audio | poster | captions | transcript */
+    kind: text("kind").notNull(),
+    storageKey: text("storage_key").notNull(),
+    contentType: text("content_type").notNull(),
+    bytes: bigint("bytes", { mode: "number" }).notNull(),
+    checksum: varchar("checksum", { length: 80 }).notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    durationMs: integer("duration_ms"),
+    /** Language of the narration/captions actually encoded. */
+    language: varchar("language", { length: 16 }).notNull(),
+    status: text("status").notNull().default("active"),
+    expiresAt: timestamp("expires_at"),
+    retiredAt: timestamp("retired_at"),
+    retireReason: text("retire_reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    jobKindUq: uniqueIndex("lesson_explainer_renditions_job_kind_uq").on(t.jobId, t.kind),
+    assetIdx: index("lesson_explainer_renditions_asset_idx").on(t.assetId, t.status),
+  }),
+);
+
+/** Atomic per-(day, tenant) render admission ledger (migration 0333). */
+export const lessonExplainerRenderQuota = pgTable(
+  "lesson_explainer_render_quota",
+  {
+    day: date("day").notNull(),
+    tenantId: varchar("tenant_id", { length: 128 }).notNull(),
+    used: integer("used").notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ name: "lesson_explainer_render_quota_pk", columns: [t.day, t.tenantId] }),
   }),
 );

@@ -512,9 +512,18 @@ export function resolveSupportRequirements(input: ResolveSupportRequirementsInpu
       byKey.set(key, { level, authorities: new Set([authority]), tokens: new Set([token]) });
       return;
     }
-    if (LEVEL_RANK[level] > LEVEL_RANK[cur.level]) cur.level = level;
-    cur.authorities.add(authority);
-    cur.tokens.add(token);
+    // Authorities describe the source of the EFFECTIVE level: a higher level
+    // replaces them, an equal level joins them, and a lower-level signal
+    // (often derived from the requirement itself, e.g. an access plan that
+    // turned audio on BECAUSE read-aloud is required) never adds authority.
+    if (LEVEL_RANK[level] > LEVEL_RANK[cur.level]) {
+      cur.level = level;
+      cur.authorities = new Set([authority]);
+      cur.tokens = new Set([token]);
+    } else if (LEVEL_RANK[level] === LEVEL_RANK[cur.level]) {
+      cur.authorities.add(authority);
+      cur.tokens.add(token);
+    }
   };
 
   const unmappedRequired: SupportRequirementSource[] = [];

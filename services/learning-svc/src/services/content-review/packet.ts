@@ -11,6 +11,7 @@ const KIND_LABELS: Record<ReviewableItem["kind"], string> = {
   project_rubric: "Project rubric",
   co_learning_followup: "Co-learning follow-up activity (for parents)",
   co_learning_cue_set: "Co-learning coaching cues (for parents)",
+  explanation_extension: "Expanded-explanation material (narrated to learners)",
 };
 
 const STEP_KIND_LABELS: Record<string, string> = {
@@ -78,6 +79,20 @@ function renderContent(item: ReviewableItem): string[] {
       out.push("| Kind of lesson step | Cue shown to the adult |", "|---|---|");
       for (const [kind, cue] of Object.entries(c.cuesByStepKind as Record<string, string>)) out.push(`| ${STEP_KIND_LABELS[kind] ?? kind} | ${esc(cue)} |`);
       out.push(`| Any other step (default) | ${esc(c.defaultCue)} |`, "");
+      break;
+    }
+    case "explanation_extension": {
+      out.push(`**Lesson:** \`${c.templateId}\` (version ${c.lessonVersion})`, "");
+      if (c.connections.length) out.push("**Real-world connections:**", "", ...c.connections.map((t: string) => `- ${t}`), "");
+      for (const idea of c.ideas) {
+        out.push(`**Idea: ${idea.title}**`, "", ...idea.chunks.map((t: string) => `- ${t}`), "");
+      }
+      c.workedExamples.forEach((ex: any, i: number) => {
+        out.push(`**Worked example ${i + 1}:** ${ex.prompt}`, "", ...ex.steps.map((t: string, n: number) => `${n + 1}. ${t}`), "", `Answer said aloud: "${ex.answer}"${ex.check ? ` — then: "${ex.check}"` : ""}`, "");
+      });
+      out.push("**Misconceptions contrasted:**", "", "| Mix-up | Correction |", "|---|---|");
+      for (const m of c.misconceptions) out.push(`| ${esc(m.mistake)} | ${esc(m.correction)} |`);
+      out.push("");
       break;
     }
   }

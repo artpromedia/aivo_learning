@@ -16,8 +16,9 @@ import { stableDigest } from "../../lib/learning-experience.js";
 import { PROJECT_TEMPLATES, SHIPPED_RUBRICS, type ProjectRubric, type ProjectTemplate } from "../projects/templates.js";
 import { OFFSCREEN_TEMPLATES, type OffscreenTemplate } from "../co-learning/offscreen-templates.js";
 import { CO_LEARNING_GENERIC_CUE_SET, DEFAULT_GENERIC_CUE, GENERIC_CUE } from "../co-learning/cues.js";
+import { EXPLANATION_EXTENSIONS, type AuthoredExplanationExtension } from "@aivo/lesson-shell";
 
-export const CONTENT_REVIEW_KINDS = ["project_template", "project_rubric", "co_learning_followup", "co_learning_cue_set"] as const;
+export const CONTENT_REVIEW_KINDS = ["project_template", "project_rubric", "co_learning_followup", "co_learning_cue_set", "explanation_extension"] as const;
 export type ContentReviewKind = (typeof CONTENT_REVIEW_KINDS)[number];
 
 export const REVIEWER_QUALIFICATIONS = [
@@ -114,7 +115,7 @@ const CUE_CHECKLIST = [
   "Plain, warm, non-judgmental language a parent or caregiver can say as written.",
 ];
 
-const SUBJECT_NAMES: Record<string, string> = { science: "science", math: "mathematics", art: "art", ela: "English language arts" };
+const SUBJECT_NAMES: Record<string, string> = { science: "science", math: "mathematics", art: "art", ela: "English language arts", reading: "reading", "social-studies": "social studies", geography: "geography" };
 
 function templatePayload(t: ProjectTemplate) {
   return {
@@ -131,6 +132,27 @@ function followupPayload(t: OffscreenTemplate) {
 function cueSetPayload() {
   return { key: CO_LEARNING_GENERIC_CUE_SET.key, version: CO_LEARNING_GENERIC_CUE_SET.version, cuesByStepKind: GENERIC_CUE, defaultCue: DEFAULT_GENERIC_CUE };
 }
+
+/** The reviewable payload of an explanation extension (exactly what the digest covers). */
+export function explanationExtensionPayload(e: AuthoredExplanationExtension) {
+  return {
+    extensionId: e.extensionId,
+    templateId: e.templateId,
+    lessonVersion: e.lessonVersion,
+    ideas: e.ideas,
+    workedExamples: e.workedExamples,
+    misconceptions: e.misconceptions,
+    connections: e.connections ?? [],
+  };
+}
+
+const EXTENSION_CHECKLIST = [
+  "Every fact, number and example is correct for the stated subject and grade band.",
+  "The worked examples are NOT copies of the lesson's practice, show or exit-ticket items (watching must not reveal a check answer).",
+  "Each misconception is a real, common one, and its correction is accurate and kind.",
+  "Wording is short, concrete and readable aloud by a computer voice; no clinical or diagnostic language.",
+  "Nothing here assumes a learner's ability from a diagnosis or response method.",
+] as const;
 
 function item(base: Omit<ReviewableItem, "digest">): ReviewableItem {
   return { ...base, digest: stableDigest(base.content) };
@@ -199,6 +221,21 @@ export function listReviewableItems(): ReviewableItem[] {
       checklist: CUE_CHECKLIST,
     }),
   );
+  for (const e of EXPLANATION_EXTENSIONS) {
+    items.push(
+      item({
+        kind: "explanation_extension",
+        key: e.extensionId,
+        version: e.lessonVersion,
+        title: `Expanded explanation material for ${e.templateId}`,
+        intendedUse: `Composed (verbatim, deterministically) into the OPTIONAL 3–5 minute expanded explanation of lesson ${e.templateId} (grade band ${e.gradeBand}) — narrated by a computer voice, captioned and transcribed. Never graded; watching never counts as learning evidence.`,
+        usedBy: "POST /api/learning/lesson-shell/:sessionId/explainer/expanded (extensionReview)",
+        content: explanationExtensionPayload(e),
+        requiredGroups: [SUBJECT_TEACHER(SUBJECT_NAMES[e.subject] ?? e.subject), ACCESS_SPECIALIST],
+        checklist: EXTENSION_CHECKLIST,
+      }),
+    );
+  }
   return items;
 }
 

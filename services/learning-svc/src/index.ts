@@ -37,6 +37,8 @@ import { registerSurfaceRoutes } from "./routes/surfaces.js";
 import { registerScratchPadRoutes } from "./routes/scratch-pad.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
+import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports.js";
+import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
@@ -105,6 +107,8 @@ export async function buildApp() {
   registerScratchPadRoutes(app, db);
   registerProgressRoutes(app, db);
   registerLessonShellRoutes(app, db);
+  registerLessonShellSupportRoutes(app, db);
+  registerLessonShellExplanationRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
   registerHolidayItemRoutes(app, db);
   registerAdaptiveRoutes(app, db);

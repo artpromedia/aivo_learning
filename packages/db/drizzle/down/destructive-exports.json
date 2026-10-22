@@ -585,5 +585,37 @@
       ],
       "where": "support_requirements IS NOT NULL OR support_readiness IS NOT NULL"
     }
+  ],
+  "0333_explainer_render_pipeline": [
+    {
+      "table": "lesson_explainer_render_quota"
+    },
+    {
+      "table": "lesson_explainer_renditions"
+    },
+    {
+      "table": "lesson_explainer_render_jobs"
+    },
+    {
+      "table": "lesson_session_explanation_requests"
+    },
+    {
+      "table": "lesson_explainer_assets",
+      "columns": [
+        "id",
+        "format",
+        "purpose",
+        "content_scope",
+        "extension_id",
+        "extension_digest"
+      ],
+      "where": "format <> 'quick' OR purpose <> 'preview' OR content_scope <> 'global' OR extension_id IS NOT NULL"
+    }
+  ],
+  "0334_explanation_extension_reviews": [
+    {
+      "table": "learning_content_reviews",
+      "where": "content_kind = 'explanation_extension'"
+    }
   ]
 }

@@ -310,3 +310,17 @@ describe("canonical subject access policy (subject-access-policy/1)", () => {
     expect(subjectAccessPolicyForTask({ tutorSlug: "nova", skillCode: "3.NF.A.2" })?.slug).toBe("math");
   });
 });
+
+describe("authority attribution", () => {
+  it("a lower-level signal never adds authority to a required support (no self-derived 'evidence')", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "read_aloud", authority: "iep" }],
+      activeAccommodations: ["read_aloud"],
+      accessPlan: { ...PLAN, audioSupport: true },
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(s.requirements[0]).toMatchObject({ key: "read_aloud", level: "required", authorities: ["iep"], sourceTokens: ["read_aloud"] });
+  });
+});

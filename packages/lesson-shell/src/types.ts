@@ -1060,6 +1060,13 @@ export interface AnswerResponse {
   countsTowardMastery?: boolean;
   /** Stable machine-readable reason when not counted (never free text UI). */
   reasonCode?: string | null;
+  /**
+   * Profile Visibility & Recap pack: the attempt was given while these
+   * REQUIRED supports were reported unavailable. It is recorded as an access
+   * barrier (validity `access_barrier`, never counted, never a miss); the
+   * learner stays on the step and answers again once the support is back.
+   */
+  accessBarrier?: { supportKeys: string[] } | null;
 }
 
 /**

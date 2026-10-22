@@ -118,6 +118,10 @@ export const EXPLAINER_RENDITION_KINDS = [
   "hls",
   "audio",
   "poster",
+  // Profile Visibility & Recap pack: captions + transcript are first-class
+  // renditions of the encoded media, timed to its ACTUAL narration audio.
+  "captions",
+  "transcript",
 ] as const;
 export type ExplainerRenditionKind = (typeof EXPLAINER_RENDITION_KINDS)[number];
 
@@ -133,6 +137,41 @@ export interface ExplainerRendition {
   height?: number;
   /** sha256:<hex> integrity checksum of the artifact. */
   checksum?: string;
+  /** Opaque rendition id (the endpoint's last segment). */
+  renditionId?: string;
+  contentType?: string;
+  /** Measured duration of the ENCODED media (playback-timeline truth). */
+  durationMs?: number;
+  /** Language of the narration/captions actually encoded. */
+  language?: string;
+}
+
+/**
+ * Encoded-media render state for a descriptor (Profile Visibility & Recap
+ * pack). `media[]` is present ONLY with status `ready`; every other state
+ * leaves the storyboard/transcript path fully usable. Never a percentage.
+ */
+export const EXPLAINER_RENDER_STATES = [
+  "not_requested",
+  "queued",
+  "running",
+  "quality_check",
+  "ready",
+  "failed",
+  "cancelled",
+  "retired",
+  "unavailable",
+] as const;
+export type ExplainerRenderState = (typeof EXPLAINER_RENDER_STATES)[number];
+
+export interface ExplainerRenderInfo {
+  status: ExplainerRenderState;
+  /** Typed reason for failed/unavailable/cancelled (ops data, not learner copy). */
+  reasonCode?: string;
+  /** True when a later poll may change the state (queued/running/quality_check). */
+  pending: boolean;
+  /** Narration voice is synthetic (computer-generated), never a live person. */
+  narration: "synthetic_voice" | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -216,7 +255,13 @@ export const EXPLAINER_MODES = [
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
 /** Modes actually implemented today. Others fail closed to descriptor-absent. */
-export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = ["off", "storyboard_only"];
+/**
+ * Modes actually implemented. `deterministic_video` adds encoded renditions
+ * from the shared render worker; `deterministic_plus_generated_clips` serves
+ * exactly what `deterministic_video` serves — generated clips are NOT
+ * implemented and never claimed.
+ */
+export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = ["off", "storyboard_only", "deterministic_video"];
 
 // ---------------------------------------------------------------------------
 // Descriptor
@@ -252,8 +297,10 @@ export interface LessonExplainerDescriptor {
   durationSec: number;
   /** The storyboard (phase 1+). Present iff status is ready/stale. */
   script?: ExplainerScriptShape;
-  /** Encoded renditions (phase 3+). Absent in v1. */
+  /** Encoded renditions — present only when `render.status` is `ready`. */
   media?: ExplainerRendition[];
+  /** Encoded-media render state; absent when the video mode is off. */
+  render?: ExplainerRenderInfo;
   transcript?: TranscriptBlock[];
   /** ≤3 learner-safe key ideas — same list the completion state shows. */
   keyIdeas?: string[];
@@ -409,3 +456,45 @@ export type ExplainerProfileClass = (typeof EXPLAINER_PROFILE_CLASSES)[number];
 // ---------------------------------------------------------------------------
 
 export const SUPPORTED_EXPLAINER_LOCALES = ["en"] as const;
+
+// ---------------------------------------------------------------------------
+// Expanded / recap / targeted-reteach explanations (Profile Visibility &
+// Recap pack). Optional and on demand — never a gate before practice.
+// ---------------------------------------------------------------------------
+
+export interface ExpandedExplainerDescriptor {
+  schemaVersion: "lesson-explainer-expanded/1";
+  /** expanded (preview/recap, 180–300 s) | targeted (reteach). */
+  format: "expanded" | "targeted";
+  purpose: "preview" | "recap" | "reteach";
+  /** ready | not_applicable (honest: too little reviewed content, never padded) | unavailable. */
+  status: "ready" | "not_applicable" | "unavailable";
+  reasonCode?: string;
+  /** Present when ready. Opaque asset id (events reference it). */
+  explainerId?: string;
+  lessonTemplateId: string;
+  lessonVersion: number;
+  contentHash: string;
+  durationSec?: number;
+  /** Learner-controlled chapters (title + start). */
+  sections?: Array<{ id: string; kind: string; title: string; startMs: number; durationMs: number }>;
+  /** The storyboard (validated `lesson-explainer-expanded/1` script). */
+  script?: unknown;
+  transcript?: TranscriptBlock[];
+  keyIdeas?: string[];
+  /** Language the narration/captions/transcript are actually in. */
+  language?: string;
+  /** Review status of the extension content used, when any (adult/operator data). */
+  extensionReview?: "reviewed" | "draft_pending_review" | null;
+  /** Keyed lesson items this explanation narrates: guided practice from now on. */
+  narratedStepIds?: string[];
+  media?: ExplainerRendition[];
+  render?: ExplainerRenderInfo;
+  playback?: {
+    state: ExplainerPlaybackState;
+    progressMs: number | null;
+    completedAt: string | null;
+    skippedAt: string | null;
+  };
+  canSkip: true;
+}

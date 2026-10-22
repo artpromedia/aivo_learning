@@ -178,6 +178,7 @@ import {
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import type { GoverningProfileLookup } from "@aivo/db";
+import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
 import {
   attestationsFor,
   capabilitiesOrNull,
@@ -185,6 +186,7 @@ import {
   newSupportLedger,
   projectSupportsForClient,
   reconcileShellSupports,
+  recordAccessBarrier,
   reevaluateReadiness,
   requiredKeysOf,
   resolveSessionSupports,
@@ -235,6 +237,7 @@ import {
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
+import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
@@ -271,7 +274,7 @@ import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
-interface ShellSessionData {
+export interface ShellSessionData {
   lessonShell: {
     lesson: Lesson;
     state: LessonShellState;
@@ -465,7 +468,7 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
  * data and go through `recordShellEventStrict` inside the answer transaction
  * (C04, lib/lesson-shell-answer-persistence.ts) — never through here.
  */
-async function logShellEvent(
+export async function logShellEvent(
   db: any,
   args: {
     sessionId: string; tenantId: string; learnerId: string; tutorSlug: string;
@@ -491,12 +494,12 @@ async function logShellEvent(
   }
 }
 
-function shellOf(row: { sessionData: unknown }): ShellSessionData["lessonShell"] | null {
+export function shellOf(row: { sessionData: unknown }): ShellSessionData["lessonShell"] | null {
   const data = row.sessionData as ShellSessionData | null;
   return data?.lessonShell ?? null;
 }
 
-async function saveShell(db: any, sessionId: string, row: { sessionData: unknown }, shell: ShellSessionData["lessonShell"], extra?: Record<string, unknown>): Promise<void> {
+export async function saveShell(db: any, sessionId: string, row: { sessionData: unknown }, shell: ShellSessionData["lessonShell"], extra?: Record<string, unknown>): Promise<void> {
   await db
     .update(lessonSessions)
     .set({
@@ -528,7 +531,7 @@ interface LockedSessionRow {
  * gone) and its shell (null when the row is not a lesson-shell session);
  * whatever `fn` returns is the transaction's result.
  */
-async function withLockedShell<T>(
+export async function withLockedShell<T>(
   db: any,
   sessionId: string,
   fn: (tx: any, locked: LockedSessionRow | null, shell: ShellSessionData["lessonShell"] | null) => Promise<T>,
@@ -1237,6 +1240,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               lessonSessionId: row.id,
               visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
             });
+            if (resumedExplainer?.status === "ready") {
+              resumedExplainer = { ...resumedExplainer, ...(await renderInfoFor(db, { lessonSessionId: row.id, assetId: resumedExplainer.explainerId, tenantId, request: false })) };
+            }
           } catch (err) {
             request.log.warn({ event: "lesson_explainer.resume_fetch_failed", err: String(err) }, "explainer fetch failed on resume (non-fatal)");
           }
@@ -2680,6 +2686,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             accessibility: { audioDescriptionPreferred },
             log: request.log,
           });
+          // Video mode: request the shared render (async; the lesson never
+          // waits) and report its honest state beside the storyboard.
+          if (explainer?.status === "ready") {
+            explainer = { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: session.id, assetId: explainer.explainerId, tenantId, request: true })) };
+          }
         }
       } catch (err) {
         request.log.warn({ event: "lesson_explainer.ensure_failed", err: String(err) }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
@@ -2916,6 +2927,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           throw new AnswerReject(409, { error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
         }
 
+        // 3a. Profile Visibility & Recap pack (B3/§5): while a REQUIRED support is
+        // reported unavailable, a graded item was not delivered as the
+        // profile requires. The attempt is recorded durably as an ACCESS
+        // BARRIER — never scored, never a miss, never a credit — and the
+        // learner stays on the step to answer again once the support is back.
+        const barrierKeys = current.supportLedger?.activeBarriers ?? [];
+        if (barrierKeys.length > 0 && !UNGRADED_STEP_KINDS.has(step.kind)) {
+          return recordAccessBarrierAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            barrierKeys,
+          });
+        }
+
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
         // D02/D03: a domain response the runtime has no scorer for is
@@ -3024,7 +3051,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           eventType: "response_submitted", stepId: step.id, clientEventId: attemptKey,
           // D02/D03: a domain surface's structured response is persisted on
           // the attempt verbatim (never graded here).
-          payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: body.domainResponse ?? null },
+          payload: {
+            result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: body.domainResponse ?? null,
+            // P12/P13: the revisions this attempt was rendered under — an old
+            // offline attempt stays attributable to them and never rewrites
+            // the newer plan.
+            ...attemptPinsPayload(current, body.pins ?? null),
+          },
         });
         await answerFaultPoint("after_attempt_event");
 
@@ -3643,6 +3676,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         lessonSessionId: sessionId,
         visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
       });
+      // Encoded media (video mode): current render state; never a fabricated rendition.
+      if (explainer?.status === "ready") {
+        return { explainer: { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: sessionId, assetId: explainer.explainerId, tenantId: access.tenantId, request: false })) } };
+      }
       return { explainer };
     } catch (err) {
       request.log.warn({ event: "lesson_explainer.fetch_failed", err: String(err) }, "explainer fetch failed (non-fatal)");
@@ -3672,7 +3709,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const payload = body.payload as Record<string, unknown>;
     const positionBucket = typeof payload.positionBucket === "number" ? payload.positionBucket : null;
-    const result = await recordExplainerEvent(db, {
+    const eventArgs = {
       lessonSessionId: sessionId,
       tenantId: access.tenantId,
       learnerId: row.learnerId,
@@ -3682,8 +3719,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       clientEventId: body.clientEventId,
       positionMs: positionBucket != null ? positionBucket * 1000 : null,
       surface: typeof payload.surface === "string" ? payload.surface : null,
-      log: request.log,
-    });
+    };
+    // The quick preview's own assignment first; then an expanded / recap /
+    // reteach explanation bound to this session (its own ledger).
+    const result =
+      (await recordExplainerEvent(db, { ...eventArgs, log: request.log })) ??
+      (await recordExpandedExplanationEvent(db, eventArgs));
     if (!result) {
       // No assignment, or the event references an asset not assigned to
       // this session — reject rather than silently re-point.
@@ -5004,3 +5045,116 @@ function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
 
 void IS_PROD;
 
+
+/** Step kinds that are accepted, never graded (an access barrier cannot apply). */
+const UNGRADED_STEP_KINDS: ReadonlySet<string> = new Set(["welcome", "checkin", "teach", "reflect", "intake"]);
+
+/** Revision pins stamped on every attempt row (P12/P13). */
+function attemptPinsPayload(
+  current: ShellSessionData["lessonShell"],
+  pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null,
+): Record<string, unknown> {
+  const ledgerRevision = current.supportLedger?.revision ?? null;
+  return {
+    pins: pins ?? null,
+    servedUnder: {
+      supportsRevision: ledgerRevision,
+      planVersion: current.state.adaptive?.planVersion ?? 0,
+      profileRevisionId: current.governingProfileRevisionId ?? null,
+    },
+    staleRevision:
+      pins != null &&
+      ((pins.supportsRevision != null && ledgerRevision != null && pins.supportsRevision < ledgerRevision) ||
+        (pins.profileRevisionId !== undefined && pins.profileRevisionId !== (current.governingProfileRevisionId ?? null))),
+  };
+}
+
+/**
+ * Record a graded attempt made during an active required-support barrier:
+ * attempt + `response_recorded` verdict rows (idempotent on the attempt key,
+ * replayable verbatim) and one access_barrier_events row excluding it from
+ * every evidence owner. The shell state is NOT advanced and no attempt is
+ * counted, so nothing about the learner's knowledge is inferred from it.
+ */
+async function recordAccessBarrierAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    barrierKeys: string[];
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      accessBarrier: { supportKeys: args.barrierKeys },
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: "",
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot, accessBarrier: { supportKeys: args.barrierKeys } },
+  });
+  for (const key of args.barrierKeys) {
+    await recordAccessBarrier(tx, {
+      tenantId: scope.tenantId,
+      learnerId: scope.learnerId,
+      sessionId: scope.sessionId,
+      key: key as never,
+      cause: (current.supportLedger?.delivery as Record<string, { cause?: SupportDeliveryCause | null } | undefined> | undefined)?.[key]?.cause ?? null,
+      responseMode: args.inputMode,
+      excludedEvidenceIds: [attemptKey],
+      note: `answer given while the required support "${key}" was reported unavailable; recorded, never scored`,
+      at: new Date(),
+    });
+  }
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      ...snapshot,
+      validity: "access_barrier",
+      countsTowardMastery: false,
+      reasonCode: "required_support_unavailable",
+      accessBarrier: { supportKeys: args.barrierKeys },
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
