@@ -1,0 +1,12 @@
+{
+  "accepted": true,
+  "duplicate": false,
+  "stale": true,
+  "supportsRevision": 2,
+  "activeBarriers": [],
+  "recovery": {
+    "state": "none",
+    "actions": [],
+    "workPreserved": true
+  }
+}

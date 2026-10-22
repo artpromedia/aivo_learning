@@ -1,0 +1,11 @@
+{
+  "status": "ready",
+  "render": {
+    "status": "failed",
+    "pending": false,
+    "narration": null,
+    "reasonCode": "encoder killed"
+  },
+  "media": null,
+  "transcriptBlocks": 8
+}

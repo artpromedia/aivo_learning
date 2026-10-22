@@ -34,7 +34,13 @@ import {
   teacherObjectivePins,
   type GoverningProfileLookup,
 } from "@aivo/db";
-import { SUBJECT_ACCESS_POLICY, SUPPORT_CATALOG, type ContractSupports, type SupportKey } from "@aivo/pedagogy";
+import {
+  resolveSupportRequirements,
+  SUBJECT_ACCESS_POLICY,
+  SUPPORT_CATALOG,
+  type ContractSupports,
+  type SupportKey,
+} from "@aivo/pedagogy";
 import {
   ADULT_OVERSIGHT_VERSION,
   OVERSIGHT_OUTCOME_STATE,
@@ -381,10 +387,16 @@ function supportsSection(f: SubjectOversightFacts): OversightSection<OversightSu
   const decision = f.decision === FAILED ? null : f.decision;
   const barriers = f.barriers === FAILED ? [] : f.barriers;
   const profile = f.profile === FAILED ? null : f.profile;
-  const requirements = ledger?.supports ?? plan?.supportRequirements ?? null;
+  // No session/plan yet (e.g. prepare refused for an access reason): the
+  // approved revision's REQUIRED supports are still the adult's first fact.
+  const requirements = ledger?.supports ?? plan?.supportRequirements ?? requiredFromProfile(profile);
   const readiness = ledger?.readiness ?? null;
   const items: OversightSupportItem[] = (requirements?.requirements ?? []).map((r) => {
-    const d = readiness?.supports.find((s) => s.key === r.key) ?? null;
+    const d =
+      readiness?.supports.find((s) => s.key === r.key) ??
+      (!ledger && decision?.status === "blocked_recoverable" && decision.unavailableKeys.includes(r.key)
+        ? { state: "unavailable", route: null, verification: "unverified", equivalent: null }
+        : null);
     const report = ledger?.delivery?.[r.key as SupportKey] ?? null;
     return {
       key: r.key,
@@ -421,6 +433,17 @@ function supportsSection(f: SubjectOversightFacts): OversightSection<OversightSu
   else if (!session && !decision && items.length === 0 && profileStatus === "none_on_file") outcome = "no_data";
   else outcome = "ok";
   return sectionOf(outcome, data, decision?.at ?? session?.startedAt ?? null);
+}
+
+/** The governing revision's required supports, when no session/plan recorded them. */
+function requiredFromProfile(profile: GoverningProfileLookup | null): ContractSupports | null {
+  if (!profile || profile.status !== "approved" || profile.requiredAccommodationSources.length === 0) return null;
+  return resolveSupportRequirements({
+    governingProfileStatus: "approved",
+    required: profile.requiredAccommodationSources.map((a) => ({ token: a.accommodation, authority: a.authority })),
+    measuredConstructs: [],
+    offeredResponseMethods: [],
+  });
 }
 
 /** A refusal is the current state unless a later evaluation served the subject. */

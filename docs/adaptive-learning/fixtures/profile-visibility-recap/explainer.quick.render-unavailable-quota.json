@@ -1,0 +1,9 @@
+{
+  "status": "ready",
+  "render": {
+    "status": "unavailable",
+    "pending": false,
+    "narration": null,
+    "reasonCode": "render_quota_exhausted"
+  }
+}

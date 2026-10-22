@@ -335,6 +335,7 @@ test("P12/P13: a newer approved revision is reconciled at the safe boundary; old
     pins: { supportsRevision: 1, profileRevisionId: rev1.id },
   });
   assert.equal(old.status, 200, JSON.stringify(old.body));
+  writeFixture("answer.offline-stale-revision-pin", { request: { pins: { supportsRevision: 1, profileRevisionId: rev1.id } }, response: old.body });
   const { lessonShellEvents } = await import("@aivo/db");
   const { and, eq } = await import("drizzle-orm");
   const [attempt] = await db.select().from(lessonShellEvents).where(and(eq(lessonShellEvents.lessonSessionId, sessionId), eq(lessonShellEvents.clientEventId, "ans-offline-old")));
@@ -346,6 +347,7 @@ test("P12/P13: a newer approved revision is reconciled at the safe boundary; old
   const stale = await call(fam, "POST", `/api/learning/lesson-shell/${sessionId}/support-delivery`, { supportKey: "read_aloud", state: "unavailable", cause: "tts_failed", supportsRevision: 1, clientEventId: "sd-stale" });
   assert.equal(stale.body.stale, true);
   assert.deepEqual(stale.body.activeBarriers, []);
+  writeFixture("support-delivery.stale-revision", stale.body);
 });
 
 test("P03: withdrawn consent stops reconciliation of new processing (work preserved)", { skip: SKIP }, async () => {

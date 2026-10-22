@@ -1,0 +1,41 @@
+{
+  "requirementsVersion": "support-requirements/1",
+  "readinessVersion": "support-readiness/1",
+  "policyVersion": "support-conformance-policy/1",
+  "revision": 1,
+  "governingProfileStatus": "approved",
+  "readiness": {
+    "status": "ready_unverified",
+    "reasonCodes": [
+      "client_capability_undeclared"
+    ],
+    "recoveryActions": []
+  },
+  "supports": [
+    {
+      "key": "read_aloud",
+      "level": "required",
+      "label": "Words read aloud",
+      "fadeable": false,
+      "taskValidity": "valid",
+      "state": "unknown",
+      "route": "primary",
+      "verification": "server_instructed",
+      "equivalent": null
+    }
+  ],
+  "compatibleResponseMethods": [
+    "tap",
+    "voice",
+    "type",
+    "move",
+    "aac",
+    "switch",
+    "partner",
+    "look"
+  ],
+  "capabilityReportRequested": [
+    "tts"
+  ],
+  "unmappedRequiredSupport": false
+}

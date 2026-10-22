@@ -1,0 +1,225 @@
+{
+  "version": "adult-oversight/1",
+  "learnerId": "00000000-0000-4000-8000-000000000001",
+  "tutorSlug": "nova",
+  "subject": "Math",
+  "subjectKeys": [
+    "math"
+  ],
+  "audience": "teacher",
+  "state": "live",
+  "objective": {
+    "state": "live",
+    "data": {
+      "objectiveText": "Understand unit fractions",
+      "standardCodes": [
+        "3.NF.A.1"
+      ],
+      "framework": "CCSS-Math",
+      "boundSkillId": null,
+      "targetStatus": "validated",
+      "targetGrade": "3",
+      "enrolledGrade": "3",
+      "bridge": {
+        "active": false,
+        "skillIds": [],
+        "remediation": null
+      },
+      "teacherPin": null,
+      "contentServed": {
+        "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+        "sessionStatus": "IN_PROGRESS",
+        "lessonTemplateId": "nova.comparing-fractions.v1",
+        "lessonVersion": 1,
+        "lessonTitle": "Comparing fractions",
+        "contentSource": "authored",
+        "servedRole": "unbound",
+        "contractVerdict": "nonconformant",
+        "servedAt": "2026-10-22T12:00:00.000Z"
+      }
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "supports": {
+    "state": "live",
+    "data": {
+      "profileStatus": "approved",
+      "profileVersion": 1,
+      "pendingRevision": null,
+      "readiness": {
+        "status": "ready",
+        "reasonCodes": [],
+        "recoveryActions": []
+      },
+      "items": [
+        {
+          "key": "read_aloud",
+          "label": "Words read aloud",
+          "level": "required",
+          "authority": "school_plan",
+          "outcome": "delivered_reported",
+          "lastReport": {
+            "state": "used",
+            "cause": null,
+            "at": "2026-10-22T12:00:00.000Z"
+          },
+          "equivalent": null
+        },
+        {
+          "key": "extended_time",
+          "label": "Extra time",
+          "level": "required",
+          "authority": null,
+          "outcome": "delivered_verified",
+          "lastReport": null,
+          "equivalent": null
+        }
+      ],
+      "unmappedRequired": [],
+      "latestDecision": {
+        "boundary": "prepare",
+        "status": "ready",
+        "unavailableKeys": [],
+        "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+        "at": "2026-10-22T12:00:00.000Z"
+      },
+      "accessBarriers": []
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "evidence": {
+    "state": "not-run",
+    "data": {
+      "independent": [],
+      "helped": [],
+      "counts": {
+        "independent": 0,
+        "guided": 0,
+        "supported": 0,
+        "accessBarrier": 0,
+        "unscored": 0
+      },
+      "confidence": "none",
+      "evidenceClass": "not_assessed",
+      "lastEvidenceAt": null,
+      "ageDays": null,
+      "freshness": "none",
+      "uncertainty": [
+        "few_observations"
+      ]
+    },
+    "reason": "no_data"
+  },
+  "adaptation": {
+    "state": "live",
+    "data": {
+      "reasons": [],
+      "nextAction": {
+        "kind": "continue_objective",
+        "labelKey": "oversight.next.continue_objective",
+        "dueAt": null,
+        "owner": "learner"
+      },
+      "nextChecks": [
+        {
+          "kind": "retention",
+          "skillId": "ccss-math.3.NF.A.1",
+          "dueAt": null,
+          "scheduled": false
+        },
+        {
+          "kind": "transfer",
+          "skillId": "ccss-math.3.NF.A.1",
+          "dueAt": null,
+          "scheduled": false
+        }
+      ]
+    }
+  },
+  "gaps": {
+    "state": "live",
+    "data": [
+      {
+        "id": "contract_unverified:00000000-0000-4000-8000-000000000002",
+        "kind": "contract_unverified",
+        "since": "2026-10-22T12:00:00.000Z",
+        "detail": {
+          "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+          "verdict": "nonconformant"
+        },
+        "reviewPath": {
+          "action": "request_support_review",
+          "method": "POST",
+          "route": "/api/learning/learners/00000000-0000-4000-8000-000000000001/oversight/nova/review-requests",
+          "body": {
+            "gapId": "contract_unverified:00000000-0000-4000-8000-000000000002"
+          },
+          "owner": "support_team",
+          "permitted": true,
+          "requiresApproval": true,
+          "amendsProfile": false
+        }
+      }
+    ]
+  },
+  "recap": {
+    "state": "live",
+    "data": {
+      "countsAsLearningEvidence": false,
+      "items": [
+        {
+          "kind": "quick_preview",
+          "format": "quick",
+          "status": "offered",
+          "reasonCode": null,
+          "playback": {
+            "state": "not_started",
+            "progressMs": null,
+            "completedAt": null,
+            "skippedAt": null
+          },
+          "language": "en",
+          "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+          "at": "2026-10-22T12:00:00.000Z"
+        }
+      ]
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "actions": [
+    {
+      "action": "review_profile_revision",
+      "method": "POST",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/revisions/00000000-0000-4000-8000-000000000003/review",
+      "owner": "school_review",
+      "permitted": false,
+      "requiresApproval": true,
+      "amendsProfile": false
+    },
+    {
+      "action": "pin_objective",
+      "method": "POST",
+      "route": "/api/learning/learners/00000000-0000-4000-8000-000000000001/adaptive/domains/nova/objective-pin",
+      "owner": "teacher",
+      "permitted": true,
+      "requiresApproval": false,
+      "amendsProfile": false
+    },
+    {
+      "action": "assign_practice",
+      "method": "POST",
+      "route": "/api/learning/assignments",
+      "owner": "teacher",
+      "permitted": true,
+      "requiresApproval": false,
+      "amendsProfile": false
+    }
+  ],
+  "freshnessPolicy": {
+    "version": "adult-oversight-freshness/1",
+    "staleAfterDays": 28,
+    "agingAfterDays": 10,
+    "minObservations": 3
+  },
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

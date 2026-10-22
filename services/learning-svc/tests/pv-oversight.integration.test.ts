@@ -231,6 +231,11 @@ test("§5/P20 unavailable support: a refusal with no session is durable, disting
   assert.equal(d.body.state, "degraded");
   assert.equal(d.body.supports.reason, "unavailable_support");
   assert.equal(d.body.supports.data.latestDecision.status, "blocked_recoverable");
+  // No session or plan exists — the approved revision's required support is still listed, as unavailable.
+  const ra = d.body.supports.data.items.find((i: any) => i.key === "read_aloud");
+  assert.equal(ra.level, "required");
+  assert.equal(ra.authority, "school_plan");
+  assert.equal(ra.outcome, "unavailable");
   const gap = d.body.gaps.data.find((g: any) => g.kind === "support_unavailable");
   assert.ok(gap, JSON.stringify(d.body.gaps));
   assert.deepEqual(gap.detail.supportKeys, ["read_aloud"]);

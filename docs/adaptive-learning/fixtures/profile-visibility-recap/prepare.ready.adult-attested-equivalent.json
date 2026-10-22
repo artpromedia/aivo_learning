@@ -1,0 +1,39 @@
+{
+  "requirementsVersion": "support-requirements/1",
+  "readinessVersion": "support-readiness/1",
+  "policyVersion": "support-conformance-policy/1",
+  "revision": 1,
+  "governingProfileStatus": "approved",
+  "readiness": {
+    "status": "ready_with_equivalent",
+    "reasonCodes": [
+      "adult_attested_support"
+    ],
+    "recoveryActions": []
+  },
+  "supports": [
+    {
+      "key": "read_aloud",
+      "level": "required",
+      "label": "Words read aloud",
+      "fadeable": false,
+      "taskValidity": "valid",
+      "state": "available",
+      "route": "adult_provided",
+      "verification": "adult_attested",
+      "equivalent": "An adult reads the on-screen words aloud"
+    }
+  ],
+  "compatibleResponseMethods": [
+    "tap",
+    "voice",
+    "type",
+    "move",
+    "aac",
+    "switch",
+    "partner",
+    "look"
+  ],
+  "capabilityReportRequested": [],
+  "unmappedRequiredSupport": false
+}

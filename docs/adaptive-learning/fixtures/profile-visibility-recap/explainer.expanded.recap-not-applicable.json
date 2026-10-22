@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "lesson-explainer-expanded/1",
+  "format": "expanded",
+  "purpose": "recap",
+  "lessonTemplateId": "nova.comparing-fractions.v1",
+  "lessonVersion": 1,
+  "contentHash": "sha256:<digest>",
+  "canSkip": true,
+  "status": "not_applicable",
+  "reasonCode": "insufficient_reviewed_content",
+  "extensionReview": "draft_pending_review",
+  "playback": {
+    "state": "not_started",
+    "progressMs": null,
+    "completedAt": null,
+    "skippedAt": null
+  }
+}

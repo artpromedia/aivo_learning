@@ -1,0 +1,78 @@
+{
+  "render": {
+    "status": "ready",
+    "pending": false,
+    "narration": "synthetic_voice"
+  },
+  "media": [
+    {
+      "kind": "mp4",
+      "renditionId": "00000000-0000-4000-8000-000000000001",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000001",
+      "bytes": 2295069,
+      "width": 1280,
+      "height": 720,
+      "checksum": "sha256:<digest>",
+      "contentType": "video/mp4",
+      "durationMs": 222275,
+      "language": "en"
+    },
+    {
+      "kind": "low_data_mp4",
+      "renditionId": "00000000-0000-4000-8000-000000000003",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000003",
+      "bytes": 1566302,
+      "width": 640,
+      "height": 360,
+      "checksum": "sha256:<digest>",
+      "contentType": "video/mp4",
+      "durationMs": 222275,
+      "language": "en"
+    },
+    {
+      "kind": "audio",
+      "renditionId": "00000000-0000-4000-8000-000000000004",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000004",
+      "bytes": 1760985,
+      "checksum": "sha256:<digest>",
+      "contentType": "audio/mp4",
+      "durationMs": 222275,
+      "language": "en"
+    },
+    {
+      "kind": "poster",
+      "renditionId": "00000000-0000-4000-8000-000000000005",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000005",
+      "bytes": 27323,
+      "width": 1280,
+      "height": 720,
+      "checksum": "sha256:<digest>",
+      "contentType": "image/png",
+      "language": "en"
+    },
+    {
+      "kind": "captions",
+      "renditionId": "00000000-0000-4000-8000-000000000006",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000006",
+      "bytes": 4811,
+      "checksum": "sha256:<digest>",
+      "contentType": "text/vtt",
+      "language": "en"
+    },
+    {
+      "kind": "transcript",
+      "renditionId": "00000000-0000-4000-8000-000000000007",
+      "endpoint": "/api/learning/lesson-shell/00000000-0000-4000-8000-000000000002/explainer/media/00000000-0000-4000-8000-000000000007",
+      "bytes": 7462,
+      "checksum": "sha256:<digest>",
+      "contentType": "application/json",
+      "language": "en"
+    }
+  ],
+  "playback": {
+    "state": "skipped",
+    "progressMs": null,
+    "completedAt": null,
+    "skippedAt": "2026-10-22T12:00:00.000Z"
+  }
+}

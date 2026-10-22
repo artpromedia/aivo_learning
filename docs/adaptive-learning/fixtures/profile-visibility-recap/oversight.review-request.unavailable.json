@@ -1,0 +1,7 @@
+{
+  "version": "adult-oversight/1",
+  "gapId": "support_unavailable:read_aloud",
+  "status": "unavailable",
+  "caseId": null,
+  "reason": "support_service_not_configured"
+}

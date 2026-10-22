@@ -1,0 +1,55 @@
+{
+  "sessionId": "00000000-0000-4000-8000-000000000001",
+  "profileStatus": "approved",
+  "profileRevisionChanged": true,
+  "supports": {
+    "requirementsVersion": "support-requirements/1",
+    "readinessVersion": "support-readiness/1",
+    "policyVersion": "support-conformance-policy/1",
+    "revision": 2,
+    "governingProfileStatus": "approved",
+    "readiness": {
+      "status": "ready",
+      "reasonCodes": [],
+      "recoveryActions": []
+    },
+    "supports": [
+      {
+        "key": "read_aloud",
+        "level": "required",
+        "label": "Words read aloud",
+        "fadeable": false,
+        "taskValidity": "valid",
+        "state": "available",
+        "route": "primary",
+        "verification": "client_declared",
+        "equivalent": null
+      },
+      {
+        "key": "chunking",
+        "level": "required",
+        "label": "One step at a time",
+        "fadeable": false,
+        "taskValidity": "valid",
+        "state": "available",
+        "route": "primary",
+        "verification": "server_instructed",
+        "equivalent": null
+      }
+    ],
+    "compatibleResponseMethods": [
+      "tap",
+      "voice",
+      "type",
+      "move",
+      "aac",
+      "switch",
+      "partner",
+      "look"
+    ],
+    "capabilityReportRequested": [],
+    "unmappedRequiredSupport": false
+  },
+  "invalidatedMedia": 0,
+  "workPreserved": true
+}

@@ -1,0 +1,40 @@
+{
+  "result": "recorded",
+  "feedback": "",
+  "revealHint": null,
+  "revealAnotherWay": null,
+  "masteryDelta": 0,
+  "starsDelta": 0,
+  "masteryEst": 62,
+  "stars": 0,
+  "advance": false,
+  "nextStepIndex": 2,
+  "completed": false,
+  "practice": null,
+  "validity": "access_barrier",
+  "countsTowardMastery": false,
+  "reasonCode": "required_support_unavailable",
+  "accessBarrier": {
+    "supportKeys": [
+      "read_aloud"
+    ]
+  },
+  "reveal": null,
+  "replacementSteps": null,
+  "usage": null,
+  "receipt": {
+    "kind": "lesson_shell_step",
+    "receiptId": "00000000-0000-4000-8000-000000000001",
+    "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+    "stepId": "n3",
+    "attemptKey": "ans-barrier-1",
+    "clientEventId": "ans-barrier-1:verdict",
+    "eventType": "response_recorded",
+    "recordedAt": "2026-10-22T12:00:00.000Z"
+  },
+  "replayed": false,
+  "progress": {
+    "warmup": null,
+    "assignment": null
+  }
+}

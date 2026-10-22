@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "lesson-explainer-expanded/1",
+  "format": "targeted",
+  "purpose": "reteach",
+  "contentHash": "sha256:<digest>",
+  "canSkip": true,
+  "playback": {
+    "state": "not_started",
+    "progressMs": null,
+    "completedAt": null,
+    "skippedAt": null
+  },
+  "lessonTemplateId": "",
+  "lessonVersion": 0,
+  "status": "unavailable",
+  "reasonCode": "support_plan_changed"
+}

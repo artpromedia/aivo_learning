@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "relationship_required",
+    "message": "no active relationship with this learner",
+    "retryable": false
+  }
+}
