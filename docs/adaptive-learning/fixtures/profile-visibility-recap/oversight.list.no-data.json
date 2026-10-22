@@ -1,0 +1,46 @@
+{
+  "version": "adult-oversight/1",
+  "learnerId": "00000000-0000-4000-8000-000000000001",
+  "audience": "family",
+  "subjects": {
+    "state": "not-run",
+    "data": [
+      {
+        "tutorSlug": "nova",
+        "subject": "Math",
+        "state": "not-run",
+        "reason": "no_data",
+        "objectiveText": null,
+        "lastActivityAt": null,
+        "openGaps": 0,
+        "supportsStatus": null,
+        "nextActionKind": "start_learning"
+      },
+      {
+        "tutorSlug": "sage",
+        "subject": "Reading & Writing",
+        "state": "not-run",
+        "reason": "no_data",
+        "objectiveText": null,
+        "lastActivityAt": null,
+        "openGaps": 0,
+        "supportsStatus": null,
+        "nextActionKind": "start_learning"
+      }
+    ],
+    "asOf": "2026-10-22T12:00:00.000Z",
+    "reason": "no_data"
+  },
+  "corrections": {
+    "state": "not-run",
+    "data": [],
+    "reason": "no_data"
+  },
+  "freshnessPolicy": {
+    "version": "adult-oversight-freshness/1",
+    "staleAfterDays": 28,
+    "agingAfterDays": 10,
+    "minObservations": 3
+  },
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

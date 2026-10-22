@@ -24,6 +24,12 @@ import { planSession, TutorPolicyError, type LearnerContext } from "@aivo/tutor-
 import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import {
+  citedDraftActivityIds,
+  draftTutorContentDecision,
+  withDraftSupplements,
+  type DraftSupplementProvenance,
+} from "../content-packs/draft-supplements.js";
+import {
   buildTutorSurfaceBeats,
   deriveServedSurfaceScoring,
 } from "../lib/tutorSurfaceResponseNormalizer.js";
@@ -87,7 +93,15 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         servedTenantId = authedLearner.tenantId;
       }
 
-      const contentPack = body.contentPack ?? getStarterContentPack(tutorKey);
+      // Draft (pending human review) supplements layer ONLY on the
+      // server-held starter pack, and only when AIVO_DRAFT_TUTOR_CONTENT
+      // allows; a caller-supplied pack is used exactly as sent.
+      let draft: DraftSupplementProvenance | null = null;
+      let contentPack = body.contentPack;
+      if (!contentPack) {
+        const starter = getStarterContentPack(tutorKey);
+        if (starter) ({ pack: contentPack, draft } = withDraftSupplements(starter, draftTutorContentDecision()));
+      }
       if (
         !contentPack ||
         !Array.isArray(contentPack.activities) ||
@@ -125,7 +139,15 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           allowScaffold: isScaffoldAllowedByEnv(),
           themeOptions: interest.themeOptions,
         });
-        const response = buildTutorSurfaceBeats(plan);
+        const beats = buildTutorSurfaceBeats(plan);
+        const servedDrafts = citedDraftActivityIds(
+          plan.activities.map((a) => a.id),
+          draft,
+        );
+        // Served draft activities are disclosed with their supplement digest;
+        // the pack's review attestation does not cover them.
+        const response =
+          draft && servedDrafts.length > 0 ? { ...beats, draftSupplement: draft } : beats;
         // F13: record the server-held scoring truth for every scorable
         // surface just served — ONLY when the pack itself is server-held.
         // A caller-supplied contentPack is a client-chosen answer key, so

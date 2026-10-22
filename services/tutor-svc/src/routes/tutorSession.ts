@@ -55,6 +55,12 @@ import {
 } from "../lib/learnerContext.js";
 import { resolveInterestContext } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
+import {
+  citedDraftActivityIds,
+  draftTutorContentDecision,
+  withDraftSupplements,
+  type DraftSupplementProvenance,
+} from "../content-packs/draft-supplements.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
@@ -130,6 +136,10 @@ interface PlanResponse extends SessionPlan {
    *  caller supplied it; `starter` means tutor-svc fell back to the
    *  registered starter pack. */
   contentPackSource: "request" | "authored" | "starter";
+  /** Present ONLY when the plan serves at least one draft (pending human
+   *  review) activity from a supplement layered on the server-held pack —
+   *  the pack's review attestation does not cover those activities. */
+  draftSupplement?: DraftSupplementProvenance;
 }
 
 export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void {
@@ -231,19 +241,24 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       // remain only as the last fallback when no referenced pack resolves.
       let contentPackSource: "request" | "authored" | "starter" = "request";
       let contentPack = body.contentPack;
+      // Draft (pending human review) supplements layer ONLY on server-held
+      // packs and only when AIVO_DRAFT_TUTOR_CONTENT allows; a
+      // caller-supplied pack is used exactly as sent.
+      let draft: DraftSupplementProvenance | null = null;
       if (!contentPack || !Array.isArray(contentPack.activities)) {
+        const draftDecision = draftTutorContentDecision();
         const authored = def.defaultContentPackRefs
           .map((ref) => getSeededPack(ref))
           .find((pack) => pack && pack.activities.length > 0);
         if (authored) {
-          contentPack = authored;
+          ({ pack: contentPack, draft } = withDraftSupplements(authored, draftDecision));
           contentPackSource = "authored";
         } else {
           const starter = getStarterContentPack(tutorKey);
           if (!starter) {
             return reply.code(400).send({ error: "contentPack with activities[] is required" });
           }
-          contentPack = starter;
+          ({ pack: contentPack, draft } = withDraftSupplements(starter, draftDecision));
           contentPackSource = "starter";
         }
       }
@@ -320,11 +335,16 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
           allowScaffold: isScaffoldAllowedByEnv(),
           themeOptions: interest.themeOptions,
         });
+        const servedDrafts = citedDraftActivityIds(
+          plan.activities.map((a) => a.id),
+          draft,
+        );
         const response: PlanResponse = {
           ...plan,
           tutorDefinitionId: def.id,
           aiSvcPersonaKey: def.authoringMeta?.aiSvcPersonaKey,
           contentPackSource,
+          ...(draft && servedDrafts.length > 0 ? { draftSupplement: draft } : {}),
         };
 
         // Echo delegates its live voice loop to Speech Buddy. The plan

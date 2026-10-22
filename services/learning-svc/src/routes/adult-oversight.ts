@@ -281,6 +281,8 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     if (!gapId || gapId.length > 200) return refuse(reply, 400, "gap_id_required", "gapId is required");
     const gate = await scopeFor(request, reply, learnerId);
     if (!gate) return;
+    // The requesting adult, recorded on the audit event (never on the case body).
+    const caller = gate.scope.caller;
     const now = new Date();
     const shared = await sharedFacts(gate.scope, request.log);
     const facts = await subjectFacts(gate.scope, gate.audience, tutorSlug, now, shared, request.log);
@@ -306,7 +308,7 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     await emitLessonAudit({
       db, request, eventType: "OVERSIGHT_REVIEW_REQUESTED", tenantId: gate.scope.tenantId, learnerId,
       resourceType: "learner_oversight", resourceId: learnerId,
-      details: { tutorSlug, gapId, gapKind: gap.kind, category, outcome: outcome.status, relationship: gate.scope.relationship },
+      details: { tutorSlug, gapId, gapKind: gap.kind, category, outcome: outcome.status, relationship: gate.scope.relationship, requestedBy: caller.sub, requestedByRole: caller.role },
     });
     const body: OversightReviewRequestResponse = {
       version: "adult-oversight/1",

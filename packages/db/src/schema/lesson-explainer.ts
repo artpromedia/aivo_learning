@@ -287,11 +287,14 @@ export const lessonExplainerRenditions = pgTable(
     expiresAt: timestamp("expires_at"),
     retiredAt: timestamp("retired_at"),
     retireReason: text("retire_reason"),
+    /** When the retention sweep deleted the stored bytes (0336); the row stays as the record. */
+    purgedAt: timestamp("purged_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
     jobKindUq: uniqueIndex("lesson_explainer_renditions_job_kind_uq").on(t.jobId, t.kind),
     assetIdx: index("lesson_explainer_renditions_asset_idx").on(t.assetId, t.status),
+    purgeIdx: index("lesson_explainer_renditions_purge_idx").on(t.status, t.purgedAt),
   }),
 );
 

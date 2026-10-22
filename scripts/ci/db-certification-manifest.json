@@ -1066,7 +1066,7 @@
         },
         {
           "file": "tests/pv-media.integration.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "tests/pv-oversight.integration.test.ts",

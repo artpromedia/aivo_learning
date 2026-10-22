@@ -1,0 +1,78 @@
+# ==============================================================================
+# AIVO Platform - Explainer render worker (Profile Visibility & Recap pack §8)
+# ==============================================================================
+# The ONE bounded, isolated process that runs FFmpeg for lesson explainers:
+# it claims durable render jobs (lesson_explainer_render_jobs), renders the
+# deterministic narrated video (@aivo/lesson-media-render), runs QC, uploads
+# renditions and finalizes under a lease. It never serves HTTP traffic beyond
+# its own /health, and nothing in the web/native apps or a request thread
+# runs FFmpeg.
+#
+# Runtime toolchain: Ubuntu 24.04's ffmpeg 6.1.1 is built with libflite (the
+# English narration voice) and librsvg (frame rendering) — the exact build the
+# renderer's tests and the pv-media integration suite run against. DejaVu
+# fonts back the layout's measured text metrics. The build FAILS if either
+# capability is missing, and CI runs a real self-check render in the image.
+#
+# Build (repo root context):
+#   docker build -f docker/Dockerfile.explainer-render-worker -t aivo-explainer-render-worker .
+# Self-check (no database, no storage):
+#   docker run --rm aivo-explainer-render-worker node dist/workers/explainer-render-worker.js --self-check
+
+# ---- Stage 1: build learning-svc and its workspace dependencies --------------
+FROM node:22-bookworm-slim AS builder
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends g++ make python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.6.5 --activate
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json tsconfig.base.json tsconfig.json ./
+COPY packages/ ./packages/
+COPY services/learning-svc/ ./services/learning-svc/
+# Several services import @aivo/audit-svc as a workspace dependency (same as Dockerfile.service).
+COPY services/audit-svc/ ./services/audit-svc/
+
+RUN pnpm install --frozen-lockfile --ignore-scripts
+
+ARG GIT_COMMIT=unknown
+RUN echo "Building explainer render worker at commit ${GIT_COMMIT}"
+RUN pnpm turbo build --filter="@aivo/learning-svc..."
+RUN pnpm deploy --filter="@aivo/learning-svc" --prod --legacy /deploy
+
+# ---- Stage 2: runtime ----------------------------------------------------------
+FROM ubuntu:24.04 AS runner
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fontconfig dumb-init ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && ffmpeg -hide_banner -filters 2>/dev/null | grep -qw flite \
+    && ffmpeg -hide_banner -decoders 2>/dev/null | grep -qw librsvg \
+    && fc-list | grep -qi "DejaVu Sans"
+
+# Node runtime from the official image (glibc build; Ubuntu 24.04's glibc is newer).
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+
+RUN groupadd -g 1001 nodejs && useradd -u 1001 -g nodejs -m -s /usr/sbin/nologin nodejs
+
+WORKDIR /app
+COPY --from=builder --chown=nodejs:nodejs /deploy/node_modules ./node_modules
+COPY --from=builder --chown=nodejs:nodejs /app/services/learning-svc/dist ./dist
+COPY --from=builder --chown=nodejs:nodejs /deploy/package.json ./
+
+ARG GIT_COMMIT=unknown
+ENV NODE_ENV=production \
+    PORT=3000 \
+    GIT_SHA=${GIT_COMMIT}
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+    CMD node -e "fetch('http://localhost:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+USER nodejs
+
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+CMD ["node", "dist/workers/explainer-render-worker.js"]

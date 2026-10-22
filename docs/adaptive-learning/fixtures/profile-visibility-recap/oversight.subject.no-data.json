@@ -1,0 +1,98 @@
+{
+  "version": "adult-oversight/1",
+  "learnerId": "00000000-0000-4000-8000-000000000001",
+  "tutorSlug": "nova",
+  "subject": "Math",
+  "subjectKeys": [
+    "math"
+  ],
+  "audience": "family",
+  "state": "not-run",
+  "reason": "no_data",
+  "objective": {
+    "state": "not-run",
+    "data": null,
+    "reason": "no_data"
+  },
+  "supports": {
+    "state": "not-run",
+    "data": {
+      "profileStatus": "none_on_file",
+      "profileVersion": null,
+      "pendingRevision": null,
+      "readiness": null,
+      "items": [],
+      "unmappedRequired": [],
+      "latestDecision": null,
+      "accessBarriers": []
+    },
+    "reason": "no_data"
+  },
+  "evidence": {
+    "state": "not-run",
+    "data": {
+      "independent": [],
+      "helped": [],
+      "counts": {
+        "independent": 0,
+        "guided": 0,
+        "supported": 0,
+        "accessBarrier": 0,
+        "unscored": 0
+      },
+      "confidence": "none",
+      "evidenceClass": "not_assessed",
+      "lastEvidenceAt": null,
+      "ageDays": null,
+      "freshness": "none",
+      "uncertainty": [
+        "few_observations"
+      ]
+    },
+    "reason": "no_data"
+  },
+  "adaptation": {
+    "state": "not-run",
+    "data": {
+      "reasons": [],
+      "nextAction": {
+        "kind": "start_learning",
+        "labelKey": "oversight.next.start_learning",
+        "dueAt": null,
+        "owner": "learner"
+      },
+      "nextChecks": []
+    },
+    "reason": "no_data"
+  },
+  "gaps": {
+    "state": "live",
+    "data": []
+  },
+  "recap": {
+    "state": "not-run",
+    "data": {
+      "countsAsLearningEvidence": false,
+      "items": []
+    },
+    "reason": "no_data"
+  },
+  "actions": [
+    {
+      "action": "view_profile",
+      "method": "GET",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/family-view",
+      "owner": "family",
+      "permitted": true,
+      "requiresApproval": false,
+      "amendsProfile": false
+    }
+  ],
+  "freshnessPolicy": {
+    "version": "adult-oversight-freshness/1",
+    "staleAfterDays": 28,
+    "agingAfterDays": 10,
+    "minObservations": 3
+  },
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

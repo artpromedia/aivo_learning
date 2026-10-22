@@ -1,0 +1,10 @@
+{
+  "status": "ready",
+  "render": {
+    "status": "queued",
+    "pending": true,
+    "narration": null
+  },
+  "media": null,
+  "durationSec": 81
+}

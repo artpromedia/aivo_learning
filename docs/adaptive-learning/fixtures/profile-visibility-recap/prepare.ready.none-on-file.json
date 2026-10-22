@@ -1,0 +1,40 @@
+{
+  "profileStatus": "none_on_file",
+  "supports": {
+    "requirementsVersion": "support-requirements/1",
+    "readinessVersion": "support-readiness/1",
+    "policyVersion": "support-conformance-policy/1",
+    "revision": 1,
+    "governingProfileStatus": "none_on_file",
+    "readiness": {
+      "status": "ready",
+      "reasonCodes": [],
+      "recoveryActions": []
+    },
+    "supports": [
+      {
+        "key": "large_text",
+        "level": "recommended",
+        "label": "Larger text",
+        "fadeable": false,
+        "taskValidity": "valid",
+        "state": "available",
+        "route": "primary",
+        "verification": "server_instructed",
+        "equivalent": null
+      }
+    ],
+    "compatibleResponseMethods": [
+      "tap",
+      "voice",
+      "type",
+      "move",
+      "aac",
+      "switch",
+      "partner",
+      "look"
+    ],
+    "capabilityReportRequested": [],
+    "unmappedRequiredSupport": false
+  }
+}

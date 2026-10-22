@@ -237,6 +237,25 @@ describe("validateTutorLearningPlanV2", () => {
     expect(codes).toContain("missing_provenance");
   });
 
+  it("accepts an optional, well-formed draft-supplement pin and refuses a malformed one", () => {
+    const plan = validPlan();
+    // Absent → valid (every plan written before drafts existed).
+    expect(validateTutorLearningPlanV2(plan)).toEqual([]);
+    plan.provenance.contentPackRefs[0]!.draftSupplement = {
+      digest: "sha256:" + "b".repeat(64),
+      activityIds: ["draft-nova-1"],
+      status: "draft_pending_review",
+    };
+    expect(validateTutorLearningPlanV2(plan)).toEqual([]);
+    plan.provenance.contentPackRefs[0]!.draftSupplement = {
+      digest: "b".repeat(64),
+      activityIds: [],
+      status: "reviewed" as never,
+    };
+    const issues = validateTutorLearningPlanV2(plan).filter((i) => i.code === "invalid_draft_provenance");
+    expect(issues.length).toBe(3);
+  });
+
   it("refuses dangling segment references and non-increasing retention", () => {
     const plan = validPlan();
     plan.prerequisiteProbes = [{ probeId: "p1", skillId: "x", onGapSegmentId: "nope" }];

@@ -1,0 +1,41 @@
+{
+  "request": {
+    "pins": {
+      "supportsRevision": 1,
+      "profileRevisionId": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "response": {
+    "result": "correct",
+    "scoringVersion": "response-validity/v1",
+    "feedback": "Yes! 1/2 means 1 out of 2 equal parts.",
+    "revealHint": null,
+    "revealAnotherWay": null,
+    "masteryDelta": 8,
+    "starsDelta": 1,
+    "masteryEst": 64,
+    "stars": 1,
+    "advance": true,
+    "nextStepIndex": 3,
+    "completed": false,
+    "practice": null,
+    "reveal": null,
+    "replacementSteps": null,
+    "usage": null,
+    "receipt": {
+      "kind": "lesson_shell_step",
+      "receiptId": "00000000-0000-4000-8000-000000000002",
+      "lessonSessionId": "00000000-0000-4000-8000-000000000003",
+      "stepId": "n3",
+      "attemptKey": "ans-offline-old",
+      "clientEventId": "ans-offline-old:verdict",
+      "eventType": "answer_correct",
+      "recordedAt": "2026-10-22T12:00:00.000Z"
+    },
+    "replayed": false,
+    "progress": {
+      "warmup": null,
+      "assignment": null
+    }
+  }
+}

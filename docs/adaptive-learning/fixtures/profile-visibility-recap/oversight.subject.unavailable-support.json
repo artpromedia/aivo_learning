@@ -1,0 +1,165 @@
+{
+  "version": "adult-oversight/1",
+  "learnerId": "00000000-0000-4000-8000-000000000001",
+  "tutorSlug": "nova",
+  "subject": "Math",
+  "subjectKeys": [
+    "math"
+  ],
+  "audience": "family",
+  "state": "degraded",
+  "reason": "unavailable_support",
+  "objective": {
+    "state": "not-run",
+    "data": null,
+    "reason": "no_data"
+  },
+  "supports": {
+    "state": "degraded",
+    "data": {
+      "profileStatus": "approved",
+      "profileVersion": 1,
+      "pendingRevision": null,
+      "readiness": null,
+      "items": [
+        {
+          "key": "read_aloud",
+          "label": "Words read aloud",
+          "level": "required",
+          "authority": "school_plan",
+          "outcome": "unavailable",
+          "lastReport": null,
+          "equivalent": null
+        }
+      ],
+      "unmappedRequired": [],
+      "latestDecision": {
+        "boundary": "prepare",
+        "status": "blocked_recoverable",
+        "unavailableKeys": [
+          "read_aloud"
+        ],
+        "lessonSessionId": null,
+        "at": "2026-10-22T12:00:00.000Z"
+      },
+      "accessBarriers": []
+    },
+    "asOf": "2026-10-22T12:00:00.000Z",
+    "reason": "unavailable_support"
+  },
+  "evidence": {
+    "state": "not-run",
+    "data": {
+      "independent": [],
+      "helped": [],
+      "counts": {
+        "independent": 0,
+        "guided": 0,
+        "supported": 0,
+        "accessBarrier": 0,
+        "unscored": 0
+      },
+      "confidence": "none",
+      "evidenceClass": "not_assessed",
+      "lastEvidenceAt": null,
+      "ageDays": null,
+      "freshness": "none",
+      "uncertainty": [
+        "few_observations"
+      ]
+    },
+    "reason": "no_data"
+  },
+  "adaptation": {
+    "state": "not-run",
+    "data": {
+      "reasons": [],
+      "nextAction": {
+        "kind": "resolve_support",
+        "labelKey": "oversight.next.resolve_support",
+        "dueAt": null,
+        "owner": "family"
+      },
+      "nextChecks": []
+    },
+    "reason": "no_data"
+  },
+  "gaps": {
+    "state": "live",
+    "data": [
+      {
+        "id": "support_unavailable:read_aloud",
+        "kind": "support_unavailable",
+        "since": "2026-10-22T12:00:00.000Z",
+        "detail": {
+          "supportKeys": [
+            "read_aloud"
+          ],
+          "reasonCodes": [
+            "client_capability_missing"
+          ],
+          "boundary": "prepare"
+        },
+        "reviewPath": {
+          "action": "request_support_review",
+          "method": "POST",
+          "route": "/api/learning/learners/00000000-0000-4000-8000-000000000001/oversight/nova/review-requests",
+          "body": {
+            "gapId": "support_unavailable:read_aloud"
+          },
+          "owner": "support_team",
+          "permitted": true,
+          "requiresApproval": true,
+          "amendsProfile": false
+        }
+      }
+    ]
+  },
+  "recap": {
+    "state": "not-run",
+    "data": {
+      "countsAsLearningEvidence": false,
+      "items": []
+    },
+    "reason": "no_data"
+  },
+  "actions": [
+    {
+      "action": "view_profile",
+      "method": "GET",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/family-view",
+      "owner": "family",
+      "permitted": true,
+      "requiresApproval": false,
+      "amendsProfile": false
+    },
+    {
+      "action": "request_profile_change",
+      "method": "POST",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/revisions/00000000-0000-4000-8000-000000000002/acknowledge",
+      "body": {
+        "decision": "changes_requested"
+      },
+      "owner": "family",
+      "permitted": true,
+      "requiresApproval": true,
+      "amendsProfile": false
+    },
+    {
+      "action": "review_profile_revision",
+      "method": "POST",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/revisions/00000000-0000-4000-8000-000000000002/review",
+      "owner": "school_review",
+      "permitted": false,
+      "requiresApproval": true,
+      "amendsProfile": false
+    }
+  ],
+  "freshnessPolicy": {
+    "version": "adult-oversight-freshness/1",
+    "staleAfterDays": 28,
+    "agingAfterDays": 10,
+    "minObservations": 3
+  },
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

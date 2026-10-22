@@ -19,7 +19,8 @@ import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { eq } from "drizzle-orm";
 import { lessonExplainerAssets } from "@aivo/db";
-import { explainerScriptSchema, expandedExplainerScriptSchema } from "@aivo/lesson-media";
+import { composeExplainerScript, deriveExplainerProfile, explainerScriptSchema, expandedExplainerScriptSchema } from "@aivo/lesson-media";
+import { getTemplateById } from "@aivo/lesson-shell";
 import { renderExplainerVideo, RenderRefusal, type RenderableScript, type RenderOptions, type RenderResult } from "@aivo/lesson-media-render";
 import {
   claimRenderJob,
@@ -27,6 +28,7 @@ import {
   finalizeRenderJob,
   heartbeatRenderJob,
   retireRenderJob,
+  purgeRetiredRenditions,
   type ClaimedRenderJob,
 } from "../services/explainer-render-jobs.js";
 import { defaultExplainerMediaStorage, explainerMediaKey, type ExplainerMediaStorage } from "../services/explainer-media-storage.js";
@@ -179,6 +181,15 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
         opts.log?.warn({ event: "explainer_render.tick_error", err: String(err) }, "worker tick failed");
       }
       lastTick = { at: new Date().toISOString(), outcome };
+      if (outcome === "idle") {
+        // Idle capacity runs the retention sweep (retired / expired bytes).
+        try {
+          const swept = await purgeRetiredRenditions(db, opts.storage);
+          if (swept.purged || swept.failed || swept.retiredExpired) opts.log?.info({ event: "explainer_render.retention_sweep", ...swept }, "rendition retention sweep");
+        } catch (err) {
+          opts.log?.warn({ event: "explainer_render.retention_sweep_failed", err: String(err) }, "retention sweep failed");
+        }
+      }
       if (outcome === "idle" || outcome === "error") await new Promise((r) => setTimeout(r, opts.pollMs ?? 5000));
     }
   })();
@@ -191,9 +202,50 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
   };
 }
 
+/**
+ * Toolchain self-check (image build gate / readiness evidence): render the
+ * storyboard of one authored lesson end to end — narration, frames, encode,
+ * captions, transcript — and require every QC check to pass. No database,
+ * no storage; the output is removed. Returns the QC summary.
+ */
+export async function renderSelfCheck(options: RenderOptions = {}): Promise<{ passed: boolean; encodedDurationMs: number; failed: string[]; ffmpeg: string }> {
+  const template = getTemplateById("nova.comparing-fractions.v1");
+  if (!template) throw new Error("self-check lesson template missing");
+  const script = composeExplainerScript({
+    lesson: template.lesson as never,
+    profile: deriveExplainerProfile({
+      renderProfile: { readAloudAuto: false, chunking: false, reducedChoices: false, largeText: false, visualsFirst: true, simplifiedCopy: false, confidenceGoal: false, extraWaitTime: false },
+      pacing: "moderate",
+      locale: "en",
+      tutorSlug: "nova",
+    }),
+    tutor: { slug: "nova", name: "Nova", emoji: "🔢" },
+    lessonTemplateId: template.id,
+    lessonVersion: template.version,
+    lessonContentHash: "sha256:" + "0".repeat(64),
+  });
+  const renderable = renderableOf(script);
+  if (!renderable) throw new Error("self-check storyboard failed its schema");
+  const result = await renderExplainerVideo(renderable, options);
+  try {
+    return {
+      passed: result.qc.passed,
+      encodedDurationMs: result.timeline.encodedDurationMs,
+      failed: result.qc.checks.filter((c) => !c.passed).map((c) => c.check),
+      ffmpeg: result.ffmpegVersion,
+    };
+  } finally {
+    await rm(result.outDir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
 // ---- Process entrypoint ------------------------------------------------------
 const isMain = process.argv[1] && /explainer-render-worker\.(js|ts)$/.test(process.argv[1]);
-if (isMain) {
+if (isMain && process.argv.includes("--self-check")) {
+  const summary = await renderSelfCheck().catch((err: unknown) => ({ passed: false, encodedDurationMs: 0, failed: [String(err)], ffmpeg: "unknown" }));
+  console.log(JSON.stringify({ event: "explainer_render.self_check", ...summary }));
+  process.exit(summary.passed ? 0 : 1);
+} else if (isMain) {
   const { createDb } = await import("@aivo/db");
   const url = process.env.DATABASE_URL;
   if (!url) {

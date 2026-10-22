@@ -36,6 +36,14 @@ import { renderPedagogyContext } from "../src/agent/pedagogy-context.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
 import { mathTutor } from "../src/modes/mathTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
+import {
+  draftTutorContentDecision,
+  withDraftSupplements,
+  type DraftSupplementProvenance,
+} from "../src/content-packs/draft-supplements.js";
+import { getSeededPack, type ContentPack } from "@aivo/content-pack";
+import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
+import { elaTutor } from "../src/modes/elaTutor.js";
 import { objectiveFixturePack, FIXTURE_SKILL } from "./helpers/objective-fixture-pack.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -238,6 +246,85 @@ describe("composeLearningPlan", () => {
         err.code === "no_usable_content" &&
         err.issues.some((i) => i.code === "objective_content_gap" && i.detail.includes("guided_practice")),
     );
+  });
+
+  it("drafts: reviewed-only Nova content still refuses; with draft supplements allowed the plan binds and pins draft provenance", () => {
+    const math1 = getSeededPack("math-1-fall-2026")!;
+    const compose = (contentPack: ContentPack, draftSupplement?: DraftSupplementProvenance | null) =>
+      composeLearningPlan({
+        tutorKey: "nova",
+        def: mathTutor,
+        pedagogyPack: novaPedagogyPack,
+        contentPack,
+        adaptiveState: makeState(),
+        tenantId: TENANT,
+        learnerId: LEARNER,
+        tutorProfileVersion: "1.0.0",
+        draftSupplement,
+        now: NOW,
+      });
+    // Reviewed only (drafts denied): the sealed math packs close no loop.
+    for (const pack of [getStarterContentPack("nova")!, math1]) {
+      const reviewedOnly = withDraftSupplements(pack, draftTutorContentDecision({ NODE_ENV: "production" }));
+      assert.equal(reviewedOnly.draft, null);
+      assert.throws(
+        () => compose(reviewedOnly.pack, reviewedOnly.draft),
+        (err: unknown) => err instanceof PlannerError && err.code === "no_usable_content",
+      );
+    }
+    // Drafts allowed: the pending-review supplement closes the 1.OA.A.1 loop.
+    const { pack, draft } = withDraftSupplements(math1, draftTutorContentDecision({ AIVO_DRAFT_TUTOR_CONTENT: "allow" }));
+    assert.ok(draft);
+    const plan = compose(pack, draft);
+    assert.deepEqual(validateTutorLearningPlanV2(plan), []);
+    assert.deepEqual(plan.objective.skillIds, ["ccss-math.1.OA.A.1"]);
+    const ref = plan.provenance.contentPackRefs[0]!;
+    assert.equal(ref.contentDigest, math1.review!.contentDigest, "the review digest attests the base content only");
+    assert.deepEqual(ref.draftSupplement, draft, "the plan pins the exact draft supplement");
+    const cited = plan.segments.flatMap((s) => s.activityRefs);
+    assert.ok(cited.some((id) => draft!.activityIds.includes(id)), "the plan actually cites draft content");
+    // Draft content only fills phases reviewed content cannot: every
+    // reviewed-backed phase keeps its reviewed items.
+    const transfer = plan.segments.find((s) => s.phase === "transfer")!;
+    assert.ok(transfer.activityRefs.every((id) => id.startsWith("draft-")));
+    const concept = plan.segments.find((s) => s.phase === "concept")!;
+    assert.ok(concept.activityRefs.every((id) => !id.startsWith("draft-")));
+    // A draft cited without its provenance is refused, never silently carried.
+    assert.throws(
+      () => compose(pack, null),
+      (err: unknown) =>
+        err instanceof PlannerError &&
+        err.code === "plan_invalid" &&
+        err.issues.some((i) => i.code === "draft_without_provenance"),
+    );
+  });
+
+  it("drafts: a plan that cites only reviewed content records no draft provenance", () => {
+    const writingK = getSeededPack("writing-k-fall-2026")!;
+    const { pack, draft } = withDraftSupplements(writingK, { serve: true });
+    assert.ok(draft);
+    const state = buildAdaptiveStateV2({
+      brainContext: { grade_band: "K", functioning_level_profile: { level: "STANDARD" } },
+      functioningLevel: "STANDARD",
+      def: elaTutor,
+      aiPersonalizationConsent: false,
+      now: NOW,
+    });
+    const plan = composeLearningPlan({
+      tutorKey: "sage",
+      def: elaTutor,
+      pedagogyPack: getPedagogyPack("sage")!,
+      contentPack: pack,
+      adaptiveState: state,
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorProfileVersion: "1.0.0",
+      objectiveSkillIds: ["ccss-writing.K.W.1"],
+      draftSupplement: draft,
+      now: NOW,
+    });
+    assert.equal(plan.provenance.contentPackRefs[0]!.draftSupplement, undefined);
+    assert.ok(plan.segments.every((s) => s.activityRefs.every((id) => !id.startsWith("draft-"))));
   });
 
   it("derives adaptations from the adaptive state, each citing its source", () => {

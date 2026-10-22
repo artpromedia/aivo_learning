@@ -229,12 +229,41 @@ export interface TutorPlanObjective {
 
 /* ----------------------------- Provenance ----------------------------- */
 
+/**
+ * Draft-content provenance on a pack binding: the plan cites activities
+ * from a supplement that NO human has reviewed yet. The pack's
+ * `contentDigest` (and its review attestation) covers only the reviewed
+ * base content; the supplement is pinned separately by its own digest so
+ * a replay can re-apply exactly this draft content — or refuse.
+ *
+ * Additive and optional: plans written before draft supplements existed
+ * (and plans that cite only reviewed content) simply omit it, so the
+ * contract version is unchanged.
+ */
+export interface TutorPlanDraftSupplementRef {
+  /** `sha256:<hex>` of the canonical supplement document. */
+  digest: string;
+  /** Every activity id the pinned supplement adds to the pack. */
+  activityIds: string[];
+  /** Never "reviewed": a reviewed activity belongs in the sealed pack. */
+  status: "draft_pending_review";
+}
+
+/** Draft-supplement status vocabulary (closed). */
+export const TUTOR_PLAN_DRAFT_SUPPLEMENT_STATUS = "draft_pending_review" as const;
+
 /** A content-pack binding pinned to exact version + digest. */
 export interface TutorPlanContentPackRef {
   packId: string;
   version: string;
   /** Content digest (`sha256:<hex>` or bare hex) when the pack is sealed. */
   contentDigest?: string;
+  /**
+   * Present ONLY when the plan cites at least one draft (pending human
+   * review) activity layered on this pack. `contentDigest` above never
+   * attests the draft activities.
+   */
+  draftSupplement?: TutorPlanDraftSupplementRef;
 }
 
 /**
@@ -1255,6 +1284,40 @@ export function validateTutorLearningPlanV2(
       path: "provenance.contentPackRefs",
     });
   }
+  prov.contentPackRefs.forEach((ref, i) => {
+    const draft = ref.draftSupplement;
+    if (draft === undefined) return;
+    const at = `provenance.contentPackRefs.${i}.draftSupplement`;
+    if (draft === null || typeof draft !== "object") {
+      issues.push({ code: "invalid_draft_provenance", detail: "draftSupplement must be an object", path: at });
+      return;
+    }
+    if (draft.status !== TUTOR_PLAN_DRAFT_SUPPLEMENT_STATUS) {
+      issues.push({
+        code: "invalid_draft_provenance",
+        detail: `draftSupplement.status must be "${TUTOR_PLAN_DRAFT_SUPPLEMENT_STATUS}"`,
+        path: at,
+      });
+    }
+    if (typeof draft.digest !== "string" || !/^sha256:[0-9a-f]{64}$/.test(draft.digest)) {
+      issues.push({
+        code: "invalid_draft_provenance",
+        detail: "draftSupplement.digest must be sha256:<64 lowercase hex>",
+        path: at,
+      });
+    }
+    if (
+      !Array.isArray(draft.activityIds) ||
+      draft.activityIds.length === 0 ||
+      !draft.activityIds.every((id) => typeof id === "string" && id.length > 0)
+    ) {
+      issues.push({
+        code: "invalid_draft_provenance",
+        detail: "draftSupplement.activityIds must list the supplement's activity ids",
+        path: at,
+      });
+    }
+  });
   // Segments: unique ids, valid vocabulary, honest stage mapping.
   const segmentIds = new Set<string>();
   const phasesPresent = new Set<TutorPlanPhase>();

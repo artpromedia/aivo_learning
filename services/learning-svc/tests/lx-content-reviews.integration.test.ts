@@ -72,7 +72,10 @@ const FAMILY = { id: "lee.family@school.example", name: "Lee Family", qualificat
 
 test("only a human platform admin records a review, and only against the current digest", { skip: SKIP }, async () => {
   const items = await itemsOf();
-  assert.equal(items.length, 11);
+  // 11 learning-experience items + the 5 expanded-explanation extensions
+  // (Profile Visibility & Recap pack), each digest-bound and draft until reviewed.
+  assert.equal(items.length, 16);
+  assert.equal(items.filter((i) => i.kind === "explanation_extension").length, 5);
   assert.ok(items.every((i) => i.review.status === "draft_pending_review"), "nothing is reviewed until a human review is recorded");
   const rubric = find(items, "project_rubric", "science-explanation");
   const [t] = await db.insert(s.tenants).values({ name: `cr-p-${randomUUID().slice(0, 6)}` } as any).returning();

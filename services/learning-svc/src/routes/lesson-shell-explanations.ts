@@ -39,6 +39,7 @@ import { ensureExpandedExplanation, getExpandedExplanation } from "../services/l
 import { defaultExplainerMediaStorage } from "../services/explainer-media-storage.js";
 import { requiredKeysOf } from "../services/support-delivery.js";
 import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 /** Media caching: private, bounded (re-authorised at least every 5 minutes). */
@@ -159,6 +160,10 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
           );
       });
     }
+    await emitLessonAudit({
+      db, request, eventType: "LESSON_EXPLANATION_REQUESTED", tenantId: access.tenantId, learnerId: row.learnerId, sessionId,
+      details: { purpose, focusStepId, status: expanded.status, reasonCode: expanded.reasonCode ?? null, narratedItems: narrated.length, relationship: access.relationship },
+    });
     return { expanded };
   });
 

@@ -1,0 +1,6 @@
+{
+  "error": "profile_authority_withdrawn",
+  "code": "profile_authority_withdrawn",
+  "reason": "consent_withdrawn",
+  "workPreserved": true
+}

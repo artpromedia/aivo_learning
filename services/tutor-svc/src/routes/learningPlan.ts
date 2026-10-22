@@ -43,6 +43,12 @@ import { getTutorAgentProfile } from "../agent/profiles.js";
 import { getPedagogyPack } from "../agent/pedagogy/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import {
+  draftTutorContentDecision,
+  resolvePinnedDraftSupplement,
+  withDraftSupplements,
+  type DraftSupplementProvenance,
+} from "../content-packs/draft-supplements.js";
+import {
   AdaptiveStateError,
   buildAdaptiveStateV2,
 } from "../agent/adaptive-state.js";
@@ -138,35 +144,55 @@ function isLearnerCaller(request: FastifyRequest): boolean {
   return (request as { auth?: { role?: string } }).auth?.role === "LEARNER";
 }
 
+type EnvSource = Record<string, string | undefined>;
+
+/** One candidate pack for plan composition (draft supplement already layered). */
+export interface PlanContentPackCandidate {
+  pack: ContentPack;
+  source: string;
+  /** The draft (pending-review) supplement layered on `pack`, if any. */
+  draft: DraftSupplementProvenance | null;
+}
+
 /**
  * The reviewed content packs a plan may compose from, honestly sourced and
  * in preference order (explicit → tutor defaults → starter). PF03: the
  * composer tries them in order and keeps the first that can teach the
  * objective through the whole loop — a pack that cannot is skipped, never
  * padded with another skill's activities.
+ *
+ * Draft supplements (pending human review) are layered on each candidate
+ * ONLY when `AIVO_DRAFT_TUTOR_CONTENT` allows; the plan then records the
+ * supplement digest if — and only if — it cites a draft activity.
  */
-function resolvePlanContentPacks(
+export function resolvePlanContentPacks(
   tutorKey: string,
   requestedPackId: string | undefined,
   gradeBand: string | undefined,
-): Array<{ pack: ContentPack; source: string }> {
+  env: EnvSource = process.env,
+): PlanContentPackCandidate[] {
+  const decision = draftTutorContentDecision(env);
+  const layered = (pack: ContentPack, source: string): PlanContentPackCandidate => {
+    const { pack: merged, draft } = withDraftSupplements(pack, decision);
+    return { pack: merged, source, draft };
+  };
   if (requestedPackId) {
     const pack = getSeededPack(requestedPackId);
-    return pack ? [{ pack, source: `seeded:${requestedPackId}` }] : [];
+    return pack ? [layered(pack, `seeded:${requestedPackId}`)] : [];
   }
-  const out: Array<{ pack: ContentPack; source: string }> = [];
+  const out: PlanContentPackCandidate[] = [];
   const def = getTutorDefinition(tutorKey);
   for (const ref of def?.defaultContentPackRefs ?? []) {
     const pack = getSeededPack(ref);
     if (pack && (!gradeBand || pack.gradeBand === gradeBand)) {
-      out.push({ pack, source: `default:${ref}` });
+      out.push(layered(pack, `default:${ref}`));
     }
   }
   // A grade-mismatched starter is acceptable ONLY when no band was pinned;
   // a pinned band with no matching pack is an honest refusal.
   const starter = getStarterContentPack(tutorKey);
   if (starter && (!gradeBand || starter.gradeBand === gradeBand)) {
-    out.push({ pack: starter, source: "starter" });
+    out.push(layered(starter, "starter"));
   }
   return out;
 }
@@ -176,10 +202,17 @@ function resolvePlanContentPacks(
  * (when both sides carry one) review digest. A current or starter pack is
  * never substituted under an old plan's provenance; `null` means the
  * caller must recover explicitly (compose a new, validated plan version).
+ *
+ * Draft provenance: a pin WITHOUT `draftSupplement` resolves to the
+ * reviewed base pack only (the plan cited no draft content, so a revision
+ * must not start citing some). A pin WITH one re-applies exactly that
+ * supplement — same digest, every pinned activity present, drafts still
+ * allowed by policy — or returns `null` (never a silent drop or swap).
  */
 export function resolvePinnedContentPack(
   tutorKey: string,
   ref: TutorPlanContentPackRef | undefined,
+  env: EnvSource = process.env,
 ): ContentPack | null {
   if (!ref) return null;
   const candidates = [getSeededPack(ref.packId), getStarterContentPack(tutorKey)].filter(
@@ -189,7 +222,7 @@ export function resolvePinnedContentPack(
     if (pack.id !== ref.packId || pack.version !== ref.version) continue;
     const digest = pack.review?.contentDigest;
     if (ref.contentDigest && digest && ref.contentDigest !== digest) continue;
-    return pack;
+    return resolvePinnedDraftSupplement(pack, ref.draftSupplement, draftTutorContentDecision(env));
   }
   return null;
 }
@@ -422,6 +455,7 @@ export async function composeAndPersistPlanForSession(
         objectiveSkillIds,
         allowScaffold: isScaffoldAllowedByEnv(),
         priorExposedActivityIds,
+        draftSupplement: candidate.draft,
       });
       resolved = candidate;
       break;
@@ -475,6 +509,13 @@ export async function composeAndPersistPlanForSession(
         planId: plan.planId,
         contentPackSource: resolved.source,
         contentPack: `${resolved.pack.id}@${resolved.pack.version}`,
+        // Draft (pending human review) content cited by this plan, if any.
+        draftSupplement: plan.provenance.contentPackRefs[0]?.draftSupplement
+          ? {
+              digest: plan.provenance.contentPackRefs[0].draftSupplement.digest,
+              status: plan.provenance.contentPackRefs[0].draftSupplement.status,
+            }
+          : null,
         objectiveSource,
         lessonRunId: agentState.lessonRunId ?? null,
         skippedPacksWithoutObjectiveLoop: gaps.length,
@@ -633,6 +674,9 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       return reply.code(409).send({
         error: `the plan's pinned content ${pinnedRef?.packId ?? "?"}@${pinnedRef?.version ?? "?"} is no longer available`,
         code: "pinned_content_unavailable",
+        // A pinned draft supplement (pending review) that changed or is no
+        // longer allowed is never dropped or swapped under the old plan.
+        ...(pinnedRef?.draftSupplement ? { pinnedDraftSupplement: pinnedRef.draftSupplement.digest } : {}),
         recovery: {
           action: "compose_new_plan",
           detail: "start a new session plan from currently reviewed content; this plan's evidence stays attributed to its pinned version",

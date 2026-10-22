@@ -604,3 +604,54 @@ test("P25: target-language and unsupported-language explanations are never voice
     await restoreCell(assetId);
   }
 });
+
+test("§9 retention: the sweep purges retired and expired renditions' bytes and stamps them; delivery stopped first", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const r = await prepare(fam);
+  const assetId = r.body.explainer.explainerId;
+  const jobs = await import("../src/services/explainer-render-jobs.js");
+  const { lessonExplainerRenderJobs, lessonExplainerRenditions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  try {
+    await isolateQueue([assetId]);
+    // A finished job with two stored renditions: one already past retention.
+    const claimed = await jobs.claimRenderJob(db, { workerId: "ret", leaseMs: 60_000 });
+    assert.equal(claimed?.assetId, assetId);
+    await jobs.heartbeatRenderJob(db, { jobId: claimed!.id, workerId: "ret", leaseMs: 60_000, status: "quality_check" });
+    const keys = ["mp4", "captions"].map((k) => `explainer-media/${assetId}/${claimed!.id}/${k}.${k === "mp4" ? "mp4" : "vtt"}`);
+    for (const k of keys) await storage.put(k, Buffer.from("bytes"), "application/octet-stream");
+    await jobs.finalizeRenderJob(db, {
+      jobId: claimed!.id,
+      workerId: "ret",
+      artifacts: keys.map((k, i) => ({ kind: i === 0 ? "mp4" : "captions", storageKey: k, contentType: "application/octet-stream", bytes: 5, checksum: `sha256:${"0".repeat(64)}` })),
+      language: "en",
+      qcReport: { passed: true },
+      timings: {},
+      renderSeconds: 1,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    const rows = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.jobId, claimed!.id));
+    await db.update(lessonExplainerRenditions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(lessonExplainerRenditions.id, rows.find((x: any) => x.kind === "mp4").id));
+    const swept = await jobs.purgeRetiredRenditions(db, storage);
+    assert.ok(swept.retiredExpired >= 1);
+    const after = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.jobId, claimed!.id));
+    const mp4 = after.find((x: any) => x.kind === "mp4");
+    const vtt = after.find((x: any) => x.kind === "captions");
+    assert.equal(mp4.status, "retired");
+    assert.equal(mp4.retireReason, "retention_expired");
+    assert.ok(mp4.purgedAt, "expired bytes purged and stamped");
+    assert.equal(await storage.size(mp4.storageKey), null);
+    assert.equal(vtt.status, "active", "an unexpired rendition is untouched");
+    assert.notEqual(await storage.size(vtt.storageKey), null);
+    // Asset withdrawal → the rest is retired, then purged.
+    await jobs.retireExplainerAsset(db, { assetId, reason: "source_withdrawn" });
+    await jobs.purgeRetiredRenditions(db, storage);
+    const [gone] = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.id, vtt.id));
+    assert.ok(gone.purgedAt);
+    assert.equal(await storage.size(vtt.storageKey), null);
+    const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.id, claimed!.id));
+    assert.equal(job.status, "retired");
+  } finally {
+    await restoreCell(assetId);
+  }
+});

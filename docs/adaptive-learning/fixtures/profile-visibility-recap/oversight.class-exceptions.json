@@ -1,0 +1,20 @@
+{
+  "version": "adult-oversight/1",
+  "classroomId": "00000000-0000-4000-8000-000000000001",
+  "ordering": "display_name",
+  "learners": [
+    {
+      "learnerId": "00000000-0000-4000-8000-000000000002",
+      "displayName": "Avery Synthetic",
+      "exceptions": [
+        {
+          "kind": "support_unavailable",
+          "tutorSlug": "nova",
+          "since": "2026-10-22T12:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "unavailable": [],
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

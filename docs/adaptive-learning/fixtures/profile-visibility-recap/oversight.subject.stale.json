@@ -1,0 +1,204 @@
+{
+  "version": "adult-oversight/1",
+  "learnerId": "00000000-0000-4000-8000-000000000001",
+  "tutorSlug": "nova",
+  "subject": "Math",
+  "subjectKeys": [
+    "math"
+  ],
+  "audience": "family",
+  "state": "stale",
+  "reason": "stale",
+  "objective": {
+    "state": "stale",
+    "data": {
+      "objectiveText": "Understand unit fractions",
+      "standardCodes": [
+        "3.NF.A.1"
+      ],
+      "framework": "CCSS-Math",
+      "boundSkillId": null,
+      "targetStatus": "validated",
+      "targetGrade": "3",
+      "enrolledGrade": "3",
+      "bridge": {
+        "active": false,
+        "skillIds": [],
+        "remediation": null
+      },
+      "teacherPin": null,
+      "contentServed": {
+        "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+        "sessionStatus": "COMPLETED",
+        "lessonTemplateId": "nova.comparing-fractions.v1",
+        "lessonVersion": 1,
+        "lessonTitle": "Comparing fractions",
+        "contentSource": "authored",
+        "servedRole": "unbound",
+        "contractVerdict": "nonconformant",
+        "servedAt": "2026-10-22T12:00:00.000Z"
+      }
+    },
+    "asOf": "2026-10-22T12:00:00.000Z",
+    "reason": "stale"
+  },
+  "supports": {
+    "state": "live",
+    "data": {
+      "profileStatus": "none_on_file",
+      "profileVersion": null,
+      "pendingRevision": null,
+      "readiness": {
+        "status": "ready",
+        "reasonCodes": [],
+        "recoveryActions": []
+      },
+      "items": [],
+      "unmappedRequired": [],
+      "latestDecision": {
+        "boundary": "prepare",
+        "status": "ready",
+        "unavailableKeys": [],
+        "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+        "at": "2026-10-22T12:00:00.000Z"
+      },
+      "accessBarriers": []
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "evidence": {
+    "state": "stale",
+    "data": {
+      "independent": [
+        {
+          "skillId": "ccss-math.3.NF.A.3",
+          "standardCode": "3.NF.A.3",
+          "isBridge": false,
+          "independentItems": 3,
+          "helpedItems": 2,
+          "lastAt": "2026-10-22T12:00:00.000Z"
+        }
+      ],
+      "helped": [],
+      "counts": {
+        "independent": 2,
+        "guided": 0,
+        "supported": 1,
+        "accessBarrier": 0,
+        "unscored": 0
+      },
+      "confidence": "none",
+      "evidenceClass": "measured",
+      "lastEvidenceAt": "2026-10-22T12:00:00.000Z",
+      "ageDays": 40,
+      "freshness": "stale",
+      "uncertainty": [
+        "evidence_stale"
+      ]
+    },
+    "asOf": "2026-10-22T12:00:00.000Z",
+    "reason": "stale"
+  },
+  "adaptation": {
+    "state": "live",
+    "data": {
+      "reasons": [
+        {
+          "decision": "curriculum target: grade 3 standard 3.NF.A.1",
+          "summary": "This lesson teaches the grade-3 objective “Understand unit fractions” (CCSS-Math 3.NF.A.1).",
+          "at": "2026-10-22T12:00:00.000Z",
+          "lessonSessionId": "00000000-0000-4000-8000-000000000002"
+        }
+      ],
+      "nextAction": {
+        "kind": "retention_check",
+        "labelKey": "oversight.next.retention_check",
+        "dueAt": "2026-10-22T12:00:00.000Z",
+        "owner": "learner"
+      },
+      "nextChecks": [
+        {
+          "kind": "retention",
+          "skillId": "ccss-math.3.NF.A.1",
+          "dueAt": "2026-10-22T12:00:00.000Z",
+          "scheduled": false
+        },
+        {
+          "kind": "transfer",
+          "skillId": "ccss-math.3.NF.A.1",
+          "dueAt": null,
+          "scheduled": false
+        }
+      ]
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "gaps": {
+    "state": "live",
+    "data": [
+      {
+        "id": "contract_unverified:00000000-0000-4000-8000-000000000002",
+        "kind": "contract_unverified",
+        "since": "2026-10-22T12:00:00.000Z",
+        "detail": {
+          "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+          "verdict": "nonconformant"
+        },
+        "reviewPath": {
+          "action": "request_support_review",
+          "method": "POST",
+          "route": "/api/learning/learners/00000000-0000-4000-8000-000000000001/oversight/nova/review-requests",
+          "body": {
+            "gapId": "contract_unverified:00000000-0000-4000-8000-000000000002"
+          },
+          "owner": "support_team",
+          "permitted": true,
+          "requiresApproval": true,
+          "amendsProfile": false
+        }
+      }
+    ]
+  },
+  "recap": {
+    "state": "live",
+    "data": {
+      "countsAsLearningEvidence": false,
+      "items": [
+        {
+          "kind": "quick_preview",
+          "format": "quick",
+          "status": "offered",
+          "reasonCode": null,
+          "playback": {
+            "state": "not_started",
+            "progressMs": null,
+            "completedAt": null,
+            "skippedAt": null
+          },
+          "language": "en",
+          "lessonSessionId": "00000000-0000-4000-8000-000000000002",
+          "at": "2026-10-22T12:00:00.000Z"
+        }
+      ]
+    },
+    "asOf": "2026-10-22T12:00:00.000Z"
+  },
+  "actions": [
+    {
+      "action": "view_profile",
+      "method": "GET",
+      "route": "/api/assessments/learner/00000000-0000-4000-8000-000000000001/profile/family-view",
+      "owner": "family",
+      "permitted": true,
+      "requiresApproval": false,
+      "amendsProfile": false
+    }
+  ],
+  "freshnessPolicy": {
+    "version": "adult-oversight-freshness/1",
+    "staleAfterDays": 28,
+    "agingAfterDays": 10,
+    "minObservations": 3
+  },
+  "generatedAt": "2026-10-22T12:00:00.000Z"
+}

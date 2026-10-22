@@ -1,0 +1,70 @@
+{
+  "status": "support_unavailable",
+  "languageState": {
+    "requestedLocale": "en",
+    "servedLocale": "en",
+    "fallbackApplied": false,
+    "source": "default",
+    "clientLocale": null
+  },
+  "tutor": {
+    "slug": "nova",
+    "name": "Nova",
+    "emoji": "🔢",
+    "subject": "Math",
+    "color": "#7C3AED",
+    "tint": "#F5F3FF",
+    "border": "#DDD6FE",
+    "promise": "We take math one small step at a time.",
+    "shell": "Math workspace",
+    "shellName": "Math workspace"
+  },
+  "supports": {
+    "requirementsVersion": "support-requirements/1",
+    "readinessVersion": "support-readiness/1",
+    "policyVersion": "support-conformance-policy/1",
+    "revision": 1,
+    "governingProfileStatus": "approved",
+    "readiness": {
+      "status": "blocked_recoverable",
+      "reasonCodes": [
+        "client_capability_missing"
+      ],
+      "recoveryActions": [
+        "retry",
+        "adult_attest_support",
+        "save_and_exit"
+      ]
+    },
+    "supports": [
+      {
+        "key": "read_aloud",
+        "level": "required",
+        "label": "Words read aloud",
+        "fadeable": false,
+        "taskValidity": "valid",
+        "state": "unavailable",
+        "route": null,
+        "verification": "client_declared",
+        "equivalent": null
+      }
+    ],
+    "compatibleResponseMethods": [
+      "tap",
+      "voice",
+      "type",
+      "move",
+      "aac",
+      "switch",
+      "partner",
+      "look"
+    ],
+    "capabilityReportRequested": [],
+    "unmappedRequiredSupport": false
+  },
+  "profileStatus": "approved",
+  "stateContext": {
+    "reason": "required_support_unavailable",
+    "subject": "Math"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "accepted": true,
+  "duplicate": false,
+  "stale": false,
+  "supportsRevision": 1,
+  "activeBarriers": [
+    "read_aloud"
+  ],
+  "recovery": {
+    "state": "support_unavailable",
+    "actions": [
+      "retry",
+      "adult_attest_support",
+      "save_and_exit"
+    ],
+    "workPreserved": true
+  }
+}

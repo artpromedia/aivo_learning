@@ -29,6 +29,7 @@ import {
   type TutorPedagogyPack,
   type TutorPlanPhase,
   type TutorPlanSegment,
+  type TutorPlanDraftSupplementRef,
   type TutorPlannedAdaptation,
   type TutorPrerequisiteProbe,
   type TutorRepresentationKind,
@@ -41,6 +42,10 @@ import { SEED_GRAPHS, type SkillGraph } from "@aivo/skill-graphs";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import type { TutorKey } from "@aivo/brand";
 import { ADAPTIVE_STATE_DIGEST_SCHEME, adaptiveStateDigest } from "./adaptive-state.js";
+import {
+  DRAFT_ACTIVITY_ID_PREFIX,
+  citedDraftActivityIds,
+} from "../content-packs/draft-supplements.js";
 
 /** Planner implementation version — pinned into every plan's provenance.
  *  3.0.0 (PF02/PF03): objective-bound content selection, true response
@@ -83,6 +88,13 @@ export interface PlannerInput {
    * Transfer prefers unexposed items; novelty is re-checked at outcome time.
    */
   priorExposedActivityIds?: readonly string[];
+  /**
+   * Draft (pending human review) supplement layered on `contentPack` by
+   * `withDraftSupplements`. Recorded in the plan's content-pack provenance
+   * ONLY when a segment or probe actually cites one of its activities; a
+   * draft activity cited without this provenance is refused.
+   */
+  draftSupplement?: TutorPlanDraftSupplementRef | null;
   /** Clock override for tests. */
   now?: () => Date;
   /** Id factory override for tests (deterministic plans). */
@@ -347,20 +359,35 @@ interface SkillContent {
   reflection: Activity[];
 }
 
-function skillContent(usable: readonly Activity[], skillId: string): SkillContent {
-  const of = (phase: Activity["phase"]) => usable.filter((a) => a.skillId === skillId && a.phase === phase);
-  const summative = of("summative");
+/**
+ * Draft (pending human review) activities only FILL a phase that reviewed
+ * content cannot fill for this learner: when any reviewed activity is
+ * usable for a phase, the drafts for that phase are left out.
+ */
+function preferReviewed(list: Activity[], draftIds: ReadonlySet<string>): Activity[] {
+  if (draftIds.size === 0) return list;
+  const reviewed = list.filter((a) => !draftIds.has(a.id));
+  return reviewed.length > 0 ? reviewed : list;
+}
+
+function skillContent(
+  usable: readonly Activity[],
+  skillId: string,
+  draftIds: ReadonlySet<string> = new Set(),
+): SkillContent {
+  const raw = (phase: Activity["phase"]) => usable.filter((a) => a.skillId === skillId && a.phase === phase);
+  const of = (phase: Activity["phase"]) => preferReviewed(raw(phase), draftIds);
   return {
     instruction: of("instruction"),
     guided: of("guided_practice"),
     independent: of("independent_practice"),
     transfer: of("transfer"),
-    summative,
+    summative: of("summative"),
     formative: of("formative_check"),
-    reflection: [
-      ...usable.filter((a) => a.skillId === skillId && a.freeForm === true),
-      ...summative,
-    ],
+    reflection: preferReviewed(
+      [...usable.filter((a) => a.skillId === skillId && a.freeForm === true), ...raw("summative")],
+      draftIds,
+    ),
   };
 }
 
@@ -407,6 +434,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   const usable = contentPack.activities.filter(
     (a) => servesLevel(a, level) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
   );
+  const draftIds: ReadonlySet<string> = new Set(input.draftSupplement?.activityIds ?? []);
 
   // ── Objective (PF03: content is selected FOR it, never by phase alone) ─
   const graphs = graphsForDefinition(def);
@@ -418,7 +446,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   let objectiveSkillIds: string[];
   if (requested) {
     const gaps = requested
-      .map((skillId) => ({ skillId, missing: missingFor(skillContent(usable, skillId)) }))
+      .map((skillId) => ({ skillId, missing: missingFor(skillContent(usable, skillId, draftIds)) }))
       .filter((g) => g.missing.length > 0);
     if (gaps.length > 0) {
       throw new PlannerError(
@@ -438,7 +466,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     // pack order breaks ties so plans are deterministic.
     const order = new Map<string, number>();
     usable.forEach((a, i) => { if (!order.has(a.skillId)) order.set(a.skillId, i); });
-    const complete = [...order.keys()].filter((id) => missingFor(skillContent(usable, id)).length === 0);
+    const complete = [...order.keys()].filter((id) => missingFor(skillContent(usable, id, draftIds)).length === 0);
     if (complete.length === 0) {
       throw new PlannerError(
         "no_usable_content",
@@ -502,18 +530,20 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   // Ready: probe a real graph prerequisite when the pack carries a check
   // for it; otherwise an assessable item on the objective skill itself.
   const prerequisiteIds = directPrerequisites(primarySkillId, graphs);
-  const primaryContent = skillContent(usable, primarySkillId);
-  const prereqChecks = usable.filter(
-    (a) => a.phase === "formative_check" && prerequisiteIds.includes(a.skillId),
+  const primaryContent = skillContent(usable, primarySkillId, draftIds);
+  const prereqChecks = preferReviewed(
+    usable.filter((a) => a.phase === "formative_check" && prerequisiteIds.includes(a.skillId)),
+    draftIds,
   );
   const probeLead =
     prereqChecks[0] ??
     primaryContent.formative[0] ??
     primaryContent.independent.find((a) => a.difficulty === "intro") ??
     primaryContent.guided[0]!;
-  const probeGroup = usable
-    .filter((a) => a.skillId === probeLead.skillId && a.phase === probeLead.phase)
-    .slice(0, 2);
+  const probeGroup = preferReviewed(
+    usable.filter((a) => a.skillId === probeLead.skillId && a.phase === probeLead.phase),
+    draftIds,
+  ).slice(0, 2);
   const prereqSegment = makeSegment("prerequisite_check", probeGroup.length > 0 ? probeGroup : [probeLead], "prerequisite_probe");
 
   const segments: TutorPlanSegment[] = [prereqSegment];
@@ -524,7 +554,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   const taughtFamilies = new Set<string>();
 
   for (const skillId of objectiveSkillIds) {
-    const c = skillContent(usable, skillId);
+    const c = skillContent(usable, skillId, draftIds);
     const concept = makeSegment("concept", [c.instruction[0]!], "target");
     conceptSegmentBySkill.set(skillId, concept);
     const contextLead =
@@ -592,7 +622,10 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     .map((skillId, i) => ({
       probeId: `probe-${i + 1}`,
       skillId,
-      activityRef: usable.find((a) => a.skillId === skillId && a.phase === "formative_check")?.id,
+      activityRef: preferReviewed(
+        usable.filter((a) => a.skillId === skillId && a.phase === "formative_check"),
+        draftIds,
+      )[0]?.id,
       onGapSegmentId: primaryConcept.segmentId,
     }));
 
@@ -714,6 +747,26 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     );
   }
 
+  // ── Draft provenance (pending human review) ───────────────────────────
+  const citedActivityIds = [
+    ...segments.flatMap((s) => s.activityRefs),
+    ...prerequisiteProbes.flatMap((p) => (p.activityRef ? [p.activityRef] : [])),
+  ];
+  const citedDrafts = citedDraftActivityIds(citedActivityIds, input.draftSupplement);
+  const unpinnedDrafts = citedActivityIds.filter(
+    (id) =>
+      id.startsWith(DRAFT_ACTIVITY_ID_PREFIX) &&
+      !(input.draftSupplement?.activityIds ?? []).includes(id),
+  );
+  const draftSupplement: TutorPlanDraftSupplementRef | undefined =
+    citedDrafts.length > 0 && input.draftSupplement
+      ? {
+          digest: input.draftSupplement.digest,
+          activityIds: [...input.draftSupplement.activityIds],
+          status: input.draftSupplement.status,
+        }
+      : undefined;
+
   // ── Assemble + validate ────────────────────────────────────────────────
   const ladder = pedagogyPack.representationLadder.map((r) => r.kind);
   const bandRegister = pedagogyPack.gradeBandLadder[band as never];
@@ -745,7 +798,10 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
         {
           packId: contentPack.id,
           version: contentPack.version,
+          // Attests the REVIEWED base content only; draft activities are
+          // pinned separately below.
           contentDigest: contentPack.review?.contentDigest,
+          ...(draftSupplement ? { draftSupplement } : {}),
         },
       ],
       curriculumPolicyId: "assignment-first@1",
@@ -813,6 +869,11 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   const issues = [
     ...validateTutorLearningPlanV2(plan),
     ...validatePlanAgainstContent(plan, contentPack, graphs),
+    ...[...new Set(unpinnedDrafts)].map((id) => ({
+      code: "draft_without_provenance",
+      detail: `"${id}" is draft (pending review) content but the plan carries no draft-supplement provenance for it`,
+      path: "provenance.contentPackRefs",
+    })),
   ];
   if (issues.length > 0) {
     throw new PlannerError(
