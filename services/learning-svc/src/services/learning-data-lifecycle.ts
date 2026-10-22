@@ -63,6 +63,7 @@ export const LEARNING_DATA = [
   ["lesson_explainer_events", s.lessonExplainerEvents],
   ["lesson_explainer_serve_receipts", s.lessonExplainerServeReceipts],
   ["lesson_session_explanation_requests", s.lessonSessionExplanationRequests],
+  ["lesson_support_decisions", s.lessonSupportDecisions],
   ["lesson_interactions", s.lessonInteractions],
   ["lesson_parent_summaries", s.lessonParentSummaries],
 ] as const;

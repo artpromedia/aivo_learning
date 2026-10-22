@@ -161,7 +161,7 @@ async function publish(sessionId: string, payload: Record<string, unknown>): Pro
  * co-teacher (resolveClassroomAuthority). Sends the refusal itself and
  * returns null when denied.
  */
-async function requireClassTeacherAccess(db: any, req: FastifyRequest, reply: FastifyReply, classroomId: string): Promise<{ caller: Caller; classroom: ClassroomRow; role: "lead" | "co_teacher" } | null> {
+export async function requireClassTeacherAccess(db: any, req: FastifyRequest, reply: FastifyReply, classroomId: string): Promise<{ caller: Caller; classroom: ClassroomRow; role: "lead" | "co_teacher" } | null> {
   const caller = callerOf(req);
   if (!caller) {
     refuse(reply, 401, "authentication_required", "sign in to continue");

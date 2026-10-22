@@ -241,6 +241,44 @@ export const adaptiveLessonPlans = pgTable(
   }),
 );
 
+/**
+ * Decision record of every required-support readiness evaluation at a safe
+ * boundary (migration 0335). A `support_unavailable` refusal at prepare has
+ * no lesson session, so this row is the only durable trace that the learner
+ * was turned away for an access reason. Access/system facts only — never
+ * learning evidence.
+ */
+export const lessonSupportDecisions = pgTable(
+  "lesson_support_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    /** Null for a prepare refusal (no session was created). */
+    lessonSessionId: uuid("lesson_session_id"),
+    tutorSlug: varchar("tutor_slug", { length: 40 }).notNull(),
+    subjectKey: varchar("subject_key", { length: 60 }),
+    /** prepare | resume | reconcile */
+    boundary: text("boundary").notNull(),
+    /** support-readiness/1 status. */
+    status: text("status").notNull(),
+    requiredKeys: jsonb("required_keys").notNull().default([]),
+    unavailableKeys: jsonb("unavailable_keys").notNull().default([]),
+    reasonCodes: jsonb("reason_codes").notNull().default([]),
+    recoveryActions: jsonb("recovery_actions").notNull().default([]),
+    profileStatus: varchar("profile_status", { length: 40 }).notNull(),
+    profileRevisionId: uuid("profile_revision_id"),
+    supportsRevision: integer("supports_revision"),
+    readinessVersion: varchar("readiness_version", { length: 40 }).notNull(),
+    policyVersion: varchar("policy_version", { length: 60 }).notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerIdx: index("lesson_support_decisions_learner_idx").on(t.learnerId, t.tenantId, t.tutorSlug, t.createdAt),
+    sessionIdx: index("lesson_support_decisions_session_idx").on(t.lessonSessionId),
+  }),
+);
+
 /** Guardian acknowledgement decisions (closed vocabulary). */
 export const PROFILE_ACKNOWLEDGEMENT_DECISIONS = [
   "approved",

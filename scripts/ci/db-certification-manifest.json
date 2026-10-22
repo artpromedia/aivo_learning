@@ -1065,6 +1065,18 @@
           "minCases": 1
         },
         {
+          "file": "tests/pv-media.integration.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/pv-oversight.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/pv-supports.integration.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "tests/r2-entry-integrity.integration.test.ts",
           "minCases": 2
         },

@@ -187,6 +187,7 @@ import {
   projectSupportsForClient,
   reconcileShellSupports,
   recordAccessBarrier,
+  recordSupportDecision,
   reevaluateReadiness,
   requiredKeysOf,
   resolveSessionSupports,
@@ -1198,6 +1199,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           })
         : null;
       if (row && resumed && resumed.supportLedger) {
+        await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: row.id, tutorSlug, boundary: "resume", ledger: resumed.supportLedger, log: request.log });
         await logShellEvent(db, {
           sessionId: row.id, tenantId, learnerId, tutorSlug,
           eventType: resumed.supportChanged ? "profile_reconciled" : "support_readiness_evaluated",
@@ -2248,6 +2250,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         { event: "lesson_shell.required_support_unavailable", learnerId, tutorSlug, reasonCodes: supportReadiness.reasonCodes, blocked: supportReadiness.supports.filter((x) => x.level === "required" && x.state === "unavailable").map((x) => x.key) },
         "a required support cannot be delivered by this task/client; recoverable refusal (no session created)",
       );
+      await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: request.log });
       return state("support_unavailable", {
         supports: projectSupportsForClient(supportLedger),
         profileStatus: governedLookup.status,
@@ -2715,6 +2718,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_shell.support_ledger_update_failed", err: String(err) }, "support ledger re-evaluation not persisted"),
       );
     }
+    await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: session.id, tutorSlug, boundary: "prepare", ledger: supportLedger, log: request.log });
     await logShellEvent(db, {
       sessionId: session.id, tenantId, learnerId, tutorSlug,
       eventType: "support_readiness_evaluated",

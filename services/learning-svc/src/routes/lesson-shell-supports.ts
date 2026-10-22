@@ -38,6 +38,7 @@ import {
   projectSupportsForClient,
   reconcileShellSupports,
   recordAccessBarrier,
+  recordSupportDecision,
   requiredKeysOf,
 } from "../services/support-delivery.js";
 import { cancelSessionRenderJobs } from "../services/explainer-render-jobs.js";
@@ -237,6 +238,7 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     });
     if (!outcome) return reply.code(404).send({ error: "Session not found" });
 
+    await recordSupportDecision(db, { tenantId: access.tenantId, learnerId: row.learnerId, lessonSessionId: sessionId, tutorSlug: shell.tutorSlug, boundary: "reconcile", ledger: outcome.rec.ledger, log: request.log });
     await logShellEvent(db, {
       sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shell.tutorSlug,
       eventType: outcome.rec.changed ? "profile_reconciled" : "support_readiness_evaluated",

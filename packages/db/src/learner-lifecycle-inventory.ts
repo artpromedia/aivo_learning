@@ -794,6 +794,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
+    "lessonSupportDecisions",
+    "lesson_support_decisions",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "mainBrainFindings",
     "main_brain_findings",
     ["learner_id"],

@@ -18,7 +18,7 @@
  * Pure functions here; the routes own locking and persistence. Nothing in
  * this module scores, credits mastery or changes profile authority.
  */
-import { accessBarrierEvents, type GoverningProfileLookup } from "@aivo/db";
+import { accessBarrierEvents, lessonSupportDecisions, type GoverningProfileLookup } from "@aivo/db";
 import {
   CLIENT_CAPABILITIES,
   evaluateSupportReadiness,
@@ -345,6 +345,56 @@ export async function recordAccessBarrier(
     note: args.note,
     occurredAt: args.at,
   });
+}
+
+export type SupportDecisionBoundary = "prepare" | "resume" | "reconcile";
+
+/** REQUIRED supports the readiness evaluation could not deliver. */
+export function unavailableRequiredKeys(readiness: SupportReadiness): SupportKey[] {
+  return readiness.supports.filter((d) => d.level === "required" && d.state === "unavailable").map((d) => d.key);
+}
+
+/**
+ * Append the decision record of one readiness evaluation (0335). A refusal
+ * at prepare has no session, so this row is the only durable trace adults
+ * can see. Recording never blocks or fails the learner's lesson: a write
+ * failure is logged (the refusal itself still reaches the learner).
+ */
+export async function recordSupportDecision(
+  db: any,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    lessonSessionId: string | null;
+    tutorSlug: string;
+    boundary: SupportDecisionBoundary;
+    ledger: SessionSupportLedger;
+    log?: { warn: (o: unknown, m: string) => void };
+  },
+): Promise<void> {
+  const { ledger } = args;
+  try {
+    await db.insert(lessonSupportDecisions).values({
+      tenantId: args.tenantId,
+      learnerId: args.learnerId,
+      lessonSessionId: args.lessonSessionId,
+      tutorSlug: args.tutorSlug,
+      subjectKey: ledger.subjectSlug,
+      boundary: args.boundary,
+      status: ledger.readiness.status,
+      requiredKeys: requiredKeysOf(ledger),
+      unavailableKeys: unavailableRequiredKeys(ledger.readiness),
+      reasonCodes: ledger.readiness.reasonCodes,
+      recoveryActions: ledger.readiness.recoveryActions,
+      profileStatus: ledger.governingProfileStatus,
+      profileRevisionId: ledger.profileRevisionId,
+      supportsRevision: ledger.revision,
+      readinessVersion: ledger.readiness.version,
+      policyVersion: ledger.readiness.policyVersion,
+    });
+  } catch (err) {
+    args.log?.warn({ event: "lesson_shell.support_decision_not_recorded", boundary: args.boundary, err: String(err) }, "support decision record write failed");
+  }
 }
 
 /** Normalize an optional client capability declaration to the declared vocabulary. */

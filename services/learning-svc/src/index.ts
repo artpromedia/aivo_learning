@@ -39,6 +39,7 @@ import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports.js";
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
+import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
@@ -109,6 +110,7 @@ export async function buildApp() {
   registerLessonShellRoutes(app, db);
   registerLessonShellSupportRoutes(app, db);
   registerLessonShellExplanationRoutes(app, db);
+  registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
   registerHolidayItemRoutes(app, db);
   registerAdaptiveRoutes(app, db);

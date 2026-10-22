@@ -787,6 +787,15 @@ jobs:
       - name: Migrate the certification DB (complete journal)
         run: pnpm --filter @aivo/db run db:migrate
 
+      # pv-media renders a real narrated explainer through the worker (FFmpeg
+      # with libflite + librsvg, as in docker/Dockerfile.explainer-render-worker);
+      # Ubuntu's ffmpeg is built with both. Without it those cases would skip,
+      # which this zero-skip leg refuses.
+      - name: Install the explainer renderer toolchain (ffmpeg, fonts)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
       - name: Certify learning-svc real-Postgres suites (zero skips)
         env:
           AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}

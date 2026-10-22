@@ -617,5 +617,10 @@
       "table": "learning_content_reviews",
       "where": "content_kind = 'explanation_extension'"
     }
+  ],
+  "0335_lesson_support_decisions": [
+    {
+      "table": "lesson_support_decisions"
+    }
   ]
 }

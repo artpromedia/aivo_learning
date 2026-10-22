@@ -100,7 +100,11 @@ export type LessonRunAuditEventType =
   | "OFFLINE_PACKAGE_CHANGED"
   | "OFFLINE_GRANT_ISSUED"
   | "OFFLINE_GRANT_REVOKED"
-  | "OFFLINE_RECONCILED";
+  | "OFFLINE_RECONCILED"
+  // Adult oversight read model (adult-oversight/1).
+  | "OVERSIGHT_SUBJECT_READ"
+  | "OVERSIGHT_CLASS_EXCEPTIONS_READ"
+  | "OVERSIGHT_REVIEW_REQUESTED";
 
 export interface EmitLessonAuditInput {
   db: any;

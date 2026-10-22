@@ -60,4 +60,5 @@ export * from "./homework-journey.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";
 
 export * from "./support-wire.js";
+export * from "./oversight-wire.js";
 export * from "./templates/explanation-extensions.js";
