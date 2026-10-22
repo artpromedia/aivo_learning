@@ -28451,11 +28451,15 @@
       "support_team": "由支持团队管理。",
       "content_review": "由内容审核团队管理。"
     },
+    "actionsHeading": "操作",
     "actionResult": {
       "opened": "已请求审核，审核后结果会显示在这里。",
       "merged": "已有进行中的审核，你的请求已加入。",
       "unavailable": "暂时无法请求审核，请稍后再试。",
-      "failed": "请求未成功，未做任何更改。"
+      "failed": "请求未成功，未做任何更改。",
+      "stale": "此问题在你打开后已更改，视图已刷新。",
+      "ownPath": "此问题有专门的审核途径，请使用所示选项。",
+      "done": "已发送。"
     },
     "action": {
       "request_support_review": "请求审核支持",

@@ -28464,11 +28464,15 @@
       "support_team": "El equipo de soporte gestiona esto.",
       "content_review": "El equipo de revisión de contenido gestiona esto."
     },
+    "actionsHeading": "Acciones",
     "actionResult": {
       "opened": "Revisión solicitada. Verás el resultado aquí cuando se revise.",
       "merged": "Ya hay una revisión abierta; tu solicitud se añadió.",
       "unavailable": "No se pueden solicitar revisiones ahora. Inténtalo más tarde.",
-      "failed": "La solicitud no se envió. No se cambió nada."
+      "failed": "La solicitud no se envió. No se cambió nada.",
+      "stale": "Este asunto cambió desde que lo abriste. La vista se ha actualizado.",
+      "ownPath": "Este asunto tiene su propia vía de revisión. Usa la opción que aparece.",
+      "done": "Enviado."
     },
     "action": {
       "request_support_review": "Solicitar revisión del apoyo",

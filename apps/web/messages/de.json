@@ -28450,11 +28450,15 @@
       "support_team": "Das Support-Team verwaltet das.",
       "content_review": "Das Inhaltsprüfteam verwaltet das."
     },
+    "actionsHeading": "Aktionen",
     "actionResult": {
       "opened": "Prüfung angefragt. Das Ergebnis erscheint hier nach der Prüfung.",
       "merged": "Dafür läuft bereits eine Prüfung; deine Anfrage wurde ergänzt.",
       "unavailable": "Prüfungen können gerade nicht angefragt werden. Bitte später erneut versuchen.",
-      "failed": "Die Anfrage ist nicht durchgegangen. Es wurde nichts geändert."
+      "failed": "Die Anfrage ist nicht durchgegangen. Es wurde nichts geändert.",
+      "stale": "Dieser Punkt hat sich seit dem Öffnen geändert. Die Ansicht wurde aktualisiert.",
+      "ownPath": "Für diesen Punkt gibt es einen eigenen Prüfweg. Nutze die angezeigte Option.",
+      "done": "Gesendet."
     },
     "action": {
       "request_support_review": "Hilfen prüfen lassen",

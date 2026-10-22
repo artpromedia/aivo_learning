@@ -28451,11 +28451,15 @@
       "support_team": "A equipe de suporte gerencia isso.",
       "content_review": "A equipe de revisão de conteúdo gerencia isso."
     },
+    "actionsHeading": "Ações",
     "actionResult": {
       "opened": "Revisão solicitada. O resultado aparecerá aqui após a revisão.",
       "merged": "Já existe uma revisão aberta; seu pedido foi adicionado.",
       "unavailable": "Não é possível solicitar revisões agora. Tente mais tarde.",
-      "failed": "O pedido não foi enviado. Nada foi alterado."
+      "failed": "O pedido não foi enviado. Nada foi alterado.",
+      "stale": "Este ponto mudou desde que você o abriu. A visualização foi atualizada.",
+      "ownPath": "Este ponto tem seu próprio caminho de revisão. Use a opção indicada.",
+      "done": "Enviado."
     },
     "action": {
       "request_support_review": "Pedir revisão do apoio",

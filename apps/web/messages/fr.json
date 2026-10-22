@@ -28450,11 +28450,15 @@
       "support_team": "L'équipe d'assistance gère cela.",
       "content_review": "L'équipe de révision des contenus gère cela."
     },
+    "actionsHeading": "Actions",
     "actionResult": {
       "opened": "Examen demandé. Le résultat apparaîtra ici après l'examen.",
       "merged": "Un examen est déjà ouvert ; votre demande y a été ajoutée.",
       "unavailable": "Impossible de demander un examen pour le moment. Réessayez plus tard.",
-      "failed": "La demande n'a pas abouti. Rien n'a été modifié."
+      "failed": "La demande n'a pas abouti. Rien n'a été modifié.",
+      "stale": "Ce point a changé depuis son ouverture. La vue a été actualisée.",
+      "ownPath": "Ce point a sa propre procédure de révision. Utilisez l'option indiquée.",
+      "done": "Envoyé."
     },
     "action": {
       "request_support_review": "Demander un examen de l'aide",

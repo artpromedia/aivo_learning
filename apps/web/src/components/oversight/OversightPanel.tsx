@@ -30,7 +30,7 @@ import type {
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
-import { getLearnerOversight, getSubjectOversight, runOversightAction } from "@/lib/api/profile-visibility";
+import { getLearnerOversight, getSubjectOversight, oversightActionHref, runOversightAction } from "@/lib/api/profile-visibility";
 
 type Reason = Exclude<OversightOutcome, "ok">;
 
@@ -90,18 +90,38 @@ function SectionStatus({ section, onRetry }: { section: OversightSection<unknown
   );
 }
 
+type ActionState = "idle" | "sending" | "opened" | "merged" | "unavailable" | "stale" | "ownPath" | "done" | "failed";
+
+function refusalCode(details: unknown): string | null {
+  if (!details || typeof details !== "object") return null;
+  const d = details as { code?: unknown; error?: unknown };
+  if (typeof d.code === "string") return d.code;
+  if (typeof d.error === "string") return d.error;
+  const inner = d.error as { code?: unknown } | null;
+  return inner && typeof inner === "object" && typeof inner.code === "string" ? inner.code : null;
+}
+
 function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapId?: string; onDone: () => void }) {
   const t = useTranslations("oversight");
-  const [state, setState] = React.useState<"idle" | "sending" | "opened" | "merged" | "unavailable" | "failed">("idle");
+  const [state, setState] = React.useState<ActionState>("idle");
   if (!action.permitted) {
     return (
-      <p className="text-[12px] text-muted" data-testid="oversight-action-not-permitted">
-        {t(`actionOwner.${action.owner}`)}
+      <p className="text-[12px] text-muted" data-testid="oversight-action-not-permitted" data-action={action.action}>
+        {t(`action.${action.action}`)} · {t(`actionOwner.${action.owner}`)}
       </p>
     );
   }
-  if (action.method !== "POST" || !action.route.startsWith("/api/learning/")) return null;
-  if (state === "opened" || state === "merged" || state === "unavailable" || state === "failed") {
+  const body = action.body ?? (gapId ? { gapId } : undefined);
+  // Only POSTs the server fully specified (route + body) are one-tap; anything
+  // needing more input lives on its own page and is listed, never faked.
+  if (action.method !== "POST" || !oversightActionHref(action.route) || !body) {
+    return (
+      <p className="text-[12px] text-muted" data-testid="oversight-action-elsewhere" data-action={action.action}>
+        {t(`action.${action.action}`)}
+      </p>
+    );
+  }
+  if (state !== "idle" && state !== "sending") {
     return (
       <p role="status" className="text-[12.5px] font-bold text-ink-2" data-testid="oversight-action-result" data-result={state}>
         {t(`actionResult.${state}`)}
@@ -116,17 +136,21 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
       data-action={action.action}
       onClick={async () => {
         setState("sending");
-        const body = action.body ?? (gapId ? { gapId } : {});
         const res = await runOversightAction({ ...action, body });
         if (res.status === "success" && res.data) {
-          setState(res.data.status);
+          const st = res.data.status;
+          setState(st === "opened" || st === "merged" || st === "unavailable" ? st : "done");
           onDone();
-        } else {
-          // A 503 whose body is the server's own `{ status: "unavailable" }` receipt
-          // is a declined request (e.g. review service not configured), not a lost one.
-          const details = res.status === "error" ? (res.error?.details as { status?: unknown } | undefined) : undefined;
-          setState(details?.status === "unavailable" ? "unavailable" : "failed");
+          return;
         }
+        const details = res.status === "error" ? res.error?.details : undefined;
+        const code = refusalCode(details);
+        if ((details as { status?: unknown } | undefined)?.status === "unavailable") setState("unavailable");
+        else if (code === "gap_not_open") {
+          setState("stale");
+          onDone();
+        } else if (code === "gap_has_own_review_path") setState("ownPath");
+        else setState("failed");
       }}
       className="min-h-11 rounded-xl border border-default bg-card px-3 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
@@ -251,6 +275,17 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
           <SectionStatus section={s.gaps} onRetry={res.reload} />
           <ul className="mt-2 space-y-2">
             {gaps.map((g) => <GapRow key={g.id} gap={g} onDone={res.reload} />)}
+          </ul>
+        </section>
+      )}
+
+      {s.actions.length > 0 && (
+        <section aria-labelledby={`ov-act-${tutorSlug}`}>
+          <h4 id={`ov-act-${tutorSlug}`} className={h}>{t("actionsHeading")}</h4>
+          <ul className="mt-1 space-y-2">
+            {s.actions.map((a) => (
+              <li key={`${a.action}-${a.route}`}><ActionButton action={a} onDone={res.reload} /></li>
+            ))}
           </ul>
         </section>
       )}

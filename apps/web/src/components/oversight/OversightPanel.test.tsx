@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   getSubjectOversight: vi.fn(),
   getClassOversightExceptions: vi.fn(),
   runOversightAction: vi.fn(),
+  oversightActionHref: (r: string) => (r.startsWith("/api/learning/") ? `/bff${r}` : null),
 }));
 vi.mock("@/lib/api/profile-visibility", () => api);
 

@@ -28782,11 +28782,15 @@
       "support_team": "The support team manages this.",
       "content_review": "The content review team manages this."
     },
+    "actionsHeading": "Actions",
     "actionResult": {
       "opened": "Review requested. You'll see the outcome here once it's reviewed.",
       "merged": "A review is already open for this; your request was added to it.",
       "unavailable": "Reviews can't be requested right now. Please try again later.",
-      "failed": "The request didn't go through. Nothing was changed."
+      "failed": "The request didn't go through. Nothing was changed.",
+      "stale": "This issue has changed since you opened it. The view has been refreshed.",
+      "ownPath": "This issue has its own review route. Use the option shown for it.",
+      "done": "Sent."
     },
     "action": {
       "request_support_review": "Ask for a support review",

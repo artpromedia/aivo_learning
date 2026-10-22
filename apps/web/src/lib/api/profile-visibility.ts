@@ -91,6 +91,15 @@ export function explainerMediaUrl(sessionId: string, renditionId: string): strin
   return apiUrl(`${BFF}/api/learning/lesson-shell/${enc(sessionId)}/explainer/media/${enc(renditionId)}`);
 }
 
+/**
+ * A rendition `endpoint` from the server, proxied through the BFF verbatim.
+ * Anything that is not the authorized lesson-shell media route is refused.
+ */
+export function explainerMediaHref(endpoint: string | undefined): string | null {
+  if (!endpoint || !/^\/api\/learning\/lesson-shell\/[A-Za-z0-9-]+\/explainer\/media\/[A-Za-z0-9-]+$/.test(endpoint)) return null;
+  return apiUrl(`${BFF}${endpoint}`);
+}
+
 export function getLearnerOversight(learnerId: string): Promise<Result<LearnerOversight>> {
   return jsonCall<LearnerOversight>(`${BFF}/api/learning/learners/${enc(learnerId)}/oversight`, undefined, "GET", "OVERSIGHT");
 }
@@ -113,18 +122,30 @@ export function getClassOversightExceptions(classroomId: string): Promise<Result
   );
 }
 
+const ACTION_PREFIXES: ReadonlyArray<[string, string]> = [
+  ["/api/learning/", "/api/bff/learning"],
+  ["/api/assessments/", "/api/bff/assessment"],
+];
+
+/** Where a server-issued action route is proxied, or null when the web app cannot call it. */
+export function oversightActionHref(route: string): string | null {
+  if (!/^\/api\/[A-Za-z0-9/_:.-]+$/.test(route)) return null;
+  const hit = ACTION_PREFIXES.find(([prefix]) => route.startsWith(prefix));
+  return hit ? `${hit[1]}${route}` : null;
+}
+
 /**
- * Run a server-issued oversight action. Only `permitted` POST actions whose
- * route is a learning-svc oversight/review path are callable; the route and
- * body come verbatim from the server, nothing is composed client-side.
+ * Run a server-issued oversight action. Only `permitted` POST actions on a
+ * known service route are callable; the route and body come verbatim from
+ * the server, nothing is composed client-side.
  */
-export function runOversightAction(action: OversightAction): Promise<Result<OversightReviewRequestResponse>> {
-  const bffPrefix = action.route.startsWith("/api/learning/") ? BFF : null;
-  if (!bffPrefix || !action.permitted || action.method !== "POST" || !/^\/api\/[A-Za-z0-9/_:.-]+$/.test(action.route)) {
+export function runOversightAction(action: OversightAction): Promise<Result<Partial<OversightReviewRequestResponse>>> {
+  const href = oversightActionHref(action.route);
+  if (!href || !action.permitted || action.method !== "POST") {
     return Promise.resolve({
       status: "error",
       error: { code: "ACTION_NOT_PERMITTED", message: "This action is not available to you", ref: "AIVO-OVERSIGHT-ACTION" },
     });
   }
-  return jsonCall<OversightReviewRequestResponse>(`${bffPrefix}${action.route}`, action.body ?? {}, "POST", "OVERSIGHT");
+  return jsonCall<Partial<OversightReviewRequestResponse>>(href, action.body ?? {}, "POST", "OVERSIGHT");
 }

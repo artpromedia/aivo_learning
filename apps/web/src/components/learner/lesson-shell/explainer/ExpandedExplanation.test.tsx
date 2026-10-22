@@ -10,7 +10,7 @@ vi.mock("next-intl", () => ({
 const api = vi.hoisted(() => ({
   requestExpandedExplanation: vi.fn(),
   getExpandedExplanation: vi.fn(),
-  explainerMediaUrl: (s: string, r: string) => `/media/${s}/${r}`,
+  explainerMediaHref: (e?: string) => (e && e.startsWith("/api/learning/lesson-shell/") ? `/m${e}` : null),
 }));
 vi.mock("@/lib/api/profile-visibility", () => api);
 import { ExpandedExplanation, pickVideo } from "./ExpandedExplanation";
@@ -54,16 +54,16 @@ describe("ExpandedExplanation", () => {
   });
 
   it("a failed render shows no player and no fake progress", async () => {
-    const el = await openWith({ ...base, render: { status: "failed", pending: false, narration: null }, media: [{ kind: "mp4", endpoint: "/x", renditionId: "r1" }] });
+    const el = await openWith({ ...base, render: { status: "failed", pending: false, narration: null }, media: [{ kind: "mp4", endpoint: "/api/learning/lesson-shell/s1/explainer/media/r1", renditionId: "r1" }] });
     expect(el.querySelector("video")).toBeNull();
     expect(el.textContent).toContain("render.failed");
     expect(el.textContent).not.toMatch(/%/);
   });
 
   it("renders the real rendition only when ready, through the authorized media route", async () => {
-    const el = await openWith({ ...base, durationSec: 240, language: "en", render: { status: "ready", pending: false, narration: "synthetic_voice" }, media: [{ kind: "mp4", endpoint: "/x", renditionId: "r1", durationMs: 238000 }] });
+    const el = await openWith({ ...base, durationSec: 240, language: "en", render: { status: "ready", pending: false, narration: "synthetic_voice" }, media: [{ kind: "mp4", endpoint: "/api/learning/lesson-shell/s1/explainer/media/r1", renditionId: "r1", durationMs: 238000 }] });
     const v = el.querySelector("video")!;
-    expect(v.getAttribute("src")).toBe("/media/s1/r1");
+    expect(v.getAttribute("src")).toBe("/m/api/learning/lesson-shell/s1/explainer/media/r1");
     expect(v.hasAttribute("autoplay")).toBe(false);
   });
 
@@ -73,6 +73,6 @@ describe("ExpandedExplanation", () => {
   });
 
   it("pickVideo prefers mp4 and ignores renditions without an id", () => {
-    expect(pickVideo([{ kind: "mp4", endpoint: "/a" }, { kind: "low_data_mp4", endpoint: "/b", renditionId: "b" }] as never)?.renditionId).toBe("b");
+    expect(pickVideo([{ kind: "mp4", endpoint: "/a" }, { kind: "low_data_mp4", endpoint: "/api/learning/lesson-shell/s1/explainer/media/b", renditionId: "b" }] as never)?.renditionId).toBe("b");
   });
 });

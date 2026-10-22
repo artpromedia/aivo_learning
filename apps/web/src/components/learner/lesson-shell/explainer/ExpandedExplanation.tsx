@@ -15,7 +15,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ExpandedExplainerDescriptor, ExplainerRendition } from "@aivo/lesson-media";
 import {
-  explainerMediaUrl,
+  explainerMediaHref,
   getExpandedExplanation,
   requestExpandedExplanation,
   type ExplanationPurpose,
@@ -29,7 +29,7 @@ function minutes(sec: number): number {
 }
 
 export function pickVideo(media: ExplainerRendition[] | undefined): ExplainerRendition | null {
-  const playable = (media ?? []).filter((m) => (m.kind === "mp4" || m.kind === "low_data_mp4") && Boolean(m.renditionId));
+  const playable = (media ?? []).filter((m) => (m.kind === "mp4" || m.kind === "low_data_mp4") && Boolean(explainerMediaHref(m.endpoint)));
   return playable.find((m) => m.kind === "mp4") ?? playable[0] ?? null;
 }
 
@@ -50,6 +50,8 @@ export function ExpandedExplanation({
   const [sectionIdx, setSectionIdx] = React.useState(0);
   const [showTranscript, setShowTranscript] = React.useState(false);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  // A retired/expired rendition (410) or a decode failure drops the media; the text stays.
+  const [mediaFailed, setMediaFailed] = React.useState(false);
   const polls = React.useRef(0);
 
   const open = async () => {
@@ -105,8 +107,10 @@ export function ExpandedExplanation({
   const sections = desc.sections ?? [];
   const transcript = desc.transcript ?? [];
   const render = desc.render;
-  const video = render?.status === "ready" ? pickVideo(desc.media) : null;
-  const captions = video ? desc.media?.find((m) => m.kind === "captions" && Boolean(m.renditionId)) ?? null : null;
+  const video = render?.status === "ready" && !mediaFailed ? pickVideo(desc.media) : null;
+  const videoSrc = video ? explainerMediaHref(video.endpoint) : null;
+  const captions = video ? desc.media?.find((m) => m.kind === "captions" && Boolean(explainerMediaHref(m.endpoint))) ?? null : null;
+  const captionsSrc = captions ? explainerMediaHref(captions.endpoint) : null;
   const section = sections[sectionIdx] ?? null;
   const sectionText = section ? transcript.find((b) => b.startMs >= section.startMs && b.startMs < section.startMs + section.durationMs) : null;
   const durationSec = video?.durationMs ? video.durationMs / 1000 : desc.durationSec;
@@ -121,7 +125,7 @@ export function ExpandedExplanation({
         {render?.narration === "synthetic_voice" ? ` · ${t("syntheticVoice")}` : null}
       </p>
 
-      {video?.renditionId ? (
+      {videoSrc ? (
         <video
           ref={videoRef}
           data-testid="expanded-video"
@@ -129,15 +133,16 @@ export function ExpandedExplanation({
           preload="none"
           playsInline
           className="mt-3 w-full rounded-xl bg-black"
-          src={explainerMediaUrl(sessionId, video.renditionId)}
+          src={videoSrc}
+          onError={() => setMediaFailed(true)}
         >
-          {captions?.renditionId && (
-            <track kind="captions" default src={explainerMediaUrl(sessionId, captions.renditionId)} srcLang={captions.language ?? desc.language ?? "en"} label={t("captions")} />
+          {captionsSrc && captions && (
+            <track kind="captions" default src={captionsSrc} srcLang={captions.language ?? desc.language ?? "en"} label={t("captions")} />
           )}
         </video>
       ) : (
         <p role="status" className="mt-2 text-[12.5px] text-muted" data-testid="expanded-render-state" data-status={render?.status ?? "not_requested"}>
-          {render?.pending ? t("render.pending") : render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired" ? t("render.failed") : t("render.textOnly")}
+          {render?.pending ? t("render.pending") : mediaFailed || render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired" ? t("render.failed") : t("render.textOnly")}
         </p>
       )}
 
