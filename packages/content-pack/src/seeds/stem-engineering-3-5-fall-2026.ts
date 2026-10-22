@@ -414,6 +414,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ngss.eng.3-5.ETS1-2",
       type: "drag_drop",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "The prompt lists the design-cycle steps in order: evidences placing the stated cycle, not independent recall or sequencing of the steps." },
       prompt:
         "Put the design-cycle steps in order all by yourself, starting with the step where you figure out the problem: Ask, Imagine, Plan, Create, Improve.",
       difficulty: "core",

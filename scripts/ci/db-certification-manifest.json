@@ -1081,6 +1081,10 @@
           "minCases": 2
         },
         {
+          "file": "tests/task-support-runtime.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/teacher-target-preview.test.ts",
           "minCases": 3
         },

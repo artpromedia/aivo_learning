@@ -1,0 +1,94 @@
+{
+  "result": "recorded",
+  "feedback": "Your answer is saved.",
+  "revealHint": null,
+  "revealAnotherWay": null,
+  "masteryDelta": 0,
+  "starsDelta": 0,
+  "masteryEst": 50,
+  "stars": 0,
+  "advance": true,
+  "nextStepIndex": 1,
+  "completed": false,
+  "practice": null,
+  "taskEvidence": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-TENSE@v1",
+    "family": "tense",
+    "itemKey": "sage.tense.past-produce.k2-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": false,
+      "rubricVersion": "tense-past-produce@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "independent_generation",
+    "result": "needs_review",
+    "sufficiency": "insufficient",
+    "method": "dictation",
+    "dimensions": [
+      {
+        "dimension": "completeness",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "time_meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "verb_form",
+        "role": "target",
+        "status": "uncertain",
+        "demand": "independent_generation",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "recognition_may_normalize_form"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  },
+  "validity": "unscored",
+  "reasonCode": "recognition_may_normalize_form",
+  "countsTowardMastery": false,
+  "reveal": null,
+  "replacementSteps": null,
+  "usage": null,
+  "receipt": {
+    "kind": "lesson_shell_step",
+    "receiptId": "<uuid>",
+    "lessonSessionId": "<uuid>",
+    "stepId": "ts-sage.tense.past-produce.k2-002@1~8ec3df",
+    "attemptKey": "<client-key>",
+    "clientEventId": "ts-<uuid>:verdict",
+    "eventType": "response_recorded",
+    "recordedAt": "<timestamp>"
+  },
+  "replayed": false,
+  "progress": {
+    "warmup": null,
+    "assignment": null
+  }
+}

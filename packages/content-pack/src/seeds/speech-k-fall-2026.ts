@@ -543,6 +543,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Jar stuck! Say: help.",
             responseMode: "single_word",
+            evidenceClaim: { demand: "reconstruction", note: "Imitates the modelled core word 'help': evidences using the core word on a model, not a spontaneous request phrase." },
             supports: ["single-word answer accepted", "grown-up arrives the moment any attempt is made"],
           },
         },
@@ -633,6 +634,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.early.artic.initial",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "The picture names are modelled in the prompt: evidences initial-sound articulation on imitation, not spontaneous naming." },
       prompt:
         "Time for your sound show! Four pictures will appear one by one. Name each with its strong starting sound — gate teeth for the S words, bunny teeth for the F words: SUN, SOCK, FISH, FAN. Say all four names.",
       expectedAnswer: "sun sock fish fan|sun, sock, fish, fan",

@@ -5,7 +5,8 @@
  */
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import type { Step } from "@aivo/lesson-shell";
+import type { ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
   SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
@@ -13,10 +14,24 @@ import {
   CompassSeqSurface, HarmonyFeelingsSurface, RatioTableSurface,
 } from "./lessonShellDomainSurfaces";
 import { C as TC } from "@mobile/theme";
+import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
+import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
+
+/** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
+export interface TaskSupportCtx {
+  planVersion: number | null;
+  resume: TaskSupportResumeState | null;
+  requestSupport: LessonSessionActions["requestTaskSupport"];
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+}
 
 export interface DomainTaskCtx {
   step: Step;
-  onRespond: (value: unknown) => void;
+  /** Resolves with the shared hook's outcome for receipt-rendering surfaces. */
+  onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
+  /** Access support: the lesson's TTS (never lowers independence). */
+  readAloud?: (text: string, opts?: { lang?: string }) => void;
+  task?: TaskSupportCtx;
 }
 
 const C = { ink: TC.warmInk, soft: TC.warmInkSoft, emerald: TC.successInk, emeraldBg: TC.successWash, indigo: TC.indigoMid, slate: TC.slateInkMid };
@@ -122,13 +137,15 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "FRG-PROC@v1": ForgeSurface,
   "COMP-SEQ@v1": CompassSeqSurface,
   "HAR-ID@v1": HarmonyFeelingsSurface,
+  [TS_SCHEMAS.wordProblem]: WordProblemSurface,
+  [TS_SCHEMAS.sentence]: SentenceBuilderSurface,
+  [TS_SCHEMAS.tense]: TenseTimeSurface,
 };
 
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
-  const Surface = props.step.domainTask ? DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema] : undefined;
   if (!props.step.domainTask) return null;
-  if (!Surface) return <GenericDomainTask {...props} />;
-  return <Surface {...props} />;
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
 }
 
 const s = StyleSheet.create({

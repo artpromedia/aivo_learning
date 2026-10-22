@@ -27384,6 +27384,65 @@
         "unchanged": "Inchangé",
         "none": "Aucun changement enregistré pour cette leçon."
       },
+      "components": {
+        "heading": "Ce que chaque tâche a montré",
+        "col": {
+          "target": "Objectif de la matière",
+          "component": "Composante observée",
+          "demand": "Ce que demandait la tâche",
+          "assistance": "Aide utilisée",
+          "method": "Mode de réponse",
+          "status": "Résultat",
+          "review": "Statut de l'item"
+        },
+        "demand": {
+          "access_support": "A seulement utilisé une aide d'accès",
+          "recognition": "A choisi la forme",
+          "reconstruction": "A reconstruit un modèle",
+          "cued_formulation": "A construit avec une trame",
+          "independent_generation": "A produit sa propre phrase ou réponse",
+          "transfer": "L'a utilisé dans un nouveau contexte",
+          "unscored_expression": "Non noté (communication ou réflexion)"
+        },
+        "assist": {
+          "none": "Aucune",
+          "access": "Aide d'accès (ne réduit pas l'autonomie)",
+          "accommodation": "Aide d'accès (ne réduit pas l'autonomie)",
+          "strategy_prompt": "Indice de stratégie",
+          "linguistic_cue": "Indice de langue",
+          "partial_model": "Modèle partiel",
+          "complete_model": "Modèle complet montré",
+          "answer_reveal": "Réponse montrée"
+        },
+        "method": {
+          "choice": "A choisi une option",
+          "tokens": "Cartes de mots",
+          "aac": "CAA",
+          "text": "A tapé",
+          "dictation": "A parlé (dictée)",
+          "handwriting": "Écriture manuscrite"
+        },
+        "status": {
+          "demonstrated": "Montré",
+          "not_demonstrated": "Pas encore",
+          "uncertain": "Pas encore assez d'éléments"
+        },
+        "independence": {
+          "supported": "Avec aide",
+          "guided": "Guidé"
+        },
+        "notMastery": "Ne compte pas pour la maîtrise",
+        "clarification": {
+          "recognition_unconfirmed": "Les mots reconnus n'ont pas été confirmés par l'élève, donc rien n'a été noté",
+          "scorer_unavailable": "Aucun correcteur qualifié n'était disponible, donc rien n'a été noté",
+          "presentation_not_approved": "Présenté dans une version pas encore approuvée, donc rien n'a été noté"
+        },
+        "review": {
+          "approved": "Item approuvé",
+          "notApproved": "Programme non approuvé (statut : {status})"
+        },
+        "note": "D'après les reçus de réponse enregistrés par le serveur. Choisir une forme correcte n'est pas la même chose que l'utiliser dans une nouvelle phrase. Ce n'est pas un diagnostic et cela ne change aucun plan à lui seul."
+      },
       "lasting": {
         "heading": "Ce qui reste vs. ce qui est fait",
         "completed": "Séances terminées",
@@ -27594,6 +27653,261 @@
     }
   },
   "domain": {
+    "cl": {
+      "ts": {
+        "back": "Retour",
+        "next": "Suivant",
+        "connective": "Mot de liaison",
+        "model": "Phrase modèle :",
+        "noMethod": "Cette activité ne peut pas encore recevoir de réponse sur cet appareil. Rien n'a été noté.",
+        "recordedNoReceipt": "Enregistré. Cette réponse n'est pas encore notée juste ou fausse.",
+        "stale": "Cette activité a été mise à jour pendant que tu travaillais. Ton travail est conservé : vérifie-le et renvoie-le.",
+        "withHelp": "avec de l'aide",
+        "clarification": {
+          "recognition_unconfirmed": "Vérifie que nous avons bien compris tes mots, puis renvoie.",
+          "scorer_unavailable": "Enregistré. La vérification n'est pas disponible pour le moment, donc rien n'a été noté juste ou faux.",
+          "presentation_not_approved": "Enregistré. Cette version de la question ne peut pas encore être notée, donc rien n'a été noté."
+        },
+        "result": {
+          "correct": "C'est juste.",
+          "incorrect": "Pas encore : réessaie.",
+          "needs_clarification": "Nous devons vérifier une chose avant de noter ceci.",
+          "needs_review": "Enregistré. Un enseignant va regarder celle-ci.",
+          "not_scored": "Enregistré comme entraînement. Celle-ci n'est pas notée."
+        },
+        "status": {
+          "demonstrated": "Tu l'as montré",
+          "not_demonstrated": "Pas encore",
+          "uncertain": "Pas encore sûr"
+        },
+        "draft": {
+          "saved": "Ton travail est enregistré.",
+          "local": "Ton travail est enregistré sur cet appareil.",
+          "conflict": "Un travail enregistré plus récent existe pour cette activité. Ton travail ici est conservé sur cet appareil."
+        },
+        "dimension": {
+          "question": "Comprendre la question",
+          "quantities": "Trouver les nombres",
+          "relationship": "Comment les nombres sont liés",
+          "strategy": "Choisir une façon de résoudre",
+          "calculation": "Faire le calcul",
+          "interpretation": "Ce que la réponse veut dire",
+          "meaning": "Ce que dit la phrase",
+          "completeness": "Une phrase complète",
+          "agreement": "Des mots qui s'accordent",
+          "morphology": "Terminaisons des mots",
+          "connective": "Mots de liaison",
+          "punctuation": "Ponctuation",
+          "spelling": "Orthographe",
+          "time_meaning": "Quand cela se passe",
+          "verb_form": "Forme du verbe",
+          "consistency": "Garder le même temps"
+        },
+        "guide": {
+          "who": "Qui",
+          "action": "Fait quoi",
+          "detail": "Plus de détails",
+          "when": "Quand",
+          "where": "Où",
+          "connector": "Mot de liaison",
+          "verb": "Verbe",
+          "blank": "À compléter"
+        },
+        "wp": {
+          "factsPrompt": "De quels nombres as-tu besoin, et que comptent-ils ?",
+          "number": "Nombre",
+          "notNeeded": "Pas utile",
+          "representPrompt": "Comment vas-tu montrer le problème ?",
+          "equations": "Ton calcul (un par ligne)",
+          "barKind": "Quel type de modèle en barres ?",
+          "repOwn": "Utilise des objets ou un dessin pour le montrer, puis continue.",
+          "rep": {
+            "equation": "Calcul",
+            "bar_model": "Modèle en barres",
+            "number_line": "Droite numérique",
+            "table": "Tableau",
+            "objects": "Objets"
+          },
+          "bar": {
+            "part_whole": "Les parties forment un tout",
+            "compare": "Comparer deux quantités",
+            "equal_groups": "Groupes égaux"
+          },
+          "barField": {
+            "whole": "Tout",
+            "parts_0": "Partie 1",
+            "parts_1": "Partie 2",
+            "larger": "Plus grande quantité",
+            "smaller": "Plus petite quantité",
+            "difference": "Écart",
+            "groups": "Groupes",
+            "perGroup": "Dans chaque groupe",
+            "total": "Total"
+          },
+          "stage": {
+            "understand": "Comprendre",
+            "facts": "Données",
+            "represent": "Montrer",
+            "strategy": "Plan",
+            "solve": "Résoudre",
+            "check": "Vérifier"
+          }
+        }
+      },
+      "contentUnavailable": "Cette activité ne peut pas s’afficher pour le moment. Rien n’a été noté : réessaie plus tard ou demande à ton enseignant.",
+      "retry": "Renvoyer",
+      "remove": "Retirer",
+      "check": "Vérifier",
+      "imageDescribed": "Image : {alt}",
+      "clausesAria": "Phrases à relier",
+      "frameAria": "Parties de phrase à utiliser",
+      "state": {
+        "submitting": "Envoi…",
+        "pendingSync": "Enregistré sur cet appareil. Ce sera vérifié quand tu seras de nouveau en ligne ; pas encore de résultat.",
+        "notSent": "Ta dernière réponse est encore en cours de traitement ; réessaie dans un instant.",
+        "stalePlan": "Cette activité a changé depuis son ouverture. Ton travail est conservé ; recharge pour obtenir la dernière version.",
+        "scorerUnavailable": "Enregistré. La vérification n’est pas disponible pour le moment, donc rien n’a été marqué juste ou faux.",
+        "needsReview": "Enregistré. Un enseignant va regarder celle-ci.",
+        "recorded": "Enregistré. Celle-ci n’est pas marquée juste ou fausse.",
+        "retriable": "Envoi impossible. Ton travail est conservé.",
+        "unavailable": "Impossible d’envoyer pour le moment. Ton travail est conservé."
+      },
+      "dimension": {
+        "comprehension": "Comprendre la question",
+        "relationship": "Le lien entre les nombres",
+        "representation": "Représenter le problème",
+        "strategy": "Choisir une façon de résoudre",
+        "calculation": "Faire le calcul",
+        "interpretation": "Ce que veut dire la réponse",
+        "reasonableness": "Vérifier que c’est logique",
+        "meaning": "Ce que dit la phrase",
+        "word_order": "Ordre des mots",
+        "agreement": "Les accords",
+        "punctuation": "Ponctuation",
+        "tense_form": "Forme du verbe",
+        "tense_meaning": "Quand cela se passe",
+        "detail": "Ajouter des détails",
+        "other": "Cette partie"
+      },
+      "status": {
+        "demonstrated": "Tu l’as montré",
+        "not_yet": "Pas encore, continue",
+        "uncertain": "Pas encore sûr",
+        "unscored": "Non noté",
+        "needs_review": "Un enseignant va vérifier"
+      },
+      "evidence": {
+        "recognition": "Choisi parmi des options",
+        "reconstruction": "Reconstitué à partir d’un modèle",
+        "combining": "Phrases données reliées",
+        "cued": "Avec une trame de phrase",
+        "independent": "Fait tout seul",
+        "transfer": "Utilisé dans une nouvelle situation"
+      },
+      "revision": {
+        "title": "Une chose à essayer",
+        "idea": "Idée :",
+        "yourTurn": "Modifie ta phrase toi-même si tu veux : rien n’est changé à ta place.",
+        "yourDraft": "Ta phrase :"
+      },
+      "supports": {
+        "aria": "Aide pour comprendre la tâche",
+        "what_is_it_asking": "Qu’est-ce qu’on demande ?",
+        "read_aloud": "Lis-le-moi",
+        "repeat": "Répète",
+        "vocabulary": "Aide sur les mots",
+        "visual_model": "Montre-moi une image",
+        "noted": "Ton enseignant peut voir quand tu utilises cette aide.",
+        "unavailable": "Cette aide n’est pas disponible pour le moment."
+      },
+      "wp": {
+        "original": "Le problème",
+        "stagesAria": "Étapes de ce problème",
+        "stage": {
+          "understand": "Comprendre",
+          "show": "Représenter",
+          "solve": "Résoudre",
+          "check": "Vérifier"
+        },
+        "done": "fait",
+        "skipped": "passé",
+        "finished": "Toutes les étapes sont enregistrées.",
+        "prompt": {
+          "understand": "Que demande la question et de quoi as-tu besoin ?",
+          "show": "Montre le lien entre les nombres.",
+          "solve": "Trouve la réponse.",
+          "check": "Ta réponse est-elle logique ?"
+        },
+        "questionPart": "Quelle partie est la question ?",
+        "factsNeeded": "De quelles informations as-tu besoin ?",
+        "notEnoughInfo": "Il n’y a pas assez d’informations pour répondre",
+        "relation": "Quel est le lien entre les nombres ?",
+        "rel": {
+          "part_whole": "Les parties forment un tout",
+          "compare": "Comparer deux quantités",
+          "equal_groups": "Groupes égaux"
+        },
+        "parts": "Parties de ton modèle",
+        "partLabel": "Nom de la partie {n}",
+        "partValue": "Quantité de la partie {n}",
+        "unknown": "Inconnue (?)",
+        "removePart": "Retirer la partie {n}",
+        "addPart": "Ajouter une partie",
+        "noRepresentation": "Pas besoin de modèle ici : enregistre pour continuer.",
+        "strategy": "Comment vas-tu le résoudre ?",
+        "answerGroup": "Ta réponse avec son unité",
+        "answer": "Réponse",
+        "unit": "Unité",
+        "pickUnit": "Choisis une unité",
+        "makesSense": "Ta réponse a-t-elle du sens ?",
+        "sense": {
+          "yes": "Oui",
+          "no": "Non, je veux la modifier"
+        },
+        "explain": "Pourquoi ? (facultatif)",
+        "saveStage": "Enregistrer cette étape"
+      },
+      "composer": {
+        "methodAria": "Comment veux-tu répondre ?",
+        "method": {
+          "chips": "Utiliser les cartes-mots",
+          "typed": "L’écrire au clavier"
+        },
+        "empty": "Touche les cartes-mots pour construire ta phrase",
+        "tokenAria": "{word}, mot {n} sur {total}",
+        "tokenTools": "Déplacer ou retirer le mot choisi",
+        "earlier": "Déplacer avant",
+        "later": "Déplacer après",
+        "bankAfter": "Cartes-mots : ajout après « {word} »",
+        "bank": "Cartes-mots",
+        "added": "{word} ajouté à la place {n}",
+        "moved": "{word} déplacé à la place {n} sur {total}",
+        "undo": "Annuler",
+        "clear": "Recommencer",
+        "yourSentence": "Ta phrase"
+      },
+      "demand": {
+        "reconstruct": "Reconstitue la phrase modèle",
+        "combine": "Relie les phrases",
+        "frame": "Utilise la trame de phrase",
+        "create": "Invente ta propre phrase"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Choisis le verbe qui correspond au moment",
+          "produce": "Raconte-le avec tes propres mots"
+        },
+        "timeClue": "Indice de temps :",
+        "timelineAria": "Quand cela se passe",
+        "eventHere": "(c’est le moment où cela se passe)",
+        "mode": {
+          "select": "Choisir",
+          "build": "Utiliser les cartes-mots",
+          "type": "L’écrire au clavier"
+        },
+        "choose": "Choisis-en une"
+      }
+    },
     "genericFallback": "L'activité propre de ce tuteur n'est pas encore prête — ceci est un exercice général.",
     "continue": "Continuer",
     "check": "Vérifier",

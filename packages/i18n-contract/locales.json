@@ -559,7 +559,9 @@
     "ABC123",
     "{authority}",
     "{unit}",
-    "{n} min"
+    "{n} min",
+    "Corrections",
+    "Exceptions · {name}"
   ],
   "tutorNames": [
     "Nova",

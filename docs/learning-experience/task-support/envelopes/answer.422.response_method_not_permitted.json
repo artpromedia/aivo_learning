@@ -1,0 +1,11 @@
+{
+  "error": "response_method_not_permitted",
+  "stepId": "ts-nova.wp.compare-smaller.k2-001@1",
+  "method": "dictation",
+  "permitted": [
+    "choice",
+    "tokens",
+    "text",
+    "aac"
+  ]
+}

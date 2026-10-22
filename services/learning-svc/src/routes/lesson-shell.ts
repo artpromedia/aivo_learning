@@ -102,6 +102,26 @@ import {
   type ResponseMethod,
   type Step,
   type TutorAdaptationProfile,
+  scoreTaskSupportAttempt,
+  scorerUnavailableReceipt,
+  targetIndependence,
+  taskDraftRequestSchema,
+  taskSupportRequestSchema,
+  TASK_DRAFT_MAX_BYTES,
+  TASK_SUPPORT_KEY_SCHEMAS,
+  TASK_SUPPORT_PAYLOAD_SCHEMAS,
+  TASK_SUPPORT_RESPONSE_SCHEMAS,
+  WITH_SUPPORT,
+  ASSISTANCE_EFFECTS,
+  annotateLessonTaskUnderstanding,
+  stableStringify,
+  type AnswerRequest,
+  type AssistanceRecord,
+  type CompositionMethod,
+  type ResponseInterpretation,
+  type StepTaskEvidence,
+  type TaskEvidenceReceipt,
+  type TaskSupportSchema,
 } from "@aivo/lesson-shell";
 import {
   getSubjectsForTutor,
@@ -117,7 +137,18 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { hydrateDomainItemPayloads, scoreBankedDomainResponse, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import {
+  assistanceForAttempt,
+  bindTaskSupportStep,
+  persistTaskResponse,
+  taskLedgerOf,
+  taskObservationFields,
+  taskSchemaOf,
+  taskSupportBindingEnabled,
+  withAssistanceRecord,
+  withDraft,
+} from "../services/task-support/runtime.js";
 import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
@@ -271,6 +302,7 @@ import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
 import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
+import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -1273,6 +1305,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
           supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
+          // task-support@v1: saved partial work + served supports (classes only).
+          taskSupport: taskSupportWire(resumed.state),
           agentic: await agenticProbe,
         });
       }
@@ -2388,6 +2422,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       };
     }
 
+    // task-support@v1: bind ONE approved item aligned with THIS lesson's own
+    // skill code (flag-gated; in_review items never bind). Best effort: a
+    // binding failure serves the lesson exactly as composed.
+    if (mode !== "homework") {
+      try {
+        const binding = await bindTaskSupportStep(db, {
+          lesson: composed.lesson,
+          subjects: TUTOR_SUBJECTS[tutorSlug as keyof typeof TUTOR_SUBJECTS] ?? [],
+          gradeLevel: adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+          tenantId,
+          learnerId,
+          enabled: taskSupportBindingEnabled(),
+        });
+        if (binding.bound) composed = { ...composed, lesson: binding.lesson };
+        request.log.info(
+          { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: binding.reason, itemKey: binding.bound?.itemKey ?? null },
+          "task-support binding decision",
+        );
+      } catch (err) {
+        request.log.warn({ event: "task_support.binding_failed", learnerId, tutorSlug, err: String(err) }, "task-support binding failed; lesson served as composed");
+      }
+      // task-support@v1 cross-subject task understanding: anchor the relation
+      // language in each step's own prompt for this subject (never a rewrite).
+      const tutorSubjects = TUTOR_SUBJECTS[tutorSlug as keyof typeof TUTOR_SUBJECTS] ?? [];
+      const servedSubject = (tutorSubjects as readonly string[]).find((s) => s === canonicalSubjectKey(identity.subject)) ?? tutorSubjects[0];
+      if (servedSubject) {
+        composed = { ...composed, lesson: annotateLessonTaskUnderstanding(composed.lesson, { subject: servedSubject, language: languageContext.instructionLanguage }) };
+      }
+    }
+
     const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
     const shellState = initShellState({ now, mode, masteryStart });
 
@@ -2844,7 +2908,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "answerLessonShellStep",
       summary: "Submit a step response; scored server-side with the hint ladder",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 500: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -2949,11 +3013,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
+        // task-support@v1: a word-problem / sentence / tense step is scored
+        // per dimension against its approved item, with the server's own
+        // assistance history (never the client's) deciding independence.
+        const taskSchema = taskSchemaOf(step);
+        const taskAttempt =
+          taskSchema && body.domainResponse != null
+            ? await evaluateTaskAttempt(tx, {
+                scope,
+                step,
+                schema: taskSchema,
+                body,
+                prior,
+                attemptKey,
+                now: new Date(),
+                basePractice:
+                  (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
+                  (await coLearningPracticeForStep(tx, sessionId, step.id)),
+              })
+            : null;
+        // A plain acknowledgement of a task-support step (a client without
+        // the task workspace) is "not attempted": recorded, never evidence.
+        const taskSkipped = taskSchema !== null && body.domainResponse == null;
         // D02/D03: a domain response the runtime has no scorer for is
         // RECORDED, never graded — no correct/incorrect/support verdict, no
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
-        const domainUnscored = body.domainResponse != null;
+        const domainUnscored = body.domainResponse != null && !taskAttempt;
         // abc-design §A: a domain response carrying an approved banked
         // itemRef goes through the scorer registry; only correct/incorrect
         // feed mastery (via the same evidence path graded steps use —
@@ -2972,7 +3058,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             idempotencyKey: attemptKey,
           });
         }
-        const outcome = domainUnscored
+        const outcome = taskAttempt
+          ? taskAttempt.outcome
+          : domainUnscored
           ? bankedScore?.feedsMastery
             ? {
                 result: bankedScore.correct ? ("correct" as const) : ("incorrect" as const),
@@ -3006,11 +3094,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // an item an adult assisted / exposed / could not confirm, is guided
         // practice — the child shows independence on a FRESH item after the
         // adult hands back (services/co-learning/practice.ts).
-        const practice =
-          (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
+        const practice = taskAttempt
+          ? taskAttempt.practice
+          : (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
           (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null) ??
           (await coLearningPracticeForStep(tx, sessionId, step.id));
-        const applied = applyAnswer({
+        const appliedRaw = applyAnswer({
           state: prior,
           lesson,
           step,
@@ -3025,7 +3114,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           skillCode: step.objectiveRole === "bridge" && step.constructId ? step.constructId : lesson.skillCode,
           practice,
         });
-        if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+        if (appliedRaw.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+        // task-support@v1: the verdict's own targeted feedback (miss #1) and a
+        // solve-together reveal (miss #2) are assistance the NEXT attempt's
+        // evidence must account for — recorded in the durable ledger now.
+        const applied = taskAttempt
+          ? { ...appliedRaw, state: taskAttempt.ledgerRecords.reduce((s, r) => withAssistanceRecord(s, step.id, r), appliedRaw.state) }
+          : appliedRaw;
 
         // Adaptive continuation after the answer lands: a failed check branches
         // to the deterministic ADAPT/RETEACH sequence (reteach through another
@@ -3086,6 +3181,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // counted, never credited — the client reads it from here, never
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
           practice: practice?.mode ?? null,
+          // task-support@v1: the per-dimension receipt + its validity,
+          // snapshotted so a replay is verbatim (never re-scored).
+          ...(taskAttempt ? { taskEvidence: taskAttempt.receipt, ...taskAttempt.validity } : {}),
+          ...(taskSkipped ? { validity: "unscored" as const, reasonCode: "task_not_attempted", countsTowardMastery: false } : {}),
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -3132,8 +3231,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A banked-scored result reports its real validity (valid for
         // correct/incorrect; the scorer's result code otherwise); only an
         // unbanked/recorded response keeps scorer_pending.
-        const domainValidity =
-          domainUnscored && bankedScore
+        const domainValidity = taskAttempt
+          ? taskAttempt.validity
+          : domainUnscored && bankedScore
             ? bankedScore.feedsMastery
               ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
               : bankedScore.result === "recorded" || bankedScore.result === "pending_review"
@@ -3142,6 +3242,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : domainUnscored
               ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
               : null;
+        if (taskAttempt) {
+          request.log.info(
+            {
+              event: "task_support.attempt",
+              sessionId,
+              stepId: step.id,
+              schema: taskSchema,
+              itemKey: taskAttempt.receipt.itemKey,
+              result: taskAttempt.receipt.result,
+              ladder: outcome.result,
+              evidencedDemand: taskAttempt.receipt.evidencedDemand,
+              sufficiency: taskAttempt.receipt.sufficiency,
+              qualified: taskAttempt.receipt.scorer.qualified,
+            },
+            "task-support attempt scored (codes only, no learner text)",
+          );
+        }
         return {
           fresh: true,
           state: applied.state,
@@ -3554,6 +3671,185 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       eventType: "adaptive_action_applied", stepId, clientEventId: requestId, payload: outcome.event,
     });
     return outcome.body;
+  });
+
+  // ---- task-support@v1: classified supports -------------------------------
+  // POST /api/learning/lesson-shell/:sessionId/task-support
+  //   {stepId, supportId, requestId, binding:{itemKey,itemVersion,planVersion}}
+  // Serves ONE authored support for the current task-support step. The
+  // server classifies it from the item's server-held definition
+  // (accommodation | strategy_prompt | linguistic_cue | partial_model |
+  // complete_model | answer_reveal), records it in the durable ledger the
+  // answer route derives per-dimension independence from, and charges one
+  // hint rung for instructional help (access never). Idempotent on
+  // requestId: a retry returns the same content without a second charge.
+  app.post("/api/learning/lesson-shell/:sessionId/task-support", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "serveLessonShellTaskSupport",
+      summary: "Serve a classified task-understanding / expression support (task-support@v1)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const parsed = taskSupportRequestSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_task_support_request", issues: parsed.error.issues });
+    const body = parsed.data;
+    if (!isValidAttemptKey(body.requestId)) return reply.code(400).send({ error: "invalid_request_id", message: ATTEMPT_KEY_INVALID_MESSAGE });
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    type Out = { status: 200 | 404 | 409; body: Record<string, unknown> };
+    let out: Out;
+    try {
+      out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<Out> => {
+        if (!locked || !shellData) return { status: 409, body: { error: "not_a_lesson_shell_session" } };
+        const now = new Date();
+        const state = shellData.state;
+        const step = shellData.lesson.steps[state.stepIndex];
+        const planVersion = adaptiveLedgerOf(state).planVersion;
+        if (state.completedAt || !step) return { status: 409, body: { error: "lesson_completed" } };
+        if (step.id !== body.stepId) return { status: 409, body: { error: "stale_cursor", retryable: true, cursorStepId: step.id, currentPlanVersion: planVersion } };
+        const schema = taskSchemaOf(step);
+        if (!schema) return { status: 409, body: { error: "not_a_task_support_step", stepId: step.id } };
+        const ref = step.domainTask!.itemRef!;
+        if (body.binding.itemKey !== ref.itemKey || body.binding.itemVersion !== ref.version || body.binding.planVersion !== planVersion) {
+          return { status: 409, body: { error: "stale_task_binding", retryable: false, current: { itemKey: ref.itemKey, itemVersion: ref.version, planVersion } } };
+        }
+        const item = await loadDomainItem(tx, ref.itemKey, ref.version);
+        const key = TASK_SUPPORT_KEY_SCHEMAS[schema].safeParse(item?.answerKey);
+        const payload = TASK_SUPPORT_PAYLOAD_SCHEMAS[schema].safeParse(item?.payload);
+        if (!key.success || !payload.success) return { status: 409, body: { error: "content_unavailable", retryable: true } };
+        const support = key.data.supports.find((s) => s.id === body.supportId);
+        if (!support) return { status: 404, body: { error: "support_unknown", supportId: body.supportId } };
+        if (support.category === "read_aloud" && payload.data.readAloud === "not_permitted") {
+          return { status: 409, body: { error: "support_not_permitted", supportId: support.id } };
+        }
+        const effect = ASSISTANCE_EFFECTS[support.assistanceKind];
+        const presentation =
+          support.presentationId && payload.data.family === "word_problem"
+            ? (payload.data as { presentations: Array<{ id: string; kind: string; text: string }> }).presentations.find((p) => p.id === support.presentationId) ?? null
+            : null;
+        const wire = {
+          support: { id: support.id, category: support.category, content: support.content, presentation },
+          assistance: { kind: support.assistanceKind, supportClass: effect.supportClass, evidenceEffect: effect.evidenceEffect, affects: support.affects, exposesAnswer: effect.exposesAnswer },
+          planVersion,
+        };
+        const already = (taskLedgerOf(state).assistance[step.id] ?? []).find((r) => r.requestId === body.requestId);
+        if (already) {
+          if (already.supportId !== support.id) return { status: 409, body: { error: ANSWER_KEY_REUSED, requestId: body.requestId } };
+          return { status: 200, body: { accepted: true, replayed: true, ...wire, shellState: pickShellState(state) } };
+        }
+        const record: AssistanceRecord = {
+          requestId: body.requestId,
+          supportId: support.id,
+          category: support.category,
+          kind: support.assistanceKind,
+          affects: support.affects,
+          planVersion,
+          at: now.toISOString(),
+          source: "task_support",
+        };
+        let next = withAssistanceRecord(state, step.id, record);
+        // Instructional help charges one rung (credit-rule parity with /adapt);
+        // access never does. A complete model or reveal exposes the item in
+        // the adaptive ledger too, so no later policy treats it as fresh.
+        next = support.assistanceKind === "accommodation" ? tickClock(next, now) : recordHint(next, now, next.hintLevel + 1);
+        if (effect.exposesAnswer) {
+          const ledger = adaptiveLedgerOf(next);
+          next = { ...next, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+        }
+        await saveShell(tx, sessionId, locked, { ...shellData, state: next });
+        await recordShellEventStrict(tx, {
+          sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+          eventType: "task_support_served", stepId: step.id, clientEventId: body.requestId,
+          payload: { supportId: support.id, category: support.category, kind: support.assistanceKind, affects: support.affects, planVersion, exposesAnswer: effect.exposesAnswer },
+        });
+        return { status: 200, body: { accepted: true, replayed: false, ...wire, shellState: pickShellState(next) } };
+      });
+    } catch (err) {
+      if (err instanceof ShellEventCollision) {
+        return reply.code(409).send({ error: ANSWER_KEY_COLLISION, retryable: false, requestId: body.requestId });
+      }
+      request.log.error({ event: "task_support.serve_failed", sessionId, err: String(err) }, "task-support serve failed; nothing was recorded");
+      return reply.code(500).send({ error: "task_support_not_saved", retryable: true, requestId: body.requestId });
+    }
+    return reply.code(out.status).send(out.body);
+  });
+
+  // ---- task-support@v1: drafts (partial work) ------------------------------
+  // PUT /api/learning/lesson-shell/:sessionId/task-draft
+  //   {stepId, binding, baseRevision, stage, draft}
+  // Saves partial workspace state (a learner's stage work, an unsent
+  // sentence) in the session row. Drafts are NEVER scored. Optimistic
+  // concurrency on `baseRevision`: a stale writer gets 409 draft_conflict
+  // with the stored draft and never overwrites it; a retried save of the
+  // same content is a replay. A draft for another step, item version or
+  // plan revision is refused (409), so late work can't land on current work.
+  app.put("/api/learning/lesson-shell/:sessionId/task-draft", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "saveLessonShellTaskDraft",
+      summary: "Save task-support partial work (never scored)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 413: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const parsed = taskDraftRequestSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_task_draft", issues: parsed.error.issues });
+    const body = parsed.data;
+    if (Buffer.byteLength(JSON.stringify(body.draft), "utf8") > TASK_DRAFT_MAX_BYTES) {
+      return reply.code(413).send({ error: "draft_too_large", maxBytes: TASK_DRAFT_MAX_BYTES });
+    }
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 409; body: Record<string, unknown> }> => {
+      if (!locked || !shellData) return { status: 409, body: { error: "not_a_lesson_shell_session" } };
+      const state = shellData.state;
+      const step = shellData.lesson.steps[state.stepIndex];
+      const planVersion = adaptiveLedgerOf(state).planVersion;
+      if (state.completedAt || !step) return { status: 409, body: { error: "lesson_completed" } };
+      if (step.id !== body.stepId) return { status: 409, body: { error: "stale_cursor", retryable: false, cursorStepId: step.id } };
+      const schema = taskSchemaOf(step);
+      if (!schema) return { status: 409, body: { error: "not_a_task_support_step", stepId: step.id } };
+      const ref = step.domainTask!.itemRef!;
+      if (body.binding.itemKey !== ref.itemKey || body.binding.itemVersion !== ref.version || body.binding.planVersion !== planVersion) {
+        return { status: 409, body: { error: "stale_task_binding", retryable: false, current: { itemKey: ref.itemKey, itemVersion: ref.version, planVersion } } };
+      }
+      const shape = (TASK_SUPPORT_RESPONSE_SCHEMAS[schema] as unknown as { partial: () => { safeParse: (v: unknown) => { success: boolean; error?: { issues: unknown[] } } } }).partial().safeParse(body.draft);
+      if (!shape.success) return { status: 400, body: { error: "invalid_task_response", issues: shape.error?.issues ?? [] } };
+      const stored = taskLedgerOf(state).drafts[step.id];
+      const currentRevision = stored?.revision ?? 0;
+      if (body.baseRevision !== currentRevision) {
+        // A retried save of exactly the stored content is a replay.
+        if (stored && stored.revision === body.baseRevision + 1 && stableStringify(stored.draft) === stableStringify(body.draft)) {
+          return { status: 200, body: { saved: true, replayed: true, revision: stored.revision, savedAt: stored.savedAt } };
+        }
+        return { status: 409, body: { error: "draft_conflict", retryable: false, current: stored ?? null } };
+      }
+      const now = new Date();
+      const record = {
+        itemKey: ref.itemKey,
+        itemVersion: ref.version,
+        planVersion,
+        revision: currentRevision + 1,
+        stage: body.stage,
+        draft: body.draft,
+        savedAt: now.toISOString(),
+      };
+      await saveShell(tx, sessionId, locked, { ...shellData, state: withDraft(tickClock(state, now), step.id, record) });
+      return { status: 200, body: { saved: true, replayed: false, revision: record.revision, savedAt: record.savedAt } };
+    });
+    return reply.code(out.status).send(out.body);
   });
 
   // ---- Response method (D1) -------------------------------------------------
@@ -4264,6 +4560,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             ...(o.bankedItem
               ? { itemId: o.bankedItem.itemId, itemVersion: o.bankedItem.itemVersion, scorerVersion: o.bankedItem.scorerVersion, source: "item_bank" }
               : {}),
+            // task-support@v1: demand-aware support flag + the receipt summary.
+            ...taskObservationFields(o),
           })),
         });
 
@@ -4594,6 +4892,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLesson,
       entry: shellData.entry ?? null,
       progress: progressFor(shellData),
+      // A06/R4 + task-support@v1: the plan version clients bind task work to,
+      // and the saved partial work / served supports to restore on resume.
+      planVersion: adaptiveLedgerOf(shellData.state).planVersion,
+      taskSupport: taskSupportWire(shellData.state),
       // F1: served-content version + live quarantine status for revalidate
       // (a resumed/offline client checks this before claiming credit).
       contentVersion: servedContentVersion(shellData.lesson.steps as unknown[]),
@@ -4785,6 +5087,24 @@ function resumeReconciliation(
   return { profileRevisionChanged: (stored ?? null) !== current, requiredAccommodations };
 }
 
+/**
+ * task-support@v1 resume payload: drafts verbatim, served supports as
+ * (supportId, category, kind) only — content is re-served on request by
+ * requestId replay, never re-charged.
+ */
+function taskSupportWire(state: LessonShellState) {
+  const ledger = taskLedgerOf(state);
+  return {
+    drafts: ledger.drafts,
+    served: Object.fromEntries(
+      Object.entries(ledger.assistance).map(([stepId, recs]) => [
+        stepId,
+        recs.filter((r) => r.source === "task_support").map((r) => ({ requestId: r.requestId, supportId: r.supportId, category: r.category, kind: r.kind })),
+      ]),
+    ),
+  };
+}
+
 function pickShellState(state: LessonShellState) {
   return {
     stars: state.stars,
@@ -4815,6 +5135,10 @@ type VerdictSnapshot = Pick<
   | "nextStepIndex"
   | "completed"
   | "practice"
+  | "taskEvidence"
+  | "validity"
+  | "reasonCode"
+  | "countsTowardMastery"
 >;
 
 interface AnswerCommit {
@@ -4827,7 +5151,7 @@ interface AnswerCommit {
 
 /** A typed non-2xx answer the transaction aborts with (rolled back, never a 500). */
 class AnswerReject extends Error {
-  constructor(readonly status: 404 | 409, readonly body: Record<string, unknown>) {
+  constructor(readonly status: 400 | 404 | 409 | 422, readonly body: Record<string, unknown>) {
     super(`answer_rejected:${status}`);
     this.name = "AnswerReject";
   }
@@ -4991,8 +5315,241 @@ async function replayCommittedAttempt(
       // D01 §1 / C03: the classification snapshotted with the verdict; for a
       // pre-D01 row the durable outcome still carries it. Never re-derived.
       practice: snap?.practice ?? storedOutcome?.practice ?? null,
+      // task-support@v1: the receipt and validity exactly as committed; a
+      // clarification verdict keeps its "stay on this step" advance.
+      ...(snap?.taskEvidence
+        ? {
+            taskEvidence: snap.taskEvidence,
+            advance: snap.advance,
+            validity: snap.validity ?? null,
+            reasonCode: snap.reasonCode ?? null,
+            countsTowardMastery: snap.countsTowardMastery ?? false,
+          }
+        : {}),
     },
   };
+}
+
+/* ------------------------- task-support@v1 attempt ------------------------ */
+
+type TaskLadderOutcome = {
+  result: AnswerResult;
+  masteryDelta: number;
+  starsDelta: number;
+  revealHint: string | null;
+  revealAnotherWay: string | null;
+  advance: boolean;
+  feedback: string;
+  responseInterpretation?: ResponseInterpretation;
+  banked?: { itemId: string; itemVersion: number; scorerVersion: string };
+  taskEvidence?: StepTaskEvidence;
+};
+
+interface TaskAttempt {
+  outcome: TaskLadderOutcome;
+  practice: { mode: "guided"; reason: "worked_example_narrated" | "worked_example_served" | "answer_exposed_by_support" | "adult_co_learning" | "task_support_assistance" } | null;
+  receipt: TaskEvidenceReceipt;
+  validity: { validity: "valid" | "inconclusive" | "unscored"; reasonCode: string | null; countsTowardMastery: boolean };
+  /** Assistance the verdict itself delivers (targeted feedback, a reveal), for the ledger. */
+  ledgerRecords: AssistanceRecord[];
+}
+
+const CLARIFY_COPY: Record<string, string> = {
+  recognition_unconfirmed: "Is this what you wrote? Check it, then send it again.",
+  scorer_unavailable: "Your work is saved. We can't check it right now, so try sending it again in a moment.",
+  presentation_not_approved: "Your work is saved. Let's look at it with the original problem.",
+};
+
+/**
+ * Score one task-support attempt inside the answer transaction. Refuses
+ * (rolled back, nothing saved) a response for another schema, a missing or
+ * stale task binding (item version / plan version), a malformed response
+ * and a response method the item cannot evidence its construct through.
+ * Otherwise the receipt is persisted on domain_item_responses and mapped
+ * onto the existing answer ladder (miss #1 → targeted feedback and retry,
+ * miss #2 → solve together), with independence derived per dimension from
+ * the server's assistance ledger.
+ */
+async function evaluateTaskAttempt(
+  tx: any,
+  input: {
+    scope: AnswerScope;
+    step: Step;
+    schema: TaskSupportSchema;
+    body: AnswerRequest;
+    prior: LessonShellState;
+    attemptKey: string;
+    now: Date;
+    basePractice: TaskAttempt["practice"];
+  },
+): Promise<TaskAttempt> {
+  const { step, schema, body, prior, scope } = input;
+  if (body.domainResponse!.schema !== schema) {
+    throw new AnswerReject(400, { error: "domain_schema_mismatch", expected: schema, stepId: step.id });
+  }
+  const ref = step.domainTask!.itemRef!;
+  const planVersion = adaptiveLedgerOf(prior).planVersion;
+  if (!body.taskBinding) throw new AnswerReject(400, { error: "task_binding_required", stepId: step.id });
+  if (body.taskBinding.itemKey !== ref.itemKey || body.taskBinding.itemVersion !== ref.version || body.taskBinding.planVersion !== planVersion) {
+    throw new AnswerReject(409, {
+      error: "stale_task_binding",
+      retryable: false,
+      stepId: step.id,
+      current: { itemKey: ref.itemKey, itemVersion: ref.version, planVersion },
+    });
+  }
+  const item = await loadDomainItem(tx, ref.itemKey, ref.version);
+  const assistance = assistanceForAttempt(prior, step, { practiceGuided: input.basePractice?.mode === "guided", now: input.now.toISOString() });
+  const responseValue = body.domainResponse!.value;
+  const parsedResponse = TASK_SUPPORT_RESPONSE_SCHEMAS[schema].safeParse(responseValue);
+  if (!parsedResponse.success) {
+    throw new AnswerReject(400, {
+      error: "invalid_task_response",
+      stepId: step.id,
+      issues: parsedResponse.error.issues.slice(0, 10).map((i) => `${i.path.join(".") || "value"}: ${i.message}`),
+    });
+  }
+  let scored: ReturnType<typeof scoreTaskSupportAttempt>;
+  try {
+    scored = scoreTaskSupportAttempt({
+      schema,
+      itemKey: ref.itemKey,
+      itemVersion: ref.version,
+      payload: item?.payload ?? null,
+      key: item?.answerKey ?? null,
+      approved: item?.status === "approved",
+      response: responseValue,
+      assistance,
+    });
+  } catch {
+    const declared = TASK_SUPPORT_PAYLOAD_SCHEMAS[schema].safeParse(item?.payload);
+    scored = {
+      kind: "evaluated",
+      feedback: null,
+      receipt: scorerUnavailableReceipt({
+        schema,
+        itemKey: ref.itemKey,
+        itemVersion: ref.version,
+        method: parsedResponse.data.method as CompositionMethod,
+        declaredDemand: declared.success ? declared.data.demand : null,
+        assistance,
+      }),
+    };
+  }
+  if (scored.kind === "invalid_response") {
+    throw new AnswerReject(400, { error: "invalid_task_response", stepId: step.id, issues: scored.issues.slice(0, 10) });
+  }
+  if (scored.kind === "method_not_permitted") {
+    throw new AnswerReject(422, { error: "response_method_not_permitted", stepId: step.id, method: scored.method, permitted: scored.permitted });
+  }
+  const receipt = scored.receipt;
+  const persisted = item
+    ? await persistTaskResponse(tx, {
+        tenantId: scope.tenantId,
+        learnerId: scope.learnerId,
+        sessionId: scope.sessionId,
+        stepId: step.id,
+        item,
+        response: body.domainResponse,
+        receipt,
+        idempotencyKey: input.attemptKey,
+        planVersion,
+      })
+    : null;
+  const graded = receipt.result === "correct" || receipt.result === "incorrect";
+  if (persisted && !persisted.replayed && item?.status === "approved" && graded) {
+    await updateCalibrationStats(tx, item, receipt.result === "correct");
+  }
+
+  const independence = targetIndependence(receipt);
+  const fullDelta = step.masteryDelta ?? 8;
+  const key = TASK_SUPPORT_KEY_SCHEMAS[schema].safeParse(item?.answerKey);
+  const workedSolution = key.success ? key.data.workedSolution : null;
+  const at = input.now.toISOString();
+  const ledgerRecords: AssistanceRecord[] = [];
+  let outcome: TaskLadderOutcome;
+  switch (receipt.result) {
+    case "correct":
+      outcome = {
+        result: "correct",
+        masteryDelta: Math.round(fullDelta * (independence === "independent" ? 1 : 0.5)),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: scored.feedback ?? "Nice thinking!",
+      };
+      break;
+    case "incorrect": {
+      if (prior.attempts === 0) {
+        outcome = { result: "incorrect", masteryDelta: 0, starsDelta: 0, revealHint: scored.feedback, revealAnotherWay: null, advance: false, feedback: scored.feedback ?? "Let's look at that part again." };
+        const failed = receipt.dimensions.filter((d) => d.status === "not_demonstrated").map((d) => d.dimension);
+        ledgerRecords.push({ requestId: `${input.attemptKey}:feedback`, supportId: "verdict.targeted_feedback", category: null, kind: "strategy_prompt", affects: failed.length ? failed : "all", planVersion, at, source: "hint_ladder" });
+      } else {
+        outcome = { result: "support", masteryDelta: Math.round(fullDelta * 0.25), starsDelta: 0, revealHint: scored.feedback, revealAnotherWay: workedSolution, advance: true, feedback: WITH_SUPPORT };
+        ledgerRecords.push({ requestId: `${input.attemptKey}:worked`, supportId: "verdict.worked_solution", category: "worked_solution", kind: "answer_reveal", affects: "all", planVersion, at, source: "hint_ladder" });
+      }
+      break;
+    }
+    case "needs_clarification":
+      outcome = {
+        result: "accepted",
+        masteryDelta: 0,
+        starsDelta: 0,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: false,
+        feedback: CLARIFY_COPY[receipt.clarification?.reason ?? "scorer_unavailable"] ?? CLARIFY_COPY.scorer_unavailable,
+        responseInterpretation: { version: "task-support-interpretation/v1", status: "needs_clarification", reason: receipt.clarification?.reason ?? "scorer_unavailable" },
+      };
+      break;
+    case "needs_review":
+      outcome = { result: "recorded", masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: persisted?.reviewQueued ? "Your answer is saved. A teacher will look at it." : "Your answer is saved." };
+      break;
+    case "not_scored":
+      outcome = { result: "recorded", masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "Your work is saved." };
+      break;
+  }
+  if (item && (outcome.result === "correct" || outcome.result === "incorrect" || outcome.result === "support")) {
+    outcome.banked = { itemId: item.id, itemVersion: item.version, scorerVersion: receipt.scorer.version };
+  }
+  outcome.taskEvidence = {
+    contractVersion: "task-support@v1",
+    schema,
+    itemKey: receipt.itemKey,
+    itemVersion: receipt.itemVersion,
+    responseId: persisted?.responseId ?? null,
+    declaredDemand: receipt.declaredDemand,
+    evidencedDemand: receipt.evidencedDemand,
+    result: receipt.result,
+    qualified: receipt.scorer.qualified,
+    dimensions: receipt.dimensions.map((d) => ({ dimension: d.dimension, role: d.role, status: d.status, independence: d.independence, countsTowardMastery: d.countsTowardMastery })),
+  };
+
+  const validity: TaskAttempt["validity"] = graded
+    ? {
+        validity: "valid",
+        reasonCode: independence === "independent" ? null : "task_support_assistance",
+        countsTowardMastery: independence === "independent" && receipt.dimensions.some((d) => d.countsTowardMastery),
+      }
+    : receipt.result === "needs_clarification"
+      ? { validity: "inconclusive", reasonCode: receipt.clarification?.reason ?? "scorer_unavailable", countsTowardMastery: false }
+      : receipt.result === "needs_review"
+        ? {
+            validity: "unscored",
+            reasonCode: persisted?.reviewQueued
+              ? "adult_review_pending"
+              : receipt.dimensions.some((d) => d.reasonCodes.includes("recognition_may_normalize_form"))
+                ? "recognition_may_normalize_form"
+                : "outside_rubric",
+            countsTowardMastery: false,
+          }
+        : { validity: "unscored", reasonCode: item?.status === "approved" ? "not_elicited" : "item_not_approved", countsTowardMastery: false };
+
+  const practice: TaskAttempt["practice"] =
+    input.basePractice ??
+    (graded && independence !== "independent" ? { mode: "guided", reason: "task_support_assistance" } : null);
+  return { outcome, practice, receipt, validity, ledgerRecords };
 }
 
 /**

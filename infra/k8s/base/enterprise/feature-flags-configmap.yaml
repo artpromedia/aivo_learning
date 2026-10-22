@@ -194,3 +194,7 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
+  # task-support@v1 binding (learning-svc prepare). Dark by default; enable
+  # only after the approved items for a scope pass the coverage matrix
+  # (docs/learning-experience/task-support-handoff.md §Operator procedure).
+  AIVO_FEATURE_TASK_SUPPORT_BINDING: "false"

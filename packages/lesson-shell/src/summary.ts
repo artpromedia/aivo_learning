@@ -14,6 +14,7 @@
 import type { Lesson, LessonShellState, RenderProfile, SessionSummary, StepOutcome, SummaryAudience } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 import { activeMinutes } from "./machine.js";
+import { rollupTaskEvidence, taskEvidenceFlags } from "./task-support/summary.js";
 
 export interface BuildSummaryInput {
   learnerId: string;
@@ -58,6 +59,9 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
           : "Missed a check and was retaught another way",
     );
   }
+  // task-support@v1: what each attempt evidenced (selection vs model
+  // reconstruction vs own production), from the persisted receipts.
+  flags.push(...taskEvidenceFlags(state.outcomes));
   if (flags.length === 0) flags.push("Worked straight through without extra help");
 
   // ---- Spec 4 panel (b): per-session scaffold counts from REAL state only.
@@ -92,6 +96,9 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   // answer: the pass is supported practice and adults see that support.
   const answerExposedSteps = graded.filter((o) => guided(o) && o.practiceReason === "answer_exposed_by_support").length;
   if (answerExposedSteps > 0) scaffoldsUsed.push({ name: "answer_modelled", count: answerExposedSteps });
+  const taskAssisted = graded.filter((o) => guided(o) && o.practiceReason === "task_support_assistance").length;
+  if (taskAssisted > 0) scaffoldsUsed.push({ name: "task_support", count: taskAssisted });
+  const taskEvidence = rollupTaskEvidence(state.outcomes);
 
   return {
     learnerId: input.learnerId,
@@ -125,6 +132,7 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
     scored: graded.length > 0,
     ...(graded.length > 0 ? { independent: { solo, supported } } : {}),
     ...(input.templateId ? { templateId: input.templateId } : {}),
+    ...(taskEvidence ? { taskEvidence } : {}),
   };
 }
 

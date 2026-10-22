@@ -573,8 +573,18 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
       { masterySignal: { criterion: "answers correctly as support fades", threshold: 0.6 } },
     );
     guidedSegmentBySkill.set(skillId, guided);
-    const independent = makeSegment("independent_practice", c.independent.slice(0, 2), "target", {
-      masterySignal: { criterion: "solves without scaffold or hint", threshold: 0.8 },
+    // task-support@v1: an activity that supplies its own answer (declared
+    // evidenceClaim recognition / reconstruction) cannot evidence independent
+    // generation, so activities without such a claim lead the independent
+    // segment, and a segment that can only reconstruct says so.
+    const suppliesAnswer = (a: Activity) => a.evidenceClaim?.demand === "reconstruction" || a.evidenceClaim?.demand === "recognition";
+    const independentOrdered = [...c.independent].sort((a, b) => Number(suppliesAnswer(a)) - Number(suppliesAnswer(b)));
+    const independentLead = independentOrdered[0];
+    const independent = makeSegment("independent_practice", independentOrdered.slice(0, 2), "target", {
+      masterySignal:
+        independentLead && suppliesAnswer(independentLead)
+          ? { criterion: `${independentLead.evidenceClaim!.demand === "reconstruction" ? "rebuilds the modelled answer" : "recognises the answer"} without scaffold or hint (not independent generation)`, threshold: 0.8 }
+          : { criterion: "solves without scaffold or hint", threshold: 0.8 },
     });
     for (const a of [...c.instruction, ...c.guided, ...c.independent]) {
       const f = activityContextFamily(a);

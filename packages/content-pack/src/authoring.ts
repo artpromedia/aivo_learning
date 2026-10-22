@@ -19,6 +19,8 @@ export type {
   ContentPackIssue,
   ContentPackIssueCode,
   DifficultyLevel,
+  EvidenceClaim,
+  EvidenceDemand,
   GradeBand,
   InstructionalPhase,
   LevelVariant,
@@ -32,6 +34,7 @@ export type {
 } from "./types.js";
 
 export { validateContentPack, isContentPackValid } from "./validate.js";
+export { EVIDENCE_DEMANDS } from "./types.js";
 
 export {
   FUNCTIONING_LEVELS,

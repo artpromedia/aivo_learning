@@ -826,6 +826,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Two turns: say 'hola'... now say your name after the app says 'me llamo'. That's the whole exchange!",
             responseMode: "single_word",
+            evidenceClaim: { demand: "cued_formulation", note: "Two cued turns ('hola', then the learner's name after the app supplies 'me llamo'): evidences the exchange with the frame supplied, not independent production of 'me llamo'." },
             supports: ["exchange split into two recorded turns", "app carries the frame, learner adds the words"],
           },
         },

@@ -53,6 +53,7 @@ import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
 import { AssignmentProgress } from "./AssignmentProgress";
 import { DomainTaskPanel } from "./domain";
+import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { AssignmentChangedBanner } from "./AssignmentChangedBanner";
 import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
@@ -981,8 +982,10 @@ export function LessonShellClient({
             text={promptText}
             stageLabel={t(`stages.${step.stage}`)}
             largeText={largeText}
-            autoRead={!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud}
-            onReadAloud={() => readAloudWithSweep(readText)}
+            autoRead={readAloudPermitted(step) && (!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud)}
+            onReadAloud={() => {
+              if (readAloudPermitted(step)) readAloudWithSweep(readText);
+            }}
             readingWord={readingWord}
           />
         </div>
@@ -1003,42 +1006,56 @@ export function LessonShellClient({
         {step.domainTask ? (
           <DomainTaskPanel
             step={step}
-            onRespond={(value) =>
-              void view.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })
+            onRespond={(value, o) =>
+              view.answer({}, "tap", {
+                domainResponse: { schema: step.domainTask!.schema, value },
+                ...(o?.taskBinding ? { taskBinding: o.taskBinding } : {}),
+              })
             }
+            readAloud={readAloudPermitted(step) ? view.readAloud : undefined}
+            task={{
+              planVersion: view.planVersion,
+              resume: view.taskSupport,
+              requestSupport: view.requestTaskSupport,
+              saveDraft: view.saveTaskDraft,
+            }}
           />
         ) : null}
-        <StepActivity
-          key={step.id}
-          step={step}
-          lesson={lesson}
-          renderProfile={rp}
-          tutor={tutor}
-          phase={view.phase}
-          awaitingNext={view.awaitingNext}
-          reveal={view.reveal}
-          onAnswer={view.answer}
-          onNext={view.next}
-          onExit={() => void handleExit()}
-          onVoiceUnsupported={handleVoiceUnsupported}
-          realSpeechCapture={realSpeechCapture}
-          soundCount={sound.count}
-          soundNote={sound.note}
-          onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
-          soundCue={sound.cue}
-          speak={(text, opts) => view.readAloud(text, opts)}
-          onLearnerEvent={view.stageEvent}
-          onStuck={view.stuck}
-          explainerSlot={welcomeExplainerSlot}
-          responseMethod={view.responseMethod}
-          sessionId={view.sessionId}
-          turnId={step.id}
-          online={view.online}
-          hostVerdict={view.lastAnswer}
-          onDiscardUnverified={view.discardAttempt}
-          hostUnavailable={attemptUnavailable}
-          hostPending={attemptPending}
-        />
+        {/* task-support@v1 §16: the surface IS the activity; StepActivity's
+            "Got it" would record the task as not attempted. */}
+        {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+          <StepActivity
+            key={step.id}
+            step={step}
+            lesson={lesson}
+            renderProfile={rp}
+            tutor={tutor}
+            phase={view.phase}
+            awaitingNext={view.awaitingNext}
+            reveal={view.reveal}
+            onAnswer={view.answer}
+            onNext={view.next}
+            onExit={() => void handleExit()}
+            onVoiceUnsupported={handleVoiceUnsupported}
+            realSpeechCapture={realSpeechCapture}
+            soundCount={sound.count}
+            soundNote={sound.note}
+            onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
+            soundCue={sound.cue}
+            speak={(text, opts) => view.readAloud(text, opts)}
+            onLearnerEvent={view.stageEvent}
+            onStuck={view.stuck}
+            explainerSlot={welcomeExplainerSlot}
+            responseMethod={view.responseMethod}
+            sessionId={view.sessionId}
+            turnId={step.id}
+            online={view.online}
+            hostVerdict={view.lastAnswer}
+            onDiscardUnverified={view.discardAttempt}
+            hostUnavailable={attemptUnavailable}
+            hostPending={attemptPending}
+          />
+        )}
       </div>
 
       {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /

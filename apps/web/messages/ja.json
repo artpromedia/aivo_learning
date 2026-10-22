@@ -27384,6 +27384,65 @@
         "unchanged": "変更なし",
         "none": "このレッスンの変更は記録されていません。"
       },
+      "components": {
+        "heading": "各課題でわかったこと",
+        "col": {
+          "target": "教科の目標",
+          "component": "観察された要素",
+          "demand": "課題が求めたこと",
+          "assistance": "使った手助け",
+          "method": "答え方",
+          "status": "結果",
+          "review": "問題の状態"
+        },
+        "demand": {
+          "access_support": "アクセス支援のみ使用",
+          "recognition": "形を選んだ",
+          "reconstruction": "お手本を組み立て直した",
+          "cued_formulation": "文の型を使って組み立てた",
+          "independent_generation": "自分で文や答えを作った",
+          "transfer": "新しい場面で使った",
+          "unscored_expression": "採点なし（コミュニケーションや振り返り）"
+        },
+        "assist": {
+          "none": "なし",
+          "access": "アクセス支援（自立度は下がりません）",
+          "accommodation": "アクセス支援（自立度は下がりません）",
+          "strategy_prompt": "方略のヒント",
+          "linguistic_cue": "ことばのヒント",
+          "partial_model": "部分的なお手本",
+          "complete_model": "完全なお手本を表示",
+          "answer_reveal": "答えを表示"
+        },
+        "method": {
+          "choice": "選択肢を選んだ",
+          "tokens": "ことばカード",
+          "aac": "AAC",
+          "text": "入力した",
+          "dictation": "話した（音声入力）",
+          "handwriting": "手書き"
+        },
+        "status": {
+          "demonstrated": "できた",
+          "not_demonstrated": "まだ",
+          "uncertain": "まだ根拠が十分でない"
+        },
+        "independence": {
+          "supported": "支援あり",
+          "guided": "誘導あり"
+        },
+        "notMastery": "習得には数えません",
+        "clarification": {
+          "recognition_unconfirmed": "認識されたことばを学習者が確認していないため、採点していません",
+          "scorer_unavailable": "資格のある採点が利用できなかったため、採点していません",
+          "presentation_not_approved": "まだ承認されていない表示で出されたため、採点していません"
+        },
+        "review": {
+          "approved": "承認済みの問題",
+          "notApproved": "承認されたカリキュラムではありません（状態：{status}）"
+        },
+        "note": "サーバーが保存した解答記録にもとづきます。正しい形を選べることと、新しい文で使えることは同じではありません。これは診断ではなく、これだけで計画が変わることはありません。"
+      },
       "lasting": {
         "heading": "定着 vs. 完了",
         "completed": "完了したセッション",
@@ -27594,6 +27653,261 @@
     }
   },
   "domain": {
+    "cl": {
+      "ts": {
+        "back": "もどる",
+        "next": "つぎへ",
+        "connective": "つなぎことば",
+        "model": "お手本の文：",
+        "noMethod": "この活動はこの端末ではまだ答えを受け付けられません。何も採点されていません。",
+        "recordedNoReceipt": "保存しました。まだ正解・不正解はつけていません。",
+        "stale": "作業中にこの活動が更新されました。あなたの作業は残っています。確かめてもう一度送ってください。",
+        "withHelp": "手助けあり",
+        "clarification": {
+          "recognition_unconfirmed": "ことばを正しく受け取れたか確かめてから、もう一度送ってください。",
+          "scorer_unavailable": "保存しました。今は確認できないため、正解・不正解はつけていません。",
+          "presentation_not_approved": "保存しました。この問題の表示はまだ採点できないため、何も採点していません。"
+        },
+        "result": {
+          "correct": "正解です。",
+          "incorrect": "もう少し。もう一度やってみよう。",
+          "needs_clarification": "採点の前に、ひとつ確かめることがあります。",
+          "needs_review": "保存しました。先生が確認します。",
+          "not_scored": "練習として保存しました。これは採点しません。"
+        },
+        "status": {
+          "demonstrated": "できていました",
+          "not_demonstrated": "まだ",
+          "uncertain": "まだはっきりしません"
+        },
+        "draft": {
+          "saved": "作業を保存しました。",
+          "local": "作業をこの端末に保存しました。",
+          "conflict": "この活動には、より新しい保存済みの作業があります。ここでの作業はこの端末に残っています。"
+        },
+        "dimension": {
+          "question": "問題を理解する",
+          "quantities": "数を見つける",
+          "relationship": "数どうしの関係",
+          "strategy": "解き方を選ぶ",
+          "calculation": "計算する",
+          "interpretation": "答えの意味",
+          "meaning": "文の意味",
+          "completeness": "完全な文",
+          "agreement": "ことばの一致",
+          "morphology": "語尾",
+          "connective": "つなぎことば",
+          "punctuation": "句読点",
+          "spelling": "つづり",
+          "time_meaning": "いつのことか",
+          "verb_form": "動詞の形",
+          "consistency": "時制をそろえる"
+        },
+        "guide": {
+          "who": "だれが",
+          "action": "何をする",
+          "detail": "くわしく",
+          "when": "いつ",
+          "where": "どこで",
+          "connector": "つなぎことば",
+          "verb": "動詞",
+          "blank": "空らん"
+        },
+        "wp": {
+          "factsPrompt": "どの数が必要で、それは何を数えていますか？",
+          "number": "数",
+          "notNeeded": "いらない",
+          "representPrompt": "問題をどうやって表しますか？",
+          "equations": "式（1行に1つ）",
+          "barKind": "どんなテープ図にしますか？",
+          "repOwn": "物や絵を使って表してから、つぎへ進もう。",
+          "rep": {
+            "equation": "式",
+            "bar_model": "テープ図",
+            "number_line": "数直線",
+            "table": "表",
+            "objects": "物"
+          },
+          "bar": {
+            "part_whole": "部分を合わせて全体",
+            "compare": "2つの量をくらべる",
+            "equal_groups": "同じ数ずつのまとまり"
+          },
+          "barField": {
+            "whole": "全体",
+            "parts_0": "部分1",
+            "parts_1": "部分2",
+            "larger": "大きい量",
+            "smaller": "小さい量",
+            "difference": "ちがい",
+            "groups": "まとまりの数",
+            "perGroup": "1つのまとまりの数",
+            "total": "合計"
+          },
+          "stage": {
+            "understand": "理解する",
+            "facts": "情報",
+            "represent": "表す",
+            "strategy": "計画",
+            "solve": "解く",
+            "check": "確かめる"
+          }
+        }
+      },
+      "contentUnavailable": "この活動はいま表示できません。採点はされていません。あとでもう一度ためすか、先生に聞いてください。",
+      "retry": "もう一度送る",
+      "remove": "取り除く",
+      "check": "確かめる",
+      "imageDescribed": "画像：{alt}",
+      "clausesAria": "つなぐ文",
+      "frameAria": "使う文のパーツ",
+      "state": {
+        "submitting": "送信中…",
+        "pendingSync": "この端末に保存しました。オンラインに戻ったら確認されます。まだ結果はありません。",
+        "notSent": "前の答えをまだ処理しています。少ししてからもう一度ためしてください。",
+        "stalePlan": "この活動は開いたあとに変更されました。あなたの取り組みは残っています。再読み込みして最新版を表示してください。",
+        "scorerUnavailable": "保存しました。いまは確認できないため、正解・不正解はつけていません。",
+        "needsReview": "保存しました。この問題は先生が見ます。",
+        "recorded": "保存しました。この問題には正解・不正解はありません。",
+        "retriable": "送信できませんでした。あなたの取り組みは残っています。",
+        "unavailable": "いまは送信できません。あなたの取り組みは残っています。"
+      },
+      "dimension": {
+        "comprehension": "問題を理解する",
+        "relationship": "数どうしの関係",
+        "representation": "問題を表す",
+        "strategy": "解き方を選ぶ",
+        "calculation": "計算する",
+        "interpretation": "答えの意味",
+        "reasonableness": "答えが合っているか確かめる",
+        "meaning": "文が言っていること",
+        "word_order": "語順",
+        "agreement": "ことばの一致",
+        "punctuation": "句読点",
+        "tense_form": "動詞の形",
+        "tense_meaning": "いつ起きるか",
+        "detail": "くわしく書く",
+        "other": "この部分"
+      },
+      "status": {
+        "demonstrated": "できました",
+        "not_yet": "まだです。続けよう",
+        "uncertain": "まだはっきりしません",
+        "unscored": "採点なし",
+        "needs_review": "先生が確認します"
+      },
+      "evidence": {
+        "recognition": "選択肢から選んだ",
+        "reconstruction": "見本から組み立て直した",
+        "combining": "与えられた文をつないだ",
+        "cued": "文型を使った",
+        "independent": "自分で作った",
+        "transfer": "新しい場面で使った"
+      },
+      "revision": {
+        "title": "ためしてみよう",
+        "idea": "アイデア：",
+        "yourTurn": "よければ自分で文を直してみよう。代わりに直されることはありません。",
+        "yourDraft": "あなたの文："
+      },
+      "supports": {
+        "aria": "課題を理解するためのサポート",
+        "what_is_it_asking": "何を聞いているの？",
+        "read_aloud": "読み上げて",
+        "repeat": "もう一度言って",
+        "vocabulary": "ことばのヘルプ",
+        "visual_model": "絵を見せて",
+        "noted": "このサポートを使ったことは先生にわかります。",
+        "unavailable": "このサポートはいま使えません。"
+      },
+      "wp": {
+        "original": "問題",
+        "stagesAria": "この問題のステップ",
+        "stage": {
+          "understand": "理解する",
+          "show": "表す",
+          "solve": "解く",
+          "check": "確かめる"
+        },
+        "done": "完了",
+        "skipped": "スキップ",
+        "finished": "すべてのステップを保存しました。",
+        "prompt": {
+          "understand": "何を聞いていて、何が必要かな？",
+          "show": "数どうしの関係を表そう。",
+          "solve": "答えを求めよう。",
+          "check": "答えは合っていそうかな？"
+        },
+        "questionPart": "どの部分が質問かな？",
+        "factsNeeded": "どの情報が必要かな？",
+        "notEnoughInfo": "答えるための情報が足りない",
+        "relation": "数どうしはどんな関係かな？",
+        "rel": {
+          "part_whole": "部分が集まって全体になる",
+          "compare": "2つの量をくらべる",
+          "equal_groups": "同じ数ずつのまとまり"
+        },
+        "parts": "モデルの部分",
+        "partLabel": "部分{n}の名前",
+        "partValue": "部分{n}の量",
+        "unknown": "わからない数（?）",
+        "removePart": "部分{n}を取り除く",
+        "addPart": "部分を追加",
+        "noRepresentation": "この問題ではモデルは不要です。保存して進もう。",
+        "strategy": "どうやって解く？",
+        "answerGroup": "答えと単位",
+        "answer": "答え",
+        "unit": "単位",
+        "pickUnit": "単位を選ぶ",
+        "makesSense": "答えはおかしくないかな？",
+        "sense": {
+          "yes": "はい",
+          "no": "いいえ、直したい"
+        },
+        "explain": "どうして？（任意）",
+        "saveStage": "このステップを保存"
+      },
+      "composer": {
+        "methodAria": "どうやって答える？",
+        "method": {
+          "chips": "ことばカードを使う",
+          "typed": "入力する"
+        },
+        "empty": "ことばカードをタップして文を作ろう",
+        "tokenAria": "{word}、{total}語中{n}番目",
+        "tokenTools": "選んだことばを動かす・取り除く",
+        "earlier": "前へ動かす",
+        "later": "後ろへ動かす",
+        "bankAfter": "ことばカード（「{word}」のあとに追加）",
+        "bank": "ことばカード",
+        "added": "{word}を{n}番目に追加しました",
+        "moved": "{word}を{total}語中{n}番目に動かしました",
+        "undo": "元に戻す",
+        "clear": "最初からやり直す",
+        "yourSentence": "あなたの文"
+      },
+      "demand": {
+        "reconstruct": "見本の文を組み立て直そう",
+        "combine": "文をつなげよう",
+        "frame": "文型を使おう",
+        "create": "自分の文を作ろう"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "時に合う動詞を選ぼう",
+          "produce": "自分のことばで話そう"
+        },
+        "timeClue": "時のヒント：",
+        "timelineAria": "いつ起きるか",
+        "eventHere": "（ここで起きます）",
+        "mode": {
+          "select": "選ぶ",
+          "build": "ことばカードを使う",
+          "type": "入力する"
+        },
+        "choose": "1つ選ぼう"
+      }
+    },
     "genericFallback": "このチューターの専用アクティビティはまだ用意できていません — 一般的な練習です。",
     "continue": "続ける",
     "check": "チェック",

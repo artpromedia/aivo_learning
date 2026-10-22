@@ -16,3 +16,12 @@ for implementation evidence and integration details, including the E2 route tabl
 
 - Native offline playback is unavailable.
 - Screen-reader and device evidence has not been collected.
+
+## task-support@v1 (comprehension, word problems, sentence building, tense)
+
+Backend contract handoff: [task-support-handoff.md](./task-support-handoff.md).
+Generated coverage matrix: [task-support/coverage-matrix.md](./task-support/coverage-matrix.md).
+Fixtures from real contracts in `task-support/fixtures/`, and route envelopes
+captured from the real routes in `task-support/envelopes/`. The frontend has
+not been built yet (Prompt 2). Every capability is `practice_only` until
+reviewed content is approved.

@@ -9,6 +9,8 @@ import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
+import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
@@ -146,6 +148,7 @@ export function TutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const tRoot = useTranslations();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
   const compact = sizeClass === "compact";
@@ -405,7 +408,8 @@ export function TutorStage() {
   // the prompt card's control, the support sheet and the AAC "Again please".
   const readCurrentAloud = React.useCallback(() => {
     const step = session.step;
-    if (!step) return;
+    // A reading construct (task-support readAloud: "not_permitted") is never read to the learner.
+    if (!step || !readAloudPermitted(step)) return;
     session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
   }, [session]);
 
@@ -414,7 +418,7 @@ export function TutorStage() {
   // speak seam. It repeats what is on screen; it never adds anything new.
   const repeatStep = React.useCallback(() => {
     const step = session.step;
-    if (!step) return;
+    if (!step || !readAloudPermitted(step)) return;
     const promptText = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -900,11 +904,38 @@ export function TutorStage() {
           stageKey={step.stage}
           text={stepPrompt}
           largeText={Boolean(session.renderProfile?.largeText)}
-          autoRead={Boolean(session.renderProfile?.readAloudAuto) || Boolean(step.presentation?.autoReadAloud)}
+          autoRead={readAloudPermitted(step) && (Boolean(session.renderProfile?.readAloudAuto) || Boolean(step.presentation?.autoReadAloud))}
           onReadAloud={readCurrentAloud}
         />
       ) : null;
+    // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
+    // same answer wire as web's LessonShellClient — the response travels as
+    // answer.domainResponse and only the server's receipt is rendered.
+    const domainPanel = step.domainTask ? (
+      <DomainTaskPanel
+        key={`domain-${step.id}`}
+        step={step}
+        t={tRoot}
+        onRespond={(value, o) =>
+          session.answer({}, "tap", {
+            domainResponse: { schema: step.domainTask!.schema, value },
+            ...(o?.taskBinding ? { taskBinding: o.taskBinding } : {}),
+          })
+        }
+        readAloud={readAloudPermitted(step) ? session.readAloud : undefined}
+        task={{
+          planVersion: session.planVersion,
+          resume: session.taskSupport,
+          requestSupport: session.requestTaskSupport,
+          saveDraft: session.saveTaskDraft,
+        }}
+      />
+    ) : null;
     const activity = (
+      <>
+      {domainPanel}
+      {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
+      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
         key={step.id}
         step={step}
@@ -934,6 +965,8 @@ export function TutorStage() {
         hostPending={attemptPending}
         responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
       />
+      )}
+      </>
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
     // failure / verified), each from the server's receipt and verdict fields

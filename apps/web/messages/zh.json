@@ -27384,6 +27384,65 @@
         "unchanged": "不变",
         "none": "本课未记录任何更改。"
       },
+      "components": {
+        "heading": "每项任务显示了什么",
+        "col": {
+          "target": "学科目标",
+          "component": "观察到的要素",
+          "demand": "任务要求",
+          "assistance": "使用的帮助",
+          "method": "作答方式",
+          "status": "结果",
+          "review": "题目状态"
+        },
+        "demand": {
+          "access_support": "仅使用了无障碍支持",
+          "recognition": "选出了形式",
+          "reconstruction": "重建了示范",
+          "cued_formulation": "借助句式框架完成",
+          "independent_generation": "自己造句或作答",
+          "transfer": "在新情境中运用",
+          "unscored_expression": "不评分（交流或反思）"
+        },
+        "assist": {
+          "none": "无",
+          "access": "无障碍支持（不降低独立程度）",
+          "accommodation": "无障碍支持（不降低独立程度）",
+          "strategy_prompt": "策略提示",
+          "linguistic_cue": "语言提示",
+          "partial_model": "部分示范",
+          "complete_model": "展示了完整示范",
+          "answer_reveal": "展示了答案"
+        },
+        "method": {
+          "choice": "选择了选项",
+          "tokens": "词卡",
+          "aac": "AAC",
+          "text": "打字",
+          "dictation": "口述（听写）",
+          "handwriting": "手写"
+        },
+        "status": {
+          "demonstrated": "已展示",
+          "not_demonstrated": "还没有",
+          "uncertain": "证据还不够"
+        },
+        "independence": {
+          "supported": "有支持",
+          "guided": "有引导"
+        },
+        "notMastery": "不计入掌握",
+        "clarification": {
+          "recognition_unconfirmed": "学习者未确认识别出的词语，因此未评判",
+          "scorer_unavailable": "没有合格的评分器可用，因此未评判",
+          "presentation_not_approved": "以尚未批准的版本呈现，因此未评判"
+        },
+        "review": {
+          "approved": "已批准的题目",
+          "notApproved": "非已批准课程（状态：{status}）"
+        },
+        "note": "来自服务器保存的作答记录。选出正确形式并不等于能在新句子中使用它。这不是诊断，本身也不会改变任何计划。"
+      },
       "lasting": {
         "heading": "持久 vs. 完成",
         "completed": "已完成会话",
@@ -27594,6 +27653,261 @@
     }
   },
   "domain": {
+    "cl": {
+      "ts": {
+        "back": "返回",
+        "next": "下一步",
+        "connective": "连接词",
+        "model": "示范句：",
+        "noMethod": "此活动暂时无法在这台设备上接收答案。没有进行任何评判。",
+        "recordedNoReceipt": "已保存。这一题还没有被判为对或错。",
+        "stale": "你作答时这个活动已更新。你的作业已保留——请检查后再次提交。",
+        "withHelp": "有帮助",
+        "clarification": {
+          "recognition_unconfirmed": "请确认我们正确识别了你的话，然后再次提交。",
+          "scorer_unavailable": "已保存。现在无法检查，所以没有判为对或错。",
+          "presentation_not_approved": "已保存。这个版本的题目还不能评判，所以没有进行任何评判。"
+        },
+        "result": {
+          "correct": "正确。",
+          "incorrect": "还差一点——再试一次。",
+          "needs_clarification": "评判之前我们需要确认一件事。",
+          "needs_review": "已保存。老师会查看这一题。",
+          "not_scored": "已作为练习保存。这一题不评分。"
+        },
+        "status": {
+          "demonstrated": "你做到了",
+          "not_demonstrated": "还没有",
+          "uncertain": "还不确定"
+        },
+        "draft": {
+          "saved": "你的作业已保存。",
+          "local": "你的作业已保存在这台设备上。",
+          "conflict": "这个活动有更新的已保存作业。你在这里的作业保留在这台设备上。"
+        },
+        "dimension": {
+          "question": "理解问题",
+          "quantities": "找出数字",
+          "relationship": "数字之间的关系",
+          "strategy": "选择解题方法",
+          "calculation": "计算",
+          "interpretation": "答案的含义",
+          "meaning": "句子的意思",
+          "completeness": "完整的句子",
+          "agreement": "词语搭配一致",
+          "morphology": "词尾变化",
+          "connective": "连接词",
+          "punctuation": "标点",
+          "spelling": "拼写",
+          "time_meaning": "什么时候发生",
+          "verb_form": "动词形式",
+          "consistency": "保持同一时态"
+        },
+        "guide": {
+          "who": "谁",
+          "action": "做什么",
+          "detail": "更多细节",
+          "when": "什么时候",
+          "where": "在哪里",
+          "connector": "连接词",
+          "verb": "动词",
+          "blank": "填空"
+        },
+        "wp": {
+          "factsPrompt": "你需要哪些数字？它们表示什么？",
+          "number": "数字",
+          "notNeeded": "不需要",
+          "representPrompt": "你要怎样表示这道题？",
+          "equations": "你的算式（每行一个）",
+          "barKind": "哪种线段图？",
+          "repOwn": "用实物或画图来表示，然后继续。",
+          "rep": {
+            "equation": "算式",
+            "bar_model": "线段图",
+            "number_line": "数轴",
+            "table": "表格",
+            "objects": "实物"
+          },
+          "bar": {
+            "part_whole": "部分组成整体",
+            "compare": "比较两个数量",
+            "equal_groups": "平均分组"
+          },
+          "barField": {
+            "whole": "整体",
+            "parts_0": "部分 1",
+            "parts_1": "部分 2",
+            "larger": "较大的数量",
+            "smaller": "较小的数量",
+            "difference": "相差",
+            "groups": "组数",
+            "perGroup": "每组",
+            "total": "总数"
+          },
+          "stage": {
+            "understand": "理解",
+            "facts": "信息",
+            "represent": "表示",
+            "strategy": "计划",
+            "solve": "解答",
+            "check": "检查"
+          }
+        }
+      },
+      "contentUnavailable": "这个活动现在无法显示。没有任何评分——请稍后再试，或者问问你的老师。",
+      "retry": "重新发送",
+      "remove": "移除",
+      "check": "检查",
+      "imageDescribed": "图片：{alt}",
+      "clausesAria": "要合并的句子",
+      "frameAria": "可使用的句子成分",
+      "state": {
+        "submitting": "正在发送…",
+        "pendingSync": "已保存在此设备上。重新联网后会进行检查——暂时还没有结果。",
+        "notSent": "仍在处理你上一个答案——请稍后再试。",
+        "stalePlan": "这个活动在打开后有了变化。你的作答已保留；请重新加载以获取最新版本。",
+        "scorerUnavailable": "已保存。目前无法检查，所以没有判对或判错。",
+        "needsReview": "已保存。老师会查看这一题。",
+        "recorded": "已保存。这一题不判对错。",
+        "retriable": "发送失败。你的作答已保留。",
+        "unavailable": "现在无法发送。你的作答已保留。"
+      },
+      "dimension": {
+        "comprehension": "理解问题",
+        "relationship": "数字之间的关系",
+        "representation": "表示问题",
+        "strategy": "选择解题方法",
+        "calculation": "计算",
+        "interpretation": "答案的含义",
+        "reasonableness": "检查是否合理",
+        "meaning": "句子的意思",
+        "word_order": "词序",
+        "agreement": "词语搭配一致",
+        "punctuation": "标点符号",
+        "tense_form": "动词形式",
+        "tense_meaning": "发生的时间",
+        "detail": "补充细节",
+        "other": "这一部分"
+      },
+      "status": {
+        "demonstrated": "你做到了",
+        "not_yet": "还没有——继续加油",
+        "uncertain": "还不确定",
+        "unscored": "不评分",
+        "needs_review": "老师会检查"
+      },
+      "evidence": {
+        "recognition": "从选项中选择",
+        "reconstruction": "按范例重建",
+        "combining": "合并给定的句子",
+        "cued": "使用了句式框架",
+        "independent": "自己完成",
+        "transfer": "用在了新的地方"
+      },
+      "revision": {
+        "title": "可以试试一件事",
+        "idea": "想法：",
+        "yourTurn": "如果你愿意，可以自己修改句子——系统不会替你修改。",
+        "yourDraft": "你的句子："
+      },
+      "supports": {
+        "aria": "理解任务的帮助",
+        "what_is_it_asking": "它在问什么？",
+        "read_aloud": "读给我听",
+        "repeat": "再说一遍",
+        "vocabulary": "词语帮助",
+        "visual_model": "给我看图片",
+        "noted": "你使用这个帮助时，老师可以看到。",
+        "unavailable": "这个帮助现在不可用。"
+      },
+      "wp": {
+        "original": "题目",
+        "stagesAria": "这道题的步骤",
+        "stage": {
+          "understand": "理解",
+          "show": "表示",
+          "solve": "解答",
+          "check": "检查"
+        },
+        "done": "已完成",
+        "skipped": "已跳过",
+        "finished": "所有步骤已保存。",
+        "prompt": {
+          "understand": "问题在问什么？你需要什么？",
+          "show": "表示出数字之间的关系。",
+          "solve": "算出答案。",
+          "check": "你的答案合理吗？"
+        },
+        "questionPart": "哪一部分是问题？",
+        "factsNeeded": "你需要哪些信息？",
+        "notEnoughInfo": "信息不足，无法回答",
+        "relation": "数字之间有什么关系？",
+        "rel": {
+          "part_whole": "部分组成整体",
+          "compare": "比较两个数量",
+          "equal_groups": "相等的组"
+        },
+        "parts": "你的模型的各部分",
+        "partLabel": "第 {n} 部分名称",
+        "partValue": "第 {n} 部分数量",
+        "unknown": "未知数（?）",
+        "removePart": "移除第 {n} 部分",
+        "addPart": "添加一个部分",
+        "noRepresentation": "这道题不需要模型——保存后继续。",
+        "strategy": "你打算怎么解？",
+        "answerGroup": "你的答案和单位",
+        "answer": "答案",
+        "unit": "单位",
+        "pickUnit": "选择单位",
+        "makesSense": "你的答案合理吗？",
+        "sense": {
+          "yes": "合理",
+          "no": "不合理，我想修改"
+        },
+        "explain": "为什么？（可选）",
+        "saveStage": "保存这一步"
+      },
+      "composer": {
+        "methodAria": "你想怎样作答？",
+        "method": {
+          "chips": "使用词卡",
+          "typed": "打字输入"
+        },
+        "empty": "点按词卡来组成你的句子",
+        "tokenAria": "{word}，第 {n} 个词，共 {total} 个",
+        "tokenTools": "移动或移除所选的词",
+        "earlier": "往前移",
+        "later": "往后移",
+        "bankAfter": "词卡——添加在“{word}”之后",
+        "bank": "词卡",
+        "added": "已在第 {n} 个位置添加 {word}",
+        "moved": "{word} 已移到第 {n} 个位置，共 {total} 个",
+        "undo": "撤销",
+        "clear": "重新开始",
+        "yourSentence": "你的句子"
+      },
+      "demand": {
+        "reconstruct": "重建范例句子",
+        "combine": "合并句子",
+        "frame": "使用句式框架",
+        "create": "造一个自己的句子"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "选择符合时间的动词",
+          "produce": "用自己的话说出来"
+        },
+        "timeClue": "时间线索：",
+        "timelineAria": "发生的时间",
+        "eventHere": "（事情发生在这里）",
+        "mode": {
+          "select": "选择",
+          "build": "使用词卡",
+          "type": "打字输入"
+        },
+        "choose": "选一个"
+      }
+    },
     "genericFallback": "这位导师的专属活动还没准备好 — 这是一般练习。",
     "continue": "继续",
     "check": "检查",

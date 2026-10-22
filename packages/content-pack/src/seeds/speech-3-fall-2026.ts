@@ -414,6 +414,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.school.art.connected",
       type: "voice",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "Repeating a supplied sentence: evidences articulation in connected speech, not sentence formulation." },
       prompt: "Chunking works inside sentences too! Say this whole report sentence with every sound clear — do not let the long words mush: 'The hungry caterpillar turned into a beautiful butterfly.'",
       expectedAnswer: "the hungry caterpillar turned into a beautiful butterfly|hungry caterpillar turned into a beautiful butterfly",
       difficulty: "core",
@@ -573,6 +574,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.school.art.connected",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "Repeating a supplied sentence: evidences articulation in connected speech, not sentence formulation." },
       prompt:
         "Final sound check! Say this whole sentence smoothly, keeping every chunk of the long words: 'On Saturday we visited the natural history museum.' No mushing, no skipping — glue as you go.",
       expectedAnswer: "on saturday we visited the natural history museum|on saturday, we visited the natural history museum",

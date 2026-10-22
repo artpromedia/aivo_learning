@@ -572,6 +572,23 @@
       "table": "learning_content_reviews"
     }
   ],
+  "0331_task_support_evidence": [
+    {
+      "table": "domain_item_responses",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "session_id",
+        "step_id",
+        "item_id",
+        "item_version",
+        "evidence",
+        "plan_version"
+      ],
+      "where": "evidence IS NOT NULL OR plan_version IS NOT NULL"
+    }
+  ],
   "0332_profile_support_delivery": [
     {
       "table": "adaptive_lesson_plans",

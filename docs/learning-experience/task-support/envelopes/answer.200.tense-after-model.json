@@ -1,0 +1,111 @@
+{
+  "result": "correct",
+  "feedback": "Your sentence shows when it happened.",
+  "revealHint": null,
+  "revealAnotherWay": null,
+  "masteryDelta": 4,
+  "starsDelta": 1,
+  "masteryEst": 51,
+  "stars": 1,
+  "advance": true,
+  "nextStepIndex": 1,
+  "completed": false,
+  "practice": "guided",
+  "taskEvidence": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-TENSE@v1",
+    "family": "tense",
+    "itemKey": "sage.tense.past-produce.k2-002",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "tense-past-produce@1"
+    },
+    "declaredDemand": "independent_generation",
+    "evidencedDemand": "reconstruction",
+    "result": "correct",
+    "sufficiency": "sufficient",
+    "method": "text",
+    "dimensions": [
+      {
+        "dimension": "completeness",
+        "role": "companion",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "answer_exposed",
+          "assistance_complete_model",
+          "companion_role"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "time_meaning",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "answer_exposed",
+          "assistance_complete_model"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "verb_form",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "reconstruction",
+        "independence": "guided",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "answer_exposed",
+          "assistance_complete_model"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [
+      {
+        "supportId": "sp-model",
+        "kind": "complete_model",
+        "source": "task_support"
+      },
+      {
+        "supportId": "adaptive.exposed",
+        "kind": "complete_model",
+        "source": "adaptive_exposure"
+      }
+    ],
+    "nextStage": null,
+    "clarification": null
+  },
+  "validity": "valid",
+  "reasonCode": "task_support_assistance",
+  "countsTowardMastery": false,
+  "reveal": null,
+  "replacementSteps": null,
+  "usage": null,
+  "receipt": {
+    "kind": "lesson_shell_step",
+    "receiptId": "<uuid>",
+    "lessonSessionId": "<uuid>",
+    "stepId": "ts-sage.tense.past-produce.k2-002@1~8e169d",
+    "attemptKey": "<client-key>",
+    "clientEventId": "ts-<uuid>:verdict",
+    "eventType": "answer_correct",
+    "recordedAt": "<timestamp>"
+  },
+  "replayed": false,
+  "progress": {
+    "warmup": null,
+    "assignment": null
+  }
+}

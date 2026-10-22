@@ -1,0 +1,10 @@
+{
+  "error": "stale_task_binding",
+  "retryable": false,
+  "stepId": "ts-nova.wp.compare-smaller.k2-001@1",
+  "current": {
+    "itemKey": "nova.wp.compare-smaller.k2-001",
+    "itemVersion": 1,
+    "planVersion": 0
+  }
+}

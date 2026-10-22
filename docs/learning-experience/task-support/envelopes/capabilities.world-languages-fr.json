@@ -1,0 +1,67 @@
+{
+  "contractVersion": "task-support@v1",
+  "bindingEnabled": true,
+  "gradeBand": null,
+  "targetLanguage": "fr",
+  "subjects": [
+    {
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "adapter": "lingua.target_language",
+      "nativeApplication": "Language-specific comprehension, word order and morphology within the approved curriculum and proficiency scope.",
+      "taskUnderstanding": {
+        "applies": true,
+        "languageDemands": [
+          "vocabulary",
+          "sentence_structure",
+          "temporal"
+        ],
+        "domainSchemas": [
+          "LING-L@v1",
+          "LING-R@v1",
+          "LING-S@v1",
+          "LING-W@v1"
+        ]
+      },
+      "expression": "targeted",
+      "grammarScoring": "only_when_targeted",
+      "preserves": [
+        "target_language_morphology",
+        "accents"
+      ],
+      "neverGraded": [],
+      "families": [
+        {
+          "family": "word_problem",
+          "state": "not_applicable",
+          "reasonCode": "word_problem_not_taught_in_world-languages",
+          "content": {
+            "approved": 0,
+            "inReview": 0,
+            "methods": []
+          }
+        },
+        {
+          "family": "sentence",
+          "state": "unavailable_language",
+          "reasonCode": "no_reviewed_sentence_content_in_fr",
+          "content": {
+            "approved": 0,
+            "inReview": 0,
+            "methods": []
+          }
+        },
+        {
+          "family": "tense",
+          "state": "unavailable_language",
+          "reasonCode": "no_reviewed_tense_content_in_fr",
+          "content": {
+            "approved": 0,
+            "inReview": 0,
+            "methods": []
+          }
+        }
+      ]
+    }
+  ]
+}

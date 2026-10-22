@@ -6,6 +6,7 @@
  * `answer.domainResponse = {schema, value}` — never graded client-side.
  */
 import { z } from "zod";
+import { sentencePayloadSchema, tensePayloadSchema, wordProblemPayloadSchema } from "./task-support/schemas.js";
 
 export const DOMAIN_TASK_SCHEMAS = [
   "NOVA-RATIO@v1",
@@ -31,6 +32,13 @@ export const DOMAIN_TASK_SCHEMAS = [
   "FRG-PROC@v1",
   "COMP-SEQ@v1",
   "HAR-ID@v1",
+  // task-support@v1 (see ./task-support): word problems, sentence
+  // construction and tense/time, with per-dimension evidence. `LANG-*` is a
+  // shared family served by Sage, Echo and Lingua; the item's own target
+  // language (never the UI locale) decides the rubric.
+  "NOVA-WP@v1",
+  "LANG-SENT@v1",
+  "LANG-TENSE@v1",
 ] as const;
 export type DomainTaskSchema = (typeof DOMAIN_TASK_SCHEMAS)[number];
 
@@ -96,6 +104,9 @@ const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
     multiAnswer: z.literal(true),
     shareSkippable: z.literal(true),
   }),
+  "NOVA-WP@v1": wordProblemPayloadSchema,
+  "LANG-SENT@v1": sentencePayloadSchema,
+  "LANG-TENSE@v1": tensePayloadSchema,
 };
 
 export const domainTaskSchema = (schema: DomainTaskSchema) =>

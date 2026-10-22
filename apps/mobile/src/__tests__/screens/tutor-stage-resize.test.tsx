@@ -47,6 +47,7 @@ jest.mock("@mobile/learnerProfile", () => ({
 
 jest.mock("@mobile/shared", () => ({ api: { getLearner: jest.fn(), listTutorsForLearner: jest.fn() } }));
 jest.mock("@aivo/lesson-shell", () => ({
+  isTaskSupportSchema: (s: unknown) => ["NOVA-WP@v1", "LANG-SENT@v1", "LANG-TENSE@v1"].includes(s as string),
   getTutorShell: () => ({
     slug: "nova",
     name: "Nova",

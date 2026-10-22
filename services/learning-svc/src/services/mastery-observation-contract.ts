@@ -195,7 +195,20 @@ export function isObservationContractBody(body: unknown): boolean {
 
 /** Content version the server issues for the beats it served. */
 export function servedContentVersion(servedItems: unknown[]): string {
-  return computeContentVersion(servedItems);
+  return computeContentVersion(servedItems.map(withoutDerivedAnnotations));
+}
+
+/**
+ * task-support@v1: `taskUnderstanding` is a server-DERIVED annotation over a
+ * step's own prompt (relation-word anchors), not content. It is excluded so
+ * an unchanged template keeps the content version — and any correction
+ * quarantine recorded against it — that it had before annotations existed.
+ * A bound task-support STEP is content and does change the version.
+ */
+function withoutDerivedAnnotations(item: unknown): unknown {
+  if (!item || typeof item !== "object" || Array.isArray(item) || !("taskUnderstanding" in item)) return item;
+  const { taskUnderstanding: _derived, ...rest } = item as Record<string, unknown>;
+  return rest;
 }
 
 function normalizeKey(value: unknown): string {

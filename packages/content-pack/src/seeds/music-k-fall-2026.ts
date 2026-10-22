@@ -534,6 +534,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ncas.music.k2.perform.steady_beat",
       type: "voice",
       phase: "independent_practice",
+      evidenceClaim: { demand: "reconstruction", note: "Counting the modelled beat aloud: evidences steady beat (the music construct); the counting words are supplied, so it is not language production." },
       prompt:
         "Pat your knees and count out loud with your pats, nice and even: one, two, three, four. One number for every pat — no rushing!",
       expectedAnswer: "one two three four|1 2 3 4",
@@ -758,6 +759,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ncas.music.k2.perform.echo",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "Echo of a modelled rhythm: evidences pattern reproduction (the echo construct), not independent composition." },
       prompt:
         "Your echo performance! Listen to the whole pattern first: ti-ti, ti-ti, ta, ta. Now be the mountain and send it back exactly: ti-ti, ti-ti, ta, ta.",
       expectedAnswer: "ti-ti ti-ti ta ta|ti ti ti ti ta ta",

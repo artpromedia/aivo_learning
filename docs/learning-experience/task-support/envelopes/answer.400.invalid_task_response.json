@@ -1,0 +1,7 @@
+{
+  "error": "invalid_task_response",
+  "stepId": "ts-nova.wp.compare-smaller.k2-001@1",
+  "issues": [
+    "value: Unrecognized key(s) in object: 'independence'"
+  ]
+}

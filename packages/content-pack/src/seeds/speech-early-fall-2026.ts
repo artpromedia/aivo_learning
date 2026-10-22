@@ -606,6 +606,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "asha.early.artic.initial",
       type: "voice",
       phase: "summative",
+      evidenceClaim: { demand: "reconstruction", note: "The picture names are modelled in the prompt: evidences initial-sound articulation on imitation, not spontaneous naming." },
       prompt: "Picture parade! Three pictures will march by. Name each one with your best lips-together sound: BALL... MOON... BUS. Say all three names.",
       expectedAnswer: "ball moon bus|ball, moon, bus|a ball a moon a bus",
       difficulty: "core",

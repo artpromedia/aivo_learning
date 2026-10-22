@@ -33,6 +33,25 @@ describe("domain task contract (D02/D03)", () => {
       "FRG-PROC@v1": { steps: ["draft"] },
       "COMP-SEQ@v1": { steps: ["first"] },
       "HAR-ID@v1": { items: [{ id: "i1", label: "friend" }], multiAnswer: true, shareSkippable: true },
+      // task-support@v1 schemas: strict payloads (see tests/task-support-*.test.ts).
+      "NOVA-WP@v1": {
+        contractVersion: "task-support@v1", subjects: ["math"], family: "word_problem", demand: "independent_generation", gradeBand: "K-2",
+        language: { instruction: "en", target: null, response: "en" }, responseMethods: ["choice"], readAloud: "permitted",
+        problem: { text: "Ann has 2 hats. How many?", segments: [{ id: "s1", text: "Ann has 2 hats." }, { id: "s2", text: "How many?" }] },
+        presentations: [{ id: "original", kind: "original", text: "Ann has 2 hats. How many?" }],
+        stages: ["solve"], representations: ["equation"], allowNotEnoughInfo: false,
+      },
+      "LANG-SENT@v1": {
+        contractVersion: "task-support@v1", subjects: ["writing"], family: "sentence", demand: "recognition", gradeBand: "K-2",
+        language: { instruction: "en", target: "en", response: "en" }, responseMethods: ["choice"], readAloud: "permitted",
+        progression: "idea", prompt: "Pick one.", stimulus: { kind: "idea" }, choices: [{ id: "a", text: "I run." }],
+      },
+      "LANG-TENSE@v1": {
+        contractVersion: "task-support@v1", subjects: ["writing"], family: "tense", demand: "recognition", gradeBand: "K-2",
+        language: { instruction: "en", target: "en", response: "en" }, responseMethods: ["choice"], readAloud: "permitted",
+        phase: "guided", target: { feature: "past", label: "Past", reference: "past" }, time: {},
+        prompt: "Pick one.", stimulus: { kind: "scenario" }, choices: [{ id: "a", text: "went" }],
+      },
     };
     for (const schema of DOMAIN_TASK_SCHEMAS) {
       const ok = domainTaskSchema(schema).safeParse({

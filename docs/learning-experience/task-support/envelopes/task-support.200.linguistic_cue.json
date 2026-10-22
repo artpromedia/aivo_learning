@@ -1,0 +1,28 @@
+{
+  "accepted": true,
+  "replayed": false,
+  "support": {
+    "id": "sp-vocab",
+    "category": "vocabulary",
+    "content": "“Mina has 5 more than Jo” means Mina's pile is the bigger one. Jo's pile is 5 smaller.",
+    "presentation": null
+  },
+  "assistance": {
+    "kind": "linguistic_cue",
+    "supportClass": "instructional",
+    "evidenceEffect": "supported",
+    "affects": [
+      "relationship"
+    ],
+    "exposesAnswer": false
+  },
+  "planVersion": 0,
+  "shellState": {
+    "stars": 4,
+    "masteryEst": 58,
+    "masteryStart": 50,
+    "hintsUsed": 1,
+    "breaks": 0,
+    "mode": "lesson"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "evaluated",
+  "feedback": null,
+  "receipt": {
+    "contractVersion": "task-support@v1",
+    "schema": "LANG-SENT@v1",
+    "family": "sentence",
+    "itemKey": "sage.sent.combine-because.6-8-004",
+    "itemVersion": 1,
+    "scorer": {
+      "version": "task-support-scorer@v1",
+      "qualified": true,
+      "rubricVersion": "sent-combine-because@1"
+    },
+    "declaredDemand": "cued_formulation",
+    "evidencedDemand": "recognition",
+    "result": "not_scored",
+    "sufficiency": "insufficient",
+    "method": "choice",
+    "dimensions": [
+      {
+        "dimension": "meaning",
+        "role": "target",
+        "status": "not_assessed",
+        "demand": "recognition",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "not_elicited"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "completeness",
+        "role": "target",
+        "status": "not_assessed",
+        "demand": "recognition",
+        "independence": "independent",
+        "countsTowardMastery": false,
+        "reasonCodes": [
+          "not_elicited"
+        ],
+        "feedbackCode": null,
+        "accessConditions": []
+      },
+      {
+        "dimension": "connective",
+        "role": "target",
+        "status": "demonstrated",
+        "demand": "recognition",
+        "independence": "independent",
+        "countsTowardMastery": true,
+        "reasonCodes": [],
+        "feedbackCode": null,
+        "accessConditions": []
+      }
+    ],
+    "assistance": [],
+    "nextStage": null,
+    "clarification": null
+  }
+}

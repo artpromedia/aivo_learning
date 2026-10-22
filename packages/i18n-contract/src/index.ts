@@ -1117,6 +1117,11 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "{authority}",
   "{unit}",
   "{n} min",
+  // French homographs on the adult oversight surfaces (Profile Visibility &
+  // Recap pack): "Corrections" (oversight.correctionsHeading) and
+  // "Exceptions" (oversight.class.titleNamed) are the correct French words.
+  "Corrections",
+  "Exceptions · {name}",
 ];
 
 /* ============================================================================

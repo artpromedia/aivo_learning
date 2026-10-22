@@ -20,6 +20,15 @@ import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSupportsWire } from "./support-wire.js";
 import { answerPinsSchema } from "./support-wire.js";
+import {
+  domainTaskSupportBindingSchema,
+  taskBindingSchema,
+  type DomainTaskSupportBinding,
+  type TaskEvidenceReceipt,
+  type TaskSupportLedger,
+} from "./task-support/schemas.js";
+import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } from "./task-support/vocabulary.js";
+import { taskUnderstandingSchema } from "./task-support/understanding.js";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -325,10 +334,23 @@ export const stepSchema = z.object({
           version: z.number().int().min(1),
         })
         .optional(),
+      /**
+       * task-support@v1 binding facts the SERVER set when it bound a reviewed
+       * item to this step (capability, entry stage from prior evidence,
+       * construct role). Client-visible; carries no key.
+       */
+      taskSupport: domainTaskSupportBindingSchema.optional(),
     })
     .optional(),
+  /**
+   * task-support@v1 cross-subject task understanding: server-computed
+   * anchors (offsets into THIS step's prompt) for the relation language the
+   * subject's policy names, plus the question sentence. Never a rewrite.
+   */
+  taskUnderstanding: taskUnderstandingSchema.optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
+export type { DomainTaskSupportBinding };
 
 /** Answer bodies may carry the domain surface's response (§16 D02/D03) —
  *  persisted server-side; unscored when no scorer exists for the schema. */
@@ -573,7 +595,44 @@ export type PracticeGuidedReason =
   | "worked_example_narrated"
   | "worked_example_served"
   | "answer_exposed_by_support"
-  | "adult_co_learning";
+  | "adult_co_learning"
+  /**
+   * task-support@v1: the server's assistance ledger shows instructional
+   * help (a strategy prompt, linguistic cue, partial or complete model, or
+   * an answer reveal) touched a TARGET dimension of this item — the pass is
+   * supported practice, never fresh independent evidence.
+   */
+  | "task_support_assistance";
+
+/**
+ * task-support@v1 summary of one step's per-dimension receipt, carried on
+ * the durable outcome so completion, summaries and the mastery observation
+ * all read the same server facts. The full receipt lives on the
+ * domain_item_responses row (`evidence` column).
+ */
+export interface TaskSupportResumeState {
+  drafts: Record<string, import("./task-support/schemas.js").TaskDraftRecord>;
+  served: Record<string, Array<{ requestId: string; supportId: string; category: string | null; kind: string }>>;
+}
+
+export interface StepTaskEvidence {
+  contractVersion: "task-support@v1";
+  schema: string;
+  itemKey: string;
+  itemVersion: number;
+  responseId: string | null;
+  declaredDemand: TaskDemand;
+  evidencedDemand: TaskDemand;
+  result: TaskEvidenceReceipt["result"];
+  qualified: boolean;
+  dimensions: Array<{
+    dimension: EvidenceDimension;
+    role: ConstructRole;
+    status: DimensionStatus;
+    independence: ObservationIndependence;
+    countsTowardMastery: boolean;
+  }>;
+}
 
 export interface StepOutcome {
   scoringVersion?: "response-validity/v1";
@@ -604,6 +663,8 @@ export interface StepOutcome {
    * observation can name its evidence.
    */
   bankedItem?: { itemId: string; itemVersion: number; scorerVersion: string };
+  /** task-support@v1: per-dimension evidence for this step (absent on other steps). */
+  taskEvidence?: StepTaskEvidence;
 }
 
 export interface LessonShellState {
@@ -664,6 +725,13 @@ export interface LessonShellState {
    * absent reads as plan version 0, nothing exposed, nothing tried.
    */
   adaptive?: AdaptiveShellLedger;
+  /**
+   * task-support@v1 ledger: saved partial work (drafts) and the supports
+   * the server served per step, with the server's own classification.
+   * Optional for sessions persisted before it (absent = nothing saved,
+   * nothing served).
+   */
+  taskSupport?: TaskSupportLedger;
 }
 
 /** Durable per-session record of adaptive actions (server-owned). */
@@ -880,6 +948,12 @@ export interface PrepareLessonResponse {
    * on POST /lesson-shell/:sessionId/adapt; bumped by every structural change.
    */
   planVersion?: number;
+  /**
+   * task-support@v1 resume payload: saved partial work per step (never
+   * scored) and the supports already served per step (classes only; the
+   * content is re-served by requestId replay, never re-charged).
+   */
+  taskSupport?: TaskSupportResumeState | null;
   /** F1: the served content version digest, echoed on ready/resume so the
    * client can revalidate it before claiming credit (contract #f1). */
   contentVersion?: string;
@@ -981,6 +1055,12 @@ export const answerRequestSchema = z.object({
    * attributable to it and never rewrites the current plan.
    */
   pins: answerPinsSchema.optional(),
+   * task-support@v1: the item version and plan version the client composed
+   * this response against. REQUIRED for NOVA-WP / LANG-SENT / LANG-TENSE
+   * steps: a response for another item version or a superseded plan is
+   * refused (409 stale_task_binding) and never earns evidence.
+   */
+  taskBinding: taskBindingSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -1067,6 +1147,12 @@ export interface AnswerResponse {
    * learner stays on the step and answers again once the support is back.
    */
   accessBarrier?: { supportKeys: string[] } | null;
+   * task-support@v1: the per-dimension evidence receipt for this attempt
+   * (what was demonstrated, the demand actually evidenced, independence per
+   * dimension, the next workspace stage, a clarification request). Server
+   * derived; absent on every other step.
+   */
+  taskEvidence?: TaskEvidenceReceipt | null;
 }
 
 /**
@@ -1159,6 +1245,11 @@ export const SHELL_EVENT_TYPES = [
   "support_readiness_evaluated",
   "support_delivery_reported",
   "profile_reconciled",
+  // task-support@v1: the server served a classified support (accommodation,
+  // strategy prompt, linguistic cue, partial/complete model, answer reveal)
+  // on a task-support step. Runtime-owned: the classification is the
+  // server's, so a client can never post or forge it.
+  "task_support_served",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
@@ -1194,6 +1285,7 @@ export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
   "support_readiness_evaluated",
   "support_delivery_reported",
   "profile_reconciled",
+  "task_support_served",
 ] as const satisfies readonly ShellEventType[];
 export type RuntimeOwnedShellEventType = (typeof RUNTIME_OWNED_SHELL_EVENT_TYPES)[number];
 const RUNTIME_OWNED_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(RUNTIME_OWNED_SHELL_EVENT_TYPES);
@@ -1289,6 +1381,34 @@ export const sessionSummarySchema = z.object({
   templateId: z.string().optional(),
   /** TutorAgentProfile version that served the session (provenance panel). */
   profileVersion: z.string().optional(),
+  /**
+   * task-support@v1 rollup over persisted receipts: per task demand, how
+   * many attempts were independent vs supported/guided, and which
+   * dimensions were observed. Keeps selection, reconstruction, cued
+   * formulation, generation and transfer apart; absent when the session had
+   * no task-support step.
+   */
+  taskEvidence: z
+    .object({
+      contractVersion: z.literal("task-support@v1"),
+      byDemand: z.array(
+        z.object({
+          demand: z.string(),
+          independent: z.number().int().min(0),
+          supported: z.number().int().min(0),
+          uncertain: z.number().int().min(0),
+        }),
+      ),
+      observed: z.array(
+        z.object({
+          dimension: z.string(),
+          demonstrated: z.number().int().min(0),
+          notDemonstrated: z.number().int().min(0),
+          uncertain: z.number().int().min(0),
+        }),
+      ),
+    })
+    .optional(),
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 

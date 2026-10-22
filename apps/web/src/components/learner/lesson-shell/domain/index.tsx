@@ -13,11 +13,28 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientStep } from "@aivo/lesson-shell";
+import type { TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
+import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
+
+/** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
+export interface TaskSupportCtx {
+  planVersion: number | null;
+  resume: TaskSupportResumeState | null;
+  requestSupport: LessonSessionActions["requestTaskSupport"];
+  saveDraft: LessonSessionActions["saveTaskDraft"];
+}
 
 export interface DomainTaskCtx {
   step: ClientStep;
-  /** Send {schema, value} back — travels as answer.domainResponse. */
-  onRespond: (value: unknown) => void;
+  /** Send {schema, value} back — travels as answer.domainResponse. Resolves
+   *  with the shared hook's outcome (verdict · null offline · not-sent) for
+   *  surfaces that render the server receipt. */
+  onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
+  /** Access support: speak text with the lesson's TTS (never lowers independence). */
+  readAloud?: (text: string, opts?: { lang?: string }) => void;
+  task?: TaskSupportCtx;
   /** Reduced-motion rendering (switch/keyboard always work). */
   reducedMotion?: boolean;
 }
@@ -206,11 +223,13 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "FRG-PROC@v1": ForgeSurface,
   "COMP-SEQ@v1": CompassSeqSurface,
   "HAR-ID@v1": HarmonyFeelingsSurface,
+  [TS_SCHEMAS.wordProblem]: WordProblemSurface,
+  [TS_SCHEMAS.sentence]: SentenceBuilderSurface,
+  [TS_SCHEMAS.tense]: TenseTimeSurface,
 };
 
 export function DomainTaskPanel(props: DomainTaskCtx) {
-  const Surface = props.step.domainTask ? DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema] : undefined;
   if (!props.step.domainTask) return null;
-  if (!Surface) return <GenericDomainTask {...props} />;
-  return <Surface {...props} />;
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
 }

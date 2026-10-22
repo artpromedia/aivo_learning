@@ -27384,6 +27384,65 @@
         "unchanged": "변경 없음",
         "none": "이 수업에 기록된 변경이 없습니다."
       },
+      "components": {
+        "heading": "각 과제에서 보인 것",
+        "col": {
+          "target": "교과 목표",
+          "component": "관찰된 요소",
+          "demand": "과제가 요구한 것",
+          "assistance": "사용한 도움",
+          "method": "응답 방법",
+          "status": "결과",
+          "review": "문항 상태"
+        },
+        "demand": {
+          "access_support": "접근 지원만 사용",
+          "recognition": "형태를 골랐어요",
+          "reconstruction": "본보기를 다시 만들었어요",
+          "cued_formulation": "틀을 사용해 만들었어요",
+          "independent_generation": "스스로 문장이나 답을 만들었어요",
+          "transfer": "새로운 곳에서 사용했어요",
+          "unscored_expression": "채점 안 함 (의사소통 또는 성찰)"
+        },
+        "assist": {
+          "none": "없음",
+          "access": "접근 지원 (독립성을 낮추지 않음)",
+          "accommodation": "접근 지원 (독립성을 낮추지 않음)",
+          "strategy_prompt": "전략 힌트",
+          "linguistic_cue": "언어 힌트",
+          "partial_model": "부분 본보기",
+          "complete_model": "완전한 본보기 제시",
+          "answer_reveal": "답 제시"
+        },
+        "method": {
+          "choice": "선택지 고름",
+          "tokens": "낱말 카드",
+          "aac": "AAC",
+          "text": "입력함",
+          "dictation": "말함 (받아쓰기)",
+          "handwriting": "손글씨"
+        },
+        "status": {
+          "demonstrated": "보여 줌",
+          "not_demonstrated": "아직",
+          "uncertain": "아직 근거가 충분하지 않음"
+        },
+        "independence": {
+          "supported": "지원 받음",
+          "guided": "안내 받음"
+        },
+        "notMastery": "숙달에 포함되지 않음",
+        "clarification": {
+          "recognition_unconfirmed": "인식된 말을 학습자가 확인하지 않아 채점하지 않았어요",
+          "scorer_unavailable": "자격을 갖춘 채점기가 없어 채점하지 않았어요",
+          "presentation_not_approved": "아직 승인되지 않은 버전으로 제시되어 채점하지 않았어요"
+        },
+        "review": {
+          "approved": "승인된 문항",
+          "notApproved": "승인된 교육과정 아님 (상태: {status})"
+        },
+        "note": "서버에 저장된 응답 기록을 바탕으로 합니다. 올바른 형태를 고르는 것은 새 문장에서 사용하는 것과 같지 않습니다. 이것은 진단이 아니며, 이것만으로 계획이 바뀌지 않습니다."
+      },
       "lasting": {
         "heading": "오래 남는 것 vs. 끝낸 것",
         "completed": "완료한 세션",
@@ -27594,6 +27653,261 @@
     }
   },
   "domain": {
+    "cl": {
+      "ts": {
+        "back": "뒤로",
+        "next": "다음",
+        "connective": "이음말",
+        "model": "본보기 문장:",
+        "noMethod": "이 활동은 아직 이 기기에서 답을 받을 수 없어요. 아무것도 채점되지 않았어요.",
+        "recordedNoReceipt": "저장했어요. 아직 맞음이나 틀림으로 표시되지 않았어요.",
+        "stale": "작업하는 동안 이 활동이 업데이트되었어요. 작업은 그대로 있어요. 확인하고 다시 보내 주세요.",
+        "withHelp": "도움을 받아",
+        "clarification": {
+          "recognition_unconfirmed": "우리가 말을 제대로 받았는지 확인한 뒤 다시 보내 주세요.",
+          "scorer_unavailable": "저장했어요. 지금은 확인할 수 없어서 맞음이나 틀림으로 표시하지 않았어요.",
+          "presentation_not_approved": "저장했어요. 이 버전의 문제는 아직 채점할 수 없어서 아무것도 채점하지 않았어요."
+        },
+        "result": {
+          "correct": "맞아요.",
+          "incorrect": "아직이에요. 다시 해 봐요.",
+          "needs_clarification": "채점하기 전에 한 가지를 확인해야 해요.",
+          "needs_review": "저장했어요. 선생님이 확인할 거예요.",
+          "not_scored": "연습으로 저장했어요. 이건 채점하지 않아요."
+        },
+        "status": {
+          "demonstrated": "보여 주었어요",
+          "not_demonstrated": "아직",
+          "uncertain": "아직 확실하지 않아요"
+        },
+        "draft": {
+          "saved": "작업이 저장되었어요.",
+          "local": "작업이 이 기기에 저장되었어요.",
+          "conflict": "이 활동에 더 최근에 저장된 작업이 있어요. 여기서 한 작업은 이 기기에 남아 있어요."
+        },
+        "dimension": {
+          "question": "문제 이해하기",
+          "quantities": "수 찾기",
+          "relationship": "수들의 관계",
+          "strategy": "푸는 방법 고르기",
+          "calculation": "계산하기",
+          "interpretation": "답의 의미",
+          "meaning": "문장의 뜻",
+          "completeness": "완전한 문장",
+          "agreement": "서로 맞는 낱말",
+          "morphology": "낱말의 끝",
+          "connective": "이음말",
+          "punctuation": "문장 부호",
+          "spelling": "맞춤법",
+          "time_meaning": "언제 일어나는지",
+          "verb_form": "동사 형태",
+          "consistency": "같은 시제 유지하기"
+        },
+        "guide": {
+          "who": "누가",
+          "action": "무엇을 하는지",
+          "detail": "더 자세히",
+          "when": "언제",
+          "where": "어디서",
+          "connector": "이음말",
+          "verb": "동사",
+          "blank": "빈칸 채우기"
+        },
+        "wp": {
+          "factsPrompt": "어떤 수가 필요하고, 그 수는 무엇을 세나요?",
+          "number": "수",
+          "notNeeded": "필요 없음",
+          "representPrompt": "문제를 어떻게 나타낼까요?",
+          "equations": "식 (한 줄에 하나)",
+          "barKind": "어떤 막대 모델인가요?",
+          "repOwn": "물건이나 그림으로 나타낸 다음 계속해요.",
+          "rep": {
+            "equation": "식",
+            "bar_model": "막대 모델",
+            "number_line": "수직선",
+            "table": "표",
+            "objects": "물건"
+          },
+          "bar": {
+            "part_whole": "부분이 모여 전체",
+            "compare": "두 양 비교하기",
+            "equal_groups": "똑같은 묶음"
+          },
+          "barField": {
+            "whole": "전체",
+            "parts_0": "부분 1",
+            "parts_1": "부분 2",
+            "larger": "더 큰 양",
+            "smaller": "더 작은 양",
+            "difference": "차이",
+            "groups": "묶음 수",
+            "perGroup": "한 묶음에",
+            "total": "합계"
+          },
+          "stage": {
+            "understand": "이해하기",
+            "facts": "정보",
+            "represent": "나타내기",
+            "strategy": "계획",
+            "solve": "풀기",
+            "check": "확인하기"
+          }
+        }
+      },
+      "contentUnavailable": "이 활동은 지금 보여 줄 수 없어요. 채점된 것은 없어요. 나중에 다시 해 보거나 선생님께 물어보세요.",
+      "retry": "다시 보내기",
+      "remove": "빼기",
+      "check": "확인",
+      "imageDescribed": "그림: {alt}",
+      "clausesAria": "이을 문장",
+      "frameAria": "사용할 문장 조각",
+      "state": {
+        "submitting": "보내는 중…",
+        "pendingSync": "이 기기에 저장했어요. 다시 온라인이 되면 확인돼요. 아직 결과는 없어요.",
+        "notSent": "지난 답을 아직 처리하고 있어요. 잠시 후 다시 해 보세요.",
+        "stalePlan": "이 활동은 열린 뒤에 바뀌었어요. 작업은 그대로 있어요. 새로 고쳐서 최신 버전을 받으세요.",
+        "scorerUnavailable": "저장했어요. 지금은 확인할 수 없어서 맞음이나 틀림으로 표시하지 않았어요.",
+        "needsReview": "저장했어요. 이 문제는 선생님이 볼 거예요.",
+        "recorded": "저장했어요. 이 문제는 맞음이나 틀림으로 표시하지 않아요.",
+        "retriable": "보내지 못했어요. 작업은 그대로 있어요.",
+        "unavailable": "지금은 보낼 수 없어요. 작업은 그대로 있어요."
+      },
+      "dimension": {
+        "comprehension": "질문 이해하기",
+        "relationship": "수들의 관계",
+        "representation": "문제 나타내기",
+        "strategy": "푸는 방법 고르기",
+        "calculation": "계산하기",
+        "interpretation": "답의 의미",
+        "reasonableness": "말이 되는지 확인하기",
+        "meaning": "문장이 말하는 것",
+        "word_order": "낱말 순서",
+        "agreement": "서로 맞는 낱말",
+        "punctuation": "문장 부호",
+        "tense_form": "동사 형태",
+        "tense_meaning": "언제 일어나는지",
+        "detail": "자세히 덧붙이기",
+        "other": "이 부분"
+      },
+      "status": {
+        "demonstrated": "해냈어요",
+        "not_yet": "아직이에요. 계속해 봐요",
+        "uncertain": "아직 확실하지 않아요",
+        "unscored": "채점 안 함",
+        "needs_review": "선생님이 확인할 거예요"
+      },
+      "evidence": {
+        "recognition": "보기에서 골랐어요",
+        "reconstruction": "본보기를 보고 다시 만들었어요",
+        "combining": "주어진 문장을 이었어요",
+        "cued": "문장 틀을 사용했어요",
+        "independent": "스스로 만들었어요",
+        "transfer": "새로운 곳에서 사용했어요"
+      },
+      "revision": {
+        "title": "해 볼 만한 것 한 가지",
+        "idea": "아이디어:",
+        "yourTurn": "원하면 직접 문장을 고쳐 보세요. 대신 고쳐 주지 않아요.",
+        "yourDraft": "내 문장:"
+      },
+      "supports": {
+        "aria": "과제 이해 도움",
+        "what_is_it_asking": "무엇을 묻고 있나요?",
+        "read_aloud": "읽어 주세요",
+        "repeat": "다시 말해 주세요",
+        "vocabulary": "낱말 도움",
+        "visual_model": "그림 보여 주세요",
+        "noted": "이 도움을 사용하면 선생님이 알 수 있어요.",
+        "unavailable": "이 도움은 지금 사용할 수 없어요."
+      },
+      "wp": {
+        "original": "문제",
+        "stagesAria": "이 문제의 단계",
+        "stage": {
+          "understand": "이해하기",
+          "show": "나타내기",
+          "solve": "풀기",
+          "check": "확인하기"
+        },
+        "done": "완료",
+        "skipped": "건너뜀",
+        "finished": "모든 단계를 저장했어요.",
+        "prompt": {
+          "understand": "질문이 무엇을 묻고 있고, 무엇이 필요한가요?",
+          "show": "수들이 어떻게 관계있는지 나타내 보세요.",
+          "solve": "답을 구해 보세요.",
+          "check": "답이 말이 되나요?"
+        },
+        "questionPart": "어느 부분이 질문인가요?",
+        "factsNeeded": "어떤 정보가 필요한가요?",
+        "notEnoughInfo": "답하기에 정보가 부족해요",
+        "relation": "수들은 어떤 관계인가요?",
+        "rel": {
+          "part_whole": "부분이 모여 전체가 돼요",
+          "compare": "두 양 비교하기",
+          "equal_groups": "똑같은 묶음"
+        },
+        "parts": "내 모델의 부분",
+        "partLabel": "{n}번째 부분 이름",
+        "partValue": "{n}번째 부분의 양",
+        "unknown": "모르는 수(?)",
+        "removePart": "{n}번째 부분 빼기",
+        "addPart": "부분 추가",
+        "noRepresentation": "이 문제는 모델이 필요 없어요. 저장하고 넘어가세요.",
+        "strategy": "어떻게 풀 건가요?",
+        "answerGroup": "단위와 함께 쓴 답",
+        "answer": "답",
+        "unit": "단위",
+        "pickUnit": "단위 고르기",
+        "makesSense": "답이 말이 되나요?",
+        "sense": {
+          "yes": "네",
+          "no": "아니요, 바꾸고 싶어요"
+        },
+        "explain": "왜 그런가요? (선택)",
+        "saveStage": "이 단계 저장"
+      },
+      "composer": {
+        "methodAria": "어떻게 답하고 싶나요?",
+        "method": {
+          "chips": "낱말 카드 사용",
+          "typed": "직접 입력"
+        },
+        "empty": "낱말 카드를 눌러 문장을 만들어 보세요",
+        "tokenAria": "{word}, {total}개 중 {n}번째 낱말",
+        "tokenTools": "고른 낱말 옮기기 또는 빼기",
+        "earlier": "앞으로 옮기기",
+        "later": "뒤로 옮기기",
+        "bankAfter": "낱말 카드 — “{word}” 뒤에 추가",
+        "bank": "낱말 카드",
+        "added": "{word}을(를) {n}번째 자리에 추가했어요",
+        "moved": "{word}을(를) {total}개 중 {n}번째 자리로 옮겼어요",
+        "undo": "실행 취소",
+        "clear": "처음부터 다시",
+        "yourSentence": "내 문장"
+      },
+      "demand": {
+        "reconstruct": "본보기 문장을 다시 만들어 보세요",
+        "combine": "문장을 이어 보세요",
+        "frame": "문장 틀을 사용해 보세요",
+        "create": "나만의 문장을 만들어 보세요"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "시간에 맞는 동사를 고르세요",
+          "produce": "내 말로 말해 보세요"
+        },
+        "timeClue": "시간 단서:",
+        "timelineAria": "언제 일어나는지",
+        "eventHere": "(여기서 일어나요)",
+        "mode": {
+          "select": "고르기",
+          "build": "낱말 카드 사용",
+          "type": "직접 입력"
+        },
+        "choose": "하나를 고르세요"
+      }
+    },
     "genericFallback": "이 튜터의 전용 활동은 아직 준비되지 않았어요 — 일반 연습입니다.",
     "continue": "계속",
     "check": "확인",

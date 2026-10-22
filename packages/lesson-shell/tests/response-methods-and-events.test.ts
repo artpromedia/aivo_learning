@@ -77,12 +77,15 @@ const ADDED_SHELL_EVENT_TYPES = [
 // (Profile Visibility & Recap pack): the support plan verdict, a validated
 // client delivery claim and a safe-boundary reconciliation — written by the
 // runtime's own routes, never accepted through /event.
+// task_support_served: a classified task-support@v1 support the server served
+// (its accommodation/strategy/cue/model/reveal class is the server's own).
 const ADDED_RUNTIME_OWNED_EVENT_TYPES = [
   "response_recorded",
   "adaptive_action_applied",
   "support_readiness_evaluated",
   "support_delivery_reported",
   "profile_reconciled",
+  "task_support_served",
 ] as const;
 
 describe("shell event types (D1 additions)", () => {
