@@ -17,6 +17,7 @@ import { TeacherTeachLive } from "@mobile/screens/TeacherTeachLive";
 import { TeacherTeachReview } from "@mobile/screens/TeacherTeachReview";
 
 let mockUserId = "learner-1";
+let mockCoLearningAvailable = true;
 let mockIntent: { params: Record<string, string>; query: Record<string, string> } = {
   params: { projectId: "project-1", coLearningId: "co-learning-1", sessionId: "session-1" },
   query: { workKind: "project", workId: "project-1" },
@@ -32,6 +33,8 @@ const mockStrings: Record<string, string> = {
   "coLearning.lessonObjectiveLabel": "Goal",
   "coLearning.lessonWhyItMattersLabel": "Why it matters",
   "coLearning.errors.notLinked": "This learner is not linked to the current parent account.",
+  "coLearning.learner.title": "Learning with a grown-up",
+  "coLearning.learner.ask": "Ask a grown-up to help",
   "classroom.approveAssignment": "Create assignment: {title}",
   "small_group_reteach": "Small-group reteach",
 };
@@ -73,7 +76,7 @@ jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
     status: "ready",
     caps: { offlinePackages: { platforms: ["ios", "android"] } },
   }),
-  useLearningExperienceAvailability: () => true,
+  useLearningExperienceAvailability: () => mockCoLearningAvailable,
   isLxEnabled: () => true,
 }));
 
@@ -225,6 +228,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.useRealTimers();
   mockUserId = "learner-1";
+  mockCoLearningAvailable = true;
   mockIntent = {
     params: { projectId: "project-1", coLearningId: "co-learning-1", sessionId: "session-1" },
     query: { workKind: "project", workId: "project-1" },
@@ -499,6 +503,34 @@ describe("mobile learning-experience screens", () => {
     render(<CoLearningLearnerPanel sessionId="lesson-1" />);
     fireEvent.press(await screen.findByLabelText("coLearning.learnerAccept"));
     await waitFor(() => expect(api.acceptCoLearningOffer).toHaveBeenCalledWith("offer-1"));
+  });
+
+  it("renders only the ask button while co-learning is available and idle", () => {
+    render(<CoLearningLearnerPanel sessionId="session-1" />);
+    expect(screen.getByLabelText("Ask a grown-up to help")).toBeTruthy();
+    expect(screen.queryByText("Learning with a grown-up")).toBeNull();
+  });
+
+  it("shows the invitation card and code after creating a co-learning invitation", async () => {
+    api.createCoLearningInvitation.mockResolvedValue(ok({
+      invitationId: "inv-1",
+      coLearningId: "co-learning-1",
+      sessionId: "co-learning-1",
+      code: "ABC12345",
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      status: "invited",
+      nextActions: ["keep_going_with_tutor"],
+    }));
+    render(<CoLearningLearnerPanel sessionId="session-1" />);
+    fireEvent.press(screen.getByLabelText("Ask a grown-up to help"));
+    expect(await screen.findByText("Learning with a grown-up")).toBeTruthy();
+    expect(await screen.findByText("ABC12345")).toBeTruthy();
+  });
+
+  it("renders nothing when co-learning is unavailable", () => {
+    mockCoLearningAvailable = false;
+    const panel = render(<CoLearningLearnerPanel sessionId="session-1" />);
+    expect(panel.toJSON()).toBeNull();
   });
 
   it("keeps the live board on the current session and sequence, labels stale evidence, and handles stale commands", async () => {
