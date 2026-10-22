@@ -1095,6 +1095,31 @@ jobs:
           [ "${fail}" -eq 0 ] || exit 1
           echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP + web + learning + integration + assessment certification (db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
 
+  # Explainer render worker image (Profile Visibility & Recap pack §8): the
+  # isolated FFmpeg process is built from docker/Dockerfile.explainer-render-worker
+  # and must render a real narrated explainer INSIDE the image (narration,
+  # frames, encode, captions, transcript, every QC check) — the image's own
+  # build also fails if libflite / librsvg / DejaVu are missing. Not yet a
+  # deployable component (ci/components.json registration is a tracked
+  # follow-up), so this leg is the image's evidence until then.
+  explainer-render-worker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build the explainer render worker image
+        run: docker build -f docker/Dockerfile.explainer-render-worker -t aivo-explainer-render-worker:ci .
+
+      - name: Self-check render inside the image (no database, no network)
+        run: |
+          set -euo pipefail
+          docker run --rm --network=none aivo-explainer-render-worker:ci \
+            node dist/workers/explainer-render-worker.js --self-check | tee self-check.json
+          grep -q '"passed":true' self-check.json
+
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
   # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
