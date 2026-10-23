@@ -1654,9 +1654,9 @@ export const sendInvite = (i: Partial<Invite>) => {
   return viaServiceWrite<{ emailDelivery?: SendInviteResult["emailDelivery"] }, SendInviteResult>(
     "family",
     `/api/learners/${encodeURIComponent(i.learnerId ?? "")}/team/${plural}/invite`,
-    { method: "POST", body: { email: i.inviteeEmail } },
-    // Preserve the real delivery outcome instead of hardcoding success.
-    (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "sent" } }),
+    { method: "POST", body: { email: i.inviteeEmail }, contractErrors: true },
+    // Preserve the real delivery outcome; a missing one is unconfirmed, never "sent".
+    (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "pending" } }),
     () => unavailable<SendInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };

@@ -32,11 +32,13 @@ function statusFromResultError(err?: { code: string; ref?: string }): number | n
 }
 
 /** Reason for a failed accept/decline result — offline-aware. */
-function reasonFromResultError(err?: { code: string; ref?: string }): InviteReason {
+function reasonFromResultError(err?: { code: string; ref?: string; contractCode?: string }): InviteReason {
   if (err?.code === "SERVICE_UNREACHABLE" && typeof navigator !== "undefined" && !navigator.onLine) {
     return "offline";
   }
   const status = statusFromResultError(err);
+  const contract = inviteReasonFromPreview(status ?? 0, err?.contractCode ?? err?.code);
+  if (["verification_required", "wrong_account", "reauth_required", "seat_limit"].includes(contract)) return contract;
   // No decodable status = the service never answered coherently → server_error.
   return status == null ? "server_error" : inviteReasonFromPreview(status);
 }
@@ -64,6 +66,10 @@ const ERROR_TITLE_KEY: Record<InviteReason, string> = {
   rate_limited: "rateLimitedTitle",
   offline: "offlineTitle",
   server_error: "serverErrorTitle",
+  verification_required: "verificationTitle",
+  wrong_account: "wrongAccountTitle",
+  reauth_required: "reauthTitle",
+  seat_limit: "seatLimitTitle",
 };
 const ERROR_BODY_KEY: Record<InviteReason, string> = {
   identity_valid: "unavailableBody",
@@ -76,6 +82,10 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
   rate_limited: "rateLimitedBody",
   offline: "offlineBody",
   server_error: "serverErrorBody",
+  verification_required: "verificationBody",
+  wrong_account: "wrongAccountBody",
+  reauth_required: "reauthBody",
+  seat_limit: "seatLimitBody",
 };
 
 /**
@@ -276,6 +286,7 @@ export function AcceptInviteClient({
             status: "error" as const,
             error: {
               code: `SVC_${(error as { status?: number }).status ?? 500}`,
+              contractCode: (error as { code?: string } | null)?.code,
               message: error instanceof Error ? error.message : "Invitation response failed",
             },
           }))

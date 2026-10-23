@@ -17,7 +17,23 @@ export type InviteReason =
   | "revoked"
   | "rate_limited"
   | "offline"
-  | "server_error";
+  | "server_error"
+  | "verification_required"
+  | "wrong_account"
+  | "reauth_required"
+  | "seat_limit";
+
+/** Machine-readable denial codes that outrank the HTTP status. */
+const CODE_REASON: Record<string, InviteReason> = {
+  IDENTITY_VERIFICATION_REQUIRED: "verification_required",
+  EMAIL_NOT_VERIFIED: "verification_required",
+  WRONG_ACCOUNT: "wrong_account",
+  INVITEE_MISMATCH: "wrong_account",
+  REAUTH_REQUIRED: "reauth_required",
+  SSO_REAUTH_REQUIRED: "reauth_required",
+  SEAT_LIMIT_REACHED: "seat_limit",
+  ENTITLEMENT_REQUIRED: "seat_limit",
+};
 
 /**
  * Map an invite preview/accept HTTP response onto the reason taxonomy.
@@ -28,6 +44,7 @@ export type InviteReason =
  * collaboration flow rather than a terminal state.
  */
 export function inviteReasonFromPreview(status: number, code?: string | null): InviteReason {
+  if (code && CODE_REASON[code]) return CODE_REASON[code];
   if (status === 404 && code === "NOT_IDENTITY_INVITE") return "collaboration";
   if (status === 404) return "unknown";
   if (status === 409) return "consumed";
