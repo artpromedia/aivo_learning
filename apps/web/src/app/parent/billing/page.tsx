@@ -12,17 +12,17 @@ import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusP
 export default async function ParentBillingCenterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ added?: string; learnerId?: string; session_id?: string }>;
+  searchParams: Promise<{ added?: string; learnerId?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const { added, learnerId, session_id } = await searchParams;
+  const { added, learnerId } = await searchParams;
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6" data-testid="household-billing-root">
       {added === "1" ? (
         <div className="mb-8 rounded-[18px] border border-subtle bg-card px-6 py-8">
           <CheckoutStatusPanel
-            sessionId={session_id ?? null}
+            learnerId={learnerId ?? null}
             planLabel="Individual learner subscription"
             headingLevel="h2"
             backHref={learnerId ? `/parent/learners/${encodeURIComponent(learnerId)}` : "/parent/learners"}

@@ -20,19 +20,16 @@ export type InviteReason =
   | "server_error"
   | "verification_required"
   | "wrong_account"
-  | "reauth_required"
   | "seat_limit";
 
-/** Machine-readable denial codes that outrank the HTTP status. */
+/**
+ * family-svc accept denials (RT-04/RT-05) that outrank the HTTP status: a
+ * 403 here is a recoverable identity/seat state, not a revoked invitation.
+ */
 const CODE_REASON: Record<string, InviteReason> = {
-  IDENTITY_VERIFICATION_REQUIRED: "verification_required",
-  EMAIL_NOT_VERIFIED: "verification_required",
-  WRONG_ACCOUNT: "wrong_account",
-  INVITEE_MISMATCH: "wrong_account",
-  REAUTH_REQUIRED: "reauth_required",
-  SSO_REAUTH_REQUIRED: "reauth_required",
-  SEAT_LIMIT_REACHED: "seat_limit",
-  ENTITLEMENT_REQUIRED: "seat_limit",
+  "policy.denied_email_unverified": "verification_required",
+  "policy.denied_recipient_mismatch": "wrong_account",
+  "policy.denied_seat_limit": "seat_limit",
 };
 
 /**

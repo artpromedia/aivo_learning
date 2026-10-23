@@ -2374,23 +2374,35 @@ export interface LearnerPricePreview {
   heldDiscountPercent: number | null;
   heldDiscountAmountCents: number | null;
   /**
-   * Marketing campaign evaluated for this quote (docs/commercial/
-   * frontend-consumer-contract.md §B). Absent on servers that don't evaluate
-   * campaigns yet — the UI then reports a submitted code as NOT applied.
+   * RT-02: how a submitted campaign code was evaluated inside this signed
+   * quote (null/absent when no code was sent). One offer per quote: the
+   * recurring household discount wins when it exists; otherwise an eligible
+   * campaign is a FIRST-CHARGE offer and renewals bill at `netAmountCents`.
    */
-  campaign?: {
-    code: string;
-    campaignId: string;
-    campaignVersion: number;
-    name: string;
-    state: "included_in_price" | "not_selected";
-    discountAmountCents: number;
-    reason?: "better_household_offer" | "not_combinable" | null;
-  } | null;
-  taxSemantics?: "excluded" | "included" | "not_applicable";
-  firstChargeCents?: number;
-  renewalAmountCents?: number;
-  renewalStartsAt?: string | null;
+  campaignEvaluation?: CampaignEvaluation | null;
+}
+
+export interface CampaignEvaluation {
+  code: string;
+  eligible: boolean;
+  /** Stable reason when the campaign is not selected (`campaign.<reason>` on checkout errors). */
+  reason:
+    | null
+    | "not_found"
+    | "not_a_price_campaign"
+    | "inactive"
+    | "not_active_yet"
+    | "expired"
+    | "exhausted"
+    | "customer_restricted"
+    | "household_discount_selected"
+    | "household_pending_verification";
+  selectedOffer: "household" | "campaign" | "none";
+  discountPercent: number | null;
+  firstChargeDiscountCents: number | null;
+  firstChargeNetAmountCents: number | null;
+  renewalNetAmountCents: number;
+  explanation: string;
 }
 
 /**
@@ -2703,6 +2715,11 @@ export const validateCoupon = (code: string): Promise<Result<CouponValidationInf
 export interface CouponRedemptionInfo {
   ok: boolean;
   alreadyRedeemed?: boolean;
+  /** DISCOUNT codes are only RESERVED here; the price changes at checkout and counts once payment completes. */
+  status?: "reserved";
+  reservationId?: string;
+  reservationExpiresAt?: string | null;
+  alreadyReserved?: boolean;
   couponType?: string;
   discountPct?: number;
   grantsDurationDays?: number;

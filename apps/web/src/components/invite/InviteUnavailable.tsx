@@ -45,7 +45,6 @@ const TITLE_KEY: Record<InviteReason, string> = {
   server_error: "serverErrorTitle",
   verification_required: "verificationTitle",
   wrong_account: "wrongAccountTitle",
-  reauth_required: "reauthTitle",
   seat_limit: "seatLimitTitle",
 };
 
@@ -62,7 +61,6 @@ const BODY_KEY: Record<InviteReason, string> = {
   server_error: "serverErrorBody",
   verification_required: "verificationBody",
   wrong_account: "wrongAccountBody",
-  reauth_required: "reauthBody",
   seat_limit: "seatLimitBody",
 };
 

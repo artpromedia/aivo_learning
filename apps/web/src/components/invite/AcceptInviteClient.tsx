@@ -38,7 +38,7 @@ function reasonFromResultError(err?: { code: string; ref?: string; contractCode?
   }
   const status = statusFromResultError(err);
   const contract = inviteReasonFromPreview(status ?? 0, err?.contractCode ?? err?.code);
-  if (["verification_required", "wrong_account", "reauth_required", "seat_limit"].includes(contract)) return contract;
+  if (["verification_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
   // No decodable status = the service never answered coherently → server_error.
   return status == null ? "server_error" : inviteReasonFromPreview(status);
 }
@@ -68,7 +68,6 @@ const ERROR_TITLE_KEY: Record<InviteReason, string> = {
   server_error: "serverErrorTitle",
   verification_required: "verificationTitle",
   wrong_account: "wrongAccountTitle",
-  reauth_required: "reauthTitle",
   seat_limit: "seatLimitTitle",
 };
 const ERROR_BODY_KEY: Record<InviteReason, string> = {
@@ -84,7 +83,6 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
   server_error: "serverErrorBody",
   verification_required: "verificationBody",
   wrong_account: "wrongAccountBody",
-  reauth_required: "reauthBody",
   seat_limit: "seatLimitBody",
 };
 

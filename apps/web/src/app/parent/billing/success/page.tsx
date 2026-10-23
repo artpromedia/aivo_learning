@@ -13,17 +13,17 @@ import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusP
 export default async function ParentBillingSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ learnerId?: string; plan?: string; session_id?: string }>;
+  searchParams: Promise<{ learnerId?: string; plan?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const { learnerId, plan, session_id } = await searchParams;
+  const { learnerId, plan } = await searchParams;
   const planLabel = plan === "premium" ? "AIVO Premium" : plan === "pro" ? "AIVO Pro" : "your new plan";
   const backHref = learnerId ? `/parent/learners/${encodeURIComponent(learnerId)}` : "/parent/learners";
 
   return (
     <div className="mx-auto max-w-[560px] px-6 py-16 sm:px-8">
-      <CheckoutStatusPanel sessionId={session_id ?? null} planLabel={planLabel} backHref={backHref} />
+      <CheckoutStatusPanel learnerId={learnerId ?? null} planLabel={planLabel} backHref={backHref} />
     </div>
   );
 }

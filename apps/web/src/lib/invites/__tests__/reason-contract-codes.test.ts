@@ -3,10 +3,9 @@ import { inviteReasonFromPreview } from "../reason";
 
 describe("invite denial codes outrank HTTP status", () => {
   it.each([
-    [403, "IDENTITY_VERIFICATION_REQUIRED", "verification_required"],
-    [403, "WRONG_ACCOUNT", "wrong_account"],
-    [401, "SSO_REAUTH_REQUIRED", "reauth_required"],
-    [409, "SEAT_LIMIT_REACHED", "seat_limit"],
+    [403, "policy.denied_email_unverified", "verification_required"],
+    [403, "policy.denied_recipient_mismatch", "wrong_account"],
+    [409, "policy.denied_seat_limit", "seat_limit"],
   ])("%i %s → %s", (status, code, reason) => {
     expect(inviteReasonFromPreview(status, code)).toBe(reason);
   });

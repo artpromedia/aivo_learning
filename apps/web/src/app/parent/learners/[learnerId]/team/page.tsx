@@ -42,14 +42,20 @@ const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string 
 };
 const ACTIVE_STATUS: TeamMember["status"][] = ["invited", "accepted", "contributed"];
 
-/** Server denial codes for a care-team invite → precise recovery copy. */
+/** family-svc entitlement-envelope / policy codes for a care-team invite → recovery copy. */
 const INVITE_DENIAL_KEY: Record<string, string> = {
-  SEAT_LIMIT_REACHED: "denySeatLimit",
-  ENTITLEMENT_REQUIRED: "denySeatLimit",
-  DUPLICATE_INVITE: "denyDuplicate",
-  ALREADY_MEMBER: "denyAlreadyMember",
-  INVITE_NOT_ALLOWED: "denyNotAllowed",
-  SCOPE_DENIED: "denyNotAllowed",
+  LEARNER_RELATIONSHIP_LIMIT_REACHED: "denySeatLimit",
+  LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED: "denySeatLimit",
+  "policy.denied_seat_limit": "denySeatLimit",
+  LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED: "denyRoleNotIncluded",
+  LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE: "denySubscriptionInactive",
+  LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED: "denyOrgAssignment",
+  "scope.school_not_assigned": "denyNotAllowed",
+  "scope.organization_mismatch": "denyNotAllowed",
+};
+const inviteDenialKey = (err: { code?: string; details?: unknown } | undefined): string | undefined => {
+  const detail = (err?.details as { code?: unknown } | undefined)?.code;
+  return (typeof detail === "string" ? INVITE_DENIAL_KEY[detail] : undefined) ?? (err?.code ? INVITE_DENIAL_KEY[err.code] : undefined);
 };
 const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 
@@ -130,7 +136,7 @@ export default function TeamHubPage() {
     const res = await api.sendInvite({ learnerId, inviteeEmail: addr, role });
     setSending(false);
     if (res.status !== "success") {
-      const denial = res.error?.code ? INVITE_DENIAL_KEY[res.error.code] : undefined;
+      const denial = inviteDenialKey(res.error);
       setSendErr(denial ? t(denial) : errorText(res.error, tc("states.errorTitle")));
       // A denial may mean seat usage moved under us — re-read the snapshot.
       if (denial) ent.reload();

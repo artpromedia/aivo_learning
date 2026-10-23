@@ -1,32 +1,36 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { adaptCheckoutStatus, getCheckoutStatus, isRealSessionId, CHECKOUT_SESSION_PLACEHOLDER } from "../checkout-status";
-import { campaignErrorMessage } from "@/components/parent/billing/AddLearnerJourney";
+import { describe, expect, it } from "vitest";
+import { checkoutStateFromSummary } from "../checkout-status";
+import { campaignErrorMessage, campaignReasonMessage } from "@/components/parent/billing/AddLearnerJourney";
 
-describe("authoritative checkout status", () => {
-  afterEach(() => vi.unstubAllGlobals());
+const ok = (subscriptions: { learnerId: string; status: string }[]) => ({ status: "success" as const, data: { subscriptions } });
 
-  it("never reads an unknown state as paid", () => {
-    expect(adaptCheckoutStatus({ state: "succeeded" }).state).toBe("unknown");
-    expect(adaptCheckoutStatus(null).state).toBe("unknown");
-    expect(adaptCheckoutStatus({ state: "access_ready", learnerId: "l1" })).toMatchObject({ state: "access_ready", learnerId: "l1" });
+describe("authoritative checkout status (household summary)", () => {
+  it("is ready only when billing lists the learner as active or trialing", () => {
+    expect(checkoutStateFromSummary(ok([{ learnerId: "l1", status: "active" }]), "l1")).toBe("access_ready");
+    expect(checkoutStateFromSummary(ok([{ learnerId: "l1", status: "trialing" }]), "l1")).toBe("access_ready");
   });
 
-  it("rejects the unsubstituted Stripe placeholder and junk ids", () => {
-    expect(isRealSessionId(CHECKOUT_SESSION_PLACEHOLDER)).toBe(false);
-    expect(isRealSessionId("../../etc")).toBe(false);
-    expect(isRealSessionId(null)).toBe(false);
-    expect(isRealSessionId("cs_test_a1B2c3")).toBe(true);
+  it("a provider-pending, past-due or missing row is still pending, never paid", () => {
+    expect(checkoutStateFromSummary(ok([{ learnerId: "l1", status: "pending_provider" }]), "l1")).toBe("checkout_pending");
+    expect(checkoutStateFromSummary(ok([{ learnerId: "l1", status: "past_due" }]), "l1")).toBe("checkout_pending");
+    expect(checkoutStateFromSummary(ok([{ learnerId: "l2", status: "active" }]), "l1")).toBe("checkout_pending");
   });
 
-  it("an unshipped status route is an error, not a confirmation", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
-    const r = await getCheckoutStatus("cs_test_123456");
-    expect(r.status).toBe("error");
+  it("an unreadable summary is unknown, not a confirmation", () => {
+    expect(checkoutStateFromSummary({ status: "error", error: { code: "SVC_503", message: "x" } }, "l1")).toBe("unknown");
   });
+});
 
-  it("maps campaign evaluation codes to plain language and ignores other codes", () => {
-    expect(campaignErrorMessage("CAMPAIGN_EXPIRED")).toMatch(/expired/);
-    expect(campaignErrorMessage("CAMPAIGN_SOMETHING_NEW")).toMatch(/can't be applied/);
+describe("campaign copy (billing-svc campaign.<reason>)", () => {
+  it("maps checkout campaign codes and ignores other codes", () => {
+    expect(campaignErrorMessage("campaign.exhausted")).toMatch(/redemption limit/);
+    expect(campaignErrorMessage("campaign.something_new")).toMatch(/can't be applied/);
     expect(campaignErrorMessage("QUOTE_STALE")).toBeNull();
+  });
+
+  it("explains the non-stacking selection reasons", () => {
+    expect(campaignReasonMessage("household_discount_selected")).toMatch(/household discount applies instead/);
+    expect(campaignReasonMessage("household_pending_verification")).toMatch(/verified/);
+    expect(campaignReasonMessage(null)).toBeNull();
   });
 });

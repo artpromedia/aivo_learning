@@ -2,19 +2,13 @@ import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "../wire/transport";
 
 /**
- * District → school deployment (docs/commercial/frontend-consumer-contract.md
- * §D). Capacity is five separate server numbers — purchased, allocated now,
- * future committed, used, available — so a future grant can never read as
- * spare seats (RT-03). Kept out of `../index` until the backend ships; an
- * unshipped route renders as unavailable, never as an empty district.
+ * District → school seat deployment over billing-svc's seat pool
+ * (docs/redteam-2026-10-23-backend-remediation.md RT-03/RT-06):
+ *   GET  /api/billing/:tenantId/pool
+ *   POST /api/billing/:tenantId/allocate
+ * Capacity is separate server numbers — purchased, allocated now, future
+ * committed, used, available — so a future grant never reads as spare seats.
  */
-export type AllocationStatus = "scheduled" | "effective" | "cancelled" | "rejected" | "conflict";
-export type DeploymentCapability =
-  | "deployment.allocate"
-  | "deployment.amend"
-  | "deployment.cancel"
-  | "deployment.nominate_admin";
-
 export interface Capacity {
   purchased: number;
   allocatedNow: number;
@@ -22,145 +16,126 @@ export interface Capacity {
   used: number;
   available: number;
 }
-export interface SchoolDeployment {
+export interface SchoolAllocation {
   schoolId: string;
-  name: string;
-  eligible: boolean;
-  ineligibleReason: string | null;
   allocatedNow: number;
-  futureCommitted: number;
-  used: number;
-  readiness: {
-    adminInvite: "none" | "queued" | "sent" | "accepted" | "failed" | "expired";
-    roster: "not_started" | "importing" | "partial" | "ready" | "failed";
-    openTasks: number;
-    blockers: string[];
-  };
 }
-export interface Allocation {
-  id: string;
-  schoolId: string;
+export interface PendingAllocation {
+  fromSchoolId: string | null;
+  toSchoolId: string;
   seats: number;
   effectiveAt: string;
-  status: AllocationStatus;
-  conflictReason: string | null;
 }
-export interface DistrictDeployment {
-  asOf: string;
-  version: number;
+/** A committed movement the server's timeline replay can no longer apply. */
+export interface AllocationException {
+  allocationId: string | null;
+  reason: string;
+  fromSchoolId: string | null;
+  toSchoolId: string;
+  seats: number;
+  effectiveAt: string;
+}
+export interface SeatPool {
+  planId: string | null;
   capacity: Capacity | null;
-  schools: SchoolDeployment[];
-  allocations: Allocation[];
-  capabilities: DeploymentCapability[];
+  allocations: SchoolAllocation[];
+  pending: PendingAllocation[];
+  exceptions: AllocationException[];
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const str = (v: unknown, d = ""): string => (typeof v === "string" ? v : d);
+const strOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const oneOf = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d);
 
-export function adaptDeployment(wire: unknown): DistrictDeployment {
+export function adaptSeatPool(wire: unknown): SeatPool {
   const w = obj(wire);
-  const c = w.capacity == null ? null : obj(w.capacity);
+  const p = obj(w.pool);
+  const isNum = (k: string) => typeof p[k] === "number" && Number.isFinite(p[k] as number);
   return {
-    asOf: str(w.asOf),
-    version: num(w.version),
-    // Capacity is all-or-nothing: a partial block would let "available" be read
-    // without the future commitments that reduce it.
-    capacity:
-      c && ["purchased", "allocatedNow", "futureCommitted", "used", "available"].every((k) => typeof c[k] === "number")
-        ? { purchased: num(c.purchased), allocatedNow: num(c.allocatedNow), futureCommitted: num(c.futureCommitted), used: num(c.used), available: num(c.available) }
-        : null,
-    schools: arr(w.schools).map((s) => {
-      const o = obj(s);
-      const r = obj(o.readiness);
+    planId: strOrNull(p.plan_id),
+    // All-or-nothing: without future_committed, "available" can't be trusted.
+    capacity: ["total", "allocated", "future_committed", "used", "available"].every(isNum)
+      ? {
+          purchased: num(p.total),
+          allocatedNow: num(p.allocated),
+          futureCommitted: num(p.future_committed),
+          used: num(p.used),
+          available: num(p.available),
+        }
+      : null,
+    allocations: arr(w.allocations).map((a) => ({ schoolId: str(obj(a).tenant_id), allocatedNow: num(obj(a).allocated) })),
+    pending: arr(w.pending).map((m) => {
+      const o = obj(m);
+      return { fromSchoolId: strOrNull(o.from_tenant_id), toSchoolId: str(o.to_tenant_id), seats: num(o.count), effectiveAt: str(o.effective_at) };
+    }),
+    exceptions: arr(w.exceptions).map((m) => {
+      const o = obj(m);
       return {
-        schoolId: str(o.schoolId),
-        name: str(o.name),
-        eligible: o.eligible === true,
-        ineligibleReason: typeof o.ineligibleReason === "string" ? o.ineligibleReason : null,
-        allocatedNow: num(o.allocatedNow),
-        futureCommitted: num(o.futureCommitted),
-        used: num(o.used),
-        readiness: {
-          adminInvite: oneOf(r.adminInvite, ["none", "queued", "sent", "accepted", "failed", "expired"] as const, "none"),
-          roster: oneOf(r.roster, ["not_started", "importing", "partial", "ready", "failed"] as const, "not_started"),
-          openTasks: num(r.openTasks),
-          blockers: arr(r.blockers).filter((b): b is string => typeof b === "string"),
-        },
+        allocationId: strOrNull(o.allocation_id),
+        reason: str(o.reason, "unknown"),
+        fromSchoolId: strOrNull(o.from_tenant_id),
+        toSchoolId: str(o.to_tenant_id),
+        seats: num(o.count),
+        effectiveAt: str(o.effective_at),
       };
     }),
-    allocations: arr(w.allocations).map((a) => {
-      const o = obj(a);
-      return {
-        id: str(o.id),
-        schoolId: str(o.schoolId),
-        seats: num(o.seats),
-        effectiveAt: str(o.effectiveAt),
-        status: oneOf(o.status, ["scheduled", "effective", "cancelled", "rejected", "conflict"] as const, "conflict"),
-        conflictReason: typeof o.conflictReason === "string" ? o.conflictReason : null,
-      };
-    }),
-    capabilities: arr(w.capabilities).filter((x): x is DeploymentCapability => typeof x === "string") as DeploymentCapability[],
   };
 }
 
 const unavailable = <T,>(): Promise<Result<T>> =>
-  Promise.resolve({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Deployment is unavailable right now." } });
+  Promise.resolve({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Seat deployment is unavailable right now." } });
 
-export const getDistrictDeployment = () =>
-  viaService<unknown, DistrictDeployment>("billing", "/api/district/deployment", adaptDeployment, unavailable, { contractErrors: true });
-
-export const getSchoolDeployment = (schoolId: string) =>
-  viaService<unknown, DistrictDeployment>(
-    "billing",
-    `/api/school/${encodeURIComponent(schoolId)}/deployment`,
-    adaptDeployment,
-    unavailable,
-    { contractErrors: true },
-  );
+export const getSeatPool = (districtTenantId: string) =>
+  viaService<unknown, SeatPool>("billing", `/api/billing/${encodeURIComponent(districtTenantId)}/pool`, adaptSeatPool, unavailable);
 
 export interface AllocationInput {
   schoolId: string;
   seats: number;
+  /** ISO date-time; the server validates it against the whole committed timeline. */
   effectiveAt: string;
-  nominateAdminEmail?: string;
-  expectedVersion: number;
+  fromSchoolId?: string | null;
 }
-export const createAllocation = (input: AllocationInput) =>
+export const allocateSeats = (districtTenantId: string, input: AllocationInput) =>
   viaServiceWrite<unknown, unknown>(
     "billing",
-    "/api/district/deployment/allocations",
-    { method: "POST", body: input, contractErrors: true },
+    `/api/billing/${encodeURIComponent(districtTenantId)}/allocate`,
+    {
+      method: "POST",
+      body: {
+        to_tenant_id: input.schoolId,
+        count: input.seats,
+        effective_at: input.effectiveAt,
+        ...(input.fromSchoolId ? { from_tenant_id: input.fromSchoolId } : {}),
+      },
+    },
     (w) => w,
     unavailable,
   );
 
-export const cancelAllocation = (id: string, expectedVersion: number) =>
-  viaServiceWrite<unknown, unknown>(
-    "billing",
-    `/api/district/deployment/allocations/${encodeURIComponent(id)}/cancel`,
-    { method: "POST", body: { expectedVersion }, contractErrors: true },
-    (w) => w,
-    unavailable,
-  );
-
-/** 404/501 from the BFF (SVC_404 / SVC_501) = the route has not shipped. */
+/** 404/405/501 from the BFF = the route has not shipped in this environment. */
 export function deploymentRouteMissing(r: Result<unknown>): boolean {
   return r.status === "error" && ["SVC_404", "SVC_405", "SVC_501", "SERVICE_UNCONFIGURED"].includes(r.error?.code ?? "");
 }
 
+function serverCode(r: Result<unknown>): string | undefined {
+  if (r.status !== "error") return undefined;
+  const c = (r.error?.details as Record<string, unknown> | undefined)?.code;
+  return typeof c === "string" ? c : r.error?.code;
+}
+
 export function allocationErrorText(r: Result<unknown>): string {
   if (r.status !== "error") return "";
-  switch (r.error?.code) {
-    case "CAPACITY_CONFLICT":
-      return "Not enough seats on that date — other schools already have seats committed then. Pick fewer seats or a later date.";
-    case "VERSION_CONFLICT":
-      return "Seat assignments changed while you were editing. We reloaded the latest numbers — review and try again.";
-    case "SCOPE_MISMATCH":
+  switch (serverCode(r)) {
+    case "seats.capacity_conflict":
+      return "Not enough seats on that date — seats already committed to schools (now or on later dates) leave too few. Pick fewer seats or a different date.";
+    case "scope.school_not_in_district":
+      return "That school isn't linked to your district, so seats can't be assigned to it.";
     case "SVC_403":
-      return "That school isn't in your district's scope.";
+      return "Only your district's admins can assign seats.";
+    case "SVC_400":
+      return "That date isn't valid. Choose the date the seats take effect.";
     case "STEP_UP_REQUIRED":
       return "Confirm your identity, then try again.";
     case "SERVICE_UNREACHABLE":
