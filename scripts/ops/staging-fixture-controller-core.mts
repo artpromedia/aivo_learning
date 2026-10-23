@@ -1323,7 +1323,7 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
   "lesson_run.beta": "lesson_run.beta_not_started — lessonSession fixture re-arms a not-started run",
   "parent.roster": "parent.primary — learner roster converge + roster.removeLearner repair",
   "parent.language-preferences": "language canonical heal — language.set returns the account to the contract locale",
-  "invite.collaboration": "invite.collaboration_existing_account — mintInvite renew + pending-invite housekeeping",
+  "invite.collaboration": "invite.collaboration_existing_account — dedicated learner Pro assignment + invitation/grant housekeeping",
   "learner.alpha.care-team": "therapist.primary — caseload bound invites/removes the fixture therapist link",
   "learner.alpha.entry_check": "learner.alpha.entry_check — entryCheckReset + entry-check.offerable re-arm the fresh offer",
   "learner.beta.care-team": "care-team.beta.teacher-seat — revokeCareMember frees the exact-email fixture seat",
@@ -1528,13 +1528,14 @@ const ALIAS_NAMES = {
   alpha: "Alpha E2E",
   beta: "Beta E2E",
   setup: "Setup E2E",
+  collaboration: "Collab E2E",
   foreign: "Foreign E2E",
 } as const;
 
 /** What tiles/greetings actually render (and device flows must assert). */
 const tileFirstName = (name: string): string => name.split(/\s+/)[0] ?? "";
 
-const GRADE_BANDS = { alpha: "g35", beta: "k2", setup: "k2" } as const;
+const GRADE_BANDS = { alpha: "g35", beta: "k2", setup: "k2", collaboration: "g35" } as const;
 
 /** Compose the stored name back from the split roster wire (firstName "E2E" + lastName "Alpha"). */
 const rosterDisplayName = (l: { firstName?: string; lastName?: string }): string =>
@@ -1822,6 +1823,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   let parentAction: FixtureEntry["action"] = "reused";
   let alphaId = "";
   let betaId = "";
+  let collaborationId = "";
 
   if (!parentEmail || !parentPassword) {
     put("parent.primary", "reused", failedV("parent credentials not provided to this run (E2E_STAGING_PARENT_EMAIL/PASSWORD)"));
@@ -2522,9 +2524,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         return matches.length > 0 ? pickCanonicalSurvivor(matches) : undefined;
       };
 
-      for (const which of ["alpha", "beta", "setup"] as const) {
+      for (const which of ["alpha", "beta", "setup", "collaboration"] as const) {
         const alias: FixtureAlias =
-          which === "alpha" ? "learner.alpha" : which === "beta" ? "learner.beta" : "learner.setup_incomplete";
+          which === "setup" ? "learner.setup_incomplete" : `learner.${which}`;
         const name = ALIAS_NAMES[which];
         const band = GRADE_BANDS[which];
         // Ready-state learners must be genuinely past Setup; the setup alias
@@ -2556,6 +2558,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
         if (which === "alpha") alphaId = learner.id;
         else if (which === "beta") betaId = learner.id;
+        else if (which === "collaboration") collaborationId = learner.id;
         else setupIncompleteId = learner.id;
 
         // Current readiness ALWAYS comes from a roster RE-READ after any
@@ -2654,6 +2657,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           "reused",
           failedV("learner.setup_incomplete resolved to the SAME learner as a ready-state alias — a learner must never be both setup-incomplete and ready (final delta gap A)"),
         );
+      }
+      if (collaborationId && [alphaId, betaId, setupIncompleteId].includes(collaborationId)) {
+        put("learner.collaboration", "reused", failedV("learner.collaboration must be distinct from every other canonical learner"));
+        collaborationId = "";
       }
 
       // parent.primary verification (after learners so the roster check is
@@ -3408,6 +3415,22 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  const convergeProEntitlement = async (learnerId: string, leaseResource: "tenant.entitlements" | "invite.collaboration") => {
+    if (!api.billing) throw new Error("ordinary billing subjects read is not wired");
+    let subjects = await api.billing.subjects(session!, learnerId);
+    let repaired = false;
+    if (subjects.planId !== "pro" && convergesMutable && holdsResource(leaseResource)) {
+      if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
+        throw new Error("Pro fixture operations are not wired (family-svc + web stores)");
+      }
+      await api.fixtures.proEntitlement({ learnerId, planId: "pro" });
+      await api.fixtures.proEntitlementLocal({ learnerId, planId: "pro" });
+      subjects = await api.billing.subjects(session!, learnerId);
+      repaired = true;
+    }
+    return { subjects, repaired };
+  };
+
   // ── invite.collaboration_existing_account (per-suite lease) ────────────────
   diagAlias("invite.collaboration_existing_account");
   // Minted through the REAL parent product route (family capability group):
@@ -3418,8 +3441,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("invite.collaboration_existing_account", "reused", failedV("unimplemented-api: invites list/revoke capability not wired (expected GET /api/access/learner/:learnerId/invitations + DELETE /api/access/invitations/:id via the BFF)"));
   } else if (!sel("invite.collaboration_existing_account")) {
     /* excluded by --only */
-  } else if (!session || !alphaId) {
-    put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (!session || !collaborationId) {
+    put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.collaboration unresolved"));
   } else if (
     collabEmail &&
     [
@@ -3450,6 +3473,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     );
   } else {
     try {
+      if (verb !== "cleanup") {
+        // Both fixture endpoints update only this learner's assignment; its
+        // plan and caregiver seat share the exclusive invitation lease.
+        const { subjects } = await convergeProEntitlement(collaborationId, "invite.collaboration");
+        if (subjects.planId !== "pro") {
+          throw new Error(`learner.collaboration requires an active Pro entitlement; ordinary billing read reports ${subjects.planId} (run converge with the invite.collaboration lease)`);
+        }
+      }
       // The collaboration invitee must be an EXISTING account: converge a durable
       // derived account (register 409-tolerated) before addressing the invite.
       if (mutating && collabEmail && collabPassword) {
@@ -3458,7 +3489,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
       // open invitation of another relationship is never cancelled here.
-      const existing = (await api.invites.list(session, alphaId)).filter(
+      const existing = (await api.invites.list(session, collaborationId)).filter(
         (inv) =>
           inv.status === "PENDING" &&
           (inv.relationship ?? "caregiver") === "caregiver" &&
@@ -3491,12 +3522,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const ACTIVE_GRANT_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
       const releaseLeasedGrants = async (): Promise<void> => {
         if (!api.grants?.revoke || !collabEmail) return;
-        const accepted = (await api.invites!.list(session!, alphaId)).filter(
+        const accepted = (await api.invites!.list(session!, collaborationId)).filter(
           (inv) => inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, collabEmail) && !!inv.grantId,
         );
         if (accepted.length === 0) return;
         const active = new Set(
-          (await api.grants.list(session!, alphaId))
+          (await api.grants.list(session!, collaborationId))
             .filter((g) => g.relationship === "caregiver" && ACTIVE_GRANT_STATUSES.includes(g.status ?? "ACCEPTED"))
             .map((g) => g.id),
         );
@@ -3530,13 +3561,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
         }
         for (const inv of existing) {
-          try {
-            await api.invites!.remove(session!, inv.id);
-          } catch {
-            /* stale-invite removal is best-effort */
-          }
+          await api.invites!.remove(session!, inv.id);
         }
-        const fresh = await api.family.createCaregiverInvite(session!, alphaId, collabEmail);
+        const fresh = await api.family.createCaregiverInvite(session!, collaborationId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
         leaseSecret("invite.collaboration_existing_account", fresh.token);
         inviteRef = fresh;
@@ -3555,7 +3582,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
         }
         if (!inviteRef) {
-          const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
+          const fresh = await api.family.createCaregiverInvite(session, collaborationId, collabEmail);
           mintedTokenFp = fingerprint(fresh.token);
           leaseSecret("invite.collaboration_existing_account", fresh.token);
           inviteRef = fresh;
@@ -3588,11 +3615,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           alias: "invite.collaboration_existing_account",
           resolvedIds: {
             invitationId: inviteRef.id,
+            learnerId: collaborationId,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
             ...hygieneIds(),
           },
-          expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
+          expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true, planId: "pro" },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
           verification: verified(`collaboration invitation PENDING, addressed to an existing account, inside TTL${hygieneDetail()}`),
           action,
@@ -4039,20 +4067,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      let subjects = await api.billing.subjects(session, betaId);
-      if (
-        subjects.planId !== "pro" &&
-        convergesMutable &&
-        holdsResource("tenant.entitlements")
-      ) {
-        if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
-          throw new Error("Beta Pro fixture operations are not wired (family-svc + web stores)");
-        }
-        await api.fixtures.proEntitlement({ learnerId: betaId, planId: "pro" });
-        await api.fixtures.proEntitlementLocal({ learnerId: betaId, planId: "pro" });
-        subjects = await api.billing.subjects(session, betaId);
-        action = "created";
-      }
+      const { subjects, repaired } = await convergeProEntitlement(betaId, "tenant.entitlements");
+      if (repaired) action = "created";
       const hasPro = subjects.planId === "pro";
       postcondition(
         "beta.entitlement.exact",

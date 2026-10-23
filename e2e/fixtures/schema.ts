@@ -38,10 +38,11 @@ export type FixtureEnvironment = "staging" | "local" | "ci-ephemeral";
  */
 export const FIXTURE_ALIASES = [
   // ── family ────────────────────────────────────────────────────────────────
-  "parent.primary", // authenticated parent guarding two learners
+  "parent.primary", // authenticated parent guarding the canonical learner roster
   "learner.alpha", // learner ONE — past Setup, valid DOB or explicit unknown-age, canonical grade
   "learner.beta", // learner TWO — same completeness + a not-started lesson run
   "learner.setup_incomplete", // learner THREE — DELIBERATELY pre-Setup (setup/baseline-resume journeys); never doubles as a ready learner
+  "learner.collaboration", // isolated learner for single-seat collaboration invitation leases
   "learner.baseline_handoff", // per-namespace transient learner for baseline handoff
   "learner.foreign", // learner under a DIFFERENT tenant (isolation tests)
   "care-team.beta.teacher-seat", // learner.beta has a genuinely available Pro teacher seat
@@ -99,6 +100,7 @@ export const ALIAS_ENV_BRIDGE: Record<
     { env: "MAESTRO_SETUP_LEARNER_ID", secret: false },
     { env: "MAESTRO_SETUP_LEARNER_NAME", secret: false },
   ],
+  "learner.collaboration": [],
   "learner.baseline_handoff": [
     { env: "MAESTRO_BASELINE_LEARNER_ID", secret: false },
     { env: "MAESTRO_BASELINE_LEARNER_NAME", secret: false },

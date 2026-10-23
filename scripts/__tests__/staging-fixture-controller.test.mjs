@@ -228,6 +228,16 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   const effectivePlan = (learnerId) =>
     learnerId === undefined ? state.planCanonical ?? "free" : state.planCanonicalByLearner.get(learnerId) ?? "free";
 
+  const assertCaregiverSeat = (learnerId, excludeInvitationId) => {
+    if (!capabilities.enforceCaregiverSeats) return;
+    const limit = effectivePlan(learnerId) === "pro" ? 1 : 0;
+    const active = state.grants.filter((g) =>
+      g.learnerId === learnerId && g.relationship === "caregiver" && ["ACCEPTED", "PENDING", "SUSPENDED"].includes(g.status));
+    const pending = state.invites.filter((i) =>
+      i.learnerId === learnerId && i.id !== excludeInvitationId && i.status === "PENDING");
+    if (active.length + pending.length >= limit) throw new Error("HTTP 409 policy.denied_seat_limit");
+  };
+
   const api = {
     family: {
       async register(email, password, name, role) {
@@ -321,9 +331,11 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       // REAL parent product route (family capability group) — the raw token
       // is returned only here, exactly like the live 201 response.
       async createCaregiverInvite(session, learnerId, email) {
+        assertCaregiverSeat(learnerId);
         const token = `tok-${id("secret")}`;
         const invite = {
           id: id("inv"),
+          learnerId,
           publicRef: id("ref"),
           status: "PENDING",
           relationship: "caregiver",
@@ -347,9 +359,11 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         if (invite.recipientUserId && invite.recipientUserId !== session.userId) {
           throw new Error("HTTP 403 Invitation belongs to a different account");
         }
+        assertCaregiverSeat(invite.learnerId, invite.id);
         invite.status = "ACCEPTED";
         const grant = {
           id: id("grant"),
+          learnerId: invite.learnerId,
           relationship: invite.relationship,
           permissions: [...DEFAULT_CAREGIVER_PERMISSIONS],
           status: "ACCEPTED",
@@ -478,8 +492,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
     },
     invites: {
-      async list() {
-        return state.invites.map((i) => ({ ...i }));
+      async list(session, learnerId) {
+        return state.invites.filter((i) => !i.learnerId || i.learnerId === learnerId).map((i) => ({ ...i }));
       },
       async remove(session, inviteId) {
         calls.removeInvite.push(inviteId);
@@ -499,8 +513,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
     },
     grants: {
-      async list() {
-        return state.grants.map((g) => ({ ...g }));
+      async list(session, learnerId) {
+        return state.grants.filter((g) => !g.learnerId || g.learnerId === learnerId).map((g) => ({ ...g }));
       },
       async patchPermissions(session, grantId, permissions) {
         calls.patchPermissions.push({ grantId, permissions });
@@ -843,16 +857,16 @@ test("re-running provision against already-converged state creates no duplicates
   const invitesAfterFirst = calls.createCollab.length;
   const pinsAfterFirst = calls.pinSet.length;
   const readinessAfterFirst = calls.learnerReadiness.length;
-  assert.equal(createsAfterFirst, 5, "first run creates canonical learners plus the baseline-handoff transient");
+  assert.equal(createsAfterFirst, 6, "first run creates canonical learners plus the baseline-handoff transient");
   assert.equal(entryOf(first.manifest, "learner.alpha").action, "created");
   assert.equal(entryOf(first.manifest, "learner.beta").action, "created");
   assert.equal(entryOf(first.manifest, "learner.setup_incomplete").action, "created");
-  // Readiness converged ONLY for the two ready-state learners — the
+  // Readiness converged ONLY for the three ready-state learners — the
   // setup-incomplete learner stays genuinely pre-Setup, untouched.
   assert.deepEqual(
     calls.learnerReadiness.map((c) => c.direction),
-    ["ready", "ready"],
-    "first run establishes readiness evidence for alpha + beta only",
+    ["ready", "ready", "ready"],
+    "first run establishes readiness evidence for alpha, beta and collaboration",
   );
 
   const second = await runController(...opts("provision", api, { env }));
@@ -895,11 +909,11 @@ test("drift repair: missing learner.beta is created exactly once, alpha untouche
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(result.manifest, "learner.beta").action, "created");
   assert.equal(entryOf(result.manifest, "learner.beta").verification.status, "verified");
-  // Readiness repaired ONLY where evidence was missing (beta, not alpha).
+  // Readiness repaired only where evidence was missing.
   assert.deepEqual(
     calls.learnerReadiness.map((c) => c.learnerId !== alpha.id && c.direction === "ready"),
-    [true],
-    "exactly one readiness converge, for the newly created beta",
+    [true, true],
+    "readiness converges for the newly created beta and collaboration learners",
   );
 });
 
@@ -940,6 +954,7 @@ test("a setup-incomplete learner drifted to READY is repaired by REMOVING the ev
 
 test("renew rotates a consumed collaboration-invite lease (fresh token minted)", async () => {
   const { api, calls } = makeFakeApi({
+    capabilities: { fixtures: true },
     seed: {
       invites: [
         {
@@ -1009,17 +1024,17 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   const result = await runController(...opts("converge", api, { env }));
 
   // Provision semantics: missing durable state is created (renew never could).
-  assert.equal(calls.createLearner.length, 5, "converge creates canonical learners plus the baseline-handoff transient when absent");
+  assert.equal(calls.createLearner.length, 6, "converge creates canonical learners plus the baseline-handoff transient when absent");
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "created");
   // Readiness (gap A): the fake's createLearner returns setupComplete=false —
   // exactly like production — so alpha/beta verify ONLY because the trusted
   // readiness op ran and the roster re-read now reports setup complete.
-  assert.deepEqual(calls.learnerReadiness.map((c) => c.direction), ["ready", "ready"], "readiness evidence established for alpha + beta (and never for the setup-incomplete learner)");
+  assert.deepEqual(calls.learnerReadiness.map((c) => c.direction), ["ready", "ready", "ready"], "readiness evidence established for alpha, beta and collaboration (never for the setup-incomplete learner)");
   assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
   // Billing entitlement: both canonical + web-local Pro assignments are
   // converged for Alpha and Beta, then the ordinary subjects reads report Pro.
-  assert.equal(calls.proEntitlement.length, 2, "converge establishes canonical Pro entitlements for Alpha and Beta");
-  assert.equal(calls.proEntitlementLocal.length, 2, "converge mirrors both entitlements into the web-local store");
+  assert.equal(calls.proEntitlement.length, 3, "converge establishes separate Pro entitlements for Alpha, Beta and Collab");
+  assert.equal(calls.proEntitlementLocal.length, 3, "converge mirrors all three entitlements into the web-local store");
   const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
   assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
   assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
@@ -1481,7 +1496,7 @@ test("emitted manifest passes assertValidManifest and contains no planted secret
 });
 
 test("a poisoned API response embedding a secret is refused (self-check)", async () => {
-  const { api } = makeFakeApi({ capabilities: { poisonInvites: true } });
+  const { api } = makeFakeApi({ capabilities: { poisonInvites: true, fixtures: true } });
   await assert.rejects(runController(...opts("provision", api)), /SECRET LEAK REFUSAL/);
   // And the scanner primitive itself:
   const leaks = scanForSecretLeaks(`{"x":"${PARENT_PW}"}`, plantedEnv());
@@ -1639,6 +1654,7 @@ test("provision with the fixtures capability converges every alias with the cont
   const alphaId = entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId;
   const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
   const parentTenant = state.accounts.get(PARENT_EMAIL).tenantId;
+  const collaborationId = entryOf(result.manifest, "learner.collaboration").resolvedIds.learnerId;
 
   // Exact op bodies per the fixed route contracts.
   assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alphaId }]);
@@ -1647,12 +1663,15 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.deepEqual(calls.learnerReadiness, [
     { learnerId: alphaId, direction: "ready" },
     { learnerId: betaId, direction: "ready" },
+    { learnerId: collaborationId, direction: "ready" },
   ]);
   assert.deepEqual(calls.proEntitlement, [
+    { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
     { learnerId: betaId, planId: "pro" },
   ]);
   assert.deepEqual(calls.proEntitlementLocal, [
+    { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
     { learnerId: betaId, planId: "pro" },
   ]);
@@ -2433,7 +2452,7 @@ test("an EXTRA E2E-managed learner is converged away (exactly, and only inside t
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
   // Drift: a previous buggy converge minted an orphan inside the E2E namespace.
   const orphan = await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" });
-  assert.equal(parentLearners(state).length, 5, "staging now carries one learner too many");
+  assert.equal(parentLearners(state).length, 6, "staging now carries one learner too many");
   calls.removeLearner.length = 0;
 
   const result = await runController(...opts("converge", api, { env }));
@@ -2444,9 +2463,9 @@ test("an EXTRA E2E-managed learner is converged away (exactly, and only inside t
     ["Ghost E2E"],
     "ONLY the unexpected E2E-managed learner is removed",
   );
-  assert.equal(parentLearners(state).length, 4, "the roster is exact again, with the baseline-handoff transient preserved");
-  assert.equal(result.manifest.roster.actualCount, 3);
-  assert.equal(result.manifest.roster.expectedCount, 3);
+  assert.equal(parentLearners(state).length, 5, "the roster is exact again, with the baseline-handoff transient preserved");
+  assert.equal(result.manifest.roster.actualCount, 4);
+  assert.equal(result.manifest.roster.expectedCount, 4);
   assert.equal(result.manifest.roster.extraRemoved, 1);
   assert.deepEqual(result.manifest.roster.extraFound, ["Ghost E2E"], "the manifest names what it removed");
   assert.equal(result.manifest.roster.exact, true);
@@ -2471,7 +2490,7 @@ test("an extra E2E-managed learner FAILS the preflight when it cannot be converg
   assert.match(pc.detail, /no roster-repair capability is wired/);
   assert.equal(result.manifest.roster.exact, false);
   assert.equal(entryOf(result.manifest, "parent.primary").verification.status, "failed");
-  assert.equal(parentLearners(state).length, 5, "nothing was deleted on the deployment that cannot repair");
+  assert.equal(parentLearners(state).length, 6, "nothing was deleted on the deployment that cannot repair");
 });
 
 test("a DUPLICATE canonical learner is repaired down to exactly one, deterministically", async () => {
@@ -2575,7 +2594,7 @@ test("a ghost the removal route cannot see is NOT counted as removed", async () 
   assert.deepEqual(result.manifest.roster.extraFound, ["Ghost E2E"], "counted once, not twice");
   assert.equal(result.manifest.roster.extraRemoved, 0, "nothing actually went away, so nothing is claimed removed");
   assert.equal(result.manifest.roster.exact, false);
-  assert.equal(result.manifest.roster.actualCount, 4, "the web roster still lists it, and the count says so");
+  assert.equal(result.manifest.roster.actualCount, 5, "the web roster still lists it, and the count says so");
   const pc = pcOf(result, "roster.no-extra-e2e-managed");
   assert.equal(pc.status, "fail");
   assert.match(pc.detail, /Ghost E2E/);
@@ -2600,7 +2619,7 @@ test("NON-E2E data is never deleted, never counted, and never even offered to th
   for (const b of bystanders) {
     assert.ok(parentLearners(state).some((l) => l.id === b.id), `bystander "${b.firstName}" survives untouched`);
   }
-  assert.equal(result.manifest.roster.actualCount, 3, "bystanders are not counted against the exact roster");
+  assert.equal(result.manifest.roster.actualCount, 4, "bystanders are not counted against the exact roster");
   assert.equal(result.manifest.roster.nonE2ePreserved, 4, "they are reported as deliberately preserved");
   assert.equal(result.manifest.roster.exact, true);
   assert.equal(pcOf(result, "roster.non-e2e-preserved").status, "pass");
@@ -3028,7 +3047,7 @@ test("a --only that excludes a contract learner still converges the namespace to
     "the unselected contract learner is created — namespace repair is not scoped by --only",
   );
   assert.equal(pcOf(result, "roster.exact").status, "pass");
-  assert.equal(result.manifest.roster.actualCount, 3);
+  assert.equal(result.manifest.roster.actualCount, 4);
   assert.equal(pcOf(result, "state.converged").status, "pass");
   assert.deepEqual(result.blockingFailures, []);
 
@@ -3078,8 +3097,8 @@ test("the manifest reports lease owner, exact counts and postconditions — and 
   assert.doesNotThrow(() => assertValidManifest(m));
   assert.equal(m.lease.lane, "android-shard2");
   assert.match(m.lease.leaseOwner, /^artpromedia\/AIVO-LEARNING-ENTERPRISE-READY\/424242\/1#android-shard2$/);
-  assert.equal(m.roster.expectedCount, 3);
-  assert.equal(m.roster.actualCount, 3);
+  assert.equal(m.roster.expectedCount, 4);
+  assert.equal(m.roster.actualCount, 4);
   assert.equal(typeof m.subjectSelection.targetUnselected, "boolean");
   assert.ok(m.postconditions.length > 0);
   assert.ok(m.postconditions.every((pc) => pc.name && pc.detail && ["pass", "fail"].includes(pc.status)));
@@ -3625,7 +3644,7 @@ test("TRANSIENT onboarding learners never block another lane, and only the paren
   );
   assert.equal(holder.blockingFailures.length, 0);
   assert.deepEqual(calls.removeLearner.map((c) => c.expectedName).sort(), ["Ctl582s1 E2E", "Ext582s1 E2E"]);
-  assert.equal(parentLearners(state).length, 4, "the roster is back to the canonical three plus baseline-handoff");
+  assert.equal(parentLearners(state).length, 5, "the roster is back to the canonical four plus baseline-handoff");
   assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 transient learner\(s\); none remain/);
 });
 
@@ -4459,6 +4478,69 @@ test("duplicate-grant repair calls the REAL revoke route; only the route's own '
 // (Deploy — Staging journey evidence follow-up)
 // ─────────────────────────────────────────────────────────────────────────────
 
+test("collaboration isolation: one Pro seat supports repeated acceptance without changing alpha's persistent caregiver", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true, enforceCaregiverSeats: true } });
+  const first = await runController(...opts("provision", api));
+  assert.deepEqual(first.blockingFailures, []);
+  const alphaId = entryOf(first.manifest, "learner.alpha").resolvedIds.learnerId;
+  const collaborationId = entryOf(first.manifest, "learner.collaboration").resolvedIds.learnerId;
+  assert.notEqual(collaborationId, alphaId);
+  const primary = state.grants.find((g) => g.learnerId === alphaId && g.status === "ACCEPTED");
+  assert.ok(primary, "alpha's persistent caregiver uses its Pro seat");
+  const primaryBefore = structuredClone(primary);
+  const parent = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await assert.rejects(api.family.createCaregiverInvite(parent, alphaId, COLLAB_EMAIL), /policy.denied_seat_limit/);
+  const invitee = await api.family.tokenSession(COLLAB_EMAIL, state.accounts.get(COLLAB_EMAIL).password);
+  const firstLease = entryOf(first.manifest, "invite.collaboration_existing_account");
+  assert.equal(firstLease.resolvedIds.learnerId, collaborationId);
+  await api.family.acceptAccessInvitation(invitee, firstLease.resolvedIds.invitationId, first.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN);
+
+  const creates = calls.createLearner.length;
+  const assignments = calls.proEntitlement.length;
+  const renewed = await runController(...opts("renew", api, { only: ["invite.collaboration_existing_account"] }));
+  assert.deepEqual(renewed.blockingFailures, []);
+  const nextLease = entryOf(renewed.manifest, "invite.collaboration_existing_account");
+  assert.equal(nextLease.resolvedIds.learnerId, collaborationId);
+  assert.notEqual(nextLease.resolvedIds.invitationId, firstLease.resolvedIds.invitationId);
+  await api.family.acceptAccessInvitation(invitee, nextLease.resolvedIds.invitationId, renewed.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN);
+  assert.equal(state.grants.filter((g) => g.learnerId === collaborationId && g.status === "ACCEPTED").length, 1);
+  await runController(...opts("cleanup", api, { only: ["invite.collaboration_existing_account"] }));
+  assert.equal(state.grants.filter((g) => g.learnerId === collaborationId && g.status === "ACCEPTED").length, 0);
+  assert.deepEqual(primary, primaryBefore, "neither alpha's holder nor its permissions/status changed");
+  assert.equal(state.planCanonicalByLearner.get(alphaId), "pro");
+  assert.equal(state.planCanonicalByLearner.get(collaborationId), "pro");
+  assert.equal(calls.createLearner.length, creates, "renew/cleanup never create durable learners");
+  assert.equal(calls.proEntitlement.length, assignments, "renew/cleanup never rewrite plans");
+});
+
+test("collaboration isolation: failed pending-invite cancellation refuses to mint another reservation", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true, enforceCaregiverSeats: true } });
+  const first = await runController(...opts("provision", api));
+  const lease = entryOf(first.manifest, "invite.collaboration_existing_account");
+  const creates = calls.createCollab.length;
+  api.invites.remove = async () => { throw new Error("invitation revoke failed: HTTP 503"); };
+  const renewed = await runController(...opts("renew", api, { only: ["invite.collaboration_existing_account"] }));
+  assert.equal(entryOf(renewed.manifest, lease.alias).verification.status, "failed");
+  assert.match(entryOf(renewed.manifest, lease.alias).verification.detail, /invitation revoke failed: HTTP 503/);
+  assert.equal(calls.createCollab.length, creates);
+  assert.equal(state.invites.find((i) => i.id === lease.resolvedIds.invitationId).status, "PENDING");
+  assert.equal(renewed.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN, undefined);
+});
+
+test("collaboration isolation: renew fails closed on entitlement drift without using alpha or changing a plan", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true, enforceCaregiverSeats: true } });
+  const first = await runController(...opts("provision", api));
+  const collaborationId = entryOf(first.manifest, "learner.collaboration").resolvedIds.learnerId;
+  state.planCanonicalByLearner.delete(collaborationId);
+  const creates = calls.createCollab.length;
+  const assignments = calls.proEntitlement.length;
+  const renewed = await runController(...opts("renew", api, { only: ["invite.collaboration_existing_account"] }));
+  assert.match(entryOf(renewed.manifest, "invite.collaboration_existing_account").verification.detail, /requires an active Pro entitlement/);
+  assert.equal(calls.createCollab.length, creates);
+  assert.equal(calls.proEntitlement.length, assignments);
+  assert.equal(renewed.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN, undefined);
+});
+
 const staleLease = (suffix, recipientEmail = COLLAB_EMAIL) => ({
   invite: {
     id: `inv-${suffix}`,
@@ -4473,7 +4555,7 @@ const staleLease = (suffix, recipientEmail = COLLAB_EMAIL) => ({
 });
 
 test("lease hygiene: renew revokes the caregiver grant an earlier lease's acceptance left — and only that grant", async () => {
-  const { api, calls, state } = makeFakeApi();
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
   // Drift after provisioning: an earlier lease to the collaboration address
   // was accepted (its grant is still ACCEPTED, which would make the next
@@ -4509,13 +4591,13 @@ test("lease hygiene: provision cleans the holder even when it REUSES a pending l
     rawToken: "tok-pending-reusable",
     expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
   };
-  const { api, calls, state } = makeFakeApi({ seed: { invites: [pendingLease, mine.invite], state: { grants: [mine.grant] } } });
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true }, seed: { invites: [pendingLease, mine.invite], state: { grants: [mine.grant] } } });
 
   const result = await runController(...opts("provision", api));
 
   const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
   assert.equal(entry.action, "reused", "the in-TTL pending lease is reused, not re-minted");
-  assert.equal(calls.createCollab.length, 0);
+  assert.equal(calls.createCollab.filter((c) => c.email === COLLAB_EMAIL).length, 0);
   assert.deepEqual(calls.revokeGrant, ["grant-before-provision"], "…but the earlier lease's grant is still released");
   assert.equal(state.grants.find((g) => g.id === "grant-before-provision").status, "REVOKED");
   assert.equal(entry.verification.status, "verified");
@@ -4530,7 +4612,7 @@ test("lease hygiene: provision cleans the holder even when it REUSES a pending l
 });
 
 test("lease hygiene: a grant that cannot be released fails the lease-offering verb loudly and leaves the previous pending lease intact", async () => {
-  const { api, calls, state } = makeFakeApi();
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
   const pendingBefore = state.invites.filter((i) => i.status === "PENDING" && i.recipientEmail === COLLAB_EMAIL);
   assert.equal(pendingBefore.length, 1);
@@ -4573,7 +4655,7 @@ test("lease hygiene: a collaboration address that aliases another fixture identi
 });
 
 test("lease hygiene: a mixed-case configured address still matches family-svc's lowercased recipientEmail", async () => {
-  const { api, calls, state } = makeFakeApi();
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
   const mine = staleLease("mixed-case");
   state.invites.push(mine.invite); // recipientEmail stored lowercased, as family-svc does
@@ -4585,7 +4667,7 @@ test("lease hygiene: a mixed-case configured address still matches family-svc's 
 });
 
 test("lease hygiene: cleanup releases the grant this lease's acceptance produced", async () => {
-  const { api, calls, state } = makeFakeApi();
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));
   const pending = state.invites.find((i) => i.status === "PENDING" && i.recipientEmail === COLLAB_EMAIL);
   assert.ok(pending, "provision left a pending lease");
@@ -4635,11 +4717,12 @@ test("caregiver.primary is HOLDER-bound: a coexisting collaboration-holder grant
   // pick would keep, revoking the caregiver's real grant as "the duplicate"
   // and PATCHing the restriction onto the wrong holder.
   const collabPermissions = ["caregiver.dashboard.view", withheldKey];
-  const collab = { id: "0000-collab-holder", relationship: "caregiver", permissions: [...collabPermissions], status: "ACCEPTED", userId: "user-collab-holder" };
+  const collab = { id: "0000-collab-holder", learnerId: own[0].learnerId, relationship: "caregiver", permissions: [...collabPermissions], status: "ACCEPTED", userId: "user-collab-holder" };
   assert.ok(collab.id < ownId, "the coexisting grant sorts first");
   state.grants.push(collab);
   state.invites.push({
     id: "inv-collab-holder",
+    learnerId: own[0].learnerId,
     publicRef: "ref-collab-holder",
     status: "ACCEPTED",
     relationship: "caregiver",
@@ -4681,14 +4764,14 @@ test("caregiver.primary is HOLDER-bound: a coexisting collaboration-holder grant
     assert.equal(pcOf(result, "grants.exact").status, "pass", `${verb}: grants.exact`);
   }
 
-  // converge: the ADDRESS-bound lease hygiene releases the earlier lease's
-  // grant; the HOLDER-bound duplicate repair still had nothing to repair.
+  // New leases use the dedicated learner; even legacy collaboration grants
+  // on alpha are outside its cleanup scope.
   calls.revokeGrant.length = 0;
   const converged = await runController(...opts("converge", api, { env }));
-  assert.deepEqual(calls.revokeGrant, [collab.id], "released by lease hygiene…");
-  assert.equal(converged.manifest.grants.duplicatesRepaired, 0, "…never as a caregiver.primary duplicate");
+  assert.deepEqual(calls.revokeGrant, [], "the dedicated lease never revokes an alpha grant");
+  assert.equal(converged.manifest.grants.duplicatesRepaired, 0, "never treated as a caregiver.primary duplicate");
   assert.equal(state.grants.find((g) => g.id === ownId).status, "ACCEPTED", "the caregiver's own grant survives");
-  assert.match(entryOf(converged.manifest, "invite.collaboration_existing_account").verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+  assert.equal(collab.status, "ACCEPTED");
   assert.equal(pcOf(converged, "grants.exact").status, "pass");
 });
 

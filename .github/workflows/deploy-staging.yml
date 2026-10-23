@@ -747,7 +747,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "web-${{ github.run_id }}-${{ github.run_attempt }}" \
             --platform web \
-            --only parent.primary,learner.alpha,billing.pro_upgrade_subject,brain.approved,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
+            --only parent.primary,learner.alpha,learner.collaboration,billing.pro_upgrade_subject,brain.approved,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
             --release-sha "$RELEASE_SHA" \
             --lease-wait-seconds 1200 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
