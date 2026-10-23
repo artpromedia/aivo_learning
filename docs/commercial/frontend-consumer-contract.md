@@ -78,13 +78,14 @@ Response (`LearnerPricePreview`) adds:
 campaign: null | {
   code: string; campaignId: string; campaignVersion: number; name: string;
   state: "included_in_price" | "not_selected"; // not_selected = household offer chosen instead
-  discountMinor: number; reason?: "better_household_offer" | "not_combinable";
+  discountAmountCents: number; reason?: "better_household_offer" | "not_combinable";
 };
 taxSemantics: "excluded" | "included" | "not_applicable";
-firstChargeMinor: number; renewalAmountMinor: number; renewalStartsAt: string | null;
+firstChargeCents: number; renewalAmountCents: number; renewalStartsAt: string | null;
 ```
 
-Ineligible codes: 422 with the campaign codes above; the UI keeps the code in the input.
+Ineligible codes: 422 with the campaign codes above (plus `CAMPAIGN_NOT_FOUND`); the UI keeps the code in the input.
+The household `successUrl` now carries `session_id={CHECKOUT_SESSION_ID}`; billing must pass it to Stripe unchanged.
 
 Checkout status: `GET /api/billing/checkout/sessions/:sessionId/status` →
 `{ state: "checkout_pending" | "payment_confirmed" | "access_ready" | "payment_failed" | "expired"; learnerId; planId; updatedAt }`.

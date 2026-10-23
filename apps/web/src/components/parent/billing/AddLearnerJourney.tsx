@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as api from "@/lib/api";
 import { householdBillingErrorCode } from "@/lib/api/householdBillingErrorCode";
 import { useResult } from "@/lib/api/useResult";
+import { CHECKOUT_SESSION_PLACEHOLDER } from "@/lib/api/commercial/checkout-status";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -330,11 +331,19 @@ function StepQuote({
   planId: PaidPlanId;
   interval: Interval;
 }) {
+  const [codeDraft, setCodeDraft] = React.useState("");
+  const [appliedCode, setAppliedCode] = React.useState<string | null>(null);
   const quote = useResult(
-    () => api.getLearnerPricePreview(learner.id, { planId, billingInterval: interval }),
-    [learner.id, planId, interval],
+    () =>
+      api.getLearnerPricePreview(learner.id, {
+        planId,
+        billingInterval: interval,
+        ...(appliedCode ? { campaignCode: appliedCode } : {}),
+      }),
+    [learner.id, planId, interval, appliedCode],
   );
   const [consent, setConsent] = React.useState(false);
+  const [expiredNotice, setExpiredNotice] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   /** E6 — the quote went stale at submit: show old vs new, fresh consent. */
@@ -342,6 +351,38 @@ function StepQuote({
 
   const per = interval === "annual" ? "/yr" : "/mo";
   const q = quote.status === "success" ? quote.data : undefined;
+  const quoteErrorCode = quote.status === "error" ? householdBillingErrorCode(quote) : undefined;
+  const campaignError = appliedCode && quoteErrorCode ? campaignErrorMessage(quoteErrorCode) : null;
+
+  // Consent is for ONE signed quote: any new previewId (learner, plan, term,
+  // code, or a re-quote) needs a fresh click.
+  React.useEffect(() => {
+    setConsent(false);
+  }, [q?.previewId]);
+
+  // A quote past its expiry can't be paid; re-quote and ask again rather
+  // than letting checkout fail at the provider.
+  React.useEffect(() => {
+    if (!q?.expiresAt) return;
+    const ms = new Date(q.expiresAt).getTime() - Date.now();
+    if (!Number.isFinite(ms)) return;
+    const t = setTimeout(() => {
+      setConsent(false);
+      setExpiredNotice(true);
+      quote.reload();
+    }, Math.max(0, Math.min(ms, 2_147_000_000)));
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q?.previewId, q?.expiresAt]);
+
+  function applyCode(e: React.FormEvent) {
+    e.preventDefault();
+    const code = codeDraft.trim().toUpperCase();
+    if (!code || busy) return;
+    setRequoted(null);
+    setExpiredNotice(false);
+    setAppliedCode(code);
+  }
 
   async function pay() {
     if (!q || !consent) return;
@@ -350,7 +391,7 @@ function StepQuote({
     const res = await api.startHouseholdLearnerCheckout(learner.id, {
       previewId: q.previewId,
       termsAccepted: true,
-      successUrl: `${window.location.origin}/parent/billing?learnerId=${encodeURIComponent(learner.id)}&added=1`,
+      successUrl: `${window.location.origin}/parent/billing?learnerId=${encodeURIComponent(learner.id)}&added=1&session_id=${CHECKOUT_SESSION_PLACEHOLDER}`,
       cancelUrl: `${window.location.origin}/parent/billing/add-learner?learnerId=${encodeURIComponent(learner.id)}&checkout=cancelled`,
     });
     if (res.status === "success" && res.data?.checkoutUrl) {
@@ -359,7 +400,7 @@ function StepQuote({
     }
     setBusy(false);
     const code = householdBillingErrorCode(res);
-    if (code === "QUOTE_STALE" || code === "PREVIEW_CONSUMED" || code === "PREVIEW_INVALID") {
+    if (code === "QUOTE_STALE" || code === "QUOTE_EXPIRED" || code === "PREVIEW_CONSUMED" || code === "PREVIEW_INVALID") {
       // E6: the price changed (or the quote expired) before checkout. Fetch a
       // fresh quote, show the change, and require consent again — never a
       // silent re-price.
@@ -382,6 +423,13 @@ function StepQuote({
       setError(
         "Our payment provider can't apply this household discount automatically yet. Your account has been routed to our billing team — no incorrect amount was charged.",
       );
+      return;
+    }
+    const campaignMsg = code ? campaignErrorMessage(code) : null;
+    if (campaignMsg) {
+      setError(`${campaignMsg} Nothing was charged.`);
+      setConsent(false);
+      quote.reload();
       return;
     }
     setError(res.error?.message ?? "Checkout is unavailable right now. Please try again.");
@@ -412,9 +460,51 @@ function StepQuote({
           <Loading label="Household prices are updating. Totals will refresh shortly." />
         </div>
       )}
-      {quote.status === "error" && (
-        <ErrorState onRetry={quote.reload} retryLabel="Try again" helpLabel="Get help" />
+      <form onSubmit={applyCode} className="mb-3 flex flex-wrap items-end gap-2" aria-label="Promotion code">
+        <label className="flex min-w-[12rem] flex-1 flex-col text-[12.5px] font-bold text-muted-strong">
+          Promotion code (optional)
+          <input
+            value={codeDraft}
+            onChange={(e) => setCodeDraft(e.target.value)}
+            autoComplete="off"
+            className="mt-1 rounded-[11px] border border-subtle bg-card px-3 py-2 text-[13.5px] font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={!codeDraft.trim() || busy || quote.status === "loading"}
+          className="rounded-pill border border-primary/40 px-4 py-2 text-[13px] font-bold text-primary disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Apply
+        </button>
+        {appliedCode && (
+          <button
+            type="button"
+            onClick={() => {
+              setAppliedCode(null);
+              setCodeDraft("");
+            }}
+            className="px-2 py-2 text-[12.5px] font-semibold text-muted underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Remove code
+          </button>
+        )}
+      </form>
+
+      {expiredNotice && q && (
+        <p role="status" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-800">
+          Your previous quote expired, so we fetched a fresh price. Review it and approve again — nothing has been charged.
+        </p>
       )}
+
+      {quote.status === "error" &&
+        (campaignError ? (
+          <div role="alert" data-testid="campaign-code-error" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
+            {campaignError} Remove the code to see your price without it.
+          </div>
+        ) : (
+          <ErrorState onRetry={quote.reload} retryLabel="Try again" helpLabel="Get help" />
+        ))}
 
       {q && (
         <>
@@ -432,6 +522,21 @@ function StepQuote({
                 Until then this quote is at list price.
               </p>
             </div>
+          )}
+          {appliedCode && !q.campaign && (
+            <p role="status" data-testid="campaign-not-applied" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
+              The code {appliedCode} isn&apos;t included in this price — household checkout can&apos;t apply promotion
+              codes yet. The price below is what you&apos;d pay.
+            </p>
+          )}
+          {q.campaign?.state === "not_selected" && (
+            <p role="status" data-testid="campaign-not-selected" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
+              {q.campaign.name} ({q.campaign.code}) isn&apos;t used here —{" "}
+              {q.campaign.reason === "better_household_offer"
+                ? "your household discount gives a lower price."
+                : "it can't be combined with your household discount."}{" "}
+              Offers aren&apos;t stacked.
+            </p>
           )}
           <dl
             className="flex flex-col gap-2 text-[13.5px] text-muted-strong"
@@ -462,6 +567,14 @@ function StepQuote({
                 {q.discountAmountCents > 0 ? `−${formatCents(q.discountAmountCents)}` : `— ${ordinal(q.paidLearnerPosition)} paid learner`}
               </dd>
             </div>
+            {q.campaign?.state === "included_in_price" && (
+              <div className="flex items-baseline justify-between text-emerald-600" data-testid="campaign-line">
+                <dt>
+                  {q.campaign.name} ({q.campaign.code})
+                </dt>
+                <dd className="font-extrabold">−{formatCents(q.campaign.discountAmountCents)}</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between border-t border-subtle pt-2">
               <dt className="font-extrabold text-ink">{learner.name}&apos;s price</dt>
               <dd className="font-heading text-[20px] font-bold text-ink">
@@ -469,6 +582,29 @@ function StepQuote({
                 <span className="text-[12px] font-semibold text-muted-faint">{per}</span>
               </dd>
             </div>
+            {q.firstChargeCents != null && q.firstChargeCents !== q.netAmountCents && (
+              <div className="flex items-baseline justify-between text-[12.5px]">
+                <dt>First charge</dt>
+                <dd className="font-bold">{formatCents(q.firstChargeCents)}</dd>
+              </div>
+            )}
+            {q.renewalAmountCents != null && q.renewalAmountCents !== q.netAmountCents && (
+              <div className="flex items-baseline justify-between text-[12.5px]" data-testid="renewal-line">
+                <dt>
+                  Renews at
+                  {q.renewalStartsAt
+                    ? ` from ${new Date(q.renewalStartsAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+                    : ""}
+                </dt>
+                <dd className="font-bold">
+                  {formatCents(q.renewalAmountCents)}
+                  {per}
+                </dd>
+              </div>
+            )}
+            {q.taxSemantics === "excluded" && (
+              <p className="text-[11.5px] text-muted-faint">Prices exclude any tax your payment provider adds at checkout.</p>
+            )}
             <div className="flex items-baseline justify-between text-[12.5px] text-muted">
               <dt>Household total today</dt>
               <dd>
@@ -491,7 +627,7 @@ function StepQuote({
             type="button"
             role="checkbox"
             aria-checked={consent}
-            aria-label={`I approve ${learner.name}'s subscription at ${formatCents(q.netAmountCents)} per ${interval === "annual" ? "year" : "month"} with the ${q.discountPercent}% additional learner discount applied.`}
+            aria-label={`I approve ${learner.name}'s subscription at ${formatCents(q.netAmountCents)} per ${interval === "annual" ? "year" : "month"} with the ${q.discountPercent}% additional learner discount applied${q.campaign?.state === "included_in_price" ? ` and ${q.campaign.name}` : ""}.`}
             onClick={() => setConsent((c) => !c)}
             className="mt-4 flex w-full items-start gap-2.5 rounded-[14px] border border-primary/25 bg-primary/5 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -510,7 +646,8 @@ function StepQuote({
                 {formatCents(q.netAmountCents)}
                 {per}
               </strong>{" "}
-              ({q.discountPercent}% additional learner discount applied). Prices may shift if my
+              ({q.discountPercent}% additional learner discount applied
+              {q.campaign?.state === "included_in_price" ? `, plus ${q.campaign.name}` : ""}). Prices may shift if my
               household&apos;s paid learners change — I&apos;ll always be shown the change first.
             </span>
           </button>
@@ -547,4 +684,20 @@ function StepQuote({
       )}
     </Card>
   );
+}
+
+const CAMPAIGN_ERROR_COPY: Record<string, string> = {
+  CAMPAIGN_INELIGIBLE: "This code can't be used for this plan or purchase.",
+  CAMPAIGN_NOT_STARTED: "This code isn't active yet.",
+  CAMPAIGN_EXPIRED: "This code has expired.",
+  CAMPAIGN_EXHAUSTED: "This code has reached its redemption limit.",
+  CAMPAIGN_DISABLED: "This code is no longer available.",
+  CAMPAIGN_NOT_COMBINABLE: "This code can't be combined with your household discount.",
+  CAMPAIGN_UNSUPPORTED_CHANNEL: "This code can't be used for household checkout.",
+  CAMPAIGN_NOT_FOUND: "We couldn't find that code — check the spelling.",
+};
+
+/** Plain-language copy for the server's campaign evaluation codes; null for non-campaign errors. */
+export function campaignErrorMessage(code: string): string | null {
+  return CAMPAIGN_ERROR_COPY[code] ?? (code.startsWith("CAMPAIGN_") ? "This code can't be applied." : null);
 }

@@ -2373,6 +2373,24 @@ export interface LearnerPricePreview {
   discountState: "applied" | "held_pending_verification";
   heldDiscountPercent: number | null;
   heldDiscountAmountCents: number | null;
+  /**
+   * Marketing campaign evaluated for this quote (docs/commercial/
+   * frontend-consumer-contract.md §B). Absent on servers that don't evaluate
+   * campaigns yet — the UI then reports a submitted code as NOT applied.
+   */
+  campaign?: {
+    code: string;
+    campaignId: string;
+    campaignVersion: number;
+    name: string;
+    state: "included_in_price" | "not_selected";
+    discountAmountCents: number;
+    reason?: "better_household_offer" | "not_combinable" | null;
+  } | null;
+  taxSemantics?: "excluded" | "included" | "not_applicable";
+  firstChargeCents?: number;
+  renewalAmountCents?: number;
+  renewalStartsAt?: string | null;
 }
 
 /**
@@ -2387,6 +2405,8 @@ export const getLearnerPricePreview = (
     billingInterval: "monthly" | "annual";
     /** Display-only: same server numbers, nothing persisted or signed. */
     estimateOnly?: boolean;
+    /** Campaign code the parent typed; the server decides eligibility and combination. */
+    campaignCode?: string;
   },
 ): Promise<Result<LearnerPricePreview>> =>
   viaServiceWrite<LearnerPricePreview, LearnerPricePreview>(
