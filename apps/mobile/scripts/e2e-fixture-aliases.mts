@@ -39,6 +39,7 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   "learner.alpha": ["parent.primary", "brain.approved", "baseline.completed"],
   "learner.beta": ["parent.primary", "lesson_run.beta_not_started", "brain.approved", "baseline.completed"],
   "learner.setup_incomplete": ["parent.primary"],
+  "learner.collaboration": ["parent.primary"],
   "learner.pin": ["learner.alpha"],
   "learner.foreign": ["parent.primary"],
   "quiz.assigned_unsubmitted": ["learner.alpha", "teacher.primary"],
@@ -47,7 +48,7 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   "lesson_run.beta_not_started": ["learner.beta"],
   "brain.approved": ["learner.alpha", "learner.beta"],
   "baseline.completed": ["learner.alpha", "learner.beta"],
-  "invite.collaboration_existing_account": ["learner.alpha"],
+  "invite.collaboration_existing_account": ["learner.collaboration"],
   // The caregiver grant targets learner.alpha (final delta gap B).
   "caregiver.primary": ["learner.alpha"],
   "caregiver.restricted": ["caregiver.primary", "learner.alpha"],

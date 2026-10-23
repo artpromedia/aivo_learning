@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-10-01.2
+revision: r2026-10-23.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -106,7 +106,7 @@ canonical:
   # canonical parent. `rosterCount` is the exact number of E2E-managed learners
   # that may exist on parent.primary after convergence.
   roster:
-    rosterCount: 3
+    rosterCount: 4
     learners:
       - alias: learner.alpha
         name: Alpha E2E
@@ -120,6 +120,10 @@ canonical:
         name: Setup E2E
         gradeBand: k2
         onboarding: setup_needed
+      - alias: learner.collaboration
+        name: Collab E2E
+        gradeBand: g35
+        onboarding: complete
   # The foreign-tenant family carries exactly one E2E-managed learner of its
   # own; it is counted and converged against ITS OWN tenant, never merged into
   # the primary roster.
@@ -309,7 +313,7 @@ aliases:
     role: PARENT
     converge:
       - authenticated parent exists (register 409 tolerated → verified sign-in)
-      - guards exactly the two learners below through the canonical family service
+      - guards exactly the canonical roster through the canonical family service
       - no unexpected MFA arming (an MFA-armed seed hangs every password flow)
       - stored interface language equals canonical.accountLanguage.uiLocale
         (self-scoped product route; heals residue from an interrupted language flow)
@@ -342,6 +346,16 @@ aliases:
     verify:
       - learner id belongs to parent.primary
       - distinct from learner.alpha
+
+  learner.collaboration:
+    kind: learner
+    parent: parent.primary
+    dependsOn: [parent.primary]
+    converge:
+      - dedicated canonical learner with the same completeness contract as learner.alpha
+      - never shares the persistent caregiver.primary seat on learner.alpha
+    verify:
+      - learner id belongs to parent.primary and is distinct from every other canonical learner
 
   care-team.beta.teacher-seat:
     kind: entitlement
@@ -523,11 +537,17 @@ aliases:
   invite.collaboration_existing_account:
     kind: token
     lease: per-suite
+    subject: learner.collaboration
+    writes: [invite.collaboration]
+    dependsOn: [parent.primary, learner.collaboration]
     converge:
-      - a FRESH collaboration invitation addressed to an existing account
+      - learner.collaboration has an active non-chargeable Pro entitlement through both fixture stores
+      - a FRESH collaboration invitation on learner.collaboration addressed to an existing account
+      - revoke only prior invitations and their caregiver grants on this dedicated learner
     verify:
       - preview identifies it as a collaboration (non-identity) token
       - lifecycle state is unconsumed and inside TTL
+      - invitation learner id is learner.collaboration, never learner.alpha
 
   resource.article:
     kind: content

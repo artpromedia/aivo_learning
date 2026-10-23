@@ -221,6 +221,7 @@
               "learner.beta",
               "care-team.beta.teacher-seat",
               "learner.setup_incomplete",
+              "learner.collaboration",
               "learner.baseline_handoff",
               "learner.foreign",
               "quiz.assigned_unsubmitted",

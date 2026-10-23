@@ -69,6 +69,27 @@ invite flow received its required token and fails before Maestro if authorizatio
 or a token is missing. Renewal and preflight use the same platform-specific
 parent credentials.
 
+### Dedicated collaboration learner
+
+`learner.collaboration` (`Collab E2E`) is a fourth durable learner in the
+canonical primary roster. Its non-chargeable Pro assignment is converged in
+both stores and verified through the ordinary billing read before offering an
+invitation. `learner.alpha` remains Pro with its persistent `caregiver.primary`
+grant: Pro has one caregiver seat, so transient invitation tests must never
+compete with that grant or change the learner's plan to evade enforcement.
+
+The collaboration manifest entry records its `learnerId`. Rotation and cleanup
+list invitations and grants only for this dedicated learner, then act only on
+the collaboration recipient's invitations and the grants those invitations
+produced. Failed cancellation stops rotation rather than minting another seat
+reservation. Renew never creates a learner or changes an entitlement; provision
+or converge must establish the new roster first. Both entitlement fixture
+endpoints update only the named learner's assignment. The exclusive
+`invite.collaboration` lease protects that dedicated assignment as well as its
+invitation/grant lifecycle, without sharing Alpha's billing mutation domain.
+The fixture revision changed to `r2026-10-23.1`; older manifests must be
+reconverged, not reused.
+
 ## Verbs
 
 | verb | what it does | exit-code scope |
