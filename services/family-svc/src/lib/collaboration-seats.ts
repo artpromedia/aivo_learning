@@ -28,6 +28,8 @@ import {
   learnerCaregivers,
   learnerTherapists,
   learnerPlanAssignments,
+  learnerAccessGrants,
+  accessInvitations,
   enterpriseContracts,
   withTenantContext,
   type TenantTransaction,
@@ -111,6 +113,40 @@ export function toEnterpriseCollaborationLimits(
 }
 
 /**
+ * Whether an enterprise contract row is CURRENTLY valid for collaboration
+ * purposes (RT-07): active (or pilot, or in its configured grace window) and
+ * inside its start/end dates. A suspended, expired, not-yet-started, or
+ * past-grace contract must not keep admitting relationships while
+ * reconciliation catches up — limits read through an invalid contract fail
+ * closed exactly like unprovisioned ones.
+ */
+export function enterpriseContractCurrentlyValid(
+  c:
+    | {
+        status: string | null;
+        startsAt: Date | null;
+        endsAt: Date | null;
+        graceEndsAt: Date | null;
+      }
+    | null
+    | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!c) return false;
+  const status = (c.status ?? "").toLowerCase();
+  if (status === "suspended" || status === "expired") return false;
+  if (c.startsAt && c.startsAt > now) return false;
+  if (c.endsAt && c.endsAt <= now) {
+    // Past the end date: only the explicit grace window keeps it valid.
+    return !!c.graceEndsAt && c.graceEndsAt > now;
+  }
+  if (status === "grace") {
+    return c.graceEndsAt ? c.graceEndsAt > now : true;
+  }
+  return true;
+}
+
+/**
  * Resolve a learner's effective plan + (when Enterprise) provisioned
  * collaboration limits. A learner with no active assignment row is on Free.
  */
@@ -152,7 +188,12 @@ export async function resolveLearnerPlanContext(
         .from(enterpriseContracts)
         .where(eq(enterpriseContracts.id, a.enterpriseContractId))
         .limit(1);
-      enterpriseLimits = toEnterpriseCollaborationLimits(c);
+      // RT-07: limits are honored only while the contract itself is valid
+      // (status + start/end/grace dates) — never through a suspended or
+      // expired contract.
+      enterpriseLimits = enterpriseContractCurrentlyValid(c)
+        ? toEnterpriseCollaborationLimits(c)
+        : null;
     }
   }
 
@@ -208,6 +249,48 @@ interface SeatRow {
   status: string;
   source: string | null;
   countsTowardPlan: boolean | null;
+  /** The relationship holder, for cross-representation de-duplication. */
+  userId?: string | null;
+}
+
+/**
+ * Map an access-grant/invitation `relationship` discriminator to the seat
+ * role it occupies. The canonical `/api/access` surface (RT-05) writes
+ * `access_invitations` + `learner_access_grants` with these values; seat
+ * counting folds them into the same per-role buckets as the legacy tables.
+ */
+export function collaborationRoleForRelationship(
+  relationship: string | null | undefined,
+): CollaborationRole | null {
+  switch ((relationship ?? "").trim().toLowerCase()) {
+    case "guardian":
+    case "co_parent":
+      return "parent";
+    case "caregiver":
+      return "caregiver";
+    case "parent_invited_therapist":
+    case "district_therapist":
+      return "therapist";
+    case "parent_invited_teacher":
+    case "district_teacher":
+      return "teacher";
+    default:
+      return null;
+  }
+}
+
+/** The relationship discriminators that occupy a given role's seats. */
+function relationshipsForRole(role: CollaborationRole): string[] {
+  switch (role) {
+    case "parent":
+      return ["guardian", "co_parent"];
+    case "caregiver":
+      return ["caregiver"];
+    case "therapist":
+      return ["parent_invited_therapist", "district_therapist"];
+    case "teacher":
+      return ["parent_invited_teacher", "district_teacher"];
+  }
 }
 
 /** Select the seat-relevant columns for a (learner, role). */
@@ -224,6 +307,7 @@ async function selectRoleRows(
           status: learnerParents.status,
           source: learnerParents.source,
           countsTowardPlan: learnerParents.countsTowardPlan,
+          userId: learnerParents.userId,
         })
         .from(learnerParents)
         .where(eq(learnerParents.learnerId, learnerId));
@@ -234,6 +318,7 @@ async function selectRoleRows(
           status: learnerCaregivers.status,
           source: learnerCaregivers.source,
           countsTowardPlan: learnerCaregivers.countsTowardPlan,
+          userId: learnerCaregivers.caregiverUserId,
         })
         .from(learnerCaregivers)
         .where(eq(learnerCaregivers.learnerId, learnerId));
@@ -244,6 +329,7 @@ async function selectRoleRows(
           status: learnerTeachers.status,
           source: learnerTeachers.source,
           countsTowardPlan: learnerTeachers.countsTowardPlan,
+          userId: learnerTeachers.teacherUserId,
         })
         .from(learnerTeachers)
         .where(eq(learnerTeachers.learnerId, learnerId));
@@ -254,6 +340,7 @@ async function selectRoleRows(
           status: learnerTherapists.status,
           source: learnerTherapists.source,
           countsTowardPlan: learnerTherapists.countsTowardPlan,
+          userId: learnerTherapists.therapistUserId,
         })
         .from(learnerTherapists)
         .where(eq(learnerTherapists.learnerId, learnerId));
@@ -269,10 +356,26 @@ export interface SeatCounts {
 /**
  * Authoritative family-managed seat occupancy for a (learner, role).
  *
- * Only counts rows that (a) count toward the plan, (b) have a family-managed
- * source (district/school/enterprise assignments never consume a consumer
- * seat), and (c) are in a seat-consuming canonical status. `excludeId` drops
- * the row currently being acted upon (e.g. the one being reactivated).
+ * Counts across BOTH relationship representations (RT-05):
+ *   - the legacy role tables (learner_parents / learner_caregivers /
+ *     learner_teachers / learner_therapists), written by the collaboration
+ *     and learner-team routes;
+ *   - the canonical access-grant surface (access_invitations PENDING rows
+ *     reserve a seat; learner_access_grants rows occupy one), written by
+ *     the /api/access routes.
+ *
+ * Rows are considered when they (a) count toward the plan, (b) have a
+ * family-managed source (district/school/enterprise assignments never
+ * consume a consumer seat), and (c) are in a seat-consuming canonical
+ * status. Active/suspended occupancy is de-duplicated BY USER across the two
+ * representations (a grant transition is mirrored onto matching legacy rows
+ * in the same transaction, so one person never counts twice). Pending
+ * reservations are counted per outstanding invitation.
+ *
+ * `excludeId` drops the row currently being acted upon — a legacy row id,
+ * a grant id, or an access-invitation id (e.g. the invitation being
+ * accepted, so acceptance converts its own reservation rather than needing
+ * a second seat).
  */
 export async function countRoleSeats(
   tx: TenantTransaction,
@@ -280,22 +383,68 @@ export async function countRoleSeats(
   role: CollaborationRole,
   excludeId?: string | null,
 ): Promise<SeatCounts> {
-  const rows = await selectRoleRows(tx, learnerId, role);
+  const legacyRows = await selectRoleRows(tx, learnerId, role);
+  const relationships = relationshipsForRole(role);
+
+  const grantRows: SeatRow[] = await tx
+    .select({
+      id: learnerAccessGrants.id,
+      status: learnerAccessGrants.status,
+      source: learnerAccessGrants.invitationSource,
+      countsTowardPlan: sql<boolean>`true`,
+      userId: learnerAccessGrants.userId,
+    })
+    .from(learnerAccessGrants)
+    .where(
+      and(
+        eq(learnerAccessGrants.learnerId, learnerId),
+        inArray(learnerAccessGrants.relationship, relationships),
+      ),
+    );
+
+  const inviteRows: SeatRow[] = await tx
+    .select({
+      id: accessInvitations.id,
+      status: accessInvitations.status,
+      source: accessInvitations.invitationSource,
+      countsTowardPlan: sql<boolean>`true`,
+      userId: accessInvitations.recipientUserId,
+    })
+    .from(accessInvitations)
+    .where(
+      and(
+        eq(accessInvitations.learnerId, learnerId),
+        inArray(accessInvitations.relationship, relationships),
+        eq(accessInvitations.status, "PENDING"),
+      ),
+    );
+
   let activeCount = 0;
   let pendingReservedCount = 0;
   let suspendedCount = 0;
-  for (const r of rows) {
+  const seenActiveUsers = new Set<string>();
+  const seenSuspendedUsers = new Set<string>();
+
+  for (const r of [...legacyRows, ...grantRows, ...inviteRows]) {
     if (excludeId && r.id === excludeId) continue;
     if (r.countsTowardPlan === false) continue;
     if (!isFamilyManagedSource(normalizeRelationshipSource(r.source))) continue;
     switch (seatBucketFor(r.status)) {
       case "active":
+        if (r.userId) {
+          if (seenActiveUsers.has(r.userId)) break;
+          seenActiveUsers.add(r.userId);
+        }
         activeCount += 1;
         break;
       case "pending":
         pendingReservedCount += 1;
         break;
       case "suspended":
+        if (r.userId) {
+          if (seenSuspendedUsers.has(r.userId)) break;
+          seenSuspendedUsers.add(r.userId);
+        }
         suspendedCount += 1;
         break;
       default:

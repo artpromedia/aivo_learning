@@ -229,6 +229,26 @@ async function start() {
   });
   handles["billing.nightly-seat-utilization"] = utilizationHandle;
 
+  // Hourly discount-reservation sweep (RT-01): expire overdue holds and
+  // return their slots to the campaign budget even when the provider's
+  // checkout.session.expired event was never delivered. Idempotent.
+  const discountSweepHandle = startSafeCron({
+    jobName: "billing.discount-reservation-sweep",
+    periodMs: 60 * 60_000,
+    tickIntervalMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: async () => {
+      const { sweepExpiredDiscountReservations } = await import(
+        "./lib/discount-reservations.js"
+      );
+      const released = await sweepExpiredDiscountReservations(db);
+      return { status: "ok" as const, released };
+    },
+  });
+  handles["billing.discount-reservation-sweep"] = discountSweepHandle;
+
   // Drain the notification outbox (~every minute): parent upgrade emails and
   // sales-lead notifications are written transactionally with the request and
   // delivered here with at-least-once semantics + backoff.

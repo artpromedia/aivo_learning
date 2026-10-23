@@ -41,6 +41,22 @@ const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string 
   declined: { icon: X, tint: "bg-orange-50 text-orange-700" },
 };
 const ACTIVE_STATUS: TeamMember["status"][] = ["invited", "accepted", "contributed"];
+
+/** family-svc entitlement-envelope / policy codes for a care-team invite → recovery copy. */
+const INVITE_DENIAL_KEY: Record<string, string> = {
+  LEARNER_RELATIONSHIP_LIMIT_REACHED: "denySeatLimit",
+  LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED: "denySeatLimit",
+  "policy.denied_seat_limit": "denySeatLimit",
+  LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED: "denyRoleNotIncluded",
+  LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE: "denySubscriptionInactive",
+  LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED: "denyOrgAssignment",
+  "scope.school_not_assigned": "denyNotAllowed",
+  "scope.organization_mismatch": "denyNotAllowed",
+};
+const inviteDenialKey = (err: { code?: string; details?: unknown } | undefined): string | undefined => {
+  const detail = (err?.details as { code?: unknown } | undefined)?.code;
+  return (typeof detail === "string" ? INVITE_DENIAL_KEY[detail] : undefined) ?? (err?.code ? INVITE_DENIAL_KEY[err.code] : undefined);
+};
 const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 
 /** Evidence types with a parent.readiness.evidenceTypes.* label — anything newer renders raw (next-intl throws on unknown keys). */
@@ -120,19 +136,23 @@ export default function TeamHubPage() {
     const res = await api.sendInvite({ learnerId, inviteeEmail: addr, role });
     setSending(false);
     if (res.status !== "success") {
-      setSendErr(errorText(res.error, tc("states.errorTitle")));
+      const denial = inviteDenialKey(res.error);
+      setSendErr(denial ? t(denial) : errorText(res.error, tc("states.errorTitle")));
+      // A denial may mean seat usage moved under us — re-read the snapshot.
+      if (denial) ent.reload();
       return;
     }
-    setMembers((m) => [
-      { id: "new-" + Date.now(), name: addr.split("@")[0], email: addr, teamRole: role, status: "invited", invitedAt: new Date().toISOString() },
-      ...(m ?? []),
-    ]);
-    // The invite row is created either way, but if comms-svc couldn't deliver
-    // the email, warn instead of claiming it was sent (the row is resendable).
-    if (res.data?.emailDelivery?.status === "failed") {
+    // The member list is re-read from the server — no client-made rows.
+    team.reload();
+    // The invite row is created either way; only the provider's answer may
+    // say the email went out (failed → warn, pending/unknown → "queued").
+    const delivery = res.data?.emailDelivery?.status;
+    if (delivery === "failed") {
       setSendErr(t("deliveryWarnMsg", { email: addr }));
-    } else {
+    } else if (delivery === "sent") {
       setSentMsg(t("sentMsg", { email: addr, role: tr(role).toLowerCase() }));
+    } else {
+      setSentMsg(t("queuedMsg", { email: addr, role: tr(role).toLowerCase() }));
     }
     setEmail("");
     // Refresh the server-authoritative seat snapshot so usage + gating update.

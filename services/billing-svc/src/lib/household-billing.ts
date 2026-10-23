@@ -416,8 +416,12 @@ function snapshotSignaturePayload(s: {
   householdTotalAfterCents: number;
   policyVersion: string;
   expiresAt: Date;
+  /** RT-02: selected campaign (first-charge offer). Appended to the payload
+   *  ONLY when present so pre-existing issued snapshots keep verifying. */
+  campaignCode?: string | null;
+  campaignDiscountPct?: number | null;
 }): string {
-  return [
+  const base = [
     s.id,
     s.householdId,
     s.learnerId,
@@ -432,7 +436,11 @@ function snapshotSignaturePayload(s: {
     s.householdTotalAfterCents,
     s.policyVersion,
     s.expiresAt.toISOString(),
-  ].join("|");
+  ];
+  if (s.campaignCode) {
+    base.push(`campaign:${s.campaignCode}:${s.campaignDiscountPct ?? 0}`);
+  }
+  return base.join("|");
 }
 
 export function signSnapshot(payload: string): string {
@@ -473,6 +481,42 @@ export interface PricePreviewResult {
   discountState: "applied" | "held_pending_verification";
   heldDiscountPercent: number | null;
   heldDiscountAmountCents: number | null;
+  /** RT-02: how the supplied campaign code was evaluated (null = no code). */
+  campaignEvaluation: CampaignEvaluation | null;
+}
+
+/**
+ * RT-02 — campaign evaluation inside the household quote, under the explicit
+ * non-stacking policy: the provider accepts ONE discount per session, and
+ * the recurring positional household discount is kept whenever it exists
+ * (it repeats every renewal; a seasonal campaign applies once). A campaign
+ * is therefore SELECTED only for a learner with no positional discount, as
+ * a first-charge offer — the recurring consented amounts are untouched.
+ */
+export interface CampaignEvaluation {
+  code: string;
+  eligible: boolean;
+  /** Stable reason when not selected: campaign.<reason>. */
+  reason:
+    | null
+    | "not_found"
+    | "not_a_price_campaign"
+    | "inactive"
+    | "not_active_yet"
+    | "expired"
+    | "exhausted"
+    | "customer_restricted"
+    | "household_discount_selected"
+    | "household_pending_verification";
+  /** The selected single offer for this quote. */
+  selectedOffer: "household" | "campaign" | "none";
+  discountPercent: number | null;
+  /** First-charge discount amount (campaign offers apply once). */
+  firstChargeDiscountCents: number | null;
+  firstChargeNetAmountCents: number | null;
+  /** The renewal price is always the recurring (household-ladder) net. */
+  renewalNetAmountCents: number;
+  explanation: string;
 }
 
 export class HouseholdBillingError extends Error {
@@ -506,6 +550,10 @@ export async function createPricePreview(
      * plans never mints snapshot rows or audit events.
      */
     estimateOnly?: boolean;
+    /** RT-02: campaign code to evaluate inside this quote (non-stacking). */
+    campaignCode?: string | null;
+    /** The billing owner's email, for customer-restricted campaign codes. */
+    userEmail?: string | null;
     now?: Date;
   },
 ): Promise<PricePreviewResult> {
@@ -593,6 +641,22 @@ export async function createPricePreview(
     ? computeHouseholdDiscount(listAmountCents, paidLearnerPosition, resolveHouseholdPolicy(now))
     : null;
 
+  // ── RT-02: campaign evaluation inside the signed quote (non-stacking) ──
+  let campaignEvaluation: CampaignEvaluation | null = null;
+  if (input.campaignCode && input.campaignCode.trim()) {
+    campaignEvaluation = await evaluateCampaignForQuote(db, {
+      code: input.campaignCode.trim(),
+      userEmail: input.userEmail ?? null,
+      householdDiscountPercent: d.discountPercent,
+      verificationHeld,
+      netAmountCents: d.netAmountCents,
+    });
+  }
+  const selectedCampaign =
+    campaignEvaluation && campaignEvaluation.selectedOffer === "campaign"
+      ? { code: campaignEvaluation.code, pct: campaignEvaluation.discountPercent ?? 0 }
+      : null;
+
   const expiresAt = new Date(now.getTime() + PRICE_PREVIEW_TTL_MS);
   // The new subscription lands in ITS OWN interval bucket; the other bucket
   // is untouched by this add.
@@ -623,6 +687,7 @@ export async function createPricePreview(
       | "held_pending_verification",
     heldDiscountPercent: held ? held.discountPercent : null,
     heldDiscountAmountCents: held ? held.discountAmountCents : null,
+    campaignEvaluation,
   };
 
   // Display-only estimate: same numbers, nothing persisted or signed.
@@ -647,6 +712,8 @@ export async function createPricePreview(
       householdTotalAfterCents: affectedAfter,
       policyVersion: policy.version,
       expiresAt,
+      campaignCode: selectedCampaign?.code ?? null,
+      campaignDiscountPct: selectedCampaign?.pct ?? null,
     }),
   );
   const checkoutAttemptId = `hca_${id.replaceAll("-", "")}`;
@@ -669,12 +736,112 @@ export async function createPricePreview(
     householdTotalBeforeCents: affectedBefore,
     householdTotalAfterCents: affectedAfter,
     policyVersion: policy.version,
+    // RT-02: the campaign the parent consented to (first-charge offer),
+    // covered by the signature so checkout can neither add nor drop it.
+    campaignCode: selectedCampaign?.code ?? null,
+    campaignDiscountPct: selectedCampaign?.pct ?? null,
     signature,
     status: "issued",
     expiresAt,
   });
 
   return { previewId: `${id}.${signature}`, checkoutAttemptId, ...base };
+}
+
+/**
+ * RT-02 — evaluate a campaign code for a household quote under the explicit
+ * non-stacking policy. Never throws: every outcome is a renderable
+ * evaluation with a stable reason. Selection rule (documented policy):
+ *   - a learner WITH a positional household discount keeps it (recurring
+ *     beats a one-time seasonal offer; the provider takes one discount per
+ *     session anyway) → reason `household_discount_selected`;
+ *   - a household in the verification hold applies no discount of either
+ *     kind → reason `household_pending_verification`;
+ *   - otherwise a valid, unrestricted DISCOUNT code is selected as a
+ *     FIRST-CHARGE offer (campaign Stripe coupons are `duration: "once"`,
+ *     so the renewal price is the recurring net, stated explicitly).
+ */
+async function evaluateCampaignForQuote(
+  db: any,
+  args: {
+    code: string;
+    userEmail: string | null;
+    householdDiscountPercent: number;
+    verificationHeld: boolean;
+    netAmountCents: number;
+  },
+): Promise<CampaignEvaluation> {
+  const { lookupCoupon, validateCouponRow } = await import("./coupon-store.js");
+  const base = {
+    code: args.code.toUpperCase(),
+    eligible: false,
+    discountPercent: null as number | null,
+    firstChargeDiscountCents: null as number | null,
+    firstChargeNetAmountCents: null as number | null,
+    renewalNetAmountCents: args.netAmountCents,
+    selectedOffer: (args.householdDiscountPercent > 0 ? "household" : "none") as
+      | "household"
+      | "campaign"
+      | "none",
+  };
+  const row = await lookupCoupon(db, args.code);
+  if (!row) {
+    return { ...base, reason: "not_found", explanation: "This code does not exist." };
+  }
+  if ((row.coupon_type ?? "DISCOUNT") !== "DISCOUNT") {
+    return {
+      ...base,
+      reason: "not_a_price_campaign",
+      explanation: "This code grants access rather than a price discount; redeem it from the coupons page.",
+    };
+  }
+  const check = validateCouponRow(row);
+  if (!check.valid) {
+    return {
+      ...base,
+      reason: check.reason as CampaignEvaluation["reason"],
+      explanation: `This code cannot be applied (${check.reason}).`,
+    };
+  }
+  if (
+    row.assigned_email &&
+    String(row.assigned_email).toLowerCase() !== (args.userEmail ?? "").toLowerCase()
+  ) {
+    return {
+      ...base,
+      reason: "customer_restricted",
+      explanation: "This code is reserved for a different account.",
+    };
+  }
+  if (args.verificationHeld) {
+    return {
+      ...base,
+      reason: "household_pending_verification",
+      explanation:
+        "Discounts are held until the household is verified; the code can be applied afterwards.",
+    };
+  }
+  if (args.householdDiscountPercent > 0) {
+    return {
+      ...base,
+      reason: "household_discount_selected",
+      explanation:
+        `Your ${args.householdDiscountPercent}% household discount repeats every renewal and was kept instead of the one-time code (one discount per checkout).`,
+    };
+  }
+  const pct = Number(row.discount_pct ?? 0);
+  const firstChargeDiscountCents = Math.round((args.netAmountCents * pct) / 100);
+  return {
+    code: String(row.code),
+    eligible: true,
+    reason: null,
+    selectedOffer: "campaign",
+    discountPercent: pct,
+    firstChargeDiscountCents,
+    firstChargeNetAmountCents: args.netAmountCents - firstChargeDiscountCents,
+    renewalNetAmountCents: args.netAmountCents,
+    explanation: `${pct}% off your first charge; renewals bill at the regular price.`,
+  };
 }
 
 /**
@@ -717,6 +884,8 @@ export async function verifyPricePreviewForCheckout(
       householdTotalAfterCents: row.householdTotalAfterCents,
       policyVersion: row.policyVersion,
       expiresAt: new Date(row.expiresAt),
+      campaignCode: row.campaignCode ?? null,
+      campaignDiscountPct: row.campaignDiscountPct ?? null,
     }),
   );
   const a = Buffer.from(sig, "utf8");

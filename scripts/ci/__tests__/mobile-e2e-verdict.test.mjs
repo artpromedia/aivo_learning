@@ -20,7 +20,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +40,104 @@ function loadWorkflow() {
 }
 
 const WORKFLOW = loadWorkflow();
+
+for (const platform of ["android", "ios"]) {
+  const steps = WORKFLOW.jobs[`${platform}-e2e`].steps;
+  const preflight = steps.findIndex((step) => step.name === `Reconverge mutable fixture state (${platform} preflight, blocking)`);
+  const leaseIndex = steps.findIndex((step) => step.name === "Lease run-scoped invite tokens (masked, shard-local)");
+  const lease = steps[leaseIndex];
+
+  test(`${platform}: fixture ownership precedes invitation rotation and uses the same parent`, () => {
+    assert.ok(preflight >= 0 && leaseIndex > preflight);
+    for (const key of ["E2E_STAGING_PARENT_EMAIL", "E2E_STAGING_PARENT_PASSWORD", "MAESTRO_PARENT_EMAIL", "MAESTRO_PARENT_PASSWORD"]) {
+      assert.equal(lease.env[key], steps[preflight].env[key], key);
+    }
+  });
+
+  function runLease(overrides = {}) {
+    const dir = mkdtempSync(join(tmpdir(), "invite-lease-"));
+    const envFile = join(dir, "github-env");
+    const script = lease.run
+      .replaceAll("${{ github.run_id }}", "123")
+      .replaceAll("${{ github.run_attempt }}", "2");
+    const fakeController = `
+node() {
+  printf '%s\\n' "$@" > "$RUNNER_TEMP/controller-args"
+  printf '%s\\n' "$FAKE_SECRETS" > "$RUNNER_TEMP/invite-lease-secrets.env"
+  return "$FAKE_EXIT"
+}
+`;
+    try {
+      const result = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", fakeController + script], {
+        encoding: "utf8",
+        env: {
+          PATH: process.env.PATH,
+          RUNNER_TEMP: dir,
+          GITHUB_ENV: envFile,
+          GITHUB_EVENT_NAME: "pull_request",
+          FIXTURE_AUTH_TOKEN: "fixture-test-only",
+          FIXTURE_BASE: "https://staging.example.test",
+          SHARD_ID: "2",
+          SHARD_FLOWS: "collaboration-invitation-acceptance.yaml",
+          FAKE_SECRETS: "MAESTRO_COLLAB_INVITE_TOKEN=test-collaboration",
+          FAKE_EXIT: "0",
+          ...overrides,
+        },
+      });
+      return {
+        ...result,
+        exported: existsSync(envFile) ? readFileSync(envFile, "utf8") : "",
+        args: existsSync(join(dir, "controller-args")) ? readFileSync(join(dir, "controller-args"), "utf8") : "",
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  for (const event of ["pull_request", "workflow_dispatch"]) {
+    test(`${platform}: ${event} leases a fresh collaboration token`, () => {
+      const result = runLease({ GITHUB_EVENT_NAME: event });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.args, /invite\.collaboration_existing_account/);
+      assert.equal(result.exported, "LEASED_MAESTRO_COLLAB_INVITE_TOKEN=test-collaboration\n");
+      assert.match(result.stdout, /::add-mask::test-collaboration/);
+    });
+  }
+
+  test(`${platform}: both invite flows require both leased tokens`, () => {
+    const options = {
+      SHARD_FLOWS: "push-deeplink-open.yaml collaboration-invitation-acceptance.yaml",
+      FAKE_SECRETS: "MAESTRO_INVITE_TOKEN=test-identity",
+    };
+    const incomplete = runLease(options);
+    assert.equal(incomplete.status, 1);
+    assert.match(incomplete.stdout, /Invite lease incomplete/);
+    assert.equal(incomplete.exported, "");
+    const complete = runLease({
+      ...options,
+      FAKE_SECRETS: options.FAKE_SECRETS + "\nMAESTRO_COLLAB_INVITE_TOKEN=test-collaboration",
+    });
+    assert.equal(complete.status, 0, complete.stderr);
+    assert.match(complete.args, /invite\.identity_new_account,invite\.collaboration_existing_account/);
+  });
+
+  test(`${platform}: missing authorization or failed renewal stops before Maestro`, () => {
+    const missing = runLease({ FIXTURE_AUTH_TOKEN: "" });
+    assert.equal(missing.status, 1);
+    assert.match(missing.stdout, /FIXTURE_AUTH_TOKEN required/);
+    assert.equal(missing.args, "");
+    const failed = runLease({ FAKE_EXIT: "1" });
+    assert.equal(failed.status, 1);
+    assert.equal(failed.exported, "");
+  });
+
+  test(`${platform}: unrelated shards do not mint invitations`, () => {
+    const result = runLease({ SHARD_FLOWS: "login-parent.yaml", FIXTURE_AUTH_TOKEN: "" });
+    assert.equal(result.status, 0);
+    assert.equal(result.args, "");
+    assert.equal(result.exported, "");
+  });
+}
 
 function verdictScript() {
   const job = WORKFLOW.jobs["mobile-e2e-verdict"];

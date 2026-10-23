@@ -1,5 +1,5 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader } from "@/components/primitives";
+import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readCouponsSource, readCouponAnalyticsSource } from "@/lib/platform-api/server";
 import { CouponsClient } from "./CouponsClient";
@@ -34,7 +34,14 @@ export default async function CouponsPage() {
       <PageHeader
         title="Coupons & promotions"
         subtitle="Pilot access codes, subscription grants, and checkout discounts — create single or bulk campaign codes, track every redemption (including failures), and disable codes instantly."
-        actions={canManage ? undefined : <ReadOnlyPill />}
+        actions={
+          <>
+            {canManage ? null : <ReadOnlyPill />}
+            <ButtonLink href="/platform/coupons/campaigns" variant="secondary">
+              Price campaigns
+            </ButtonLink>
+          </>
+        }
       />
       <StatStrip
         provenance={couponsSrc}

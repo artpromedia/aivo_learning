@@ -62,6 +62,13 @@ assigns to the invite aliases (`MAESTRO_INVITE_TOKEN`,
 `MAESTRO_COLLAB_INVITE_TOKEN`). Consumers (`mobile-e2e.yml`) mask each value
 with `::add-mask::` before exporting it into the job.
 
+Mobile shards acquire their mutable-fixture ownership before renewing invite
+tokens. Trusted PR lanes also renew collaboration invitations; they must not
+fall back to an empty or static token. The lease step checks that every selected
+invite flow received its required token and fails before Maestro if authorization
+or a token is missing. Renewal and preflight use the same platform-specific
+parent credentials.
+
 ## Verbs
 
 | verb | what it does | exit-code scope |

@@ -276,3 +276,93 @@ test("aggregatePool reports per-child overage and hard-cap breaches", () => {
   assert.equal(out.overages[0].overage, 12);
   assert.equal(out.overages[0].hardCapReached, true);
 });
+
+// ── RT-03 regression: future allocations reserve capacity; promotion never
+// marks a movement effective that the replay rejected (red-team audit
+// 2026-10-23, Probe A: two future 80-seat grants against a 100-seat pool). ──
+
+import {
+  foldTimeline,
+  validateTimelineCandidate,
+  type TimelineMovement,
+} from "../src/domain/seats.js";
+
+test("RT-03: a second overlapping future grant is rejected against the committed timeline", () => {
+  const committed: TimelineMovement[] = [
+    { id: "a", from: null, to: "school-A", count: 80, effectiveAt: "2027-01-01T00:00:00Z", sequence: 1 },
+  ];
+  // The probe's second future grant of 80 must NOT be accepted: the first
+  // future movement already reserves 80 of the 100-seat pool.
+  const second = validateTimelineCandidate(100, committed, {
+    from: null, to: "school-B", count: 80, effectiveAt: "2027-01-01T00:00:00Z", sequence: 2,
+  });
+  assert.equal(second.ok, false);
+  assert.equal(second.reason, "exceeds_pool_total");
+  // A grant that fits the remaining 20 is still accepted.
+  const fits = validateTimelineCandidate(100, committed, {
+    from: null, to: "school-B", count: 20, effectiveAt: "2027-01-01T00:00:00Z", sequence: 2,
+  });
+  assert.equal(fits.ok, true);
+});
+
+test("RT-03: validation folds the WHOLE schedule — a future grant also respects an earlier immediate one", () => {
+  const committed: TimelineMovement[] = [
+    { id: "now", from: null, to: "school-A", count: 60, effectiveAt: "2026-01-01T00:00:00Z", sequence: 1 },
+  ];
+  const tooBig = validateTimelineCandidate(100, committed, {
+    from: null, to: "school-B", count: 50, effectiveAt: "2027-06-01T00:00:00Z", sequence: 2,
+  });
+  assert.equal(tooBig.ok, false);
+  const transferFromPending = validateTimelineCandidate(100, committed, {
+    from: "school-A", to: "school-B", count: 50, effectiveAt: "2027-06-01T00:00:00Z", sequence: 2,
+  });
+  assert.equal(transferFromPending.ok, true, "a future transfer may draw on seats the source will hold by then");
+});
+
+test("RT-03: same-instant movements fold deterministically by sequence (allocation version)", () => {
+  const movements: TimelineMovement[] = [
+    { id: "late", from: "x", to: "y", count: 10, effectiveAt: "2027-01-01T00:00:00Z", sequence: 2 },
+    { id: "early", from: null, to: "x", count: 10, effectiveAt: "2027-01-01T00:00:00Z", sequence: 1 },
+  ];
+  const fold = foldTimeline(100, movements);
+  assert.deepEqual(fold.applied.map((m) => m.id), ["early", "late"]);
+  assert.equal(fold.rejected.length, 0);
+  assert.deepEqual(fold.state.perSchool, { x: 0, y: 10 });
+});
+
+test("RT-03 Probe A: aggregatePool promotes only the movement that applied and surfaces the dropped promise", () => {
+  const now = new Date("2027-02-01T00:00:00Z");
+  const out = aggregatePool({
+    poolTotal: 100,
+    hardCap: null,
+    allocations: [
+      { id: "a", fromTenantId: null, toTenantId: "school-A", count: 80, effectiveAt: "2027-01-01T00:00:00Z", status: "pending", version: 1 },
+      { id: "b", fromTenantId: null, toTenantId: "school-B", count: 80, effectiveAt: "2027-01-01T00:00:00Z", status: "pending", version: 2 },
+    ],
+    activeUsers: {},
+    now,
+  });
+  // The audit's observed defect: allocated=80, perSchool only school-A, but
+  // promote contained BOTH ids. Now exactly the applied movement promotes
+  // and the rejected one is an explicit failure, never silently effective.
+  assert.equal(out.allocated, 80);
+  assert.deepEqual(out.perSchool, { "school-A": 80 });
+  assert.deepEqual(out.promote, ["a"]);
+  assert.equal(out.failed.length, 1);
+  assert.equal(out.failed[0].id, "b");
+  assert.equal(out.failed[0].reason, "exceeds_pool_total");
+});
+
+test("RT-03: an inconsistent committed row is reported, and already-failed rows stay out of the fold", () => {
+  const committed: TimelineMovement[] = [
+    { id: "ok", from: null, to: "a", count: 90, effectiveAt: "2026-01-01T00:00:00Z", sequence: 1 },
+    // Historical row that can no longer fit (e.g. recorded before a pool shrink).
+    { id: "broken", from: null, to: "b", count: 90, effectiveAt: "2026-02-01T00:00:00Z", sequence: 2 },
+  ];
+  const verdict = validateTimelineCandidate(100, committed, {
+    from: null, to: "c", count: 10, effectiveAt: "2026-03-01T00:00:00Z", sequence: 3,
+  });
+  assert.equal(verdict.ok, true);
+  assert.equal(verdict.inconsistent.length, 1);
+  assert.equal(verdict.inconsistent[0].id, "broken");
+});

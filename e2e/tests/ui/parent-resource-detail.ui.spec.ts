@@ -25,13 +25,17 @@ test.beforeEach(() => {
 });
 
 test("library → Read guide lands on the written article at its slug, and the back link returns to the library", async ({ browser, baseURL }) => {
+  // Local next dev compiles the parent APIs and article route serially on
+  // first navigation. Keep the deployed-server assertion budget unchanged.
+  const navigationTimeout = process.env.E2E_BASE_URL ? 15_000 : 60_000;
+  test.setTimeout(process.env.E2E_BASE_URL ? 60_000 : 180_000);
   const context = await roleContext(browser, baseURL!, "parent", PARENT);
   const page = await context.newPage();
   await page.goto("/parent/resources");
   const card = page.locator("div.shadow-card", { hasText: TITLE });
   await card.getByRole("link", { name: /Read guide/ }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/parent/resources/${SLUG}$`));
+  await expect(page).toHaveURL(new RegExp(`/parent/resources/${SLUG}$`), { timeout: navigationTimeout });
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   const article = page.locator("article");
   await expect(article).toContainText("A visual schedule shows your child the shape of th");
@@ -39,7 +43,7 @@ test("library → Read guide lands on the written article at its slug, and the b
   await expect(article).toContainText("Key takeaway");
 
   await page.locator("#main").getByRole("link", { name: "Resources" }).click();
-  await expect(page).toHaveURL(/\/parent\/resources$/);
+  await expect(page).toHaveURL(/\/parent\/resources$/, { timeout: navigationTimeout });
   await expect(page.getByRole("heading", { level: 1, name: "Resources" })).toBeVisible();
   await context.close();
 });

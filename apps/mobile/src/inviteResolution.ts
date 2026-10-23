@@ -16,12 +16,16 @@ export function classifyResolvedInvitation(
     : "pending";
 }
 
-export type AcceptFailureState = "consumed" | "expired" | "failed";
+export type AcceptFailureState = "consumed" | "expired" | "verification_required" | "wrong_account" | "seat_limit" | "failed";
 
 export function acceptFailureState(error: unknown): AcceptFailureState {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "policy.denied_already_consumed") return "consumed";
   if (code === "policy.denied_status_expired") return "expired";
+  // Same denial taxonomy as web (apps/web/src/lib/invites/reason.ts).
+  if (code === "policy.denied_email_unverified") return "verification_required";
+  if (code === "policy.denied_recipient_mismatch") return "wrong_account";
+  if (code === "policy.denied_seat_limit") return "seat_limit";
   return "failed";
 }
 

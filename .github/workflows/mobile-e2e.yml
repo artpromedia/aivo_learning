@@ -1390,93 +1390,6 @@ jobs:
           name: android-app-${{ github.run_id }}-${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
-      # Lease THIS shard's invite tokens right before the flows run (the
-      # 30-min invite TTL must not be spent on setup). Tokens never cross job
-      # boundaries: each SHARD mints its own, masked, job-local lease via
-      # `renew` — which remains invitation-lease-ONLY (gap C) — under a
-      # shard-scoped namespace, so parallel shards can never consume each
-      # other's invitations (Prompt 4 WS4: lease fixtures per run AND shard).
-      # The PR lane leases identity invites too (identity-svc caps minted
-      # invitations at 60 minutes, so the static secret cannot stay valid).
-      # Collaboration invites rotate pending invitations, so only a non-PR
-      # shard that actually runs that flow may lease them.
-      - name: Lease run-scoped invite tokens (masked, shard-local)
-        working-directory: ${{ github.workspace }}
-        env:
-          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          # The collaboration-invite lease rotates through the REAL parent
-          # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step (MAESTRO_* first).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
-        # Values written to GITHUB_ENV come from THIS job's controller lease
-        # file (mode 600), masked first — never fork data (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          set -euo pipefail
-          HAS_PUSH_INVITE=0
-          HAS_COLLAB_INVITE=0
-          case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
-          esac
-          case " $SHARD_FLOWS " in
-            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
-          esac
-          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
-            echo "No invite-consuming flow in this shard — no lease needed."
-            exit 0
-          fi
-          ONLY=""
-          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
-            ONLY="invite.identity_new_account"
-          fi
-          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
-            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
-            ONLY="${ONLY}invite.collaboration_existing_account"
-          fi
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-              if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
-                echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
-              else
-                echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — the collaboration flow uses its static invite-token secret."
-              fi
-              exit 0
-            fi
-            if [ -z "$ONLY" ]; then
-              echo "::notice title=PR collaboration invite lease skipped::the collaboration flow uses its static invite-token secret in pull-request lanes."
-              exit 0
-            fi
-          elif [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
-            exit 1
-          fi
-          set +e
-          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
-            --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
-            --platform android \
-            --only "$ONLY" \
-            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
-            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
-          rc=$?
-          set -e
-          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
-          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
-            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
-            exit 1
-          fi
-          while IFS='=' read -r k v; do
-            { [ -n "$k" ] && [ -n "$v" ]; } || continue
-            echo "::add-mask::$v"
-            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
-          done < "$SEC"
-
       # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
       # Serializing android→ios stopped concurrent WRITES but never reconverged
       # state between consumers, and job ordering does nothing for parallel
@@ -1560,6 +1473,85 @@ jobs:
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
+
+      # Lease THIS shard's invite tokens right before the flows run (the
+      # 30-min invite TTL must not be spent on setup). Tokens never cross job
+      # boundaries: each SHARD mints its own, masked, job-local lease via
+      # `renew` — which remains invitation-lease-ONLY (gap C) — under a
+      # shard-scoped namespace, so parallel shards can never consume each
+      # other's invitations (Prompt 4 WS4: lease fixtures per run AND shard).
+      # The PR lane leases identity invites too (identity-svc caps minted
+      # invitations at 60 minutes, so the static secret cannot stay valid).
+      # Collaboration invites are leased for every consuming shard, including
+      # trusted PRs. The mutable preflight holds their domain before rotation.
+      - name: Lease run-scoped invite tokens (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The collaboration-invite lease rotates through the REAL parent
+          # product route, which needs the parent session — same credential
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        # Values written to GITHUB_ENV come from THIS job's controller lease
+        # file (mode 600), masked first — never fork data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          HAS_PUSH_INVITE=0
+          HAS_COLLAB_INVITE=0
+          case " $SHARD_FLOWS " in
+            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
+          esac
+          case " $SHARD_FLOWS " in
+            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
+          esac
+          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          ONLY=""
+          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
+            ONLY="invite.identity_new_account"
+          fi
+          if [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
+            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
+            ONLY="${ONLY}invite.collaboration_existing_account"
+          fi
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::invite-consuming shards require a fresh per-job lease, including PR lanes. Provision the secret (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
+            --platform android \
+            --only "$ONLY" \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          if { [ "$HAS_PUSH_INVITE" -eq 1 ] && ! grep -q '^MAESTRO_INVITE_TOKEN=.' "$SEC"; } ||
+             { [ "$HAS_COLLAB_INVITE" -eq 1 ] && ! grep -q '^MAESTRO_COLLAB_INVITE_TOKEN=.' "$SEC"; }; then
+            echo "::error title=Invite lease incomplete::a selected flow has no freshly leased token."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
 
       - name: Android emulator — install APK and run this shard's flows (per-flow runner)
         uses: reactivecircus/android-emulator-runner@v2
@@ -2974,78 +2966,6 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
         run: bash scripts/ios-driver-warmup.sh 4
 
-      # Same shard-local invite-token lease as the android shards (30-min TTL
-      # minted right before the flows; tokens never cross jobs). `renew`
-      # remains invitation-lease-ONLY (gap C); no static-token fallback on
-      # this lane. Only the shard carrying an invite-consuming flow leases.
-      - name: Lease run-scoped invite tokens (masked, shard-local)
-        working-directory: ${{ github.workspace }}
-        env:
-          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          # The collaboration-invite lease rotates through the REAL parent
-          # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step (MAESTRO_* first).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
-        # Values written to GITHUB_ENV come from THIS job's controller lease
-        # file (mode 600), masked first — never fork data (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          set -euo pipefail
-          HAS_PUSH_INVITE=0
-          HAS_COLLAB_INVITE=0
-          case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
-          esac
-          case " $SHARD_FLOWS " in
-            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
-          esac
-          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
-            echo "No invite-consuming flow in this shard — no lease needed."
-            exit 0
-          fi
-          ONLY=""
-          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
-            ONLY="invite.identity_new_account"
-          fi
-          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
-            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
-            ONLY="${ONLY}invite.collaboration_existing_account"
-          fi
-          if [ -z "$ONLY" ]; then
-            echo "No run-scoped invite alias in this shard — no lease needed."
-            exit 0
-          fi
-          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
-            exit 1
-          fi
-          set +e
-          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
-            --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
-            --platform ios \
-            --only "$ONLY" \
-            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
-            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
-          rc=$?
-          set -e
-          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
-          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
-            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
-            exit 1
-          fi
-          while IFS='=' read -r k v; do
-            { [ -n "$k" ] && [ -n "$v" ]; } || continue
-            echo "::add-mask::$v"
-            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
-          done < "$SEC"
-
       # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
       # Serializing android→ios stopped concurrent WRITES but never reconverged
       # state between consumers: an Android run that saved a Pro subject (or
@@ -3122,6 +3042,83 @@ jobs:
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
+
+      # Same shard-local invite-token lease as the android shards (30-min TTL
+      # minted right before the flows; tokens never cross jobs). `renew`
+      # remains invitation-lease-ONLY (gap C); no static-token fallback on
+      # this lane. Only the shard carrying an invite-consuming flow leases.
+      - name: Lease run-scoped invite tokens (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The collaboration-invite lease rotates through the REAL parent
+          # product route, which needs the parent session — same credential
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        # Values written to GITHUB_ENV come from THIS job's controller lease
+        # file (mode 600), masked first — never fork data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          HAS_PUSH_INVITE=0
+          HAS_COLLAB_INVITE=0
+          case " $SHARD_FLOWS " in
+            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
+          esac
+          case " $SHARD_FLOWS " in
+            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
+          esac
+          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          ONLY=""
+          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
+            ONLY="invite.identity_new_account"
+          fi
+          if [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
+            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
+            ONLY="${ONLY}invite.collaboration_existing_account"
+          fi
+          if [ -z "$ONLY" ]; then
+            echo "No run-scoped invite alias in this shard — no lease needed."
+            exit 0
+          fi
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::invite-consuming shards require a fresh per-job lease, including PR lanes. Provision the secret (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
+            --platform ios \
+            --only "$ONLY" \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          if { [ "$HAS_PUSH_INVITE" -eq 1 ] && ! grep -q '^MAESTRO_INVITE_TOKEN=.' "$SEC"; } ||
+             { [ "$HAS_COLLAB_INVITE" -eq 1 ] && ! grep -q '^MAESTRO_COLLAB_INVITE_TOKEN=.' "$SEC"; }; then
+            echo "::error title=Invite lease incomplete::a selected flow has no freshly leased token."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
 
       - name: Run this shard's flows (per-flow runner, iOS-safe subset)
         env:

@@ -152,6 +152,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.baselinePolicies", href: "/admin/district/baseline-policies", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.invitations", href: "/admin/district/invitations", icon: Mail, roles: ["district_admin"] },
     { key: "admin.nav.provisioning", href: "/admin/district/provisioning", icon: Send, roles: ["district_admin"] },
+    { key: "admin.nav.deployment", href: "/admin/district/deployment", icon: Building2, roles: ["district_admin"] },
     { key: "admin.nav.usage", href: "/admin/district/usage", icon: Gauge, roles: ["district_admin"] },
     // ★Data & integrations consoles (admin enterprise design, packets A6–A8).
     // Reports & exports is the async, policy-checked export workflow; SSO and
@@ -267,6 +268,7 @@ const ADMIN_GROUP_DEFS: Readonly<
       labelKey: "admin.navGroups.dataOps",
       hrefs: [
         "/admin/district/provisioning",
+        "/admin/district/deployment",
         "/admin/district/usage",
         "/admin/district/devices",
         "/admin/district/integrations",

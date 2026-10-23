@@ -4,12 +4,12 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 359,
+        "routes": 360,
         "apis": 276,
-        "controls": 710
+        "controls": 711
       },
       "platform-admin": {
-        "routes": 74,
+        "routes": 76,
         "apis": 14,
         "controls": 549
       },
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 447,
+      "routes": 450,
       "apis": 300,
       "screens": 102,
-      "controls": 1653
+      "controls": 1654
     }
   },
   "apps": {
@@ -385,6 +385,20 @@
               "wire": "service",
               "store": "services/identity-svc",
               "path": "/api/district/curriculum/policy",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/admin/district/deployment",
+          "file": "apps/web/src/app/admin/district/deployment/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "listDistrictSchools",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/district/schools${districtQs({",
               "auditWired": null
             }
           ]
@@ -10127,6 +10141,12 @@
           ]
         },
         {
+          "route": "/platform/coupons/campaigns",
+          "file": "apps/platform-admin/src/app/platform/coupons/campaigns/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/curriculum-mappings",
           "file": "apps/platform-admin/src/app/platform/curriculum-mappings/page.tsx",
           "persona": "operator",
@@ -12253,6 +12273,12 @@
         {
           "route": "/platform/leads",
           "file": "apps/platform-admin/src/app/platform/leads/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/leads/[leadId]/deal",
+          "file": "apps/platform-admin/src/app/platform/leads/[leadId]/deal/page.tsx",
           "persona": "operator",
           "controls": []
         },
