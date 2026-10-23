@@ -152,6 +152,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.baselinePolicies", href: "/admin/district/baseline-policies", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.invitations", href: "/admin/district/invitations", icon: Mail, roles: ["district_admin"] },
     { key: "admin.nav.provisioning", href: "/admin/district/provisioning", icon: Send, roles: ["district_admin"] },
+    { key: "admin.nav.deployment", href: "/admin/district/deployment", icon: Building2, roles: ["district_admin"] },
     { key: "admin.nav.usage", href: "/admin/district/usage", icon: Gauge, roles: ["district_admin"] },
     // ★Data & integrations consoles (admin enterprise design, packets A6–A8).
     // Reports & exports is the async, policy-checked export workflow; SSO and
@@ -184,6 +185,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.schoolLearners", href: "/admin/school/learners", icon: GraduationCap, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["school_admin"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
+    { key: "admin.nav.schoolRollout", href: "/admin/school/deployment", icon: Building2, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
@@ -267,6 +269,7 @@ const ADMIN_GROUP_DEFS: Readonly<
       labelKey: "admin.navGroups.dataOps",
       hrefs: [
         "/admin/district/provisioning",
+        "/admin/district/deployment",
         "/admin/district/usage",
         "/admin/district/devices",
         "/admin/district/integrations",
@@ -298,6 +301,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/school/learners",
         "/admin/school/classes",
         "/admin/school/staff",
+        "/admin/school/deployment",
         "/admin/school/import",
         "/admin/school/integrations",
         "/admin/district/devices",

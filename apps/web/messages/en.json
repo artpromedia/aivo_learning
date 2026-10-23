@@ -9576,6 +9576,8 @@
       "baselinePolicies": "Baseline policies",
       "invitations": "Invitations",
       "provisioning": "Provisioning",
+      "deployment": "Deploy to schools",
+      "schoolRollout": "School rollout",
       "transitionCompliance": "Transition compliance",
       "residency": "Data residency",
       "exports": "Reports & exports",
