@@ -24,6 +24,7 @@ import {
   schools,
   tenants,
   subscriptions,
+  learnerPlanAssignments,
   parentNotifications,
   withTenantContext,
   withoutTenantContext,
@@ -359,11 +360,23 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     }).catch(() => false);
   };
 
-  // Phase 1 (BIZ-1): a B2C family must hold an active/trialing subscription to
-  // bring a teacher/caregiver/therapist onto a learner's team (the parent-led
-  // flow is: subscribe, then invite). B2B tenants are entitled via their
+  // Phase 1 (BIZ-1): a B2C family must hold a paid entitlement to bring a
+  // teacher/caregiver/therapist onto a learner's team (the parent-led flow
+  // is: subscribe, then invite). B2B tenants are entitled via their
   // district/school contract — never gated here. Reads in tenant context.
-  const b2cTenantEntitledToInvite = async (claims: AuthUser): Promise<boolean> => {
+  //
+  // RT-07: the CANONICAL per-learner plan assignment is checked FIRST — a
+  // learner paid through household billing has a learner_plan_assignments
+  // row and may have no tenant-level subscription at all, and this gate must
+  // agree with the seat resolver (collaboration-seats) about who is paid.
+  // The tenant-subscription check remains as the narrow legacy fallback for
+  // pre-household rows (it must never be broadened — one tenant subscription
+  // does not make every child paid; the per-learner seat resolver still
+  // enforces the per-learner limits after this coarse gate).
+  const b2cTenantEntitledToInvite = async (
+    claims: AuthUser,
+    learnerId?: string,
+  ): Promise<boolean> => {
     if (!isUuid(claims.tenantId)) return false;
     return scoped(claims, async (tx) => {
       const [t] = await tx
@@ -373,6 +386,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .limit(1);
       if (!t) return false;
       if (t.type !== "B2C_FAMILY") return true; // contract-entitled
+      if (learnerId && isUuid(learnerId)) {
+        const assignments = await tx
+          .select({ planId: learnerPlanAssignments.planId, status: learnerPlanAssignments.status })
+          .from(learnerPlanAssignments)
+          .where(eq(learnerPlanAssignments.learnerId, learnerId));
+        const live = assignments.some(
+          (a) =>
+            ["active", "trialing", "grace", "past_due"].includes(a.status) && a.planId !== "free",
+        );
+        if (live) return true;
+      }
       const subs = await tx
         .select({ stripeStatus: subscriptions.stripeStatus, status: subscriptions.status })
         .from(subscriptions)
@@ -778,7 +802,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
 
-      if (!(await b2cTenantEntitledToInvite(claims))) {
+      if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
           .code(402)
           .send({ error: "An active AIVO subscription is required to invite team members." });
@@ -903,7 +927,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
 
-      if (!(await b2cTenantEntitledToInvite(claims))) {
+      if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
           .code(402)
           .send({ error: "An active AIVO subscription is required to invite team members." });
@@ -1023,7 +1047,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
 
-      if (!(await b2cTenantEntitledToInvite(claims))) {
+      if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
           .code(402)
           .send({ error: "An active AIVO subscription is required to invite team members." });

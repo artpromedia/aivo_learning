@@ -279,6 +279,13 @@ export const billingPriceSnapshots = pgTable(
     householdTotalBeforeCents: integer("household_total_before_cents").notNull(),
     householdTotalAfterCents: integer("household_total_after_cents").notNull(),
     policyVersion: varchar("policy_version", { length: 64 }).notNull(),
+    /**
+     * RT-02: campaign code selected for this quote (non-stacking — only when
+     * the learner has no positional household discount). First-charge offer;
+     * the recurring amounts above are untouched. Covered by the signature.
+     */
+    campaignCode: varchar("campaign_code", { length: 64 }),
+    campaignDiscountPct: integer("campaign_discount_pct"),
     /** HMAC-SHA256 (hex) over the priced fields. */
     signature: varchar("signature", { length: 128 }).notNull(),
     /** issued | consumed | expired. */

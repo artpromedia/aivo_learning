@@ -287,6 +287,12 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       // Display-only estimates (order summaries browsing plans) get the same
       // server-computed numbers with nothing persisted or signed.
       const estimateOnly = body.estimateOnly === true;
+      // RT-02: campaign evaluation happens INSIDE the signed quote — the
+      // client supplies only the code, never amounts or eligibility.
+      const campaignCode =
+        typeof body.campaignCode === "string" && body.campaignCode.trim()
+          ? body.campaignCode.trim().slice(0, 64)
+          : null;
       try {
         const preview = await createPricePreview(db, {
           householdId: scope.household.id,
@@ -294,6 +300,8 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           planId: planId as SelfServePlanId,
           billingInterval,
           estimateOnly,
+          campaignCode,
+          userEmail: scope.user.email ?? null,
         });
         if (!estimateOnly) {
           await emitBillingAudit(db, log, {
@@ -332,6 +340,7 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           discountState: preview.discountState,
           heldDiscountPercent: preview.heldDiscountPercent,
           heldDiscountAmountCents: preview.heldDiscountAmountCents,
+          campaignEvaluation: preview.campaignEvaluation,
         };
       } catch (err) {
         if (sendHouseholdError(err, reply)) return;
@@ -452,6 +461,37 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         const hadPriorSubscription =
           tenantHadStripeSubscription ||
           householdRows.some((r: any) => r.providerSubscriptionId != null);
+        // RT-02: the campaign the parent consented to travels on the SIGNED
+        // snapshot (never the request body). Reserve its slot and map it to
+        // a real provider coupon; the completed-session webhook consumes the
+        // reservation, and expiry/abandonment releases it.
+        let campaignDiscount: import("../lib/stripe.js").CheckoutDiscountArgs | null = null;
+        if (snapshot.campaignCode) {
+          // Thrown DiscountReservationError is handled by the catch below,
+          // which first releases the pending subscription slot: the campaign
+          // selling out between quote and checkout fails CLOSED with a
+          // fresh-quote recovery, never a silently different price.
+          const { reserveDiscount } = await import("../lib/discount-reservations.js");
+          const { ensureStripeCouponForDiscount } = await import("../lib/stripe.js");
+          const { reservation } = await db.transaction((tx: any) =>
+            reserveDiscount(tx, {
+              code: snapshot.campaignCode,
+              discountPct: snapshot.campaignDiscountPct ?? 0,
+              userId: scope.user.sub,
+              tenantId: scope.learner.tenantId ?? scope.household.id,
+              learnerId: scope.learner.id,
+            }),
+          );
+          const stripeCouponId = await ensureStripeCouponForDiscount(
+            snapshot.campaignCode,
+            snapshot.campaignDiscountPct ?? 0,
+          );
+          campaignDiscount = {
+            stripeCouponId,
+            code: snapshot.campaignCode,
+            reservationId: reservation.id,
+          };
+        }
         const session = await createHouseholdLearnerCheckoutSession({
           skipTrial: hadPriorSubscription,
           tenantId: scope.learner.tenantId,
@@ -466,12 +506,22 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           learnerSubscriptionId: subscription.id,
           discountPolicyVersion: snapshot.policyVersion,
           discountPercent: snapshot.discountPercent,
+          campaignDiscount,
           successUrl: typeof body.successUrl === "string" ? body.successUrl : undefined,
           cancelUrl: typeof body.cancelUrl === "string" ? body.cancelUrl : undefined,
           termsAcceptedAt: new Date(),
         });
         if (!session.url) {
           return reply.status(503).send({ error: "Stripe did not return a checkout URL" });
+        }
+        if (campaignDiscount) {
+          const { attachReservationToCheckout } = await import(
+            "../lib/discount-reservations.js"
+          );
+          await attachReservationToCheckout(db, campaignDiscount.reservationId, {
+            checkoutSessionId: session.id,
+            stripeCouponId: campaignDiscount.stripeCouponId,
+          });
         }
         await emitBillingAudit(db, log, {
           eventType: "billing.household.checkout_created",
@@ -503,6 +553,16 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           .update(learnerSubscriptions)
           .set({ status: "canceled", updatedAt: new Date() })
           .where(eq(learnerSubscriptions.id, subscription.id));
+        const { DiscountReservationError } = await import("../lib/discount-reservations.js");
+        if (err instanceof DiscountReservationError) {
+          // RT-02: the quoted campaign sold out between quote and checkout.
+          // Nothing was charged; the parent requests a fresh quote.
+          return reply.status(409).send({
+            error:
+              "The campaign on this quote is no longer available — request a fresh price preview.",
+            code: `campaign.${err.reason}`,
+          });
+        }
         if (err instanceof HouseholdDiscountNotRepresentableError) {
           // FAIL CLOSED: never charge an incorrect amount. Route the account
           // to the approved, policy-compliant management path instead.

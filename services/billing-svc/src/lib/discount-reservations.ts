@@ -1,0 +1,311 @@
+/**
+ * DISCOUNT-coupon redemption lifecycle (red-team audit 2026-10-23, RT-01).
+ *
+ * The old redeem path consumed a redemption slot, wrote a "succeeded" ledger
+ * row and answered "Discount applied" — while the charged price never
+ * changed and an abandoned checkout still burned campaign budget. This
+ * module owns the explicit server-side lifecycle instead:
+ *
+ *   reserved          redeem/checkout evaluated the code for a buyer; ONE
+ *                     redemption slot is claimed atomically and held for
+ *                     RESERVATION_TTL_MINUTES (the redeem → checkout gap)
+ *   checkout_created  a provider Checkout Session carries the discount as a
+ *                     REAL Stripe coupon (visible in the session total and
+ *                     the invoice); the hold extends to the session's
+ *                     24-hour provider lifetime
+ *   consumed          the signed provider webhook confirmed the completed
+ *                     session; ONLY here is the durable ledger "succeeded"
+ *                     row written, with the provider's amount_discount
+ *   released/expired  the checkout expired or was abandoned: the slot goes
+ *                     back to the campaign budget (counter decremented)
+ *
+ * Policy decisions encoded here (documented for the release matrix):
+ *   - Non-stacking: a campaign discount on a checkout disables Stripe-native
+ *     promotion-code entry for that session (one price offer per checkout).
+ *   - Delayed provider confirmation AFTER a release honors the payment: the
+ *     slot is re-claimed unconditionally (the customer was genuinely given
+ *     the discount) and the consumption is marked `late_confirmation` so a
+ *     budget overrun from this edge is visible, never silent (C06).
+ *   - Re-redeeming while holding a live reservation returns the SAME
+ *     reservation (double-click safe) instead of burning another slot.
+ */
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { billingDiscountReservations } from "@aivo/db";
+import { asRows, claimRedemptionSlot, releaseRedemptionSlots, type Rows } from "./coupon-store.js";
+
+/** How long a bare reservation (no checkout yet) holds its slot. */
+export const RESERVATION_TTL_MINUTES = 60;
+/**
+ * Hold once a checkout session exists: Stripe Checkout Sessions live at most
+ * 24h; the extra hour covers webhook delivery straggle before the sweep
+ * declares the slot abandoned.
+ */
+export const CHECKOUT_HOLD_HOURS = 25;
+
+export type DiscountReservationRow = typeof billingDiscountReservations.$inferSelect;
+
+/** Statuses that currently hold a redemption slot. */
+export const LIVE_RESERVATION_STATUSES = ["reserved", "checkout_created"] as const;
+
+/**
+ * Lazily expire overdue reservations for a code (or all codes) and return
+ * their slots to the budget. Runs inside the caller's transaction; also
+ * exposed to the daily sweep so stale holds never depend on a next redeem.
+ */
+export async function releaseExpiredReservations(ex: any, code?: string): Promise<number> {
+  const result = (await ex.execute(sql`
+    UPDATE billing_discount_reservations
+    SET status = 'expired', released_at = NOW()
+    WHERE status IN ('reserved', 'checkout_created')
+      AND expires_at < NOW()
+      ${code ? sql`AND code = ${code}` : sql``}
+    RETURNING code
+  `)) as Rows;
+  const released = asRows(result);
+  const byCode = new Map<string, number>();
+  for (const r of released) byCode.set(r.code, (byCode.get(r.code) ?? 0) + 1);
+  for (const [c, n] of byCode) await releaseRedemptionSlots(ex, c, n);
+  return released.length;
+}
+
+/** The caller's live reservation for a code, when one exists. */
+export async function findLiveReservation(
+  tx: any,
+  code: string,
+  userId: string,
+  tenantId: string,
+): Promise<DiscountReservationRow | null> {
+  const [row] = await tx
+    .select()
+    .from(billingDiscountReservations)
+    .where(
+      and(
+        eq(billingDiscountReservations.code, code),
+        eq(billingDiscountReservations.userId, userId),
+        eq(billingDiscountReservations.tenantId, tenantId),
+        inArray(billingDiscountReservations.status, [...LIVE_RESERVATION_STATUSES]),
+        gt(billingDiscountReservations.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+/** How many redemptions this user has against a code: consumed reservations
+ *  plus live holds (per-user caps must count a held slot). */
+export async function countUserRedemptions(
+  ex: any,
+  code: string,
+  userId: string,
+): Promise<number> {
+  const result = (await ex.execute(sql`
+    SELECT COUNT(*)::int AS used
+    FROM billing_discount_reservations
+    WHERE code = ${code} AND user_id = ${userId}
+      AND status IN ('reserved', 'checkout_created', 'consumed')
+  `)) as Rows;
+  return asRows(result)[0]?.used ?? 0;
+}
+
+export class DiscountReservationError extends Error {
+  constructor(public readonly reason: string) {
+    super(reason);
+    this.name = "DiscountReservationError";
+  }
+}
+
+export interface ReserveDiscountArgs {
+  code: string;
+  discountPct: number;
+  userId: string;
+  tenantId: string;
+  learnerId?: string | null;
+  maxRedemptionsPerUser?: number | null;
+}
+
+/**
+ * Reserve one redemption slot for a buyer, inside the caller's transaction.
+ * Idempotent per (code, user, tenant): a live reservation is returned as-is.
+ * Throws DiscountReservationError("exhausted" | "per_user_limit_reached").
+ */
+export async function reserveDiscount(
+  tx: any,
+  args: ReserveDiscountArgs,
+): Promise<{ reservation: DiscountReservationRow; alreadyReserved: boolean }> {
+  await releaseExpiredReservations(tx, args.code);
+  const existing = await findLiveReservation(tx, args.code, args.userId, args.tenantId);
+  if (existing) return { reservation: existing, alreadyReserved: true };
+
+  if (args.maxRedemptionsPerUser != null) {
+    const used = await countUserRedemptions(tx, args.code, args.userId);
+    if (used >= args.maxRedemptionsPerUser) {
+      throw new DiscountReservationError("per_user_limit_reached");
+    }
+  }
+  if (!(await claimRedemptionSlot(tx, args.code))) {
+    throw new DiscountReservationError("exhausted");
+  }
+  const [reservation] = await tx
+    .insert(billingDiscountReservations)
+    .values({
+      code: args.code,
+      userId: args.userId,
+      tenantId: args.tenantId,
+      learnerId: args.learnerId ?? null,
+      status: "reserved",
+      discountPct: args.discountPct,
+      expiresAt: new Date(Date.now() + RESERVATION_TTL_MINUTES * 60_000),
+    })
+    .returning();
+  return { reservation, alreadyReserved: false };
+}
+
+/**
+ * Bind a reservation to the provider checkout session that now carries the
+ * discount, extending the hold to the session's lifetime. The quote/campaign
+ * revision is part of the session's idempotency key (stripe.ts), so a stale
+ * reservation can never resurrect a stale-priced session (C07).
+ */
+export async function attachReservationToCheckout(
+  db: any,
+  reservationId: string,
+  args: { checkoutSessionId: string; stripeCouponId: string },
+): Promise<void> {
+  await db
+    .update(billingDiscountReservations)
+    .set({
+      status: "checkout_created",
+      checkoutSessionId: args.checkoutSessionId,
+      stripeCouponId: args.stripeCouponId,
+      expiresAt: new Date(Date.now() + CHECKOUT_HOLD_HOURS * 3600_000),
+    })
+    .where(eq(billingDiscountReservations.id, reservationId));
+}
+
+/**
+ * Provider-confirmed completion (checkout.session.completed): mark the
+ * reservation consumed and write the durable ledger "succeeded" row — the
+ * ONLY place a DISCOUNT redemption is recorded as redeemed. Idempotent per
+ * session (duplicate webhook deliveries no-op). A confirmation that arrives
+ * after the reservation was released re-claims the slot (`late_confirmation`)
+ * rather than double-counting or silently dropping the paid discount.
+ */
+export async function consumeReservationForSession(
+  db: any,
+  session: {
+    id: string;
+    amountDiscountCents?: number | null;
+    currency?: string | null;
+    /** Fallback when the attach step crashed before stamping the session id
+     *  onto the reservation — the session metadata still names it. */
+    reservationId?: string | null;
+  },
+): Promise<DiscountReservationRow | null> {
+  return db.transaction(async (tx: any) => {
+    let [row] = await tx
+      .select()
+      .from(billingDiscountReservations)
+      .where(eq(billingDiscountReservations.checkoutSessionId, session.id))
+      .for("update");
+    if (!row && session.reservationId) {
+      [row] = await tx
+        .select()
+        .from(billingDiscountReservations)
+        .where(eq(billingDiscountReservations.id, session.reservationId))
+        .for("update");
+      // Recover the missing binding so later duplicates resolve by session.
+      if (row && !row.checkoutSessionId) {
+        await tx
+          .update(billingDiscountReservations)
+          .set({ checkoutSessionId: session.id })
+          .where(eq(billingDiscountReservations.id, row.id));
+      } else if (row && row.checkoutSessionId !== session.id) {
+        // The reservation belongs to a DIFFERENT session — never consume it
+        // on the strength of forged/stale metadata.
+        return null;
+      }
+    }
+    if (!row) return null;
+    if (row.status === "consumed") return row; // duplicate delivery
+    const late = row.status === "released" || row.status === "expired";
+    if (late) {
+      // The slot was returned to the budget but the customer's payment DID
+      // carry the discount: re-claim it unconditionally and mark the edge.
+      await tx.execute(
+        sql`UPDATE billing_coupons SET redemptions = redemptions + 1 WHERE code = ${row.code}`,
+      );
+    }
+    const [updated] = await tx
+      .update(billingDiscountReservations)
+      .set({
+        status: "consumed",
+        consumedAt: new Date(),
+        amountDiscountCents: session.amountDiscountCents ?? null,
+        currency: session.currency ?? null,
+        details: { ...(row.details ?? {}), ...(late ? { late_confirmation: true } : {}) },
+      })
+      .where(eq(billingDiscountReservations.id, row.id))
+      .returning();
+    await tx.execute(sql`
+      INSERT INTO billing_coupon_redemptions (
+        code, campaign, coupon_type, user_id, email, tenant_id, status, details
+      )
+      SELECT c.code, c.campaign, 'DISCOUNT', ${row.userId}, NULL, ${row.tenantId}, 'succeeded',
+        ${JSON.stringify({
+          reservationId: row.id,
+          checkoutSessionId: session.id,
+          discountPct: row.discountPct,
+          amountDiscountCents: session.amountDiscountCents ?? null,
+          currency: session.currency ?? null,
+          lateConfirmation: late,
+        })}::jsonb
+      FROM billing_coupons c WHERE c.code = ${row.code}
+    `);
+    return updated;
+  });
+}
+
+/**
+ * Provider-confirmed abandonment (checkout.session.expired): release the
+ * reservation and return its slot to the budget. Idempotent — a session
+ * already consumed or already released is untouched.
+ */
+export async function releaseReservationForSession(
+  db: any,
+  checkoutSessionId: string,
+): Promise<DiscountReservationRow | null> {
+  return db.transaction(async (tx: any) => {
+    const [row] = await tx
+      .select()
+      .from(billingDiscountReservations)
+      .where(eq(billingDiscountReservations.checkoutSessionId, checkoutSessionId))
+      .for("update");
+    if (!row) return null;
+    if (row.status !== "reserved" && row.status !== "checkout_created") return row;
+    const [updated] = await tx
+      .update(billingDiscountReservations)
+      .set({ status: "released", releasedAt: new Date() })
+      .where(eq(billingDiscountReservations.id, row.id))
+      .returning();
+    await releaseRedemptionSlots(tx, row.code, 1);
+    return updated;
+  });
+}
+
+/** Daily-sweep entrypoint: expire every overdue hold across all codes. */
+export async function sweepExpiredDiscountReservations(db: any): Promise<number> {
+  return db.transaction((tx: any) => releaseExpiredReservations(tx));
+}
+
+/** Narrow helper for route-side cleanup/tests. */
+export async function findReservationById(
+  db: any,
+  id: string,
+): Promise<DiscountReservationRow | null> {
+  const [row] = await db
+    .select()
+    .from(billingDiscountReservations)
+    .where(eq(billingDiscountReservations.id, id))
+    .limit(1);
+  return row ?? null;
+}

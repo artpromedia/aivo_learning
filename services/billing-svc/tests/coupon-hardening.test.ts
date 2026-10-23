@@ -222,15 +222,43 @@ test("max_redemptions_per_user caps repeat DISCOUNT redemptions", { skip: SKIP }
     const parent = await seedParent(db);
     const first = await redeem(app, parent.token, code, parent.tenantId);
     assert.equal(first.statusCode, 200, first.body);
+    // RT-01: a DISCOUNT redemption RESERVES the slot (nothing is "applied"
+    // until the provider confirms the discounted payment).
+    assert.equal(first.json().status, "reserved");
+    const reservationId = first.json().reservationId as string;
+    assert.ok(reservationId);
 
+    // Re-redeeming while the reservation is live is double-click safe: the
+    // SAME reservation comes back, no second slot is burned.
     const second = await redeem(app, parent.token, code, parent.tenantId);
-    assert.equal(second.statusCode, 422, second.body);
-    assert.equal(second.json().reason, "per_user_limit_reached");
+    assert.equal(second.statusCode, 200, second.body);
+    assert.equal(second.json().reservationId, reservationId);
+    assert.equal(second.json().alreadyReserved, true);
+
+    // Once the reservation is CONSUMED (provider-confirmed payment), the
+    // per-user cap refuses another redemption.
+    const { consumeReservationForSession, attachReservationToCheckout } = await import(
+      "../src/lib/discount-reservations.js"
+    );
+    const sessionId = `cs_test_peruser_${Date.now()}`;
+    await attachReservationToCheckout(db, reservationId, {
+      checkoutSessionId: sessionId,
+      stripeCouponId: "AIVO-DISC-TEST-20",
+    });
+    const consumed = await consumeReservationForSession(db, {
+      id: sessionId,
+      amountDiscountCents: 800,
+      currency: "usd",
+    });
+    assert.equal(consumed?.status, "consumed");
+    const third = await redeem(app, parent.token, code, parent.tenantId);
+    assert.equal(third.statusCode, 422, third.body);
+    assert.equal(third.json().reason, "per_user_limit_reached");
 
     // A different user still redeems fine.
     const other = await seedParent(db);
-    const third = await redeem(app, other.token, code, other.tenantId);
-    assert.equal(third.statusCode, 200, third.body);
+    const fourth = await redeem(app, other.token, code, other.tenantId);
+    assert.equal(fourth.statusCode, 200, fourth.body);
   } finally {
     await teardown(app, db);
   }
