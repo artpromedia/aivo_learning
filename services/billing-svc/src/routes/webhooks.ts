@@ -34,7 +34,12 @@ import {
   STRIPE_METADATA_PURCHASE_KIND_KEY,
   STRIPE_PURCHASE_KIND_ADDON,
   STRIPE_METADATA_HOUSEHOLD_KEY,
+  STRIPE_METADATA_DISCOUNT_RESERVATION_KEY,
 } from "../lib/stripe.js";
+import {
+  consumeReservationForSession,
+  releaseReservationForSession,
+} from "../lib/discount-reservations.js";
 import {
   addOnStatusFromStripe,
   applyFocusAddonState,
@@ -285,6 +290,12 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
         eventCreated,
       );
       return;
+    case "checkout.session.expired":
+      // RT-01 C06: an abandoned checkout returns its reserved campaign slot
+      // to the budget. Idempotent — a consumed or already-released session
+      // is untouched.
+      await handleCheckoutExpired(db, event.data.object as Stripe.Checkout.Session, log);
+      return;
     case "customer.subscription.created":
     case "customer.subscription.updated":
     // A paused subscription (trial ended with no card on file — the
@@ -487,12 +498,68 @@ async function handleAddonSubscriptionEvent(
   }
 }
 
+/**
+ * RT-01: the signed `checkout.session.expired` event releases the campaign
+ * reservation the session carried, returning the slot to the budget.
+ */
+async function handleCheckoutExpired(db: any, session: Stripe.Checkout.Session, log: any) {
+  if (!session.metadata?.[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY]) return;
+  const released = await releaseReservationForSession(db, session.id);
+  if (released) {
+    log.info("discount reservation released for expired checkout", {
+      sessionId: session.id,
+      reservationId: released.id,
+      code: released.code,
+      status: released.status,
+    });
+    await emitBillingAudit(db, log, {
+      eventType: "billing.coupon.released",
+      tenantId: released.tenantId,
+      userId: released.userId,
+      resourceId: released.code,
+      details: { reservationId: released.id, checkoutSessionId: session.id },
+    });
+  }
+}
+
 async function handleCheckoutCompleted(
   db: any,
   session: Stripe.Checkout.Session,
   log: any,
   eventCreated: Date,
 ) {
+  // RT-01: confirm the campaign discount FIRST, before any legacy early
+  // return — the provider-confirmed completed session is the one and only
+  // point where a DISCOUNT redemption counts as consumed, with the actual
+  // amount_discount from the authoritative total.
+  if (session.metadata?.[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY]) {
+    const consumed = await consumeReservationForSession(db, {
+      id: session.id,
+      amountDiscountCents: session.total_details?.amount_discount ?? null,
+      currency: session.currency ?? null,
+      reservationId: session.metadata[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY] ?? null,
+    });
+    if (consumed) {
+      await emitBillingAudit(db, log, {
+        eventType: "billing.coupon.consumed",
+        tenantId: consumed.tenantId,
+        userId: consumed.userId,
+        resourceId: consumed.code,
+        details: {
+          reservationId: consumed.id,
+          checkoutSessionId: session.id,
+          discountPct: consumed.discountPct,
+          amountDiscountCents: session.total_details?.amount_discount ?? null,
+        },
+      });
+    } else {
+      log.warn("completed session names an unknown discount reservation", {
+        sessionId: session.id,
+        reservationId: session.metadata[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY],
+      });
+    }
+  }
+
   const tenantId = session.client_reference_id ?? readTenantFromMetadata(session.metadata);
   if (!tenantId) {
     log.warn("Checkout session missing tenant id", { sessionId: session.id });

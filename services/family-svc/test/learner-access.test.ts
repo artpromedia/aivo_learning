@@ -73,7 +73,7 @@ async function tokenFor(claims: Record<string, unknown>) {
 }
 
 async function setupFamily(db: any) {
-  const { tenants, users, learners } = await import("@aivo/db");
+  const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
   const [t] = await db
     .insert(tenants)
     .values({ name: uniq("acc"), type: "B2C_FAMILY" } as any)
@@ -97,6 +97,18 @@ async function setupFamily(db: any) {
     .insert(learners)
     .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Access Kid" } as any)
     .returning();
+  // RT-05: the /api/access invitation routes now enforce the per-learner
+  // collaboration entitlement, so the fixture learner needs a paid plan to
+  // invite caregivers/therapists (Free includes neither role).
+  await db.insert(learnerPlanAssignments).values({
+    learnerId: learner.id,
+    tenantId: t.id,
+    accountOwnerId: parent.id,
+    planId: "premium",
+    planVersion: "test",
+    status: "active",
+    sponsorshipType: "consumer",
+  } as any);
   return { tenantId: t.id, parent, learner, mkUser };
 }
 

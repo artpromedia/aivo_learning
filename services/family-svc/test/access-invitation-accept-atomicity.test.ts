@@ -89,7 +89,7 @@ async function tokenFor(claims: Record<string, unknown>) {
 const hashToken = (raw: string) => crypto.createHash("sha256").update(raw).digest("hex");
 
 async function setupFamily(db: any) {
-  const { tenants, users, learners } = await import("@aivo/db");
+  const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
   const [t] = await db
     .insert(tenants)
     .values({ name: uniq("atom"), type: "B2C_FAMILY" } as any)
@@ -113,6 +113,18 @@ async function setupFamily(db: any) {
     .insert(learners)
     .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Atomic Kid" } as any)
     .returning();
+  // RT-05: invitation issuance now reserves a seat under the per-learner
+  // entitlement — the fixture learner needs a paid plan (Premium: 2 caregiver
+  // seats) for the caregiver invitations these scenarios issue.
+  await db.insert(learnerPlanAssignments).values({
+    learnerId: learner.id,
+    tenantId: t.id,
+    accountOwnerId: parent.id,
+    planId: "premium",
+    planVersion: "test",
+    status: "active",
+    sponsorshipType: "consumer",
+  } as any);
   const parentJwt = await tokenFor({ sub: parent.id, tenantId: t.id, role: "PARENT", email: parent.email });
   return { tenantId: t.id, parent, parentJwt, learner, mkUser };
 }

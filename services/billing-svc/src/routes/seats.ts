@@ -27,6 +27,8 @@ import {
   invoicesCache,
   subscriptions,
   tenants,
+  schools,
+  resolveSchoolRecord,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
@@ -36,13 +38,13 @@ import {
   downloadInvoicePdf,
 } from "../lib/stripe.js";
 import {
-  applyAllocation,
   classifyEffectiveAt,
   computeArrCents,
   computeMrrCents,
   computeOverage,
-  materialize,
-  type SeatAllocation,
+  foldTimeline,
+  validateTimelineCandidate,
+  type TimelineMovement,
 } from "../domain/seats.js";
 import {
   seatSummarySchema,
@@ -223,21 +225,60 @@ async function loadPool(db: any, tenantId: string) {
   };
 }
 
-/** Effective allocation rows for a pool, as `SeatAllocation` domain shapes. */
-async function loadAllocations(db: any, poolId: string | null): Promise<SeatAllocation[]> {
+/**
+ * The pool's COMMITTED movement log as timeline movements: everything that
+ * still binds capacity (effective + pending future-dated rows), excluding
+ * superseded, cancelled, and failed rows. `sequence` carries the allocation
+ * version so same-instant movements fold deterministically.
+ */
+async function loadTimeline(db: any, poolId: string | null): Promise<TimelineMovement[]> {
   if (!poolId) return [];
   const rows = await db.select().from(seatAllocations).where(eq(seatAllocations.poolId, poolId));
   return rows
-    .filter((r: any) => r.status !== "superseded")
+    .filter(
+      (r: any) => r.status !== "superseded" && r.status !== "cancelled" && r.status !== "failed",
+    )
     .map((r: any) => ({
-      from_tenant_id: r.fromTenantId ?? null,
-      to_tenant_id: r.toTenantId,
+      id: r.id,
+      from: r.fromTenantId ?? null,
+      to: r.toTenantId,
       count: r.count,
-      effective_at: (r.effectiveAt instanceof Date
+      effectiveAt: (r.effectiveAt instanceof Date
         ? r.effectiveAt
         : new Date(r.effectiveAt)
       ).toISOString(),
+      sequence: r.version ?? 0,
     }));
+}
+
+/**
+ * RT-06: a seat allocation destination must be a SCHOOL of the pool's
+ * district, resolved server-side through the canonical school records —
+ * never an arbitrary tenant id. Membership holds when the id resolves via
+ * `resolveSchoolRecord` (canonical schools row, explicit school-tenant
+ * alias, or a legacy B2B_SCHOOL tenant) AND the resolved campus belongs to
+ * the district tenant (`schools.tenant_id`, or the alias/campus record
+ * naming the district as owner). The district tenant itself is never a
+ * destination, and ids that resolve to nothing — family tenants, other
+ * districts, random uuids — fail closed.
+ */
+async function schoolBelongsToDistrict(
+  db: any,
+  districtTenantId: string,
+  candidateTenantId: string,
+): Promise<boolean> {
+  if (!candidateTenantId || candidateTenantId === districtTenantId) return false;
+  const rec = await resolveSchoolRecord(db, candidateTenantId);
+  if (!rec) return false;
+  if (rec.tenantId === districtTenantId) return true;
+  // A legacy sole-campus school tenant whose canonical schools row is owned
+  // by the district (post-0234 backfill linkage).
+  const [school] = await db
+    .select({ tenantId: schools.tenantId })
+    .from(schools)
+    .where(eq(schools.id, rec.schoolId))
+    .limit(1);
+  return school?.tenantId === districtTenantId;
 }
 
 export function registerSeatRoutes(app: FastifyInstance, db: any) {
@@ -293,33 +334,51 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
     if (!ensureOwnTenant(user, tenantId, reply)) return;
 
     const pool = await loadPool(db, tenantId);
-    const allocations = await loadAllocations(db, pool.id);
+    const timeline = await loadTimeline(db, pool.id);
     const now = new Date();
-    const state = materialize(pool.total, allocations, now);
-    const pending = allocations.filter(
-      (a) => classifyEffectiveAt(a.effective_at, now) === "future",
+    const nowFold = foldTimeline(pool.total, timeline, now);
+    // The FULL committed schedule (future movements included) answers "how
+    // much is promised": future committed capacity is reserved, not free.
+    const horizonFold = foldTimeline(pool.total, timeline);
+    const allocatedNow = Object.values(nowFold.state.perSchool).reduce((s, v) => s + v, 0);
+    const allocatedAtHorizon = Object.values(horizonFold.state.perSchool).reduce(
+      (s, v) => s + v,
+      0,
     );
+    const pending = timeline.filter((m) => classifyEffectiveAt(m.effectiveAt, now) === "future");
 
     return {
       pool: {
         tenant_id: pool.tenantId,
         plan_id: pool.planId,
         total: pool.total,
-        allocated: pool.id
-          ? Object.values(state.perSchool).reduce((s, v) => s + v, 0)
-          : pool.allocated,
+        allocated: pool.id ? allocatedNow : pool.allocated,
+        // RT-03/E7: committed-but-not-yet-effective capacity, and what is
+        // actually still grantable once every promise is honored.
+        future_committed: Math.max(0, allocatedAtHorizon - allocatedNow),
+        available: Math.max(0, pool.total - allocatedAtHorizon),
         used: pool.used,
         hard_cap: pool.hardCap ?? null,
       },
-      allocations: Object.entries(state.perSchool).map(([childTenantId, allocated]) => ({
+      allocations: Object.entries(nowFold.state.perSchool).map(([childTenantId, allocated]) => ({
         tenant_id: childTenantId,
         allocated,
       })),
-      pending: pending.map((a) => ({
-        from_tenant_id: a.from_tenant_id,
-        to_tenant_id: a.to_tenant_id,
-        count: a.count,
-        effective_at: a.effective_at,
+      pending: pending.map((m) => ({
+        from_tenant_id: m.from,
+        to_tenant_id: m.to,
+        count: m.count,
+        effective_at: m.effectiveAt,
+      })),
+      // Committed rows the timeline replay can no longer apply — surfaced
+      // for reconciliation, never silently dropped (RT-03).
+      exceptions: horizonFold.rejected.map((r) => ({
+        allocation_id: r.id ?? null,
+        reason: r.reason,
+        from_tenant_id: r.movement.from,
+        to_tenant_id: r.movement.to,
+        count: r.movement.count,
+        effective_at: r.movement.effectiveAt,
       })),
     };
   });
@@ -343,6 +402,20 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       const effectiveAt = body.effective_at ?? new Date().toISOString();
       if (classifyEffectiveAt(effectiveAt) === "invalid") {
         return reply.code(400).send({ error: "effective_at is not a valid date" });
+      }
+      // RT-06: destination (and any transfer source) must resolve to a school
+      // of THIS district — server-side, through the canonical school records.
+      if (!(await schoolBelongsToDistrict(db, tenantId, body.to_tenant_id))) {
+        return reply.code(422).send({
+          error: "to_tenant_id does not resolve to a school of this district",
+          code: "scope.school_not_in_district",
+        });
+      }
+      if (body.from_tenant_id && !(await schoolBelongsToDistrict(db, tenantId, body.from_tenant_id))) {
+        return reply.code(422).send({
+          error: "from_tenant_id does not resolve to a school of this district",
+          code: "scope.school_not_in_district",
+        });
       }
       return withEnrollmentAuthorization(db, { operation: "sponsored-seat", tenantId: body.to_tenant_id, learnerId: null, planId: "enterprise", ...certificationRequestContext(user, request.headers, "sponsored-seat") }, async (db) => {
 
@@ -379,18 +452,10 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
             .from(seatPools)
             .where(eq(seatPools.id, pool.id))
             .for("update");
-          const allocations = await loadAllocations(tx, locked.id);
-          const state = materialize(locked.total, allocations, new Date());
-          const res = applyAllocation(state, {
-            from: body.from_tenant_id ?? null,
-            to: body.to_tenant_id,
-            count: body.count,
-          });
-          if (!res.ok) {
-            return reply.code(409).send({ error: "Allocation rejected", reason: res.reason });
-          }
+          const timeline = await loadTimeline(tx, locked.id);
 
-          // Version = current max for this pool + 1.
+          // Version = current max for this pool + 1. Also the candidate's
+          // deterministic position among same-instant movements.
           const existing = await tx
             .select({ version: seatAllocations.version })
             .from(seatAllocations)
@@ -399,6 +464,34 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
             .limit(1);
           const version = (existing[0]?.version ?? 0) + 1;
           const isFuture = classifyEffectiveAt(effectiveAt) === "future";
+
+          // RT-03: validate the candidate against the FULL committed
+          // timeline under the pool lock — future-dated pending movements
+          // reserve capacity, so a 100-seat pool refuses a second future
+          // 80-seat grant even though nothing is effective yet.
+          const candidate = {
+            from: body.from_tenant_id ?? null,
+            to: body.to_tenant_id,
+            count: body.count,
+            effectiveAt: new Date(effectiveAt).toISOString(),
+            sequence: version,
+          };
+          const verdict = validateTimelineCandidate(locked.total, timeline, candidate);
+          if (!verdict.ok) {
+            return reply.code(409).send({
+              error: "Allocation rejected",
+              reason: verdict.reason,
+              code: "seats.capacity_conflict",
+            });
+          }
+          if (verdict.inconsistent.length > 0) {
+            // Pre-existing committed rows the replay can no longer apply:
+            // report them loudly (audit + logs); reconciliation owns repair.
+            log.warn("pool timeline holds inconsistent committed allocations", {
+              poolId: locked.id,
+              allocationIds: verdict.inconsistent.map((r) => r.id ?? "unknown"),
+            });
+          }
 
           const [row] = await tx
             .insert(seatAllocations)
@@ -429,7 +522,11 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
 
           // Recompute and persist materialized `allocated` for immediate moves.
           if (!isFuture) {
-            const newAllocated = Object.values(res.state.perSchool).reduce((s, v) => s + v, 0);
+            const nowFold = foldTimeline(locked.total, [...timeline, candidate], new Date());
+            const newAllocated = Object.values(nowFold.state.perSchool).reduce(
+              (s, v) => s + v,
+              0,
+            );
             await tx
               .update(seatPools)
               .set({ allocated: newAllocated, updatedAt: new Date() })

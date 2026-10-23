@@ -187,33 +187,142 @@ export function isEffective(effectiveAt: string, now: Date = new Date()): boolea
   return t <= now.getTime();
 }
 
+// ── timeline fold (RT-03) ────────────────────────────────────────────────────
+
+/**
+ * A committed seat movement positioned on the pool's timeline. `sequence`
+ * (the allocation row's monotonically increasing `version`) is the
+ * deterministic tiebreak for movements sharing the same `effectiveAt`
+ * instant, so a replay of the log always folds in one order.
+ */
+export interface TimelineMovement {
+  /** seat_allocations.id, when known — carried through to the fold result. */
+  id?: string;
+  from: string | null;
+  to: string;
+  count: number;
+  effectiveAt: string; // ISO-8601
+  sequence?: number;
+}
+
+export interface TimelineRejection {
+  id?: string;
+  reason: AllocationRejectReason;
+  movement: TimelineMovement;
+}
+
+export interface TimelineFold {
+  state: AllocationState;
+  /** Movements that applied cleanly, in fold order. */
+  applied: TimelineMovement[];
+  /**
+   * Committed movements that could NOT be applied at their position on the
+   * timeline. These are explicit exceptions to surface and reconcile —
+   * never silently dropped promises.
+   */
+  rejected: TimelineRejection[];
+}
+
+/** Chronological order with the version/sequence tiebreak (stable). */
+export function sortTimeline(movements: TimelineMovement[]): TimelineMovement[] {
+  return [...movements].sort((a, b) => {
+    const dt = Date.parse(a.effectiveAt) - Date.parse(b.effectiveAt);
+    if (dt !== 0) return dt;
+    return (a.sequence ?? 0) - (b.sequence ?? 0);
+  });
+}
+
+/**
+ * Fold the pool's movement log into an allocation state. Without `asOf`,
+ * the WHOLE committed schedule folds — including future-dated movements —
+ * which is how future capacity is reserved: a new allocation is only legal
+ * when the complete timeline (with it inserted) still conserves the pool at
+ * every instant. With `asOf`, only movements effective by that instant fold
+ * (the materialized "now" view).
+ *
+ * Movements that cannot be applied at their position are returned in
+ * `rejected` with the reason, NOT silently skipped.
+ */
+export function foldTimeline(
+  poolTotal: number,
+  movements: TimelineMovement[],
+  asOf?: Date,
+): TimelineFold {
+  const due = asOf ? movements.filter((m) => isEffective(m.effectiveAt, asOf)) : movements;
+  const sorted = sortTimeline(due);
+  let state: AllocationState = { poolTotal, perSchool: {} };
+  const applied: TimelineMovement[] = [];
+  const rejected: TimelineRejection[] = [];
+  for (const m of sorted) {
+    const res = applyAllocation(state, { from: m.from, to: m.to, count: m.count });
+    if (res.ok) {
+      state = res.state;
+      applied.push(m);
+    } else {
+      rejected.push({ id: m.id, reason: res.reason!, movement: m });
+    }
+  }
+  return { state, applied, rejected };
+}
+
+export interface CandidateValidation {
+  ok: boolean;
+  /** Set when the CANDIDATE is the movement that breaks the timeline. */
+  reason?: AllocationRejectReason;
+  /**
+   * Pre-existing committed movements that no longer fit the timeline
+   * (historical inconsistency). Independent of the candidate's own verdict;
+   * callers surface these for reconciliation.
+   */
+  inconsistent: TimelineRejection[];
+}
+
+/**
+ * Validate a candidate movement against the pool's FULL committed timeline
+ * — past, present, and future-dated movements alike — so scheduled
+ * allocations reserve capacity the moment they are committed (RT-03: a
+ * 100-seat pool must refuse two overlapping future grants of 80). The
+ * candidate is inserted at its chronological position (its `sequence` — the
+ * next allocation version — orders it deterministically after committed
+ * same-instant movements) and the whole schedule is replayed.
+ */
+export function validateTimelineCandidate(
+  poolTotal: number,
+  existing: TimelineMovement[],
+  candidate: TimelineMovement,
+): CandidateValidation {
+  const fold = foldTimeline(poolTotal, [...existing, candidate]);
+  const candidateRejection = fold.rejected.find((r) => r.movement === candidate);
+  return {
+    ok: !candidateRejection,
+    reason: candidateRejection?.reason,
+    inconsistent: fold.rejected.filter((r) => r.movement !== candidate),
+  };
+}
+
 /**
  * Fold a list of allocation records into the materialized state as of
  * `asOf`, applying only the ones whose `effective_at` has arrived, in
  * chronological order. Used to rebuild `perSchool` from the immutable
- * `seat_allocations` log (and by the nightly job to promote future-dated
- * rows once they mature).
+ * `seat_allocations` log. Rows that cannot be applied are EXCLUDED from the
+ * state (the pool invariant always holds) — callers that must surface those
+ * exceptions use {@link foldTimeline} directly.
  */
 export function materialize(
   poolTotal: number,
   allocations: SeatAllocation[],
   asOf: Date = new Date(),
 ): AllocationState {
-  const due = allocations
-    .filter((a) => isEffective(a.effective_at, asOf))
-    .sort((a, b) => Date.parse(a.effective_at) - Date.parse(b.effective_at));
-  let state: AllocationState = { poolTotal, perSchool: {} };
-  for (const a of due) {
-    const res = applyAllocation(state, {
+  return foldTimeline(
+    poolTotal,
+    allocations.map((a) => ({
       from: a.from_tenant_id,
       to: a.to_tenant_id,
       count: a.count,
-    });
-    // Skip rows that no longer fit (e.g. a later pool shrink); the
-    // allocate route is the gatekeeper, this is a defensive replay.
-    if (res.ok) state = res.state;
-  }
-  return state;
+      effectiveAt: a.effective_at,
+    })),
+    asOf,
+  ).state;
 }
 
 // ── Overage ──────────────────────────────────────────────────────────────────

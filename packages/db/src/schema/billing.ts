@@ -454,6 +454,49 @@ export const billingCouponRedemptions = pgTable(
 );
 
 /**
+ * DISCOUNT-coupon redemption lifecycle (drizzle/0337, red-team RT-01).
+ * A redeemed price-discount code is never "applied" at lookup time: it is
+ * RESERVED here (claiming one `billing_coupons.redemptions` slot under a
+ * TTL), attached to a provider checkout session as a REAL Stripe discount
+ * (`checkout_created`), and only counted as redeemed (`consumed` + the
+ * ledger's `succeeded` row) when the provider confirms the discounted
+ * payment. Abandoned/expired checkouts release the slot back to the
+ * campaign budget.
+ *
+ * status: reserved | checkout_created | consumed | released | expired.
+ */
+export const billingDiscountReservations = pgTable(
+  "billing_discount_reservations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: varchar("code", { length: 64 }).notNull(),
+    userId: uuid("user_id"),
+    tenantId: uuid("tenant_id"),
+    learnerId: uuid("learner_id"),
+    status: varchar("status", { length: 24 }).notNull().default("reserved"),
+    discountPct: integer("discount_pct").notNull(),
+    checkoutSessionId: varchar("checkout_session_id", { length: 255 }),
+    stripeCouponId: varchar("stripe_coupon_id", { length: 255 }),
+    /** Provider-confirmed discount amount from the completed session. */
+    amountDiscountCents: integer("amount_discount_cents"),
+    currency: varchar("currency", { length: 8 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    releasedAt: timestamp("released_at", { withTimezone: true }),
+    details: jsonb("details"),
+  },
+  (t) => ({
+    codeIdx: index("billing_discount_reservations_code_idx").on(t.code),
+    userIdx: index("billing_discount_reservations_user_idx").on(t.userId),
+    sweepIdx: index("billing_discount_reservations_sweep_idx").on(t.status, t.expiresAt),
+    sessionUq: uniqueIndex("billing_discount_reservations_session_uq")
+      .on(t.checkoutSessionId)
+      .where(sql`"checkout_session_id" IS NOT NULL`),
+  }),
+);
+
+/**
  * Durable, multi-replica-safe token bucket for the coupon-redeem endpoint
  * (Sprint 4 hardening). Replaces the process-local `Map` so brute-force
  * protection actually holds across replicas. One row per `(scope, subject)`

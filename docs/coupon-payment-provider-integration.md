@@ -1,6 +1,6 @@
 # Coupon ↔ Payment Provider Integration (Stripe)
 
-_Last updated: 2026-07-02_
+_Last updated: 2026-10-23 (red-team RT-01/RT-02 remediation)_
 
 How the internal coupon engine and Stripe interact — what is integrated, what
 is intentionally separate, and how to verify against a live/staging Stripe
@@ -26,12 +26,55 @@ Aivo has two deliberately distinct mechanisms:
    `metadata` records `couponCode` + `provisionedBy: "coupon" | "pilot"` so
    billing state is honest about its source.
 
-There is **no automatic sync** from `billing_coupons` DISCOUNT codes to
-Stripe coupon objects. An internal DISCOUNT redemption confirms the
-percentage server-side (ledger + audit) and is surfaced at checkout via the
-metadata/attribution chain; to give a *price-level* discount on a paid plan
-today, create the promotion code in Stripe and let `allow_promotion_codes`
-apply it. This split is the documented limitation, not a hidden gap.
+### Internal DISCOUNT codes ARE price discounts (RT-01)
+
+An internal DISCOUNT code now maps to a **real Stripe Coupon** (deterministic
+id `AIVO-DISC-<CODE>-<pct>`, created on first use via
+`ensureStripeCouponForDiscount`, `duration: "once"` — a seasonal campaign
+discounts the first charge, never silently every renewal). The lifecycle is
+owned server-side (`lib/discount-reservations.ts`,
+`billing_discount_reservations`):
+
+| state | meaning |
+| --- | --- |
+| `reserved` | the code was redeemed/evaluated for a buyer; ONE `billing_coupons.redemptions` slot is claimed atomically, held 60 min |
+| `checkout_created` | a Checkout Session carries the coupon in `discounts` (visible in the session total + invoice); hold extends to the 25 h session lifetime |
+| `consumed` | `checkout.session.completed` (signed webhook) confirmed the paid, discounted session — the ONLY point a `billing_coupon_redemptions` "succeeded" row is written, carrying `total_details.amount_discount` |
+| `released` / `expired` | `checkout.session.expired`, or the hourly sweep: the slot returns to the campaign budget |
+
+`POST /api/billing/coupons/redeem` for DISCOUNT codes answers
+`status: "reserved"` + `reservationId` — **never "Discount applied"**: a code
+lookup is not a payment. `POST /api/billing/checkout/session` accepts
+`couponCode`; an eligible DISCOUNT code is reserved (idempotent per user),
+attached to the session, and `allow_promotion_codes` is disabled for that
+session (**non-stacking: one price offer per checkout**). Ineligible codes
+answer 422 with stable `campaign.<reason>` codes (`inactive`,
+`not_active_yet`, `expired`, `exhausted`, `per_user_limit_reached`,
+`customer_restricted`).
+
+A provider confirmation that straggles in after a release re-claims the slot
+and marks the consumption `late_confirmation` — a budget overrun from that
+edge is visible, never silent.
+
+### Household checkout & campaigns (RT-02)
+
+`POST /api/billing/learners/:learnerId/price-preview` accepts a
+`campaignCode`; the evaluation happens **inside the signed quote**
+(`campaignEvaluation` on the response; `campaign_code`/`campaign_discount_pct`
+on the snapshot, covered by the HMAC). Policy — one discount per session,
+explained to the buyer:
+
+- a learner **with** a positional household discount keeps it
+  (`household_discount_selected`) — the recurring positional discount beats a
+  one-time seasonal code;
+- a household in the verification hold applies neither
+  (`household_pending_verification`);
+- otherwise a valid code is selected as a **first-charge** offer
+  (`firstChargeDiscountCents` / `renewalNetAmountCents` state both prices),
+  and household checkout attaches the campaign's Stripe coupon with the same
+  reservation lifecycle as general checkout.
+
+Household checkout sessions never enable Stripe-native promotion-code entry.
 
 ## Checkout metadata & attribution
 

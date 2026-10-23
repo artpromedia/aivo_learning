@@ -315,10 +315,16 @@ test(
     const { app, db } = await bootstrap();
     const f = await seed(db);
     try {
-      const { subscriptions } = await import("@aivo/db");
+      const { subscriptions, learnerPlanAssignments } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
-      // Remove the seeded subscription to simulate an unsubscribed family.
+      // Remove the seeded subscription AND the learner's paid assignment to
+      // simulate an unsubscribed family. (RT-07: a live per-learner paid
+      // assignment now legitimately entitles the invite even when no
+      // tenant-level subscription row exists — household-billed learners.)
       await db.delete(subscriptions).where(eq(subscriptions.tenantId, f.tenantId));
+      await db
+        .delete(learnerPlanAssignments)
+        .where(eq(learnerPlanAssignments.learnerId, f.learnerId));
 
       const parentToken = await tokenFor({
         sub: f.parentId,

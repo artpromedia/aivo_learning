@@ -48,6 +48,15 @@ import {
   type PresetKey,
 } from "@aivo/security";
 import {
+  toCollaborationLimitError,
+  type RelationshipSource,
+} from "@aivo/billing-entitlements";
+import {
+  withSeatReservation,
+  collaborationRoleForRelationship,
+  SeatLimitError,
+} from "../lib/collaboration-seats.js";
+import {
   authenticateRequest,
   isUuid,
   runScoped,
@@ -306,7 +315,14 @@ export type AcceptAccessInvitationConflict =
   | { ok: false; reason: "not_pending"; status: string }
   | { ok: false; reason: "expired" }
   | { ok: false; reason: "not_found" }
-  | { ok: false; reason: "duplicate_grant" };
+  | { ok: false; reason: "duplicate_grant" }
+  /** Policy changed between issue and accept (e.g. plan downgrade): the
+   *  entitlement no longer admits this relationship (RT-05/B5). */
+  | {
+      ok: false;
+      reason: "seat_limit";
+      entitlement: import("@aivo/billing-entitlements").CollaborationEntitlementResult;
+    };
 
 export type AcceptAccessInvitationResult =
   | { ok: true; grant: { id: string; status: string }; invitation: AccessInvitation }
@@ -346,9 +362,19 @@ export async function acceptAccessInvitation(
   acceptingUserId: string,
 ): Promise<AcceptAccessInvitationResult> {
   const tenantId = invite.tenantId;
+  const role = collaborationRoleForRelationship(invite.relationship) ?? "caregiver";
+  const source: RelationshipSource =
+    invite.invitationSource === "district" ? "district_roster" : "family_invitation";
 
   try {
-    return await withTenantContext(db, tenantId, async (tx) => {
+    // RT-05: acceptance re-validates the per-learner entitlement under the
+    // SAME advisory lock + tenant transaction the other team write paths use
+    // (action "accept", excluding this invitation's own pending reservation —
+    // accepting converts the reservation, it never needs a second seat). A
+    // plan downgrade between issue and accept is therefore denied here, and
+    // the grant insert + invitation consumption commit atomically with the
+    // seat check.
+    return await withSeatReservation(db, tenantId, invite.learnerId, role, async ({ tx }) => {
       // Claim: lock the invitation row so concurrent accepts serialize on it,
       // and decide from THIS (locked) copy, never the caller's stale snapshot.
       const [locked] = await tx
@@ -368,6 +394,21 @@ export async function acceptAccessInvitation(
       const relationship = locked.relationship as RelationshipKind;
       const permissionKeys = Array.isArray(locked.permissions) ? (locked.permissions as string[]) : [];
 
+      // RT-06: a district-issued grant carries its organizational scope — the
+      // issuing tenant and the learner's school — instead of null, so scope
+      // revalidation on use has something authoritative to check against.
+      let organizationId: string | null = null;
+      let schoolId: string | null = null;
+      if (locked.invitationSource === "district") {
+        organizationId = tenantId;
+        const [lr] = await tx
+          .select({ schoolId: learners.schoolId })
+          .from(learners)
+          .where(eq(learners.id, locked.learnerId))
+          .limit(1);
+        schoolId = lr?.schoolId ?? null;
+      }
+
       const [g] = await tx
         .insert(learnerAccessGrants)
         .values({
@@ -379,8 +420,8 @@ export async function acceptAccessInvitation(
           invitationSource: locked.invitationSource,
           status: "ACCEPTED",
           preset: locked.preset ?? null,
-          organizationId: null,
-          schoolId: null,
+          organizationId,
+          schoolId,
           effectiveAt: now,
           expiresAt: null,
         })
@@ -419,12 +460,15 @@ export async function acceptAccessInvitation(
       });
 
       return { ok: true as const, grant: g, invitation: locked };
-    });
+    }, { source, action: "accept", excludeId: invite.id, userId: acceptingUserId });
   } catch (err) {
     // The transaction has rolled back (no grant, invitation untouched). An
     // active grant for this relationship already exists from another
     // invitation — a conflict for the caller to render, not a 500.
     if (isUniqueViolation(err)) return { ok: false, reason: "duplicate_grant" };
+    if (err instanceof SeatLimitError) {
+      return { ok: false, reason: "seat_limit", entitlement: err.entitlement };
+    }
     throw err;
   }
 }
@@ -463,24 +507,51 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const tok = newToken();
     const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-    const [invite] = await db
-      .insert(accessInvitations)
-      .values({
+    // RT-05: a pending invitation RESERVES a caregiver seat under the same
+    // advisory lock + per-learner entitlement policy as every other team
+    // write path — this surface can no longer admit relationships the
+    // learner's plan does not include.
+    let invite: AccessInvitation;
+    try {
+      invite = await withSeatReservation(
+        db,
         tenantId,
         learnerId,
-        relationship: "caregiver",
-        invitationSource: "parent_invited",
-        invitedBy: claims.sub,
-        recipientEmail: email,
-        recipientUserId: existingUser?.id ?? null,
-        preset: body.preset ?? null,
-        permissions: ok.permissions,
-        status: "PENDING",
-        tokenHash: tok.hash,
-        publicRef: tok.publicRef,
-        expiresAt,
-      })
-      .returning();
+        "caregiver",
+        async ({ tx }) => {
+          const [row] = await tx
+            .insert(accessInvitations)
+            .values({
+              tenantId,
+              learnerId,
+              relationship: "caregiver",
+              invitationSource: "parent_invited",
+              invitedBy: claims.sub,
+              recipientEmail: email,
+              recipientUserId: existingUser?.id ?? null,
+              preset: body.preset ?? null,
+              permissions: ok.permissions,
+              status: "PENDING",
+              tokenHash: tok.hash,
+              publicRef: tok.publicRef,
+              expiresAt,
+            })
+            .returning();
+          return row;
+        },
+        { source: "family_invitation", action: "invite", userId: claims.sub },
+      );
+    } catch (e) {
+      if (e instanceof SeatLimitError) {
+        return reply.code(409).send({
+          error: "Caregiver limit reached for this learner's plan.",
+          code: "policy.denied_seat_limit",
+          ...toCollaborationLimitError(e.entitlement),
+          entitlement: e.entitlement,
+        });
+      }
+      throw e;
+    }
 
     // Email the invitee the accept deep link (same fail-loud comms-svc path as
     // the learner-team invites). Without this the token only lived in the API
@@ -543,10 +614,43 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         });
       }
     } else {
-      // District-issued therapist invitations require a district-admin role.
+      // District-issued therapist invitations require a district-admin role
+      // AND organizational authority over the target learner (RT-06): a role
+      // claim alone must never authorize an admin for another district's (or
+      // an unrelated family's) learner.
       const role = claims.role;
       if (role !== "district_admin" && role !== "school_admin" && role !== "platform_admin") {
         return reply.code(403).send({ error: "Only district admins may issue district therapist invitations" });
+      }
+      const [targetLearner] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!targetLearner) {
+        return reply.code(404).send({ error: "Learner not found" });
+      }
+      if (role !== "platform_admin" && targetLearner.tenantId !== claims.tenantId) {
+        // Cross-tenant learners are indistinguishable from missing ones.
+        return reply.code(404).send({ error: "Learner not found" });
+      }
+      if (role === "school_admin") {
+        // A school admin operates only within assigned schools: the learner
+        // must belong to a school the admin holds an ACTIVE assignment to.
+        const { hasSchoolAssignment } = await import("@aivo/db");
+        const assigned =
+          !!targetLearner.schoolId &&
+          (await hasSchoolAssignment(db, claims.sub, claims.tenantId, targetLearner.schoolId, [
+            "SCHOOL_ADMIN",
+            "SPED_LEAD",
+            "school_admin",
+          ]));
+        if (!assigned) {
+          return reply.code(403).send({
+            error: "This learner is outside your assigned school scope",
+            code: "scope.school_not_assigned",
+          });
+        }
       }
     }
 
@@ -565,24 +669,54 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const tok = newToken();
     const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-    const [invite] = await db
-      .insert(accessInvitations)
-      .values({
-        tenantId: claims.tenantId,
+    // RT-05: parent-invited therapist invitations reserve a consumer
+    // therapist seat; district-sourced ones pass through the same seam (and
+    // its lock) but are governed by the organization, not a family seat.
+    let invite: AccessInvitation;
+    try {
+      invite = await withSeatReservation(
+        db,
+        claims.tenantId,
         learnerId,
-        relationship,
-        invitationSource: source,
-        invitedBy: claims.sub,
-        recipientEmail: email,
-        recipientUserId: existingUser?.id ?? null,
-        preset: body.preset ?? null,
-        permissions: validated.permissions,
-        status: "PENDING",
-        tokenHash: tok.hash,
-        publicRef: tok.publicRef,
-        expiresAt,
-      })
-      .returning();
+        "therapist",
+        async ({ tx }) => {
+          const [row] = await tx
+            .insert(accessInvitations)
+            .values({
+              tenantId: claims.tenantId,
+              learnerId,
+              relationship,
+              invitationSource: source,
+              invitedBy: claims.sub,
+              recipientEmail: email,
+              recipientUserId: existingUser?.id ?? null,
+              preset: body.preset ?? null,
+              permissions: validated.permissions,
+              status: "PENDING",
+              tokenHash: tok.hash,
+              publicRef: tok.publicRef,
+              expiresAt,
+            })
+            .returning();
+          return row;
+        },
+        {
+          source: source === "district" ? "district_roster" : "family_invitation",
+          action: "invite",
+          userId: claims.sub,
+        },
+      );
+    } catch (e) {
+      if (e instanceof SeatLimitError) {
+        return reply.code(409).send({
+          error: "Therapist limit reached for this learner's plan.",
+          code: "policy.denied_seat_limit",
+          ...toCollaborationLimitError(e.entitlement),
+          entitlement: e.entitlement,
+        });
+      }
+      throw e;
+    }
 
     // Same fail-loud email dispatch as the caregiver invitation above.
     const emailDelivery = await dispatchAccessInviteEmail(db, app, {
@@ -800,29 +934,35 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       ) {
         return reply.code(403).send({ error: "Invitation belongs to a different email" });
       }
-    } else if (invite.recipientUserId === claims.sub) {
-      // Pre-bound invitee accepting from their signed-in session — the account
-      // was matched to the invited email at creation time.
     } else {
-      // Token-less accept: only the signed-in user whose VERIFIED email is the
-      // invited address may accept (mirrors the collaboration accept path —
-      // the JWT email claim alone is not proof of inbox control).
-      const emailMatches =
-        !!claims.email &&
-        !!invite.recipientEmail &&
-        normalizeEmail(claims.email) === normalizeEmail(invite.recipientEmail);
-      if (!emailMatches) {
-        return reply.code(403).send({ error: "Invitation belongs to a different email" });
-      }
+      // Token-less accept (RT-04): without the emailed secret, ONLY a caller
+      // whose CURRENT, server-verified email is the invited address may
+      // accept. Pre-binding by user id at creation time is an identity hint,
+      // never verification — an invitation matched to an account by email
+      // before that address was verified must not become a grant on the
+      // strength of the match alone, and an account whose email changed
+      // after pre-binding no longer controls the invited inbox.
       const [accepter] = await db
-        .select({ emailVerified: users.emailVerified })
+        .select({ email: users.email, emailVerified: users.emailVerified })
         .from(users)
         .where(eq(users.id, claims.sub))
         .limit(1);
+      const currentEmail = accepter?.email ? normalizeEmail(accepter.email) : null;
+      const emailMatches =
+        !!currentEmail &&
+        !!invite.recipientEmail &&
+        currentEmail === normalizeEmail(invite.recipientEmail);
+      if (!emailMatches) {
+        return reply.code(403).send({
+          error: "Invitation belongs to a different email",
+          code: "policy.denied_recipient_mismatch",
+        });
+      }
       if (!accepter?.emailVerified) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before accepting invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before accepting invitations.",
+          code: "policy.denied_email_unverified",
+        });
       }
     }
 
@@ -845,6 +985,15 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
           return reply.code(409).send({
             error: "An active grant for this relationship already exists",
             code: "policy.denied_duplicate_grant",
+          });
+        case "seat_limit":
+          // The plan changed between issue and accept: the invitation stays
+          // PENDING (nothing was consumed) but acceptance is denied until
+          // capacity exists again (RT-05).
+          return reply.code(409).send({
+            error: "This learner's plan no longer has capacity for this relationship",
+            code: "policy.denied_seat_limit",
+            ...toCollaborationLimitError(result.entitlement),
           });
         case "not_pending":
         default:
@@ -1438,6 +1587,44 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const body = (request.body ?? {}) as CaseloadAssignBody;
     if (!isUuid(body.therapistUserId) || !isUuid(body.learnerId) || !isUuid(body.organizationId)) {
       return reply.code(400).send({ error: "therapistUserId, learnerId, organizationId required" });
+    }
+    // RT-06: organizational authority is validated server-side — the learner
+    // must belong to the admin's own tenant, the claimed organization must BE
+    // that tenant, and a school admin must hold an active assignment to the
+    // learner's school. A role claim plus arbitrary ids never crosses a
+    // district boundary.
+    const [targetLearner] = await db
+      .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId })
+      .from(learners)
+      .where(eq(learners.id, body.learnerId))
+      .limit(1);
+    if (!targetLearner) return reply.code(404).send({ error: "Learner not found" });
+    if (claims.role !== "platform_admin") {
+      if (targetLearner.tenantId !== claims.tenantId) {
+        return reply.code(404).send({ error: "Learner not found" });
+      }
+      if (body.organizationId !== claims.tenantId) {
+        return reply.code(403).send({
+          error: "organizationId must be your own organization",
+          code: "scope.organization_mismatch",
+        });
+      }
+      if (claims.role === "school_admin") {
+        const { hasSchoolAssignment } = await import("@aivo/db");
+        const assigned =
+          !!targetLearner.schoolId &&
+          (await hasSchoolAssignment(db, claims.sub, claims.tenantId, targetLearner.schoolId, [
+            "SCHOOL_ADMIN",
+            "SPED_LEAD",
+            "school_admin",
+          ]));
+        if (!assigned) {
+          return reply.code(403).send({
+            error: "This learner is outside your assigned school scope",
+            code: "scope.school_not_assigned",
+          });
+        }
+      }
     }
     const [row] = await db
       .insert(caseloadAssignments)

@@ -1012,11 +1012,25 @@ export const createCheckoutSessionSchema = {
       properties: {
         checkoutUrl: { type: "string" },
         sessionId: { type: "string" },
+        // RT-01: when a DISCOUNT campaign code was applied, the session that
+        // carries it and the reservation the webhook will consume.
+        discount: {
+          type: ["object", "null"],
+          additionalProperties: true,
+          properties: {
+            code: { type: "string" },
+            reservationId: { type: "string" },
+            status: { type: "string" },
+          },
+        },
       },
     },
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    // Campaign code ineligible/expired/exhausted/customer-restricted —
+    // stable `code` values of the form `campaign.<reason>`.
+    422: errorResponse,
     503: errorResponse,
   },
 } as const;
@@ -1200,6 +1214,7 @@ export const allocateSeatsSchema = {
     401: errorResponse,
     403: errorResponse,
     409: errorResponse,
+    422: errorResponse,
     500: errorResponse,
   },
 } as const;

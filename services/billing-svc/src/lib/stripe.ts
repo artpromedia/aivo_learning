@@ -222,6 +222,66 @@ export const STRIPE_METADATA_SNAPSHOT_KEY = "aivo_price_snapshot_id";
 export const STRIPE_METADATA_POLICY_VERSION_KEY = "aivo_discount_policy_version";
 export const STRIPE_METADATA_LEARNER_SUBSCRIPTION_KEY = "aivo_learner_subscription_id";
 
+/**
+ * Discount metadata stamped on a checkout session so the webhook can
+ * reconcile the provider-confirmed payment back to the exact internal
+ * reservation it consumes (RT-01).
+ */
+export const STRIPE_METADATA_DISCOUNT_CODE_KEY = "aivo_discount_code";
+export const STRIPE_METADATA_DISCOUNT_RESERVATION_KEY = "aivo_discount_reservation_id";
+
+/**
+ * Durable, reconcilable provider mapping for an internal DISCOUNT coupon:
+ * a REAL Stripe Coupon with a deterministic id derived from the code and
+ * percentage, created on first use and reused forever after. `duration:
+ * "once"` is the explicit campaign policy — a seasonal price discount
+ * applies to the first charge, never silently to every renewal (C08).
+ * A metadata-only code is not a discount; this object is what makes the
+ * percentage visible in the session total and on the invoice.
+ */
+export async function ensureStripeCouponForDiscount(
+  code: string,
+  percentOff: number,
+): Promise<string> {
+  if (!Number.isFinite(percentOff) || percentOff <= 0 || percentOff > 100) {
+    throw new Error(`invalid discount percentage ${percentOff} for code ${code}`);
+  }
+  const stripe = getStripe();
+  const couponId = `AIVO-DISC-${code.toUpperCase().replace(/[^A-Z0-9_-]/g, "")}-${percentOff}`;
+  try {
+    const existing = await stripe.coupons.retrieve(couponId);
+    if (existing && !(existing as any).deleted) return existing.id;
+  } catch (err: any) {
+    if (err?.statusCode !== 404 && err?.code !== "resource_missing") throw err;
+  }
+  try {
+    const created = await stripe.coupons.create(
+      {
+        id: couponId,
+        percent_off: percentOff,
+        duration: "once",
+        name: `AIVO ${code.toUpperCase()} (${percentOff}% off)`,
+        metadata: { [STRIPE_METADATA_DISCOUNT_CODE_KEY]: code.toUpperCase() },
+      },
+      { idempotencyKey: `coupon:discount:${couponId}` },
+    );
+    return created.id;
+  } catch (err: any) {
+    // A concurrent caller created it between our retrieve and create.
+    if (err?.code === "resource_already_exists") return couponId;
+    throw err;
+  }
+}
+
+export interface CheckoutDiscountArgs {
+  /** The Stripe Coupon id from {@link ensureStripeCouponForDiscount}. */
+  stripeCouponId: string;
+  /** The internal coupon code (uppercased). */
+  code: string;
+  /** The internal reservation this session consumes on completion. */
+  reservationId: string;
+}
+
 export interface CheckoutForPlanArgs {
   tenantId: string;
   userId: string;
@@ -251,6 +311,13 @@ export interface CheckoutForPlanArgs {
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
+  /**
+   * A server-validated, reserved DISCOUNT campaign to apply as a REAL
+   * provider discount on this session (RT-01). When present the session's
+   * authoritative total carries the percentage and Stripe-native promotion
+   * entry is disabled — one price offer per checkout (non-stacking policy).
+   */
+  discount?: CheckoutDiscountArgs | null;
 }
 
 /** Drop null/undefined attribution so Stripe metadata stays a clean string map. */
@@ -278,6 +345,10 @@ function checkoutMetadata(args: CheckoutForPlanArgs): Record<string, string> {
   if (args.termsAcceptedAt) {
     out[STRIPE_METADATA_CONSENT_AT_KEY] = args.termsAcceptedAt.toISOString();
     out[STRIPE_METADATA_CONSENT_VERSION_KEY] = PLAN_CATALOG_VERSION;
+  }
+  if (args.discount) {
+    out[STRIPE_METADATA_DISCOUNT_CODE_KEY] = args.discount.code;
+    out[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY] = args.discount.reservationId;
   }
   return out;
 }
@@ -326,13 +397,21 @@ export async function createPlanCheckoutSession(
           : {}),
         metadata: checkoutMetadata(args),
       },
-      allow_promotion_codes: true,
+      // Non-stacking policy (RT-01/RT-02): a campaign discount travels as a
+      // verified Stripe Coupon on the session — visible in the authoritative
+      // total — and disables ad-hoc promotion-code entry for that session.
+      // Stripe rejects `discounts` + `allow_promotion_codes` together.
+      ...(args.discount
+        ? { discounts: [{ coupon: args.discount.stripeCouponId }] }
+        : { allow_promotion_codes: true }),
     },
     {
       // Keyed per learner: a parent starting checkout for a second learner
       // within Stripe's idempotency window must get a fresh session, not
       // learner A's cached session (which carries learner A's metadata).
-      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}:${args.learnerId ?? "tenant"}`,
+      // The reservation id joins the key so a changed campaign/quote can
+      // never resurrect a stale-priced session (C07).
+      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}:${args.learnerId ?? "tenant"}${args.discount ? `:disc:${args.discount.reservationId}` : ""}`,
     },
   );
 }
@@ -390,6 +469,13 @@ export interface HouseholdCheckoutArgs {
   cancelUrl?: string;
   termsAcceptedAt: Date;
   skipTrial?: boolean;
+  /**
+   * RT-02: the campaign selected in the SIGNED household quote (non-stacking
+   * — only ever present when the positional discount is 0%). Applied as a
+   * real first-charge Stripe coupon; the reservation is consumed by the
+   * completed-session webhook.
+   */
+  campaignDiscount?: CheckoutDiscountArgs | null;
 }
 
 function householdCheckoutMetadata(args: HouseholdCheckoutArgs): Record<string, string> {
@@ -407,6 +493,10 @@ function householdCheckoutMetadata(args: HouseholdCheckoutArgs): Record<string, 
   if (args.tenantId) out[STRIPE_METADATA_TENANT_KEY] = args.tenantId;
   if (args.selectedSubjects && args.selectedSubjects.length > 0) {
     out[STRIPE_METADATA_SUBJECTS_KEY] = args.selectedSubjects.join(",");
+  }
+  if (args.campaignDiscount) {
+    out[STRIPE_METADATA_DISCOUNT_CODE_KEY] = args.campaignDiscount.code;
+    out[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY] = args.campaignDiscount.reservationId;
   }
   return out;
 }
@@ -435,7 +525,18 @@ export async function createHouseholdLearnerCheckoutSession(
   const stripe = getStripe();
   const catalog = PLAN_CATALOG[args.plan];
   const trialDays = args.skipTrial ? 0 : catalog.trialDays;
-  const couponId = getHouseholdCouponIdForPercent(args.discountPercent);
+  // RT-02 non-stacking invariant: the provider accepts one discount per
+  // session, and the signed quote only ever selects a campaign when the
+  // positional household discount is 0%. A snapshot that violates this is a
+  // policy bug — refuse rather than pick silently.
+  if (args.campaignDiscount && args.discountPercent !== 0) {
+    throw new Error(
+      `household checkout cannot carry both a ${args.discountPercent}% household discount and campaign ${args.campaignDiscount.code} — one discount per session`,
+    );
+  }
+  const couponId = args.campaignDiscount
+    ? args.campaignDiscount.stripeCouponId
+    : getHouseholdCouponIdForPercent(args.discountPercent);
   if (couponId === null) throw new HouseholdDiscountNotRepresentableError(args.discountPercent);
   const metadata = householdCheckoutMetadata(args);
   return stripe.checkout.sessions.create(

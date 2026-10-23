@@ -58,6 +58,19 @@ import {
   couponAnalyticsSchema,
 } from "./schemas.js";
 
+import {
+  asRows,
+  claimRedemptionSlot,
+  lookupCoupon,
+  validateCouponRow,
+  COUPON_COLUMNS,
+  type Rows,
+} from "../lib/coupon-store.js";
+import {
+  reserveDiscount,
+  DiscountReservationError,
+} from "../lib/discount-reservations.js";
+
 const auditLog = createLogger("billing-svc.coupons");
 
 /**
@@ -71,12 +84,6 @@ const REDEEM_RATE_WINDOW_SECONDS = 60;
 const VALIDATE_RATE_BURST = 30;
 const VALIDATE_RATE_WINDOW_SECONDS = 60;
 
-type Rows = { rows?: Array<Record<string, any>> } | Array<Record<string, any>>;
-
-function asRows(result: Rows): Array<Record<string, any>> {
-  return Array.isArray(result) ? result : (result.rows ?? []);
-}
-
 /** First hop of x-forwarded-for, falling back to the socket address. */
 function clientIp(req: { headers: Record<string, unknown>; ip?: string }): string {
   const xff = req.headers["x-forwarded-for"];
@@ -86,59 +93,6 @@ function clientIp(req: { headers: Record<string, unknown>; ip?: string }): strin
 
 function normalizeEmail(email: unknown): string {
   return typeof email === "string" ? email.trim().toLowerCase() : "";
-}
-
-const COUPON_COLUMNS = sql.raw(
-  `code, description, discount_pct, max_redemptions, redemptions, active,
-   created_at, expires_at, coupon_type, grants_tier, grants_plan,
-   grants_seat_limit, grants_duration_days, assigned_email,
-   max_redemptions_per_user, starts_at, campaign`,
-);
-
-async function lookupCoupon(db: any, code: string): Promise<Record<string, any> | null> {
-  const result = (await db.execute(sql`
-    SELECT ${COUPON_COLUMNS}
-    FROM billing_coupons
-    WHERE UPPER(TRIM(code)) = UPPER(TRIM(${code}))
-    LIMIT 1
-  `)) as Rows;
-  return asRows(result)[0] ?? null;
-}
-
-function validateCouponRow(
-  row: Record<string, any>,
-): { valid: false; reason: string } | { valid: true } {
-  if (!row.active) return { valid: false, reason: "inactive" };
-  if (row.starts_at && new Date(row.starts_at) > new Date())
-    return { valid: false, reason: "not_active_yet" };
-  if (row.expires_at && new Date(row.expires_at) < new Date())
-    return { valid: false, reason: "expired" };
-  if (row.max_redemptions != null && row.redemptions >= row.max_redemptions)
-    return { valid: false, reason: "exhausted" };
-  return { valid: true };
-}
-
-/**
- * Atomically claim one redemption slot. The UPDATE row-locks the coupon row
- * and re-evaluates the guard against the committed state, so under concurrency
- * exactly `max_redemptions` claims can ever succeed. Returns false when the
- * coupon is exhausted / inactive / outside its window at claim time.
- */
-async function claimRedemptionSlot(
-  ex: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> },
-  code: string,
-): Promise<boolean> {
-  const result = (await ex.execute(sql`
-    UPDATE billing_coupons
-    SET redemptions = redemptions + 1
-    WHERE code = ${code}
-      AND active = true
-      AND (starts_at IS NULL OR starts_at <= NOW())
-      AND (expires_at IS NULL OR expires_at > NOW())
-      AND (max_redemptions IS NULL OR redemptions < max_redemptions)
-    RETURNING redemptions
-  `)) as Rows;
-  return asRows(result).length > 0;
 }
 
 interface RedemptionAttempt {
@@ -831,31 +785,53 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
 
     try {
       if (couponType === "DISCOUNT") {
-        await db.transaction(async (tx: any) => {
-          if (!(await claimRedemptionSlot(tx, row.code))) {
-            throw new CouponRedeemError("exhausted");
+        // RT-01: a price-discount code is never "applied" at lookup time.
+        // Redeeming RESERVES one slot under a TTL; the discount reaches the
+        // charged price only when checkout attaches it as a real provider
+        // discount, and it is counted as redeemed (ledger "succeeded") only
+        // when the provider confirms the paid, discounted session.
+        let reserved: Awaited<ReturnType<typeof reserveDiscount>>;
+        try {
+          reserved = await db.transaction((tx: any) =>
+            reserveDiscount(tx, {
+              code: row.code,
+              discountPct: row.discount_pct ?? 0,
+              userId,
+              tenantId,
+              maxRedemptionsPerUser: row.max_redemptions_per_user ?? null,
+            }),
+          );
+        } catch (err) {
+          if (err instanceof DiscountReservationError) {
+            throw new CouponRedeemError(err.reason);
           }
-          await enforcePerUserCap(tx);
-          await recordRedemptionAttempt(tx, {
-            ...attemptBase,
-            status: "succeeded",
-            details: { discountPct: row.discount_pct ?? 0 },
-          });
-        });
+          throw err;
+        }
 
-        couponsRedeemed.increment(1, { type: "DISCOUNT" });
+        couponsRedeemed.increment(1, { type: "DISCOUNT_RESERVED" });
         await emitBillingAudit(db, auditLog, {
-          eventType: "billing.coupon.redeemed",
+          eventType: "billing.coupon.reserved",
           tenantId,
           userId,
           resourceId: row.code,
-          details: { couponType: "DISCOUNT", code: row.code, discountPct: row.discount_pct ?? 0 },
+          details: {
+            couponType: "DISCOUNT",
+            code: row.code,
+            discountPct: row.discount_pct ?? 0,
+            reservationId: reserved.reservation.id,
+            alreadyReserved: reserved.alreadyReserved,
+          },
         });
         return {
           ok: true,
           couponType: "DISCOUNT",
           discountPct: row.discount_pct ?? 0,
-          message: "Discount applied",
+          status: "reserved",
+          reservationId: reserved.reservation.id,
+          reservationExpiresAt: reserved.reservation.expiresAt,
+          alreadyReserved: reserved.alreadyReserved || undefined,
+          message:
+            "Discount reserved — it is applied to your price at checkout and confirmed when payment completes",
         };
       }
 

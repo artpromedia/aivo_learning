@@ -48,12 +48,20 @@ import {
   createBillingPortalSession,
   cancelStripeSubscriptionAtPeriodEnd,
   changeSubscriptionPlan,
+  ensureStripeCouponForDiscount,
   getPriceIdForPlan,
   retrieveStripeSubscription,
   stripeConfigured,
   stripeUnixToDate,
   StripeNotConfiguredError,
+  type CheckoutDiscountArgs,
 } from "../lib/stripe.js";
+import { lookupCoupon, validateCouponRow } from "../lib/coupon-store.js";
+import {
+  attachReservationToCheckout,
+  reserveDiscount,
+  DiscountReservationError,
+} from "../lib/discount-reservations.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
 import {
   decideLegacyFreeActivation,
@@ -589,6 +597,63 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // re-checking-out. Any prior Stripe subscription row disqualifies.
       const hadPriorSubscription = Boolean(existing?.stripeSubscriptionId);
       await authorizeEnrollment(db, { operation: "checkout", tenantId: body.tenantId, learnerId: body.learnerId ?? null, planId: selfServePlan, subjects: body.selectedSubjects, ...certificationRequestContext(user, request.headers, "billing-checkout") });
+
+      // RT-01: a DISCOUNT campaign code becomes a REAL provider discount on
+      // the session (reserved → checkout_created → consumed-by-webhook), so
+      // "discount applied" is true in the authoritative total and invoice.
+      // Non-DISCOUNT codes (subscription/provisioning grants) keep riding as
+      // attribution metadata only — they are entitlement grants, not prices.
+      let discount: CheckoutDiscountArgs | null = null;
+      if (body.couponCode) {
+        const couponRow = await lookupCoupon(db, body.couponCode);
+        if (couponRow && (couponRow.coupon_type ?? "DISCOUNT") === "DISCOUNT") {
+          const check = validateCouponRow(couponRow);
+          if (!check.valid) {
+            return reply.code(422).send({
+              error: "Campaign code cannot be applied",
+              code: `campaign.${check.reason}`,
+              reason: check.reason,
+            });
+          }
+          if (
+            couponRow.assigned_email &&
+            String(couponRow.assigned_email).toLowerCase() !== (user.email ?? "").toLowerCase()
+          ) {
+            return reply.code(422).send({
+              error: "Campaign code cannot be applied",
+              code: "campaign.customer_restricted",
+              reason: "customer_restricted",
+            });
+          }
+          try {
+            const { reservation } = await db.transaction((tx: any) =>
+              reserveDiscount(tx, {
+                code: couponRow.code,
+                discountPct: couponRow.discount_pct ?? 0,
+                userId: user.sub,
+                tenantId: body.tenantId,
+                learnerId: body.learnerId ?? null,
+                maxRedemptionsPerUser: couponRow.max_redemptions_per_user ?? null,
+              }),
+            );
+            const stripeCouponId = await ensureStripeCouponForDiscount(
+              couponRow.code,
+              couponRow.discount_pct ?? 0,
+            );
+            discount = { stripeCouponId, code: couponRow.code, reservationId: reservation.id };
+          } catch (err) {
+            if (err instanceof DiscountReservationError) {
+              return reply.code(422).send({
+                error: "Campaign code cannot be applied",
+                code: `campaign.${err.reason}`,
+                reason: err.reason,
+              });
+            }
+            return handleStripeError(err, reply);
+          }
+        }
+      }
+
       try {
         const session = await createPlanCheckoutSession({
           tenantId: body.tenantId,
@@ -610,9 +675,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           utmSource: body.utmSource ?? null,
           utmMedium: body.utmMedium ?? null,
           utmCampaign: body.utmCampaign ?? null,
+          discount,
         });
         if (!session.url) {
           return reply.code(503).send({ error: "Stripe did not return a checkout URL" });
+        }
+        if (discount) {
+          // Bind the reservation to the session that now carries the
+          // discount; the webhook consumes it on confirmed payment, and
+          // checkout.session.expired (or the sweep) releases it.
+          await attachReservationToCheckout(db, discount.reservationId, {
+            checkoutSessionId: session.id,
+            stripeCouponId: discount.stripeCouponId,
+          });
         }
         checkoutSessionsCreated.increment(1, { plan: body.planId });
         await emitBillingAudit(db, auditLog, {
@@ -625,9 +700,16 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             learnerId: body.learnerId ?? null,
             termsAccepted: true,
             couponCode: body.couponCode ?? null,
+            discountReservationId: discount?.reservationId ?? null,
           },
         });
-        return { checkoutUrl: session.url, sessionId: session.id };
+        return {
+          checkoutUrl: session.url,
+          sessionId: session.id,
+          discount: discount
+            ? { code: discount.code, reservationId: discount.reservationId, status: "checkout_created" }
+            : null,
+        };
       } catch (err) {
         return handleStripeError(err, reply);
       }
