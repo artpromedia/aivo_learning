@@ -155,7 +155,10 @@ School endpoint returns the same shape restricted to the caller's school (no dis
    and `districtRestrictions?: string[]`.
 2. Invite preview (new): `POST /api/learners/:learnerId/team/invite-preview` `{ role, email }` →
    `{ learnerName, relationship, permissions: string[], seatSource: "family_seat" | "district_assignment", consentRequired: string[], allowed: boolean, denialCode? }`.
-3. Invite send response: `emailDelivery: "queued" | "provider_accepted" | "failed" | "not_sent"` (already partially present).
-4. Accept: `IDENTITY_VERIFICATION_REQUIRED` and `WRONG_ACCOUNT` (403 with code) on
+3. Invite send response: today's wire is `emailDelivery.status: "sent" | "pending" | "failed"`. The web shows
+   "sent" only for `sent`; `pending` or a missing field renders as "queued, not yet confirmed" (never "sent").
+   Send denials the team page maps to recovery copy: `SEAT_LIMIT_REACHED` / `ENTITLEMENT_REQUIRED`
+   (active + pending both count), `DUPLICATE_INVITE`, `ALREADY_MEMBER`, `INVITE_NOT_ALLOWED` / `SCOPE_DENIED`.
+4. Accept: `IDENTITY_VERIFICATION_REQUIRED`, `WRONG_ACCOUNT`, `SSO_REAUTH_REQUIRED` and `SEAT_LIMIT_REACHED` (with `code`) on
    `POST /api/access/invitations/:id/accept` and the collaboration accept route, including pre-bound tokenless invites (RT-04).
    Body detail for `WRONG_ACCOUNT`: `{ expectedEmailHint: "j***@example.com" }` only — no raw address.
