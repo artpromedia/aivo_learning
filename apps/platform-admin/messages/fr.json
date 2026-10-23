@@ -673,7 +673,8 @@
       "showing": "Affichage des {shown} demandes les plus récentes sur {total} — utilisez les filtres pour cibler le reste."
     },
     "technicalDetails": "Détails techniques",
-    "footer": "File interne · fonctionne même avec le CRM externe désactivé · aucune donnée d'apprenant sur ce flux."
+    "footer": "File interne · fonctionne même avec le CRM externe désactivé · aucune donnée d'apprenant sur ce flux.",
+    "dealWorkspace": "Affaire et commande"
   },
   "contentSufficiency": {
     "title": "Suffisance du contenu",

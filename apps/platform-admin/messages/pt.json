@@ -673,7 +673,8 @@
       "showing": "Mostrando as {shown} consultas mais recentes de {total} — use os filtros para restringir o restante."
     },
     "technicalDetails": "Detalhes técnicos",
-    "footer": "Fila interna · funciona com o CRM externo desligado · nenhum dado de aluno nesta conexão."
+    "footer": "Fila interna · funciona com o CRM externo desligado · nenhum dado de aluno nesta conexão.",
+    "dealWorkspace": "Negócio e pedido"
   },
   "contentSufficiency": {
     "title": "Suficiência de conteúdo",

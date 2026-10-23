@@ -17,7 +17,20 @@ export type InviteReason =
   | "revoked"
   | "rate_limited"
   | "offline"
-  | "server_error";
+  | "server_error"
+  | "verification_required"
+  | "wrong_account"
+  | "seat_limit";
+
+/**
+ * family-svc accept denials (RT-04/RT-05) that outrank the HTTP status: a
+ * 403 here is a recoverable identity/seat state, not a revoked invitation.
+ */
+const CODE_REASON: Record<string, InviteReason> = {
+  "policy.denied_email_unverified": "verification_required",
+  "policy.denied_recipient_mismatch": "wrong_account",
+  "policy.denied_seat_limit": "seat_limit",
+};
 
 /**
  * Map an invite preview/accept HTTP response onto the reason taxonomy.
@@ -28,6 +41,7 @@ export type InviteReason =
  * collaboration flow rather than a terminal state.
  */
 export function inviteReasonFromPreview(status: number, code?: string | null): InviteReason {
+  if (code && CODE_REASON[code]) return CODE_REASON[code];
   if (status === 404 && code === "NOT_IDENTITY_INVITE") return "collaboration";
   if (status === 404) return "unknown";
   if (status === 409) return "consumed";

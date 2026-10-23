@@ -1654,9 +1654,9 @@ export const sendInvite = (i: Partial<Invite>) => {
   return viaServiceWrite<{ emailDelivery?: SendInviteResult["emailDelivery"] }, SendInviteResult>(
     "family",
     `/api/learners/${encodeURIComponent(i.learnerId ?? "")}/team/${plural}/invite`,
-    { method: "POST", body: { email: i.inviteeEmail } },
-    // Preserve the real delivery outcome instead of hardcoding success.
-    (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "sent" } }),
+    { method: "POST", body: { email: i.inviteeEmail }, contractErrors: true },
+    // Preserve the real delivery outcome; a missing one is unconfirmed, never "sent".
+    (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "pending" } }),
     () => unavailable<SendInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
@@ -2373,6 +2373,36 @@ export interface LearnerPricePreview {
   discountState: "applied" | "held_pending_verification";
   heldDiscountPercent: number | null;
   heldDiscountAmountCents: number | null;
+  /**
+   * RT-02: how a submitted campaign code was evaluated inside this signed
+   * quote (null/absent when no code was sent). One offer per quote: the
+   * recurring household discount wins when it exists; otherwise an eligible
+   * campaign is a FIRST-CHARGE offer and renewals bill at `netAmountCents`.
+   */
+  campaignEvaluation?: CampaignEvaluation | null;
+}
+
+export interface CampaignEvaluation {
+  code: string;
+  eligible: boolean;
+  /** Stable reason when the campaign is not selected (`campaign.<reason>` on checkout errors). */
+  reason:
+    | null
+    | "not_found"
+    | "not_a_price_campaign"
+    | "inactive"
+    | "not_active_yet"
+    | "expired"
+    | "exhausted"
+    | "customer_restricted"
+    | "household_discount_selected"
+    | "household_pending_verification";
+  selectedOffer: "household" | "campaign" | "none";
+  discountPercent: number | null;
+  firstChargeDiscountCents: number | null;
+  firstChargeNetAmountCents: number | null;
+  renewalNetAmountCents: number;
+  explanation: string;
 }
 
 /**
@@ -2387,6 +2417,8 @@ export const getLearnerPricePreview = (
     billingInterval: "monthly" | "annual";
     /** Display-only: same server numbers, nothing persisted or signed. */
     estimateOnly?: boolean;
+    /** Campaign code the parent typed; the server decides eligibility and combination. */
+    campaignCode?: string;
   },
 ): Promise<Result<LearnerPricePreview>> =>
   viaServiceWrite<LearnerPricePreview, LearnerPricePreview>(
@@ -2683,6 +2715,11 @@ export const validateCoupon = (code: string): Promise<Result<CouponValidationInf
 export interface CouponRedemptionInfo {
   ok: boolean;
   alreadyRedeemed?: boolean;
+  /** DISCOUNT codes are only RESERVED here; the price changes at checkout and counts once payment completes. */
+  status?: "reserved";
+  reservationId?: string;
+  reservationExpiresAt?: string | null;
+  alreadyReserved?: boolean;
   couponType?: string;
   discountPct?: number;
   grantsDurationDays?: number;

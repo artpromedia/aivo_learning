@@ -673,7 +673,8 @@
       "showing": "Die {shown} neuesten von {total} Anfragen werden angezeigt – grenzen Sie den Rest mit den Filtern ein."
     },
     "technicalDetails": "Technische Details",
-    "footer": "Interne Warteschlange · funktioniert auch mit ausgeschaltetem externem CRM · keine Lernendendaten auf dieser Leitung."
+    "footer": "Interne Warteschlange · funktioniert auch mit ausgeschaltetem externem CRM · keine Lernendendaten auf dieser Leitung.",
+    "dealWorkspace": "Geschäft & Auftrag"
   },
   "contentSufficiency": {
     "title": "Ausreichendes Inhaltsangebot",

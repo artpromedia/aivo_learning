@@ -673,7 +673,8 @@
       "showing": "当前显示最新的 {shown} 条咨询（共 {total} 条）——请使用筛选条件缩小其余范围。"
     },
     "technicalDetails": "技术详情",
-    "footer": "内部队列 · 外部 CRM 关闭时同样可用 · 此链路不涉及学习者数据。"
+    "footer": "内部队列 · 外部 CRM 关闭时同样可用 · 此链路不涉及学习者数据。",
+    "dealWorkspace": "交易与订单"
   },
   "contentSufficiency": {
     "title": "内容供给充足度",

@@ -673,7 +673,8 @@
       "showing": "全 {total} 件の問い合わせのうち、最新の {shown} 件を表示しています。残りはフィルターで絞り込んでください。"
     },
     "technicalDetails": "技術的な詳細",
-    "footer": "内部キュー · 外部 CRM が無効でも動作 · この経路に学習者データは含まれません。"
+    "footer": "内部キュー · 外部 CRM が無効でも動作 · この経路に学習者データは含まれません。",
+    "dealWorkspace": "商談と注文"
   },
   "contentSufficiency": {
     "title": "コンテンツ供給の充足度",

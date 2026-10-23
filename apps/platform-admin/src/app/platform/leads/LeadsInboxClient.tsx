@@ -6,7 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Badge, Button } from "@/components/primitives";
+import { Badge, Button, ButtonLink } from "@/components/primitives";
 import { PermissionChangedBanner } from "@/components/ui/PermissionStates";
 import { cn } from "@/lib/cn";
 import {
@@ -666,6 +666,9 @@ export function LeadsInboxClient({
                         {t("retry.action")}
                       </Button>
                     ) : null}
+                    <ButtonLink href={`/platform/leads/${encodeURIComponent(lead.id)}/deal`} variant="ghost" className={ACTION}>
+                      {t("dealWorkspace")}
+                    </ButtonLink>
                   </div>
                 ) : null}
 

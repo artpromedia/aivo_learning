@@ -17,8 +17,9 @@ import { Button } from "@/components/primitives/Button";
  *      grant the full pilot entitlement (tier + seats + duration) and
  *      SUBSCRIPTION codes grant direct subscription time — both take effect
  *      immediately (the durable entitlement is created server-side in the
- *      same transaction as the redemption claim). DISCOUNT codes confirm the
- *      percentage for checkout. Structured failures (email-bound codes,
+ *      same transaction as the redemption claim). DISCOUNT codes are only
+ *      RESERVED: the price changes when checkout carries the discount, and it
+ *      counts as used once the payment provider confirms the paid session. Structured failures (email-bound codes,
  *      per-user caps, races on the last slot) each get their own message.
  *
  * No fake success: every state shown here mirrors a server response.
@@ -48,6 +49,8 @@ const REDEEM_MESSAGES: Record<string, string> = {
     "This code is reserved for a different account. Sign in with the email address the code was sent to.",
   tenant_mismatch: "This code can't be redeemed for this account.",
   per_user_limit_reached: "You've already redeemed this code the maximum number of times.",
+  customer_restricted:
+    "This code is reserved for a different account. Sign in with the email address the code was sent to.",
   exhausted: "This code was just fully used. Contact the organization that gave it to you.",
   expired: "This code has expired.",
   not_active_yet: "This code isn't active yet — check the start date on your invitation.",
@@ -128,13 +131,15 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
     return (
       <Card padding="lg">
         <div className="mb-1 font-heading text-base font-bold text-ink">
-          {r.couponType === "DISCOUNT" ? "Discount applied" : "Pilot access active"}
+          {r.couponType === "DISCOUNT" ? "Discount reserved" : "Pilot access active"}
         </div>
         <p className="text-sm text-muted" role="status">
-          {r.alreadyRedeemed
-            ? "This code was already redeemed for your account — your access is unchanged."
-            : r.couponType === "DISCOUNT"
-              ? `Your ${r.discountPct ?? 0}% discount is confirmed. It applies to your subscription checkout.`
+          {r.couponType === "DISCOUNT"
+            ? `Your ${r.discountPct ?? 0}% discount is ${r.alreadyReserved ? "already " : ""}reserved${
+                r.reservationExpiresAt ? ` until ${new Date(r.reservationExpiresAt).toLocaleString()}` : ""
+              }. It's applied to your price at checkout and only counts once your payment is confirmed — nothing has been charged yet.`
+            : r.alreadyRedeemed
+              ? "This code was already redeemed for your account — your access is unchanged."
               : `Your access is now active${until ? ` until ${until}` : ""}.${
                   r.grantsSeatLimit != null ? ` Includes up to ${r.grantsSeatLimit} learner seats.` : ""
                 } You can add learners and start learning right away.`}

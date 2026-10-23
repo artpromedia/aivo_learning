@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HouseholdBillingCenter } from "@/components/parent/billing/HouseholdBillingCenter";
+import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusPanel";
 
 /**
  * Parent billing center (household multi-learner billing) — one row per
@@ -8,11 +9,26 @@ import { HouseholdBillingCenter } from "@/components/parent/billing/HouseholdBil
  * price; the graduated additional-learner discount and both totals are
  * server-calculated. Design ref: multi-learner pricing spec, screen 04.
  */
-export default async function ParentBillingCenterPage() {
+export default async function ParentBillingCenterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ added?: string; learnerId?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
+  const { added, learnerId } = await searchParams;
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6" data-testid="household-billing-root">
+      {added === "1" ? (
+        <div className="mb-8 rounded-[18px] border border-subtle bg-card px-6 py-8">
+          <CheckoutStatusPanel
+            learnerId={learnerId ?? null}
+            planLabel="Individual learner subscription"
+            headingLevel="h2"
+            backHref={learnerId ? `/parent/learners/${encodeURIComponent(learnerId)}` : "/parent/learners"}
+          />
+        </div>
+      ) : null}
       <HouseholdBillingCenter parentId={user.id} />
     </div>
   );
