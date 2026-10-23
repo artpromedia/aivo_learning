@@ -131,12 +131,14 @@ onFlowComplete:
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 - tapOn:
     id: "nav-tab-more"
-- tapOn: "Settings"
+- tapOn:
+    id: "more-item-settings"
 - scrollUntilVisible:
     element:
       id: "language-row-uiLocale"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
 - extendedWaitUntil:

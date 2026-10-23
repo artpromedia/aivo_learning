@@ -71,6 +71,15 @@ npm run typecheck  # tsc --noEmit
 > shared assets). Running on a simulator/device additionally needs the native
 > toolchain, which isn't available in the cloud build environment.
 
+## Language E2E reliability
+
+Language E2E flows must reveal save receipts after a locale change: translated
+settings above the language card can move it out of view. Center interface-row
+targets clear of the fixed tab bar, use `more-item-settings` across locales,
+and restore the account language in `onFlowComplete`, even after navigation
+drift. The flow-contract tests cover these guards; device runs remain required
+for certification.
+
 ## Deployment & OTA updates
 
 CI/CD runs from [`.github/workflows/mobile.yml`](../../.github/workflows/mobile.yml):

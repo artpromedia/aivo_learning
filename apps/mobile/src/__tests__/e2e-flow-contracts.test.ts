@@ -374,6 +374,37 @@ test("learner chip viewport guard requires a shell-body top edge match", () => {
 });
 
 type Reveal = { id: string | null; text: string | null; center: boolean; timeout: number | null };
+test("account-language flows keep settings targets clear of the fixed tab bar", () => {
+  for (const file of [
+    "language-settings-change.yaml",
+    "language-settings-restart-later.yaml",
+    "language-signin-reconciliation.yaml",
+  ]) {
+    const flow = readFlow(file);
+    assert.doesNotMatch(commandsOf(flow), /tapOn:\s*"Settings"/, file);
+    const rows = revealsOf(flow).filter((reveal) => reveal.id === "language-row-uiLocale");
+    assert.ok(rows.length > 0, `${file}: must reveal the interface row`);
+    assert.ok(rows.every((reveal) => reveal.center), `${file}: keep interface rows above the tab bar`);
+  }
+});
+
+test("language round-trip reveals translated save receipts and restores the account after navigation drift", () => {
+  const flow = readFlow("language-settings-change.yaml");
+  const [header, body] = flow.split(/^---\s*$/m);
+  const commands = commandsOf(body);
+  assert.match(commands,
+    /id: "language-option-es"[\s\S]*?scrollUntilVisible:\s*\n\s*element: "Guardado\.\*"\s*\n\s*direction: DOWN/,
+    "Spanish reflow must reveal the saved receipt, not wait for it off-screen");
+  assert.match(commands,
+    /id: "language-option-en"[\s\S]*?scrollUntilVisible:\s*\n\s*element: "Saved"\s*\n\s*direction: UP/,
+    "English reflow can move the saved receipt above the viewport");
+  assert.match(header,
+    /onFlowComplete:[\s\S]*?id: "nav-tab-more"[\s\S]*?id: "more-item-settings"[\s\S]*?direction: UP[\s\S]*?direction: DOWN[\s\S]*?id: "language-option-en"/,
+    "cleanup must find Settings by stable id and restore English from either scroll position");
+  assert.match(commands, /assertVisible: "Cerrar sesión\.\*"/);
+  assert.match(commands, /assertVisible: "Sign out"/);
+});
+
 /** Every scrollUntilVisible block (nested ones included) with its selector, centring and timeout. */
 function revealsOf(text: string): Reveal[] {
   const lines = commandsOf(text).split("\n");
