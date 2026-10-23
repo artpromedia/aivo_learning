@@ -44,7 +44,6 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
 const ACCEPT_DENIAL_BODY = {
   verification_required: "verificationBody",
   wrong_account: "wrongAccountBody",
-  reauth_required: "reauthBody",
   seat_limit: "seatLimitBody",
 } as const;
 

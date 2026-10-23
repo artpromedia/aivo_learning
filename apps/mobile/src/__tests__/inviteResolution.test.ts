@@ -73,8 +73,7 @@ test("classifies canonical accept failure codes", () => {
   assert.equal(acceptFailureState({ code: "policy.denied_status_expired" }), "expired");
   assert.equal(acceptFailureState({ code: "policy.denied_duplicate_grant" }), "failed");
   assert.equal(acceptFailureState({ code: "other" }), "failed");
-  assert.equal(acceptFailureState({ code: "IDENTITY_VERIFICATION_REQUIRED" }), "verification_required");
-  assert.equal(acceptFailureState({ code: "WRONG_ACCOUNT" }), "wrong_account");
-  assert.equal(acceptFailureState({ code: "SSO_REAUTH_REQUIRED" }), "reauth_required");
-  assert.equal(acceptFailureState({ code: "SEAT_LIMIT_REACHED" }), "seat_limit");
+  assert.equal(acceptFailureState({ code: "policy.denied_email_unverified" }), "verification_required");
+  assert.equal(acceptFailureState({ code: "policy.denied_recipient_mismatch" }), "wrong_account");
+  assert.equal(acceptFailureState({ code: "policy.denied_seat_limit" }), "seat_limit");
 });
