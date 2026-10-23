@@ -673,7 +673,8 @@
       "showing": "Showing the newest {shown} of {total} enquiries — use the filters to narrow the rest."
     },
     "technicalDetails": "Technical details",
-    "footer": "Internal queue · works with the external CRM off · no learner data on this wire."
+    "footer": "Internal queue · works with the external CRM off · no learner data on this wire.",
+    "dealWorkspace": "Deal & order"
   },
   "contentSufficiency": {
     "title": "Content sufficiency",

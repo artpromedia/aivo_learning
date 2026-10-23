@@ -673,7 +673,8 @@
       "showing": "전체 {total}건의 문의 중 최신 {shown}건을 표시하고 있습니다. 나머지는 필터로 범위를 좁혀 주세요."
     },
     "technicalDetails": "기술 세부 정보",
-    "footer": "내부 대기열 · 외부 CRM이 꺼져 있어도 작동 · 이 연결에는 학습자 데이터가 없습니다."
+    "footer": "내부 대기열 · 외부 CRM이 꺼져 있어도 작동 · 이 연결에는 학습자 데이터가 없습니다.",
+    "dealWorkspace": "거래 및 주문"
   },
   "contentSufficiency": {
     "title": "콘텐츠 공급 충분성",

@@ -673,7 +673,8 @@
       "showing": "Se muestran las {shown} consultas más recientes de {total}; usa los filtros para acotar el resto."
     },
     "technicalDetails": "Detalles técnicos",
-    "footer": "Cola interna · funciona con el CRM externo desactivado · sin datos de estudiantes en esta conexión."
+    "footer": "Cola interna · funciona con el CRM externo desactivado · sin datos de estudiantes en esta conexión.",
+    "dealWorkspace": "Acuerdo y pedido"
   },
   "contentSufficiency": {
     "title": "Suficiencia de contenido",
