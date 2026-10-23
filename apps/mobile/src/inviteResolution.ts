@@ -16,12 +16,17 @@ export function classifyResolvedInvitation(
     : "pending";
 }
 
-export type AcceptFailureState = "consumed" | "expired" | "failed";
+export type AcceptFailureState = "consumed" | "expired" | "verification_required" | "wrong_account" | "reauth_required" | "seat_limit" | "failed";
 
 export function acceptFailureState(error: unknown): AcceptFailureState {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "policy.denied_already_consumed") return "consumed";
   if (code === "policy.denied_status_expired") return "expired";
+  // Same denial taxonomy as web (apps/web/src/lib/invites/reason.ts).
+  if (code === "IDENTITY_VERIFICATION_REQUIRED" || code === "EMAIL_NOT_VERIFIED") return "verification_required";
+  if (code === "WRONG_ACCOUNT" || code === "INVITEE_MISMATCH") return "wrong_account";
+  if (code === "REAUTH_REQUIRED" || code === "SSO_REAUTH_REQUIRED") return "reauth_required";
+  if (code === "SEAT_LIMIT_REACHED" || code === "ENTITLEMENT_REQUIRED") return "seat_limit";
   return "failed";
 }
 

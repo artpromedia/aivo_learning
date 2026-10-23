@@ -40,6 +40,14 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
   caregiver: ["permCaregiverProgress", "permCaregiverCalendar", "permMessages"],
 };
 
+/** Accept denials that need a specific recovery (mobile.pages.inviteGate.*). */
+const ACCEPT_DENIAL_BODY = {
+  verification_required: "verificationBody",
+  wrong_account: "wrongAccountBody",
+  reauth_required: "reauthBody",
+  seat_limit: "seatLimitBody",
+} as const;
+
 /**
  * Care-team invitation acceptance (AcceptInvite.dc.html). Accepting signs in as the
  * invited role and hands off to the shared assessment for the child, so the
@@ -155,6 +163,8 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
           setConsumed(true);
         } else if (failure === "expired") {
           setExpired(true);
+        } else if (failure in ACCEPT_DENIAL_BODY) {
+          setAcceptErr(inviteT(ACCEPT_DENIAL_BODY[failure as keyof typeof ACCEPT_DENIAL_BODY]));
         } else {
           setAcceptErr(t("acceptFailed"));
         }
