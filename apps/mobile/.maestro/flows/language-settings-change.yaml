@@ -47,14 +47,31 @@ onFlowComplete:
       commands:
         - tapOn:
             id: "language-option-en"
-  # On the settings screen with the sheet closed (the failure position of
-  # every nightly above): re-save English through the same row.
+  # Recover even if a failed tap navigated away or translation moved the row
+  # below the viewport. Never tap a row hidden underneath the fixed tab bar.
   - runFlow:
       optional: true
       when:
         visible:
-          id: "language-row-uiLocale"
+          id: "nav-tab-more"
       commands:
+        - tapOn:
+            id: "nav-tab-more"
+        - tapOn:
+            id: "more-item-settings"
+        - scrollUntilVisible:
+            element:
+              id: "language-row-uiLocale"
+            direction: UP
+            timeout: 20000
+            centerElement: true
+            optional: true
+        - scrollUntilVisible:
+            element:
+              id: "language-row-uiLocale"
+            direction: DOWN
+            timeout: 20000
+            centerElement: true
         - tapOn:
             id: "language-row-uiLocale"
         - extendedWaitUntil:
@@ -63,8 +80,9 @@ onFlowComplete:
             timeout: 15000
         - tapOn:
             id: "language-option-en"
-        - extendedWaitUntil:
-            visible: "Saved"
+        - scrollUntilVisible:
+            element: "Saved"
+            direction: UP
             timeout: 20000
 ---
 - runFlow:
@@ -77,12 +95,14 @@ onFlowComplete:
 # Settings lives behind the More sheet on phones.
 - tapOn:
     id: "nav-tab-more"
-- tapOn: "Settings"
+- tapOn:
+    id: "more-item-settings"
 - scrollUntilVisible:
     element:
       id: "language-row-uiLocale"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
 - extendedWaitUntil:
@@ -96,12 +116,22 @@ onFlowComplete:
 # Server write first, then the app follows: the saved line (rendered outside
 # the collapsed row) and the shell's sign-out label are both Spanish now, and
 # the sheet that was titled in English is gone.
-- extendedWaitUntil:
-    visible: "Guardado.*"
+# Spanish expands the settings above this row; the saved line moves below
+# the viewport even though the server write has already succeeded.
+- scrollUntilVisible:
+    element: "Guardado.*"
+    direction: DOWN
     timeout: 20000
+    centerElement: true
 - assertVisible: "Cerrar sesión.*"
 - assertNotVisible: "My interface language"
 # --- Restore: same row, back to English (also restores the account record). ---
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: UP
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
 - extendedWaitUntil:
@@ -110,8 +140,9 @@ onFlowComplete:
     timeout: 15000
 - tapOn:
     id: "language-option-en"
-- extendedWaitUntil:
-    visible: "Saved"
+- scrollUntilVisible:
+    element: "Saved"
+    direction: UP
     timeout: 20000
 - assertVisible: "Sign out"
 - assertNotVisible: "Guardado.*"

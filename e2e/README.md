@@ -78,6 +78,13 @@ self-skips under the default `playwright.config.ts` (it only runs when
 `playwright.baseline.config.ts` sets `E2E_BASELINE_STACK=1`), so the ordinary `api` /
 `ui-chromium` lanes are untouched.
 
+The resource-detail navigation journey allows up to 60 seconds per navigation
+when using the local server, where `next dev` compiles the parent APIs and
+article route on demand. Its overall local test budget is 180 seconds.
+With `E2E_BASE_URL` set, the existing 15-second URL assertion and 60-second
+test budgets remain in effect. Article-content, persistence, and role-denial
+assertions are unchanged.
+
 Override the server command (e.g. to test a production build):
 
 ```bash
