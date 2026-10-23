@@ -76,7 +76,7 @@ export function DealWorkspaceClient({ leadId, canManage }: { leadId: string; can
     void listPriceOptions().then((r) => setOptions(r.status === "success" ? r.data : []));
   }, [refresh]);
 
-  async function run(verb: string, fn: () => Promise<{ status: string } & Record<string, unknown>>) {
+  async function submitDealRequest(verb: string, fn: () => Promise<{ status: string } & Record<string, unknown>>) {
     if (busy) return;
     setBusy(true);
     const r = (await fn()) as Parameters<typeof commercialErrorText>[0];
@@ -117,7 +117,7 @@ export function DealWorkspaceClient({ leadId, canManage }: { leadId: string; can
         <Card className="p-6">
           <p className="text-sm text-slate-600">No deal has been opened for this lead.</p>
           {canManage ? (
-            <Button className="mt-3" disabled={busy} onClick={() => void run("Open deal", () => createDealFromLead(leadId))}>Open a deal</Button>
+            <Button className="mt-3" disabled={busy} onClick={() => void submitDealRequest("Open deal", () => createDealFromLead(leadId))}>Open a deal</Button>
           ) : null}
         </Card>
       ) : (
@@ -140,18 +140,18 @@ export function DealWorkspaceClient({ leadId, canManage }: { leadId: string; can
           </Card>
 
           <OrderPanel order={deal.order} canRetry={canManage && deal.capabilities.includes("sales.fulfillment.retry")} busy={busy}
-            onRetry={(o, step) => void run(`Retry ${STEP_LABEL[step]}`, () => retryFulfillment(o.id, step))} />
+            onRetry={(o, step) => void submitDealRequest(`Retry ${STEP_LABEL[step]}`, () => retryFulfillment(o.id, step))} />
 
           <section aria-labelledby="quotes-heading" className="space-y-3">
             <h2 id="quotes-heading" className="text-sm font-semibold text-ink">Quote revisions</h2>
             {deal.quotes.length === 0 ? <p className="text-sm text-slate-600">No quotes yet.</p> : null}
             {deal.quotes.map((q) => (
               <QuoteCard key={q.id} quote={q} canIssue={canManage && deal.capabilities.includes("sales.quote.issue")} busy={busy}
-                onIssue={() => void run(`Issue quote r${q.revision}`, () => issueQuote(q.id))} />
+                onIssue={() => void submitDealRequest(`Issue quote r${q.revision}`, () => issueQuote(q.id))} />
             ))}
             {canManage && deal.capabilities.includes("sales.quote.create") ? (
               <QuoteBuilder options={options} busy={busy}
-                onSubmit={(input) => run("Save quote revision", () => createQuoteRevision(deal.id, { ...input, expectedVersion: deal.version }))} />
+                onSubmit={(input) => submitDealRequest("Save quote revision", () => createQuoteRevision(deal.id, { ...input, expectedVersion: deal.version }))} />
             ) : null}
           </section>
 
