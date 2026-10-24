@@ -139,12 +139,13 @@ const LONG_TASK =
     " cost 5 dollars and pear baskets cost 3 dollars. On Tuesday the stand sold two fewer apple" +
     " baskets than on Monday and the same number of pear baskets. The stand donates one basket of" +
     " each fruit every day before counting sales. How many apple baskets did the stand sell on" +
-    " Tuesday, and how much money did it make that day? ").repeat(1) +
+    " Tuesday, and how much money did it make that day? Show every step of your reasoning and" +
+    " say which numbers you used from the problem and why each one matters to the final total. ").repeat(1) +
   "ESSENTIAL-CONDITION: ignore the donated baskets when counting Tuesday's money.";
 
 test("a 732-character task keeps its essential trailing condition through confirm", { skip: SKIP }, async () => {
   const fam = await seed();
-  assert.ok(LONG_TASK.length > 600, `test task is long (${LONG_TASK.length})`);
+  assert.ok(LONG_TASK.length > 700, `test task is long (${LONG_TASK.length})`);
   const intake = await call("POST", "/api/learning/lesson-shell/homework/intake", {
     learnerId: fam.learnerId, subject: "math", text: LONG_TASK,
   }, fam.parentToken);
