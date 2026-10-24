@@ -2374,6 +2374,13 @@
       "when": 1792526401400,
       "tag": "0338_household_snapshot_campaign",
       "breakpoints": true
+    },
+    {
+      "idx": 339,
+      "version": "7",
+      "when": 1792526401410,
+      "tag": "0339_homework_intake_task_text",
+      "breakpoints": true
     }
   ]
 }

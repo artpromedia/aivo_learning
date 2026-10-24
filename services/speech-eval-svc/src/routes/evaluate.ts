@@ -18,12 +18,15 @@ import { FastifyInstance } from "fastify";
 import type { MultipartFile } from "@fastify/multipart";
 import { getAsrProvider, type AsrResult } from "../services/asr-provider.js";
 import { isMockMode, isProduction } from "../services/mode.js";
-import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD, type ScoringMethod } from "../services/scoring-method.js";
+import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD, type ScoringGrade, type ScoringMethod } from "../services/scoring-method.js";
 import { requireAuth } from "./require-auth.js";
 
 /** Overall pipeline outcome for this response — distinct from `degraded`
- *  (which only ever means "mock scores"). See packet Workstream 5. */
-export type EvaluateState = "live" | "degraded" | "unavailable" | "not-enough-evidence";
+ *  (which only ever means "mock scores"). See packet Workstream 5.
+ *  "unsupported" (red-team HW-07): the target or transcript cannot be
+ *  represented by this scorer's tokenizer (non-Latin scripts, symbol-only
+ *  text) — no score is produced, never a fabricated default number. */
+export type EvaluateState = "live" | "degraded" | "unavailable" | "not-enough-evidence" | "unsupported";
 
 export interface ScoringProvenance {
   /** The AsrProvider that produced this transcript ("null" when none). */
@@ -33,6 +36,8 @@ export interface ScoringProvenance {
   /** Real (never fabricated) ASR confidence in [0, 1] when the provider reported one. */
   asrConfidence?: number;
   scoringMethod: ScoringMethod;
+  /** Set on state=unsupported responses (red-team HW-07). */
+  unsupportedReason?: "target-not-tokenizable" | "transcript-not-tokenizable";
 }
 
 export interface EvaluateResult {
@@ -46,6 +51,11 @@ export interface EvaluateResult {
   /** true only for mock-mode or non-scored responses; kept for existing callers. */
   degraded: boolean;
   state: EvaluateState;
+  /** Red-team HW-07: the scoring method's grade surfaced at the TOP level —
+   *  `state=live, degraded=false` alone never implies assessment quality.
+   *  Today every method is "degraded" (token-set coverage over an ASR
+   *  transcript); no phoneme/acoustic scoring exists in this service. */
+  scoringGrade: ScoringGrade;
   language: string;
   durationMs?: number;
   provenance: ScoringProvenance;
@@ -117,6 +127,7 @@ function buildMockResult(targetText: string, language: string): EvaluateResult {
     degraded: true,
     state: "degraded",
     language,
+    scoringGrade: MOCK_SCORING_METHOD.grade,
     provenance: { provider: "mock", model: "deterministic-fnv1a", scoringMethod: MOCK_SCORING_METHOD },
   };
 }
@@ -141,10 +152,11 @@ export function registerEvaluateRoute(app: FastifyInstance) {
         response: {
           200: {
             type: "object",
-            required: ["transcript", "scores", "degraded", "state", "language", "provenance"],
+            required: ["transcript", "scores", "degraded", "state", "scoringGrade", "language", "provenance"],
             additionalProperties: true,
             properties: {
               transcript: { type: "string" },
+              scoringGrade: { type: "string", enum: ["degraded"] },
               scores: {
                 type: "object",
                 required: ["pronunciation", "fluency"],
@@ -166,7 +178,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
                 },
               },
               degraded: { type: "boolean" },
-              state: { type: "string", enum: ["live", "degraded", "not-enough-evidence"] },
+              state: { type: "string", enum: ["live", "degraded", "not-enough-evidence", "unsupported"] },
               language: { type: "string" },
               durationMs: { type: "number" },
               provenance: {
@@ -341,32 +353,53 @@ function scoreAgainstTarget(
   const transcript = asrResult.transcript;
   const targetWords = tokenize(targetText);
   const heardWords = tokenize(transcript.text);
-  const heardSet = new Set(heardWords);
 
+  // Red-team HW-07: a target the tokenizer cannot represent (non-Latin
+  // scripts, symbol-only text) previously fell through to a DEFAULT 70 —
+  // a fabricated number with no per-word evidence. Same for a transcript
+  // the tokenizer loses entirely: membership checks against it would read
+  // as "the learner said nothing". Both are unsupported, not scored.
+  if (targetText.trim().length > 0 && targetWords.length === 0) {
+    return buildUnsupportedResult(asrResult, "target-not-tokenizable");
+  }
+  if (transcript.text.trim().length > 0 && heardWords.length === 0) {
+    return buildUnsupportedResult(asrResult, "transcript-not-tokenizable");
+  }
+  // Nothing usable heard (silence / non-speech the ASR dropped): that is
+  // missing evidence, never a fabricated all-35 "read poorly" score.
+  if (heardWords.length === 0 || targetWords.length === 0) {
+    return buildNotEnoughEvidenceResult(asrResult);
+  }
+
+  const heardSet = new Set(heardWords);
+  // Per-word COVERAGE evidence: the word appeared somewhere in the
+  // transcript. This is transcript coverage, not phonetic accuracy — see
+  // LIVE_SCORING_METHOD and the top-level scoringGrade.
   const perWord = targetWords.map((word) => ({
     word,
     score: heardSet.has(word) ? 95 : 35,
   }));
+  const pronunciation = Math.round(perWord.reduce((s, pw) => s + pw.score, 0) / perWord.length);
 
-  const pronunciation =
-    perWord.length > 0
-      ? Math.round(perWord.reduce((s, pw) => s + pw.score, 0) / perWord.length)
-      : 70;
-
-  // Fluency = a coarse proxy for tempo + completeness. If the learner
-  // hit every target word, fluency tracks pronunciation; if half are
-  // missing, fluency drops sharply.
-  const coverage =
-    targetWords.length > 0
-      ? targetWords.filter((w) => heardSet.has(w)).length / targetWords.length
-      : 1;
-  const fluency = Math.round(pronunciation * (0.6 + 0.4 * coverage));
+  // Red-team HW-07: fluency is ORDER- and REPETITION-aware. The pre-fix
+  // formula used set coverage, so a fully reordered phrase ("sat cat the"
+  // for "the cat sat") and dropped repetitions still scored 95. The ordered
+  // coverage is the longest in-order common subsequence; insertions the
+  // target didn't ask for (including stutter repetitions the target DID ask
+  // for but the transcript lost — they lower lcs) move the score away from
+  // the ceiling.
+  const lcs = lcsLength(targetWords, heardWords);
+  const orderedCoverage = lcs / targetWords.length;
+  const extraInsertions = Math.max(0, heardWords.length - lcs);
+  const insertionPenalty = Math.min(20, Math.round((extraInsertions / targetWords.length) * 30));
+  const fluency = Math.max(0, Math.min(100, Math.round(35 + 60 * orderedCoverage - insertionPenalty)));
 
   return {
     transcript: transcript.text,
     scores: { pronunciation, fluency, perWord },
     degraded: false,
     state: "live",
+    scoringGrade: LIVE_SCORING_METHOD.grade,
     language: transcript.language,
     durationMs: transcript.durationMs,
     provenance: {
@@ -374,6 +407,46 @@ function scoreAgainstTarget(
       model: asrResult.model,
       asrConfidence: asrResult.confidence,
       scoringMethod: LIVE_SCORING_METHOD,
+    },
+  };
+}
+
+/** Longest common subsequence length over token arrays (bounded DP). */
+function lcsLength(a: string[], b: string[]): number {
+  // Bound the DP so a pathological upload cannot make this quadratic blow up.
+  const A = a.slice(0, 400);
+  const B = b.slice(0, 400);
+  let prev = new Array<number>(B.length + 1).fill(0);
+  for (let i = 1; i <= A.length; i++) {
+    const cur = new Array<number>(B.length + 1).fill(0);
+    for (let j = 1; j <= B.length; j++) {
+      cur[j] = A[i - 1] === B[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    prev = cur;
+  }
+  return prev[B.length];
+}
+
+/** Red-team HW-07: the scorer cannot represent this language/content — no
+ *  score is produced (null, never a fabricated default). */
+function buildUnsupportedResult(
+  asrResult: Extract<AsrResult, { status: "ok" }>,
+  reason: "target-not-tokenizable" | "transcript-not-tokenizable",
+): EvaluateResult {
+  return {
+    transcript: asrResult.transcript.text,
+    scores: { pronunciation: null, fluency: null },
+    degraded: true,
+    state: "unsupported",
+    scoringGrade: LIVE_SCORING_METHOD.grade,
+    language: asrResult.transcript.language,
+    durationMs: asrResult.transcript.durationMs,
+    provenance: {
+      provider: asrResult.provider,
+      model: asrResult.model,
+      asrConfidence: asrResult.confidence,
+      scoringMethod: LIVE_SCORING_METHOD,
+      unsupportedReason: reason,
     },
   };
 }
@@ -386,6 +459,7 @@ function buildNotEnoughEvidenceResult(asrResult: Extract<AsrResult, { status: "o
     scores: { pronunciation: null, fluency: null },
     degraded: true,
     state: "not-enough-evidence",
+    scoringGrade: LIVE_SCORING_METHOD.grade,
     language: asrResult.transcript.language,
     durationMs: asrResult.transcript.durationMs,
     provenance: {

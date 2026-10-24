@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import os
 from typing import Any
@@ -39,6 +40,45 @@ from ..vision.ocr_processor import process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
+
+# Red-team HW-03 bounds: generous enough that a long word problem's actual
+# quantities, units and conditions survive, bounded enough that the prompt
+# cannot blow the context window. Truncation is always REPORTED in the prompt.
+_MAX_PROBLEM_CHARS = 1500
+_MAX_SUMMARY_CHARS = 12000
+_HISTORY_WINDOW_MESSAGES = 12
+_HISTORY_MESSAGE_CHARS = 600
+_HISTORY_TOTAL_CHARS = 6000
+
+
+def _render_history_block(messages: list[dict[str, Any]]) -> str:
+    """Bounded prior-dialogue window for the model (red-team HW-03).
+
+    The provider call previously carried ONLY the latest learner message —
+    earlier learner work and earlier hints never reached the model. This
+    renders the trailing window of prior turns (everything before the latest
+    learner message), newest-last, injection-screened per line, bounded by
+    message count and characters.
+    """
+    prior = messages[:-1] if messages else []
+    window = prior[-_HISTORY_WINDOW_MESSAGES:]
+    lines: list[str] = []
+    total = 0
+    for m in window:
+        role = str(m.get("role", ""))
+        content = str(m.get("content", "")).strip()
+        if not content:
+            continue
+        if detect_prompt_injection(content):
+            logger.warning("homework_chat: dropped injected history line")
+            continue
+        speaker = "Student" if role == "user" else "Tutor"
+        line = f"{speaker}: {content[:_HISTORY_MESSAGE_CHARS]}"
+        if total + len(line) > _HISTORY_TOTAL_CHARS:
+            break
+        lines.append(line)
+        total += len(line)
+    return "\n".join(lines)
 
 # Same internal-auth contract as the sibling routers (tutor_agent, curriculum,
 # term_syllabus): tutor-svc presents the shared INTERNAL_AI_TOKEN via
@@ -99,8 +139,12 @@ class HomeworkChatRequest(BaseModel):
     learner_id: str
     functioning_level: str = "STANDARD"
     brain_context: dict[str, Any] = Field(default_factory=dict)
+    # homework_context may carry, alongside subject/adapted_problems/
+    # adaptation_stale: `current_problem_number` (the item the learner is
+    # working on now) and `latest_analysis` (a validated recognizer summary
+    # of the learner's latest work — advisory evidence, never a verdict).
     homework_context: dict[str, Any] = Field(default_factory=dict)
-    messages: list[dict[str, str]] = Field(default_factory=list)
+    messages: list[dict[str, Any]] = Field(default_factory=list)
     max_tokens: int = 1500
     locale: str | None = None
     # Four-area Discovery P04: the ONE per-subject instructional context resolved
@@ -244,13 +288,21 @@ async def homework_chat(body: HomeworkChatRequest):
     # fingerprint no longer matches the learner's governing revision), the
     # ORIGINAL problem text is used, never the outdated higher-demand adaptation
     # (four-area Discovery P04).
+    #
+    # Red-team HW-03: the summary previously kept at most 10 problems, each
+    # clipped at 200 characters — question 11+ and any condition past char 200
+    # silently vanished from the model's view. The bounds are now a generous
+    # per-problem/overall character budget, the cut is REPORTED to the model
+    # (never silent), and the item the learner is working on now is marked.
     adaptation_stale = bool(body.homework_context.get("adaptation_stale"))
+    current_problem = body.homework_context.get("current_problem_number")
     homework_summary = ""
     if body.homework_context:
         problems = body.homework_context.get("adapted_problems", [])
         if problems:
             homework_summary = "Problems being worked on:\n"
-            for p in problems[:10]:
+            omitted = 0
+            for p in problems:
                 num = p.get("problem_number", "?")
                 if adaptation_stale:
                     text = p.get("original", p.get("adapted", ""))
@@ -259,7 +311,38 @@ async def homework_chat(body: HomeworkChatRequest):
                 if detect_prompt_injection(str(text)):
                     logger.warning("homework_chat: dropped injected problem text (problem=%s)", num)
                     continue
-                homework_summary += f"- Problem {num}: {text[:200]}\n"
+                marker = (
+                    " [CURRENT — the problem the student is working on right now]"
+                    if current_problem is not None and str(num) == str(current_problem)
+                    else ""
+                )
+                entry = f"- Problem {num}{marker}: {str(text)[:_MAX_PROBLEM_CHARS]}\n"
+                if len(homework_summary) + len(entry) > _MAX_SUMMARY_CHARS:
+                    omitted += 1
+                    continue
+                homework_summary += entry
+            if omitted:
+                homework_summary += (
+                    f"(Note: {omitted} more problem(s) did not fit here. If the student asks "
+                    "about one of them, say you need them to show you that problem.)\n"
+                )
+
+    # Red-team HW-03: a validated recognizer summary of the learner's latest
+    # work (math-recognizer / science-solver) was previously stored on the
+    # message and then dropped before the model call. It rides as advisory
+    # evidence — labelled as such so the model treats it as an observation,
+    # not a verdict.
+    latest_analysis = body.homework_context.get("latest_analysis")
+    if isinstance(latest_analysis, dict) and latest_analysis:
+        try:
+            analysis_json = json.dumps(latest_analysis)[:1500]
+        except (TypeError, ValueError):
+            analysis_json = ""
+        if analysis_json and not detect_prompt_injection(analysis_json):
+            homework_summary += (
+                "\nAutomated analysis of the student's latest work (advisory evidence from a "
+                f"deterministic checker — weigh it, do not repeat it verbatim): {analysis_json}\n"
+            )
 
     system_prompt = _HOMEWORK_AGENT_SYSTEM_PROMPT.format(
         tutor_context=f"You are acting as the homework helper with the persona context:\n{tutor_system[:500]}",
@@ -281,10 +364,20 @@ async def homework_chat(body: HomeworkChatRequest):
     # (resolved once, above, where the injection guard needs it too).
     system_prompt += "\n" + _build_language_directive(resolved_locale)
 
+    # Red-team HW-03: ground the turn in the prior dialogue, not only the
+    # latest message. The history block is bounded + injection-screened.
+    history_block = _render_history_block(body.messages)
+    turn_prompt = learner_message or "I need help with my homework!"
+    if history_block:
+        turn_prompt = (
+            f"Conversation so far (oldest first):\n{history_block}\n\n"
+            f"Student's new message: {turn_prompt}"
+        )
+
     try:
         result = await generate_completion(
             system_prompt=system_prompt,
-            user_prompt=learner_message or "I need help with my homework!",
+            user_prompt=turn_prompt,
             max_tokens=body.max_tokens,
             temperature=0.7,
             tenant_id=body.brain_context.get("tenant_id"),
@@ -335,8 +428,11 @@ async def homework_chat(body: HomeworkChatRequest):
                     sorted(failed_gates),
                 )
 
-        # Sprint 10: responsible-AI evaluation for homework output. Catches
-        # final_answer_before_attempt and other homework-integrity violations.
+        # Sprint 10 + red-team HW-06: responsible-AI evaluation for homework
+        # output. Catches final_answer_before_attempt and other homework-
+        # integrity violations. A denial is ENFORCED before display — the
+        # flagged reply is replaced with the deterministic safe line, never
+        # served with only a log entry.
         rai_result = await evaluate_responsible_ai(
             learner_id=str(body.brain_context.get("learner_id") or ""),
             context_type="homework",
@@ -346,13 +442,15 @@ async def homework_chat(body: HomeworkChatRequest):
                 "functioningLevel": body.functioning_level,
                 "accommodations": body.brain_context.get("active_accommodations") or [],
             },
-            policy_mode="warn",
+            policy_mode="enforce",
         )
         if rai_result and not rai_result.get("allowed", True):
             logger.warning(
-                "responsible-AI flagged homework response: severity=%s",
+                "responsible-AI denied homework response (enforced): severity=%s",
                 rai_result.get("severity"),
             )
+            result["content"] = safe_chat_fallback(resolved_locale)
+            gated = True
 
         # Four-area Discovery P04: complete the routing receipt with the gate
         # verdict (homework chat previously attached none) and the content-free

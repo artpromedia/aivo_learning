@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -424,25 +426,99 @@ async def adapt_homework(
         )
 
 
+# Red-team HW-05: quantities are matched as number tokens (integers, decimals,
+# simple fractions). Unit words ride inside the same problem text, so a changed
+# unit that keeps the same number is NOT caught here — full unit parsing is a
+# follow-up; the number check already rejects the audited "7 apples → 9 apples"
+# class of corruption.
+_NUMBER_RE = re.compile(r"\d+(?:[.,/]\d+)*")
+
+
+def _number_multiset(text: str) -> Counter[str]:
+    return Counter(_NUMBER_RE.findall(str(text or "")))
+
+
+def _normalized_choice(choice: Any) -> str:
+    return " ".join(str(choice).strip().lower().split())
+
+
+def _source_text_of(problem: dict[str, Any]) -> str:
+    return str(problem.get("problem_text", problem.get("text", "")) or "")
+
+
 def _validate_adaptation_quality(
     adapted: AdaptedAssignment,
     original_problems: list[dict[str, Any]],
     functioning_level: str,
 ) -> tuple[bool, list[str]]:
+    """Fidelity gate for a proposed adaptation (red-team HW-05).
+
+    HARD failures (the originals are served instead):
+      - missing/extra/duplicate items — one-to-one source coverage is required
+      - a source quantity (number token) missing from the served adapted text
+      - a changed/dropped answer choice — without an answer key, pruning
+        choices can prune the correct answer, so the choice SET is immutable
+      - empty adapted text
+
+    Presentation-level concerns (length, parent guide) stay soft issues: the
+    adaptation is served and the issue is logged.
+    """
     issues: list[str] = []
-    max_choices = _LEVEL_MAX_CHOICES.get(functioning_level, 4)
+    hard: list[str] = []
     max_sentences = _LEVEL_MAX_SENTENCES.get(functioning_level, 6)
 
     if len(adapted.adapted_problems) == 0 and len(original_problems) > 0:
-        issues.append("No adapted problems generated")
-        return False, issues
+        return False, ["No adapted problems generated"]
+
+    # One-to-one source-item coverage, keyed by problem number.
+    source_by_number: dict[str, dict[str, Any]] = {}
+    for i, src in enumerate(original_problems):
+        source_by_number[str(src.get("number", i + 1))] = src
+    adapted_numbers = [str(p.problem_number) for p in adapted.adapted_problems]
+    missing_items = [n for n in source_by_number if n not in adapted_numbers]
+    if missing_items:
+        hard.append(f"Source problems missing from adaptation: {', '.join(missing_items)}")
+    if len(adapted_numbers) != len(set(adapted_numbers)):
+        hard.append("Duplicate problem numbers in adaptation")
 
     for p in adapted.adapted_problems:
-        if not p.adapted and not p.original:
-            issues.append(f"Problem {p.problem_number}: empty adapted text")
+        src = source_by_number.get(str(p.problem_number))
+        if src is None:
+            hard.append(f"Problem {p.problem_number}: not present in the source assignment")
+            continue
 
-        if max_choices > 0 and len(p.choices) > max_choices:
-            p.choices = p.choices[:max_choices]
+        served = p.adapted or p.original
+        if not served:
+            hard.append(f"Problem {p.problem_number}: empty adapted text")
+            continue
+
+        # Immutable quantities: every number token in the source must survive
+        # into the served text (scaffolding may ADD numbers; it may never
+        # lose or change a source quantity).
+        source_numbers = _number_multiset(_source_text_of(src))
+        served_numbers = _number_multiset(served) + _number_multiset(
+            " ".join(str(c) for c in p.choices)
+        )
+        lost = source_numbers - served_numbers
+        if lost:
+            hard.append(
+                f"Problem {p.problem_number}: source quantities changed or missing: "
+                f"{', '.join(sorted(lost))}"
+            )
+
+        # Immutable choice set (order-insensitive). The previous behaviour
+        # silently truncated choices to the functioning level's maximum, which
+        # could drop the correct answer; a choice-count accommodation needs an
+        # answer key and explicit modified-practice labelling, not truncation.
+        source_choices = src.get("extracted_choices") or src.get("choices") or []
+        if source_choices:
+            src_set = {_normalized_choice(c) for c in source_choices}
+            adp_set = {_normalized_choice(c) for c in p.choices}
+            if src_set != adp_set:
+                hard.append(
+                    f"Problem {p.problem_number}: answer choices changed "
+                    f"(source {len(src_set)}, adapted {len(adp_set)})"
+                )
 
         if max_sentences > 0:
             sentences = [s.strip() for s in p.adapted.split(".") if s.strip()]
@@ -455,8 +531,7 @@ def _validate_adaptation_quality(
         issues.append("Missing parent guide for NON_VERBAL/PRE_SYMBOLIC level")
         adapted.parent_guide = "Please work with your child using real objects and sensory activities related to each problem."
 
-    passed = len([i for i in issues if "empty adapted" in i or "No adapted" in i]) == 0
-    return passed, issues
+    return len(hard) == 0, hard + issues
 
 
 def _parse_adaptation_response(text: str) -> AdaptedAssignment:

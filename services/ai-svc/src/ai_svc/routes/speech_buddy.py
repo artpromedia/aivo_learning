@@ -12,6 +12,7 @@ the orchestrator's text-mode entry point and for end-of-session reflection.
 """
 from __future__ import annotations
 
+import logging
 import os
 
 import httpx
@@ -30,6 +31,8 @@ from ..speech_buddy import (
 )
 
 _FUNCTIONING_LEVELS = ("STANDARD", "SUPPORTED", "INTENSIVE")
+
+logger = logging.getLogger("ai-svc.speech_buddy")
 
 router = APIRouter(prefix="/api/ai/speech-buddy", tags=["speech_buddy"])
 
@@ -106,7 +109,23 @@ class StartSessionBody(BaseModel):
     locale: str = Field("en", min_length=2, max_length=16)
     consentRecordId: str = Field(..., min_length=1, max_length=128)
     targetedSkills: list[str] = Field(default_factory=lambda: ["ask_open_question"])
-    functioningLevel: str = Field("STANDARD", description="STANDARD / SUPPORTED / INTENSIVE")
+    # Red-team HW-09: the caller (tutor-svc) resolves this from the learner's
+    # governed profile and sends it explicitly. A missing or unrecognized
+    # value maps to SUPPORTED — an unknown communication context must never
+    # silently select the LEAST supported presentation (STANDARD).
+    functioningLevel: str | None = Field(
+        None,
+        description=(
+            "STANDARD / SUPPORTED / INTENSIVE, resolved from the learner's governed "
+            "support profile by the caller. Missing or unknown values are served as "
+            "SUPPORTED, never silently as STANDARD."
+        ),
+    )
+    functioningLevelSource: str | None = Field(
+        None,
+        max_length=64,
+        description="Provenance label from the caller (e.g. governed_profile, profile_not_assessed_safe_default).",
+    )
 
 
 class TurnBody(BaseModel):
@@ -127,7 +146,17 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
     skills = [s for s in body.targetedSkills if s in SKILL_TAGS]
     if not skills:
         skills = ["ask_open_question"]
-    functioning = body.functioningLevel if body.functioningLevel in _FUNCTIONING_LEVELS else "STANDARD"
+    if body.functioningLevel in _FUNCTIONING_LEVELS:
+        functioning = body.functioningLevel
+        functioning_source = body.functioningLevelSource or "caller"
+    else:
+        # HW-09: fail SUPPORTIVE, not silent-standard, and say so.
+        functioning = "SUPPORTED"
+        functioning_source = "unknown_context_safe_default"
+        logger.warning(
+            "speech_buddy.start: functioningLevel missing/unrecognized (%r) — serving SUPPORTED",
+            body.functioningLevel,
+        )
     session = await _orchestrator.start_session(
         tenant_id=body.tenantId,
         learner_id=body.learnerId,
@@ -145,6 +174,10 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
         "state": session.state,
         "startedAt": session.started_at,
         "targetedSkills": list(session.targeted_skills),
+        # HW-09: the support level this session actually serves, with its
+        # provenance, so no caller has to assume.
+        "functioningLevel": functioning,
+        "functioningLevelSource": functioning_source,
     }
 
 

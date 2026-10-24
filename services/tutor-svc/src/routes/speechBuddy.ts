@@ -24,6 +24,7 @@ import {
   type SpeechBuddyAgeBand,
 } from "@aivo/security";
 import { aiSvc } from "../lib/aiSvc.js";
+import { fetchBrainContextDetailed, getFunctioningLevel, type BrainContextFetch } from "../lib/brain.js";
 import { registerLiveChannel } from "../realtime/relationship-consumer.js";
 import { ConsentError, verifyConsent } from "../lib/familyConsent.js";
 import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
@@ -120,6 +121,44 @@ function isAgeBand(v: unknown): v is SpeechBuddyAgeBand {
   return typeof v === "string" && (SPEECH_BUDDY_AGE_BANDS as readonly string[]).includes(v);
 }
 
+/**
+ * Red-team HW-09: resolve the Speech Buddy support level from the learner's
+ * GOVERNED profile (the approved brain revision), so the specialized speech
+ * route carries at least the communication-support context homework chat
+ * already propagates.
+ *
+ * Mapping to the Speech Buddy planner's three levels:
+ *   STANDARD → STANDARD, SUPPORTED → SUPPORTED,
+ *   LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC → INTENSIVE (shortest prompts,
+ *   echo starters, one question at a time).
+ *
+ * Unknown context — no approved profile, an unreadable profile, or an
+ * unrecognized level — resolves to SUPPORTED, never silently to the least
+ * supported presentation (STANDARD). The source label records why.
+ */
+export function resolveSpeechBuddyFunctioningLevel(fetch: BrainContextFetch): {
+  level: "STANDARD" | "SUPPORTED" | "INTENSIVE";
+  source: string;
+} {
+  if (fetch.state === "usable") {
+    const raw = getFunctioningLevel(fetch.context);
+    switch (raw) {
+      case "STANDARD":
+        return { level: "STANDARD", source: "governed_profile" };
+      case "SUPPORTED":
+        return { level: "SUPPORTED", source: "governed_profile" };
+      case "LOW_VERBAL":
+      case "NON_VERBAL":
+      case "PRE_SYMBOLIC":
+      case "INTENSIVE":
+        return { level: "INTENSIVE", source: "governed_profile" };
+      default:
+        return { level: "SUPPORTED", source: "unknown_level_safe_default" };
+    }
+  }
+  return { level: "SUPPORTED", source: `profile_${fetch.state}_safe_default` };
+}
+
 export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) {
   // ── POST /speech-buddy/sessions ─────────────────────────────────────────
   app.post<{ Body: StartSessionBody }>(
@@ -168,6 +207,12 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
         ? body.targetedSkills
         : [];
       const locale: string = typeof body.locale === "string" ? body.locale : "en";
+      // HW-09: resolve and forward the governed support context. This was the
+      // one learner-facing start path that dropped it — ai-svc then defaulted
+      // every learner (AAC users included) to the least supported STANDARD
+      // presentation.
+      const brainFetch = await fetchBrainContextDetailed(user.sub);
+      const functioning = resolveSpeechBuddyFunctioningLevel(brainFetch);
       try {
         const session = await aiSvc.startSession({
           tenantId: user.tenantId,
@@ -176,6 +221,8 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           locale,
           consentRecordId,
           targetedSkills,
+          functioningLevel: functioning.level,
+          functioningLevelSource: functioning.source,
         });
         return reply.send(session);
       } catch (err: any) {

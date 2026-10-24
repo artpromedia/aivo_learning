@@ -172,8 +172,11 @@ def _build_prompts(ctx: PlanContext) -> tuple[str, str]:
         scaffold=ctx.scaffold,
         scenario_id=ctx.scenario_id,
         scenario_text=ctx.scenario_text,
+        # HW-09: an unrecognized level falls back to the SUPPORTED directive —
+        # an unknown communication context must never be served the least
+        # supported (STANDARD) presentation by default.
         functioning_directive=_FUNCTIONING_DIRECTIVES.get(
-            ctx.functioning_level, _FUNCTIONING_DIRECTIVES["STANDARD"]
+            ctx.functioning_level, _FUNCTIONING_DIRECTIVES["SUPPORTED"]
         ),
         state_directive=_STATE_DIRECTIVES.get(
             ctx.state, _STATE_DIRECTIVES["roleplayTurn"]

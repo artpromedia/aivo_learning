@@ -748,6 +748,10 @@ export const homeworkIntakes = pgTable("homework_intakes", {
   learnerId: uuid("learner_id").notNull(),
   detectedSubject: text("detected_subject"),
   tutorSlug: text("tutor_slug"),
+  /** HW-01: the learner's actual typed question — untrusted task CONTENT,
+   *  kept apart from the routing/policy fields (detectedSubject/tutorSlug/
+   *  objectiveGuess). Migration 0339. */
+  taskText: text("task_text"),
   objectiveGuess: jsonb("objective_guess"),
   confidence: numeric("confidence"),
   status: varchar("status", { length: 20 }).notNull().default("pending"), // pending|confirmed|rejected

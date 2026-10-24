@@ -67,6 +67,9 @@ export interface StartSessionResponse {
   state: string;
   startedAt: string;
   targetedSkills: string[];
+  /** HW-09: the support level ai-svc actually serves, with provenance. */
+  functioningLevel?: string;
+  functioningLevelSource?: string;
 }
 
 export interface TurnResponse {
@@ -126,6 +129,11 @@ export const aiSvc = {
     locale: string;
     consentRecordId: string;
     targetedSkills?: string[];
+    /** HW-09: the learner's governed support level (STANDARD / SUPPORTED /
+     *  INTENSIVE) resolved by the route from the approved brain profile —
+     *  never omitted for a learner session, so ai-svc never has to guess. */
+    functioningLevel?: string;
+    functioningLevelSource?: string;
   }) {
     return call<StartSessionResponse>("/api/ai/speech-buddy/sessions", {
       method: "POST",

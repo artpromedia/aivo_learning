@@ -61,7 +61,6 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3004");
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
-const LEARNING_SVC_URL = requireUrl("LEARNING_SVC_URL", "http://localhost:3005");
 
 // Shared secret ai-svc requires on /api/ai/homework/* (ocr, adapt, chat). Prod
 // fails fast if unset so a missing token surfaces at boot, not as a 401 storm.
@@ -226,7 +225,10 @@ async function evaluateResponsibleAiHomework(input: {
         contextType: "homework",
         inputSummary: input.inputSummary,
         output: input.output,
-        policyMode: "warn",
+        // Red-team HW-06: a mandatory-policy denial is ENFORCED by the
+        // caller (the flagged reply is replaced before display/persist) —
+        // warn mode logged the denial and served the output anyway.
+        policyMode: "enforce",
       }),
     });
     if (!res.ok) return undefined;
@@ -235,6 +237,14 @@ async function evaluateResponsibleAiHomework(input: {
     return undefined;
   }
 }
+
+/**
+ * Red-team HW-06: the deterministic line served in place of a reply the
+ * responsible-AI policy denied. Mirrors ai-svc's safe_chat_fallback posture —
+ * supportive, no content from the denied output.
+ */
+export const HOMEWORK_INTEGRITY_FALLBACK =
+  "Let's slow down and work through this together. Tell me what the problem is asking in your own words, and we'll take the next step from there.";
 
 const SUBJECT_TO_SKU: Record<string, string> = {
   MATH: "ADDON_TUTOR_MATH",
@@ -335,37 +345,17 @@ async function verifyLearnerOwnership(
   return learner.parentId === authUser.sub || learner.userId === authUser.sub;
 }
 
-async function writeMasteryUpdate(
-  learnerId: string,
-  subject: string,
-  completionQuality: number,
-  problemsCompleted: number,
-): Promise<void> {
-  try {
-    const skill = `homework_${subject}`;
-    const masteryScore = Math.round(completionQuality * 100);
-    const internalToken =
-      process.env.INTERNAL_SERVICE_TOKEN ||
-      (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
-    await fetch(`${LEARNING_SVC_URL}/api/learning/gradebook/update`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-internal-service": "tutor-svc",
-        "x-service-token": internalToken,
-      },
-      body: JSON.stringify({
-        learnerId,
-        skill,
-        masteryScore,
-        sessionType: "homework",
-        xpEarned: Math.min(problemsCompleted * 10, 50),
-      }),
-    });
-  } catch (err) {
-    logger.error("Mastery write-back failed (non-blocking)", { err: String(err) });
-  }
-}
+// Red-team HW-04: the previous writeMasteryUpdate converted SELF-REPORTED
+// completion counts (client request fields, zero verified answers) into a
+// gradebook masteryScore of up to 100 under skill `homework_<subject>`. That
+// writeback is removed: a homework session's completion is participation
+// evidence only, recorded on the session row (problemsAttempted/Completed,
+// completionQuality as the self-report ratio) and in the audit event. Skill
+// mastery requires verified rubric/task evidence through the canonical
+// evidence paths. Historical gradebook rows written under
+// `homework_<subject>` with sessionType "homework" predate this change and
+// need a documented reconciliation (see docs handoff) — they are not deleted
+// or rewritten from here.
 
 export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
   app.post(
@@ -825,7 +815,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { sessionId } = request.params as any;
-      const { message, locale } = request.body as any;
+      // HW-03: `currentProblemNumber` lets the client say which item the
+      // learner is working on; it is matched against the SERVER's stored
+      // assignment problems — the client cannot inject problem text.
+      const { message, locale, currentProblemNumber } = request.body as any;
       if (!message) return reply.code(400).send({ error: "message required" });
 
       const [session] = await db
@@ -884,17 +877,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       }
 
-      // Sprint 04: recognizer enrichment when flag is on. The recognizer
-      // summary is attached to the most recent user message as analysis
-      // metadata so the tutor prompt can pick it up via `homework_context`
-      // later. Errors are swallowed.
+      // Sprint 04 + red-team HW-03: recognizer enrichment when flag is on.
+      // The recognizers get the learner's ACTUAL current problem text (served
+      // from the stored assignment — previously they received the bare
+      // subject label as the "prompt"). The summary is attached to the most
+      // recent user message AND forwarded to the ai-svc chat call as
+      // homework_context.latest_analysis (it was previously stored and then
+      // dropped before the model call). Errors are swallowed.
+      const assignmentProblems = (assignment?.adaptedProblems as any[]) || [];
+      const currentProblem =
+        currentProblemNumber != null
+          ? assignmentProblems.find(
+              (p: any) => String(p?.problem_number) === String(currentProblemNumber),
+            )
+          : undefined;
+      const currentProblemText = currentProblem
+        ? String(currentProblem.adapted || currentProblem.original || "").trim() || undefined
+        : undefined;
       const subjectUpper = (assignment?.detectedSubject || "").toUpperCase();
       if (subjectUpper === "MATH") {
         const summary = await callMathRecognizer({
           learnerId: session.learnerId,
           problemSessionId: undefined,
           typedWork: message,
-          prompt: typeof assignment?.subject === "string" ? assignment.subject : undefined,
+          prompt: currentProblemText,
         });
         if (summary) {
           existingMessages[existingMessages.length - 1].analysis = {
@@ -906,9 +912,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           };
         }
       } else if (subjectUpper === "SCIENCE") {
+        const firstProblemText = assignmentProblems.length
+          ? String(assignmentProblems[0]?.adapted || assignmentProblems[0]?.original || "").trim()
+          : "";
         const summary = await callScienceSolver({
           learnerId: session.learnerId,
-          prompt: typeof assignment?.subject === "string" ? assignment.subject : "science problem",
+          topic: typeof assignment?.subject === "string" ? assignment.subject : undefined,
+          prompt: currentProblemText || firstProblemText || "science problem",
           response: message,
         });
         if (summary) {
@@ -1009,6 +1019,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   // The adapted problems carry their `original` text; the ai-svc
                   // homework chat serves the original when the adaptation is stale.
                   adaptation_stale: adaptationStale,
+                  // HW-03: the server-resolved current item and the validated
+                  // recognizer summary of THIS message's work both reach the
+                  // model turn.
+                  ...(currentProblemNumber != null
+                    ? { current_problem_number: currentProblemNumber }
+                    : {}),
+                  ...(existingMessages[existingMessages.length - 1]?.analysis
+                    ? { latest_analysis: existingMessages[existingMessages.length - 1].analysis }
+                    : {}),
                 }
               : {},
             messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),
@@ -1020,23 +1039,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
         const data: any = await res.json();
 
-        // Sprint 10: responsible-AI evaluation in warn mode.
+        // Sprint 10 + red-team HW-06: responsible-AI evaluation, ENFORCED.
+        // A denial replaces the reply with the deterministic fallback before
+        // it is persisted or served — never log-and-serve-anyway.
+        let responseText: string = data.response;
+        let integrityGated = false;
         const raiResult = await evaluateResponsibleAiHomework({
           learnerId: session.learnerId,
           inputSummary: existingMessages[existingMessages.length - 1]?.content ?? "",
           output: data.response,
         });
         if (raiResult && !raiResult.allowed) {
-          logger.warn("responsible-AI flagged homework chat", {
+          logger.warn("responsible-AI denied homework chat reply (enforced)", {
             sessionId,
             severity: raiResult.severity,
           });
+          responseText = HOMEWORK_INTEGRITY_FALLBACK;
+          integrityGated = true;
         }
 
         existingMessages.push({
           role: "assistant",
-          content: data.response,
+          content: responseText,
           timestamp: new Date().toISOString(),
+          ...(integrityGated ? { integrityGated: true } : {}),
         });
 
         await db
@@ -1079,9 +1105,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
 
         return {
-          response: data.response,
-          model: data.model,
+          response: responseText,
+          model: integrityGated ? "deterministic" : data.model,
           messageCount: existingMessages.length,
+          ...(integrityGated ? { integrityGated: true } : {}),
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
@@ -1159,8 +1186,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .set({ status: "COMPLETED" })
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
 
-      const subject = assignment?.subject || "general";
-      await writeMasteryUpdate(session.learnerId, subject, quality, completed);
+      // HW-04: no mastery writeback — see the note where writeMasteryUpdate
+      // used to live. The session row and audit event carry the
+      // participation record.
 
       const [hwCompleteTenant] = await db
         .select({ tenantId: learners.tenantId })

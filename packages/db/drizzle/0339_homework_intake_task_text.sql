@@ -1,0 +1,12 @@
+-- Homework/Speech/SEL red-team pack (Oct 2026), finding HW-01.
+-- Owner: learning-svc. Additive.
+--
+-- homework_intakes.task_text — the learner's ACTUAL typed homework question,
+-- persisted at intake. The pre-fix intake kept only the detected subject and
+-- tutor route: the standard typed journey confirmed a subject chip while the
+-- entered question itself was dropped, so the stage never saw the real task.
+-- The column is untrusted learner-entered task CONTENT — it never carries
+-- policy, routing or profile meaning (those stay in detected_subject /
+-- tutor_slug / objective_guess), and it is learner-scoped like the rest of
+-- the row (export + erase through the learner lifecycle).
+ALTER TABLE "homework_intakes" ADD COLUMN IF NOT EXISTS "task_text" text;

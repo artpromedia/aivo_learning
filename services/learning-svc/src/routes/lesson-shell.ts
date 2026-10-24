@@ -622,6 +622,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
+    // Red-team HW-01: persist the learner's ACTUAL typed question, not only
+    // the detected subject. Sanitized (control chars stripped) and bounded;
+    // stored in its own column as untrusted task CONTENT, never merged into
+    // the routing/policy fields of objectiveGuess.
+    const taskText = typeof text === "string"
+      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 4000) || null
+      : null;
     // D05: the intake is PERSISTED as pending — no objective binds until the
     // learner confirms it below (confirm/reject).
     const [intake] = await db
@@ -631,6 +638,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         learnerId,
         detectedSubject: detection.detectedSubject,
         tutorSlug: detection.tutorSlug,
+        taskText,
         objectiveGuess: { subject: detection.detectedSubject, tutorSlug: detection.tutorSlug },
         // Confidence is a label in the detector ("low"|"medium"|"high"|…);
         // the column is numeric — non-numeric labels persist as NULL and
@@ -653,6 +661,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,
       objectiveGuess: intake.objectiveGuess,
+      // HW-01: echo the persisted question so the confirm surface can show
+      // the learner the actual interpreted task, not just the subject.
+      taskText: intake.taskText ?? null,
       // No "Found it:" prefix here — the client's i18n template
       // (learner.lesson.homework.detected = "Found it: {banner}") supplies a
       // localized prefix; baking one in doubled it on screen.
@@ -695,11 +706,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200) : "";
     };
     const clientTitle = stated("title");
+    // Red-team HW-01: the confirmed objective carries the learner's ACTUAL
+    // question — the adult/learner may restate it in words, and when they
+    // don't, the question persisted at intake is the default. Confirming a
+    // bare subject no longer discards the typed task.
     const clientObjectiveText = stated("objectiveText");
+    const storedTaskText = typeof intake.taskText === "string"
+      ? intake.taskText.trim().slice(0, 400)
+      : "";
+    const objectiveText = clientObjectiveText || storedTaskText;
     const confirmedObjective = {
       ...guess,
       ...(clientTitle ? { title: clientTitle } : {}),
-      ...(clientObjectiveText ? { objectiveText: clientObjectiveText } : {}),
+      ...(objectiveText ? { objectiveText } : {}),
     };
     const [confirmed] = await db
       .update(homeworkIntakes)
@@ -2425,6 +2444,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // task-support@v1: bind ONE approved item aligned with THIS lesson's own
     // skill code (flag-gated; in_review items never bind). Best effort: a
     // binding failure serves the lesson exactly as composed.
+    //
+    // Red-team HW-02: item-bank binding stays LESSON-only — in homework mode
+    // the learner's confirmed task is the objective, and binding an unrelated
+    // approved practice item would present a random exercise as their
+    // teacher-assigned question. Safe source-task binding for homework needs
+    // the persisted task record (HW-01) plus fidelity checks, tracked in the
+    // red-team handoff.
     if (mode !== "homework") {
       try {
         const binding = await bindTaskSupportStep(db, {
@@ -2443,8 +2469,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       } catch (err) {
         request.log.warn({ event: "task_support.binding_failed", learnerId, tutorSlug, err: String(err) }, "task-support binding failed; lesson served as composed");
       }
-      // task-support@v1 cross-subject task understanding: anchor the relation
-      // language in each step's own prompt for this subject (never a rewrite).
+    }
+    // task-support@v1 cross-subject task understanding: anchor the relation
+    // language in each step's own prompt for this subject (never a rewrite).
+    // HW-02: applies in homework mode too — it annotates the learner's OWN
+    // steps with this subject's relation language, adding nothing foreign to
+    // the confirmed task (unlike item binding above).
+    {
       const tutorSubjects = TUTOR_SUBJECTS[tutorSlug as keyof typeof TUTOR_SUBJECTS] ?? [];
       const servedSubject = (tutorSubjects as readonly string[]).find((s) => s === canonicalSubjectKey(identity.subject)) ?? tutorSubjects[0];
       if (servedSubject) {
@@ -5066,7 +5097,10 @@ function isUniqueViolationError(err: unknown): boolean {
 function homeworkObjectiveTextOf(objective: Record<string, unknown> | string | null): string | null {
   if (typeof objective === "string") return objective.trim() || null;
   if (!objective) return null;
-  for (const k of ["title", "text", "objective", "topic"]) {
+  // HW-01: objectiveText (the learner's actual confirmed question) outranks
+  // the shorter title — the confirm route writes it, and before this key was
+  // read here a client-stated objectiveText never reached the stage either.
+  for (const k of ["objectiveText", "title", "text", "objective", "topic"]) {
     const v = objective[k];
     if (typeof v === "string" && v.trim()) return v.trim().slice(0, 300);
   }

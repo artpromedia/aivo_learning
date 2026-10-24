@@ -1,0 +1,132 @@
+/**
+ * Red-team HW-01 / HW-02 regressions on lesson-shell homework intake.
+ *
+ * HW-01 (SOURCE-TRACED in the audit): the standard typed journey carried a
+ * subject selection into the stage and DROPPED the entered question — the
+ * intake row held subject/tutor/objectiveGuess only, and the client confirmed
+ * with no objective payload. Now the typed question is persisted at intake
+ * (homework_intakes.task_text, migration 0339), echoed back for the confirm
+ * surface, and a bare confirm binds it as the confirmed objectiveText.
+ *
+ * HW-02: homework mode keeps the cross-subject task-understanding annotation
+ * (it decorates the learner's own steps) while item-bank binding stays
+ * lesson-only (a random approved practice item must never impersonate the
+ * learner's actual task).
+ *
+ * DB tests follow the d05-assignment-entry convention and skip without
+ * DATABASE_URL; the source-contract tests always run.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { signJWT } from "@aivo/security";
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+
+const SKIP = dbSuiteSkip();
+
+let app: any;
+let db: any;
+let closeDb: any;
+
+async function boot() {
+  const { initKeys } = await import("@aivo/security");
+  await initKeys();
+  const dbmod = await import("@aivo/db");
+  closeDb = dbmod.closeDb;
+  db = dbmod.createDb(process.env.DATABASE_URL!);
+  const { buildApp } = await import("../src/index.js");
+  app = await buildApp();
+}
+
+async function seed() {
+  const { tenants, users, learners, subscriptions } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [t] = await db.insert(tenants).values({ name: `hw01-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db.insert(users).values({ tenantId: t.id, name: "HW01 Parent", email: `hw01-p-${stamp}@t.local`, role: "PARENT" } as any).returning();
+  const [child] = await db.insert(users).values({ tenantId: t.id, name: "HW01 Kid", email: `hw01-l-${stamp}@t.local`, role: "LEARNER" } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "HW01 Kid", gradeLevel: "4" } as any).returning();
+  await db.insert(subscriptions).values({ tenantId: t.id, userId: parent.id, plan: "premium", stripeStatus: "active", currentPeriodEnd: new Date(Date.now() + 30 * 864e5) } as any);
+  return {
+    tenantId: t.id, learnerId: learner.id,
+    parentToken: await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" }),
+  };
+}
+
+async function call(method: string, path: string, body: any, token: string) {
+  const res = await app.inject({ method, url: path, headers: { authorization: `Bearer ${token}` }, payload: body });
+  return { status: res.statusCode, body: res.json() };
+}
+
+before(async () => { if (SKIP) return; await boot(); });
+after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
+
+const TYPED_QUESTION = "Maya has 7 apples and buys 2 more. How many apples does she have now?";
+
+test("typed question is persisted at intake, echoed, and bound by a bare confirm", { skip: SKIP }, async () => {
+  const fam = await seed();
+
+  const intake = await call("POST", "/api/learning/lesson-shell/homework/intake", {
+    learnerId: fam.learnerId, subject: "math", text: TYPED_QUESTION,
+  }, fam.parentToken);
+  assert.equal(intake.status, 200);
+  // HW-01: the actual question comes back for the confirm surface.
+  assert.equal(intake.body.taskText, TYPED_QUESTION);
+
+  // The persisted row keeps the question in its own untrusted-content column.
+  const { homeworkIntakes } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intake.body.intakeId));
+  assert.equal(row.taskText, TYPED_QUESTION);
+  // Routing/policy fields stay separate — the guess carries no learner text.
+  assert.equal((row.objectiveGuess as any).objectiveText, undefined);
+
+  // A bare confirm (the current client sends no objective) binds the stored
+  // question — the pre-fix behaviour bound only the subject.
+  const confirmed = await call("POST", `/api/learning/lesson-shell/homework/intake/${intake.body.intakeId}/confirm`, {}, fam.parentToken);
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.objective.objectiveText, TYPED_QUESTION);
+});
+
+test("an adult's stated objective still outranks the stored text", { skip: SKIP }, async () => {
+  const fam = await seed();
+  const intake = await call("POST", "/api/learning/lesson-shell/homework/intake", {
+    learnerId: fam.learnerId, subject: "math", text: TYPED_QUESTION,
+  }, fam.parentToken);
+  const confirmed = await call("POST", `/api/learning/lesson-shell/homework/intake/${intake.body.intakeId}/confirm`, {
+    objective: { objectiveText: "Addition word problems with regrouping" },
+  }, fam.parentToken);
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.objective.objectiveText, "Addition word problems with regrouping");
+});
+
+// ---- Source contracts (always run) ----------------------------------------
+
+const src = readFileSync(
+  fileURLToPath(new URL("../src/routes/lesson-shell.ts", import.meta.url)),
+  "utf8",
+).replace(/\r\n/g, "\n");
+
+test("HW-01: the stage reads objectiveText first when resolving the homework objective", () => {
+  assert.ok(
+    src.includes('for (const k of ["objectiveText", "title", "text", "objective", "topic"])'),
+    "homeworkObjectiveTextOf must read the confirmed objectiveText",
+  );
+  assert.ok(src.includes("taskText,"), "intake insert persists the typed question");
+});
+
+test("HW-02: homework mode gets task-understanding annotation; item-bank binding stays lesson-only", () => {
+  // Binding one approved bank item remains guarded to lesson mode…
+  const bindIdx = src.indexOf("bindTaskSupportStep(db,");
+  const guardIdx = src.lastIndexOf('if (mode !== "homework")', bindIdx);
+  assert.ok(guardIdx !== -1 && bindIdx - guardIdx < 800, "bindTaskSupportStep stays under the lesson-only guard");
+  // …while the cross-subject annotation is no longer excluded from homework.
+  const annotateIdx = src.indexOf("annotateLessonTaskUnderstanding(composed.lesson");
+  assert.ok(annotateIdx > bindIdx, "annotation follows the binding block");
+  const between = src.slice(bindIdx, annotateIdx);
+  // The lesson-only guard CLOSES before the annotation block starts.
+  assert.ok(
+    /}\s*\n\s*\/\/ task-support@v1 cross-subject task understanding/.test(between),
+    "annotation must sit outside the lesson-only guard",
+  );
+});
