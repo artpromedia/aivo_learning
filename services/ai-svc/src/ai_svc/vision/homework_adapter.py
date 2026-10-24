@@ -482,8 +482,8 @@ def _validate_adaptation_quality(
         hard.append("Duplicate problem numbers in adaptation")
 
     for p in adapted.adapted_problems:
-        src = source_by_number.get(str(p.problem_number))
-        if src is None:
+        source = source_by_number.get(str(p.problem_number))
+        if source is None:
             hard.append(f"Problem {p.problem_number}: not present in the source assignment")
             continue
 
@@ -495,7 +495,7 @@ def _validate_adaptation_quality(
         # Immutable quantities: every number token in the source must survive
         # into the served text (scaffolding may ADD numbers; it may never
         # lose or change a source quantity).
-        source_numbers = _number_multiset(_source_text_of(src))
+        source_numbers = _number_multiset(_source_text_of(source))
         served_numbers = _number_multiset(served) + _number_multiset(
             " ".join(str(c) for c in p.choices)
         )
@@ -510,7 +510,7 @@ def _validate_adaptation_quality(
         # silently truncated choices to the functioning level's maximum, which
         # could drop the correct answer; a choice-count accommodation needs an
         # answer key and explicit modified-practice labelling, not truncation.
-        source_choices = src.get("extracted_choices") or src.get("choices") or []
+        source_choices = source.get("extracted_choices") or source.get("choices") or []
         if source_choices:
             src_set = {_normalized_choice(c) for c in source_choices}
             adp_set = {_normalized_choice(c) for c in p.choices}
