@@ -205,6 +205,18 @@ async function click(el: HTMLElement) {
   await flush();
 }
 
+async function sendChatMessage() {
+  await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+  const input = host.querySelector('[data-testid="homework-chat-panel"] input') as HTMLInputElement;
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    setter.call(input, "Can you help me with this?");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await flush();
+  });
+  await click(host.querySelector('[data-testid="homework-chat-panel"] button[aria-label="Send"]') as HTMLElement);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   apiMock.__rows.clear();
@@ -309,8 +321,58 @@ describe("HomeworkWorkspace", () => {
     expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')?.textContent).toBe(
       "I swapped in a safer reply so the thinking stays yours.",
     );
+    expect(host.querySelector('[data-testid="homework-chat-policy-unavailable-note"]')).toBeNull();
     // A gated reply is never a verdict.
     expect(host.textContent).not.toContain("Correct");
+  });
+
+  it("a deny outcome renders exactly one integrity note even when not explicitly gated", async () => {
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Let’s work through it step by step.", integrityGated: false, policyOutcome: "deny" },
+    } as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await sendChatMessage();
+    expect(host.querySelectorAll('[data-testid="homework-chat-integrity-note"]')).toHaveLength(1);
+    expect(host.querySelector('[data-testid="homework-chat-policy-unavailable-note"]')).toBeNull();
+  });
+
+  it("an unavailable policy outcome shows the neutral note without an integrity note", async () => {
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Let’s work through it step by step.", integrityGated: false, policyOutcome: "unavailable" },
+    } as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await sendChatMessage();
+    expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-policy-unavailable-note"]')?.textContent).toBe(
+      "The usual safety check was unavailable, so a backup check reviewed this reply.",
+    );
+  });
+
+  it.each([
+    ["pass", "pass"],
+    ["not_applicable", "not_applicable"],
+  ] as const)("a %s policy outcome shows no policy note", async (_label, policyOutcome) => {
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Let’s work through it step by step.", integrityGated: false, policyOutcome },
+    } as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await sendChatMessage();
+    expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-policy-unavailable-note"]')).toBeNull();
+  });
+
+  it("a malformed policy outcome shows no policy note", async () => {
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Let’s work through it step by step.", integrityGated: false, policyOutcome: "unknown" },
+    } as unknown as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await sendChatMessage();
+    expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-policy-unavailable-note"]')).toBeNull();
   });
 
   it("an ungated reply carries no integrity note", async () => {
@@ -327,6 +389,49 @@ describe("HomeworkWorkspace", () => {
     expect(host.querySelector('[data-testid="homework-check-nudge"]')?.textContent).toContain(
       "Pick or type an answer first",
     );
+  });
+
+  it("raw-OCR problem rows render their text and send their source number", async () => {
+    const rawText = "A raw OCR question that needs a little help.";
+    await render({ problems: [{ number: 7, problem_text: rawText }] });
+    expect(host.querySelector('[data-testid="homework-problem-text"]')?.textContent).toBe(rawText);
+    await sendChatMessage();
+    expect(chatMock.mock.calls[0][3]).toEqual({ currentProblemNumber: 7 });
+  });
+
+  it("the twentieth worksheet item is sent as currentProblemNumber 20", async () => {
+    const manyProblems: HomeworkProblem[] = Array.from({ length: 20 }, (_, i) => ({
+      problem_number: i + 1,
+      adapted: `Question ${i + 1}`,
+    }));
+    await render({ problems: manyProblems });
+    await click(host.querySelector('[data-testid="homework-item-chip-19"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-problem-text"]')?.textContent).toBe("Question 20");
+    await sendChatMessage();
+    expect(chatMock.mock.calls[0][3]).toEqual({ currentProblemNumber: 20 });
+  });
+
+  it("a late chat reply keeps the question it answered after navigation", async () => {
+    let resolveReply!: (value: Awaited<ReturnType<typeof api.sendHomeworkMessage>>) => void;
+    chatMock.mockImplementationOnce(() => new Promise((resolve) => { resolveReply = resolve; }));
+    await render();
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    const input = host.querySelector('[data-testid="homework-chat-panel"] input') as HTMLInputElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "Can you help me with this?");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await click(host.querySelector('[data-testid="homework-chat-panel"] button[aria-label="Send"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-item-chip-1"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-problem-text"]')?.textContent).toBe(problems[1].adapted);
+    await act(async () => {
+      resolveReply({ status: "success", data: { response: "This is about the first question.", integrityGated: false } });
+      await flush();
+    });
+    expect(host.querySelector('[data-testid="homework-chat-message-context"]')?.textContent).toBe("about Question 1");
+    expect(host.querySelector('[data-testid="homework-chat-panel"]')?.textContent).toContain("about Question 2");
   });
 
   it("completion sends REAL summarizeItems counts and the summary shows only real numbers", async () => {

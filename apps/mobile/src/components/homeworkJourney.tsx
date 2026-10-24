@@ -324,11 +324,22 @@ export function HomeworkChatSheet({
                 key={i}
                 style={[s.bubble, m.role === "user" ? s.bubbleLearner : s.bubbleTutor]}
               >
+                {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber ? (
+                  <Text style={s.messageContext} testID="homework-chat-message-context">
+                    {t("about", { n: m.problemNumber })}
+                  </Text>
+                ) : null}
                 <Text style={[s.bubbleText, m.role === "user" ? { color: "#FFFFFF" } : { color: C.warmInk }]}>
                   {m.content}
                 </Text>
-                {m.role === "assistant" && m.integrityGated ? (
+                {m.role === "assistant" && (m.integrityGated === true || m.policyOutcome === "deny") ? (
                   <Text style={s.integrityNote} testID="homework-chat-integrity-note">{t("integrityGated")}</Text>
+                ) : null}
+                {m.role === "assistant" &&
+                m.integrityGated !== true &&
+                m.policyOutcome !== "deny" &&
+                m.policyOutcome === "unavailable" ? (
+                  <Text style={s.integrityNote} testID="homework-chat-policy-unavailable-note">{t("policyUnavailable")}</Text>
                 ) : null}
               </View>
             ))}
@@ -653,6 +664,7 @@ const s = StyleSheet.create({
   bubble: { maxWidth: "88%", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16 },
   bubbleLearner: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4, maxWidth: "85%" },
   bubbleTutor: { alignSelf: "flex-start", backgroundColor: C.warmSoftBg, borderBottomLeftRadius: 4 },
+  messageContext: { fontSize: 10.5, fontWeight: "700", marginBottom: 4, color: C.warmInkSoft, fontFamily: FONT.body },
   bubbleText: { fontSize: 13, lineHeight: 19.5, fontWeight: "600", fontFamily: FONT.body },
   integrityNote: { fontSize: 11, lineHeight: 15, fontWeight: "700", marginTop: 6, color: C.warmInkSoft, fontFamily: FONT.body },
   chatError: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, fontFamily: FONT.body },

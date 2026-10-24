@@ -1339,6 +1339,9 @@ export interface HomeworkChatMessage {
   timestamp?: string;
   /** HW-06: tutor-svc replaced a policy-denied reply with its deterministic fallback. */
   integrityGated?: boolean;
+  policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+  /** 1-based question position this assistant reply answers in the workspace. */
+  problemNumber?: number;
 }
 /**
  * The item number tutor-svc matches against the stored assignment

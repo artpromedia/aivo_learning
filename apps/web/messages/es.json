@@ -21575,7 +21575,8 @@
       "placeholder": "Pregúntame sobre la pregunta {n}…",
       "checkMessage": "Mi respuesta a la pregunta {n} es: “{answer}”. ¿Revisamos cómo lo pensé?",
       "empty": "Pregúntame sobre esta pregunta — te ayudaré a resolverla, no solo te daré respuestas.",
-      "integrityGated": "Cambié mi respuesta por una más segura para que el razonamiento siga siendo tuyo."
+      "integrityGated": "Cambié mi respuesta por una más segura para que el razonamiento siga siendo tuyo.",
+      "policyUnavailable": "La revisión de seguridad habitual no estaba disponible, así que una revisión de respaldo comprobó esta respuesta."
     },
     "breakScreen": {
       "title": "Tomando un descanso",

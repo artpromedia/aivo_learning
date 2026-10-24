@@ -370,6 +370,39 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect((host.querySelector("#hw-text") as HTMLTextAreaElement).value).toBe(question);
   });
 
+  it("renders a 732-character intake echo in full, including its trailing condition", async () => {
+    const trailingCondition = "Only count apples that are red.";
+    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
+    expect(question).toHaveLength(732);
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-long",
+        tutorSlug: "nova",
+        detectedSubject: "Math",
+        confidence: "keyword",
+        objectiveGuess: { subject: "Math" },
+        taskText: question,
+        banner: "Math · matches Nova's shelf",
+      },
+    });
+    await render();
+    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(input, question);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await act(async () => {
+      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      await flush();
+    });
+    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
+    expect(quoted?.textContent).toContain(question);
+    expect(quoted?.textContent?.endsWith(trailingCondition)).toBe(true);
+  });
+
   it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {
     intake.mockResolvedValue({
       status: "success",

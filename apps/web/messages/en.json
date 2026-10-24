@@ -7544,7 +7544,8 @@
       "placeholder": "Ask about question {n}…",
       "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
       "empty": "Ask about this question, I’ll help you figure it out, not just give answers.",
-      "integrityGated": "I swapped in a safer reply so the thinking stays yours."
+      "integrityGated": "I swapped in a safer reply so the thinking stays yours.",
+      "policyUnavailable": "The usual safety check was unavailable, so a backup check reviewed this reply."
     },
     "breakScreen": {
       "title": "Taking a break",

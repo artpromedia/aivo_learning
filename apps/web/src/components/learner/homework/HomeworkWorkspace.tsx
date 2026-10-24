@@ -200,6 +200,8 @@ export function HomeworkWorkspace({
 
   const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean }) => {
     if (thinking) return;
+    const requestIndex = index;
+    const requestQuestionNumber = questionNumber;
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
@@ -209,9 +211,16 @@ export function HomeworkWorkspace({
     setThinking(false);
     if (res.status === "success" && res.data?.response) {
       const gated = res.data.integrityGated === true;
-      setMessages((m) => [...m, { role: "assistant", content: res.data!.response, ...(gated ? { integrityGated: true } : {}) }]);
-      if (opts.isCheck) setCheckSentFor(index);
-      else store.send(index, "help_opened", store.hintStepOf(index) || undefined);
+      const policyOutcome = res.data.policyOutcome;
+      setMessages((m) => [...m, {
+        role: "assistant",
+        content: res.data!.response,
+        problemNumber: requestQuestionNumber,
+        ...(gated ? { integrityGated: true } : {}),
+        ...(policyOutcome ? { policyOutcome } : {}),
+      }]);
+      if (opts.isCheck) setCheckSentFor(requestIndex);
+      else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);
     } else {
       // Honest failure: put the message back in the composer, nothing is lost
       // and nothing pretends to have been answered.

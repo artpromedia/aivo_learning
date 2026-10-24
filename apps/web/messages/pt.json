@@ -21575,7 +21575,8 @@
       "placeholder": "Pergunte sobre a questão {n}…",
       "checkMessage": "Minha resposta para a questão {n} é: “{answer}”. Podemos conferir meu raciocínio?",
       "empty": "Pergunte sobre esta questão — vou ajudar você a descobrir, não só dar respostas.",
-      "integrityGated": "Troquei minha resposta por uma mais segura para que o raciocínio continue sendo seu."
+      "integrityGated": "Troquei minha resposta por uma mais segura para que o raciocínio continue sendo seu.",
+      "policyUnavailable": "A verificação de segurança habitual não estava disponível, então uma verificação reserva conferiu esta resposta."
     },
     "breakScreen": {
       "title": "Fazendo uma pausa",

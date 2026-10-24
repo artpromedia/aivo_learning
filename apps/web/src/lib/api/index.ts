@@ -969,19 +969,39 @@ export const startHomeworkSession = (learnerId: ID, assignmentId: ID) =>
 /**
  * One guided homework chat turn → tutor-svc relays to ai-svc with the assignment's adapted problems as context.
  * `currentProblemNumber` names the item the learner is on (tutor-svc resolves its text server-side, HW-03);
- * `integrityGated` is true when a responsible-AI denial replaced the model reply (HW-06).
+ * `policyOutcome` carries only a recognized required-policy outcome;
+ * `integrityGated` is true when a policy denial replaced the model reply.
  */
 export const sendHomeworkMessage = (
   sessionId: ID, message: string, locale?: string, opts: { currentProblemNumber?: number | string } = {},
 ) =>
   viaServiceWrite<
-    { response: string; model?: string; messageCount?: number; integrityGated?: boolean },
-    { response: string; integrityGated: boolean }
+    {
+      response: string;
+      model?: string;
+      messageCount?: number;
+      integrityGated?: boolean;
+      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+    },
+    {
+      response: string;
+      integrityGated: boolean;
+      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+    }
   >(
     "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`,
     { method: "POST", body: { message, locale, ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}) } },
-    (w) => ({ response: w.response, integrityGated: w.integrityGated === true }),
-    () => unavailable<{ response: string; integrityGated: boolean }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+    (w) => ({
+      response: w.response,
+      integrityGated: w.integrityGated === true,
+      ...(w.policyOutcome === "pass" ||
+      w.policyOutcome === "deny" ||
+      w.policyOutcome === "unavailable" ||
+      w.policyOutcome === "not_applicable"
+        ? { policyOutcome: w.policyOutcome }
+        : {}),
+    }),
+    () => unavailable<{ response: string; integrityGated: boolean; policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable" }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
 /** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
 export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
   viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(

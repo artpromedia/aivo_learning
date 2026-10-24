@@ -21575,7 +21575,8 @@
       "placeholder": "Pose ta question sur la question {n}…",
       "checkMessage": "Ma réponse à la question {n} est : « {answer} ». On peut vérifier mon raisonnement ?",
       "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses.",
-      "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne."
+      "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne.",
+      "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse."
     },
     "breakScreen": {
       "title": "On fait une pause",

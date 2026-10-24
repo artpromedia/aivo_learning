@@ -21575,7 +21575,8 @@
       "placeholder": "{n}번 문제에 대해 물어봐요…",
       "checkMessage": "{n}번 문제의 내 답은 “{answer}”예요. 내 생각을 같이 확인해 줄래요?",
       "empty": "이 문제에 대해 물어봐요 — 답만 주지 않고 스스로 알아내게 도와줄게요.",
-      "integrityGated": "생각은 네가 직접 할 수 있도록 더 안전한 답변으로 바꿨어."
+      "integrityGated": "생각은 네가 직접 할 수 있도록 더 안전한 답변으로 바꿨어.",
+      "policyUnavailable": "평소 안전 점검을 쓸 수 없어서 예비 점검으로 이 답변을 확인했어."
     },
     "breakScreen": {
       "title": "잠깐 쉬는 중",

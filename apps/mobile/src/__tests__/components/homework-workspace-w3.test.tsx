@@ -217,6 +217,30 @@ test("HW-06: an integrity-gated reply shows the deterministic fallback with a vi
   expect(screen.getByTestId("homework-chat-integrity-note")).toBeTruthy();
 });
 
+test("policy deny shows the integrity note without a duplicate unavailable note", async () => {
+  api.sendHomeworkMessage.mockImplementationOnce(() =>
+    Promise.resolve({ status: "success", data: { response: "Let us go step by step.", integrityGated: false, policyOutcome: "deny" } }),
+  );
+  await renderWorkspace();
+  fireEvent.press(screen.getByTestId("homework-ask"));
+  fireEvent.changeText(screen.getByPlaceholderText(/Ask about question 1/i), "Can you help me?");
+  fireEvent.press(screen.getByTestId("homework-chat-send"));
+  await waitFor(() => expect(screen.getByTestId("homework-chat-integrity-note")).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("homework-chat-policy-unavailable-note")).toBeNull();
+});
+
+test("policy unavailable shows the neutral note on mobile", async () => {
+  api.sendHomeworkMessage.mockImplementationOnce(() =>
+    Promise.resolve({ status: "success", data: { response: "Let us go step by step.", integrityGated: false, policyOutcome: "unavailable" } }),
+  );
+  await renderWorkspace();
+  fireEvent.press(screen.getByTestId("homework-ask"));
+  fireEvent.changeText(screen.getByPlaceholderText(/Ask about question 1/i), "Can you help me?");
+  fireEvent.press(screen.getByTestId("homework-chat-send"));
+  await waitFor(() => expect(screen.getByTestId("homework-chat-policy-unavailable-note")).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("homework-chat-integrity-note")).toBeNull();
+});
+
 test("help ladder is the SHARED composition: scaffold rung only where scaffolding exists", async () => {
   await renderWorkspace();
 

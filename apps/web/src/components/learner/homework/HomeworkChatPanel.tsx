@@ -114,12 +114,25 @@ export function HomeworkChatPanel({
               )}
               style={m.role === "assistant" ? { background: "#F5F2EE" } : { background: "#7C3AED" }}
             >
+              {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber && (
+                <p data-testid="homework-chat-message-context" className="mb-1 text-[10.5px] font-bold text-muted">
+                  {t("about", { n: m.problemNumber })}
+                </p>
+              )}
               {m.content}
-              {m.role === "assistant" && m.integrityGated && (
+              {m.role === "assistant" && (m.integrityGated === true || m.policyOutcome === "deny") && (
                 <p data-testid="homework-chat-integrity-note" className="mt-1.5 text-[11px] font-bold text-muted">
                   {t("integrityGated")}
                 </p>
               )}
+              {m.role === "assistant" &&
+                m.integrityGated !== true &&
+                m.policyOutcome !== "deny" &&
+                m.policyOutcome === "unavailable" && (
+                  <p data-testid="homework-chat-policy-unavailable-note" className="mt-1.5 text-[11px] font-bold text-muted">
+                    {t("policyUnavailable")}
+                  </p>
+                )}
             </div>
           </div>
         ))}
