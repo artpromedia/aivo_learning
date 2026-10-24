@@ -131,7 +131,14 @@ export function HomeworkIntakeClient({
   const cameraRef = React.useRef<HTMLInputElement>(null);
   const galleryRef = React.useRef<HTMLInputElement>(null);
   const pdfRef = React.useRef<HTMLInputElement>(null);
-  const textRef = React.useRef<HTMLInputElement>(null);
+  const textRef = React.useRef<HTMLTextAreaElement>(null);
+  // HW-01: a multi-line task keeps its line breaks, so the field grows with it.
+  React.useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
   /** The last picked File, retained in memory for retry / offline auto-send. */
   const heldFileRef = React.useRef<File | null>(null);
   const busyRef = React.useRef(false);
@@ -515,20 +522,22 @@ export function HomeworkIntakeClient({
                 <label htmlFor="hw-text" className="sr-only">
                   {t("describePlaceholder")}
                 </label>
-                <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1.5 pl-4 pr-1.5">
-                  <input
+                <div className="flex items-end gap-2 rounded-[22px] border border-subtle bg-white py-1.5 pl-4 pr-1.5">
+                  <textarea
                     id="hw-text"
                     ref={textRef}
+                    rows={1}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && text.trim() && online) {
+                      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) e.preventDefault();
+                      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && text.trim() && online) {
                         e.preventDefault();
                         void detect();
                       }
                     }}
                     placeholder={t("describePlaceholder")}
-                    className="h-[40px] flex-1 border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-muted-faint"
+                    className="max-h-40 min-h-[40px] flex-1 resize-none overflow-y-auto border-none bg-transparent py-2 text-[15px] leading-6 text-ink outline-none placeholder:text-muted-faint"
                   />
                   <button
                     type="button"

@@ -328,7 +328,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
   });
 
   it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
-    const question = "A farmer has 7 apples and gives away 3. How many are left?";
+    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
     intake.mockResolvedValue({
       status: "success",
       data: {
@@ -342,10 +342,10 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       },
     });
     await render();
-    const input = host.querySelector("#hw-text") as HTMLInputElement;
+    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
     expect(input).toBeTruthy();
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
       setter.call(input, question);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       await flush();
@@ -367,7 +367,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(rejectIntake).toHaveBeenCalledWith("in-1");
     expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
     // The learner's words survive the correction.
-    expect((host.querySelector("#hw-text") as HTMLInputElement).value).toBe(question);
+    expect((host.querySelector("#hw-text") as HTMLTextAreaElement).value).toBe(question);
   });
 
   it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {

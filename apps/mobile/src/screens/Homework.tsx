@@ -469,7 +469,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   placeholder={t("describePlaceholder")}
                   placeholderTextColor={C.warmInkFaint}
                   accessibilityLabel={t("describePlaceholder")}
-                  style={s.typedInput}
+                  multiline
+                  style={[s.typedInput, { maxHeight: 120 }]}
                   testID="homework-typed-intake"
                 />
                 <Pressable
