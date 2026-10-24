@@ -80,6 +80,16 @@ function grantOfInvitation(state: { invitations: Array<Record<string, unknown>>;
   return grant!;
 }
 
+/**
+ * The learner the collaboration lease is minted on. The fixture controller
+ * gives invitation leases their own dedicated learner (`learner.collaboration`,
+ * required-state.yaml), never learner.alpha, whose persistent caregiver seat
+ * the mobile lane holds, so every invitation and grant read here is on it.
+ */
+function collaborationLearnerId(): string {
+  return resolvedId("learner.collaboration", "learnerId")!;
+}
+
 async function parentAccessState(browser: Browser, learnerId: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -118,7 +128,7 @@ test.describe("collaboration invitation acceptance", () => {
 
   test("accepts once, reads the learner grant, and rejects an ID-based replay", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const learnerId = resolvedId("learner.alpha", "learnerId")!;
+    const learnerId = collaborationLearnerId();
     const before = await parentAccessState(browser, learnerId);
     const invitation = before.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
     expect(invitation?.id).toBeTruthy();
@@ -143,7 +153,7 @@ test.describe("collaboration invitation acceptance", () => {
 
   test("a lost success response resolves to the accepted state", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const learnerId = resolvedId("learner.alpha", "learnerId")!;
+    const learnerId = collaborationLearnerId();
     const state = await parentAccessState(browser, learnerId);
     const invitation = state.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
     expect(invitation?.id).toBeTruthy();
@@ -170,7 +180,7 @@ test.describe("collaboration invitation acceptance", () => {
 
   test("wrong recipient cannot accept the collaboration invitation", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const learnerId = resolvedId("learner.alpha", "learnerId")!;
+    const learnerId = collaborationLearnerId();
     const before = await parentAccessState(browser, learnerId);
     await signIn(page, PARENT_EMAIL!, PARENT_PASSWORD!);
     const parentMe = (await (await page.request.get("/api/bff/identity/api/users/me")).json()) as { id?: string; userId?: string };
@@ -201,7 +211,7 @@ test.describe("collaboration invitation acceptance", () => {
 
   test("revoked invitations cannot be accepted", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const learnerId = resolvedId("learner.alpha", "learnerId")!;
+    const learnerId = collaborationLearnerId();
     const token = collaborationInvite.token();
     const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
     const before = await parentAccessState(browser, learnerId);
