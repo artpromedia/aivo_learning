@@ -136,6 +136,24 @@ function isAgeBand(v: unknown): v is SpeechBuddyAgeBand {
  * unrecognized level — resolves to SUPPORTED, never silently to the least
  * supported presentation (STANDARD). The source label records why.
  */
+/**
+ * Red-team G08: the learner's governed communication mode from the approved
+ * brain profile (disability_signals.communication_mode). A modality support
+ * — never a statement about reasoning capacity. Unknown/unreadable context
+ * resolves to "mixed" (choices offered ALONGSIDE speech), never to a
+ * speech-only demand.
+ */
+export function resolveSpeechBuddyCommunicationMode(fetch: BrainContextFetch): string {
+  const KNOWN = new Set(["verbal", "low_verbal", "aac", "nonverbal", "mixed"]);
+  if (fetch.state === "usable") {
+    const signals = fetch.context.disability_signals as { communication_mode?: string } | undefined;
+    const raw = String(signals?.communication_mode ?? "").trim().toLowerCase();
+    if (KNOWN.has(raw)) return raw;
+    if (!raw) return "verbal";
+  }
+  return "mixed";
+}
+
 export function resolveSpeechBuddyFunctioningLevel(fetch: BrainContextFetch): {
   level: "STANDARD" | "SUPPORTED" | "INTENSIVE";
   source: string;
@@ -213,6 +231,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       // presentation.
       const brainFetch = await fetchBrainContextDetailed(user.sub);
       const functioning = resolveSpeechBuddyFunctioningLevel(brainFetch);
+      const communicationMode = resolveSpeechBuddyCommunicationMode(brainFetch);
       try {
         const session = await aiSvc.startSession({
           tenantId: user.tenantId,
@@ -223,6 +242,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           targetedSkills,
           functioningLevel: functioning.level,
           functioningLevelSource: functioning.source,
+          communicationMode,
         });
         return reply.send(session);
       } catch (err: any) {
@@ -244,6 +264,12 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       if (typeof body.text !== "string" && typeof body.audioBase64 !== "string") {
         return reply.code(400).send({ error: "text or audioBase64 required" });
       }
+      // Red-team G08: mid-session profile revalidation — resolve the CURRENT
+      // governed level each turn; ai-svc ends the session (409
+      // profile_changed) if it no longer matches the level it started under.
+      const turnFunctioning = resolveSpeechBuddyFunctioningLevel(
+        await fetchBrainContextDetailed(user.sub),
+      );
       try {
         const out = await aiSvc.runTurn(
           id,
@@ -251,6 +277,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
             text: body.text,
             audioBase64: body.audioBase64,
             mimeType: typeof body.mimeType === "string" ? body.mimeType : "audio/webm",
+            expectedFunctioningLevel: turnFunctioning.level,
           },
           { tenantId: user.tenantId, learnerId: user.sub },
         );
@@ -258,7 +285,11 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       } catch (err) {
         const e = err as { status?: number; message?: string };
         const status = e.status === 404 ? 404 : e.status === 409 ? 409 : 502;
-        return reply.code(status).send({ error: e.message || "turn failed" });
+        const profileChanged = status === 409 && String(e.message ?? "").includes("profile_changed");
+        return reply.code(status).send({
+          error: e.message || "turn failed",
+          ...(profileChanged ? { code: "profile_changed" } : {}),
+        });
       }
     },
   );
@@ -423,6 +454,18 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           send({ type: "barge_in_acked" });
           return;
         }
+        // G08: a 409 profile_changed from ai-svc means the governing profile
+        // moved mid-session and the session was ended safely — tell the
+        // client to restart with the new supports instead of a bare error.
+        const handleTurnError = (e: { name?: string; message?: string }, aborted: boolean) => {
+          if (e?.name === "AbortError" || aborted) return;
+          if (String(e?.message ?? "").includes("profile_changed")) {
+            send({ type: "session_ended", reason: "profile_changed" });
+            conn.socket.close();
+            return;
+          }
+          send({ type: "error", error: e.message ?? "turn failed" });
+        };
         if (msg.type === "audio_frame") {
           // Implicit barge-in: a fresh frame from the child while a turn
           // is in flight means they didn't wait — abort the previous one.
@@ -430,11 +473,14 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           inFlight = new AbortController();
           const ac = inFlight;
           try {
+            // G08: mid-session profile revalidation, per turn.
+            const fl = resolveSpeechBuddyFunctioningLevel(await fetchBrainContextDetailed(user.sub));
             const turn = await aiSvc.runTurn(
               id,
               {
                 audioBase64: msg.audioBase64,
                 mimeType: msg.mimeType ?? "audio/webm",
+                expectedFunctioningLevel: fl.level,
               },
               owner,
               { signal: ac.signal },
@@ -442,9 +488,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
             if (ac.signal.aborted) return; // raced with barge_in
             emitTurn(turn);
           } catch (err) {
-            const e = err as { name?: string; message?: string };
-            if (e?.name === "AbortError" || ac.signal.aborted) return;
-            send({ type: "error", error: e.message ?? "turn failed" });
+            handleTurnError(err as { name?: string; message?: string }, ac.signal.aborted);
           } finally {
             if (inFlight === ac) inFlight = null;
           }
@@ -453,13 +497,18 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
           inFlight = new AbortController();
           const ac = inFlight;
           try {
-            const turn = await aiSvc.runTurn(id, { text: msg.text }, owner, { signal: ac.signal });
+            // G08: mid-session profile revalidation, per turn.
+            const fl = resolveSpeechBuddyFunctioningLevel(await fetchBrainContextDetailed(user.sub));
+            const turn = await aiSvc.runTurn(
+              id,
+              { text: msg.text, expectedFunctioningLevel: fl.level },
+              owner,
+              { signal: ac.signal },
+            );
             if (ac.signal.aborted) return;
             emitTurn(turn);
           } catch (err) {
-            const e = err as { name?: string; message?: string };
-            if (e?.name === "AbortError" || ac.signal.aborted) return;
-            send({ type: "error", error: e.message ?? "turn failed" });
+            handleTurnError(err as { name?: string; message?: string }, ac.signal.aborted);
           } finally {
             if (inFlight === ac) inFlight = null;
           }

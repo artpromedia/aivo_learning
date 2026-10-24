@@ -6,6 +6,7 @@ import hmac
 import json
 import logging
 import os
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -33,7 +34,10 @@ from ..services.prompt_builder import (
     build_tutor_system_prompt,
 )
 from ..services.quality_gate import run_quality_gate
-from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..services.responsible_ai_client import (
+    evaluate as evaluate_responsible_ai,
+    responsible_ai_enabled,
+)
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
 from ..vision.homework_adapter import adapt_homework
 from ..vision.ocr_processor import process_ocr
@@ -45,10 +49,60 @@ logger = logging.getLogger("ai-svc.homework")
 # quantities, units and conditions survive, bounded enough that the prompt
 # cannot blow the context window. Truncation is always REPORTED in the prompt.
 _MAX_PROBLEM_CHARS = 1500
+# Red-team G02: the CURRENT item gets a larger budget than its neighbours —
+# its trailing conditions are exactly what the model must not lose.
+_MAX_CURRENT_PROBLEM_CHARS = 4000
 _MAX_SUMMARY_CHARS = 12000
 _HISTORY_WINDOW_MESSAGES = 12
 _HISTORY_MESSAGE_CHARS = 600
 _HISTORY_TOTAL_CHARS = 6000
+# Red-team G02: a cut inside ONE problem's text is reported in place — the
+# pre-fix silent per-item clip lost essential trailing conditions.
+_ITEM_TRUNCATION_NOTE = (
+    " …[TRUNCATED — this problem continues past what is shown; ask the student to "
+    "show the missing part before relying on details near the end]"
+)
+
+
+def _problem_entry_fields(p: Any, position: int, adaptation_stale: bool) -> tuple[str, str]:
+    """Normalize the three problem shapes to (item id, text) — red-team G02.
+
+    Adapted rows carry problem_number/adapted/original; raw OCR rows (the
+    supported fallback after a failed adaptation) carry number/problem_text
+    or text; a bare string is a last-resort fallback row. The pre-fix reader
+    knew only the adapted shape, so a raw OCR "number: 7" row could never be
+    the current item.
+    """
+    if isinstance(p, str):
+        return str(position), p
+    if not isinstance(p, dict):
+        return str(position), ""
+    num = p.get("problem_number", p.get("number", position))
+    if adaptation_stale:
+        text = p.get("original") or p.get("adapted") or p.get("problem_text") or p.get("text") or ""
+    else:
+        text = p.get("adapted") or p.get("original") or p.get("problem_text") or p.get("text") or ""
+    return str(num), str(text)
+
+
+# Red-team G06: the authored LOCAL integrity validator used when the
+# responsible-AI evaluator is REQUIRED (flag on) but unavailable. A mandatory
+# policy must not become optional exactly during dependency failures; this
+# deterministic check catches direct answer-handing patterns so the known
+# worst case is still gated. It is a labelled heuristic, versioned so the
+# receipt records what actually enforced the policy.
+LOCAL_INTEGRITY_POLICY_VERSION = "homework-local-leakage/1"
+_ANSWER_LEAK_PATTERNS = (
+    re.compile(r"\bthe\s+(?:final\s+|correct\s+|right\s+)?answer\s+(?:is|=)\b", re.IGNORECASE),
+    re.compile(r"\banswer\s*[:=]\s*\S", re.IGNORECASE),
+    re.compile(r"\bthe\s+solution\s+is\b", re.IGNORECASE),
+    re.compile(r"\bjust\s+write\s+(?:down\s+)?\S", re.IGNORECASE),
+)
+
+
+def _local_integrity_denies(reply: str) -> bool:
+    text = str(reply or "")
+    return any(p.search(text) for p in _ANSWER_LEAK_PATTERNS)
 
 
 def _render_history_block(messages: list[dict[str, Any]]) -> str:
@@ -300,24 +354,44 @@ async def homework_chat(body: HomeworkChatRequest):
     if body.homework_context:
         problems = body.homework_context.get("adapted_problems", [])
         if problems:
-            homework_summary = "Problems being worked on:\n"
-            omitted = 0
-            for p in problems:
-                num = p.get("problem_number", "?")
-                if adaptation_stale:
-                    text = p.get("original", p.get("adapted", ""))
-                else:
-                    text = p.get("adapted", p.get("original", ""))
-                if detect_prompt_injection(str(text)):
+            # Normalize every row shape first (adapted / raw OCR / string).
+            entries: list[tuple[str, str, bool]] = []
+            for i, p in enumerate(problems):
+                num, text = _problem_entry_fields(p, i + 1, adaptation_stale)
+                if not text:
+                    continue
+                if detect_prompt_injection(text):
                     logger.warning("homework_chat: dropped injected problem text (problem=%s)", num)
                     continue
+                is_current = current_problem is not None and num == str(current_problem)
+                entries.append((num, text, is_current))
+            # Red-team G02: the CURRENT item renders FIRST (stable order for the
+            # rest), so a long worksheet can never exhaust the budget before the
+            # item the learner is on — the audit's "question 20 of 20" case.
+            entries.sort(key=lambda e: 0 if e[2] else 1)
+            homework_summary = (
+                "Problems being worked on (the student's CURRENT problem is listed first when known):\n"
+            )
+            omitted = 0
+            for num, text, is_current in entries:
+                budget = _MAX_CURRENT_PROBLEM_CHARS if is_current else _MAX_PROBLEM_CHARS
+                shown = text[:budget] + (_ITEM_TRUNCATION_NOTE if len(text) > budget else "")
                 marker = (
                     " [CURRENT — the problem the student is working on right now]"
-                    if current_problem is not None and str(num) == str(current_problem)
+                    if is_current
                     else ""
                 )
-                entry = f"- Problem {num}{marker}: {str(text)[:_MAX_PROBLEM_CHARS]}\n"
+                entry = f"- Problem {num}{marker}: {shown}\n"
                 if len(homework_summary) + len(entry) > _MAX_SUMMARY_CHARS:
+                    if is_current:
+                        # The current item is never dropped: trim to the room
+                        # left and SAY so.
+                        room = _MAX_SUMMARY_CHARS - len(homework_summary) - len(_ITEM_TRUNCATION_NOTE) - 100
+                        if room > 100:
+                            homework_summary += (
+                                f"- Problem {num}{marker}: {text[:room]}{_ITEM_TRUNCATION_NOTE}\n"
+                            )
+                            continue
                     omitted += 1
                     continue
                 homework_summary += entry
@@ -428,29 +502,50 @@ async def homework_chat(body: HomeworkChatRequest):
                     sorted(failed_gates),
                 )
 
-        # Sprint 10 + red-team HW-06: responsible-AI evaluation for homework
-        # output. Catches final_answer_before_attempt and other homework-
-        # integrity violations. A denial is ENFORCED before display — the
-        # flagged reply is replaced with the deterministic safe line, never
-        # served with only a log entry.
-        rai_result = await evaluate_responsible_ai(
-            learner_id=str(body.brain_context.get("learner_id") or ""),
-            context_type="homework",
-            input_summary=learner_message,
-            output=result["content"],
-            learner_profile_summary={
-                "functioningLevel": body.functioning_level,
-                "accommodations": body.brain_context.get("active_accommodations") or [],
-            },
-            policy_mode="enforce",
-        )
-        if rai_result and not rai_result.get("allowed", True):
-            logger.warning(
-                "responsible-AI denied homework response (enforced): severity=%s",
-                rai_result.get("severity"),
+        # Sprint 10 + red-team HW-06/G06: responsible-AI evaluation for
+        # homework output with EXPLICIT policy outcomes — pass, deny,
+        # unavailable, not_applicable. A denial is ENFORCED before display;
+        # an UNAVAILABLE required evaluator (flag on, call failed) is never
+        # an implicit pass: the versioned local integrity validator enforces
+        # the known answer-handing patterns instead. Flag off means the
+        # policy is not mandated in this deployment (not_applicable) and is
+        # reported as such, never as a pass.
+        policy_outcome = "not_applicable"
+        policy_enforced_by: str | None = None
+        if responsible_ai_enabled():
+            rai_result = await evaluate_responsible_ai(
+                learner_id=str(body.brain_context.get("learner_id") or ""),
+                context_type="homework",
+                input_summary=learner_message,
+                output=result["content"],
+                learner_profile_summary={
+                    "functioningLevel": body.functioning_level,
+                    "accommodations": body.brain_context.get("active_accommodations") or [],
+                },
+                policy_mode="enforce",
             )
-            result["content"] = safe_chat_fallback(resolved_locale)
-            gated = True
+            if rai_result is None:
+                policy_outcome = "unavailable"
+                if _local_integrity_denies(result["content"]):
+                    logger.warning(
+                        "homework_chat: evaluator unavailable — local integrity validator "
+                        "denied the reply (%s)",
+                        LOCAL_INTEGRITY_POLICY_VERSION,
+                    )
+                    result["content"] = safe_chat_fallback(resolved_locale)
+                    gated = True
+                    policy_enforced_by = LOCAL_INTEGRITY_POLICY_VERSION
+            elif not rai_result.get("allowed", True):
+                policy_outcome = "deny"
+                policy_enforced_by = "responsible-ai-svc"
+                logger.warning(
+                    "responsible-AI denied homework response (enforced): severity=%s",
+                    rai_result.get("severity"),
+                )
+                result["content"] = safe_chat_fallback(resolved_locale)
+                gated = True
+            else:
+                policy_outcome = "pass"
 
         # Four-area Discovery P04: complete the routing receipt with the gate
         # verdict (homework chat previously attached none) and the content-free
@@ -469,6 +564,9 @@ async def homework_chat(body: HomeworkChatRequest):
             "prompt_tokens": result["prompt_tokens"],
             "completion_tokens": result["completion_tokens"],
             "gated": gated,
+            # G06: the explicit required-policy outcome and what enforced it.
+            "policy_outcome": policy_outcome,
+            **({"policy_enforced_by": policy_enforced_by} if policy_enforced_by else {}),
         }
     except Exception as e:
         logger.error("Homework chat failed: %s", e)

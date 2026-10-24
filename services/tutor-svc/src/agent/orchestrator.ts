@@ -111,6 +111,20 @@ export interface TurnReceipt {
   eventId: string;
 }
 
+/**
+ * Red-team G07: the voice recording for THIS turn, resolved by the route
+ * from the request the authenticated learner sent — never from model tool
+ * arguments. Carries the capture identifiers the live ASR contract
+ * (speech-eval-svc → ai-svc transcription) requires.
+ */
+export interface VoiceCaptureContext {
+  audioBase64: string;
+  mimeType?: string;
+  sessionId: string;
+  turnId: string;
+  captureGeneration: string;
+}
+
 /** Receipt ids remembered per session for replay detection. */
 export const MAX_CONSUMED_RECEIPTS = 200;
 
@@ -321,6 +335,13 @@ export interface OrchestratorDeps {
       /** Compact brain context (DAPE profile, grade band, language profile)
        *  so access-profile-aware tools never fabricate an access fact. */
       brain?: Record<string, unknown>;
+      /** Red-team G07: the SERVER-resolved voice capture for this turn —
+       *  score_pronunciation uses only this, never model-supplied audio. */
+      voiceCapture?: VoiceCaptureContext;
+      /** The learner's verified Bearer authorization for this request,
+       *  forwarded so speech-eval-svc's governed ASR call can satisfy its
+       *  live contract (x-aivo-learner-authorization). */
+      learnerAuthorization?: string;
     },
   ): Promise<Record<string, unknown>>;
   /**
@@ -758,6 +779,11 @@ export class AgentOrchestrator {
       | undefined;
     /** Correlation id for the turn (the route passes its request id). */
     correlationId?: string;
+    /** Red-team G07: server-resolved voice capture for this turn (route-
+     *  validated), consumed only by score_pronunciation. */
+    voiceCapture?: VoiceCaptureContext;
+    /** The learner's verified Bearer authorization for this request. */
+    learnerAuthorization?: string;
     /**
      * A06: the server-resolved scoring receipt behind `observation`. A
      * receipt this session already turned into a decision replays as a
@@ -864,6 +890,8 @@ export class AgentOrchestrator {
         leaseMs,
         started,
         recoveredEffects,
+        voiceCapture: input.voiceCapture,
+        learnerAuthorization: input.learnerAuthorization,
       });
     } catch (err) {
       // An unexpected throw releases the claim immediately so the retry
@@ -887,6 +915,8 @@ export class AgentOrchestrator {
       | undefined;
     correlationId?: string;
     receipt?: TurnReceipt;
+    voiceCapture?: VoiceCaptureContext;
+    learnerAuthorization?: string;
     session: AgentSessionRow;
     state: AgentSessionState;
     consumedReceipts: string[];
@@ -1355,6 +1385,8 @@ export class AgentOrchestrator {
             subject,
             brain,
             observation: input.observation,
+            voiceCapture: input.voiceCapture,
+            learnerAuthorization: input.learnerAuthorization,
             state,
             def,
             effects,
@@ -1608,6 +1640,8 @@ export class AgentOrchestrator {
       subject: string;
       brain: Record<string, unknown>;
       observation: LessonObservation;
+      voiceCapture?: VoiceCaptureContext;
+      learnerAuthorization?: string;
       state: AgentSessionState;
       def: TutorDefinition;
       effects: EffectContext;
@@ -1656,6 +1690,8 @@ export class AgentOrchestrator {
               tenantId: ctx.tenantId,
               observation: ctx.observation,
               brain: ctx.brain,
+              voiceCapture: ctx.voiceCapture,
+              learnerAuthorization: ctx.learnerAuthorization,
             });
           }
           // Wave E (S12): the memory tool — consent + policy + cap gated.

@@ -934,7 +934,7 @@
         },
         {
           "file": "tests/hw01-homework-intake-task-text.test.ts",
-          "minCases": 4
+          "minCases": 6
         },
         {
           "file": "tests/language-context.test.ts",

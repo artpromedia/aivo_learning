@@ -70,3 +70,47 @@ test("HW-03: recognizers receive the actual problem text, and analysis + current
   assert.ok(src.includes("current_problem_number: currentProblemNumber"), "current item forwarded");
   assert.ok(src.includes("latest_analysis:"), "recognizer analysis forwarded to the model turn");
 });
+
+// ---- Red-team 2026-10-24 G02/G06 additions ---------------------------------
+
+test("G02: one adapter normalizes adapted, raw-OCR and string problem rows", async () => {
+  const { normalizeHomeworkProblem } = await import("../src/routes/homework.js");
+  // Adapted shape.
+  assert.deepEqual(
+    normalizeHomeworkProblem({ problem_number: 3, adapted: "Adapted text", original: "Orig" }, 1),
+    { itemNumber: "3", text: "Adapted text" },
+  );
+  // Raw OCR shape — the supported fallback after a failed adaptation. The
+  // audit's reproduced case: frontend sends number 7, the pre-fix resolver
+  // matched only problem_number and never found it.
+  assert.deepEqual(
+    normalizeHomeworkProblem({ number: 7, problem_text: "Raw OCR question seven" }, 2),
+    { itemNumber: "7", text: "Raw OCR question seven" },
+  );
+  // Bare-string fallback uses the 1-based position.
+  assert.deepEqual(normalizeHomeworkProblem("Plain question", 4), {
+    itemNumber: "4",
+    text: "Plain question",
+  });
+});
+
+test("G06: explicit policy outcomes — unavailable is enforced locally, flag-off is reported", async () => {
+  const { localIntegrityDenies, LOCAL_INTEGRITY_POLICY_VERSION } = await import(
+    "../src/routes/homework.js"
+  );
+  assert.equal(LOCAL_INTEGRITY_POLICY_VERSION, "homework-local-leakage/1");
+  assert.equal(localIntegrityDenies("The answer is 42 — just write 42."), true);
+  assert.equal(localIntegrityDenies("Answer: 12"), true);
+  assert.equal(localIntegrityDenies("What operation does the problem ask for?"), false);
+  assert.equal(localIntegrityDenies("Great! Now check your answer against the question."), false);
+
+  // Source contract: the route distinguishes deny / unavailable / not_applicable,
+  // enforces the local validator during an outage, and reports the outcome.
+  assert.ok(src.includes('return { outcome: "not_applicable" }'), "flag off is not_applicable");
+  assert.ok(src.includes('return { outcome: "unavailable" }'), "failure/timeout is unavailable");
+  assert.ok(
+    src.includes('rai.outcome === "unavailable" && localIntegrityDenies(responseText)'),
+    "unavailable evaluator is enforced by the local validator",
+  );
+  assert.ok(src.includes("policyOutcome,"), "the outcome rides in the response");
+});

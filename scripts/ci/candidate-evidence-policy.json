@@ -324,7 +324,7 @@
                 "tests/golden-path-adaptive.test.ts": 1,
                 "tests/governance-erase-adaptive.test.ts": 1,
                 "tests/governance-erase-tutor-agent.test.ts": 2,
-                "tests/hw01-homework-intake-task-text.test.ts": 4,
+                "tests/hw01-homework-intake-task-text.test.ts": 6,
                 "tests/language-context.test.ts": 16,
                 "tests/lesson-explainer.test.ts": 11,
                 "tests/lesson-mission-routes.test.ts": 6,

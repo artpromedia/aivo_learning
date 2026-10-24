@@ -134,6 +134,9 @@ export const aiSvc = {
      *  never omitted for a learner session, so ai-svc never has to guess. */
     functioningLevel?: string;
     functioningLevelSource?: string;
+    /** G08: the learner's governed communication mode (verbal / low_verbal /
+     *  aac / nonverbal / mixed) — a modality support, never a capacity claim. */
+    communicationMode?: string;
   }) {
     return call<StartSessionResponse>("/api/ai/speech-buddy/sessions", {
       method: "POST",
@@ -142,7 +145,14 @@ export const aiSvc = {
   },
   runTurn(
     sessionId: string,
-    body: { text?: string; audioBase64?: string; mimeType?: string },
+    body: {
+      text?: string;
+      audioBase64?: string;
+      mimeType?: string;
+      /** G08: the caller's CURRENT resolved level; a mismatch with the
+       *  session's start level ends the session (409 profile_changed). */
+      expectedFunctioningLevel?: string;
+    },
     owner?: OwnerCtx,
     opts?: { signal?: AbortSignal },
   ) {
@@ -173,6 +183,8 @@ export const aiSvc = {
       ageBand: string;
       locale: string;
       targetedSkills: string[];
+      functioningLevel?: string;
+      communicationMode?: string;
     }>(`/api/ai/speech-buddy/sessions/${encodeURIComponent(sessionId)}`, {
       method: "GET",
       headers: ownerHeaders(owner),

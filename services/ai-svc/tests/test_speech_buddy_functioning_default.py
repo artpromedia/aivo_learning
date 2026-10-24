@@ -83,3 +83,60 @@ def test_explicit_standard_is_still_honoured(client):
     body = res.json()
     assert body["functioningLevel"] == "STANDARD"
     assert body["functioningLevelSource"] == "governed_profile"
+
+
+# ---- Red-team G08: communication mode + mid-session profile revalidation ----
+
+OWNER = {"x-aivo-tenant-id": "t1", "x-aivo-learner-id": "l1"}
+
+
+def test_communication_mode_is_served_and_unknown_reads_as_mixed(client):
+    res = _start(client, communicationMode="aac")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["communicationMode"] == "aac"
+    # The session header exposes the serving context for revalidation.
+    got = client.get(
+        f"/api/ai/speech-buddy/sessions/{body['sessionId']}",
+        headers={"x-internal-key": DEV_KEY, **OWNER},
+    )
+    assert got.status_code == 200
+    assert got.json()["communicationMode"] == "aac"
+    assert got.json()["functioningLevel"] == "SUPPORTED"
+
+    unknown = _start(client, communicationMode="telepathic")
+    assert unknown.json()["communicationMode"] == "mixed"
+
+
+def test_profile_change_mid_session_ends_the_session_safely(client):
+    started = _start(client, functioningLevel="STANDARD", functioningLevelSource="governed_profile")
+    session_id = started.json()["sessionId"]
+
+    # The governing profile moved (caller now resolves INTENSIVE): the turn is
+    # refused with profile_changed and the session is ended — never continued
+    # on stale supports.
+    res = client.post(
+        f"/api/ai/speech-buddy/sessions/{session_id}/turn",
+        json={"text": "hi", "expectedFunctioningLevel": "INTENSIVE"},
+        headers={"x-internal-key": DEV_KEY, **OWNER},
+    )
+    assert res.status_code == 409
+    assert res.json()["detail"] == "profile_changed"
+
+    after = client.get(
+        f"/api/ai/speech-buddy/sessions/{session_id}",
+        headers={"x-internal-key": DEV_KEY, **OWNER},
+    )
+    assert after.json()["endedAt"] is not None
+
+
+def test_matching_expected_level_runs_the_turn(client):
+    started = _start(client, functioningLevel="SUPPORTED", functioningLevelSource="governed_profile")
+    session_id = started.json()["sessionId"]
+    res = client.post(
+        f"/api/ai/speech-buddy/sessions/{session_id}/turn",
+        json={"text": "hi there", "expectedFunctioningLevel": "SUPPORTED"},
+        headers={"x-internal-key": DEV_KEY, **OWNER},
+    )
+    assert res.status_code == 200
+    assert res.json()["buddyText"]

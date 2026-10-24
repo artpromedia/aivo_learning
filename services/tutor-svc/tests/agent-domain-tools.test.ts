@@ -146,25 +146,55 @@ describe("evaluate_science_answer → science-solver-svc", () => {
 });
 
 describe("score_pronunciation → speech-eval-svc", () => {
-  it("refuses without audio instead of inventing scores", async () => {
+  // Red-team G07: the recording and its capture identifiers come ONLY from
+  // the server-resolved turn context; model-supplied audio is never accepted,
+  // the live ASR contract fields + learner authorization are forwarded, and
+  // score-quality metadata survives into the tool output.
+  const CAPTURE_CTX: DomainToolContext = {
+    ...CTX,
+    tenantId: "tenant-1",
+    learnerAuthorization: "Bearer learner-jwt",
+    voiceCapture: {
+      audioBase64: Buffer.from("fake-webm-bytes").toString("base64"),
+      mimeType: "audio/webm",
+      sessionId: "sess-1",
+      turnId: "turn-9",
+      captureGeneration: "gen-A",
+    },
+  };
+
+  it("refuses MODEL-supplied audio when no server capture exists", async () => {
+    const calls: CapturedCall[] = [];
+    const result = await executeDomainTool(
+      "score_pronunciation",
+      { target_text: "cat", audio_base64: Buffer.from("rogue").toString("base64") },
+      CTX,
+      { fetchImpl: fakeFetch(() => ({ status: 200, body: {} }), calls) },
+    );
+    assert.ok(
+      typeof result.error === "string" && result.error.includes("server-authorized recording"),
+    );
+    assert.equal(calls.length, 0, "never calls the service without a server capture");
+  });
+
+  it("refuses without learner authorization (the live ASR contract needs it)", async () => {
     const calls: CapturedCall[] = [];
     const result = await executeDomainTool(
       "score_pronunciation",
       { target_text: "cat" },
-      CTX,
+      { ...CAPTURE_CTX, learnerAuthorization: undefined },
       { fetchImpl: fakeFetch(() => ({ status: 200, body: {} }), calls) },
     );
-    assert.ok(typeof result.error === "string" && result.error.includes("no audio"));
-    assert.equal(calls.length, 0, "never calls the service without audio");
+    assert.ok(typeof result.error === "string" && result.error.includes("learner authorization"));
+    assert.equal(calls.length, 0);
   });
 
-  it("posts multipart audio + targetText and compacts the scores", async () => {
+  it("forwards capture ids + learner auth and preserves score-quality metadata", async () => {
     const calls: CapturedCall[] = [];
-    const audio = Buffer.from("fake-webm-bytes").toString("base64");
     const result = await executeDomainTool(
       "score_pronunciation",
-      { target_text: "the cat sat", language: "en-US", audio_base64: audio },
-      CTX,
+      { target_text: "the cat sat", language: "en-US" },
+      CAPTURE_CTX,
       {
         fetchImpl: fakeFetch(
           () => ({
@@ -172,16 +202,22 @@ describe("score_pronunciation → speech-eval-svc", () => {
             body: {
               transcript: "the cat sat",
               scores: {
-                pronunciation: 0.91,
-                fluency: 0.84,
+                pronunciation: 95,
+                fluency: 95,
                 perWord: [
-                  { word: "the", score: 0.95 },
-                  { word: "cat", score: 0.9 },
-                  { word: "sat", score: 0.88 },
+                  { word: "the", score: 95 },
+                  { word: "cat", score: 95 },
+                  { word: "sat", score: 95 },
                 ],
               },
-              degraded: true,
+              degraded: false,
+              state: "live",
+              scoringGrade: "degraded",
               language: "en-US",
+              provenance: {
+                provider: "ai-svc-transcribe",
+                scoringMethod: { id: "token-set-coverage-heuristic", grade: "degraded" },
+              },
             },
           }),
           calls,
@@ -194,20 +230,29 @@ describe("score_pronunciation → speech-eval-svc", () => {
     assert.ok(form instanceof FormData, "multipart body");
     assert.equal(form.get("targetText"), "the cat sat");
     assert.equal(form.get("language"), "en-US");
+    // The live ASR contract's capture identifiers.
+    assert.equal(form.get("sessionId"), "sess-1");
+    assert.equal(form.get("turnId"), "turn-9");
+    assert.equal(form.get("captureGeneration"), "gen-A");
     assert.ok(form.get("audio") instanceof Blob, "audio rides as a file part");
+    const headers = calls[0].init.headers as Record<string, string>;
+    assert.equal(headers["x-aivo-learner-authorization"], "Bearer learner-jwt");
 
-    assert.equal(result.pronunciation, 0.91);
-    assert.equal(result.fluency, 0.84);
-    assert.equal((result.per_word as unknown[]).length, 3);
-    assert.equal(result.degraded, true);
+    assert.equal(result.pronunciation, 95);
+    assert.equal(result.fluency, 95);
+    // G07: degraded=false alone can no longer hide the scoring grade.
+    assert.equal(result.degraded, false);
+    assert.equal(result.state, "live");
+    assert.equal(result.scoring_grade, "degraded");
+    assert.equal(result.scoring_method, "token-set-coverage-heuristic");
+    assert.ok(String(result.note).includes("NOT phoneme/acoustic"));
   });
 
   it("passes a 503 ASR refusal through as an error", async () => {
-    const audio = Buffer.from("bytes").toString("base64");
     const result = await executeDomainTool(
       "score_pronunciation",
-      { target_text: "cat", audio_base64: audio },
-      CTX,
+      { target_text: "cat" },
+      CAPTURE_CTX,
       {
         fetchImpl: fakeFetch(
           () => ({ status: 503, body: { error: "Speech evaluation is temporarily unavailable" } }),

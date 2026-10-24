@@ -191,3 +191,135 @@ frontend work owned by the Devin workstream, Prompt 3 of the audit pack).
 
 No deployment, live model call, learner data or paid traffic was involved;
 synthetic fixtures only.
+
+---
+
+# Round 2 — Value-delivery red-team (2026-10-24) closure map
+
+Audit: "AIVO main + Claude branch: red-team review and value-delivery plan"
+(2026-10-24), baselines main `2830e8fe`, branch `a8a0020d`. Prompt A items
+closed here; Prompt B is the Devin workstream. Every reproduced counterexample
+from the audit's local execution record is now a regression test.
+
+## Closed in this round
+
+### C0.1 — Combined candidate
+Main (`2830e8fe`, the vocabulary-twin test-import fix) is merged into the
+branch; the candidate carries both main's fix and all branch repairs.
+
+### G02 — The task no longer shrinks or mismatches (REPRODUCED → repaired)
+- ONE bound (`HOMEWORK_TASK_TEXT_MAX = 4000`) governs intake persistence,
+  confirmation and stage resolution in learning-svc. The audited chain
+  (persist 732 → confirm 400 → stage 300, essential condition lost) is gone;
+  the 732-char case is a real-Postgres regression test.
+- ai-svc homework chat renders the CURRENT item FIRST with its own 4000-char
+  budget; a long worksheet can no longer exhaust the summary before question
+  20, and any per-item cut is reported in place (`…[TRUNCATED …]`), never
+  silent. Tests: question 20 of 20, >1500-char current item, >4000-char cut.
+- ONE shape adapter on each side (`normalizeHomeworkProblem` in tutor-svc,
+  `_problem_entry_fields` in ai-svc) resolves adapted rows
+  (`problem_number/adapted/original`), raw OCR rows (`number/problem_text`)
+  and bare-string fallbacks to the same item identity — the audited
+  "raw OCR number=7 not found" case is a regression test on both sides.
+- NOT yet done (open, by design): stable server-minted item IDs with
+  versioned task revisions and segmentation/fetch for over-budget content —
+  the full C1 runtime remains the next backend iteration.
+
+### G03 — Domain-aware adaptation fidelity (REPRODUCED → repaired)
+`_validate_adaptation_quality` now also enforces, for math/science:
+- SIGNED quantities: "x = -3" → "x = 3" fails; "negative 3" spelled out passes.
+- number+unit pairs: "5 km" → "5 miles" fails; "5 kilometres" passes.
+- operation classes: "Subtract 3 from 7" → "Add 3 and 7" fails; "take 3 away
+  from 7" passes. ELA subjects are exempt from the operation-class check
+  (legitimate rewrites drop these words).
+All three audited counterexamples are regression tests. These remain
+deterministic structural checks; semantic equivalence beyond them still needs
+qualified review (documented limit).
+
+### G06 — Required policy availability (REPRODUCED → repaired)
+Both ai-svc and tutor-svc now expose explicit outcomes
+(`policy_outcome`: pass | deny | unavailable | not_applicable):
+- deny → the reply is replaced (unchanged from HW-06).
+- unavailable (flag ON, evaluator failed/timed out) → NOT an implicit pass:
+  the versioned local validator `homework-local-leakage/1` enforces the
+  known answer-handing patterns; the audited "The answer is 42" outage case
+  is now gated and is a regression test.
+- not_applicable (flag off) → reported, never laundered as a pass.
+The outcome and enforcement source ride in the API response and the stored
+transcript metadata (frontend contract below).
+
+### G07 — Speech tool transport + score-quality metadata (REPRODUCED → repaired)
+- `score_pronunciation` no longer accepts model-supplied audio. The turn
+  route (`/api/tutor/agent/session/:id/turn`) validates an optional
+  `voiceCapture { audioBase64, mimeType, sessionId, turnId, captureGeneration }`
+  from the AUTHENTICATED request and threads it (plus the learner's verified
+  Bearer authorization) through the orchestrator to the tool, which forwards
+  the capture identifiers and `x-aivo-learner-authorization` the live ASR
+  contract requires.
+- The tool output now preserves `state`, `scoring_grade`, `scoring_method`,
+  `unsupported_reason` and carries an explicit not-clinical note whenever the
+  grade is degraded — `degraded=false` can no longer masquerade as quality.
+
+### G08 — Communication mode + mid-session revalidation (partial → extended)
+- The governed `communication_mode` (verbal / low_verbal / aac / nonverbal /
+  mixed) now travels tutor-svc → ai-svc → session → planner, with explicit
+  AAC/low-verbal directives (choices to pick, extra response time, never a
+  speech demand). Unknown modes serve "mixed", never a speech-only demand.
+- Mid-session profile revalidation: tutor-svc re-resolves the governed level
+  on EVERY turn (HTTP and WS) and sends `expectedFunctioningLevel`; ai-svc
+  ends the session safely with `profile_changed` (409) on mismatch instead
+  of continuing on stale supports. WS clients receive
+  `session_ended { reason: "profile_changed" }`.
+- Still open: full access-plan fields (prompt length, processing time,
+  sensory/pacing) and consent-revision revalidation beyond the level.
+
+### G01 (restore certification hold) — empty-table baseline (repaired in source)
+`infra/backup/verify-restore.sh` accepts a required table that restores
+EMPTY only when the trusted BACKUP-TIME baseline (`RESTORE_TABLE_BASELINE`,
+"table:count;…", provisioned through the same reviewed drill ConfigMap as
+the sentinels) records 0 for it — the correct outcome for a source database
+whose `iep_profiles` genuinely holds 0 rows. A non-zero baseline still fails
+an empty restore (the baseline can accept legitimate emptiness, never excuse
+lost data); sentinel/integrity/signature/freshness checks are unchanged.
+The promotion gate (`verify-restore-receipt.mjs`) honours the drill's
+explicit `{rows: 0, baselineRows: 0, emptyAccepted: true}` record and rejects
+forged acceptances. Covered by the real-Postgres drill suite (empty table
+without baseline still fails; baseline 0 passes; baseline 3 fails; malformed
+baseline refused) and the gate's rejection table.
+OPERATOR steps remaining (cannot be done from this repo): add
+`RESTORE_TABLE_BASELINE` to the `backup-dr-drill-config` ConfigMap (e.g.
+`iep_profiles:0`), rebuild the pinned backup-dr image so the certified image
+digest matches this script, and rerun the drill to publish a genuine receipt.
+
+## Mobile evidence hold (G01) — status, no repository change
+Run #970 attempt 2 is green but partial; cancelled newer runs are never
+laundered by the committed evidence policy. Resolution is either ONE complete
+exact-release run for the candidate SHA or a reviewed change to the
+evidence-selection policy — an operator decision, not made unilaterally here.
+
+## Explicit HOLDs this round does not close (owners per audit §5)
+- G04/G05: per-item teaching/evidence runtime, source-task binding, content
+  review supply (needs curriculum reviewers; the coverage matrix stays honest).
+- G09: Qwen pool qualification (needs real serving evaluations).
+- G10: unified parent summary + measurement wiring (cross-service contract
+  work, next backend deliverable).
+- G11: commercial RT-08/09/10 (owned program).
+- G12: operated learner-week evidence (operational, after staging deploy).
+
+## New/changed contracts for Devin (round 2)
+- `POST /api/tutors/homework/session/:id/message` response adds
+  `policyOutcome` ("pass"|"deny"|"unavailable"|"not_applicable") and optional
+  `policyEnforcedBy`; render per D3 (a failed/blocked check is never success,
+  and `unavailable` with a served reply is honest state, not an error).
+- Lesson-shell intake/confirm now carry the FULL task text (up to 4000
+  chars): the confirm card and workspace must render the stored question
+  without re-truncating (D1).
+- Agent turn route accepts optional `voiceCapture` (audioBase64, mimeType,
+  sessionId, turnId, captureGeneration) on the authenticated request — the
+  ONLY path a recording may take to score_pronunciation (D4.1/D4.2).
+- Speech Buddy start/get responses add `communicationMode`; turn errors can
+  be `409 profile_changed` (HTTP) or `session_ended {reason:"profile_changed"}`
+  (WS): restart the session, preserving the learner's place (D4.6).
+- Speech tool results now carry `state`, `scoring_grade`, `scoring_method`,
+  `unsupported_reason`: never display degraded coverage as pronunciation
+  accuracy (D4.3).

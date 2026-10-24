@@ -86,6 +86,31 @@ _FUNCTIONING_DIRECTIVES: dict[str, str] = {
     ),
 }
 
+# Red-team G08: communication-mode directives — modality supports, never a
+# statement about reasoning capacity. An AAC user gets choices to pick, not
+# a demand to speak; low spoken output is treated as a complete answer.
+_COMMUNICATION_DIRECTIVES: dict[str, str] = {
+    "verbal": "",
+    "low_verbal": (
+        "The child may answer with single words or short phrases — treat those "
+        "as complete answers and never push for longer speech."
+    ),
+    "aac": (
+        "The child answers with an AAC device, taps or picture choices. Offer "
+        "two or three short choices they can pick, accept any chosen answer as "
+        "a full turn, never demand spoken words, and allow extra response time."
+    ),
+    "nonverbal": (
+        "The child does not answer with speech. Offer two or three short "
+        "choices they can pick or act out, accept any chosen answer as a full "
+        "turn, and allow extra response time."
+    ),
+    "mixed": (
+        "The child mixes speech with AAC/choices — accept either as a complete "
+        "answer and offer choices alongside open questions."
+    ),
+}
+
 
 class PlannerUnavailableError(RuntimeError):
     """The model-backed planner could not produce a validated reply.
@@ -126,6 +151,8 @@ class PlanContext:
     max_roleplay_turns: int
     tenant_id: str | None = None
     session_id: str | None = None
+    # Red-team G08: governed communication mode (modality support only).
+    communication_mode: str = "verbal"
 
 
 class BuddyPlanner(Protocol):
@@ -151,6 +178,7 @@ _SYSTEM_TEMPLATE = (
     "- Targeted skill: {skill}. Coaching scaffold: {scaffold}\n"
     "- Scene ({scenario_id}): {scenario_text}\n"
     "- Adaptation: {functioning_directive}\n"
+    "{communication_block}"
     "- Stage directive: {state_directive}\n\n"
     "Respond with ONLY a JSON object, no other text:\n"
     '{{"buddyText": "<what you say next>", '
@@ -177,6 +205,17 @@ def _build_prompts(ctx: PlanContext) -> tuple[str, str]:
         # supported (STANDARD) presentation by default.
         functioning_directive=_FUNCTIONING_DIRECTIVES.get(
             ctx.functioning_level, _FUNCTIONING_DIRECTIVES["SUPPORTED"]
+        ),
+        # G08: AAC/low-verbal modality support; unknown modes read as mixed
+        # (choices offered alongside speech), never as a speech demand.
+        communication_block=(
+            f"- Communication: {directive}\n"
+            if (
+                directive := _COMMUNICATION_DIRECTIVES.get(
+                    ctx.communication_mode, _COMMUNICATION_DIRECTIVES["mixed"]
+                )
+            )
+            else ""
         ),
         state_directive=_STATE_DIRECTIVES.get(
             ctx.state, _STATE_DIRECTIVES["roleplayTurn"]

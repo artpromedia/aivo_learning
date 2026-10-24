@@ -363,7 +363,7 @@ async def adapt_homework(
         adapted.model = result.get("model", "")
 
         passed, issues = _validate_adaptation_quality(
-            adapted, extracted_problems, functioning_level
+            adapted, extracted_problems, functioning_level, subject
         )
         if not passed:
             logger.warning(
@@ -426,16 +426,99 @@ async def adapt_homework(
         )
 
 
-# Red-team HW-05: quantities are matched as number tokens (integers, decimals,
-# simple fractions). Unit words ride inside the same problem text, so a changed
-# unit that keeps the same number is NOT caught here — full unit parsing is a
-# follow-up; the number check already rejects the audited "7 apples → 9 apples"
-# class of corruption.
-_NUMBER_RE = re.compile(r"\d+(?:[.,/]\d+)*")
+# Red-team HW-05 + G03: quantities are matched as SIGNED number tokens
+# (integers, decimals, simple fractions, a unary minus directly attached to
+# the digits). "x = -3" → "x = 3" now fails — the pre-fix unsigned match let
+# the sign silently flip.
+_NUMBER_RE = re.compile(r"(?<![\w.])-?\d+(?:[.,/]\d+)*")
+
+# G03: number+unit pairs. Changing "5 km" to "5 miles" preserves the digits
+# but not the quantity; the pair (number, unit family) must survive. Synonyms
+# map into one family so legitimate equivalent notation stays acceptable.
+_UNIT_FAMILIES: dict[str, str] = {}
+for family, words in {
+    "km": ["km", "kilometer", "kilometers", "kilometre", "kilometres"],
+    "m": ["m", "meter", "meters", "metre", "metres"],
+    "cm": ["cm", "centimeter", "centimeters", "centimetre", "centimetres"],
+    "mm": ["mm", "millimeter", "millimeters", "millimetre", "millimetres"],
+    "mi": ["mi", "mile", "miles"],
+    "ft": ["ft", "foot", "feet"],
+    "yd": ["yd", "yard", "yards"],
+    "kg": ["kg", "kilogram", "kilograms"],
+    "g": ["g", "gram", "grams"],
+    "mg": ["mg", "milligram", "milligrams"],
+    "lb": ["lb", "lbs", "pound", "pounds"],
+    "oz": ["oz", "ounce", "ounces"],
+    "l": ["l", "liter", "liters", "litre", "litres"],
+    "ml": ["ml", "milliliter", "milliliters", "millilitre", "millilitres"],
+    "hr": ["hr", "hrs", "hour", "hours"],
+    "min": ["min", "mins", "minute", "minutes"],
+    "sec": ["sec", "secs", "second", "seconds"],
+}.items():
+    for w in words:
+        _UNIT_FAMILIES[w] = family
+_UNIT_PAIR_RE = re.compile(
+    r"(-?\d+(?:[.,/]\d+)*)\s*(" + "|".join(sorted(_UNIT_FAMILIES, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+
+# G03: operation classes. "Subtract 3 from 7" → "Add 3 and 7" keeps both
+# digits but flips the task; every operation class the SOURCE expresses must
+# still be expressed by the served text. The lexicon is deliberately
+# generous with synonyms so faithful rewording passes; this check runs for
+# math/science subjects only — ELA rewrites legitimately drop these words.
+_OPERATION_LEXICON: dict[str, tuple[str, ...]] = {
+    "add": (
+        "add", "adds", "added", "adding", "plus", "sum", "total", "altogether",
+        "in all", "combined", "combine", "join", "joins", "gains", "gained",
+    ),
+    "subtract": (
+        "subtract", "subtracts", "subtracted", "subtracting", "minus",
+        "difference", "take away", "takes away", "took away", "taken away",
+        "fewer", "left over", "left", "remain", "remains", "remaining",
+        "lost", "loses", "gave away", "gives away",
+    ),
+    "multiply": (
+        "multiply", "multiplies", "multiplied", "multiplying", "times",
+        "product", "twice", "double", "doubled", "triple", "tripled",
+    ),
+    "divide": (
+        "divide", "divides", "divided", "dividing", "quotient",
+        "split equally", "share equally", "shared equally", "shares equally",
+        "equal groups", "each group", "per",
+    ),
+}
+_MATHLIKE_SUBJECTS = ("math", "science")
 
 
 def _number_multiset(text: str) -> Counter[str]:
     return Counter(_NUMBER_RE.findall(str(text or "")))
+
+
+def _unit_pair_multiset(text: str) -> Counter[tuple[str, str]]:
+    return Counter(
+        (num, _UNIT_FAMILIES[unit.lower()])
+        for num, unit in _UNIT_PAIR_RE.findall(str(text or ""))
+    )
+
+
+def _operation_classes(text: str) -> set[str]:
+    lowered = f" {str(text or '').lower()} "
+    found: set[str] = set()
+    for cls, words in _OPERATION_LEXICON.items():
+        for w in words:
+            if re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", lowered):
+                found.add(cls)
+                break
+    return found
+
+
+def _negative_token_survives(token: str, served: str) -> bool:
+    """A kept "-3" may legitimately be spelled out ("negative 3" / "minus 3")."""
+    magnitude = token.lstrip("-")
+    return bool(
+        re.search(rf"(?:negative|minus)\s+{re.escape(magnitude)}(?![\d])", served, re.IGNORECASE)
+    )
 
 
 def _normalized_choice(choice: Any) -> str:
@@ -450,22 +533,32 @@ def _validate_adaptation_quality(
     adapted: AdaptedAssignment,
     original_problems: list[dict[str, Any]],
     functioning_level: str,
+    subject: str = "math",
 ) -> tuple[bool, list[str]]:
-    """Fidelity gate for a proposed adaptation (red-team HW-05).
+    """Fidelity gate for a proposed adaptation (red-team HW-05 + G03).
 
-    HARD failures (the originals are served instead):
+    HARD failures (the originals are served instead — the safe
+    source-preserving fallback):
       - missing/extra/duplicate items — one-to-one source coverage is required
-      - a source quantity (number token) missing from the served adapted text
+      - a source quantity (SIGNED number token) missing from the served text
+        ("x = -3" → "x = 3" fails; "negative 3" spelled out is accepted)
+      - a changed number+unit pair for math/science ("5 km" → "5 miles" fails;
+        "5 kilometres" is the same family and passes)
+      - a dropped operation class for math/science ("Subtract 3 from 7" →
+        "Add 3 and 7" fails; "take 3 away from 7" is subtract-class and passes)
       - a changed/dropped answer choice — without an answer key, pruning
         choices can prune the correct answer, so the choice SET is immutable
       - empty adapted text
 
+    These are deterministic structural checks, not proof of full semantic
+    equivalence — equivalence beyond them needs qualified review (G03).
     Presentation-level concerns (length, parent guide) stay soft issues: the
     adaptation is served and the issue is logged.
     """
     issues: list[str] = []
     hard: list[str] = []
     max_sentences = _LEVEL_MAX_SENTENCES.get(functioning_level, 6)
+    subject_key = str(subject or "").strip().lower()
 
     if len(adapted.adapted_problems) == 0 and len(original_problems) > 0:
         return False, ["No adapted problems generated"]
@@ -492,19 +585,41 @@ def _validate_adaptation_quality(
             hard.append(f"Problem {p.problem_number}: empty adapted text")
             continue
 
-        # Immutable quantities: every number token in the source must survive
-        # into the served text (scaffolding may ADD numbers; it may never
-        # lose or change a source quantity).
-        source_numbers = _number_multiset(_source_text_of(source))
-        served_numbers = _number_multiset(served) + _number_multiset(
-            " ".join(str(c) for c in p.choices)
-        )
+        # Immutable quantities: every SIGNED number token in the source must
+        # survive into the served text (scaffolding may ADD numbers; it may
+        # never lose or change a source quantity or its sign).
+        source_text = _source_text_of(source)
+        served_with_choices = f"{served} {' '.join(str(c) for c in p.choices)}"
+        source_numbers = _number_multiset(source_text)
+        served_numbers = _number_multiset(served_with_choices)
         lost = source_numbers - served_numbers
         if lost:
-            hard.append(
-                f"Problem {p.problem_number}: source quantities changed or missing: "
-                f"{', '.join(sorted(lost))}"
+            truly_lost = sorted(
+                tok
+                for tok in lost
+                if not (tok.startswith("-") and _negative_token_survives(tok, served_with_choices))
             )
+            if truly_lost:
+                hard.append(
+                    f"Problem {p.problem_number}: source quantities changed or missing: "
+                    f"{', '.join(truly_lost)}"
+                )
+
+        # G03 (math/science): a number's UNIT and the task's OPERATION are part
+        # of the quantity/relationship, not presentation.
+        if subject_key in _MATHLIKE_SUBJECTS:
+            lost_units = _unit_pair_multiset(source_text) - _unit_pair_multiset(served_with_choices)
+            if lost_units:
+                hard.append(
+                    f"Problem {p.problem_number}: source unit quantities changed or missing: "
+                    + ", ".join(f"{n} {u}" for n, u in sorted(lost_units))
+                )
+            missing_ops = _operation_classes(source_text) - _operation_classes(served_with_choices)
+            if missing_ops:
+                hard.append(
+                    f"Problem {p.problem_number}: source operation(s) no longer expressed: "
+                    + ", ".join(sorted(missing_ops))
+                )
 
         # Immutable choice set (order-insensitive). The previous behaviour
         # silently truncated choices to the functioning level's maximum, which

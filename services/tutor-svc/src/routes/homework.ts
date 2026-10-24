@@ -210,12 +210,23 @@ function responsibleAiGuardrailsEnabled(): boolean {
   return v === "1" || v === "true" || v === "yes" || v === "on";
 }
 
+/**
+ * Red-team G06: explicit required-policy outcomes. The pre-fix client
+ * collapsed "flag off", "service failed" and "timed out" into the same
+ * undefined as "no result", so a mandatory policy silently became optional
+ * exactly during dependency failures.
+ */
+type ResponsibleAiOutcome =
+  | { outcome: "not_applicable" }
+  | { outcome: "unavailable" }
+  | { outcome: "pass" | "deny"; severity?: string; recommendedAction?: string };
+
 async function evaluateResponsibleAiHomework(input: {
   learnerId: string;
   inputSummary: string;
   output: unknown;
-}): Promise<{ allowed: boolean; severity: string; recommendedAction: string } | undefined> {
-  if (!responsibleAiGuardrailsEnabled()) return undefined;
+}): Promise<ResponsibleAiOutcome> {
+  if (!responsibleAiGuardrailsEnabled()) return { outcome: "not_applicable" };
   try {
     const res = await fetch(`${RESPONSIBLE_AI_SVC_URL}/api/responsible-ai/evaluate`, {
       method: "POST",
@@ -231,11 +242,34 @@ async function evaluateResponsibleAiHomework(input: {
         policyMode: "enforce",
       }),
     });
-    if (!res.ok) return undefined;
-    return (await res.json()) as { allowed: boolean; severity: string; recommendedAction: string };
+    if (!res.ok) return { outcome: "unavailable" };
+    const data = (await res.json()) as { allowed?: boolean; severity?: string; recommendedAction?: string };
+    return {
+      outcome: data.allowed === false ? "deny" : "pass",
+      severity: data.severity,
+      recommendedAction: data.recommendedAction,
+    };
   } catch {
-    return undefined;
+    return { outcome: "unavailable" };
   }
+}
+
+/**
+ * Red-team G06: the authored LOCAL integrity validator used when the
+ * required evaluator is unavailable — a deterministic, versioned check for
+ * direct answer-handing patterns so the mandatory policy never silently
+ * lapses during an outage. Mirrors ai-svc's homework-local-leakage/1.
+ */
+export const LOCAL_INTEGRITY_POLICY_VERSION = "homework-local-leakage/1";
+const ANSWER_LEAK_PATTERNS = [
+  /\bthe\s+(?:final\s+|correct\s+|right\s+)?answer\s+(?:is|=)\b/i,
+  /\banswer\s*[:=]\s*\S/i,
+  /\bthe\s+solution\s+is\b/i,
+  /\bjust\s+write\s+(?:down\s+)?\S/i,
+];
+export function localIntegrityDenies(reply: string): boolean {
+  const text = String(reply ?? "");
+  return ANSWER_LEAK_PATTERNS.some((p) => p.test(text));
 }
 
 /**
@@ -245,6 +279,27 @@ async function evaluateResponsibleAiHomework(input: {
  */
 export const HOMEWORK_INTEGRITY_FALLBACK =
   "Let's slow down and work through this together. Tell me what the problem is asking in your own words, and we'll take the next step from there.";
+
+/**
+ * Red-team G02: ONE shape-normalization adapter for stored homework problem
+ * rows. Three shapes are supported: adapted rows
+ * ({problem_number, adapted, original}), raw OCR rows — the fallback the
+ * adapter serves after a failed adaptation — ({number, problem_text|text}),
+ * and bare strings. The pre-fix current-item lookup matched only
+ * `problem_number`, so a raw OCR "number: 7" row could never be found and
+ * the recognizers fell back to the wrong problem.
+ */
+export function normalizeHomeworkProblem(
+  p: unknown,
+  position: number,
+): { itemNumber: string; text: string } {
+  if (typeof p === "string") return { itemNumber: String(position), text: p.trim() };
+  if (p == null || typeof p !== "object") return { itemNumber: String(position), text: "" };
+  const row = p as Record<string, unknown>;
+  const num = row.problem_number ?? row.number ?? position;
+  const text = String(row.adapted || row.original || row.problem_text || row.text || "").trim();
+  return { itemNumber: String(num), text };
+}
 
 const SUBJECT_TO_SKU: Record<string, string> = {
   MATH: "ADDON_TUTOR_MATH",
@@ -885,15 +940,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // homework_context.latest_analysis (it was previously stored and then
       // dropped before the model call). Errors are swallowed.
       const assignmentProblems = (assignment?.adaptedProblems as any[]) || [];
-      const currentProblem =
+      const normalizedProblems = assignmentProblems.map((p: any, i: number) =>
+        normalizeHomeworkProblem(p, i + 1),
+      );
+      // G02: match by the normalized item number so adapted, raw-OCR and
+      // string fallback rows all resolve the same selected item.
+      const currentProblemText =
         currentProblemNumber != null
-          ? assignmentProblems.find(
-              (p: any) => String(p?.problem_number) === String(currentProblemNumber),
-            )
+          ? normalizedProblems.find((p) => p.itemNumber === String(currentProblemNumber))?.text ||
+            undefined
           : undefined;
-      const currentProblemText = currentProblem
-        ? String(currentProblem.adapted || currentProblem.original || "").trim() || undefined
-        : undefined;
       const subjectUpper = (assignment?.detectedSubject || "").toUpperCase();
       if (subjectUpper === "MATH") {
         const summary = await callMathRecognizer({
@@ -912,9 +968,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           };
         }
       } else if (subjectUpper === "SCIENCE") {
-        const firstProblemText = assignmentProblems.length
-          ? String(assignmentProblems[0]?.adapted || assignmentProblems[0]?.original || "").trim()
-          : "";
+        const firstProblemText = normalizedProblems.find((p) => p.text)?.text ?? "";
         const summary = await callScienceSolver({
           learnerId: session.learnerId,
           topic: typeof assignment?.subject === "string" ? assignment.subject : undefined,
@@ -1039,23 +1093,37 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
         const data: any = await res.json();
 
-        // Sprint 10 + red-team HW-06: responsible-AI evaluation, ENFORCED.
-        // A denial replaces the reply with the deterministic fallback before
-        // it is persisted or served — never log-and-serve-anyway.
+        // Sprint 10 + red-team HW-06/G06: responsible-AI evaluation with
+        // explicit outcomes, ENFORCED. A denial replaces the reply with the
+        // deterministic fallback before it is persisted or served — never
+        // log-and-serve-anyway. An UNAVAILABLE required evaluator is not an
+        // implicit pass: the local versioned integrity validator enforces
+        // the known answer-handing patterns instead.
         let responseText: string = data.response;
         let integrityGated = false;
-        const raiResult = await evaluateResponsibleAiHomework({
+        let policyEnforcedBy: string | undefined;
+        const rai = await evaluateResponsibleAiHomework({
           learnerId: session.learnerId,
           inputSummary: existingMessages[existingMessages.length - 1]?.content ?? "",
           output: data.response,
         });
-        if (raiResult && !raiResult.allowed) {
+        const policyOutcome = rai.outcome;
+        if (rai.outcome === "deny") {
           logger.warn("responsible-AI denied homework chat reply (enforced)", {
             sessionId,
-            severity: raiResult.severity,
+            severity: rai.severity,
           });
           responseText = HOMEWORK_INTEGRITY_FALLBACK;
           integrityGated = true;
+          policyEnforcedBy = "responsible-ai-svc";
+        } else if (rai.outcome === "unavailable" && localIntegrityDenies(responseText)) {
+          logger.warn("responsible-AI unavailable — local integrity validator denied reply", {
+            sessionId,
+            policy: LOCAL_INTEGRITY_POLICY_VERSION,
+          });
+          responseText = HOMEWORK_INTEGRITY_FALLBACK;
+          integrityGated = true;
+          policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
         }
 
         existingMessages.push({
@@ -1063,6 +1131,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           content: responseText,
           timestamp: new Date().toISOString(),
           ...(integrityGated ? { integrityGated: true } : {}),
+          policyOutcome,
+          ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
         });
 
         await db
@@ -1109,6 +1179,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           model: integrityGated ? "deterministic" : data.model,
           messageCount: existingMessages.length,
           ...(integrityGated ? { integrityGated: true } : {}),
+          // G06: the explicit required-policy outcome and what enforced it.
+          policyOutcome,
+          ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {

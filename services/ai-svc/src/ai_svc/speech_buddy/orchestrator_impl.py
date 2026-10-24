@@ -256,6 +256,7 @@ class DefaultOrchestrator:
         consent_record_id: str,
         targeted_skills: tuple[SkillTag, ...] = ("ask_open_question",),
         functioning_level: FunctioningLevel = "STANDARD",
+        communication_mode: str = "verbal",
     ) -> SpeechBuddySession:
         session_id = uuid.uuid4().hex
         nickname = secrets.choice(_NICKNAME_TOKENS)
@@ -274,6 +275,7 @@ class DefaultOrchestrator:
             targeted_skills=targeted_skills,
             consent_record_id=consent_record_id,
             functioning_level=functioning_level,
+            communication_mode=communication_mode,
         )
         self._sessions[session_id] = _SessionRecord(
             session=session,
@@ -641,6 +643,7 @@ class DefaultOrchestrator:
             max_roleplay_turns=self.max_roleplay_turns,
             tenant_id=rec.session.tenant_id,
             session_id=rec.session.id,
+            communication_mode=rec.session.communication_mode,
         )
 
     async def _fire_degraded_pause(

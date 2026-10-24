@@ -990,6 +990,42 @@ export function registerAgentSessionRoutes(
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
 
+    // Red-team G07: a voice recording rides on the AUTHENTICATED request —
+    // never on a model tool call — and is validated here before any tool can
+    // use it. The capture identifiers are what the live ASR contract
+    // (speech-eval-svc → ai-svc transcription) requires.
+    let voiceCapture:
+      | { audioBase64: string; mimeType?: string; sessionId: string; turnId: string; captureGeneration: string }
+      | undefined;
+    const rawCapture = body.voiceCapture as Record<string, unknown> | undefined;
+    if (rawCapture && typeof rawCapture === "object") {
+      const str = (k: string, max: number) =>
+        typeof rawCapture[k] === "string" ? String(rawCapture[k]).slice(0, max) : "";
+      const audioBase64 = typeof rawCapture.audioBase64 === "string" ? rawCapture.audioBase64 : "";
+      // ~3 MB of base64 (~2.2 MB audio) is plenty for one spoken turn.
+      if (!audioBase64 || audioBase64.length > 3_000_000) {
+        return reply.code(400).send({ error: "voiceCapture.audioBase64 missing or too large" });
+      }
+      const sessionIdField = str("sessionId", 160);
+      const turnId = str("turnId", 160);
+      const captureGeneration = str("captureGeneration", 160);
+      if (!sessionIdField || !turnId || !captureGeneration) {
+        return reply.code(400).send({
+          error: "voiceCapture requires sessionId, turnId and captureGeneration",
+        });
+      }
+      voiceCapture = {
+        audioBase64,
+        mimeType: str("mimeType", 60) || undefined,
+        sessionId: sessionIdField,
+        turnId,
+        captureGeneration,
+      };
+    }
+    const authHeader = request.headers.authorization;
+    const learnerAuthorization =
+      typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader : undefined;
+
     // A06: the session row comes FIRST so the receipt is bound to the lesson
     // run this agent session was opened for before anything in it is used.
     const [sessionRow] = await db
@@ -1081,6 +1117,10 @@ export function registerAgentSessionRoutes(
       },
       correlationId: String(request.id ?? ""),
       receipt: { source: "lesson_shell_step", eventId: verdict.eventId },
+      // G07: server-resolved capture + the learner's own verified
+      // authorization — score_pronunciation accepts nothing else.
+      voiceCapture,
+      learnerAuthorization,
     });
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });

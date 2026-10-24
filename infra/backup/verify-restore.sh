@@ -160,9 +160,21 @@ RESTORE_RECEIPT_SA_DIR="${RESTORE_RECEIPT_SA_DIR:-/var/run/secrets/kubernetes.io
 RESTORE_SOURCE="${RESTORE_SOURCE:-pgbackrest}"
 RESTORE_BASEBACKUP_DIR="${RESTORE_BASEBACKUP_DIR:-}"
 RESTORE_WAL_ARCHIVE_DIR="${RESTORE_WAL_ARCHIVE_DIR:-}"
-# Required spine tables (must EXIST and be non-empty — an empty tenant is
-# legitimate, an empty spine table is not).
+# Required spine tables (must EXIST and, by default, be non-empty — an empty
+# tenant is legitimate, an empty spine table is not).
 REQUIRED_TABLES="${REQUIRED_TABLES:-tenants learners iep_profiles audit_events}"
+# Trusted BACKUP-TIME row-count baseline: "table:count" entries separated by
+# ';'. It arrives through the SAME trusted channel as RESTORE_SENTINEL (the
+# drill's reviewed policy / the backup job's own capture) — never derived
+# from the restored data being judged. A required table that restores EMPTY
+# passes ONLY when this baseline records 0 for it (the table was legitimately
+# empty at backup time, e.g. a young deployment with no IEP profiles yet);
+# without a baseline entry an empty spine table remains a FAILURE. A non-zero
+# baseline differing from the restored count is RECORDED in the receipt as
+# drift (WAL replay to a later target legitimately moves counts) — sentinel,
+# integrity, signature and freshness checks are unchanged and still decide
+# that the right data came back.
+RESTORE_TABLE_BASELINE="${RESTORE_TABLE_BASELINE:-}"
 # REQUIRED sentinel rows that MUST survive the restore: "table:column:value"
 # entries separated by ';'. A drill without a sentinel proves nothing about
 # WHICH data came back, so at least one is mandatory.
@@ -533,6 +545,26 @@ check_sentinel_config() {
   for t in $REQUIRED_TABLES; do
     [[ "$t" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "required table '$t' is not a plain identifier"
   done
+  # Backup-time baseline entries must be plain identifier + whole number.
+  local b bt bc
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    IFS=':' read -r bt bc <<<"$b"
+    [[ "$bt" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "baseline table '$bt' is not a plain identifier"
+    [[ "$bc" =~ ^[0-9]+$ ]] || fail "baseline count for table '$bt' is not a whole number"
+  done <<<"$(printf '%s' "$RESTORE_TABLE_BASELINE" | tr ';' '\n')"
+}
+
+# The trusted backup-time count for table $1, or "" when the baseline has no
+# entry for it (the strict non-empty rule then applies unchanged).
+baseline_rows_for() {
+  local b bt bc
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    IFS=':' read -r bt bc <<<"$b"
+    if [ "$bt" = "$1" ]; then printf '%s' "$bc"; return 0; fi
+  done <<<"$(printf '%s' "$RESTORE_TABLE_BASELINE" | tr ';' '\n')"
+  printf ''
 }
 
 validate_lag_bound() {
@@ -1112,15 +1144,31 @@ verify_integrity() {
   [ "$mig" = "t" ] || fail "migration journal (drizzle.__drizzle_migrations) missing in restored DB"
   MIGRATION_JOURNAL="true"
 
-  # 2) Required spine tables MUST exist AND be non-empty.
-  local t exists rows
+  # 2) Required spine tables MUST exist AND be non-empty — unless the trusted
+  #    backup-time baseline records that the table was legitimately empty at
+  #    backup time (then a 0-row restore is the CORRECT outcome, and inserting
+  #    dummy rows to satisfy the old rule would be fabricated evidence).
+  local t exists rows baseline
   for t in $REQUIRED_TABLES; do
     exists="$(psql_r -d "$RECOVERY_DB" -v t="public.$t" <<<"SELECT to_regclass(:'t') IS NOT NULL;")" || fail "table existence query failed for $t (SQL error)"
     [ "$exists" = "t" ] || fail "required table missing: $t"
     rows="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM \"$t\";")" || fail "row count failed for $t (SQL error)"
-    TABLE_CHECKS_JSON="$(printf '%s' "$TABLE_CHECKS_JSON" | jq -c --arg t "$t" --argjson n "$rows" '. + [{table:$t, rows:$n}]')"
-    log "  $t: $rows rows"
-    [ "$rows" -gt 0 ] || fail "required spine table is EMPTY after restore: $t"
+    baseline="$(baseline_rows_for "$t")"
+    if [ -n "$baseline" ]; then
+      TABLE_CHECKS_JSON="$(printf '%s' "$TABLE_CHECKS_JSON" | jq -c --arg t "$t" --argjson n "$rows" --argjson b "$baseline" \
+        '. + [{table:$t, rows:$n, baselineRows:$b, emptyAccepted:($n == 0 and $b == 0), baselineDrift:($n != $b)}]')"
+      log "  $t: $rows rows (backup-time baseline $baseline)"
+      if [ "$rows" -eq 0 ]; then
+        [ "$baseline" -eq 0 ] || fail "required spine table is EMPTY after restore: $t (backup-time baseline records $baseline rows)"
+        log "  $t: empty ACCEPTED — the trusted backup-time baseline records 0 rows (legitimately empty source table)"
+      elif [ "$rows" -ne "$baseline" ]; then
+        log "  $t: restored count differs from backup-time baseline ($rows vs $baseline) — recorded as drift; WAL replay to a later target legitimately moves counts, and the sentinels below still decide identity"
+      fi
+    else
+      TABLE_CHECKS_JSON="$(printf '%s' "$TABLE_CHECKS_JSON" | jq -c --arg t "$t" --argjson n "$rows" '. + [{table:$t, rows:$n}]')"
+      log "  $t: $rows rows"
+      [ "$rows" -gt 0 ] || fail "required spine table is EMPTY after restore: $t (no backup-time baseline permits empty for it)"
+    fi
   done
 
   # 3) REQUIRED sentinels survived (proves this backup carries the expected

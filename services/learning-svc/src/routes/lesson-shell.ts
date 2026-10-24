@@ -577,6 +577,15 @@ export async function withLockedShell<T>(
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
+/**
+ * Red-team G02: ONE bound for the learner's homework task text, applied at
+ * intake persistence, confirmation AND stage resolution. The pre-fix chain
+ * (persist 4000 → confirm 400 → stage 300) silently discarded an essential
+ * condition after character 300 of a long word problem. A task the bound
+ * cannot hold is a segmentation problem, never a silent truncation.
+ */
+export const HOMEWORK_TASK_TEXT_MAX = 4000;
+
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // abc-design §A: banked itemRef steps get their learner-visible payload
   // from the approved bank row at serve time (answer_key never leaves it).
@@ -627,7 +636,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // stored in its own column as untrusted task CONTENT, never merged into
     // the routing/policy fields of objectiveGuess.
     const taskText = typeof text === "string"
-      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 4000) || null
+      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, HOMEWORK_TASK_TEXT_MAX) || null
       : null;
     // D05: the intake is PERSISTED as pending — no objective binds until the
     // learner confirms it below (confirm/reject).
@@ -699,11 +708,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
     }
     const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
+    // Red-team G02: the TASK is the authority and must not shrink as it moves.
+    // The title stays a short presentation name (200); objectiveText keeps the
+    // same bound the intake persisted (4000) — a 732-character question no
+    // longer collapses to 400 characters at confirmation.
     const stated = (key: "title" | "objectiveText"): string => {
       const o = body.objective as Record<string, unknown> | null | undefined;
       const v = o && typeof o === "object" ? o[key] : undefined;
       // Plain words only: control characters stripped, bounded length.
-      return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200) : "";
+      const bound = key === "title" ? 200 : HOMEWORK_TASK_TEXT_MAX;
+      return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, bound) : "";
     };
     const clientTitle = stated("title");
     // Red-team HW-01: the confirmed objective carries the learner's ACTUAL
@@ -712,7 +726,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // bare subject no longer discards the typed task.
     const clientObjectiveText = stated("objectiveText");
     const storedTaskText = typeof intake.taskText === "string"
-      ? intake.taskText.trim().slice(0, 400)
+      ? intake.taskText.trim().slice(0, HOMEWORK_TASK_TEXT_MAX)
       : "";
     const objectiveText = clientObjectiveText || storedTaskText;
     const confirmedObjective = {
@@ -5100,9 +5114,12 @@ function homeworkObjectiveTextOf(objective: Record<string, unknown> | string | n
   // HW-01: objectiveText (the learner's actual confirmed question) outranks
   // the shorter title — the confirm route writes it, and before this key was
   // read here a client-stated objectiveText never reached the stage either.
+  // Red-team G02: the stage reads the SAME bound the task was persisted and
+  // confirmed under — the previous 300-character slice silently dropped an
+  // essential condition after character 300 of a long word problem.
   for (const k of ["objectiveText", "title", "text", "objective", "topic"]) {
     const v = objective[k];
-    if (typeof v === "string" && v.trim()) return v.trim().slice(0, 300);
+    if (typeof v === "string" && v.trim()) return v.trim().slice(0, HOMEWORK_TASK_TEXT_MAX);
   }
   return null;
 }

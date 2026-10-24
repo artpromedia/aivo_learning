@@ -297,12 +297,17 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
     ["stop lsn flag false", pack(referenceReceipt({ recovered: { backupStopLsnReached: false } })), {}, /backupStopLsnReached is false/],
     ["no journal", pack(referenceReceipt({ checks: { migrationJournal: false } })), {}, /migrationJournal is not true/],
     ["empty table", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0 }] } })), {}, /not recorded as non-empty/],
+    // A legitimately-empty acceptance must be the DRILL's own baseline record:
+    // emptyAccepted without baselineRows 0, or with rows that are not 0,
+    // never verifies.
+    ["forged emptyAccepted (no baseline)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, emptyAccepted: true }] } })), {}, /not recorded as non-empty/],
+    ["forged emptyAccepted (nonzero baseline)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, baselineRows: 3, emptyAccepted: true }] } })), {}, /not recorded as non-empty/],
     // ── pinned database + table set (a manual Job with RECOVERY_DB /
     //    REQUIRED_TABLES overridden restores the real stanza but verifies
     //    less — refused by the gate's OWN pins, which default to the CronJob
     //    contract and are never taken from the receipt) ──
     ["wrong recovery db", pack(referenceReceipt({ recoveryDb: "postgres" })), {}, /receipt.recoveryDb "postgres" != expected "aivo"/],
-    ["weaker table set", pack(referenceReceipt({ checks: { requiredTables: [{ table: "anything", rows: 1 }] } })), {}, /pinned required table set not verified: tenants, learners, iep_profiles, audit_events missing from receipt.checks.requiredTables \(recorded non-empty: anything\)/],
+    ["weaker table set", pack(referenceReceipt({ checks: { requiredTables: [{ table: "anything", rows: 1 }] } })), {}, /pinned required table set not verified: tenants, learners, iep_profiles, audit_events missing from receipt.checks.requiredTables \(recorded verified: anything\)/],
     ["one pinned table dropped", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 812 }, { table: "learners", rows: 30412 }, { table: "iep_profiles", rows: 2104 }] } })), {}, /pinned required table set not verified: audit_events missing/],
     ["pinned table recorded empty", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 812 }, { table: "learners", rows: 30412 }, { table: "iep_profiles", rows: 2104 }, { table: "audit_events", rows: 0 }] } })), {}, /pinned required table set not verified: audit_events missing/],
     ["pinned table set empty", pack(referenceReceipt()), { requiredTables: [] }, /required-tables must name at least one table/],
@@ -335,6 +340,20 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
   // a receipt that verified MORE than the pinned set is fine (superset), the
   // pins are configurable, and null disables the table pin EXPLICITLY only
   assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt()), ...okArgs, requiredTables: ["tenants"] }).ok, true);
+  // A pinned table the DRILL accepted as legitimately empty against its
+  // trusted backup-time baseline (rows 0, baselineRows 0, emptyAccepted)
+  // verifies — the fix for the real drill failing on a source database whose
+  // iep_profiles genuinely holds 0 rows.
+  const emptyBaselineOk = verifyRestoreReceipt({
+    ...pack(referenceReceipt({ checks: { requiredTables: [
+      { table: "tenants", rows: 812 },
+      { table: "learners", rows: 30412 },
+      { table: "iep_profiles", rows: 0, baselineRows: 0, emptyAccepted: true, baselineDrift: false },
+      { table: "audit_events", rows: 9812311 },
+    ] } })),
+    ...okArgs,
+  });
+  assert.equal(emptyBaselineOk.ok, true, JSON.stringify(emptyBaselineOk.problems));
   assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt({ recoveryDb: "aivo_blue" })), ...okArgs, expectedRecoveryDb: "aivo_blue" }).ok, true);
   const extra = verifyRestoreReceipt({ ...pack(referenceReceipt()), ...okArgs, requiredTables: ["tenants", "lesson_runs"] });
   assert.equal(extra.ok, false);

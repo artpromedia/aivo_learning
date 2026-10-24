@@ -20,7 +20,7 @@
  */
 import { breakDownTask } from "@aivo/executive-function";
 import { internalServiceHeaders } from "@aivo/security";
-import type { LessonObservation } from "./orchestrator.js";
+import type { LessonObservation, VoiceCaptureContext } from "./orchestrator.js";
 import { analyzeWriting, ANALYZE_WRITING_SCHEMA } from "./domain/writing-analysis.js";
 import {
   inspectHistoricalSource,
@@ -67,6 +67,16 @@ export interface DomainToolContext {
    *  Access-profile-aware tools read facts from here and refuse honestly
    *  when a required fact is absent — never fabricate one. */
   brain?: Record<string, unknown>;
+  /** Red-team G07: the SERVER-resolved voice capture for this turn. The
+   *  route validates and attaches it from the authenticated request;
+   *  score_pronunciation uses ONLY this — a model-supplied audio string is
+   *  never authority for whose recording this is. */
+  voiceCapture?: VoiceCaptureContext;
+  /** The learner's verified Bearer authorization for this request,
+   *  forwarded as x-aivo-learner-authorization so speech-eval-svc's
+   *  governed ASR call (ai-svc transcription) can satisfy its live
+   *  contract. Absent → the live path refuses; no score is fabricated. */
+  learnerAuthorization?: string;
 }
 
 export interface DomainToolDeps {
@@ -122,14 +132,12 @@ export const DOMAIN_TOOL_SCHEMAS: Record<
   },
   score_pronunciation: {
     description:
-      "Score a learner voice recording against a target phrase (pronunciation + fluency per word). Requires audio from a voice surface.",
+      "Score the learner's CURRENT turn voice recording against a target phrase (transcript-coverage heuristic — never clinical pronunciation measurement). The recording comes from the server's own capture for this turn; do not supply audio yourself. Only usable right after a voice surface response.",
     parameters: {
       type: "object",
       properties: {
         target_text: { type: "string" },
         language: { type: "string", description: "BCP-47, default en-US." },
-        audio_base64: { type: "string", description: "Recording from the current voice surface." },
-        audio_mime: { type: "string", description: "e.g. audio/webm; default audio/webm." },
       },
       required: ["target_text"],
       additionalProperties: false,
@@ -253,29 +261,43 @@ async function scorePronunciation(
 ): Promise<Record<string, unknown>> {
   const targetText = typeof args.target_text === "string" ? args.target_text.trim() : "";
   if (!targetText) return { error: "target_text is required" };
-  const audioB64 = typeof args.audio_base64 === "string" ? args.audio_base64 : "";
-  if (!audioB64) {
+  // Red-team G07: the recording comes ONLY from the server-resolved capture
+  // context — a model-supplied audio_base64 is never authority for whose
+  // recording this is, and could not satisfy the live ASR contract anyway.
+  const capture = ctx.voiceCapture;
+  if (!capture || !capture.audioBase64) {
     return {
       error:
-        "no audio available — score_pronunciation needs a recording from a voice surface; present_surface voice_response first",
+        "no server-authorized recording for this turn — score_pronunciation uses the capture the learner's own request carried (present_surface voice_response first); model-supplied audio is never accepted",
+    };
+  }
+  if (!ctx.learnerAuthorization) {
+    return {
+      error:
+        "no learner authorization available for the governed ASR call — the live speech path refuses rather than scoring unattributed audio",
     };
   }
   let audio: Buffer;
   try {
-    audio = Buffer.from(audioB64, "base64");
+    audio = Buffer.from(capture.audioBase64, "base64");
   } catch {
-    return { error: "audio_base64 is not valid base64" };
+    return { error: "captured audio is not valid base64" };
   }
   if (audio.length === 0) return { error: "audio recording is empty" };
 
   const form = new FormData();
-  const mime = typeof args.audio_mime === "string" && args.audio_mime ? args.audio_mime : "audio/webm";
+  const mime = capture.mimeType || "audio/webm";
   form.append("audio", new Blob([new Uint8Array(audio)], { type: mime }), "recording.webm");
   form.append("targetText", targetText.slice(0, 500));
   form.append(
     "language",
     typeof args.language === "string" && args.language ? args.language.slice(0, 20) : "en-US",
   );
+  // G07: the live ASR contract's capture identifiers (speech-eval-svc
+  // forwards them to ai-svc transcription's capture policy).
+  form.append("sessionId", capture.sessionId.slice(0, 160));
+  form.append("turnId", capture.turnId.slice(0, 160));
+  form.append("captureGeneration", capture.captureGeneration.slice(0, 160));
 
   const doFetch = deps.fetchImpl ?? fetch;
   // Same canonical internal identity as postJson, minus the JSON
@@ -286,6 +308,7 @@ async function scorePronunciation(
     tenantId: ctx.tenantId,
   });
   delete speechHeaders["content-type"];
+  speechHeaders["x-aivo-learner-authorization"] = ctx.learnerAuthorization;
   const res = await doFetch(`${urls(deps).speech}/api/speech-eval/evaluate`, {
     method: "POST",
     headers: speechHeaders,
@@ -299,6 +322,8 @@ async function scorePronunciation(
   }
   const out = (await res.json()) as Record<string, unknown>;
   const scores = (out.scores ?? {}) as Record<string, unknown>;
+  const provenance = (out.provenance ?? {}) as Record<string, unknown>;
+  const scoringMethod = (provenance.scoringMethod ?? {}) as Record<string, unknown>;
   return {
     transcript: clip(out.transcript, 300),
     pronunciation: typeof scores.pronunciation === "number" ? scores.pronunciation : null,
@@ -308,6 +333,18 @@ async function scorePronunciation(
       score: typeof w.score === "number" ? w.score : null,
     })),
     degraded: out.degraded === true,
+    // Red-team G07: the score-quality metadata that stops a coarse coverage
+    // heuristic being read as clinical accuracy — previously dropped here.
+    state: clip(out.state, 40),
+    scoring_grade: clip(out.scoringGrade, 40),
+    scoring_method: clip(scoringMethod.id, 60),
+    ...(typeof provenance.unsupportedReason === "string"
+      ? { unsupported_reason: clip(provenance.unsupportedReason, 60) }
+      : {}),
+    note:
+      out.scoringGrade === "degraded"
+        ? "transcript-coverage heuristic — NOT phoneme/acoustic pronunciation measurement; never present these numbers as clinical accuracy"
+        : undefined,
   };
 }
 

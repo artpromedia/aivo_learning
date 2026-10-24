@@ -96,6 +96,10 @@ class SpeechBuddySession:
     consent_record_id: str
     ended_at: str | None = None
     functioning_level: FunctioningLevel = "STANDARD"
+    # Red-team G08: the learner's governed communication mode (verbal /
+    # low_verbal / aac / nonverbal / mixed) — drives response-modality
+    # directives; it NEVER implies anything about reasoning capacity.
+    communication_mode: str = "verbal"
 
 
 @dataclass

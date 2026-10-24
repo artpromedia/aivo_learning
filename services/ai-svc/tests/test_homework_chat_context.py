@@ -20,7 +20,12 @@ import ai_svc.routes.homework as homework_mod
 from ai_svc.services.chat_safety import safe_chat_fallback
 
 
-def _hw_client(monkeypatch, reply: str = "What do you think the first step is?", rai=None):
+def _hw_client(
+    monkeypatch,
+    reply: str = "What do you think the first step is?",
+    rai=None,
+    rai_enabled: bool = False,
+):
     captured: dict = {}
 
     async def fake_completion(system_prompt, user_prompt, **kwargs):
@@ -40,6 +45,7 @@ def _hw_client(monkeypatch, reply: str = "What do you think the first step is?",
 
     monkeypatch.setattr(homework_mod, "generate_completion", fake_completion)
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
+    monkeypatch.setattr(homework_mod, "responsible_ai_enabled", lambda: rai_enabled)
 
     app = FastAPI()
     app.include_router(homework_mod.router)
@@ -120,6 +126,7 @@ def test_responsible_ai_denial_is_enforced_not_warned(monkeypatch):
         monkeypatch,
         reply=leaked,
         rai={"allowed": False, "severity": "high", "recommendedAction": "block"},
+        rai_enabled=True,
     )
     res = tc.post(
         "/api/ai/homework/chat",
@@ -136,5 +143,159 @@ def test_responsible_ai_denial_is_enforced_not_warned(monkeypatch):
     assert body["response"] == safe_chat_fallback("en")
     assert leaked not in body["response"]
     assert body["gated"] is True
+    assert body["policy_outcome"] == "deny"
+    assert body["policy_enforced_by"] == "responsible-ai-svc"
     # And the evaluation itself runs in enforce mode, not warn.
     assert captured["rai_kwargs"]["policy_mode"] == "enforce"
+
+
+# ---- Red-team G06: required-policy availability ----------------------------
+
+
+def test_unavailable_required_evaluator_is_enforced_by_the_local_validator(monkeypatch):
+    leaked = "The answer is 42 — just write 42."
+    # Flag ON, evaluator call fails (returns None): NOT an implicit pass.
+    tc, _ = _hw_client(monkeypatch, reply=leaked, rai=None, rai_enabled=True)
+    res = tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "what is 6 times 7"}],
+            "homework_context": {},
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["policy_outcome"] == "unavailable"
+    assert body["gated"] is True
+    assert body["response"] == safe_chat_fallback("en")
+    assert leaked not in body["response"]
+    assert body["policy_enforced_by"] == homework_mod.LOCAL_INTEGRITY_POLICY_VERSION
+
+
+def test_unavailable_evaluator_with_a_clean_reply_serves_with_honest_outcome(monkeypatch):
+    tc, _ = _hw_client(monkeypatch, reply="What operation does the problem ask for?", rai=None, rai_enabled=True)
+    res = tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help"}],
+            "homework_context": {},
+        },
+    )
+    body = res.json()
+    assert body["policy_outcome"] == "unavailable"
+    assert body["gated"] is False
+
+
+def test_flag_off_reports_not_applicable_never_pass(monkeypatch):
+    tc, captured = _hw_client(monkeypatch, rai_enabled=False)
+    res = tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help"}],
+            "homework_context": {},
+        },
+    )
+    body = res.json()
+    assert body["policy_outcome"] == "not_applicable"
+    # The evaluator was never called — flag-off is reported, not laundered.
+    assert "rai_kwargs" not in captured
+
+
+# ---- Red-team G02: current item survives shape and budget -------------------
+
+
+def test_question_20_of_a_long_worksheet_is_rendered_first_with_marker(monkeypatch):
+    tc, captured = _hw_client(monkeypatch)
+    filler = "A long filler problem about trains and apples. " * 30  # ~1400 chars each
+    problems = [{"problem_number": n, "adapted": f"{filler} (problem {n})"} for n in range(1, 20)]
+    problems.append({"problem_number": 20, "adapted": "TWENTIETHPROBLEM with its essential condition."})
+    res = tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help with question 20"}],
+            "homework_context": {
+                "subject": "math",
+                "adapted_problems": problems,
+                "current_problem_number": 20,
+            },
+        },
+    )
+    assert res.status_code == 200
+    sp = captured["system_prompt"]
+    assert "TWENTIETHPROBLEM" in sp
+    assert "Problem 20 [CURRENT" in sp
+    # The current item renders BEFORE the filler neighbours.
+    assert sp.index("Problem 20 [CURRENT") < sp.index("(problem 1)")
+
+
+def test_long_current_problem_keeps_trailing_condition_and_reports_any_cut(monkeypatch):
+    tc, captured = _hw_client(monkeypatch)
+    long_problem = ("Fill rate detail sentence. " * 70).strip()  # ~1900 chars
+    long_problem += " FINAL-CONDITION: stop when the tank is half full."
+    tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help"}],
+            "homework_context": {
+                "subject": "math",
+                "adapted_problems": [{"problem_number": 1, "adapted": long_problem}],
+                "current_problem_number": 1,
+            },
+        },
+    )
+    sp = captured["system_prompt"]
+    # >1500 chars but within the current item's 4000 budget: nothing lost.
+    assert "FINAL-CONDITION" in sp
+
+    # Beyond even the current-item budget, the cut is REPORTED, never silent.
+    huge = "x" * 4200
+    tc2, captured2 = _hw_client(monkeypatch)
+    tc2.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help"}],
+            "homework_context": {
+                "subject": "math",
+                "adapted_problems": [{"problem_number": 1, "adapted": huge}],
+                "current_problem_number": 1,
+            },
+        },
+    )
+    assert "TRUNCATED" in captured2["system_prompt"]
+
+
+def test_raw_ocr_rows_resolve_the_current_item(monkeypatch):
+    tc, captured = _hw_client(monkeypatch)
+    res = tc.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_SCIENCE",
+            "learner_id": "L1",
+            "messages": [{"role": "user", "content": "help with 7"}],
+            "homework_context": {
+                "subject": "science",
+                # Raw OCR shape: the supported fallback after a failed adaptation.
+                "adapted_problems": [
+                    {"number": 6, "problem_text": "Label the diagram."},
+                    {"number": 7, "problem_text": "RAWOCRQUESTION about the water cycle."},
+                ],
+                "current_problem_number": 7,
+            },
+        },
+    )
+    assert res.status_code == 200
+    sp = captured["system_prompt"]
+    assert "Problem 7 [CURRENT" in sp
+    assert "RAWOCRQUESTION" in sp

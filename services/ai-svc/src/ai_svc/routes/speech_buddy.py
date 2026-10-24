@@ -126,12 +126,21 @@ class StartSessionBody(BaseModel):
         max_length=64,
         description="Provenance label from the caller (e.g. governed_profile, profile_not_assessed_safe_default).",
     )
+    # Red-team G08: the learner's governed communication mode. Unknown values
+    # read as "mixed" (choices offered alongside speech) — a modality support,
+    # never a statement about reasoning capacity.
+    communicationMode: str | None = Field(None, max_length=32)
 
 
 class TurnBody(BaseModel):
     text: str | None = None
     audioBase64: str | None = None
     mimeType: str = "audio/webm"
+    # Red-team G08: the caller's CURRENT resolved support level. When it no
+    # longer matches the level this session was started under (the governing
+    # profile changed mid-session), the session ends safely with
+    # profile_changed instead of continuing on stale supports.
+    expectedFunctioningLevel: str | None = Field(None, max_length=32)
 
 
 class EndBody(BaseModel):
@@ -157,6 +166,15 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
             "speech_buddy.start: functioningLevel missing/unrecognized (%r) — serving SUPPORTED",
             body.functioningLevel,
         )
+    # G08: normalize the governed communication mode; unknown values read as
+    # "mixed" (choices offered alongside speech) — never a speech demand.
+    _COMMUNICATION_MODES = ("verbal", "low_verbal", "aac", "nonverbal", "mixed")
+    raw_mode = (body.communicationMode or "verbal").strip().lower()
+    communication_mode = raw_mode if raw_mode in _COMMUNICATION_MODES else "mixed"
+    if raw_mode not in _COMMUNICATION_MODES:
+        logger.warning(
+            "speech_buddy.start: unrecognized communicationMode %r — serving 'mixed'", raw_mode
+        )
     session = await _orchestrator.start_session(
         tenant_id=body.tenantId,
         learner_id=body.learnerId,
@@ -165,6 +183,7 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
         consent_record_id=body.consentRecordId,
         targeted_skills=tuple(skills),  # type: ignore[arg-type]
         functioning_level=functioning,  # type: ignore[arg-type]
+        communication_mode=communication_mode,
     )
     return {
         "sessionId": session.id,
@@ -178,6 +197,8 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
         # provenance, so no caller has to assume.
         "functioningLevel": functioning,
         "functioningLevelSource": functioning_source,
+        # G08: the communication mode this session actually serves.
+        "communicationMode": communication_mode,
     }
 
 
@@ -193,6 +214,24 @@ async def run_turn(
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
     if body.text is None and body.audioBase64 is None:
         raise HTTPException(status_code=400, detail="text or audioBase64 required")
+    # Red-team G08: mid-session profile revalidation. The caller resolves the
+    # learner's CURRENT governed level each turn; when it no longer matches
+    # the level this session started under, the session ends safely rather
+    # than continuing on stale supports. The caller restarts with the new
+    # context; no drafts live server-side here.
+    if body.expectedFunctioningLevel and body.expectedFunctioningLevel in _FUNCTIONING_LEVELS:
+        try:
+            current = _orchestrator.get_session(session_id)
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail="session not found") from err
+        if current.functioning_level != body.expectedFunctioningLevel:
+            logger.warning(
+                "speech_buddy.turn: governing profile changed mid-session (%s -> %s) — ending session",
+                current.functioning_level,
+                body.expectedFunctioningLevel,
+            )
+            await _orchestrator.end_session(session_id, reason="profile_changed")
+            raise HTTPException(status_code=409, detail="profile_changed")
     audio_bytes: bytes | None = None
     if body.audioBase64 is not None:
         import base64
@@ -275,4 +314,7 @@ async def get_session(
         "ageBand": s.age_band,
         "locale": s.locale,
         "targetedSkills": list(s.targeted_skills),
+        # HW-09/G08: the support context this session serves.
+        "functioningLevel": s.functioning_level,
+        "communicationMode": s.communication_mode,
     }

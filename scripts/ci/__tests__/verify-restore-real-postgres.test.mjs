@@ -190,6 +190,9 @@ CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));
 CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq int NOT NULL);
+-- Legitimately EMPTY spine table (e.g. a young deployment with no IEP
+-- profiles yet) — exercised by the backup-time-baseline drill cases.
+CREATE TABLE empty_spine(id serial PRIMARY KEY, tenant_id uuid NOT NULL);
 SQL
 P -d aivo -c "INSERT INTO tenants VALUES ('${t1}','Tenant One'), ('${a}','Sentinel A')" >/dev/null
 P -d aivo -c "INSERT INTO learners VALUES ('${l1}','${t1}'), ('${l2}','${t1}')" >/dev/null
@@ -476,6 +479,46 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stderr, /required table missing: lesson_runs/);
     lab.assertClean("missing-table");
+
+    // ── legitimately EMPTY spine table: trusted backup-time baseline ────────
+    // Without a baseline entry, an empty required table is still a FAILURE —
+    // the pre-fix behaviour is preserved for every unlisted table.
+    r = lab.drill({ REQUIRED_TABLES: "tenants learners iep_profiles audit_events empty_spine" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /required spine table is EMPTY after restore: empty_spine \(no backup-time baseline permits empty for it\)/);
+    lab.assertClean("empty-no-baseline");
+
+    // A baseline recording 0 rows at backup time ACCEPTS the empty restore —
+    // the correct outcome for a legitimately empty source table; no dummy
+    // rows, and the receipt records the acceptance explicitly.
+    r = lab.drill({
+      REQUIRED_TABLES: "tenants learners iep_profiles audit_events empty_spine",
+      RESTORE_TABLE_BASELINE: "empty_spine:0;iep_profiles:1",
+    });
+    assert.equal(r.status, 0, `baseline-accepted empty table must pass:\n${r.stderr}`);
+    assert.match(r.stderr, /empty ACCEPTED — the trusted backup-time baseline records 0 rows/);
+    const emptyRow = r.receipt.checks.requiredTables.find((t) => t.table === "empty_spine");
+    assert.deepEqual(emptyRow, { table: "empty_spine", rows: 0, baselineRows: 0, emptyAccepted: true, baselineDrift: false });
+    const iepRow = r.receipt.checks.requiredTables.find((t) => t.table === "iep_profiles");
+    assert.deepEqual(iepRow, { table: "iep_profiles", rows: 1, baselineRows: 1, emptyAccepted: false, baselineDrift: false });
+    lab.assertClean("empty-baseline-zero");
+
+    // A baseline that says the table HELD rows at backup time still fails an
+    // empty restore — the baseline can accept legitimate emptiness, never
+    // excuse lost data.
+    r = lab.drill({
+      REQUIRED_TABLES: "tenants learners iep_profiles audit_events empty_spine",
+      RESTORE_TABLE_BASELINE: "empty_spine:3",
+    });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /required spine table is EMPTY after restore: empty_spine \(backup-time baseline records 3 rows\)/);
+    lab.assertClean("empty-baseline-nonzero");
+
+    // Malformed baselines are refused before anything restores.
+    r = lab.drill({ RESTORE_TABLE_BASELINE: "empty_spine:lots" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /baseline count for table 'empty_spine' is not a whole number/);
+    lab.assertClean("baseline-malformed");
 
     // ── split-config source layout: PGDATA without postgresql.conf ─────────
     r = lab.drill({ RESTORE_BASEBACKUP_DIR: lab.splitConfigBackup(), RESTORE_SENTINEL: `tenants:id:${a};tenants:id:${c}` });

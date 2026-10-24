@@ -24,10 +24,12 @@
 //     same stanza is not evidence about the application's data
 //   - evidence: backup label present, recovered LSN + last-replay timestamp +
 //     timeline present, inRecovery false, measured RTO > 0 and recovery lag
-//     >= 0, migration journal present, every required table non-empty AND
-//     every table the gate pins (--required-tables, default tenants,
+//     >= 0, migration journal present, every required table non-empty — or
+//     recorded by the drill as legitimately empty against its trusted
+//     BACKUP-TIME baseline (rows 0, baselineRows 0, emptyAccepted true) —
+//     AND every table the gate pins (--required-tables, default tenants,
 //     learners, iep_profiles, audit_events — the CronJob's REQUIRED_TABLES
-//     contract) recorded non-empty (a manual Job that narrows
+//     contract) recorded verified the same way (a manual Job that narrows
 //     REQUIRED_TABLES cannot publish a weaker-but-accepted receipt), at
 //     least one REQUIRED sentinel and every sentinel found, every
 //     must-be-absent sentinel absent, 0 orphan learners, 0 audit-chain gaps,
@@ -329,11 +331,22 @@ export function verifyRestoreReceipt({
   if (checks.migrationJournal !== true) err("receipt.checks.migrationJournal is not true — restored DB lacks the migration journal");
   const tables = Array.isArray(checks.requiredTables) ? checks.requiredTables : [];
   if (tables.length === 0) err("receipt.checks.requiredTables is empty — no spine table was verified");
+  // A table counts as VERIFIED when it restored non-empty, OR when the drill
+  // accepted a legitimately empty restore against its trusted BACKUP-TIME
+  // baseline (rows 0, baselineRows 0, emptyAccepted true — the drill's own
+  // record of the baseline comparison). An empty table without that explicit
+  // acceptance is still a failure: the baseline can accept legitimate
+  // emptiness, never excuse lost data.
+  const tableVerified = (t) =>
+    t &&
+    typeof t.table === "string" &&
+    typeof t.rows === "number" &&
+    (t.rows > 0 || (t.rows === 0 && t.baselineRows === 0 && t.emptyAccepted === true));
   for (const t of tables) {
-    if (!t || typeof t.table !== "string" || !(typeof t.rows === "number" && t.rows > 0)) err(`required table ${JSON.stringify(t?.table)} is not recorded as non-empty (rows=${JSON.stringify(t?.rows)})`);
+    if (!tableVerified(t)) err(`required table ${JSON.stringify(t?.table)} is not recorded as non-empty (rows=${JSON.stringify(t?.rows)}) and carries no accepted backup-time baseline of 0`);
   }
   // The gate's OWN table set: every pinned table must appear in the receipt
-  // as non-empty. The receipt's list is what the drill's REQUIRED_TABLES env
+  // as verified. The receipt's list is what the drill's REQUIRED_TABLES env
   // said; a manual Job narrowing it to one arbitrary table is refused here.
   if (requiredTables !== null) {
     if (!Array.isArray(requiredTables) || requiredTables.length === 0) {
@@ -341,10 +354,10 @@ export function verifyRestoreReceipt({
     } else {
       const bad = requiredTables.filter((t) => typeof t !== "string" || !TABLE_NAME_RE.test(t));
       if (bad.length > 0) err(`required-tables carries invalid table names: ${JSON.stringify(bad)}`);
-      const verified = new Set(tables.filter((t) => t && typeof t.table === "string" && typeof t.rows === "number" && t.rows > 0).map((t) => t.table));
+      const verified = new Set(tables.filter(tableVerified).map((t) => t.table));
       const missing = requiredTables.filter((t) => typeof t === "string" && TABLE_NAME_RE.test(t) && !verified.has(t));
       if (missing.length > 0) {
-        err(`pinned required table set not verified: ${missing.join(", ")} missing from receipt.checks.requiredTables (recorded non-empty: ${[...verified].join(", ") || "none"}) — the drill checked a weaker table set than this gate requires (REQUIRED_TABLES overridden on a manual Job?)`);
+        err(`pinned required table set not verified: ${missing.join(", ")} missing from receipt.checks.requiredTables (recorded verified: ${[...verified].join(", ") || "none"}) — the drill checked a weaker table set than this gate requires (REQUIRED_TABLES overridden on a manual Job?)`);
       }
     }
   }

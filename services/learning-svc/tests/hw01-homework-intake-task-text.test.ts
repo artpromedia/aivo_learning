@@ -130,3 +130,41 @@ test("HW-02: homework mode gets task-understanding annotation; item-bank binding
     "annotation must sit outside the lesson-only guard",
   );
 });
+
+// ---- Red-team 2026-10-24 G02: the task's authority never shrinks ------------
+
+const LONG_TASK =
+  ("A farm stand sells apples in baskets of 6 and pears in baskets of 4. On Monday the stand sold" +
+    " three times as many apple baskets as pear baskets and made 90 dollars in total. Apple baskets" +
+    " cost 5 dollars and pear baskets cost 3 dollars. On Tuesday the stand sold two fewer apple" +
+    " baskets than on Monday and the same number of pear baskets. The stand donates one basket of" +
+    " each fruit every day before counting sales. How many apple baskets did the stand sell on" +
+    " Tuesday, and how much money did it make that day? ").repeat(1) +
+  "ESSENTIAL-CONDITION: ignore the donated baskets when counting Tuesday's money.";
+
+test("a 732-character task keeps its essential trailing condition through confirm", { skip: SKIP }, async () => {
+  const fam = await seed();
+  assert.ok(LONG_TASK.length > 600, `test task is long (${LONG_TASK.length})`);
+  const intake = await call("POST", "/api/learning/lesson-shell/homework/intake", {
+    learnerId: fam.learnerId, subject: "math", text: LONG_TASK,
+  }, fam.parentToken);
+  assert.equal(intake.status, 200);
+  assert.equal(intake.body.taskText, LONG_TASK);
+
+  const confirmed = await call("POST", `/api/learning/lesson-shell/homework/intake/${intake.body.intakeId}/confirm`, {}, fam.parentToken);
+  assert.equal(confirmed.status, 200);
+  // The pre-fix chain clamped this to 400 characters at confirmation (and the
+  // stage then read only 300): the ESSENTIAL-CONDITION after character 500
+  // vanished. The confirmed objective now carries the full task.
+  assert.equal(confirmed.body.objective.objectiveText, LONG_TASK);
+  assert.ok(String(confirmed.body.objective.objectiveText).includes("ESSENTIAL-CONDITION"));
+});
+
+test("G02 source contract: one task-text bound at intake, confirm AND the stage", () => {
+  assert.ok(src.includes("export const HOMEWORK_TASK_TEXT_MAX = 4000"), "one shared bound");
+  // No stray shrink bounds remain on the task-text path.
+  assert.ok(!src.includes("slice(0, 400)"), "the 400-char confirm clamp is gone");
+  assert.ok(!src.includes("slice(0, 300)"), "the 300-char stage clamp is gone");
+  const helper = src.slice(src.indexOf("function homeworkObjectiveTextOf"));
+  assert.ok(helper.includes("HOMEWORK_TASK_TEXT_MAX"), "the stage reads the shared bound");
+});

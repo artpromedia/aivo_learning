@@ -111,3 +111,82 @@ def test_duplicate_or_foreign_problem_numbers_are_rejected():
     joined = " | ".join(issues)
     assert "Duplicate" in joined
     assert "not present in the source assignment" in joined
+
+
+# ---- Red-team G03: domain-aware fidelity (operation, unit, sign) ------------
+
+
+def test_operation_flip_is_rejected():
+    originals = [{"number": 1, "problem_text": "Subtract 3 from 7."}]
+    adapted = _assignment([
+        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Add 3 and 7.")
+    ])
+    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "math")
+    assert passed is False
+    assert any("operation" in i for i in issues)
+
+
+def test_operation_synonym_rewording_passes():
+    originals = [{"number": 1, "problem_text": "Subtract 3 from 7."}]
+    adapted = _assignment([
+        AdaptedProblem(
+            problem_number=1,
+            original=originals[0]["problem_text"],
+            adapted="Take 3 away from 7. How many are left?",
+        )
+    ])
+    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "math")
+    assert passed is True, issues
+
+
+def test_unit_change_is_rejected_and_unit_synonym_accepted():
+    originals = [{"number": 1, "problem_text": "Ben walks 5 km every day."}]
+    changed = _assignment([
+        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Ben walks 5 miles every day.")
+    ])
+    passed, issues = _validate_adaptation_quality(changed, originals, "SUPPORTED", "math")
+    assert passed is False
+    assert any("unit" in i for i in issues)
+
+    synonym = _assignment([
+        AdaptedProblem(
+            problem_number=1,
+            original=originals[0]["problem_text"],
+            adapted="Every day Ben walks 5 kilometres.",
+        )
+    ])
+    passed, issues = _validate_adaptation_quality(synonym, originals, "SUPPORTED", "math")
+    assert passed is True, issues
+
+
+def test_sign_flip_is_rejected_and_spelled_out_negative_accepted():
+    originals = [{"number": 1, "problem_text": "Solve for x when x = -3 is a solution."}]
+    flipped = _assignment([
+        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Solve for x when x = 3 is a solution.")
+    ])
+    passed, issues = _validate_adaptation_quality(flipped, originals, "SUPPORTED", "math")
+    assert passed is False
+    assert any("quantities" in i for i in issues)
+
+    spelled = _assignment([
+        AdaptedProblem(
+            problem_number=1,
+            original=originals[0]["problem_text"],
+            adapted="Solve for x. One solution is negative 3.",
+        )
+    ])
+    passed, issues = _validate_adaptation_quality(spelled, originals, "SUPPORTED", "math")
+    assert passed is True, issues
+
+
+def test_ela_rewrites_are_not_held_to_math_operation_classes():
+    originals = [{"number": 1, "problem_text": "What is the difference between a frog and a toad?"}]
+    adapted = _assignment([
+        AdaptedProblem(
+            problem_number=1,
+            original=originals[0]["problem_text"],
+            adapted="How are a frog and a toad not the same?",
+        )
+    ])
+    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "ela")
+    assert passed is True, issues
