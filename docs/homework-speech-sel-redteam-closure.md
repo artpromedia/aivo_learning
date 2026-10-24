@@ -278,18 +278,42 @@ transcript metadata (frontend contract below).
 EMPTY only when the trusted BACKUP-TIME baseline (`RESTORE_TABLE_BASELINE`,
 "table:count;…", provisioned through the same reviewed drill ConfigMap as
 the sentinels) records 0 for it — the correct outcome for a source database
-whose `iep_profiles` genuinely holds 0 rows. A non-zero baseline still fails
-an empty restore (the baseline can accept legitimate emptiness, never excuse
-lost data); sentinel/integrity/signature/freshness checks are unchanged.
-The promotion gate (`verify-restore-receipt.mjs`) honours the drill's
-explicit `{rows: 0, baselineRows: 0, emptyAccepted: true}` record and rejects
-forged acceptances. Covered by the real-Postgres drill suite (empty table
-without baseline still fails; baseline 0 passes; baseline 3 fails; malformed
-baseline refused) and the gate's rejection table.
-OPERATOR steps remaining (cannot be done from this repo): add
-`RESTORE_TABLE_BASELINE` to the `backup-dr-drill-config` ConfigMap (e.g.
-`iep_profiles:0`), rebuild the pinned backup-dr image so the certified image
-digest matches this script, and rerun the drill to publish a genuine receipt.
+whose `iep_profiles` genuinely holds 0 rows. A ZERO baseline must carry a
+not-after evidence window (`table:0:<RFC3339Z>`, e.g.
+`iep_profiles:0:2026-11-21T00:00:00Z`): empty is accepted only while the
+DRILLED BACKUP's own timestamp falls inside the window, so a stale "0" fails
+closed once backups outlive its evidence instead of silently excusing an
+incorrectly empty restore after the source gains rows. A non-zero baseline
+still fails an empty restore (the baseline can accept legitimate emptiness,
+never excuse lost data); sentinel/integrity/signature/freshness checks are
+unchanged. The promotion gate (`verify-restore-receipt.mjs`) RECOMPUTES the
+window itself from the receipt (`baselineNotAfter` vs
+`backup.timestampStop`) rather than trusting `emptyAccepted`, and rejects
+forged or stale acceptances. Covered by the real-Postgres drill suite
+(empty table without baseline still fails; windowed baseline 0 passes;
+expired window fails; zero baseline without a window refused; non-zero
+baseline with a window refused; baseline 3 fails; malformed refused) and
+the gate's rejection table.
+OPERATOR steps remaining (cannot be done from this repo):
+1. Collect backup-time evidence for the count, BRACKETING a backup: read
+   `SELECT count(*) FROM iep_profiles;` on the production primary, let (or
+   trigger) a backup complete, read the count again — two equal counts
+   spanning the backup's start→stop window establish the backup-time count
+   without assuming no intervening writes. Record both query timestamps and
+   the backup label + stop timestamp (`pgbackrest info`).
+2. Set `RESTORE_TABLE_BASELINE` in the `backup-dr-drill-config` ConfigMap to
+   `iep_profiles:<count>:<not-after>` when the count is 0, picking a
+   not-after that bounds how long that evidence is trusted (e.g. 2–4 weeks
+   out); a non-zero count needs no entry unless drift tracking is wanted.
+3. Apply the release-rendered CronJob so the installed drill runs the
+   certified image carrying this script
+   (`scripts/deploy/render-backup-dr-cronjob.mjs --apply`).
+4. Rerun the drill to publish a genuine signed receipt; the promotion gate
+   clears only on that verified receipt, never on its mere presence.
+ONGOING: before each not-after expiry, either refresh the zero baseline from
+fresh bracketed evidence or remove it (once the table is legitimately
+non-empty the strict rule applies again by itself). An expired window makes
+the next drill fail honestly — that failure is the refresh reminder.
 
 ## Mobile evidence hold (G01) — status, no repository change
 Run #970 attempt 2 is green but partial; cancelled newer runs are never

@@ -146,14 +146,19 @@ spec:
                 - name: RESTORE_SENTINEL
                   valueFrom: { configMapKeyRef: { name: backup-dr-drill-config, key: RESTORE_SENTINEL } }
                 - { name: REQUIRED_TABLES, value: "tenants learners iep_profiles audit_events" }
-                # Trusted BACKUP-TIME row-count baseline ("table:count[;…]"),
-                # operator-provisioned through the SAME reviewed drill config
-                # as the sentinels. A required table that restores EMPTY passes
-                # ONLY when this records 0 for it (legitimately empty at backup
-                # time — e.g. iep_profiles before any IEP exists); it can never
-                # excuse lost data (a non-zero baseline still fails an empty
-                # restore). Optional: absent key keeps the strict non-empty
-                # rule for every table.
+                # Trusted BACKUP-TIME row-count baseline ("table:count[;…]";
+                # a ZERO baseline must be "table:0:<not-after RFC3339Z>", e.g.
+                # "iep_profiles:0:2026-11-21T00:00:00Z"), operator-provisioned
+                # through the SAME reviewed drill config as the sentinels. A
+                # required table that restores EMPTY passes ONLY when this
+                # records 0 for it (legitimately empty at backup time — e.g.
+                # iep_profiles before any IEP exists) AND the drilled backup's
+                # own timestamp falls inside the not-after evidence window — a
+                # stale zero baseline fails closed and must be refreshed from
+                # fresh backup-time evidence or removed. It can never excuse
+                # lost data (a non-zero baseline still fails an empty restore).
+                # Optional: absent key keeps the strict non-empty rule for
+                # every table.
                 - name: RESTORE_TABLE_BASELINE
                   valueFrom: { configMapKeyRef: { name: backup-dr-drill-config, key: RESTORE_TABLE_BASELINE, optional: true } }
                 # Budgets inside activeDeadlineSeconds (3600): pg_ctl start

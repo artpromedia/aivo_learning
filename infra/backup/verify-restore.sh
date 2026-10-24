@@ -169,11 +169,18 @@ REQUIRED_TABLES="${REQUIRED_TABLES:-tenants learners iep_profiles audit_events}"
 # from the restored data being judged. A required table that restores EMPTY
 # passes ONLY when this baseline records 0 for it (the table was legitimately
 # empty at backup time, e.g. a young deployment with no IEP profiles yet);
-# without a baseline entry an empty spine table remains a FAILURE. A non-zero
-# baseline differing from the restored count is RECORDED in the receipt as
-# drift (WAL replay to a later target legitimately moves counts) — sentinel,
-# integrity, signature and freshness checks are unchanged and still decide
-# that the right data came back.
+# without a baseline entry an empty spine table remains a FAILURE. A ZERO
+# baseline must be written "table:0:<not-after>" (RFC3339 UTC, e.g.
+# iep_profiles:0:2026-11-21T00:00:00Z): the not-after bounds the evidence
+# window of the backup-time count, and an empty restore is accepted only
+# while the DRILLED BACKUP's own timestamp falls inside it. A stale zero
+# baseline therefore fails closed once backups outlive its evidence — it can
+# never keep excusing an incorrectly empty restore after the source gains
+# rows; the operator refreshes it from fresh backup-time evidence or removes
+# it. A non-zero baseline differing from the restored count is RECORDED in
+# the receipt as drift (WAL replay to a later target legitimately moves
+# counts) — sentinel, integrity, signature and freshness checks are
+# unchanged and still decide that the right data came back.
 RESTORE_TABLE_BASELINE="${RESTORE_TABLE_BASELINE:-}"
 # REQUIRED sentinel rows that MUST survive the restore: "table:column:value"
 # entries separated by ';'. A drill without a sentinel proves nothing about
@@ -545,24 +552,46 @@ check_sentinel_config() {
   for t in $REQUIRED_TABLES; do
     [[ "$t" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "required table '$t' is not a plain identifier"
   done
-  # Backup-time baseline entries must be plain identifier + whole number.
-  local b bt bc
+  # Backup-time baseline entries must be plain identifier + whole number. A
+  # ZERO baseline additionally requires a not-after timestamp bounding its
+  # evidence window (table:0:YYYY-MM-DDThh:mm:ssZ) — without one, a stale "0"
+  # would keep accepting an incorrectly empty restore forever.
+  local b bt bc bna
   while IFS= read -r b; do
     [ -n "$b" ] || continue
-    IFS=':' read -r bt bc <<<"$b"
+    IFS=':' read -r bt bc bna <<<"$b"
     [[ "$bt" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "baseline table '$bt' is not a plain identifier"
     [[ "$bc" =~ ^[0-9]+$ ]] || fail "baseline count for table '$bt' is not a whole number"
+    if [ "$bc" -eq 0 ]; then
+      [[ "$bna" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+        || fail "zero baseline for table '$bt' carries no valid not-after timestamp (need table:0:YYYY-MM-DDThh:mm:ssZ bounding its backup-time evidence window)"
+      date -u -d "$bna" +%s >/dev/null 2>&1 || fail "zero baseline not-after for table '$bt' is not a real timestamp"
+    else
+      [ -z "$bna" ] || fail "baseline for table '$bt' carries a not-after timestamp, which is only meaningful on a zero baseline"
+    fi
   done <<<"$(printf '%s' "$RESTORE_TABLE_BASELINE" | tr ';' '\n')"
 }
 
 # The trusted backup-time count for table $1, or "" when the baseline has no
 # entry for it (the strict non-empty rule then applies unchanged).
 baseline_rows_for() {
-  local b bt bc
+  local b bt bc bna
   while IFS= read -r b; do
     [ -n "$b" ] || continue
-    IFS=':' read -r bt bc <<<"$b"
+    IFS=':' read -r bt bc bna <<<"$b"
     if [ "$bt" = "$1" ]; then printf '%s' "$bc"; return 0; fi
+  done <<<"$(printf '%s' "$RESTORE_TABLE_BASELINE" | tr ';' '\n')"
+  printf ''
+}
+
+# The not-after bound of table $1's zero-baseline evidence window, or "" when
+# the baseline has no entry (or a non-zero one, which carries no window).
+baseline_not_after_for() {
+  local b bt bc bna
+  while IFS= read -r b; do
+    [ -n "$b" ] || continue
+    IFS=':' read -r bt bc bna <<<"$b"
+    if [ "$bt" = "$1" ]; then printf '%s' "$bna"; return 0; fi
   done <<<"$(printf '%s' "$RESTORE_TABLE_BASELINE" | tr ';' '\n')"
   printf ''
 }
@@ -1148,19 +1177,37 @@ verify_integrity() {
   #    backup-time baseline records that the table was legitimately empty at
   #    backup time (then a 0-row restore is the CORRECT outcome, and inserting
   #    dummy rows to satisfy the old rule would be fabricated evidence).
-  local t exists rows baseline
+  local t exists rows baseline not_after backup_time backup_epoch na_epoch empty_ok
   for t in $REQUIRED_TABLES; do
     exists="$(psql_r -d "$RECOVERY_DB" -v t="public.$t" <<<"SELECT to_regclass(:'t') IS NOT NULL;")" || fail "table existence query failed for $t (SQL error)"
     [ "$exists" = "t" ] || fail "required table missing: $t"
     rows="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM \"$t\";")" || fail "row count failed for $t (SQL error)"
     baseline="$(baseline_rows_for "$t")"
     if [ -n "$baseline" ]; then
+      # A zero baseline accepts an empty restore ONLY while the DRILLED
+      # BACKUP's own timestamp falls inside the baseline's evidence window —
+      # a stale "0" must fail closed once backups outlive its evidence, never
+      # keep excusing an incorrectly empty restore after the source gains rows.
+      not_after="$(baseline_not_after_for "$t")"
+      empty_ok="false"
+      if [ "$rows" -eq 0 ] && [ "$baseline" -eq 0 ]; then
+        backup_time="$BACKUP_TS_STOP"
+        [ -n "$backup_time" ] || backup_time="$BL_START_TIME"
+        if [ -n "$backup_time" ] \
+          && backup_epoch="$(date -u -d "$backup_time" +%s 2>/dev/null)" \
+          && na_epoch="$(date -u -d "$not_after" +%s 2>/dev/null)" \
+          && [ "$backup_epoch" -le "$na_epoch" ]; then
+          empty_ok="true"
+        fi
+      fi
       TABLE_CHECKS_JSON="$(printf '%s' "$TABLE_CHECKS_JSON" | jq -c --arg t "$t" --argjson n "$rows" --argjson b "$baseline" \
-        '. + [{table:$t, rows:$n, baselineRows:$b, emptyAccepted:($n == 0 and $b == 0), baselineDrift:($n != $b)}]')"
+        --argjson accepted "$empty_ok" --arg bna "$not_after" \
+        '. + [{table:$t, rows:$n, baselineRows:$b, baselineNotAfter:(if $bna == "" then null else $bna end), emptyAccepted:$accepted, baselineDrift:($n != $b)}]')"
       log "  $t: $rows rows (backup-time baseline $baseline)"
       if [ "$rows" -eq 0 ]; then
         [ "$baseline" -eq 0 ] || fail "required spine table is EMPTY after restore: $t (backup-time baseline records $baseline rows)"
-        log "  $t: empty ACCEPTED — the trusted backup-time baseline records 0 rows (legitimately empty source table)"
+        [ "$empty_ok" = "true" ] || fail "zero baseline for $t is STALE for this drill: the drilled backup (${backup_time:-unknown time}) is outside the baseline's evidence window (not-after $not_after) — refresh the baseline from fresh backup-time evidence or remove it"
+        log "  $t: empty ACCEPTED — the trusted backup-time baseline records 0 rows (legitimately empty source table) within its evidence window (not-after $not_after)"
       elif [ "$rows" -ne "$baseline" ]; then
         log "  $t: restored count differs from backup-time baseline ($rows vs $baseline) — recorded as drift; WAL replay to a later target legitimately moves counts, and the sentinels below still decide identity"
       fi

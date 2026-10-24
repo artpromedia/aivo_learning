@@ -302,6 +302,12 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
     // never verifies.
     ["forged emptyAccepted (no baseline)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, emptyAccepted: true }] } })), {}, /not recorded as non-empty/],
     ["forged emptyAccepted (nonzero baseline)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, baselineRows: 3, emptyAccepted: true }] } })), {}, /not recorded as non-empty/],
+    // The gate recomputes the zero baseline's evidence window itself: an
+    // accepted-empty row with no window, or whose window ended before the
+    // drilled backup (receipt.backup.timestampStop 2026-09-21T01:04:00Z), is
+    // a stale or forged acceptance and never verifies.
+    ["forged emptyAccepted (no evidence window)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, baselineRows: 0, emptyAccepted: true, baselineDrift: false }] } })), {}, /not recorded as non-empty/],
+    ["stale zero baseline (window before the drilled backup)", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0, baselineRows: 0, baselineNotAfter: "2026-09-20T00:00:00Z", emptyAccepted: true, baselineDrift: false }] } })), {}, /not recorded as non-empty/],
     // ── pinned database + table set (a manual Job with RECOVERY_DB /
     //    REQUIRED_TABLES overridden restores the real stanza but verifies
     //    less — refused by the gate's OWN pins, which default to the CronJob
@@ -341,14 +347,15 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
   // pins are configurable, and null disables the table pin EXPLICITLY only
   assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt()), ...okArgs, requiredTables: ["tenants"] }).ok, true);
   // A pinned table the DRILL accepted as legitimately empty against its
-  // trusted backup-time baseline (rows 0, baselineRows 0, emptyAccepted)
+  // trusted backup-time baseline (rows 0, baselineRows 0, emptyAccepted,
+  // with a baselineNotAfter evidence window covering the drilled backup)
   // verifies — the fix for the real drill failing on a source database whose
   // iep_profiles genuinely holds 0 rows.
   const emptyBaselineOk = verifyRestoreReceipt({
     ...pack(referenceReceipt({ checks: { requiredTables: [
       { table: "tenants", rows: 812 },
       { table: "learners", rows: 30412 },
-      { table: "iep_profiles", rows: 0, baselineRows: 0, emptyAccepted: true, baselineDrift: false },
+      { table: "iep_profiles", rows: 0, baselineRows: 0, baselineNotAfter: "2026-10-01T00:00:00Z", emptyAccepted: true, baselineDrift: false },
       { table: "audit_events", rows: 9812311 },
     ] } })),
     ...okArgs,

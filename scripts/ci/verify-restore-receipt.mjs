@@ -334,16 +334,33 @@ export function verifyRestoreReceipt({
   // A table counts as VERIFIED when it restored non-empty, OR when the drill
   // accepted a legitimately empty restore against its trusted BACKUP-TIME
   // baseline (rows 0, baselineRows 0, emptyAccepted true — the drill's own
-  // record of the baseline comparison). An empty table without that explicit
-  // acceptance is still a failure: the baseline can accept legitimate
-  // emptiness, never excuse lost data.
+  // record of the baseline comparison) AND this gate can independently place
+  // the drilled backup inside the baseline's evidence window (baselineNotAfter
+  // >= the receipt's own backup timestamp). The gate recomputes the window
+  // rather than trusting emptyAccepted alone, so a stale zero baseline (or a
+  // receipt forged around one) cannot keep excusing an incorrectly empty
+  // restore after the source gains rows. An empty table without all of that
+  // is still a failure: the baseline can accept legitimate emptiness, never
+  // excuse lost data.
+  const backupTimeMs = Date.parse(
+    (typeof backup.timestampStop === "string" && backup.timestampStop) ||
+    (typeof backup.backupLabelFile?.startTime === "string" && backup.backupLabelFile.startTime) ||
+    "",
+  );
   const tableVerified = (t) =>
     t &&
     typeof t.table === "string" &&
     typeof t.rows === "number" &&
-    (t.rows > 0 || (t.rows === 0 && t.baselineRows === 0 && t.emptyAccepted === true));
+    (t.rows > 0 ||
+      (t.rows === 0 &&
+        t.baselineRows === 0 &&
+        t.emptyAccepted === true &&
+        typeof t.baselineNotAfter === "string" &&
+        Number.isFinite(Date.parse(t.baselineNotAfter)) &&
+        Number.isFinite(backupTimeMs) &&
+        backupTimeMs <= Date.parse(t.baselineNotAfter)));
   for (const t of tables) {
-    if (!tableVerified(t)) err(`required table ${JSON.stringify(t?.table)} is not recorded as non-empty (rows=${JSON.stringify(t?.rows)}) and carries no accepted backup-time baseline of 0`);
+    if (!tableVerified(t)) err(`required table ${JSON.stringify(t?.table)} is not recorded as non-empty (rows=${JSON.stringify(t?.rows)}) and carries no accepted backup-time baseline of 0 whose evidence window (baselineNotAfter) covers the drilled backup`);
   }
   // The gate's OWN table set: every pinned table must appear in the receipt
   // as verified. The receipt's list is what the drill's REQUIRED_TABLES env

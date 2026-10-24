@@ -488,20 +488,48 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
     assert.match(r.stderr, /required spine table is EMPTY after restore: empty_spine \(no backup-time baseline permits empty for it\)/);
     lab.assertClean("empty-no-baseline");
 
-    // A baseline recording 0 rows at backup time ACCEPTS the empty restore —
-    // the correct outcome for a legitimately empty source table; no dummy
-    // rows, and the receipt records the acceptance explicitly.
+    // A baseline recording 0 rows at backup time, with an unexpired evidence
+    // window, ACCEPTS the empty restore — the correct outcome for a
+    // legitimately empty source table; no dummy rows, and the receipt records
+    // the acceptance AND the window explicitly.
     r = lab.drill({
       REQUIRED_TABLES: "tenants learners iep_profiles audit_events empty_spine",
-      RESTORE_TABLE_BASELINE: "empty_spine:0;iep_profiles:1",
+      RESTORE_TABLE_BASELINE: "empty_spine:0:2099-01-01T00:00:00Z;iep_profiles:1",
     });
     assert.equal(r.status, 0, `baseline-accepted empty table must pass:\n${r.stderr}`);
     assert.match(r.stderr, /empty ACCEPTED — the trusted backup-time baseline records 0 rows/);
     const emptyRow = r.receipt.checks.requiredTables.find((t) => t.table === "empty_spine");
-    assert.deepEqual(emptyRow, { table: "empty_spine", rows: 0, baselineRows: 0, emptyAccepted: true, baselineDrift: false });
+    assert.deepEqual(emptyRow, { table: "empty_spine", rows: 0, baselineRows: 0, baselineNotAfter: "2099-01-01T00:00:00Z", emptyAccepted: true, baselineDrift: false });
     const iepRow = r.receipt.checks.requiredTables.find((t) => t.table === "iep_profiles");
-    assert.deepEqual(iepRow, { table: "iep_profiles", rows: 1, baselineRows: 1, emptyAccepted: false, baselineDrift: false });
+    assert.deepEqual(iepRow, { table: "iep_profiles", rows: 1, baselineRows: 1, baselineNotAfter: null, emptyAccepted: false, baselineDrift: false });
     lab.assertClean("empty-baseline-zero");
+
+    // A zero baseline whose evidence window has EXPIRED fails closed — the
+    // drilled backup is newer than the evidence behind the "0", so a stale
+    // baseline can never keep excusing an incorrectly empty restore after
+    // the source gains rows.
+    r = lab.drill({
+      REQUIRED_TABLES: "tenants learners iep_profiles audit_events empty_spine",
+      RESTORE_TABLE_BASELINE: "empty_spine:0:2000-01-01T00:00:00Z",
+    });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /zero baseline for empty_spine is STALE for this drill: .* outside the baseline's evidence window \(not-after 2000-01-01T00:00:00Z\)/);
+    lab.assertClean("empty-baseline-expired");
+
+    // A zero baseline WITHOUT a not-after window is refused before anything
+    // restores — the evidence window is what makes a "0" refreshable rather
+    // than a standing exemption.
+    r = lab.drill({ RESTORE_TABLE_BASELINE: "empty_spine:0" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /zero baseline for table 'empty_spine' carries no valid not-after timestamp/);
+    lab.assertClean("empty-baseline-no-window");
+
+    // A not-after on a NON-zero baseline is refused: the window only bounds
+    // empty-acceptance, and silently ignoring it would invite misreadings.
+    r = lab.drill({ RESTORE_TABLE_BASELINE: "iep_profiles:1:2099-01-01T00:00:00Z" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /baseline for table 'iep_profiles' carries a not-after timestamp, which is only meaningful on a zero baseline/);
+    lab.assertClean("baseline-nonzero-window");
 
     // A baseline that says the table HELD rows at backup time still fails an
     // empty restore — the baseline can accept legitimate emptiness, never
