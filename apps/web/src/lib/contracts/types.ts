@@ -1333,7 +1333,22 @@ export interface HomeworkSessionStart {
   subject: string;
   adaptedProblems: HomeworkProblem[];
 }
-export interface HomeworkChatMessage { role: "user" | "assistant"; content: string; timestamp?: string }
+export interface HomeworkChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  timestamp?: string;
+  /** HW-06: tutor-svc replaced a policy-denied reply with its deterministic fallback. */
+  integrityGated?: boolean;
+}
+/**
+ * The item number tutor-svc matches against the stored assignment
+ * (`problem_number`, or `number` on raw-OCR rows); the 1-based position only
+ * when the row carries neither.
+ */
+export function homeworkProblemNumber(p: HomeworkProblem | string | undefined, position: number): number {
+  if (p && typeof p === "object") return p.problem_number ?? p.number ?? position;
+  return position;
+}
 export interface QuestWorld { key: string; name: string; tutorKey: string; subject: string; description: string; chapters: number }
 export interface QuestProgress { id: ID; learnerId: ID; questId: ID; status: "LOCKED" | "IN_PROGRESS" | "COMPLETED"; score?: number; completedAt?: ISODate }
 export interface ShopItem { id: ID; name: string; category: string; coinPrice: number; gemPrice: number; levelRequired: number; isFree: boolean }

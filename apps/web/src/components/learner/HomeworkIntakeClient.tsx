@@ -255,6 +255,16 @@ export function HomeworkIntakeClient({
     setDetected(null);
   };
 
+  // HW-01 correction: the persisted question is wrong — reject the pending
+  // intake (nothing binds) and put the learner back in their own words.
+  const fixQuestion = async () => {
+    const pending = detected;
+    if (pending?.intakeId) await rejectHomeworkIntake(pending.intakeId).catch(() => {});
+    if (pending?.taskText && !text.trim()) setText(pending.taskText);
+    setDetected(null);
+    textRef.current?.focus();
+  };
+
   const startShell = async () => {
     if (!detected) return;
     // D05: the detected objective binds ONLY after the learner confirms —
@@ -581,6 +591,19 @@ export function HomeworkIntakeClient({
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
                 </p>
+                {/* HW-01: the exact question the server persisted — a
+                    subject-only confirmation never stands in for the task. */}
+                {detected.taskText ? (
+                  <blockquote
+                    data-testid="homework-intake-task-text"
+                    className="mt-2 border-l-4 border-teal-300 pl-3"
+                  >
+                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                      {t("taskEyebrow")}
+                    </p>
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] font-bold text-ink">{detected.taskText}</p>
+                  </blockquote>
+                ) : null}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                   <p className="text-[15px] font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
                   {getTutorShell(detected.tutorSlug) && (
@@ -615,6 +638,16 @@ export function HomeworkIntakeClient({
                   >
                     <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
                   </button>
+                  {detected.taskText && pres.showTypedPath ? (
+                    <button
+                      type="button"
+                      data-testid="homework-intake-fix-question"
+                      onClick={() => void fixQuestion()}
+                      className={`inline-flex min-h-12 items-center rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                    >
+                      {t("fixQuestion")}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     data-testid="objective-not-this"

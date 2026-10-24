@@ -966,12 +966,22 @@ export const startHomeworkSession = (learnerId: ID, assignmentId: ID) =>
     "tutor", "/api/tutors/homework/session/start", { method: "POST", body: { assignmentId, learnerId } },
     (w) => w,
     () => unavailable<HomeworkSessionStart>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
-/** One guided homework chat turn → tutor-svc relays to ai-svc with the assignment's adapted problems as context. */
-export const sendHomeworkMessage = (sessionId: ID, message: string, locale?: string) =>
-  viaServiceWrite<{ response: string; model?: string; messageCount?: number }, { response: string }>(
-    "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`, { method: "POST", body: { message, locale } },
-    (w) => ({ response: w.response }),
-    () => unavailable<{ response: string }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+/**
+ * One guided homework chat turn → tutor-svc relays to ai-svc with the assignment's adapted problems as context.
+ * `currentProblemNumber` names the item the learner is on (tutor-svc resolves its text server-side, HW-03);
+ * `integrityGated` is true when a responsible-AI denial replaced the model reply (HW-06).
+ */
+export const sendHomeworkMessage = (
+  sessionId: ID, message: string, locale?: string, opts: { currentProblemNumber?: number | string } = {},
+) =>
+  viaServiceWrite<
+    { response: string; model?: string; messageCount?: number; integrityGated?: boolean },
+    { response: string; integrityGated: boolean }
+  >(
+    "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`,
+    { method: "POST", body: { message, locale, ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}) } },
+    (w) => ({ response: w.response, integrityGated: w.integrityGated === true }),
+    () => unavailable<{ response: string; integrityGated: boolean }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
 /** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
 export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
   viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(

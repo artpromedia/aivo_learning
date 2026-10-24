@@ -165,3 +165,15 @@ test("the ladder card renders rung KINDS from the catalog — it never invents h
   // it never reveals.
   assert.match(src, /atTop \? onReview : onNext/);
 });
+
+test("HW-01/03/06 wiring: typed task echo, current item on chat turns, gated-reply note", () => {
+  const intake = read("apps/mobile/src/screens/Homework.tsx");
+  assert.match(intake, /testID="homework-intake-task-text"/);
+  assert.match(intake, /testID="homework-intake-fix-question"/);
+  assert.match(intake, /rejectHomeworkIntake\(detected\.intakeId\)/);
+  const session = read("apps/mobile/src/screens/HomeworkSession.tsx");
+  assert.match(session, /currentProblemNumber: homeworkProblemNumber\(problem, questionNumber\)/);
+  const journey = read("apps/mobile/src/components/homeworkJourney.tsx");
+  assert.match(journey, /m\.integrityGated/);
+  assert.match(journey, /testID="homework-chat-integrity-note"/);
+});

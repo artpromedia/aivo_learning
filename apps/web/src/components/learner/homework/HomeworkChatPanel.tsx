@@ -115,6 +115,11 @@ export function HomeworkChatPanel({
               style={m.role === "assistant" ? { background: "#F5F2EE" } : { background: "#7C3AED" }}
             >
               {m.content}
+              {m.role === "assistant" && m.integrityGated && (
+                <p data-testid="homework-chat-integrity-note" className="mt-1.5 text-[11px] font-bold text-muted">
+                  {t("integrityGated")}
+                </p>
+              )}
             </div>
           </div>
         ))}

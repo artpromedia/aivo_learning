@@ -39,7 +39,7 @@ import {
   type TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import { StateBanner, useReducedMotion } from "@aivo/learner-ui";
-import type { HomeworkChatMessage, HomeworkProblem, HomeworkSessionStart } from "@/lib/contracts/types";
+import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
 import type { LearnerSupportProfile } from "@/components/home/contract";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -203,10 +203,13 @@ export function HomeworkWorkspace({
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
-    const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale);
+    const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
+      currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
+    });
     setThinking(false);
     if (res.status === "success" && res.data?.response) {
-      setMessages((m) => [...m, { role: "assistant", content: res.data!.response }]);
+      const gated = res.data.integrityGated === true;
+      setMessages((m) => [...m, { role: "assistant", content: res.data!.response, ...(gated ? { integrityGated: true } : {}) }]);
       if (opts.isCheck) setCheckSentFor(index);
       else store.send(index, "help_opened", store.hintStepOf(index) || undefined);
     } else {

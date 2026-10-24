@@ -2558,6 +2558,8 @@
         "confidence": "确信度：{level}",
         "notThis": "不是这个",
         "changeSubject": "换科目",
+        "taskEyebrow": "你的问题",
+        "fixQuestion": "修改我的问题",
         "confLabel": {
           "chip": "你自己选的",
           "keyword": "根据你写的",
@@ -21572,7 +21574,8 @@
       "close": "回到我的作业",
       "placeholder": "问问第 {n} 题……",
       "checkMessage": "我第 {n} 题的答案是：“{answer}”。可以一起看看我的思路吗？",
-      "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。"
+      "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。",
+      "integrityGated": "我换成了更稳妥的回复，让思考由你自己完成。"
     },
     "breakScreen": {
       "title": "休息一下",

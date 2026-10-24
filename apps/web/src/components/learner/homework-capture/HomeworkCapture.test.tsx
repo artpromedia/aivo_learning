@@ -64,8 +64,11 @@ vi.mock("@/lib/api", () => ({
 }));
 
 const intake = vi.fn();
+const rejectIntake = vi.fn(async () => ({ status: "success", data: { intakeId: "in-1", status: "rejected" } }));
 vi.mock("@/lib/api/lesson-shell", () => ({
   lessonShellHomeworkIntake: (...args: unknown[]) => intake(...args),
+  rejectHomeworkIntake: (...args: unknown[]) => rejectIntake(...(args as [])),
+  confirmHomeworkIntake: vi.fn(),
 }));
 
 // The contract resolver is mockable so a test can prove the component
@@ -322,5 +325,62 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       await flush();
     });
     expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
+    const question = "A farmer has 7 apples and gives away 3. How many are left?";
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-1",
+        tutorSlug: "nova",
+        detectedSubject: "Math",
+        confidence: "keyword",
+        objectiveGuess: { subject: "Math" },
+        taskText: question,
+        banner: "Math · matches Nova's shelf",
+      },
+    });
+    await render();
+    const input = host.querySelector("#hw-text") as HTMLInputElement;
+    expect(input).toBeTruthy();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, question);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await act(async () => {
+      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      await flush();
+    });
+    expect(intake).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", text: question }));
+    // The confirm card shows the EXACT question the server persisted.
+    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
+    expect(quoted?.textContent).toContain(question);
+    expect(quoted?.textContent).toContain("Your question");
+
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-intake-fix-question"]') as HTMLButtonElement).click();
+      await flush();
+    });
+    expect(rejectIntake).toHaveBeenCalledWith("in-1");
+    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
+    // The learner's words survive the correction.
+    expect((host.querySelector("#hw-text") as HTMLInputElement).value).toBe(question);
+  });
+
+  it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: { intakeId: "in-2", tutorSlug: "nova", detectedSubject: "Math", confidence: "chip", taskText: null, banner: "Math" },
+    });
+    await render();
+    await act(async () => {
+      buttonByText("Math")?.click();
+      await flush();
+    });
+    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-intake-fix-question"]')).toBeNull();
   });
 });

@@ -2558,6 +2558,8 @@
         "confidence": "かくにんど: {level}",
         "notThis": "ちがうよ",
         "changeSubject": "かもくを かえる",
+        "taskEyebrow": "あなたの問題",
+        "fixQuestion": "問題を直す",
         "confLabel": {
           "chip": "あなたがえらんだ",
           "keyword": "かきこみから",
@@ -21572,7 +21574,8 @@
       "close": "じぶんの作業にもどる",
       "placeholder": "問題{n}について聞いてね…",
       "checkMessage": "問題{n}の答えは「{answer}」にしたよ。考え方をいっしょに見てくれる？",
-      "empty": "この問題について聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。"
+      "empty": "この問題について聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。",
+      "integrityGated": "考えるのはあなた自身でできるよう、より安全な返事に差し替えました。"
     },
     "breakScreen": {
       "title": "ひと休みしよう",

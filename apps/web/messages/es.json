@@ -2558,6 +2558,8 @@
         "confidence": "Confianza: {level}",
         "notThis": "No es esto",
         "changeSubject": "Cambiar materia",
+        "taskEyebrow": "Tu pregunta",
+        "fixQuestion": "Corregir mi pregunta",
         "confLabel": {
           "chip": "elegido por ti",
           "keyword": "según lo que escribiste",
@@ -21572,7 +21574,8 @@
       "close": "Volver a mi trabajo",
       "placeholder": "Pregúntame sobre la pregunta {n}…",
       "checkMessage": "Mi respuesta a la pregunta {n} es: “{answer}”. ¿Revisamos cómo lo pensé?",
-      "empty": "Pregúntame sobre esta pregunta — te ayudaré a resolverla, no solo te daré respuestas."
+      "empty": "Pregúntame sobre esta pregunta — te ayudaré a resolverla, no solo te daré respuestas.",
+      "integrityGated": "Cambié mi respuesta por una más segura para que el razonamiento siga siendo tuyo."
     },
     "breakScreen": {
       "title": "Tomando un descanso",

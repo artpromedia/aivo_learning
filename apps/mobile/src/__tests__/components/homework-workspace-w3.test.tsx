@@ -188,8 +188,10 @@ test("check my thinking NEVER client-grades: nudge without a draft; real chat se
   fireEvent.press(screen.getByText("4"));
   fireEvent.press(screen.getByTestId("homework-check"));
   await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledTimes(1), WAIT);
-  const [sessionId, message] = api.sendHomeworkMessage.mock.calls[0] as [string, string];
+  const [sessionId, message, , opts] = api.sendHomeworkMessage.mock.calls[0] as [string, string, unknown, unknown];
   expect(sessionId).toBe("hs-9");
+  // HW-03: the turn names the item the learner is on.
+  expect(opts).toEqual({ currentProblemNumber: 1 });
   expect(message).toMatch(/question 1/);
   expect(message).toMatch(/4/);
   // …a REAL "checked" item event is recorded…
@@ -202,6 +204,17 @@ test("check my thinking NEVER client-grades: nudge without a draft; real chat se
   await waitFor(() => expect(screen.getByTestId("homework-check-sent")).toBeTruthy(), WAIT);
   expect(screen.queryByText(/You found it/)).toBeNull();
   expect(screen.queryByText(/Good try/)).toBeNull();
+});
+
+test("HW-06: an integrity-gated reply shows the deterministic fallback with a visible note", async () => {
+  api.sendHomeworkMessage.mockImplementationOnce(() =>
+    Promise.resolve({ status: "success", data: { response: "Let us go step by step.", integrityGated: true } }),
+  );
+  await renderWorkspace();
+  fireEvent.press(screen.getByText("4"));
+  fireEvent.press(screen.getByTestId("homework-check"));
+  await waitFor(() => expect(screen.getByText("Let us go step by step.")).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("homework-chat-integrity-note")).toBeTruthy();
 });
 
 test("help ladder is the SHARED composition: scaffold rung only where scaffolding exists", async () => {

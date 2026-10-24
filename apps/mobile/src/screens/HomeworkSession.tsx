@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
-import type { HomeworkChatMessage, HomeworkProblem, HomeworkSessionStart } from "@/lib/contracts/types";
+import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
 import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell";
 import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
@@ -394,10 +394,13 @@ function WorkspaceBody({
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
-    const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale);
+    const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
+      currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
+    });
     setThinking(false);
     if (res.status === "success" && res.data?.response) {
-      setMessages((m) => [...m, { role: "assistant", content: res.data!.response }]);
+      const gated = res.data.integrityGated === true;
+      setMessages((m) => [...m, { role: "assistant", content: res.data!.response, ...(gated ? { integrityGated: true } : {}) }]);
       if (opts.isCheck) setCheckSentFor(index);
       else store.send(index, "help_opened", store.hintStepOf(index) || undefined);
     } else {

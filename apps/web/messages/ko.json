@@ -2558,6 +2558,8 @@
         "confidence": "확신도: {level}",
         "notThis": "아니에요",
         "changeSubject": "과목 바꾸기",
+        "taskEyebrow": "내 질문",
+        "fixQuestion": "질문 고치기",
         "confLabel": {
           "chip": "직접 선택",
           "keyword": "입력 내용으로",
@@ -21572,7 +21574,8 @@
       "close": "내 문제로 돌아가기",
       "placeholder": "{n}번 문제에 대해 물어봐요…",
       "checkMessage": "{n}번 문제의 내 답은 “{answer}”예요. 내 생각을 같이 확인해 줄래요?",
-      "empty": "이 문제에 대해 물어봐요 — 답만 주지 않고 스스로 알아내게 도와줄게요."
+      "empty": "이 문제에 대해 물어봐요 — 답만 주지 않고 스스로 알아내게 도와줄게요.",
+      "integrityGated": "생각은 네가 직접 할 수 있도록 더 안전한 답변으로 바꿨어."
     },
     "breakScreen": {
       "title": "잠깐 쉬는 중",

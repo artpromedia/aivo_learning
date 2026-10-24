@@ -521,6 +521,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
                 </Text>
+                {/* HW-01: the exact question the server persisted. */}
+                {detected.taskText ? (
+                  <View style={s.taskQuote} testID="homework-intake-task-text">
+                    <Text style={s.eyebrow}>{t("taskEyebrow")}</Text>
+                    <Text style={s.detectedText}>{detected.taskText}</Text>
+                  </View>
+                ) : null}
                 <View style={s.detectedRow}>
                   <Text style={s.detectedText}>{t("detected", { banner: detected.banner })}</Text>
                   {getTutorShell(detected.tutorSlug) ? (
@@ -538,6 +545,23 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                 <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
                   <Text style={s.softBtnText}>{t("changeSubject")}</Text>
                 </Pressable>
+                {detected.taskText && pres.showTypedPath ? (
+                  <Pressable
+                    testID="homework-intake-fix-question"
+                    accessibilityRole="button"
+                    onPress={() => {
+                      // HW-01 correction: reject the pending intake so nothing
+                      // binds, and return the learner to their own words.
+                      if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
+                      if (detected.taskText && !text.trim()) setText(detected.taskText);
+                      setDetected(null);
+                      textRef.current?.focus();
+                    }}
+                    style={[s.softBtn, { minHeight: 48 }]}
+                  >
+                    <Text style={s.softBtnText}>{t("fixQuestion")}</Text>
+                  </Pressable>
+                ) : null}
                 <Pressable testID="objective-not-this" accessibilityRole="button" onPress={() => {
                   if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
                   setDetected(null);
@@ -852,6 +876,7 @@ const s = StyleSheet.create({
   retryBtnText: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
 
   detectedCard: { padding: 16, marginTop: 16, gap: 10 },
+  taskQuote: { borderLeftWidth: 4, borderLeftColor: C.warmControlBorder, paddingLeft: 10, gap: 2 },
   eyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.warmInkSoft, fontFamily: FONT.body },
   detectedRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
   detectedText: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },

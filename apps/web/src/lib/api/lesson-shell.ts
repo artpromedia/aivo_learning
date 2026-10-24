@@ -191,6 +191,12 @@ export interface HomeworkIntakeResult {
   detectedSubject: string;
   confidence: "chip" | "keyword" | "fallback";
   objectiveGuess?: Record<string, unknown> | null;
+  /**
+   * HW-01: the learner's typed question as the server persisted it (sanitized,
+   * bounded). The confirm card shows it so a subject-only confirmation never
+   * stands in for the real task. Null for a subject-chip intake.
+   */
+  taskText?: string | null;
   banner: string;
 }
 

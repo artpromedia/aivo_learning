@@ -281,6 +281,8 @@ describe("HomeworkWorkspace", () => {
     expect(sent).toContain("My answer for question 1");
     expect(sent).toContain("They ate the same amount");
     expect(sent).toContain("check my thinking");
+    // HW-03: the turn names the item the learner is on (server resolves its text).
+    expect(chatMock.mock.calls[0][3]).toEqual({ currentProblemNumber: 1 });
 
     // The tutor's REAL reply is the feedback…
     expect(host.textContent).toContain("Let us look at your thinking together.");
@@ -293,6 +295,29 @@ describe("HomeworkWorkspace", () => {
 
     // The try was recorded as a real 'checked' item event.
     expect(eventMock.mock.calls.some((c) => (c[3] as HomeworkItemEvent).type === "checked" && c[2] === 0)).toBe(true);
+  });
+
+  it("HW-06: an integrity-gated reply renders the deterministic fallback with a visible note", async () => {
+    chatMock.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Let’s work through it step by step.", integrityGated: true },
+    } as Awaited<ReturnType<typeof api.sendHomeworkMessage>>);
+    await render();
+    await click(button("They ate the same amount"));
+    await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
+    expect(host.textContent).toContain("Let’s work through it step by step.");
+    expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')?.textContent).toBe(
+      "I swapped in a safer reply so the thinking stays yours.",
+    );
+    // A gated reply is never a verdict.
+    expect(host.textContent).not.toContain("Correct");
+  });
+
+  it("an ungated reply carries no integrity note", async () => {
+    await render();
+    await click(button("They ate the same amount"));
+    await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-chat-integrity-note"]')).toBeNull();
   });
 
   it("check with no draft answer nudges instead of grading or sending", async () => {

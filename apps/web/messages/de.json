@@ -2558,6 +2558,8 @@
         "confidence": "Sicherheit: {level}",
         "notThis": "Nicht das",
         "changeSubject": "Fach ändern",
+        "taskEyebrow": "Deine Frage",
+        "fixQuestion": "Meine Frage korrigieren",
         "confLabel": {
           "chip": "von dir gewählt",
           "keyword": "aus deinem Text",
@@ -21572,7 +21574,8 @@
       "close": "Zurück zu meiner Arbeit",
       "placeholder": "Frag etwas zu Frage {n}…",
       "checkMessage": "Meine Antwort auf Frage {n} ist: „{answer}“. Können wir mein Denken prüfen?",
-      "empty": "Frag etwas zu dieser Frage — ich helfe dir beim Herausfinden, statt nur Antworten zu geben."
+      "empty": "Frag etwas zu dieser Frage — ich helfe dir beim Herausfinden, statt nur Antworten zu geben.",
+      "integrityGated": "Ich habe meine Antwort durch eine sicherere ersetzt, damit das Denken bei dir bleibt."
     },
     "breakScreen": {
       "title": "Pausenzeit",

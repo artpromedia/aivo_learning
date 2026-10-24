@@ -327,6 +327,9 @@ export function HomeworkChatSheet({
                 <Text style={[s.bubbleText, m.role === "user" ? { color: "#FFFFFF" } : { color: C.warmInk }]}>
                   {m.content}
                 </Text>
+                {m.role === "assistant" && m.integrityGated ? (
+                  <Text style={s.integrityNote} testID="homework-chat-integrity-note">{t("integrityGated")}</Text>
+                ) : null}
               </View>
             ))}
             {thinking ? (
@@ -651,6 +654,7 @@ const s = StyleSheet.create({
   bubbleLearner: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4, maxWidth: "85%" },
   bubbleTutor: { alignSelf: "flex-start", backgroundColor: C.warmSoftBg, borderBottomLeftRadius: 4 },
   bubbleText: { fontSize: 13, lineHeight: 19.5, fontWeight: "600", fontFamily: FONT.body },
+  integrityNote: { fontSize: 11, lineHeight: 15, fontWeight: "700", marginTop: 6, color: C.warmInkSoft, fontFamily: FONT.body },
   chatError: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, fontFamily: FONT.body },
   composerRow: {
     flexDirection: "row",

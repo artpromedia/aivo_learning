@@ -2558,6 +2558,8 @@
         "confidence": "Confiance : {level}",
         "notThis": "Pas ça",
         "changeSubject": "Changer de matière",
+        "taskEyebrow": "Ta question",
+        "fixQuestion": "Corriger ma question",
         "confLabel": {
           "chip": "choisi par toi",
           "keyword": "d’après ton texte",
@@ -21572,7 +21574,8 @@
       "close": "Retour à mon travail",
       "placeholder": "Pose ta question sur la question {n}…",
       "checkMessage": "Ma réponse à la question {n} est : « {answer} ». On peut vérifier mon raisonnement ?",
-      "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses."
+      "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses.",
+      "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne."
     },
     "breakScreen": {
       "title": "On fait une pause",

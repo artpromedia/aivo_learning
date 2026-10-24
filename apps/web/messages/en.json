@@ -5979,6 +5979,8 @@
         "confidence": "Confidence: {level}",
         "notThis": "Not this",
         "changeSubject": "Change subject",
+        "taskEyebrow": "Your question",
+        "fixQuestion": "Fix my question",
         "confLabel": {
           "chip": "picked by you",
           "keyword": "matched from what you wrote",
@@ -7541,7 +7543,8 @@
       "close": "Back to my work",
       "placeholder": "Ask about question {n}…",
       "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
-      "empty": "Ask about this question, I’ll help you figure it out, not just give answers."
+      "empty": "Ask about this question, I’ll help you figure it out, not just give answers.",
+      "integrityGated": "I swapped in a safer reply so the thinking stays yours."
     },
     "breakScreen": {
       "title": "Taking a break",

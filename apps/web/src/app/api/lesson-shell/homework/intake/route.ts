@@ -43,10 +43,14 @@ export async function POST(req: Request) {
       eventType: "chat_message",
       payload: { kind: "homework_intake", detectedSubject: detection.detectedSubject, confidence: detection.confidence },
     });
+    const taskText = typeof text === "string"
+      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 4000) || null
+      : null;
     return ok({
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,
+      taskText,
       // No "Found it:" prefix — the client's localized template adds it.
       banner: `${detection.detectedSubject} · matches ${shell.name}'s shelf`,
     });
