@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { SUBJECT_IDS } from "@aivo/aivo-intelligence-contracts";
+import { EVIDENCE_DEMANDS } from "@aivo/content-pack/authoring";
 import {
   annotateLessonTaskUnderstanding,
   canonicalForm,
@@ -22,6 +23,7 @@ import {
   scoreTaskSupportAttempt,
   subjectPolicyIssues,
   SUBJECT_TASK_SUPPORT_POLICIES,
+  TASK_DEMANDS,
   taskSupportKeyPaths,
   taskUnderstandingFor,
   validateTaskSupportItem,
@@ -531,9 +533,7 @@ describe("authoring validator and wire projection (T07 T23)", () => {
 });
 
 describe("vocabulary twins", () => {
-  it("content-pack evidence claims are lesson-shell task demands", async () => {
-    const { EVIDENCE_DEMANDS } = await import("@aivo/content-pack/authoring");
-    const { TASK_DEMANDS } = await import("../src/index.js");
+  it("content-pack evidence claims are lesson-shell task demands", () => {
     for (const d of EVIDENCE_DEMANDS) expect(TASK_DEMANDS).toContain(d);
     expect(TASK_DEMANDS.filter((d) => !(EVIDENCE_DEMANDS as readonly string[]).includes(d))).toEqual(["access_support"]);
   });
