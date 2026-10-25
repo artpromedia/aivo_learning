@@ -7,31 +7,25 @@
  * user could start sessions, drive OCR pipelines, or read recent
  * sessions for another family's child.
  *
- * Authorized callers (mirrors engagement-svc/learner-access):
- *   - the learner themselves (sub === learners.userId)
- *   - the learner's parent of record (learners.parentId === sub)
- *   - tenant-scoped roles in the learner's tenant (TEACHER, CAREGIVER,
- *     THERAPIST, DISTRICT_ADMIN, SPED_LEAD), or PLATFORM_ADMIN
+ * Authorized callers (ADR 0011 — same-tenant membership is never a
+ * relationship):
+ *   - a verified internal service (x-service-token resolved by the
+ *     enterprise auth hook, which sets `serviceName`); a delegated tenant
+ *     scope, when present, must be the learner's tenant
+ *   - the learner (learners.userId, or a learner device session whose
+ *     sub is learners.id) and the parent of record, tenant-matched
+ *   - every other relationship through the canonical resolver
+ *     (`resolveLearnerAccess`): co-parent seats, ACCEPTED caregiver /
+ *     teacher / therapist grants and links, caseload assignments, scoped
+ *     school admins, and district / platform admins with an explicit
+ *     `x-support-reason`
+ *
+ * A missing learner and an unauthorized caller get the same 403 body so the
+ * response is not an existence oracle.
  */
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { eq, or } from "drizzle-orm";
-import { learners } from "@aivo/db";
-
-const TENANT_SCOPED_ROLES = new Set([
-  "teacher",
-  "caregiver",
-  "therapist",
-  "district_admin",
-  "sped_lead",
-  "admin",
-  "school_admin",
-  "TEACHER",
-  "CAREGIVER",
-  "THERAPIST",
-  "DISTRICT_ADMIN",
-  "SPED_LEAD",
-  "ADMIN",
-]);
+import { learners, resolveLearnerAccess } from "@aivo/db";
 
 export interface LearnerOwnership {
   learnerId: string;
@@ -42,6 +36,15 @@ export interface Claims {
   sub?: string;
   role?: string;
   tenantId?: string;
+  /** Set only when the enterprise hook verified an x-service-token. */
+  serviceName?: string;
+}
+
+interface LearnerRow {
+  id: string;
+  userId: string;
+  parentId: string;
+  tenantId: string;
 }
 
 export function readClaims(request: FastifyRequest): Claims {
@@ -51,15 +54,28 @@ export function readClaims(request: FastifyRequest): Claims {
       sub: ctx.actorId,
       role: ctx.actorRole ?? ctx.tenant?.role,
       tenantId: ctx.tenant?.tenantId,
+      serviceName: ctx.actorRole === "service" && ctx.serviceName ? ctx.serviceName : undefined,
     };
   }
-  // Fallback for routes that still set req.auth/user explicitly.
+  // Fallback for routes that still set req.auth/user explicitly. Never a
+  // service identity: that only comes from the verified token path above.
   const fallback = (request as any).auth ?? (request as any).user ?? {};
   return {
     sub: typeof fallback.sub === "string" ? fallback.sub : undefined,
     role: typeof fallback.role === "string" ? fallback.role : undefined,
     tenantId: typeof fallback.tenantId === "string" ? fallback.tenantId : undefined,
   };
+}
+
+function supportReasonFrom(request: FastifyRequest): string | undefined {
+  const header = request.headers["x-support-reason"];
+  const value = Array.isArray(header) ? header[0] : header;
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function forbidden(reply: FastifyReply): null {
+  reply.code(403).send({ error: "Forbidden" });
+  return null;
 }
 
 export async function requireLearnerAccess(
@@ -93,35 +109,39 @@ export async function requireLearnerAccess(
     .from(learners)
     .where(or(eq(learners.id, rawLearnerId), eq(learners.userId, rawLearnerId)))
     .limit(1);
-  if (!learner) {
-    reply.code(404).send({ error: "learner_not_found" });
-    return null;
-  }
-  if (isAllowed(claims, learner)) {
+  if (!learner) return forbidden(reply);
+  if (await isAllowed(db, request, claims, learner)) {
     return { learnerId: learner.id, tenantId: learner.tenantId };
   }
-  reply.code(403).send({ error: "Forbidden" });
-  return null;
+  return forbidden(reply);
 }
 
-function isAllowed(
+async function isAllowed(
+  db: any,
+  request: FastifyRequest,
   claims: Claims,
-  learner: { id: string; userId: string; parentId: string; tenantId: string },
-): boolean {
+  learner: LearnerRow,
+): Promise<boolean> {
+  if (claims.serviceName) {
+    return !claims.tenantId || claims.tenantId === learner.tenantId;
+  }
   const role = String(claims.role || "").toLowerCase();
-  if (role === "platform_admin" || role === "service") return true;
+  if (role === "service") return false;
+  const sameTenant = !!claims.tenantId && claims.tenantId === learner.tenantId;
+  // Cross-tenant is denied before any relationship query (the resolver's own
+  // first rule); only platform support access spans tenants.
+  if (!sameTenant && role !== "platform_admin") return false;
   // Learner device sessions mint sub = learners.id (profile id); account-backed
   // learners carry learners.userId. Accept either — see the scratch-pad 403
   // incident (learning-svc scratch-pad-access.ts) for the failure mode.
-  if (claims.sub === learner.userId || claims.sub === learner.id) return true;
-  if (claims.sub === learner.parentId) return true;
-  if (
-    claims.tenantId &&
-    learner.tenantId &&
-    claims.tenantId === learner.tenantId &&
-    TENANT_SCOPED_ROLES.has(claims.role || "")
-  ) {
-    return true;
-  }
-  return false;
+  if (sameTenant && (claims.sub === learner.userId || claims.sub === learner.id)) return true;
+  if (sameTenant && claims.sub === learner.parentId) return true;
+  const decision = await resolveLearnerAccess(db, {
+    actorId: claims.sub!,
+    actorRole: role || undefined,
+    actorTenantId: claims.tenantId,
+    learnerId: learner.id,
+    supportReason: supportReasonFrom(request),
+  });
+  return decision.allow;
 }

@@ -3,9 +3,9 @@
 Pins the API contract and its auth/tenant seams:
   * POST /api/mastery/probe is INTERNAL — service token only; a user JWT is
     refused with a contract envelope (forbidden).
-  * GET /{learner_id}/review-due is tenant-scoped (422 without a scope; a
-    JWT tenant pins the scope — asking for another tenant is a
-    tenant-scope-violation) and is not swallowed by /{learner_id}/{skill_id}.
+  * GET /{learner_id}/review-due is service-token only and tenant-scoped
+    (422 without a scope; a user JWT is refused 403 whatever its tenant) and
+    is not swallowed by /{learner_id}/{skill_id}.
   * GET /{learner_id}/{skill_id}/memory serves the LearnerSkillMemoryState
     wire dict, honest-synthetic for pre-engine rows, 404 across tenants.
   * GET /{learner_id}/{skill_id} carries the memory state (the read seam).
@@ -143,15 +143,17 @@ def test_review_due_serves_the_tenant_scoped_queue(db):
     assert other.json()["due"] == []
 
 
-def test_review_due_jwt_tenant_pins_the_scope(db):
+def test_review_due_refuses_user_jwts_even_in_the_learners_tenant(db):
+    # Same-tenant membership is never a relationship (ADR 0011): review-due
+    # is a service-token read, so a JWT is refused before any tenant scoping.
     _seed(db)
     client = _client(db, PARENT_A)  # JWT carries ten-A
-    ok = client.get("/api/mastery/lrn-ws3/review-due")  # scope from the claim
-    assert ok.status_code == 200
-    assert len(ok.json()["due"]) == 1
+    same = client.get("/api/mastery/lrn-ws3/review-due")
+    assert same.status_code == 403
+    assert same.json()["error"]["code"] == "forbidden"
     cross = client.get("/api/mastery/lrn-ws3/review-due", params={"tenant_id": "ten-B"})
     assert cross.status_code == 403
-    assert cross.json()["error"]["code"] == "tenant-scope-violation"
+    assert cross.json()["error"]["code"] == "forbidden"
 
 
 def test_memory_read_serves_contract_shape_and_isolates_tenants(db):

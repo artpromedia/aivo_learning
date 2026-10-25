@@ -51,7 +51,7 @@ function isLearnerCaller(request: unknown): boolean {
 export function registerConceptRoutes(app: FastifyInstance, db: any) {
   app.post("/api/learning/learners/:learnerId/concepts/resolve", async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const body = (request.body ?? {}) as { text?: unknown; tutorSlug?: unknown };
     if (typeof body.text !== "string") {

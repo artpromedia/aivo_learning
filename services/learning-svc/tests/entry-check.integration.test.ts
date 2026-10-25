@@ -17,7 +17,7 @@
  *     failure); repeat complete is idempotent;
  *   - domain view: after complete the music domain reports evidenceClass
  *     'provisional', basis 'entry_check_provisional', never 'measured';
- *   - learner-scoping: stranger tenant 403, unknown learner 404, anon 401.
+ *   - learner-scoping: stranger tenant and unknown learner 404, anon 401.
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -257,11 +257,11 @@ test("skip completes to skipped; pause/resume transitions", { skip: SKIP }, asyn
   assert.equal(done.body.session.status, "skipped");
 });
 
-test("learner scoping: stranger tenant 403, unknown learner 404, unauthenticated 401", { skip: SKIP }, async () => {
+test("learner scoping: stranger tenant and unknown learner 404, unauthenticated 401", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const stranger = await seedFamily();
   const res = await call(stranger, "POST", base(fam), { domain: "music" });
-  assert.equal(res.status, 403);
+  assert.equal(res.status, 404);
   const ghost = await call(fam, "POST", `/api/learning/learners/${randomUUID()}/entry-check`, { domain: "music" });
   assert.equal(ghost.status, 404);
   const anon = await call(fam, "POST", base(fam), { domain: "music" }, null);

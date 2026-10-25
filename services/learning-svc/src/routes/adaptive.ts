@@ -859,7 +859,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     },
   }, async (request, reply) => {
     const learnerId = (request.params as any).learnerId;
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const auth = (request as any).auth ?? {};
     const role = String(auth.role ?? "");
@@ -915,7 +915,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     },
   }, async (request, reply) => {
     const learnerId = (request.params as any).learnerId;
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const auth = (request as any).auth ?? {};
     const role = String(auth.role ?? "");

@@ -440,10 +440,10 @@ test("the mobile request sequence (resume offer → start fresh → wrong-then-r
   for (const leak of [mine!.summary && JSON.stringify(mine!.summary).slice(0, 40)]) {
     assert.ok(!receipt.raw.includes(String(leak)), "the receipt carries counts, never the summary content");
   }
-  // Another family is refused (tenant boundary), never shown the counts.
+  // Another family is refused (tenant boundary, uniform 404 not_found), never shown the counts.
   const stranger = await seedFamily();
   const foreign = await call(stranger.parentToken, "GET", `/api/learning/lesson-shell/${sessionId}/completion-receipt`);
-  assert.equal(foreign.status, 403);
+  assert.equal(foreign.status, 404);
   // An unclaimed lesson is honestly "not claimed", never complete.
   const unclaimedId = await prepareFresh(fam);
   await walkToFinalVerdict(fam, unclaimedId);

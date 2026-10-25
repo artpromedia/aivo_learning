@@ -49,6 +49,13 @@ describe("learning-svc tenant resolver", () => {
     assert.equal(resolved, null);
   });
 
+  it("never resolves a tenant from a client x-tenant-id header", async () => {
+    const req = makeRequest({ "x-tenant-id": TENANT_A });
+    assert.equal(await resolveTenantId(req, makeDb(null), LEARNER_ID), null);
+    assert.equal(await resolveTenantId(req, makeDb(null)), null);
+    assert.equal(await resolveTenantId(req, makeDb(TENANT_B), LEARNER_ID), TENANT_B);
+  });
+
   it("ignores invalid JWTs and falls back to DB", async () => {
     const req = makeRequest({ authorization: "Bearer not-a-real-token" });
     const resolved = await resolveTenantId(req, makeDb(TENANT_B), LEARNER_ID);

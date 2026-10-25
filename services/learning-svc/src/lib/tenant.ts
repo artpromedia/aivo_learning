@@ -1,6 +1,11 @@
+import { timingSafeEqual } from "node:crypto";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
-import { learners } from "@aivo/db";
+import { and, eq } from "drizzle-orm";
+import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
+import { emitLessonAudit } from "./audit.js";
+import { learnersInCallerClasses } from "../services/classroom/authority.js";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
   verifyJWT,
   JWTPayload,
@@ -32,7 +37,8 @@ declare module "fastify" {
  * production, where module load already refuses a missing token).
  */
 export function expectedInternalServiceToken(): string {
-  return INTERNAL_SERVICE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  const configured = process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
+  return configured || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
 }
 
 /**
@@ -134,6 +140,10 @@ export async function extractAuth(request: FastifyRequest): Promise<JWTPayload |
   return null;
 }
 
+/**
+ * Tenant from verified claims (JWT) or, for a service caller, from the
+ * learner row it names. Never from a client-supplied header.
+ */
 export async function resolveTenantId(
   request: FastifyRequest,
   db: any,
@@ -152,79 +162,208 @@ export async function resolveTenantId(
     } catch {}
   }
 
-  const internalTenantHeader = request.headers["x-tenant-id"];
-  if (typeof internalTenantHeader === "string" && internalTenantHeader.length > 0) {
-    return internalTenantHeader;
-  }
-
   return null;
 }
 
+export type LearnerAccessAction = "read" | "write";
+
 export interface LearnerAccess {
   tenantId: string;
+  relationship: LearnerRelationship;
+}
+
+export type LearnerAccessCheck =
+  | { ok: true; access: LearnerAccess }
+  | { ok: false; status: 401 | 404 };
+
+/**
+ * Relationships that may change a learner's state. Platform support access
+ * (cross-tenant, granted by an x-support-reason alone) is read-only; scoped
+ * school admins and in-tenant district / sponsor admins (themselves gated on
+ * an x-support-reason) keep the curriculum-governance writes routes allow
+ * them, e.g. district-managed objective pins.
+ */
+const WRITE_RELATIONSHIPS: ReadonlySet<LearnerRelationship> = new Set<LearnerRelationship>([
+  "self",
+  "guardian",
+  "caregiver",
+  "teacher",
+  "therapist",
+  "case_manager",
+  "school_admin",
+  "sped_lead",
+  "district_admin",
+  "sponsor_admin",
+  "service",
+]);
+
+/** Tenant-authority access decided by the support reason, not a link to the child. */
+const SUPPORT_DRILLDOWN: ReadonlySet<LearnerRelationship> = new Set<LearnerRelationship>([
+  "platform_support",
+  "district_admin",
+  "sponsor_admin",
+]);
+
+function headerValue(request: FastifyRequest, name: string): string | null {
+  const raw = request.headers[name];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
+function serviceTokenMatches(presented: string | null): boolean {
+  const expected = expectedInternalServiceToken();
+  if (!expected || !presented) return false;
+  const a = Buffer.from(presented);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** The named internal caller, when the request carries a valid service token. */
+function internalServiceName(request: FastifyRequest): string | null {
+  const name = headerValue(request, "x-internal-service");
+  if (!name) return null;
+  return serviceTokenMatches(headerValue(request, "x-service-token")) ? name : null;
 }
 
 /**
- * Strict guard for routes that mutate or expose learner-scoped state.
+ * Relationship-checked learner authorization without sending a reply.
  *
- * Requires either:
- *  - a valid JWT whose tenantId matches the learner's tenantId (PLATFORM_ADMIN
- *    role bypasses the tenant match), OR
- *  - an internal service-to-service call (x-internal-service header set to a
- *    known service AND a matching x-service-token, or x-tenant-id sent from a
- *    trusted internal source).
+ * Allowed callers (ADR 0011 — same-tenant membership is never a
+ * relationship):
+ *  - a named internal service (x-internal-service + a matching
+ *    x-service-token, compared in constant time). A delegated x-tenant-id,
+ *    when present, must be the learner's tenant.
+ *  - a learner PIN / device session naming this learner (`learnerId` claim or
+ *    `sub`), tenant-bound — the shared resolver cannot see that "self".
+ *  - any active relationship `resolveLearnerAccess` finds: self, guardian,
+ *    co-parent seat, ACCEPTED caregiver / teacher / therapist grant or link,
+ *    caseload assignment, scoped school admin; district / platform admins
+ *    only with an x-support-reason (audited).
+ *  - a teacher who leads or co-teaches a class the learner is actively
+ *    enrolled in.
+ * `action: "write"` additionally refuses platform support access.
+ */
+export async function checkLearnerAccess(
+  request: FastifyRequest,
+  db: any,
+  learnerId: string,
+  action: LearnerAccessAction = "read",
+): Promise<LearnerAccessCheck> {
+  const auth = await extractAuth(request);
+
+  if (!auth?.sub) {
+    const service = internalServiceName(request);
+    if (!service) return { ok: false, status: 401 };
+    let learnerTenantId: string | null = null;
+    try {
+      const [row] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId));
+      learnerTenantId = row?.tenantId ?? null;
+    } catch {
+      learnerTenantId = null;
+    }
+    if (!learnerTenantId) return { ok: false, status: 404 };
+    const delegatedTenant = headerValue(request, "x-tenant-id");
+    if (delegatedTenant && delegatedTenant !== learnerTenantId) {
+      request.log?.warn?.(
+        { event: "learning.service_learner_access", service, learnerId, decision: "deny", reason: "tenant_scope_mismatch" },
+        "service caller named a learner outside its delegated tenant",
+      );
+      return { ok: false, status: 404 };
+    }
+    return { ok: true, access: { tenantId: learnerTenantId, relationship: "service" } };
+  }
+
+  const role = String(auth.role ?? "").toUpperCase();
+  if (role === "SERVICE") return { ok: false, status: 404 };
+  if (!UUID_RE.test(learnerId)) return { ok: false, status: 404 };
+
+  const claimLearnerId = (auth as { learnerId?: unknown }).learnerId;
+  if (role === "LEARNER" && auth.tenantId && (claimLearnerId === learnerId || auth.sub === learnerId)) {
+    try {
+      const [row] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(and(eq(learners.id, learnerId), eq(learners.tenantId, auth.tenantId)));
+      if (row?.tenantId) return { ok: true, access: { tenantId: row.tenantId, relationship: "self" } };
+    } catch {}
+    return { ok: false, status: 404 };
+  }
+
+  const supportReason = headerValue(request, "x-support-reason") ?? undefined;
+  let decision: Awaited<ReturnType<typeof resolveLearnerAccess>>;
+  try {
+    decision = await resolveLearnerAccess(db, {
+      actorId: auth.sub,
+      actorRole: role.toLowerCase() || undefined,
+      actorTenantId: auth.tenantId || undefined,
+      learnerId,
+      supportReason,
+    });
+  } catch (err) {
+    request.log?.warn?.({ err: (err as Error).message, learnerId }, "learner access resolution failed");
+    return { ok: false, status: 404 };
+  }
+  if (!decision.allow && decision.reason === "no_active_relationship" && decision.learner && role !== "LEARNER") {
+    // A teacher who leads or co-teaches a class the learner is actively
+    // enrolled in (same rule the assignment roster check uses).
+    const viaClass = await learnersInCallerClasses(
+      db,
+      { sub: auth.sub, role, tenantId: auth.tenantId ?? null, isService: false, serviceName: null },
+      [learnerId],
+    ).catch(() => new Set<string>());
+    if (viaClass.has(learnerId)) {
+      return { ok: true, access: { tenantId: decision.learner.tenantId, relationship: "teacher" } };
+    }
+  }
+  if (!decision.allow || !decision.learner || !decision.relationship) return { ok: false, status: 404 };
+
+  const relationships = decision.relationships;
+  const relationship =
+    action === "write"
+      ? relationships.find((r) => WRITE_RELATIONSHIPS.has(r))
+      : decision.relationship;
+  if (!relationship) return { ok: false, status: 404 };
+
+  if (SUPPORT_DRILLDOWN.has(relationship)) {
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "LEARNER_SUPPORT_ACCESS",
+      tenantId: decision.learner.tenantId,
+      learnerId,
+      resourceType: "learner_scope",
+      resourceId: learnerId,
+      details: { route: request.url, method: request.method, action, supportReason: supportReason ?? null, relationship },
+    });
+  }
+  return { ok: true, access: { tenantId: decision.learner.tenantId, relationship } };
+}
+
+/**
+ * Guard for routes that mutate or expose learner-scoped state. Pass
+ * `"write"` from every POST / PUT / PATCH / DELETE handler.
  *
- * Returns the resolved tenantId on success, or sends an error response and
- * returns null on failure. Callers should `return` immediately when null.
+ * Unauthenticated → 401. Every denial (unknown learner, other tenant, no
+ * relationship, read-only relationship on a write) → 404
+ * `{ error: "not_found" }`, so the response is never an existence oracle.
+ * Returns null after replying; callers `return` immediately.
  */
 export async function requireLearnerAccess(
   request: FastifyRequest,
   reply: any,
   db: any,
   learnerId: string,
+  action: LearnerAccessAction = "read",
 ): Promise<LearnerAccess | null> {
-  // 1. Verify the caller is authenticated FIRST so unauthenticated probes
-  //    can't enumerate learner IDs by distinguishing 404 from 401.
-  const auth = await extractAuth(request);
-  const internalSvc = request.headers["x-internal-service"];
-  const serviceToken = request.headers["x-service-token"];
-  const expectedToken = process.env.INTERNAL_SERVICE_TOKEN;
-  const isInternal =
-    typeof internalSvc === "string" &&
-    internalSvc.length > 0 &&
-    (expectedToken ? typeof serviceToken === "string" && serviceToken === expectedToken : true);
-
-  if (!auth?.tenantId && !isInternal) {
+  const result = await checkLearnerAccess(request, db, learnerId, action);
+  if (result.ok) return result.access;
+  if (result.status === 401) {
     reply.code(401).send({ error: "Authentication required" });
-    return null;
+  } else {
+    reply.code(404).send({ error: "not_found" });
   }
-
-  // 2. Resolve the learner's tenantId.
-  let learnerTenantId: string | null = null;
-  try {
-    const [row] = await db
-      .select({ tenantId: learners.tenantId })
-      .from(learners)
-      .where(eq(learners.id, learnerId));
-    learnerTenantId = row?.tenantId ?? null;
-  } catch {
-    learnerTenantId = null;
-  }
-
-  if (!learnerTenantId) {
-    reply.code(404).send({ error: "Learner not found" });
-    return null;
-  }
-
-  // 3. Authenticated callers must belong to the learner's tenant
-  //    (PLATFORM_ADMIN bypasses).
-  if (auth?.tenantId) {
-    const isPlatformAdmin = (auth as any).role === "PLATFORM_ADMIN";
-    if (!isPlatformAdmin && auth.tenantId !== learnerTenantId) {
-      reply.code(403).send({ error: "Forbidden: tenant mismatch" });
-      return null;
-    }
-  }
-
-  return { tenantId: learnerTenantId };
+  return null;
 }

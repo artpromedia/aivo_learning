@@ -70,7 +70,7 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
     ) => {
       const body = req.body ?? {};
       if (!body.learnerId) return reply.code(400).send({ error: "learnerId required" });
-      const access = await requireLearnerAccess(req, reply, db, body.learnerId);
+      const access = await requireLearnerAccess(req, reply, db, body.learnerId, "write");
       if (!access) return;
 
       const resolved = resolveTutorAndSubject(body);
@@ -153,7 +153,7 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
       if (!body.learnerId || !body.usageSessionId) {
         return reply.code(400).send({ error: "learnerId and usageSessionId required" });
       }
-      const access = await requireLearnerAccess(req, reply, db, body.learnerId);
+      const access = await requireLearnerAccess(req, reply, db, body.learnerId, "write");
       if (!access) return;
       const result = await recordHeartbeat(db, {
         sessionId: body.usageSessionId,
@@ -181,7 +181,7 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
       if (!body.learnerId || !body.usageSessionId) {
         return reply.code(400).send({ error: "learnerId and usageSessionId required" });
       }
-      const access = await requireLearnerAccess(req, reply, db, body.learnerId);
+      const access = await requireLearnerAccess(req, reply, db, body.learnerId, "write");
       if (!access) return;
       const result = await completeUsage(db, {
         sessionId: body.usageSessionId,
