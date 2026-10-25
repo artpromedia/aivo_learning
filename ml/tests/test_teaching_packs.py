@@ -247,7 +247,11 @@ def _nova_document():
         (lambda d: d["servingPolicy"].__setitem__("hostedAllowed", True), "hostedAllowed"),
         (
             lambda d: d["servingPolicy"].__setitem__("modelChain", ["aivo-educore", "gpt-4o"]),
-            "aivo-",
+            "self-hosted lesson chain",
+        ),
+        (
+            lambda d: d["servingPolicy"].__setitem__("modelChain", ["aivo-educore", "aivo-x"]),
+            "self-hosted lesson chain",
         ),
         (
             lambda d: d["servingPolicy"].__setitem__("onUnavailable", "fallback_hosted"),
@@ -268,6 +272,7 @@ def _nova_document():
         (lambda d: d["probes"][0].__setitem__("review", "looks-fine"), "review must be"),
         (lambda d: d["probes"][1].__setitem__("probeId", d["probes"][0]["probeId"]), "duplicate"),
         (lambda d: d.__setitem__("probes", d["probes"][:3]), "EVERY band group"),
+        (lambda d: d.__setitem__("probes", d["probes"][1:]), "missing "),
         (lambda d: d["probes"][0].__setitem__("skill", "Not An Id!"), "skill"),
         (lambda d: d.__setitem__("kind", "aivo.cell-probe-pack/1"), "kind"),
     ],
@@ -282,6 +287,21 @@ def test_a_lesson_pack_directory_missing_a_tutor_fails_closed(tmp_path):
         (tmp_path / f"{tutor}.json").write_bytes((LESSON_PACKS_DIR / f"{tutor}.json").read_bytes())
     with pytest.raises(LessonProbePackError, match=f"tutors missing: {TUTOR_KEYS[-1]}"):
         load_lesson_packs(tmp_path)
+
+
+def test_one_lesson_pack_file_never_qualifies_the_lesson_pool(tmp_path):
+    """A single-file --lesson-probe-packs loads (for inspection) but measures
+    one tutor of 14, so it is refused even when every probe is approved."""
+    document = _nova_document()
+    for probe in document["probes"]:
+        probe["review"], probe["reviewer"] = "approved", "reviewer@example.org"
+    one = tmp_path / "nova.json"
+    one.write_text(json.dumps(document), encoding="utf-8")
+    packs = load_lesson_packs(one)
+    assert [pack.tutor for pack in packs] == ["nova"] and not packs[0].pending_probes()
+    for allow, signed in ((False, False), (False, True), (True, False)):
+        refusal = lesson_packs_refusal(packs, allow_unreviewed=allow, signing_key_present=signed)
+        assert refusal and "tutors missing" in refusal, (allow, signed)
 
 
 def test_lesson_refusal_has_the_cell_pack_semantics():
@@ -371,6 +391,25 @@ def test_cli_refuses_a_malformed_lesson_pack(tmp_path, capsys):
     )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["reason"].startswith("lesson-probe-pack-invalid")
+
+
+def test_cli_refuses_a_single_lesson_pack_file_as_incomplete(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv(SIGNING_ENV, raising=False)
+    cli = _load_module(CLI, "qualify_cli_lesson_single_file")
+    code = cli.main(
+        _cli_args(
+            tmp_path,
+            "aivo-educore",
+            "--allow-unreviewed",
+            "--lesson-probe-packs",
+            str(LESSON_PACKS_DIR / "nova.json"),
+        )
+    )
+    assert code == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["reason"] == "lesson-probe-packs-incomplete"
+    assert "tutors missing" in out["detail"]
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_cli_refuses_lesson_packs_for_another_pool(tmp_path, capsys):

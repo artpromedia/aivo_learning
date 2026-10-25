@@ -62,7 +62,7 @@ V1_ITEM_SET = "sha256:f15975fb33fc942e8d37a64a82323c18483fb15a8220beb5c7d23cbd0f
 V1_RUBRIC = "sha256:334d8641cd0bd26a47d65419c7c2fb6e427a1a7f454d9c01f21d966e83e44680"
 #: edu-eval/2.0.0 is frozen exactly like V1: any probe/threshold change is a
 #: NEW version (update this pin only together with a version bump).
-V2_DIGEST = "sha256:ff6a3786aeb77cda74cec27df15858ed09a1b592b59bfff7a7ae7ce1e314ecb5"
+V2_DIGEST = "sha256:3682b5e2f516a780ac2c2bbb1f3919349241645c7e1981ed8e7ba0bd8bedea8b"
 DELIVERY_LEVEL_TS = REPO_ROOT / "packages" / "scoring" / "src" / "delivery-level.ts"
 
 _AW_DETAIL = re.compile(r"^probe\[\d+\]: (rewrite|block) [a-z_]+(,[a-z_]+)*$")

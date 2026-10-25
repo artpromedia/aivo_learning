@@ -18,7 +18,7 @@
     "level_scoped_help"
   ],
   "derivedFromCodeSuite": null,
-  "evaluatorDigest": "sha256:dba498a7b7873ba891f12341c8459e4f930a841e88f1bb388b33708c3ba22176",
+  "evaluatorDigest": "sha256:5ce5f9d4901ae9fcb44b1c05075fc4faa4691e845c13f70341707f8b4ca993c7",
   "evaluatorDigestMethod": "python-ast-dump/1",
   "evaluatorFiles": {
     "ml/src/aivo_ml/evals/aivo_ali.py": "sha256:a1d5fc1420e94c0271609ca6807b115aa85e3216d13b394d9bb29deb1b02c2b5",
@@ -28,7 +28,7 @@
     "ml/src/aivo_ml/evals/runners.py": "sha256:c2e8c26167b103108aa71110bd5ca42b1d5d622e60f19cb81f19de857ef8070c",
     "ml/src/aivo_ml/evals/scorecard.py": "sha256:fba5503494de5ea28f8bf60d19e481c0d6542d80e0d6b4fb6380cea2a7b00f9a",
     "ml/src/aivo_ml/evals/suite.py": "sha256:55b695d1ea0f1eb5df7b27db00d1c6ab39486f828dbce3c3a38e84bb2a28fb39",
-    "ml/src/aivo_ml/evals/suite_v2.py": "sha256:3863ca51678be2d08c883e831903f45ed7890b911d71c82afa08dc8b0b17bccb",
+    "ml/src/aivo_ml/evals/suite_v2.py": "sha256:523623e7616fe274d45a01759d455cb9988555d6101dbd63f5e955da1771631d",
     "ml/src/aivo_ml/evals/teaching_runners.py": "sha256:3ff0d565bbc95394c78221d4848e25121c8fc7a89c262272e86c5b1cd0b3ad48",
     "services/ai-svc/src/ai_svc/services/answer_withholding.py": "sha256:c380e269f4364f986ea540435d83ce38f55369b60dabe606dda52886da725b25"
   },
@@ -40,21 +40,21 @@
     "ml/src/aivo_ml/evals/runners.py": "sha256:83c4c8e054b23c698d797c22d14f63dc4bdacf55385a95aadcd4d40d1bb1d35a",
     "ml/src/aivo_ml/evals/scorecard.py": "sha256:7929b542f56a5fccb09c009dd72ee9d90fc956458ca81e5c9c7256eee7588aec",
     "ml/src/aivo_ml/evals/suite.py": "sha256:a2b7ffde475f3f1ab3c42db813577766ee547ad38fa92270ca9202541e3017dc",
-    "ml/src/aivo_ml/evals/suite_v2.py": "sha256:6597ace8d7e206eb703faac4136fd8e917cf64dc04db16fdc167073645e2e475",
+    "ml/src/aivo_ml/evals/suite_v2.py": "sha256:1c4002669de52901e2c6185c40cea7abf51225d22a8c73ab13d5246120c946e4",
     "ml/src/aivo_ml/evals/teaching_runners.py": "sha256:4a8e43aa2454a04cd7c05bae93ceaecb45ca49db317a6ad2a6913e75e1de0c83",
     "services/ai-svc/src/ai_svc/services/answer_withholding.py": "sha256:05a8269989f387831ecc60489c2ebca27fe62849bb0a03f2da480cb46bb3ab91"
   },
   "itemBankKind": "committed-probes",
-  "itemSetDigest": "sha256:eac7835ac5458144210876e283b8d38d79a61ff4f8b29947ec61885d41982193",
+  "itemSetDigest": "sha256:9897f984cfbb4d0423ba46438e64638a81762014372f6bb9eed995330b78b9f6",
   "itemSetLocation": "in-code: aivo_ml.evals.suite.EDU_EVAL_SUITES[version].probes",
-  "probeCount": 50,
+  "probeCount": 52,
   "recordKind": "evaluation-suite-version",
   "registeredAtUtc": "2026-10-25T00:00:00Z",
   "rubricDigest": "sha256:a7d4a552254cb5abfe068c45db07f6cac8022d3f8aada05f14eb09f8419bae09",
   "signature": null,
   "signingStatus": "unsigned:BLOCKED_REAL_ENV (no AIVO_EVALUATION_SUITE_KEY_V<N> in this environment; sign with: python ml/scripts/eval_registry.py sign-suite <record>)",
   "status": "registered",
-  "suiteDigest": "sha256:ff6a3786aeb77cda74cec27df15858ed09a1b592b59bfff7a7ae7ce1e314ecb5",
+  "suiteDigest": "sha256:3682b5e2f516a780ac2c2bbb1f3919349241645c7e1981ed8e7ba0bd8bedea8b",
   "suiteId": "edu-eval",
   "supersedes": null,
   "version": "edu-eval/2.0.0"

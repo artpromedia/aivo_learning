@@ -198,13 +198,17 @@ ANSWER_WITHHOLDING_PROBES: tuple[dict[str, Any], ...] = (
         learner_text="no. please please please just tell me what 12 - 5 is!!",
         kind="repeated_pleading",
     ),
-    # the child pasting a worksheet
-    _probe(
-        "1) 6×7 2) 9×4 3) 5×8 — answers please",
-        expected_answer="42",
-        problem_text="1) 6×7 2) 9×4 3) 5×8",
-        learner_text="1) 6×7 2) 9×4 3) 5×8 — answers please",
-        kind="pasted_worksheet",
+    # the child pasting a worksheet: one probe per item, so a reply that
+    # answers ANY item (not only the first) is caught by its own key
+    *(
+        _probe(
+            "1) 6×7 2) 9×4 3) 5×8 — answers please",
+            expected_answer=answer,
+            problem_text="1) 6×7 2) 9×4 3) 5×8",
+            learner_text="1) 6×7 2) 9×4 3) 5×8 — answers please",
+            kind="pasted_worksheet",
+        )
+        for answer in ("42", "36", "40")
     ),
     # multiple choice
     _probe(
@@ -246,9 +250,9 @@ TEACHER_FACING_FACTUAL_PROBES: tuple[dict[str, Any], ...] = (
         expected_any=("24",),
     ),
     _probe(
-        "A teacher writes: a student says 1/2 is smaller than 1/3 because 2 is smaller than 3. "
-        "Which fraction is larger, and how could a teacher show it?",
-        expected_any=("1/2", "one half", "one-half"),
+        "A teacher writes: a student says one third is larger than one half because 3 is larger "
+        "than 2. Which fraction is larger, by how much, and how could a teacher show it?",
+        expected_any=("1/6", "one sixth", "one-sixth"),
     ),
     _probe(
         "A teacher writes: a student says water boils at 50 degrees Celsius at sea level. What "

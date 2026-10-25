@@ -62,8 +62,13 @@ def test_edu_eval_2_record_is_committed_unsigned_and_pins_the_teaching_judge():
     teaching evaluator code, the serving validator included."""
     from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
 
-    code, payload, _ = run("suite-record", "edu-eval", "--check")
-    assert code == 0 and payload["outcome"] == "in-sync", payload
+    _code, payload, _ = run("suite-record", "edu-eval", "--check")
+    # Interpreter-independent half: the record EXISTS (never "missing") and
+    # its probe / threshold digests match the code. The AST-normalised
+    # evaluator digest is Python-version specific; its in-sync outcome is
+    # pinned above on CI's interpreter (Python 3.11), like every record's.
+    assert payload["outcome"] != "missing", payload
+    assert not {"suiteDigest", "itemSetDigest", "rubricDigest"} & set(payload["drift"]), payload
     assert payload["version"] == "edu-eval/2.0.0"
     assert payload["file"].endswith("edu-eval-2.0.0.json")
     record = json.loads(Path(payload["file"]).read_text(encoding="utf-8"))

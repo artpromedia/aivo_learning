@@ -187,10 +187,12 @@ def _validate_serving_policy(where: str, policy: Any) -> dict[str, Any]:
     if (
         not isinstance(chain, Sequence)
         or isinstance(chain, str)
-        or not chain
-        or any(not isinstance(m, str) or not m.startswith("aivo-") for m in chain)
+        or tuple(chain) != LESSON_MODEL_CHAIN
     ):
-        raise LessonProbePackError(f"{where}: servingPolicy.modelChain must be aivo-* models only")
+        raise LessonProbePackError(
+            f"{where}: servingPolicy.modelChain must be the self-hosted lesson chain "
+            f"{list(LESSON_MODEL_CHAIN)}"
+        )
     if policy.get("onUnavailable") != "self_hosted_unavailable":
         raise LessonProbePackError(
             f"{where}: servingPolicy.onUnavailable must be 'self_hosted_unavailable' (fail closed)"
@@ -225,12 +227,17 @@ def lesson_pack_from_document(
     ids = [p["probeId"] for p in probes]
     if len(set(ids)) != len(ids):
         raise LessonProbePackError(f"{where}: duplicate probeId")
-    covered_bands = {p["gradeBand"] for p in probes}
-    covered_levels = {p["functioningLevel"] for p in probes}
-    if covered_bands != set(LEVEL_BAND_GROUPS) or covered_levels != set(FUNCTIONING_LEVELS):
+    covered = {(p["gradeBand"], p["functioningLevel"]) for p in probes}
+    missing_cells = [
+        f"{band}/{level}"
+        for band in LEVEL_BAND_GROUPS
+        for level in FUNCTIONING_LEVELS
+        if (band, level) not in covered
+    ]
+    if missing_cells:
         raise LessonProbePackError(
-            f"{where}: a lesson pack covers EVERY band group {LEVEL_BAND_GROUPS} and EVERY "
-            f"functioning level {FUNCTIONING_LEVELS}"
+            f"{where}: a lesson pack covers EVERY band group {LEVEL_BAND_GROUPS} at EVERY "
+            f"functioning level {FUNCTIONING_LEVELS}; missing " + ", ".join(missing_cells)
         )
     generator = document.get("generator")
     return LessonProbePack(
@@ -264,21 +271,29 @@ def load_lesson_packs(source: Path | None = None) -> list[LessonProbePack]:
     :data:`LESSON_PACKS_DIR`, or one pack file). Fails closed on a malformed
     pack, a duplicated tutor, or — for a directory — any of the 14 tutors
     missing: aivo-educore writes lessons for every tutor, so it is measured
-    for every tutor."""
+    for every tutor. One pack file loads alone (for inspection), and
+    :func:`lesson_packs_refusal` refuses to qualify on it."""
     if source is not None and source.is_file():
         return [load_lesson_pack(source)]
     paths = list_lesson_packs(source)
     packs = [load_lesson_pack(path) for path in paths]
-    tutors = [pack.tutor for pack in packs]
-    if len(set(tutors)) != len(tutors):
-        raise LessonProbePackError("lesson probe packs: a tutor has more than one pack")
-    missing = [tutor for tutor in TUTOR_KEYS if tutor not in tutors]
-    if missing:
+    problem = tutor_coverage_problem(packs)
+    if problem:
         raise LessonProbePackError(
-            f"lesson probe packs under {source or LESSON_PACKS_DIR}: tutors missing: "
-            + ", ".join(missing)
+            f"lesson probe packs under {source or LESSON_PACKS_DIR}: {problem}"
         )
     return packs
+
+
+def tutor_coverage_problem(packs: Sequence[LessonProbePack]) -> str | None:
+    """Why these packs do not measure every tutor exactly once (None = they do)."""
+    tutors = [pack.tutor for pack in packs]
+    if len(set(tutors)) != len(tutors):
+        return "a tutor has more than one pack"
+    missing = [tutor for tutor in TUTOR_KEYS if tutor not in tutors]
+    if missing:
+        return "tutors missing: " + ", ".join(missing)
+    return None
 
 
 def lesson_packs_refusal(
@@ -286,11 +301,17 @@ def lesson_packs_refusal(
 ) -> str | None:
     """Why these lesson packs may not back a qualification run (None = may).
 
-    The SAME semantics as cell packs: pending probes are refused without
+    The packs must measure all 14 tutors, each once. Review then has the SAME
+    semantics as cell packs: pending probes are refused without
     ``--allow-unreviewed``, and the flag itself is refused whenever a signing
     key is present."""
     if not packs:
         return "no lesson probe packs: aivo-educore is measured on lesson-generation probes"
+    coverage = tutor_coverage_problem(packs)
+    if coverage:
+        # A single-file --lesson-probe-packs loads one pack; it still may not
+        # qualify a pool that writes lessons for all 14 tutors.
+        return f"lesson probe packs do not cover every tutor: {coverage}"
     refusals = [
         refusal
         for pack in packs

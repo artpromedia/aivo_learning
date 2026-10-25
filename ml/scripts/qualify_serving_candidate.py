@@ -79,6 +79,7 @@ from aivo_ml.evals.lesson_packs import (  # noqa: E402
     LessonProbePackError,
     lesson_packs_refusal,
     load_lesson_packs,
+    tutor_coverage_problem,
 )
 from aivo_ml.evals.packs import (  # noqa: E402
     CellProbePack,
@@ -253,6 +254,15 @@ def lesson_pack_gate(args: argparse.Namespace) -> dict[str, Any] | None:
         packs = load_lesson_packs(source)
     except LessonProbePackError as exc:
         return {"outcome": "refused", "reason": f"lesson-probe-pack-invalid: {exc}"}
+    coverage = tutor_coverage_problem(packs)
+    if coverage:
+        return {
+            "outcome": "refused",
+            "reason": "lesson-probe-packs-incomplete",
+            "detail": coverage,
+            "modelId": args.model_id,
+            "lessonPacks": [f"{pack.pack_id}/{pack.version}" for pack in packs],
+        }
     refusal = lesson_packs_refusal(
         packs,
         allow_unreviewed=args.allow_unreviewed,
