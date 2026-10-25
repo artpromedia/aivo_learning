@@ -122,6 +122,98 @@ def test_zip_77002_resolves_through_nces_like_identity_svc():
     }
 
 
+@pytest.mark.parametrize(
+    ("zip_code", "expected"),
+    [
+        # 50.16% Baltimore City / 49.84% Anne Arundel — once "resolved" to
+        # Baltimore City by the highest-weight rule.
+        ("21226", [("2400090", "md-baltimore-city-public-schools"),
+                   ("2400060", "md-anne-arundel-county-public-schools")]),
+        # 51.4% Aldine / 48.6% Humble — once silently flipped Humble → Aldine.
+        ("77338", [("4807710", "tx-aldine-isd"), ("4823910", "tx-humble-isd")]),
+    ],
+)
+def test_a_zip_spanning_districts_picks_none_of_them(zip_code, expected):
+    cat = get_catalogue()
+    match = cat.match_zip(zip_code)
+    assert match.status == "multiple_candidates" and match.selection_required
+    assert match.district is None
+    assert [(c.leaid, c.district_id) for c in match.candidates] == expected
+    assert cat.resolve_district_by_zip(zip_code) is None
+
+    # The authority resolver: selection required, every candidate named as an
+    # evidence row (LEAID + catalogue district), no district written.
+    r = client.get(
+        "/api/curriculum/jurisdictions/resolve",
+        params={"country": "US", "postalCode": zip_code},
+        headers=DEV,
+    )
+    assert r.status_code == 409, r.text
+    body = r.json()
+    assert body["status"] == "unresolved"
+    assert body["reason"] == "selection_required" and body["selectionRequired"] is True
+    assert body["resolvedJurisdiction"]["districtId"] is None
+    rows = [e for e in body["evidenceConsidered"] if e["tier"] == "postal_code_candidate"]
+    assert [(e["scopeId"], e["districtId"]) for e in rows] == expected
+    for leaid, _ in expected:
+        assert leaid in body["message"]
+
+    # The content lookup serves nothing for the bare ZIP …
+    lk = client.get(
+        "/api/curriculum/lookup",
+        params={"zipCode": zip_code, "subject": "math", "gradeBand": "3"},
+        headers=DEV,
+    )
+    assert lk.status_code == 409, lk.text
+    assert "skills" not in lk.json()
+
+    # … the legacy district endpoint lists the candidates …
+    d = client.get("/api/curriculum/districts/resolve", params={"zipCode": zip_code}, headers=DEV)
+    assert d.status_code == 409
+    detail = d.json()
+    assert detail["reason"] == "postal_code_spans_districts" and detail["selectionRequired"]
+    assert [(c["leaid"], c["districtId"]) for c in detail["candidates"]] == expected
+
+    # … and the family's choice among them (catalogue id or LEAID) resolves.
+    for leaid, district_id in expected:
+        for chosen in (district_id, leaid):
+            ok = client.get(
+                "/api/curriculum/districts/resolve",
+                params={"zipCode": zip_code, "districtId": chosen},
+                headers=DEV,
+            )
+            assert ok.status_code == 200, ok.text
+            assert ok.json()["district"]["id"] == district_id
+        pinned = client.get(
+            "/api/curriculum/jurisdictions/resolve",
+            params={"country": "US", "postalCode": zip_code, "districtId": district_id},
+            headers=DEV,
+        )
+        assert pinned.status_code == 200, pinned.text
+        assert pinned.json()["districtId"] == district_id
+    # A district the ZIP does not overlap is not a valid choice.
+    bad = client.get(
+        "/api/curriculum/districts/resolve",
+        params={"zipCode": zip_code, "districtId": "tx-houston-isd"},
+        headers=DEV,
+    )
+    assert bad.status_code == 409
+
+
+def test_the_legacy_jurisdiction_resolver_refuses_a_split_zip_too():
+    from curriculum_svc.jurisdiction import JurisdictionNotSeededError
+
+    with pytest.raises(JurisdictionNotSeededError, match="spans 2 school districts"):
+        get_catalogue().resolve_jurisdiction(country="US", postal_code="21226")
+
+
+def test_a_single_district_zip_still_resolves_directly():
+    match = get_catalogue().match_zip("77002")
+    assert match.status == "single_candidate" and not match.selection_required
+    assert match.district is not None and match.district.id == "tx-houston-isd"
+    assert [c.leaid for c in match.candidates] == ["4823640"]
+
+
 def test_the_bundled_nces_directory_is_byte_identical_to_identity_svcs():
     bundled = _SERVICE / "src/curriculum_svc/data/nces-directory.json.gz"
     source = _REPO / "packages/db/data/nces/nces-directory.json.gz"
@@ -141,7 +233,8 @@ _ID_RESOLVER = _REPO / "services/identity-svc/src/services/zip-district-resolver
 def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
     cat = get_catalogue()
     zips = sorted(
-        {"77002", "00000"} | {z for d in cat.list_districts(country="US") for z in d.zip_codes}
+        {"77002", "00000", "21226", "77338", "55117", "55003"}
+        | {z for d in cat.list_districts(country="US") for z in d.zip_codes}
     )
     script = tmp_path / "zip.mts"
     script.write_text(
@@ -149,7 +242,7 @@ def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
         "const out: Record<string, unknown> = {};\n"
         "for (const z of process.argv.slice(2)) {\n"
         "  const r = await resolveZipToDistricts(z);\n"
-        "  out[z] = { dominant: r.dominant?.ncesId ?? null, alternates: r.alternates.map((a) => a.ncesId) };\n"
+        "  out[z] = { status: r.status, dominant: r.dominant?.ncesId ?? null, alternates: r.alternates.map((a) => a.ncesId) };\n"
         "}\n"
         "console.log(JSON.stringify(out));\n"
         "process.exit(0);\n",
@@ -171,7 +264,15 @@ def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
         ours = cat.resolve_zip_nces(z)
         assert identity[z]["dominant"] == (ours.dominant.leaid if ours.dominant else None), z
         assert identity[z]["alternates"] == [a.leaid for a in ours.alternates], z
+        # The DECISION agrees too: identity-svc picks nothing on a split ZIP,
+        # and neither does curriculum-svc.
+        match = cat.match_zip(z)
+        assert identity[z]["status"] == match.status, z
+        if identity[z]["status"] == "multiple_candidates":
+            assert match.district is None, z
     assert identity["77002"]["dominant"] == "4823640"
+    assert identity["77002"]["status"] == "single_candidate"
+    assert identity["21226"]["status"] == identity["77338"]["status"] == "multiple_candidates"
 
 
 # ── 2. Honest CCSS labelling ──────────────────────────────────────────

@@ -287,7 +287,21 @@ def test_readability_failure_retries_once_then_serves_the_ladder(monkeypatch):
     assert body["gated"] is True
     # Not an answer-withholding violation — not attributed to it.
     assert body["answer_withholding"]["codes"] == []
+    assert body["answer_withholding"]["outcome"] == "pass"
     assert "policy_enforced_by" not in body
+
+
+def test_readability_ladder_is_not_counted_as_a_withholding_block(monkeypatch):
+    def label(outcome: str) -> str:
+        return json.dumps({"outcome": outcome, "surface": "homework_chat"}, sort_keys=True)
+
+    before = dict(_observability._counters.get("aivo_answer_withholding_total", {}))
+    tc, _calls, _ = _client(monkeypatch, [HARD_TO_READ, HARD_TO_READ])
+    body = tc.post("/api/ai/homework/chat", json=_body()).json()
+    after = _observability._counters["aivo_answer_withholding_total"]
+    assert body["readability_outcome"] == "block"
+    assert after.get(label("block"), 0) == before.get(label("block"), 0)
+    assert after[label("pass")] == before.get(label("pass"), 0) + 1
 
 
 def test_readability_retry_that_reads_well_is_served(monkeypatch):
@@ -437,6 +451,47 @@ def test_signals_finds_the_current_row_by_number_not_a_current_flag():
     assert _routing({**hc, "current_problem_number": 9}).expected_answer is None
     # Nothing known → no key.
     assert _routing({"adapted_problems": []}).expected_answer is None
+
+
+def test_signals_never_hands_the_routed_stage_a_key_it_cannot_judge():
+    from ai_svc.routing.validation import ValidationContext, _stage_answer_leakage
+
+    base = {"adapted_problems": [{"problem_number": 1}], "current_problem_number": 1}
+    # A bare choice letter is mapped to its option text...
+    mc = {**base, "current_expected_answer": "A", "current_choices": ["Paris", "Rome"]}
+    assert _routing(mc).expected_answer == "Paris"
+    assert _routing({**mc, "current_expected_answer": "(b)"}).expected_answer == "Rome"
+    # ...and dropped when the option text is unknown.
+    assert _routing({**base, "current_expected_answer": "A"}).expected_answer is None
+    # Weak keys (one character, yes/no words) are not handed over.
+    for weak in ("1", "x", "Yes", "true", "No."):
+        assert _routing({**base, "current_expected_answer": weak}).expected_answer is None
+    # A short choice text is weak too.
+    one_char = {**base, "current_expected_answer": "C", "current_choices": ["1", "2", "3"]}
+    assert _routing(one_char).expected_answer is None
+    # The full validator still gets the raw key (route-level helper unchanged).
+    assert signals.homework_expected_answer(mc) == "A"
+
+    # The routed stage passes a harmless hint that contains the article "a".
+    hint = "Let's take a look. What is a good first step?"
+    for hc in (mc, {**base, "current_expected_answer": "A"}):
+        key = _routing(hc).expected_answer
+        verdict = _stage_answer_leakage(
+            hint,
+            None,
+            ValidationContext(task_type="hint", requirements=["answer_leakage"], expected_answer=key),
+        )
+        assert verdict.verdict != "fail", (hc, verdict)
+    step = _stage_answer_leakage(
+        "Step 1: what numbers do you see?",
+        None,
+        ValidationContext(
+            task_type="hint",
+            requirements=["answer_leakage"],
+            expected_answer=_routing({**base, "current_expected_answer": "1"}).expected_answer,
+        ),
+    )
+    assert step.verdict != "fail"
 
 
 def test_signals_hint_count_feeds_repeated_failures():
@@ -598,3 +653,26 @@ def test_resolve_expected_answer_rules():
     assert adapter_mod.resolve_expected_answer("Word problem", {"a": 1}) is None
     assert adapter_mod.resolve_expected_answer("Word problem", "y" * 64) == "y" * 64
     assert adapter_mod.resolve_expected_answer("Word problem", "y" * 65) is None
+    # Placeholder strings for "no single answer" are no key (case-insensitive).
+    for placeholder in (
+        "null",
+        "None",
+        "N/A",
+        "na",
+        "varies",
+        "Answers will vary",
+        "answers may vary.",
+        "Open-ended",
+        "open ended",
+        "-",
+        "--",
+        "?",
+        "  NULL  ",
+    ):
+        assert (
+            adapter_mod.resolve_expected_answer("Describe your favourite season.", placeholder)
+            is None
+        ), placeholder
+    # Real short text keys still pass.
+    assert adapter_mod.resolve_expected_answer("Name the gas.", "oxygen") == "oxygen"
+    assert adapter_mod.resolve_expected_answer("Capital?", "París") == "París"

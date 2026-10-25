@@ -705,16 +705,21 @@ async def homework_chat(body: HomeworkChatRequest):
         logger.warning("homework_chat: reading level above the ceiling — one regeneration")
         retried = await regenerate(None)
         if retried is None:
+            # The ladder is served for READING LEVEL, not for a withholding
+            # violation: the validator's verdict on what it judged (the first
+            # reply) stays pass, and that is what is counted and receipted.
+            # The ladder shows up via readability_outcome="block" and gated.
+            gated = True
             enforced = EnforcedReply(
                 ladder_step(
                     rung,
                     problem_text=withholding_inputs["problem_text"],
                     locale=resolved_locale,
                 ),
-                OUTCOME_BLOCK,
+                OUTCOME_PASS,
                 check_reply(result["content"], **withholding_inputs),
             )
-            record_outcome(_SURFACE, OUTCOME_BLOCK)
+            record_outcome(_SURFACE, OUTCOME_PASS)
         else:
             enforced = await enforce_answer_withholding(
                 retried, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs

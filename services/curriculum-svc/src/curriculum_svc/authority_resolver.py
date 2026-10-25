@@ -566,16 +566,9 @@ class AuthorityResolver:
                                 "districtId": c.district_id or c.leaid,
                             }
                         )
-                    # The STATE is certain when every candidate shares it
-                    # (identity-svc `nces_zip_multiple_candidates`): report
-                    # it in resolvedJurisdiction; the district stays open.
-                    if j.country is None:
-                        j.country = "US"
-                    states = {c.state for c in match.candidates}
-                    if j.subdivision is None and len(states) == 1:
-                        sub = self.graph.subdivision_for_region("US", next(iter(states)))
-                        if sub is not None:
-                            j.subdivision = sub.code
+                    # No state or authority is inferred either (the CC-12
+                    # never-infer rule for postal codes): the choice of
+                    # district is what decides them.
                     return self._unresolved(
                         "selection_required",
                         [],

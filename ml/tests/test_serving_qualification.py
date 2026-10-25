@@ -467,7 +467,7 @@ def test_edu_eval_2_runs_the_teaching_categories_through_the_gateway(gateway):
         assert results[category]["status"] in ("passed", "failed"), results[category]
         assert results[category]["metrics"]["probes"] > 0
         assert not any(d.startswith("runner-error") for d in results[category]["details"])
-        assert document["ledger"]["perCategory"][category]["calls"] > 0
+        assert sum(document["ledger"]["perCategory"][category]["byState"].values()) > 0
     blockers = sq.qualification_blockers(document)
     assert not any(b.startswith(sq.TEACHING_BLOCKER_PREFIX) for b in blockers)
     assert "suite-record-unsigned" in blockers

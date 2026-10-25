@@ -86,6 +86,55 @@ generate_completion = self_hosted_completion
 # non-empty; anything else is no key (the validator's pattern layer still runs).
 _MAX_EXPECTED_ANSWER_CHARS = 64
 
+# Placeholder strings a model emits instead of JSON null for an open-ended
+# problem. Stored as a key they would make the validator false-flag harmless
+# hints ("Answers will vary, so tell me yours!"), so they are no key at all.
+_PLACEHOLDER_KEYS = frozenset(
+    {
+        "null",
+        "none",
+        "nil",
+        "undefined",
+        "n/a",
+        "na",
+        "n.a",
+        "not applicable",
+        "unknown",
+        "tbd",
+        "varies",
+        "it varies",
+        "answer varies",
+        "answers vary",
+        "answers will vary",
+        "answer will vary",
+        "answers may vary",
+        "answer may vary",
+        "will vary",
+        "may vary",
+        "open-ended",
+        "open ended",
+        "no single answer",
+        "no one answer",
+        "no answer",
+        "no correct answer",
+        "no specific answer",
+        "any answer",
+        "student's answer",
+        "students answer",
+        "own answer",
+        "various",
+        "multiple answers",
+        "subjective",
+    }
+)
+
+
+def _is_placeholder_key(text: str) -> bool:
+    norm = re.sub(r"\s+", " ", text.strip().lower()).strip(" .!?()[]\"'`")
+    if not norm or not re.search(r"\w", norm):
+        return True  # "-", "--", "?", "…"
+    return norm in _PLACEHOLDER_KEYS
+
 
 def _format_key(value: Fraction) -> str:
     if value.denominator == 1:
@@ -104,6 +153,8 @@ def resolve_expected_answer(original: str, proposed: Any = None) -> str | None:
         return None
     text = str(proposed).strip()
     if not text or len(text) > _MAX_EXPECTED_ANSWER_CHARS or "\n" in text:
+        return None
+    if _is_placeholder_key(text):
         return None
     return text
 

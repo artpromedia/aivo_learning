@@ -5,6 +5,7 @@ carry travel beside it)."""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .orchestrator import RoutingContext
@@ -196,8 +197,45 @@ def for_homework_chat(
         delivery_level=delivery_level,
     )
     ctx.signals = ctx.signals.model_copy(update={"task_type": "hint"})
-    ctx.expected_answer = homework_expected_answer(homework_context)
+    ctx.expected_answer = routed_leakage_key(homework_context)
     return ctx
+
+
+# Keys the routed answer_leakage stage (a whole-word substring match with no
+# choice mapping and no assertion check) cannot judge: an innocent hint
+# contains them anyway ("a good first step", "Step 1", "yes, let's look").
+_ROUTED_WEAK_KEYS = frozenset(
+    {"yes", "no", "true", "false", "right", "wrong", "none", "all", "both", "neither"}
+)
+_CHOICE_LETTER_RE = re.compile(r"\(?\s*([A-Fa-f])\s*[).]?")
+
+
+def routed_leakage_key(homework_context: dict[str, Any]) -> str | None:
+    """The key handed to the routed ``answer_leakage`` stage, or None.
+
+    The full answer-withholding validator in routes/homework.py always gets
+    the raw key (it maps letters through ``current_choices`` and asks for an
+    assertion on weak keys). The routed stage only substring-matches, so a
+    bare choice letter is swapped for its option text (or dropped when the
+    option is unknown), and weak keys — one character, or yes/no-style words
+    — are not handed over at all. Otherwise every harmless hint would fail
+    the stage and burn the routed chain on each turn."""
+    key = homework_expected_answer(homework_context)
+    if key is None:
+        return None
+    letter = _CHOICE_LETTER_RE.fullmatch(key)
+    if letter:
+        choices = homework_context.get("current_choices")
+        idx = ord(letter.group(1).upper()) - ord("A")
+        if not isinstance(choices, list) or not 0 <= idx < len(choices):
+            return None
+        key = _clean_key(choices[idx])
+        if key is None:
+            return None
+    compact = re.sub(r"[\s.,!?;:'\"()]+", "", key.lower())
+    if len(compact) < 2 or key.strip().lower().rstrip(".!") in _ROUTED_WEAK_KEYS:
+        return None
+    return key
 
 
 def current_homework_problem(homework_context: dict[str, Any]) -> tuple[int, Any] | None:
