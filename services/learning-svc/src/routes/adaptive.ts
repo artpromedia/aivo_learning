@@ -68,6 +68,7 @@ import {
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { buildAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
+import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -356,12 +357,39 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         }
       }
       const deliveryLevel = deliveryBySubject[key] ?? globalDelivery ?? gradeBand ?? null;
+      const gapBands =
+        gradeBand && deliveryLevel ? gradeBandIndex(gradeBand) - gradeBandIndex(deliveryLevel) : null;
+      // BX01: the walk window [delivery level .. enrolled grade] measured in
+      // GRAPH skills — the same ids the sequencer walks and completions now
+      // record evidence under. skillsToGrade counts the window's skills
+      // without independent mastery evidence; caughtUp = the delivery level
+      // has reached the enrolled grade band.
+      let skillsToGrade: number | null = null;
+      if (gradeBand) {
+        const gradeIdx = gradeBandIndex(gradeBand);
+        const floorIdx = deliveryLevel ? Math.min(gradeBandIndex(deliveryLevel), gradeIdx) : gradeIdx;
+        const masteredIndependent = new Set<string>();
+        if (skills) {
+          for (const [skillId, outcome] of skills) {
+            if (outcome === "mastered_independent") masteredIndependent.add(skillId);
+          }
+        }
+        skillsToGrade = graphsForSubject(key)
+          .flatMap((g) => g.skills)
+          .filter((s) => {
+            const band = normalizeGradeBand(s.gradeBand === "PRE_K" ? "K" : s.gradeBand);
+            if (!band) return false;
+            const idx = gradeBandIndex(band);
+            return idx >= floorIdx && idx <= gradeIdx && !masteredIndependent.has(s.id);
+          }).length;
+      }
       subjects[key] = {
         subjectKey: key,
         gradeBand: gradeBand ?? null,
         deliveryLevel,
-        gapBands:
-          gradeBand && deliveryLevel ? gradeBandIndex(gradeBand) - gradeBandIndex(deliveryLevel) : null,
+        gapBands,
+        caughtUp: gapBands !== null && gapBands <= 0,
+        skillsToGrade,
         counts,
         distinctSkills: skills?.size ?? 0,
         latestTargetStandard: latestTargetBySubject.get(key) ?? null,

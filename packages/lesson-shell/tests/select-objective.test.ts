@@ -48,6 +48,21 @@ describe("selectLesson with an objective", () => {
     expect(r.context.objectiveBinding).toBe("target");
   });
 
+  it("BX01: binds via graphSkillIds when the display skillCode cannot match", () => {
+    // nova.comparing-fractions declares graphSkillIds ["ccss-math.3.NF.A.1"];
+    // its display code "3.NF.d" matches no graph skill.
+    const r = selectLesson({
+      tutorSlug: "nova", adaptation, mode: "lesson",
+      objective: {
+        targetStatus: "validated",
+        targetSkill: { id: "ccss-math.3.NF.A.1", title: "Understand unit fractions", gradeBand: "3", standardCode: "3.NF.A.1" },
+        bridgeSkills: [],
+      },
+    })!;
+    expect(r.context.objectiveBinding).toBe("target");
+    expect(r.template.graphSkillIds).toContain("ccss-math.3.NF.A.1");
+  });
+
   it("falls to a bridge template when the target has no authored lesson, and says so", () => {
     const r = selectLesson({
       tutorSlug: "nova", adaptation, mode: "lesson",

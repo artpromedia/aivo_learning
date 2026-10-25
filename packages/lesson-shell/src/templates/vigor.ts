@@ -31,6 +31,7 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "vigor",
     version: 1,
     skillCode: "PE.K2.M1",
+    graphSkillIds: ["shape.k2.s1.locomotor", "prek.pe-health.move-safely"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {
@@ -180,6 +181,7 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "vigor",
     version: 1,
     skillCode: "PE.35.M2",
+    graphSkillIds: ["shape.depth.3.s3.fitness-concept"],
     difficultyBand: "on_grade",
     gradeBand: "3-5",
     lesson: {

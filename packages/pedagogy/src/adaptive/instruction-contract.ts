@@ -543,6 +543,13 @@ export interface LessonConformanceResult {
 export interface ServedLessonFacts {
   /** The served template's skill code (authored vocabulary or graph id). */
   skillCode: string;
+  /**
+   * The served template's declared skill-graph ids (BX01). When present,
+   * objective binding also accepts a graph-id match, so an authored lesson
+   * annotated with the planner's target skill is servedRole "target", not
+   * "unbound".
+   */
+  graphSkillIds?: readonly string[] | null;
   /** Locale the served words are actually in. */
   locale: string;
   contentSource: string;
@@ -574,6 +581,26 @@ export function skillCodeMatchesSkill(servedCode: string, skill: ContractSkillRe
   return std !== null && std === served;
 }
 
+/**
+ * True when any of a template's declared skill-graph ids (BX01,
+ * `LessonTemplate.graphSkillIds`) names the given contract skill. Graph ids
+ * are exact identities, so this is id equality (case-insensitive) or the
+ * skill's standard code — never the suffix heuristics display codes need.
+ */
+export function graphSkillIdsMatchSkill(
+  graphSkillIds: readonly string[] | null | undefined,
+  skill: ContractSkillRef,
+): boolean {
+  if (!graphSkillIds || graphSkillIds.length === 0) return false;
+  const id = skill.id.toLowerCase();
+  const std = skill.standardCode ? normalizeSkillCode(skill.standardCode) : null;
+  return graphSkillIds.some((g) => {
+    const gid = g.trim().toLowerCase();
+    if (!gid) return false;
+    return gid === id || (std !== null && normalizeSkillCode(g) === std);
+  });
+}
+
 function gradeNumber(band: string | null): number | null {
   if (!band) return null;
   const lower = band.trim().toLowerCase();
@@ -597,11 +624,16 @@ export function checkLessonConformance(
       verdict: "unresolved",
       note: "the contract binds no target skill; the served content cannot be verified against an objective",
     });
-  } else if (contract.curriculum.targetStatus === "validated" && skillCodeMatchesSkill(served.skillCode, target)) {
+  } else if (
+    contract.curriculum.targetStatus === "validated" &&
+    (skillCodeMatchesSkill(served.skillCode, target) || graphSkillIdsMatchSkill(served.graphSkillIds, target))
+  ) {
     servedRole = "target";
     checks.push({ check: "objective_binding", verdict: "pass", note: `served skill ${served.skillCode} is the bound target ${target.id}` });
   } else {
-    const bridge = contract.skills.bridgeSkills.find((b) => skillCodeMatchesSkill(served.skillCode, b));
+    const bridge = contract.skills.bridgeSkills.find(
+      (b) => skillCodeMatchesSkill(served.skillCode, b) || graphSkillIdsMatchSkill(served.graphSkillIds, b),
+    );
     if (bridge) {
       servedRole = "bridge";
       checks.push({ check: "objective_binding", verdict: "pass", note: `served skill ${served.skillCode} is the bridge ${bridge.id} (${bridge.reason})` });

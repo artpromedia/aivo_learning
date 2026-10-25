@@ -13,6 +13,7 @@ export const ECHO_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "echo",
     version: 1,
     skillCode: "SLP.2.s-initial",
+    graphSkillIds: ["asha.early.artic.initial"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {

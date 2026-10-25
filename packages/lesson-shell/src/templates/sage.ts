@@ -53,6 +53,7 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "sage",
     version: 1,
     skillCode: "ELA.3.R.7",
+    graphSkillIds: ["ccss-ela.3.RI.7"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {
@@ -195,6 +196,7 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "sage",
     version: 1,
     skillCode: "ELA.3.R.1",
+    graphSkillIds: ["ccss-ela.3.RL.2"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {

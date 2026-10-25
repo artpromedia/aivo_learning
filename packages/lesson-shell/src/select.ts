@@ -11,7 +11,7 @@
  * adult surfaces) and a learner-safe rationale (shell copy).
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
+import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
 import {
   GRADE_BAND_GROUPS,
   gradeBandGroupBounds,
@@ -73,6 +73,19 @@ export interface SelectResult {
 
 const BAND_ORDER = ["below_grade", "approaching_grade", "on_grade", "above_grade"] as const;
 
+/**
+ * True when the template teaches the given contract skill — by its display
+ * `skillCode` (legacy heuristics) OR by its declared `graphSkillIds` (BX01).
+ * This is the ONE binding predicate selection and conformance share: a
+ * template annotated with the planner's target graph skill binds as target.
+ */
+export function templateBindsSkill(template: LessonTemplate, skill: ContractSkillRef): boolean {
+  return (
+    skillCodeMatchesSkill(template.skillCode, skill) ||
+    graphSkillIdsMatchSkill(template.graphSkillIds, skill)
+  );
+}
+
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
     return {
@@ -103,9 +116,9 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   const objective = input.objective ?? null;
   if (objective) {
     const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
-      ? templates.filter((t) => skillCodeMatchesSkill(t.skillCode, objective.targetSkill!))
+      ? templates.filter((t) => templateBindsSkill(t, objective.targetSkill!))
       : [];
-    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => skillCodeMatchesSkill(t.skillCode, b)));
+    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => templateBindsSkill(t, b)));
     const pick = (pool: LessonTemplate[]): LessonTemplate | null =>
       pool.length === 0 ? null : (pool.find((t) => !recent.has(t.id)) ?? pool[0]!);
     const target = pick(matchTarget);

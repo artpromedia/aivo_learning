@@ -85,6 +85,7 @@ export {
   lessonInstructionContractDigest,
   normalizeSkillCode,
   skillCodeMatchesSkill,
+  graphSkillIdsMatchSkill,
   LESSON_INSTRUCTION_CONTRACT_VERSION,
   type LessonInstructionContractVersion,
   type BuildLessonInstructionContractInput,

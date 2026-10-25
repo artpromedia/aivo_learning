@@ -81,12 +81,20 @@ async function inject(fam: Family, method: "GET" | "POST", url: string, payload?
   return { status: res.statusCode, body: res.json() };
 }
 
-async function storedRow(sessionId: string): Promise<{ lesson: Lesson; state: LessonShellState; masteryAfter: Record<string, number> | null }> {
+async function storedRow(sessionId: string): Promise<{ lesson: Lesson; state: LessonShellState; masteryAfter: Record<string, number> | null; evidenceKey: string }> {
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
   const shell = (row.sessionData as any).lessonShell;
-  return { lesson: shell.lesson as Lesson, state: shell.state as LessonShellState, masteryAfter: (row.masteryAfter as Record<string, number> | null) ?? null };
+  return {
+    lesson: shell.lesson as Lesson,
+    state: shell.state as LessonShellState,
+    masteryAfter: (row.masteryAfter as Record<string, number> | null) ?? null,
+    // BX01: the durable evidence is keyed on the lesson's GRAPH skill when
+    // the served template declares one; the display skillCode is the legacy
+    // fallback.
+    evidenceKey: (shell.graphSkillIds?.[0] ?? shell.lesson.skillCode) as string,
+  };
 }
 
 before(async () => {
@@ -141,7 +149,7 @@ test("C03 probe: the durable masteryAfter written at completion is the independe
 
   const after = await storedRow(sessionId);
   assert.ok(after.masteryAfter, "masteryAfter written at completion");
-  const skill = after.lesson.skillCode;
+  const skill = after.evidenceKey;
   const written = after.masteryAfter![skill];
   assert.equal(typeof written, "number", `masteryAfter carries the lesson skill ${skill}: ${JSON.stringify(after.masteryAfter)}`);
   const independent = independentMasteryEstimate(after.lesson, after.state);

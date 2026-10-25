@@ -39,6 +39,7 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "muse",
     version: 1,
     skillCode: "ART.K2.C1",
+    graphSkillIds: ["ncas.arts.k2.create.imagine", "prek.creative-arts.explore-material"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {
@@ -170,6 +171,7 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "muse",
     version: 1,
     skillCode: "ART.K2.E1",
+    graphSkillIds: ["ncas.arts.k2.create.draft"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {

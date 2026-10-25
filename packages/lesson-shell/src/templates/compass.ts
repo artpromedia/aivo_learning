@@ -29,6 +29,7 @@ export const COMPASS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "compass",
     version: 1,
     skillCode: "EF.4",
+    graphSkillIds: ["executive-function.4.working-memory"],
     difficultyBand: "on_grade",
     gradeBand: "4",
     lesson: {
@@ -121,6 +122,7 @@ export const COMPASS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "compass",
     version: 1,
     skillCode: "EF.5",
+    graphSkillIds: ["executive-function.5.monitor"],
     difficultyBand: "on_grade",
     gradeBand: "5",
     lesson: {

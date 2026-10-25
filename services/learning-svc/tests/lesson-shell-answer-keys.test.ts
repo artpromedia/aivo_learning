@@ -461,8 +461,11 @@ interface SceneRoute {
 const SCENE_ROUTES: SceneRoute[] = [
   { kind: "choice", tutor: "nova", grade: "K" }, // nova.stage-handoff.v1 (K-2 content: needs a K-2 learner)
   { kind: "count", tutor: "nova" }, // nova.fractions-number-line.v1 (band interface)
-  { kind: "range", tutor: "nova" }, // nova.right-angles.v1 (band interface)
-  { kind: "values", tutor: "nova", band: { mastery: 0.9, theta: 1.2 } }, // nova.balance-equations.v1 (above_grade)
+  // BX01: grade-3 Nova now BINDS objective-first to the 3.NF.A.1 templates,
+  // outranking the recency steering — a grade-4 learner (target 4.NBT.B.4,
+  // no authored lesson) keeps these routes on the band heuristic.
+  { kind: "range", tutor: "nova", grade: "4" }, // nova.right-angles.v1 (band interface)
+  { kind: "values", tutor: "nova", grade: "4", band: { mastery: 0.9, theta: 1.2 } }, // nova.balance-equations.v1 (above_grade)
   { kind: "placement", tutor: "spark", grade: "2" }, // spark.sink-or-float-lab.v1 (grade-2 content)
   { kind: "goal", tutor: "pixel" }, // pixel.fix-the-bug-square.v1
   { kind: "echo", tutor: "cadence", grade: "2" }, // cadence.eight-count-beat.v1 (grade-2 content)

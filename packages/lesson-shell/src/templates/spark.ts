@@ -41,6 +41,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "spark",
     version: 1,
     skillCode: "SCI.3.LS1",
+    graphSkillIds: ["ngss.3-LS1-1"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {
@@ -200,6 +201,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "spark",
     version: 1,
     skillCode: "SCI.2.PS1",
+    graphSkillIds: ["ngss.2-PS1-1"],
     difficultyBand: "on_grade",
     gradeBand: "2",
     lesson: {

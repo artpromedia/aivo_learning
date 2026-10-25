@@ -52,6 +52,8 @@ interface HandoffLessonInput {
   tutorSlug: LessonTemplate["tutorSlug"];
   topic: string;
   skillCode: string;
+  /** BX01: skill-graph ids this lesson gives evidence for (first = primary). */
+  graphSkillIds: string[];
   objective: string;
   why: string;
   already: string[];
@@ -67,6 +69,7 @@ function handoffTemplate(input: HandoffLessonInput): LessonTemplate {
     tutorSlug: input.tutorSlug,
     version: 1,
     skillCode: input.skillCode,
+    graphSkillIds: input.graphSkillIds,
     difficultyBand: "on_grade",
     // Every Stage handoff is early-elementary intro content (Make 5, blend
     // "sun", sink-or-float…), whatever grade the learner is enrolled in.
@@ -88,6 +91,7 @@ function handoffTemplate(input: HandoffLessonInput): LessonTemplate {
 export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   handoffTemplate({
     tutorSlug: "nova", topic: "Make 5", skillCode: "K.OA.A.5 — Make 5",
+    graphSkillIds: ["ccss-math.K.OA.A.5", "prek.math.notice-quantity"],
     objective: "Compose 5 from two parts by counting on.",
     why: "Number bonds to 5 are the first stepping stone to all addition.",
     already: ["Counting to 5", "Pointing at things one by one"],
@@ -142,6 +146,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "sage", topic: "The word sun", skillCode: "RF.K.2 — Blend sounds: sun",
+    graphSkillIds: ["ccss-ela.K.RF.2", "prek.ela.listen-respond"],
     objective: "Blend three sounds into a word and hear rhymes on -un.",
     why: "Blending sounds is the doorway into reading whole words.",
     already: ["Saying letter sounds", "Listening for first sounds"],
@@ -186,6 +191,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "spark", topic: "Sink or float", skillCode: "K-PS2 — Sink or float",
+    graphSkillIds: ["ngss.K-PS2-1", "prek.science.observe"],
     objective: "Predict and explain sinking and floating by weight-for-size.",
     why: "Predicting first is how scientists think — and predictions are never wrong.",
     already: ["Playing with things in water", "Guessing what happens next"],
@@ -227,6 +233,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "chrono", topic: "Writing through time", skillCode: "SS1 — Change over time: writing",
+    graphSkillIds: ["c3.k2.D2.His.1", "prek.social-studies.community-role"],
     objective: "Order writing technologies from oldest to newest on a timeline.",
     why: "Timelines are how historians keep the past in order.",
     already: ["Knowing some things are old and some are new"],
@@ -270,6 +277,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "pixel", topic: "Robo’s plan", skillCode: "CS1 — Sequencing: Robo’s plan",
+    graphSkillIds: ["csta.1A.AP.8", "prek.coding.sequence"],
     objective: "Build and debug a step-by-step plan a robot can follow.",
     why: "Programs are just plans in order — and bugs are fixable plan problems.",
     already: ["Following steps in order", "Giving directions"],
@@ -314,6 +322,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "echo", topic: "The sss sound", skillCode: "SLP-/s/ — The sss sound",
+    graphSkillIds: ["asha.early.artic.initial", "prek.speech.take-turn"],
     objective: "Shape and practice the /s/ sound in isolation and in “sun.”",
     why: "Feeling where a sound lives in your mouth makes it yours.",
     already: ["Making lots of sounds", "Listening to words"],
@@ -354,6 +363,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "harmony", topic: "Inside weather", skillCode: "SEL1 — Inside weather",
+    graphSkillIds: ["casel.k2.self_awareness.feelings", "prek.sel.name-feeling"],
     objective: "Name feelings as passing weather and practice one calming tool.",
     why: "Naming a feeling is how you open the door for it to move along.",
     already: ["Having feelings — everyone does", "Noticing your body"],
@@ -402,6 +412,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "atlas", topic: "Animal addresses", skillCode: "GEO1 — Animal addresses",
+    graphSkillIds: ["ncge.k2.S1.1", "prek.geography.place"],
     objective: "Match animals to the habitats their bodies are built for.",
     why: "Homes and bodies always match — that’s how the whole planet fits together.",
     already: ["Knowing some animals", "Hot places and cold places"],
@@ -445,6 +456,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "cadence", topic: "Echo the beat", skillCode: "MU1 — Echo the beat",
+    graphSkillIds: ["ncas.music.k2.perform.echo", "prek.music.keep-beat"],
     objective: "Hear a three-beat pattern and play it back in order.",
     why: "Patterns are the heartbeat of every song you know.",
     already: ["Clapping", "Hearing music you like"],
@@ -488,6 +500,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "vigor", topic: "Frog jumps", skillCode: "PE1 — Frog jumps",
+    graphSkillIds: ["shape.k2.s1.locomotor", "prek.pe-health.move-safely"],
     objective: "Do three learner-paced frog jumps and notice the heart working.",
     why: "Moving wakes the body and the brain — at your pace, always.",
     already: ["Jumping", "Feeling your heartbeat"],
@@ -531,6 +544,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "lingua", topic: "¡Hola!", skillCode: "WL1 — ¡Hola!",
+    graphSkillIds: ["actfl.world-languages.K.communication", "prek.world-languages.greeting"],
     objective: "Say hola and meet two more first Spanish words.",
     why: "New words open new doors — and tapping counts too, always.",
     already: ["Saying hello in your language", "Being brave with new sounds"],
@@ -573,6 +587,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "forge", topic: "Strong shapes", skillCode: "ENG1 — Strong shapes",
+    graphSkillIds: ["ngss.engineering.K.ETS1", "prek.stem-engineering.build-test"],
     objective: "Test which shapes hold weight and treat sag as data.",
     why: "Testing is the whole job — when something sags, that’s data, not failure.",
     already: ["Building with blocks", "Knocking things down (testing!)"],
@@ -616,6 +631,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "compass", topic: "Getting ready", skillCode: "LS1 — Getting ready",
+    graphSkillIds: ["executive-function.K.sequence", "prek.executive-function.follow-routine"],
     objective: "Sequence a school-morning routine: under before over, first things first.",
     why: "Every big thing is small steps in a row.",
     already: ["Getting dressed", "Packing a bag"],
@@ -659,6 +675,7 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
   }),
   handoffTemplate({
     tutorSlug: "muse", topic: "Draw the wind", skillCode: "ART1 — Draw the wind",
+    graphSkillIds: ["ncas.arts.k2.create.imagine", "prek.creative-arts.explore-material"],
     objective: "Express an invisible thing with marks — no grades, ever.",
     why: "Artists draw what things FEEL like. There is no wrong wind.",
     already: ["Making marks", "Feeling the wind on your face"],

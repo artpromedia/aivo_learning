@@ -28,6 +28,7 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "atlas",
     version: 1,
     skillCode: "GEO.3.W1",
+    graphSkillIds: ["ncge.std1.elem", "ncge.k2.S3.1"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {
@@ -161,6 +162,7 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "atlas",
     version: 1,
     skillCode: "GEO.3.EA1",
+    graphSkillIds: ["ncge.std1.elem"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {

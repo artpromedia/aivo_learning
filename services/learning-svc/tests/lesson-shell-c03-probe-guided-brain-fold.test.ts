@@ -93,12 +93,18 @@ async function inject(fam: Family, method: "GET" | "POST", url: string, payload?
   return { status: res.statusCode, body: res.json() };
 }
 
-async function storedShell(sessionId: string): Promise<{ lesson: Lesson; outcomes: Array<Record<string, any>> }> {
+async function storedShell(sessionId: string): Promise<{ lesson: Lesson; outcomes: Array<Record<string, any>>; evidenceKey: string }> {
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
   const shell = (row.sessionData as any).lessonShell;
-  return { lesson: shell.lesson as Lesson, outcomes: shell.state.outcomes };
+  return {
+    lesson: shell.lesson as Lesson,
+    outcomes: shell.state.outcomes,
+    // BX01: completion evidence is keyed on the lesson's primary GRAPH skill
+    // when the served template declares one (display skillCode = fallback).
+    evidenceKey: (shell.graphSkillIds?.[0] ?? shell.lesson.skillCode) as string,
+  };
 }
 
 before(async () => {
@@ -143,7 +149,7 @@ test("C03 probe: a guided (narrated) pass is not counted as an independent corre
     });
     assert.equal(r.status, 200, `${step.id}: ${JSON.stringify(r.body)}`);
   }
-  const { outcomes } = await storedShell(sessionId);
+  const { outcomes, evidenceKey } = await storedShell(sessionId);
   const narratedOutcome = outcomes.find((o) => o.stepId === narrated.id)!;
   assert.equal(narratedOutcome.practice, "guided", "precondition: the narrated step's pass is stamped guided");
   const graded = outcomes.filter((o) => o.result === "correct" || o.result === "incorrect" || o.result === "support");
@@ -179,10 +185,12 @@ test("C03 probe: a guided (narrated) pass is not counted as an independent corre
   const scaffold = commands.find((c: any) => c.commandType === "brain.scaffold.apply_evidence");
   if (scaffold) {
     const evidence = (scaffold.payload as { evidence: Array<{ skillCode: string; attempted: number; correct: number; supports: number }> }).evidence;
-    const skill = evidence.find((e) => e.skillCode === (narratedOutcome.skillCode || lesson.skillCode));
-    assert.ok(skill, "scaffold evidence carries the lesson skill");
+    // BX01: scaffold evidence is keyed on the session's graph skill; the
+    // narrated step has no constructId, so it lands on the primary key.
+    const skill = evidence.find((e) => e.skillCode === evidenceKey);
+    assert.ok(skill, "scaffold evidence carries the lesson's evidence key");
     const skillIndependentCorrect = graded.filter(
-      (o) => (o.skillCode || lesson.skillCode) === skill!.skillCode && o.result === "correct" && o.practice !== "guided",
+      (o) => o.result === "correct" && o.practice !== "guided",
     ).length;
     assert.equal(
       skill!.correct,

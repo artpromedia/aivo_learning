@@ -28,6 +28,7 @@ export const FORGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "forge",
     version: 1,
     skillCode: "STEM.3.E1",
+    graphSkillIds: ["ngss.eng.3-5.ETS1-1"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {
@@ -183,6 +184,7 @@ export const FORGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "forge",
     version: 1,
     skillCode: "STEM.35.E2",
+    graphSkillIds: ["ngss.eng.3-5.ETS1-3.test"],
     difficultyBand: "on_grade",
     gradeBand: "3-5",
     lesson: {

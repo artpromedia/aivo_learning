@@ -58,6 +58,7 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "chrono",
     version: 1,
     skillCode: "SS.3.H1",
+    graphSkillIds: ["c3.3.D2.His.1"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {
@@ -192,6 +193,7 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "chrono",
     version: 1,
     skillCode: "SS.5.H2",
+    graphSkillIds: ["c3.5.D2.His.3"],
     difficultyBand: "on_grade",
     gradeBand: "5",
     lesson: {

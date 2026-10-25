@@ -37,6 +37,7 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "cadence",
     version: 1,
     skillCode: "MUS.K2.R1",
+    graphSkillIds: ["ncas.music.k2.perform.echo", "prek.music.keep-beat"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {
@@ -172,6 +173,7 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "cadence",
     version: 1,
     skillCode: "MUS.2.R2",
+    graphSkillIds: ["ncas.music.depth.2.improvise-patterns"],
     difficultyBand: "on_grade",
     gradeBand: "2",
     lesson: {

@@ -44,17 +44,19 @@ async function boot() {
 
 interface Family { tenantId: string; learnerId: string; parentToken: string }
 
-/** Above-grade band (mastery 0.9 / theta 1.2) — the band the balance template is authored for. */
+/** Above-grade band (mastery 0.9 / theta 1.2) — the band the balance template is authored for.
+ * BX01: grade 4 (not 3) — grade-3 Nova now binds objective-first to the
+ * 3.NF.A.1 templates, which would outrank the recency steering to balance. */
 async function seedFamily(): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `c03copy-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "Copy Parent", email: `c03c-p-${stamp}@test.local`, role: "PARENT" } as any).returning();
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "Cleo Copy", email: `c03c-l-${stamp}@test.local`, role: "LEARNER" } as any).returning();
-  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Cleo Copy", gradeLevel: "3" } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Cleo Copy", gradeLevel: "4" } as any).returning();
   await db.insert(brainStates).values({
     tenantId: t.id, learnerId: learner.id, masteryLevels: { math: 0.9 }, functioningLevelProfile: { level: "STANDARD" },
-    activeAccommodations: [], curriculumAlignment: { grade_band: "3" }, approvalStatus: "approved", version: 1,
+    activeAccommodations: [], curriculumAlignment: { grade_band: "4" }, approvalStatus: "approved", version: 1,
   } as any);
   await db.insert(learnerProfiles).values({ learnerId: learner.id, tenantId: t.id, thetaPlacement: 1.2, subjectThetas: { math: 1.2 } } as any);
   await db.insert(subscriptions).values({ tenantId: t.id, userId: parent.id, plan: "premium", stripeStatus: "active", currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000) } as any);

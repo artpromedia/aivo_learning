@@ -39,6 +39,7 @@ export const LINGUA_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "lingua",
     version: 1,
     skillCode: "WL.SP.1",
+    graphSkillIds: ["actfl.nl.com.greet", "actfl.world-languages.K.communication"],
     difficultyBand: "on_grade",
     gradeBand: "K-8",
     lesson: {
@@ -170,6 +171,7 @@ export const LINGUA_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "lingua",
     version: 1,
     skillCode: "WL.SP.2",
+    graphSkillIds: ["actfl.world-languages.2.communication"],
     difficultyBand: "on_grade",
     gradeBand: "K-8",
     lesson: {

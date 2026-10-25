@@ -41,6 +41,7 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "nova",
     version: 1,
     skillCode: "3.NF.d",
+    graphSkillIds: ["ccss-math.3.NF.A.1"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {

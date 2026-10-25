@@ -27,6 +27,29 @@ import {
 import { sceneToStep } from "../scene-steps.js";
 import { stepSchema, type LessonTemplate, type Step } from "../types.js";
 
+/**
+ * BX01: the skill-graph ids each all-tutors entry lesson gives evidence for.
+ * First id = the K-band graph skill the lesson's copy actually exercises;
+ * second = the tutor's PreK-foundations skill, which is the planner's first
+ * K target (09 report Appendix A), so a K learner's first session binds.
+ */
+const ALL_TUTORS_GRAPH_SKILLS: Record<string, string[]> = {
+  nova: ["ccss-math.K.CC.A.1", "prek.math.notice-quantity"],
+  sage: ["ccss-ela.K.RF.3", "prek.ela.listen-respond"],
+  spark: ["ngss.K-PS2-2", "prek.science.observe"],
+  chrono: ["c3.k2.D2.His.1", "prek.social-studies.community-role"],
+  pixel: ["csta.1A.AP.10", "prek.coding.sequence"],
+  echo: ["asha.early.artic.initial", "prek.speech.take-turn"],
+  harmony: ["casel.k2.self_awareness.feelings", "prek.sel.name-feeling"],
+  atlas: ["ncge.k2.S1.1", "prek.geography.place"],
+  cadence: ["ncas.music.k2.perform.steady_beat", "prek.music.keep-beat"],
+  vigor: ["shape.k2.s1.balance", "prek.pe-health.move-safely"],
+  lingua: ["actfl.world-languages.1.communication", "prek.world-languages.greeting"],
+  forge: ["ngss.engineering.1.ETS1", "prek.stem-engineering.build-test"],
+  compass: ["executive-function.K.sequence", "prek.executive-function.follow-routine"],
+  muse: ["ncas.arts.k2.create.draft", "prek.creative-arts.explore-material"],
+};
+
 function itemStep(
   id: string,
   stage: "guided" | "show",
@@ -111,6 +134,7 @@ function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
     tutorSlug: slug,
     version: 1,
     skillCode: content.lesson.skill,
+    graphSkillIds: ALL_TUTORS_GRAPH_SKILLS[slug] ?? [],
     difficultyBand: "on_grade",
     // The all-tutors entry lessons are K/Grade-1 copy for every tutor
     // (content-pack lessons/all-tutors.ts) — B23/C2 grade guard metadata.

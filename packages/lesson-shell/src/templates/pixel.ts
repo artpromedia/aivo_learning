@@ -51,6 +51,7 @@ export const PIXEL_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "pixel",
     version: 1,
     skillCode: "CS.K2.A",
+    graphSkillIds: ["csta.1A.AP.8", "prek.coding.sequence"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {
@@ -155,6 +156,7 @@ export const PIXEL_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "pixel",
     version: 1,
     skillCode: "CS.3.B",
+    graphSkillIds: ["csta.depth.3.AP.15"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {

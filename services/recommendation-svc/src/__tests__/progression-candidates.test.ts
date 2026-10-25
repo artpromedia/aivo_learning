@@ -67,6 +67,21 @@ describe("buildUpwardDeliveryCandidates", () => {
     expect(recs[0]!.status).toBe("PENDING");
   });
 
+  it("BX01: three bound lessons on three GRAPH skills at >=0.65 raise the subject's own band", () => {
+    // The learning-svc completion fold now keys movements on skill-graph ids
+    // (graph-evidence keying); this pins that the upward rule consumes them.
+    const graphSignals = ["ccss-math.1.G.A.2", "ccss-math.1.NBT.B.2", "ccss-math.1.OA.A.1"].map((skillId) =>
+      masterySignal({ skillId, after: 0.68 }),
+    );
+    for (const s of graphSignals) (s.metadata as Record<string, unknown>).subjectKey = "math";
+    const recs = buildUpwardDeliveryCandidates(
+      input(graphSignals, { deliveryLevel: "4", gradeBand: "3", deliveryLevels: { math: "1" } }),
+    );
+    expect(recs).toHaveLength(1);
+    expect(recs[0]!.title).toBe("Raise delivery level — sustained mastery");
+    expect(recs[0]!.proposedValue).toMatchObject({ subjectKey: "math", from: "1", to: "2" });
+  });
+
   it("does not fire with only 2 distinct skills (3rd is a repeat)", () => {
     const recs = buildUpwardDeliveryCandidates(
       input(

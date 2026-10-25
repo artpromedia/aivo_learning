@@ -78,7 +78,11 @@ before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
 
 test("C1: an unbound serve's goal card names the served lesson's own objective, kind practice", { skip: SKIP }, async () => {
-  const fam = await seedFamily("3");
+  // BX01 made grade-3 Nova a BOUND serve (comparing-fractions declares
+  // ccss-math.3.NF.A.1, the planner's first grade-3 target), so the unbound
+  // fixture moves to grade 4: the target there (4.NBT.B.4) has no authored
+  // lesson, and the band guard still serves 3-5 content as honest practice.
+  const fam = await seedFamily("4");
   const res = await prepare(fam, { tutorSlug: "nova", startFresh: true });
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
   assert.equal(res.body.lessonGoal?.kind, "practice");
@@ -89,6 +93,14 @@ test("C1: an unbound serve's goal card names the served lesson's own objective, 
   assert.equal(qg?.status, "unqualified_practice");
 });
 
+test("BX01: a grade-3 Nova learner's first serve BINDS — comparing-fractions teaches the planner target", { skip: SKIP }, async () => {
+  const fam = await seedFamily("3");
+  const res = await prepare(fam, { tutorSlug: "nova", startFresh: true });
+  assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
+  assert.equal(res.body.lessonGoal?.kind, "objective");
+  assert.equal(res.body.lessonGoal?.role, "target");
+});
+
 test("C2: a grade-12 Sage learner gets the honest no_lesson_for_grade state, never a grade-3 lesson", { skip: SKIP }, async () => {
   const fam = await seedFamily("12");
   const res = await prepare(fam, { tutorSlug: "sage", startFresh: true });
@@ -97,13 +109,19 @@ test("C2: a grade-12 Sage learner gets the honest no_lesson_for_grade state, nev
   assert.equal(await sessionCount(fam), 0);
 });
 
-test("C2: a grade-12 Nova learner gets Nova's HS lesson, labelled practice — not Comparing fractions", { skip: SKIP }, async () => {
+test("C2: a grade-12 Nova learner gets Nova's HS lesson bound to the objective — not Comparing fractions", { skip: SKIP }, async () => {
   const fam = await seedFamily("12");
   const res = await prepare(fam, { tutorSlug: "nova", startFresh: true });
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
   assert.notEqual(res.body.lesson.title, "Comparing fractions");
-  assert.equal(res.body.lessonGoal?.kind, "practice");
-  assert.equal(res.body.lessonGoal?.goal, res.body.lesson.objective);
+  // BX01: linear-functions declares ccss-math.HSF.BF.A.1, which the grade-12
+  // walk names (target or bridge toward HSF.BF.B.4) — the goal card may then
+  // claim the planner objective instead of the old unbound "practice" label.
+  assert.equal(res.body.lessonGoal?.kind, "objective");
+  assert.ok(
+    res.body.lessonGoal?.role === "target" || res.body.lessonGoal?.role === "bridge",
+    `bound role, got ${res.body.lessonGoal?.role}`,
+  );
 });
 
 test("C1: a bound serve keeps the planner objective, kind objective (the K stage-handoff binding)", { skip: SKIP }, async () => {

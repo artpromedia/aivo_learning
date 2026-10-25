@@ -33,6 +33,7 @@ export const HARMONY_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "harmony",
     version: 1,
     skillCode: "SEL.2",
+    graphSkillIds: ["casel.k2.self_management.calm"],
     difficultyBand: "on_grade",
     gradeBand: "K-2",
     lesson: {
@@ -127,6 +128,7 @@ export const HARMONY_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "harmony",
     version: 1,
     skillCode: "SEL.3",
+    graphSkillIds: ["casel.sa.feelings.3"],
     difficultyBand: "on_grade",
     gradeBand: "3-5",
     lesson: {

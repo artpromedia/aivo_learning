@@ -1462,6 +1462,22 @@ export interface LessonTemplate {
   version: number;
   /** Skill this template teaches (adult-facing code, e.g. "3.NF.d"). */
   skillCode: string;
+  /**
+   * The skill-graph ids (BX01) this lesson gives mastery evidence for —
+   * ids that resolve in a planner graph for the tutor's subject (e.g.
+   * "ccss-math.3.NF.A.1"). `skillCode` stays the display/legacy code;
+   * THESE ids are what the skill walk, the progress-to-grade view and the
+   * upward delivery-level rule consume, so a registered tutor template MUST
+   * declare at least one (the registry test enforces completeness) unless
+   * it is `evidenceRole: "practice_only"`.
+   */
+  graphSkillIds?: string[];
+  /**
+   * "practice_only" marks a template that teaches no graph skill (homework
+   * frames): its completions still fold session mastery for the tutor but
+   * emit NO graph-skill evidence and no level movement. Absent = "graph".
+   */
+  evidenceRole?: "graph" | "practice_only";
   /** Band the template targets; selection matches the learner's band. */
   difficultyBand: DifficultyBand;
   /**
