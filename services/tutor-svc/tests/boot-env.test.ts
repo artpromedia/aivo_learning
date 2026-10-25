@@ -108,3 +108,32 @@ describe("assertTutorBootEnv (guardrail flag mount proof)", () => {
     );
   });
 });
+
+describe("buildApp wiring (the pod itself refuses to boot)", () => {
+  it("buildApp() rejects in production when the guardrail flag is absent", async () => {
+    const { buildApp } = await import("../src/index.js");
+    const saved = {
+      NODE_ENV: process.env.NODE_ENV,
+      ENV: process.env.ENV,
+      flag: process.env[GUARDRAIL_FLAG_ENV],
+    };
+    process.env.NODE_ENV = "production";
+    delete process.env.ENV;
+    delete process.env[GUARDRAIL_FLAG_ENV];
+    try {
+      await assert.rejects(
+        () => buildApp(),
+        (err: unknown) => err instanceof TutorBootEnvError,
+      );
+    } finally {
+      for (const [key, value] of [
+        ["NODE_ENV", saved.NODE_ENV],
+        ["ENV", saved.ENV],
+        [GUARDRAIL_FLAG_ENV, saved.flag],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+});

@@ -53,3 +53,26 @@ class TestGuardrailFlagBootGuard:
     def test_development_with_garbage_boots(self):
         # Dev/test stay permissive: only prod-like pods prove the mount.
         assert_guardrail_flags_configured({"NODE_ENV": "development", GUARDRAIL_FLAG_ENV: "maybe"})
+
+
+def test_main_module_runs_the_guard_at_import_time():
+    """The pod itself refuses to boot: ai_svc.main calls the guard at module
+    level (uvicorn imports the module), not only from a helper nobody calls."""
+    import ast
+    from pathlib import Path
+
+    import ai_svc.main as main_module
+
+    tree = ast.parse(Path(main_module.__file__).read_text(encoding="utf-8"))
+    top_level_calls = [
+        node.value.func.id
+        for node in tree.body
+        if isinstance(node, ast.Expr)
+        and isinstance(node.value, ast.Call)
+        and isinstance(node.value.func, ast.Name)
+    ]
+    assert "assert_guardrail_flags_configured" in top_level_calls
+    # It runs before the app serves anything: ahead of the agentic boot gate.
+    assert top_level_calls.index("assert_guardrail_flags_configured") < top_level_calls.index(
+        "verify_agentic_boot"
+    )
