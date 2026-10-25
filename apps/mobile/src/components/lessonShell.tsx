@@ -1510,8 +1510,8 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
             // group — the honest state (web parity), never an off-grade lesson.
             // Its own back-CTA key, so the button copy matches web exactly.
             preparing
-            ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta" }
-            : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
+              ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta", retry: false }
+              : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta", retry: false }
           : STATE_COPY[state];
   const backCta = (copy as { cta?: string }).cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;

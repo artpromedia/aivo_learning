@@ -658,6 +658,11 @@ function lineFromOffset(text, off) {
 // scanning.
 const AUTH_SIGNAL_PATTERNS = [
   /\bpreHandler\b/,
+  // Fastify's preValidation slot is the same lifecycle class as preHandler —
+  // comms-svc's send relay registers its caller guard there on purpose
+  // (`preValidation: requireBatchCaller`), so an unauthenticated caller is
+  // refused BEFORE schema validation can echo the body shape back.
+  /\bpreValidation\b/,
   /\bbeforeRequest\b/,
   /\baddHook\s*\(\s*["']preHandler/,
   /\baddHook\s*\(\s*["']onRequest/,
