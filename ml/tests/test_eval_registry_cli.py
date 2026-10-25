@@ -46,19 +46,34 @@ def test_validate_passes_on_the_committed_registry():
 
 
 def test_suite_record_check_is_in_sync_for_both_suites():
-    # edu-eval/1.0.0 by name: the latest code suite is edu-eval/2.0.0 (BX09),
-    # which has no registry record until a human registers and signs it.
-    for args in (("edu-eval", "--version", "edu-eval/1.0.0"), ("aivo-ali",)):
+    # Exactly the CI commands (CC-22 gate): with no --version, edu-eval checks
+    # its LATEST code suite (edu-eval/2.0.0 since BX09) — plus the frozen
+    # edu-eval/1.0.0 record, whose evaluator code BX09 must not move.
+    for args in (("edu-eval",), ("edu-eval", "--version", "edu-eval/1.0.0"), ("aivo-ali",)):
         code, payload, _ = run("suite-record", *args, "--check")
         assert code == 0 and payload["outcome"] == "in-sync", payload
+        assert payload["drift"] == [] and payload["blockers"] == [], payload
 
 
-def test_edu_eval_2_is_the_latest_code_suite_and_is_not_yet_registered():
-    """BX09: nothing here registers or signs edu-eval/2.0.0 — the check names
-    the record a human must produce (sign-suite with the suite key)."""
+def test_edu_eval_2_record_is_committed_unsigned_and_pins_the_teaching_judge():
+    """BX09: the edu-eval/2.0.0 record is committed so CI's
+    ``suite-record edu-eval --check`` is in sync — UNSIGNED: nothing here
+    signs it; a human runs ``sign-suite`` with the suite key. It pins the
+    teaching evaluator code, the serving validator included."""
+    from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
+
     code, payload, _ = run("suite-record", "edu-eval", "--check")
-    assert code == 1 and payload["outcome"] == "missing"
+    assert code == 0 and payload["outcome"] == "in-sync", payload
+    assert payload["version"] == "edu-eval/2.0.0"
     assert payload["file"].endswith("edu-eval-2.0.0.json")
+    record = json.loads(Path(payload["file"]).read_text(encoding="utf-8"))
+    assert record["signature"] is None
+    assert record["signingStatus"].startswith("unsigned:BLOCKED_REAL_ENV")
+    assert set(record["evaluatorFiles"]) == {*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES}
+    assert "services/ai-svc/src/ai_svc/services/answer_withholding.py" in record["evaluatorFiles"]
+    assert {"answer_withholding", "level_scoped_help"} <= set(record["categories"])
+    assert record["supersedes"] is None and record["derivedFromCodeSuite"] is None
+    assert content_field_leaks(record) == []
 
 
 def test_fingerprint_refuses_item_files_inside_the_repository(tmp_path):
