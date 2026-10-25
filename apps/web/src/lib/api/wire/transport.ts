@@ -5,6 +5,7 @@
  */
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./timeout";
 
 export function fixtureFallbackEnabled(): boolean {
   try {
@@ -40,6 +41,17 @@ function serviceError<T>(
   };
 }
 
+/** A request that produced no response: the deadline passed, the network failed, or the caller aborted. */
+async function transportFailure<T>(
+  svc: string,
+  kind: "timeout" | "network" | "aborted",
+  fallback: () => Promise<Result<T>>,
+): Promise<Result<T>> {
+  if (fixtureFallbackEnabled()) return fallback();
+  if (kind === "timeout") return { status: "error", error: timeoutError() };
+  return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`, { retryable: true });
+}
+
 function learningExperienceError(body: Record<string, unknown>): { code: string; details: Record<string, unknown> } | null {
   const error = body.error;
   if (!error || typeof error !== "object" || typeof (error as Record<string, unknown>).code !== "string") return null;
@@ -60,15 +72,15 @@ export async function viaService<W, T>(
   path: string,
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
-  options?: { contractErrors?: boolean },
+  options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal },
 ): Promise<Result<T>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), { headers: { accept: "application/json", ...authHeaders() } });
-  } catch {
-    if (fixtureFallbackEnabled()) return fallback();
-    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
-  }
+  const outcome = await fetchWithDeadline(
+    apiUrl(`/api/bff/${svc}${path}`),
+    { headers: { accept: "application/json", ...authHeaders() }, signal: options?.signal },
+    { timeoutMs: options?.timeoutMs ?? READ_TIMEOUT_MS, retry: true },
+  );
+  if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
+  const res = outcome.res;
   let earlyBody: Record<string, unknown> | null = null;
   let earlyBodyRead = false;
   if (res.status === 502 || res.status === 503) {
@@ -130,14 +142,17 @@ export async function viaServiceWrite<W, T>(
     headers?: Record<string, string>;
     contentType?: string;
     contractErrors?: boolean;
+    timeoutMs?: number;
+    signal?: AbortSignal;
   },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
+  const outcome = await fetchWithDeadline(
+    apiUrl(`/api/bff/${svc}${path}`),
+    {
       method: init.method,
+      signal: init.signal,
       headers: {
         ...init.headers,
         accept: "application/json",
@@ -150,11 +165,11 @@ export async function viaServiceWrite<W, T>(
           : init.contentType
             ? (init.body as BodyInit)
             : JSON.stringify(init.body),
-    });
-  } catch {
-    if (fixtureFallbackEnabled()) return fallback();
-    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
-  }
+    },
+    { timeoutMs: init.timeoutMs ?? WRITE_TIMEOUT_MS, retry: false },
+  );
+  if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
+  const res = outcome.res;
   // A 502/503 body is parsed ONCE and reused by the generic error path below.
   // `res.json()` a second time throws (the body stream is already consumed),
   // so re-reading it there used to yield `null` and flatten every TYPED 503
