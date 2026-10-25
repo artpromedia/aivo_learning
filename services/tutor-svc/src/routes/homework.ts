@@ -17,6 +17,7 @@ import {
   learnerSubmittedAnswer,
   stripAnswerKeys,
   withServerAnswerKeys,
+  withholdAnswerInGuides,
   type ClientAnswerWithholding,
 } from "../lib/answer-withholding.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
@@ -604,8 +605,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             extractedText: ocrData.raw_text || textInput || "",
             extractedProblems: rawProblems,
             // BX07: each adapted row keeps its server-held expected_answer
-            // (validated); every client-facing serialization strips it.
-            adaptedProblems: adaptedProblems.length > 0 ? withServerAnswerKeys(adaptedProblems) : rawProblems,
+            // (validated); every client-facing serialization strips it. The
+            // learner-rendered guide fields (parent_guide,
+            // accommodation_notes) are checked against the row's own key
+            // and dropped when they would state the answer.
+            adaptedProblems:
+              adaptedProblems.length > 0
+                ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true })
+                : rawProblems,
             homeworkMode: functioningLevel,
             status: finalStatus,
             detectedSubject,

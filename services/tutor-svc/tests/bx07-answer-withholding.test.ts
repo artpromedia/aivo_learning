@@ -124,6 +124,7 @@ interface Call {
 let calls: Call[] = [];
 let aiReply = "Great job! 6 × 7 is 42.";
 let aiWithholding: unknown = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "provided" };
+let adaptProblems: unknown[] | null = null;
 const realFetch = globalThis.fetch;
 
 function headersOf(init?: any): Record<string, string> {
@@ -145,7 +146,7 @@ function installFetch() {
     if (url.endsWith("/api/ai/homework/ocr")) {
       return json({ problems: [{ number: 1, text: "What is 6 × 7?" }], detected_subject: { subject: "MATH", confidence: 0.9 }, raw_text: "What is 6 × 7?" });
     }
-    if (url.endsWith("/api/ai/homework/adapt")) return json({ adapted_problems: PROBLEMS });
+    if (url.endsWith("/api/ai/homework/adapt")) return json({ adapted_problems: adaptProblems ?? PROBLEMS });
     if (url.endsWith("/api/responsible-ai/evaluate")) return json({ allowed: true, severity: "none", recommendedAction: "allow" });
     return json({ error: "not found" }, 404);
   }) as typeof fetch;
@@ -348,6 +349,64 @@ describe("BX07 homework helper", () => {
     const st = await app.inject({ method: "GET", url: `/api/tutors/homework/session/${HW_SESSION}/state`, headers: auth });
     assert.equal(st.statusCode, 200, st.body);
     assert.ok(!st.body.includes("expected_answer"), st.body);
+  });
+
+  test("a parent_guide / accommodation_notes that states the answer is dropped at upload; a teaching one is kept", async () => {
+    await boot();
+    const auth = { authorization: `Bearer ${token}` };
+    adaptProblems = [
+      {
+        ...PROBLEMS[0],
+        parent_guide: "Count 6 groups of 7 together, the answer is 42",
+        accommodation_notes: "Read it aloud. The answer is 42.",
+      },
+      {
+        ...PROBLEMS[1],
+        parent_guide: "Ask which animals breathe air and feed their babies milk.",
+        accommodation_notes: "The right one is whale.",
+      },
+    ];
+    try {
+      const before = exportMetrics();
+      const up = await app.inject({ method: "POST", url: "/api/tutors/homework/upload", headers: auth, payload: { learnerId: LEARNER, textInput: "What is 6 × 7?" } });
+      assert.equal(up.statusCode, 200, up.body);
+      assert.ok(!up.body.includes("the answer is 42") && !up.body.includes("whale."), up.body);
+      const inserted = state.inserts.find((i) => i.table === homeworkAssignments)!;
+      const stored = inserted.values.adaptedProblems as any[];
+      assert.equal(stored[0].parent_guide, undefined, "leaking guide dropped before storage");
+      assert.equal(stored[0].accommodation_notes, undefined);
+      assert.equal(stored[0].expected_answer, KEY, "key still stored server-side");
+      assert.equal(stored[1].parent_guide, "Ask which animals breathe air and feed their babies milk.");
+      assert.equal(stored[1].accommodation_notes, undefined, "naming the correct choice is a leak");
+      const after = exportMetrics();
+      const count = (text: string, outcome: string) => {
+        const m = text.match(new RegExp(`aivo_answer_withholding_total\\{enforcer="tutor-svc",outcome="${outcome}",surface="homework_adapter"\\} (\\d+)`));
+        return m ? Number(m[1]) : 0;
+      };
+      assert.equal(count(after, "block") - count(before, "block"), 3);
+      assert.equal(count(after, "pass") - count(before, "pass"), 1);
+    } finally {
+      adaptProblems = null;
+    }
+  });
+
+  test("a leaking guide on a row stored before the upload check is dropped on every client read", async () => {
+    await boot();
+    const auth = { authorization: `Bearer ${token}` };
+    const assignment = state.rows.get(homeworkAssignments)![0];
+    assignment.adaptedProblems = [
+      { ...PROBLEMS[0], parent_guide: "Help them see 6 × 7 = 42." },
+      { ...PROBLEMS[1], parent_guide: "Talk about animals that breathe air." },
+    ];
+    for (const res of [
+      await app.inject({ method: "GET", url: `/api/tutors/homework/${ASSIGNMENT}`, headers: auth }),
+      await app.inject({ method: "POST", url: "/api/tutors/homework/session/start", headers: auth, payload: { assignmentId: ASSIGNMENT, learnerId: LEARNER } }),
+      await app.inject({ method: "GET", url: `/api/tutors/homework/session/${HW_SESSION}/state`, headers: auth }),
+    ]) {
+      assert.equal(res.statusCode, 200, res.body);
+      assert.ok(!res.body.includes("= 42"), res.body);
+      assert.ok(res.body.includes("Talk about animals that breathe air."), res.body);
+    }
   });
 });
 

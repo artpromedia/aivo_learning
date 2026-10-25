@@ -16,8 +16,12 @@ export type EffectivePolicyMode = "warn" | "block";
  * Optional answer-withholding context (BX07) for the homework-integrity
  * evaluator, which runs the shared `@aivo/answer-withholding` validator on
  * child-facing replies (contextType homework | chat | lesson). Every field is
- * optional; without them the learner's message (`inputSummary`) stands in
- * as both problem text and learner text.
+ * optional. Without them: for `chat` the learner's message (`inputSummary`)
+ * stands in as both problem text and learner text; for `homework` it is the
+ * learner text only (the caller's structured problem is not the chat
+ * message, so problem text stays null); for `lesson` there is no fallback.
+ * Structured lesson content (`output.content`) is judged at the `scaffold`
+ * rung and flagged only for an answer key (see homework-integrity-evaluator).
  *
  * - `expectedAnswer` — the server-held key for the current problem (solver
  *   result, item key, choice letter, or `x = 4`). Used ONLY to judge the

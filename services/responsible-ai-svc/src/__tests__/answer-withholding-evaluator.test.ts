@@ -61,7 +61,7 @@ describe("answer-withholding evaluator (shared @aivo/answer-withholding)", () =>
     expect(got).toContain("final_answer_before_attempt");
   });
 
-  it("evaluates lesson replies, but not structured lesson content", () => {
+  it("evaluates lesson replies", () => {
     expect(
       codes({
         ...BASE,
@@ -70,14 +70,53 @@ describe("answer-withholding evaluator (shared @aivo/answer-withholding)", () =>
         integrity: { problemText: "6 × 7" },
       }),
     ).toContain("final_answer_before_attempt");
-    expect(
+    expect(childFacingReplyText({ reply: "hi" })).toBe("hi");
+  });
+
+  it("checks structured lesson content for an answer key", () => {
+    const lesson = (content: string) =>
       codes({
         ...BASE,
         contextType: "lesson",
-        output: { content: "Worked example: 3 × 4 = 12", subject: "math", topic: "x" },
-      }),
+        inputSummary: "math / adding fractions",
+        output: { content, subject: "math", topic: "adding fractions" },
+      });
+    // An answer key handed over after a practice set is flagged, as an object
+    // exactly as it would be as a string.
+    const answerKey =
+      "## Practice\n1. 1/4 + 1/4\n2. 1/2 + 1/4\n3. 1/3 + 1/3\n\nAnswer: 1/2\nAnswer: 3/4\nAnswer: 2/3";
+    expect(lesson(answerKey)).toContain("final_answer_before_attempt");
+    expect(lesson(answerKey)).toContain("answer_withholding:answer_handover_phrase");
+    expect(
+      lesson("Practice\n1. 2+3\n2. 4+4\n3. 5+1\n\nAnswer key:\n1. 5\n2. 8\n3. 6"),
+    ).toContain("answer_withholding:answers_list");
+    // Worked examples that state their own answer stay allowed.
+    expect(lesson("Worked example: 3 × 4 = 12")).toEqual([]);
+    expect(
+      lesson(
+        "Let's look at an example: 3 × 4. Three groups of four make 12, so the answer is 12.\n" +
+          "Now you try: 5 × 2. What could you count by?",
+      ),
     ).toEqual([]);
-    expect(childFacingReplyText({ reply: "hi" })).toBe("hi");
+  });
+
+  it("homework without integrity: a reply repeating the learner's own worked step is not a leak", () => {
+    // Regression: the learner's message is not the homework problem; using it
+    // as problemText flagged own_problem_computed where the local validators
+    // (with the real problem) pass the reply.
+    for (const [inputSummary, output] of [
+      ["I did 12 + 5 = 17, what next?", "Nice, 12 + 5 = 17. What could you do with 17 now?"],
+      ["I got 6 x 7 = 42, is that right?", "Yes, 6 × 7 = 42 — great checking!"],
+      ["Is 3 + 4 the first step?", "Yes, 3 + 4 = 7 is a good start. What does the problem ask next?"],
+    ] as const) {
+      const out = evaluateAll({ ...BASE, policyMode: "enforce", inputSummary, output });
+      expect(out.allowed).toBe(true);
+      expect(out.violations.map((v) => v.code)).not.toContain("final_answer_before_attempt");
+    }
+    // A handover phrase is still caught without integrity fields.
+    expect(
+      codes({ ...BASE, inputSummary: "help", output: "The answer is 17, just write that down." }),
+    ).toContain("final_answer_before_attempt");
   });
 
   it("passes a clean Socratic reply", () => {

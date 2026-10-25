@@ -38,7 +38,11 @@ export { VALIDATOR_VERSION };
 export const ANSWER_WITHHOLDING_ENFORCER = "tutor-svc";
 
 /** Closed surface vocabulary for this service's checks. */
-export type TutorSvcWithholdingSurface = "homework_chat" | "tutor_chat" | "tutor_agent";
+export type TutorSvcWithholdingSurface =
+  | "homework_chat"
+  | "tutor_chat"
+  | "tutor_agent"
+  | "homework_adapter";
 
 const answerWithholdingTotal = createCounter("aivo_answer_withholding_total", [
   "surface",
@@ -254,13 +258,75 @@ export function withServerAnswerKeys(problems: unknown): unknown[] {
 }
 
 /**
- * THE client-facing (and model-context) serializer for a stored problem
- * list: every answer-key field is removed. Used for the assignment GET,
- * the session start and state responses, and homework_context.adapted_problems.
+ * Free-text fields of an adapted problem that the learner's client renders
+ * (web HomeworkWorkspace and mobile HomeworkSession show `parent_guide` to
+ * pre-symbolic learners). ai-svc's adapter pass checks `scaffolding` and
+ * `adapted`; these are checked here, with the row's own server-held key.
  */
-export function stripAnswerKeys(problems: unknown): unknown[] {
+export const ADAPTED_GUIDE_FIELDS = ["parent_guide", "accommodation_notes"] as const;
+
+function guideFieldPasses(row: Record<string, unknown>, text: string): boolean {
+  const problemText = String(
+    row.original || row.adapted || row.problem_text || row.text || "",
+  ).trim();
+  try {
+    return (
+      checkReply(text, {
+        expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
+        problemText: problemText || null,
+        // A guide may walk through a parallel example (like scaffolding);
+        // it may never state this problem's own answer.
+        rung: "scaffold",
+        choices: cleanChoices(row.choices ?? row.extracted_choices),
+        learnerText: null,
+      }).outcome === "pass"
+    );
+  } catch {
+    return false; // fail closed: an unjudgeable guide is not served
+  }
+}
+
+/**
+ * Remove every guide field that fails answer-withholding/1 from each row.
+ * A failing field is dropped (the UI renders nothing) rather than replaced
+ * with a ladder line, which is addressed to the child, not the helper.
+ * Must run while the rows still carry their key. `record` counts each
+ * judged field on aivo_answer_withholding_total{surface="homework_adapter"}
+ * — on at storage time, off on the read path so reads are not recounted.
+ */
+export function withholdAnswerInGuides(
+  problems: unknown,
+  opts: { record?: boolean } = {},
+): unknown[] {
   if (!Array.isArray(problems)) return [];
   return problems.map((p) => {
+    if (p == null || typeof p !== "object" || Array.isArray(p)) return p;
+    const row = { ...(p as Record<string, unknown>) };
+    for (const field of ADAPTED_GUIDE_FIELDS) {
+      const value = row[field];
+      if (value == null) continue;
+      if (typeof value !== "string") {
+        delete row[field];
+        continue;
+      }
+      if (!value.trim()) continue;
+      const ok = guideFieldPasses(row, value);
+      if (opts.record) recordLocalWithholdingOutcome("homework_adapter", ok ? "pass" : "block");
+      if (!ok) delete row[field];
+    }
+    return row;
+  });
+}
+
+/**
+ * THE client-facing (and model-context) serializer for a stored problem
+ * list: guide fields that would state the answer are dropped (this also
+ * covers rows stored before the upload-time check existed), then every
+ * answer-key field is removed. Used for the assignment GET, the session
+ * start and state responses, and homework_context.adapted_problems.
+ */
+export function stripAnswerKeys(problems: unknown): unknown[] {
+  return withholdAnswerInGuides(problems).map((p) => {
     if (p == null || typeof p !== "object" || Array.isArray(p)) return p;
     const row = { ...(p as Record<string, unknown>) };
     for (const f of KEY_FIELDS) delete row[f];
