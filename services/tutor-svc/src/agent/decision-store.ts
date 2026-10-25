@@ -676,6 +676,17 @@ function toStoredDecision(raw: unknown): StoredTurnDecision | null {
     rung: (d.rung ?? "full") as StoredTurnDecision["rung"],
     seq: typeof d.seq === "number" ? d.seq : 0,
     latencyMs: typeof d.latencyMs === "number" ? d.latencyMs : 0,
+    // BX07: a replay serves the same withholding outcome the live turn did.
+    ...(d.answerWithholding &&
+    (d.answerWithholding.outcome === "pass" || d.answerWithholding.outcome === "block") &&
+    typeof d.answerWithholding.version === "string"
+      ? {
+          answerWithholding: {
+            outcome: d.answerWithholding.outcome,
+            version: d.answerWithholding.version as NonNullable<StoredTurnDecision["answerWithholding"]>["version"],
+          },
+        }
+      : {}),
   };
 }
 

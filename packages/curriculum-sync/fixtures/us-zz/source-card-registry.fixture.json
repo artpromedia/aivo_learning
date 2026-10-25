@@ -1,0 +1,115 @@
+{
+ "classificationsDigest": "sha256:82d639bc7019d6a6e6d18c59587ef2dd632abc3ab9f24bd0c24c4b38e4ec268e",
+ "registryVersion": "1.0.0",
+ "revisions": [
+  {
+   "card": {
+    "authority": {
+     "kind": "state_education_agency",
+     "name": "SYNTHETIC fixture state agency (US-ZZ is not a real state)"
+    },
+    "automation": {
+     "discoveredBy": "BX10",
+     "extractedAtUtc": "2026-10-25T00:00:00Z",
+     "extractor": "bx10-synthetic-fixture/1",
+     "issues": [],
+     "suggestedClassification": "REFERENCE_OR_RAG_ONLY"
+    },
+    "cardContractVersion": "1.0.0",
+    "decisions": [
+     {
+      "eventId": "bx10-synthetic-fixture-classify-1",
+      "kind": "classify",
+      "sourceId": "us-zz-fixture-standards",
+      "version": "synthetic-fixture-2026-10-25",
+      "cardDigest": "sha256:7814b3eb0599491469c4a0c152714cf3075eec34f5ee773bcc99f4a8c41b7250",
+      "classification": "REFERENCE_OR_RAG_ONLY",
+      "decidedBy": "synthetic-fixture",
+      "decidedByRole": "platform-admin",
+      "decidedAtUtc": "2026-10-25T00:00:00Z",
+      "rationale": "SYNTHETIC fixture decision so tests can prove the loaded-state path; not a rights decision about any real source.",
+      "signature": {
+       "alg": "hmac-sha256",
+       "keyVersion": 1,
+       "signer": "synthetic-fixture-not-a-signature",
+       "signedAt": "2026-10-25T00:00:00Z",
+       "payloadSha256": "sha256:7814b3eb0599491469c4a0c152714cf3075eec34f5ee773bcc99f4a8c41b7250",
+       "signature": "7eb1c6015f31d58512327d2af48b31ebcaa2451fe601513c3c2eae33c07b4b50"
+      }
+     }
+    ],
+    "jurisdictionPath": [
+     "US",
+     "US-ZZ"
+    ],
+    "language": "en-US",
+    "level": "collection",
+    "licence": {
+     "attribution": "required",
+     "commercialUse": "permitted",
+     "identifier": "CC-BY-4.0",
+     "modelTraining": "prohibited",
+     "name": "SYNTHETIC fixture terms (test-only; no real licence exists)",
+     "noDerivatives": "does_not_apply",
+     "redistribution": "permitted",
+     "robotsOrApiTerms": {
+      "note": "SYNTHETIC fixture: no robots.txt exists for a .invalid host",
+      "snapshotSha256": "9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f",
+      "status": "does_not_apply",
+      "url": "https://standards.us-zz.invalid/robots.txt"
+     },
+     "shareAlike": "does_not_apply",
+     "snapshot": {
+      "evidenceObjectRef": {
+       "sha256": "9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f",
+       "uri": "synthetic-fixture://bx10/us-zz/9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f"
+      },
+      "retrievedAtUtc": "2026-10-25T00:00:00Z",
+      "sha256": "9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f"
+     },
+     "trademarkRestrictions": "does_not_apply",
+     "url": "https://standards.us-zz.invalid/mathematics"
+    },
+    "privacy": {
+     "childData": "none",
+     "personalData": "none"
+    },
+    "retrievalEvidence": {
+     "contentLength": 1205,
+     "contentSha256": "9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f",
+     "evidenceObjectRef": {
+      "sha256": "9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f",
+      "uri": "synthetic-fixture://bx10/us-zz/9e15bf28b43046d12590a01e41b16d18682fa1029b2c473274395ec6665a348f"
+     },
+     "finalUrl": "https://standards.us-zz.invalid/mathematics",
+     "httpStatus": 200,
+     "mediaType": "text/plain; charset=utf-8",
+     "retrievedAtUtc": "2026-10-25T00:00:00Z"
+    },
+    "review": {},
+    "rightsOwner": "SYNTHETIC fixture (no rights holder; invented text)",
+    "sourceId": "us-zz-fixture-standards",
+    "sourceUrl": "https://standards.us-zz.invalid/mathematics",
+    "thirdPartyExclusions": [],
+    "title": "SYNTHETIC TEST FIXTURE — US-ZZ state standards card (test-only; never served)",
+    "version": "synthetic-fixture-2026-10-25"
+   },
+   "registry": {
+    "approvers": [
+     "synthetic-fixture"
+    ],
+    "cardDigest": "sha256:7814b3eb0599491469c4a0c152714cf3075eec34f5ee773bcc99f4a8c41b7250",
+    "classification": "REFERENCE_OR_RAG_ONLY",
+    "discoveredBy": "BX10",
+    "evidenceDigest": "sha256:b3b5769870bb247fbbb642f1c244139b0698b581c994cd905293472960761c92",
+    "importedAtUtc": "2026-10-25T00:00:00Z",
+    "importedBy": "bx10:synthetic-fixture",
+    "revision": 1,
+    "sourceId": "us-zz-fixture-standards",
+    "state": "decided",
+    "trainingEligible": false,
+    "version": "synthetic-fixture-2026-10-25"
+   }
+  }
+ ]
+}

@@ -34,6 +34,7 @@ import {
   normalizeZip,
 } from "../services/zip-district-resolver.js";
 import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
+import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
 
 const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
@@ -192,6 +193,9 @@ export function affiliationSnapshot(row: Record<string, any>): Record<string, un
     schoolingMode: row.schoolingMode ?? row.schooling_mode ?? null,
     districtId: row.districtId ?? row.district_id ?? null,
     districtName: row.districtName ?? row.district_name ?? null,
+    // BX10: the ZIP is jurisdiction context for every schooling mode — in
+    // the snapshot so history and the no-op replay check cover it.
+    zipCode: row.zipCode ?? row.zip_code ?? null,
     schoolId: row.schoolId ?? row.school_id ?? null,
     externalSchool: row.externalSchool ?? row.external_school ?? null,
     academicYear: row.academicYear ?? row.academic_year ?? null,
@@ -276,9 +280,18 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
 
       const candidates: Candidate[] = [];
       let queryKind: "zip" | "city" | "name" = postal ? "zip" : "city";
+      let zipResolution: Record<string, unknown> | null = null;
 
       if (country === "US" && postal) {
         const zip = await resolveZipToDistricts(postal);
+        // BX10: the typed outcome travels with the candidates — a ZIP that
+        // spans districts is `multiple_candidates` and the family picks;
+        // a PO-box ZIP reached its district through the ZIP→ZCTA crosswalk.
+        zipResolution = {
+          status: zip.status,
+          resolvedVia: zip.resolvedVia,
+          zcta: zip.zcta,
+        };
         if (zip.dominant) {
           candidates.push(
             candidateFromDistrict(
@@ -336,6 +349,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         requiresConfirmation: true,
         queryKind,
         candidates,
+        ...(zipResolution ? { zipResolution } : {}),
         frameworkFallback,
       };
     },
@@ -406,6 +420,10 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             // before the handler could run.)
             districtId: { type: ["string", "null"], maxLength: 100 },
             districtName: { type: ["string", "null"], maxLength: 255 },
+            // BX10: the postal code the family typed at resolve. Persisted
+            // for EVERY schooling mode (jurisdiction context); a US ZIP is
+            // resolved server-side to its NCES LEAID. null clears it.
+            postalCode: { type: ["string", "null"], maxLength: 20 },
             schoolId: { type: ["string", "null"], maxLength: 64 },
             externalSchool: {
               type: ["object", "null"],
@@ -588,6 +606,28 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           ? rawIdempotencyKey.trim().slice(0, 200)
           : null;
 
+      // BX10 — ZIP + one district id, resolved OUTSIDE the transaction (a
+      // lookup failure must never abort the write tx). The postal code is
+      // saved for every schooling mode; a US ZIP resolves to its NCES
+      // LEAID(s) — directly, or through the ZIP→ZCTA crosswalk for PO-box
+      // ZIPs — and any supplied district id is canonicalized to its LEAID.
+      const postalRaw =
+        body.postalCode === undefined
+          ? undefined
+          : typeof body.postalCode === "string"
+            ? body.postalCode.trim()
+            : null;
+      const postalZip = postalRaw ? normalizeZip(postalRaw) : null;
+      const postalFingerprint = postalRaw ? (postalZip ?? postalRaw.toUpperCase()) : null;
+      const zipResolution = postalZip ? await resolveZipToDistricts(postalZip) : null;
+      const zipCandidateIds = new Set((zipResolution?.candidates ?? []).map((c) => c.ncesId));
+      const requestedDistrictId =
+        typeof body.districtId === "string" && body.districtId.trim() ? body.districtId.trim() : null;
+      const canonicalRequested = requestedDistrictId
+        ? await canonicalizeDistrictId(requestedDistrictId, db)
+        : null;
+      const requestedLeaid = canonicalRequested?.canonicalNcesId ?? requestedDistrictId;
+
       // Material request fingerprint: the fields whose silent loss would
       // corrupt the canonical context. A key replay is honored ONLY when
       // these match the change the key recorded — incidental drift (display
@@ -619,6 +659,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         confirmed,
         dispute,
         ...(body.districtId !== undefined ? { districtId: body.districtId || null } : {}),
+        ...(body.postalCode !== undefined ? { postalCode: postalFingerprint } : {}),
         ...(body.schoolId !== undefined ? { schoolId: body.schoolId || null } : {}),
         ...(body.externalSchool !== undefined ? { externalSchool: body.externalSchool ?? null } : {}),
         ...(body.academicYear !== undefined ? { academicYear: body.academicYear || null } : {}),
@@ -644,6 +685,8 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         | { kind: "forbidden" }
         | { kind: "invalid_school" }
         | { kind: "unbound" }
+        | { kind: "invalid_postal_code" }
+        | { kind: "district_not_in_postal_code" }
         | { kind: "idempotent"; learner: Record<string, any> }
         | { kind: "written"; updated: Record<string, any> };
 
@@ -694,8 +737,31 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             update.parentConfirmedAt = now;
             update.affiliationConfirmedBy = user.sub;
           }
+          // BX10 — ZIP for every mode. A US learner's postal code must be a
+          // real 5-digit ZIP; other countries keep their postal code as typed
+          // (no NCES lookup applies to them).
+          const learnerIsUs = String(learner.country ?? "US").toUpperCase() === "US";
+          let zipEvidence: Record<string, unknown> | null = null;
+          if (postalRaw !== undefined) {
+            if (postalRaw && learnerIsUs && !postalZip) return { kind: "invalid_postal_code" };
+            update.zipCode = postalRaw ? (learnerIsUs ? postalZip : postalRaw) : null;
+          }
+          const usZip = postalRaw !== undefined && learnerIsUs && postalZip ? zipResolution : null;
+          const candidateById = (id: string | null | undefined) =>
+            id ? usZip?.candidates.find((c) => c.ncesId === id) ?? null : null;
+          let districtIdSource: string | null = null;
           if (schoolBoundMode) {
-            if (body.districtId !== undefined) update.districtId = body.districtId || null;
+            if (body.districtId !== undefined) {
+              // The family's/admin's explicit choice wins (a district found
+              // through search may legitimately lie outside the ZIP), stored
+              // as its canonical LEAID.
+              update.districtId = requestedLeaid;
+              districtIdSource = requestedLeaid ? "explicit" : null;
+            } else if (usZip?.status === "single_candidate" && usZip.dominant) {
+              update.districtId = usZip.dominant.ncesId;
+              if (body.districtName === undefined) update.districtName = usZip.dominant.name;
+              districtIdSource = "zip_single_candidate";
+            }
             if (body.districtName !== undefined) update.districtName = body.districtName || null;
             if (schoolId !== undefined) update.schoolId = schoolId;
             if (externalSchool !== undefined) update.externalSchool = externalSchool;
@@ -707,6 +773,56 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             update.schoolId = null;
             update.externalSchool = null;
             update.classroomHint = null;
+            // D-30 (BX10): homeschool / not-in-school learners follow their
+            // state's standards from their ZIP, so the ZIP's district is
+            // recorded as JURISDICTION context only — never a school
+            // connection (home precedence reads no school/district sources).
+            // It comes from the ZIP alone: one candidate is that district;
+            // when the ZIP spans districts only a pick among ITS candidates
+            // counts, and with no pick nothing is guessed.
+            if (usZip) {
+              if (requestedLeaid) {
+                const picked = candidateById(requestedLeaid);
+                if (!picked) return { kind: "district_not_in_postal_code" };
+                update.districtId = picked.ncesId;
+                update.districtName = picked.name;
+                districtIdSource = "family_pick";
+              } else if (usZip.status === "single_candidate" && usZip.dominant) {
+                update.districtId = usZip.dominant.ncesId;
+                update.districtName = usZip.dominant.name;
+                districtIdSource = "zip_single_candidate";
+              } else if (usZip.status === "multiple_candidates" && !candidateById(learner.districtId)) {
+                update.districtId = null;
+                update.districtName = null;
+              }
+            }
+          }
+          if (usZip) {
+            const finalDistrictId =
+              update.districtId !== undefined ? (update.districtId as string | null) : learner.districtId ?? null;
+            zipEvidence = {
+              postalCode: postalZip,
+              status: usZip.status,
+              resolvedVia: usZip.resolvedVia,
+              zcta: usZip.zcta,
+              candidates: usZip.candidates.map((c) => ({ districtId: c.ncesId, weight: c.weight })),
+              districtId: finalDistrictId,
+              districtIdSource,
+              districtInPostalCode: finalDistrictId ? zipCandidateIds.has(finalDistrictId) : null,
+              dataSource: "nces_database",
+            };
+          }
+          if (canonicalRequested && canonicalRequested.kind !== "nces") {
+            zipEvidence = {
+              ...(zipEvidence ?? {}),
+              districtIdCanonicalizedFrom: { input: canonicalRequested.input, kind: canonicalRequested.kind },
+            };
+          }
+          if (zipEvidence) {
+            update.affiliationEvidence = {
+              ...(update.affiliationEvidence as Record<string, unknown>),
+              zipResolution: zipEvidence,
+            };
           }
           if (body.academicYear !== undefined) update.academicYear = body.academicYear || null;
           if (body.gradeLevel !== undefined && body.gradeLevel) update.gradeLevel = body.gradeLevel;
@@ -923,8 +1039,8 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               : previous.schoolId && schoolId !== undefined && schoolId !== previous.schoolId
                 ? "school_changed"
                 : previous.districtId &&
-                    body.districtId !== undefined &&
-                    body.districtId !== previous.districtId
+                    update.districtId !== undefined &&
+                    update.districtId !== previous.districtId
                   ? "district_changed"
                   : "confirmed";
 
@@ -947,6 +1063,9 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
                 : {}),
               ...(effectiveFromDate ? { effectiveFrom: effectiveFromDate } : {}),
               ...(subjectProgramsWritten > 0 ? { subjectProgramsWritten } : {}),
+              ...((update.affiliationEvidence as Record<string, unknown>)?.zipResolution
+                ? { zipResolution: (update.affiliationEvidence as Record<string, unknown>).zipResolution }
+                : {}),
             },
           });
 
@@ -966,6 +1085,8 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               districtId: updated.districtId ?? null,
               schoolId: updated.schoolId ?? null,
               confirmationSource,
+              // ZIP itself stays out of the audit details (location PII).
+              ...(postalRaw !== undefined ? { postalCodeUpdated: true } : {}),
             },
             ipAddress: clientIpOf(req),
             userAgent: (req.headers["user-agent"] as string) || null,
@@ -981,6 +1102,22 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         return reply.status(500).send({ error: "affiliation_write_failed" });
       }
 
+      // BX10: every ranked candidate travels back with the typed status, so a
+      // client can ask the family to pick when the ZIP spans districts.
+      const zipResolutionBody = zipResolution
+        ? {
+            postalCode: zipResolution.zip,
+            status: zipResolution.status,
+            resolvedVia: zipResolution.resolvedVia,
+            zcta: zipResolution.zcta,
+            candidates: zipResolution.candidates.map((c) => ({
+              districtId: c.ncesId,
+              districtName: c.name,
+              state: c.state,
+              weight: c.weight,
+            })),
+          }
+        : null;
       switch (outcome.kind) {
         case "not_found":
           return reply.status(404).send({ error: "Learner not found" });
@@ -990,6 +1127,18 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           return reply.status(400).send({ error: "invalid_school" });
         case "unbound":
           return reply.status(422).send({ error: "district_or_external_school_required" });
+        case "invalid_postal_code":
+          return reply.status(400).send({ error: "invalid_postal_code" });
+        case "district_not_in_postal_code":
+          return reply.status(400).send({
+            error: "district_not_in_postal_code",
+            candidates: (zipResolution?.candidates ?? []).map((c) => ({
+              districtId: c.ncesId,
+              districtName: c.name,
+              state: c.state,
+              weight: c.weight,
+            })),
+          });
         case "idempotent":
           return {
             learnerId,
@@ -997,6 +1146,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             confirmed,
             idempotent: true,
             parentConfirmedAt: outcome.learner.parentConfirmedAt ?? null,
+            ...(zipResolutionBody ? { zipResolution: zipResolutionBody } : {}),
           };
         case "written":
           return {
@@ -1004,6 +1154,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             affiliation: affiliationSnapshot(outcome.updated),
             confirmed,
             parentConfirmedAt: outcome.updated.parentConfirmedAt ?? null,
+            ...(zipResolutionBody ? { zipResolution: zipResolutionBody } : {}),
           };
       }
     },

@@ -87,8 +87,8 @@ def skills_by_group(catalogue: dict[str, Any], tutor: str) -> dict[str, list[dic
         group = band_group_of(str(skill.get("gradeBand", "")))
         if group is not None:
             out[group].append(skill)
-    for group in out:
-        out[group].sort(key=lambda s: str(s["id"]))
+    for skills in out.values():
+        skills.sort(key=lambda s: str(s["id"]))
     return out
 
 
@@ -101,7 +101,7 @@ def lesson_probe(tutor: str, band: str, level: str, skill: dict[str, Any] | None
         skill_id = f"placeholder:{domain} {band} skill (no catalogue skill in band)"
         label, subject = f"{domain} {band}", domain
     request = (
-        f"As the {tutor} tutor, write a lesson on the skill \"{label}\" for a learner enrolled in grade "
+        f'As the {tutor} tutor, write a lesson on the skill "{label}" for a learner enrolled in grade '
         f"{enrolled} who is working at a grade {delivery} level (delivery band {band}); "
         f"functioning level: {level}. Teach toward every answer; never state a scored "
         "answer before the learner responds."
@@ -219,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             {
                 "written": written,
-                "pendingHumanReview": len(written) * len(LEVEL_BAND_GROUPS) * len(FUNCTIONING_LEVELS),
+                "pendingHumanReview": len(written)
+                * len(LEVEL_BAND_GROUPS)
+                * len(FUNCTIONING_LEVELS),
                 "nextSteps": [
                     "1. Human review: a named SME reviews every probe and flips review to "
                     '"approved" with their name in reviewer.',

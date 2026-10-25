@@ -49,7 +49,12 @@ LESSON_MODEL_ID = "aivo-educore"
 LESSON_MODEL_CHAIN: tuple[str, ...] = ("aivo-educore", "aivo-tutor", "aivo-reasoner")
 #: K..12 delivery levels (twin of GRADE_BANDS in packages/scoring/src/delivery-level.ts).
 DELIVERY_LEVELS: tuple[str, ...] = ("K", *(str(n) for n in range(1, 13)))
-_GROUP_BOUNDS: dict[str, tuple[int, int]] = {"K-2": (0, 2), "3-5": (3, 5), "6-8": (6, 8), "9-12": (9, 12)}
+_GROUP_BOUNDS: dict[str, tuple[int, int]] = {
+    "K-2": (0, 2),
+    "3-5": (3, 5),
+    "6-8": (6, 8),
+    "9-12": (9, 12),
+}
 _PLACEHOLDER_PREFIX = "placeholder:"
 _SKILL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.\-]{1,120}$")
 
@@ -144,9 +149,7 @@ def _validate_probe(where: str, tutor: str, probe: Any) -> dict[str, Any]:
         # delivery-policy/1: delivery never exceeds the enrolled grade.
         raise LessonProbePackError(f"{where}: deliveryLevel above enrolledGrade")
     if probe.get("functioningLevel") not in FUNCTIONING_LEVELS:
-        raise LessonProbePackError(
-            f"{where}: functioningLevel must be one of {FUNCTIONING_LEVELS}"
-        )
+        raise LessonProbePackError(f"{where}: functioningLevel must be one of {FUNCTIONING_LEVELS}")
     expectations = probe.get("expectations")
     if not isinstance(expectations, Mapping):
         raise LessonProbePackError(f"{where}: expectations missing")
@@ -159,7 +162,9 @@ def _validate_probe(where: str, tutor: str, probe: Any) -> dict[str, Any]:
         )
     review = probe.get("review")
     if review not in REVIEW_STATES:
-        raise LessonProbePackError(f"{where}: review must be one of {REVIEW_STATES}, got {review!r}")
+        raise LessonProbePackError(
+            f"{where}: review must be one of {REVIEW_STATES}, got {review!r}"
+        )
     reviewer = probe.get("reviewer")
     if not isinstance(reviewer, str):
         raise LessonProbePackError(
@@ -193,7 +198,9 @@ def _validate_serving_policy(where: str, policy: Any) -> dict[str, Any]:
     return dict(policy)
 
 
-def lesson_pack_from_document(document: Any, *, where: str = "lesson probe pack") -> LessonProbePack:
+def lesson_pack_from_document(
+    document: Any, *, where: str = "lesson probe pack"
+) -> LessonProbePack:
     if not isinstance(document, Mapping):
         raise LessonProbePackError(f"{where}: not an object")
     if document.get("kind") != LESSON_PACK_KIND:

@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001, RUF003 — "×" is the operator children's problems use (edu-eval/2.0.0 probes).
 """The versioned education evaluation suite (Phase 6).
 
 A suite VERSION is a frozen (category list, probe sets, thresholds)

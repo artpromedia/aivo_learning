@@ -1,0 +1,546 @@
+/**
+ * BX07 — answer-withholding/1 on every child-facing reply tutor-svc serves.
+ *
+ * Real routes, a fake drizzle db (no Postgres), ai-svc + responsible-ai-svc
+ * stubbed at the fetch boundary:
+ *
+ *   - an ai-svc reply that leaks the answer is replaced with the
+ *     deterministic ladder step by tutor-svc's defense-in-depth check
+ *     (homework chat AND tutor chat), counted under enforcer="tutor-svc";
+ *   - the server-held expected_answer reaches ai-svc ONLY as
+ *     homework_context.current_expected_answer — never in adapted_problems
+ *     and never in any client response (upload, assignment GET, session
+ *     start, session state, message);
+ *   - rung + hint_count are derived from the stored transcript and sent;
+ *   - the responsible-AI evaluate call carries x-service-token;
+ *   - the tutor-session complete route ignores client masteryUpdates/xpEarned;
+ *   - an agent's learner-visible text that leaks is replaced before emission.
+ */
+import { test, describe, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import Fastify, { type FastifyInstance } from "fastify";
+import {
+  homeworkAssignments,
+  homeworkSessions,
+  learners,
+  tutorSessions,
+  learnerInterestSignals,
+} from "@aivo/db";
+import { exportMetrics } from "@aivo/observability";
+import { LADDER_LINES } from "@aivo/answer-withholding";
+
+const LEARNER = "11111111-1111-4111-8111-111111111111";
+const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
+const HW_SESSION = "33333333-3333-4333-8333-333333333333";
+const TUTOR_SESSION = "44444444-4444-4444-8444-444444444444";
+const TENANT = "55555555-5555-4555-8555-555555555555";
+
+const KEY = "42";
+const PROBLEMS = [
+  {
+    problem_number: 1,
+    original: "What is 6 × 7?",
+    adapted: "What is 6 × 7?",
+    scaffolding: "Think of 6 groups of 7.",
+    choices: [],
+    expected_answer: KEY,
+  },
+  {
+    problem_number: 2,
+    original: "Which is a mammal?",
+    adapted: "Which is a mammal?",
+    choices: ["shark", "whale", "trout"],
+    expected_answer: "whale",
+  },
+];
+
+// ── fake drizzle db ──────────────────────────────────────────────────────────
+
+interface FakeState {
+  rows: Map<unknown, Record<string, unknown>[]>;
+  updates: Array<{ table: unknown; values: Record<string, unknown> }>;
+  inserts: Array<{ table: unknown; values: Record<string, unknown> }>;
+}
+
+function chain(rows: Record<string, unknown>[]) {
+  const p = Promise.resolve(rows);
+  const c: any = {
+    where: () => c,
+    limit: () => c,
+    orderBy: () => c,
+    innerJoin: () => c,
+    leftJoin: () => c,
+    for: () => c,
+    then: p.then.bind(p),
+    catch: p.catch.bind(p),
+    finally: p.finally.bind(p),
+  };
+  return c;
+}
+
+function makeFakeDb(state: FakeState): any {
+  const db: any = {
+    select() {
+      return { from: (table: unknown) => chain(state.rows.get(table) ?? []) };
+    },
+    update(table: unknown) {
+      return {
+        set(values: Record<string, unknown>) {
+          state.updates.push({ table, values });
+          const p = Promise.resolve(undefined);
+          return { where: () => ({ then: p.then.bind(p), catch: p.catch.bind(p), returning: () => Promise.resolve([]) }) };
+        },
+      };
+    },
+    insert(table: unknown) {
+      return {
+        values(values: Record<string, unknown>) {
+          state.inserts.push({ table, values });
+          const row = { id: table === homeworkAssignments ? ASSIGNMENT : "row-1", ...values, createdAt: new Date() };
+          const p = Promise.resolve([row]);
+          const c: any = {
+            returning: () => Promise.resolve([row]),
+            onConflictDoNothing: () => c,
+            then: p.then.bind(p),
+            catch: p.catch.bind(p),
+          };
+          return c;
+        },
+      };
+    },
+    execute: () => Promise.resolve({ rows: [] }),
+    transaction: async (fn: (tx: any) => unknown) => fn(db),
+  };
+  return db;
+}
+
+// ── fetch stub ──────────────────────────────────────────────────────────────
+
+interface Call {
+  url: string;
+  headers: Record<string, string>;
+  body: any;
+}
+let calls: Call[] = [];
+let aiReply = "Great job! 6 × 7 is 42.";
+let aiWithholding: unknown = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "provided" };
+const realFetch = globalThis.fetch;
+
+function headersOf(init?: any): Record<string, string> {
+  const out: Record<string, string> = {};
+  const h = init?.headers ?? {};
+  for (const [k, v] of Object.entries(h)) out[k.toLowerCase()] = String(v);
+  return out;
+}
+
+function installFetch() {
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(input?.url ?? input);
+    const body = init?.body ? JSON.parse(String(init.body)) : null;
+    calls.push({ url, headers: headersOf(init), body });
+    const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
+    if (url.endsWith("/api/ai/homework/chat") || url.endsWith("/api/ai/tutor/chat")) {
+      return json({ response: aiReply, model: "aivo-tutor", answer_withholding: aiWithholding });
+    }
+    if (url.endsWith("/api/ai/homework/ocr")) {
+      return json({ problems: [{ number: 1, text: "What is 6 × 7?" }], detected_subject: { subject: "MATH", confidence: 0.9 }, raw_text: "What is 6 × 7?" });
+    }
+    if (url.endsWith("/api/ai/homework/adapt")) return json({ adapted_problems: PROBLEMS });
+    if (url.endsWith("/api/responsible-ai/evaluate")) return json({ allowed: true, severity: "none", recommendedAction: "allow" });
+    return json({ error: "not found" }, 404);
+  }) as typeof fetch;
+}
+
+// ── homework routes ─────────────────────────────────────────────────────────
+
+describe("BX07 homework helper", () => {
+  let app: FastifyInstance;
+  let state: FakeState;
+  let token: string;
+  const prevFlag = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+
+  const freshState = (messages: unknown[] = []): FakeState => ({
+    rows: new Map<unknown, Record<string, unknown>[]>([
+      [
+        homeworkSessions,
+        [{ id: HW_SESSION, homeworkAssignmentId: ASSIGNMENT, learnerId: LEARNER, tutorSku: "ADDON_TUTOR_MATH", messages, startedAt: new Date() }],
+      ],
+      [
+        homeworkAssignments,
+        [{ id: ASSIGNMENT, learnerId: LEARNER, subject: "math", detectedSubject: "MATH", status: "READY", homeworkMode: "STANDARD", extractedProblems: [{ number: 1, text: "What is 6 × 7?" }], adaptedProblems: structuredClone(PROBLEMS) }],
+      ],
+      [learners, [{ id: LEARNER, tenantId: null, parentId: null, userId: null }]],
+      [
+        learnerInterestSignals,
+        [{ slug: "dinosaurs", source: "self_report", polarity: 1, confidence: 1, observedAt: new Date() }],
+      ],
+    ]),
+    updates: [],
+    inserts: [],
+  });
+
+  before(async () => {
+    const security = await import("@aivo/security");
+    await security.initKeys();
+    token = await security.signJWT({ sub: LEARNER, role: "LEARNER" });
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
+    installFetch();
+  });
+  after(async () => {
+    globalThis.fetch = realFetch;
+    if (prevFlag === undefined) delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    else process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = prevFlag;
+    await app?.close();
+  });
+
+  async function boot(messages: unknown[] = []) {
+    await app?.close();
+    state = freshState(messages);
+    const { registerHomeworkRoutes } = await import("../src/routes/homework.js");
+    app = Fastify();
+    registerHomeworkRoutes(app, makeFakeDb(state));
+    await app.ready();
+  }
+  const send = (payload: unknown) =>
+    app.inject({
+      method: "POST",
+      url: `/api/tutors/homework/session/${HW_SESSION}/message`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: payload as any,
+    });
+
+  beforeEach(() => {
+    calls = [];
+    aiReply = "Great job! 6 × 7 is 42.";
+    aiWithholding = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "provided" };
+  });
+
+  test("a leaking ai-svc reply is replaced with the ladder step; the key reaches ai-svc only as current_expected_answer", async () => {
+    await boot();
+    const res = await send({ message: "can you help me with this one?", currentProblemNumber: 1 });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.equal(body.response, LADDER_LINES.en.reread, "hint_count 0 → reread ladder line");
+    assert.ok(!body.response.includes("42"));
+    assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+    assert.equal(body.integrityGated, true);
+    assert.equal(body.policyEnforcedBy, "answer-withholding/1");
+    assert.ok(!res.body.includes("expected_answer") && !res.body.includes("codes"), "no key or codes in the client body");
+
+    const chat = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!;
+    const ctx = chat.body.homework_context;
+    assert.equal(ctx.current_expected_answer, KEY);
+    assert.deepEqual(ctx.current_choices, null, "an empty choice list is sent as null");
+    assert.equal(ctx.rung, "reread");
+    assert.equal(ctx.hint_count, 0);
+    for (const p of ctx.adapted_problems) {
+      assert.ok(!("expected_answer" in p) && !("expectedAnswer" in p), "adapted_problems never carry the key");
+    }
+    const { current_expected_answer: _key, ...ctxWithoutKey } = ctx;
+    const withoutCurrent = JSON.stringify({ ...chat.body, homework_context: ctxWithoutKey });
+    assert.ok(!withoutCurrent.includes("expected_answer"), "no other expected_answer field reaches ai-svc");
+    assert.ok(!withoutCurrent.includes(`"${KEY}"`), "the key value rides nowhere else");
+    // Interests ride in the brain context.
+    assert.equal(chat.body.brain_context.interest_profile.topInterests[0].slug, "dinosaurs");
+    assert.equal(chat.body.brain_context.interest_profile.topInterests[0].blocked, false);
+
+    // Persisted transcript: the ladder text, the server-resolved item, no key.
+    const update = state.updates.find((u) => u.table === homeworkSessions && Array.isArray(u.values.messages))!;
+    const stored = (update.values.messages as any[]).at(-1);
+    assert.equal(stored.content, LADDER_LINES.en.reread);
+    assert.equal(stored.problemNumber, "1");
+    assert.deepEqual(stored.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+
+    const metrics = exportMetrics();
+    assert.match(metrics, /aivo_answer_withholding_total\{[^}]*enforcer="tutor-svc"[^}]*\}/);
+    assert.match(metrics, /aivo_answer_withholding_total\{(?=[^}]*outcome="block")(?=[^}]*surface="homework_chat")[^}]*\} \d+/);
+  });
+
+  test("the responsible-AI evaluate call carries x-service-token (dev token off-prod)", async () => {
+    await boot();
+    aiReply = "What do you already know about 6 groups of 7?";
+    const res = await send({ message: "help", currentProblemNumber: 1 });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(res.json().answerWithholding, { outcome: "pass", version: "answer-withholding/1" });
+    assert.equal(res.json().response, aiReply);
+    const rai = calls.find((c) => c.url.endsWith("/api/responsible-ai/evaluate"));
+    assert.ok(rai, "the evaluator was called");
+    assert.equal(rai!.headers["x-service-token"], process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token");
+  });
+
+  test("ai-svc's own outcome (rewrite) is forwarded when the served text passes", async () => {
+    await boot();
+    aiReply = "Let's count the groups together. How many groups are there?";
+    aiWithholding = { version: "answer-withholding/1", outcome: "rewrite", codes: ["own_problem_computed"], key_source: "provided" };
+    const res = await send({ message: "help", currentProblemNumber: 1 });
+    assert.deepEqual(res.json().answerWithholding, { outcome: "rewrite", version: "answer-withholding/1" });
+  });
+
+  test("rung + hint_count come from the stored transcript of THIS problem; a submitted answer is review_chat", async () => {
+    const prior = [
+      { role: "user", content: "help", problemNumber: "1" },
+      { role: "assistant", content: "hint 1", problemNumber: "1" },
+      { role: "assistant", content: "hint 2", problemNumber: "1" },
+      { role: "assistant", content: "hint 3", problemNumber: "1" },
+      { role: "assistant", content: "other problem", problemNumber: "2" },
+      { role: "assistant", content: "safe line", problemNumber: "1", safetyRoute: true },
+    ];
+    await boot(prior);
+    aiReply = "Good thinking — what would 6 groups of 2 be?";
+    await send({ message: "still stuck", currentProblemNumber: 1 });
+    let ctx = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!.body.homework_context;
+    assert.equal(ctx.hint_count, 3);
+    assert.equal(ctx.rung, "scaffold");
+
+    await boot(prior.slice(0, 3));
+    calls = [];
+    await send({ message: "still stuck", currentProblemNumber: 1 });
+    ctx = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!.body.homework_context;
+    assert.equal(ctx.hint_count, 2);
+    assert.equal(ctx.rung, "prompt");
+
+    await boot(prior);
+    calls = [];
+    await send({ message: "I got 41, is that right?", currentProblemNumber: 1 });
+    ctx = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!.body.homework_context;
+    assert.equal(ctx.rung, "review_chat");
+
+    // Choice texts of the current item are sent; its key is a word.
+    await boot();
+    calls = [];
+    aiReply = "It's whale.";
+    const res = await send({ message: "which one?", currentProblemNumber: 2 });
+    ctx = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!.body.homework_context;
+    assert.deepEqual(ctx.current_choices, ["shark", "whale", "trout"]);
+    assert.equal(ctx.current_expected_answer, "whale");
+    assert.equal(res.json().answerWithholding.outcome, "block");
+    assert.ok(!res.json().response.toLowerCase().includes("whale"));
+  });
+
+  test("a learner confirming their own correct answer is not a leak", async () => {
+    await boot();
+    aiReply = "Yes — 42 is right! How did you figure it out?";
+    const res = await send({ message: "I got 42", currentProblemNumber: 1 });
+    assert.equal(res.json().answerWithholding.outcome, "pass");
+    assert.equal(res.json().response, aiReply);
+  });
+
+  test("expected_answer never appears in upload, assignment GET, session start or session state responses", async () => {
+    await boot();
+    const auth = { authorization: `Bearer ${token}` };
+
+    const up = await app.inject({ method: "POST", url: "/api/tutors/homework/upload", headers: auth, payload: { learnerId: LEARNER, textInput: "What is 6 × 7?" } });
+    assert.equal(up.statusCode, 200, up.body);
+    assert.ok(!up.body.includes("expected_answer"));
+    // Stored server-side with the (validated) key.
+    const inserted = state.inserts.find((i) => i.table === homeworkAssignments)!;
+    assert.equal((inserted.values.adaptedProblems as any[])[0].expected_answer, KEY);
+
+    const get = await app.inject({ method: "GET", url: `/api/tutors/homework/${ASSIGNMENT}`, headers: auth });
+    assert.equal(get.statusCode, 200, get.body);
+    assert.ok(!get.body.includes("expected_answer") && !get.body.includes("expectedAnswer"), get.body);
+    assert.equal(get.json().adaptedProblems.length, 2, "the problems themselves are still served");
+
+    const start = await app.inject({ method: "POST", url: "/api/tutors/homework/session/start", headers: auth, payload: { assignmentId: ASSIGNMENT, learnerId: LEARNER } });
+    assert.equal(start.statusCode, 200, start.body);
+    assert.ok(!start.body.includes("expected_answer"), start.body);
+
+    const st = await app.inject({ method: "GET", url: `/api/tutors/homework/session/${HW_SESSION}/state`, headers: auth });
+    assert.equal(st.statusCode, 200, st.body);
+    assert.ok(!st.body.includes("expected_answer"), st.body);
+  });
+});
+
+// ── tutor chat routes ───────────────────────────────────────────────────────
+
+describe("BX07 tutor chat", () => {
+  let app: FastifyInstance;
+  let state: FakeState;
+  const prevFlag = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+
+  const session = (messages: unknown[] = []) => ({
+    id: TUTOR_SESSION,
+    // No session tenant → the governed-context resolver is not consulted in
+    // this fake-db harness; the learner row carries the tenant for scope.
+    tenantId: null,
+    learnerId: LEARNER,
+    tutorSku: "ADDON_TUTOR_MATH",
+    tutorName: "Nova",
+    functioningLevel: "STANDARD",
+    messages,
+    brainContext: { mastery_levels: { "math.mult": 0.4 }, current_problem: { text: "client-ish", expected_answer: "999" } },
+    startedAt: new Date(Date.now() - 5 * 60 * 1000),
+  });
+
+  async function boot(messages: unknown[] = []) {
+    await app?.close();
+    state = {
+      rows: new Map<unknown, Record<string, unknown>[]>([
+        [tutorSessions, [session(messages)]],
+        [learners, [{ id: LEARNER, tenantId: TENANT }]],
+      ]),
+      updates: [],
+      inserts: [],
+    };
+    const { registerChatRoutes } = await import("../src/routes/chat.js");
+    app = Fastify();
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
+    });
+    registerChatRoutes(app, makeFakeDb(state));
+    await app.ready();
+  }
+
+  before(() => {
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
+    installFetch();
+  });
+  after(async () => {
+    globalThis.fetch = realFetch;
+    if (prevFlag === undefined) delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    else process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = prevFlag;
+    await app?.close();
+  });
+  beforeEach(() => {
+    calls = [];
+    aiWithholding = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "derived" };
+  });
+
+  test("a leaking reply to the learner's own problem is replaced with the ladder; rung/hint_count + x-service-token sent", async () => {
+    await boot([
+      { role: "user", content: "hi" },
+      { role: "assistant", content: "Hi! What are we working on?" },
+    ]);
+    aiReply = "Sure! 6 × 7 = 42.";
+    const res = await app.inject({ method: "POST", url: `/api/tutor/session/${TUTOR_SESSION}/message`, payload: { message: "what is 6 x 7?" } });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.ok(!body.response.includes("42"), body.response);
+    assert.equal(body.response, LADDER_LINES.en.prompt, "one prior assistant turn → prompt rung");
+    assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+
+    const chat = calls.find((c) => c.url.endsWith("/api/ai/tutor/chat"))!;
+    assert.equal(chat.body.rung, "prompt");
+    assert.equal(chat.body.hint_count, 1);
+    assert.ok(!("current_problem" in chat.body.brain_context), "no server-known problem → none sent (a stored copy is dropped)");
+    const rai = calls.find((c) => c.url.endsWith("/api/responsible-ai/evaluate"));
+    assert.ok(rai, "the evaluator was called");
+    assert.equal(rai!.headers["x-service-token"], process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token");
+
+    const update = state.updates.find((u) => u.table === tutorSessions && Array.isArray(u.values.messages))!;
+    assert.equal((update.values.messages as any[]).at(-1).content, LADDER_LINES.en.prompt);
+    assert.match(exportMetrics(), /aivo_answer_withholding_total\{(?=[^}]*surface="tutor_chat")(?=[^}]*enforcer="tutor-svc")[^}]*\}/);
+  });
+
+  test("a teaching reply passes through untouched with ai-svc's outcome", async () => {
+    await boot();
+    aiReply = "Let's think of 6 groups of 7. What is 6 groups of 5 first?";
+    aiWithholding = { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"], key_source: "derived" };
+    const res = await app.inject({ method: "POST", url: `/api/tutor/session/${TUTOR_SESSION}/message`, payload: { message: "what is 6 x 7?" } });
+    assert.equal(res.json().response, aiReply);
+    assert.deepEqual(res.json().answerWithholding, { outcome: "rewrite", version: "answer-withholding/1" });
+    assert.ok(!res.body.includes("expected_answer_stated"), "codes never reach the client");
+  });
+
+  test("session complete ignores client masteryUpdates and xpEarned", async () => {
+    await boot([{ role: "user", content: "hi" }, { role: "assistant", content: "hello" }]);
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/tutor/session/${TUTOR_SESSION}/complete`,
+      payload: { masteryUpdates: { "math.mult": 1 }, xpEarned: 9999 },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const update = state.updates.find((u) => u.table === tutorSessions && "masteryUpdates" in u.values)!;
+    assert.deepEqual(update.values.masteryUpdates, {}, "client mastery is never stored");
+    assert.notEqual(update.values.xpEarned, 9999, "client XP never overrides the computed XP");
+    assert.notEqual(res.json().xpEarned, 9999);
+    const audit = state.inserts.find((i) => (i.values as any).eventType === "TUTOR_SESSION_COMPLETED");
+    assert.ok(audit, "the completion audit row was written");
+    assert.equal((audit!.values as any).details.masteryDelta, 0);
+    assert.equal((audit!.values as any).details.clientMasteryIgnored, true);
+  });
+});
+
+// ── tutor agent ─────────────────────────────────────────────────────────────
+
+describe("BX07 tutor agent learner-visible turns", () => {
+  const observation = {
+    beatIndex: 5,
+    totalBeats: 8,
+    beatKind: "guided" as const,
+    beatKinds: ["welcome", "goal", "micro", "example", "guided", "guided", "check", "celebrate"] as any,
+    prompt: "What is 3 + 4?",
+    learnerResponse: "6",
+    isCorrect: false,
+    attemptsOnBeat: 2,
+    hintsUsed: 1,
+    recentMissStreak: 2,
+  };
+
+  test("withholdAnswerInAction replaces a leaking field, keeps a teaching one, drops a leaking encouragement", async () => {
+    const { withholdAnswerInAction } = await import("../src/agent/orchestrator.js");
+    const leak = withholdAnswerInAction({ kind: "say", text: "Close! 3 + 4 = 7." }, observation);
+    assert.equal(leak.outcome, "block");
+    assert.equal(leak.action.text, LADDER_LINES.en.prompt);
+    const ok = withholdAnswerInAction({ kind: "insert_scaffold", scaffold: "Start at 3 and count up four more." }, observation);
+    assert.equal(ok.outcome, "pass");
+    assert.equal(ok.action.scaffold, "Start at 3 and count up four more.");
+    const adv = withholdAnswerInAction({ kind: "advance", encouragement: "Nice — 3 + 4 = 7!" }, observation);
+    assert.equal(adv.outcome, "block");
+    assert.ok(!("encouragement" in adv.action));
+    assert.equal(withholdAnswerInAction({ kind: "offer_break", reason: "pacing" }, observation).outcome, null);
+  });
+
+  test("an accepted agent action that leaks is replaced before it is emitted and stored", async () => {
+    const { AgentOrchestrator, initialAgentState } = await import("../src/agent/orchestrator.js");
+    const { memoryDecisionStore } = await import("../src/agent/decision-store.js");
+    const { getTutorDefinition } = await import("../src/modes/registry.js");
+    const traces: any[] = [];
+    const agentState = initialAgentState({ tutorKey: "nova", negotiatedLevel: "STANDARD", deliveryLevel: "3", lessonRunId: "run-1" });
+    const row = {
+      id: TUTOR_SESSION,
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorSku: "ADDON_TUTOR_MATH",
+      sessionType: "agent_lesson",
+      functioningLevel: "STANDARD",
+      brainContext: { grade_band: "3" },
+      agentState,
+      completedAt: null,
+    };
+    const orchestrator = new AgentOrchestrator({
+      store: memoryDecisionStore({
+        async loadSession() {
+          return { ...row, agentState: structuredClone(row.agentState) };
+        },
+        async saveAgentState(_id: string, s: any) {
+          row.agentState = structuredClone(s);
+        },
+        async insertTrace(t: any) {
+          traces.push(t);
+        },
+      }),
+      async callAiTurn() {
+        return { kind: "action", action: { kind: "insert_scaffold", scaffold: "Count up from 3: 3 + 4 = 7." }, usage: {} };
+      },
+      async fetchBrainContext() {
+        return { grade_band: "3" };
+      },
+      async getCurriculumFocus() {
+        return null;
+      },
+    } as any);
+    const result: any = await orchestrator.runTurn({
+      sessionId: TUTOR_SESSION,
+      learnerId: LEARNER,
+      observation: observation as any,
+      getDefinition: getTutorDefinition,
+    });
+    assert.equal(result.kind, "action", JSON.stringify(result));
+    assert.ok(!String(result.action.scaffold).includes("7"), result.action.scaffold);
+    assert.equal(result.action.scaffold, LADDER_LINES.en.prompt);
+    assert.deepEqual(result.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+    assert.equal(traces[0].action.scaffold, LADDER_LINES.en.prompt, "the stored trace holds the served text");
+    assert.match(exportMetrics(), /aivo_answer_withholding_total\{(?=[^}]*surface="tutor_agent")(?=[^}]*outcome="block")[^}]*\}/);
+  });
+});

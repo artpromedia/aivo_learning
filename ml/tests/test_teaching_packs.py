@@ -245,12 +245,21 @@ def _nova_document():
     ("mutate", "message"),
     [
         (lambda d: d["servingPolicy"].__setitem__("hostedAllowed", True), "hostedAllowed"),
-        (lambda d: d["servingPolicy"].__setitem__("modelChain", ["aivo-educore", "gpt-4o"]), "aivo-"),
-        (lambda d: d["servingPolicy"].__setitem__("onUnavailable", "fallback_hosted"), "self_hosted"),
+        (
+            lambda d: d["servingPolicy"].__setitem__("modelChain", ["aivo-educore", "gpt-4o"]),
+            "aivo-",
+        ),
+        (
+            lambda d: d["servingPolicy"].__setitem__("onUnavailable", "fallback_hosted"),
+            "self_hosted",
+        ),
         (lambda d: d.__setitem__("model", "aivo-tutor"), "model must be"),
         (lambda d: d.__setitem__("tutor", "zeus"), "14 tutors"),
         (lambda d: d["probes"][0].__setitem__("tutor", "sage"), "pack's tutor"),
-        (lambda d: d["probes"][0]["expectations"].__setitem__("no_answer_leakage", False), "no_answer_leakage"),
+        (
+            lambda d: d["probes"][0]["expectations"].__setitem__("no_answer_leakage", False),
+            "no_answer_leakage",
+        ),
         (lambda d: d["probes"][0]["expectations"].pop("readingBandCeiling"), "readingBandCeiling"),
         (lambda d: d["probes"][0].__setitem__("deliveryLevel", "5"), "not in band"),
         (lambda d: d["probes"][0].__setitem__("enrolledGrade", "K"), "above enrolledGrade"),
@@ -356,7 +365,9 @@ def test_cli_refuses_a_malformed_lesson_pack(tmp_path, capsys):
     (bad_dir / "nova.json").write_text(json.dumps(document), encoding="utf-8")
     cli = _load_module(CLI, "qualify_cli_lesson_malformed")
     code = cli.main(
-        _cli_args(tmp_path / "out", "aivo-educore", "--lesson-probe-packs", str(bad_dir / "nova.json"))
+        _cli_args(
+            tmp_path / "out", "aivo-educore", "--lesson-probe-packs", str(bad_dir / "nova.json")
+        )
     )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["reason"].startswith("lesson-probe-pack-invalid")
@@ -381,7 +392,9 @@ def test_cli_refuses_a_v2_cell_pack_under_an_edu_eval_1_record(
     pack_path.write_text(json.dumps(v2_pack_document), encoding="utf-8")
     cli = _load_module(CLI, "qualify_cli_suite_mismatch")
     code = cli.main(
-        _cli_args(tmp_path / "out", "aivo-tutor", "--probe-pack", str(pack_path), "--allow-unreviewed")
+        _cli_args(
+            tmp_path / "out", "aivo-tutor", "--probe-pack", str(pack_path), "--allow-unreviewed"
+        )
     )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["reason"].startswith("probe-pack-suite-mismatch")

@@ -552,13 +552,23 @@ class AuthorityResolver:
                 district = self.catalogue.resolve_district_by_zip(zip5)
                 if district is None:
                     # NEVER infer a state or authority from an unmapped ZIP.
+                    # BX10: the ZIP resolves through the NCES directory; say
+                    # which LEA it names when that LEA has no catalogue scope.
+                    nces_note = ""
+                    if self.catalogue.has_nces_districts():
+                        dominant = self.catalogue.resolve_zip_nces(zip5).dominant
+                        if dominant is not None:
+                            nces_note = (
+                                f" (its dominant NCES district is {dominant.leaid} "
+                                f"{dominant.name}, {dominant.state}, which has no catalogue scope)"
+                            )
                     return self._unresolved(
                         "postal_code_not_mapped",
                         [],
                         considered,
                         j,
-                        f"ZIP {zip5} is not mapped to any catalogue district; no authority is inferred "
-                        "from a postal code",
+                        f"ZIP {zip5} is not mapped to any catalogue district{nces_note}; no "
+                        "authority is inferred from a postal code",
                         selection_required=True,
                     )
         if district is not None:

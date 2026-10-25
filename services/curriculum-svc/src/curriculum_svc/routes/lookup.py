@@ -85,17 +85,20 @@ class LookupResolutionOut(BaseModel):
     warnings: list[str] = []
     graphVersion: str
     registryNote: str = REGISTRY_NOTE
+    # BX10 / D-30: see ResolvedJurisdictionOut.standardsProvenance.
+    standardsProvenance: dict | None = None
 
 
-def resolution_out(result: dict[str, Any]) -> LookupResolutionOut:
+def resolution_out(result: dict[str, Any], subject: str | None = None) -> LookupResolutionOut:
     if result["status"] == "resolved":
-        out = resolved_out(result, get_graph())
+        out = resolved_out(result, get_graph(), subject=subject)
         return LookupResolutionOut(
             status="resolved",
             authority=out.authority,
             coverage=out.coverage,
             warnings=out.warnings,
             graphVersion=out.graphVersion,
+            standardsProvenance=out.standardsProvenance,
         )
     return LookupResolutionOut(
         status="unresolved",
@@ -166,7 +169,7 @@ def resolve_lookup_scope(
     if result["status"] == "resolved":
         did = result.get("districtId")
         district = cat.get_district(did) if did else None
-        return LookupScope(district, resolution_out(result), result)
+        return LookupScope(district, resolution_out(result, subject), result)
     jur = result.get("resolvedJurisdiction") or {}
     did = jur.get("districtId")
     district = cat.get_district(did) if did else None
@@ -175,7 +178,7 @@ def resolve_lookup_scope(
             status_code=UNRESOLVED_STATUS.get(result["reason"], 409),
             detail=result,
         )
-    return LookupScope(district, resolution_out(result), result)
+    return LookupScope(district, resolution_out(result, subject), result)
 
 
 class SkillOut(BaseModel):
@@ -190,6 +193,12 @@ class SkillOut(BaseModel):
     license: str | None = None
     # GL-A4-4: ids of the misconceptions that obstruct this skill.
     misconceptionIds: list[str] = []
+    # BX10: a state standard's own code, its place in the state's published
+    # order, and the CCSS-anchored skill ids it crosswalks to (null/empty for
+    # every non-state skill).
+    stateCode: str | None = None
+    stateOrder: int | None = None
+    crosswalk: list[str] = []
 
     @classmethod
     def from_skill(cls, s: Skill) -> SkillOut:
@@ -203,6 +212,9 @@ class SkillOut(BaseModel):
             source=s.source,
             license=s.license,
             misconceptionIds=list(s.misconception_ids),
+            stateCode=s.state_code,
+            stateOrder=s.state_order,
+            crosswalk=list(s.crosswalk),
         )
 
 
@@ -211,10 +223,14 @@ class DistrictOut(BaseModel):
     name: str
     state: str
     zipCodes: list[str]
+    # BX10: the NCES LEAID — the canonical district id identity-svc persists.
+    leaid: str | None = None
 
     @classmethod
     def from_district(cls, d: District) -> DistrictOut:
-        return cls(id=d.id, name=d.name, state=d.state, zipCodes=list(d.zip_codes))
+        return cls(
+            id=d.id, name=d.name, state=d.state, zipCodes=list(d.zip_codes), leaid=d.leaid
+        )
 
 
 class ContentPackOut(BaseModel):
@@ -270,9 +286,10 @@ def resolve_district(
     _auth: Principal = Depends(require_service_or_user),
 ) -> DistrictResolveResponse:
     """Resolve the learner's enrollment ZIP code to the district whose
-    curriculum should be served. (US ZIP path — a pure catalogue mapping
-    that names a district and asserts nothing about an authority; see
-    ``/jurisdictions/resolve`` for the authority resolver.)
+    curriculum should be served. (US ZIP path — the ZIP's dominant NCES LEA,
+    from the same directory identity-svc uses, mapped to its catalogue
+    district; it names a district and asserts nothing about an authority;
+    see ``/jurisdictions/resolve`` for the authority resolver.)
     """
     normalized, district = _resolve_district_from_zip(zipCode)
     return DistrictResolveResponse(zipCode=normalized, district=DistrictOut.from_district(district))

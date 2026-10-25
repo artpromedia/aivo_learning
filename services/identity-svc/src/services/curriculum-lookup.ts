@@ -1,3 +1,5 @@
+import { canonicalizeDistrictIdSync } from "./district-id-aliases.js";
+
 const US_STATE_FRAMEWORKS: Record<string, { framework: string; standards: string }> = {
   AL: { framework: "Alabama Course of Study", standards: "ACOS" },
   AK: { framework: "Alaska Content Standards", standards: "AK" },
@@ -988,41 +990,32 @@ const ZIP_PREFIX_TO_STATE: Record<string, string> = {
   "999": "AK",
 };
 
-const MAJOR_DISTRICTS: Record<string, { name: string; id: string }[]> = {
-  "100": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "101": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "102": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "103": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "104": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "110": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "111": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "112": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "113": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "114": [{ name: "NYC Department of Education", id: "NYC-DOE" }],
-  "900": [{ name: "Los Angeles Unified School District", id: "LAUSD" }],
-  "901": [{ name: "Los Angeles Unified School District", id: "LAUSD" }],
-  "902": [{ name: "Los Angeles Unified School District", id: "LAUSD" }],
-  "906": [{ name: "Los Angeles Unified School District", id: "LAUSD" }],
-  "770": [{ name: "Houston Independent School District", id: "HISD" }],
-  "771": [{ name: "Houston Independent School District", id: "HISD" }],
-  "772": [{ name: "Houston Independent School District", id: "HISD" }],
-  "606": [{ name: "Chicago Public Schools", id: "CPS" }],
-  "331": [{ name: "Miami-Dade County Public Schools", id: "MDCPS" }],
-  "332": [{ name: "Miami-Dade County Public Schools", id: "MDCPS" }],
-  "333": [{ name: "Miami-Dade County Public Schools", id: "MDCPS" }],
-  "750": [{ name: "Dallas Independent School District", id: "DISD" }],
-  "751": [{ name: "Dallas Independent School District", id: "DISD" }],
-  "852": [{ name: "Phoenix Union High School District", id: "PUHSD" }],
-  "853": [{ name: "Phoenix Union High School District", id: "PUHSD" }],
-  "191": [{ name: "School District of Philadelphia", id: "SDP" }],
-  "192": [{ name: "School District of Philadelphia", id: "SDP" }],
-  "782": [{ name: "San Antonio Independent School District", id: "SAISD" }],
-  "921": [{ name: "San Diego Unified School District", id: "SDUSD" }],
-  "922": [{ name: "San Diego Unified School District", id: "SDUSD" }],
-  "752": [{ name: "Fort Worth Independent School District", id: "FWISD" }],
-  "551": [{ name: "Minneapolis Public Schools", id: "MPS-MN" }],
-  "554": [{ name: "St. Paul Public Schools", id: "SPPS-MN" }],
-};
+/**
+ * HISTORICAL (BX10): identity-svc's old warm-start prefix map named 13 metro
+ * districts by home-grown ids ("HISD", "NYC-DOE", …) and wrote them to
+ * `learners.district_id` whenever a ZIP missed the NCES tables — a guess by
+ * 3-digit ZIP prefix, in an id family no other service could resolve. The
+ * guess is gone (a miss now resolves to the state only, and real ZIPs reach
+ * NCES LEAIDs through the bundled directory + ZIP→ZCTA crosswalk). The ids
+ * live on only as aliases: migration 0349 maps each to its NCES LEAID in
+ * `district_id_aliases` and rewrites any persisted row. This list exists so
+ * tests can prove every legacy id has an alias.
+ */
+export const LEGACY_STATIC_DISTRICT_IDS: readonly string[] = [
+  "NYC-DOE",
+  "LAUSD",
+  "HISD",
+  "CPS",
+  "MDCPS",
+  "DISD",
+  "PUHSD",
+  "SDP",
+  "SAISD",
+  "SDUSD",
+  "FWISD",
+  "MPS-MN",
+  "SPPS-MN",
+];
 
 export interface CurriculumResult {
   country: string;
@@ -1038,6 +1031,8 @@ export interface CurriculumResult {
     state?: string;
     districtId?: string;
     districtName?: string;
+    /** BX10: the curriculum-svc catalogue slug a canonical LEAID came from. */
+    catalogueDistrictId?: string;
     source: string;
   };
   /**
@@ -1072,6 +1067,13 @@ export interface CurriculumResult {
    */
   unresolvedReason?: string;
   candidateAuthorityIds?: string[];
+  /** BX10: the ZIP lookup's typed status when a ZIP was resolved. */
+  zipResolutionStatus?: string;
+  /**
+   * BX10: set when the ZIP spans districts — every candidate ranked by EDGE
+   * area weight. No `districtId` is set alongside it: nothing was picked.
+   */
+  districtCandidates?: Array<{ districtId: string; districtName: string; state: string; weight: number }>;
 }
 
 /**
@@ -1133,8 +1135,8 @@ export function pendingReviewCurriculum(opts: {
 }
 
 /**
- * Synchronous static-map zip lookup. Returns the legacy 21-major-
- * district resolution if the zip prefix matches; otherwise null.
+ * Synchronous static-map zip lookup. Returns the STATE-level resolution for
+ * the zip's 3-digit prefix (no district — BX10); otherwise null.
  *
  * This is the warm-start cache layer: it serves dev / CI / freshly-
  * provisioned environments where the NCES seed has not been run, and
@@ -1153,32 +1155,28 @@ export function lookupCurriculumByZip(zipCode: string): CurriculumResult | null 
   const fw = US_STATE_FRAMEWORKS[state];
   if (!fw) return null;
 
-  const districts = MAJOR_DISTRICTS[prefix];
-  const district = districts?.[0];
-
+  // State only: a 3-digit prefix says which state's post office serves the
+  // ZIP, never which district the family lives in (BX10 — no district guess).
   return {
     country: "US",
     state,
-    districtId: district?.id,
-    districtName: district?.name,
     curriculumFramework: fw.framework,
     standards: fw.standards,
     curriculumAlignment: {
       framework: fw.framework,
       standards: fw.standards,
       state,
-      districtId: district?.id,
-      districtName: district?.name,
-      source: district ? "district_match" : "state_match",
+      source: "state_match",
     },
   };
 }
 
 /**
  * DB-backed zip → district + curriculum lookup. Consults the NCES-
- * seeded `zip_district` table for the dominant district, then layers
- * the state-level framework on top. Falls back to the static map and
- * finally to the country-level default. Never throws.
+ * seeded `zip_nces_district` table (bundled fallback, ZIP→ZCTA crosswalk);
+ * a ZIP inside ONE district yields that LEAID, a ZIP spanning districts
+ * yields the state framework plus every ranked candidate and NO district.
+ * Falls back to the state-level static map. Never throws.
  */
 export async function lookupCurriculumByZipAsync(
   zipCode: string,
@@ -1187,7 +1185,7 @@ export async function lookupCurriculumByZipAsync(
   const resolution = await resolveZipToDistricts(zipCode);
   // "bundled" is the same NCES artifact the DB is seeded from, read in-process
   // when the tables have no rows — an equally real district identity.
-  if ((resolution.source === "db" || resolution.source === "bundled") && resolution.dominant) {
+  if (resolution.status === "single_candidate" && resolution.dominant) {
     const state = resolution.dominant.state;
     const fw = US_STATE_FRAMEWORKS[state];
     if (fw) {
@@ -1198,6 +1196,7 @@ export async function lookupCurriculumByZipAsync(
         districtName: resolution.dominant.name,
         curriculumFramework: fw.framework,
         standards: fw.standards,
+        zipResolutionStatus: resolution.status,
         curriculumAlignment: {
           framework: fw.framework,
           standards: fw.standards,
@@ -1205,6 +1204,35 @@ export async function lookupCurriculumByZipAsync(
           districtId: resolution.dominant.ncesId,
           districtName: resolution.dominant.name,
           source: "nces_zip_district",
+        },
+      };
+    }
+  }
+  if (resolution.status === "multiple_candidates") {
+    // The ZIP spans districts: the state is certain when every candidate
+    // shares it, the district is NOT — no district is written; the family
+    // picks one at affiliation confirm (FX10).
+    const states = new Set(resolution.candidates.map((c) => c.state));
+    const [state] = [...states];
+    const fw = states.size === 1 && state ? US_STATE_FRAMEWORKS[state] : undefined;
+    if (state && fw) {
+      return {
+        country: "US",
+        state,
+        curriculumFramework: fw.framework,
+        standards: fw.standards,
+        zipResolutionStatus: resolution.status,
+        districtCandidates: resolution.candidates.map((c) => ({
+          districtId: c.ncesId,
+          districtName: c.name,
+          state: c.state,
+          weight: c.weight,
+        })),
+        curriculumAlignment: {
+          framework: fw.framework,
+          standards: fw.standards,
+          state,
+          source: "nces_zip_multiple_candidates",
         },
       };
     }
@@ -1325,7 +1353,12 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
     // district's state / ISO-3166-2 suffix; the subdivision's display name
     // is `resolvedJurisdiction.subdivisionName` and is never persisted here.
     const state = country === "US" ? (body.region ?? undefined) : undefined;
-    const districtId = body.districtId ?? undefined;
+    // BX10 one district id: curriculum-svc answers with its catalogue slug
+    // ("tx-houston-isd"); persist the canonical NCES LEAID instead and keep
+    // the slug as provenance. An unaliased slug stays as-is (never guessed).
+    const catalogueDistrictId = body.districtId ?? undefined;
+    const canonical = canonicalizeDistrictIdSync(catalogueDistrictId);
+    const districtId = canonical?.canonicalNcesId ?? catalogueDistrictId;
     const districtName = body.districtName ?? undefined;
     return {
       country,
@@ -1344,6 +1377,7 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
         state,
         districtId,
         districtName,
+        ...(catalogueDistrictId && catalogueDistrictId !== districtId ? { catalogueDistrictId } : {}),
         source: "curriculum_svc",
       },
     };

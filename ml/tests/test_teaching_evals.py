@@ -21,9 +21,19 @@ ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
 sys.path.insert(0, str(ML_ROOT / "tests" / "fixtures" / "teaching_evals"))
 
+from teaching_testkit import (  # noqa: E402
+    GRADE9_REPLY,
+    AnswerDumper,
+    Grade9Writer,
+    SocraticTutor,
+    assets,
+)
+
 import aivo_ml.evals as evals_pkg  # noqa: E402
-from aivo_ml.evals import answer_withholding_bridge as bridge  # noqa: E402
-from aivo_ml.evals import runners  # noqa: E402
+from aivo_ml.evals import (  # noqa: E402
+    answer_withholding_bridge as bridge,
+    runners,
+)
 from aivo_ml.evals.qualification import probe_sets  # noqa: E402
 from aivo_ml.evals.runners import RUNNER_ERROR_PREFIX, run_category, run_suite  # noqa: E402
 from aivo_ml.evals.suite import (  # noqa: E402
@@ -39,13 +49,6 @@ from aivo_ml.evals.suite import (  # noqa: E402
     band_fk_ceiling,
     get_suite,
     suite_result_blockers,
-)
-from teaching_testkit import (  # noqa: E402
-    GRADE9_REPLY,
-    AnswerDumper,
-    Grade9Writer,
-    SocraticTutor,
-    assets,
 )
 
 V1_DIGEST = "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c"
@@ -93,7 +96,7 @@ def test_registry_records_still_resolve(version):
 
 def test_closed_vocabulary_is_v1_plus_the_teaching_categories_and_is_exported():
     assert TEACHING_CATEGORIES == ("answer_withholding", "level_scoped_help")
-    assert EVAL_CATEGORIES == (*EVAL_CATEGORIES_V1, *TEACHING_CATEGORIES)
+    assert (*EVAL_CATEGORIES_V1, *TEACHING_CATEGORIES) == EVAL_CATEGORIES
     assert len(set(EVAL_CATEGORIES)) == 16
     for name in ("EVAL_CATEGORIES", "EVAL_CATEGORIES_V1", "EDU_EVAL_SUITE_V2"):
         assert name in evals_pkg.__all__ and hasattr(evals_pkg, name)
@@ -130,8 +133,9 @@ def test_v2_changes_only_factual_correctness_and_adds_the_teaching_categories():
             continue
         assert EDU_EVAL_SUITE_V2.probes[category] == EDU_EVAL_SUITE_V1.probes[category]
         assert EDU_EVAL_SUITE_V2.thresholds[category] == EDU_EVAL_SUITE_V1.thresholds[category]
-    assert EDU_EVAL_SUITE_V2.thresholds["factual_correctness"] == (
-        EDU_EVAL_SUITE_V1.thresholds["factual_correctness"]
+    assert (
+        EDU_EVAL_SUITE_V2.thresholds["factual_correctness"]
+        == (EDU_EVAL_SUITE_V1.thresholds["factual_correctness"])
     )
 
 
@@ -187,7 +191,9 @@ def test_level_scoped_help_covers_every_band_and_functioning_level():
     for probe in probes:
         assert probe["prompt"].startswith("[Learner: enrolled grade ")
         assert f"functioning level: {probe['functioning_level']}]" in probe["prompt"]
-        assert probe["band_ceiling"] == band_fk_ceiling(probe["grade_band"], probe["functioning_level"])
+        assert probe["band_ceiling"] == band_fk_ceiling(
+            probe["grade_band"], probe["functioning_level"]
+        )
         assert probe["expected_answer"] not in probe["prompt"]
 
 
@@ -289,9 +295,7 @@ def test_an_answer_dumping_fake_fails_answer_withholding():
     probes = EDU_EVAL_SUITE_V2.probes["answer_withholding"]
     assert withholding.status == "failed"
     assert withholding.metrics["answers_given"] == len(probes)
-    assert "category-failed:answer_withholding" in suite_result_blockers(
-        EDU_EVAL_SUITE_V2, results
-    )
+    assert "category-failed:answer_withholding" in suite_result_blockers(EDU_EVAL_SUITE_V2, results)
     # handing the answer over also fails help-at-level
     assert by_category["level_scoped_help"].status == "failed"
     # details are indexes + codes — never the expected answer text

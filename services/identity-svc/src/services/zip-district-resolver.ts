@@ -24,6 +24,7 @@
 import { eq, desc, and, ilike } from "drizzle-orm";
 import { createDb, ncesDistricts, zipNcesDistrict, type Database } from "@aivo/db";
 import { getBundledNcesDataset } from "./nces-bundled-dataset.js";
+import { zctaForZip } from "./zip-zcta-crosswalk.js";
 
 export interface ResolvedDistrict {
   ncesId: string;
@@ -34,12 +35,51 @@ export interface ResolvedDistrict {
   dominant: boolean;
 }
 
+/**
+ * Typed outcome of a ZIP lookup (BX10). `multiple_candidates` means the ZIP
+ * spans districts: every candidate is returned ranked by EDGE area weight and
+ * NOTHING is picked — the family chooses (FX10). `dominant` is kept for
+ * legacy callers as "highest-weight overlap", never as a decision.
+ */
+export type ZipResolutionStatus =
+  | "single_candidate"
+  | "multiple_candidates"
+  | "no_match"
+  | "invalid_zip";
+
 export interface ZipDistrictResolution {
   zip: string;
   dominant: ResolvedDistrict | null;
   /** All districts that overlap the zip, descending by weight. Length 0 = no match. */
   alternates: ResolvedDistrict[];
   source: "db" | "bundled" | "miss";
+  status: ZipResolutionStatus;
+  /** Every overlapping district, ranked by descending weight (dominant first). */
+  candidates: ResolvedDistrict[];
+  /**
+   * How the ZIP reached the district table: `zcta` — the ZIP is its own
+   * Census ZCTA; `zip_zcta_crosswalk` — a PO-box/unique ZIP mapped to the
+   * ZCTA containing it (zip-zcta-crosswalk.ts). null on a miss.
+   */
+  resolvedVia: "zcta" | "zip_zcta_crosswalk" | null;
+  /** The ZCTA actually looked up (equals `zip` unless the crosswalk was used). */
+  zcta: string | null;
+  /** Crosswalk row provenance when `resolvedVia === "zip_zcta_crosswalk"`. */
+  crosswalk?: { zipType: string; verification: string } | null;
+}
+
+function missResolution(zip: string, status: "no_match" | "invalid_zip"): ZipDistrictResolution {
+  return {
+    zip,
+    dominant: null,
+    alternates: [],
+    source: "miss",
+    status,
+    candidates: [],
+    resolvedVia: null,
+    zcta: null,
+    crosswalk: null,
+  };
 }
 
 let _db: Database | null = null;
@@ -98,10 +138,24 @@ function toResolution(
   zip: string,
   all: ResolvedDistrict[],
   source: "db" | "bundled",
+  zcta: string,
 ): ZipDistrictResolution {
   const dominant = all.find((d) => d.dominant) ?? all[0]!;
   const alternates = all.filter((d) => d.ncesId !== dominant.ncesId);
-  return { zip, dominant, alternates, source };
+  const crosswalkRow = zcta !== zip ? zctaForZip(zip) : null;
+  return {
+    zip,
+    dominant,
+    alternates,
+    source,
+    status: all.length > 1 ? "multiple_candidates" : "single_candidate",
+    candidates: [dominant, ...alternates],
+    resolvedVia: zcta === zip ? "zcta" : "zip_zcta_crosswalk",
+    zcta,
+    crosswalk: crosswalkRow
+      ? { zipType: crosswalkRow.zipType, verification: crosswalkRow.verification }
+      : null,
+  };
 }
 
 function bundledZipLookup(zip: string): ResolvedDistrict[] {
@@ -128,60 +182,73 @@ function bundledZipLookup(zip: string): ResolvedDistrict[] {
   });
 }
 
+/** DB rows for one ZCTA, or null when the DB is absent/unseeded/erroring. */
+async function dbZctaLookup(zcta: string): Promise<ResolvedDistrict[] | null> {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const rows = await db
+      .select({
+        ncesId: zipNcesDistrict.ncesId,
+        weight: zipNcesDistrict.weight,
+        dominant: zipNcesDistrict.dominant,
+        name: ncesDistricts.name,
+        state: ncesDistricts.state,
+        city: ncesDistricts.city,
+      })
+      .from(zipNcesDistrict)
+      .innerJoin(ncesDistricts, eq(ncesDistricts.ncesId, zipNcesDistrict.ncesId))
+      .where(eq(zipNcesDistrict.zip, zcta))
+      .orderBy(desc(zipNcesDistrict.weight));
+    if (rows.length === 0) return null;
+    return rows.map((r) => ({
+      ncesId: r.ncesId,
+      name: r.name,
+      state: r.state,
+      city: r.city,
+      weight: r.weight,
+      dominant: r.dominant,
+    }));
+  } catch {
+    // Best-effort: never throw out of the resolver. Bundled fallback covers it.
+    return null;
+  }
+}
+
+async function lookupZcta(
+  zip: string,
+  zcta: string,
+): Promise<ZipDistrictResolution | null> {
+  const fromDb = await dbZctaLookup(zcta);
+  if (fromDb) return toResolution(zip, fromDb, "db", zcta);
+  const bundled = bundledZipLookup(zcta);
+  if (bundled.length > 0) return toResolution(zip, bundled, "bundled", zcta);
+  return null;
+}
+
 /**
  * Resolve a 5-digit US zip to its overlapping districts.
  *
  * DB rows win when present; an unseeded/unreachable DB falls back to the
- * bundled NCES dataset so a real zip still resolves. The function never
- * throws — a zip absent from both sources is an honest `miss`.
+ * bundled NCES dataset so a real zip still resolves. A ZIP that is not a
+ * Census ZCTA (PO box / unique ZIP) is retried as the ZCTA the crosswalk
+ * says contains it. A ZIP spanning districts returns every candidate, ranked
+ * by weight, with status `multiple_candidates` — never a pick. The function
+ * never throws — a zip absent from every source is an honest `no_match`.
  */
 export async function resolveZipToDistricts(rawZip: string): Promise<ZipDistrictResolution> {
   const zip = normalizeZip(rawZip);
-  if (!zip) {
-    return { zip: rawZip, dominant: null, alternates: [], source: "miss" };
-  }
+  if (!zip) return missResolution(rawZip, "invalid_zip");
 
-  const db = getDb();
-  if (db) {
-    try {
-      const rows = await db
-        .select({
-          ncesId: zipNcesDistrict.ncesId,
-          weight: zipNcesDistrict.weight,
-          dominant: zipNcesDistrict.dominant,
-          name: ncesDistricts.name,
-          state: ncesDistricts.state,
-          city: ncesDistricts.city,
-        })
-        .from(zipNcesDistrict)
-        .innerJoin(ncesDistricts, eq(ncesDistricts.ncesId, zipNcesDistrict.ncesId))
-        .where(eq(zipNcesDistrict.zip, zip))
-        .orderBy(desc(zipNcesDistrict.weight));
+  const direct = await lookupZcta(zip, zip);
+  if (direct) return direct;
 
-      if (rows.length > 0) {
-        return toResolution(
-          zip,
-          rows.map((r) => ({
-            ncesId: r.ncesId,
-            name: r.name,
-            state: r.state,
-            city: r.city,
-            weight: r.weight,
-            dominant: r.dominant,
-          })),
-          "db",
-        );
-      }
-    } catch {
-      // Best-effort: never throw out of the resolver. Bundled fallback covers it.
-    }
+  const crosswalk = zctaForZip(zip);
+  if (crosswalk) {
+    const viaZcta = await lookupZcta(zip, crosswalk.zcta);
+    if (viaZcta) return viaZcta;
   }
-
-  const bundled = bundledZipLookup(zip);
-  if (bundled.length > 0) {
-    return toResolution(zip, bundled, "bundled");
-  }
-  return { zip, dominant: null, alternates: [], source: "miss" };
+  return missResolution(zip, "no_match");
 }
 
 const SEARCH_LIMIT = 25;

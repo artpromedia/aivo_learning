@@ -21,6 +21,7 @@ validator must not quietly score with something else.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import sys
 from collections.abc import Sequence
@@ -41,7 +42,8 @@ _MODULE_NAME = "_aivo_ml_bridged_answer_withholding"
 #: The validator version this bridge is written against.
 EXPECTED_VALIDATOR_VERSION = "answer-withholding/1"
 
-_cached: ModuleType | None = None
+#: The default-path module, loaded once.
+_CACHE: dict[str, ModuleType] = {}
 
 
 class AnswerWithholdingUnavailable(RuntimeError):
@@ -50,16 +52,19 @@ class AnswerWithholdingUnavailable(RuntimeError):
 
 def load_validator(path: Path | None = None) -> ModuleType:
     """The serving validator module (cached for the default path)."""
-    global _cached
     target = VALIDATOR_PATH if path is None else path
-    if path is None and _cached is not None:
-        return _cached
+    if path is None and "default" in _CACHE:
+        return _CACHE["default"]
     if not target.is_file():
         raise AnswerWithholdingUnavailable(
             f"answer-withholding validator missing at {target}: the eval scores with the SAME "
             "code serving runs (BX07) and refuses to score without it"
         )
-    name = _MODULE_NAME if path is None else f"{_MODULE_NAME}_{abs(hash(str(target)))}"
+    name = (
+        _MODULE_NAME
+        if path is None
+        else f"{_MODULE_NAME}_{hashlib.sha256(str(target).encode()).hexdigest()[:12]}"
+    )
     spec = importlib.util.spec_from_file_location(name, target)
     if spec is None or spec.loader is None:
         raise AnswerWithholdingUnavailable(f"answer-withholding validator not loadable: {target}")
@@ -78,7 +83,7 @@ def load_validator(path: Path | None = None) -> ModuleType:
         sys.modules.pop(name, None)
         raise AnswerWithholdingUnavailable(f"{target} exports no check_reply")
     if path is None:
-        _cached = module
+        _CACHE["default"] = module
     return module
 
 

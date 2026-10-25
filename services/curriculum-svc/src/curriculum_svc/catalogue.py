@@ -8,6 +8,16 @@ District scoping is enforced here, not in callers. Enrollment can pass a
 learner ZIP code to the curriculum API, the catalogue resolves it to a
 home district, and only content packs assigned to that district are
 eligible to be served.
+
+BX10: ONE district id. A US catalogue district carries its NCES LEAID
+(``tx-houston-isd`` ↔ ``4823640``), ``get_district`` accepts either, and a
+ZIP resolves through the SAME NCES directory identity-svc uses (dominant
+LEA of the ZIP → the catalogue district carrying that LEAID) — never through
+the catalogue's own ``zipCodes`` list, which stays as descriptive metadata.
+Only a district WITHOUT an LEAID (hand-built test catalogues, authored store
+rows) still binds its explicit ``zipCodes``; the production snapshot
+compiler refuses a US district without a valid LEAID, so that path never
+answers in production.
 """
 
 from __future__ import annotations
@@ -106,6 +116,14 @@ class Skill:
     license: str | None = None
     # GL-A4-4: ids of the misconceptions that obstruct this skill.
     misconception_ids: tuple[str, ...] = ()
+    # BX10: a STATE standard's own code ("ZZ.M.1.1"), its position in the
+    # state's published order, and the CCSS-anchored skill ids it crosswalks
+    # to. Empty for every non-state skill.
+    state_code: str | None = None
+    state_order: int | None = None
+    crosswalk: tuple[str, ...] = ()
+    #: True only for the synthetic test-fixture state; never served.
+    synthetic: bool = False
 
 
 @dataclass(frozen=True)
@@ -135,6 +153,10 @@ class District:
     # country "US" with region == state so existing snapshots load unchanged.
     country: str = "US"
     region: str | None = None
+    # BX10: the NCES LEA id (7 digits) — the canonical district key the rest
+    # of the platform persists. None outside the US and for hand-built rows.
+    leaid: str | None = None
+    synthetic: bool = False
 
 
 @dataclass(frozen=True)
@@ -171,6 +193,18 @@ class ContentPack:
     # owning authority's sole edition or reports the version as null. Never
     # guessed from the framework code.
     authority_version_id: str | None = None
+    # BX10: what these standards ARE for the districts they serve:
+    #   "ccss"            — official CCSS text served to a CCSS state,
+    #   "ccss_proxy"      — official CCSS text served as a STAND-IN for a
+    #                       state's own standards that are not ingested,
+    #   "state_standards" — a state's own published standards, admitted by
+    #                       the terms gate (state_standards.terms_verdict),
+    #   ""                — anything else (seed, intl, district-authored).
+    # A state_standards pack SUPERSEDES the ccss_proxy pack of the same
+    # subject and band for the districts it serves (see list_packs).
+    standards_role: str = ""
+    state_code: str | None = None
+    synthetic: bool = False
 
 
 class Catalogue:
@@ -184,6 +218,7 @@ class Catalogue:
         curriculum_version: str = "",
         misconceptions: Iterable[Misconception] = (),
         authority_pins: Iterable[AuthorityPin] = (),
+        nces_directory: object | None = None,
     ):
         # GL-A4-1: the graph-content version every consumer pins
         # (VersionPins.curriculumVersion). Computed at snapshot compile time
@@ -197,10 +232,19 @@ class Catalogue:
         # CC-12: explicit school / district / homeschool-learner authority
         # pins. The bundled snapshot carries none; the mutable stores do.
         self._authority_pins: tuple[AuthorityPin, ...] = tuple(authority_pins)
+        # BX10: LEAID → district, and the explicit-ZIP binding for districts
+        # that carry NO LEAID (hand-built catalogues only — see module doc).
+        self._district_by_leaid: dict[str, District] = {}
         self._district_by_zip: dict[str, District] = {}
-        for district in districts:
-            for zip_code in district.zip_codes:
-                self._district_by_zip[zip_code] = district
+        for district in self._districts.values():
+            if district.leaid:
+                self._district_by_leaid[district.leaid] = district
+            else:
+                for zip_code in district.zip_codes:
+                    self._district_by_zip[zip_code] = district
+        # Injected for tests; None → the bundled NCES directory, loaded on
+        # first ZIP lookup (callers that never resolve a ZIP never load it).
+        self._nces = nces_directory
 
     # ── Authority pins (CC-12) ────────────────────────────────────────
 
@@ -234,11 +278,43 @@ class Catalogue:
             raise ValueError("zipCode must contain a valid 5-digit ZIP code.")
         return candidate
 
+    def has_nces_districts(self) -> bool:
+        """Whether any district carries an LEAID (ZIPs then resolve via NCES)."""
+        return bool(self._district_by_leaid)
+
+    def nces_directory(self):
+        """The NCES directory ZIPs resolve through (bundled unless injected)."""
+        if self._nces is None:
+            from curriculum_svc.nces_directory import bundled_directory
+
+            self._nces = bundled_directory()
+        return self._nces
+
+    def resolve_zip_nces(self, zip_code: str):
+        """The raw NCES resolution of a ZIP (dominant + alternates), exactly
+        what identity-svc's zip-district-resolver answers from the same data."""
+        return self.nces_directory().resolve_zip(self.normalize_zip_code(zip_code))
+
     def resolve_district_by_zip(self, zip_code: str) -> District | None:
-        return self._district_by_zip.get(self.normalize_zip_code(zip_code))
+        """ZIP → the catalogue district of the ZIP's DOMINANT NCES LEA.
+
+        The dominant LEA with no catalogue district is an honest ``None``
+        (the district exists but has no catalogue scope yet) — the alternates
+        are never tried, because picking a neighbouring district would be a
+        guess. A district without an LEAID keeps its explicit ZIP binding.
+        """
+        zip5 = self.normalize_zip_code(zip_code)
+        if self._district_by_leaid:
+            resolution = self.nces_directory().resolve_zip(zip5)
+            if resolution.dominant is not None:
+                hit = self._district_by_leaid.get(resolution.dominant.leaid)
+                if hit is not None:
+                    return hit
+        return self._district_by_zip.get(zip5)
 
     def get_district(self, district_id: str) -> District | None:
-        return self._districts.get(district_id)
+        """A district by catalogue id OR by 7-digit NCES LEAID (BX10)."""
+        return self._districts.get(district_id) or self._district_by_leaid.get(district_id)
 
     def list_districts(
         self,
@@ -433,7 +509,40 @@ class Catalogue:
             if grade_band is not None and not matches_grade_band(p, grade_band):
                 continue
             out.append(p)
+        if district_id is not None:
+            out = self._supersede_ccss_proxies(district_id, out, include_unserved)
         return sorted(out, key=lambda p: p.id)
+
+    def _supersede_ccss_proxies(
+        self, district_id: str, packs: list[ContentPack], include_unserved: bool
+    ) -> list[ContentPack]:
+        """BX10 seam: a gate-admitted STATE pack serving this district replaces
+        the CCSS proxy pack of the same subject whose bands it covers. Bands
+        a state pack does not cover keep the proxy — a partial state import
+        never empties a grade. Computed over ALL the district's packs (not the
+        filtered list) so a grade filter cannot resurrect a superseded proxy."""
+        state_cover: set[tuple[str, str]] = set()
+        for p in self._packs.values():
+            if (
+                p.standards_role == "state_standards"
+                and district_id in p.district_ids
+                and (include_unserved or p.lifecycle_status == "approved")
+            ):
+                for band in p.normalized_grade_bands or (p.grade_band,):
+                    state_cover.add((p.subject, band))
+        if not state_cover:
+            return packs
+        return [
+            p
+            for p in packs
+            if not (
+                p.standards_role == "ccss_proxy"
+                and any(
+                    (p.subject, band) in state_cover
+                    for band in p.normalized_grade_bands or (p.grade_band,)
+                )
+            )
+        ]
 
     # GL-A4-6: overlay precedence, narrowest first. A learner overlay wins
     # over their class, which wins over the school, which wins over the
@@ -648,6 +757,10 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             source=s.get("source", ""),
             license=s.get("license"),
             misconception_ids=tuple(s.get("misconceptionIds") or []),
+            state_code=s.get("stateCode") or None,
+            state_order=int(s["stateOrder"]) if s.get("stateOrder") is not None else None,
+            crosswalk=tuple(s.get("crosswalk") or ()),
+            synthetic=bool(s.get("synthetic", False)),
         )
         for s in raw.get("skills", [])
     ]
@@ -672,6 +785,8 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             # state standing in as the region so US resolution is unchanged.
             country=normalize_country(d.get("country", "US")) or "US",
             region=d.get("region") or d.get("state") or None,
+            leaid=str(d["leaid"]) if d.get("leaid") else None,
+            synthetic=bool(d.get("synthetic", False)),
         )
         for d in raw.get("districts", [])
     ]
@@ -698,6 +813,9 @@ def _parse_snapshot(raw: dict) -> Catalogue:
                 for o in (p.get("overlays") or [])
             ),
             authority_version_id=p.get("authorityVersionId") or None,
+            standards_role=str(p.get("standardsRole") or ""),
+            state_code=p.get("stateCode") or None,
+            synthetic=bool(p.get("synthetic", False)),
         )
         for p in raw.get("contentPacks", [])
     ]
@@ -787,7 +905,38 @@ def _bundled_catalogue() -> Catalogue:
     source checkout and in an installed wheel."""
     pkg = resources.files("curriculum_svc.data")
     raw = json.loads((pkg / "skill_graphs.json").read_text(encoding="utf-8"))
+    assert_servable_snapshot(raw)
     return _parse_snapshot(raw)
+
+
+class UnservableSnapshotError(RuntimeError):
+    """The bundled snapshot carries rows production must never serve."""
+
+
+def assert_servable_snapshot(raw: dict) -> None:
+    """BX10 production guard, run on the bundled snapshot at load.
+
+    * No SYNTHETIC row (the us-zz fixture state is test-only; the compiler
+      never folds it into the bundled snapshot, and this refuses one that
+      somehow did).
+    * Every ``state_standards`` pack carries the terms clearance the
+      compiler stamped after the CC-23 gate admitted its source card — a
+      state pack without that stamp never passed the gate.
+    """
+    for kind in ("districts", "skills", "contentPacks"):
+        bad = [r.get("id") for r in raw.get(kind, []) if r.get("synthetic")]
+        if bad:
+            raise UnservableSnapshotError(
+                f"bundled snapshot carries synthetic {kind} {bad[:5]} — synthetic fixture states "
+                "are test-only"
+            )
+    for p in raw.get("contentPacks", []):
+        if p.get("standardsRole") == "state_standards":
+            clearance = p.get("termsClearance") or {}
+            if not clearance.get("sourceCardId") or clearance.get("cleared") is not True:
+                raise UnservableSnapshotError(
+                    f"state pack '{p.get('id')}' carries no recorded terms clearance — refused"
+                )
 
 
 def get_catalogue() -> Catalogue:

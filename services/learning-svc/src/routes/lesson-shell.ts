@@ -3806,6 +3806,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               answer: body.response as never,
               priorAttempts: prior.attempts,
               hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+              // BX07: an item whose answer the server already modelled (the
+              // stuck ladder's show-me, a worked example / try-with-me, a
+              // task-support reveal) is credited at the "shown" tier — never
+              // as independent work. Read from the durable ledger, never the client.
+              answerExposed: isItemExposed(prior, step.id),
             });
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
@@ -4093,6 +4098,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             supportKind = support.kind;
             if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
             else state = tickClock(state, now);
+            // BX07: show-me models THIS item's answer. Record the exposure in
+            // the durable adaptive ledger (same write as a task-support
+            // reveal) so the next correct tap is classified guided
+            // (`answer_exposed_by_support`) and credited as supported, never
+            // as independent work — across resumes and representations.
+            if (support.kind === "show_me") {
+              const ledger = adaptiveLedgerOf(state);
+              state = { ...state, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+            }
           }
           break;
         }
