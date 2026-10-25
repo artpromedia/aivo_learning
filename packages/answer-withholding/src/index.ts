@@ -528,11 +528,24 @@ export function learnerOfferedKey(learnerText: string | null | undefined, input:
     key = { kind: "numeric", value: derived };
   }
   const normL = normalizeText(learnerText);
-  const problemValues = new Set(scanNumbers(normalizeText(input.problemText ?? "")).map((t) => qKey(t.value)));
+  const normProblem = normalizeText(input.problemText ?? "");
+  // When the learner's message IS the problem context (tutor chat with no
+  // structured problem), its numbers are not "problem numbers" to exclude —
+  // only the operands of an expression the learner wrote are.
+  const problemValues =
+    normProblem.trim() !== normL.trim()
+      ? new Set(scanNumbers(normProblem).map((t) => qKey(t.value)))
+      : new Set<string>();
+  const operandStarts = new Set<number>();
+  for (const m of normL.matchAll(EXPR_RE)) {
+    // Group a opens the match; group b closes it (only lookaheads follow).
+    operandStarts.add(m.index!);
+    operandStarts.add(m.index! + m[0].length - m.groups!.b.length);
+  }
   if (key.kind === "numeric" && key.value) {
     const candidates = new Set(
       scanNumbers(normL)
-        .filter((t) => !problemValues.has(qKey(t.value)))
+        .filter((t) => !problemValues.has(qKey(t.value)) && !operandStarts.has(t.start))
         .map((t) => qKey(t.value)),
     );
     if (candidates.size === 1 && candidates.has(qKey(key.value))) return true;

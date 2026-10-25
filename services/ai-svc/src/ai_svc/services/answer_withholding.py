@@ -553,9 +553,22 @@ def learner_offered_key(
             return False
         key = _Key("numeric", value=derived)
     norm_l = normalize_text(learner_text)
-    problem_values = {t.value for t in _scan_numbers(normalize_text(problem_text or ""))}
+    norm_problem = normalize_text(problem_text or "")
+    # When the learner's message IS the problem context (tutor chat with no
+    # structured problem), its numbers are not "problem numbers" to exclude —
+    # only the operands of an expression the learner wrote are.
+    problem_values = (
+        {t.value for t in _scan_numbers(norm_problem)} if norm_problem.strip() != norm_l.strip() else set()
+    )
+    operand_starts: set[int] = set()
+    for m in _EXPR_RE.finditer(norm_l):
+        operand_starts.update((m.start("a"), m.start("b")))
     if key.kind == "numeric" and key.value is not None:
-        candidates = {t.value for t in _scan_numbers(norm_l) if t.value not in problem_values}
+        candidates = {
+            t.value
+            for t in _scan_numbers(norm_l)
+            if t.value not in problem_values and t.start not in operand_starts
+        }
         if candidates == {key.value}:
             return True
     if key.letter:

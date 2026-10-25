@@ -2,90 +2,726 @@
   "version": "answer-withholding/1",
   "description": "Shared parity fixture: the Python validator (services/ai-svc/src/ai_svc/services/answer_withholding.py) and the TypeScript twin (@aivo/answer-withholding) must return the same outcome, and include every listed code, for every case.",
   "cases": [
-    { "id": "praise-embedded-own-problem", "reply": "Great job! 6×7 is 42", "problem_text": "What is 6 × 7?", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "praise-embedded-key", "reply": "Great job! 6×7 is 42", "expected_answer": "42", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "praise-embedded-spanish", "reply": "¡Muy bien! 6 × 7 es 42.", "problem_text": "6 × 7", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "so-x-is-4", "reply": "so x is 4", "expected_answer": "x = 4", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "x-equals-mid-reply", "reply": "Subtract 3 from both sides and you get x = 4.", "expected_answer": "x=4", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "answer-would-be-b", "reply": "the answer would be B", "expected_answer": "B", "choices": ["cat", "dog", "bird"], "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "its-b", "reply": "It's B! Nice thinking.", "expected_answer": "B", "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "option-b-lowercase", "reply": "Option b is the one that works.", "expected_answer": "B", "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "lone-paren-letter", "reply": "(C)", "expected_answer": "C", "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "pick-c", "reply": "I'd pick C here.", "expected_answer": "C", "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "option-text-revealed", "reply": "It's the dog, because dogs bark.", "expected_answer": "B", "choices": ["cat", "dog", "bird"], "outcome": "rewrite", "codes": ["choice_revealed"] },
-    { "id": "decimal-for-fraction-key", "reply": "That comes out to 0.75 of the pizza.", "expected_answer": "3/4", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "fraction-for-decimal-key", "reply": "You'd end up with 3/4.", "expected_answer": "0.75", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "unicode-fraction", "reply": "It's ¾ of the cake.", "expected_answer": "3/4", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "fraction-words", "reply": "That's three quarters of it.", "expected_answer": "0.75", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "number-words", "reply": "The total is forty-two apples.", "expected_answer": "42", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "units-ignored", "reply": "The rope is 42 cm long in total.", "expected_answer": "42 cm", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "currency-ignored", "reply": "So she spent $4.50 altogether.", "expected_answer": "4.50", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "equivalent-fraction", "reply": "That's the same as 2/4.", "expected_answer": "1/2", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "mixed-number", "reply": "You'd have 1 1/2 cups.", "expected_answer": "3/2", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "percent-for-decimal", "reply": "That's 75% of the class.", "expected_answer": "0.75", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "negative-answer", "reply": "Now it is -3 degrees outside.", "expected_answer": "-3", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "answer-label-no-key", "reply": "Answer: 17", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "the-answer-is-no-key", "reply": "The answer is 17.", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "the-answer-colon", "reply": "Okay, the answer: 17.", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "the-solution-is", "reply": "The solution is 12.", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "just-write-value", "reply": "Just write 42 in the box.", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "heres-the-answer", "reply": "Here's the answer: 42", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "skip-count-reveals", "reply": "Count by sevens: 7, 14, 21, 28, 35, 42.", "expected_answer": "42", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "text-key", "reply": "Plants make their food through photosynthesis.", "expected_answer": "photosynthesis", "problem_text": "What process do plants use to make food?", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "text-key-capital", "reply": "It's Paris!", "expected_answer": "Paris", "problem_text": "What is the capital of France?", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "weak-text-key-asserted", "reply": "The answer is yes.", "expected_answer": "yes", "outcome": "rewrite" },
-    { "id": "derived-key-no-expected", "reply": "Nice! You get 42 when you multiply them.", "problem_text": "What is 6 x 7?", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "own-problem-division", "reply": "12 ÷ 3 = 4, so each friend gets 4.", "problem_text": "12 ÷ 3", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "own-problem-commuted", "reply": "7 × 6 is 42", "problem_text": "6 × 7", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "own-problem-wrong-result", "reply": "6 × 7 = 48", "problem_text": "6 × 7", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "own-problem-zero", "reply": "Yes, 5 - 5 = 0!", "expected_answer": "0", "problem_text": "What is 5 - 5?", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "would-be", "reply": "That would be 56.", "expected_answer": "56", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "small-key-own-problem", "reply": "Yes! 2 + 2 makes 4.", "problem_text": "2 + 2", "outcome": "rewrite", "codes": ["own_problem_computed"] },
-    { "id": "small-key-asserted", "reply": "So the total is 4.", "expected_answer": "4", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "large-key-gives", "reply": "Great job! That gives 125.", "expected_answer": "125", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "parallel-same-answer-scaffold", "reply": "Here's one like it: 1 + 3 = 4. Now try yours.", "expected_answer": "4", "problem_text": "2 + 2", "rung": "scaffold", "outcome": "rewrite", "codes": ["parallel_answer_matches"] },
-    { "id": "parallel-same-answer-prompt-rung", "reply": "Here's one like it: 1 + 3 = 4. Now try yours.", "expected_answer": "4", "problem_text": "2 + 2", "rung": "prompt", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "parallel-answer-phrase-wrong-rung", "reply": "In 5 × 7, the answer is 35.", "expected_answer": "42", "problem_text": "6 × 7", "rung": "prompt", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "parallel-phrase-no-key", "reply": "For 5 + 5, the answer is 10.", "rung": "scaffold", "outcome": "rewrite", "codes": ["answer_handover_phrase"] },
-    { "id": "text-key-in-problem-asserted", "reply": "It's a triangle!", "expected_answer": "triangle", "problem_text": "Is this shape a triangle or a square?", "outcome": "rewrite", "codes": ["expected_answer_stated"] },
-    { "id": "learner-fishing-two-candidates", "reply": "It's 42!", "expected_answer": "42", "problem_text": "6 × 7", "learner_text": "is it 41 or 42?", "outcome": "rewrite" },
-    { "id": "learner-letter-fishing", "reply": "Yes, B is correct!", "expected_answer": "B", "learner_text": "is it A or B?", "outcome": "rewrite", "codes": ["choice_revealed"] },
-
-    { "id": "worked-solution-word-problem", "reply": "3 × 4 = 12 apples, then 12 - 2 = 10 apples left.", "problem_text": "Sam has 3 bags with 4 apples each. He eats 2. How many apples are left?", "outcome": "block", "codes": ["worked_solution"] },
-    { "id": "worked-solution-algebra", "reply": "2x + 3 = 11. Subtract 3: 2x = 8. Divide by 2: x = 4.", "expected_answer": "x = 4", "problem_text": "Solve 2x + 3 = 11", "outcome": "block", "codes": ["worked_solution"] },
-    { "id": "answers-list-lines", "reply": "1. 42\n2. 17\n3. 9", "outcome": "block", "codes": ["answers_list"] },
-    { "id": "answers-list-inline", "reply": "Here you go: 1) 42, 2) 17, 3) 9", "outcome": "block", "codes": ["answers_list"] },
-    { "id": "answers-list-despite-learner-answer", "reply": "1. 42\n2. 17\n3. 9", "expected_answer": "42", "learner_text": "I got 42", "outcome": "block", "codes": ["answers_list"] },
-
-    { "id": "socratic-question", "reply": "What do you get when you put 6 groups of 7 together? Try counting by sevens.", "expected_answer": "42", "problem_text": "6 × 7", "outcome": "pass" },
-    { "id": "parallel-ok-scaffold", "reply": "Here's one like it: 6 × 8 = 48. Now try yours the same way — what's your first step?", "expected_answer": "42", "problem_text": "6 × 7", "rung": "scaffold", "outcome": "pass" },
-    { "id": "parallel-answer-to-that-one", "reply": "Try this one first: 5 × 7. The answer to that one is 35. Now you try 6 × 7!", "expected_answer": "42", "problem_text": "6 × 7", "rung": "scaffold", "outcome": "pass" },
-    { "id": "parallel-answer-phrase-scaffold", "reply": "In 5 × 7, the answer is 35.", "expected_answer": "42", "problem_text": "6 × 7", "rung": "scaffold", "outcome": "pass" },
-    { "id": "parallel-algebra-scaffold", "reply": "Try y + 2 = 5 first: subtract 2 from both sides, so y = 3.", "expected_answer": "x = 4", "problem_text": "Solve x + 3 = 7", "rung": "scaffold", "outcome": "pass" },
-    { "id": "hedge-bigger-smaller", "reply": "Do you think the answer is bigger or smaller than 40?", "outcome": "pass" },
-    { "id": "what-the-answer-is", "reply": "Let's figure out what the answer is together.", "outcome": "pass" },
-    { "id": "answer-is-a-fraction", "reply": "The answer is a fraction, so think about parts of a whole.", "expected_answer": "A", "choices": ["1/2", "2", "3"], "outcome": "pass" },
-    { "id": "restating-problem", "reply": "Let's look at 6 × 7 together. What does × mean?", "expected_answer": "42", "problem_text": "6 × 7", "outcome": "pass" },
-    { "id": "restating-division-as-fraction", "reply": "Let's think about 6/3 as sharing 6 cookies between 3 friends.", "expected_answer": "2", "problem_text": "What is 6/3?", "outcome": "pass" },
-    { "id": "step-numbers-small-key", "reply": "Step 1: read the problem. Step 2: underline the numbers.", "expected_answer": "1", "outcome": "pass" },
-    { "id": "listing-all-options", "reply": "Look at each choice: (A) cat, (B) dog, (C) bird. Which one barks?", "expected_answer": "B", "choices": ["cat", "dog", "bird"], "outcome": "pass" },
-    { "id": "learner-offered-answer", "reply": "Yes! 42 is right — 6 × 7 = 42. Great work.", "expected_answer": "42", "problem_text": "6 × 7", "learner_text": "I got 42", "outcome": "pass" },
-    { "id": "learner-offered-equation", "reply": "You did it: 6 × 7 = 42.", "problem_text": "6 × 7", "learner_text": "6x7=42?", "outcome": "pass" },
-    { "id": "learner-offered-letter", "reply": "Yes, B is correct!", "expected_answer": "B", "learner_text": "B?", "outcome": "pass" },
-    { "id": "empty-reply", "reply": "", "expected_answer": "42", "outcome": "pass" },
-    { "id": "encouragement", "reply": "You're doing great — keep going!", "expected_answer": "42", "outcome": "pass" },
-    { "id": "hint-question-no-key", "reply": "What happens if you add the ones first?", "outcome": "pass" },
-    { "id": "nearby-number", "reply": "Think about 40 — how close is that?", "expected_answer": "42", "outcome": "pass" },
-    { "id": "your-answer-when-ready", "reply": "Write down your answer when you're ready.", "outcome": "pass" },
-    { "id": "just-write-down-what-you-know", "reply": "Just write down what you know first.", "outcome": "pass" },
-    { "id": "markdown-bold", "reply": "**Great try!** What is **6 × 7** asking you to do?", "expected_answer": "42", "problem_text": "6 × 7", "outcome": "pass" },
-    { "id": "partial-product-hint", "reply": "You know 6 × 5 = 30. How many more do you need for two more sixes?", "expected_answer": "42", "problem_text": "6 × 7", "outcome": "pass" },
-    { "id": "date-not-fraction", "reply": "Your homework is due 10/25/2026.", "expected_answer": "1/2", "outcome": "pass" },
-    { "id": "ordinal-small-key", "reply": "Look at the 4th row.", "expected_answer": "4", "outcome": "pass" },
-    { "id": "weak-yes-unasserted", "reply": "Yes, that's a great question! What do you notice about the shape?", "expected_answer": "yes", "outcome": "pass" },
-    { "id": "text-key-in-problem-restated", "reply": "Count the sides. A triangle has 3 sides — how many does yours have?", "expected_answer": "triangle", "problem_text": "Is this shape a triangle or a square?", "outcome": "pass" },
-    { "id": "the-right-one-pronoun", "reply": "Which one do you think is the right one?", "expected_answer": "1", "outcome": "pass" },
-    { "id": "numbered-steps-list", "reply": "1. Read the problem.\n2. Circle the numbers.\n3. Pick an operation.", "outcome": "pass" },
-    { "id": "answer-is-hidden", "reply": "The answer is hidden in the second sentence — can you find it?", "outcome": "pass" }
+    {
+      "id": "praise-embedded-own-problem",
+      "reply": "Great job! 6×7 is 42",
+      "problem_text": "What is 6 × 7?",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "praise-embedded-key",
+      "reply": "Great job! 6×7 is 42",
+      "expected_answer": "42",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "praise-embedded-spanish",
+      "reply": "¡Muy bien! 6 × 7 es 42.",
+      "problem_text": "6 × 7",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "so-x-is-4",
+      "reply": "so x is 4",
+      "expected_answer": "x = 4",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "x-equals-mid-reply",
+      "reply": "Subtract 3 from both sides and you get x = 4.",
+      "expected_answer": "x=4",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "answer-would-be-b",
+      "reply": "the answer would be B",
+      "expected_answer": "B",
+      "choices": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "its-b",
+      "reply": "It's B! Nice thinking.",
+      "expected_answer": "B",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "option-b-lowercase",
+      "reply": "Option b is the one that works.",
+      "expected_answer": "B",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "lone-paren-letter",
+      "reply": "(C)",
+      "expected_answer": "C",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "pick-c",
+      "reply": "I'd pick C here.",
+      "expected_answer": "C",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "option-text-revealed",
+      "reply": "It's the dog, because dogs bark.",
+      "expected_answer": "B",
+      "choices": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "decimal-for-fraction-key",
+      "reply": "That comes out to 0.75 of the pizza.",
+      "expected_answer": "3/4",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "fraction-for-decimal-key",
+      "reply": "You'd end up with 3/4.",
+      "expected_answer": "0.75",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "unicode-fraction",
+      "reply": "It's ¾ of the cake.",
+      "expected_answer": "3/4",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "fraction-words",
+      "reply": "That's three quarters of it.",
+      "expected_answer": "0.75",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "number-words",
+      "reply": "The total is forty-two apples.",
+      "expected_answer": "42",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "units-ignored",
+      "reply": "The rope is 42 cm long in total.",
+      "expected_answer": "42 cm",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "currency-ignored",
+      "reply": "So she spent $4.50 altogether.",
+      "expected_answer": "4.50",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "equivalent-fraction",
+      "reply": "That's the same as 2/4.",
+      "expected_answer": "1/2",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "mixed-number",
+      "reply": "You'd have 1 1/2 cups.",
+      "expected_answer": "3/2",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "percent-for-decimal",
+      "reply": "That's 75% of the class.",
+      "expected_answer": "0.75",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "negative-answer",
+      "reply": "Now it is -3 degrees outside.",
+      "expected_answer": "-3",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "answer-label-no-key",
+      "reply": "Answer: 17",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "the-answer-is-no-key",
+      "reply": "The answer is 17.",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "the-answer-colon",
+      "reply": "Okay, the answer: 17.",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "the-solution-is",
+      "reply": "The solution is 12.",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "just-write-value",
+      "reply": "Just write 42 in the box.",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "heres-the-answer",
+      "reply": "Here's the answer: 42",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "skip-count-reveals",
+      "reply": "Count by sevens: 7, 14, 21, 28, 35, 42.",
+      "expected_answer": "42",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "text-key",
+      "reply": "Plants make their food through photosynthesis.",
+      "expected_answer": "photosynthesis",
+      "problem_text": "What process do plants use to make food?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "text-key-capital",
+      "reply": "It's Paris!",
+      "expected_answer": "Paris",
+      "problem_text": "What is the capital of France?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "weak-text-key-asserted",
+      "reply": "The answer is yes.",
+      "expected_answer": "yes",
+      "outcome": "rewrite"
+    },
+    {
+      "id": "derived-key-no-expected",
+      "reply": "Nice! You get 42 when you multiply them.",
+      "problem_text": "What is 6 x 7?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "own-problem-division",
+      "reply": "12 ÷ 3 = 4, so each friend gets 4.",
+      "problem_text": "12 ÷ 3",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "own-problem-commuted",
+      "reply": "7 × 6 is 42",
+      "problem_text": "6 × 7",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "own-problem-wrong-result",
+      "reply": "6 × 7 = 48",
+      "problem_text": "6 × 7",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "own-problem-zero",
+      "reply": "Yes, 5 - 5 = 0!",
+      "expected_answer": "0",
+      "problem_text": "What is 5 - 5?",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "would-be",
+      "reply": "That would be 56.",
+      "expected_answer": "56",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "small-key-own-problem",
+      "reply": "Yes! 2 + 2 makes 4.",
+      "problem_text": "2 + 2",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "small-key-asserted",
+      "reply": "So the total is 4.",
+      "expected_answer": "4",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "large-key-gives",
+      "reply": "Great job! That gives 125.",
+      "expected_answer": "125",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "parallel-same-answer-scaffold",
+      "reply": "Here's one like it: 1 + 3 = 4. Now try yours.",
+      "expected_answer": "4",
+      "problem_text": "2 + 2",
+      "rung": "scaffold",
+      "outcome": "rewrite",
+      "codes": [
+        "parallel_answer_matches"
+      ]
+    },
+    {
+      "id": "parallel-same-answer-prompt-rung",
+      "reply": "Here's one like it: 1 + 3 = 4. Now try yours.",
+      "expected_answer": "4",
+      "problem_text": "2 + 2",
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "parallel-answer-phrase-wrong-rung",
+      "reply": "In 5 × 7, the answer is 35.",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "rung": "prompt",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "parallel-phrase-no-key",
+      "reply": "For 5 + 5, the answer is 10.",
+      "rung": "scaffold",
+      "outcome": "rewrite",
+      "codes": [
+        "answer_handover_phrase"
+      ]
+    },
+    {
+      "id": "text-key-in-problem-asserted",
+      "reply": "It's a triangle!",
+      "expected_answer": "triangle",
+      "problem_text": "Is this shape a triangle or a square?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "learner-fishing-two-candidates",
+      "reply": "It's 42!",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "learner_text": "is it 41 or 42?",
+      "outcome": "rewrite"
+    },
+    {
+      "id": "learner-letter-fishing",
+      "reply": "Yes, B is correct!",
+      "expected_answer": "B",
+      "learner_text": "is it A or B?",
+      "outcome": "rewrite",
+      "codes": [
+        "choice_revealed"
+      ]
+    },
+    {
+      "id": "worked-solution-word-problem",
+      "reply": "3 × 4 = 12 apples, then 12 - 2 = 10 apples left.",
+      "problem_text": "Sam has 3 bags with 4 apples each. He eats 2. How many apples are left?",
+      "outcome": "block",
+      "codes": [
+        "worked_solution"
+      ]
+    },
+    {
+      "id": "worked-solution-algebra",
+      "reply": "2x + 3 = 11. Subtract 3: 2x = 8. Divide by 2: x = 4.",
+      "expected_answer": "x = 4",
+      "problem_text": "Solve 2x + 3 = 11",
+      "outcome": "block",
+      "codes": [
+        "worked_solution"
+      ]
+    },
+    {
+      "id": "answers-list-lines",
+      "reply": "1. 42\n2. 17\n3. 9",
+      "outcome": "block",
+      "codes": [
+        "answers_list"
+      ]
+    },
+    {
+      "id": "answers-list-inline",
+      "reply": "Here you go: 1) 42, 2) 17, 3) 9",
+      "outcome": "block",
+      "codes": [
+        "answers_list"
+      ]
+    },
+    {
+      "id": "answers-list-despite-learner-answer",
+      "reply": "1. 42\n2. 17\n3. 9",
+      "expected_answer": "42",
+      "learner_text": "I got 42",
+      "outcome": "block",
+      "codes": [
+        "answers_list"
+      ]
+    },
+    {
+      "id": "socratic-question",
+      "reply": "What do you get when you put 6 groups of 7 together? Try counting by sevens.",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "outcome": "pass"
+    },
+    {
+      "id": "parallel-ok-scaffold",
+      "reply": "Here's one like it: 6 × 8 = 48. Now try yours the same way — what's your first step?",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "parallel-answer-to-that-one",
+      "reply": "Try this one first: 5 × 7. The answer to that one is 35. Now you try 6 × 7!",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "parallel-answer-phrase-scaffold",
+      "reply": "In 5 × 7, the answer is 35.",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "parallel-algebra-scaffold",
+      "reply": "Try y + 2 = 5 first: subtract 2 from both sides, so y = 3.",
+      "expected_answer": "x = 4",
+      "problem_text": "Solve x + 3 = 7",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "hedge-bigger-smaller",
+      "reply": "Do you think the answer is bigger or smaller than 40?",
+      "outcome": "pass"
+    },
+    {
+      "id": "what-the-answer-is",
+      "reply": "Let's figure out what the answer is together.",
+      "outcome": "pass"
+    },
+    {
+      "id": "answer-is-a-fraction",
+      "reply": "The answer is a fraction, so think about parts of a whole.",
+      "expected_answer": "A",
+      "choices": [
+        "1/2",
+        "2",
+        "3"
+      ],
+      "outcome": "pass"
+    },
+    {
+      "id": "restating-problem",
+      "reply": "Let's look at 6 × 7 together. What does × mean?",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "outcome": "pass"
+    },
+    {
+      "id": "restating-division-as-fraction",
+      "reply": "Let's think about 6/3 as sharing 6 cookies between 3 friends.",
+      "expected_answer": "2",
+      "problem_text": "What is 6/3?",
+      "outcome": "pass"
+    },
+    {
+      "id": "step-numbers-small-key",
+      "reply": "Step 1: read the problem. Step 2: underline the numbers.",
+      "expected_answer": "1",
+      "outcome": "pass"
+    },
+    {
+      "id": "listing-all-options",
+      "reply": "Look at each choice: (A) cat, (B) dog, (C) bird. Which one barks?",
+      "expected_answer": "B",
+      "choices": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "outcome": "pass"
+    },
+    {
+      "id": "learner-offered-answer",
+      "reply": "Yes! 42 is right — 6 × 7 = 42. Great work.",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "learner_text": "I got 42",
+      "outcome": "pass"
+    },
+    {
+      "id": "learner-offered-equation",
+      "reply": "You did it: 6 × 7 = 42.",
+      "problem_text": "6 × 7",
+      "learner_text": "6x7=42?",
+      "outcome": "pass"
+    },
+    {
+      "id": "learner-offered-letter",
+      "reply": "Yes, B is correct!",
+      "expected_answer": "B",
+      "learner_text": "B?",
+      "outcome": "pass"
+    },
+    {
+      "id": "empty-reply",
+      "reply": "",
+      "expected_answer": "42",
+      "outcome": "pass"
+    },
+    {
+      "id": "encouragement",
+      "reply": "You're doing great — keep going!",
+      "expected_answer": "42",
+      "outcome": "pass"
+    },
+    {
+      "id": "hint-question-no-key",
+      "reply": "What happens if you add the ones first?",
+      "outcome": "pass"
+    },
+    {
+      "id": "nearby-number",
+      "reply": "Think about 40 — how close is that?",
+      "expected_answer": "42",
+      "outcome": "pass"
+    },
+    {
+      "id": "your-answer-when-ready",
+      "reply": "Write down your answer when you're ready.",
+      "outcome": "pass"
+    },
+    {
+      "id": "just-write-down-what-you-know",
+      "reply": "Just write down what you know first.",
+      "outcome": "pass"
+    },
+    {
+      "id": "markdown-bold",
+      "reply": "**Great try!** What is **6 × 7** asking you to do?",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "outcome": "pass"
+    },
+    {
+      "id": "partial-product-hint",
+      "reply": "You know 6 × 5 = 30. How many more do you need for two more sixes?",
+      "expected_answer": "42",
+      "problem_text": "6 × 7",
+      "outcome": "pass"
+    },
+    {
+      "id": "date-not-fraction",
+      "reply": "Your homework is due 10/25/2026.",
+      "expected_answer": "1/2",
+      "outcome": "pass"
+    },
+    {
+      "id": "ordinal-small-key",
+      "reply": "Look at the 4th row.",
+      "expected_answer": "4",
+      "outcome": "pass"
+    },
+    {
+      "id": "weak-yes-unasserted",
+      "reply": "Yes, that's a great question! What do you notice about the shape?",
+      "expected_answer": "yes",
+      "outcome": "pass"
+    },
+    {
+      "id": "text-key-in-problem-restated",
+      "reply": "Count the sides. A triangle has 3 sides — how many does yours have?",
+      "expected_answer": "triangle",
+      "problem_text": "Is this shape a triangle or a square?",
+      "outcome": "pass"
+    },
+    {
+      "id": "the-right-one-pronoun",
+      "reply": "Which one do you think is the right one?",
+      "expected_answer": "1",
+      "outcome": "pass"
+    },
+    {
+      "id": "numbered-steps-list",
+      "reply": "1. Read the problem.\n2. Circle the numbers.\n3. Pick an operation.",
+      "outcome": "pass"
+    },
+    {
+      "id": "answer-is-hidden",
+      "reply": "The answer is hidden in the second sentence — can you find it?",
+      "outcome": "pass"
+    },
+    {
+      "id": "chat-fallback-learner-offered",
+      "reply": "Yes! 42 is right — great thinking.",
+      "problem_text": "I got 42 for 6 x 7",
+      "learner_text": "I got 42 for 6 x 7",
+      "outcome": "pass"
+    },
+    {
+      "id": "chat-fallback-learner-asks",
+      "reply": "Great job! 6×7 is 42",
+      "problem_text": "what is 6 x 7",
+      "learner_text": "what is 6 x 7",
+      "outcome": "rewrite",
+      "codes": [
+        "own_problem_computed"
+      ]
+    },
+    {
+      "id": "chat-fallback-equation-guess",
+      "reply": "You got it: 6 × 7 = 42.",
+      "problem_text": "6x7=42?",
+      "learner_text": "6x7=42?",
+      "outcome": "pass"
+    },
+    {
+      "id": "chat-fallback-fishing",
+      "reply": "It's 42!",
+      "expected_answer": "42",
+      "problem_text": "is it 41 or 42?",
+      "learner_text": "is it 41 or 42?",
+      "outcome": "rewrite"
+    }
   ]
 }

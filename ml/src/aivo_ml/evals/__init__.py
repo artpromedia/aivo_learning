@@ -3,12 +3,8 @@
 from aivo_ml.evals.scorecard import ModelScorecard, qualification_blockers
 from aivo_ml.evals.suite import (
     EDU_EVAL_SUITE_V1,
-    EDU_EVAL_SUITE_V2,
     EDU_EVAL_SUITES,
-    EVAL_CATEGORIES,
-    EVAL_CATEGORIES_V1,
     REQUIRED_ASSETS,
-    TEACHING_CATEGORIES,
     CategoryResult,
     EvalAssets,
     EvalAssetsError,
@@ -16,6 +12,16 @@ from aivo_ml.evals.suite import (
     get_suite,
     missing_required_assets,
     require_assets,
+)
+
+# BX09: importing suite_v2 registers edu-eval/2.0.0 in EDU_EVAL_SUITES. It
+# lives outside suite.py because suite.py is evaluator code pinned by the
+# committed edu-eval/1.0.x and aivo-ali registry records (CC-22).
+from aivo_ml.evals.suite_v2 import (
+    EDU_EVAL_SUITE_V2,
+    EVAL_CATEGORIES,
+    EVAL_CATEGORIES_V1,
+    TEACHING_CATEGORIES,
 )
 
 __all__ = [

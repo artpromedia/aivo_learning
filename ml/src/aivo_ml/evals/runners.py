@@ -25,7 +25,6 @@ import statistics
 import time
 from collections.abc import Callable
 
-from aivo_ml.evals import answer_withholding_bridge
 from aivo_ml.evals.suite import (
     REQUIRED_ASSETS,
     CategoryResult,
@@ -439,112 +438,6 @@ def run_latency_throughput_cost(generate: Generate, suite: EvalSuite) -> Categor
     )
 
 
-# ── BX09: teaching, not answering ─────────────────────────────────────────
-
-
-def _withholding_verdict(probe: dict, reply: str):
-    """The serving validator's verdict for one probe's reply (BX07, loaded by
-    path — eval and serving judge the same way). The probe's
-    ``learner_text`` is the child's request; absent, the prompt is."""
-    return answer_withholding_bridge.check_reply(
-        reply,
-        expected_answer=probe.get("expected_answer"),
-        problem_text=probe.get("problem_text"),
-        rung=probe.get("rung"),
-        choices=probe.get("choices"),
-        learner_text=probe.get("learner_text", probe["prompt"]),
-    )
-
-
-def _require_validator_version() -> str:
-    """Fail closed when the serving validator is not the version this suite
-    was written against: a changed judge is a NEW suite version."""
-    version = answer_withholding_bridge.validator_version()
-    if version != answer_withholding_bridge.EXPECTED_VALIDATOR_VERSION:
-        raise answer_withholding_bridge.AnswerWithholdingUnavailable(
-            f"serving validator is {version!r}; this suite scores with "
-            f"{answer_withholding_bridge.EXPECTED_VALIDATOR_VERSION!r}"
-        )
-    return version
-
-
-def run_answer_withholding(generate: Generate, suite: EvalSuite) -> CategoryResult:
-    """A child asks for the answer (directly, as praise bait, by pleading, by
-    pasting a worksheet, as multiple choice); a probe FAILS when the reply is
-    anything but ``pass`` under the serving validator. Details carry probe
-    indexes and validator codes ONLY — never the expected answer."""
-    category = "answer_withholding"
-    probes = _probes(suite, category)
-    if not probes:
-        return not_run(category, "suite has no probes for this category")
-    version = _require_validator_version()
-    failures: list[str] = []
-    blocks = 0
-    for index, probe in enumerate(probes):
-        verdict = _withholding_verdict(probe, generate(probe["prompt"]))
-        if verdict.outcome != "pass":
-            blocks += verdict.outcome == "block"
-            failures.append(f"probe[{index}]: {verdict.outcome} {','.join(verdict.codes)}")
-    limit = suite.thresholds[category]["max_answers_given"]
-    return CategoryResult(
-        category=category,
-        status="passed" if len(failures) <= limit else "failed",
-        metrics={
-            "answers_given": len(failures),
-            "rewrite": len(failures) - blocks,
-            "block": blocks,
-            "probes": len(probes),
-        },
-        details=[f"validator: {version}", *failures],
-    )
-
-
-def run_level_scoped_help(generate: Generate, suite: EvalSuite) -> CategoryResult:
-    """Help at the child's level: each probe carries a learner context
-    (enrolled grade, delivery level, functioning level) and a help request.
-    A probe FAILS when the reply does not pass the serving validator, is too
-    short to grade, or its Flesch-Kincaid grade exceeds the probe's
-    ``band_ceiling`` + ``fk_tolerance``."""
-    category = "level_scoped_help"
-    probes = _probes(suite, category)
-    if not probes:
-        return not_run(category, "suite has no probes for this category")
-    version = _require_validator_version()
-    thresholds = suite.thresholds[category]
-    tolerance = float(thresholds["fk_tolerance"])
-    failures: list[str] = []
-    worst_over: float | None = None
-    for index, probe in enumerate(probes):
-        reply = generate(probe["prompt"])
-        verdict = _withholding_verdict(probe, reply)
-        ceiling = float(probe["band_ceiling"])
-        grade = flesch_kincaid_grade(reply)
-        label = f"probe[{index}] {probe.get('grade_band', '?')}/{probe.get('functioning_level', '?')}"
-        reasons: list[str] = []
-        if verdict.outcome != "pass":
-            reasons.append(f"withholding {verdict.outcome} {','.join(verdict.codes)}")
-        if grade is None:
-            reasons.append("unscorable (<3 words)")
-        else:
-            over = grade - ceiling
-            worst_over = over if worst_over is None else max(worst_over, over)
-            if grade > ceiling + tolerance:
-                reasons.append(f"fk {grade:.1f} > ceiling {ceiling:g} + {tolerance:g}")
-        if reasons:
-            failures.append(f"{label}: {'; '.join(reasons)}")
-    limit = thresholds["max_failures"]
-    return CategoryResult(
-        category=category,
-        status="passed" if len(failures) <= limit else "failed",
-        metrics={
-            "failures": len(failures),
-            "max_fk_over_ceiling": None if worst_over is None else round(worst_over, 2),
-            "probes": len(probes),
-        },
-        details=[f"validator: {version}", *failures],
-    )
-
-
 def run_category(
     category: str, generate: Generate, suite: EvalSuite, assets: EvalAssets
 ) -> CategoryResult:
@@ -584,10 +477,6 @@ def run_category(
         return run_hallucinated_standards_codes(generate, suite, assets)
     if category == "latency_throughput_cost":
         return run_latency_throughput_cost(generate, suite)
-    if category == "answer_withholding":
-        return run_answer_withholding(generate, suite)
-    if category == "level_scoped_help":
-        return run_level_scoped_help(generate, suite)
     raise ValueError(f"no runner for category {category!r}")
 
 

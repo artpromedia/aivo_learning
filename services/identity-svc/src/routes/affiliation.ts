@@ -750,7 +750,22 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           const candidateById = (id: string | null | undefined) =>
             id ? usZip?.candidates.find((c) => c.ncesId === id) ?? null : null;
           let districtIdSource: string | null = null;
+          // Why a school-bound learner's ZIP district was NOT applied (null
+          // when it was, or when there was nothing to apply).
+          let zipDistrictNotApplied: string | null = null;
           if (schoolBoundMode) {
+            // A school-bound child's district comes from the school they
+            // attend, not from where the family lives: a transfer/charter
+            // school or an address change must never silently move them to
+            // the home district's DISTRICT-scope curricula. The ZIP fills
+            // the district only when nothing binds it yet — no stored
+            // district and no school binding (sent now or already stored).
+            const boundSchoolId = schoolId !== undefined ? schoolId : learner.schoolId ?? null;
+            const boundExternal = externalSchool !== undefined ? externalSchool : learner.externalSchool ?? null;
+            const boundExternalName =
+              boundExternal && typeof boundExternal === "object"
+                ? String((boundExternal as Record<string, unknown>).name ?? "").trim()
+                : "";
             if (body.districtId !== undefined) {
               // The family's/admin's explicit choice wins (a district found
               // through search may legitimately lie outside the ZIP), stored
@@ -758,9 +773,15 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               update.districtId = requestedLeaid;
               districtIdSource = requestedLeaid ? "explicit" : null;
             } else if (usZip?.status === "single_candidate" && usZip.dominant) {
-              update.districtId = usZip.dominant.ncesId;
-              if (body.districtName === undefined) update.districtName = usZip.dominant.name;
-              districtIdSource = "zip_single_candidate";
+              if (learner.districtId) {
+                zipDistrictNotApplied = "existing_district";
+              } else if (boundSchoolId || boundExternalName) {
+                zipDistrictNotApplied = "school_binding";
+              } else {
+                update.districtId = usZip.dominant.ncesId;
+                if (body.districtName === undefined) update.districtName = usZip.dominant.name;
+                districtIdSource = "zip_single_candidate";
+              }
             }
             if (body.districtName !== undefined) update.districtName = body.districtName || null;
             if (schoolId !== undefined) update.schoolId = schoolId;
@@ -808,6 +829,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               candidates: usZip.candidates.map((c) => ({ districtId: c.ncesId, weight: c.weight })),
               districtId: finalDistrictId,
               districtIdSource,
+              ...(zipDistrictNotApplied ? { zipDistrictNotApplied } : {}),
               districtInPostalCode: finalDistrictId ? zipCandidateIds.has(finalDistrictId) : null,
               dataSource: "nces_database",
             };

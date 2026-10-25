@@ -106,17 +106,37 @@ export const districtIdAliases = pgTable(
 
 /**
  * Restore log for the 0349 backfill: one row per `learners.district_id` /
- * DISTRICT-scope `curriculum_assignments.scope_id` value the migration
- * rewrote from an alias to its canonical LEAID. The down migration restores
- * from it; operators count affected rows from it.
+ * DISTRICT-scope `curriculum_assignments.scope_id` / DISTRICT-scope
+ * `school_calendars.scope_id` value the migration changed. `outcome` is
+ * `rewritten` (alias -> canonical LEAID) or `unverified_prefix_guess` (a
+ * learner's legacy_static id whose LEAID the learner's own ZIP does not
+ * overlap: withdrawn to NULL, with the guessed `previous_name`; the family
+ * picks at affiliation). The down migration restores from it; operators
+ * count affected rows from it.
  */
-export const districtIdBackfillLog = pgTable("district_id_backfill_log", {
-  id: bigserial("id", { mode: "number" }).primaryKey(),
-  /** learners | curriculum_assignments */
-  tableName: varchar("table_name", { length: 64 }).notNull(),
-  rowId: uuid("row_id").notNull(),
-  previousValue: varchar("previous_value", { length: 128 }).notNull(),
-  canonicalValue: varchar("canonical_value", { length: 16 }).notNull(),
-  aliasKind: varchar("alias_kind", { length: 24 }).notNull(),
-  backfilledAt: timestamp("backfilled_at").defaultNow().notNull(),
-});
+export const DISTRICT_ID_BACKFILL_OUTCOMES = ["rewritten", "unverified_prefix_guess"] as const;
+export type DistrictIdBackfillOutcome = (typeof DISTRICT_ID_BACKFILL_OUTCOMES)[number];
+
+export const districtIdBackfillLog = pgTable(
+  "district_id_backfill_log",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** learners | curriculum_assignments | school_calendars */
+    tableName: varchar("table_name", { length: 64 }).notNull(),
+    rowId: uuid("row_id").notNull(),
+    previousValue: varchar("previous_value", { length: 128 }).notNull(),
+    /** learners.district_name before a withdrawn guess (NULL otherwise). */
+    previousName: varchar("previous_name", { length: 255 }),
+    /** The alias's canonical LEAID (written for `rewritten`; NOT written for a withdrawn guess). */
+    canonicalValue: varchar("canonical_value", { length: 16 }).notNull(),
+    aliasKind: varchar("alias_kind", { length: 24 }).notNull(),
+    outcome: varchar("outcome", { length: 32 }).notNull().default("rewritten"),
+    backfilledAt: timestamp("backfilled_at").defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      "district_id_backfill_log_outcome_chk",
+      sql`${table.outcome} IN ('rewritten', 'unverified_prefix_guess')`,
+    ),
+  ],
+);

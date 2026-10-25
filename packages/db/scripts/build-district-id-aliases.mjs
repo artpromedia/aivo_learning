@@ -34,6 +34,14 @@
  *   The `-- BEGIN GENERATED district_id_aliases` block of
  *     packages/db/drizzle/0349_bx10_district_id_aliases.sql — the migration
  *     seeds the `district_id_aliases` table from exactly the same rows.
+ *   The `-- BEGIN GENERATED legacy_static_zip_evidence` block of the same
+ *     migration — every (ZIP, LEAID) pair, for the LEAIDs the legacy_static
+ *     ids map to, where the ZIP overlaps that LEA in EDGE GRF24 (weight > 0),
+ *     directly as a ZCTA or through the ZIP→ZCTA crosswalk
+ *     (data/nces/zip-zcta-crosswalk.json). The backfill promotes a learner's
+ *     legacy_static id to its LEAID ONLY when the learner's own ZIP is in this
+ *     set for that LEAID: the legacy ids were 3-digit-prefix guesses, never
+ *     verified district facts.
  *
  * Usage:
  *   node packages/db/scripts/build-district-id-aliases.mjs           # write
@@ -50,11 +58,14 @@ const REPO_ROOT = join(DB_ROOT, "..", "..");
 const NCES_DIRECTORY = join(DB_ROOT, "data", "nces", "nces-directory.json.gz");
 const TOP_DISTRICTS = join(REPO_ROOT, "packages", "content-pack", "data", "sources", "nces", "top-districts.json");
 const HAND_CATALOGUE = join(REPO_ROOT, "packages", "content-pack", "data", "us-ccss", "catalogue.json");
+const ZIP_ZCTA_CROSSWALK = join(DB_ROOT, "data", "nces", "zip-zcta-crosswalk.json");
 const OUT_JSON = join(DB_ROOT, "data", "nces", "district-id-aliases.json");
 const MIGRATION = join(DB_ROOT, "drizzle", "0349_bx10_district_id_aliases.sql");
 
 const BEGIN = "-- BEGIN GENERATED district_id_aliases (packages/db/scripts/build-district-id-aliases.mjs)";
 const END = "-- END GENERATED district_id_aliases";
+const EVIDENCE_BEGIN = "-- BEGIN GENERATED legacy_static_zip_evidence (packages/db/scripts/build-district-id-aliases.mjs)";
+const EVIDENCE_END = "-- END GENERATED legacy_static_zip_evidence";
 
 /**
  * identity-svc curriculum-lookup.ts legacy MAJOR_DISTRICTS ids → LEAID.
@@ -182,6 +193,43 @@ export function buildAliases() {
   };
 }
 
+/**
+ * (ZIP, LEAID) evidence pairs for the legacy_static LEAIDs: each ZCTA that
+ * overlaps the LEA with weight > 0, plus each crosswalk ZIP whose containing
+ * ZCTA does. Sorted for a stable generated block.
+ */
+export function legacyZipEvidence() {
+  const dir = loadDirectory();
+  const leaids = new Set(LEGACY_STATIC.map((l) => l.leaid));
+  const pairs = new Set();
+  for (const [zcta, list] of dir.overlaps) {
+    for (const o of list) if (o.weight > 0 && leaids.has(o.leaid)) pairs.add(`${zcta}|${o.leaid}`);
+  }
+  const crosswalk = JSON.parse(readFileSync(ZIP_ZCTA_CROSSWALK, "utf8"));
+  for (const row of crosswalk.rows ?? []) {
+    const zip = String(row.zip ?? "");
+    const zcta = String(row.zcta ?? "");
+    if (!/^\d{5}$/.test(zip) || !/^\d{5}$/.test(zcta) || zip === zcta) continue;
+    for (const o of dir.overlaps.get(zcta) ?? []) {
+      if (o.weight > 0 && leaids.has(o.leaid)) pairs.add(`${zip}|${o.leaid}`);
+    }
+  }
+  return [...pairs].sort().map((p) => p.split("|"));
+}
+
+export function evidenceBlock(pairs) {
+  const lines = [];
+  for (let i = 0; i < pairs.length; i += 6) {
+    lines.push(
+      `    ${pairs
+        .slice(i, i + 6)
+        .map(([zip, leaid]) => `(${sqlString(zip)}, ${sqlString(leaid)})`)
+        .join(", ")}`,
+    );
+  }
+  return [EVIDENCE_BEGIN, "  VALUES", lines.join(",\n"), EVIDENCE_END].join("\n");
+}
+
 const sqlString = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 export function migrationBlock(artifact) {
@@ -205,7 +253,13 @@ function main() {
   const start = migration.indexOf(BEGIN);
   const stop = migration.indexOf(END);
   if (start < 0 || stop < start) fail(`${relative(REPO_ROOT, MIGRATION)} lacks the generated block markers`);
-  const nextMigration = migration.slice(0, start) + migrationBlock(artifact) + migration.slice(stop + END.length);
+  let nextMigration = migration.slice(0, start) + migrationBlock(artifact) + migration.slice(stop + END.length);
+  const evidence = legacyZipEvidence();
+  const evStart = nextMigration.indexOf(EVIDENCE_BEGIN);
+  const evStop = nextMigration.indexOf(EVIDENCE_END);
+  if (evStart < 0 || evStop < evStart) fail(`${relative(REPO_ROOT, MIGRATION)} lacks the legacy_static_zip_evidence block markers`);
+  nextMigration =
+    nextMigration.slice(0, evStart) + evidenceBlock(evidence) + nextMigration.slice(evStop + EVIDENCE_END.length);
 
   if (check) {
     let current = "";
@@ -218,12 +272,16 @@ function main() {
     if (current !== json) drift.push(relative(REPO_ROOT, OUT_JSON));
     if (nextMigration !== migration) drift.push(relative(REPO_ROOT, MIGRATION));
     if (drift.length) fail(`generated artifacts are stale: ${drift.join(", ")} (re-run without --check)`);
-    console.log(`[district-id-aliases] OK — ${artifact.aliases.length} aliases, ${artifact.unmapped.length} unmapped`);
+    console.log(
+      `[district-id-aliases] OK — ${artifact.aliases.length} aliases, ${artifact.unmapped.length} unmapped, ${evidence.length} legacy ZIP evidence pairs`,
+    );
     return;
   }
   writeFileSync(OUT_JSON, json);
   writeFileSync(MIGRATION, nextMigration);
-  console.log(`[district-id-aliases] wrote ${artifact.aliases.length} aliases (${artifact.unmapped.length} unmapped)`);
+  console.log(
+    `[district-id-aliases] wrote ${artifact.aliases.length} aliases (${artifact.unmapped.length} unmapped), ${evidence.length} legacy ZIP evidence pairs`,
+  );
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
