@@ -29,6 +29,7 @@ import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
 import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
 import { registerUnsubscribeRoutes } from "./routes/unsubscribe.js";
+import { registerGovernanceRoutes } from "./routes/governance.js";
 import { runDigestCleanupOnce } from "./lib/digest-cleanup.js";
 import { runEmailOutboxRetentionOnce } from "./lib/email-outbox-retention.js";
 import { startRateLimitCleanup } from "@aivo/rate-limit";
@@ -135,6 +136,8 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
   registerUnsubscribeRoutes(app, db);
+  // Sprint 5 governance subscriber (DSAR erase/export at /__governance/*).
+  registerGovernanceRoutes(app, db);
   registerEmailEventsRoutes(app, {
     recordEvent: async (ev) => {
       try {

@@ -125,6 +125,138 @@ export const DATA_CATALOG: DataClass[] = [
     erasable: true,
   },
   {
+    dataClass: "classroom_sync_records",
+    owningService: "integration-svc",
+    sensitivity: "moderate",
+    description:
+      "Classroom-sync learner state: external learner assignments, mirrored " +
+      "submission state, per-learner instructional queue, and SIS/LMS " +
+      "external-id links (roster mappings) for the subject.",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "aac_records",
+    owningService: "integration-svc",
+    sensitivity: "high",
+    description: "AAC vendor sync state and learner vocabulary boards.",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "family_integration_settings",
+    owningService: "integration-svc",
+    sensitivity: "moderate",
+    description: "Per-user AAC vendor preference and account linkage.",
+    defaultRetentionDays: null,
+    erasable: true,
+  },
+  {
+    dataClass: "comms_messages",
+    owningService: "comms-svc",
+    sensitivity: "high",
+    description:
+      "Message threads and bodies. Erasure deletes threads whose only " +
+      "participant is the subject; in threads with other participants the " +
+      "subject's message bodies are redacted to [deleted] and learner-linked " +
+      "threads lose the learner reference and subject line, so other " +
+      "people's messages are never destroyed.",
+    defaultRetentionDays: 1095,
+    erasable: true,
+  },
+  {
+    dataClass: "in_app_notifications",
+    owningService: "comms-svc",
+    sensitivity: "moderate",
+    description:
+      "Parent in-app notifications and role-task notifications addressed to " +
+      "or about the subject.",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "device_tokens",
+    owningService: "comms-svc",
+    sensitivity: "high",
+    description: "FCM/APNs push device-token registry rows for the subject's installs.",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "email_outbox",
+    owningService: "comms-svc",
+    sensitivity: "high",
+    description:
+      "Durable transactional-email outbox rows addressed to the subject " +
+      "(purged on erasure; sensitive template bodies are scrubbed earlier by " +
+      "the outbox retention job).",
+    defaultRetentionDays: 90,
+    erasable: true,
+  },
+  {
+    dataClass: "contact_submissions",
+    owningService: "comms-svc",
+    sensitivity: "moderate",
+    description: "Public contact/support form submissions keyed by the subject's email.",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "email_suppressions",
+    owningService: "comms-svc",
+    sensitivity: "low",
+    description:
+      "Do-not-contact record keyed by a one-way address hash (no address, " +
+      "no name). Deliberately SURVIVES erasure: deleting it would make the " +
+      "platform start mailing a person who bounced, complained or " +
+      "unsubscribed, so the hash row is retained as a suppression obligation " +
+      "(GDPR Art. 17(3)(b) legal-obligation carve-out), never exported.",
+    defaultRetentionDays: null,
+    erasable: false,
+  },
+  {
+    dataClass: "engagement_gamification",
+    owningService: "engagement-svc",
+    sensitivity: "moderate",
+    description:
+      "XP events, badges, streaks, virtual currency and transactions, avatar " +
+      "inventory, quest progress, challenge participation, leaderboard " +
+      "entries and sibling links for the learner.",
+    defaultRetentionDays: 1095,
+    erasable: true,
+  },
+  {
+    dataClass: "sel_checkins",
+    owningService: "engagement-svc",
+    sensitivity: "high",
+    description: "SEL emotion check-ins and break activities (emotional-state records).",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "research_measurement_records",
+    owningService: "research-svc",
+    sensitivity: "restricted",
+    description:
+      "Outcome-measurement participation: participant rows (pseudonym, stage " +
+      "funnel, exit), per-participant observations, and requester attribution " +
+      "on aggregated measurement exports (aggregates themselves carry no " +
+      "per-learner values and are anonymized in place).",
+    defaultRetentionDays: 1825,
+    erasable: true,
+  },
+  {
+    dataClass: "report_runs",
+    owningService: "reports-svc",
+    sensitivity: "moderate",
+    description:
+      "Report runs, schedules and stored report artifacts attributable to " +
+      "the subject as requester or creator; artifact bytes are deleted from " +
+      "object storage with the rows.",
+    defaultRetentionDays: 90,
+    erasable: true,
+  },
+  {
     dataClass: "admin_actions",
     owningService: "admin-svc",
     sensitivity: "moderate",

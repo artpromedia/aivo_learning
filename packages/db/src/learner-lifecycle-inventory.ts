@@ -1,8 +1,8 @@
 /** N5 lifecycle matrix: implemented owners are explicit; review_required blocks a populated class.
  * Adding a learner key requires a reviewed disposition. This baseline is not a coverage certification. */
 export const LEARNER_LIFECYCLE_INVENTORY = [
-  ["aacSyncState", "aac_sync_state", ["learner_id"], "review_required"],
-  ["aacVocabulary", "aac_vocabulary", ["learner_id"], "review_required"],
+  ["aacSyncState", "aac_sync_state", ["learner_id"], "integration-svc/export+erase"],
+  ["aacVocabulary", "aac_vocabulary", ["learner_id"], "integration-svc/export+erase"],
   [
     "accessBarrierEvents",
     "access_barrier_events",
@@ -101,8 +101,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
-  ["avatarInventory", "avatar_inventory", ["learner_id"], "review_required"],
-  ["badges", "badges", ["learner_id"], "review_required"],
+  ["avatarInventory", "avatar_inventory", ["learner_id"], "engagement-svc/export+erase"],
+  ["badges", "badges", ["learner_id"], "engagement-svc/export+erase"],
   [
     "baselineGeneratedItems",
     "baseline_generated_items",
@@ -220,7 +220,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["brainStates", "brain_states", ["learner_id"], "review_required"],
-  ["breakActivities", "break_activities", ["learner_id"], "review_required"],
+  ["breakActivities", "break_activities", ["learner_id"], "engagement-svc/export+erase"],
   [
     "caregiverObservations",
     "caregiver_observations",
@@ -239,7 +239,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "challengeParticipants",
     "challenge_participants",
     ["learner_id"],
-    "review_required",
+    "engagement-svc/export+erase",
   ],
   ["classEnrollments", "class_enrollments", ["learner_id"], "review_required"],
   [
@@ -295,7 +295,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "currencyTransactions",
     "currency_transactions",
     ["learner_id"],
-    "review_required",
+    "engagement-svc/export+erase",
   ],
   [
     "curriculumRequests",
@@ -382,13 +382,13 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "externalLearnerAssignments",
     "external_learner_assignments",
     ["learner_id"],
-    "review_required",
+    "integration-svc/export+erase",
   ],
   [
     "externalSubmissions",
     "external_submissions",
     ["learner_id"],
-    "review_required",
+    "integration-svc/export+erase",
   ],
   ["focusAddonEvents", "focus_addon_events", ["learner_id"], "review_required"],
   [
@@ -492,7 +492,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "leaderboardEntries",
     "leaderboard_entries",
     ["learner_id"],
-    "review_required",
+    "engagement-svc/export+erase",
   ],
   [
     "learnerAccessGrants",
@@ -547,7 +547,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learnerInstructionalQueue",
     "learner_instructional_queue",
     ["learner_id"],
-    "review_required",
+    "integration-svc/export+erase",
   ],
   [
     "learnerInterestControls",
@@ -761,7 +761,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
-  ["lessonPlans", "lesson_plans", ["learner_id"], "review_required"],
+  ["lessonPlans", "lesson_plans", ["learner_id"], "engagement-svc/export+erase"],
   ["lessonRuns", "lesson_runs", ["learner_id"], "learning-svc/export+erase"],
   [
     "lessonSessionExplanationRequests",
@@ -827,9 +827,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "measurementParticipants",
     "measurement_participants",
     ["learner_id"],
-    "review_required",
+    "research-svc/export+erase",
   ],
-  ["messageThreads", "message_threads", ["learner_id"], "review_required"],
+  ["messageThreads", "message_threads", ["learner_id"], "comms-svc/export+redact"],
   [
     "notificationPushDispatches",
     "notification_push_dispatches",
@@ -840,7 +840,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "notificationTasks",
     "notification_tasks",
     ["learner_id"],
-    "review_required",
+    "comms-svc/export+erase",
   ],
   [
     "observationCorroborations",
@@ -860,7 +860,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "parentInAppNotifications",
     "parent_in_app_notifications",
     ["learner_id"],
-    "review_required",
+    "comms-svc/export+erase",
   ],
   [
     "parentNotifications",
@@ -899,7 +899,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["questProgress", "quest_progress", ["learner_id"], "review_required"],
+  ["questProgress", "quest_progress", ["learner_id"], "engagement-svc/export+erase"],
   ["quizSubmissions", "quiz_submissions", ["learner_id"], "review_required"],
   [
     "recommendationEngagements",
@@ -927,7 +927,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["selCheckins", "sel_checkins", ["learner_id"], "review_required"],
+  ["selCheckins", "sel_checkins", ["learner_id"], "engagement-svc/export+erase"],
   ["sensoryProfiles", "sensory_profiles", ["learner_id"], "review_required"],
   [
     "shadowModelEstimates",
@@ -1125,7 +1125,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
-  ["streaks", "streaks", ["learner_id"], "review_required"],
+  ["streaks", "streaks", ["learner_id"], "engagement-svc/export+erase"],
   [
     "surfaceSubmissions",
     "surface_submissions",
@@ -1252,7 +1252,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["virtualCurrency", "virtual_currency", ["learner_id"], "review_required"],
+  ["virtualCurrency", "virtual_currency", ["learner_id"], "engagement-svc/export+erase"],
   [
     "webAgeGateRecords",
     "web_age_gate_records",
@@ -1372,5 +1372,5 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
-  ["xpEvents", "xp_events", ["learner_id"], "review_required"],
+  ["xpEvents", "xp_events", ["learner_id"], "engagement-svc/export+erase"],
 ] as const;

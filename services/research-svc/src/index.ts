@@ -11,6 +11,7 @@ import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerAnalyticsRoutes } from "./routes/analytics.js";
 import { registerMeasurementRoutes } from "./routes/measurement.js";
+import { registerGovernanceRoutes } from "./routes/governance.js";
 
 const logger = createLogger("research-svc");
 const PORT = parseInt(process.env.PORT || process.env.RESEARCH_SVC_PORT || "3015", 10);
@@ -42,6 +43,8 @@ export async function buildApp() {
   registerAnalyticsRoutes(app, db);
   // F4 — learning-outcome measurement infrastructure (/api/research/measurement).
   registerMeasurementRoutes(app, db);
+  // Sprint 5 governance subscriber (DSAR erase/export at /__governance/*).
+  registerGovernanceRoutes(app, db);
 
   return app;
 }

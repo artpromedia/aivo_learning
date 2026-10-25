@@ -29,6 +29,7 @@ import {
   approveDsar,
   rejectDsar,
   startFulfillment,
+  blockReview,
   fulfillDsar,
   verifyIdentity,
   recordServiceResponse,
@@ -39,6 +40,7 @@ import {
   type DsarType,
 } from "../../services/dsar-store.js";
 import { runErasureFanout } from "../../orchestrator/erasure.js";
+import { reviewRequiredTables } from "../../orchestrator/subscribers.js";
 import {
   exportCompleteness,
   runExportFanout,
@@ -215,7 +217,13 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     const record = await getDsar(request.params.id);
     if (!record) return reply.code(404).send({ error: "Not found" });
     if (!canAccess(actor, record.tenantId)) return reply.code(403).send({ error: "Out of scope" });
-    if (record.status !== "approved" && record.status !== "fulfilling") {
+    // `blocked_review` may be retried: once the blocking owner or table
+    // review is resolved, the same fulfill call runs the fan-out again.
+    if (
+      record.status !== "approved" &&
+      record.status !== "fulfilling" &&
+      record.status !== "blocked_review"
+    ) {
       return reply.code(409).send({ error: "request must be approved before fulfillment" });
     }
     // Irreversible erasure requires a FRESH, VERIFIED `data:erase` step-up
@@ -251,12 +259,41 @@ export function registerDsarRoutes(app: FastifyInstance): void {
         // GL-F02: an owner that failed AND an owner that was never reached
         // both block the receipt. Never let `failedServices: []` with an
         // empty fan-out read as a completed erasure.
-        return reply.code(502).send({
-          error: "partial erasure fan-out — not all required data owners confirmed",
+        // B07: the request is parked as `blocked_review` — visible in the
+        // platform-admin queue with the failing owners and, when an owner
+        // refused over unclassified lifecycle tables, the exact table list.
+        // Fulfillment may be retried from this status once resolved.
+        const blockedTables = [
+          ...new Set(outcome.results.flatMap((r) => reviewRequiredTables(r.error))),
+        ].sort();
+        const blockDetail = {
           failedServices: outcome.failedServices,
           missingServices: outcome.missingServices,
           retryableServices: outcome.retryableServices,
           requiredServices: outcome.requiredServices,
+          blockedTables,
+          ownerErrors: Object.fromEntries(
+            outcome.results.filter((r) => !r.ok).map((r) => [r.service, r.error ?? "failed"]),
+          ),
+          checksum: outcome.checksum,
+        };
+        const blocked = await blockReview(record.id, blockDetail, actor);
+        void emitAuditEvent({
+          actorId: actor.actorId ?? undefined,
+          actorRole: actor.actorRole ?? "system",
+          action: "dsar_blocked_review",
+          resourceType: "dsar_request",
+          resourceId: record.id,
+          metadata: blockDetail,
+        });
+        return reply.code(502).send({
+          error: "partial erasure fan-out — not all required data owners confirmed",
+          status: blocked?.status ?? "blocked_review",
+          failedServices: outcome.failedServices,
+          missingServices: outcome.missingServices,
+          retryableServices: outcome.retryableServices,
+          requiredServices: outcome.requiredServices,
+          blockedTables,
           checksum: outcome.checksum,
         });
       }
@@ -422,6 +459,19 @@ export function registerDsarRoutes(app: FastifyInstance): void {
         art20Valid: check.valid,
         art20Errors: check.errors,
       });
+      // B07: a partial export parks the DSAR as `blocked_review` (retryable)
+      // instead of silently staying `fulfilling` forever.
+      await blockReview(
+        record.id,
+        {
+          kind: "export_incomplete",
+          jobId: artifact.id,
+          failedServices: completeness.failedServices,
+          missingServices: completeness.missingServices,
+          reasons: completeness.reasons,
+        },
+        actor,
+      );
       void emitAuditEvent({
         actorId: actor.actorId ?? undefined,
         actorRole: actor.actorRole ?? "system",
@@ -439,6 +489,7 @@ export function registerDsarRoutes(app: FastifyInstance): void {
         error: "incomplete export fan-out — request NOT fulfilled",
         jobId: artifact.id,
         status: "partial",
+        requestStatus: "blocked_review",
         failedServices: completeness.failedServices,
         missingServices: completeness.missingServices,
         requiredServices: bundle.manifest.requiredServices,

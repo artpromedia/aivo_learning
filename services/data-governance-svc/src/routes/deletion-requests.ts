@@ -45,6 +45,7 @@ import { activeLegalHoldsFor } from "./legal-holds.js";
 import type { LegalHoldRecord } from "../services/legal-hold-store.js";
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { runErasureFanout, type ErasureOutcome } from "../orchestrator/erasure.js";
+import { reviewRequiredTables } from "../orchestrator/subscribers.js";
 import { purgeSubjectExportArtifacts } from "../lib/export-artifact-purge.js";
 
 /** LegalHoldRecord → the workflow's RetentionHold shape. */
@@ -459,6 +460,11 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
       }
 
       if (!outcome.allConfirmed) {
+        // B07: when an owner refused over unclassified lifecycle tables,
+        // surface the exact table list so the blocked deletion is actionable.
+        const blockedTables = [
+          ...new Set(outcome.results.flatMap((r) => reviewRequiredTables(r.error))),
+        ].sort();
         void emitAuditEvent({
           actorId: actor.actorId ?? undefined,
           actorRole: actor.actorRole ?? "platform_admin",
@@ -471,6 +477,7 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
             checksum: outcome.checksum,
             failedServices: outcome.failedServices,
             missingServices: outcome.missingServices,
+            blockedTables,
           },
         });
         return reply.code(502).send({
@@ -480,6 +487,7 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
           missingServices: outcome.missingServices,
           retryableServices: outcome.retryableServices,
           requiredServices: outcome.requiredServices,
+          blockedTables,
           checksum: outcome.checksum,
         });
       }

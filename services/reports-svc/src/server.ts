@@ -1,10 +1,15 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
+import {
+  DEFAULT_PUBLIC_PATHS,
+  registerEnterpriseAuthHook,
+  registerEnterpriseHealth,
+} from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { createDb } from "@aivo/db";
 import { registerReportRoutes } from "./routes/reports.js";
+import { registerGovernanceRoutes } from "./routes/governance.js";
 import { InMemoryReportsRepository, type ReportsRepository } from "./repository.js";
 import { DrizzleReportsRepository } from "./db-repository.js";
 import {
@@ -31,7 +36,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(cors, { origin: true, credentials: true });
   registerEnterpriseHealth(app, "reports-svc");
   if (!options.skipAuth) {
-    registerEnterpriseAuthHook(app, { sourceService: "reports-svc" });
+    registerEnterpriseAuthHook(app, {
+      sourceService: "reports-svc",
+      // The governance subscriber pair is internal-only and enforces
+      // x-internal-key itself (registerGovernanceSubscriber), so it bypasses
+      // user auth — same pattern as tenant-svc's internal reports surface.
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/__governance/erase", "/__governance/export"],
+    });
   }
 
   // Persistence: runs/schedules/result-cache/quota counters live in Postgres
@@ -74,5 +85,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     repo,
     db: (db as { select: (...args: never[]) => unknown } | null) ?? undefined,
   });
+  // Sprint 5 governance subscriber (DSAR erase/export at /__governance/*).
+  registerGovernanceRoutes(app, db ?? undefined);
   return app;
 }

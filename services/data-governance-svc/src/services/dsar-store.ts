@@ -35,6 +35,14 @@ export type DsarStatus =
   | "assigned"
   | "approved"
   | "fulfilling"
+  /**
+   * Fulfillment ran but could not complete: an owner returned a partial or
+   * failed receipt, or a lifecycle probe found subject rows in tables still
+   * marked `review_required`. The blocking detail (failed owners + table
+   * list) is on the `blocked_review` timeline event; the request is NOT
+   * fulfilled and fulfillment may be retried once the blockers are resolved.
+   */
+  | "blocked_review"
   | "fulfilled"
   | "rejected";
 
@@ -161,6 +169,11 @@ export interface DsarStore {
     id: string,
     actor?: Actor,
   ): Promise<DsarRequest | undefined> | DsarRequest | undefined;
+  blockReview(
+    id: string,
+    detail: Record<string, unknown>,
+    actor?: Actor,
+  ): Promise<DsarRequest | undefined> | DsarRequest | undefined;
   recordServiceResponse(
     id: string,
     detail: Record<string, unknown>,
@@ -282,6 +295,16 @@ export class InMemoryDsarStore implements DsarStore {
   startFulfillment(id: string, actor?: Actor): DsarRequest | undefined {
     const next = this.update(id, { status: "fulfilling" });
     if (next) this.appendEvent(id, "fulfillment_started", actor);
+    return next;
+  }
+
+  blockReview(
+    id: string,
+    detail: Record<string, unknown>,
+    actor?: Actor,
+  ): DsarRequest | undefined {
+    const next = this.update(id, { status: "blocked_review" });
+    if (next) this.appendEvent(id, "blocked_review", actor, detail);
     return next;
   }
 
@@ -519,6 +542,16 @@ export class PostgresDsarStore implements DsarStore {
     return next;
   }
 
+  async blockReview(
+    id: string,
+    detail: Record<string, unknown>,
+    actor?: Actor,
+  ): Promise<DsarRequest | undefined> {
+    const next = await this.update(id, { status: "blocked_review" });
+    if (next) await this.appendEvent(id, "blocked_review", actor, detail);
+    return next;
+  }
+
   async recordServiceResponse(
     id: string,
     detail: Record<string, unknown>,
@@ -633,6 +666,14 @@ export async function startFulfillment(
   actor?: Actor,
 ): Promise<DsarRequest | undefined> {
   return STORE.startFulfillment(id, actor);
+}
+
+export async function blockReview(
+  id: string,
+  detail: Record<string, unknown>,
+  actor?: Actor,
+): Promise<DsarRequest | undefined> {
+  return STORE.blockReview(id, detail, actor);
 }
 
 export async function recordServiceResponse(

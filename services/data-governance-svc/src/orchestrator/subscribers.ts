@@ -87,8 +87,14 @@ export const GOVERNANCE_OWNERS: readonly GovernanceOwner[] = [
   {
     name: "integration-svc",
     envVar: "INTEGRATION_SVC_URL",
-    devPort: 3015,
-    dataClasses: ["sis_roster_links", "scim_records"],
+    devPort: 3068,
+    dataClasses: [
+      "sis_roster_links",
+      "scim_records",
+      "classroom_sync_records",
+      "aac_records",
+      "family_integration_settings",
+    ],
   },
   {
     name: "learning-svc",
@@ -118,6 +124,47 @@ export const GOVERNANCE_OWNERS: readonly GovernanceOwner[] = [
       "/__governance/export": "/internal/speech-buddy/transcripts/export",
       "/__governance/erase": "/internal/speech-buddy/transcripts/delete",
     },
+  },
+  {
+    // Messaging, in-app notifications, push device tokens, the email outbox
+    // and public contact submissions (B07 / G-008). Suppression rows
+    // (`email_suppressions`) deliberately SURVIVE erasure — see the
+    // `email_suppressions` data class note in services/catalog-store.ts.
+    name: "comms-svc",
+    envVar: "COMMS_SVC_URL",
+    devPort: 3010,
+    dataClasses: [
+      "comms_messages",
+      "in_app_notifications",
+      "device_tokens",
+      "email_outbox",
+      "contact_submissions",
+    ],
+  },
+  {
+    // Gamification state (XP, badges, streaks, currency, quests,
+    // challenges, leaderboards) and SEL check-ins (B07 / G-008).
+    name: "engagement-svc",
+    envVar: "ENGAGEMENT_SVC_URL",
+    devPort: 3008,
+    dataClasses: ["engagement_gamification", "sel_checkins"],
+  },
+  {
+    // Outcome-measurement participation: participant rows (pseudonym,
+    // stage funnel), per-participant observations, and attribution on
+    // aggregated export artifacts (B07 / G-008).
+    name: "research-svc",
+    envVar: "RESEARCH_SVC_URL",
+    devPort: 3015,
+    dataClasses: ["research_measurement_records"],
+  },
+  {
+    // Report runs, schedules and stored report artifacts attributable to a
+    // requester (B07 / G-008).
+    name: "reports-svc",
+    envVar: "REPORTS_SVC_URL",
+    devPort: 3018,
+    dataClasses: ["report_runs"],
   },
 ];
 
@@ -224,6 +271,27 @@ const RETRYABLE_STATUS = (status: number): boolean =>
   status === 408 || status === 429 || status >= 500;
 
 /**
+ * A deterministic owner refusal: the owner found subject rows in tables whose
+ * lifecycle disposition is still `review_required` (e.g. learning-svc's
+ * `learner_lifecycle_owner_review_required:<table,...>`). Retrying cannot
+ * change the verdict — the tables need a reviewed owner + erase action — so
+ * the failure is surfaced immediately for the blocked-review workflow.
+ */
+export const REVIEW_REQUIRED_ERROR = /(^|[a-z0-9_])review_required(:|$)/;
+
+/** Table list from a review-required refusal code, for the blocked-DSAR view. */
+export function reviewRequiredTables(error: string | undefined): string[] {
+  const marker = "review_required:";
+  const idx = error?.indexOf(marker) ?? -1;
+  if (!error || idx < 0) return [];
+  return error
+    .slice(idx + marker.length)
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t) => /^[a-z0-9_]+$/i.test(t));
+}
+
+/**
  * Default HTTP dispatcher.
  *
  * Network/HTTP failures degrade to `ok:false`. A 2xx reply is confirmed ONLY
@@ -243,12 +311,33 @@ export const httpGovernanceFetch: GovernanceFetch = async (subscriber, path, bod
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
+      // A refusal receipt (shared subscriber: HTTP 500 + ok:false) may carry
+      // a machine-readable refusal code naming the blocking tables. Surface
+      // it so a blocked DSAR can show WHAT needs review, and never retry a
+      // deterministic review-required verdict into the SLA clock.
+      let refusalCode: string | undefined;
+      try {
+        const refusal = (await res.json()) as Record<string, unknown> | null;
+        if (
+          refusal &&
+          typeof refusal === "object" &&
+          refusal.ok === false &&
+          refusal.service === subscriber.name &&
+          typeof refusal.error === "string"
+        ) {
+          refusalCode = refusal.error;
+        }
+      } catch {
+        // Not a JSON refusal receipt — keep the bare HTTP status.
+      }
       return {
         service: subscriber.name,
         ok: false,
         counts: {},
-        error: `HTTP ${res.status}`,
-        retryable: RETRYABLE_STATUS(res.status),
+        error: refusalCode ? `HTTP ${res.status}: ${refusalCode}` : `HTTP ${res.status}`,
+        retryable: refusalCode && REVIEW_REQUIRED_ERROR.test(refusalCode)
+          ? false
+          : RETRYABLE_STATUS(res.status),
       };
     }
     let json: unknown;

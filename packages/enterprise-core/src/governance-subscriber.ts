@@ -133,6 +133,18 @@ function normalizeCounts(counts: Record<string, number> | undefined): Record<str
   return out;
 }
 
+/**
+ * Machine-readable refusal codes (e.g. learning-svc's
+ * `learner_lifecycle_owner_review_required:xp_events,badges`) are safe to
+ * echo in the refusal receipt — the orchestrator surfaces them so a blocked
+ * DSAR names the tables that need review. Free-form error text (which may
+ * carry SQL fragments or identifiers) is never forwarded.
+ */
+function safeRefusalCode(err: unknown, fallback: string): string {
+  const message = err instanceof Error ? err.message : "";
+  return /^[a-z0-9_]+(?::[a-z0-9_,.-]+)?$/i.test(message) ? message : fallback;
+}
+
 export function registerGovernanceSubscriber(
   app: FastifyInstance,
   handlers: GovernanceHandlers,
@@ -168,7 +180,7 @@ export function registerGovernanceSubscriber(
         ...receiptEnvelope(handlers.service, "erase", subject),
         ok: false,
         counts: {},
-        error: "erase failed",
+        error: safeRefusalCode(err, "erase failed"),
       };
       return reply.code(500).send(receipt);
     }
@@ -206,7 +218,9 @@ export function registerGovernanceSubscriber(
         ...receiptEnvelope(handlers.service, "export", subject),
         ok: false,
         counts: {},
-        error: sensitive ? "export refused: sensitive fields in bundle" : "export failed",
+        error: sensitive
+          ? "export refused: sensitive fields in bundle"
+          : safeRefusalCode(err, "export failed"),
       };
       return reply.code(500).send(receipt);
     }
