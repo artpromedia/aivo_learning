@@ -1991,11 +1991,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : { enrolled: normalizeGradeBand(gradeLevel), delivery: null },
       });
       if (!selection) {
-        // Null selection is either "this tutor has no templates at all"
-        // (no_lesson_available, unreached today) or the grade guard speaking:
-        // templates exist but none sits in the learner's band group. Each is
-        // its own honest, typed empty state — never an off-grade lesson
-        // (coverage-reality gap 2).
+        // B3: a concept request is answered with that concept's content or
+        // its own honest unavailable state — the grade guard emptying the
+        // band pool never relabels a concept refusal as a grade gap.
+        if (conceptTarget) {
+          request.log.warn(
+            { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId },
+            "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
+          );
+          return state("empty_curriculum", {
+            stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: conceptTarget.conceptId },
+          });
+        }
+        // Otherwise, null selection is either "this tutor has no templates at
+        // all" (no_lesson_available, unreached today) or the grade guard
+        // speaking: templates exist but none sits in the learner's band
+        // group. Each is its own honest, typed empty state — never an
+        // off-grade lesson (coverage-reality gap 2).
         const reason = getTemplatesForTutor(tutorSlug).length > 0 ? "no_lesson_for_grade" : "no_lesson_available";
         return state("empty_curriculum", { stateContext: { reason, subject: identity.subject } });
       }

@@ -132,7 +132,11 @@ test("A07: withdrawn consent and guardian changes-requested block new processing
 });
 
 test("A07/A02: an approved revision's required accommodations bind the contract; the coverage cell is read, not 'unknown'", { skip: SKIP }, async () => {
-  const fam = await seedFamily();
+  // Delivery at 5 keeps a Spark serve reachable under the B23 grade guard
+  // (Spark's authored catalogue is K-5): the guard window widens down to the
+  // delivery band's group, which is exactly the labelled-practice case this
+  // test wants a real serve for.
+  const fam = await seedFamily({ deliveryLevel: "5" });
   const rev = await approvedRevision(fam);
   const res = await prepare(fam, { tutorSlug: "spark" });
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
