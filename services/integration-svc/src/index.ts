@@ -183,6 +183,20 @@ async function start() {
     logger.info("classroom-sync schedulers disabled (AIVO_FEATURE_CLASSROOM_SYNC off)");
   }
 
+  // IX04 grade passback drain. Always scheduled: rows whose provider flag is
+  // off (lti13 / classroomSync+Submissions) are left untouched by the drain
+  // itself, so flipping a flag on resumes delivery without a restart.
+  const { drainLmsPassbackOnce, LMS_PASSBACK_DRAIN_JOB } = await import("./passback/worker.js");
+  startSafeCron({
+    jobName: LMS_PASSBACK_DRAIN_JOB,
+    periodMs: 60_000,
+    tickIntervalMs: 30_000,
+    lock: createDrizzleAdvisoryLock(db as never),
+    ledger: createDrizzleLedger(db as never),
+    log: logger,
+    run: () => drainLmsPassbackOnce(db, { log: logger as never }),
+  });
+
   // SIS import crash-recovery: re-claim and re-run jobs whose runner died
   // mid-flight (stuck in queued/running past the stale cutoff). Idempotent —
   // roster upserts are keyed on a natural sourcedId, so a re-run converges.

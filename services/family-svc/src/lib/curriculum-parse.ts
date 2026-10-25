@@ -32,6 +32,19 @@ const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-intern
 
 const RETRY_BACKOFF_MS = [30_000, 5 * 60_000, 30 * 60_000];
 
+/**
+ * BX06: per-objective standards when the parser can attribute them. Either
+ * a structured `objectives` list, or `objective_standards` aligned by index
+ * with `learning_objectives`. Absent both, codes found verbatim inside an
+ * objective's text attach to that objective; only the remainder falls back
+ * to the unit's first objective (the pre-BX06 behaviour).
+ */
+interface ParsedTermObjective {
+  text: string;
+  standards_addressed?: string[];
+  standard_codes?: string[];
+}
+
 interface ParsedTermUnit {
   title: string;
   duration_weeks?: number;
@@ -39,6 +52,8 @@ interface ParsedTermUnit {
   learning_objectives?: string[];
   standards_addressed?: string[];
   key_vocabulary?: string[];
+  objectives?: ParsedTermObjective[];
+  objective_standards?: string[][];
 }
 
 interface ParsedTerm {
@@ -52,6 +67,84 @@ export interface ParseTermResult {
   total_terms: number;
   unit_count: number;
   terms: ParsedTerm[];
+  /** BX06 contract E: 'model' (self-hosted aivo model) | 'heuristic'. */
+  parse_mode?: string | null;
+  /** Legacy label ('llm' | 'heuristic') — read when parse_mode is absent. */
+  parser?: string | null;
+  /** Why the model path was not taken (e.g. 'self_hosted_unavailable'). */
+  llm_skipped_reason?: string | null;
+}
+
+export type ParseMode = "model" | "heuristic";
+
+/** The stored parse mode for a parser answer; null when it did not say. */
+export function parseModeOf(parsed: Pick<ParseTermResult, "parse_mode" | "parser">): ParseMode | null {
+  const mode = typeof parsed.parse_mode === "string" ? parsed.parse_mode.trim().toLowerCase() : "";
+  if (mode === "model" || mode === "heuristic") return mode;
+  const legacy = typeof parsed.parser === "string" ? parsed.parser.trim().toLowerCase() : "";
+  if (legacy === "llm" || legacy === "model") return "model";
+  if (legacy === "heuristic") return "heuristic";
+  return null;
+}
+
+function cleanCodes(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const c of raw) {
+    const code = typeof c === "string" ? c.trim().slice(0, 64) : "";
+    if (code && !out.includes(code)) out.push(code);
+  }
+  return out;
+}
+
+function codeAppearsIn(text: string, code: string): boolean {
+  const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^A-Za-z0-9.])${escaped}($|[^A-Za-z0-9])`, "i").test(text);
+}
+
+/**
+ * BX06 task 4: the objectives of a parsed unit, each with ITS OWN standard
+ * codes. Structured per-objective info wins; then index-aligned
+ * `objective_standards`; then codes that appear verbatim in an objective's
+ * text; unattributed codes fall back to the first objective (unchanged
+ * pre-BX06 behaviour, so no code is ever dropped).
+ */
+export function distributeUnitStandards(unit: ParsedTermUnit): Array<{ text: string; codes: string[] }> {
+  if (Array.isArray(unit.objectives) && unit.objectives.length > 0) {
+    const structured = unit.objectives
+      .filter((o) => o && typeof o.text === "string" && o.text.trim())
+      .map((o) => ({
+        text: o.text.trim(),
+        codes: cleanCodes([...(o.standards_addressed ?? []), ...(o.standard_codes ?? [])]),
+      }));
+    if (structured.length > 0) {
+      const attributed = new Set(structured.flatMap((o) => o.codes));
+      const rest = cleanCodes(unit.standards_addressed).filter((c) => !attributed.has(c));
+      if (rest.length > 0) structured[0]!.codes.push(...rest);
+      return structured;
+    }
+  }
+  const raw = unit.learning_objectives ?? [];
+  const aligned = Array.isArray(unit.objective_standards) && unit.objective_standards.length === raw.length;
+  const objectives: Array<{ text: string; codes: string[] }> = [];
+  raw.forEach((o, i) => {
+    if (!o || !o.trim()) return;
+    objectives.push({ text: o.trim(), codes: aligned ? cleanCodes(unit.objective_standards![i]) : [] });
+  });
+  if (objectives.length === 0) return objectives;
+  const unitCodes = cleanCodes(unit.standards_addressed);
+  const attributed = new Set(objectives.flatMap((o) => o.codes));
+  for (const code of unitCodes) {
+    if (attributed.has(code)) continue;
+    const owners = objectives.filter((o) => codeAppearsIn(o.text, code));
+    if (owners.length > 0) {
+      for (const o of owners) o.codes.push(code);
+    } else {
+      objectives[0]!.codes.push(code);
+    }
+    attributed.add(code);
+  }
+  return objectives;
 }
 
 /**
@@ -61,7 +154,7 @@ export interface ParseTermResult {
  */
 export function unitConfidence(unit: ParsedTermUnit): number {
   let score = 0.4; // has a title (guaranteed by the parser contract)
-  if ((unit.learning_objectives?.length ?? 0) > 0) score += 0.25;
+  if ((unit.learning_objectives?.length ?? 0) > 0 || (unit.objectives?.length ?? 0) > 0) score += 0.25;
   if ((unit.topics?.length ?? 0) > 0) score += 0.15;
   if ((unit.standards_addressed?.length ?? 0) > 0) score += 0.15;
   if ((unit.duration_weeks ?? 0) > 0) score += 0.05;
@@ -251,12 +344,17 @@ export async function runOneParseJob(
         termCount: parsed.total_terms || 1,
         status: "NEEDS_REVIEW",
         versionNumber: 1,
+        // BX06 contract E: which parser path produced the draft, surfaced
+        // to the teacher review screen.
+        parseMode: parseModeOf(parsed),
         provenance: {
           parser: "ai_svc_term_syllabus",
           documentId: doc.id,
           parseJobId: due.id,
           unitCount: parsed.unit_count,
           curriculumRequestId: (meta.curriculumRequestId as string) || null,
+          llmSkippedReason:
+            typeof parsed.llm_skipped_reason === "string" ? parsed.llm_skipped_reason.slice(0, 64) : null,
         },
         createdBy: due.requestedBy ?? doc.uploadedBy,
       })
@@ -280,29 +378,23 @@ export async function runOneParseJob(
             confidence,
           })
           .returning({ id: curriculumVersionUnits.id });
-        const objectives = (unit.learning_objectives ?? []).filter((o) => o && o.trim());
-        const objectiveRows: Array<{ id: string }> = [];
+        // BX06: each objective keeps ITS OWN parsed standard codes (pending
+        // until validated against curriculum-svc in the review flow;
+        // publishing is blocked while any code is invalid/pending-unresolved).
+        const objectives = distributeUnitStandards(unit);
         for (let i = 0; i < objectives.length; i++) {
           const [obj] = await db
             .insert(curriculumUnitObjectives)
             .values({
               unitId: unitRow.id,
               orderIndex: i,
-              objectiveText: objectives[i]!.slice(0, 4000),
+              objectiveText: objectives[i]!.text.slice(0, 4000),
               confidence,
             })
             .returning({ id: curriculumUnitObjectives.id });
-          objectiveRows.push(obj);
-        }
-        // Parsed standard codes attach as PENDING to the first objective (or
-        // stay pending-at-unit via review UI when no objectives) — validation
-        // against curriculum-svc happens in the review flow, and publishing
-        // is blocked while any code is invalid/pending-unresolved.
-        const codes = (unit.standards_addressed ?? []).filter((c) => c && c.trim());
-        if (codes.length > 0 && objectiveRows.length > 0) {
-          for (const code of codes) {
+          for (const code of objectives[i]!.codes) {
             await db.insert(curriculumObjectiveStandards).values({
-              objectiveId: objectiveRows[0]!.id,
+              objectiveId: obj.id,
               standardCode: code.slice(0, 64),
               validationStatus: "pending",
             });

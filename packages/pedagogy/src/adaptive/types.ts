@@ -285,7 +285,52 @@ export type CurriculumTargetStatus = "validated" | "bridge_only" | "unresolved";
 export type CurriculumTargetRemediation =
   | "pin_canonical_objective_or_sequence_on_grade_skill"
   | "authorize_stretch_or_sequence_on_grade_skill"
-  | "unresolvable_objective_grade_band";
+  | "unresolvable_objective_grade_band"
+  /** BX06: the class objective has no steering graph skill (unmapped, or a
+   *  proposal the tenant does not let steer) — map it, then it steers. */
+  | "map_objective_to_graph_skill"
+  /** BX06: the objective's mapped skill is neither reachable on this
+   *  learner's path nor a prerequisite of it (e.g. already mastered, or the
+   *  graph has no route) — the lesson is honest practice, not the objective. */
+  | "objective_skill_not_on_learner_path";
+
+/**
+ * BX06 — how the served walk relates to the class (teacher/school) objective.
+ *   bound   — the walked skill IS the objective's mapped skill (or carries
+ *             its validated standard code): the lesson teaches the objective.
+ *   bridge  — the walked skill is the nearest prerequisite of the mapped
+ *             skill on this learner's path: the lesson builds TOWARD the
+ *             objective (destinationSkillId) and never credits it.
+ *   unbound — neither: the default walk ran; the lesson is practice and no
+ *             learner copy may claim it comes from the class.
+ */
+export type ObjectiveBindingState = "bound" | "bridge" | "unbound";
+
+export interface CurriculumObjectiveBinding {
+  state: ObjectiveBindingState;
+  basis: "skill_ref" | "standard_code" | "prerequisite_path" | null;
+  /** Why an objective is unbound (null for bound/bridge). */
+  reason: "teacher_objective_unbound" | "walk_outside_objective" | null;
+  objectiveId: string | null;
+  objectiveText: string | null;
+  unitTitle: string | null;
+  /** Resolver vocabulary of the objective's source (teacher_uploaded_plan …). */
+  sourceType: string | null;
+  /** proposed | confirmed | unmapped (null = not reported). */
+  mappingStatus: string | null;
+  /** The steering graph skill ids the objective maps onto. */
+  mappedSkillIds: string[];
+  /** bridge: the mapped objective skill this lesson builds toward. */
+  destinationSkillId: string | null;
+  /** bridge: prerequisite hops from the walked skill to the destination. */
+  pathDistance: number | null;
+  walkedSkillId: string;
+  /**
+   * True ONLY for bound/bridge: learner-facing copy may say the lesson is
+   * from (or builds toward) the class's objective. Unbound → practice.
+   */
+  classClaimAllowed: boolean;
+}
 
 export interface CurriculumTarget {
   subjectId: string;
@@ -312,6 +357,12 @@ export interface CurriculumTarget {
   creditsTargetGrade: boolean;
   /** Operator/teacher action when the status is not `validated`. */
   remediation: CurriculumTargetRemediation | null;
+  /**
+   * BX06: how the walked skill relates to the canonical objective. Absent /
+   * null when no canonical objective was supplied, or for a legacy canonical
+   * target that carries neither skill refs nor a binding verdict.
+   */
+  objectiveBinding?: CurriculumObjectiveBinding | null;
 }
 
 // ---------------------------------------------------------------------------

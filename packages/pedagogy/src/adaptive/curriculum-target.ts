@@ -21,11 +21,25 @@
  */
 import { gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
 import type {
+  CurriculumObjectiveBinding,
   CurriculumSource,
   CurriculumTarget,
   CurriculumTargetRemediation,
   CurriculumTargetStatus,
 } from "./types.js";
+
+/**
+ * BX06: the typed verdict the ONE instructional-target plane stamps on a
+ * TEACHER-sourced objective (syllabus or weekly plan) that carries no
+ * steering graph skill — unmapped, or a proposal the tenant does not let
+ * steer. The default walk runs and the objective is never claimed.
+ */
+export const TEACHER_OBJECTIVE_UNBOUND = "teacher_objective_unbound" as const;
+
+/** BX06: the learner-facing goal of a bridge toward the class objective. */
+export function objectiveBridgeGoal(objectiveText: string): string {
+  return `Building toward this week's class topic: ${objectiveText}`;
+}
 
 export interface SkillNodeLike {
   id: string;
@@ -62,8 +76,21 @@ export interface CanonicalCurriculumTargetLike {
   gradeTarget?: string | null;
   /** Resolver vocabulary: teacher_uploaded_plan | school_curriculum | … */
   sourceType?: string | null;
-  /** Internal skill-graph refs the objective maps onto (enrichment). */
+  /**
+   * Internal skill-graph refs the objective maps onto. BX06: ONLY the
+   * STEERING mappings (confirmed; proposed under the tenant policy) — the
+   * sequencer walks to these skills (or their nearest prerequisite on the
+   * learner's path) and the binding verdict is computed against them.
+   */
   skillRefs?: readonly string[];
+  /** BX06: the objective's mapping status (proposed | confirmed | unmapped). */
+  mappingStatus?: string | null;
+  /**
+   * BX06: set by the instructional-target plane when a TEACHER objective has
+   * no steering skill. The objective is then never draped over the walked
+   * skill and never `validated` — the default walk is honest practice.
+   */
+  unboundReason?: typeof TEACHER_OBJECTIVE_UNBOUND | null;
 }
 
 /** Resolver source vocabulary → pedagogy CurriculumSource. Unknown values
@@ -101,6 +128,61 @@ export interface ResolveCurriculumTargetInput {
    * and it must carry who authorized it.
    */
   authorizedModifiedTarget?: { grade: string; authorizedBy: "iep" | "teacher" | "parent" } | null;
+  /**
+   * BX06: the sequencer reached the canonical objective's skill only via its
+   * prerequisite chain — the walked skill is the nearest prerequisite of
+   * `destinationSkillId` on this learner's path (`distance` hops below it).
+   */
+  canonicalPrerequisitePath?: { destinationSkillId: string; distance: number } | null;
+}
+
+/**
+ * BX06 — how the walked skill relates to a usable canonical objective.
+ * null = legacy canonical (no skill refs, no verdict, no code match, no
+ * path): the pre-BX06 behaviour stands for it.
+ */
+function bindObjective(
+  input: ResolveCurriculumTargetInput,
+  canonical: CanonicalCurriculumTargetLike,
+): CurriculumObjectiveBinding | null {
+  const refs = [...(canonical.skillRefs ?? [])].filter((r) => typeof r === "string" && r.length > 0);
+  const codes = new Set(canonical.standardCodes ?? []);
+  const walkedCodes = (input.skill.frameworkRefs ?? []).map((r) => r.code);
+  const path = input.canonicalPrerequisitePath ?? null;
+  const base = {
+    objectiveId: canonical.objectiveId ?? null,
+    objectiveText: canonical.objectiveText ?? null,
+    unitTitle: canonical.unitTitle ?? null,
+    sourceType: canonical.sourceType ?? null,
+    mappingStatus: canonical.mappingStatus ?? null,
+    mappedSkillIds: refs,
+    walkedSkillId: input.skill.id,
+  };
+  const make = (
+    state: CurriculumObjectiveBinding["state"],
+    basis: CurriculumObjectiveBinding["basis"],
+    reason: CurriculumObjectiveBinding["reason"],
+    dest: { destinationSkillId: string; distance: number } | null = null,
+  ): CurriculumObjectiveBinding => ({
+    state,
+    basis,
+    reason,
+    ...base,
+    destinationSkillId: dest?.destinationSkillId ?? null,
+    pathDistance: dest?.distance ?? null,
+    classClaimAllowed: state !== "unbound",
+  });
+  if (refs.length === 0 && canonical.unboundReason === TEACHER_OBJECTIVE_UNBOUND) {
+    return make("unbound", null, TEACHER_OBJECTIVE_UNBOUND);
+  }
+  if (refs.length > 0) {
+    if (refs.includes(input.skill.id)) return make("bound", "skill_ref", null);
+    if (path && refs.includes(path.destinationSkillId)) return make("bridge", "prerequisite_path", null, path);
+    return make("unbound", null, "walk_outside_objective");
+  }
+  if (walkedCodes.some((c) => codes.has(c))) return make("bound", "standard_code", null);
+  if (path) return make("bridge", "prerequisite_path", null, path);
+  return null;
 }
 
 export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): CurriculumTarget {
@@ -113,9 +195,18 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
   // usable at all: the resolver either supplies the complete objective or
   // no canonical authority is claimed.
   const canonicalComplete = !canonical?.objectiveId || Boolean(canonical?.objectiveText);
-  const canonicalUsable = Boolean(
+  const canonicalHasObjective = Boolean(
     canonical && canonicalComplete && (canonical.objectiveText || canonical.unitTitle),
   );
+  // BX06: a usable canonical objective is only DRAPED over the walked skill
+  // when the walk actually teaches it (bound) — or, for a legacy canonical
+  // with no binding evidence either way, as before. A bridge carries the
+  // objective as its DESTINATION; an unbound walk carries none of it.
+  const binding = canonicalHasObjective && canonical ? bindObjective(input, canonical) : null;
+  if (binding && binding.state !== "bound") {
+    return resolveDetachedTarget(input, canonical!, binding);
+  }
+  const canonicalUsable = canonicalHasObjective;
 
   const canonicalGrade = canonicalUsable ? (canonical?.gradeTarget ?? null) : null;
   const targetGrade =
@@ -194,5 +285,63 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     targetStatus,
     creditsTargetGrade: targetStatus === "validated",
     remediation,
+    ...(binding ? { objectiveBinding: binding } : {}),
+  };
+}
+
+/**
+ * BX06: the target for a walk that is a BRIDGE toward the canonical
+ * objective, or UNBOUND from it. The canonical objective's text is never the
+ * lesson objective here and the target is never `validated`:
+ *   bridge  → bridge_only at the walked skill's own band; the lesson goal is
+ *             "Building toward this week's class topic: …"; the class unit
+ *             and source frame it; it credits nothing.
+ *   unbound → the walked skill's own target (AIVO default authority); an
+ *             on-grade skill that would otherwise read `validated` is
+ *             `unresolved` with the mapping remediation — honest practice.
+ */
+function resolveDetachedTarget(
+  input: ResolveCurriculumTargetInput,
+  canonical: CanonicalCurriculumTargetLike,
+  binding: CurriculumObjectiveBinding,
+): CurriculumTarget {
+  const primaryRef = input.skill.frameworkRefs?.[0];
+  const skillBand = normalizeGradeBand(input.skill.gradeBand === "PRE_K" ? "K" : input.skill.gradeBand);
+  if (binding.state === "bridge") {
+    const targetGrade = canonical.gradeTarget ?? input.targetGrade ?? input.enrolledGrade;
+    const destinationText = canonical.objectiveText ?? canonical.unitTitle ?? input.skill.title;
+    return {
+      subjectId: input.subjectId,
+      targetGrade,
+      framework: primaryRef?.framework ?? input.graphFramework ?? "AIVO",
+      standardCode: primaryRef?.code ?? input.skill.id,
+      standardDescription: input.skill.description ?? input.skill.title,
+      unit: canonical.unitTitle ?? input.graphTitle ?? input.subjectId,
+      lessonObjective: objectiveBridgeGoal(destinationText),
+      prerequisiteSkills: [...(input.skill.prerequisites ?? [])],
+      targetSkillId: input.skill.id,
+      curriculumSource: (canonical.sourceType && RESOLVER_SOURCE_MAP[canonical.sourceType]) || "aivo_default",
+      objectiveGradeBand: skillBand,
+      targetStatus: "bridge_only",
+      creditsTargetGrade: false,
+      remediation: null,
+      objectiveBinding: binding,
+    };
+  }
+  // Unbound: resolve exactly as if no canonical objective were supplied …
+  const detached = resolveCurriculumTarget({ ...input, canonicalTarget: null, canonicalPrerequisitePath: null });
+  // An authorized modified-curriculum target is validated by ITS authority
+  // at its own grade — the walked skill's own objective, never the class's.
+  if (input.authorizedModifiedTarget) return { ...detached, objectiveBinding: binding };
+  // … except that it can never read as a validated class target.
+  const remediation: CurriculumTargetRemediation =
+    binding.reason === TEACHER_OBJECTIVE_UNBOUND ? "map_objective_to_graph_skill" : "objective_skill_not_on_learner_path";
+  const status: CurriculumTargetStatus = detached.targetStatus === "validated" ? "unresolved" : detached.targetStatus;
+  return {
+    ...detached,
+    targetStatus: status,
+    creditsTargetGrade: false,
+    remediation: status === "unresolved" ? remediation : detached.remediation,
+    objectiveBinding: binding,
   };
 }

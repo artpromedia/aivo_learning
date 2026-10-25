@@ -48,6 +48,18 @@ import {
   validateCurriculumFile,
 } from "../lib/curriculum-storage.js";
 import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
+import {
+  findGraphSkill,
+  graphsForSubject,
+  mapCurriculumVersionObjectives,
+  mappingSteers,
+  needsReview,
+  proposedMappingsSteer,
+  readSkillRefs,
+  summarizeMappings,
+  type VersionMappingOutcome,
+} from "../lib/objective-mapping.js";
+import { pacingFromProvenance, recordPacing, requestUnitPacing, type PacingRecord } from "../lib/unit-pacing.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
@@ -144,6 +156,12 @@ async function versionDetail(db: any, versionId: string) {
         requirement: obj.requirement,
         cognitiveLevel: obj.cognitiveLevel,
         confidence: obj.confidence,
+        // BX06: the graph skill(s) this objective teaches and how that was
+        // decided (see GET …/mappings for the review screen).
+        skillRefs: readSkillRefs(obj.skillRefs),
+        mappingSource: obj.mappingSource ?? null,
+        mappingStatus: obj.mappingStatus ?? "unmapped",
+        mappingConfidence: obj.mappingConfidence ?? null,
         standards: standards.map((s: any) => ({
           id: s.id,
           code: s.standardCode,
@@ -204,6 +222,101 @@ async function unauthorizedLearners(
   }
   return bad;
 }
+
+/**
+ * BX06: the publish-path authorization applied to an EXISTING version's
+ * live (active/scheduled) assignments — every LEARNER target must still be
+ * a live canonical relationship, every CLASSROOM target owned. Mapping
+ * decisions change what those learners are taught, so they are gated
+ * exactly like publishing to them.
+ */
+async function unauthorizedVersionScopes(
+  db: any,
+  claims: { sub: string; tenantId: string },
+  versionId: string,
+): Promise<{ learnerIds: string[]; classroomIds: string[] }> {
+  const rows = await db
+    .select({ scopeType: curriculumAssignments.scopeType, scopeId: curriculumAssignments.scopeId })
+    .from(curriculumAssignments)
+    .where(
+      and(
+        eq(curriculumAssignments.curriculumVersionId, versionId),
+        inArray(curriculumAssignments.status, ["active", "scheduled"]),
+      ),
+    );
+  const learnerIds = [...new Set<string>(rows.filter((r: any) => r.scopeType === "LEARNER").map((r: any) => String(r.scopeId)))];
+  const classroomIds = [...new Set<string>(rows.filter((r: any) => r.scopeType === "CLASSROOM").map((r: any) => String(r.scopeId)))];
+  const badLearners = learnerIds.length ? await unauthorizedLearners(db, claims.sub, claims.tenantId, learnerIds) : [];
+  const badRooms: string[] = [];
+  for (const roomId of classroomIds) {
+    if (!isUuid(roomId)) {
+      badRooms.push(roomId);
+      continue;
+    }
+    const [room] = await db
+      .select({ teacherId: classrooms.teacherId })
+      .from(classrooms)
+      .where(eq(classrooms.id, roomId));
+    if (!room || room.teacherId !== claims.sub) badRooms.push(roomId);
+  }
+  return { learnerIds: badLearners, classroomIds: badRooms };
+}
+
+/** Review-screen payload: units → objectives with mapping state (BX06/FX06). */
+async function mappingReview(db: any, version: any) {
+  const units = await versionDetail(db, version.id);
+  const proposedSteer = await proposedMappingsSteer(db, version.tenantId);
+  const flat: Array<{ id: string; mappingStatus: string; mappingSource: string | null }> = [];
+  const outUnits = units.map((u: any) => ({
+    id: u.id,
+    termNumber: u.termNumber,
+    orderIndex: u.orderIndex,
+    title: u.title,
+    pacingStart: u.pacingStart,
+    pacingEnd: u.pacingEnd,
+    objectives: u.objectives.map((o: any) => {
+      flat.push({ id: o.id, mappingStatus: o.mappingStatus, mappingSource: o.mappingSource });
+      return {
+        id: o.id,
+        orderIndex: o.orderIndex,
+        text: o.text,
+        standards: o.standards.map((s: any) => ({ code: s.code, validationStatus: s.validationStatus })),
+        skillRefs: o.skillRefs.map((r: any) => {
+          const hit = findGraphSkill(r.skillId);
+          return {
+            graph: r.graph || hit?.graph.id || null,
+            skillId: r.skillId,
+            title: hit?.skill.title ?? null,
+            gradeBand: hit?.skill.gradeBand ?? null,
+            standardCode: hit?.skill.frameworkRefs[0]?.code ?? null,
+          };
+        }),
+        mappingSource: o.mappingSource,
+        mappingStatus: o.mappingStatus,
+        mappingConfidence: o.mappingConfidence,
+        steering: mappingSteers(o.mappingStatus, proposedSteer),
+        needsReview: needsReview(o),
+      };
+    }),
+  }));
+  const summary = summarizeMappings(flat);
+  return {
+    versionId: version.id,
+    status: version.status,
+    subject: version.subject,
+    gradeLevel: version.gradeLevel,
+    parseMode: version.parseMode ?? null,
+    policy: { proposedMappingsSteer: proposedSteer },
+    summary,
+    reviewList: summary.reviewObjectiveIds,
+    units: outUnits,
+  };
+}
+
+const MAPPING_ACTIONS = ["confirm", "replace", "no_match"] as const;
+type MappingAction = (typeof MAPPING_ACTIONS)[number];
+/** Statuses whose mappings a teacher may still decide (not retired ones). */
+const MAPPING_DECIDABLE_STATUSES = [...EDITABLE_STATUSES, "PUBLISHED", "SCHEDULED"] as const;
 
 export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -501,6 +614,8 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         changeSummary: v.changeSummary,
         publishedAt: v.publishedAt,
         createdAt: v.createdAt,
+        parseMode: v.parseMode ?? null,
+        pacing: pacingFromProvenance(v.provenance),
       })),
     };
   });
@@ -518,7 +633,21 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       .select()
       .from(curriculumAssignments)
       .where(eq(curriculumAssignments.curriculumVersionId, versionId));
-    return { version, units, assignments };
+    const mappingSummary = summarizeMappings(
+      units.flatMap((u: any) =>
+        u.objectives.map((o: any) => ({ id: o.id, mappingStatus: o.mappingStatus, mappingSource: o.mappingSource })),
+      ),
+    );
+    return {
+      version,
+      units,
+      assignments,
+      // BX06 contract E / F: parser path + pacing state for the teacher UI.
+      parseMode: version.parseMode ?? null,
+      llmSkippedReason: (version.provenance as any)?.llmSkippedReason ?? null,
+      pacing: pacingFromProvenance(version.provenance),
+      mappingSummary,
+    };
   });
 
   /** Edit metadata pre-publish (published versions are immutable). */
@@ -815,14 +944,45 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         return reply.code(403).send({ error: "Not an accepted teacher for some learners", learnerIds: bad });
       }
     }
+    let roomGrade: string | null = null;
     if (classroomId) {
       const [room] = await db
-        .select({ id: classrooms.id, teacherId: classrooms.teacherId })
+        .select({ id: classrooms.id, teacherId: classrooms.teacherId, gradeLevel: classrooms.gradeLevel })
         .from(classrooms)
         .where(eq(classrooms.id, classroomId));
       if (!room || room.teacherId !== claims.sub) {
         return reply.code(403).send({ error: "Not your classroom" });
       }
+      roomGrade = room.gradeLevel ?? null;
+    }
+
+    // BX06: objective → skill mapping BEFORE the immutable publication
+    // commits, so the version is published with the skills it teaches.
+    // Best-effort: any failure leaves objectives unmapped (on the review
+    // list) and never blocks publishing.
+    type PublishMapping =
+      | ({ kind: "ran"; state: string } & VersionMappingOutcome)
+      | { kind: "error"; state: "error"; message: string };
+    let mapping: PublishMapping;
+    try {
+      let grade: string | null = version.gradeLevel ?? roomGrade;
+      if (!grade && learnerIds.length > 0) {
+        const [first] = await db
+          .select({ gradeLevel: learners.gradeLevel })
+          .from(learners)
+          .where(eq(learners.id, learnerIds[0]!));
+        grade = first?.gradeLevel ?? null;
+      }
+      const out = await mapCurriculumVersionObjectives(db, {
+        versionId,
+        tenantId: version.tenantId ?? (isUuid(claims.tenantId) ? claims.tenantId : null),
+        subject: version.subject,
+        grade,
+      });
+      mapping = { kind: "ran", ...out, state: out.model.state };
+    } catch (err) {
+      app.log.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
+      mapping = { kind: "error", state: "error", message: "objective_mapping_failed" };
     }
 
     const today = new Date().toISOString().slice(0, 10);
@@ -976,14 +1136,287 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     // assignment ids, scopes, and idempotency key) is written INSIDE the
     // publication transaction by publishCurriculumVersion — no re-emit here.
 
+    // BX06 contract F: brain-svc paces the units over the scope's calendar
+    // (break weeks skipped). Best effort AFTER the commit — a failure leaves
+    // the dates null, records a degraded state, never un-publishes.
+    let pacing: PacingRecord;
+    try {
+      pacing = await requestUnitPacing({ versionId, tenantId: version.tenantId ?? null });
+    } catch (err) {
+      pacing = {
+        state: "degraded",
+        requestedAt: new Date().toISOString(),
+        datedUnits: 0,
+        totalUnits: 0,
+        calendarId: null,
+        skippedBreakWeeks: null,
+        reason: (err as Error)?.message || "pacing_request_failed",
+      };
+    }
+    try {
+      await recordPacing(db, versionId, pacing);
+    } catch (err) {
+      app.log.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
+    }
+
     return reply.code(200).send({
       published: true,
       versionId,
       status: scheduled ? "SCHEDULED_ASSIGNMENTS" : "ACTIVE",
       assignmentIds: created,
       effectiveFrom,
+      mapping:
+        mapping.kind === "error"
+          ? { state: mapping.state, message: mapping.message }
+          : { state: mapping.state, summary: mapping.summary, remapped: mapping.remapped },
+      pacing,
     });
   });
+
+  /**
+   * BX06 review screen (FX06): every objective with the skill it teaches,
+   * how that was decided, whether it steers lessons, and the review list.
+   */
+  app.get(
+    "/api/teacher/curriculum/versions/:versionId/mappings",
+    {
+      schema: {
+        tags: ["Curriculum"],
+        operationId: "getCurriculumVersionMappings",
+        summary: "Objective → skill mappings for the teacher review screen",
+        params: {
+          type: "object",
+          required: ["versionId"],
+          properties: { versionId: { type: "string" } },
+        },
+        response: {
+          200: { type: "object", additionalProperties: true },
+          400: { type: "object", additionalProperties: true },
+          403: { type: "object", additionalProperties: true },
+          404: { type: "object", additionalProperties: true },
+        },
+      },
+    },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { versionId } = request.params as { versionId: string };
+      if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      if (isUuid(claims.tenantId) && version.tenantId && version.tenantId !== claims.tenantId) {
+        return reply.code(404).send({ error: "Version not found" });
+      }
+      const bad = await unauthorizedVersionScopes(db, claims, versionId);
+      if (bad.learnerIds.length > 0) {
+        return reply.code(403).send({ error: "Not an accepted teacher for some learners", learnerIds: bad.learnerIds });
+      }
+      if (bad.classroomIds.length > 0) return reply.code(403).send({ error: "Not your classroom" });
+      return mappingReview(db, version);
+    },
+  );
+
+  /**
+   * BX06: the teacher decides objective mappings — confirm a proposal,
+   * replace it with a REAL graph skill, or mark no-match. Same authority as
+   * publishing to the version's targets; all decisions apply atomically.
+   */
+  app.patch(
+    "/api/teacher/curriculum/versions/:versionId/mappings",
+    {
+      schema: {
+        tags: ["Curriculum"],
+        operationId: "updateCurriculumVersionMappings",
+        summary: "Confirm / replace / no-match objective → skill mappings",
+        params: {
+          type: "object",
+          required: ["versionId"],
+          properties: { versionId: { type: "string" } },
+        },
+        body: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            objectiveId: { type: "string" },
+            action: { type: "string", enum: [...MAPPING_ACTIONS] },
+            skillId: { type: "string", maxLength: 128 },
+            decisions: {
+              type: "array",
+              minItems: 1,
+              maxItems: 200,
+              items: {
+                type: "object",
+                required: ["objectiveId", "action"],
+                additionalProperties: false,
+                properties: {
+                  objectiveId: { type: "string" },
+                  action: { type: "string", enum: [...MAPPING_ACTIONS] },
+                  skillId: { type: "string", maxLength: 128 },
+                },
+              },
+            },
+          },
+        },
+        response: {
+          200: { type: "object", additionalProperties: true },
+          400: { type: "object", additionalProperties: true },
+          403: { type: "object", additionalProperties: true },
+          404: { type: "object", additionalProperties: true },
+          409: { type: "object", additionalProperties: true },
+          422: { type: "object", additionalProperties: true },
+        },
+      },
+    },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { versionId } = request.params as { versionId: string };
+      if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      if (isUuid(claims.tenantId) && version.tenantId && version.tenantId !== claims.tenantId) {
+        return reply.code(404).send({ error: "Version not found" });
+      }
+      if (!(MAPPING_DECIDABLE_STATUSES as readonly string[]).includes(version.status)) {
+        return reply.code(409).send({ error: `A ${version.status} version's mappings are closed.` });
+      }
+      const bad = await unauthorizedVersionScopes(db, claims, versionId);
+      if (bad.learnerIds.length > 0) {
+        return reply.code(403).send({ error: "Not an accepted teacher for some learners", learnerIds: bad.learnerIds });
+      }
+      if (bad.classroomIds.length > 0) return reply.code(403).send({ error: "Not your classroom" });
+
+      const body = (request.body ?? {}) as {
+        objectiveId?: string;
+        action?: MappingAction;
+        skillId?: string;
+        decisions?: Array<{ objectiveId: string; action: MappingAction; skillId?: string }>;
+      };
+      const decisions = Array.isArray(body.decisions)
+        ? body.decisions
+        : body.objectiveId && body.action
+          ? [{ objectiveId: body.objectiveId, action: body.action, skillId: body.skillId }]
+          : [];
+      if (decisions.length === 0) {
+        return reply.code(400).send({ error: "Provide decisions[] or objectiveId + action" });
+      }
+      if (new Set(decisions.map((d) => d.objectiveId)).size !== decisions.length) {
+        return reply.code(400).send({ error: "One decision per objective" });
+      }
+
+      // The objectives must belong to THIS version.
+      const units = await db
+        .select({ id: curriculumVersionUnits.id })
+        .from(curriculumVersionUnits)
+        .where(eq(curriculumVersionUnits.versionId, versionId));
+      const unitIds = units.map((u: any) => u.id);
+      const ids = decisions.map((d) => d.objectiveId).filter(isUuid);
+      if (ids.length !== decisions.length) return reply.code(400).send({ error: "Invalid objective id" });
+      const rows = unitIds.length
+        ? await db
+            .select()
+            .from(curriculumUnitObjectives)
+            .where(and(inArray(curriculumUnitObjectives.id, ids), inArray(curriculumUnitObjectives.unitId, unitIds)))
+        : [];
+      const byId = new Map<string, any>(rows.map((r: any) => [r.id, r]));
+      const missing = ids.filter((id) => !byId.has(id));
+      if (missing.length > 0) {
+        return reply.code(404).send({ error: "Objective not found in this version", objectiveIds: missing });
+      }
+
+      // Validate every decision before writing any (all-or-nothing).
+      const subjectGraphIds = new Set(graphsForSubject(version.subject).map((g) => g.id));
+      const now = new Date();
+      const writes: Array<{ id: string; set: Record<string, unknown> }> = [];
+      for (const d of decisions) {
+        const row = byId.get(d.objectiveId);
+        if (d.action === "confirm") {
+          const refs = readSkillRefs(row.skillRefs);
+          if (refs.length === 0) {
+            return reply.code(409).send({
+              error: "Nothing to confirm — replace with a skill or mark no-match.",
+              code: "nothing_to_confirm",
+              objectiveId: d.objectiveId,
+            });
+          }
+          writes.push({
+            id: d.objectiveId,
+            set: {
+              // Confirming keeps where the skill came from (standard/model);
+              // mapped_by records that a person decided it.
+              mappingStatus: "confirmed",
+              mappingSource: row.mappingSource ?? "teacher",
+              mappedAt: now,
+              mappedBy: claims.sub,
+            },
+          });
+        } else if (d.action === "replace") {
+          const hit = d.skillId ? findGraphSkill(d.skillId) : null;
+          if (!hit) {
+            return reply.code(422).send({
+              error: "skillId must be a real skill-graph skill",
+              code: "unknown_skill",
+              objectiveId: d.objectiveId,
+              skillId: d.skillId ?? null,
+            });
+          }
+          if (subjectGraphIds.size > 0 && !subjectGraphIds.has(hit.graph.id)) {
+            return reply.code(422).send({
+              error: `That skill is not in a ${version.subject} graph`,
+              code: "skill_subject_mismatch",
+              objectiveId: d.objectiveId,
+              skillId: hit.skill.id,
+            });
+          }
+          writes.push({
+            id: d.objectiveId,
+            set: {
+              skillRefs: [{ graph: hit.graph.id, skillId: hit.skill.id }],
+              mappingStatus: "confirmed",
+              mappingSource: "teacher",
+              mappingConfidence: null,
+              mappedAt: now,
+              mappedBy: claims.sub,
+            },
+          });
+        } else {
+          writes.push({
+            id: d.objectiveId,
+            set: {
+              skillRefs: [],
+              mappingStatus: "unmapped",
+              mappingSource: "teacher",
+              mappingConfidence: null,
+              mappedAt: now,
+              mappedBy: claims.sub,
+            },
+          });
+        }
+      }
+      await db.transaction(async (tx: any) => {
+        for (const w of writes) {
+          await tx.update(curriculumUnitObjectives).set(w.set).where(eq(curriculumUnitObjectives.id, w.id));
+        }
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "CURRICULUM_OBJECTIVE_MAPPING_DECIDED",
+        tenantId: version.tenantId,
+        learnerId: "",
+        resourceId: versionId,
+        details: {
+          decisions: decisions.map((d) => ({
+            objectiveId: d.objectiveId,
+            action: d.action,
+            skillId: d.action === "replace" ? d.skillId : undefined,
+          })),
+        },
+        actor: { userId: claims.sub, role: claims.role },
+      });
+      return mappingReview(db, { ...version });
+    },
+  );
 
   /** Archive a published version (ends its assignments; history intact). */
   app.post("/api/teacher/curriculum/versions/:versionId/archive", { schema: archiveCurriculumVersionSchema }, async (request, reply) => {

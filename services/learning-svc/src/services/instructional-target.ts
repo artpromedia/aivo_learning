@@ -36,6 +36,7 @@ import {
   RESOLVED_TARGET_SCHEMA_VERSION,
 } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
+import { TEACHER_OBJECTIVE_UNBOUND } from "@aivo/pedagogy";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { eq } from "drizzle-orm";
 import { curriculumObjectiveStandards, curriculumUnitObjectives, curriculumVersionUnits } from "@aivo/db";
@@ -45,6 +46,14 @@ import {
   plannerTargetFromWeeklyPlan,
   selectWeeklyObjective,
 } from "./weekly-plan-target.js";
+import {
+  flattenSkillRefs,
+  mappingSteers,
+  normalizeMappingStatus,
+  readTeacherAlignmentPolicy,
+  type MappingStatus,
+  type TeacherAlignmentPolicy,
+} from "./objective-skill-mapping.js";
 import {
   reportDownstreamFailure,
   type DowntreamCallContext,
@@ -221,19 +230,57 @@ export const AUTHORITATIVE_CURRICULUM_SOURCES = new Set([
   "district_curriculum",
 ]);
 
-export type ObjectiveDetail = { id: string | null; text: string | null; standardCodes: string[] };
+export type ObjectiveDetail = {
+  id: string | null;
+  text: string | null;
+  standardCodes: string[];
+  /**
+   * BX06 (contract C): the objective's STEERING graph skill ids, as brain-svc
+   * serves them (flattened; only confirmed — or proposed under the tenant
+   * policy — mappings). Both stored shapes are tolerated defensively.
+   */
+  skillRefs: string[];
+  /** proposed | confirmed | unmapped; null when an older resolver omits it. */
+  mappingStatus: MappingStatus | null;
+};
 
 export function objectiveDetailsFrom(context: Record<string, unknown> | null): ObjectiveDetail[] {
   if (!context || !Array.isArray(context.objectiveDetails)) return [];
   return (context.objectiveDetails as unknown[])
     .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
-    .map((o) => ({
-      id: typeof o.id === "string" && o.id ? o.id : null,
-      text: typeof o.text === "string" && o.text ? o.text : null,
-      standardCodes: Array.isArray(o.standardCodes)
-        ? (o.standardCodes as unknown[]).filter((c): c is string => typeof c === "string")
-        : [],
-    }));
+    .map((o) => {
+      const skillRefs = flattenSkillRefs(o.skillRefs);
+      return {
+        id: typeof o.id === "string" && o.id ? o.id : null,
+        text: typeof o.text === "string" && o.text ? o.text : null,
+        standardCodes: Array.isArray(o.standardCodes)
+          ? (o.standardCodes as unknown[]).filter((c): c is string => typeof c === "string")
+          : [],
+        skillRefs,
+        mappingStatus:
+          o.mappingStatus === undefined || o.mappingStatus === null
+            ? null
+            : normalizeMappingStatus(o.mappingStatus, skillRefs),
+      };
+    });
+}
+
+/**
+ * BX06: stamp a TEACHER-sourced planner target that carries no steering
+ * skill as `teacher_objective_unbound` — the default walk runs, the
+ * objective is never draped over it and never `validated`. Non-teacher
+ * sources keep their pre-BX06 semantics.
+ */
+export function withTeacherObjectiveBinding(
+  target: CanonicalCurriculumTargetLike,
+): CanonicalCurriculumTargetLike {
+  const refs = (target.skillRefs ?? []).filter((r) => typeof r === "string" && r.length > 0);
+  const teacherSourced = target.sourceType === "teacher_uploaded_plan";
+  return {
+    ...target,
+    skillRefs: refs,
+    unboundReason: teacherSourced && refs.length === 0 ? TEACHER_OBJECTIVE_UNBOUND : null,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -328,6 +375,29 @@ export interface ResolvedTargetBundle {
       allCompleted: boolean;
     } | null;
   } | null;
+  /**
+   * BX06 (contract G): the teacher-sourced target in play (teacher-published
+   * syllabus objective or weekly plan) and whether it actually steers this
+   * lesson. null = no teacher-sourced target. Also persisted verbatim as
+   * `provenance.curriculumProvenance.teacherTarget`.
+   */
+  teacherTarget: TeacherTargetProvenance | null;
+}
+
+export interface TeacherTargetProvenance {
+  /** The teacher's target stays visible to adults even when it does not steer. */
+  visible: true;
+  steering: boolean;
+  reason: "teacher_alignment_off" | typeof TEACHER_OBJECTIVE_UNBOUND | null;
+  /** Which authority carried the teacher target. */
+  source: "resolver" | "external_alignment" | "weekly_plan";
+  objectiveId: string | null;
+  objectiveText: string | null;
+  mappingStatus: string | null;
+  /** The steering graph skills (empty when unbound or alignment off). */
+  skillRefs: string[];
+  teacherAlignment: TeacherAlignmentPolicy["teacherAlignment"];
+  teacherAlignmentSource: TeacherAlignmentPolicy["teacherAlignmentSource"];
 }
 
 function asStr(v: unknown): string | null {
@@ -428,7 +498,7 @@ export function buildResolvedTarget(args: {
         text: d.text ?? "",
         requirement: "required" as const,
         cognitiveLevel: null,
-        skillRefs: [],
+        skillRefs: d.skillRefs,
         standardCodes: d.standardCodes,
       })),
       validatedStandards: Array.isArray(context?.standards)
@@ -488,11 +558,15 @@ export async function fetchObjectiveDetail(
   db: any,
   objectiveId: string,
   expectedVersionId: string | undefined,
+  opts: { proposedMappingsSteer?: boolean } = {},
 ): Promise<{
   objectiveText: string;
   unitId: string;
   unitTitle: string | null;
   standardCodes: string[];
+  /** BX06: the STEERING mapped skills only (contract B). */
+  skillRefs: string[];
+  mappingStatus: MappingStatus;
 } | null> {
   const [row] = await db
     .select({
@@ -500,6 +574,8 @@ export async function fetchObjectiveDetail(
       unitId: curriculumUnitObjectives.unitId,
       unitTitle: curriculumVersionUnits.title,
       versionId: curriculumVersionUnits.versionId,
+      skillRefs: curriculumUnitObjectives.skillRefs,
+      mappingStatus: curriculumUnitObjectives.mappingStatus,
     })
     .from(curriculumUnitObjectives)
     .innerJoin(curriculumVersionUnits, eq(curriculumUnitObjectives.unitId, curriculumVersionUnits.id))
@@ -511,6 +587,8 @@ export async function fetchObjectiveDetail(
     .select({ code: curriculumObjectiveStandards.standardCode })
     .from(curriculumObjectiveStandards)
     .where(eq(curriculumObjectiveStandards.objectiveId, objectiveId));
+  const refs = flattenSkillRefs(row.skillRefs);
+  const mappingStatus = normalizeMappingStatus(row.mappingStatus, refs);
   return {
     objectiveText: String(row.objectiveText),
     unitId: String(row.unitId),
@@ -518,6 +596,8 @@ export async function fetchObjectiveDetail(
     standardCodes: standardRows
       .map((r: any) => (r.code ? String(r.code) : ""))
       .filter((c: string) => c.length > 0),
+    skillRefs: mappingSteers(mappingStatus, opts.proposedMappingsSteer === true) ? refs : [],
+    mappingStatus,
   };
 }
 
@@ -556,7 +636,7 @@ export function canonicalTargetForPlanner(
   const first = details.find((d) => d.text !== null) ?? null;
   const unitTitle = asStr(context.activeUnit);
   if (!first && !unitTitle) return { target: null, source: "none" };
-  const base: CanonicalCurriculumTargetLike = {
+  const base: CanonicalCurriculumTargetLike = withTeacherObjectiveBinding({
     curriculumVersionId: cols.curriculumVersionId,
     unitId: cols.curriculumUnitId,
     unitTitle,
@@ -568,8 +648,10 @@ export function canonicalTargetForPlanner(
     framework: asStr(context.framework),
     gradeTarget: asStr(context.gradeLevel),
     sourceType: cols.curriculumSource,
-    skillRefs: [],
-  };
+    // BX06: the objective's own steering mapping (contract C), never [].
+    skillRefs: first?.skillRefs ?? [],
+    mappingStatus: first?.mappingStatus ?? null,
+  });
 
   // Supplemental practice deliberately does not steer the canonical target.
   if (!externalFocusEntry || opts.supplementalRequested === true) {
@@ -589,7 +671,7 @@ export function canonicalTargetForPlanner(
   const alignedObjectiveId = alignedObjectiveIds[0];
   const alignedDetail = details.find((d) => d.id === alignedObjectiveId) ?? null;
   return {
-    target: {
+    target: withTeacherObjectiveBinding({
       ...base,
       unitId: asStr(prov.unitId) ?? base.unitId,
       objectiveId: alignedObjectiveId,
@@ -599,7 +681,10 @@ export function canonicalTargetForPlanner(
       standardCodes: alignedDetail?.standardCodes?.length
         ? alignedDetail.standardCodes
         : base.standardCodes,
-    },
+      // BX06: the ALIGNED objective's own mapping — never the default one's.
+      skillRefs: alignedDetail?.skillRefs ?? [],
+      mappingStatus: alignedDetail?.mappingStatus ?? null,
+    }),
     source: "external_alignment",
   };
 }
@@ -639,6 +724,7 @@ export async function resolveInstructionalTarget(
       canonicalForPlanner: null,
       plannerTargetSource: "none",
       weeklyPlan: null,
+      teacherTarget: null,
     };
   }
   const context = await fetchCurriculumContext(
@@ -667,6 +753,12 @@ export async function resolveInstructionalTarget(
   let planner = canonicalTargetForPlanner(context, externalFocusEntry, {
     supplementalRequested: opts.supplementalRequested,
   });
+  // BX06: the tenant mapping policy (contract B) + the learner's
+  // teacherAlignment switch (contract G), read once per resolution.
+  const policy = await readTeacherAlignmentPolicy(opts.db, {
+    tenantId: opts.tenantId ?? asStr(context?.tenantId),
+    learnerId: opts.learnerId,
+  });
 
   // B08: an external-alignment fold whose objective sits OUTSIDE the
   // resolver's current details carries the id with a null text. The audit
@@ -687,12 +779,13 @@ export async function resolveInstructionalTarget(
           opts.db,
           String(planner.target.objectiveId),
           asStr(planner.target.curriculumVersionId) ?? undefined,
+          { proposedMappingsSteer: policy.proposedMappingsSteer },
         ).catch(() => null)
       : null;
     if (enriched) {
       planner = {
         source: "external_alignment",
-        target: {
+        target: withTeacherObjectiveBinding({
           ...planner.target,
           unitId: enriched.unitId,
           unitTitle: enriched.unitTitle ?? planner.target.unitTitle,
@@ -700,7 +793,10 @@ export async function resolveInstructionalTarget(
           standardCodes: enriched.standardCodes.length
             ? enriched.standardCodes
             : planner.target.standardCodes,
-        },
+          // BX06: the enriched objective's own steering mapping.
+          skillRefs: enriched.skillRefs,
+          mappingStatus: enriched.mappingStatus,
+        }),
       };
     } else {
       planner = canonicalTargetForPlanner(context, null, {
@@ -748,20 +844,85 @@ export async function resolveInstructionalTarget(
       };
       const weeklyBeatsExternal = process.env.AIVO_WEEKLY_PLAN_PRIORITY !== "below_external";
       if (plannerSource !== "external_alignment" || weeklyBeatsExternal) {
-        plannerTarget = plannerTargetFromWeeklyPlan(plan, planner.target, selected);
+        // BX06: a syllabus-pinned plan objective that carries no steering
+        // mapping of its own inherits its syllabus row's steering mapping
+        // (same version only — fetchObjectiveDetail verifies it).
+        let chosen = selected;
+        const planSteers = mappingSteers(selected.mappingStatus, policy.proposedMappingsSteer) && selected.skillRefs.length > 0;
+        if (!planSteers && selected.syllabusObjectiveId) {
+          const row = await fetchObjectiveDetail(
+            opts.db,
+            selected.syllabusObjectiveId,
+            plan.curriculumVersionId ?? undefined,
+            { proposedMappingsSteer: policy.proposedMappingsSteer },
+          ).catch(() => null);
+          if (row && row.skillRefs.length > 0) {
+            chosen = {
+              ...selected,
+              skillRefs: row.skillRefs,
+              mappingStatus: row.mappingStatus,
+              standardCodes: selected.standardCodes.length ? selected.standardCodes : row.standardCodes,
+            };
+          }
+        }
+        plannerTarget = plannerTargetFromWeeklyPlan(plan, planner.target, chosen, {
+          proposedMappingsSteer: policy.proposedMappingsSteer,
+        });
         plannerSource = "weekly_plan";
       }
     }
   }
 
+  // BX06 (contract G): teacherAlignment 'off' — a teacher-sourced target
+  // (weekly plan, teacher-published syllabus) does not steer; the next
+  // precedence source does. The weekly plan falls back to the resolver's
+  // target; a teacher-published resolver target falls back to the default
+  // walk (brain-svc serves only the winning assignment). The teacher target
+  // stays VISIBLE in provenance, never silently dropped.
+  const teacherCandidate =
+    plannerTarget && plannerTarget.sourceType === "teacher_uploaded_plan" && plannerSource !== "none"
+      ? { target: plannerTarget, source: plannerSource as TeacherTargetProvenance["source"] }
+      : null;
+  let teacherTarget: TeacherTargetProvenance | null = null;
+  if (teacherCandidate) {
+    const off = policy.teacherAlignment === "off";
+    const refs = [...(teacherCandidate.target.skillRefs ?? [])];
+    teacherTarget = {
+      visible: true,
+      steering: !off && refs.length > 0,
+      reason: off ? "teacher_alignment_off" : refs.length === 0 ? TEACHER_OBJECTIVE_UNBOUND : null,
+      source: teacherCandidate.source,
+      objectiveId: teacherCandidate.target.objectiveId ?? null,
+      objectiveText: teacherCandidate.target.objectiveText ?? null,
+      mappingStatus: teacherCandidate.target.mappingStatus ?? null,
+      skillRefs: off ? [] : refs,
+      teacherAlignment: policy.teacherAlignment,
+      teacherAlignmentSource: policy.teacherAlignmentSource,
+    };
+    if (off) {
+      if (plannerSource === "weekly_plan" && planner.target && planner.target.sourceType !== "teacher_uploaded_plan") {
+        plannerTarget = planner.target;
+        plannerSource = planner.source;
+      } else {
+        plannerTarget = null;
+        plannerSource = "none";
+      }
+    }
+  }
+
+  const provenance = curriculumProvenanceValues(context);
+  if (teacherTarget) {
+    provenance.curriculumProvenance = { ...provenance.curriculumProvenance, teacherTarget };
+  }
   return {
     context,
     target,
-    provenance: curriculumProvenanceValues(context),
+    provenance,
     externalFocusEntry,
     focusEnabled,
     canonicalForPlanner: plannerTarget,
     plannerTargetSource: plannerSource,
     weeklyPlan: weeklyPlanSummary,
+    teacherTarget,
   };
 }

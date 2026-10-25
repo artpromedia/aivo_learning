@@ -33,6 +33,8 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   classrooms,
   curriculumDocuments,
+  curriculumUnitObjectives,
+  curriculumVersionUnits,
   curriculumVersions,
   learners,
   schools,
@@ -44,6 +46,7 @@ import { authenticateRequest, isUuid } from "../auth.js";
 import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { gradeForScope, mapWeeklyPlanObjectivesSafe } from "../lib/objective-mapping.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -128,16 +131,47 @@ function weekWindow(weekOf: string, timezone: string): { weekStart: string; week
   return { weekStart: start.toISOString().slice(0, 10), weekEnd: end.toISOString().slice(0, 10) };
 }
 
-function normalizeObjectives(raw: unknown): PlanObjective[] | null {
+type InputPlanObjective = PlanObjective & { syllabusUnitId?: string; syllabusObjectiveId?: string };
+
+function normalizeObjectives(raw: unknown): InputPlanObjective[] | null {
   if (!Array.isArray(raw)) return null;
   const cleaned = raw
     .map((o, i) => {
       const text = typeof o === "string" ? o : typeof (o as any)?.text === "string" ? String((o as any).text) : "";
-      return { orderIndex: i, text: text.trim().slice(0, MAX_OBJECTIVE_CHARS) };
+      // BX06: a typed objective may point at the syllabus objective it
+      // teaches; it then inherits that objective's reviewed skill mapping.
+      // (Mapping fields themselves are never accepted from the client.)
+      const syllabusObjectiveId = isUuid((o as any)?.syllabusObjectiveId) ? String((o as any).syllabusObjectiveId) : undefined;
+      const syllabusUnitId = isUuid((o as any)?.syllabusUnitId) ? String((o as any).syllabusUnitId) : undefined;
+      return {
+        orderIndex: i,
+        text: text.trim().slice(0, MAX_OBJECTIVE_CHARS),
+        ...(syllabusUnitId ? { syllabusUnitId } : {}),
+        ...(syllabusObjectiveId ? { syllabusObjectiveId } : {}),
+      };
     })
     .filter((o) => o.text.length > 0)
-    .slice(0, MAX_OBJECTIVES);
+    .slice(0, MAX_OBJECTIVES)
+    .map((o, i) => ({ ...o, orderIndex: i }));
   return cleaned.length > 0 ? cleaned : null;
+}
+
+/** BX06: syllabus objective ids a plan cites must belong to its linked version. */
+async function syllabusRefsOutsideVersion(
+  db: any,
+  objectives: ReadonlyArray<InputPlanObjective>,
+  versionId: string | null,
+): Promise<string[]> {
+  const cited = objectives.map((o) => o.syllabusObjectiveId).filter((x): x is string => Boolean(x));
+  if (cited.length === 0) return [];
+  if (!versionId) return cited;
+  const rows = await db
+    .select({ id: curriculumUnitObjectives.id })
+    .from(curriculumUnitObjectives)
+    .innerJoin(curriculumVersionUnits, eq(curriculumUnitObjectives.unitId, curriculumVersionUnits.id))
+    .where(and(inArray(curriculumUnitObjectives.id, cited), eq(curriculumVersionUnits.versionId, versionId)));
+  const ok = new Set(rows.map((r: any) => String(r.id)));
+  return cited.filter((id) => !ok.has(id));
 }
 
 export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
@@ -402,6 +436,13 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           doc.parseStatus !== "failed",
       );
 
+      if (objectives) {
+        const outside = await syllabusRefsOutsideVersion(db, objectives, linkedVersionId);
+        if (outside.length > 0) {
+          return reply.code(422).send({ error: "syllabus_objective_not_in_version", objectiveIds: outside });
+        }
+      }
+
       const missing: string[] = [];
       if (!body.weekOf) missing.push("weekOf");
       if (!objectives && !extractionPending) missing.push("objectives");
@@ -453,6 +494,22 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           ) ?? null;
       }
 
+      // BX06: each objective is mapped to the skill it teaches (standard
+      // code → graph skill, else a self-hosted model proposal, else
+      // unmapped) so the plan can actually choose the lesson.
+      let mappedObjectives: unknown[] = objectives ?? [];
+      let mappingState: string = "not_needed";
+      if (objectives) {
+        const mapped = await mapWeeklyPlanObjectivesSafe(db, {
+          tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
+          subject: body.subject,
+          grade: await gradeForScope(db, body.contextType, body.contextId),
+          objectives,
+        });
+        mappedObjectives = mapped.objectives;
+        mappingState = mapped.model.state;
+      }
+
       const now = new Date();
       const state = conflictWith
         ? "CONFLICT"
@@ -475,7 +532,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           timezone: body.timezone ?? "UTC",
           weekStart: window?.weekStart ?? null,
           weekEnd: window?.weekEnd ?? null,
-          objectives: objectives ?? [],
+          objectives: mappedObjectives,
           resourceLinks: Array.isArray(body.resourceLinks) ? body.resourceLinks : [],
           state,
           needsCorrection: missing.length > 0 ? { missing } : {},
@@ -494,7 +551,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         details: { state, subject: body.subject, weekStart: window?.weekStart ?? null },
         actor: { userId: claims.sub, role: claims.role },
       });
-      return reply.code(201).send({ plan: serialize(plan) });
+      return reply.code(201).send({ plan: serialize(plan), mapping: { state: mappingState } });
     },
   );
 
@@ -560,7 +617,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
             resourceLinks: { type: "array", maxItems: 20 },
           },
         },
-        response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
+        response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE },
       },
     },
     async (request, reply) => {
@@ -592,7 +649,34 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       const timezone = body.timezone ?? String(plan.timezone);
       const window = body.weekOf ? weekWindow(body.weekOf, timezone) : null;
 
-      const nextObjectives = objectives ?? (plan.objectives as PlanObjective[]);
+      if (objectives) {
+        const outside = await syllabusRefsOutsideVersion(db, objectives, plan.curriculumVersionId ?? null);
+        if (outside.length > 0) {
+          return reply.code(422).send({ error: "syllabus_objective_not_in_version", objectiveIds: outside });
+        }
+      }
+      let nextObjectives = objectives ?? (plan.objectives as PlanObjective[]);
+      // BX06: re-map when the objectives changed, or when a pre-BX06 plan's
+      // objectives were never mapped.
+      let mappingState: string = "not_needed";
+      const unmappedLegacy =
+        Array.isArray(nextObjectives) && nextObjectives.some((o: any) => typeof o?.mappingStatus !== "string");
+      if (Array.isArray(nextObjectives) && nextObjectives.length > 0 && (objectives || unmappedLegacy)) {
+        const mapped = await mapWeeklyPlanObjectivesSafe(db, {
+          tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
+          subject: String(plan.subject),
+          grade: await gradeForScope(db, String(plan.scopeType), String(plan.scopeId)),
+          objectives: (nextObjectives as InputPlanObjective[]).map((o, i) => ({
+            orderIndex: typeof o.orderIndex === "number" ? o.orderIndex : i,
+            text: String(o.text ?? ""),
+            ...(o.sourceAnchor !== undefined ? { sourceAnchor: o.sourceAnchor } : {}),
+            ...(o.syllabusUnitId ? { syllabusUnitId: o.syllabusUnitId } : {}),
+            ...(o.syllabusObjectiveId ? { syllabusObjectiveId: o.syllabusObjectiveId } : {}),
+          })),
+        });
+        nextObjectives = mapped.objectives;
+        mappingState = mapped.model.state;
+      }
       const nextWeekStart = window?.weekStart ?? plan.weekStart;
       const nextWeekEnd = window?.weekEnd ?? plan.weekEnd;
       const missing: string[] = [];
@@ -703,7 +787,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         details: { fields: Object.keys(body), revision: Number(plan.revision) + 1 },
         actor: { userId: claims.sub, role: claims.role },
       });
-      return { plan: serialize(updated) };
+      return { plan: serialize(updated), mapping: { state: mappingState } };
     },
   );
 

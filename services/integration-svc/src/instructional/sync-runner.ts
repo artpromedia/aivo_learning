@@ -157,7 +157,9 @@ async function withDomainLock<T>(
  * already dead its requests fail REAUTH_REQUIRED and the next run picks up
  * the winner's persisted rotation.
  */
-async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
+// Exported for the IX04 LMS write paths (passback writers, teacher
+// assignment creation): they need the same lock-serialized, refreshed grant.
+export async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
   // B03: the pre-fix code decrypted credentials BEFORE the advisory lock,
   // so the lock's loser kept a pre-lock snapshot and never saw the winner's
   // persisted rotation (a rotated single-use refresh token then failed the

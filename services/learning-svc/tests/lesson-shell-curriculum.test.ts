@@ -148,6 +148,11 @@ function resolvedContext(learnerId: string, tenantId: string) {
         text: "Use ratio reasoning to solve unit-rate problems.",
         requirement: "required",
         standardCodes: ["6.RP.A.2"],
+        // BX06 (contract C): the objective's confirmed graph-skill mapping —
+        // an UNMAPPED teacher objective never steers and the WhyLesson card
+        // then makes no class claim (see bx06-syllabus-steering.test.ts).
+        skillRefs: ["ccss-math.6.RP.A.3"],
+        mappingStatus: "confirmed",
       },
     ],
     provenance: {

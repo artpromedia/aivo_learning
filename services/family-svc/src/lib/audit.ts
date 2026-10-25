@@ -155,6 +155,8 @@ export type FamilyAuditEventType =
   | "CURRICULUM_VERSION_ARCHIVED"
   | "CURRICULUM_VERSION_SUPERSEDED"
   | "CURRICULUM_STANDARDS_VALIDATED"
+  // BX06: a teacher confirmed / replaced / no-matched objective → skill mappings.
+  | "CURRICULUM_OBJECTIVE_MAPPING_DECIDED"
   | "SYLLABUS_LINKED"
   | "WEEKLY_PLAN_CREATED"
   | "WEEKLY_PLAN_CORRECTED"

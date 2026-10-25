@@ -22,6 +22,13 @@ export const learnerSettings = pgTable("learner_settings", {
   learningGoals: jsonb("learning_goals").default({}),
   notifications: jsonb("notifications").default({}),
   tutorPreferences: jsonb("tutor_preferences").default({}),
+  /**
+   * BX06 (migration 0346): parent-owned alignment switches, closed keys —
+   * { teacherAlignment?: 'on' | 'off' } (BX08 adds holidayLearning). '{}'
+   * means "use the tenant default" (tenants.settings.teacherAlignmentDefault,
+   * default 'on'). Written only by family-svc's learner-settings route.
+   */
+  alignmentPreferences: jsonb("alignment_preferences").notNull().default({}),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   updatedBy: uuid("updated_by").references(() => users.id),
 });

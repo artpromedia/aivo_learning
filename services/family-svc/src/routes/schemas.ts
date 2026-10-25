@@ -776,7 +776,8 @@ export const updateLearnerSettingsByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 403: errorResponse },
+  // 400: BX06 closed-key alignmentPreferences validation.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
 export const getInboxByParentIdSchema = {

@@ -351,6 +351,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           objectiveGradeBand: c.curriculum.objectiveGradeBand,
           targetStatus: c.curriculum.targetStatus,
           bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
+          // BX06: present only when the target carries a class-objective
+          // binding, so pre-BX06 cells keep their exact grounding keys.
+          ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
         }
       : {
           curriculumVersionRef: cell.curriculumVersionRef ?? null,
@@ -378,6 +381,34 @@ export function scriptGroundingKey(cell: LeveledCell): string {
  * contract — a numeric grade argument or a skill-code stamp is not an
  * enforceable objective.
  */
+/**
+ * BX06 — the class (teacher/school) objective the lesson teaches or builds
+ * toward, for the generator's grounding block: the objective text verbatim,
+ * its unit title and the mapped graph skill(s). For a BRIDGE the objective is
+ * the destination — the lesson teaches the bridge skill at the learner's
+ * delivery level and never the objective itself. Null when no binding.
+ */
+export function classObjectiveBlock(c: LessonInstructionContract): Record<string, unknown> | null {
+  const b = c.curriculum.objectiveBinding;
+  if (!b) return null;
+  return {
+    binding: b.state,
+    objectiveId: b.objectiveId,
+    objectiveText: b.objectiveText,
+    unitTitle: b.unitTitle,
+    sourceType: b.sourceType,
+    mappedSkillIds: [...b.mappedSkillIds],
+    destinationSkillId: b.destinationSkillId,
+    walkedSkillId: b.walkedSkillId,
+    instruction:
+      b.state === "bound"
+        ? "teach this class objective at the learner's delivery level"
+        : b.state === "bridge"
+          ? "teach the bridge skill as a step toward this class objective; do not teach or claim the objective itself"
+          : "practice only: this lesson is not the class objective and must not claim to be",
+  };
+}
+
 export function curriculumContextFor(cell: LeveledCell): Record<string, unknown> | null {
   const c = cell.instructionContract ?? null;
   if (!c) return null;
@@ -417,6 +448,7 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     targetLanguage: c.language.targetLanguage,
     pinnedSources: (cell.pinnedSources ?? c.sources.pinned).map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash })),
     sourcesRequired: c.sources.required,
+    ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
   };
 }
 

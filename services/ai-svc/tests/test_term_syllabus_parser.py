@@ -139,6 +139,7 @@ class TestLLMPath:
         assert calls["n"] >= 2
         assert len(units) == calls["n"]
         assert units[0]["title"].startswith("LLM Unit")
+        assert scope["parse_mode"] == "model"
 
     @pytest.mark.asyncio
     async def test_llm_error_falls_back_to_heuristic(self):
@@ -154,6 +155,8 @@ class TestLLMPath:
         units = [u for t in scope["terms"] for u in t["units"]]
         assert len(units) == 12  # heuristic fallback ran
         assert scope["parser"] == "heuristic"
+        assert scope["parse_mode"] == "heuristic"
+        assert scope["llm_skipped_reason"] == "model_output_unusable"
 
     @pytest.mark.asyncio
     async def test_no_tenant_skips_the_llm_and_says_so(self):

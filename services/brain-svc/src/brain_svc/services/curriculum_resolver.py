@@ -618,6 +618,7 @@ def build_provenance(
     assignment_id: str | None = None,
     unit_id: str | None = None,
     objective_ids: list[str] | None = None,
+    unit_selection: str | None = None,
 ) -> dict:
     """Assemble the provenance record persisted on each generated lesson run so
     "why was this lesson selected / which curriculum / grade+term / mode /
@@ -632,6 +633,13 @@ def build_provenance(
         "curriculumVersionId": curriculum_version_id,
         "assignmentId": assignment_id,
         "unitId": unit_id,
+        # BX06: HOW the active unit was chosen — 'syllabus_pacing' (the
+        # unit's dated window covers the date), 'pacing_week_title',
+        # 'syllabus_pacing_gap' / 'syllabus_pacing_not_started' (dated
+        # syllabus, date between/before windows), or 'first_unit_fallback'
+        # (no dates at all — the last resort, never silent). None when no
+        # published version was consulted.
+        "unitSelection": unit_selection,
         "objectiveIds": list(objective_ids or []),
         "framework": framework,
         "jurisdiction": jurisdiction,
@@ -1262,6 +1270,7 @@ async def resolve_curriculum_context(
     # assessment/lesson/tutor runs can persist exactly which objective they
     # served. Pacing weeks still decide WHERE in the sequence the class is.
     active_unit_id: str | None = None
+    unit_selection: str | None = None
     objective_details: list[dict] = []
     version_id: str | None = str(picked_assignment["version_id"]) if picked_assignment else None
     if picked_assignment and version_id:
@@ -1277,7 +1286,9 @@ async def resolve_curriculum_context(
                 timezone=calendar_tz,
                 grade_level=normalize_grade(grade_level) or grade_level,
             )
-        active_unit = _pick_active_unit(v_units, on, content.get("active_unit"))
+        active_unit, unit_selection = pick_active_unit_with_reason(
+            v_units, on, content.get("active_unit")
+        )
         if active_unit:
             active_unit_id = str(active_unit.get("id")) if active_unit.get("id") else None
             content["active_unit"] = active_unit.get("title") or content.get("active_unit")
@@ -1298,16 +1309,17 @@ async def resolve_curriculum_context(
                         timezone=calendar_tz,
                         grade_level=normalize_grade(grade_level) or grade_level,
                     )
-                objective_details = [
-                    {
-                        "id": str(o.get("id")),
-                        "text": o.get("objective_text"),
-                        "requirement": o.get("requirement") or "required",
-                        "cognitiveLevel": o.get("cognitive_level"),
-                        "standardCodes": list(o.get("standard_codes") or []),
-                    }
-                    for o in unit_objective_rows
-                ]
+                objective_details = build_objective_details(
+                    unit_objective_rows,
+                    proposed_mappings_steer=(
+                        _proposed_mappings_steer(db, learner.get("tenant_id"))
+                        if any(
+                            objective_mapping_status(o) == MAPPING_PROPOSED
+                            for o in unit_objective_rows
+                        )
+                        else False
+                    ),
+                )
             if objective_details:
                 content["objectives"] = [o["text"] for o in objective_details if o.get("text")]
                 obj_standards = [c for o in objective_details for c in o["standardCodes"]]
@@ -1370,6 +1382,7 @@ async def resolve_curriculum_context(
         ),
         unit_id=active_unit_id if picked_is_active else None,
         objective_ids=[o["id"] for o in objective_details] if picked_is_active else [],
+        unit_selection=unit_selection if picked_is_active else None,
     )
 
     # How the winning source is backed — the parent hub's honesty states hang
@@ -1759,6 +1772,12 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
                 text(
                     """SELECT o.id, o.unit_id, o.order_index, o.objective_text,
                               o.requirement, o.cognitive_level, o.skill_refs,
+                              -- BX06 (0346): read through to_jsonb so a DB that
+                              -- predates the column answers NULL (→ the
+                              -- backfill rule in objective_mapping_status)
+                              -- instead of failing the whole resolution.
+                              to_jsonb(o) ->> 'mapping_status' AS mapping_status,
+                              to_jsonb(o) ->> 'mapping_source' AS mapping_source,
                               COALESCE(
                                 (SELECT json_agg(s.standard_code)
                                    FROM curriculum_objective_standards s
@@ -1785,22 +1804,170 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
     return out
 
 
-def _pick_active_unit(units: list[dict], on: str, pacing_unit_title: str | None) -> dict | None:
-    """The unit the class is on right now: pacing-dated unit containing the
-    date wins, then the unit matching the live pacing week's title, then the
-    first unit in sequence — never None while units exist."""
+UNIT_PICK_SYLLABUS_PACING = "syllabus_pacing"
+UNIT_PICK_PACING_WEEK_TITLE = "pacing_week_title"
+UNIT_PICK_SYLLABUS_GAP = "syllabus_pacing_gap"
+UNIT_PICK_SYLLABUS_NOT_STARTED = "syllabus_pacing_not_started"
+UNIT_PICK_FIRST_UNIT_FALLBACK = "first_unit_fallback"
+
+
+def pick_active_unit_with_reason(
+    units: list[dict], on: str, pacing_unit_title: str | None
+) -> tuple[dict | None, str | None]:
+    """The unit the class is on right now, and HOW it was chosen (BX06).
+
+    Order (strongest first):
+      1. a unit whose pacing window covers the date (``syllabus_pacing``) —
+         explicit planning-assistant dates and the brain-computed calendar
+         walk (``unit_pacing``) both land in pacing_start/pacing_end;
+      2. the unit matching the live pacing week's title
+         (``pacing_week_title``);
+      3. a dated syllabus whose windows do not cover the date: the most
+         recently started unit (``syllabus_pacing_gap`` — e.g. a break
+         between units, or after the last unit ended), or the first dated
+         unit when nothing has started yet (``syllabus_pacing_not_started``);
+      4. the first unit in sequence (``first_unit_fallback``) — the last
+         resort, labelled so provenance never hides it.
+    Never None while units exist."""
+    if not units:
+        return None, None
     on_day = _date_str(on) or ""
+    dated: list[tuple[str, dict]] = []
     for u in units:
         start = _date_str(u.get("pacing_start"))
         end = _date_str(u.get("pacing_end"))
         if start and end and start <= on_day <= end:
-            return u
+            return u, UNIT_PICK_SYLLABUS_PACING
+        if start and end:
+            dated.append((start, u))
     if pacing_unit_title:
         want = str(pacing_unit_title).strip().lower()
         for u in units:
             if str(u.get("title") or "").strip().lower() == want:
-                return u
-    return units[0] if units else None
+                return u, UNIT_PICK_PACING_WEEK_TITLE
+    if dated:
+        dated.sort(key=lambda pair: pair[0])
+        started = [u for start, u in dated if start <= on_day]
+        if started:
+            return started[-1], UNIT_PICK_SYLLABUS_GAP
+        return dated[0][1], UNIT_PICK_SYLLABUS_NOT_STARTED
+    return units[0], UNIT_PICK_FIRST_UNIT_FALLBACK
+
+
+def _pick_active_unit(units: list[dict], on: str, pacing_unit_title: str | None) -> dict | None:
+    """Back-compat shim over :func:`pick_active_unit_with_reason` (callers
+    that only need the unit). Never None while units exist."""
+    unit, _reason = pick_active_unit_with_reason(units, on, pacing_unit_title)
+    return unit
+
+
+# ---------------------------------------------------------------------------
+# BX06 — objective → skill mapping on the wire (contract C)
+# ---------------------------------------------------------------------------
+MAPPING_PROPOSED = "proposed"
+MAPPING_CONFIRMED = "confirmed"
+MAPPING_UNMAPPED = "unmapped"
+MAPPING_STATUSES = (MAPPING_PROPOSED, MAPPING_CONFIRMED, MAPPING_UNMAPPED)
+
+#: tenants.settings key that lets 'proposed' (model/standard-suggested,
+#: not yet teacher-confirmed) mappings steer lessons. Default false.
+PROPOSED_MAPPINGS_STEER_KEY = "teacherObjectiveProposedMappingsSteer"
+
+
+def flatten_skill_refs(value: Any) -> list[str]:
+    """Bare graph skill ids from a stored ``skill_refs`` value.
+
+    Tolerates both stored shapes — ``[{graph, skillId}]`` (the documented
+    schema shape; ``skill_id`` accepted too) and plain strings — plus a
+    JSON-encoded string of either. Blank / non-string ids are dropped
+    (aivo-intelligence-contracts requires non-empty strings) and order is
+    kept with duplicates removed."""
+    refs = _safe_json(value, [])
+    if isinstance(refs, (str, dict)):
+        refs = [refs]
+    if not isinstance(refs, list):
+        return []
+    out: list[str] = []
+    for r in refs:
+        if isinstance(r, str):
+            sid = r.strip()
+        elif isinstance(r, dict):
+            raw = r.get("skillId", r.get("skill_id"))
+            sid = raw.strip() if isinstance(raw, str) else ""
+        else:
+            continue
+        if sid and sid not in out:
+            out.append(sid)
+    return out
+
+
+def objective_mapping_status(row: dict) -> str:
+    """The objective's mapping status. A row from a database that predates
+    migration 0346 has no ``mapping_status`` (NULL through ``to_jsonb``):
+    mirror 0346's backfill — non-empty skill refs were hand-authored, so
+    ``confirmed``; otherwise ``unmapped``. Unknown values never steer."""
+    raw = row.get("mapping_status")
+    if raw is None:
+        return MAPPING_CONFIRMED if flatten_skill_refs(row.get("skill_refs")) else MAPPING_UNMAPPED
+    status = str(raw).strip().lower()
+    return status if status in MAPPING_STATUSES else MAPPING_UNMAPPED
+
+
+def mapping_steers(status: str, *, proposed_mappings_steer: bool) -> bool:
+    """Contract B: confirmed always steers; proposed only under the tenant
+    policy; unmapped (and anything unknown) never."""
+    if status == MAPPING_CONFIRMED:
+        return True
+    if status == MAPPING_PROPOSED:
+        return bool(proposed_mappings_steer)
+    return False
+
+
+def build_objective_details(rows: list[dict], *, proposed_mappings_steer: bool) -> list[dict]:
+    """objectiveDetails wire entries (contract C). ``skillRefs`` carries the
+    flattened graph skill ids ONLY when the mapping steers — a non-steering
+    mapping must not reach the sequencer's focus set — and
+    ``mappingStatus`` always says which state the objective is in."""
+    out: list[dict] = []
+    for o in rows:
+        status = objective_mapping_status(o)
+        steers = mapping_steers(status, proposed_mappings_steer=proposed_mappings_steer)
+        out.append(
+            {
+                "id": str(o.get("id")),
+                "text": o.get("objective_text"),
+                "requirement": o.get("requirement") or "required",
+                "cognitiveLevel": o.get("cognitive_level"),
+                "standardCodes": list(o.get("standard_codes") or []),
+                "skillRefs": flatten_skill_refs(o.get("skill_refs")) if steers else [],
+                "mappingStatus": status,
+            }
+        )
+    return out
+
+
+def _proposed_mappings_steer(db: Any, tenant_id: Any) -> bool:
+    """The tenant policy key ``settings.teacherObjectiveProposedMappingsSteer``
+    — strictly ``true`` turns it on. Missing tenant / unreadable settings
+    fail closed to False (a proposal steering is the riskier direction)."""
+    if not tenant_id:
+        return False
+    try:
+        row = (
+            db.execute(
+                text("SELECT settings FROM tenants WHERE id = CAST(:tid AS uuid)"),
+                {"tid": str(tenant_id)},
+            )
+            .mappings()
+            .first()
+        )
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_tenant_policy_read_failed", extra={"error": str(exc)[:300]}
+        )
+        return False
+    settings = _safe_json(row.get("settings") if row else None, {})
+    return isinstance(settings, dict) and settings.get(PROPOSED_MAPPINGS_STEER_KEY) is True
 
 
 async def _validate_standards(

@@ -8,6 +8,7 @@ can teach the right topics each week.
 
 import json
 import logging
+import uuid as uuid_mod
 from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -59,6 +60,7 @@ from brain_svc.services.curriculum_resolver import (
     _version_units,
     canonical_subject,
     filter_eligible_assignment_rows,
+    flatten_skill_refs,
     select_active_assignment,
 )
 from brain_svc.services.holiday_planner import (
@@ -76,6 +78,11 @@ from brain_svc.services.pacing_engine import (
     next_grade_band,
     normalize_uploaded_scope,
     validate_calendar_payload,
+)
+from brain_svc.services.unit_pacing import (
+    VersionNotFound,
+    compute_and_store_version_unit_pacing,
+    recompute_unit_pacing_for_calendar_scope,
 )
 
 logger = logging.getLogger("brain-svc.pacing")
@@ -304,6 +311,12 @@ async def put_school_calendar(
 
     _insert_calendar(db, learner.get("tenant_id"), learner_id, calendar)
     db.commit()
+    unit_pacing = _recompute_unit_pacing_best_effort(
+        db,
+        "LEARNER",
+        learner_id,
+        str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+    )
     saved = _load_latest_calendar(db, learner_id)
     logger.info(
         "school calendar saved learner=%s terms=%d breaks=%d",
@@ -324,9 +337,11 @@ async def put_school_calendar(
             "termCount": len(calendar.terms),
             "breakCount": len(calendar.breaks),
             "breakKinds": sorted({b.kind for b in calendar.breaks}),
+            "unitPacingVersionsRecomputed": len(unit_pacing["versionsRecomputed"]),
+            "unitPacingVersionsFailed": len(unit_pacing["versionsFailed"]),
         },
     )
-    return {"learnerId": learner_id, "calendar": saved}
+    return {"learnerId": learner_id, "calendar": saved, "unitPacing": unit_pacing}
 
 
 # ---------------------------------------------------------------------------
@@ -545,6 +560,10 @@ async def _publish_scope_calendar(
         )
         flagged = int(getattr(result, "rowcount", 0) or 0)
     db.commit()
+    # BX06 contract F: the calendar moved, so every published syllabus it
+    # governs re-lays its unit dates. Best effort AFTER the calendar commit —
+    # a pacing failure is counted/audited, never un-publishes the calendar.
+    unit_pacing = _recompute_unit_pacing_best_effort(db, scope, scope_id, tenant_id)
 
     inc_counter("brain_pacing_calendar_publishes_total", {"scope": scope})
     if flagged:
@@ -569,6 +588,8 @@ async def _publish_scope_calendar(
             "breakCount": len(calendar.breaks),
             "learnersInScope": len(learner_ids),
             "pacingPlansFlagged": flagged,
+            "unitPacingVersionsRecomputed": len(unit_pacing["versionsRecomputed"]),
+            "unitPacingVersionsFailed": len(unit_pacing["versionsFailed"]),
             **(import_details or {}),
         },
     )
@@ -577,7 +598,35 @@ async def _publish_scope_calendar(
         "calendarId": str(calendar_id),
         "learnersInScope": len(learner_ids),
         "pacingPlansFlagged": flagged,
+        "unitPacing": unit_pacing,
     }
+
+
+def _recompute_unit_pacing_best_effort(
+    db: Session, scope_type: str, scope_id: str, tenant_id: str | None
+) -> dict:
+    """Re-lay unit pacing for the published versions a calendar governs, in
+    its own transaction. Any failure rolls back ONLY the pacing writes and
+    is reported as ``degraded`` — the calendar publish already committed."""
+    if not tenant_id:
+        return {"versionsRecomputed": [], "versionsFailed": [], "degraded": "no_tenant"}
+    try:
+        outcome = recompute_unit_pacing_for_calendar_scope(db, scope_type, scope_id, tenant_id)
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        logger.warning(
+            "unit pacing recompute after calendar publish failed: %s", type(exc).__name__
+        )
+        inc_counter("brain_unit_pacing_runs_total", {"outcome": "calendar_hook_failed"})
+        return {"versionsRecomputed": [], "versionsFailed": [], "degraded": "recompute_failed"}
+    if outcome["versionsRecomputed"]:
+        inc_counter(
+            "brain_unit_pacing_calendar_recomputes_total",
+            {"scope": scope_type},
+            value=float(len(outcome["versionsRecomputed"])),
+        )
+    return {**outcome, "degraded": "partial_failure" if outcome["versionsFailed"] else None}
 
 
 class ScopeCalendarImportInput(BaseModel):
@@ -683,6 +732,46 @@ async def import_scope_calendar(
     )
     inc_counter("brain_pacing_calendar_imports_total", {"format": fmt, "outcome": "published"})
     return {**published, "committed": True, **preview}
+
+
+@router.post("/internal/curriculum-versions/{version_id}/unit-pacing")
+async def compute_version_unit_pacing(
+    version_id: str,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+    x_tenant_id: str | None = Header(default=None, alias="x-tenant-id"),
+):
+    """BX06 contract F: compute pacing_start/pacing_end for every unit of a
+    curriculum version by walking the calendar resolved for the version's
+    scope, skipping break weeks, honouring duration_weeks, from the
+    version's effective_from (or the calendar's first term start).
+
+    Idempotent (a re-run over the same calendar writes nothing new);
+    explicit (planning-assistant / hand-entered) unit dates are kept.
+    family-svc calls this on publish, best effort. Service callers only;
+    when ``x-tenant-id`` is sent it must own the version (else 404).
+    """
+    if auth.role != "service":
+        raise HTTPException(status_code=403, detail="internal route: service callers only")
+    try:
+        uuid_mod.UUID(version_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="curriculum version not found") from exc
+    tenant_id = (x_tenant_id or "").strip() or None
+    try:
+        result = compute_and_store_version_unit_pacing(db, version_id, tenant_id=tenant_id)
+        db.commit()
+    except VersionNotFound as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail="curriculum version not found") from exc
+    except Exception as exc:
+        db.rollback()
+        logger.exception("unit pacing computation failed")
+        inc_counter("brain_unit_pacing_runs_total", {"outcome": "store_error"})
+        raise HTTPException(
+            status_code=503, detail="unit pacing computation failed; retry"
+        ) from exc
+    return result
 
 
 class CurriculumEventEnvelope(BaseModel):
@@ -1812,7 +1901,9 @@ def _holiday_curriculum_inputs(
                 if str(obj.get("requirement") or "required") != "required":
                     continue
                 codes = [str(c) for c in (obj.get("standard_codes") or [])]
-                skills = [str(s) for s in safe_json_parse(obj.get("skill_refs"), [])]
+                # Mastery matching (not lesson steering): every stored ref
+                # counts, flattened from either stored shape.
+                skills = flatten_skill_refs(obj.get("skill_refs"))
                 if any(c in mastered_codes for c in codes) or any(
                     s in mastered_skills for s in skills
                 ):

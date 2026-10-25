@@ -14,6 +14,8 @@ import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
 import { registerProviderRegistryRoutes } from "./routes/provider-registry.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
+import { registerLmsEventRoutes } from "./routes/lms-events.js";
+import { registerLmsAssignmentRoutes } from "./routes/lms-assignments.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerEdFiSedmRoutes } from "./routes/edfi-sedm.js";
@@ -137,6 +139,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // CC-01: platform provider registry — the single provider authority.
   registerProviderRegistryRoutes(app, db ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
+  // IX04 grade passback: the outbox intake (service-token, self-authenticating)
+  // and teacher LMS assignments (identity JWT, self-authenticating).
+  registerLmsEventRoutes(app, db ?? null);
+  registerLmsAssignmentRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
   // Ed-Fi SEDM 6.1 early-access EXPORT adapter (docs/iep-platform/

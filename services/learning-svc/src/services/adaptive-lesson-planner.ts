@@ -36,6 +36,7 @@ import {
   type AdaptationExplanation,
   type CanonicalCurriculumTargetLike,
   type CognitiveLearningProfile,
+  type CurriculumObjectiveBinding,
   type CurriculumTarget,
   type LessonConformanceResult,
   type LessonInstructionContract,
@@ -201,6 +202,23 @@ export function walkGraphFor(
   return map;
 }
 
+/**
+ * BX06 — the sequencer focus sets for a canonical target (contract B). The
+ * objective's STEERING skill refs are the focus when present (standard codes
+ * then add nothing: the mapping is the authority); a teacher objective
+ * stamped `teacher_objective_unbound` contributes no focus at all; a legacy
+ * canonical without refs keeps its validated-standard-code focus.
+ */
+export function canonicalFocusSets(
+  canonical: CanonicalCurriculumTargetLike | null,
+): { focusSkillIds?: ReadonlySet<string>; focusStandardCodes?: ReadonlySet<string> } {
+  if (!canonical) return {};
+  const refs = (canonical.skillRefs ?? []).filter((r) => typeof r === "string" && r.length > 0);
+  if (refs.length > 0) return { focusSkillIds: new Set(refs) };
+  if (canonical.unboundReason) return {};
+  return canonical.standardCodes?.length ? { focusStandardCodes: new Set(canonical.standardCodes) } : {};
+}
+
 function bandIndexForWalk(band: string): number | null {
   const n = normalizeGradeBand(band === "PRE_K" ? "K" : band);
   return n ? gradeBandIndex(n) : null;
@@ -280,6 +298,14 @@ export interface PlannedAdaptiveLesson {
    *  planning calls such as the adaptive preview route). */
   foundationPlan: import("./foundation-plan.js").FoundationPlan | null;
   targets: Extract<GradeTargetResolution, { ok: true }>;
+  /**
+   * BX06: how this plan's walked skill relates to the class objective —
+   * bound (teaches it) | bridge (its nearest prerequisite, objective as
+   * destination) | unbound (practice; no "from your class" claim). Null when
+   * no canonical objective was supplied (or a legacy canonical carried no
+   * binding evidence).
+   */
+  objectiveBinding: CurriculumObjectiveBinding | null;
   skill: NextSkillChoice | null;
   /** Workstream A7: the complete decision record behind `skill`. */
   skillDecision: SkillSequencerDecision;
@@ -335,12 +361,21 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         gapSkillIds: input.gapSkillIds,
         // Canonical-target focus: sequence WITHIN the published objective's
         // skill refs / validated standards instead of the generic next skill.
-        focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
-        focusStandardCodes: canonical?.standardCodes?.length
-          ? new Set(canonical.standardCodes)
-          : undefined,
+        // BX06: steering skill refs (contract B — confirmed, or proposed under
+        // the tenant policy) ARE the focus when present; a teacher objective
+        // with none is `teacher_objective_unbound` and never steers — not
+        // even through its standard codes — so the default walk runs.
+        ...canonicalFocusSets(canonical),
       });
   const skill = skillDecision.selected;
+  const canonicalPath =
+    skillDecision.canonicalFocus?.outcome === "prerequisite_path" &&
+    skillDecision.canonicalFocus.bridgeDestinationSkillId
+      ? {
+          destinationSkillId: skillDecision.canonicalFocus.bridgeDestinationSkillId,
+          distance: skillDecision.canonicalFocus.pathDistance ?? 1,
+        }
+      : null;
 
   const curriculumTarget = skill
     ? resolveCurriculumTarget({
@@ -358,9 +393,16 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         graphTitle: skill.graphTitle,
         graphFramework: skill.graphFramework,
         teacherPlan: input.teacherPlan,
-        canonicalTarget: canonical,
+        // BX06 binding applies to the sequencer's walk only: a concept or
+        // intake request names its own target (pre-BX06 behaviour kept).
+        canonicalTarget:
+          canonical && (concept || intakeTarget)
+            ? { ...canonical, skillRefs: [], unboundReason: null }
+            : canonical,
+        canonicalPrerequisitePath: canonicalPath,
       })
     : null;
+  const objectiveBinding: CurriculumObjectiveBinding | null = curriculumTarget?.objectiveBinding ?? null;
 
   // Prerequisite bridge: the target's unmastered prerequisites become
   // explicit bridge entries — taught on the way to the target, never as a
@@ -375,7 +417,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     prerequisiteBridge.push({
       skillId: skill.skillId,
       title: skill.title,
-      reason: `below-target skill walk: grade ${curriculumTarget!.objectiveGradeBand ?? skill.gradeBand} skill under the grade ${curriculumTarget!.targetGrade} target; no canonical on-grade objective pinned`,
+      reason:
+        objectiveBinding?.state === "bridge"
+          ? `prerequisite on the path to the class objective “${objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? ""}” (${objectiveBinding.destinationSkillId}, ${objectiveBinding.pathDistance ?? "?"} step(s) up); builds toward it at the learner's delivery level, never credits it`
+          : `below-target skill walk: grade ${curriculumTarget!.objectiveGradeBand ?? skill.gradeBand} skill under the grade ${curriculumTarget!.targetGrade} target; no canonical on-grade objective pinned`,
       gradeBand: skill.gradeBand,
       standardCode: skill.frameworkRefs[0]?.code ?? null,
     });
@@ -464,7 +509,40 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     });
   }
 
-  if (curriculumTarget && curriculumTarget.targetStatus === "bridge_only") {
+  if (curriculumTarget && objectiveBinding?.state === "bridge") {
+    // BX06: the class objective is the DESTINATION; the walked skill is its
+    // nearest prerequisite on this learner's path (their delivery level).
+    const objGrade = curriculumTarget.objectiveGradeBand ?? "?";
+    const objective = objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? curriculumTarget.unit;
+    explanations.unshift({
+      decision: `bridge toward the class objective: grade ${objGrade} skill ${curriculumTarget.standardCode} on the path to ${objectiveBinding.destinationSkillId}`,
+      reason: `this week's class objective “${objective}” maps to ${objectiveBinding.destinationSkillId}, which is not yet reachable at delivery band ${targets.deliveryLevel}; the lesson teaches its nearest prerequisite on the learner's path (${objectiveBinding.pathDistance ?? "?"} step(s) below it). It builds toward the objective and does not count as it`,
+      evidenceSources: [
+        { source: "lesson", detail: `objective ${objectiveBinding.objectiveId ?? "?"} (${objectiveBinding.sourceType ?? "?"}); mapping ${objectiveBinding.mappingStatus ?? "?"}; skill-sequencer prerequisite path`, at: new Date().toISOString() },
+      ],
+      confidence: 0.85,
+      learnerFacingSummary: `${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `This week's class topic is “${objective}”. Your child is building toward it with a step they are ready for (“${skill?.title ?? curriculumTarget.standardCode}”). The class goal is unchanged; this step does not count as mastering it yet.`,
+      teacherFacingSummary: `BRIDGE toward your objective ${objectiveBinding.objectiveId ?? ""} (${objectiveBinding.destinationSkillId}): ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${objGrade}); delivery band ${targets.deliveryLevel}; ${objectiveBinding.pathDistance ?? "?"} prerequisite step(s) below the objective skill.`,
+    });
+  } else if (curriculumTarget && objectiveBinding?.state === "unbound") {
+    const objective = objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? "the class objective";
+    const why =
+      objectiveBinding.reason === "teacher_objective_unbound"
+        ? `the class objective “${objective}” is not mapped to a skill AIVO can teach yet (mapping ${objectiveBinding.mappingStatus ?? "unmapped"})`
+        : `the class objective “${objective}” maps to ${objectiveBinding.mappedSkillIds.join(", ")}, but neither it nor a prerequisite of it is on this learner's path right now`;
+    explanations.unshift({
+      decision: `class objective not steering: ${objectiveBinding.reason ?? "unbound"}`,
+      reason: `${why}; the default skill walk chose ${skill?.skillId ?? "?"} and the lesson is practice — it is not presented or credited as the class objective (remediation: ${curriculumTarget.remediation ?? "none"})`,
+      evidenceSources: [
+        { source: "system", detail: `objective ${objectiveBinding.objectiveId ?? "?"}; binding unbound (${objectiveBinding.reason ?? "?"})`, at: new Date().toISOString() },
+      ],
+      confidence: 0.8,
+      learnerFacingSummary: `Today we're practising: ${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `Your child's class is working on “${objective}”; AIVO could not link it to a lesson skill yet, so today is practice on “${curriculumTarget.lessonObjective}” and does not count as the class objective.`,
+      teacherFacingSummary: `UNBOUND: your objective ${objectiveBinding.objectiveId ?? ""} did not steer (${objectiveBinding.reason}); practice on ${skill?.skillId ?? "?"}. ${objectiveBinding.reason === "teacher_objective_unbound" ? "Confirm a skill mapping to let it steer." : ""}`.trim(),
+    });
+  } else if (curriculumTarget && curriculumTarget.targetStatus === "bridge_only") {
     // R02: the adult explanation must say this is a bridge and must NOT
     // credit the higher-grade objective for it.
     const objGrade = curriculumTarget.objectiveGradeBand ?? "?";
@@ -562,6 +640,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
 
   return {
     targets,
+    objectiveBinding,
     skill,
     skillDecision,
     curriculumTarget,
@@ -635,6 +714,7 @@ export function planHomeworkSupport(input: {
   });
   return {
     targets,
+    objectiveBinding: null,
     skill: null,
     skillDecision: {
       sequencerVersion: SEQUENCER_VERSION,

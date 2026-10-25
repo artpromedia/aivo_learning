@@ -173,6 +173,23 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   if (!source) return null;
   const prov = row.curriculumProvenance ?? {};
   const degradationReason = asStr(prov.degradationReason);
+  // BX06: child-facing copy claims "your class is working on" ONLY when the
+  // lesson teaches the class objective or bridges to it. A teacher target
+  // that did not steer (teacherAlignment off, or an objective with no
+  // steering skill), or a persisted planner verdict of `unbound`, keeps the
+  // class goal off the learner card — the lesson is practice.
+  const teacherTarget = prov.teacherTarget as { steering?: unknown } | undefined;
+  const binding = prov.objectiveBinding as { classClaimAllowed?: unknown } | undefined;
+  // A parent-approved holiday-plan launch carries ITS own objective and
+  // authority (the holiday card) — the resolver's teacher verdict does not
+  // speak for it.
+  const classClaimWithheld =
+    !args.holidayContext &&
+    ((teacherTarget && typeof teacherTarget === "object" && teacherTarget.steering === false) ||
+      (binding && typeof binding === "object" && binding.classClaimAllowed === false));
+  // Withheld is not "no curriculum": no goal card and no degraded ask-path
+  // card either (the class plan exists — this lesson just isn't it).
+  if (classClaimWithheld && CLASS_GOAL_SOURCES.has(source)) return null;
   const authoritative = CLASS_GOAL_SOURCES.has(source);
   // §H: home-authority sources carry a real goal too — the learner-facing
   // card renders it under the context-adapted heading; only the generic

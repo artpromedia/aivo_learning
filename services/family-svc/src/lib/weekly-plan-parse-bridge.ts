@@ -23,6 +23,7 @@
 import { createHash } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { curriculumDocuments, weeklyPlans } from "@aivo/db";
+import { gradeForScope, mapWeeklyPlanObjectivesSafe } from "./objective-mapping.js";
 
 export interface PlanObjective {
   orderIndex: number;
@@ -162,10 +163,22 @@ export async function bridgeDocumentIntoWeeklyPlans(
       : objectives
         ? "parser_completed"
         : "parser_completed_no_objectives";
+    // BX06: parser-filled objectives are mapped to graph skills exactly like
+    // typed ones (best effort — a failure stores them `unmapped`).
+    const stored = objectives
+      ? (
+          await mapWeeklyPlanObjectivesSafe(db, {
+            tenantId: plan.tenantId ? String(plan.tenantId) : null,
+            subject: String(plan.subject),
+            grade: await gradeForScope(db, String(plan.scopeType), String(plan.scopeId)),
+            objectives,
+          })
+        ).objectives
+      : [];
     const [updated] = await db
       .update(weeklyPlans)
       .set({
-        objectives: objectives ?? [],
+        objectives: stored,
         state: nextState,
         needsCorrection:
           missing.length > 0

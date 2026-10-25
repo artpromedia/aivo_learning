@@ -3,6 +3,7 @@ import { eq, and, desc, isNull, asc, sql, inArray } from "drizzle-orm";
 import {
   learners,
   learnerSettings,
+  tenants,
   parentNotifications,
   learnerMilestones,
   learnerStreaks,
@@ -34,8 +35,75 @@ function isUuid(value: unknown): value is string {
 
 type ParentLearnerRow = Record<string, unknown> & { id: string };
 
+/**
+ * BX06 contract G — learner_settings.alignment_preferences. CLOSED keys and
+ * values owned by this route (BX08 adds holidayLearning here): anything
+ * else is a 400, never stored. `null` clears a key back to the tenant
+ * default (tenants.settings.teacherAlignmentDefault, platform default 'on' —
+ * decision D-28).
+ */
+export const ALIGNMENT_PREFERENCE_KEYS = ["teacherAlignment"] as const;
+export type AlignmentPreferenceKey = (typeof ALIGNMENT_PREFERENCE_KEYS)[number];
+export const TEACHER_ALIGNMENT_VALUES = ["on", "off"] as const;
+export type TeacherAlignment = (typeof TEACHER_ALIGNMENT_VALUES)[number];
+export const PLATFORM_TEACHER_ALIGNMENT_DEFAULT: TeacherAlignment = "on";
+
+export function validateAlignmentPreferencesPatch(
+  raw: unknown,
+):
+  | { ok: true; set: Partial<Record<AlignmentPreferenceKey, string>>; clear: AlignmentPreferenceKey[] }
+  | { ok: false; error: string; field?: string } {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "alignmentPreferences must be an object" };
+  }
+  const set: Partial<Record<AlignmentPreferenceKey, string>> = {};
+  const clear: AlignmentPreferenceKey[] = [];
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!(ALIGNMENT_PREFERENCE_KEYS as readonly string[]).includes(key)) {
+      return { ok: false, error: "unknown alignment preference", field: key };
+    }
+    const k = key as AlignmentPreferenceKey;
+    if (value === null) {
+      clear.push(k);
+      continue;
+    }
+    if (k === "teacherAlignment" && !(TEACHER_ALIGNMENT_VALUES as readonly unknown[]).includes(value)) {
+      return { ok: false, error: "teacherAlignment must be 'on' or 'off'", field: k };
+    }
+    set[k] = value as string;
+  }
+  return { ok: true, set, clear };
+}
+
+/** Effective teacherAlignment: learner setting → tenant default → platform 'on'. */
+export function effectiveTeacherAlignment(
+  prefs: unknown,
+  tenantSettings: unknown,
+): { teacherAlignment: TeacherAlignment; source: "learner" | "tenant_default" | "platform_default" } {
+  const own = (prefs as Record<string, unknown> | null)?.teacherAlignment;
+  if (own === "on" || own === "off") return { teacherAlignment: own, source: "learner" };
+  const tenant = (tenantSettings as Record<string, unknown> | null)?.teacherAlignmentDefault;
+  if (tenant === "on" || tenant === "off") return { teacherAlignment: tenant, source: "tenant_default" };
+  return { teacherAlignment: PLATFORM_TEACHER_ALIGNMENT_DEFAULT, source: "platform_default" };
+}
+
 export async function registerParentDashboardRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+
+  /** The learner's tenant settings (alignment defaults); {} on any miss. */
+  const learnerTenantSettings = async (learnerId: string): Promise<unknown> => {
+    try {
+      const [row] = await db
+        .select({ settings: tenants.settings })
+        .from(learners)
+        .innerJoin(tenants, eq(learners.tenantId, tenants.id))
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      return row?.settings ?? {};
+    } catch {
+      return {};
+    }
+  };
 
   app.get(
     "/api/family/learner-settings/:learnerId",
@@ -51,10 +119,16 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
-      if (existing) return existing;
+      const alignmentEffective = effectiveTeacherAlignment(
+        existing?.alignmentPreferences ?? {},
+        await learnerTenantSettings(learnerId),
+      );
+      if (existing) return { ...existing, alignmentEffective };
 
       return {
         learnerId,
+        alignmentPreferences: {},
+        alignmentEffective,
         accommodations: {
           readAloud: true,
           simplifiedUI: false,
@@ -97,11 +171,29 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
       if (!owns) return reply.code(403).send({ error: "Forbidden" });
 
-      const body = req.body as any;
+      const body = (req.body ?? {}) as any;
+      // BX06: closed-key alignment preferences, validated before any write.
+      let alignmentPatch: ReturnType<typeof validateAlignmentPreferencesPatch> | null = null;
+      if (body.alignmentPreferences !== undefined) {
+        alignmentPatch = validateAlignmentPreferencesPatch(body.alignmentPreferences);
+        if (!alignmentPatch.ok) {
+          return reply.code(400).send({
+            error: alignmentPatch.error,
+            code: "invalid_alignment_preferences",
+            ...(alignmentPatch.field ? { field: alignmentPatch.field } : {}),
+          });
+        }
+      }
       const [existing] = await db
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
+      const nextAlignment = (() => {
+        const base = { ...((existing?.alignmentPreferences as Record<string, unknown> | null) ?? {}) };
+        if (!alignmentPatch || !alignmentPatch.ok) return base;
+        for (const k of alignmentPatch.clear) delete base[k];
+        return { ...base, ...alignmentPatch.set };
+      })();
 
       if (existing) {
         await db
@@ -111,6 +203,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
             learningGoals: body.learningGoals ?? existing.learningGoals,
             notifications: body.notifications ?? existing.notifications,
             tutorPreferences: body.tutorPreferences ?? existing.tutorPreferences,
+            alignmentPreferences: nextAlignment,
             updatedAt: new Date(),
             updatedBy: auth.sub,
           })
@@ -122,6 +215,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           learningGoals: body.learningGoals ?? {},
           notifications: body.notifications ?? {},
           tutorPreferences: body.tutorPreferences ?? {},
+          alignmentPreferences: nextAlignment,
           updatedBy: auth.sub,
         });
       }
@@ -132,13 +226,24 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         eventType: "PARENT_PREFERENCES_UPDATED",
         tenantId: auth.tenantId || null,
         learnerId,
-        details: { surface: "learner_settings" },
+        details: {
+          surface: "learner_settings",
+          ...(alignmentPatch && alignmentPatch.ok
+            ? { alignment: { set: alignmentPatch.set, cleared: alignmentPatch.clear } }
+            : {}),
+        },
       });
       const [updated] = await db
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
-      return updated;
+      return {
+        ...updated,
+        alignmentEffective: effectiveTeacherAlignment(
+          updated?.alignmentPreferences ?? {},
+          await learnerTenantSettings(learnerId),
+        ),
+      };
     },
   );
 

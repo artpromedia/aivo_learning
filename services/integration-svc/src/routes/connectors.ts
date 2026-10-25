@@ -17,6 +17,7 @@ import { enqueueSisImportJob, type SisImportJobActor } from "../services/sis-imp
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
 import { connectorUrlRejection } from "../lib/outbound-guard.js";
+import { GC_COURSEWORK_STUDENTS_SCOPE } from "../instructional/lms-write.js";
 import {
   CleverDistrictGrantError,
   canvasInstanceOrigin,
@@ -128,6 +129,28 @@ export const CONNECTORS = [
   },
 ];
 
+/**
+ * IX04 capability truth: assignment creation (POST /api/lms/assignments) and
+ * grade passback (the lms-passback drain) exist for these three LMS
+ * connectors and run ONLY while AIVO_FEATURE_CLASSROOM_SYNC and
+ * AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS are both on — so the catalog
+ * advertises them only then. With either flag off the catalog is exactly the
+ * static list above (read-only).
+ */
+const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
+const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
+
+export function lmsWritesEnabled(): boolean {
+  return isFeatureEnabled("classroomSync") && isFeatureEnabled("classroomSyncSubmissions");
+}
+
+export function connectorCatalog(): typeof CONNECTORS {
+  if (!lmsWritesEnabled()) return CONNECTORS;
+  return CONNECTORS.map((c) =>
+    LMS_WRITE_CONNECTORS.has(c.id) ? { ...c, features: [...c.features, ...LMS_WRITE_FEATURES] } : c,
+  );
+}
+
 async function requireAuth(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -196,6 +219,12 @@ function getOAuthConfig(
         "https://www.googleapis.com/auth/classroom.rosters.readonly",
         "https://www.googleapis.com/auth/classroom.profile.emails",
         "https://www.googleapis.com/auth/classroom.profile.photos",
+        // IX04: grading (studentSubmissions.patch) and teacher assignment
+        // creation (courseWork.create) need the read-write coursework scope.
+        // Requested ONLY while the submission-write capability is switched on
+        // (classroomSync + classroomSyncSubmissions), so a district never
+        // grants write access to a feature that is off.
+        ...(lmsWritesEnabled() ? [GC_COURSEWORK_STUDENTS_SCOPE] : []),
       ],
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
@@ -416,7 +445,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
   }
 
   app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
-    return { connectors: CONNECTORS };
+    return { connectors: connectorCatalog() };
   });
 
   app.post(
@@ -524,7 +553,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: getConnectorSchema },
     async (request, reply) => {
       const { connectorId } = request.params as any;
-      const connector = CONNECTORS.find((c) => c.id === connectorId);
+      const connector = connectorCatalog().find((c) => c.id === connectorId);
       if (!connector) return reply.code(404).send({ error: "Connector not found" });
       return connector;
     },

@@ -119,6 +119,10 @@
           "minCases": 3
         },
         {
+          "file": "test/bx06-objective-mapping.test.ts",
+          "minCases": 11
+        },
+        {
           "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",
           "minCases": 5
         },
@@ -803,6 +807,7 @@
           "tests/authored-variant-gate.test.ts",
           "tests/lesson-shell-curriculum.test.ts",
           "tests/weekly-plan-target.test.ts",
+          "tests/bx06-syllabus-steering.test.ts",
           "tests/teacher-target-preview.test.ts",
           "tests/language-context.test.ts"
         ],
@@ -1123,6 +1128,10 @@
         {
           "file": "tests/bx03-pregenerate-promote.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "tests/bx06-syllabus-steering.test.ts",
+          "minCases": 6
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
