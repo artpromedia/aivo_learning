@@ -20,7 +20,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -62,6 +62,7 @@ function failedSlices(record: CaseRecord): { key: string }[] {
 
 export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.case");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const r = useResult(() => loadCaseRecord(learnerId), [learnerId]);
@@ -169,10 +170,10 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
                 <LifecycleStateChip state={state} />
                 {versionLine && <span>{versionLine}</span>}
                 {record.plan.annualReviewDue && (
-                  <span>{t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue) ?? record.plan.annualReviewDue })}</span>
+                  <span>{t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue, locale) ?? record.plan.annualReviewDue })}</span>
                 )}
                 {record.plan.reevaluationDue && (
-                  <span>{t("header.reevaluation", { date: fmtDate(record.plan.reevaluationDue) ?? record.plan.reevaluationDue })}</span>
+                  <span>{t("header.reevaluation", { date: fmtDate(record.plan.reevaluationDue, locale) ?? record.plan.reevaluationDue })}</span>
                 )}
                 <button
                   type="button"
@@ -255,10 +256,10 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           <div className="text-[11.5px] font-semibold" style={{ color: "#9A3412" }}>
             {nearestDeadline
               ? nearestDeadline.overdue
-                ? t("nextAction.overdue", { date: fmtDate(nearestDeadline.dueDate) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
-                : t("nextAction.dueBy", { date: fmtDate(nearestDeadline.dueDate) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
+                ? t("nextAction.overdue", { date: fmtDate(nearestDeadline.dueDate, locale) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
+                : t("nextAction.dueBy", { date: fmtDate(nearestDeadline.dueDate, locale) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
               : record.plan.annualReviewDue
-                ? t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue) ?? record.plan.annualReviewDue })
+                ? t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue, locale) ?? record.plan.annualReviewDue })
                 : t("nextAction.noDeadline")}
           </div>
         </div>

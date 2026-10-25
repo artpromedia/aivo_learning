@@ -204,11 +204,65 @@ export function conceptTargetFrom(entry: ConceptCatalogEntry, subject: string): 
   };
 }
 
-/** Curriculum framework id on a governing revision → coverage-matrix jurisdiction/curriculum, when known. */
-function matrixCurriculumOf(framework: string | null | undefined): { jurisdiction: string | null; curriculum: string | null } {
+/**
+ * The ONE table from framework id (as a governing revision or a curriculum
+ * record spells it) to the coverage-matrix (jurisdiction, curriculum) pair
+ * (B24). Every curriculum the committed matrix can name MUST have a row
+ * here, or no learner on that framework could ever match its cell. A
+ * framework absent from this table is honestly unmappable: the scope then
+ * carries null jurisdiction/curriculum and `coverageCellFor` resolves it to
+ * the pool default (`unsupported`) — a typed state, never a crash and never
+ * another curriculum's qualification.
+ */
+const MATRIX_CURRICULUM_BY_FRAMEWORK: Readonly<
+  Record<string, { jurisdiction: string; curriculum: string }>
+> = {
+  // US Common Core (the only curriculum the matrix names today), with the
+  // alias spellings found on governing revisions.
+  "us-ccss": { jurisdiction: "US", curriculum: "us-ccss" },
+  ccss: { jurisdiction: "US", curriculum: "us-ccss" },
+  common_core: { jurisdiction: "US", curriculum: "us-ccss" },
+  "common-core": { jurisdiction: "US", curriculum: "us-ccss" },
+};
+
+/**
+ * Default framework per tenant jurisdiction, used when NO approved revision
+ * names one: a learner is never excluded from coverage matching merely for
+ * lacking a governing profile (B24; gap 6 of 09-coverage-reality.md). Only
+ * US tenants exist today, so US → us-ccss is the whole table.
+ */
+const DEFAULT_FRAMEWORK_BY_JURISDICTION: Readonly<Record<string, string>> = {
+  US: "us-ccss",
+};
+
+/** The platform operates US tenants only today (tenant rows carry no jurisdiction column). */
+export const DEFAULT_TENANT_JURISDICTION = "US";
+
+/** Curriculum framework id → coverage-matrix jurisdiction/curriculum, when known. */
+export function matrixCurriculumOf(
+  framework: string | null | undefined,
+): { jurisdiction: string | null; curriculum: string | null } {
   const f = (framework ?? "").trim().toLowerCase();
-  if (f === "us-ccss" || f === "ccss" || f === "common_core") return { jurisdiction: "US", curriculum: "us-ccss" };
-  return { jurisdiction: null, curriculum: null };
+  return MATRIX_CURRICULUM_BY_FRAMEWORK[f] ?? { jurisdiction: null, curriculum: null };
+}
+
+/**
+ * The framework a learner's coverage scope is judged under: the approved
+ * revision's framework when it names one, else the tenant jurisdiction's
+ * default. A named-but-unknown framework stays as named (and resolves to
+ * `unsupported` through `matrixCurriculumOf`) — it never silently inherits
+ * the tenant default.
+ */
+export function effectiveCurriculumFramework(args: {
+  curriculumFramework: string | null | undefined;
+  tenantJurisdiction?: string | null;
+}): string | null {
+  const named = (args.curriculumFramework ?? "").trim();
+  if (named) return named;
+  const jurisdiction = (args.tenantJurisdiction ?? DEFAULT_TENANT_JURISDICTION)
+    .trim()
+    .toUpperCase();
+  return DEFAULT_FRAMEWORK_BY_JURISDICTION[jurisdiction] ?? null;
 }
 
 /** The serving coverage cell for this lesson's scope (verbatim; never upgraded here). */
@@ -217,8 +271,11 @@ export function servingCellFor(args: {
   targetGrade: string;
   servedLocale: string;
   curriculumFramework: string | null | undefined;
+  /** Tenant jurisdiction for the no-revision default; US when not supplied. */
+  tenantJurisdiction?: string | null;
 }): CoverageCellDecision {
-  const { jurisdiction, curriculum } = matrixCurriculumOf(args.curriculumFramework);
+  const framework = effectiveCurriculumFramework(args);
+  const { jurisdiction, curriculum } = matrixCurriculumOf(framework);
   return coverageCellFor({
     pool: "aivo-tutor",
     subjectKey: canonicalSubjectKey(args.subject),

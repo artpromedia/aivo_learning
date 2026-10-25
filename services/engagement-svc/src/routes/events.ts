@@ -14,11 +14,13 @@ import { requireLearnerAccess } from "../lib/learner-access.js";
  *
  *   POST /api/engagement/events
  *     Body: { learnerId, type, payload }
- *       - type ∈ lesson_completed | streak_day | quest_finished
- *               | badge_earned
- *       - payload carries authored XP + (optionally) a skillCode
- *         used by the audit trail; the service applies a small
- *         completion bonus on top of the authored value.
+ *       - type: streak_day is the client-reportable ping (moves the
+ *         timezone-aware streak, mints no XP). lesson_completed /
+ *         quest_finished / badge_earned are server-awarded families and are
+ *         refused here (BX04 adversarial review) — their XP comes from the
+ *         internal lesson-completed intake and the quest/badge routes.
+ *       - payload may carry a skillCode for the audit trail. payload.xp is
+ *         refused outright: the client never chooses an award.
  *
  *   GET /api/engagement/learners/:id/state
  *     Returns: { streakDays, xp, level, badges[], achievements[],
@@ -48,8 +50,6 @@ interface EventBody {
     [k: string]: unknown;
   };
 }
-
-const COMPLETION_BONUS = 5; // applied per lesson_completed on top of authored XP
 
 function calculateLevel(totalXp: number): number {
   let level = 1;
@@ -152,7 +152,9 @@ export function registerEventRoutes(
       return reply.status(400).send({ error: `Invalid type. Allowed: ${allowedTypes.join(", ")}` });
     }
 
-    // XP-bearing events: the learner, or a teacher with a live relationship.
+    // Event writes: the learner, or a teacher with a live relationship —
+    // resolved FIRST so every denial stays the indistinguishable 404 (B02),
+    // before any body-shape verdict can leak that the learner exists.
     const ownership = await requireLearnerAccess(db, reply, claims, body.learnerId, {
       action: "write",
       relationships: ["self", "teacher"],
@@ -160,28 +162,43 @@ export function registerEventRoutes(
     if (!ownership) return;
     const learnerId = ownership.learnerId;
     const tenantId = ownership.tenantId;
-    const authoredXp = Number(body.payload?.xp ?? 0);
-    const xpAmount =
-      body.type === "lesson_completed"
-        ? Math.max(0, authoredXp) + COMPLETION_BONUS
-        : Math.max(0, authoredXp);
 
-    if (xpAmount > 0) {
-      await db.insert(xpEvents).values({
-        tenantId,
-        learnerId,
-        eventType: body.type,
-        xpAmount,
-        metadata: body.payload ?? {},
+    // BX04 adversarial review: this route carries WHAT happened, never what
+    // it is worth. The pre-BX04 contract honoured payload.xp — the exact
+    // client-chosen award BX04 removed from /xp/award — so a body naming xp
+    // is refused loudly (same contract as /xp/award), and the server-awarded
+    // families are not ingestable from a client at all: lesson/quest
+    // completions and badge grants earn their XP on the internal
+    // lesson-completed intake and the quest/badge routes. streak_day is the
+    // one genuinely client-reportable ping here; it moves only the
+    // timezone-aware streak (idempotent within a day) and mints no XP. XP
+    // with evidence + caps belongs on /xp/award.
+    if (body.payload?.xp !== undefined) {
+      return reply.status(400).send({
+        error: "client_xp_not_allowed",
+        message:
+          "payload.xp is not accepted; awards are server-computed from the XP policy on the awarding routes",
       });
     }
+    const SERVER_AWARDED_TYPES: EngagementEventType[] = [
+      "lesson_completed",
+      "quest_finished",
+      "badge_earned",
+    ];
+    if (SERVER_AWARDED_TYPES.includes(body.type)) {
+      return reply.status(400).send({
+        error: "server_awarded_event",
+        message: `${body.type} is recorded from the server-side completion/grant, not from this endpoint`,
+      });
+    }
+    const xpAmount = 0; // this route never mints XP
 
     // Timezone-aware streak update for daily events. The learner's TZ
     // would normally live on `learnerProfiles`, but the column hasn't
     // been added yet — see services/engagement-svc/docs/xp-model.md
     // for the planned migration. Until then we honour an inline
     // payload.timeZone hint and fall back to UTC.
-    if (body.type === "lesson_completed" || body.type === "streak_day") {
+    if (body.type === "streak_day") {
       const tz =
         (body.payload as { timeZone?: string } | undefined)?.timeZone ??
         process.env.DEFAULT_LEARNER_TIMEZONE ??

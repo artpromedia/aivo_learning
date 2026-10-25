@@ -1125,5 +1125,13 @@
     "to_planning": "Move to planning",
     "transitionConfirm": "Confirm status change to {to}?",
     "reviewUnavailable": "Review is not available while the deployment is {status}."
+  },
+  "errorBoundary": {
+    "title": "Something went wrong on this page",
+    "body": "The page hit an error. Your work on other pages is not affected.",
+    "reference": "Reference: {digest}",
+    "tryAgain": "Try again",
+    "backToOverview": "Back to overview",
+    "loading": "Loading…"
   }
 }

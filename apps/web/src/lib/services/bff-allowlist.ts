@@ -107,6 +107,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/baseline/:param/discovery" },
     { method: "POST", pattern: "/api/baseline/:param/finalize" },
     { method: "POST", pattern: "/api/baseline/:param/pause" },
+    // IX01: "Here is where you start" + parent brain review (BX02 item 4).
+    { method: "GET", pattern: "/api/baseline/:param/placements" },
     { method: "POST", pattern: "/api/baseline/:param/respond" },
     { method: "POST", pattern: "/api/baseline/:param/start" },
     { method: "POST", pattern: "/api/iep/documents" },
@@ -174,6 +176,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/engagement/break/log" },
     { method: "GET", pattern: "/api/engagement/breaks/catalog" },
     { method: "GET", pattern: "/api/engagement/challenges/learner/:param" },
+    // IX01: per-tutor level rows for the hub (BX04 item 3).
     { method: "GET", pattern: "/api/engagement/learners/:param/levels" },
     { method: "GET", pattern: "/api/engagement/learners/:param/state" },
     { method: "GET", pattern: "/api/engagement/quests/progress/:param" },
@@ -620,6 +623,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/lesson-shell/homework/intake/:param/confirm" },
     { method: "GET", pattern: "/api/learning/lesson-shell/homework/intake/:param/reject" },
     { method: "POST", pattern: "/api/learning/lesson-shell/homework/intake/:param/reject" },
+    // IX01: learner-presented topic intake (BX03 item 3; prepare re-validates).
+    { method: "POST", pattern: "/api/learning/lesson-shell/intake" },
     { method: "GET", pattern: "/api/learning/lesson-shell/prepare" },
     { method: "POST", pattern: "/api/learning/lesson-shell/prepare" },
     { method: "GET", pattern: "/api/learning/lesson-shell/summaries/:param" },

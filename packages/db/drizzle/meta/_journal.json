@@ -2402,6 +2402,20 @@
       "when": 1792526401431,
       "tag": "0342_xp_policies_lesson_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 343,
+      "version": "7",
+      "when": 1792526401441,
+      "tag": "0343_lesson_script_certification",
+      "breakpoints": true
+    },
+    {
+      "idx": 344,
+      "version": "7",
+      "when": 1792526401442,
+      "tag": "0344_engagement_award_idempotency",
+      "breakpoints": true
     }
   ]
 }

@@ -27,7 +27,9 @@ import {
   accessBarrierEvents,
   enqueueAdaptiveEvent,
 } from "@aivo/db";
-import { ACCESS_BARRIER_KINDS } from "@aivo/aivo-intelligence-contracts";
+import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
+import { canonicalSubjectKey } from "@aivo/scoring";
+import { ACADEMIC_PLACEMENT_SUBJECT_KEYS } from "../services/curriculum-alignment.js";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
 import { randomUUID } from "node:crypto";
 import {
@@ -1925,6 +1927,119 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       }
 
       return reply.status(404).send({ error: "no_discovery_bundle" });
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/placements  (BX02 item 4)
+  // ===================================================================
+  // One row per tutor subject: the per-subject starting level with its HONEST
+  // status — placed (θ-measured band), insufficient_items / not_measured
+  // (served at the enrolled grade, says so), observation (SEL/Speech governed
+  // evidence, never a θ). The payload FX01's "Here is where you start" screen
+  // and the parent brain-review read (contract frozen in IX01).
+  app.get(
+    "/api/baseline/:learnerId/placements",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+
+      const [profileRow] = await db
+        .select({
+          subjectEstimates: learnerProfiles.subjectEstimates,
+          baselineCompletedAt: learnerProfiles.baselineCompletedAt,
+        })
+        .from(learnerProfiles)
+        .where(eq(learnerProfiles.learnerId, learner.id))
+        .limit(1);
+      const alignment = (learner.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const levels =
+        alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+          ? (alignment.delivery_levels as Record<string, unknown>)
+          : {};
+      const statuses =
+        alignment.delivery_levels_status && typeof alignment.delivery_levels_status === "object"
+          ? (alignment.delivery_levels_status as Record<string, unknown>)
+          : {};
+      const estimates = (profileRow?.subjectEstimates ?? {}) as Record<
+        string,
+        { basis?: string; standardError?: number | null; independentCount?: number; supportedCount?: number }
+      >;
+      const gradeBand = typeof alignment.grade_band === "string" ? alignment.grade_band : learner.gradeLevel ?? null;
+
+      const tutorFor = (key: string): string | null => {
+        for (const [slug, subjects] of Object.entries(TUTOR_SUBJECTS)) {
+          for (const s of subjects as readonly string[]) {
+            if ((canonicalSubjectKey(s) ?? s) === key) return slug;
+          }
+        }
+        return null;
+      };
+      const statusFor = (key: string, nonAcademic: boolean): string => {
+        const stored = typeof statuses[key] === "string" ? (statuses[key] as string) : null;
+        if (stored) return stored;
+        // Pre-BX02 finalizes carry no status map: a θ-derived band means
+        // placed; an estimate below the floor means insufficient_items;
+        // anything else was never measured.
+        if (!nonAcademic && typeof levels[key] === "string") return "placed";
+        if (estimates[key]?.basis && estimates[key]!.basis !== "estimated") return "insufficient_items";
+        return "not_measured";
+      };
+
+      const placements = [
+        ...ACADEMIC_PLACEMENT_SUBJECT_KEYS.map((key) => {
+          const est = estimates[key];
+          const status = statusFor(key, false);
+          const confidence =
+            status === "placed" && typeof est?.standardError === "number"
+              ? Math.max(0, Math.min(1, 1 - est.standardError))
+              : null;
+          return {
+            subjectKey: key,
+            tutorSlug: tutorFor(key),
+            status,
+            deliveryBand: typeof levels[key] === "string" ? (levels[key] as string) : gradeBand,
+            confidence,
+            itemsSeen: (est?.independentCount ?? 0) + (est?.supportedCount ?? 0),
+          };
+        }),
+        // SEL/Speech: never a band; observation when governed evidence exists.
+        ...["social", "speech"].map((key) => ({
+          subjectKey: key,
+          tutorSlug: tutorFor(key),
+          status: statusFor(key, true),
+          deliveryBand: null,
+          confidence: null,
+          itemsSeen: 0,
+        })),
+      ];
+
+      return reply.send({
+        learnerId: learner.id,
+        gradeBand,
+        baselineCompletedAt: profileRow?.baselineCompletedAt
+          ? new Date(profileRow.baselineCompletedAt as unknown as string | Date).toISOString()
+          : null,
+        placements,
+      });
     },
   );
 

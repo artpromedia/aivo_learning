@@ -31,7 +31,8 @@ function InviteGate({ children }: { children: React.ReactNode }) {
 export const dynamic = "force-dynamic";
 
 /**
- * Deep-link target for invitation emails: `/accept-invite?token=…&email=…`.
+ * Deep-link target for invitation emails: `/accept-invite?token=…&email=…`, and
+ * B05 nudges: `/accept-invite?invite=<inviteId>` (signed-in, resolved by id).
  *
  * Two kinds of invite land here:
  *   1. **Password-based (identity-svc `district_admin_invites`)** — staff
@@ -52,9 +53,9 @@ export const dynamic = "force-dynamic";
 export default async function AcceptInvitePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; email?: string }>;
+  searchParams: Promise<{ token?: string; email?: string; invite?: string }>;
 }) {
-  const { token, email } = await searchParams;
+  const { token, email, invite } = await searchParams;
   const user = await getCurrentUser();
   const teamAccept = await getTranslations("team.accept");
 
@@ -121,6 +122,7 @@ export default async function AcceptInvitePage({
     const qs = new URLSearchParams();
     if (token) qs.set("token", token);
     if (email) qs.set("email", email);
+    if (invite) qs.set("invite", invite);
     const here = `/accept-invite${qs.toString() ? `?${qs.toString()}` : ""}`;
     redirect(`/signin?returnTo=${encodeURIComponent(here)}`);
   }
@@ -129,6 +131,7 @@ export default async function AcceptInvitePage({
     <InviteGate>
       <AcceptInviteClient
         token={token ?? null}
+        inviteId={token ? null : (invite ?? null)}
         inviteEmail={email ?? null}
         currentEmail={user.email}
         homeHref={roleHome(user.role)}

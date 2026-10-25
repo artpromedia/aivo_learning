@@ -67,6 +67,16 @@ const BRAIN_PORT = Number(requiredEnv("E2E_BRAIN_PORT"));
 // the original five-service stack for the readiness-only spec.
 const LEARNING_PORT = Number(process.env.E2E_LEARNING_PORT ?? 0);
 const RECOMMENDATION_PORT = Number(process.env.E2E_RECOMMENDATION_PORT ?? 0);
+// Learning-loop extension (IX02): engagement-svc joins the stack (BX04 — the
+// lesson.completed consumer that owns the XP award), booted the same way as
+// the other golden-journey services. Optional: unset port keeps prior stacks.
+const ENGAGEMENT_PORT = Number(process.env.E2E_ENGAGEMENT_PORT ?? 0);
+// IX02 generated-content fixture: a LOCAL HTTP double of ai-svc /api/ai/generate
+// serving the eval fixture lesson under model id "aivo-educore" (the stub from
+// services/learning-svc tests, wrapping evals/fake-generator). Started BEFORE
+// learning-svc is imported because content-generator.ts reads AI_SVC_URL at
+// module load. Nothing hosted anywhere near this stack.
+const AI_STUB_ENABLED = process.env.E2E_AI_STUB === "1";
 requiredEnv("INTERNAL_SERVICE_TOKEN");
 requiredEnv("INTERNAL_SERVICE_KEY");
 requiredEnv("JWT_KEY_DIR");
@@ -233,6 +243,53 @@ async function main() {
   const brainChild = await startBrainSvc();
   console.log(`[baseline-stack] brain-svc listening on ${BRAIN_PORT}`);
 
+  // IX02: the ai-svc double must exist (and AI_SVC_URL point at it) BEFORE
+  // learning-svc loads — its content-generator reads the URL at module load.
+  let aiStub: ReturnType<typeof createServer> | null = null;
+  if (AI_STUB_ENABLED) {
+    const { makeFakeGenerator } = await import(
+      pathToFileURL(path.join(repoRoot, "services/learning-svc/evals/fake-generator.ts")).href
+    );
+    const generate = makeFakeGenerator();
+    aiStub = createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", async () => {
+        try {
+          const parsed = JSON.parse(body || "{}");
+          const result = await generate({
+            subject: parsed.subject,
+            topic: parsed.topic,
+            gradeTarget: parsed.grade_target,
+            deliveryLevel: parsed.delivery_level,
+            functioningLevel: parsed.functioning_level,
+            brainContext: parsed.brain_context ?? {},
+            contentType: parsed.content_type,
+          });
+          res.setHeader("content-type", "application/json");
+          res.end(
+            JSON.stringify({
+              content: result.content,
+              model: "aivo-educore",
+              prompt_tokens: result.promptTokens,
+              completion_tokens: result.completionTokens,
+              quality_score: result.qualityScore,
+              quality_gate_passed: result.qualityGatePassed,
+              quality_gate_log: result.qualityGateLog,
+            }),
+          );
+        } catch (err: any) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err?.message ?? String(err) }));
+        }
+      });
+    });
+    await new Promise<void>((resolve) => aiStub!.listen(0, "127.0.0.1", resolve));
+    const aiPort = (aiStub.address() as { port: number }).port;
+    process.env.AI_SVC_URL = `http://127.0.0.1:${aiPort}`;
+    console.log(`[baseline-stack] ai-svc double (fake generator, model aivo-educore) on ${aiPort}`);
+  }
+
   // learning-svc + recommendation-svc (golden journey, WS12) — same real
   // buildApp factories the services boot with in production.
   let learningApp: { close: () => Promise<void> } | null = null;
@@ -252,10 +309,100 @@ async function main() {
     console.log(`[baseline-stack] recommendation-svc listening on ${RECOMMENDATION_PORT}`);
   }
 
+  // engagement-svc (IX02, BX04) — the real app; consumes the completion's
+  // lesson.completed delivery and owns the XP award (xp_events).
+  let engagementApp: { close: () => Promise<void> } | null = null;
+  if (ENGAGEMENT_PORT > 0) {
+    const { buildApp: buildEngagementApp } = await import(pathToFileURL(path.join(repoRoot, "services/engagement-svc/src/index.ts")).href);
+    const app = await buildEngagementApp();
+    await app.listen({ port: ENGAGEMENT_PORT, host: "127.0.0.1" });
+    engagementApp = app;
+    console.log(`[baseline-stack] engagement-svc listening on ${ENGAGEMENT_PORT}`);
+  }
+
   // ── durable outbox drains (invoked on demand by the spec) ─────────────────
   const { drainAdaptiveOutboxOnce } = await import(pathToFileURL(path.join(repoRoot, "packages/db/src/adaptive-outbox.ts")).href);
   const { deliverFamilyOutboxRow } = await import(pathToFileURL(path.join(repoRoot, "services/family-svc/src/lib/relationship-outbox.ts")).href);
   const { deliverAssessmentOutboxRow } = await import(pathToFileURL(path.join(repoRoot, "services/assessment-svc/src/services/outbox-delivery.ts")).href);
+  // IX02: learning-svc's REAL outbox deliverer (mastery signals →
+  // recommendation-svc candidates, lesson.completed → engagement-svc, brain
+  // commands → brain-svc) + the server-held lesson answer key and skill-graph
+  // ids, exposed through the LOCAL-ONLY sidecar so the spec never needs the
+  // answer key on the wire (A06) nor a workspace import.
+  // IX02: the engine's OWN SGD replay (the default serving estimator, seed 0)
+  // so the spec can steer a per-subject θ toward a target band whatever item
+  // sequence the per-session exposure seed draws. Read-only math over the
+  // server-held bank parameters; never a substitute for the real finalize.
+  const { replaySgd } = await import(
+    pathToFileURL(path.join(repoRoot, "packages/adaptive-baseline/src/kernel.ts")).href
+  );
+  let bankParamsCache: Map<string, { a: number; b: number; c: number }> | null = null;
+  async function bankParams(clientAny: any): Promise<Map<string, { a: number; b: number; c: number }>> {
+    if (bankParamsCache) return bankParamsCache;
+    const rows = await clientAny.unsafe(
+      `SELECT i.item_key, i.irt_a, i.irt_b, i.irt_c
+         FROM assessment_bank_items i
+         JOIN assessment_bank_versions v ON v.id = i.bank_version_id
+        WHERE v.bank_id = 'baseline-core'
+        ORDER BY v.version`,
+    );
+    bankParamsCache = new Map(
+      Array.from(rows as Array<{ item_key: string; irt_a: number; irt_b: number; irt_c: number }>).map((r) => [
+        r.item_key,
+        { a: Number(r.irt_a), b: Number(r.irt_b), c: Number(r.irt_c) },
+      ]),
+    );
+    return bankParamsCache;
+  }
+  const sgdThetaFor = async (
+    clientAny: any,
+    pairs: Array<{ itemKey: string; correct: boolean }>,
+  ): Promise<number> => {
+    const params = await bankParams(clientAny);
+    const scored = pairs.map((p) => {
+      const it = params.get(p.itemKey);
+      if (!it) throw new Error(`unknown bank item ${p.itemKey}`);
+      return {
+        item: {
+          id: p.itemKey,
+          skillId: "steering",
+          difficulty: it.b,
+          discrimination: it.a,
+          guessing: it.c,
+          modalities: [],
+          lightReading: false,
+        },
+        correct: p.correct,
+      };
+    });
+    return replaySgd(scored as never, { priorTheta: 0 }).theta;
+  };
+
+  let deliverLearningOutboxRow: ((row: never) => Promise<unknown>) | null = null;
+  let correctAnswerFor: ((step: unknown) => unknown) | null = null;
+  let getTemplateById: ((id: string) => { gradeBand?: string } | undefined) | null = null;
+  let graphsForSubject: ((subject: string) => Array<{ skills: Array<{ id: string }> }>) | null = null;
+  if (LEARNING_PORT > 0) {
+    ({ deliverLearningOutboxRow } = await import(
+      pathToFileURL(path.join(repoRoot, "services/learning-svc/src/services/mastery-signal-emitter.ts")).href
+    ));
+    ({ correctAnswerFor, getTemplateById } = await import(
+      pathToFileURL(path.join(repoRoot, "packages/lesson-shell/src/index.ts")).href
+    ));
+    ({ graphsForSubject } = await import(
+      pathToFileURL(path.join(repoRoot, "services/learning-svc/src/services/skill-sequencer.ts")).href
+    ));
+  }
+  // recommendation-svc's REAL brain-command deliverer (CC-08): the app boots
+  // with skipJobs, so the lane drains its outbox on demand (see the sidecar).
+  let deliverBrainCommandRow:
+    | ((row: never, deps: { db: unknown; log: unknown; baseUrl: string }) => Promise<{ ok: boolean }>)
+    | null = null;
+  if (RECOMMENDATION_PORT > 0) {
+    ({ deliverBrainCommandRow } = await import(
+      pathToFileURL(path.join(repoRoot, "services/recommendation-svc/src/services/brain-command-delivery.ts")).href
+    ));
+  }
 
   // ── local-only test sidecar ───────────────────────────────────────────────
   const client = (db as unknown as { $client: any }).$client;
@@ -301,6 +448,127 @@ async function main() {
           });
           return respond(200, stats);
         }
+        if (req.method === "POST" && req.url === "/baseline-sgd-theta") {
+          // θ after this history (and, with nextItemKey, both one-step-ahead
+          // candidates) under the engine's own SGD replay — steering math.
+          const pairs = (body.pairs ?? []) as Array<{ itemKey: string; correct: boolean }>;
+          const theta = await sgdThetaFor(client, pairs);
+          if (typeof body.nextItemKey === "string") {
+            const thetaIfCorrect = await sgdThetaFor(client, [...pairs, { itemKey: body.nextItemKey, correct: true }]);
+            const thetaIfWrong = await sgdThetaFor(client, [...pairs, { itemKey: body.nextItemKey, correct: false }]);
+            return respond(200, { theta, thetaIfCorrect, thetaIfWrong });
+          }
+          return respond(200, { theta });
+        }
+        if (req.method === "POST" && req.url === "/drain-learning-outbox" && deliverLearningOutboxRow) {
+          // learning-svc's REAL drain (the same deliverer its fleet-safe cron
+          // runs): mastery signals land on recommendation-svc's candidates
+          // route, lesson.completed on engagement-svc — on demand, so the
+          // spec is deterministic instead of waiting on the 60s cron.
+          const stats = await drainAdaptiveOutboxOnce(db, {
+            sourceService: "learning-svc",
+            deliver: deliverLearningOutboxRow,
+            batchSize: 500,
+          });
+          return respond(200, stats);
+        }
+        if (req.method === "POST" && req.url === "/drain-recommendation-outbox" && deliverBrainCommandRow) {
+          // recommendation-svc's REAL drain for the rows the loop depends on
+          // (skipJobs: no in-app cron runs here). A parent-approved effect is
+          // a typed `brain.recommendation_effect.apply` owner command (CC-08)
+          // that brain-svc folds onto brain_states; learning-svc's planner
+          // binds the BRAIN's alignment first, so the next lesson serves the
+          // raised band only once this lands (the hub reads the learners row
+          // and shows it at once — the seam changes/IX02.md records). Same
+          // deliverer + receipt write-back as server.ts; engagement rows take
+          // the same internal call; bus-only rows (no realtime bus in the
+          // lane) stay pending, honestly.
+          const sidecarLog = {
+            info: () => {},
+            warn: (o: object, m?: string) => console.warn("[baseline-stack]", m ?? "", JSON.stringify(o)),
+            error: (o: object, m?: string) => console.error("[baseline-stack]", m ?? "", JSON.stringify(o)),
+          };
+          const stats = await drainAdaptiveOutboxOnce(db, {
+            sourceService: "recommendation-svc",
+            batchSize: 500,
+            deliver: async (row: {
+              audience: string;
+              targetPath: string | null;
+              payload: Record<string, unknown>;
+              tenantId: string | null;
+              correlationId: string | null;
+              causationId: string | null;
+              idempotencyKey: string;
+            }) => {
+              if (row.audience === "brain-svc") {
+                return deliverBrainCommandRow!(row as never, {
+                  db,
+                  log: sidecarLog,
+                  baseUrl: `http://127.0.0.1:${BRAIN_PORT}`,
+                });
+              }
+              if (row.audience === "engagement-svc" && row.targetPath && ENGAGEMENT_PORT > 0) {
+                const result = await security.callInternalService({
+                  serviceName: "recommendation-svc",
+                  audience: "engagement-svc",
+                  url: `http://127.0.0.1:${ENGAGEMENT_PORT}${row.targetPath}`,
+                  tenantId: row.tenantId ?? undefined,
+                  correlationId: row.correlationId ?? undefined,
+                  causationId: row.causationId ?? undefined,
+                  idempotencyKey: row.idempotencyKey,
+                  body: row.payload,
+                });
+                return result.ok
+                  ? { ok: true as const }
+                  : { ok: false as const, error: String(result.error), retryable: Boolean(result.retryable) };
+              }
+              return { ok: false as const, error: "lane_sidecar_has_no_realtime_bus", retryable: true };
+            },
+          });
+          return respond(200, stats);
+        }
+        if (req.method === "POST" && req.url === "/lesson-shell-state" && correctAnswerFor) {
+          // Server-held session state + the CURRENT step's correct answer
+          // (@aivo/lesson-shell correctAnswerFor over the STORED lesson — the
+          // wire lesson carries no key, A06). Test-only seam, like /sql.
+          const rows = await client.unsafe(
+            "SELECT session_data, status, mastery_after FROM lesson_sessions WHERE id = $1",
+            [String(body.sessionId)],
+          );
+          if (rows.length === 0) return respond(404, { error: "unknown_session" });
+          const shell = (rows[0].session_data as any)?.lessonShell;
+          if (!shell) return respond(500, { error: "session_without_shell" });
+          const steps = shell.lesson?.steps ?? [];
+          const idx = Number(shell.state?.stepIndex ?? 0);
+          const step = steps[idx] ?? null;
+          return respond(200, {
+            status: rows[0].status,
+            stepIndex: idx,
+            stepCount: steps.length,
+            completedAt: shell.state?.completedAt ?? null,
+            lessonGradeBand:
+              shell.lesson?.gradeBand ??
+              (shell.templateId ? getTemplateById?.(shell.templateId)?.gradeBand : null) ??
+              null,
+            lessonTitle: shell.lesson?.title ?? null,
+            skillCode: shell.lesson?.skillCode ?? null,
+            templateId: shell.templateId ?? null,
+            servedRole: shell.servedRole ?? null,
+            graphSkillIds: shell.graphSkillIds ?? null,
+            placementProbe: shell.placementProbe ?? null,
+            masteryAfter: rows[0].mastery_after ?? null,
+            step: step ? { id: step.id, kind: step.kind, stage: step.stage ?? null } : null,
+            answer: step ? correctAnswerFor(step) : null,
+          });
+        }
+        if (req.method === "POST" && req.url === "/graph-skill-ids" && graphsForSubject) {
+          // The REAL skill-graph ids for a subject (@aivo/skill-graphs via the
+          // sequencer) — the keys completion evidence must be stored under.
+          const ids = graphsForSubject(String(body.subject ?? "")).flatMap((g) =>
+            g.skills.map((s) => s.id),
+          );
+          return respond(200, { subject: body.subject, ids });
+        }
         return respond(404, { error: "not_found" });
       } catch (err: any) {
         return respond(500, { error: err?.message ?? String(err) });
@@ -320,6 +588,7 @@ async function main() {
         brain: BRAIN_PORT,
         ...(LEARNING_PORT > 0 ? { learning: LEARNING_PORT } : {}),
         ...(RECOMMENDATION_PORT > 0 ? { recommendation: RECOMMENDATION_PORT } : {}),
+        ...(ENGAGEMENT_PORT > 0 ? { engagement: ENGAGEMENT_PORT } : {}),
         sidecar: SIDECAR_PORT,
       }),
   );
@@ -327,6 +596,7 @@ async function main() {
   const shutdown = async () => {
     try {
       sidecar.close();
+      aiStub?.close();
       brainChild.kill("SIGTERM");
       await Promise.allSettled([
         assessmentApp.close(),
@@ -335,6 +605,7 @@ async function main() {
         commsApp.close(),
         ...(learningApp ? [learningApp.close()] : []),
         ...(recommendationApp ? [recommendationApp.close()] : []),
+        ...(engagementApp ? [engagementApp.close()] : []),
       ]);
       await teardown();
     } finally {

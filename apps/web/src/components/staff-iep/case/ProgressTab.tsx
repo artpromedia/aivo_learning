@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { GoalProgressStatusCard } from "@/components/iep-canonical/GoalProgress";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -22,6 +22,7 @@ import { fmtDateTime } from "./fmt";
 
 export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: () => void }) {
   const t = useTranslations("staffIep.case.progress");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
 
@@ -69,7 +70,7 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
             />
             {g.progress?.ok && g.progress.data.dataFreshAsOf ? (
               <p className="px-1 text-[11.5px] font-semibold text-muted">
-                {t("dataFreshAsOf", { time: fmtDateTime(g.progress.data.dataFreshAsOf) ?? g.progress.data.dataFreshAsOf })}
+                {t("dataFreshAsOf", { time: fmtDateTime(g.progress.data.dataFreshAsOf, locale) ?? g.progress.data.dataFreshAsOf })}
               </p>
             ) : null}
             {g.progress && !g.progress.ok ? (

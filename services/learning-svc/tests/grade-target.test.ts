@@ -80,6 +80,32 @@ test("subject band from delivery_levels wins over the global delivery_level", ()
   assert.equal(r.source, "alignment_subject");
 });
 
+test("BX02: an umbrella subject delivers at the LOWER of its constituent bands", () => {
+  // Sage's "Reading & Writing" spans the reading AND writing curricula: the
+  // measured writing band (2) gates delivery even though the persisted
+  // placement key is "reading" (4) — the weaker constituent wins.
+  const r = resolveGradeTargets({
+    alignment: {
+      grade_band: "5",
+      delivery_level: "4",
+      delivery_levels: { reading: "4", writing: "2" },
+    },
+    learnerGradeLevel: null,
+    subject: "Reading & Writing",
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.deliveryLevel, "2");
+  assert.equal(r.source, "alignment_subject");
+  // With only the reading band placed, it serves as before.
+  const readingOnly = resolveGradeTargets({
+    alignment: { grade_band: "5", delivery_levels: { reading: "4" } },
+    learnerGradeLevel: null,
+    subject: "Reading & Writing",
+  });
+  assert.equal(readingOnly.ok && readingOnly.deliveryLevel, "4");
+});
+
 test("a subject without its own band falls back to the global delivery_level", () => {
   const r = resolveGradeTargets({
     alignment: {

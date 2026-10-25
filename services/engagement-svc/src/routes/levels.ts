@@ -10,7 +10,8 @@
  *
  * The caller's own Authorization header is forwarded to learning-svc, so its
  * learner-access rules decide visibility — this service adds no reach. A
- * short per-learner cache keeps hub renders cheap.
+ * short per-(caller, learner) cache keeps hub renders cheap without ever
+ * serving one caller a payload fetched under another caller's credentials.
  */
 import { FastifyInstance } from "fastify";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
@@ -75,7 +76,28 @@ export function levelsFromProgress(progress: {
 }
 
 const CACHE_TTL_MS = 60_000;
+// Keyed by (caller, learner) — NOT by learner alone. The proxy fetch below
+// runs under the CALLER's own Authorization header, so learning-svc's access
+// rules decide per caller; a per-learner cache would hand caller B the
+// payload fetched under caller A's credentials and learning-svc's rules
+// would never run for B (BX04 adversarial review). A hit only ever replays
+// a decision learning-svc already made for that same caller.
 const cache = new Map<string, { at: number; payload: unknown }>();
+/** Bounded so a long-lived process cannot grow one entry per caller forever. */
+const CACHE_MAX_ENTRIES = 1000;
+
+function pruneCache(now: number): void {
+  if (cache.size < CACHE_MAX_ENTRIES) return;
+  for (const [key, entry] of cache) {
+    if (now - entry.at >= CACHE_TTL_MS) cache.delete(key);
+  }
+  // Still full of live entries: drop the oldest (Map keeps insertion order).
+  while (cache.size >= CACHE_MAX_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+}
 
 export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof import("@aivo/db").createDb>) {
   app.get("/api/engagement/learners/:learnerId/levels", async (request, reply) => {
@@ -88,7 +110,8 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
     if (!ownership) return;
     const learnerId = ownership.learnerId;
 
-    const cached = cache.get(learnerId);
+    const cacheKey = `${claims.sub}:${learnerId}`;
+    const cached = cache.get(cacheKey);
     if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.payload;
 
     if (!LEARNING_SVC_URL) {
@@ -98,7 +121,11 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
     try {
       const res = await fetch(
         `${LEARNING_SVC_URL}/api/learning/learners/${encodeURIComponent(learnerId)}/progress-to-grade-level`,
-        { headers: { Authorization: request.headers.authorization ?? "" } },
+        {
+          headers: { Authorization: request.headers.authorization ?? "" },
+          // Bounded: a stalled upstream must not hold the hub render open.
+          signal: AbortSignal.timeout(5_000),
+        },
       );
       if (!res.ok) {
         return reply
@@ -112,7 +139,9 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
     }
 
     const payload = { learnerId: rawLearnerId, levels: levelsFromProgress(progress) };
-    cache.set(learnerId, { at: Date.now(), payload });
+    const now = Date.now();
+    pruneCache(now);
+    cache.set(cacheKey, { at: now, payload });
     return payload;
   });
 }

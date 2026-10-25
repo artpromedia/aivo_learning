@@ -28,11 +28,16 @@
 import { eq, sql } from "drizzle-orm";
 import { learners, brainStates } from "@aivo/db";
 import {
+  DELIVERY_POLICY_V2_VERSION,
   DELIVERY_POLICY_VERSION,
   canonicalSubjectKey,
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
+  deliveryLevelsFromThetasV2,
   normalizeGradeBand,
+  projectOperationalBandV2,
+  resolveDeliveryPolicyVersion,
+  type AuthoredGradeLadder,
   type GradeBand,
 } from "@aivo/scoring";
 
@@ -41,6 +46,46 @@ import {
  * and whose LEGACY band a reader ignores (N-C): SEL (`social`) and Speech.
  */
 export const IGNORED_DELIVERY_LEVEL_KEYS: ReadonlySet<string> = new Set(["social", "speech"]);
+
+/**
+ * BX02 item 1/4 — what one finalize knows about each tutor subject:
+ *   placed             a θ-derived band exists (this run or carried forward);
+ *   insufficient_items the bank holds items for the subject but too few (or
+ *                      too little evidence) for a defensible placement — the
+ *                      persisted band is the ENROLLED grade, honestly labelled;
+ *   not_measured       the bank holds no items for the subject at all — same
+ *                      enrolled-grade band, same honest label;
+ *   observation        SEL/Speech evidence from governed observations (never
+ *                      a θ, never a band in delivery_levels).
+ * Consumers (the placements read, learning-svc's placement probe) tell the
+ * measured bands apart from the enrolled-grade backfills through
+ * `delivery_levels_status`, never by comparing band values.
+ */
+export const SUBJECT_PLACEMENT_STATUSES = [
+  "placed",
+  "insufficient_items",
+  "not_measured",
+  "observation",
+] as const;
+export type SubjectPlacementStatus = (typeof SUBJECT_PLACEMENT_STATUSES)[number];
+
+/** The full academic tutor-subject placement vocabulary (canonical keys). */
+export const ACADEMIC_PLACEMENT_SUBJECT_KEYS: readonly string[] = Object.freeze([
+  "math",
+  "reading",
+  "writing",
+  "science",
+  "social-studies",
+  "geography",
+  "coding",
+  "world-languages",
+  "engineering",
+  "executive-function",
+  "life-skills",
+  "art",
+  "music",
+  "physical-education",
+]);
 
 /**
  * What produced the PER-SUBJECT delivery levels (`delivery_levels_source`).
@@ -126,6 +171,32 @@ export function buildBaselineAlignmentPatch(opts: {
    * Always written (null when unknown) whenever per-subject bands are.
    */
   subjectEstimator?: string | null;
+  /**
+   * BX02 item 7 — the bank's authored grade ladder, when the θs came from a
+   * ladder bank (baseline-core v2). With a ladder present, BOTH policies'
+   * bands are recorded on every write (cutover data, contract §5.3), and
+   * `AIVO_DELIVERY_POLICY=2` makes delivery-policy/2 the SERVED bands
+   * (enrollment-relative, uncapped below grade, floor K). No ladder → v1
+   * serves, nothing is shadowed (a ladder is never assumed).
+   */
+  ladder?: Readonly<AuthoredGradeLadder> | null;
+  /** Env override for tests; defaults to process.env. */
+  env?: Record<string, string | undefined>;
+  /**
+   * BX02 item 1/4 — per-subject placement statuses. When present, EVERY
+   * academic tutor subject gets an entry in `delivery_levels` (measured band,
+   * or the enrolled grade for insufficient_items / not_measured) plus its
+   * status in `delivery_levels_status`; SEL/Speech get a status only.
+   *   bankSubjectItemCounts  canonical key → items the serving snapshot holds;
+   *   placementFloor         items a defensible per-subject placement needs;
+   *   observationSubjects    canonical SEL/Speech keys with governed evidence.
+   * Absent (legacy callers) → no status machinery, byte-identical output.
+   */
+  placement?: {
+    bankSubjectItemCounts: Record<string, number>;
+    placementFloor: number;
+    observationSubjects?: readonly string[];
+  };
 }): AlignmentPatchResult {
   const base: Record<string, unknown> =
     opts.currentAlignment && typeof opts.currentAlignment === "object"
@@ -150,7 +221,13 @@ export function buildBaselineAlignmentPatch(opts: {
       rawGradeLevel: opts.gradeLevel ?? null,
     };
   }
-  const deliveryLevel = deliveryLevelFromTheta(opts.theta, gradeBand);
+  // BX02 item 7: with a ladder bank, both policies' global bands are known —
+  // the flag decides which one SERVES; the other is recorded as the shadow.
+  const ladder = opts.ladder ?? null;
+  const policy = ladder ? resolveDeliveryPolicyVersion(opts.env ?? process.env) : 1;
+  const v1Band = deliveryLevelFromTheta(opts.theta, gradeBand);
+  const v2Band = ladder ? projectOperationalBandV2(opts.theta, gradeBand, ladder).band : null;
+  const deliveryLevel = policy === 2 && v2Band !== null ? v2Band : v1Band;
 
   const now = (opts.now ?? new Date()).toISOString();
   const alignment: Record<string, unknown> = {
@@ -163,6 +240,14 @@ export function buildBaselineAlignmentPatch(opts: {
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
     delivery_level_estimator: opts.estimator ?? null,
+    delivery_level_policy: policy === 2 ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION,
+    // Cutover data (contract §5.3): the band the OTHER policy would serve.
+    ...(ladder && v2Band !== null
+      ? {
+          delivery_level_shadow: policy === 2 ? v1Band : v2Band,
+          delivery_level_shadow_policy: policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION,
+        }
+      : {}),
   };
 
   // Academic subjects only: an SEL / Speech θ never becomes a band.
@@ -173,7 +258,16 @@ export function buildBaselineAlignmentPatch(opts: {
   }
   let deliveryLevels: Record<string, GradeBand> | undefined;
   if (Object.keys(academicThetas).length > 0) {
-    deliveryLevels = deliveryLevelsFromThetas(academicThetas, gradeBand);
+    deliveryLevels =
+      policy === 2 && ladder
+        ? deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
+        : deliveryLevelsFromThetas(academicThetas, gradeBand);
+    // Cutover data: the per-subject bands the OTHER policy would serve.
+    const shadowLevels = ladder
+      ? policy === 2
+        ? deliveryLevelsFromThetas(academicThetas, gradeBand)
+        : deliveryLevelsFromThetasV2(academicThetas, gradeBand, ladder)
+      : null;
     if (Object.keys(deliveryLevels).length > 0) {
       const existingLevels =
         base.delivery_levels && typeof base.delivery_levels === "object"
@@ -199,10 +293,53 @@ export function buildBaselineAlignmentPatch(opts: {
       alignment.delivery_levels_theta = { ...existingThetas, ...canonicalThetas };
       alignment.delivery_levels_source = source;
       // The operational policy the bands were projected with (contract §5.3).
-      alignment.delivery_levels_policy = DELIVERY_POLICY_VERSION;
+      alignment.delivery_levels_policy =
+        policy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;
       alignment.delivery_levels_updated_at = now;
       alignment.delivery_levels_estimator = opts.subjectEstimator ?? opts.estimator ?? null;
+      if (shadowLevels && Object.keys(shadowLevels).length > 0) {
+        alignment.delivery_levels_shadow = shadowLevels;
+        alignment.delivery_levels_shadow_policy =
+          policy === 2 ? DELIVERY_POLICY_VERSION : DELIVERY_POLICY_V2_VERSION;
+      }
     }
+  }
+
+  // BX02 item 1/4 — per-subject placement statuses: every academic tutor
+  // subject answers with a band AND an honest status; SEL/Speech answer with
+  // observation/not_measured (status only, never a band — contract §1.2).
+  if (opts.placement) {
+    const priorStatuses =
+      base.delivery_levels_status && typeof base.delivery_levels_status === "object"
+        ? ({ ...(base.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const levelsNow =
+      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+        ? ({ ...(alignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const statuses: Record<string, SubjectPlacementStatus> = {};
+    const measuredNow = new Set(Object.keys(deliveryLevels ?? {}));
+    for (const key of ACADEMIC_PLACEMENT_SUBJECT_KEYS) {
+      const measuredBefore =
+        priorStatuses[key] === "placed" && typeof levelsNow[key] === "string";
+      if (measuredNow.has(key) || measuredBefore) {
+        statuses[key] = "placed";
+        continue;
+      }
+      const count = opts.placement.bankSubjectItemCounts[key] ?? 0;
+      statuses[key] = count > 0 ? "insufficient_items" : "not_measured";
+      // The honest backfill: the subject is served at the enrolled grade and
+      // SAYS SO (status), so a tutor is never silently blocked — and the
+      // lesson shell's placement probe knows to find the real level.
+      if (typeof levelsNow[key] !== "string") levelsNow[key] = gradeBand;
+    }
+    const observed = new Set(opts.placement.observationSubjects ?? []);
+    for (const key of IGNORED_DELIVERY_LEVEL_KEYS) {
+      statuses[key] = observed.has(key) ? "observation" : "not_measured";
+    }
+    alignment.delivery_levels = levelsNow;
+    alignment.delivery_levels_status = { ...priorStatuses, ...statuses };
+    alignment.delivery_levels_floor = opts.placement.placementFloor;
   }
 
   return {
@@ -243,6 +380,15 @@ export async function applyBaselineDeliveryLevel(
     source?: DeliveryLevelSource;
     estimator?: string | null;
     subjectEstimator?: string | null;
+    /** BX02 item 7 — see buildBaselineAlignmentPatch. */
+    ladder?: Readonly<AuthoredGradeLadder> | null;
+    env?: Record<string, string | undefined>;
+    /** BX02 item 1/4 — see buildBaselineAlignmentPatch. */
+    placement?: {
+      bankSubjectItemCounts: Record<string, number>;
+      placementFloor: number;
+      observationSubjects?: readonly string[];
+    };
   },
 ): Promise<AlignmentPatchResult | { ok: false; reason: "learner_not_found" | "write_failed" }> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -273,6 +419,9 @@ export async function applyBaselineDeliveryLevel(
       source: opts.source,
       estimator: opts.estimator,
       subjectEstimator: opts.subjectEstimator,
+      ladder: opts.ladder,
+      env: opts.env,
+      placement: opts.placement,
     });
     if (!result.ok) {
       log.warn(

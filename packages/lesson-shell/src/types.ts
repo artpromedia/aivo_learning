@@ -820,14 +820,19 @@ export interface LessonGoal {
    * served lesson teaches it: servedRole target/bridge). "practice" = the
    * SERVED lesson's own objective — an unbound serve never shows the planner
    * goal above a lesson that teaches something else; clients render the
-   * practice label. Absent on payloads persisted before the field existed:
-   * clients treat absent as "objective" (legacy rendering).
+   * practice label. "probe" (BX02) = this session is the subject's placement
+   * probe ("Let's find your level"); it claims no grade objective and its
+   * completion writes the subject's starting band. Absent on payloads
+   * persisted before the field existed: clients treat absent as "objective"
+   * (legacy rendering).
    */
-  kind?: "objective" | "practice";
+  kind?: "objective" | "practice" | "probe";
   /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
   warmUp: string | null;
-  /** How the served lesson relates to the bound objective; null = no contract. */
-  role: "target" | "bridge" | "unbound" | null;
+  /** How the served lesson relates to the bound objective; null = no contract.
+   * "open_topic" (BX03) = a learner-presented topic outside the graphs —
+   * the lesson claims no standard and its evidence feeds no delivery level. */
+  role: "target" | "bridge" | "unbound" | "open_topic" | null;
   /** Learner-safe support chips in force (read_aloud · visuals · small_steps). */
   supports: Array<"read_aloud" | "visuals" | "small_steps">;
   /**

@@ -14,6 +14,7 @@ import type {
   SessionAdaptiveSummary,
 } from "@/lib/api/adaptive-learning";
 import { getEntryCheck, offerEntryCheck } from "@/lib/api/entry-check";
+import { LEARNER_ACCESS_DENIED } from "@/lib/api/wire/transport";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
@@ -357,7 +358,15 @@ export function AdaptiveDomainSection({ learnerId, initialOpen = null }: { learn
 export function LatestSessionEvidenceSection({ learnerId }: { learnerId: string }) {
   const t = useTranslations("adaptive.progress");
   const tr = useTranslations("adaptive.role");
+  const to = useTranslations("oversight.state");
   const r = useData<SessionAdaptiveSummary | null>(() => getLatestSessionAdaptiveSummary(learnerId), [learnerId], null);
+  if (r.status === "error" && r.error?.code === LEARNER_ACCESS_DENIED) {
+    return (
+      <Card testID="adaptive-session-denied">
+        <Text style={s.meta}>{to("unauthorized")}</Text>
+      </Card>
+    );
+  }
   if (r.status === "error" && NONE_YET_CODES.has(r.error?.code ?? "")) {
     return (
       <Card testID="adaptive-session-none">
