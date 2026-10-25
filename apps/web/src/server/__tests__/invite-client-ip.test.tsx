@@ -71,20 +71,24 @@ describe("invitation request attribution", () => {
     expect(new Headers(upstream.mock.calls[0][1]?.headers).has("cookie")).toBe(false);
   });
 
+  // The real (allowlisted) frontend tuples that cross the invite seam; each
+  // hits the proxy's segments[2] === "invite" / "accept-invite" injection.
   it.each([
-    ["api", "auth", "invite", "test-invitation-token"],
-    ["api", "auth", "invite", "test-invitation-token", "request-new"],
-    ["api", "auth", "accept-invite"],
-  ])("uses the same single client hop through the identity BFF: %j", async (...segments) => {
+    ["GET", ["api", "auth", "invite", "test-invitation-token"]],
+    ["POST", ["api", "auth", "invite", "request-new"]],
+    ["POST", ["api", "auth", "accept-invite"]],
+  ] as const)("uses the same single client hop through the identity BFF: %s %j", async (method, segments) => {
     const upstream = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
       new Response(JSON.stringify({ error: "Too many requests" }), {
         status: 429, headers: { "retry-after": "60" },
       }));
     vi.stubGlobal("fetch", upstream);
-    const { GET } = await import("@/app/api/bff/[svc]/[...path]/route");
-    const response = await GET(new Request(`https://app.example.test/api/bff/identity/${segments.join("/")}`, {
+    const route = await import("@/app/api/bff/[svc]/[...path]/route");
+    const response = await route[method](new Request(`https://app.example.test/api/bff/identity/${segments.join("/")}`, {
+      method,
       headers: { "x-forwarded-for": "192.0.2.1, 203.0.113.7" },
-    }), { params: Promise.resolve({ svc: "identity", path: segments }) });
+      ...(method === "POST" ? { body: "{}" } : {}),
+    }), { params: Promise.resolve({ svc: "identity", path: [...segments] }) });
     expect(new Headers(upstream.mock.calls[0][1]?.headers).get("x-forwarded-for")).toBe("203.0.113.7");
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("60");
