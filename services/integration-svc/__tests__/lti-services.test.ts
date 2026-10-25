@@ -393,13 +393,17 @@ describe("NRPS memberships", () => {
   });
 });
 
+// Auth gating only: this tool app runs without a db, so a caller that passes
+// auth stops at the platform-resolution step (400 missing_parameters) and no
+// score is ever posted. The origin / mint / post path is covered by
+// src/__tests__/lti-ags-origin.test.ts and ags-passback.test.ts (G-017).
 describe("AGS score write-back auth", () => {
-  const scorePayload = () => ({
+  const scorePayload = (over: Record<string, unknown> = {}) => ({
     lineitem_url: `${stubBase}/lineitems/42`,
-    access_token: "platform-access-token",
     score: 90,
     max_score: 100,
     user_id: "user-fixture-1",
+    ...over,
   });
 
   it("accepts an LTI client-credentials bearer carrying the score scope", async () => {
@@ -416,9 +420,20 @@ describe("AGS score write-back auth", () => {
       headers: { authorization: `Bearer ${token}` },
       payload: scorePayload(),
     });
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ ok: true });
-    expect(scoresPosted.length).toBe(before + 1);
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: "missing_parameters" });
+    expect(scoresPosted.length).toBe(before);
+
+    // An LTI-bearer caller never supplies the outbound credential itself.
+    const own = await tool.inject({
+      method: "POST",
+      url: "/api/lti/ags/score",
+      headers: { authorization: `Bearer ${token}` },
+      payload: scorePayload({ access_token: "platform-access-token" }),
+    });
+    expect(own.statusCode).toBe(403);
+    expect(own.json()).toMatchObject({ error: "access_token_not_allowed" });
+    expect(scoresPosted.length).toBe(before);
   });
 
   it("rejects an LTI bearer WITHOUT the score scope", async () => {
@@ -455,18 +470,20 @@ describe("AGS score write-back auth", () => {
       headers: { authorization: `Bearer ${teacher}` },
       payload: scorePayload(),
     });
-    expect(allowed.statusCode).toBe(200);
+    expect(allowed.statusCode).toBe(400);
+    expect(allowed.json()).toMatchObject({ error: "missing_parameters" });
   });
 
-  it("keeps the internal service-token path working", async () => {
+  it("authenticates the internal service-token path (platform resolution is next)", async () => {
     process.env.INTERNAL_SERVICE_TOKEN = "svc-secret-1";
     const res = await tool.inject({
       method: "POST",
       url: "/api/lti/ags/score",
       headers: { "x-service-token": "svc-secret-1" },
-      payload: scorePayload(),
+      payload: scorePayload({ access_token: "platform-access-token" }),
     });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: "missing_parameters" });
     delete process.env.INTERNAL_SERVICE_TOKEN;
   });
 });

@@ -5,7 +5,7 @@ import rateLimit from "@fastify/rate-limit";
 import { corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
-import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
+import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
 import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
@@ -28,6 +28,7 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "homework-svc");
+  registerSafeErrorHandler(app, logger);
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
   // deny-all when unconfigured in production/staging (CorsConfigError on
   // wildcard/localhost/non-TLS entries), reflect only in dev.

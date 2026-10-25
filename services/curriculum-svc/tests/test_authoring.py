@@ -169,7 +169,7 @@ def test_non_admin_user_forbidden(jwt_public_key_env, sign_token):
 
 
 def test_admin_role_user_allowed(jwt_public_key_env, sign_token):
-    token = sign_token({"role": "district_admin"})
+    token = sign_token({"role": "PLATFORM_ADMIN"})
     r = client.post(
         "/api/curriculum/admin/districts",
         headers={"Authorization": f"Bearer {token}"},

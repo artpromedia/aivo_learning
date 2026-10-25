@@ -8,6 +8,7 @@ export * from "./subject-brain-metrics.js";
 export * from "./agent-metrics.js";
 export * from "./health-check.js";
 export * from "./role-context.js";
+export * from "./safe-error-handler.js";
 
 // ── Sensitive-key sanitisation ─────────────────────────────────────────────
 

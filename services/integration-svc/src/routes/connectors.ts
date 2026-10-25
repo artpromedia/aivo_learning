@@ -16,6 +16,7 @@ import { snapshotToNormalizedExport } from "../services/snapshot-export.js";
 import { enqueueSisImportJob, type SisImportJobActor } from "../services/sis-import-job.js";
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
+import { connectorUrlRejection } from "../lib/outbound-guard.js";
 import {
   CleverDistrictGrantError,
   canvasInstanceOrigin,
@@ -335,6 +336,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     }
     if (!origin) {
       return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
+    }
+    const rejection = await connectorUrlRejection(origin);
+    if (rejection) {
+      return reply
+        .code(400)
+        .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
     }
 
     const [existing] = await db
@@ -823,6 +830,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         } catch {
           return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
         }
+        const rejection = await connectorUrlRejection(String(canvasUrl));
+        if (rejection) {
+          return reply
+            .code(400)
+            .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
+        }
       }
       if (connectorId === "powerschool") {
         const token = credentials?.accessToken;
@@ -837,6 +850,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return reply
             .code(400)
             .send({ error: "A valid HTTPS PowerSchool server URL is required" });
+        }
+        const rejection = await connectorUrlRejection(String(powerschoolUrl));
+        if (rejection) {
+          return reply
+            .code(400)
+            .send({ error: "The PowerSchool server URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
         }
       }
 
@@ -1740,6 +1759,11 @@ export async function syncCanvasLMS(
     });
     return result;
   }
+  const canvasRejection = await connectorUrlRejection(String(baseUrl));
+  if (canvasRejection) {
+    result.errors.push({ message: `Canvas URL refused (outbound_url.${canvasRejection}); the API token was not sent.` });
+    return result;
+  }
 
   try {
     const coursesRes = await fetchImpl(
@@ -1988,6 +2012,11 @@ export async function syncPowerSchool(
   }
   if (!token) {
     result.errors.push({ message: "PowerSchool access token missing from credentials." });
+    return result;
+  }
+  const psRejection = await connectorUrlRejection(host);
+  if (psRejection) {
+    result.errors.push({ message: `PowerSchool URL refused (outbound_url.${psRejection}); the access token was not sent.` });
     return result;
   }
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };

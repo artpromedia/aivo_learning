@@ -8,7 +8,8 @@
  */
 
 export interface OcrExtractInput {
-  fileUrl?: string;
+  /** Image/PDF bytes uploaded through the service. No URL input exists: the
+   *  service never fetches a caller-supplied location. */
   base64?: string;
   mimeType: string;
   learnerId: string;

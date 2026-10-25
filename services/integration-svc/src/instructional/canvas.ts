@@ -35,6 +35,7 @@ import {
   type SubmissionPage,
   type SubmissionQuery,
 } from "./contract.js";
+import { connectorUrlRejection } from "../lib/outbound-guard.js";
 
 const PER_PAGE = 100;
 
@@ -85,6 +86,15 @@ const MAX_REDIRECTS = 3;
 async function canvasRequest(ctx: ConnectorContext, path: string): Promise<{ body: any; next?: string }> {
   const doFetch = ctx.fetchImpl ?? fetch;
   let url = resolveCanvasUrl(ctx, path);
+  // G-017: the configured instance must be a public https host before the
+  // bearer is attached (same-origin then pins every hop to it).
+  const rejection = await connectorUrlRejection(canvasBase(ctx));
+  if (rejection) {
+    throw new InstructionalError(
+      "PROVIDER_UNAVAILABLE",
+      `Canvas instance URL refused (outbound_url.${rejection}); refusing to forward credentials`,
+    );
+  }
   let res: Response;
   // Verified manual redirects: each hop is re-validated against the
   // configured origin before the authorized request is re-issued, so a

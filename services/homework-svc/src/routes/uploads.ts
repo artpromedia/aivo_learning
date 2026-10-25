@@ -7,6 +7,8 @@ import { defaultOcrOrchestrator } from "../services/ocr/orchestrator.js";
 import { loadHomeworkSessionState } from "../lib/session-store.js";
 import { requireLearnerAccess, readClaims } from "../lib/learner-access.js";
 import { emitHomeworkAudit } from "../lib/audit.js";
+import { checkOcrInput, OCR_BODY_LIMIT } from "../lib/ocr-input.js";
+import { ocrUploadSchema } from "./schemas.js";
 
 export function registerUploadRoutes(
   app: FastifyInstance,
@@ -19,11 +21,14 @@ export function registerUploadRoutes(
 ): void {
   app.post<{ Params: { id: string }; Body: OcrExtractInput }>(
     "/api/homework-sessions/:id/upload",
+    { schema: ocrUploadSchema, bodyLimit: OCR_BODY_LIMIT },
     async (request, reply) => {
       const body = request.body;
       if (!body || !body.mimeType || !body.learnerId) {
         return reply.code(400).send({ error: "mimeType and learnerId are required" });
       }
+      const input = checkOcrInput(body as unknown as Record<string, unknown>);
+      if (!input.ok) return reply.code(input.status).send({ error: input.error, message: input.message });
       // Verify the caller may act on this learner AND the session belongs to
       // that learner. Without both, an authenticated user could attach OCR
       // payloads to someone else's homework session.
@@ -55,11 +60,14 @@ export function registerUploadRoutes(
 
   app.post<{ Params: { id: string }; Body: OcrExtractInput }>(
     "/api/homework-sessions/:id/extract",
+    { schema: ocrUploadSchema, bodyLimit: OCR_BODY_LIMIT },
     async (request, reply) => {
       const body = request.body;
       if (!body) {
         return reply.code(400).send({ error: "Missing body" });
       }
+      const input = checkOcrInput(body as unknown as Record<string, unknown>);
+      if (!input.ok) return reply.code(input.status).send({ error: input.error, message: input.message });
       // /extract may be called without a learnerId in the body when the
       // session itself is the access anchor. Look up the session and require
       // the caller to be the learner, parent, or in-tenant care-team for it.

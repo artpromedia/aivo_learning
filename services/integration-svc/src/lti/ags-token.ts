@@ -13,6 +13,7 @@
 import * as jose from "jose";
 import { and, eq } from "drizzle-orm";
 import { ltiPlatforms, ltiDeployments, ltiContexts, ltiResourceLinks } from "@aivo/db";
+import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
 
 export const AGS_SCORE_SCOPE = "https://purl.imsglobal.org/spec/lti-ags/scope/score";
 
@@ -27,19 +28,80 @@ export interface PlatformTokenTarget {
   authTokenUrl: string;
 }
 
+/** A registered platform as the AGS score route needs it: token target plus
+ *  the owning tenant and every origin the registration vouches for. */
+export interface PlatformScoreTarget extends PlatformTokenTarget {
+  tenantId: string;
+  jwksUrl: string;
+  authLoginUrl: string;
+  agsEndpoints: string[] | null;
+}
+
+const platformScoreColumns = {
+  platformId: ltiPlatforms.id,
+  tenantId: ltiPlatforms.tenantId,
+  issuer: ltiPlatforms.issuer,
+  clientId: ltiPlatforms.clientId,
+  authTokenUrl: ltiPlatforms.authTokenUrl,
+  jwksUrl: ltiPlatforms.jwksUrl,
+  authLoginUrl: ltiPlatforms.authLoginUrl,
+  agsEndpoints: ltiPlatforms.agsEndpoints,
+};
+
+/** `https:` origin of `value`, or null. */
+export function httpsOrigin(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Origins an AGS line item for this platform may live on: the origins of the
+ *  registration's issuer / token / login / JWKS URLs plus `ags_endpoints`. */
+export function allowedAgsOrigins(platform: PlatformScoreTarget): Set<string> {
+  const origins = new Set<string>();
+  for (const v of [platform.issuer, platform.authTokenUrl, platform.authLoginUrl, platform.jwksUrl]) {
+    const o = httpsOrigin(v);
+    if (o) origins.add(o);
+  }
+  for (const v of platform.agsEndpoints ?? []) {
+    const o = httpsOrigin(v);
+    if (o) origins.add(o);
+  }
+  return origins;
+}
+
+/**
+ * G-017: the score route POSTs a platform-scoped bearer to `${lineitem_url}/scores`.
+ * The URL must be https, on an origin the platform registration vouches for,
+ * and resolve to a public address; otherwise no token is minted or sent.
+ */
+export async function isAllowedAgsLineitemUrl(
+  lineitemUrl: string,
+  platform: PlatformScoreTarget,
+  lookup?: OutboundLookup,
+): Promise<boolean> {
+  const origin = httpsOrigin(lineitemUrl);
+  if (!origin || !allowedAgsOrigins(platform).has(origin)) return false;
+  try {
+    await assertSafeOutboundUrl(lineitemUrl, { requireHttps: true, lookup });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Resolve the registered platform for a persisted resource link (launch chain:
  *  resource link → context → deployment → platform). */
 export async function resolvePlatformForResourceLink(
   db: any,
   resourceLinkDbId: string,
-): Promise<PlatformTokenTarget | null> {
+): Promise<PlatformScoreTarget | null> {
   const rows = await db
-    .select({
-      platformId: ltiPlatforms.id,
-      issuer: ltiPlatforms.issuer,
-      clientId: ltiPlatforms.clientId,
-      authTokenUrl: ltiPlatforms.authTokenUrl,
-    })
+    .select(platformScoreColumns)
     .from(ltiResourceLinks)
     .innerJoin(ltiContexts, eq(ltiResourceLinks.contextId, ltiContexts.id))
     .innerJoin(ltiDeployments, eq(ltiContexts.deploymentId, ltiDeployments.id))
@@ -54,14 +116,9 @@ export async function resolvePlatformByIssuer(
   db: any,
   tenantId: string,
   issuer: string,
-): Promise<PlatformTokenTarget | null> {
+): Promise<PlatformScoreTarget | null> {
   const rows = await db
-    .select({
-      platformId: ltiPlatforms.id,
-      issuer: ltiPlatforms.issuer,
-      clientId: ltiPlatforms.clientId,
-      authTokenUrl: ltiPlatforms.authTokenUrl,
-    })
+    .select(platformScoreColumns)
     .from(ltiPlatforms)
     .where(and(eq(ltiPlatforms.tenantId, tenantId), eq(ltiPlatforms.issuer, issuer)))
     .limit(1);

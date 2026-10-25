@@ -87,6 +87,8 @@ export interface RegisterPlatformInput {
   authTokenUrl: string;
   authLoginUrl: string;
   label?: string;
+  /** Extra https origins AGS line items may live on (normalized origins). */
+  agsEndpoints?: string[];
   deployments?: PlatformDeploymentInput[];
 }
 
@@ -99,6 +101,7 @@ export interface PlatformView {
   authTokenUrl: string;
   authLoginUrl: string;
   label: string | null;
+  agsEndpoints: string[];
   createdAt: string;
   deployments: Array<{ id: string; deploymentId: string; label: string | null }>;
 }
@@ -121,6 +124,7 @@ export async function registerPlatform(
       authTokenUrl: input.authTokenUrl,
       authLoginUrl: input.authLoginUrl,
       label: input.label ?? null,
+      agsEndpoints: input.agsEndpoints ?? [],
     })
     .onConflictDoUpdate({
       target: [ltiPlatforms.issuer, ltiPlatforms.clientId],
@@ -130,6 +134,7 @@ export async function registerPlatform(
         authTokenUrl: input.authTokenUrl,
         authLoginUrl: input.authLoginUrl,
         label: input.label ?? null,
+        ...(input.agsEndpoints ? { agsEndpoints: input.agsEndpoints } : {}),
       },
     })
     .returning({ id: ltiPlatforms.id });
@@ -157,6 +162,8 @@ export interface UpdatePlatformInput {
   authTokenUrl?: string;
   authLoginUrl?: string;
   label?: string | null;
+  /** Replaces the extra AGS origins when provided. */
+  agsEndpoints?: string[];
   /**
    * If provided, replaces the deployment set for the platform. Pass `[]` to
    * remove all deployments. Pass `undefined` to leave deployments untouched.
@@ -197,6 +204,7 @@ export async function updatePlatform(
   if (typeof input.authTokenUrl === "string") patch.authTokenUrl = input.authTokenUrl;
   if (typeof input.authLoginUrl === "string") patch.authLoginUrl = input.authLoginUrl;
   if (input.label !== undefined) patch.label = input.label;
+  if (input.agsEndpoints) patch.agsEndpoints = input.agsEndpoints;
   if (Object.keys(patch).length > 0) {
     await db.update(ltiPlatforms).set(patch).where(eq(ltiPlatforms.id, platformId));
   }
@@ -267,6 +275,7 @@ async function listPlatformsById(
       authTokenUrl: p.authTokenUrl,
       authLoginUrl: p.authLoginUrl,
       label: p.label,
+      agsEndpoints: Array.isArray(p.agsEndpoints) ? p.agsEndpoints : [],
       createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : String(p.createdAt),
       deployments,
     });
@@ -301,6 +310,7 @@ export async function listPlatforms(db: LtiDb, tenantId: string): Promise<Platfo
       authTokenUrl: p.authTokenUrl,
       authLoginUrl: p.authLoginUrl,
       label: p.label,
+      agsEndpoints: Array.isArray(p.agsEndpoints) ? p.agsEndpoints : [],
       createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : String(p.createdAt),
       deployments,
     });
