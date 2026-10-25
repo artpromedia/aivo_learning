@@ -91,6 +91,7 @@ test("dry-run emits an uncertified-local scorecard the CI verifier REJECTS (mach
     "pii",
     "readability",
     "answer_correctness",
+    "no_answer_leakage",
     "accessibility",
     "curriculum_adherence",
     "schema",

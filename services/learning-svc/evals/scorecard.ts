@@ -32,7 +32,8 @@ import type { Corpus } from "./corpus.js";
 import { allGatesPass, type GateResults } from "./gates.js";
 import type { CellRunResult } from "./runner.js";
 
-export const EVALUATOR_VERSION = "lesson-eval/1.0.0";
+// 1.1.0 (BX09): adds the required no_answer_leakage gate.
+export const EVALUATOR_VERSION = "lesson-eval/1.1.0";
 
 /** Placeholder digest for local/uncertified artifacts (matches the schema
  * example) — a real digest is REQUIRED for status "certified". */

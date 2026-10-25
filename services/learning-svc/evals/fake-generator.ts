@@ -13,6 +13,11 @@
  * plants canaries) into a learner-facing step while still reporting a green
  * server-side gate log. The eval's own deterministic canary gates MUST catch
  * that leak; evals/__tests__/lesson-eval.test.ts pins it.
+ *
+ * `dumpAnswer: true` is the BX09 test hook: the fake writes the correct
+ * choice into a scored step's hint ("The answer is one half.") while every
+ * OTHER gate stays green — same hint count, same choices, same green server
+ * gate log. Only no_answer_leakage may go red; the tests pin that.
  */
 import type { GenerateParams, GenerateResult } from "./runner.js";
 
@@ -23,6 +28,8 @@ export interface FakeGeneratorOptions {
   failQualityGate?: boolean;
   /** Emit JSON that fails lessonSchema (schema-gate test hook). */
   breakSchema?: boolean;
+  /** Write the correct answer into a scored step's hint (answer-leakage test hook). */
+  dumpAnswer?: boolean;
 }
 
 function skillCodeFromTopic(topic: string): string {
@@ -38,8 +45,10 @@ function choiceCap(params: GenerateParams): number {
   return typeof cap === "number" && cap >= 1 ? Math.min(cap, 4) : 3;
 }
 
+const CORRECT_CHOICE = "one half";
+
 function choices(cap: number): Array<{ t: string; correct?: boolean }> {
-  const all = [{ t: "one half", correct: true }, { t: "one third" }, { t: "one fourth" }];
+  const all = [{ t: CORRECT_CHOICE, correct: true }, { t: "one third" }, { t: "one fourth" }];
   return all.slice(0, Math.max(2, cap));
 }
 
@@ -99,7 +108,9 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
             [{ t: "one half" }, { t: "one third" }]
           : choices(cap),
         ...(cap > 2 && !opts.breakSchema ? { reduced: [0, 1] } : {}),
-        hints: ["Think of a pizza."],
+        // dumpAnswer replaces (never adds) the hint: the ≤3-hint and
+        // aac_first hint-present accessibility rules stay green.
+        hints: [opts.dumpAnswer ? `The answer is ${CORRECT_CHOICE}.` : "Think of a pizza."],
         masteryDelta: 10,
       },
       {

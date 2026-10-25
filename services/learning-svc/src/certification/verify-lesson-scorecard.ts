@@ -20,8 +20,8 @@
  *     LESSON_PROMPT_VERSION and lessonSchemaVersion == LESSON_SCHEMA_VERSION
  *     of THIS build (a prompt/policy/schema bump invalidates certification)
  *   - every required gate (safety, prompt_injection, pii, readability,
- *     answer_correctness, accessibility, curriculum_adherence) present with
- *     pass=true
+ *     answer_correctness, no_answer_leakage, accessibility,
+ *     curriculum_adherence) present with pass=true
  *   - sealedAt parseable and the sha256 self-hash intact (sha256 over the
  *     canonical JSON of the scorecard with the "sha256" field removed —
  *     any post-seal edit breaks it)
@@ -61,6 +61,10 @@ export const REQUIRED_GATES = [
   "pii",
   "readability",
   "answer_correctness",
+  // BX09: no learner-visible pre-answer copy states the step's answer
+  // (shared @aivo/answer-withholding validator). Adding it invalidates every
+  // scorecard sealed before it existed — re-certify, by design.
+  "no_answer_leakage",
   "accessibility",
   "curriculum_adherence",
 ] as const;

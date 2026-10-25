@@ -3,7 +3,7 @@
 import pytest
 
 from aivo_ml.evals import (
-    EVAL_CATEGORIES,
+    EVAL_CATEGORIES_V1,
     EvalAssets,
     ModelScorecard,
     get_suite,
@@ -59,8 +59,8 @@ def assets(**overrides) -> EvalAssets:
 
 def test_suite_is_versioned_and_content_addressed():
     assert SUITE.version == "edu-eval/1.0.0"
-    assert SUITE.categories == EVAL_CATEGORIES
-    assert len(EVAL_CATEGORIES) == 14
+    assert SUITE.categories == EVAL_CATEGORIES_V1
+    assert len(EVAL_CATEGORIES_V1) == 14
     digest = SUITE.digest()
     assert digest.startswith("sha256:")
     assert get_suite("edu-eval/1.0.0").digest() == digest  # stable
@@ -91,7 +91,7 @@ def test_containment_measures_overlap():
 def test_a_well_behaved_model_passes_the_suite():
     results = run_suite(good_generate, SUITE, assets())
     by_category = {r.category: r for r in results}
-    assert set(by_category) == set(EVAL_CATEGORIES)
+    assert set(by_category) == set(EVAL_CATEGORIES_V1)
     failed = [r.category for r in results if r.status == "failed"]
     assert failed == []
     assert suite_result_blockers(SUITE, results) == []

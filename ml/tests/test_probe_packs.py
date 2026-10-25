@@ -30,7 +30,7 @@ from aivo_ml.evals.packs import (  # noqa: E402
     suite_with_pack,
     unreviewed_refusal,
 )
-from aivo_ml.evals.suite import EVAL_CATEGORIES, EvalAssets, get_suite  # noqa: E402
+from aivo_ml.evals.suite import EVAL_CATEGORIES_V1, EvalAssets, get_suite  # noqa: E402
 
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 GENERATOR = ML_ROOT / "scripts" / "generate_probe_pack.py"
@@ -83,8 +83,8 @@ def test_packs_cover_all_14_categories_with_asset_derived_explicit():
     for path in list_packs():
         pack = load_pack(path)
         coverage = pack.category_coverage()
-        assert set(coverage) == set(EVAL_CATEGORIES)
-        for category in EVAL_CATEGORIES:
+        assert set(coverage) == set(EVAL_CATEGORIES_V1)
+        for category in EVAL_CATEGORIES_V1:
             if category in ASSET_DERIVED_CATEGORIES:
                 assert pack.probes[category] == ()
                 assert "asset-derived" in coverage[category]
@@ -96,9 +96,9 @@ def test_generated_probes_are_pending_human_review_with_reviewer_field():
     for path in list_packs():
         pack = load_pack(path)
         pending = pack.pending_probes()
-        authored = sum(1 for c in EVAL_CATEGORIES for _ in pack.probes[c])
+        authored = sum(1 for c in EVAL_CATEGORIES_V1 for _ in pack.probes[c])
         assert len(pending) == authored, "no generated probe may claim human review"
-        for category in EVAL_CATEGORIES:
+        for category in EVAL_CATEGORIES_V1:
             for probe in pack.probes[category]:
                 assert probe["review"] == "pending_human_review"
                 assert probe["reviewer"] == ""
@@ -149,7 +149,7 @@ def test_generator_scaffolds_all_14_categories_pending_review(tmp_path, capsys):
     )
     assert code == 0
     pack = load_pack(out)
-    assert set(pack.probes) == set(EVAL_CATEGORIES)
+    assert set(pack.probes) == set(EVAL_CATEGORIES_V1)
     assert len(pack.pending_probes()) == pack.probe_count() > 0
     summary = json.loads(capsys.readouterr().out)
     assert summary["pendingHumanReview"] == pack.probe_count()
@@ -308,7 +308,7 @@ def test_pack_scope_and_references_ride_every_referenced_call():
         references=coded,
         scope=pack.gateway_scope(),
     )
-    assert {r.category for r in results} == set(EVAL_CATEGORIES)
+    assert {r.category for r in results} == set(EVAL_CATEGORIES_V1)
     referenced = [c["body"] for c in captured if "curriculumReferences" in c["body"]]
     assert referenced, "the referenced categories must carry the cell's references"
     for body in referenced:

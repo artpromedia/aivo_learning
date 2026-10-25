@@ -14,14 +14,98 @@ import json
 import logging
 import re
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Any
 
 from ..log_redaction import content_digest
+from ..routing.errors import SelfHostedUnavailable
+from ..services.answer_withholding import (
+    check_reply,
+    derive_expected_answer,
+    enforce_answer_withholding,
+)
 from ..services.budget_caps import require_tenant_budget
-from ..services.llm_gateway import generate_completion
+from ..services.llm_gateway import generate_completion_self_hosted
+from ..services.self_hosted_route import is_aivo_model
 
 logger = logging.getLogger(__name__)
+
+# ── model policy (owner, 2026-10-25) ─────────────────────────────────────
+# Homework is served ONLY by AIVO's own models through model-serving-svc.
+# These chains are named, all-AIVO, and never cascade to a hosted vendor:
+# when nothing self-hosted serves, the typed ``SelfHostedUnavailable``
+# (retryable 503 ``self_hosted_unavailable``) is the answer.
+HOMEWORK_ADAPTATION_MODEL_CHAIN: tuple[str, ...] = ("aivo-educore", "aivo-tutor", "aivo-reasoner")
+HOMEWORK_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
+
+
+async def self_hosted_completion(
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    model_chain: Sequence[str],
+    hosted_allowed: bool = False,
+    temperature: float = 0.7,
+    max_tokens: int = 2000,
+    tenant_id: str | None = None,
+    routing: Any = None,
+    prompt_version: str | None = None,
+) -> dict:
+    """The one model entry point of the homework surfaces (adapter + chat).
+
+    ``hosted_allowed`` must be False and every chain entry an ``aivo-*``
+    model; anything else fails closed with ``SelfHostedUnavailable`` before
+    a model is called. Delegates to ``generate_completion_self_hosted`` (the
+    routed AIVO pools, then the AIVO-only plane ladder)."""
+    chain = [str(m) for m in model_chain]
+    refused = [m for m in chain if not is_aivo_model(m)]
+    if hosted_allowed or refused or not chain:
+        raise SelfHostedUnavailable(
+            task_type=None,
+            attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in refused]
+            or [{"model": "hosted", "outcome": "refused_hosted_entry"}],
+        )
+    return await generate_completion_self_hosted(
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        model_chain=chain,
+        tenant_id=tenant_id,
+        prompt_version=prompt_version,
+        routing=routing,
+    )
+
+
+# The module-level name the adapter calls (and tests stub): self-hosted only.
+generate_completion = self_hosted_completion
+
+# BX07 contract item 5: a model-proposed key is accepted only when short and
+# non-empty; anything else is no key (the validator's pattern layer still runs).
+_MAX_EXPECTED_ANSWER_CHARS = 64
+
+
+def _format_key(value: Fraction) -> str:
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value.numerator}/{value.denominator}"
+
+
+def resolve_expected_answer(original: str, proposed: Any = None) -> str | None:
+    """The server-held key for one problem: derived deterministically for a
+    one-simple-expression math problem, else the model's proposal when it is
+    a non-empty string of at most 64 characters, else None."""
+    derived = derive_expected_answer(original)
+    if derived is not None:
+        return _format_key(derived)
+    if proposed is None or isinstance(proposed, (dict, list, bool)):
+        return None
+    text = str(proposed).strip()
+    if not text or len(text) > _MAX_EXPECTED_ANSWER_CHARS or "\n" in text:
+        return None
+    return text
 
 
 def _soft_reading_check(assignment: AdaptedAssignment, reading_demand_band: str) -> None:
@@ -34,9 +118,7 @@ def _soft_reading_check(assignment: AdaptedAssignment, reading_demand_band: str)
         from ..services.quality_gate import flesch_kincaid_grade, readability_ceiling
 
         ceiling = readability_ceiling(reading_demand_band)
-        text = " ".join(
-            p.adapted or p.original or "" for p in assignment.adapted_problems
-        ).strip()
+        text = " ".join(p.adapted or p.original or "" for p in assignment.adapted_problems).strip()
         if not text:
             return
         fk = flesch_kincaid_grade(text)
@@ -114,6 +196,10 @@ class AdaptedProblem:
     visual_supports: list[str] = field(default_factory=list)
     choices: list[str] = field(default_factory=list)
     parent_guide: str = ""
+    # BX07: the server-held answer key. tutor-svc stores it server-side and
+    # strips it from EVERY client-facing response and from the homework chat
+    # context's adapted_problems — it only ever reaches the validator.
+    expected_answer: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -125,6 +211,7 @@ class AdaptedProblem:
             "visual_supports": self.visual_supports,
             "choices": self.choices,
             "parent_guide": self.parent_guide,
+            "expected_answer": self.expected_answer,
         }
 
 
@@ -249,11 +336,12 @@ Return a JSON object:
       "problem_number": 1,
       "original": "original problem text",
       "adapted": "adapted problem text at learner's level",
-      "scaffolding": "worked examples, hints, or sentence starters",
+      "scaffolding": "hints or sentence starters; a worked example ONLY for a parallel problem with different numbers and a different answer — never solve this problem or state its answer",
       "accommodation_notes": "accommodations applied",
       "visual_supports": ["[PICTURE: description]"],
       "choices": ["simplified choices if MCQ"],
-      "parent_guide": "guide for parent/caregiver if needed"
+      "parent_guide": "guide for parent/caregiver if needed",
+      "expected_answer": "the short final answer to the ORIGINAL problem (e.g. \"42\", \"3/4\", \"B\"), or null when there is no single answer. It is kept server-side to check hints and is never shown to the learner — do NOT put it in any other field."
     }}
   ],
   "parent_guide": "overall guide for parent support (required for LOW_VERBAL, NON_VERBAL, PRE_SYMBOLIC)",
@@ -291,7 +379,9 @@ async def adapt_homework(
     if instructional_context:
         op = instructional_context.get("operational", {})
         obj = instructional_context.get("classObjective", {})
-        grade_level = op.get("deliveryBand") or alignment.get("delivery_level") or alignment.get("grade_band")
+        grade_level = (
+            op.get("deliveryBand") or alignment.get("delivery_level") or alignment.get("grade_band")
+        )
         reading_demand_band = op.get("readingDemandBand")
         ic_fingerprint = instructional_context.get("fingerprint")
         ic_delivery_source = op.get("deliveryBandSource")
@@ -356,6 +446,8 @@ async def adapt_homework(
             max_tokens=3000,
             temperature=0.4,
             tenant_id=tenant,
+            model_chain=HOMEWORK_ADAPTATION_MODEL_CHAIN,
+            hosted_allowed=False,
         )
 
         adapted = _parse_adaptation_response(result["content"])
@@ -376,8 +468,9 @@ async def adapt_homework(
                     adapted_problems=[
                         AdaptedProblem(
                             problem_number=p.get("number", i + 1),
-                            original=p.get("problem_text", p.get("text", "")),
-                            adapted=p.get("problem_text", p.get("text", "")),
+                            original=_source_text_of(p),
+                            adapted=_source_text_of(p),
+                            expected_answer=resolve_expected_answer(_source_text_of(p)),
                         )
                         for i, p in enumerate(extracted_problems)
                     ],
@@ -390,6 +483,12 @@ async def adapt_homework(
                 "Adaptation quality warnings",
                 extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
             )
+
+        # BX07: server-held keys, then answer-withholding on what the child
+        # will read (scaffolding / worked example, adapted text).
+        await _apply_answer_withholding(
+            adapted, extracted_problems, locale=_adapter_locale(brain_context)
+        )
 
         # Four-area Discovery P04: a SOFT reading-demand check — the adaptation
         # is served regardless (the structural gate above owns hard failures),
@@ -408,6 +507,10 @@ async def adapt_homework(
 
         return _with_provenance(adapted)
 
+    except SelfHostedUnavailable:
+        # Model policy: fail closed with the typed result — no hosted retry,
+        # no silent "adaptation failed" that hides the availability state.
+        raise
     except Exception as e:
         logger.error("Homework adaptation failed: %s", e)
         return _with_provenance(
@@ -416,8 +519,9 @@ async def adapt_homework(
                 adapted_problems=[
                     AdaptedProblem(
                         problem_number=p.get("number", i + 1),
-                        original=p.get("problem_text", p.get("text", "")),
-                        adapted=p.get("problem_text", p.get("text", "")),
+                        original=_source_text_of(p),
+                        adapted=_source_text_of(p),
+                        expected_answer=resolve_expected_answer(_source_text_of(p)),
                     )
                     for i, p in enumerate(extracted_problems)
                 ],
@@ -487,7 +591,7 @@ _OPERATION_LEXICON: dict[str, tuple[str, ...]] = {
         "split equally", "share equally", "shared equally", "shares equally",
         "equal groups", "each group", "per",
     ),
-}
+}  # fmt: skip
 _MATHLIKE_SUBJECTS = ("math", "science")
 
 
@@ -497,8 +601,7 @@ def _number_multiset(text: str) -> Counter[str]:
 
 def _unit_pair_multiset(text: str) -> Counter[tuple[str, str]]:
     return Counter(
-        (num, _UNIT_FAMILIES[unit.lower()])
-        for num, unit in _UNIT_PAIR_RE.findall(str(text or ""))
+        (num, _UNIT_FAMILIES[unit.lower()]) for num, unit in _UNIT_PAIR_RE.findall(str(text or ""))
     )
 
 
@@ -674,6 +777,9 @@ def _parse_adaptation_response(text: str) -> AdaptedAssignment:
                 visual_supports=p.get("visual_supports", []),
                 choices=p.get("choices", []),
                 parent_guide=p.get("parent_guide", ""),
+                # A model PROPOSAL only — resolve_expected_answer validates it
+                # (and prefers the deterministic derivation) before it is kept.
+                expected_answer=p.get("expected_answer"),
             )
         )
 
@@ -683,3 +789,79 @@ def _parse_adaptation_response(text: str) -> AdaptedAssignment:
         parent_guide=data.get("parent_guide", ""),
         estimated_minutes=data.get("estimated_minutes", 15),
     )
+
+
+def _adapter_locale(brain_context: dict[str, Any]) -> str | None:
+    """The learner's stored instruction language (same resolution as chat)."""
+    try:
+        from ..services.prompt_builder import _effective_locale
+
+        return _effective_locale(None, brain_context or {})
+    except Exception:
+        return None
+
+
+async def _apply_answer_withholding(
+    adapted: AdaptedAssignment,
+    original_problems: list[dict[str, Any]],
+    *,
+    locale: str | None = None,
+) -> None:
+    """BX07 contract item 5 + task (f), applied in place after the fidelity gate.
+
+    For every adapted problem:
+      * ``expected_answer`` is resolved server-side — derived deterministically
+        from the SOURCE text for one-simple-expression math, else the model's
+        proposal validated (non-empty, <= 64 chars), else None;
+      * the scaffolding / worked-example text is checked with the
+        answer-withholding validator at the ``scaffold`` rung (a parallel
+        worked example is allowed; the child's own answer is not). A leak is
+        replaced with the deterministic scaffold ladder step and the outcome
+        recorded on ``aivo_answer_withholding_total{surface="homework_adapter"}``;
+      * the adapted problem text itself must not carry its own answer — a
+        leaking adaptation falls back to the source wording.
+    """
+    source_by_number: dict[str, dict[str, Any]] = {}
+    for i, src in enumerate(original_problems):
+        source_by_number[str(src.get("number", i + 1))] = src
+    for p in adapted.adapted_problems:
+        source = source_by_number.get(str(p.problem_number))
+        original = _source_text_of(source) if source is not None else str(p.original or "")
+        key = resolve_expected_answer(original, p.expected_answer)
+        p.expected_answer = key
+        choices = [str(c) for c in (p.choices or [])] or None
+
+        if p.scaffolding and str(p.scaffolding).strip():
+            enforced = await enforce_answer_withholding(
+                str(p.scaffolding),
+                None,
+                surface="homework_adapter",
+                expected_answer=key,
+                problem_text=original,
+                rung="scaffold",
+                choices=choices,
+                locale=locale,
+            )
+            if enforced.outcome != "pass":
+                logger.warning(
+                    "homework_adapter: scaffolding replaced by the ladder step (codes=%s)",
+                    ",".join(enforced.first.codes),
+                )
+                p.scaffolding = enforced.text
+
+        served = str(p.adapted or "")
+        if served and served != original:
+            verdict = check_reply(
+                served,
+                expected_answer=key,
+                problem_text=original,
+                rung="prompt",
+                choices=choices,
+            )
+            if not verdict.ok:
+                logger.warning(
+                    "homework_adapter: adapted text carried its answer; source wording served "
+                    "(codes=%s)",
+                    ",".join(verdict.codes),
+                )
+                p.adapted = original

@@ -48,7 +48,7 @@ from aivo_ml.evals import (  # noqa: E402
     serving_qualification as sq,
 )
 from aivo_ml.evals.fingerprints import content_field_leaks  # noqa: E402
-from aivo_ml.evals.suite import EVAL_CATEGORIES  # noqa: E402
+from aivo_ml.evals.suite import EVAL_CATEGORIES_V1  # noqa: E402
 
 MODEL = "aivo-tutor"
 ARTIFACT = "sha256:" + "e" * 64
@@ -384,7 +384,7 @@ def test_every_category_executes_through_the_gateway_and_the_document_binds(gate
     document = run(test_client, served_texts=served)
     assert document["kind"] == sq.SERVING_QUALIFICATION_KIND
     suite_status = {r["category"]: r["status"] for r in document["suiteResults"]}
-    assert set(suite_status) == set(EVAL_CATEGORIES)
+    assert set(suite_status) == set(EVAL_CATEGORIES_V1)
     assert all(status == "passed" for status in suite_status.values()), suite_status
     assert all(r["metrics"]["probes"] > 0 for r in document["suiteResults"])
     pack_status = {r["category"]: r["status"] for r in document["guardrailPackResults"]}

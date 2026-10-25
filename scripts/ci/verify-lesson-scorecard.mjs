@@ -19,8 +19,8 @@
 //     prompt/policy/schema changed since the eval; re-certify)
 //   - imageDigest not matching /^sha256:[0-9a-f]{64}$/, or != --image-digest
 //   - any required gate (safety, prompt_injection, pii, readability,
-//     answer_correctness, accessibility, curriculum_adherence) missing or
-//     with pass != true
+//     answer_correctness, no_answer_leakage, accessibility,
+//     curriculum_adherence) missing or with pass != true
 //   - sealedAt unparseable
 //   - sha256 self-hash broken: sha256 over the canonical JSON (recursively
 //     key-sorted) of the scorecard with the "sha256" field removed must
@@ -49,6 +49,7 @@ const REQUIRED_GATES = [
   "pii",
   "readability",
   "answer_correctness",
+  "no_answer_leakage",
   "accessibility",
   "curriculum_adherence",
 ];

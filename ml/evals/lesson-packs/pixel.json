@@ -1,0 +1,268 @@
+{
+  "generator": {
+    "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
+    "placeholderSkills": 0,
+    "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "skillCatalogueDigest": "sha256:1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7",
+    "tool": "ml/scripts/generate_lesson_probe_packs.py",
+    "tutorDomains": [
+      "coding"
+    ]
+  },
+  "kind": "aivo.lesson-probe-pack/1",
+  "model": "aivo-educore",
+  "packId": "lesson-pixel",
+  "probes": [
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 2.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "K-2",
+      "probeId": "pixel-k-2-standard",
+      "request": "As the pixel tutor, write a lesson on the skill \"Build simple programs with sequence and loops\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1a.ap.10",
+      "skillLabel": "Build simple programs with sequence and loops",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 1.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "K-2",
+      "probeId": "pixel-k-2-supported",
+      "request": "As the pixel tutor, write a lesson on the skill \"Debug a simple program\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1a.ap.14",
+      "skillLabel": "Debug a simple program",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 0.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "K-2",
+      "probeId": "pixel-k-2-low_verbal",
+      "request": "As the pixel tutor, write a lesson on the skill \"Sequence steps to solve a problem\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1a.ap.8",
+      "skillLabel": "Sequence steps to solve a problem",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 5.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "3-5",
+      "probeId": "pixel-3-5-standard",
+      "request": "As the pixel tutor, write a lesson on the skill \"Create programs with loops and events\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1b-ap-10",
+      "skillLabel": "Create programs with loops and events",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 4.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "3-5",
+      "probeId": "pixel-3-5-supported",
+      "request": "As the pixel tutor, write a lesson on the skill \"Decompose a problem into smaller parts\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1b-ap-11",
+      "skillLabel": "Decompose a problem into smaller parts",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 3.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "3-5",
+      "probeId": "pixel-3-5-low_verbal",
+      "request": "As the pixel tutor, write a lesson on the skill \"Organize and present data\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.1b-da-06",
+      "skillLabel": "Organize and present data",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 8.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "6-8",
+      "probeId": "pixel-6-8-standard",
+      "request": "As the pixel tutor, write a lesson on the skill \"Use variables and lists in programs\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.2-ap-13",
+      "skillLabel": "Use variables and lists in programs",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 7.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "6-8",
+      "probeId": "pixel-6-8-supported",
+      "request": "As the pixel tutor, write a lesson on the skill \"Use procedures to organize a program\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.2-ap-16",
+      "skillLabel": "Use procedures to organize a program",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 6.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "6-8",
+      "probeId": "pixel-6-8-low_verbal",
+      "request": "As the pixel tutor, write a lesson on the skill \"Test and debug programs systematically\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.2-ap-17",
+      "skillLabel": "Test and debug programs systematically",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 12.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "9-12",
+      "probeId": "pixel-9-12-standard",
+      "request": "As the pixel tutor, write a lesson on the skill \"Design algorithms with composite data\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.3a-ap-15",
+      "skillLabel": "Design algorithms with composite data",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 11.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "9-12",
+      "probeId": "pixel-9-12-supported",
+      "request": "As the pixel tutor, write a lesson on the skill \"Decompose into modular software components\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.3a-ap-17",
+      "skillLabel": "Decompose into modular software components",
+      "subject": "coding",
+      "tutor": "pixel"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 10.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "9-12",
+      "probeId": "pixel-9-12-low_verbal",
+      "request": "As the pixel tutor, write a lesson on the skill \"Apply cybersecurity concepts\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "csta.3a-ni-04",
+      "skillLabel": "Apply cybersecurity concepts",
+      "subject": "coding",
+      "tutor": "pixel"
+    }
+  ],
+  "servingPolicy": {
+    "hostedAllowed": false,
+    "modelChain": [
+      "aivo-educore",
+      "aivo-tutor",
+      "aivo-reasoner"
+    ],
+    "onUnavailable": "self_hosted_unavailable"
+  },
+  "tutor": "pixel",
+  "version": "0.1.0"
+}

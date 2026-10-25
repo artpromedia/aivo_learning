@@ -185,18 +185,78 @@ def for_homework_chat(
         messages=messages,
         functioning_level=functioning_level,
         locale=locale,
-        attempts_on_current_topic=int(homework_context.get("attempts") or 0),
+        # BX07: the server-tracked hint count on the current problem is the
+        # repeated-failure signal when the caller sends no explicit attempts.
+        attempts_on_current_topic=_non_negative_int(
+            homework_context.get("attempts") or homework_context.get("hint_count")
+        ),
         mastery_trend=None,
         current_mastery=None,
         learner_id=learner_id,
         delivery_level=delivery_level,
     )
-    problems = homework_context.get("adapted_problems") or []
-    current = next((p for p in problems if isinstance(p, dict) and p.get("current")), None)
-    expected = current.get("expected_answer") if isinstance(current, dict) else None
     ctx.signals = ctx.signals.model_copy(update={"task_type": "hint"})
-    ctx.expected_answer = str(expected) if expected not in (None, "") else None
+    ctx.expected_answer = homework_expected_answer(homework_context)
     return ctx
+
+
+def current_homework_problem(homework_context: dict[str, Any]) -> tuple[int, Any] | None:
+    """The row of ``homework_context.adapted_problems`` the learner is on now,
+    as ``(1-based position, row)`` — or None.
+
+    Matched by ``current_problem_number`` (what tutor-svc sends) against the
+    same id the homework route renders: ``problem_number``, else ``number``,
+    else the row's position (a bare-string row is its position). A legacy
+    ``current: true`` flag on a row is honoured only when no number is sent.
+    BX07: the pre-fix lookup read only that flag, which tutor-svc never
+    sets, so the routed answer_leakage stage always skipped.
+    """
+    problems = homework_context.get("adapted_problems") or []
+    if not isinstance(problems, list):
+        return None
+    wanted = homework_context.get("current_problem_number")
+    if wanted is not None and str(wanted).strip() != "":
+        for i, p in enumerate(problems):
+            position = i + 1
+            if isinstance(p, dict):
+                num = p.get("problem_number", p.get("number", position))
+            else:
+                num = position
+            if str(num) == str(wanted).strip():
+                return position, p
+        return None
+    for i, p in enumerate(problems):
+        if isinstance(p, dict) and p.get("current"):
+            return i + 1, p
+    return None
+
+
+def _non_negative_int(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _clean_key(value: Any) -> str | None:
+    if value is None or isinstance(value, (dict, list, bool)):
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def homework_expected_answer(homework_context: dict[str, Any]) -> str | None:
+    """The server-held key for the current problem: ``current_expected_answer``
+    (BX07 contract — tutor-svc resolves it server-side and strips keys from
+    ``adapted_problems``), else a key still riding the current row. Used only
+    by validators; never rendered into a prompt, a log line or a response."""
+    key = _clean_key(homework_context.get("current_expected_answer"))
+    if key is not None:
+        return key
+    current = current_homework_problem(homework_context)
+    if current is not None and isinstance(current[1], dict):
+        return _clean_key(current[1].get("expected_answer"))
+    return None
 
 
 def for_visual_homework(

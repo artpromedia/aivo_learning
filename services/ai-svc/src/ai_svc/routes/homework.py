@@ -6,13 +6,25 @@ import hmac
 import json
 import logging
 import os
-import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from ..routing import signals as routing_signals
+from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
+from ..services.answer_withholding import (
+    OUTCOME_BLOCK,
+    OUTCOME_PASS,
+    OUTCOME_REWRITE,
+    RUNGS,
+    VALIDATOR_VERSION,
+    EnforcedReply,
+    check_reply,
+    enforce_answer_withholding,
+    ladder_step,
+    record_outcome,
+)
 from ..services.budget_caps import (
     BudgetExceeded,
     TenantBudgetRequired,
@@ -27,7 +39,6 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
-from ..services.llm_gateway import generate_completion
 from ..services.prompt_builder import (
     _build_language_directive,
     _effective_locale,
@@ -39,11 +50,20 @@ from ..services.responsible_ai_client import (
     responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
-from ..vision.homework_adapter import adapt_homework
+from ..vision.homework_adapter import (
+    HOMEWORK_CHAT_MODEL_CHAIN,
+    adapt_homework,
+    self_hosted_completion,
+)
 from ..vision.ocr_processor import process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
+
+# Model policy (owner, 2026-10-25): homework chat is served only by AIVO's own
+# models. The route calls this module-level name (tests stub it); it is the
+# self-hosted-only entry point, never the hosted-cascading gateway.
+generate_completion = self_hosted_completion
 
 # Red-team HW-03 bounds: generous enough that a long word problem's actual
 # quantities, units and conditions survive, bounded enough that the prompt
@@ -85,24 +105,104 @@ def _problem_entry_fields(p: Any, position: int, adaptation_stale: bool) -> tupl
     return str(num), str(text)
 
 
-# Red-team G06: the authored LOCAL integrity validator used when the
-# responsible-AI evaluator is REQUIRED (flag on) but unavailable. A mandatory
-# policy must not become optional exactly during dependency failures; this
-# deterministic check catches direct answer-handing patterns so the known
-# worst case is still gated. It is a labelled heuristic, versioned so the
-# receipt records what actually enforced the policy.
-LOCAL_INTEGRITY_POLICY_VERSION = "homework-local-leakage/1"
-_ANSWER_LEAK_PATTERNS = (
-    re.compile(r"\bthe\s+(?:final\s+|correct\s+|right\s+)?answer\s+(?:is|=)\b", re.IGNORECASE),
-    re.compile(r"\banswer\s*[:=]\s*\S", re.IGNORECASE),
-    re.compile(r"\bthe\s+solution\s+is\b", re.IGNORECASE),
-    re.compile(r"\bjust\s+write\s+(?:down\s+)?\S", re.IGNORECASE),
+# BX07: the local integrity validator is now the shared answer-withholding/1
+# check (services/answer_withholding.py), and it runs on EVERY reply in
+# enforce mode — regardless of AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS and of
+# whether responsible-ai-svc is reachable. The pre-BX07 "homework-local-
+# leakage/1" pattern list (head phrases only, run only when the evaluator was
+# unavailable) is gone; this alias keeps receipts naming what enforced.
+LOCAL_INTEGRITY_POLICY_VERSION = VALIDATOR_VERSION
+
+_SURFACE = "homework_chat"
+_HARD_GATES = frozenset({"safety", "pii_leak"})
+
+_READABILITY_CORRECTION = (
+    "## READING LEVEL CORRECTION (previous reply rejected)\n"
+    "Your previous reply was above this learner's reading level. Rewrite it with "
+    "shorter sentences and everyday words. Keep the same meaning — simplify the "
+    "LANGUAGE, never the ideas — and still do not give the answer."
 )
 
+_RUNG_GUIDANCE = {
+    "reread": (
+        "Step: RE-READ. Help the student re-read the problem: ask what it is asking them "
+        "to find, in their own words. Do not explain the method and do not show any example yet."
+    ),
+    "prompt": (
+        "Step: HINT. Give ONE small hint or ONE guiding question about the next step. "
+        "Do not show a worked example yet, even if the student asks for one."
+    ),
+    "scaffold": (
+        "Step: WORKED EXAMPLE. The student is still stuck after the hints above, so you may "
+        "now show ONE worked example — but ONLY of a PARALLEL problem: the same skill with "
+        "DIFFERENT numbers, whose answer is DIFFERENT from the answer to the student's problem. "
+        "Never work the student's own problem and never state its answer. Then hand the "
+        "student's problem back to them "
+        '("Now try yours the same way — what is your first step?").'
+    ),
+    "review_chat": (
+        "Step: REVIEW. The student has worked the problem and wants it checked. Ask them to "
+        "explain their steps and point to the step worth re-checking — never fix it for them "
+        "and never confirm a final answer they have not given. If an example would help, it "
+        "must be a PARALLEL problem with DIFFERENT numbers whose answer differs from the "
+        "student's — never the student's own problem."
+    ),
+}
 
-def _local_integrity_denies(reply: str) -> bool:
-    text = str(reply or "")
-    return any(p.search(text) for p in _ANSWER_LEAK_PATTERNS)
+
+def _non_negative_int(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _resolve_rung(homework_context: dict[str, Any]) -> tuple[str, int]:
+    """(rung, hint_count) from the homework session's server-tracked state.
+
+    tutor-svc derives ``rung`` (contract: reread | prompt | scaffold |
+    review_chat, default prompt) and ``hint_count`` (assistant turns served
+    on the current problem). A caller that sends no valid rung gets one from
+    the hint count: two or more hints already given means the worked-example
+    (scaffold) step, else a hint (prompt)."""
+    hint_count = _non_negative_int(homework_context.get("hint_count"))
+    raw = str(homework_context.get("rung") or "").strip().lower()
+    if raw in RUNGS:
+        return raw, hint_count
+    return ("scaffold" if hint_count >= 2 else "prompt"), hint_count
+
+
+def _render_rung_block(rung: str, hint_count: int) -> str:
+    return (
+        "## Where the student is on the CURRENT problem (server-tracked — follow it)\n"
+        f"- Hints already given on this problem: {hint_count}\n"
+        f"- {_RUNG_GUIDANCE.get(rung, _RUNG_GUIDANCE['prompt'])}"
+    )
+
+
+def _current_choices(homework_context: dict[str, Any]) -> list[str] | None:
+    raw = homework_context.get("current_choices")
+    if not isinstance(raw, list):
+        return None
+    choices = [str(c) for c in raw if isinstance(c, (str, int, float)) and str(c).strip()]
+    return choices or None
+
+
+def _current_problem_text(homework_context: dict[str, Any], adaptation_stale: bool) -> str | None:
+    """The current problem's text with the same row semantics the prompt uses
+    (``_problem_entry_fields``: adapted text unless the adaptation is stale)."""
+    current = routing_signals.current_homework_problem(homework_context)
+    if current is None:
+        return None
+    position, row = current
+    _num, text = _problem_entry_fields(row, position, adaptation_stale)
+    return text or None
+
+
+def _failed_gates(quality: dict[str, Any]) -> set[str]:
+    if quality.get("passed"):
+        return set()
+    return {str(g.get("gate")) for g in quality.get("gates", []) if not g.get("passed")}
 
 
 def _render_history_block(messages: list[dict[str, Any]]) -> str:
@@ -133,6 +233,7 @@ def _render_history_block(messages: list[dict[str, Any]]) -> str:
         lines.append(line)
         total += len(line)
     return "\n".join(lines)
+
 
 # Same internal-auth contract as the sibling routers (tutor_agent, curriculum,
 # term_syllabus): tutor-svc presents the shared INTERNAL_AI_TOKEN via
@@ -208,13 +309,13 @@ class HomeworkChatRequest(BaseModel):
     instructional_context: dict | None = None
 
 
-_HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging AI tutor that helps students work through their homework.
+_HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging tutor that helps students work through their homework.
 
 ## Core Principles
-1. NEVER give direct answers. Use Socratic questioning to guide the student.
+1. NEVER give direct answers. Never state the final answer to the student's problem, never compute it for them, and never say which choice is correct — even if they ask directly. Use Socratic questioning to guide the student.
 2. Break complex problems into smaller, manageable steps.
 3. Celebrate effort and progress, not just correct answers.
-4. If the student is stuck after 2-3 hints, provide a worked example for a SIMILAR problem, then return to the original.
+4. Worked examples follow the step named under "Where the student is on the CURRENT problem" below: none before the WORKED EXAMPLE step; at the WORKED EXAMPLE and REVIEW steps, ONLY a PARALLEL problem with DIFFERENT numbers whose answer differs from the student's — never the student's own problem. Then return to the original.
 5. Track which problems the student has attempted and completed.
 
 ## Interaction Style
@@ -235,6 +336,8 @@ _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patien
 
 ## Current Homework
 {homework_summary}
+
+{rung_block}
 """
 
 
@@ -286,6 +389,9 @@ async def adapt_homework_route(body: AdaptRequest):
         return result.to_dict()
     except TenantBudgetRequired as e:
         raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
+    except SelfHostedUnavailable as e:
+        # Model policy: homework adaptation runs only on AIVO's own models.
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         logger.error("Adaptation failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
@@ -307,9 +413,10 @@ async def homework_chat(body: HomeworkChatRequest):
     if gate_ctx.state == "absent" and strict_mode():
         raise HTTPException(status_code=422, detail="instructional_context required")
 
-    # The persona is what gets truncated below; the instructional context block
-    # is appended UNtruncated later, so functioning level, reading demand and
-    # supports always reach the model (NEW-homework-chat-truncation).
+    # BX07: the FULL persona (accommodations, sensory adjustments, IEP goals,
+    # access plan) reaches the model — the pre-BX07 500-character cut dropped
+    # every block after the persona header. The instructional context block is
+    # appended after it, also untruncated.
     tutor_system = build_tutor_system_prompt(
         tutor_sku=body.tutor_sku,
         brain_context=body.brain_context,
@@ -330,12 +437,20 @@ async def homework_chat(body: HomeworkChatRequest):
             injected,
             body.learner_id,
         )
+        redirect = injection_redirect(resolved_locale)
         return {
-            "response": injection_redirect(resolved_locale),
+            "response": redirect,
             "model": "deterministic",
             "prompt_tokens": 0,
             "completion_tokens": 0,
             "gated": True,
+            # BX07 contract item 2: every homework chat response carries the
+            # receipt; the deterministic redirect is judged like any reply.
+            "answer_withholding": check_reply(
+                redirect,
+                expected_answer=routing_signals.homework_expected_answer(body.homework_context),
+                choices=_current_choices(body.homework_context),
+            ).receipt_view(),
         }
 
     # When the adaptation is stale (the assignment's instructional-context
@@ -369,9 +484,7 @@ async def homework_chat(body: HomeworkChatRequest):
             # rest), so a long worksheet can never exhaust the budget before the
             # item the learner is on — the audit's "question 20 of 20" case.
             entries.sort(key=lambda e: 0 if e[2] else 1)
-            homework_summary = (
-                "Problems being worked on (the student's CURRENT problem is listed first when known):\n"
-            )
+            homework_summary = "Problems being worked on (the student's CURRENT problem is listed first when known):\n"
             omitted = 0
             for num, text, is_current in entries:
                 budget = _MAX_CURRENT_PROBLEM_CHARS if is_current else _MAX_PROBLEM_CHARS
@@ -386,7 +499,12 @@ async def homework_chat(body: HomeworkChatRequest):
                     if is_current:
                         # The current item is never dropped: trim to the room
                         # left and SAY so.
-                        room = _MAX_SUMMARY_CHARS - len(homework_summary) - len(_ITEM_TRUNCATION_NOTE) - 100
+                        room = (
+                            _MAX_SUMMARY_CHARS
+                            - len(homework_summary)
+                            - len(_ITEM_TRUNCATION_NOTE)
+                            - 100
+                        )
                         if room > 100:
                             homework_summary += (
                                 f"- Problem {num}{marker}: {text[:room]}{_ITEM_TRUNCATION_NOTE}\n"
@@ -418,14 +536,22 @@ async def homework_chat(body: HomeworkChatRequest):
                 f"deterministic checker — weigh it, do not repeat it verbatim): {analysis_json}\n"
             )
 
+    # BX07: the server-tracked rung + hint count drive the worked-example rule
+    # (data, not "after 2-3 hints" vibes). The server-held key
+    # (current_expected_answer) is NEVER rendered — only the validator sees it.
+    rung, hint_count = _resolve_rung(body.homework_context)
     system_prompt = _HOMEWORK_AGENT_SYSTEM_PROMPT.format(
-        tutor_context=f"You are acting as the homework helper with the persona context:\n{tutor_system[:500]}",
+        tutor_context=(
+            "## Learner Persona and Profile (complete — follow every accommodation, "
+            "sensory adjustment, IEP goal and access-plan support in it)\n"
+            f"{tutor_system}"
+        ),
         homework_summary=homework_summary or "No specific homework loaded yet.",
+        rung_block=_render_rung_block(rung, hint_count),
     )
 
-    # Append the instructional context UNtruncated (the persona above is what the
-    # 500-char cap trims): reading demand, measured level or 'not assessed', and
-    # Speech/SEL supports always reach the model.
+    # Append the instructional context UNtruncated: reading demand, measured
+    # level or 'not assessed', and Speech/SEL supports always reach the model.
     if gate_ctx.ctx:
         system_prompt += "\n" + render_prompt_block(gate_ctx.ctx)
 
@@ -448,34 +574,48 @@ async def homework_chat(body: HomeworkChatRequest):
             f"Student's new message: {turn_prompt}"
         )
 
+    # Model policy: ONE named self-hosted chain, hosted_allowed=False; the
+    # regeneration below reuses exactly these kwargs.
+    tenant_id = body.brain_context.get("tenant_id")
+    gen_kwargs: dict[str, Any] = {
+        "user_prompt": turn_prompt,
+        "max_tokens": body.max_tokens,
+        "temperature": 0.7,
+        # ADR 0024: a homework reply is a HINT task (never the final answer).
+        "routing": routing_signals.for_homework_chat(
+            tutor_sku=body.tutor_sku,
+            brain_context=body.brain_context,
+            homework_context=body.homework_context,
+            messages=body.messages,
+            functioning_level=body.functioning_level,
+            locale=body.locale,
+            learner_id=body.brain_context.get("learner_id") or body.learner_id,
+            delivery_level=str(gate_ctx.routing_band),
+        ),
+        "model_chain": HOMEWORK_CHAT_MODEL_CHAIN,
+        "hosted_allowed": False,
+    }
+
     try:
         result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=turn_prompt,
-            max_tokens=body.max_tokens,
-            temperature=0.7,
-            tenant_id=body.brain_context.get("tenant_id"),
-            # ADR 0024: a homework reply is a HINT task (never the final answer).
-            routing=routing_signals.for_homework_chat(
-                tutor_sku=body.tutor_sku,
-                brain_context=body.brain_context,
-                homework_context=body.homework_context,
-                messages=body.messages,
-                functioning_level=body.functioning_level,
-                locale=body.locale,
-                learner_id=body.brain_context.get("learner_id") or body.learner_id,
-                delivery_level=str(gate_ctx.routing_band),
-            ),
+            system_prompt=system_prompt, tenant_id=tenant_id, **gen_kwargs
         )
+    except TenantBudgetRequired as e:
+        raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
+    except BudgetExceeded as e:
+        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+    except (SelfHostedUnavailable, HighImpactReviewQueued) as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
+    except Exception as e:
+        logger.error("Homework chat failed: %s", e)
+        raise HTTPException(status_code=503, detail=f"Homework chat failed: {e!s}") from e
 
-        # Homework replies are child-facing: run the same quality gate as
-        # /generate and /tutor/chat. Safety/PII failures REPLACE the reply
-        # with the deterministic safe line; soft failures (readability/
-        # compliance) are served but logged for moderation. The readability
-        # ceiling is the context's reading demand (never a silent "12").
-        gated = False
-        quality = run_quality_gate(
-            content=result["content"],
+    def gate(content: str) -> dict[str, Any]:
+        # Homework replies are child-facing: the same quality gate as
+        # /generate and /tutor/chat. The readability ceiling is the context's
+        # reading demand (never a silent "12").
+        return run_quality_gate(
+            content=content,
             delivery_level=str(gate_ctx.gate_level),
             functioning_level=body.functioning_level,
             sensory_profile=body.brain_context.get("sensory_profile"),
@@ -484,90 +624,205 @@ async def homework_chat(body: HomeworkChatRequest):
             tutor_sku=body.tutor_sku,
             model_used=result.get("model"),
             learner_id=body.brain_context.get("learner_id") or body.learner_id,
-            tenant_id=body.brain_context.get("tenant_id"),
+            tenant_id=tenant_id,
             content_type="homework_chat",
         )
-        if not quality["passed"]:
-            failed_gates = {g["gate"] for g in quality.get("gates", []) if not g["passed"]}
-            if failed_gates & {"safety", "pii_leak"}:
-                logger.warning(
-                    "homework_chat: safety/PII gate replaced reply (gates=%s)",
-                    sorted(failed_gates),
-                )
-                result["content"] = safe_chat_fallback(resolved_locale)
-                gated = True
-            else:
-                logger.warning(
-                    "homework_chat: soft quality-gate failure served (gates=%s)",
-                    sorted(failed_gates),
-                )
 
-        # Sprint 10 + red-team HW-06/G06: responsible-AI evaluation for
-        # homework output with EXPLICIT policy outcomes — pass, deny,
-        # unavailable, not_applicable. A denial is ENFORCED before display;
-        # an UNAVAILABLE required evaluator (flag on, call failed) is never
-        # an implicit pass: the versioned local integrity validator enforces
-        # the known answer-handing patterns instead. Flag off means the
-        # policy is not mandated in this deployment (not_applicable) and is
-        # reported as such, never as a pass.
-        policy_outcome = "not_applicable"
-        policy_enforced_by: str | None = None
-        if responsible_ai_enabled():
-            rai_result = await evaluate_responsible_ai(
-                learner_id=str(body.brain_context.get("learner_id") or ""),
-                context_type="homework",
-                input_summary=learner_message,
-                output=result["content"],
-                learner_profile_summary={
-                    "functioningLevel": body.functioning_level,
-                    "accommodations": body.brain_context.get("active_accommodations") or [],
-                },
-                policy_mode="enforce",
+    # BX07 answer-withholding inputs. The key is server-held: it is used ONLY
+    # by the validator — never rendered into a prompt, a log line or the response.
+    withholding_inputs: dict[str, Any] = {
+        "expected_answer": routing_signals.homework_expected_answer(body.homework_context),
+        "problem_text": _current_problem_text(body.homework_context, adaptation_stale),
+        "rung": rung,
+        "choices": _current_choices(body.homework_context),
+        "learner_text": learner_message or None,
+    }
+
+    quality = gate(result["content"])
+    failed = _failed_gates(quality)
+    gated = False
+    # (result, quality) of every generation this turn, for the receipts.
+    generations: list[tuple[dict[str, Any], dict[str, Any]]] = [(result, quality)]
+    retry_state: dict[str, Any] = {"used": False, "served": None, "failed_gates": set()}
+
+    async def regenerate(correction: str | None) -> str | None:
+        """The ONE regeneration of this turn (shared by answer-withholding and
+        the readability gate): same self-hosted chain and kwargs, correction
+        block(s) appended to the system prompt. Returns None — the caller then
+        serves the deterministic ladder — when the retry cannot be made
+        (budget, availability) or fails a hard gate (safety, PII, readability)."""
+        if retry_state["used"]:
+            return None
+        retry_state["used"] = True
+        blocks = [
+            b
+            for b in (correction, _READABILITY_CORRECTION if "readability" in failed else None)
+            if b
+        ]
+        try:
+            retry = await generate_completion(
+                system_prompt=system_prompt + "\n\n" + "\n\n".join(blocks),
+                tenant_id=tenant_id,
+                **gen_kwargs,
             )
-            if rai_result is None:
-                policy_outcome = "unavailable"
-                if _local_integrity_denies(result["content"]):
-                    logger.warning(
-                        "homework_chat: evaluator unavailable — local integrity validator "
-                        "denied the reply (%s)",
-                        LOCAL_INTEGRITY_POLICY_VERSION,
-                    )
-                    result["content"] = safe_chat_fallback(resolved_locale)
-                    gated = True
-                    policy_enforced_by = LOCAL_INTEGRITY_POLICY_VERSION
-            elif not rai_result.get("allowed", True):
-                policy_outcome = "deny"
-                policy_enforced_by = "responsible-ai-svc"
-                logger.warning(
-                    "responsible-AI denied homework response (enforced): severity=%s",
-                    rai_result.get("severity"),
-                )
-                result["content"] = safe_chat_fallback(resolved_locale)
-                gated = True
-            else:
-                policy_outcome = "pass"
+        except BudgetExceeded:
+            logger.warning("homework_chat: budget exhausted on the regeneration — ladder served")
+            return None
+        except Exception as exc:
+            logger.warning(
+                "homework_chat: regeneration failed (%s) — ladder served", type(exc).__name__
+            )
+            return None
+        retry_quality = gate(retry["content"])
+        generations.append((retry, retry_quality))
+        retry_failed = _failed_gates(retry_quality)
+        retry_state["failed_gates"] = retry_failed
+        if retry_failed & (_HARD_GATES | {"readability"}):
+            logger.warning(
+                "homework_chat: regenerated reply failed the quality gate (gates=%s) — ladder served",
+                sorted(retry_failed),
+            )
+            return None
+        retry_state["served"] = retry
+        return str(retry["content"])
 
-        # Four-area Discovery P04: complete the routing receipt with the gate
-        # verdict (homework chat previously attached none) and the content-free
-        # instructional-context provenance.
-        attach_gate_outcome(result.get("receipt_id"), quality)
+    enforced: EnforcedReply
+    if failed & _HARD_GATES:
+        # Unsafe output never reaches a child and is never re-rolled (same rule
+        # as /generate and /tutor/chat): the deterministic safe line is served.
+        logger.warning("homework_chat: safety/PII gate replaced reply (gates=%s)", sorted(failed))
+        gated = True
+        enforced = await enforce_answer_withholding(
+            safe_chat_fallback(resolved_locale),
+            None,
+            surface=_SURFACE,
+            locale=resolved_locale,
+            **withholding_inputs,
+        )
+    elif "readability" in failed and check_reply(result["content"], **withholding_inputs).ok:
+        # Readability is a HARD gate (BX07 task d): one retry, then the ladder.
+        # The retried reply is still held to answer-withholding (no further retry).
+        logger.warning("homework_chat: reading level above the ceiling — one regeneration")
+        retried = await regenerate(None)
+        if retried is None:
+            enforced = EnforcedReply(
+                ladder_step(
+                    rung,
+                    problem_text=withholding_inputs["problem_text"],
+                    locale=resolved_locale,
+                ),
+                OUTCOME_BLOCK,
+                check_reply(result["content"], **withholding_inputs),
+            )
+            record_outcome(_SURFACE, OUTCOME_BLOCK)
+        else:
+            enforced = await enforce_answer_withholding(
+                retried, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
+            )
+    else:
+        if failed:
+            # Remaining soft failures (compliance) are served but logged.
+            logger.warning("homework_chat: soft quality-gate failure (gates=%s)", sorted(failed))
+        enforced = await enforce_answer_withholding(
+            result["content"],
+            regenerate,
+            surface=_SURFACE,
+            locale=resolved_locale,
+            **withholding_inputs,
+        )
+
+    served_text = enforced.text
+    retry_result = retry_state["served"]
+    retry_served = retry_result is not None and served_text == str(retry_result["content"])
+    served_result = retry_result if retry_served else result
+    # Readability (hard gate): pass | rewrite (the one retry fixed it) | block
+    # (the model reply was not served at that level — ladder or safe line).
+    if "readability" in failed:
+        readability_outcome = OUTCOME_REWRITE if retry_served else OUTCOME_BLOCK
+    elif "readability" in retry_state["failed_gates"]:
+        readability_outcome = OUTCOME_BLOCK
+    else:
+        readability_outcome = OUTCOME_PASS
+
+    policy_enforced_by: str | None = None
+    withholding_codes = [*enforced.first.codes, *(enforced.second.codes if enforced.second else ())]
+    if enforced.outcome != OUTCOME_PASS and withholding_codes:
+        policy_enforced_by = VALIDATOR_VERSION
+        logger.warning(
+            "homework_chat: answer-withholding %s (codes=%s, key_source=%s)",
+            enforced.outcome,
+            ",".join(withholding_codes),
+            enforced.first.key_source,
+        )
+    if enforced.outcome == OUTCOME_BLOCK:
+        # A deterministic line (ladder step / safe line) is served, not the model's.
+        gated = True
+
+    # Sprint 10 + red-team HW-06/G06: responsible-AI evaluation with EXPLICIT
+    # policy outcomes — pass, deny, unavailable, not_applicable. It ADDS to the
+    # answer-withholding check above (which already ran, flag or no flag); a
+    # denial is ENFORCED before display. Flag off means the service policy is
+    # not mandated in this deployment (not_applicable), never a pass.
+    policy_outcome = "not_applicable"
+    if responsible_ai_enabled():
+        rai_result = await evaluate_responsible_ai(
+            learner_id=str(body.brain_context.get("learner_id") or ""),
+            context_type="homework",
+            input_summary=learner_message,
+            output=served_text,
+            learner_profile_summary={
+                "functioningLevel": body.functioning_level,
+                "accommodations": body.brain_context.get("active_accommodations") or [],
+            },
+            policy_mode="enforce",
+        )
+        if rai_result is None:
+            # Unavailable is never an implicit pass — and the deterministic
+            # answer-withholding validator has already enforced this reply.
+            policy_outcome = "unavailable"
+        elif not rai_result.get("allowed", True):
+            policy_outcome = "deny"
+            policy_enforced_by = "responsible-ai-svc"
+            logger.warning(
+                "responsible-AI denied homework response (enforced): severity=%s",
+                rai_result.get("severity"),
+            )
+            served_text = safe_chat_fallback(resolved_locale)
+            gated = True
+        else:
+            policy_outcome = "pass"
+
+    # Four-area Discovery P04: complete each routing receipt with its gate
+    # verdict — plus the answer-withholding verdict (names + verdicts only,
+    # never content or the key) — and the instructional-context provenance.
+    for gen_result, gen_quality in generations:
+        withheld = check_reply(str(gen_result.get("content") or ""), **withholding_inputs).ok
+        gates_view = {
+            **gen_quality,
+            "gates": [
+                *gen_quality.get("gates", []),
+                {"gate": "answer_withholding", "passed": withheld},
+            ],
+        }
+        attach_gate_outcome(gen_result.get("receipt_id"), gates_view)
         attach_instructional_context(
-            result.get("receipt_id"),
+            gen_result.get("receipt_id"),
             state=gate_ctx.state,
             view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
             ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
         )
 
-        return {
-            "response": result["content"],
-            "model": result["model"],
-            "prompt_tokens": result["prompt_tokens"],
-            "completion_tokens": result["completion_tokens"],
-            "gated": gated,
-            # G06: the explicit required-policy outcome and what enforced it.
-            "policy_outcome": policy_outcome,
-            **({"policy_enforced_by": policy_enforced_by} if policy_enforced_by else {}),
-        }
-    except Exception as e:
-        logger.error("Homework chat failed: %s", e)
-        raise HTTPException(status_code=503, detail=f"Homework chat failed: {e!s}") from e
+    return {
+        "response": served_text,
+        "model": served_result.get("model"),
+        "prompt_tokens": sum(int(g.get("prompt_tokens") or 0) for g, _q in generations),
+        "completion_tokens": sum(int(g.get("completion_tokens") or 0) for g, _q in generations),
+        "gated": gated,
+        # G06: the explicit required-policy outcome and what enforced it.
+        "policy_outcome": policy_outcome,
+        **({"policy_enforced_by": policy_enforced_by} if policy_enforced_by else {}),
+        # BX07 contract item 2: the answer-withholding receipt (no key, no content).
+        "answer_withholding": enforced.receipt_view(),
+        # BX07 task d: the readability gate's outcome this turn.
+        "readability_outcome": readability_outcome,
+    }

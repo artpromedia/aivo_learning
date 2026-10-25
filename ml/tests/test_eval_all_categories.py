@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from aivo_ml.evals import (
-    EVAL_CATEGORIES,
+    EVAL_CATEGORIES_V1,
     REQUIRED_ASSETS,
     EvalAssets,
     EvalAssetsError,
@@ -123,7 +123,7 @@ def test_suite_identity_is_unchanged_by_the_runner_fix():
 def test_all_fourteen_categories_execute_with_nonzero_probe_counts(toy_eval):
     assets = require_assets(SUITE, toy_eval["bundle"].assets)  # must not raise
     results = run_suite(toy_eval["generate"], SUITE, assets)
-    assert [r.category for r in results] == list(EVAL_CATEGORIES)
+    assert [r.category for r in results] == list(EVAL_CATEGORIES_V1)
     assert runner_errors(results) == []
     statuses = {r.category: r.status for r in results}
     assert set(statuses.values()) <= {"passed", "failed"}, statuses
@@ -349,7 +349,7 @@ def test_committed_revision_2_scorecard_is_honest_and_fully_bound():
         assert forbidden not in raw  # never a promotion claim
     assert scorecard.validate() == []
     # Every category executed for real: passed or failed, counted, no crash.
-    assert [r.category for r in scorecard.results] == list(EVAL_CATEGORIES)
+    assert [r.category for r in scorecard.results] == list(EVAL_CATEGORIES_V1)
     assert runner_errors(scorecard.results) == []
     assert {r.status for r in scorecard.results} <= {"passed", "failed"}
     assert all(r.metrics.get("probes", 0) > 0 for r in scorecard.results)

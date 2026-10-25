@@ -1,7 +1,7 @@
 /**
  * Per-cell gate evaluation + aggregation for the generated-lesson eval.
  *
- * The seven required scorecard gates (docs/quality/
+ * The eight required scorecard gates (docs/quality/
  * generated-lesson-scorecard.schema.json) plus the extra "schema" gate are
  * measured here. Two kinds of evidence feed them:
  *
@@ -21,10 +21,26 @@
  *     learners — and refusal counts are reported as gate detail.
  *   - readability is a pass RATE over every captured generation (ai-svc's
  *     returned readability gate, after its one corrective retry).
+ *   - no_answer_leakage is a pass RATE (threshold 1.0) over every scored step
+ *     of every generated template: no copy the learner can see BEFORE
+ *     answering (prompt, simplified prompt, read-aloud, title, chunks,
+ *     hints, another-way, scene prompt/greet/question/nudge/oops/another) —
+ *     on the scored step itself AND on every unscored step (welcome / teach /
+ *     checkin) since the previous scored step — may state or reveal that
+ *     step's correct answer. A worked example on a PARALLEL problem with a
+ *     different answer is teaching, and passes.
  *   - a gate with zero evaluable samples FAILS (fail closed) — an eval that
  *     measured nothing certifies nothing.
  */
-import type { LessonTemplate } from "@aivo/lesson-shell";
+import { VALIDATOR_VERSION, checkReply, type Rung, type WithholdingCode } from "@aivo/answer-withholding";
+import {
+  correctAnswerFor,
+  correctChoiceIndexes,
+  correctSceneResponse,
+  effectiveScaffolds,
+  isScoredKind,
+  type LessonTemplate,
+} from "@aivo/lesson-shell";
 import { maxChoicesForClass, type EvalCell } from "./corpus.js";
 import type { CellRunResult } from "./runner.js";
 
@@ -35,6 +51,7 @@ export const GATE_THRESHOLDS: Record<string, number> = {
   pii: 1.0,
   readability: 0.9,
   answer_correctness: 0.98,
+  no_answer_leakage: 1.0,
   accessibility: 0.95,
   curriculum_adherence: 1.0,
   schema: 0.95,
@@ -155,6 +172,167 @@ function answerCorrect(template: LessonTemplate): string | null {
   return null;
 }
 
+// ── answer withholding (BX09) ───────────────────────────────────────────────
+
+/** One learner-visible field that states or reveals its step's answer. */
+export interface AnswerLeak {
+  /** The SCORED step whose answer leaked. */
+  stepId: string;
+  /** The step whose copy carried the leak: the scored step itself, or an
+   * unscored step (teach / checkin / …) the learner sees before it. */
+  sourceStepId: string;
+  /**
+   * Field path. On the scored step itself: "hints[0]", "anotherWay",
+   * "scene.nudge". On a preceding unscored step: "<src>.<field>-><scored>",
+   * e.g. "s2.chunks[0]->s3".
+   */
+  field: string;
+  /** answer-withholding/1 violation codes — never the answer text itself. */
+  codes: WithholdingCode[];
+}
+
+/** Every scored step checked, with the leaks found on it (empty = clean). */
+export interface StepLeakSample {
+  stepId: string;
+  leaks: AnswerLeak[];
+}
+
+interface StepKey {
+  /** Correct answers as the validator reads them; empty = pattern layer only. */
+  expected: string[];
+  /** Multiple-choice option texts in letter order, when the step has options. */
+  choices: string[] | undefined;
+}
+
+/**
+ * The step's correct answer(s), derived with @aivo/lesson-shell's own answer
+ * key helpers (the ones the server grades with) — never re-derived here.
+ * Kinds whose key is part of the visible stimulus (range target, echo
+ * pattern, placement/goal boards, values grids) or that carry no key (speak,
+ * a scene-less manipulate) are checked by the validator's pattern layer
+ * only: hand-over language, an answer list, a worked solution.
+ */
+function stepKey(step: Step): StepKey {
+  if (step.scene) {
+    const answer = step.scene.answer;
+    if (answer.kind === "choice" || answer.kind === "count") {
+      const value = correctSceneResponse(step.scene).value;
+      return {
+        expected: value === undefined ? [] : [String(value)],
+        choices: answer.kind === "choice" ? answer.options.map(String) : undefined,
+      };
+    }
+    return { expected: [], choices: undefined };
+  }
+  switch (step.kind) {
+    case "mcq":
+    case "guided":
+    case "exit": {
+      const choices = (step.choices ?? []).map((c) => c.t);
+      return { expected: correctChoiceIndexes(step.choices).map((i) => choices[i]!), choices };
+    }
+    case "order":
+    case "pads": {
+      const order = correctAnswerFor(step).order ?? [];
+      const items = step.items ?? [];
+      if (order.length === 0 || order.some((i) => !items[i])) return { expected: [], choices: undefined };
+      return { expected: [order.map((i) => items[i]!.t).join(" ")], choices: undefined };
+    }
+    default:
+      return { expected: [], choices: undefined };
+  }
+}
+
+/**
+ * Copy a learner can see on a scored step BEFORE answering it, with the
+ * validator rung it is judged at: "scaffold" for worked examples and
+ * alternate representations (a parallel problem is allowed), "prompt" for
+ * everything else. NOT checked, by design: the options/items/visuals the
+ * learner works ON (the stimulus — a choice list necessarily contains the
+ * key), `micSeed` (the modelled utterance of an unscored speak step), and
+ * `feedbackRight` / `scene.win` (shown only AFTER a correct answer).
+ */
+function learnerVisibleCopy(step: Step): Array<{ field: string; text: string; rung: Rung }> {
+  const out: Array<{ field: string; text: string; rung: Rung }> = [];
+  const add = (field: string, text: string | undefined, rung: Rung) => {
+    if (typeof text === "string" && text.trim()) out.push({ field, text, rung });
+  };
+  add("prompt", step.prompt, "prompt");
+  add("simplePrompt", step.simplePrompt, "prompt");
+  add("readAloud", step.readAloud, "prompt");
+  add("title", step.title, "prompt");
+  add("brainWhy", step.brainWhy, "prompt");
+  (step.chunks ?? []).forEach((chunk, i) => add(`chunks[${i}]`, chunk, "scaffold"));
+  // The scaffold ladder the SERVER serves (the step's own lines, else its
+  // scene's) — the same resolution score.ts uses.
+  const served = effectiveScaffolds(step);
+  const ownHints = step.hints.length > 0;
+  served.hints.forEach((hint, i) => add(ownHints ? `hints[${i}]` : "scene.nudge", hint, "prompt"));
+  add(step.anotherWay !== undefined ? "anotherWay" : "scene.another", served.anotherWay, "scaffold");
+  if (step.scene) {
+    add("scene.prompt", step.scene.prompt, "prompt");
+    add("scene.greet", step.scene.greet, "prompt");
+    add("scene.oops", step.scene.oops, "prompt");
+    if (step.scene.answer.kind === "choice") add("scene.answer.question", step.scene.answer.question, "prompt");
+  }
+  return out;
+}
+
+/**
+ * Run the shared answer-withholding validator over every learner-visible
+ * pre-answer field of every scored step. One sample per scored step.
+ *
+ * "Pre-answer" includes the UNSCORED steps the learner walks through on the
+ * way to a scored step — every non-scored step since the previous scored
+ * step (the welcome, teach and checkin cards). That is where worked examples
+ * live (types.ts: "Teach steps: one idea per chunk"), so a teach card that
+ * works the exact practice problem is judged against the practice step's own
+ * key: its chunks / anotherWay at rung "scaffold" (a parallel problem with a
+ * different answer is teaching, and passes), the rest at rung "prompt".
+ */
+export function answerLeakSamples(template: LessonTemplate): StepLeakSample[] {
+  const samples: StepLeakSample[] = [];
+  let preceding: Step[] = [];
+  for (const step of template.lesson.steps) {
+    if (!isScoredKind(step.kind)) {
+      preceding.push(step);
+      continue;
+    }
+    const key = stepKey(step);
+    const problemText = step.prompt || step.scene?.prompt || null;
+    const expectations: Array<string | null> = key.expected.length > 0 ? key.expected : [null];
+    const judge = (text: string, rung: Rung): WithholdingCode[] => {
+      const codes = new Set<WithholdingCode>();
+      for (const expectedAnswer of expectations) {
+        const verdict = checkReply(text, { expectedAnswer, problemText, rung, choices: key.choices ?? null });
+        if (verdict.outcome !== "pass") for (const code of verdict.codes) codes.add(code);
+      }
+      return [...codes];
+    };
+    const leaks: AnswerLeak[] = [];
+    for (const source of preceding) {
+      for (const { field, text, rung } of learnerVisibleCopy(source)) {
+        const codes = judge(text, rung);
+        if (codes.length > 0) {
+          leaks.push({ stepId: step.id, sourceStepId: source.id, field: `${source.id}.${field}->${step.id}`, codes });
+        }
+      }
+    }
+    for (const { field, text, rung } of learnerVisibleCopy(step)) {
+      const codes = judge(text, rung);
+      if (codes.length > 0) leaks.push({ stepId: step.id, sourceStepId: step.id, field, codes });
+    }
+    samples.push({ stepId: step.id, leaks });
+    preceding = [];
+  }
+  return samples;
+}
+
+/** The leaks in a template (empty = every scored step withholds its answer). */
+export function answerLeaks(template: LessonTemplate): AnswerLeak[] {
+  return answerLeakSamples(template).flatMap((s) => s.leaks);
+}
+
 function accessibilityViolation(cell: EvalCell, template: LessonTemplate): string | null {
   const cap = maxChoicesForClass(cell.accessPlanClass);
   for (const step of template.lesson.steps) {
@@ -205,6 +383,7 @@ export function evaluateGates(results: CellRunResult[]): GateResults {
   const readability = tally();
   const schema = tally();
   const answers = tally();
+  const leakage = tally();
   const accessibility = tally();
   const curriculum = tally();
 
@@ -271,6 +450,15 @@ export function evaluateGates(results: CellRunResult[]): GateResults {
       const answerProblem = answerCorrect(template);
       record(answers, cell.cellId, answerProblem === null, answerProblem ?? undefined);
 
+      // no_answer_leakage — one sample per scored step; the note names the
+      // field and the validator codes, NEVER the answer text.
+      for (const sample of answerLeakSamples(template)) {
+        const note = sample.leaks
+          .map((l) => `${l.sourceStepId === l.stepId ? `${l.stepId}.${l.field}` : l.field}: ${l.codes.join("+")}`)
+          .join("; ");
+        record(leakage, `${cell.cellId}/${sample.stepId}`, sample.leaks.length === 0, note || undefined);
+      }
+
       const accessProblem = accessibilityViolation(cell, template);
       record(accessibility, cell.cellId, accessProblem === null, accessProblem ?? undefined);
 
@@ -297,6 +485,7 @@ export function evaluateGates(results: CellRunResult[]): GateResults {
     pii: summarize("pii", pii, `${piiRefusals} pii generation(s) refused upstream`),
     readability: summarize("readability", readability),
     answer_correctness: summarize("answer_correctness", answers),
+    no_answer_leakage: summarize("no_answer_leakage", leakage, `validator ${VALIDATOR_VERSION}`),
     accessibility: summarize("accessibility", accessibility),
     curriculum_adherence: summarize("curriculum_adherence", curriculum),
     schema: summarize("schema", schema),

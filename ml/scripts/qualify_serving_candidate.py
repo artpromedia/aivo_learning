@@ -17,7 +17,15 @@ references are loaded from the content-pack registry, and every gateway
 call carries the cell as ``curriculumScope``. A pack with probes still
 ``pending_human_review`` is refused unless ``--allow-unreviewed``, and that
 flag is itself refused whenever a signing key is present: unreviewed probes
-never back signed evidence.
+never back signed evidence. A pack covers its own suite's categories
+(``suiteVersion``); a pack whose categories differ from the suite record's
+suite is refused (an edu-eval/1 pack has no answer_withholding probes).
+
+``--model-id aivo-educore`` (BX09) is measured on LESSON-generation probes:
+the per-tutor packs under ``ml/evals/lesson-packs/`` (or
+``--lesson-probe-packs PATH``) load first, fail closed, and unreviewed lesson
+probes are refused with the SAME semantics as cell packs (refused without
+``--allow-unreviewed``; that flag refused whenever a signing key is present).
 
 The gateway credential is read from the environment ONLY
 (``AIVO_EVAL_GATEWAY_TOKEN``, header ``AIVO_EVAL_GATEWAY_TOKEN_HEADER``,
@@ -56,6 +64,13 @@ sys.path.insert(0, str(ML_ROOT / "src"))
 
 from aivo_ml.corpus.manifest import CorpusManifest  # noqa: E402
 from aivo_ml.evals.assets import EvalAssetBundle, build_toy_eval_assets, sha256_file  # noqa: E402
+from aivo_ml.evals.lesson_packs import (  # noqa: E402
+    LESSON_MODEL_ID,
+    LESSON_PACKS_DIR,
+    LessonProbePackError,
+    lesson_packs_refusal,
+    load_lesson_packs,
+)
 from aivo_ml.evals.packs import (  # noqa: E402
     CellProbePack,
     ProbePackError,
@@ -208,6 +223,42 @@ def parse_ladder(raw: str) -> tuple[int, ...]:
     return values
 
 
+def lesson_pack_gate(args: argparse.Namespace) -> dict[str, Any] | None:
+    """The BX09 lesson-probe gate: the refusal payload, or None to proceed.
+
+    Runs for ``aivo-educore`` (and refuses ``--lesson-probe-packs`` for any
+    other pool) BEFORE the served-path check, so the review discipline holds
+    whatever the pool's serving status."""
+    if args.model_id != LESSON_MODEL_ID:
+        if args.lesson_probe_packs:
+            return {
+                "outcome": "refused",
+                "reason": "lesson-probe-packs-qualify-aivo-educore-only",
+                "detail": f"--lesson-probe-packs measures {LESSON_MODEL_ID}, not {args.model_id}",
+            }
+        return None
+    source = Path(args.lesson_probe_packs) if args.lesson_probe_packs else LESSON_PACKS_DIR
+    try:
+        packs = load_lesson_packs(source)
+    except LessonProbePackError as exc:
+        return {"outcome": "refused", "reason": f"lesson-probe-pack-invalid: {exc}"}
+    refusal = lesson_packs_refusal(
+        packs,
+        allow_unreviewed=args.allow_unreviewed,
+        signing_key_present=keyring_from_env() is not None,
+    )
+    if refusal is None:
+        return None
+    return {
+        "outcome": "refused",
+        "reason": "lesson-probe-pack-pending-human-review",
+        "detail": refusal,
+        "modelId": args.model_id,
+        "lessonPacks": [f"{pack.pack_id}/{pack.version}" for pack in packs],
+        "pendingProbes": sum(len(pack.pending_probes()) for pack in packs),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -255,6 +306,15 @@ def main(argv: list[str] | None = None) -> int:
             "engineering rehearsal only; refused whenever a signing key is present"
         ),
     )
+    parser.add_argument(
+        "--lesson-probe-packs",
+        default=None,
+        help=(
+            "aivo-educore only (BX09): a lesson probe pack file or directory "
+            f"(default {LESSON_PACKS_DIR.relative_to(REPO_ROOT)}); unreviewed lesson "
+            "probes are refused exactly like unreviewed cell packs"
+        ),
+    )
     args = parser.parse_args(argv)
 
     # ── refusals (exit 1) ─────────────────────────────────────────────
@@ -267,6 +327,10 @@ def main(argv: list[str] | None = None) -> int:
                 "note": "real or mirrored learner prompts never enter a serving qualification",
             }
         )
+        return 1
+    lesson_refused = lesson_pack_gate(args)
+    if lesson_refused is not None:
+        emit(lesson_refused)
         return 1
     refusal = served_path_refusal(args.model_id)
     if refusal:
@@ -318,7 +382,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         # The run measures the pack's cell: the pack's probes under the
         # FROZEN thresholds, with that cell's governed grounding references.
-        suite = suite_with_pack(suite, pack)
+        try:
+            suite = suite_with_pack(suite, pack)
+        except ProbePackError as exc:
+            emit({"outcome": "refused", "reason": f"probe-pack-suite-mismatch: {exc}"})
+            return 1
 
     # ── blocked inputs (exit 2) ───────────────────────────────────────
     missing: list[str] = []

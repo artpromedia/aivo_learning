@@ -46,9 +46,19 @@ def test_validate_passes_on_the_committed_registry():
 
 
 def test_suite_record_check_is_in_sync_for_both_suites():
-    for suite in ("edu-eval", "aivo-ali"):
-        code, payload, _ = run("suite-record", suite, "--check")
+    # edu-eval/1.0.0 by name: the latest code suite is edu-eval/2.0.0 (BX09),
+    # which has no registry record until a human registers and signs it.
+    for args in (("edu-eval", "--version", "edu-eval/1.0.0"), ("aivo-ali",)):
+        code, payload, _ = run("suite-record", *args, "--check")
         assert code == 0 and payload["outcome"] == "in-sync", payload
+
+
+def test_edu_eval_2_is_the_latest_code_suite_and_is_not_yet_registered():
+    """BX09: nothing here registers or signs edu-eval/2.0.0 — the check names
+    the record a human must produce (sign-suite with the suite key)."""
+    code, payload, _ = run("suite-record", "edu-eval", "--check")
+    assert code == 1 and payload["outcome"] == "missing"
+    assert payload["file"].endswith("edu-eval-2.0.0.json")
 
 
 def test_fingerprint_refuses_item_files_inside_the_repository(tmp_path):
@@ -278,6 +288,10 @@ def test_suite_record_registers_a_derived_version_without_code_changes(tmp_path)
         "edu-eval/1.0.1",
         "--supersedes",
         "edu-eval/1.0.0",
+        # BX09: edu-eval/2.0.0 is now the latest code suite; a 1.0.x
+        # derivation names its base explicitly.
+        "--from",
+        "edu-eval/1.0.0",
         "--registry",
         str(registry),
         "--registered-at",
@@ -296,6 +310,10 @@ def test_suite_record_registers_a_derived_version_without_code_changes(tmp_path)
         "--version",
         "edu-eval/1.0.1",
         "--supersedes",
+        "edu-eval/1.0.0",
+        # BX09: edu-eval/2.0.0 is now the latest code suite; a 1.0.x
+        # derivation names its base explicitly.
+        "--from",
         "edu-eval/1.0.0",
         "--registry",
         str(registry),

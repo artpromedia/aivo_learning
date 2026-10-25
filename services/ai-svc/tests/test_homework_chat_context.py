@@ -11,12 +11,14 @@ HW-06 (REPRODUCED): a responsible-AI denial was logged in warn mode and the
 unchanged model reply served anyway. Now a denial REPLACES the reply with the
 deterministic safe line before display.
 """
+
 from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import ai_svc.routes.homework as homework_mod
+from ai_svc.services.answer_withholding import ladder_step
 from ai_svc.services.chat_safety import safe_chat_fallback
 
 
@@ -101,9 +103,9 @@ def test_prior_work_hints_and_full_problem_context_reach_the_model(monkeypatch):
 
 def test_history_is_bounded_not_unbounded(monkeypatch):
     tc, captured = _hw_client(monkeypatch)
-    messages = [
-        {"role": "user", "content": f"old turn {n} FILLER-{n}"} for n in range(40)
-    ] + [{"role": "user", "content": "newest question"}]
+    messages = [{"role": "user", "content": f"old turn {n} FILLER-{n}"} for n in range(40)] + [
+        {"role": "user", "content": "newest question"}
+    ]
     res = tc.post(
         "/api/ai/homework/chat",
         json={
@@ -154,7 +156,10 @@ def test_responsible_ai_denial_is_enforced_not_warned(monkeypatch):
 
 def test_unavailable_required_evaluator_is_enforced_by_the_local_validator(monkeypatch):
     leaked = "The answer is 42 — just write 42."
-    # Flag ON, evaluator call fails (returns None): NOT an implicit pass.
+    # Flag ON, evaluator call fails (returns None): NOT an implicit pass. BX07:
+    # the local validator is answer-withholding/1 and it runs on every reply —
+    # the leak is regenerated once (the stub leaks again) and the deterministic
+    # ladder step is served.
     tc, _ = _hw_client(monkeypatch, reply=leaked, rai=None, rai_enabled=True)
     res = tc.post(
         "/api/ai/homework/chat",
@@ -169,13 +174,17 @@ def test_unavailable_required_evaluator_is_enforced_by_the_local_validator(monke
     body = res.json()
     assert body["policy_outcome"] == "unavailable"
     assert body["gated"] is True
-    assert body["response"] == safe_chat_fallback("en")
+    assert body["response"] == ladder_step("prompt", locale="en")
     assert leaked not in body["response"]
     assert body["policy_enforced_by"] == homework_mod.LOCAL_INTEGRITY_POLICY_VERSION
+    assert homework_mod.LOCAL_INTEGRITY_POLICY_VERSION == "answer-withholding/1"
+    assert body["answer_withholding"]["outcome"] == "block"
 
 
 def test_unavailable_evaluator_with_a_clean_reply_serves_with_honest_outcome(monkeypatch):
-    tc, _ = _hw_client(monkeypatch, reply="What operation does the problem ask for?", rai=None, rai_enabled=True)
+    tc, _ = _hw_client(
+        monkeypatch, reply="What operation does the problem ask for?", rai=None, rai_enabled=True
+    )
     res = tc.post(
         "/api/ai/homework/chat",
         json={
@@ -214,7 +223,9 @@ def test_question_20_of_a_long_worksheet_is_rendered_first_with_marker(monkeypat
     tc, captured = _hw_client(monkeypatch)
     filler = "A long filler problem about trains and apples. " * 30  # ~1400 chars each
     problems = [{"problem_number": n, "adapted": f"{filler} (problem {n})"} for n in range(1, 20)]
-    problems.append({"problem_number": 20, "adapted": "TWENTIETHPROBLEM with its essential condition."})
+    problems.append(
+        {"problem_number": 20, "adapted": "TWENTIETHPROBLEM with its essential condition."}
+    )
     res = tc.post(
         "/api/ai/homework/chat",
         json={
