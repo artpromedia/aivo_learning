@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance } from "fastify";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "../src/routes/lti.js";
 import { createMemoryLtiStore, type MemoryLtiStore } from "../src/lti/store.js";
+import { createMemoryJitProvisioner } from "../src/lti/jit-memory.js";
 import { _resetJwksCache } from "../src/lti/jwks-cache.js";
 import { mapLisRolesToAivoRole } from "../src/lti/role-mapping.js";
 
@@ -96,11 +97,14 @@ async function buildApp(jwks: unknown, fixture: Fixture): Promise<TestApp> {
     authLoginUrl: `${platformBase}/auth`,
     tenantId: "00000000-0000-0000-0000-0000000000aa",
   });
+  // IX04: learner launches need the district's consent basis; accounts are
+  // provisioned through the (stubbed) identity/tenant JIT legs.
+  store.setStudentDataConsent("00000000-0000-0000-0000-0000000000aa");
 
   const tool = Fastify();
   // OIDC first — mirrors production ownership for the store-backed leg
   registerLtiOidcRoutes(tool, undefined, { store });
-  registerLtiRoutes(tool, undefined, { store });
+  registerLtiRoutes(tool, undefined, { store, jit: createMemoryJitProvisioner() });
   await tool.ready();
   return {
     tool,

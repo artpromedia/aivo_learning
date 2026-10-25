@@ -18,7 +18,7 @@
  * lmsPassbackIdempotencyKey(assignment, eventType, sourceEventId) with
  * ON CONFLICT DO NOTHING — a re-delivered event records nothing new.
  */
-import { and, eq, inArray, isNull, lte, or, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import {
   classroomEnrollments,
   classrooms,
@@ -107,7 +107,10 @@ export async function recordLmsActivityEvent(db: any, event: LmsActivityEvent): 
     eq(lmsAssignments.tenantId, tenantId),
     eq(lmsAssignments.status, "active"),
     inArray(lmsAssignments.classroomId, classroomIds),
-    lte(lmsAssignments.createdAt, event.occurredAt),
+    // created_at carries microseconds, occurredAt milliseconds: compare at
+    // millisecond precision so an activity in the assignment's own
+    // millisecond is not lost to sub-ms rounding.
+    sql`date_trunc('milliseconds', ${lmsAssignments.createdAt}) <= ${event.occurredAt.toISOString()}::timestamptz`,
     or(...activityClauses)!,
   ];
   if (event.activity.lmsAssignmentId) filters.push(eq(lmsAssignments.id, event.activity.lmsAssignmentId));

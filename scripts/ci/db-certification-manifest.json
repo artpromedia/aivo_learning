@@ -1208,6 +1208,9 @@
         "lms-district-connect-oauth-and-tenant-pilot-flags": [
           "src/__tests__/lms-oauth-connect-routes.test.ts",
           "__tests__/classroom-sync-tenant-flags.test.ts"
+        ],
+        "lms-grade-passback-and-teacher-assignments": [
+          "src/__tests__/passback-journey.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -1254,6 +1257,10 @@
           "minCases": 7
         },
         {
+          "file": "__tests__/lti-assignment-binding.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "__tests__/provider-registry.test.ts",
           "minCases": 4
         },
@@ -1292,6 +1299,10 @@
         {
           "file": "src/__tests__/lti-platform-tenant-takeover.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "src/__tests__/passback-journey.test.ts",
+          "minCases": 16
         }
       ]
     },

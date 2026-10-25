@@ -92,6 +92,16 @@ def schema_keywords(schema: dict) -> set[str]:
     return found
 
 
+def schema_depth(node) -> int:
+    """Nesting depth exactly as model-serving-svc counts it
+    (guardrails/structured.py ``_depth``; admission measures the same)."""
+    if isinstance(node, dict):
+        return 1 + max((schema_depth(v) for v in node.values()), default=0)
+    if isinstance(node, list):
+        return 1 + max((schema_depth(v) for v in node), default=0)
+    return 0
+
+
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
     for var in (
@@ -323,6 +333,61 @@ async def test_injected_completion_receives_aivo_chain_schema_and_tenant():
     assert all(k["tenant_id"] == TENANT for k in seen)
     assert all(k["prompt_version"] == tsp.TERM_PARSE_PROMPT_VERSION for k in seen)
     assert tsp.TERM_PARSE_MODEL_CHAIN == ("aivo-educore",)
+    # Inside the plane's default admission bounds (a larger ask is a 422 the
+    # gateway would misread as "self-hosted unavailable").
+    assert all(k["max_tokens"] <= tsp.PLANE_MAX_OUTPUT_TOKENS for k in seen)
+
+
+@pytest.mark.asyncio
+async def test_model_chunks_are_sized_in_bytes_within_the_plane_budget():
+    """A non-Latin syllabus is 3 bytes per character: chunks are cut by the
+    UTF-8 size the plane counts, no text is dropped, and a caller cannot
+    raise the bound."""
+    doc = "\n".join(
+        f"Week {i}: 分数と小数 {i}\n- Students will 分数を比べる {i}\n" + "授業のメモ。" * 120
+        for i in range(1, 13)
+    )
+    seen: list[str] = []
+
+    async def fake(**kwargs):
+        seen.append(kwargs["user_prompt"])
+        return {"content": '{"units": [{"title": "U", "duration_weeks": 1}]}', "model": "aivo-x"}
+
+    scope = await tsp.parse_term_syllabus(
+        doc, generate_completion=fake, tenant_id=TENANT, max_chars_per_chunk=50_000
+    )
+    assert scope["parse_mode"] == "model"
+    assert len(seen) > 1
+    assert all(tsp.utf8_len(c) <= tsp.MODEL_CHUNK_MAX_BYTES for c in seen)
+    assert "".join(seen) == tsp._normalize(doc)
+    sys_bytes = tsp.utf8_len(tsp._LLM_SYSTEM_PROMPT)
+    assert all(sys_bytes + 2 + tsp.utf8_len(c) <= tsp.PLANE_PROMPT_BUDGET_BYTES for c in seen)
+
+
+@pytest.mark.asyncio
+async def test_identical_chunks_are_parsed_once():
+    """Repeated boilerplate cut into identical chunks is one request, not a
+    burst the plane would refuse as a runaway loop."""
+    doc = ("Assessment rubric: " + "x" * 3400 + "\n") * 8
+    seen: list[str] = []
+
+    async def fake(**kwargs):
+        seen.append(kwargs["user_prompt"])
+        return {
+            "content": '{"units": [{"title": "Rubric", "duration_weeks": 1}]}',
+            "model": "aivo-x",
+        }
+
+    scope = await tsp.parse_term_syllabus(doc, generate_completion=fake, tenant_id=TENANT)
+    assert len(seen) == len(set(seen)) == 1
+    assert sum(len(t["units"]) for t in scope["terms"]) == 8  # every chunk still answered
+
+
+def test_byte_hard_split_never_drops_or_splits_a_character():
+    line = "😀" * 5000  # one 20 KB line, 4 bytes per character, no breaks
+    chunks = tsp.split_into_chunks(line, 1000, measure=tsp.utf8_len)
+    assert "".join(chunks) == line
+    assert all(0 < tsp.utf8_len(c) <= 1000 for c in chunks)
 
 
 @pytest.mark.asyncio
@@ -346,6 +411,7 @@ def test_term_parse_schema_uses_only_bounded_keywords():
     used = schema_keywords(tsp.TERM_PARSE_RESPONSE_SCHEMA)
     assert used <= ALLOWED_SCHEMA_KEYWORDS, used - ALLOWED_SCHEMA_KEYWORDS
     assert "$ref" not in json.dumps(tsp.TERM_PARSE_RESPONSE_SCHEMA)
+    assert schema_depth(tsp.TERM_PARSE_RESPONSE_SCHEMA) <= tsp.PLANE_MAX_SCHEMA_DEPTH
 
 
 def test_term_parse_schema_accepts_a_good_answer_and_rejects_a_bad_one():

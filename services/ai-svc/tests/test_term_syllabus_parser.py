@@ -136,8 +136,14 @@ class TestLLMPath:
             tenant_id="tenant-term-test",
         )
         units = [u for t in scope["terms"] for u in t["units"]]
+        # The model path chunks by UTF-8 bytes, never above the plane budget.
+        chunks = tsp.split_into_chunks(
+            doc, min(6000, tsp.MODEL_CHUNK_MAX_BYTES), measure=tsp.utf8_len
+        )
         assert calls["n"] >= 2
-        assert len(units) == calls["n"]
+        # One unit per chunk; byte-identical filler chunks are asked once.
+        assert len(units) == len(chunks)
+        assert calls["n"] == len(set(chunks))
         assert units[0]["title"].startswith("LLM Unit")
         assert scope["parse_mode"] == "model"
 

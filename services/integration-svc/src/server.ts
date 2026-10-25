@@ -9,6 +9,7 @@ import { assertIntegrationBootEnv } from "./boot-env.js";
 import { registerSisRoutes } from "./routes/sis.js";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
 import { createDbLtiStore, createMemoryLtiStore, type LtiRuntimeStore } from "./lti/store.js";
+import type { LtiJitProvisioner } from "./lti/jit.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
@@ -43,6 +44,12 @@ export interface BuildAppOptions {
    * Production derives it from `db`.
    */
   ltiStore?: LtiRuntimeStore;
+  /**
+   * IX04 JIT provisioner override (tests): identity-svc link-user +
+   * tenant-svc course-link/enroll. Production builds the HTTP provisioner
+   * from IDENTITY_SVC_URL / TENANT_SVC_URL / INTERNAL_SERVICE_TOKEN.
+   */
+  ltiJit?: LtiJitProvisioner;
 }
 
 function resolveDb(input?: Database | null): Database | null {
@@ -116,7 +123,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     // disabled flags answer with an explicit feature_disabled envelope
     // instead of a bare 404, and both states stay tested.
     registerSisRoutes(secured, { db });
-    registerLtiRoutes(secured, db ?? undefined, { store: ltiStore });
+    registerLtiRoutes(secured, db ?? undefined, { store: ltiStore, jit: options.ltiJit });
   });
 
   // Public-by-protocol LTI 1.3 endpoints (OIDC login init, first-party JWKS,

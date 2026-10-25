@@ -30,6 +30,23 @@ import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
 import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
+import { resolveJitProvisioner, runLaunchJit, type LtiJitProvisioner } from "../lti/jit.js";
+import {
+  LIS_CLAIM,
+  parseLaunchAssignmentClaims,
+  planLaunchAssignment,
+  resolveStoredLineitemUrl,
+} from "../lti/assignment-binding.js";
+import {
+  DEEP_LINK_TOKEN_USE,
+  handleDeepLinkSelections,
+  registerLtiDeepLinkingRoutes,
+  verifyDeepLinkSession,
+} from "./lti-deep-linking.js";
+import {
+  registerLtiDynamicRegistrationAdminRoutes,
+  registerLtiDynamicRegistrationPublicRoutes,
+} from "./lti-dynamic-registration.js";
 import {
   upsertAgsLineitem,
   PlatformOwnedByAnotherTenantError,
@@ -41,6 +58,7 @@ import {
   UnregisteredDeploymentError,
   PlatformNotFoundError,
   type LtiDb,
+  type PlatformLookupRecord,
 } from "../lti/persistence.js";
 
 // Secret used to sign the short-lived aivo_lti_session token handed to the web
@@ -60,8 +78,8 @@ const sessionSecretBytes = () => new TextEncoder().encode(LTI_SESSION_SECRET);
 /** Single-use login secrets (nonce + state) live this long — IMS suggests minutes, we use 10. */
 const OIDC_SECRET_TTL_MS = 10 * 60 * 1000;
 const STATE_TOKEN_USE = "lti_oidc_state";
-/** `use` claim of the signed deep-linking session a verified LtiDeepLinkingRequest launch mints. */
-const DEEP_LINK_TOKEN_USE = "lti_deep_link";
+/** Upper bound on an AGS score comment forwarded to the platform. */
+const MAX_AGS_COMMENT = 1000;
 
 /**
  * The redirect_uri the platform must POST the id_token back to — AIVO's own
@@ -322,6 +340,8 @@ interface LaunchClaims extends jose.JWTPayload {
     id?: string;
     title?: string;
   };
+  /** LIS claim: `person_sourcedid` is the SIS roster id (JIT roster match). */
+  "https://purl.imsglobal.org/spec/lti/claim/lis"?: { person_sourcedid?: string };
   email?: string;
   name?: string;
   nonce?: string;
@@ -443,10 +463,20 @@ interface LoginParams {
 export function registerLtiOidcRoutes(
   app: FastifyInstance,
   db?: LtiDb,
-  opts: { store?: LtiRuntimeStore } = {},
+  opts: { store?: LtiRuntimeStore; fetchImpl?: typeof fetch; outboundLookup?: OutboundLookup } = {},
 ): void {
   const store = resolveLtiStore(db, opts.store);
   ensureFormBodyParser(app);
+
+  // IX04: the public Dynamic Registration leg (GET /api/lti/register) —
+  // authenticated by the signed, tenant-bound, single-use registration
+  // token it carries, like the other protocol legs here.
+  registerLtiDynamicRegistrationPublicRoutes(app, store, {
+    secret: sessionSecretBytes,
+    launchRedirectUri: toolLaunchRedirectUri,
+    fetchImpl: opts.fetchImpl,
+    outboundLookup: opts.outboundLookup,
+  });
 
   /**
    * GET/POST /api/lti/login — OIDC third-party-initiated login (IMS Security
@@ -760,10 +790,20 @@ export function registerLtiOidcRoutes(
 export function registerLtiRoutes(
   app: FastifyInstance,
   db?: LtiDb,
-  opts: { store?: LtiRuntimeStore; outboundLookup?: OutboundLookup } = {},
+  opts: { store?: LtiRuntimeStore; outboundLookup?: OutboundLookup; jit?: LtiJitProvisioner } = {},
 ): void {
   const store = resolveLtiStore(db, opts.store);
+  const jit = resolveJitProvisioner(opts.jit);
   ensureFormBodyParser(app);
+
+  // IX04: district admin registration-token minting + the manual form's tool
+  // configuration (identity-JWT authenticated), and the deep-linking
+  // activity catalogue (teacher JWT + deep-link session).
+  registerLtiDynamicRegistrationAdminRoutes(app, {
+    secret: sessionSecretBytes,
+    launchRedirectUri: toolLaunchRedirectUri,
+  });
+  registerLtiDeepLinkingRoutes(app, store, { secret: sessionSecretBytes });
 
   app.post<{
     Body: { payload: LtiLaunchPayload; productionMode?: boolean; trustedIssuers?: string[] };
@@ -1076,7 +1116,7 @@ export function registerLtiRoutes(
     if (!tokenIssuer || clientIdCandidates.length === 0) {
       return reply.code(401).send({ error: "unregistered_platform" });
     }
-    let platform: { id: string; tenantId: string; issuer: string; clientId: string; jwksUrl: string } | null = null;
+    let platform: PlatformLookupRecord | null = null;
     for (const candidate of clientIdCandidates) {
       const [match] = await store.findPlatforms({ issuer: tokenIssuer, clientId: candidate });
       if (match) {
@@ -1147,6 +1187,26 @@ export function registerLtiRoutes(
 
     const roles = claims["https://purl.imsglobal.org/spec/lti/claim/roles"] ?? [];
     const aivoRole: AivoRole = mapLisRolesToAivoRole(roles);
+    const messageType = claims["https://purl.imsglobal.org/spec/lti/claim/message_type"];
+    // IX04: an LMS launch provisions a TEACHER or a LEARNER only — caregiver
+    // accounts are never created from an LMS claim.
+    if (aivoRole === "CAREGIVER") {
+      return reply.code(403).send({ error: "role_not_supported" });
+    }
+    if (messageType === "LtiDeepLinkingRequest" && aivoRole !== "TEACHER") {
+      return reply.code(403).send({ error: "deep_linking_requires_teacher" });
+    }
+    const platformSub = typeof claims.sub === "string" ? claims.sub.trim() : "";
+    if (!platformSub || platformSub.length > 255) {
+      // JIT accounts are keyed by the platform's stable user id; an
+      // anonymous launch cannot be linked to an AIVO user.
+      return reply.code(400).send({ error: "missing_subject" });
+    }
+    // The tenant is the VERIFIED registration's — never a claim or body field.
+    const launchTenantId = platform.tenantId;
+    if (!launchTenantId) {
+      return reply.code(403).send({ error: "platform_tenant_unresolved" });
+    }
     const context = claims["https://purl.imsglobal.org/spec/lti/claim/context"] ?? {};
     const resourceLink = claims["https://purl.imsglobal.org/spec/lti/claim/resource_link"] ?? {};
     const stateTarget =
@@ -1163,6 +1223,23 @@ export function registerLtiRoutes(
         "LTI launch rejected: target_link_uri not on the allowlist",
       );
       return reply.code(400).send({ error: "invalid_target_link_uri" });
+    }
+
+    // IX04 consent gate: no learner session, no learner account and no
+    // learner roster row (persistLaunch's NRPS membership) without the
+    // district's live student-data consent basis.
+    if (aivoRole === "LEARNER") {
+      let live: boolean;
+      try {
+        live = await store.hasLiveStudentDataConsent(launchTenantId);
+      } catch (err: any) {
+        request.log?.error({ err: err?.message }, "LTI consent-basis read failed");
+        return reply.code(503).send({ error: "jit_provisioning_unavailable" });
+      }
+      if (!live) {
+        request.log?.warn({ tenantId: launchTenantId }, "LTI learner launch refused: no consent basis");
+        return reply.code(403).send({ error: "consent_basis_missing" });
+      }
     }
 
     // Persist the launch structure (context → resource link → roster
@@ -1193,6 +1270,11 @@ export function registerLtiRoutes(
       resourceLinkDbId = persisted.resourceLinkRowId;
       contextDbId = persisted.contextRowId;
       tenantId = persisted.tenantId;
+      if (tenantId !== launchTenantId) {
+        // persistLaunch resolves the same registration; anything else is a
+        // store inconsistency and must never mint a cross-tenant session.
+        return reply.code(403).send({ error: "platform_tenant_unresolved" });
+      }
     } catch (err) {
       if (err instanceof UnregisteredPlatformError) {
         request.log?.warn(
@@ -1208,12 +1290,99 @@ export function registerLtiRoutes(
       throw err;
     }
 
+    // ── IX04 just-in-time AIVO account (contract §G2) ─────────────────────
+    // TEACHER: link-user → course-link; LEARNER: course-link → link-user →
+    // enroll. Any identity/tenant failure fails the launch closed — no
+    // session is minted for a half-provisioned user.
+    const contextId = typeof context.id === "string" && context.id ? context.id : null;
+    const rosterSourcedId = claims[LIS_CLAIM]?.person_sourcedid;
+    const provisioned = await runLaunchJit({
+      provisioner: jit,
+      tenantId: launchTenantId,
+      issuer,
+      role: aivoRole,
+      platformSub,
+      email: typeof claims.email === "string" ? claims.email : undefined,
+      name: typeof claims.name === "string" ? claims.name : undefined,
+      rosterSourcedId: typeof rosterSourcedId === "string" ? rosterSourcedId : undefined,
+      context: contextId ? { id: contextId, title: context.title } : undefined,
+      contextDbId,
+      classroomSchoolId: (classroomId) => store.classroomSchoolId(launchTenantId, classroomId),
+    });
+    if (!provisioned.ok) {
+      request.log?.warn(
+        { issuer, tenantId: launchTenantId, role: aivoRole, error: provisioned.error },
+        "LTI launch refused: JIT provisioning failed",
+      );
+      return reply.code(provisioned.status).send({ error: provisioned.error });
+    }
+
+    // ── IX04 assignment binding (contract §G4) ────────────────────────────
+    // Only a launch carrying AIVO custom params (and, to become gradable, a
+    // line item on the registration's origins) touches lms_assignments.
+    let assignmentId: string | null = null;
+    if (resourceLinkDbId && contextId) {
+      const parsed = parseLaunchAssignmentClaims(claims as Record<string, unknown>);
+      let lineitemAllowed = false;
+      if (parsed.lineitem) {
+        lineitemAllowed = await isAllowedAgsLineitemUrl(
+          parsed.lineitem,
+          {
+            platformId: platform.id,
+            tenantId: launchTenantId,
+            issuer: platform.issuer,
+            clientId: platform.clientId,
+            authTokenUrl: platform.authTokenUrl,
+            jwksUrl: platform.jwksUrl,
+            authLoginUrl: platform.authLoginUrl,
+            agsEndpoints: platform.agsEndpoints ?? [],
+          },
+          opts.outboundLookup,
+        );
+        if (!lineitemAllowed) {
+          request.log?.warn({ issuer }, "LTI launch line item is not on the registration's origins — ignored");
+        }
+      }
+      const plan = planLaunchAssignment(parsed, {
+        lineitemAllowed,
+        resourceLinkTitle: typeof resourceLink.title === "string" ? resourceLink.title : null,
+      });
+      try {
+        if (plan.kind !== "none") {
+          const applied = await store.applyLaunchAssignment(
+            {
+              tenantId: launchTenantId,
+              platformId: platform.id,
+              issuer,
+              contextId,
+              resourceLinkRowId: resourceLinkDbId,
+              classroomId: provisioned.classroomId,
+            },
+            plan,
+          );
+          assignmentId = applied?.assignmentId ?? null;
+        }
+        if (parsed.lineitem && lineitemAllowed) {
+          await store.trackAgsLineitem({
+            resourceLinkRowId: resourceLinkDbId,
+            lineitemUrl: parsed.lineitem,
+            scoreMaximum: parsed.scoreMaximum,
+            ...(typeof resourceLink.title === "string" ? { label: resourceLink.title } : {}),
+          });
+        }
+      } catch (err: any) {
+        request.log?.error({ err: err?.message }, "LTI assignment binding failed");
+        return reply.code(503).send({ error: "assignment_binding_unavailable" });
+      }
+    }
+
     // A deep-linking launch carries the platform's return URL and opaque
     // `data` passthrough. Capture them into a short-lived signed deep-link
     // session: /api/lti/deeplinking/select accepts ONLY this token as its
     // authority for which platform/deployment the response is signed for
     // (BX11 — the select endpoint previously signed anything, unauthenticated).
-    const messageType = claims["https://purl.imsglobal.org/spec/lti/claim/message_type"];
+    // IX04: it also names the tenant, platform, LTI context, AIVO classroom
+    // and AIVO teacher the selection's assignments are created for.
     let deepLinkSession: string | undefined;
     if (messageType === "LtiDeepLinkingRequest") {
       const dlSettings =
@@ -1227,7 +1396,13 @@ export function registerLtiRoutes(
         deployment_id: deploymentId,
         return_url: dlSettings.deep_link_return_url,
         ...(typeof dlSettings.data === "string" ? { dl_data: dlSettings.data } : {}),
-        sub: String(claims.sub ?? ""),
+        sub: platformSub,
+        tenant_id: launchTenantId,
+        platform_id: platform.id,
+        ...(contextId ? { context_id: contextId } : {}),
+        ...(contextDbId ? { context_db_id: contextDbId } : {}),
+        ...(provisioned.classroomId ? { classroom_id: provisioned.classroomId } : {}),
+        aivo_user_id: provisioned.userId,
       })
         .setProtectedHeader({ alg: "HS256" })
         .setJti(randomUUID())
@@ -1239,14 +1414,16 @@ export function registerLtiRoutes(
     // Issue a short-lived AIVO session token and hand the browser to the web
     // app's session-exchange route, which verifies it, writes the platform
     // session cookie, and forwards into the role's surface at `next`.
-    // `resourceLinkDbId` lets the lesson runtime address the persisted
-    // resource link on AGS score write-back.
+    // IX04: `sub` is the AIVO user id (the platform's id travels as
+    // lti.platformSub); `resourceLinkDbId` / `assignmentId` let the lesson
+    // runtime attribute work to the LMS assignment.
     const session = await new jose.SignJWT({
-      sub: String(claims.sub ?? `lti:${context.id ?? "anon"}:${resourceLink.id ?? "noLink"}`),
+      sub: provisioned.userId,
+      ...(provisioned.learnerId ? { learnerId: provisioned.learnerId } : {}),
       email: claims.email,
       name: claims.name,
       role: aivoRole,
-      ...(tenantId ? { tenantId } : {}),
+      tenantId: launchTenantId,
       lti: {
         issuer,
         deploymentId,
@@ -1255,6 +1432,9 @@ export function registerLtiRoutes(
         contextDbId,
         resourceLinkId: resourceLink.id,
         resourceLinkDbId,
+        platformSub,
+        classroomId: provisioned.classroomId,
+        ...(assignmentId ? { assignmentId } : {}),
       },
     })
       .setProtectedHeader({ alg: "HS256" })
@@ -1296,6 +1476,8 @@ export function registerLtiRoutes(
     Body: {
       deep_link_session?: string;
       content_items?: Array<{ type?: string; url?: string; title?: string; lineItem?: unknown; custom?: unknown }>;
+      /** IX04: AIVO activity selections — the server builds the content items. */
+      selections?: unknown;
       deployment_id?: string;
       issuer?: string;
       audience?: string;
@@ -1319,63 +1501,71 @@ export function registerLtiRoutes(
     if (typeof b.deep_link_session !== "string" || !b.deep_link_session) {
       return reply.code(401).send({ error: "missing_deep_link_session" });
     }
-    let dl: jose.JWTPayload;
-    try {
-      const verified = await jose.jwtVerify(b.deep_link_session, sessionSecretBytes(), {
-        algorithms: ["HS256"],
+    const dl = await verifyDeepLinkSession(b.deep_link_session, sessionSecretBytes());
+    if (!dl) {
+      return reply.code(401).send({ error: "invalid_deep_link_session" });
+    }
+    if (b.selections !== undefined && b.content_items !== undefined) {
+      return reply.code(400).send({
+        error: "ambiguous_selection",
+        detail: "send either selections (AIVO activities) or content_items, not both",
       });
-      dl = verified.payload;
-    } catch {
-      return reply.code(401).send({ error: "invalid_deep_link_session" });
     }
-    if (
-      dl.use !== DEEP_LINK_TOKEN_USE ||
-      typeof dl.platform_iss !== "string" ||
-      typeof dl.client_id !== "string" ||
-      typeof dl.deployment_id !== "string"
-    ) {
-      return reply.code(401).send({ error: "invalid_deep_link_session" });
-    }
-    const contentItems = Array.isArray(b.content_items) ? b.content_items : null;
-    if (!contentItems || contentItems.length === 0) {
-      return reply.code(400).send({ error: "missing_parameters" });
-    }
-    // Only AIVO activity items are signed: LTI resource links whose URL is the
-    // AIVO launch target (or a path within the app). A foreign URL in a signed
-    // response would let this endpoint vouch for arbitrary content.
-    for (const item of contentItems) {
-      if (!item || item.type !== "ltiResourceLink") {
-        return reply.code(400).send({ error: "invalid_content_item", detail: "only ltiResourceLink items are signed" });
+    let contentItems: Array<Record<string, unknown>>;
+    if (b.selections !== undefined) {
+      // IX04: AIVO activity selections — assignments are created and the
+      // content items (URL, lineItem, custom params) are built server-side.
+      const built = await handleDeepLinkSelections(request.headers, dl, b.selections, reply, {
+        store,
+        appBaseUrl: webAppBaseUrl,
+        resolveLaunchTarget: (raw) => resolveLaunchTarget(raw),
+        hasSigningKey: async () => !!(await getCurrentLtiSigningKey()),
+      });
+      if (!built) return;
+      contentItems = built;
+    } else {
+      const raw = Array.isArray(b.content_items) ? b.content_items : null;
+      if (!raw || raw.length === 0) {
+        return reply.code(400).send({ error: "missing_parameters" });
       }
-      if (item.url !== undefined) {
-        const resolved = typeof item.url === "string" ? resolveLaunchTarget(item.url) : null;
-        if (resolved === null) {
-          return reply.code(400).send({ error: "invalid_content_item", detail: "content item url is not an AIVO activity" });
+      // Only AIVO activity items are signed: LTI resource links whose URL is the
+      // AIVO launch target (or a path within the app). A foreign URL in a signed
+      // response would let this endpoint vouch for arbitrary content.
+      for (const item of raw) {
+        if (!item || item.type !== "ltiResourceLink") {
+          return reply.code(400).send({ error: "invalid_content_item", detail: "only ltiResourceLink items are signed" });
+        }
+        if (item.url !== undefined) {
+          const resolved = typeof item.url === "string" ? resolveLaunchTarget(item.url) : null;
+          if (resolved === null) {
+            return reply.code(400).send({ error: "invalid_content_item", detail: "content item url is not an AIVO activity" });
+          }
         }
       }
+      contentItems = raw as Array<Record<string, unknown>>;
     }
     const signing = await getCurrentLtiSigningKey();
     if (!signing) {
       return reply.code(500).send({ error: "LTI_PRIVATE_KEY not configured" });
     }
     const jwt = await new jose.SignJWT({
-      "https://purl.imsglobal.org/spec/lti/claim/deployment_id": dl.deployment_id,
+      "https://purl.imsglobal.org/spec/lti/claim/deployment_id": dl.deploymentId,
       "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiDeepLinkingResponse",
       "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
       "https://purl.imsglobal.org/spec/lti-dl/claim/content_items": contentItems,
-      ...(typeof dl.dl_data === "string"
-        ? { "https://purl.imsglobal.org/spec/lti-dl/claim/data": dl.dl_data }
+      ...(typeof dl.dlData === "string"
+        ? { "https://purl.imsglobal.org/spec/lti-dl/claim/data": dl.dlData }
         : {}),
     })
       .setProtectedHeader({ alg: "RS256", kid: signing.kid })
-      .setIssuer(dl.client_id)
-      .setAudience(dl.platform_iss)
+      .setIssuer(dl.clientId)
+      .setAudience(dl.platformIss)
       .setIssuedAt()
       .setExpirationTime("5m")
       .sign(signing.key);
     reply.send({
       jwt,
-      ...(typeof dl.return_url === "string" ? { return_url: dl.return_url } : {}),
+      ...(typeof dl.returnUrl === "string" ? { return_url: dl.returnUrl } : {}),
     });
     },
   );
@@ -1395,7 +1585,9 @@ export function registerLtiRoutes(
    */
   app.post<{
     Body: {
-      lineitem_url: string;
+      /** Optional when `resource_link_db_id` resolves a stored line item
+       *  (the link's active AIVO assignment, else its lone tracked line item). */
+      lineitem_url?: string;
       /** Optional — when absent the service mints the client-credentials
        *  token itself from the resource link's registered platform. */
       access_token?: string;
@@ -1417,6 +1609,8 @@ export function registerLtiRoutes(
       tenant_id?: string;
       /** human-readable line item label, stored when persisting. */
       lineitem_label?: string;
+      /** Optional AGS score comment (≤ 1000 chars), forwarded as-is. */
+      comment?: string;
     };
   }>(
     "/api/lti/ags/score",
@@ -1431,7 +1625,7 @@ export function registerLtiRoutes(
     const caller = await requireAgsScoreAccess(request, reply);
     if (!caller) return;
     const {
-      lineitem_url,
+      lineitem_url: bodyLineitemUrl,
       access_token,
       score,
       max_score,
@@ -1443,9 +1637,21 @@ export function registerLtiRoutes(
       platform_issuer,
       tenant_id,
       lineitem_label,
+      comment,
     } = request.body ?? ({} as any);
-    if (!lineitem_url || typeof lineitem_url !== "string" || typeof score !== "number" || !user_id) {
+    if (
+      (bodyLineitemUrl !== undefined && (typeof bodyLineitemUrl !== "string" || !bodyLineitemUrl)) ||
+      (!bodyLineitemUrl && !resource_link_db_id) ||
+      typeof score !== "number" ||
+      !user_id
+    ) {
       return reply.code(400).send({ error: "missing_parameters" });
+    }
+    if (comment !== undefined && (typeof comment !== "string" || comment.length > MAX_AGS_COMMENT)) {
+      return reply.code(400).send({
+        error: "invalid_comment",
+        detail: `comment must be a string of at most ${MAX_AGS_COMMENT} characters`,
+      });
     }
     // A caller-held bearer is accepted from trusted internal services only;
     // a JWT or LTI-bearer caller never chooses the credential that is sent.
@@ -1479,6 +1685,26 @@ export function registerLtiRoutes(
     }
     if (!platform) {
       return reply.code(404).send({ error: "platform_not_registered" });
+    }
+    // IX04: the line item may be resolved server-side from what the launch
+    // stored for this resource link (tenant-scoped by the resolved platform).
+    let lineitem_url: string | null = bodyLineitemUrl ?? null;
+    if (!lineitem_url && resource_link_db_id) {
+      try {
+        lineitem_url = await resolveStoredLineitemUrl(db, {
+          tenantId: platform.tenantId,
+          resourceLinkDbId: resource_link_db_id,
+        });
+      } catch (err: any) {
+        request.log?.warn({ err: err?.message }, "AGS stored line item lookup failed");
+        lineitem_url = null;
+      }
+    }
+    if (!lineitem_url) {
+      return reply.code(400).send({
+        error: "missing_parameters",
+        detail: "lineitem_url is required when no line item is stored for the resource link",
+      });
     }
     if (!(await isAllowedAgsLineitemUrl(lineitem_url, platform, opts.outboundLookup))) {
       request.log?.warn(
@@ -1574,6 +1800,7 @@ export function registerLtiRoutes(
           activityProgress: activity_progress,
           gradingProgress: grading_progress,
           timestamp,
+          ...(typeof comment === "string" && comment ? { comment } : {}),
         }),
       });
     } catch (err: any) {

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance } from "fastify";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "../src/routes/lti.js";
 import { createMemoryLtiStore, type MemoryLtiStore } from "../src/lti/store.js";
+import { createMemoryJitProvisioner } from "../src/lti/jit-memory.js";
 import { _resetJwksCache } from "../src/lti/jwks-cache.js";
 import { _resetLtiKeyCache, NRPS_MEMBERSHIP_SCOPE, AGS_SCORE_SCOPE } from "../src/lti/keys.js";
 import { signJWT } from "@aivo/security";
@@ -134,7 +135,7 @@ beforeAll(async () => {
   tool = Fastify();
   // OIDC first — mirrors production ownership for the store-backed leg
   registerLtiOidcRoutes(tool, undefined, { store });
-  registerLtiRoutes(tool, undefined, { store });
+  registerLtiRoutes(tool, undefined, { store, jit: createMemoryJitProvisioner() });
   await tool.ready();
 });
 

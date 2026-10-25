@@ -355,3 +355,145 @@ def test_objective_details_steer_from_real_mapping_columns(rows):
         assert details[ids["o_unm"]]["skillRefs"] == []
     finally:
         db.close()
+
+
+# ---------------------------------------------------------------------------
+# Shared unit dates never follow ONE learner's personal calendar
+# ---------------------------------------------------------------------------
+# A teacher publish (packages/db/src/curriculum-publication.ts) inserts every
+# LEARNER and CLASSROOM assignment in one transaction, precedence 0, same
+# effective_from and created_at. The ids below force a LEARNER row to sort
+# FIRST on the old tie order, so this fails if a learner row can govern.
+_LEARNER_ASSIGNMENT_ID = "00000000-0000-4000-8000-000000000001"
+_LEARNER2_ASSIGNMENT_ID = "00000000-0000-4000-8000-000000000002"
+_CLASSROOM_ASSIGNMENT_ID = "ffffffff-ffff-4fff-bfff-ffffffffffff"
+
+
+def _family_trip_calendar():
+    """A parent's personal calendar: a 2-week family trip, NO winter break."""
+    from brain_svc.routes.pacing import BreakInput, CalendarInput, TermInput
+
+    return CalendarInput(
+        name="Our family calendar",
+        academic_year="2026-27",
+        timezone="America/Chicago",
+        terms=[TermInput(term_number=1, start_date="2026-08-24", end_date="2027-05-28")],
+        breaks=[BreakInput(name="Family trip", kind="holiday", start_date="2026-11-23", end_date="2026-12-04")],
+    )
+
+
+def _teacher_publish_assignments(db, ids, *, classroom: bool = True, learners=("learner", "learner2")):
+    """Replace the fixture's single assignment with the teacher-publish shape:
+    LEARNER + CLASSROOM rows written in ONE transaction (identical
+    precedence / effective_from / created_at)."""
+    db.execute(text("DELETE FROM curriculum_assignments WHERE curriculum_version_id = :vid"),
+               {"vid": ids["version"]})
+    rows = []
+    if "learner" in learners:
+        rows.append((_LEARNER_ASSIGNMENT_ID, "LEARNER", ids["learner"]))
+    if "learner2" in learners:
+        rows.append((_LEARNER2_ASSIGNMENT_ID, "LEARNER", ids["learner2"]))
+    if classroom:
+        rows.append((_CLASSROOM_ASSIGNMENT_ID, "CLASSROOM", ids["classroom"]))
+    for aid, stype, sid in rows:
+        db.execute(
+            text("""INSERT INTO curriculum_assignments
+                        (id, curriculum_version_id, tenant_id, scope_type, scope_id, subject,
+                         effective_from, precedence, status, assigned_by)
+                    VALUES (:id, :vid, :tid, :stype, :sid, 'math', '2026-08-01', 0,
+                            'active', :actor)"""),
+            {"id": aid, "vid": ids["version"], "tid": ids["tenant"], "stype": stype,
+             "sid": sid, "actor": ids["teacher"]},
+        )
+    db.commit()
+
+
+def _add_second_learner(db, ids):
+    ids["learner2_user"] = str(uuid.uuid4())
+    ids["learner2"] = str(uuid.uuid4())
+    db.execute(
+        text("""INSERT INTO users (id, tenant_id, email, name, role)
+                VALUES (:id, :tid, :email, 'BX06 two', 'LEARNER')"""),
+        {"id": ids["learner2_user"], "tid": ids["tenant"], "email": f"bx06-{ids['learner2_user']}@test.local"},
+    )
+    db.execute(
+        text("""INSERT INTO learners
+                    (id, tenant_id, user_id, parent_id, name, grade_level, school_id,
+                     district_id, affiliation_status, schooling_mode)
+                VALUES (:id, :tid, :uid, :pid, 'BX06 learner two', '4', :sid,
+                        'bx06-district', 'confirmed', 'in_school')"""),
+        {"id": ids["learner2"], "tid": ids["tenant"], "uid": ids["learner2_user"],
+         "pid": ids["parent"], "sid": ids["school"]},
+    )
+    db.execute(text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"),
+               {"cid": ids["classroom"], "lid": ids["learner2"]})
+    db.commit()
+
+
+def _parent_saves_personal_calendar(db, ids) -> dict:
+    from brain_svc.auth import AuthClaims
+    from brain_svc.routes.pacing import put_school_calendar
+
+    parent = AuthClaims(sub=ids["parent"], email="", role="PARENT", tenant_id=ids["tenant"])
+    return asyncio.run(put_school_calendar(ids["learner"], _family_trip_calendar(), db=db, auth=parent))
+
+
+def test_parent_personal_calendar_never_moves_a_class_syllabus(rows):
+    """LEARNER + CLASSROOM assignments (teacher-publish shape); one learner's
+    parent saves a personal calendar with a family trip. The classroom
+    calendar (winter break) still governs the shared unit dates, the parent's
+    save does not move them, and the pick is stable across runs."""
+    ids = rows
+    db = SessionLocal()
+    try:
+        _add_second_learner(db, ids)
+        _teacher_publish_assignments(db, ids)
+        _publish(db, ids, winter_break=True)
+        assert _stored_dates(db, ids) == WITH_BREAK
+
+        saved = _parent_saves_personal_calendar(db, ids)
+        # The parent's save re-ran pacing for the class version (it is in
+        # scope) — and it re-resolved to the CLASSROOM calendar.
+        assert ids["version"] in saved["unitPacing"]["versionsRecomputed"]
+        assert _stored_dates(db, ids) == WITH_BREAK
+
+        for _ in range(2):  # deterministic + idempotent across runs
+            run = _unit_pacing_route(db, ids)
+            assert run["calendarScope"] == {"type": "CLASSROOM", "id": ids["classroom"]}
+            assert run["skippedBreakWeeks"] == 2
+            assert run["updatedUnits"] == 0
+        assert _stored_dates(db, ids) == WITH_BREAK
+    finally:
+        db.close()
+
+
+def test_learner_only_versions_personal_calendar_only_for_a_single_learner(rows):
+    """Multi-learner, LEARNER-only version → each learner resolves through the
+    classroom/school/district chain (the personal calendar is ignored). A
+    version reaching exactly ONE learner is theirs, so their personal
+    calendar governs."""
+    ids = rows
+    db = SessionLocal()
+    try:
+        _add_second_learner(db, ids)
+        from brain_svc.routes.pacing import _insert_calendar
+
+        _insert_calendar(db, ids["tenant"], None, _calendar(ids["tenant"], winter_break=True),
+                         scope_type="CLASSROOM", scope_id=ids["classroom"])
+        _insert_calendar(db, ids["tenant"], ids["learner"], _family_trip_calendar())
+        db.commit()
+
+        _teacher_publish_assignments(db, ids, classroom=False)
+        multi = _unit_pacing_route(db, ids)
+        assert multi["calendarScope"] == {"type": "CLASSROOM", "id": ids["classroom"]}
+        assert _stored_dates(db, ids) == WITH_BREAK
+
+        _teacher_publish_assignments(db, ids, classroom=False, learners=("learner",))
+        single = _unit_pacing_route(db, ids)
+        assert single["calendarScope"] == {"type": "LEARNER", "id": ids["learner"]}
+        assert single["skippedBreakWeeks"] == 2
+        # Family trip covers the weeks of 11-23 and 11-30, so the 2-week
+        # Place Value unit spans 11-16 .. 12-13.
+        assert _stored_dates(db, ids)["u1"] == ("2026-11-16", "2026-12-13")
+    finally:
+        db.close()

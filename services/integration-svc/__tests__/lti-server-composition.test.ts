@@ -15,6 +15,7 @@ import * as jose from "jose";
 import Fastify, { type FastifyInstance } from "fastify";
 import { buildApp } from "../src/index.js";
 import { createMemoryLtiStore } from "../src/lti/store.js";
+import { createMemoryJitProvisioner } from "../src/lti/jit-memory.js";
 import { _resetJwksCache } from "../src/lti/jwks-cache.js";
 
 const ISSUER = "https://canvas.example.edu";
@@ -25,6 +26,7 @@ let platform: FastifyInstance;
 let app: FastifyInstance;
 let platformKey: jose.CryptoKey;
 const store = createMemoryLtiStore();
+const jit = createMemoryJitProvisioner();
 const savedFlag = process.env.AIVO_FEATURE_LTI_13;
 
 beforeAll(async () => {
@@ -48,7 +50,7 @@ beforeAll(async () => {
     tenantId: "00000000-0000-4000-8000-00000000d151",
     deployments: [DEPLOYMENT],
   });
-  app = await buildApp({ skipAuth: true, db: null, ltiStore: store });
+  app = await buildApp({ skipAuth: true, db: null, ltiStore: store, ltiJit: jit });
   await app.ready();
 });
 
@@ -123,6 +125,12 @@ describe("BX11 — genuine LMS launch through the production route wiring", () =
     const session = jose.decodeJwt(loc.searchParams.get("aivo_lti_session")!);
     expect(session.role).toBe("TEACHER");
     expect(session.tenantId).toBe("00000000-0000-4000-8000-00000000d151");
+    // IX04: the session names the JIT-linked AIVO user; the platform's own
+    // user id travels as lti.platformSub.
+    const linked = jit.linked("00000000-0000-4000-8000-00000000d151", ISSUER, "canvas-user-9");
+    expect(linked).not.toBeNull();
+    expect(session.sub).toBe(linked!.userId);
+    expect((session.lti as { platformSub?: string }).platformSub).toBe("canvas-user-9");
   });
 
   it("a deployment the registration does not list is refused", async () => {

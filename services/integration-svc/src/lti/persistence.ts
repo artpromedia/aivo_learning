@@ -512,6 +512,8 @@ export interface PlatformLookupRecord {
   jwksUrl: string;
   authTokenUrl: string;
   authLoginUrl: string;
+  /** Extra https origins AGS line items may live on (migration 0340). */
+  agsEndpoints?: string[] | null;
 }
 
 /**
@@ -536,6 +538,7 @@ export async function findPlatforms(
       jwksUrl: ltiPlatforms.jwksUrl,
       authTokenUrl: ltiPlatforms.authTokenUrl,
       authLoginUrl: ltiPlatforms.authLoginUrl,
+      agsEndpoints: ltiPlatforms.agsEndpoints,
     })
     .from(ltiPlatforms)
     .where(clauses.length === 1 ? clauses[0] : and(...clauses));

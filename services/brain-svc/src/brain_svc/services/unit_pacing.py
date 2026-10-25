@@ -40,7 +40,11 @@ from typing import Any
 from sqlalchemy import text
 
 from brain_svc._observability import inc_counter
-from brain_svc.services.calendar_resolution import resolve_effective_calendar_row
+from brain_svc.services.calendar_resolution import (
+    effective_calendar_candidates,
+    resolve_effective_calendar_row,
+    select_effective_calendar,
+)
 from brain_svc.services.curriculum_event_worker import resolve_affected_learner_ids
 
 logger = logging.getLogger("brain-svc.unit-pacing")
@@ -347,29 +351,93 @@ def _scope_chain(db: Any, tenant_id: str, scope_type: str, scope_id: str) -> lis
     return chain
 
 
+#: Shared-date scope order for a version's assignments. A version's unit
+#: dates are SHARED by every learner it reaches, so the most specific GROUP
+#: scope governs (CLASSROOM > SCHOOL > DISTRICT); LEARNER assignments come
+#: last and only steer through their own group chain (see
+#: :func:`resolve_version_calendar`).
+_SHARED_SCOPE_RANK = {"CLASSROOM": 0, "SCHOOL": 1, "DISTRICT": 2}
+
+
+def _learner_group_calendar(db: Any, learner_id: str) -> dict | None:
+    """The learner's effective calendar IGNORING their personal (LEARNER-
+    scoped) calendar: classroom > school > district, newest within scope.
+    A family's personal dates (a trip, a home schedule) are theirs alone and
+    must never move a syllabus other learners share."""
+    candidates = [
+        r
+        for r in effective_calendar_candidates(db, learner_id)
+        if str(r.get("scope_type") or "LEARNER").upper() != "LEARNER"
+    ]
+    return select_effective_calendar(candidates)
+
+
 def resolve_version_calendar(db: Any, version: dict, assignments: list[dict]) -> dict | None:
-    """The calendar governing a version: walk each live assignment (strongest
-    first) through its scope chain; the first calendar found wins. Falls
-    back to the tenant's single district calendar series."""
+    """The calendar governing a version's SHARED unit dates.
+
+    1. Group assignments first, by scope specificity (CLASSROOM, SCHOOL,
+       DISTRICT), each walked through its scope chain; within one scope type
+       the SQL order (precedence, effective_from, created_at) with the
+       assignment id as a deterministic final tiebreak. A teacher publish
+       inserts LEARNER + CLASSROOM rows with identical precedence and
+       timestamps, so without this the governing calendar was whichever row
+       Postgres returned first — usually one learner's.
+    2. Then LEARNER assignments. A version reaching exactly ONE learner (and
+       no group scope) is that learner's own, so their full effective
+       calendar applies, personal calendar included. A multi-learner version
+       resolves each learner through their classroom / school / district
+       chain only (never a personal calendar) and takes the calendar most
+       learners share; ties break on learner id.
+    3. Finally the tenant's single district calendar series.
+    """
     tenant_id = str(version.get("tenant_id") or "")
     if not tenant_id:
         return None
+    group: list[dict] = []
+    learner_ids: list[str] = []
     for a in assignments:
         st = str(a.get("scope_type") or "").upper()
         sid = str(a.get("scope_id") or "")
         if not sid:
             continue
         if st == "LEARNER":
-            row = resolve_effective_calendar_row(db, sid)
-            if row:
-                row["resolved_via"] = "LEARNER"
-                return row
-            continue
+            if sid not in learner_ids:
+                learner_ids.append(sid)
+        else:
+            group.append(a)
+    # Stable sort: scope rank first, the SQL order preserved within a rank.
+    group.sort(key=lambda a: _SHARED_SCOPE_RANK.get(str(a.get("scope_type") or "").upper(), 99))
+    for a in group:
+        st = str(a.get("scope_type") or "").upper()
+        sid = str(a.get("scope_id") or "")
         for chain_type, chain_id in _scope_chain(db, tenant_id, st, sid):
             row = _latest_scope_calendar(db, tenant_id, chain_type, chain_id)
             if row:
                 row["resolved_via"] = chain_type
                 return row
+
+    if len(learner_ids) == 1 and not group:
+        row = resolve_effective_calendar_row(db, learner_ids[0])
+        if row:
+            row["resolved_via"] = "LEARNER"
+            return row
+    elif learner_ids:
+        tally: dict[str, int] = {}
+        first_row: dict[str, dict] = {}
+        for lid in sorted(learner_ids):
+            row = _learner_group_calendar(db, lid)
+            if not row:
+                continue
+            cid = str(row["id"])
+            tally[cid] = tally.get(cid, 0) + 1
+            first_row.setdefault(cid, row)
+        if tally:
+            # max() keeps the first key on ties; first_row was filled in
+            # learner-id order, so the tiebreak is deterministic.
+            best = max(first_row, key=lambda cid: tally[cid])
+            row = first_row[best]
+            row["resolved_via"] = str(row.get("scope_type") or "").upper()
+            return row
     return _tenant_district_calendar(db, tenant_id)
 
 
@@ -427,7 +495,8 @@ def _version_assignments(db: Any, version_id: str) -> list[dict]:
                    FROM curriculum_assignments
                    WHERE curriculum_version_id = CAST(:vid AS uuid)
                      AND status IN ('active', 'scheduled')
-                   ORDER BY precedence DESC, effective_from DESC NULLS LAST, created_at DESC"""
+                   ORDER BY precedence DESC, effective_from DESC NULLS LAST,
+                            created_at DESC, id ASC"""
             ),
             {"vid": version_id},
         )

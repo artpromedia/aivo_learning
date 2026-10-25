@@ -348,6 +348,18 @@ externalSecrets:
     # --- integration — ID-014
     - secretKey: LTI_SESSION_SECRET
       remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }
+    # IX04 — LTI tool signing key (deep-linking responses + AGS client
+    # assertions; boot-env.ts requires it in production), the deep-link /
+    # launch target-origin allowlist, and the Schoology OAuth app (assignment
+    # creation + grade passback on Schoology connections).
+    - secretKey: LTI_PRIVATE_KEY
+      remoteRef: { key: aivo-staging/integration, property: LTI_PRIVATE_KEY }
+    - secretKey: LTI_TARGET_ORIGIN_ALLOWLIST
+      remoteRef: { key: aivo-staging/integration, property: LTI_TARGET_ORIGIN_ALLOWLIST }
+    - secretKey: SCHOOLOGY_CLIENT_ID
+      remoteRef: { key: aivo-staging/integration, property: SCHOOLOGY_CLIENT_ID }
+    - secretKey: SCHOOLOGY_CLIENT_SECRET
+      remoteRef: { key: aivo-staging/integration, property: SCHOOLOGY_CLIENT_SECRET }
     # --- security — SEC-001
     - secretKey: AUDIT_LOG_SIGNING_KEY
       remoteRef: { key: aivo-staging/security, property: AUDIT_LOG_SIGNING_KEY }
