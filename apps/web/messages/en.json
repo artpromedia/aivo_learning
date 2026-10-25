@@ -985,7 +985,19 @@
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
-      "limitUpgradeCta": "Contact your school or district administrator to add seats"
+      "limitUpgradeCta": "Contact your school or district administrator to add seats",
+      "exactGrade": "Grade",
+      "exactGradeHelp": "Pick the grade your learner is in right now. Lessons still start at their own level.",
+      "gradePreK": "Pre-K",
+      "gradeK": "Kindergarten",
+      "gradeNumber": "Grade {grade}",
+      "notSureToggle": "Not sure of the grade? Narrow it down by age",
+      "showAllGrades": "Show all grades",
+      "notSureHelp": "Pick an age range, then choose the exact grade inside it.",
+      "gradeRequired": "Choose your learner's grade to continue.",
+      "iepUnsureTitle": "What's an IEP or 504 plan?",
+      "iepUnsureBody": "It's a written plan from your learner's school that lists supports such as extra time, a quiet space or read-aloud. If you're not sure, that's okay. You can add one later, and nothing is used until you review it.",
+      "iepYesNext": "Thanks. You can upload the IEP or 504 plan in the official record step, and you review every detail before it's used."
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -29241,6 +29253,39 @@
       "subtitle": "Learners in roster order with an access or content issue to act on.",
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Support needs",
+      "title": "Support needs (optional)",
+      "sub": "Share what you already know. Every field is optional, and the guardian's assessment can update these later.",
+      "iepLabel": "IEP or 504 plan on file?",
+      "iepShort": "IEP or 504 plan",
+      "iep": {
+        "yes": "Yes",
+        "no": "No",
+        "unsure": "Not sure"
+      },
+      "functioningLabel": "How does the learner usually communicate and work?",
+      "functioningUnknown": "Not sure / skip",
+      "functioning": {
+        "STANDARD": "Works with typical classroom supports",
+        "SUPPORTED": "Needs some extra support",
+        "LOW_VERBAL": "Uses a few words to communicate",
+        "NON_VERBAL": "Communicates without speech (AAC, signs, gestures)",
+        "PRE_SYMBOLIC": "Early communicator (sounds, expressions, touch)"
+      },
+      "sensoryLabel": "Sensory sensitivities",
+      "sensory": {
+        "auditory": "Sound",
+        "visual": "Bright light or busy screens",
+        "tactile": "Touch",
+        "vestibular": "Movement"
+      },
+      "assessmentWins": "These are starting hints only. The guardian's parent assessment is the source of truth and can overwrite them.",
+      "reviewLabel": "Support needs",
+      "reviewNone": "None shared"
     }
   }
 }

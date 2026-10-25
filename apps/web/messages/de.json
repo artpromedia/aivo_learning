@@ -951,7 +951,19 @@
       "creating": "Wird hinzugefügt…",
       "choosePlan": "Tarif auswählen",
       "limitReached": "Das Sitzplatz-Limit des Vertrags dieses Kontos ist erreicht, daher konnten wir {name} nicht hinzufügen. Die Plätze stammen aus dem Vertrag Ihrer Schule bzw. Ihres Bezirks — ein Platz pro Lernendem.",
-      "limitUpgradeCta": "Wenden Sie sich an die Verwaltung Ihrer Schule bzw. Ihres Bezirks, um Plätze hinzuzufügen"
+      "limitUpgradeCta": "Wenden Sie sich an die Verwaltung Ihrer Schule bzw. Ihres Bezirks, um Plätze hinzuzufügen",
+      "exactGrade": "Klassenstufe",
+      "exactGradeHelp": "Wählen Sie die Klasse, die Ihr Kind gerade besucht. Die Lektionen starten trotzdem auf seinem eigenen Niveau.",
+      "gradePreK": "Kita",
+      "gradeK": "Vorschule",
+      "gradeNumber": "Klasse {grade}",
+      "notSureToggle": "Klasse unklar? Nach Alter eingrenzen",
+      "showAllGrades": "Alle Klassen anzeigen",
+      "notSureHelp": "Wählen Sie eine Altersgruppe und dann die genaue Klasse darin.",
+      "gradeRequired": "Wählen Sie die Klasse Ihres Kindes, um fortzufahren.",
+      "iepUnsureTitle": "Was ist ein IEP oder 504-Plan?",
+      "iepUnsureBody": "Das ist ein schriftlicher Förderplan der Schule Ihres Kindes, der Hilfen wie mehr Zeit, einen ruhigen Platz oder Vorlesen auflistet. Wenn Sie unsicher sind, ist das in Ordnung. Sie können ihn später hinzufügen, und nichts wird verwendet, bevor Sie es prüfen.",
+      "iepYesNext": "Danke. Sie können den IEP oder 504-Plan im Schritt „Offizielle Unterlagen“ hochladen und prüfen jedes Detail, bevor es verwendet wird."
     },
     "assessment": {
       "sections": {
@@ -28909,6 +28921,39 @@
       "subtitle": "Lernende in Listenreihenfolge mit einem Zugangs- oder Inhaltsproblem.",
       "none": "Derzeit keine Hinweise.",
       "unavailable": "{count, plural, one {Der Datensatz von # Lernenden konnte nicht gelesen werden} other {Die Datensätze von # Lernenden konnten nicht gelesen werden}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Unterstützungsbedarf",
+      "title": "Unterstützungsbedarf (optional)",
+      "sub": "Teilen Sie mit, was Sie bereits wissen. Alle Felder sind optional, und die Einschätzung der Erziehungsberechtigten kann sie später aktualisieren.",
+      "iepLabel": "Liegt ein IEP oder 504-Plan vor?",
+      "iepShort": "IEP oder 504-Plan",
+      "iep": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unsure": "Unsicher"
+      },
+      "functioningLabel": "Wie kommuniziert und arbeitet das Kind meistens?",
+      "functioningUnknown": "Unsicher / überspringen",
+      "functioning": {
+        "STANDARD": "Arbeitet mit üblicher Unterstützung im Unterricht",
+        "SUPPORTED": "Braucht etwas zusätzliche Unterstützung",
+        "LOW_VERBAL": "Kommuniziert mit wenigen Wörtern",
+        "NON_VERBAL": "Kommuniziert ohne Lautsprache (UK, Gebärden, Gesten)",
+        "PRE_SYMBOLIC": "Frühe Kommunikation (Laute, Mimik, Berührung)"
+      },
+      "sensoryLabel": "Sensorische Empfindlichkeiten",
+      "sensory": {
+        "auditory": "Geräusche",
+        "visual": "Helles Licht oder unruhige Bildschirme",
+        "tactile": "Berührung",
+        "vestibular": "Bewegung"
+      },
+      "assessmentWins": "Das sind nur erste Hinweise. Die Elterneinschätzung ist maßgeblich und kann sie überschreiben.",
+      "reviewLabel": "Unterstützungsbedarf",
+      "reviewNone": "Keine Angaben"
     }
   }
 }

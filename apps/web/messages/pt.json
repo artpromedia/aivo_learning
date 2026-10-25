@@ -951,7 +951,19 @@
       "creating": "Adicionando…",
       "choosePlan": "Escolha seu plano",
       "limitReached": "O limite de vagas do contrato desta conta foi atingido, então não foi possível adicionar {name}. As vagas vêm do contrato da sua escola ou distrito — uma vaga por aprendiz.",
-      "limitUpgradeCta": "Fale com o administrador da sua escola ou distrito para adicionar vagas"
+      "limitUpgradeCta": "Fale com o administrador da sua escola ou distrito para adicionar vagas",
+      "exactGrade": "Série",
+      "exactGradeHelp": "Escolha a série atual do seu estudante. As aulas continuam começando no nível dele.",
+      "gradePreK": "Pré-escola",
+      "gradeK": "Jardim",
+      "gradeNumber": "{grade}º ano",
+      "notSureToggle": "Não sabe a série? Filtre pela idade",
+      "showAllGrades": "Mostrar todas as séries",
+      "notSureHelp": "Escolha uma faixa etária e depois a série exata dentro dela.",
+      "gradeRequired": "Escolha a série do seu estudante para continuar.",
+      "iepUnsureTitle": "O que é um IEP ou plano 504?",
+      "iepUnsureBody": "É um plano escrito da escola do seu estudante que lista apoios como mais tempo, um espaço tranquilo ou leitura em voz alta. Se não tiver certeza, tudo bem. Você pode adicioná-lo depois, e nada é usado até você revisar.",
+      "iepYesNext": "Obrigado. Você poderá enviar o IEP ou plano 504 na etapa de registro oficial e revisará cada detalhe antes do uso."
     },
     "assessment": {
       "sections": {
@@ -28910,6 +28922,39 @@
       "subtitle": "Alunos em ordem da lista com uma questão de acesso ou conteúdo a resolver.",
       "none": "Nenhuma exceção no momento.",
       "unavailable": "{count, plural, one {O registro de # aluno não pôde ser lido} other {Os registros de # alunos não puderam ser lidos}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Necessidades de apoio",
+      "title": "Necessidades de apoio (opcional)",
+      "sub": "Compartilhe o que já sabe. Todos os campos são opcionais e a avaliação do responsável pode atualizá-los depois.",
+      "iepLabel": "Há um IEP ou plano 504 registrado?",
+      "iepShort": "IEP ou plano 504",
+      "iep": {
+        "yes": "Sim",
+        "no": "Não",
+        "unsure": "Não sei"
+      },
+      "functioningLabel": "Como o estudante costuma se comunicar e trabalhar?",
+      "functioningUnknown": "Não sei / pular",
+      "functioning": {
+        "STANDARD": "Trabalha com os apoios habituais da sala",
+        "SUPPORTED": "Precisa de um pouco mais de apoio",
+        "LOW_VERBAL": "Usa poucas palavras para se comunicar",
+        "NON_VERBAL": "Comunica-se sem fala (CAA, sinais, gestos)",
+        "PRE_SYMBOLIC": "Comunicação inicial (sons, expressões, toque)"
+      },
+      "sensoryLabel": "Sensibilidades sensoriais",
+      "sensory": {
+        "auditory": "Som",
+        "visual": "Luz forte ou telas carregadas",
+        "tactile": "Toque",
+        "vestibular": "Movimento"
+      },
+      "assessmentWins": "São apenas pistas iniciais. A avaliação do responsável é a fonte da verdade e pode substituí-las.",
+      "reviewLabel": "Necessidades de apoio",
+      "reviewNone": "Nenhuma informada"
     }
   }
 }

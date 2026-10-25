@@ -501,6 +501,10 @@ export interface ProvisionLearnerInput {
   zipCode?: string;
   country?: string;
   region?: string;
+  /** FX05 optional support-needs hints; the parent assessment overrides them. */
+  hasIep?: "yes" | "no" | "unsure";
+  functioningLevelHint?: "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
+  sensoryFlags?: Array<"auditory" | "visual" | "tactile" | "vestibular">;
 }
 export interface ProvisionLearnerResult {
   learner: {

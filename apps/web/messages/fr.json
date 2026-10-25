@@ -951,7 +951,19 @@
       "creating": "Ajout en cours…",
       "choosePlan": "Choisissez votre forfait",
       "limitReached": "La limite de places du contrat de ce compte est atteinte, nous n'avons donc pas pu ajouter {name}. Les places proviennent du contrat de votre école ou district — une place par apprenant.",
-      "limitUpgradeCta": "Contactez l'administrateur de votre école ou district pour ajouter des places"
+      "limitUpgradeCta": "Contactez l'administrateur de votre école ou district pour ajouter des places",
+      "exactGrade": "Classe",
+      "exactGradeHelp": "Choisissez la classe actuelle de votre enfant. Les leçons commencent quand même à son propre niveau.",
+      "gradePreK": "Petite section",
+      "gradeK": "Grande section",
+      "gradeNumber": "Classe {grade}",
+      "notSureToggle": "Vous ne connaissez pas la classe ? Affinez par âge",
+      "showAllGrades": "Afficher toutes les classes",
+      "notSureHelp": "Choisissez une tranche d'âge, puis la classe exacte dans cette tranche.",
+      "gradeRequired": "Choisissez la classe de votre enfant pour continuer.",
+      "iepUnsureTitle": "Qu'est-ce qu'un IEP ou un plan 504 ?",
+      "iepUnsureBody": "C'est un plan écrit de l'école de votre enfant qui liste des aides comme du temps supplémentaire, un espace calme ou la lecture à voix haute. Si vous n'êtes pas sûr, ce n'est pas grave. Vous pourrez l'ajouter plus tard, et rien n'est utilisé avant votre vérification.",
+      "iepYesNext": "Merci. Vous pourrez téléverser l'IEP ou le plan 504 à l'étape du dossier officiel, et vous vérifierez chaque détail avant son utilisation."
     },
     "assessment": {
       "sections": {
@@ -28909,6 +28921,39 @@
       "subtitle": "Élèves dans l'ordre de la liste avec un problème d'accès ou de contenu à traiter.",
       "none": "Aucune exception pour le moment.",
       "unavailable": "{count, plural, one {Le dossier de # élève n'a pas pu être lu} other {Les dossiers de # élèves n'ont pas pu être lus}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Besoins de soutien",
+      "title": "Besoins de soutien (facultatif)",
+      "sub": "Indiquez ce que vous savez déjà. Tous les champs sont facultatifs et l'évaluation du responsable pourra les mettre à jour.",
+      "iepLabel": "Un IEP ou un plan 504 est-il au dossier ?",
+      "iepShort": "IEP ou plan 504",
+      "iep": {
+        "yes": "Oui",
+        "no": "Non",
+        "unsure": "Je ne sais pas"
+      },
+      "functioningLabel": "Comment l'élève communique-t-il et travaille-t-il habituellement ?",
+      "functioningUnknown": "Je ne sais pas / passer",
+      "functioning": {
+        "STANDARD": "Travaille avec les aides habituelles de la classe",
+        "SUPPORTED": "A besoin d'un peu plus de soutien",
+        "LOW_VERBAL": "Utilise peu de mots pour communiquer",
+        "NON_VERBAL": "Communique sans la parole (CAA, signes, gestes)",
+        "PRE_SYMBOLIC": "Communication émergente (sons, expressions, toucher)"
+      },
+      "sensoryLabel": "Sensibilités sensorielles",
+      "sensory": {
+        "auditory": "Bruit",
+        "visual": "Lumière vive ou écrans chargés",
+        "tactile": "Toucher",
+        "vestibular": "Mouvement"
+      },
+      "assessmentWins": "Ce ne sont que des indications de départ. L'évaluation du parent fait foi et peut les remplacer.",
+      "reviewLabel": "Besoins de soutien",
+      "reviewNone": "Aucun indiqué"
     }
   }
 }

@@ -9,18 +9,13 @@ import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
+import { normalizeIepAnswer, resolveEnrolledGrade, type IepAnswer } from "@/lib/onboarding/exact-grade";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** AddLearner grade-band choice → a representative `grade` string the readers understand. */
-const GRADE_FROM_BAND: Record<string, string> = {
-  preK: "PreK",
-  k2: "Grade 1",
-  g35: "Grade 4",
-  g68: "Grade 7",
-  g912: "Grade 10",
-};
+/** Legacy default for older clients that send no grade at all (the web picker requires one). */
+const LEGACY_DEFAULT_GRADE = "Grade 3";
 
 /**
  * Canonical learner roster lives in family-svc (`aivo.learners`). The web BFF has its own
@@ -99,6 +94,7 @@ async function provisionLearnerInIdentitySvc(
   input: {
     firstName: string;
     grade: string;
+    hasIep?: IepAnswer;
     zipCode?: string;
     country?: string;
     region?: string;
@@ -129,6 +125,10 @@ async function provisionLearnerInIdentitySvc(
       body: JSON.stringify({
         name: input.firstName,
         gradeLevel: input.grade,
+        // FX05: the guardian's IEP/504 answer, forwarded verbatim. Identity-svc
+        // persists it once its create schema accepts `hasIep`
+        // (docs/launch-redteam-2026-10-27/changes/FX05-contract-request.md).
+        hasIep: input.hasIep,
         zipCode: input.zipCode || undefined,
         country: input.country || undefined,
         region: input.region || undefined,
@@ -255,7 +255,11 @@ export async function POST(req: Request) {
     const firstName = String(body?.firstName ?? "").trim();
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
-    const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
+    // FX05: the exact enrolled grade travels unchanged — never rounded to a band.
+    const resolvedGrade = resolveEnrolledGrade(body?.grade);
+    if (resolvedGrade.kind === "invalid") return fail("INVALID_GRADE", "Choose a grade from PreK, K or 1–12", 400);
+    const grade = resolvedGrade.kind === "missing" ? LEGACY_DEFAULT_GRADE : resolvedGrade.gradeLevel;
+    const hasIep = normalizeIepAnswer(body?.iep);
     const db = await getDb();
 
     // Idempotency: a client retry (or double-submit) must not mint a second
@@ -286,6 +290,7 @@ export async function POST(req: Request) {
     const provisioned = await provisionLearnerInIdentitySvc(auth.actor, {
       firstName,
       grade,
+      hasIep,
       zipCode: body?.zipCode,
       country: body?.country,
       region: body?.region,
@@ -331,7 +336,7 @@ export async function POST(req: Request) {
         action: "learner_created",
         resource: `learner/${provisioned.id}`,
         subjectId: provisioned.id,
-        details: { gradeBand: String(body?.grade ?? ""), store: "identity" },
+        details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "identity" },
       });
       return ok(provisioned);
     }
@@ -359,7 +364,7 @@ export async function POST(req: Request) {
       action: "learner_created",
       resource: `learner/${row.id}`,
       subjectId: row.id,
-      details: { gradeBand: String(body?.grade ?? ""), store: "local" },
+      details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "local" },
     });
 
     // A just-created learner has no assessment or baseline yet: setup pending.

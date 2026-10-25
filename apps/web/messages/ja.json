@@ -951,7 +951,19 @@
       "creating": "追加中…",
       "choosePlan": "プランを選ぶ",
       "limitReached": "このアカウントの契約シート数が上限に達したため、{name}さんを追加できませんでした。シートは学校・学区の契約によるものです — 学習者1人につき1シートです。",
-      "limitUpgradeCta": "シートを追加するには、学校・学区の管理者にお問い合わせください"
+      "limitUpgradeCta": "シートを追加するには、学校・学区の管理者にお問い合わせください",
+      "exactGrade": "学年",
+      "exactGradeHelp": "お子さまの現在の学年を選んでください。レッスンはお子さま自身のレベルから始まります。",
+      "gradePreK": "年少・年中",
+      "gradeK": "年長",
+      "gradeNumber": "{grade}年生",
+      "notSureToggle": "学年がわからない場合は年齢で絞り込む",
+      "showAllGrades": "すべての学年を表示",
+      "notSureHelp": "年齢の範囲を選び、その中から正確な学年を選んでください。",
+      "gradeRequired": "続けるにはお子さまの学年を選んでください。",
+      "iepUnsureTitle": "IEPや504プランとは？",
+      "iepUnsureBody": "お子さまの学校が作成する書面の計画で、時間延長、静かな場所、読み上げなどの支援が記載されています。わからなくても大丈夫です。後から追加でき、ご確認いただくまで何も使われません。",
+      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。"
     },
     "assessment": {
       "sections": {
@@ -28910,6 +28922,39 @@
       "subtitle": "名簿順に、アクセスや教材の対応が必要な学習者を表示します。",
       "none": "現在、要対応事項はありません。",
       "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "支援ニーズ",
+      "title": "支援ニーズ（任意）",
+      "sub": "すでにわかっていることを共有してください。すべて任意で、保護者のアセスメントで後から更新できます。",
+      "iepLabel": "IEPまたは504プランはありますか？",
+      "iepShort": "IEP・504プラン",
+      "iep": {
+        "yes": "はい",
+        "no": "いいえ",
+        "unsure": "わからない"
+      },
+      "functioningLabel": "ふだんのコミュニケーションや学習の様子は？",
+      "functioningUnknown": "わからない／スキップ",
+      "functioning": {
+        "STANDARD": "通常の授業での支援で学習できる",
+        "SUPPORTED": "少し追加の支援が必要",
+        "LOW_VERBAL": "少ない言葉でコミュニケーションする",
+        "NON_VERBAL": "話し言葉以外でコミュニケーションする（AAC、サイン、身ぶり）",
+        "PRE_SYMBOLIC": "初期段階のコミュニケーション（声、表情、触れること）"
+      },
+      "sensoryLabel": "感覚の過敏さ",
+      "sensory": {
+        "auditory": "音",
+        "visual": "強い光や情報の多い画面",
+        "tactile": "触覚",
+        "vestibular": "動き"
+      },
+      "assessmentWins": "これらは初期の手がかりにすぎません。保護者のアセスメントが正式な情報で、上書きできます。",
+      "reviewLabel": "支援ニーズ",
+      "reviewNone": "共有なし"
     }
   }
 }

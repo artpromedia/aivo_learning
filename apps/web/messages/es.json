@@ -951,7 +951,19 @@
       "creating": "Añadiendo…",
       "choosePlan": "Elige tu plan",
       "limitReached": "Se alcanzó el límite de plazas del contrato de esta cuenta, así que no pudimos añadir a {name}. Las plazas provienen del contrato de tu escuela o distrito — una plaza por estudiante.",
-      "limitUpgradeCta": "Contacta al administrador de tu escuela o distrito para añadir plazas"
+      "limitUpgradeCta": "Contacta al administrador de tu escuela o distrito para añadir plazas",
+      "exactGrade": "Grado",
+      "exactGradeHelp": "Elige el grado que cursa tu estudiante ahora. Las lecciones empiezan igualmente en su propio nivel.",
+      "gradePreK": "Prekínder",
+      "gradeK": "Kínder",
+      "gradeNumber": "Grado {grade}",
+      "notSureToggle": "¿No sabes el grado? Acótalo por edad",
+      "showAllGrades": "Ver todos los grados",
+      "notSureHelp": "Elige un rango de edad y luego el grado exacto dentro de él.",
+      "gradeRequired": "Elige el grado de tu estudiante para continuar.",
+      "iepUnsureTitle": "¿Qué es un IEP o un plan 504?",
+      "iepUnsureBody": "Es un plan escrito de la escuela de tu estudiante que enumera apoyos como más tiempo, un espacio tranquilo o lectura en voz alta. Si no estás seguro, no pasa nada. Puedes añadirlo más tarde y no se usa nada hasta que lo revises.",
+      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use."
     },
     "assessment": {
       "sections": {
@@ -28923,6 +28935,39 @@
       "subtitle": "Estudiantes en orden de lista con un tema de acceso o contenido por resolver.",
       "none": "No hay excepciones por ahora.",
       "unavailable": "{count, plural, one {No se pudo leer el registro de # estudiante} other {No se pudieron leer los registros de # estudiantes}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Necesidades de apoyo",
+      "title": "Necesidades de apoyo (opcional)",
+      "sub": "Comparte lo que ya sepas. Todos los campos son opcionales y la evaluación del tutor puede actualizarlos después.",
+      "iepLabel": "¿Tiene un IEP o plan 504 registrado?",
+      "iepShort": "IEP o plan 504",
+      "iep": {
+        "yes": "Sí",
+        "no": "No tiene",
+        "unsure": "No estoy seguro"
+      },
+      "functioningLabel": "¿Cómo suele comunicarse y trabajar el estudiante?",
+      "functioningUnknown": "No lo sé / omitir",
+      "functioning": {
+        "STANDARD": "Trabaja con los apoyos habituales del aula",
+        "SUPPORTED": "Necesita algo de apoyo adicional",
+        "LOW_VERBAL": "Usa pocas palabras para comunicarse",
+        "NON_VERBAL": "Se comunica sin habla (CAA, señas, gestos)",
+        "PRE_SYMBOLIC": "Comunicador inicial (sonidos, expresiones, tacto)"
+      },
+      "sensoryLabel": "Sensibilidades sensoriales",
+      "sensory": {
+        "auditory": "Sonido",
+        "visual": "Luz intensa o pantallas recargadas",
+        "tactile": "Tacto",
+        "vestibular": "Movimiento"
+      },
+      "assessmentWins": "Son solo pistas iniciales. La evaluación del tutor es la fuente de verdad y puede reemplazarlas.",
+      "reviewLabel": "Necesidades de apoyo",
+      "reviewNone": "Ninguna indicada"
     }
   }
 }

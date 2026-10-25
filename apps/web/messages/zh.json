@@ -951,7 +951,19 @@
       "creating": "正在添加…",
       "choosePlan": "选择您的方案",
       "limitReached": "此账户的合同席位已满，因此无法添加{name}。席位来自您所在学校或学区的合同——每位学习者一个席位。",
-      "limitUpgradeCta": "请联系您学校或学区的管理员以增加席位"
+      "limitUpgradeCta": "请联系您学校或学区的管理员以增加席位",
+      "exactGrade": "年级",
+      "exactGradeHelp": "请选择学习者目前所在的年级。课程仍会从他们自己的水平开始。",
+      "gradePreK": "学前班",
+      "gradeK": "幼儿园大班",
+      "gradeNumber": "{grade}年级",
+      "notSureToggle": "不确定年级？按年龄缩小范围",
+      "showAllGrades": "显示所有年级",
+      "notSureHelp": "先选择年龄段，再选择其中的确切年级。",
+      "gradeRequired": "请选择学习者的年级以继续。",
+      "iepUnsureTitle": "什么是 IEP 或 504 计划？",
+      "iepUnsureBody": "这是学习者学校制定的书面计划，列出额外时间、安静空间或朗读等支持。如果不确定也没关系。你可以稍后添加，在你审核之前不会使用任何内容。",
+      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。"
     },
     "assessment": {
       "sections": {
@@ -28910,6 +28922,39 @@
       "subtitle": "按名单顺序列出需处理使用或内容问题的学习者。",
       "none": "目前没有例外情况。",
       "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "支持需求",
+      "title": "支持需求（可选）",
+      "sub": "分享你已经了解的情况。所有字段均为可选，监护人的评估之后可以更新这些内容。",
+      "iepLabel": "是否有 IEP 或 504 计划存档？",
+      "iepShort": "IEP 或 504 计划",
+      "iep": {
+        "yes": "是",
+        "no": "否",
+        "unsure": "不确定"
+      },
+      "functioningLabel": "学习者通常如何沟通和学习？",
+      "functioningUnknown": "不确定 / 跳过",
+      "functioning": {
+        "STANDARD": "在常规课堂支持下学习",
+        "SUPPORTED": "需要一些额外支持",
+        "LOW_VERBAL": "用少量词语沟通",
+        "NON_VERBAL": "不用口语沟通（AAC、手语、手势）",
+        "PRE_SYMBOLIC": "早期沟通者（声音、表情、触摸）"
+      },
+      "sensoryLabel": "感官敏感",
+      "sensory": {
+        "auditory": "声音",
+        "visual": "强光或繁杂的屏幕",
+        "tactile": "触觉",
+        "vestibular": "运动"
+      },
+      "assessmentWins": "这些只是初始提示。监护人的家长评估才是权威来源，可以覆盖这些内容。",
+      "reviewLabel": "支持需求",
+      "reviewNone": "未提供"
     }
   }
 }
