@@ -1125,5 +1125,13 @@
     "to_planning": "Pasar a planificación",
     "transitionConfirm": "¿Confirmar el cambio de estado a {to}?",
     "reviewUnavailable": "La revisión no está disponible mientras el despliegue está {status}."
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal en esta página",
+    "body": "La página encontró un error. Tu trabajo en otras páginas no se ve afectado.",
+    "reference": "Referencia: {digest}",
+    "tryAgain": "Intentar de nuevo",
+    "backToOverview": "Volver al resumen",
+    "loading": "Cargando…"
   }
 }

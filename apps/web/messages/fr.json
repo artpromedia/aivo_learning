@@ -51,6 +51,11 @@
       "errorTitle": "Une erreur s'est produite",
       "errorBody": "Nous n'avons pas pu charger ceci. Vos données sont en sécurité — réessayez.",
       "errorRef": "Réf : {ref}",
+      "timeoutTitle": "Cela prend trop de temps",
+      "unreachableTitle": "Impossible de joindre AIVO pour le moment",
+      "connectionBody": "Vérifiez votre connexion, puis réessayez.",
+      "learnerRetryTitle": "Essayons encore une fois",
+      "learnerRetryBody": "Internet est lent en ce moment.",
       "offlineTitle": "Vous êtes hors ligne",
       "offlineBody": "Les modifications seront synchronisées à la reconnexion.",
       "notFoundTitle": "Page introuvable",
@@ -1172,7 +1177,7 @@
         "partner_assisted": "Assisté par un partenaire",
         "partner_response": "Le dit à un partenaire",
         "physical_therapy": "Physiothérapie",
-        "pre_symbolic": "Pré-symbolique (gestes, réactions)",
+        "pre_symbolic": "Communique par gestes et réactions",
         "quiet_space": "Espace calme",
         "quietSpace": "Un espace calme",
         "read_aloud": "Lecture à voix haute",
@@ -10269,14 +10274,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Niveaux de fonctionnement — Un apprentissage qui rejoint chaque élève là où il en est",
-        "description": "AIVO s’adapte aux différents niveaux de fonctionnement, en réglant la difficulté, le rythme, la modalité et la charge sensorielle pour que les apprenants, du peu verbal au niveau standard, bénéficient d’une expérience adaptée — jamais uniforme.",
-        "keywords": "niveaux de fonctionnement, niveaux d’apprentissage adaptatif, différenciation en éducation spécialisée, apprenants peu verbaux, charge sensorielle, neurodivergent"
+        "description": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières.",
+        "keywords": "apprentissage adaptatif, différenciation en éducation spécialisée, besoins de communication, charge sensorielle"
       },
       "breadcrumb": "Niveaux de fonctionnement",
       "hero": {
         "eyebrow": "Niveaux de fonctionnement",
         "title": "Un apprentissage qui rejoint chaque élève là où il en est",
-        "sub": "AIVO s’adapte aux différents niveaux de fonctionnement — du peu verbal au standard — en réglant la difficulté, le rythme, la modalité et la charge sensorielle pour que chaque apprenant bénéficie d’une expérience adaptée, et non d’un parcours uniforme.",
+        "sub": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières.",
         "ctaPrimary": "Essai gratuit",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
@@ -10301,9 +10306,9 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les niveaux de fonctionnement dans AIVO ?",
-        "a": "Les niveaux de fonctionnement sont la façon dont AIVO adapte l’expérience aux besoins de chaque apprenant au lieu de présupposer une seule valeur par défaut. Le Cerveau Virtuel situe chaque apprenant sur un spectre — du peu verbal au standard — et adapte en conséquence la difficulté, le rythme, la modalité et la charge sensorielle. Les niveaux sont un point de départ, pas une étiquette : le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, et tout se relie à des objectifs de type IEP.",
+        "a": "AIVO adapte l’expérience à chaque apprenant au lieu de supposer un modèle unique. Les leçons s’adaptent à la façon dont chaque enfant communique et apprend, en ajustant la difficulté, le rythme, la modalité et la charge sensorielle. Un point de départ n’est pas une étiquette : le Virtual Brain continue de s’ajuster à mesure que l’apprenant progresse. Nous étendons la prise en charge à davantage de niveaux et de matières.",
         "facts": [
-          "S’adapte du peu verbal au standard",
+          "S'adapte à la façon de communiquer de chaque enfant",
           "Règle la difficulté, le rythme et la modalité",
           "Ajuste la charge sensorielle pour chaque apprenant",
           "Un point de départ, pas une étiquette figée",
@@ -10384,14 +10389,14 @@
         "items": [
           {
             "q": "Quels niveaux de fonctionnement AIVO prend-il en charge ?",
-            "a": "AIVO s’adapte sur un spectre allant du peu verbal au standard, en réglant la difficulté, le rythme, la modalité et la présentation sensorielle pour que l’expérience convienne à chaque apprenant."
+            "a": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières."
           },
           {
             "q": "Un niveau de fonctionnement est-il une étiquette permanente ?",
             "a": "Non. Un niveau est un point de départ, pas une étiquette. Le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, de sorte que l’expérience évolue avec lui."
           },
           {
-            "q": "Comment AIVO soutient-il les apprenants peu verbaux ?",
+            "q": "Comment AIVO accompagne-t-il les apprenants qui communiquent de différentes manières ?",
             "a": "AIVO propose des modes à faible stimulation, des appuis visuels et audio et une charge langagière réduite, sans pression temporelle — en répondant aux besoins de communication avec douceur."
           },
           {
@@ -13141,7 +13146,7 @@
           "items": [
             {
               "q": "Aivo remplace-t-il mon programme scolaire ?",
-              "a": "Non. Aivo propose des exercices adaptatifs et des preuves de progression en complément du programme que vous dirigez. Vous décidez ce qui est enseigné ; Aivo aide à l'assimiler durablement."
+              "a": "Non. Apportez vos propres plans de cours : Aivo y ajoute une pratique adaptative et des preuves de progrès, et c’est vous qui décidez de ce qui est enseigné. D’autres sources de programmes arrivent bientôt."
             },
             {
               "q": "Puis-je l'utiliser pour plusieurs enfants ?",
@@ -14620,6 +14625,7 @@
       "willSee": "Ce que vous pourrez voir",
       "wrongAccountBody": "Cette invitation est destinée à un autre compte. Elle a été envoyée à {invited}. Vous êtes connecté en tant que {current}.",
       "wrongAccountCta": "Changer de compte",
+      "sentToOtherAccount": "Cette invitation a été envoyée à un autre compte.",
       "wrongAccountTitle": "Cette invitation concerne un autre compte",
       "revokedTitle": "Invitation indisponible",
       "revokedBody": "Cette invitation a été révoquée ou n’est plus active. Demandez un nouveau lien à la personne qui vous a invité.",
@@ -28909,6 +28915,289 @@
       "subtitle": "Élèves dans l'ordre de la liste avec un problème d'accès ou de contenu à traiter.",
       "none": "Aucune exception pour le moment.",
       "unavailable": "{count, plural, one {Le dossier de # élève n'a pas pu être lu} other {Les dossiers de # élèves n'ont pas pu être lus}}"
+    }
+  },
+  "supportReason": {
+    "title": "Motif d’accès aux données de cet élève",
+    "body": "Ce motif est consigné dans le journal d’audit de l’établissement.",
+    "label": "Motif",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "tooShort": "Saisissez au moins {min} caractères.",
+    "tooLong": "Restez sous {max} caractères.",
+    "required": "Consulter les objectifs épinglés de cet élève nécessite un motif d’accès.",
+    "add": "Indiquer un motif d’accès"
+  },
+  "billing": {
+    "coupon": {
+      "title": "Vous avez un code pilote ou promotionnel ?",
+      "intro": "Les codes pilotes de votre école, district ou programme débloquent l'accès complet à la plateforme. Les codes promotionnels appliquent une remise au paiement.",
+      "inputLabel": "Code coupon ou pilote",
+      "apply": "Appliquer",
+      "checking": "Vérification…",
+      "redeem": "Utiliser le code",
+      "redeeming": "Validation…",
+      "accepted": "Code accepté.",
+      "validUntil": "valable jusqu'au {date}",
+      "emailBound": "réservé à une adresse e-mail précise : utilisez-le avec le compte auquel il a été envoyé",
+      "checkFailed": "Impossible de vérifier ce code pour le moment. Veuillez réessayer.",
+      "invalidFallback": "Ce code ne peut pas être utilisé pour le moment.",
+      "redeemFallback": "Le code n'a pas pu être utilisé. Réessayez ou contactez l'assistance.",
+      "invalid": {
+        "not_found": "Ce code ne correspond à aucun coupon actif. Vérifiez l'orthographe et réessayez.",
+        "inactive": "Ce code a été désactivé. Contactez l'organisation qui vous l'a fourni.",
+        "expired": "Ce code a expiré.",
+        "exhausted": "Ce code a déjà été entièrement utilisé.",
+        "not_active_yet": "Ce code n'est pas encore actif : vérifiez la date de début sur votre invitation.",
+        "too_many_requests": "Trop de tentatives. Patientez une minute et réessayez.",
+        "missing_code": "Saisissez d'abord un code."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Ce code est réservé à un autre compte. Connectez-vous avec l'adresse e-mail à laquelle il a été envoyé.",
+        "tenant_mismatch": "Ce code ne peut pas être utilisé pour ce compte.",
+        "per_user_limit_reached": "Vous avez déjà utilisé ce code le nombre maximal de fois.",
+        "exhausted": "Ce code vient d'être épuisé. Contactez l'organisation qui vous l'a fourni.",
+        "expired": "Ce code a expiré.",
+        "not_active_yet": "Ce code n'est pas encore actif : vérifiez la date de début sur votre invitation.",
+        "inactive": "Ce code a été désactivé.",
+        "too_many_requests": "Trop de tentatives. Patientez une minute et réessayez.",
+        "not_found": "Ce code ne correspond à aucun coupon actif."
+      },
+      "grant": {
+        "discount": "{pct} % de remise sur votre abonnement au paiement",
+        "days": "{days, plural, one {# jour d'accès} other {# jours d'accès}}",
+        "platform": "accès à la plateforme",
+        "pilot": "Accès pilote complet à la plateforme — {access}",
+        "pilotSeats": "Accès pilote complet à la plateforme — {access}, jusqu'à {seats} places élèves",
+        "subscription": "Abonnement offert — {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Remise réservée",
+        "pilotTitle": "Accès pilote actif",
+        "discountReserved": "Votre remise de {pct} % est réservée.",
+        "discountAlreadyReserved": "Votre remise de {pct} % est déjà réservée.",
+        "reservedUntil": "Réservée jusqu'au {date}.",
+        "discountNote": "Elle s'applique à votre prix au paiement et n'est comptée qu'une fois le paiement confirmé — rien n'a encore été débité.",
+        "alreadyRedeemed": "Ce code a déjà été utilisé pour votre compte — votre accès reste inchangé.",
+        "accessActive": "Votre accès est maintenant actif.",
+        "accessActiveUntil": "Votre accès est actif jusqu'au {date}.",
+        "seats": "Comprend jusqu'à {seats} places élèves.",
+        "startNow": "Vous pouvez ajouter des élèves et commencer à apprendre dès maintenant."
+      }
+    },
+    "page": {
+      "individualPlan": "Abonnement individuel de l’apprenant"
+    },
+    "checkout": {
+      "pending": {
+        "title": "Nous confirmons votre paiement",
+        "body": "La facturation n’a pas encore enregistré le paiement. Cette page se met à jour toute seule — merci de ne pas payer à nouveau."
+      },
+      "ready": {
+        "title": "Le forfait de votre apprenant est actif",
+        "body": "La facturation a enregistré l’abonnement et le nouveau forfait est prêt à l’emploi."
+      },
+      "unknown": {
+        "title": "Nous confirmons votre paiement",
+        "body": "Nous ne pouvons pas afficher ici l’état en direct de ce paiement. La facturation affichera le forfait une fois votre paiement confirmé — merci de ne pas payer à nouveau."
+      },
+      "plan": "Forfait : <b>{plan}</b>",
+      "checkAgain": "Vérifier à nouveau",
+      "checkedTimes": "Vérifié {count, plural, one {# fois} other {# fois}}.",
+      "backToLearner": "Retour à mon apprenant",
+      "viewBilling": "Voir la facturation"
+    },
+    "household": {
+      "loading": "Chargement de la facturation du foyer…",
+      "tryAgain": "Réessayer",
+      "getHelp": "Obtenir de l’aide",
+      "learnerFallback": "Apprenant",
+      "restoreFailed": "Impossible de rétablir cet abonnement. Veuillez réessayer.",
+      "perMonth": "/mois",
+      "perYear": "/an",
+      "perYearBilledAnnually": "/an facturé annuellement",
+      "annual": "Annuel",
+      "monthly": "Mensuel",
+      "sponsor": {
+        "district": "district scolaire",
+        "school": "école",
+        "enterprise": "organisation",
+        "pilot": "programme pilote",
+        "scholarship": "bourse",
+        "ngo": "organisation partenaire",
+        "other": "parrain"
+      },
+      "hold": {
+        "title": "Vérifiez votre foyer pour débloquer les économies",
+        "body": "Vos apprenants ont droit à la remise pour apprenant supplémentaire. Tant que votre foyer n’est pas vérifié, chaque apprenant paie le prix catalogue de son forfait ; une fois vérifié, la remise s’applique et la différence est créditée rétroactivement.",
+        "bodyWithSavings": "Vos apprenants ont droit à la remise pour apprenant supplémentaire — {amount}/mois d’économies pour le foyer. Tant que votre foyer n’est pas vérifié, chaque apprenant paie le prix catalogue de son forfait ; une fois vérifié, la remise s’applique et la différence est créditée rétroactivement.",
+        "cta": "Vérifier le foyer"
+      },
+      "reconciling": "Un abonnement attend la confirmation de son prestataire de paiement — les totaux du foyer l’excluent jusqu’à cette confirmation (généralement moins d’une minute).",
+      "title": "Facturation et abonnements",
+      "subtitle": "Chaque apprenant garde son propre forfait — gérez-les séparément.",
+      "updating": "Mise à jour des prix du foyer… rien n’est facturé entre-temps.",
+      "updatingAria": "Les prix du foyer sont en cours de mise à jour. Les totaux vont bientôt s’actualiser.",
+      "totalAria": "Total mensuel de votre foyer : {amount}.",
+      "monthlyTotal": "Total mensuel de votre foyer",
+      "scheduled": {
+        "title": "Changement programmé",
+        "body": "Une résiliation est programmée — les positions et les prix des autres apprenants seront réajustés en fin de période (voir l’aperçu de résiliation pour les montants exacts)."
+      },
+      "empty": {
+        "title": "Aucun abonnement d’apprenant pour l’instant",
+        "body": "Chaque apprenant dispose d’un abonnement individuel. Les apprenants supplémentaires donnent droit à une remise automatique pour votre foyer.",
+        "cta": "Ajouter un abonnement d’apprenant"
+      },
+      "col": {
+        "learner": "Apprenant",
+        "plan": "Forfait",
+        "interval": "Périodicité",
+        "list": "Catalogue",
+        "position": "Rang",
+        "discount": "Remise",
+        "net": "Prix net",
+        "renews": "Renouvellement",
+        "status": "Statut",
+        "actions": "Gérer"
+      },
+      "sponsored": "Parrainé",
+      "paidLearner": "{pos} apprenant payant",
+      "rowAria": {
+        "sponsored": "{name}, accès parrainé pris en charge par son {sponsor}. Pas une position payante.",
+        "paid": "{name}, abonnement individuel {plan}. {pos} apprenant payant. Catalogue {list}. Remise pour apprenant supplémentaire de {percent} pour cent, moins {discount}. Net {net}.",
+        "plain": "{name}, abonnement individuel {plan}."
+      },
+      "age": "{age} ans",
+      "storeSet": "fixé par la boutique",
+      "sponsoredAria": "Parrainé — pas une position payante.",
+      "positionAria": "Position : {pos} apprenant payant. Les positions peuvent changer quand des apprenants payants arrivent ou partent.",
+      "waitingFor": "En attente de la confirmation de {provider}",
+      "providerFallback": "le prestataire",
+      "coveredBy": "Pris en charge par {sponsor}",
+      "managedBySponsor": "Géré par le parrain",
+      "manageIn": "Gérer dans {store}",
+      "restore": "Rétablir",
+      "changePlan": "Changer de forfait",
+      "cancel": "Résilier",
+      "positionsNote": "Les positions suivent l’ordre de début des abonnements et sont recalculées automatiquement quand un apprenant payant part, arrive ou devient parrainé.",
+      "addAnother": "+ Ajouter un autre apprenant",
+      "status": {
+        "cancels": "Résilié le {date}",
+        "paid": "Payé",
+        "trial": "Essai",
+        "pastDue": "Problème de paiement",
+        "confirming": "Confirmation…"
+      },
+      "cancelModal": {
+        "failed": "Impossible de programmer la résiliation. Veuillez réessayer.",
+        "title": "Résilier l’abonnement de {name} ?",
+        "loading": "Vérification de l’impact sur votre foyer…",
+        "keepsAccess": "{name} garde un accès complet jusqu’au <b>{date}</b>, puis son forfait prend fin.",
+        "periodEndFallback": "la fin de la période en cours",
+        "shiftIntro": "Comme {name} occupe une position payante, les positions — et les prix — des autres apprenants changeront à leur prochain renouvellement :",
+        "caption": "Changements de prix pour les autres apprenants si le forfait de {name} prend fin",
+        "col": {
+          "learner": "Apprenant",
+          "position": "Rang",
+          "now": "Maintenant",
+          "after": "Après",
+          "change": "Écart"
+        },
+        "stays": "reste {pos}",
+        "noChange": "aucun changement",
+        "totalNow": "Total mensuel de votre foyer actuellement",
+        "totalAfter": "Après la fin du forfait de {name}",
+        "keep": "Garder le forfait de {name}",
+        "scheduling": "Programmation…",
+        "confirm": "Résilier en fin de période",
+        "restoreNote": "Aucuns frais, aucun prorata facturé. Vous pouvez rétablir le forfait de {name} jusqu’au {date} sans aucun changement.",
+        "periodEndsFallback": "la fin de la période"
+      }
+    },
+    "addLearner": {
+      "loading": "Chargement de votre foyer…",
+      "unavailable": "La facturation du foyer est indisponible pour le moment. Veuillez réessayer sous peu.",
+      "learner": {
+        "title": "Qui rejoint AIVO ?",
+        "sub": "Chaque apprenant a son propre abonnement et son propre cerveau d’apprentissage.",
+        "choose": "Choisir l’apprenant",
+        "sponsoredNote": "{name} n’a pas besoin d’un abonnement du foyer — son {sponsor} couvre l’accès complet. Vous serez prévenu si cela change.",
+        "alreadySubscribed": "Déjà abonné — {plan}",
+        "noSubscription": "Pas encore d’abonnement",
+        "sponsored": "Parrainé",
+        "create": "Créer un nouveau profil d’apprenant"
+      },
+      "plan": {
+        "title": "Un forfait rien que pour {name}",
+        "discounted": "En tant que {pos} apprenant payant, le forfait de {name} bénéficie de {percent} % de remise — quel que soit le forfait choisi.",
+        "fullPrice": "{name} est votre {pos} apprenant payant, au prix catalogue. Chaque apprenant supplémentaire ensuite économise davantage.",
+        "choose": "Choisir le forfait de {name}",
+        "preview": "Prix indicatif — confirmé dans le devis ci-dessous.",
+        "interval": "Périodicité de facturation",
+        "monthly": "Mensuel",
+        "annualFree": "Annuel · 2 mois offerts"
+      },
+      "quote": {
+        "title": "Abonnement individuel de {name}",
+        "err": {
+          "duplicate": "{name} a déjà un abonnement actif — rien n’a été facturé.",
+          "sponsored": "L’accès de {name} est parrainé — aucun abonnement du foyer n’est nécessaire, et rien n’a été facturé.",
+          "providerDiscount": "Notre prestataire de paiement ne peut pas encore appliquer automatiquement cette remise du foyer. Votre compte a été transmis à notre équipe de facturation — aucun montant incorrect n’a été facturé.",
+          "campaign": "{message} Rien n’a été facturé.",
+          "unavailable": "Le paiement est indisponible pour le moment. Veuillez réessayer."
+        },
+        "changed": {
+          "title": "Le prix a changé avant le paiement",
+          "body": "Votre devis précédent ({old}) n’est plus valable — les apprenants payants de votre foyer ont changé. Vérifiez le nouveau prix de {name} ({next}) et approuvez-le à nouveau ci-dessous. Rien n’a été facturé."
+        },
+        "promo": {
+          "aria": "Code promotionnel",
+          "label": "Code promotionnel (facultatif)",
+          "apply": "Appliquer",
+          "remove": "Retirer le code"
+        },
+        "expired": "Votre devis précédent a expiré, nous avons donc obtenu un nouveau prix. Vérifiez-le et approuvez-le à nouveau — rien n’a été facturé.",
+        "removeCodeHint": "Retirez le code pour voir votre prix sans lui.",
+        "held": "{name} a droit à la remise de {percent} % pour apprenant supplémentaire. Elle s’applique — rétroactivement, sous forme d’avoir — une fois votre foyer vérifié. D’ici là, ce devis est au prix catalogue.",
+        "heldWithAmount": "{name} a droit à la remise de {percent} % pour apprenant supplémentaire (−{amount}). Elle s’applique — rétroactivement, sous forme d’avoir — une fois votre foyer vérifié. D’ici là, ce devis est au prix catalogue.",
+        "notApplied": "Le code {code} n’est pas inclus dans ce prix — le paiement du foyer ne peut pas encore appliquer de codes promotionnels ici. Le prix ci-dessous est celui que vous paieriez.",
+        "notSelected": "{code} n’est pas utilisé dans ce prix — {reason} Les offres ne se cumulent pas ; le prix ci-dessous est celui que vous paieriez.",
+        "listPrice": "Prix catalogue — {plan}, {interval}",
+        "position": "Position dans le foyer",
+        "discount": "Remise pour apprenant supplémentaire",
+        "price": "Prix pour {name}",
+        "campaignPercent": "{percent} % de remise sur le premier prélèvement",
+        "firstChargeOnly": "premier prélèvement uniquement",
+        "firstCharge": "Premier prélèvement",
+        "renewsAt": "Puis renouvelé à",
+        "totalToday": "Total du foyer aujourd’hui",
+        "totalAfter": "Total du foyer après l’ajout de {name}",
+        "consentCampaign": ", plus {code} sur le premier prélèvement",
+        "consentCampaignWithFirst": ", plus {code} sur le premier prélèvement — premier prélèvement {amount}",
+        "consentAria": "J’approuve l’abonnement de {name} à {amount} avec la remise de {percent} % pour apprenant supplémentaire appliquée{campaign}.",
+        "consent": "J’approuve l’abonnement de {name} à <b>{amount}</b> (remise de {percent} % pour apprenant supplémentaire appliquée{campaign}). Les prix peuvent changer si les apprenants payants de mon foyer changent — le changement me sera toujours présenté d’abord.",
+        "starting": "Démarrage du paiement…",
+        "pay": "Confirmer et payer {amount}",
+        "quote": "Devis",
+        "expires": "expire le"
+      },
+      "campaign": {
+        "cantUse": "Ce code ne peut pas être utilisé : {clause}",
+        "cantApply": "Ce code ne peut pas être appliqué.",
+        "reason": {
+          "not_found": "nous n’avons pas trouvé ce code — vérifiez l’orthographe.",
+          "not_a_price_campaign": "il donne un accès plutôt qu’une remise ; utilisez-le depuis votre page de facturation.",
+          "inactive": "il n’est plus disponible.",
+          "not_active_yet": "il n’est pas encore actif.",
+          "expired": "il a expiré.",
+          "exhausted": "il a atteint sa limite d’utilisation.",
+          "per_user_limit_reached": "vous l’avez déjà utilisé le nombre maximal de fois.",
+          "customer_restricted": "il est réservé à un autre compte.",
+          "household_discount_selected": "votre remise récurrente du foyer s’applique à la place, et elle se répète à chaque renouvellement.",
+          "household_pending_verification": "votre foyer est encore en cours de vérification, donc aucune remise ne s’applique encore à ce devis."
+        }
+      }
     }
   }
 }

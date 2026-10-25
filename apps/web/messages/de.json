@@ -51,6 +51,11 @@
       "errorTitle": "Etwas ist schiefgelaufen",
       "errorBody": "Wir konnten das gerade nicht laden. Deine Daten sind sicher — bitte versuche es erneut.",
       "errorRef": "Ref.: {ref}",
+      "timeoutTitle": "Das dauert zu lange",
+      "unreachableTitle": "AIVO ist gerade nicht erreichbar",
+      "connectionBody": "Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut.",
+      "learnerRetryTitle": "Lass es uns noch einmal versuchen",
+      "learnerRetryBody": "Das Internet ist gerade langsam.",
       "offlineTitle": "Du bist offline",
       "offlineBody": "Änderungen werden synchronisiert, sobald du wieder verbunden bist.",
       "notFoundTitle": "Seite nicht gefunden",
@@ -1172,7 +1177,7 @@
         "partner_assisted": "Mit Partnerunterstützung",
         "partner_response": "Teilt es einer Partnerperson mit",
         "physical_therapy": "Physiotherapie",
-        "pre_symbolic": "Vorsymbolisch (Gesten, Reaktionen)",
+        "pre_symbolic": "Kommuniziert mit Gesten und Reaktionen",
         "quiet_space": "Ruhiger Ort",
         "quietSpace": "Ein ruhiger Ort",
         "read_aloud": "Vorlesen",
@@ -10269,14 +10274,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Funktionsniveaus — Lernen, das jeden Schüler dort abholt, wo er steht",
-        "description": "AIVO passt sich über alle Funktionsniveaus hinweg an und stimmt Schwierigkeit, Tempo, Modalität und sensorische Belastung so ab, dass Lernende von gering-verbal bis Standardniveau ein Erlebnis erhalten, das passt — niemals eine Einheitslösung.",
-        "keywords": "Funktionsniveaus, adaptive Lernstufen, Differenzierung in der Sonderpädagogik, gering-verbale Lernende, sensorische Belastung, neurodivergent"
+        "description": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
+        "keywords": "adaptives Lernen, Differenzierung in der Sonderpädagogik, Kommunikationsbedürfnisse, sensorische Belastung"
       },
       "breadcrumb": "Funktionsniveaus",
       "hero": {
         "eyebrow": "Funktionsniveaus",
         "title": "Lernen, das jeden Schüler dort abholt, wo er steht",
-        "sub": "AIVO passt sich über alle Funktionsniveaus hinweg an — von gering-verbal bis Standardniveau — und stimmt Schwierigkeit, Tempo, Modalität und sensorische Belastung so ab, dass jeder Lernende ein Erlebnis erhält, das passt, statt einer Einheitslösung.",
+        "sub": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
         "ctaPrimary": "Kostenlos testen",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert AIVO",
@@ -10301,9 +10306,9 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was sind Funktionsniveaus in AIVO?",
-        "a": "Funktionsniveaus sind die Art, wie AIVO das Erlebnis an die Bedürfnisse jedes Lernenden anpasst, statt von einer Standardannahme auszugehen. Das Virtuelle Gehirn ordnet jeden Lernenden auf einem Spektrum ein — von gering-verbal bis Standardniveau — und passt Schwierigkeit, Tempo, Modalität und sensorische Belastung entsprechend an. Niveaus sind ein Ausgangspunkt, kein Etikett: Das Virtuelle Gehirn passt sich weiter an, während der Lernende wächst, und alles wird auf IEP-artige Ziele abgebildet.",
+        "a": "AIVO passt das Erlebnis an jedes Kind an, statt von einem Standard auszugehen. Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt, und stimmen Schwierigkeit, Tempo, Modalität und sensorische Belastung ab. Ein Ausgangspunkt ist kein Etikett: Das Virtual Brain passt sich weiter an, während das Kind wächst. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
         "facts": [
-          "Passt sich von gering-verbal bis Standardniveau an",
+          "Passt sich an, wie jedes Kind kommuniziert",
           "Stimmt Schwierigkeit, Tempo und Modalität ab",
           "Passt die sensorische Belastung pro Lernendem an",
           "Ein Ausgangspunkt, kein festes Etikett",
@@ -10384,14 +10389,14 @@
         "items": [
           {
             "q": "Welche Funktionsniveaus unterstützt AIVO?",
-            "a": "AIVO passt sich über ein Spektrum von gering-verbal bis Standardniveau an und stimmt Schwierigkeit, Tempo, Modalität und sensorische Darstellung so ab, dass das Erlebnis zu jedem Lernenden passt."
+            "a": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer."
           },
           {
             "q": "Ist ein Funktionsniveau ein dauerhaftes Etikett?",
             "a": "Nein. Ein Niveau ist ein Ausgangspunkt, kein Etikett. Das Virtuelle Gehirn passt sich weiter an, während der Lernende wächst, sodass sich das Erlebnis mit ihm bewegt."
           },
           {
-            "q": "Wie unterstützt AIVO gering-verbale Lernende?",
+            "q": "Wie unterstützt AIVO Lernende, die auf unterschiedliche Weise kommunizieren?",
             "a": "AIVO bietet reizarme Modi, visuelle und akustische Unterstützung sowie reduzierte sprachliche Belastung, ohne Zeitdruck — und geht behutsam auf Kommunikationsbedürfnisse ein."
           },
           {
@@ -13141,7 +13146,7 @@
           "items": [
             {
               "q": "Ersetzt Aivo meinen Lehrplan?",
-              "a": "Nein. Aivo bietet adaptive Übungen und Nachweise über den Lernfortschritt ergänzend zu dem Lehrplan, den Sie leiten. Sie entscheiden, was unterrichtet wird; Aivo sorgt dafür, dass es hängen bleibt."
+              "a": "Nein. Bringen Sie Ihre eigenen Unterrichtspläne mit: Aivo ergänzt sie um adaptive Übungen und Nachweise über den Lernfortschritt, und Sie entscheiden, was unterrichtet wird. Weitere Lehrplanquellen folgen."
             },
             {
               "q": "Kann ich es für mehr als ein Kind nutzen?",
@@ -14620,6 +14625,7 @@
       "willSee": "Was Sie sehen können",
       "wrongAccountBody": "Diese Einladung gilt für ein anderes Konto. Sie wurde an {invited} gesendet. Du bist als {current} angemeldet.",
       "wrongAccountCta": "Konto wechseln",
+      "sentToOtherAccount": "Diese Einladung wurde an ein anderes Konto gesendet.",
       "wrongAccountTitle": "Diese Einladung ist für ein anderes Konto",
       "revokedTitle": "Einladung nicht mehr verfügbar",
       "revokedBody": "Diese Einladung wurde widerrufen oder ist nicht mehr aktiv. Bitte die einladende Person um einen neuen Link.",
@@ -28909,6 +28915,289 @@
       "subtitle": "Lernende in Listenreihenfolge mit einem Zugangs- oder Inhaltsproblem.",
       "none": "Derzeit keine Hinweise.",
       "unavailable": "{count, plural, one {Der Datensatz von # Lernenden konnte nicht gelesen werden} other {Die Datensätze von # Lernenden konnten nicht gelesen werden}}"
+    }
+  },
+  "supportReason": {
+    "title": "Grund für den Zugriff auf die Daten dieses Kindes",
+    "body": "Dies wird im Audit-Protokoll der Schule festgehalten.",
+    "label": "Grund",
+    "continue": "Weiter",
+    "cancel": "Abbrechen",
+    "tooShort": "Geben Sie mindestens {min} Zeichen ein.",
+    "tooLong": "Bleiben Sie unter {max} Zeichen.",
+    "required": "Für die angehefteten Lernziele dieses Kindes ist ein Zugriffsgrund nötig.",
+    "add": "Zugriffsgrund angeben"
+  },
+  "billing": {
+    "coupon": {
+      "title": "Haben Sie einen Pilot- oder Aktionscode?",
+      "intro": "Pilotcodes Ihrer Schule, Ihres Schulbezirks oder Programms schalten den vollen Plattformzugang frei. Aktionscodes gewähren an der Kasse einen Rabatt.",
+      "inputLabel": "Gutschein- oder Pilotcode",
+      "apply": "Anwenden",
+      "checking": "Wird geprüft…",
+      "redeem": "Code einlösen",
+      "redeeming": "Wird eingelöst…",
+      "accepted": "Code akzeptiert.",
+      "validUntil": "gültig bis {date}",
+      "emailBound": "für eine bestimmte E-Mail-Adresse reserviert – lösen Sie ihn mit dem Konto ein, an das er gesendet wurde",
+      "checkFailed": "Wir konnten den Code gerade nicht prüfen. Bitte versuchen Sie es erneut.",
+      "invalidFallback": "Dieser Code kann gerade nicht verwendet werden.",
+      "redeemFallback": "Der Code konnte nicht eingelöst werden. Versuchen Sie es erneut oder wenden Sie sich an den Support.",
+      "invalid": {
+        "not_found": "Dieser Code passt zu keinem aktiven Gutschein. Prüfen Sie die Schreibweise und versuchen Sie es erneut.",
+        "inactive": "Dieser Code wurde deaktiviert. Wenden Sie sich an die Organisation, die ihn Ihnen gegeben hat.",
+        "expired": "Dieser Code ist abgelaufen.",
+        "exhausted": "Dieser Code wurde bereits vollständig verwendet.",
+        "not_active_yet": "Dieser Code ist noch nicht aktiv – prüfen Sie das Startdatum in Ihrer Einladung.",
+        "too_many_requests": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "missing_code": "Geben Sie zuerst einen Code ein."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Dieser Code ist für ein anderes Konto reserviert. Melden Sie sich mit der E-Mail-Adresse an, an die der Code gesendet wurde.",
+        "tenant_mismatch": "Dieser Code kann für dieses Konto nicht eingelöst werden.",
+        "per_user_limit_reached": "Sie haben diesen Code bereits so oft wie möglich eingelöst.",
+        "exhausted": "Dieser Code wurde soeben aufgebraucht. Wenden Sie sich an die Organisation, die ihn Ihnen gegeben hat.",
+        "expired": "Dieser Code ist abgelaufen.",
+        "not_active_yet": "Dieser Code ist noch nicht aktiv – prüfen Sie das Startdatum in Ihrer Einladung.",
+        "inactive": "Dieser Code wurde deaktiviert.",
+        "too_many_requests": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "not_found": "Dieser Code passt zu keinem aktiven Gutschein."
+      },
+      "grant": {
+        "discount": "{pct} % Rabatt auf Ihr Abo an der Kasse",
+        "days": "{days, plural, one {# Tag Zugang} other {# Tage Zugang}}",
+        "platform": "Plattformzugang",
+        "pilot": "Voller Pilotzugang zur Plattform – {access}",
+        "pilotSeats": "Voller Pilotzugang zur Plattform – {access}, bis zu {seats} Lernendenplätze",
+        "subscription": "Abo-Gutschrift – {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Rabatt reserviert",
+        "pilotTitle": "Pilotzugang aktiv",
+        "discountReserved": "Ihr Rabatt von {pct} % ist reserviert.",
+        "discountAlreadyReserved": "Ihr Rabatt von {pct} % ist bereits reserviert.",
+        "reservedUntil": "Reserviert bis {date}.",
+        "discountNote": "Er wird an der Kasse auf Ihren Preis angewendet und zählt erst, wenn Ihre Zahlung bestätigt ist – es wurde noch nichts berechnet.",
+        "alreadyRedeemed": "Dieser Code wurde bereits für Ihr Konto eingelöst – Ihr Zugang bleibt unverändert.",
+        "accessActive": "Ihr Zugang ist jetzt aktiv.",
+        "accessActiveUntil": "Ihr Zugang ist bis {date} aktiv.",
+        "seats": "Umfasst bis zu {seats} Lernendenplätze.",
+        "startNow": "Sie können sofort Lernende hinzufügen und loslegen."
+      }
+    },
+    "page": {
+      "individualPlan": "Individuelles Lernenden-Abo"
+    },
+    "checkout": {
+      "pending": {
+        "title": "Wir bestätigen Ihre Zahlung",
+        "body": "Die Abrechnung hat die Zahlung noch nicht erfasst. Diese Seite aktualisiert sich von selbst – bitte nicht erneut bezahlen."
+      },
+      "ready": {
+        "title": "Der Tarif Ihres Kindes ist aktiv",
+        "body": "Die Abrechnung hat das Abo erfasst, und der neue Tarif ist einsatzbereit."
+      },
+      "unknown": {
+        "title": "Wir bestätigen Ihre Zahlung",
+        "body": "Für diesen Bezahlvorgang können wir hier keinen Live-Status anzeigen. Die Abrechnung zeigt den Tarif, sobald Ihre Zahlung bestätigt ist – bitte nicht erneut bezahlen."
+      },
+      "plan": "Tarif: <b>{plan}</b>",
+      "checkAgain": "Erneut prüfen",
+      "checkedTimes": "{count, plural, one {# Mal} other {# Mal}} geprüft.",
+      "backToLearner": "Zurück zu meinem Kind",
+      "viewBilling": "Abrechnung ansehen"
+    },
+    "household": {
+      "loading": "Haushaltsabrechnung wird geladen…",
+      "tryAgain": "Erneut versuchen",
+      "getHelp": "Hilfe erhalten",
+      "learnerFallback": "Lernende(r)",
+      "restoreFailed": "Dieses Abo konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut.",
+      "perMonth": "/Monat",
+      "perYear": "/Jahr",
+      "perYearBilledAnnually": "/Jahr, jährlich abgerechnet",
+      "annual": "Jährlich",
+      "monthly": "Monatlich",
+      "sponsor": {
+        "district": "Schulbezirk",
+        "school": "Schule",
+        "enterprise": "Organisation",
+        "pilot": "Pilotprogramm",
+        "scholarship": "Stipendium",
+        "ngo": "fördernde Organisation",
+        "other": "Förderer"
+      },
+      "hold": {
+        "title": "Haushalt verifizieren und Ersparnis freischalten",
+        "body": "Ihre Kinder haben Anspruch auf den Rabatt für weitere Lernende. Bis Ihr Haushalt verifiziert ist, wird für jedes Kind der Listenpreis seines Tarifs berechnet; nach der Verifizierung gilt der Rabatt, und die Differenz wird rückwirkend gutgeschrieben.",
+        "bodyWithSavings": "Ihre Kinder haben Anspruch auf den Rabatt für weitere Lernende – {amount}/Monat Ersparnis für den Haushalt. Bis Ihr Haushalt verifiziert ist, wird für jedes Kind der Listenpreis seines Tarifs berechnet; nach der Verifizierung gilt der Rabatt, und die Differenz wird rückwirkend gutgeschrieben.",
+        "cta": "Haushalt verifizieren"
+      },
+      "reconciling": "Ein Abo wartet auf die Bestätigung des Zahlungsanbieters – die Haushaltssummen schließen es aus, bis der Anbieter bestätigt (meist in unter einer Minute).",
+      "title": "Abrechnung & Abos",
+      "subtitle": "Jedes Kind behält seinen eigenen Tarif – verwalten Sie sie unabhängig voneinander.",
+      "updating": "Haushaltspreise werden aktualisiert… in der Zwischenzeit wird nichts berechnet.",
+      "updatingAria": "Die Haushaltspreise werden aktualisiert. Die Summen werden gleich aktualisiert.",
+      "totalAria": "Ihre monatliche Haushaltssumme beträgt {amount}.",
+      "monthlyTotal": "Ihre monatliche Haushaltssumme",
+      "scheduled": {
+        "title": "Geplante Änderung",
+        "body": "Eine Kündigung ist geplant – Positionen und Preise der übrigen Kinder werden zum Periodenende neu berechnet (genaue Beträge in der Kündigungsvorschau)."
+      },
+      "empty": {
+        "title": "Noch keine Lernenden-Abos",
+        "body": "Jedes Kind erhält ein individuelles Lernenden-Abo. Weitere Kinder bringen Ihrem Haushalt automatisch einen Rabatt.",
+        "cta": "Lernenden-Abo hinzufügen"
+      },
+      "col": {
+        "learner": "Lernende(r)",
+        "plan": "Tarif",
+        "interval": "Intervall",
+        "list": "Liste",
+        "position": "Rang",
+        "discount": "Rabatt",
+        "net": "Nettopreis",
+        "renews": "Verlängerung",
+        "status": "Zustand",
+        "actions": "Aktionen"
+      },
+      "sponsored": "Gefördert",
+      "paidLearner": "{pos} zahlende(r) Lernende(r)",
+      "rowAria": {
+        "sponsored": "{name}, geförderter Zugang, übernommen von: {sponsor}. Keine zahlende Position.",
+        "paid": "{name}, individuelles {plan}-Abo. {pos} zahlende(r) Lernende(r). Liste {list}. Rabatt für weitere Lernende {percent} Prozent, minus {discount}. Netto {net}.",
+        "plain": "{name}, individuelles {plan}-Abo."
+      },
+      "age": "{age} Jahre",
+      "storeSet": "vom Store festgelegt",
+      "sponsoredAria": "Gefördert – keine zahlende Position.",
+      "positionAria": "Position: {pos} zahlende(r) Lernende(r). Positionen können sich ändern, wenn zahlende Lernende hinzukommen oder gehen.",
+      "waitingFor": "Warten auf Bestätigung durch {provider}",
+      "providerFallback": "den Anbieter",
+      "coveredBy": "Übernommen von: {sponsor}",
+      "managedBySponsor": "Vom Förderer verwaltet",
+      "manageIn": "In {store} verwalten",
+      "restore": "Wiederherstellen",
+      "changePlan": "Tarif ändern",
+      "cancel": "Kündigen",
+      "positionsNote": "Positionen folgen der Startreihenfolge der Abos und werden automatisch neu berechnet, wenn ein zahlendes Kind geht, hinzukommt oder gefördert wird.",
+      "addAnother": "+ Weiteres Kind hinzufügen",
+      "status": {
+        "cancels": "Endet am {date}",
+        "paid": "Bezahlt",
+        "trial": "Testphase",
+        "pastDue": "Zahlungsproblem",
+        "confirming": "Wird bestätigt…"
+      },
+      "cancelModal": {
+        "failed": "Die Kündigung konnte nicht geplant werden. Bitte versuchen Sie es erneut.",
+        "title": "Abo von {name} kündigen?",
+        "loading": "Auswirkungen auf Ihren Haushalt werden geprüft…",
+        "keepsAccess": "{name} behält vollen Zugang bis <b>{date}</b>, danach endet der Tarif.",
+        "periodEndFallback": "zum Ende der aktuellen Periode",
+        "shiftIntro": "Da {name} eine zahlende Position hat, ändern sich Positionen – und Preise – der anderen Kinder bei ihrer nächsten Verlängerung:",
+        "caption": "Preisänderungen für die übrigen Kinder, wenn der Tarif von {name} endet",
+        "col": {
+          "learner": "Lernende(r)",
+          "position": "Rang",
+          "now": "Jetzt",
+          "after": "Danach",
+          "change": "Änderung"
+        },
+        "stays": "bleibt {pos}",
+        "noChange": "keine Änderung",
+        "totalNow": "Ihre monatliche Haushaltssumme jetzt",
+        "totalAfter": "Nach Ende des Tarifs von {name}",
+        "keep": "Tarif von {name} behalten",
+        "scheduling": "Wird geplant…",
+        "confirm": "Zum Periodenende kündigen",
+        "restoreNote": "Keine Gebühren, keine anteilige Monatsberechnung. Sie können den Tarif von {name} bis {date} wiederherstellen, und nichts ändert sich.",
+        "periodEndsFallback": "zum Periodenende"
+      }
+    },
+    "addLearner": {
+      "loading": "Ihr Haushalt wird geladen…",
+      "unavailable": "Die Haushaltsabrechnung ist gerade nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
+      "learner": {
+        "title": "Wer kommt zu AIVO dazu?",
+        "sub": "Jedes Kind erhält sein eigenes Abo und sein eigenes Lerngehirn.",
+        "choose": "Kind auswählen",
+        "sponsoredNote": "{name} braucht kein Haushaltsabo – der Zugang wird vollständig übernommen von: {sponsor}. Sie werden benachrichtigt, falls sich das ändert.",
+        "alreadySubscribed": "Bereits abonniert – {plan}",
+        "noSubscription": "Noch kein Abo",
+        "sponsored": "Gefördert",
+        "create": "Neues Lernendenprofil erstellen"
+      },
+      "plan": {
+        "title": "Ein Tarif nur für {name}",
+        "discounted": "Als {pos} zahlende(r) Lernende(r) erhält {name} {percent} % Rabatt – egal, welchen Tarif Sie wählen.",
+        "fullPrice": "{name} ist Ihr(e) {pos} zahlende(r) Lernende(r), zum vollen Listenpreis. Jedes weitere Kind danach spart mehr.",
+        "choose": "Tarif für {name} wählen",
+        "preview": "Vorschaupreis – im Angebot unten bestätigt.",
+        "interval": "Abrechnungsintervall",
+        "monthly": "Monatlich",
+        "annualFree": "Jährlich · 2 Monate gratis"
+      },
+      "quote": {
+        "title": "Individuelles Lernenden-Abo für {name}",
+        "err": {
+          "duplicate": "{name} hat bereits ein aktives Abo – es wurde nichts berechnet.",
+          "sponsored": "Der Zugang von {name} ist gefördert – ein Haushaltsabo ist nicht nötig, und es wurde nichts berechnet.",
+          "providerDiscount": "Unser Zahlungsanbieter kann diesen Haushaltsrabatt noch nicht automatisch anwenden. Ihr Konto wurde an unser Abrechnungsteam weitergeleitet – es wurde kein falscher Betrag berechnet.",
+          "campaign": "{message} Es wurde nichts berechnet.",
+          "unavailable": "Der Bezahlvorgang ist gerade nicht verfügbar. Bitte versuchen Sie es erneut."
+        },
+        "changed": {
+          "title": "Der Preis hat sich vor dem Bezahlen geändert",
+          "body": "Ihr vorheriges Angebot ({old}) ist nicht mehr gültig – die zahlenden Lernenden Ihres Haushalts haben sich geändert. Prüfen Sie den neuen Preis für {name} ({next}) und bestätigen Sie ihn unten erneut. Es wurde nichts berechnet."
+        },
+        "promo": {
+          "aria": "Aktionscode",
+          "label": "Aktionscode (optional)",
+          "apply": "Anwenden",
+          "remove": "Code entfernen"
+        },
+        "expired": "Ihr vorheriges Angebot ist abgelaufen, daher haben wir einen neuen Preis abgerufen. Prüfen Sie ihn und bestätigen Sie erneut – es wurde nichts berechnet.",
+        "removeCodeHint": "Entfernen Sie den Code, um Ihren Preis ohne ihn zu sehen.",
+        "held": "{name} hat Anspruch auf {percent} % Rabatt für weitere Lernende. Er gilt – rückwirkend als Gutschrift –, sobald Ihr Haushalt verifiziert ist. Bis dahin gilt für dieses Angebot der Listenpreis.",
+        "heldWithAmount": "{name} hat Anspruch auf {percent} % Rabatt für weitere Lernende (−{amount}). Er gilt – rückwirkend als Gutschrift –, sobald Ihr Haushalt verifiziert ist. Bis dahin gilt für dieses Angebot der Listenpreis.",
+        "notApplied": "Der Code {code} ist in diesem Preis nicht enthalten – Aktionscodes können hier beim Haushalts-Bezahlvorgang noch nicht angewendet werden. Der Preis unten ist das, was Sie zahlen würden.",
+        "notSelected": "{code} wird für diesen Preis nicht verwendet – {reason} Angebote sind nicht kombinierbar; der Preis unten ist das, was Sie zahlen würden.",
+        "listPrice": "Listenpreis – {plan}, {interval}",
+        "position": "Position im Haushalt",
+        "discount": "Rabatt für weitere Lernende",
+        "price": "Preis für {name}",
+        "campaignPercent": "{percent} % Rabatt auf die erste Abbuchung",
+        "firstChargeOnly": "nur erste Abbuchung",
+        "firstCharge": "Erste Abbuchung",
+        "renewsAt": "Danach Verlängerung zu",
+        "totalToday": "Haushaltssumme heute",
+        "totalAfter": "Haushaltssumme nach Hinzufügen von {name}",
+        "consentCampaign": ", plus {code} auf die erste Abbuchung",
+        "consentCampaignWithFirst": ", plus {code} auf die erste Abbuchung – erste Abbuchung {amount}",
+        "consentAria": "Ich stimme dem Abo von {name} zu {amount} mit angewendetem Rabatt von {percent} % für weitere Lernende zu{campaign}.",
+        "consent": "Ich stimme dem Abo von {name} zu <b>{amount}</b> zu ({percent} % Rabatt für weitere Lernende angewendet{campaign}). Preise können sich ändern, wenn sich die zahlenden Lernenden meines Haushalts ändern – die Änderung wird mir immer zuerst angezeigt.",
+        "starting": "Bezahlvorgang wird gestartet…",
+        "pay": "Bestätigen und {amount} bezahlen",
+        "quote": "Angebot",
+        "expires": "läuft ab"
+      },
+      "campaign": {
+        "cantUse": "Dieser Code kann nicht verwendet werden: {clause}",
+        "cantApply": "Dieser Code kann nicht angewendet werden.",
+        "reason": {
+          "not_found": "wir konnten den Code nicht finden – bitte Schreibweise prüfen.",
+          "not_a_price_campaign": "er gewährt Zugang statt eines Preisnachlasses; lösen Sie ihn stattdessen auf Ihrer Abrechnungsseite ein.",
+          "inactive": "er ist nicht mehr verfügbar.",
+          "not_active_yet": "er ist noch nicht aktiv.",
+          "expired": "er ist abgelaufen.",
+          "exhausted": "sein Einlöselimit ist erreicht.",
+          "per_user_limit_reached": "Sie haben ihn bereits so oft wie möglich verwendet.",
+          "customer_restricted": "er ist für ein anderes Konto reserviert.",
+          "household_discount_selected": "stattdessen gilt Ihr wiederkehrender Haushaltsrabatt, der bei jeder Verlängerung erneut gilt.",
+          "household_pending_verification": "Ihr Haushalt wird noch verifiziert, daher gilt für dieses Angebot noch kein Rabatt."
+        }
+      }
     }
   }
 }

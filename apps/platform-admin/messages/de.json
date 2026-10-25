@@ -1125,5 +1125,13 @@
     "to_planning": "In Planung überführen",
     "transitionConfirm": "Statuswechsel zu {to} bestätigen?",
     "reviewUnavailable": "Eine Überprüfung ist nicht möglich, solange die Bereitstellung den Status {status} hat."
+  },
+  "errorBoundary": {
+    "title": "Auf dieser Seite ist ein Fehler aufgetreten",
+    "body": "Die Seite hat einen Fehler festgestellt. Ihre Arbeit auf anderen Seiten ist nicht betroffen.",
+    "reference": "Referenz: {digest}",
+    "tryAgain": "Erneut versuchen",
+    "backToOverview": "Zurück zur Übersicht",
+    "loading": "Wird geladen …"
   }
 }

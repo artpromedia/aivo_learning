@@ -1103,6 +1103,18 @@
         {
           "file": "tests/weekly-plan-target.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "tests/b13-safe-error-masking.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/b23-honest-grade-serving.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/learner-access-relationship.test.ts",
+          "minCases": 9
         }
       ]
     },
@@ -1243,6 +1255,10 @@
         {
           "file": "src/__tests__/lms-oauth-connect-routes.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "src/__tests__/lti-platform-tenant-takeover.test.ts",
+          "minCases": 1
         }
       ]
     },
@@ -1468,6 +1484,10 @@
         {
           "file": "test/speech-sel-profile.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/assessments-ownership.test.ts",
+          "minCases": 7
         }
       ]
     }

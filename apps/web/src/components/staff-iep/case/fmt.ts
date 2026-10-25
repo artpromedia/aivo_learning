@@ -1,19 +1,20 @@
 /** Small display helpers for the case workspace — formatting only, never fabrication. */
 
 /** Human date for an ISO string; returns the raw string when unparseable, null when absent. */
-export function fmtDate(iso: string | null | undefined): string | null {
+/** `locale` is the active UI locale (`useLocale()`); times use the viewer's browser time zone. */
+export function fmtDate(iso: string | null | undefined, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /** Human date+time for an ISO timestamp. */
-export function fmtDateTime(iso: string | null | undefined): string | null {
+export function fmtDateTime(iso: string | null | undefined, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",

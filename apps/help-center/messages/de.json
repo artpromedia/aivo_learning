@@ -273,6 +273,13 @@
       "title": "Wir konnten diese Seite nicht finden",
       "body": "Die Seite wurde möglicherweise verschoben oder der Link ist veraltet. Versuchen Sie zu suchen oder durchsuchen Sie eine Kategorie.",
       "browse": "Beliebte Kategorien durchsuchen"
+    },
+    "errorBoundary": {
+      "title": "Diese Seite konnte nicht geladen werden",
+      "body": "Bitte versuchen Sie es erneut. Wenn das Problem weiterhin besteht, können Sie den Support kontaktieren.",
+      "reference": "Referenz: {digest}",
+      "tryAgain": "Erneut versuchen",
+      "contactSupport": "Support kontaktieren"
     }
   },
   "language": {

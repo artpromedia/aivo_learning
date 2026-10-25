@@ -1125,5 +1125,13 @@
     "to_planning": "Passer en planification",
     "transitionConfirm": "Confirmer le passage à {to} ?",
     "reviewUnavailable": "La révision n’est pas disponible tant que le déploiement est {status}."
+  },
+  "errorBoundary": {
+    "title": "Un problème est survenu sur cette page",
+    "body": "La page a rencontré une erreur. Votre travail sur les autres pages n'est pas affecté.",
+    "reference": "Référence : {digest}",
+    "tryAgain": "Réessayer",
+    "backToOverview": "Retour à la vue d'ensemble",
+    "loading": "Chargement…"
   }
 }
