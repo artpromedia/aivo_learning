@@ -368,6 +368,57 @@ export function projectOperationalBandShadowV2(
 }
 
 /**
+ * BX02 item 7 — which delivery policy the deployment SERVES. Default 1
+ * (`delivery-policy/1`, today's behaviour). `AIVO_DELIVERY_POLICY=2` serves
+ * the enrollment-relative ladder policy below. The cutover is a product +
+ * psychometric decision (contract §5.3) — code never flips the default.
+ */
+export function resolveDeliveryPolicyVersion(
+  env: Record<string, string | undefined> = process.env,
+): 1 | 2 {
+  return String(env.AIVO_DELIVERY_POLICY ?? "").trim() === "2" ? 2 : 1;
+}
+
+/** The operational version string of `delivery-policy/2` when SERVED. */
+export const DELIVERY_POLICY_V2_VERSION = "delivery-policy/2";
+
+/**
+ * delivery-policy/2 as the OPERATIONAL projection (served only under
+ * `AIVO_DELIVERY_POLICY=2`): the authored ladder is read as what it is — an
+ * absolute grade scale (ability grade = anchor + θ/step) — and the band is
+ * that ability grade, clamped to [K, enrolled]. Unlike v1 there is NO fixed
+ * 3-band cap: a grade-7 learner whose measured ability sits at grade 3 is
+ * served at grade 3 (v1 serves them at grade 5 and can never go below
+ * grade 4); the only floor is K. Above-grade ability still clamps to the
+ * enrolled band (stretch stays with the parent-approved upward loop).
+ */
+export function projectOperationalBandV2(
+  theta: number,
+  enrolledBand: GradeBand,
+  ladder: Readonly<AuthoredGradeLadder>,
+): OperationalBandProjection {
+  if (!Number.isFinite(theta)) {
+    throw new Error(`projectOperationalBandV2: theta must be finite, got ${theta}`);
+  }
+  if (!Number.isFinite(ladder.anchorGrade) || !(Number.isFinite(ladder.logitsPerGrade) && ladder.logitsPerGrade > 0)) {
+    throw new Error("projectOperationalBandV2: ladder must have a finite anchor and a positive step");
+  }
+  const enrolledIdx = gradeBandIndex(enrolledBand);
+  // Grade number ↔ GRADE_BANDS index (K = 0 … 12 = 12), so the ladder's
+  // ability grade is directly an index on the band scale.
+  const abilityIdx = ladder.anchorGrade + theta / ladder.logitsPerGrade;
+  const unclampedIdx = Math.min(enrolledIdx, Math.round(abilityIdx));
+  const idx = Math.max(0, unclampedIdx);
+  return {
+    band: GRADE_BANDS[idx] as GradeBand,
+    policyVersion: DELIVERY_POLICY_V2_VERSION,
+    clampedAtTarget: Math.round(abilityIdx) >= enrolledIdx,
+    clampedAtFloor: unclampedIdx <= 0,
+    sourceTheta: theta,
+  };
+}
+
+/**
  * Canonical subject key for per-subject placement (Wave C, G1).
  *
  * Producers (assessment finalize, recommendation apply) and consumers
@@ -515,6 +566,26 @@ export function deliveryLevelsFromThetas(
     const key = canonicalSubjectKey(rawSubject);
     if (!key) continue;
     out[key] = deliveryLevelFromTheta(theta, enrolledBand);
+  }
+  return out;
+}
+
+/**
+ * BX02 item 7 — `deliveryLevelsFromThetas` under delivery-policy/2: the same
+ * per-subject map, projected with the authored ladder (uncapped below grade,
+ * floor K). Only a ladder bank may be projected this way.
+ */
+export function deliveryLevelsFromThetasV2(
+  subjectThetas: Record<string, number>,
+  enrolledBand: GradeBand,
+  ladder: Readonly<AuthoredGradeLadder>,
+): Record<string, GradeBand> {
+  const out: Record<string, GradeBand> = {};
+  for (const [rawSubject, theta] of Object.entries(subjectThetas)) {
+    if (!Number.isFinite(theta)) continue;
+    const key = canonicalSubjectKey(rawSubject);
+    if (!key) continue;
+    out[key] = projectOperationalBandV2(theta, enrolledBand, ladder).band;
   }
   return out;
 }

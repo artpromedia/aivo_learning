@@ -1125,5 +1125,13 @@
     "to_planning": "进入规划中",
     "transitionConfirm": "确认将状态更改为{to}？",
     "reviewUnavailable": "部署处于{status}时无法进行审核。"
+  },
+  "errorBoundary": {
+    "title": "此页面出现问题",
+    "body": "页面出现错误。您在其他页面上的工作不受影响。",
+    "reference": "参考编号：{digest}",
+    "tryAgain": "重试",
+    "backToOverview": "返回概览",
+    "loading": "正在加载…"
   }
 }

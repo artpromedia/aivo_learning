@@ -24,3 +24,7 @@ a11y-journey-results.json
 plane-journey-results.json
 visual-journey-results.json
 .fullstack/
+# IX02 learning-loop lane: one payload screenshot per test
+# (tests/learning-loop.e2e.spec.ts) — per-run evidence, uploaded as a CI
+# artifact (e2e.yml learning-loop job), never committed.
+learning-loop/output/

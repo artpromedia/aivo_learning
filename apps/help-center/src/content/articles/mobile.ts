@@ -85,7 +85,7 @@ export const mobileArticles = [
     blocks: [
       p("AIVO's accessibility supports work on mobile and tablet, and integrate with your device's built-in accessibility features."),
       ul(
-        "Screen readers (VoiceOver, TalkBack), read-aloud, and captions.",
+        "Read-aloud and captions. Built with accessibility in mind: tell us which assistive technology your child uses.",
         "Large text, high contrast, and reduced motion.",
         "AAC, switch, and eye-gaze setups — see [Tablet accessibility](article:tablet-accessibility).",
       ),

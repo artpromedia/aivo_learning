@@ -35,3 +35,21 @@ export function SkeletonCard({ className }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * Route-level skeleton for adult workspaces (`loading.tsx`): a header bar and
+ * three content blocks, announced once as a polite status.
+ */
+export function PageSkeleton({ label, className }: { label: string; className?: string }) {
+  return (
+    <div className={cn("mx-auto w-full max-w-6xl px-4 py-6 sm:px-6", className)} role="status" aria-live="polite" aria-busy="true" data-testid="route-loading">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden className="space-y-5">
+        <Skeleton className="h-8 w-1/3" />
+        <div className="skeleton h-32 rounded-card" />
+        <div className="skeleton h-32 rounded-card" />
+        <div className="skeleton h-32 rounded-card" />
+      </div>
+    </div>
+  );
+}

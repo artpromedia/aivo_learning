@@ -1125,5 +1125,13 @@
     "to_planning": "Mover para planejamento",
     "transitionConfirm": "Confirmar a mudança de status para {to}?",
     "reviewUnavailable": "A revisão não está disponível enquanto a implantação estiver {status}."
+  },
+  "errorBoundary": {
+    "title": "Algo deu errado nesta página",
+    "body": "A página encontrou um erro. Seu trabalho em outras páginas não foi afetado.",
+    "reference": "Referência: {digest}",
+    "tryAgain": "Tentar novamente",
+    "backToOverview": "Voltar à visão geral",
+    "loading": "Carregando…"
   }
 }

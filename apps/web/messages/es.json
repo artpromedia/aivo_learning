@@ -51,6 +51,11 @@
       "errorTitle": "Algo salió mal",
       "errorBody": "No pudimos cargar esto ahora. Tus datos están seguros — inténtalo de nuevo.",
       "errorRef": "Ref.: {ref}",
+      "timeoutTitle": "Esto está tardando demasiado",
+      "unreachableTitle": "No podemos conectar con AIVO ahora",
+      "connectionBody": "Revisa tu conexión e inténtalo de nuevo.",
+      "learnerRetryTitle": "Intentémoslo otra vez",
+      "learnerRetryBody": "Internet va lento ahora mismo.",
       "offlineTitle": "Estás sin conexión",
       "offlineBody": "Los cambios se sincronizarán cuando vuelvas a conectarte.",
       "notFoundTitle": "Página no encontrada",
@@ -1189,7 +1194,7 @@
         "partner_assisted": "Con asistencia de un acompañante",
         "partner_response": "Le dice a un acompañante",
         "physical_therapy": "Fisioterapia",
-        "pre_symbolic": "Presimbólico (gestos, reacciones)",
+        "pre_symbolic": "Se comunica con gestos y reacciones",
         "quiet_space": "Espacio tranquilo",
         "quietSpace": "Un espacio tranquilo",
         "read_aloud": "Lectura en voz alta",
@@ -10332,14 +10337,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Niveles de funcionamiento — Un aprendizaje que llega a cada estudiante donde está",
-        "description": "AIVO se adapta a los distintos niveles de funcionamiento, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial para que el alumnado, desde el poco verbal hasta el estándar, reciba una experiencia que encaja, nunca igual para todos.",
-        "keywords": "niveles de funcionamiento, niveles de aprendizaje adaptativo, diferenciación en educación especial, alumnos poco verbales, carga sensorial, neurodivergente"
+        "description": "Las lecciones se adaptan a cómo cada niño se comunica y aprende. Estamos ampliando el apoyo a más grados y materias.",
+        "keywords": "aprendizaje adaptativo, diferenciación en educación especial, necesidades de comunicación, carga sensorial"
       },
       "breadcrumb": "Niveles de funcionamiento",
       "hero": {
         "eyebrow": "Niveles de funcionamiento",
         "title": "Un aprendizaje que llega a cada estudiante donde está",
-        "sub": "AIVO se adapta a los distintos niveles de funcionamiento —desde el poco verbal hasta el estándar—, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial para que cada alumno reciba una experiencia que encaja, no una vía igual para todos.",
+        "sub": "Las lecciones se adaptan a cómo cada niño se comunica y aprende. Estamos ampliando el apoyo a más grados y materias.",
         "ctaPrimary": "Prueba gratis",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Cómo funciona AIVO",
@@ -10364,9 +10369,9 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué son los niveles de funcionamiento en AIVO?",
-        "a": "Los niveles de funcionamiento son la forma en que AIVO adapta la experiencia a las necesidades de cada alumno en lugar de asumir un único valor por defecto. El Virtual Brain sitúa a cada alumno en un espectro —desde el poco verbal hasta el estándar— y adapta la dificultad, el ritmo, la modalidad y la carga sensorial en consecuencia. Los niveles son un punto de partida, no una etiqueta: el Virtual Brain sigue ajustándose a medida que el alumno crece, y todo se asigna a objetivos de tipo IEP.",
+        "a": "AIVO adapta la experiencia a cada estudiante en lugar de suponer un modelo único. Las lecciones se adaptan a cómo cada niño se comunica y aprende, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial. Un punto de partida no es una etiqueta: el Virtual Brain sigue ajustándose a medida que el estudiante crece. Estamos ampliando el apoyo a más grados y materias.",
         "facts": [
-          "Se adapta desde el poco verbal hasta el estándar",
+          "Se adapta a la forma de comunicarse de cada niño",
           "Ajusta la dificultad, el ritmo y la modalidad",
           "Adapta la carga sensorial a cada alumno",
           "Un punto de partida, no una etiqueta fija",
@@ -10447,14 +10452,14 @@
         "items": [
           {
             "q": "¿Qué niveles de funcionamiento admite AIVO?",
-            "a": "AIVO se adapta a un espectro que va del poco verbal al estándar, ajustando la dificultad, el ritmo, la modalidad y la presentación sensorial para que la experiencia encaje con cada alumno."
+            "a": "Las lecciones se adaptan a cómo cada niño se comunica y aprende. Estamos ampliando el apoyo a más grados y materias."
           },
           {
             "q": "¿Es un nivel de funcionamiento una etiqueta permanente?",
             "a": "No. Un nivel es un punto de partida, no una etiqueta. El Virtual Brain sigue ajustándose a medida que el alumno crece, de modo que la experiencia se mueve con él."
           },
           {
-            "q": "¿Cómo apoya AIVO a los alumnos poco verbales?",
+            "q": "¿Cómo apoya AIVO a los estudiantes que se comunican de distintas maneras?",
             "a": "AIVO ofrece modos de baja estimulación, apoyos visuales y de audio, y una carga lingüística reducida, sin presión de tiempo, atendiendo las necesidades de comunicación con delicadeza."
           },
           {
@@ -13204,7 +13209,7 @@
           "items": [
             {
               "q": "¿Aivo reemplaza mi currículo?",
-              "a": "No. Aivo ofrece práctica adaptativa y evidencia del progreso junto al currículo que tú dirijas. Tú decides qué se enseña; Aivo ayuda a que se afiance."
+              "a": "No. Trae tus propios planes de clase: Aivo añade práctica adaptativa y evidencia del progreso junto a ellos, y tú decides qué se enseña. Pronto habrá más fuentes de currículo."
             },
             {
               "q": "¿Puedo usarlo con más de un hijo?",
@@ -14683,6 +14688,7 @@
       "willSee": "Lo que podrás ver",
       "wrongAccountBody": "Esta invitación es para otra cuenta. Se envió a {invited}. Has iniciado sesión como {current}.",
       "wrongAccountCta": "Cambiar de cuenta",
+      "sentToOtherAccount": "Esta invitación se envió a otra cuenta.",
       "wrongAccountTitle": "Esta invitación es para otra cuenta",
       "revokedTitle": "La invitación ya no está disponible",
       "revokedBody": "Esta invitación fue revocada o ya no está activa. Pide un nuevo enlace a la persona que te invitó.",
@@ -29029,5 +29035,288 @@
       "unavailable": "No podemos leer los niveles de {name} ahora, así que no mostramos nada en lugar de adivinar."
     },
     "skillMastery": "Dominio de habilidades"
+  },
+  "supportReason": {
+    "title": "Motivo para acceder a los datos de este estudiante",
+    "body": "Esto queda registrado en el registro de auditoría de la escuela.",
+    "label": "Motivo",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "tooShort": "Escribe al menos {min} caracteres.",
+    "tooLong": "Usa menos de {max} caracteres.",
+    "required": "Para ver los objetivos fijados de este estudiante necesitas indicar un motivo de acceso.",
+    "add": "Indicar motivo de acceso"
+  },
+  "billing": {
+    "coupon": {
+      "title": "¿Tienes un código piloto o promocional?",
+      "intro": "Los códigos piloto de tu escuela, distrito o programa desbloquean el acceso completo a la plataforma. Los códigos promocionales aplican un descuento al pagar.",
+      "inputLabel": "Código de cupón o piloto",
+      "apply": "Aplicar",
+      "checking": "Comprobando…",
+      "redeem": "Canjear código",
+      "redeeming": "Canjeando…",
+      "accepted": "Código aceptado.",
+      "validUntil": "válido hasta el {date}",
+      "emailBound": "reservado para una dirección de correo concreta: canjéalo con la cuenta a la que se envió",
+      "checkFailed": "No pudimos comprobar ese código ahora. Inténtalo de nuevo.",
+      "invalidFallback": "Este código no se puede usar ahora.",
+      "redeemFallback": "No se pudo canjear el código. Inténtalo de nuevo o contacta con soporte.",
+      "invalid": {
+        "not_found": "Ese código no coincide con ningún cupón activo. Revisa la ortografía e inténtalo de nuevo.",
+        "inactive": "Este código se ha desactivado. Contacta con la organización que te lo dio.",
+        "expired": "Este código ha caducado.",
+        "exhausted": "Este código ya se ha usado por completo.",
+        "not_active_yet": "Este código aún no está activo: revisa la fecha de inicio en tu invitación.",
+        "too_many_requests": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "missing_code": "Primero introduce un código."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Este código está reservado para otra cuenta. Inicia sesión con el correo al que se envió el código.",
+        "tenant_mismatch": "Este código no se puede canjear para esta cuenta.",
+        "per_user_limit_reached": "Ya has canjeado este código el número máximo de veces.",
+        "exhausted": "Este código se acaba de agotar. Contacta con la organización que te lo dio.",
+        "expired": "Este código ha caducado.",
+        "not_active_yet": "Este código aún no está activo: revisa la fecha de inicio en tu invitación.",
+        "inactive": "Este código se ha desactivado.",
+        "too_many_requests": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "not_found": "Ese código no coincide con ningún cupón activo."
+      },
+      "grant": {
+        "discount": "{pct}% de descuento en tu suscripción al pagar",
+        "days": "{days, plural, one {# día de acceso} other {# días de acceso}}",
+        "platform": "acceso a la plataforma",
+        "pilot": "Acceso piloto completo a la plataforma: {access}",
+        "pilotSeats": "Acceso piloto completo a la plataforma: {access}, hasta {seats} plazas de estudiante",
+        "subscription": "Suscripción concedida: {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Descuento reservado",
+        "pilotTitle": "Acceso piloto activo",
+        "discountReserved": "Tu descuento del {pct}% está reservado.",
+        "discountAlreadyReserved": "Tu descuento del {pct}% ya está reservado.",
+        "reservedUntil": "Reservado hasta el {date}.",
+        "discountNote": "Se aplica a tu precio al pagar y solo cuenta cuando se confirma el pago; todavía no se ha cobrado nada.",
+        "alreadyRedeemed": "Este código ya se canjeó para tu cuenta; tu acceso no cambia.",
+        "accessActive": "Tu acceso ya está activo.",
+        "accessActiveUntil": "Tu acceso está activo hasta el {date}.",
+        "seats": "Incluye hasta {seats} plazas de estudiante.",
+        "startNow": "Ya puedes añadir estudiantes y empezar a aprender."
+      }
+    },
+    "page": {
+      "individualPlan": "Suscripción individual del estudiante"
+    },
+    "checkout": {
+      "pending": {
+        "title": "Estamos confirmando tu pago",
+        "body": "Facturación aún no ha registrado el pago. Esta página se actualiza sola; por favor, no vuelvas a pagar."
+      },
+      "ready": {
+        "title": "El plan de tu estudiante está activo",
+        "body": "Facturación registró la suscripción y el nuevo plan ya se puede usar."
+      },
+      "unknown": {
+        "title": "Estamos confirmando tu pago",
+        "body": "No podemos mostrar aquí el estado en vivo de este pago. Facturación mostrará el plan cuando se confirme tu pago; por favor, no vuelvas a pagar."
+      },
+      "plan": "Plan contratado: <b>{plan}</b>",
+      "checkAgain": "Volver a comprobar",
+      "checkedTimes": "Comprobado {count, plural, one {# vez} other {# veces}}.",
+      "backToLearner": "Volver a mi estudiante",
+      "viewBilling": "Ver facturación"
+    },
+    "household": {
+      "loading": "Cargando la facturación del hogar…",
+      "tryAgain": "Intentar de nuevo",
+      "getHelp": "Obtener ayuda",
+      "learnerFallback": "Estudiante",
+      "restoreFailed": "No pudimos restaurar esta suscripción. Inténtalo de nuevo.",
+      "perMonth": "/mes",
+      "perYear": "/año",
+      "perYearBilledAnnually": "/año facturado anualmente",
+      "annual": "Anual",
+      "monthly": "Mensual",
+      "sponsor": {
+        "district": "distrito escolar",
+        "school": "escuela",
+        "enterprise": "organización",
+        "pilot": "programa piloto",
+        "scholarship": "beca",
+        "ngo": "organización patrocinadora",
+        "other": "patrocinador"
+      },
+      "hold": {
+        "title": "Verifica tu hogar para desbloquear los ahorros",
+        "body": "Tus estudiantes califican para el descuento por estudiante adicional. Hasta que tu hogar esté verificado, a cada estudiante se le cobra el precio de lista de su plan; una vez verificado, se aplica el descuento y la diferencia se acredita retroactivamente.",
+        "bodyWithSavings": "Tus estudiantes califican para el descuento por estudiante adicional: {amount}/mes de ahorro para el hogar. Hasta que tu hogar esté verificado, a cada estudiante se le cobra el precio de lista de su plan; una vez verificado, se aplica el descuento y la diferencia se acredita retroactivamente.",
+        "cta": "Verificar hogar"
+      },
+      "reconciling": "Una suscripción está esperando la confirmación de su proveedor de pagos; los totales del hogar la excluyen hasta que el proveedor confirme (normalmente en menos de un minuto).",
+      "title": "Facturación y suscripciones",
+      "subtitle": "Cada estudiante conserva su propio plan; gestiónalos por separado.",
+      "updating": "Actualizando los precios del hogar… mientras tanto no se cobra nada.",
+      "updatingAria": "Los precios del hogar se están actualizando. Los totales se actualizarán en breve.",
+      "totalAria": "El total mensual de tu hogar es {amount}.",
+      "monthlyTotal": "Total mensual de tu hogar",
+      "scheduled": {
+        "title": "Cambio programado",
+        "body": "Hay una cancelación programada: las posiciones y los precios de los demás estudiantes se reajustan al final del periodo (consulta la vista previa de cancelación para ver los importes exactos)."
+      },
+      "empty": {
+        "title": "Aún no hay suscripciones de estudiantes",
+        "body": "Cada estudiante tiene una suscripción individual. Los estudiantes adicionales le dan a tu hogar un descuento automático.",
+        "cta": "Añadir una suscripción de estudiante"
+      },
+      "col": {
+        "learner": "Estudiante",
+        "plan": "Plan contratado",
+        "interval": "Intervalo",
+        "list": "Lista",
+        "position": "Posición",
+        "discount": "Descuento",
+        "net": "Precio neto",
+        "renews": "Renueva",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "sponsored": "Patrocinado",
+      "paidLearner": "{pos} estudiante de pago",
+      "rowAria": {
+        "sponsored": "{name}, acceso patrocinado cubierto por su {sponsor}. No es una posición de pago.",
+        "paid": "{name}, suscripción individual {plan}. {pos} estudiante de pago. Lista {list}. Descuento por estudiante adicional del {percent} por ciento, menos {discount}. Neto {net}.",
+        "plain": "{name}, suscripción individual {plan}."
+      },
+      "age": "{age} años",
+      "storeSet": "fijado por la tienda",
+      "sponsoredAria": "Patrocinado: no es una posición de pago.",
+      "positionAria": "Posición: {pos} estudiante de pago. Las posiciones pueden cambiar cuando se unen o se van estudiantes de pago.",
+      "waitingFor": "Esperando la confirmación de {provider}",
+      "providerFallback": "el proveedor",
+      "coveredBy": "Cubierto por {sponsor}",
+      "managedBySponsor": "Gestionado por el patrocinador",
+      "manageIn": "Gestionar en {store}",
+      "restore": "Restaurar",
+      "changePlan": "Cambiar plan",
+      "cancel": "Cancelar",
+      "positionsNote": "Las posiciones siguen el orden de inicio de las suscripciones y se recalculan automáticamente cuando un estudiante de pago se va, se une o pasa a estar patrocinado.",
+      "addAnother": "+ Añadir otro estudiante",
+      "status": {
+        "cancels": "Se cancela el {date}",
+        "paid": "Pagado",
+        "trial": "Prueba",
+        "pastDue": "Problema de pago",
+        "confirming": "Confirmando…"
+      },
+      "cancelModal": {
+        "failed": "No pudimos programar la cancelación. Inténtalo de nuevo.",
+        "title": "¿Cancelar la suscripción de {name}?",
+        "loading": "Comprobando el impacto en tu hogar…",
+        "keepsAccess": "{name} mantiene acceso completo hasta <b>{date}</b>; después, su plan termina.",
+        "periodEndFallback": "el final del periodo actual",
+        "shiftIntro": "Como {name} ocupa una posición de pago, las posiciones —y los precios— de los demás estudiantes cambiarán en su próxima renovación:",
+        "caption": "Cambios de precio para los demás estudiantes si termina el plan de {name}",
+        "col": {
+          "learner": "Estudiante",
+          "position": "Posición",
+          "now": "Ahora",
+          "after": "Después",
+          "change": "Cambio"
+        },
+        "stays": "sigue en {pos}",
+        "noChange": "sin cambios",
+        "totalNow": "Total mensual de tu hogar ahora",
+        "totalAfter": "Cuando termine el plan de {name}",
+        "keep": "Mantener el plan de {name}",
+        "scheduling": "Programando…",
+        "confirm": "Cancelar al final del periodo",
+        "restoreNote": "Sin comisiones ni cargos parciales. Puedes restaurar el plan de {name} hasta {date} y nada cambia.",
+        "periodEndsFallback": "que termine el periodo"
+      }
+    },
+    "addLearner": {
+      "loading": "Cargando tu hogar…",
+      "unavailable": "La facturación del hogar no está disponible ahora mismo. Inténtalo de nuevo en breve.",
+      "learner": {
+        "title": "¿Quién se une a AIVO?",
+        "sub": "Cada estudiante tiene su propia suscripción y su propio cerebro de aprendizaje.",
+        "choose": "Elige al estudiante",
+        "sponsoredNote": "{name} no necesita una suscripción del hogar: su {sponsor} cubre el acceso completo. Te avisaremos si eso cambia.",
+        "alreadySubscribed": "Ya suscrito: {plan}",
+        "noSubscription": "Aún sin suscripción",
+        "sponsored": "Patrocinado",
+        "create": "Crear un nuevo perfil de estudiante"
+      },
+      "plan": {
+        "title": "Un plan solo para {name}",
+        "discounted": "Como tu {pos} estudiante de pago, el plan de {name} tiene un {percent}% de descuento, elijas el plan que elijas.",
+        "fullPrice": "{name} es tu {pos} estudiante de pago, a precio de lista. Cada estudiante adicional después ahorra más.",
+        "choose": "Elige el plan de {name}",
+        "preview": "Precio orientativo: se confirma en la cotización de abajo.",
+        "interval": "Intervalo de facturación",
+        "monthly": "Mensual",
+        "annualFree": "Anual · 2 meses gratis"
+      },
+      "quote": {
+        "title": "Suscripción individual de {name}",
+        "err": {
+          "duplicate": "{name} ya tiene una suscripción activa; no se cobró nada.",
+          "sponsored": "El acceso de {name} está patrocinado: no necesita una suscripción del hogar y no se cobró nada.",
+          "providerDiscount": "Nuestro proveedor de pagos aún no puede aplicar automáticamente este descuento del hogar. Tu cuenta se ha derivado a nuestro equipo de facturación; no se cobró ningún importe incorrecto.",
+          "campaign": "{message} No se cobró nada.",
+          "unavailable": "El pago no está disponible ahora mismo. Inténtalo de nuevo."
+        },
+        "changed": {
+          "title": "El precio cambió antes del pago",
+          "body": "Tu cotización anterior ({old}) ya no es válida: cambiaron los estudiantes de pago de tu hogar. Revisa el nuevo precio de {name} ({next}) y vuelve a aprobarlo abajo. No se ha cobrado nada."
+        },
+        "promo": {
+          "aria": "Código promocional",
+          "label": "Código promocional (opcional)",
+          "apply": "Aplicar",
+          "remove": "Quitar código"
+        },
+        "expired": "Tu cotización anterior caducó, así que obtuvimos un precio nuevo. Revísalo y vuelve a aprobarlo; no se ha cobrado nada.",
+        "removeCodeHint": "Quita el código para ver tu precio sin él.",
+        "held": "{name} califica para el descuento del {percent}% por estudiante adicional. Se aplica —retroactivamente, como crédito— cuando tu hogar esté verificado. Hasta entonces, esta cotización es a precio de lista.",
+        "heldWithAmount": "{name} califica para el descuento del {percent}% por estudiante adicional (−{amount}). Se aplica —retroactivamente, como crédito— cuando tu hogar esté verificado. Hasta entonces, esta cotización es a precio de lista.",
+        "notApplied": "El código {code} no está incluido en este precio: el pago del hogar aún no puede aplicar códigos promocionales aquí. El precio de abajo es lo que pagarías.",
+        "notSelected": "{code} no se usa en este precio: {reason} Las ofertas no se acumulan; el precio de abajo es lo que pagarías.",
+        "listPrice": "Precio de lista: {plan}, {interval}",
+        "position": "Posición en el hogar",
+        "discount": "Descuento por estudiante adicional",
+        "price": "Precio de {name}",
+        "campaignPercent": "{percent}% de descuento en el primer cargo",
+        "firstChargeOnly": "solo el primer cargo",
+        "firstCharge": "Primer cargo",
+        "renewsAt": "Luego se renueva a",
+        "totalToday": "Total del hogar hoy",
+        "totalAfter": "Total del hogar al añadir a {name}",
+        "consentCampaign": ", más {code} en el primer cargo",
+        "consentCampaignWithFirst": ", más {code} en el primer cargo; primer cargo {amount}",
+        "consentAria": "Apruebo la suscripción de {name} por {amount} con el descuento del {percent}% por estudiante adicional aplicado{campaign}.",
+        "consent": "Apruebo la suscripción de {name} por <b>{amount}</b> (descuento del {percent}% por estudiante adicional aplicado{campaign}). Los precios pueden cambiar si cambian los estudiantes de pago de mi hogar; siempre se me mostrará el cambio primero.",
+        "starting": "Iniciando el pago…",
+        "pay": "Confirmar y pagar {amount}",
+        "quote": "Cotización",
+        "expires": "caduca"
+      },
+      "campaign": {
+        "cantUse": "Este código no se puede usar: {clause}",
+        "cantApply": "Este código no se puede aplicar.",
+        "reason": {
+          "not_found": "no encontramos ese código; revisa cómo está escrito.",
+          "not_a_price_campaign": "otorga acceso en lugar de un descuento en el precio; canjéalo desde tu página de facturación.",
+          "inactive": "ya no está disponible.",
+          "not_active_yet": "aún no está activo.",
+          "expired": "ha caducado.",
+          "exhausted": "ha alcanzado su límite de canjes.",
+          "per_user_limit_reached": "ya lo has usado el número máximo de veces.",
+          "customer_restricted": "está reservado para otra cuenta.",
+          "household_discount_selected": "se aplica tu descuento recurrente del hogar, que se repite en cada renovación.",
+          "household_pending_verification": "tu hogar aún se está verificando, así que no se aplica ningún descuento a esta cotización todavía."
+        }
+      }
+    }
   }
 }

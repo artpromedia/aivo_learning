@@ -259,6 +259,14 @@ export async function emitLessonCompletedEvent(input: {
  * authenticated call to the same idempotent endpoint the outbox targets. A
  * failure returns null — the response carries no rewards block and the drain
  * worker still lands the durable award.
+ *
+ * ONE attempt with a short bound, on purpose (launch red-team review,
+ * confirmed P2): this call sits inside the learner-facing completion
+ * response, and the client defaults (3 attempts × 5 s) blocked completion
+ * ~15 s whenever engagement-svc was down — for an echo whose durable
+ * delivery the outbox already guarantees. When the drain worker won the race
+ * the endpoint replays idempotently and echoes the ORIGINAL award
+ * (engagement-svc replay fix), so the learner still sees their real XP.
  */
 export async function deliverLessonCompletedNow(
   payload: LessonCompletedEventPayload,
@@ -273,6 +281,8 @@ export async function deliverLessonCompletedNow(
       correlationId,
       idempotencyKey: `lesson-completed:${payload.sessionId}`,
       body: payload,
+      timeoutMs: 2000,
+      retries: 0,
     });
   if (!result.ok) return null;
   const data = result.data as { rewards?: Record<string, unknown> } | undefined;

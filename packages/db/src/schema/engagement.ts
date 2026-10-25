@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -9,6 +10,7 @@ import {
   numeric,
   text,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
@@ -58,21 +60,29 @@ export const xpPolicies = pgTable(
   (t) => [unique("uq_xp_policies_tenant_event").on(t.tenantId, t.eventType)],
 );
 
-export const badges = pgTable("badges", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  tenantId: uuid("tenant_id")
-    .references(() => tenants.id)
-    .notNull(),
-  learnerId: uuid("learner_id")
-    .references(() => learners.id)
-    .notNull(),
-  badgeType: varchar("badge_type", { length: 100 }).notNull(),
-  name: varchar("name", { length: 255 }).notNull(),
-  description: text("description"),
-  rarity: varchar("rarity", { length: 20 }).default("common"),
-  iconUrl: varchar("icon_url", { length: 500 }),
-  earnedAt: timestamp("earned_at").defaultNow().notNull(),
-});
+export const badges = pgTable(
+  "badges",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    badgeType: varchar("badge_type", { length: 100 }).notNull(),
+    name: varchar("name", { length: 255 }).notNull(),
+    description: text("description"),
+    rarity: varchar("rarity", { length: 20 }).default("common"),
+    iconUrl: varchar("icon_url", { length: 500 }),
+    earnedAt: timestamp("earned_at").defaultNow().notNull(),
+  },
+  // One badge per type per learner (migration 0344): the badge row doubles
+  // as the idempotency key for the internal level events and the
+  // deterministic badge rules, so writers insert with onConflictDoNothing
+  // and treat the conflict as the already-awarded path.
+  (t) => [uniqueIndex("badges_learner_badge_type_uidx").on(t.learnerId, t.badgeType)],
+);
 
 export const streaks = pgTable(
   "streaks",
@@ -240,7 +250,16 @@ export const leaderboardEntries = pgTable(
     monthlyXp: integer("monthly_xp").default(0),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (t) => [unique("uq_leaderboard_learner_scope").on(t.learnerId, t.scope, t.scopeId)],
+  (t) => [
+    unique("uq_leaderboard_learner_scope").on(t.learnerId, t.scope, t.scopeId),
+    // The plain unique above keeps NULLs distinct, so the global rows
+    // (scope_id IS NULL) never conflicted and every award inserted a fresh
+    // row. This partial index (migration 0344) is the conflict target the
+    // global upsert names so one row per (learner, scope) accumulates.
+    uniqueIndex("leaderboard_learner_scope_null_uidx")
+      .on(t.learnerId, t.scope)
+      .where(sql`${t.scopeId} IS NULL`),
+  ],
 );
 
 export const siblingLinks = pgTable("sibling_links", {

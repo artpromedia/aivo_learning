@@ -273,6 +273,13 @@
       "title": "我们找不到该页面",
       "body": "该页面可能已移动，或链接已过期。请尝试搜索或浏览某个类别。",
       "browse": "浏览热门类别"
+    },
+    "errorBoundary": {
+      "title": "无法加载此页面",
+      "body": "请重试。如果问题持续出现，您仍可以联系支持团队。",
+      "reference": "参考编号：{digest}",
+      "tryAgain": "重试",
+      "contactSupport": "联系支持团队"
     }
   },
   "language": {

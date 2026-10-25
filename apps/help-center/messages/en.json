@@ -273,6 +273,13 @@
       "title": "We couldn't find that page",
       "body": "The page may have moved or the link may be out of date. Try searching or browse a category.",
       "browse": "Browse popular categories"
+    },
+    "errorBoundary": {
+      "title": "We couldn't load this page",
+      "body": "Please try again. If it keeps happening, you can still contact support.",
+      "reference": "Reference: {digest}",
+      "tryAgain": "Try again",
+      "contactSupport": "Contact support"
     }
   },
   "language": {

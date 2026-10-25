@@ -1,4 +1,5 @@
 import asyncio
+import dataclasses
 import hmac
 import json
 import logging
@@ -13,7 +14,7 @@ from ..audit import emit_ai_audit
 from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
 from ..routing import signals as routing_signals
-from ..routing.errors import HighImpactReviewQueued
+from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
     BaselineGenerationPayload,
@@ -37,7 +38,11 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
-from ..services.llm_gateway import generate_chat_completion, generate_completion
+from ..services.llm_gateway import (
+    generate_chat_completion,
+    generate_completion,
+    generate_completion_self_hosted,
+)
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
@@ -115,6 +120,13 @@ class ContentRequest(BaseModel):
     # undeclared fields. When present it is the single source of the delivery /
     # reading-demand levels; ai-svc computes no grade.
     instructional_context: dict | None = None
+    # F01 / B24: the caller's declaration of where the prompt text came from.
+    # "synthetic" marks program-authored traffic (the lesson:eval harness and
+    # the BX03 pre-generation job) and is forwarded to the serving plane as
+    # the routing context's traffic class. Anything else — including absent,
+    # which every production learner call is — stays the restrictive
+    # real_learner class; the declaration can only narrow what serves.
+    traffic_data_class: str | None = None
 
 
 class ContentResponse(BaseModel):
@@ -184,31 +196,44 @@ async def generate_content(req: ContentRequest):
     # never retry — those go to moderation, not to a second roll of the dice.
     result = None
     quality = None
+    # ADR 0024: lesson / practice content — default pool with complexity-based
+    # escalation, curriculum-grounded validation. BX03: the whole request is
+    # self-hosted-only; `traffic_data_class: "synthetic"` (the lesson:eval
+    # harness, the pre-generation job) is carried on the routing context so
+    # every plane call declares it.
+    routing_ctx = routing_signals.for_content_generation(
+        subject=req.subject,
+        grade_target=req.grade_target,
+        delivery_level=req.delivery_level,
+        functioning_level=req.functioning_level,
+        content_type=req.content_type,
+        brain_context=req.brain_context,
+        curriculum_context=req.curriculum_context,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
+    )
+    if (req.traffic_data_class or "").strip().lower() == "synthetic":
+        routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
     for attempt in range(2):
         try:
-            result = await generate_completion(
+            # BX03: content generation never reaches a hosted vendor — the
+            # AIVO pools and the validated lesson chain serve it, or the
+            # typed self_hosted_unavailable envelope says why not.
+            result = await generate_completion_self_hosted(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
                 prompt_version=prompt_version("content_generation"),
-                # ADR 0024: lesson / practice content — default pool with
-                # complexity-based escalation, curriculum-grounded validation.
-                routing=routing_signals.for_content_generation(
-                    subject=req.subject,
-                    grade_target=req.grade_target,
-                    delivery_level=req.delivery_level,
-                    functioning_level=req.functioning_level,
-                    content_type=req.content_type,
-                    brain_context=req.brain_context,
-                    curriculum_context=req.curriculum_context,
-                    attempts_on_current_topic=req.attempts_on_current_topic,
-                    mastery_trend=req.mastery_trend,
-                    current_mastery=req.current_mastery,
-                ),
+                routing=routing_ctx,
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+        except SelfHostedUnavailable as e:
+            raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
+        except HighImpactReviewQueued as e:
+            raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM generation failed: {e!s}") from e
 

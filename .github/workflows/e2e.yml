@@ -414,3 +414,47 @@ jobs:
             echo "groups, so a cancelled required run means an operator or GitHub"
             echo "infrastructure stopped it."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # IX02 — THE LEARNING LOOP: scratch PostgreSQL 16 + the eight real services
+  # (assessment/family/dgov/comms/brain/learning/recommendation/engagement)
+  # + the review-approved v2 bank + a LOCAL ai-svc double (fake generator,
+  # model "aivo-educore"), driven over real HTTP from provisioning through
+  # baseline placement, tutor readiness, a below-grade bound lesson,
+  # graph-keyed completion evidence with server-computed XP, the raise-
+  # delivery-level recommendation, parent approval, the band-4 next lesson,
+  # the progress read, and the Pixel placement probe. The runner FAILS (never
+  # skips) on missing prerequisites, refuses hosted-model env, and enforces a
+  # ran-count floor (LEARNING_LOOP_MIN_PASSED=10), so this release gate can
+  # never become a green no-op. Its own job so the candidate-evidence release
+  # policy pins it by name (scripts/ci/candidate-evidence-policy.json,
+  # e2e-api-ui requiredJobs) — the same pin style as the HW-01 DB suite.
+  learning-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: Learning loop — real services (blocking)
+        run: pnpm e2e:learning-loop
+
+      - name: Upload the per-test payload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-loop-screenshots
+          path: e2e/learning-loop/output/
+          if-no-files-found: ignore

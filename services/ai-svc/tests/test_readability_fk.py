@@ -95,7 +95,8 @@ def retry_client(monkeypatch):
     async def fake_audit(**kwargs):
         return None
 
-    monkeypatch.setattr(generate_mod, "generate_completion", fake_generate)
+    # BX03: /generate's completion entry point is the self-hosted-only chain.
+    monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", fake_generate)
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", fake_rai)
     monkeypatch.setattr(generate_mod, "emit_ai_audit", fake_audit)
 

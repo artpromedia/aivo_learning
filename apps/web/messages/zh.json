@@ -51,6 +51,11 @@
       "errorTitle": "出了点问题",
       "errorBody": "暂时无法加载。您的数据是安全的——请重试。",
       "errorRef": "参考：{ref}",
+      "timeoutTitle": "加载时间过长",
+      "unreachableTitle": "暂时无法连接 AIVO",
+      "connectionBody": "请检查网络连接，然后重试。",
+      "learnerRetryTitle": "我们再试一次吧",
+      "learnerRetryBody": "现在网络有点慢。",
       "offlineTitle": "您已离线",
       "offlineBody": "重新连接后更改将同步。",
       "notFoundTitle": "找不到页面",
@@ -1189,7 +1194,7 @@
         "partner_assisted": "伙伴协助",
         "partner_response": "告诉伙伴",
         "physical_therapy": "物理治疗",
-        "pre_symbolic": "前符号阶段（手势、反应）",
+        "pre_symbolic": "通过手势和反应交流",
         "quiet_space": "安静的空间",
         "quietSpace": "一个安静的空间",
         "read_aloud": "朗读",
@@ -10332,14 +10337,14 @@
     "functioningLevels": {
       "meta": {
         "title": "功能水平——从每名学生所在的起点出发的学习",
-        "description": "AIVO 跨功能水平自适应，调整难度、节奏、方式和感官负荷，让从低语言到标准的学习者都获得契合的体验——绝非千篇一律。",
-        "keywords": "功能水平, 自适应学习层级, 特殊教育差异化, 低语言学习者, 感官负荷, 神经多样性"
+        "description": "课程会根据每个孩子的沟通和学习方式进行调整。我们正在把支持扩展到更多年级和学科。",
+        "keywords": "自适应学习, 特殊教育差异化, 沟通需求, 感官负荷"
       },
       "breadcrumb": "功能水平",
       "hero": {
         "eyebrow": "功能水平",
         "title": "从每名学生所在的起点出发的学习",
-        "sub": "AIVO 跨功能水平自适应——从低语言到标准——调整难度、节奏、方式和感官负荷，让每位学习者都获得契合的体验，而非千篇一律的固定轨道。",
+        "sub": "课程会根据每个孩子的沟通和学习方式进行调整。我们正在把支持扩展到更多年级和学科。",
         "ctaPrimary": "免费开始",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "AIVO 工作原理",
@@ -10364,9 +10369,9 @@
       "answer": {
         "eyebrow": "一言以蔽之",
         "q": "AIVO 中的功能水平是什么？",
-        "a": "功能水平是 AIVO 根据每位学习者的需求量身定制体验的方式，而非假定一种默认设置。虚拟大脑会将每位学习者置于一个谱系上——从低语言到标准——并据此调整难度、节奏、方式和感官负荷。层级是起点，而非标签：虚拟大脑会随学习者的成长不断调整，一切都映射到 IEP 式目标。",
+        "a": "AIVO 根据每位学习者调整体验，而不是假设一种默认模式。课程会根据每个孩子的沟通和学习方式，调整难度、节奏、形式和感官负荷。起点不是标签：随着学习者成长，Virtual Brain 会持续调整。我们正在把支持扩展到更多年级和学科。",
         "facts": [
-          "从低语言到标准自适应",
+          "适应每个孩子的交流方式",
           "调整难度、节奏和方式",
           "为每位学习者调整感官负荷",
           "是起点，而非固定标签",
@@ -10447,14 +10452,14 @@
         "items": [
           {
             "q": "AIVO 支持哪些功能水平？",
-            "a": "AIVO 在从低语言到标准的谱系上自适应，调整难度、节奏、方式和感官呈现，让体验契合每位学习者。"
+            "a": "课程会根据每个孩子的沟通和学习方式进行调整。我们正在把支持扩展到更多年级和学科。"
           },
           {
             "q": "功能水平是永久性的标签吗？",
             "a": "不是。层级是起点，而非标签。虚拟大脑会随学习者的成长不断调整，让体验随之移动。"
           },
           {
-            "q": "AIVO 如何支持低语言学习者？",
+            "q": "AIVO 如何支持以不同方式沟通的学习者？",
             "a": "AIVO 提供低刺激模式、视觉和音频支持以及降低语言负荷，且没有时间压力——温和地契合沟通需求。"
           },
           {
@@ -13204,7 +13209,7 @@
           "items": [
             {
               "q": "Aivo 会取代我的课程体系吗？",
-              "a": "不会。Aivo 配合您主导的课程，提供自适应练习和学习进度记录。教什么由您决定；Aivo 帮助孩子记得更牢。"
+              "a": "不需要。带上您自己的教学计划：Aivo 在此基础上提供自适应练习和进度证据，教什么由您决定。更多课程来源即将推出。"
             },
             {
               "q": "我可以给多个孩子使用吗？",
@@ -14683,6 +14688,7 @@
       "willSee": "您将能够看到的内容",
       "wrongAccountBody": "此邀请属于其他账户。邀请发送给 {invited}，而你登录的是 {current}。",
       "wrongAccountCta": "切换账户",
+      "sentToOtherAccount": "此邀请已发送给另一个账户。",
       "wrongAccountTitle": "此邀请面向另一个账户",
       "revokedTitle": "邀请已不可用",
       "revokedBody": "此邀请已被撤销或不再有效。请向邀请你的人索取新链接。",
@@ -29016,5 +29022,288 @@
       "unavailable": "目前无法读取{name}的水平，因此不显示任何内容，而不是猜测。"
     },
     "skillMastery": "技能掌握"
+  },
+  "supportReason": {
+    "title": "访问该学生数据的原因",
+    "body": "此原因会记录在学校的审计日志中。",
+    "label": "原因",
+    "continue": "继续",
+    "cancel": "取消",
+    "tooShort": "请至少输入 {min} 个字符。",
+    "tooLong": "请控制在 {max} 个字符以内。",
+    "required": "查看该学生的目标置顶需要填写访问原因。",
+    "add": "填写访问原因"
+  },
+  "billing": {
+    "coupon": {
+      "title": "有试点码或优惠码吗？",
+      "intro": "来自学校、学区或项目的试点码可解锁平台完整访问权限。优惠码会在结账时提供折扣。",
+      "inputLabel": "优惠码或试点码",
+      "apply": "应用",
+      "checking": "正在检查…",
+      "redeem": "兑换代码",
+      "redeeming": "正在兑换…",
+      "accepted": "代码已接受。",
+      "validUntil": "有效期至 {date}",
+      "emailBound": "仅限特定电子邮箱——请使用收到该代码的账户兑换",
+      "checkFailed": "暂时无法检查该代码，请重试。",
+      "invalidFallback": "此代码目前无法使用。",
+      "redeemFallback": "无法兑换该代码。请重试或联系支持团队。",
+      "invalid": {
+        "not_found": "该代码与任何有效优惠券都不匹配。请检查拼写后重试。",
+        "inactive": "此代码已停用。请联系向你提供代码的机构。",
+        "expired": "此代码已过期。",
+        "exhausted": "此代码已全部用完。",
+        "not_active_yet": "此代码尚未生效——请查看邀请中的开始日期。",
+        "too_many_requests": "尝试次数过多。请稍等一分钟后重试。",
+        "missing_code": "请先输入代码。"
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "此代码已保留给另一个账户。请使用收到该代码的邮箱登录。",
+        "tenant_mismatch": "此代码无法在此账户中兑换。",
+        "per_user_limit_reached": "你兑换此代码的次数已达上限。",
+        "exhausted": "此代码刚刚被用完。请联系向你提供代码的机构。",
+        "expired": "此代码已过期。",
+        "not_active_yet": "此代码尚未生效——请查看邀请中的开始日期。",
+        "inactive": "此代码已停用。",
+        "too_many_requests": "尝试次数过多。请稍等一分钟后重试。",
+        "not_found": "该代码与任何有效优惠券都不匹配。"
+      },
+      "grant": {
+        "discount": "结账时订阅享 {pct}% 折扣",
+        "days": "{days, plural, other {# 天访问权限}}",
+        "platform": "平台访问权限",
+        "pilot": "平台完整试点访问——{access}",
+        "pilotSeats": "平台完整试点访问——{access}，最多 {seats} 个学生名额",
+        "subscription": "订阅赠送——{access}"
+      },
+      "redeemed": {
+        "discountTitle": "折扣已预留",
+        "pilotTitle": "试点访问已启用",
+        "discountReserved": "你的 {pct}% 折扣已预留。",
+        "discountAlreadyReserved": "你的 {pct}% 折扣已经预留。",
+        "reservedUntil": "预留至 {date}。",
+        "discountNote": "折扣将在结账时计入价格，且仅在付款确认后才算使用——目前尚未扣款。",
+        "alreadyRedeemed": "此代码已为你的账户兑换过——你的访问权限保持不变。",
+        "accessActive": "你的访问权限现已启用。",
+        "accessActiveUntil": "你的访问权限有效期至 {date}。",
+        "seats": "最多包含 {seats} 个学生名额。",
+        "startNow": "你现在就可以添加学生并开始学习。"
+      }
+    },
+    "page": {
+      "individualPlan": "学习者个人订阅"
+    },
+    "checkout": {
+      "pending": {
+        "title": "我们正在确认您的付款",
+        "body": "账单系统尚未记录这笔付款。此页面会自动更新——请勿重复付款。"
+      },
+      "ready": {
+        "title": "您孩子的套餐已生效",
+        "body": "账单系统已记录该订阅，新套餐现在即可使用。"
+      },
+      "unknown": {
+        "title": "我们正在确认您的付款",
+        "body": "我们无法在此显示这次结账的实时状态。付款确认后，账单页面会显示该套餐——请勿重复付款。"
+      },
+      "plan": "套餐：<b>{plan}</b>",
+      "checkAgain": "重新检查",
+      "checkedTimes": "已检查 {count, plural, other {# 次}}。",
+      "backToLearner": "返回我的孩子",
+      "viewBilling": "查看账单"
+    },
+    "household": {
+      "loading": "正在加载家庭账单…",
+      "tryAgain": "重试",
+      "getHelp": "获取帮助",
+      "learnerFallback": "学习者",
+      "restoreFailed": "无法恢复此订阅。请重试。",
+      "perMonth": "/月",
+      "perYear": "/年",
+      "perYearBilledAnnually": "/年，按年计费",
+      "annual": "按年",
+      "monthly": "按月",
+      "sponsor": {
+        "district": "学区",
+        "school": "学校",
+        "enterprise": "机构",
+        "pilot": "试点项目",
+        "scholarship": "奖学金",
+        "ngo": "资助机构",
+        "other": "资助方"
+      },
+      "hold": {
+        "title": "验证您的家庭以解锁优惠",
+        "body": "您的孩子符合额外学习者折扣条件。在家庭完成验证之前，每位学习者按其套餐的标价收费；验证后，折扣生效，差额将追溯退还为抵扣额。",
+        "bodyWithSavings": "您的孩子符合额外学习者折扣条件——家庭每月可节省 {amount}。在家庭完成验证之前，每位学习者按其套餐的标价收费；验证后，折扣生效，差额将追溯退还为抵扣额。",
+        "cta": "验证家庭"
+      },
+      "reconciling": "有一项订阅正在等待支付服务商确认——在确认之前，家庭合计不包含该订阅（通常不到一分钟）。",
+      "title": "账单与订阅",
+      "subtitle": "每位学习者保留自己的套餐——可分别管理。",
+      "updating": "正在更新家庭价格……期间不会产生任何费用。",
+      "updatingAria": "家庭价格正在更新，合计将很快刷新。",
+      "totalAria": "您的家庭每月合计为 {amount}。",
+      "monthlyTotal": "您的家庭每月合计",
+      "scheduled": {
+        "title": "已安排的变更",
+        "body": "已安排取消——其余学习者的排位和价格将在周期结束时重新计算（具体金额请查看取消预览）。"
+      },
+      "empty": {
+        "title": "还没有学习者订阅",
+        "body": "每位学习者都有一份个人订阅。额外的学习者会让您的家庭自动享受折扣。",
+        "cta": "添加学习者订阅"
+      },
+      "col": {
+        "learner": "学习者",
+        "plan": "套餐",
+        "interval": "周期",
+        "list": "标价",
+        "position": "排位",
+        "discount": "折扣",
+        "net": "净价",
+        "renews": "续订",
+        "status": "状态",
+        "actions": "操作"
+      },
+      "sponsored": "受资助",
+      "paidLearner": "第 {pos} 位付费学习者",
+      "rowAria": {
+        "sponsored": "{name}，受资助访问，由其{sponsor}承担。不属于付费排位。",
+        "paid": "{name}，{plan} 学习者个人订阅。第 {pos} 位付费学习者。标价 {list}。额外学习者折扣 {percent}%，减 {discount}。净价 {net}。",
+        "plain": "{name}，{plan} 学习者个人订阅。"
+      },
+      "age": "{age} 岁",
+      "storeSet": "由应用商店定价",
+      "sponsoredAria": "受资助——不属于付费排位。",
+      "positionAria": "排位：第 {pos} 位付费学习者。付费学习者加入或离开时，排位可能变化。",
+      "waitingFor": "正在等待 {provider} 确认",
+      "providerFallback": "服务商",
+      "coveredBy": "由{sponsor}承担",
+      "managedBySponsor": "由资助方管理",
+      "manageIn": "在 {store} 中管理",
+      "restore": "恢复",
+      "changePlan": "更改套餐",
+      "cancel": "取消",
+      "positionsNote": "排位按订阅开始顺序排列，当付费学习者离开、加入或转为受资助时会自动重新计算。",
+      "addAnother": "+ 再添加一位学习者",
+      "status": {
+        "cancels": "{date} 取消",
+        "paid": "已付费",
+        "trial": "试用",
+        "pastDue": "付款问题",
+        "confirming": "确认中…"
+      },
+      "cancelModal": {
+        "failed": "无法安排取消。请重试。",
+        "title": "要取消 {name} 的订阅吗？",
+        "loading": "正在检查对您家庭的影响…",
+        "keepsAccess": "{name} 在 <b>{date}</b> 之前保留完整访问权限，之后套餐结束。",
+        "periodEndFallback": "当前周期结束",
+        "shiftIntro": "由于 {name} 占有付费排位，其他学习者的排位和价格将在下次续订时变化：",
+        "caption": "如果 {name} 的套餐结束，其余学习者的价格变化",
+        "col": {
+          "learner": "学习者",
+          "position": "排位",
+          "now": "现在",
+          "after": "之后",
+          "change": "变化"
+        },
+        "stays": "保持第 {pos} 位",
+        "noChange": "无变化",
+        "totalNow": "您的家庭当前每月合计",
+        "totalAfter": "{name} 的套餐结束后",
+        "keep": "保留 {name} 的套餐",
+        "scheduling": "正在安排…",
+        "confirm": "在周期结束时取消",
+        "restoreNote": "无任何费用，不按比例收取部分月费。您可以在 {date} 之前恢复 {name} 的套餐，一切保持不变。",
+        "periodEndsFallback": "周期结束"
+      }
+    },
+    "addLearner": {
+      "loading": "正在加载您的家庭…",
+      "unavailable": "家庭账单暂时不可用。请稍后重试。",
+      "learner": {
+        "title": "谁要加入 AIVO？",
+        "sub": "每位学习者都有自己的订阅和学习大脑。",
+        "choose": "选择学习者",
+        "sponsoredNote": "{name} 不需要家庭订阅——其{sponsor}承担完整访问费用。如有变化，我们会通知您。",
+        "alreadySubscribed": "已订阅——{plan}",
+        "noSubscription": "尚未订阅",
+        "sponsored": "受资助",
+        "create": "创建新的学习者档案"
+      },
+      "plan": {
+        "title": "专属于 {name} 的套餐",
+        "discounted": "作为您的第 {pos} 位付费学习者，无论选择哪个套餐，{name} 的套餐都可享 {percent}% 折扣。",
+        "fullPrice": "{name} 是您的第 {pos} 位付费学习者，按标价收费。之后每增加一位学习者都能节省更多。",
+        "choose": "选择 {name} 的套餐",
+        "preview": "预估价格——以下方报价为准。",
+        "interval": "计费周期",
+        "monthly": "按月",
+        "annualFree": "按年 · 免费 2 个月"
+      },
+      "quote": {
+        "title": "{name} 的学习者个人订阅",
+        "err": {
+          "duplicate": "{name} 已有有效订阅——未产生任何费用。",
+          "sponsored": "{name} 的访问已受资助——无需家庭订阅，未产生任何费用。",
+          "providerDiscount": "我们的支付服务商暂时无法自动应用此家庭折扣。您的账户已转交给我们的账单团队——未收取任何错误金额。",
+          "campaign": "{message} 未产生任何费用。",
+          "unavailable": "结账暂时不可用。请重试。"
+        },
+        "changed": {
+          "title": "结账前价格已变化",
+          "body": "您之前的报价（{old}）已失效——您家庭的付费学习者发生了变化。请查看 {name} 的新价格（{next}），并在下方重新确认。尚未收取任何费用。"
+        },
+        "promo": {
+          "aria": "优惠码",
+          "label": "优惠码（可选）",
+          "apply": "应用",
+          "remove": "移除优惠码"
+        },
+        "expired": "您之前的报价已过期，我们已获取新的价格。请查看并重新确认——尚未收取任何费用。",
+        "removeCodeHint": "移除优惠码即可查看不含优惠码的价格。",
+        "held": "{name} 符合 {percent}% 的额外学习者折扣条件。家庭验证后，该折扣将以抵扣额形式追溯生效。在此之前，此报价按标价计算。",
+        "heldWithAmount": "{name} 符合 {percent}% 的额外学习者折扣条件（−{amount}）。家庭验证后，该折扣将以抵扣额形式追溯生效。在此之前，此报价按标价计算。",
+        "notApplied": "优惠码 {code} 未包含在此价格中——家庭结账暂时无法在此应用优惠码。下方价格即为您将支付的金额。",
+        "notSelected": "此价格未使用 {code}——{reason} 优惠不可叠加；下方价格即为您将支付的金额。",
+        "listPrice": "标价——{plan}，{interval}",
+        "position": "家庭排位",
+        "discount": "额外学习者折扣",
+        "price": "{name} 的价格",
+        "campaignPercent": "首次扣款享 {percent}% 折扣",
+        "firstChargeOnly": "仅限首次扣款",
+        "firstCharge": "首次扣款",
+        "renewsAt": "之后续订价格",
+        "totalToday": "今日家庭合计",
+        "totalAfter": "添加 {name} 后的家庭合计",
+        "consentCampaign": "，另在首次扣款时使用 {code}",
+        "consentCampaignWithFirst": "，另在首次扣款时使用 {code}——首次扣款 {amount}",
+        "consentAria": "我同意以 {amount} 为 {name} 订阅，并已应用 {percent}% 的额外学习者折扣{campaign}。",
+        "consent": "我同意以 <b>{amount}</b> 为 {name} 订阅（已应用 {percent}% 的额外学习者折扣{campaign}）。如果我家庭的付费学习者发生变化，价格可能随之调整——任何变化都会先向我展示。",
+        "starting": "正在开始结账…",
+        "pay": "确认并支付 {amount}",
+        "quote": "报价",
+        "expires": "到期时间"
+      },
+      "campaign": {
+        "cantUse": "此优惠码无法使用：{clause}",
+        "cantApply": "此优惠码无法应用。",
+        "reason": {
+          "not_found": "我们找不到该优惠码——请检查拼写。",
+          "not_a_price_campaign": "它用于开通访问权限而非价格折扣；请在账单页面兑换。",
+          "inactive": "它已不再可用。",
+          "not_active_yet": "它尚未生效。",
+          "expired": "它已过期。",
+          "exhausted": "它已达到兑换上限。",
+          "per_user_limit_reached": "您已达到其最大使用次数。",
+          "customer_restricted": "它仅限其他账户使用。",
+          "household_discount_selected": "将改为应用您的家庭循环折扣，且每次续订都会生效。",
+          "household_pending_verification": "您的家庭仍在验证中，因此此报价暂不适用任何折扣。"
+        }
+      }
+    }
   }
 }
