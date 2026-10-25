@@ -119,6 +119,56 @@ secret.
 (`NODE_ENV=production`/`ENV=production`). It never silently accepts an
 unverified token.
 
+## Grounding references (internal, B21)
+
+`POST /internal/grounding/references` supplies the `curriculumReferences`
+the model-serving gateway's strict grounding guardrail requires
+(`docs/aivo-model-program/SERVING_GUARDRAILS.md` §4). It is
+**service-token only** (`X-Service-Token`; a user JWT is 401), lives
+outside the `/api/curriculum` prefix and is absent from the OpenAPI
+document, so no public proxy reaches it.
+
+```
+POST /internal/grounding/references
+{ "subject": "math", "gradeBand": "3-5", "language": "en", "jurisdiction": "US",
+  "curriculum": "us-ccss",            // optional; resolved when exactly one is registered
+  "standardCodes": ["3.NBT.A.2"],     // optional; official, prefix-less or alternate notation
+  "skillId": "ccss.math.3.nbt.a.2",   // optional; resolved via the catalogue skill's source
+  "query": "how do I add 345 and 278",  // <= 2000 chars
+  "maxReferences": 6,                 // 1..12, default 12
+  "maxBytes": 16384 }                 // 1..16384, default 16384
+-> 200 { "references": [{ "passage": "...", "passageDigest": "sha256:<64 hex>",
+                          "standardCode": "CCSS.Math.Content.3.NBT.A.2", "authority": "CCSS" }],
+         "scope": { "subject": "math", "gradeBand": "3-5", "language": "en",
+                    "jurisdiction": "US", "curriculum": "us-ccss" },
+         "coverage": "evaluated-limited", "assetDigest": "sha256:..." }
+```
+
+- Passages are verbatim source statements; `passageDigest` is the
+  gateway's `grounding.passage_digest`; `standardCode` is the official
+  notation (the shape the gateway's `STANDARDS_CODE_RE` accepts).
+- Selection: requested standards first, then the scope's passages ranked
+  by IDF-weighted token overlap with `query` (deterministic, no model, no
+  network), stopping at `maxReferences` / `maxBytes`.
+- `coverage` is the gateway's own supported-coverage matrix verdict for the
+  scope; an `unsupported` scope (or one with no registered source, e.g.
+  `9-12`, `science`) answers `references: []`.
+- Sources come from the registry
+  `packages/content-pack/data/sources/grounding-registry.json`: one entry
+  per source with its scope, format, license provenance
+  (`servingClearance` must be `cleared`) and the sha256 of every file.
+  Coverage expands by adding an entry and its committed files.
+- `503 dependency-unavailable` when the registry, a pinned file or the
+  matrix cannot load; in production the service refuses to boot instead.
+
+Environment (GROUNDING_REFERENCES):
+
+| Variable | Default |
+| --- | --- |
+| `GROUNDING_REFERENCES_REGISTRY` | nearest ancestor's `packages/content-pack/data/sources/grounding-registry.json` (`/app/...` in the image) |
+| `GROUNDING_COVERAGE_MATRIX` | nearest ancestor's `ml/evals/coverage/supported-matrix.json` (the file the gateway reads) |
+| `GROUNDING_COVERAGE_POOL` | `aivo-tutor` |
+
 ## Authoring / CMS write path (Sprint 4)
 
 The bundled snapshot is read-only. To maintain the catalogue at scale,
