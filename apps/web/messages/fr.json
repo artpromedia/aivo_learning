@@ -1597,9 +1597,7 @@
       "working": "Recherche…",
       "unresolvedTitle": "Essayons autrement",
       "unresolvedSub": "Choisis un tuteur pour commencer, ou essaie d'autres mots.",
-      "error": "Impossible de chercher pour l'instant. Réessaie dans un moment.",
-      "chooseTutor": "Choisis un tuteur pour une leçon sur {topic}",
-      "openTopic": "Une leçon sur {topic}"
+      "error": "Impossible de chercher pour l'instant. Réessaie dans un moment."
     },
     "progress": {
       "caughtUp": "À jour !",

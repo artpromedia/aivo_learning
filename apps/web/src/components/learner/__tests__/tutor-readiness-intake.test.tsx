@@ -40,12 +40,26 @@ vi.mock("next-intl", async () => {
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/api", () => ({ getNotificationPreferences: vi.fn(), updateNotificationPreferences: vi.fn() }));
-vi.mock("@/lib/api/lesson-shell", () => ({ listLessonShellTutors: vi.fn() }));
+const listTutors = vi.fn();
+vi.mock("@/lib/api/lesson-shell", () => ({ listLessonShellTutors: (...a: unknown[]) => listTutors(...a) }));
 
 import { TutorCard } from "../StagesClient";
-import { TopicIntake, topicIntakeHref } from "../TopicIntake";
+import { TopicIntake, topicIntakeHref, suggestedTutors } from "../TopicIntake";
 import { LessonStateScreen } from "../lesson-shell/LessonStateScreen";
-import { readinessFromTutorsPayload, adaptTopicIntake, TUTOR_READINESS_STUB, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import {
+  FIXTURE_INTAKE_OPEN_TOPIC,
+  FIXTURE_INTAKE_RESOLVED,
+  FIXTURE_INTAKE_UNRESOLVED,
+  FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER,
+} from "@aivo/ui-state-contracts";
+import {
+  getTutorReadiness,
+  readinessFromTutorsPayload,
+  TUTOR_READINESS_STUB,
+  TUTOR_READINESS_STUB_MAP,
+  type TutorReadiness,
+} from "@/lib/api/tutor-readiness";
+import { adaptTopicIntake } from "@/lib/api/topic-intake";
 
 const tutor = (id: string, name: string) => ({ id, name, subject: "math", unlocked: true, tier: "core" }) as unknown as Parameters<typeof TutorCard>[0]["tutor"];
 const q = (id: string) => document.querySelector(`[data-testid="${id}"]`);
@@ -68,39 +82,71 @@ afterEach(() => {
 });
 
 describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
-  it("keeps only rows with a known readiness, never defaults to ready", () => {
-    const rows = readinessFromTutorsPayload([
-      { slug: "nova", readiness: "ready", nextLessonTitle: "Fractions" },
-      { slug: "sage" },
-      { slug: "spark", readiness: "bogus" },
-      { tutorSlug: "chrono", readiness: "none" },
-    ]);
+  afterEach(() => {
+    listTutors.mockReset();
+    delete process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS;
+  });
+
+  it("reads the per-learner readiness map, never defaults to ready", () => {
+    const rows = readinessFromTutorsPayload({
+      readiness: {
+        nova: { readiness: "ready", nextLessonTitle: "Fractions", deliveryBand: "3" },
+        sage: {},
+        spark: { readiness: "bogus" },
+        chrono: { readiness: "none", nextLessonTitle: null, deliveryBand: null },
+      },
+    });
     expect(rows).toEqual([
-      { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions" },
-      { tutorSlug: "chrono", readiness: "none", nextLessonTitle: null },
+      { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions", deliveryBand: "3" },
+      { tutorSlug: "chrono", readiness: "none", nextLessonTitle: null, deliveryBand: null },
     ]);
     expect(readinessFromTutorsPayload(undefined)).toEqual([]);
+    expect(readinessFromTutorsPayload({ tutors: [{ slug: "nova", readiness: "ready" }] })).toEqual([]);
+  });
+
+  it("the stub map is the frozen IX01 fixture", () => {
+    expect(TUTOR_READINESS_STUB_MAP).toEqual(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness);
+  });
+
+  it("asks the tutors route for this learner and adapts the real payload", async () => {
+    listTutors.mockResolvedValue({ status: "success", data: FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER });
+    const rows = await getTutorReadiness("l1");
+    expect(listTutors).toHaveBeenCalledWith("l1");
+    expect(rows.map((r) => [r.tutorSlug, r.readiness])).toEqual([
+      ["nova", "ready"],
+      ["sage", "practice_only"],
+      ["pixel", "preparing"],
+      ["muse", "none"],
+    ]);
+  });
+
+  it("no learner or a failed read is no claim (stubs only behind the flag)", async () => {
+    expect(await getTutorReadiness(null)).toEqual([]);
+    expect(listTutors).not.toHaveBeenCalled();
+    listTutors.mockRejectedValue(new Error("down"));
+    expect(await getTutorReadiness("l1")).toEqual([]);
+    process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
+    expect(await getTutorReadiness("l1")).toEqual(TUTOR_READINESS_STUB);
   });
 });
 
 describe("hub TutorCard readiness (FX04)", () => {
-  const cases: Array<[TutorReadiness, string | null]> = TUTOR_READINESS_STUB.map((r) => [r, null]);
   it("renders all four states and never drops a tutor", () => {
     render(
       <div>
-        {cases.map(([r]) => (
+        {TUTOR_READINESS_STUB.map((r: TutorReadiness) => (
           <TutorCard key={r.tutorSlug} tutor={tutor(r.tutorSlug, r.tutorSlug.toUpperCase())} promise="p" forYou={false} recent={false} radius={16} readiness={r} />
         ))}
       </div>,
     );
-    for (const [r] of cases) expect(q(`tutors-card-${r.tutorSlug}`)).not.toBeNull();
-    expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Next: Fractions on a number line");
+    for (const r of TUTOR_READINESS_STUB) expect(q(`tutors-card-${r.tutorSlug}`)).not.toBeNull();
+    expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Next: Put fractions on a number line");
     expect(q("tutors-card-sage-readiness-practice_only")?.textContent).toBe("Practice today");
-    expect(q("tutors-card-spark-readiness-preparing")?.textContent).toBe("A lesson for your level is being prepared");
-    expect(q("tutors-card-chrono-readiness-none")?.textContent).toBe("No lesson here yet");
-    expect(q("tutors-card-spark")?.getAttribute("aria-disabled")).toBe("true");
-    expect(q("tutors-card-spark")?.getAttribute("href")).toBe("#");
-    expect(q("tutors-card-chrono-unlocked")?.textContent).toContain("See why");
+    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("A lesson for your level is being prepared");
+    expect(q("tutors-card-muse-readiness-none")?.textContent).toBe("No lesson here yet");
+    expect(q("tutors-card-pixel")?.getAttribute("aria-disabled")).toBe("true");
+    expect(q("tutors-card-pixel")?.getAttribute("href")).toBe("#");
+    expect(q("tutors-card-muse-unlocked")?.textContent).toContain("See why");
   });
 
   it("no readiness = unlabelled card that still taps through", () => {
@@ -116,21 +162,27 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
     push.mockReset();
   });
 
-  it("adapts the three outcomes and builds the shell href", () => {
-    const resolved = adaptTopicIntake({ tutorSlug: "nova", graphSkillId: "math.fractions", gradeTarget: "4", confidence: 0.9 });
-    expect(topicIntakeHref(resolved)).toBe("/learner/stage/nova?graphSkillId=math.fractions");
-    const general = adaptTopicIntake({ kind: "open_topic", topic: "volcanoes", tutorSlug: "general" });
-    expect(topicIntakeHref(general)).toBeNull();
-    const open = adaptTopicIntake({ kind: "open_topic", topic: "volcanoes", tutorSlug: "spark" });
-    expect(topicIntakeHref(open)).toBe("/learner/stage/spark?topic=volcanoes");
-    const un = adaptTopicIntake({ state: "unresolved", suggestions: ["nova", "sage", "chrono", "spark"] });
-    expect(un).toEqual({ kind: "unresolved", suggestions: ["nova", "sage", "chrono"] });
+  it("adapts the three frozen outcomes and builds the shell href", () => {
+    const resolved = adaptTopicIntake(FIXTURE_INTAKE_RESOLVED);
+    expect(topicIntakeHref(resolved)).toBe(`/learner/stage/nova?graphSkillId=${encodeURIComponent(FIXTURE_INTAKE_RESOLVED.graphSkillId)}`);
+    const open = adaptTopicIntake(FIXTURE_INTAKE_OPEN_TOPIC);
+    expect(open).toEqual({ kind: "open_topic", topic: FIXTURE_INTAKE_OPEN_TOPIC.openTopic.subjectText, tutorSlug: FIXTURE_INTAKE_OPEN_TOPIC.prepareTutorSlug });
+    expect(topicIntakeHref(open)).toBe(
+      `/learner/stage/${FIXTURE_INTAKE_OPEN_TOPIC.prepareTutorSlug}?topic=${encodeURIComponent(FIXTURE_INTAKE_OPEN_TOPIC.openTopic.subjectText)}`,
+    );
+    const general = adaptTopicIntake({ ...FIXTURE_INTAKE_OPEN_TOPIC, openTopic: { ...FIXTURE_INTAKE_OPEN_TOPIC.openTopic, tutorSlug: "general" }, prepareTutorSlug: "spark" });
+    expect(general).toMatchObject({ kind: "open_topic", tutorSlug: "spark" });
+    const un = adaptTopicIntake(FIXTURE_INTAKE_UNRESOLVED);
+    expect(un).toEqual({ kind: "unresolved", tutorSlug: FIXTURE_INTAKE_UNRESOLVED.tutorSlug ?? null });
     expect(topicIntakeHref(un)).toBeNull();
+    expect(adaptTopicIntake({ kind: "resolved", tutorSlug: "nova", graphSkillId: "x" })).toEqual({ kind: "unresolved", tutorSlug: "nova" });
+    expect(suggestedTutors({ kind: "unresolved", tutorSlug: "chrono" })).toEqual(["chrono", "nova", "sage"]);
+    expect(suggestedTutors({ kind: "unresolved", tutorSlug: null })).toEqual(["nova", "sage", "spark"]);
   });
 
-  it("is hidden while the intake route is not live", () => {
+  it("renders against the live route without the stub flag", () => {
     render(<TopicIntake learnerId="l1" />);
-    expect(q("topic-intake")).toBeNull();
+    expect(q("topic-intake")).not.toBeNull();
   });
 
   const type = async (value: string) => {
@@ -146,29 +198,31 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
     });
   };
 
-  it("happy path opens the tutor shell with the objective", async () => {
+  it("resolved opens the tutor shell with the objective", async () => {
     process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
     render(<TopicIntake learnerId="l1" />);
     await type("fractions");
-    expect(push).toHaveBeenCalledWith("/learner/stage/nova?graphSkillId=math.fractions.number-line");
+    expect(push).toHaveBeenCalledWith(`/learner/stage/nova?graphSkillId=${encodeURIComponent(FIXTURE_INTAKE_RESOLVED.graphSkillId)}`);
   });
 
-  it("a general open topic asks the learner to pick a tutor, carrying the topic", async () => {
+  it("an open topic opens the server-chosen shell carrying the topic", async () => {
     process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
     render(<TopicIntake learnerId="l1" />);
     await type("volcanoes");
-    expect(push).not.toHaveBeenCalled();
-    expect(q("topic-intake-choose-tutor")?.textContent).toContain("Pick a tutor for a lesson on volcanoes");
-    expect(q("topic-intake-suggestion-spark")?.getAttribute("href")).toBe("/learner/stage/spark?topic=volcanoes");
+    expect(push).toHaveBeenCalledWith(`/learner/stage/${FIXTURE_INTAKE_OPEN_TOPIC.prepareTutorSlug}?topic=volcanoes`);
   });
 
-  it("unresolved renders a kind retry with suggested tutors", async () => {
+  it("unresolved renders a kind retry with three tutors, the detected one first", async () => {
     process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
     render(<TopicIntake learnerId="l1" />);
     await type("?");
     expect(push).not.toHaveBeenCalled();
     expect(q("topic-intake-unresolved")?.textContent).toContain("Let's try that another way");
-    expect(document.querySelectorAll('[data-testid^="topic-intake-suggestion-"]').length).toBe(3);
+    const links = document.querySelectorAll('[data-testid^="topic-intake-suggestion-"]');
+    expect(links.length).toBe(3);
+    if (FIXTURE_INTAKE_UNRESOLVED.tutorSlug) {
+      expect(links[0].getAttribute("data-testid")).toBe(`topic-intake-suggestion-${FIXTURE_INTAKE_UNRESOLVED.tutorSlug}`);
+    }
   });
 });
 

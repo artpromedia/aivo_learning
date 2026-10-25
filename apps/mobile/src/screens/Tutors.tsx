@@ -86,9 +86,9 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness().then((rows) => live && setReadinessRows(rows));
+    void getTutorReadiness(learnerId).then((rows) => live && setReadinessRows(rows));
     return () => { live = false; };
-  }, []);
+  }, [learnerId]);
   const readinessByTutor = React.useMemo(() => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)), [readinessRows]);
   const trd = useTranslations("learner.readiness");
   // Weekly usage limit · real entitlement read, surfaced only when limited.

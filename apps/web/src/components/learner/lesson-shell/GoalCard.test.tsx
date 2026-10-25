@@ -17,7 +17,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell";
 import { GoalCard } from "./GoalCard";
-import { openTopicGoal } from "@/lib/lesson-shell/openTopicGoal";
 
 vi.mock("next-intl", async () => {
   const nodeFs = await import("node:fs");
@@ -106,14 +105,3 @@ describe("GoalCard (B23/C1)", () => {
   });
 });
 
-describe("FX04 open topic goal", () => {
-  it("renders a practice goal on the topic even when prepare sent no lessonGoal", () => {
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const r = createRoot(host);
-    act(() => r.render(<GoalCard goal={openTopicGoal(null, "A lesson on volcanoes")} tutor={tutor} />));
-    expect(host.textContent).toContain("A lesson on volcanoes");
-    act(() => r.unmount());
-    host.remove();
-  });
-});

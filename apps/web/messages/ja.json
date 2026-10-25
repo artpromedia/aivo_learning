@@ -1597,9 +1597,7 @@
       "working": "さがしています…",
       "unresolvedTitle": "別の方法でためしてみよう",
       "unresolvedSub": "始めるチューターを選ぶか、別の言葉でためしてね。",
-      "error": "今は調べられませんでした。少ししてからもう一度ためしてね。",
-      "chooseTutor": "{topic}のレッスンをする先生をえらぼう",
-      "openTopic": "{topic}のレッスン"
+      "error": "今は調べられませんでした。少ししてからもう一度ためしてね。"
     },
     "progress": {
       "caughtUp": "追いついたね！",

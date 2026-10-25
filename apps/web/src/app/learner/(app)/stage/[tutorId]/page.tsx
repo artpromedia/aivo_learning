@@ -18,12 +18,12 @@ export default async function TutorStagePage({
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
-  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic } = await searchParams;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId } = await searchParams;
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
   // general onboarding consent does not cover recording a child's voice.
@@ -65,7 +65,8 @@ export default async function TutorStagePage({
       assignmentId={assignmentId}
       assignmentVersion={assignmentVersion ? Number(assignmentVersion) : undefined}
       entrySource={intakeId ? "homework_upload" : assignmentId ? "teacher_assigned" : undefined}
-      openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 80) : undefined}
+      openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined}
+      graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
     />
   );
 }

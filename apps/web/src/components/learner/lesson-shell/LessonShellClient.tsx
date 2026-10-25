@@ -7,7 +7,6 @@
  * from the server via useLessonSession; this component only renders the
  * view and calls its actions.
  */
-import { openTopicGoal } from "@/lib/lesson-shell/openTopicGoal";
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
@@ -163,6 +162,8 @@ export interface LessonShellClientProps {
   assignmentVersion?: number;
   /** FX04: an open topic from "What do you want to learn?" — practice, never toward grade. */
   openTopic?: string;
+  /** FX04: the intake's resolved graph skill (server re-validates). */
+  graphSkillId?: string;
   intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
@@ -185,6 +186,7 @@ export function LessonShellClient({
   assignmentId,
   assignmentVersion,
   openTopic,
+  graphSkillId,
   intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
@@ -199,13 +201,12 @@ export function LessonShellClient({
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness().then((rows) => {
+    void getTutorReadiness(learnerId).then((rows) => {
       if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === tutorSlug && r.readiness === "preparing"));
     });
     return () => { live = false; };
-  }, [tutorSlug]);
-  const tti = useTranslations("learner.topicIntake");
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId });
+  }, [tutorSlug, learnerId]);
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -962,7 +963,7 @@ export function LessonShellClient({
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
       <GoalCard
-        goal={openTopic ? openTopicGoal(view.lessonGoal, tti("openTopic", { topic: openTopic })) : view.lessonGoal}
+        goal={view.lessonGoal}
         tutor={tutor}
         largeText={largeText}
       />

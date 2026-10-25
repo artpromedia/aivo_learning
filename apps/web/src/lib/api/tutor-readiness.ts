@@ -1,16 +1,16 @@
 /**
- * FX04 — per-tutor readiness and topic intake (IX01 items 5 and 6).
+ * FX04 — per-tutor readiness (IX01 item 5, frozen in
+ * docs/launch-redteam-2026-10-27/changes/IX01-contracts.md).
  *
- * Readiness rides on GET /api/learning/lesson-shell/tutors once BX03 lands
- * (`tutors[].readiness`, `nextLessonTitle`). Until then the read is tolerant:
- * rows without a readiness value are omitted and the hub renders the card
- * unlabelled, never a guessed "ready". Typed stubs only serve when
- * NEXT_PUBLIC_AIVO_CONTRACT_STUBS=1 (local/demo), so a stub can never reach
- * production.
+ * GET /api/learning/lesson-shell/tutors?learnerId= adds
+ * `readiness: Record<tutorSlug, { readiness, nextLessonTitle, deliveryBand }>`
+ * to the tutor envelope. A missing, failed or unknown read is "no claim": the
+ * card renders unlabelled, never a guessed "ready". Mobile shares this module,
+ * so it does not import @aivo/ui-state-contracts at runtime; the stub map is
+ * pinned to FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER by a web test and only
+ * serves when NEXT_PUBLIC_AIVO_CONTRACT_STUBS=1.
  */
-import type { Result } from "../contracts/types";
 import { listLessonShellTutors } from "./lesson-shell";
-import { viaServiceWrite } from "./wire/transport";
 import { getNotificationPreferences, updateNotificationPreferences } from "./index";
 
 export type TutorReadinessState = "ready" | "practice_only" | "preparing" | "none";
@@ -19,6 +19,7 @@ export interface TutorReadiness {
   tutorSlug: string;
   readiness: TutorReadinessState;
   nextLessonTitle?: string | null;
+  deliveryBand?: string | null;
 }
 
 const READINESS_STATES: readonly TutorReadinessState[] = ["ready", "practice_only", "preparing", "none"];
@@ -27,96 +28,48 @@ export function contractStubsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS === "1";
 }
 
-/** IX01 stub fixture: one tutor per state so every branch renders locally. */
-export const TUTOR_READINESS_STUB: TutorReadiness[] = [
-  { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions on a number line" },
-  { tutorSlug: "sage", readiness: "practice_only" },
-  { tutorSlug: "spark", readiness: "preparing" },
-  { tutorSlug: "chrono", readiness: "none" },
-];
+/** IX01 FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness: one tutor per state. */
+export const TUTOR_READINESS_STUB_MAP: Record<
+  string,
+  { readiness: TutorReadinessState; nextLessonTitle: string | null; deliveryBand: string | null }
+> = {
+  nova: { readiness: "ready", nextLessonTitle: "Put fractions on a number line", deliveryBand: "3" },
+  sage: { readiness: "practice_only", nextLessonTitle: "Main idea and details", deliveryBand: "4" },
+  pixel: { readiness: "preparing", nextLessonTitle: "Loops that repeat", deliveryBand: "4" },
+  muse: { readiness: "none", nextLessonTitle: null, deliveryBand: "4" },
+};
 
-export function readinessFromTutorsPayload(tutors: unknown): TutorReadiness[] {
-  if (!Array.isArray(tutors)) return [];
+export function readinessFromTutorsPayload(payload: unknown): TutorReadiness[] {
+  const map = (payload as { readiness?: unknown } | null | undefined)?.readiness;
+  if (!map || typeof map !== "object" || Array.isArray(map)) return [];
   const out: TutorReadiness[] = [];
-  for (const row of tutors as Array<Record<string, unknown>>) {
-    const slug = typeof row?.slug === "string" ? row.slug : typeof row?.tutorSlug === "string" ? row.tutorSlug : null;
-    const readiness = row?.readiness as TutorReadinessState | undefined;
-    if (!slug || !readiness || !READINESS_STATES.includes(readiness)) continue;
+  for (const [tutorSlug, entry] of Object.entries(map as Record<string, unknown>)) {
+    const row = (entry ?? {}) as Record<string, unknown>;
+    const readiness = row.readiness as TutorReadinessState | undefined;
+    if (!readiness || !READINESS_STATES.includes(readiness)) continue;
     out.push({
-      tutorSlug: slug,
+      tutorSlug,
       readiness,
       nextLessonTitle: typeof row.nextLessonTitle === "string" ? row.nextLessonTitle : null,
+      deliveryBand: typeof row.deliveryBand === "string" ? row.deliveryBand : null,
     });
   }
   return out;
 }
 
-export async function getTutorReadiness(): Promise<TutorReadiness[]> {
+export const TUTOR_READINESS_STUB: TutorReadiness[] = readinessFromTutorsPayload({ readiness: TUTOR_READINESS_STUB_MAP });
+
+export async function getTutorReadiness(learnerId: string | null | undefined): Promise<TutorReadiness[]> {
+  if (!learnerId) return [];
   let real: TutorReadiness[] = [];
   try {
-    const r = await listLessonShellTutors();
-    real = r.status === "success" ? readinessFromTutorsPayload(r.data?.tutors) : [];
+    const r = await listLessonShellTutors(learnerId);
+    real = r.status === "success" ? readinessFromTutorsPayload(r.data) : [];
   } catch {
-    // A failed read is "no claim": the hub stays unlabelled, never "ready".
     real = [];
   }
   if (real.length > 0) return real;
   return contractStubsEnabled() ? TUTOR_READINESS_STUB : [];
-}
-
-export type TopicIntakeResult =
-  | { kind: "resolved"; tutorSlug: string; graphSkillId: string; gradeTarget: string | null; confidence: number | null }
-  | { kind: "open_topic"; topic: string; tutorSlug: string | "general"; suggestions?: string[] }
-  | { kind: "unresolved"; suggestions: string[] };
-
-interface TopicIntakeWire {
-  state?: string;
-  kind?: string;
-  tutorSlug?: string;
-  graphSkillId?: string;
-  gradeTarget?: string | null;
-  confidence?: number | null;
-  topic?: string;
-  suggestions?: string[];
-}
-
-export function adaptTopicIntake(w: TopicIntakeWire | null | undefined): TopicIntakeResult {
-  if (w?.kind === "open_topic" && typeof w.topic === "string") {
-    return {
-      kind: "open_topic",
-      topic: w.topic,
-      tutorSlug: w.tutorSlug ?? "general",
-      suggestions: Array.isArray(w.suggestions) ? w.suggestions.slice(0, 3) : [],
-    };
-  }
-  if (w?.tutorSlug && w.graphSkillId) {
-    return { kind: "resolved", tutorSlug: w.tutorSlug, graphSkillId: w.graphSkillId, gradeTarget: w.gradeTarget ?? null, confidence: w.confidence ?? null };
-  }
-  return { kind: "unresolved", suggestions: Array.isArray(w?.suggestions) ? w!.suggestions!.slice(0, 3) : [] };
-}
-
-/** The intake entry renders only when this is true (real route not shipped yet). */
-export function topicIntakeAvailable(): boolean {
-  return contractStubsEnabled() || process.env.NEXT_PUBLIC_AIVO_TOPIC_INTAKE === "1";
-}
-
-export async function submitTopicIntake(learnerId: string, text: string): Promise<Result<TopicIntakeResult>> {
-  if (contractStubsEnabled() && process.env.NEXT_PUBLIC_AIVO_TOPIC_INTAKE !== "1") {
-    const lower = text.toLowerCase();
-    const data: TopicIntakeResult = /fraction|math|number/.test(lower)
-      ? { kind: "resolved", tutorSlug: "nova", graphSkillId: "math.fractions.number-line", gradeTarget: null, confidence: 0.8 }
-      : lower.trim().length > 2
-        ? { kind: "open_topic", topic: text.trim().slice(0, 80), tutorSlug: "general", suggestions: ["spark", "chrono", "sage"] }
-        : { kind: "unresolved", suggestions: ["nova", "sage", "spark"] };
-    return { status: "success", data };
-  }
-  return viaServiceWrite<TopicIntakeWire, TopicIntakeResult>(
-    "learning",
-    "/api/learning/lesson-shell/intake",
-    { method: "POST", body: { learnerId, text } },
-    (w) => adaptTopicIntake(w),
-    async () => ({ status: "error", error: { code: "LEARNING_SERVICE_UNCONFIGURED", message: "Topic intake is unavailable right now.", ref: "AIVO-LEARN-503" } }),
-  );
 }
 
 /**

@@ -1139,6 +1139,10 @@ export function useLessonSession(options: {
   assignmentId?: string;
   assignmentVersion?: number;
   intakeId?: string;
+  /** FX04: intake-resolved graph skill, forwarded to prepare as objectiveGraphSkillId. */
+  objectiveGraphSkillId?: string;
+  /** FX04: open topic text, forwarded to prepare as openTopic.subjectText. */
+  openTopic?: string;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -1205,6 +1209,8 @@ export function useLessonSession(options: {
     assignmentId,
     assignmentVersion,
     intakeId,
+    objectiveGraphSkillId,
+    openTopic,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1747,6 +1753,8 @@ export function useLessonSession(options: {
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
       ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
+      ...(objectiveGraphSkillId ? { objectiveGraphSkillId } : {}),
+      ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
       clientCapabilities: detectClientCapabilities(),
       ...startOptsRef.current,
     }).then((result) => {
@@ -1967,7 +1975,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an

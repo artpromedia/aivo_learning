@@ -5018,9 +5018,7 @@
       "working": "Looking…",
       "unresolvedTitle": "Let's try that another way",
       "unresolvedSub": "Pick a tutor to start with, or try different words.",
-      "error": "We couldn't look that up right now. Try again in a moment.",
-      "chooseTutor": "Pick a tutor for a lesson on {topic}",
-      "openTopic": "A lesson on {topic}"
+      "error": "We couldn't look that up right now. Try again in a moment."
     },
     "progress": {
       "caughtUp": "Caught up!",

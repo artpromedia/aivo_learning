@@ -138,11 +138,11 @@ export function TutorStage() {
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness().then((rows) => {
+    void getTutorReadiness(currentUser?.userId ?? null).then((rows) => {
       if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === stageTutor && r.readiness === "preparing"));
     });
     return () => { live = false; };
-  }, [stageTutor]);
+  }, [stageTutor, currentUser?.userId]);
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.

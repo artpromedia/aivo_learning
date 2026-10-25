@@ -135,9 +135,9 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness().then((rows) => live && setReadinessRows(rows));
+    void getTutorReadiness(learnerId).then((rows) => live && setReadinessRows(rows));
     return () => { live = false; };
-  }, []);
+  }, [learnerId]);
   const readinessByTutor = React.useMemo(
     () => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)),
     [readinessRows],
