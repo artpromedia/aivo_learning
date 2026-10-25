@@ -8,7 +8,7 @@ import { createDb, type Database } from "@aivo/db";
 import { assertIntegrationBootEnv } from "./boot-env.js";
 import { registerSisRoutes } from "./routes/sis.js";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
-import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
+import { createDbLtiStore, createMemoryLtiStore, type LtiRuntimeStore } from "./lti/store.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
@@ -35,6 +35,12 @@ export interface BuildAppOptions {
    * fallback.
    */
   queue?: SyncQueue | null;
+  /**
+   * LTI runtime store override (tests): lets a server-composition test
+   * register a platform in the same store the real route wiring uses.
+   * Production derives it from `db`.
+   */
+  ltiStore?: LtiRuntimeStore;
 }
 
 function resolveDb(input?: Database | null): Database | null {
@@ -77,7 +83,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // One LTI runtime store per app: db-backed when a database is wired,
   // in-memory otherwise. Shared between the secured LTI routes (launch
   // consumes nonces/state) and the public OIDC routes (login mints them).
-  const ltiStore = db ? createDbLtiStore(db) : createMemoryLtiStore();
+  const ltiStore = options.ltiStore ?? (db ? createDbLtiStore(db) : createMemoryLtiStore());
 
   // SIS + most LTI routes live behind the enterprise service-auth hook. LTI
   // launch entrypoints stay public by protocol and verify their own id_token

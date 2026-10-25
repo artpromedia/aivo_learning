@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import * as jose from "jose";
 import {
@@ -28,7 +28,7 @@ import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
 import { requireFeature } from "../lib/feature-gate.js";
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
-import { idempotencyKeys, ltiPlatforms } from "@aivo/db";
+import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   upsertAgsLineitem,
@@ -38,6 +38,7 @@ import {
   updatePlatform,
   deletePlatform,
   UnregisteredPlatformError,
+  UnregisteredDeploymentError,
   PlatformNotFoundError,
   type LtiDb,
 } from "../lti/persistence.js";
@@ -61,13 +62,6 @@ const OIDC_SECRET_TTL_MS = 10 * 60 * 1000;
 const STATE_TOKEN_USE = "lti_oidc_state";
 /** `use` claim of the signed deep-linking session a verified LtiDeepLinkingRequest launch mints. */
 const DEEP_LINK_TOKEN_USE = "lti_deep_link";
-
-// OIDC third-party login initiation (LTI 1.3 §5.1): the state/nonce pair we
-// mint is persisted through the idempotency_keys mechanics (same durable
-// store the AGS dedupe uses — no new table) keyed by the state value, so the
-// launch leg can correlate the platform's form_post back to this initiation.
-const LTI_LOGIN_STATE_ROUTE = "lti.oidc.login";
-const LTI_LOGIN_STATE_TTL_MS = 10 * 60_000;
 
 /**
  * The redirect_uri the platform must POST the id_token back to — AIVO's own
@@ -560,10 +554,12 @@ export function registerLtiOidcRoutes(
     return reply.redirect(`${platform.authLoginUrl}${sep}${auth.toString()}`);
   };
 
-  // Both LTI registrars can own /api/lti/login and the JWKS endpoints (the
-  // two remediation lines each shipped a complete OIDC leg). Registration is
-  // collision-guarded: whichever registrar runs FIRST owns the route — the
-  // production server registers this store-backed OIDC leg first.
+  // This is the ONLY login leg: it mints the HS256 state + store-held
+  // nonce that /api/lti/launch consumes. (A second, DB-backed leg used to
+  // live in registerLtiRoutes; server.ts registers that registrar first, so
+  // it owned the route in production and minted a state nothing could
+  // consume — every genuine launch failed. BX11 removed it.) The JWKS
+  // endpoints below stay collision-guarded against registerLtiRoutes.
   if (!app.hasRoute({ method: "GET", url: "/api/lti/login" })) {
   app.get("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
   app.post(
@@ -799,115 +795,6 @@ export function registerLtiRoutes(
       },
     );
   }
-
-  /**
-   * GET|POST /api/lti/login — OIDC third-party-initiated login (LTI 1.3 §5.1).
-   *
-   * The platform opens this with `iss`, `login_hint`, `target_link_uri`
-   * (plus optional `client_id`, `lti_message_hint`, `lti_deployment_id`).
-   * We resolve the REGISTERED platform for the issuer — an unknown issuer is
-   * refused, never redirected to — mint a state + nonce pair, persist it
-   * (durable idempotency_keys row keyed by state), and 302 the browser to the
-   * platform's auth endpoint with the spec-required OIDC parameters
-   * (form_post id_token flow). The platform then POSTs the signed id_token to
-   * /api/lti/launch (the redirect_uri we send).
-   */
-  if (!app.hasRoute({ method: "GET", url: "/api/lti/login" }))
-  app.route<{
-    Querystring: Record<string, string | undefined>;
-    Body: Record<string, string | undefined>;
-  }>({
-    method: ["GET", "POST"],
-    url: "/api/lti/login",
-    preHandler: requireFeature("lti13"),
-    handler: async (request, reply) => {
-      const params =
-        (request.method === "GET"
-          ? (request.query as Record<string, string | undefined>)
-          : (request.body as Record<string, string | undefined>)) ?? {};
-      const iss = params.iss;
-      const loginHint = params.login_hint;
-      const targetLinkUri = params.target_link_uri;
-      const clientId = params.client_id;
-      const ltiMessageHint = params.lti_message_hint;
-      const ltiDeploymentId = params.lti_deployment_id;
-      if (!iss || !loginHint || !targetLinkUri) {
-        return reply.code(400).send({ error: "missing_login_parameters" });
-      }
-      if (!db) {
-        return reply.code(503).send({ error: "LTI registry not available (no database)" });
-      }
-
-      // Resolve the registered platform. client_id (when sent) pins the exact
-      // registration; without it the issuer must be unambiguous.
-      const rows = await db
-        .select({
-          id: ltiPlatforms.id,
-          tenantId: ltiPlatforms.tenantId,
-          issuer: ltiPlatforms.issuer,
-          clientId: ltiPlatforms.clientId,
-          authLoginUrl: ltiPlatforms.authLoginUrl,
-        })
-        .from(ltiPlatforms)
-        .where(
-          clientId
-            ? and(eq(ltiPlatforms.issuer, iss), eq(ltiPlatforms.clientId, clientId))
-            : eq(ltiPlatforms.issuer, iss),
-        )
-        .limit(2);
-      if (rows.length === 0) {
-        request.log?.warn({ iss, clientId }, "LTI login initiation from unregistered platform");
-        return reply.code(403).send({ error: "unregistered_platform" });
-      }
-      if (!clientId && rows.length > 1) {
-        return reply.code(400).send({ error: "client_id_required", detail: "issuer has multiple registrations" });
-      }
-      const platform = rows[0];
-
-      // Mint and persist the OIDC state + nonce. State is security material
-      // (CSRF binding for the form_post back to /api/lti/launch), so a store
-      // failure fails the initiation instead of continuing unverifiable.
-      const state = randomBytes(32).toString("base64url");
-      const nonce = randomBytes(32).toString("base64url");
-      try {
-        await db
-          .insert(idempotencyKeys)
-          .values({
-            tenantId: platform.tenantId,
-            route: LTI_LOGIN_STATE_ROUTE,
-            idempotencyKey: state,
-            responseBody: {
-              nonce,
-              issuer: platform.issuer,
-              clientId: platform.clientId,
-              platformId: platform.id,
-              loginHint,
-              targetLinkUri,
-              ltiDeploymentId: ltiDeploymentId ?? null,
-            },
-            responseStatus: 302,
-            expiresAt: new Date(Date.now() + LTI_LOGIN_STATE_TTL_MS),
-          })
-          .onConflictDoNothing();
-      } catch (err: any) {
-        request.log?.error({ err: err?.message }, "LTI login state persistence failed");
-        return reply.code(500).send({ error: "login_state_persist_failed" });
-      }
-
-      const authUrl = new URL(platform.authLoginUrl);
-      authUrl.searchParams.set("scope", "openid");
-      authUrl.searchParams.set("response_type", "id_token");
-      authUrl.searchParams.set("response_mode", "form_post");
-      authUrl.searchParams.set("prompt", "none");
-      authUrl.searchParams.set("client_id", platform.clientId);
-      authUrl.searchParams.set("redirect_uri", toolLaunchRedirectUri());
-      authUrl.searchParams.set("login_hint", loginHint);
-      authUrl.searchParams.set("state", state);
-      authUrl.searchParams.set("nonce", nonce);
-      if (ltiMessageHint) authUrl.searchParams.set("lti_message_hint", ltiMessageHint);
-      return reply.redirect(authUrl.toString(), 302);
-    },
-  });
 
   /**
    * GET /api/lti/jwks — AIVO's public tool key set.
@@ -1313,6 +1200,10 @@ export function registerLtiRoutes(
           "LTI launch from unregistered platform",
         );
         return reply.code(403).send({ error: "unregistered_platform" });
+      }
+      if (err instanceof UnregisteredDeploymentError) {
+        request.log?.warn({ issuer, deploymentId }, "LTI launch for an unregistered deployment");
+        return reply.code(401).send({ error: "unregistered_deployment" });
       }
       throw err;
     }

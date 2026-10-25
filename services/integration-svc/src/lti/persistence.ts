@@ -35,6 +35,19 @@ export class UnregisteredPlatformError extends Error {
   }
 }
 
+/**
+ * Raised when a launch names a deployment_id the platform registration does
+ * not list. A platform with NO admin-registered deployments accepts any (a
+ * launch records it with registered=false, which never locks out the next
+ * deployment); once an admin registers deployments, only those may launch.
+ */
+export class UnregisteredDeploymentError extends Error {
+  constructor(issuer: string, deploymentId: string) {
+    super(`LTI deployment not registered for platform ${issuer}: ${deploymentId}`);
+    this.name = "UnregisteredDeploymentError";
+  }
+}
+
 export interface LaunchUserInput {
   /** The platform's stable user id — the id_token `sub`. */
   sub: string;
@@ -173,10 +186,15 @@ export async function registerPlatform(
   for (const d of input.deployments ?? []) {
     const [row] = await db
       .insert(ltiDeployments)
-      .values({ platformId: platform.id, deploymentId: d.deploymentId, label: d.label ?? null })
+      .values({
+        platformId: platform.id,
+        deploymentId: d.deploymentId,
+        label: d.label ?? null,
+        registered: true,
+      })
       .onConflictDoUpdate({
         target: [ltiDeployments.platformId, ltiDeployments.deploymentId],
-        set: { label: d.label ?? null },
+        set: { label: d.label ?? null, registered: true },
       })
       .returning({ id: ltiDeployments.id });
     deploymentIds.push(row.id);
@@ -247,6 +265,7 @@ export async function updatePlatform(
         platformId,
         deploymentId: d.deploymentId,
         label: d.label ?? null,
+        registered: true,
       });
     }
   }
@@ -364,6 +383,14 @@ export async function persistLaunch(
     .limit(1);
   if (!platform) {
     throw new UnregisteredPlatformError(input.issuer, input.clientId);
+  }
+
+  const registered = await db
+    .select({ deploymentId: ltiDeployments.deploymentId })
+    .from(ltiDeployments)
+    .where(and(eq(ltiDeployments.platformId, platform.id), eq(ltiDeployments.registered, true)));
+  if (registered.length > 0 && !registered.some((d) => d.deploymentId === input.deploymentId)) {
+    throw new UnregisteredDeploymentError(input.issuer, input.deploymentId);
   }
 
   const [deployment] = await db

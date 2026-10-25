@@ -19,6 +19,7 @@ import {
   getContextWithPlatform,
   listContextMemberships,
   UnregisteredPlatformError,
+  UnregisteredDeploymentError,
   type LtiDb,
   type LaunchPersistInput,
   type LaunchPersistResult,
@@ -71,11 +72,14 @@ export interface MemoryPlatformInput {
   authTokenUrl: string;
   authLoginUrl: string;
   tenantId?: string;
+  /** Registered deployment ids; when non-empty, launches must name one. */
+  deployments?: string[];
 }
 
 /** In-memory store for stateless dev + unit tests. */
 export class MemoryLtiStore implements LtiRuntimeStore {
   private platforms: PlatformLookupRecord[] = [];
+  private deployments = new Map<string, Set<string>>();
   private secrets = new Map<string, MemorySecret>();
   private contexts = new Map<
     string,
@@ -89,7 +93,9 @@ export class MemoryLtiStore implements LtiRuntimeStore {
       (p) => p.issuer === input.issuer && p.clientId === input.clientId,
     );
     if (existing) {
-      Object.assign(existing, input);
+      const { deployments, ...fields } = input;
+      Object.assign(existing, fields);
+      if (deployments) this.deployments.set(existing.id, new Set(deployments));
       return existing;
     }
     const record: PlatformLookupRecord = {
@@ -102,6 +108,7 @@ export class MemoryLtiStore implements LtiRuntimeStore {
       authLoginUrl: input.authLoginUrl,
     };
     this.platforms.push(record);
+    if (input.deployments) this.deployments.set(record.id, new Set(input.deployments));
     return record;
   }
 
@@ -151,6 +158,10 @@ export class MemoryLtiStore implements LtiRuntimeStore {
       clientId: input.clientId,
     });
     if (!platform) throw new UnregisteredPlatformError(input.issuer, input.clientId);
+    const registered = this.deployments.get(platform.id);
+    if (registered && registered.size > 0 && !registered.has(input.deploymentId)) {
+      throw new UnregisteredDeploymentError(input.issuer, input.deploymentId);
+    }
 
     let contextRowId: string | null = null;
     let resourceLinkRowId: string | null = null;

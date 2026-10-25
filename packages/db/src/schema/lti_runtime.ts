@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   index,
   jsonb,
+  boolean,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -44,6 +45,12 @@ export const ltiDeployments = pgTable(
       .references(() => ltiPlatforms.id, { onDelete: "cascade" }),
     deploymentId: text("deployment_id").notNull(),
     label: text("label"),
+    /**
+     * BX11: true when an admin registered this deployment (platform
+     * registration API); false when a launch merely recorded it. Once a
+     * platform has ANY registered deployment, launches must name one.
+     */
+    registered: boolean("registered").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => ({

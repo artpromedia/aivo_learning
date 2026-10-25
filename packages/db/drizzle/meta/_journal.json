@@ -2416,6 +2416,13 @@
       "when": 1792526401442,
       "tag": "0344_engagement_award_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 345,
+      "version": "7",
+      "when": 1792526401443,
+      "tag": "0345_lti_deployments_registered",
+      "breakpoints": true
     }
   ]
 }

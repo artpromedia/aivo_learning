@@ -116,11 +116,15 @@ describe("lti13 gating", () => {
     // the gate passed and the handler ran.
     const jwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
     expect(jwks.statusCode).toBe(503);
+    // The login leg is store-backed (BX11 removed the DB-only duplicate), so
+    // with no db it runs on the memory store: an unregistered issuer is a
+    // 403 from the handler — again proving the gate passed.
     const login = await a.inject({
       method: "GET",
       url: "/api/lti/login?iss=https%3A%2F%2Flms.example&login_hint=u1&target_link_uri=https%3A%2F%2Faivo.example%2Fl",
     });
-    expect(login.statusCode).toBe(503);
+    expect(login.statusCode).toBe(403);
+    expect(login.json()).toMatchObject({ error: "unregistered_platform" });
   });
 
   it("flags are independent — SIS on / LTI off", async () => {
