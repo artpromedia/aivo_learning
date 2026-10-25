@@ -12,6 +12,8 @@ const PAGES = [
   { name: "search", path: "/search?q=password" },
   { name: "contact", path: "/contact" },
   { name: "404", path: "/this-page-does-not-exist" },
+  // F01: the error boundary (dev-only route that throws during render).
+  { name: "error boundary", path: "/e2e-render-error" },
 ];
 
 for (const p of PAGES) {
