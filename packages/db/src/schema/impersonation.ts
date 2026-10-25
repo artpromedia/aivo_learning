@@ -25,6 +25,9 @@ export const impersonationSessions = pgTable(
     startedAt: timestamp("started_at").defaultNow().notNull(),
     endsAt: timestamp("ends_at").notNull(),
     endedAt: timestamp("ended_at"),
+    /** Revocation stamp (B11): set on /stop and remote end. A signed token
+     * whose imp_sid row carries revoked_at is refused before imp_exp. */
+    revokedAt: timestamp("revoked_at"),
     reason: text("reason").notNull(),
     allowWrites: boolean("allow_writes").notNull().default(false),
     /** Documented legal/operational basis: SUBJECT_CONSENT, GUARDIAN_CONSENT, … */
