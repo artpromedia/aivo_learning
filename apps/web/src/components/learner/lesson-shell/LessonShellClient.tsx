@@ -7,6 +7,7 @@
  * from the server via useLessonSession; this component only renders the
  * view and calls its actions.
  */
+import { openTopicGoal } from "@/lib/lesson-shell/openTopicGoal";
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
@@ -961,9 +962,7 @@ export function LessonShellClient({
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
       <GoalCard
-        goal={openTopic
-          ? ({ ...(view.lessonGoal ?? {}), goal: tti("openTopic", { topic: openTopic }), kind: "practice" } as NonNullable<typeof view.lessonGoal>)
-          : view.lessonGoal}
+        goal={openTopic ? openTopicGoal(view.lessonGoal, tti("openTopic", { topic: openTopic })) : view.lessonGoal}
         tutor={tutor}
         largeText={largeText}
       />
