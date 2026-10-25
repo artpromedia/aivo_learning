@@ -36,8 +36,11 @@ import {
   markSent,
   markFailure,
   recoverStuckSending,
+  isSensitiveEmailTemplate,
+  REDACTED_EMAIL_BODY,
   type ReservedEmailRow,
 } from "./email-outbox.js";
+import { hashAddress } from "./address-hash.js";
 import { _sendEmailDirect, _sendTemplateEmailDirect, type SendResult } from "./postmark.js";
 import { isEmailConfigured, isPermanentError, sendRawWithFailover } from "./email-dispatch.js";
 import { renderKnownTemplate } from "./templates.js";
@@ -158,6 +161,15 @@ export async function runEmailOutboxDrainOnce(
   out.reserved = batch.length;
 
   for (const row of batch) {
+    // A scrubbed sensitive row has lost the secret it existed to carry;
+    // sending it would deliver a placeholder (or a default code) instead.
+    if (
+      isSensitiveEmailTemplate(row.template_alias, row.tag) &&
+      (row.text_body === REDACTED_EMAIL_BODY || row.html_body === REDACTED_EMAIL_BODY)
+    ) {
+      await db.execute(sql`UPDATE email_outbox SET status='superseded', last_error='policy:redacted_before_delivery', updated_at=now() WHERE id=${row.id}::uuid`);
+      continue;
+    }
     try {
       const delivery = await deliverEmailWithPolicy(db, row, () => deliverOne(row, opts.senders));
       if (delivery.status !== "provider_accepted") {
@@ -180,13 +192,13 @@ export async function runEmailOutboxDrainOnce(
       if (terminal) {
         out.deadLettered++;
         logger.error(
-          { id: row.id, to: row.to_email, error: message, permanent },
+          { id: row.id, toHash: hashAddress(row.to_email), error: message, permanent },
           "email moved to dead_letter",
         );
       } else {
         out.failed++;
         logger.warn(
-          { id: row.id, to: row.to_email, attempt: row.attempt + 1, error: message },
+          { id: row.id, toHash: hashAddress(row.to_email), attempt: row.attempt + 1, error: message },
           "email send failed, will retry",
         );
       }

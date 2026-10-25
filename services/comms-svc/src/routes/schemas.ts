@@ -45,7 +45,7 @@ const sendStatusResponse = {
 export const sendNotificationSchema = {
   tags: ["Comms"],
   operationId: "sendNotification",
-  summary: "Send a notification through a channel + template",
+  summary: "Send a notification through a channel + template (internal key or PLATFORM_ADMIN only)",
   body: {
     type: "object",
     required: ["channel", "recipient", "template"],
@@ -59,9 +59,10 @@ export const sendNotificationSchema = {
   },
   response: {
     200: sendStatusResponse,
+    202: sendStatusResponse,
     400: errorResponse,
-    401: errorResponse,
     403: errorResponse,
+    429: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -70,7 +71,7 @@ export const sendNotificationSchema = {
 export const sendEmailSchema = {
   tags: ["Comms"],
   operationId: "sendEmail",
-  summary: "Send a single transactional email (template optional)",
+  summary: "Send a single transactional email (internal key, or PLATFORM_ADMIN with a template)",
   body: {
     type: "object",
     required: ["to"],
@@ -85,9 +86,10 @@ export const sendEmailSchema = {
     },
   },
   response: {
-    200: sendStatusResponse,
+    202: sendStatusResponse,
     400: errorResponse,
-    401: errorResponse,
+    403: errorResponse,
+    429: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -356,6 +358,37 @@ export const internalBillingAlertSchema = internalSchema(
   "internalSendBillingAlert",
   "Internal: dispatch a billing alert (e.g. seat-self-service)",
 );
+export const internalSupportAckSchema = {
+  ...internalSchema(
+    "internalSendSupportAck",
+    "Internal: acknowledge a help-center support request to the requester",
+  ),
+  body: {
+    type: "object",
+    required: ["to", "requestId"],
+    additionalProperties: true,
+    properties: {
+      to: { type: "string", maxLength: 254 },
+      requestId: { type: "string", maxLength: 64 },
+      name: { type: "string" },
+      subject: { type: "string" },
+    },
+  },
+  response: {
+    202: {
+      type: "object",
+      required: ["status", "messageId"],
+      additionalProperties: true,
+      properties: { status: { type: "string" }, messageId: { type: "string" } },
+    },
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    429: errorResponse,
+    500: errorResponse,
+    503: errorResponse,
+  },
+} as const;
 export const internalNewsletterConfirmSchema = internalSchema(
   "internalSendNewsletterConfirm",
   "Internal: send a newsletter subscription confirmation email",

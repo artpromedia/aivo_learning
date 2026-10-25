@@ -13,9 +13,16 @@ export * from "./role-context.js";
 
 const SENSITIVE_KEY_RE = /token|key|secret|password|credential|auth/i;
 
+// Recipient-address key family. Matched on the whole key (not as a substring
+// like SENSITIVE_KEY_RE) because "to" and "email" occur inside many harmless
+// key names (total, emailEnabled).
+const ADDRESS_KEY_RE =
+  /^(to|to_?emails?|emails?|e_?mail_?address(es)?|recipients?|recipient_?emails?|cc|bcc)$/i;
+
 /**
  * Recursively strips any key whose name matches the sensitive-key pattern
- * from the supplied object. The original object is not mutated.
+ * or the recipient-address key family from the supplied object. The original
+ * object is not mutated.
  */
 export function sanitize<T>(data: T, depth = 0): T {
   if (depth > 10 || data === null || typeof data !== "object") return data;
@@ -24,7 +31,7 @@ export function sanitize<T>(data: T, depth = 0): T {
   }
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
-    if (SENSITIVE_KEY_RE.test(k)) {
+    if (SENSITIVE_KEY_RE.test(k) || ADDRESS_KEY_RE.test(k)) {
       out[k] = "[REDACTED]";
     } else {
       out[k] = sanitize(v, depth + 1);

@@ -97,7 +97,61 @@ export function computeNextRetryDelayMs(attempt: number, rand: () => number = Ma
   return Math.floor(upper / 2 + rand() * (upper / 2));
 }
 
-const VERIFY_EMAIL_DEDUPE_KEY = /^verify-email\|[0-9a-f-]{36}\|[0-9a-f]{16}$/i;
+/**
+ * Templates whose rendered body or model carries a secret: a one-time code, a
+ * temporary password, or a single-use token link (reset, verification,
+ * invitation acceptance). Matched against both `template_alias` and `tag`,
+ * because raw rows carry the template name only in `tag`.
+ */
+export const SENSITIVE_EMAIL_TEMPLATES: readonly string[] = [
+  "mfa_code",
+  "password_reset",
+  "verify_email",
+  "staff_credentials",
+  "collaboration_invite",
+  "district_admin_invite",
+  "parent_invite",
+  "school_admin_invite",
+  "teacher_invite",
+  "teacher_invite_parent",
+  "invite_expiry_warning",
+];
+
+export const REDACTED_EMAIL_BODY = "[redacted: sensitive template]";
+
+export function isSensitiveEmailTemplate(...names: Array<string | null | undefined>): boolean {
+  return names.some((n) => typeof n === "string" && SENSITIVE_EMAIL_TEMPLATES.includes(n));
+}
+
+/** Postgres text[] literal of the sensitive list, for `= ANY(...)` filters. */
+export function sensitiveTemplatesPgArray(): string {
+  return `{${SENSITIVE_EMAIL_TEMPLATES.join(",")}}`;
+}
+
+/**
+ * Column assignments that strip a delivered sensitive row down to its
+ * envelope. Only applied once the row can no longer be (re)sent: the worker
+ * still needs the model or bodies of a pending/failed row to deliver it.
+ * Both inputs are module constants, so they are inlined rather than bound,
+ * which keeps the statement's bind parameters unchanged.
+ */
+export function sensitiveRowPredicate() {
+  const arr = `'${sensitiveTemplatesPgArray()}'::text[]`;
+  return sql.raw(`(template_alias = ANY(${arr}) OR tag = ANY(${arr}))`);
+}
+
+export function scrubSensitiveAssignments() {
+  const sensitive = sensitiveRowPredicate();
+  const placeholder = sql.raw(`'${REDACTED_EMAIL_BODY}'`);
+  return sql`
+    subject = CASE WHEN ${sensitive} AND subject IS NOT NULL THEN ${placeholder} ELSE subject END,
+    html_body = CASE WHEN ${sensitive} THEN ${placeholder} ELSE html_body END,
+    text_body = CASE WHEN ${sensitive} THEN ${placeholder} ELSE text_body END,
+    template_model = CASE WHEN ${sensitive} THEN NULL ELSE template_model END
+  `;
+}
+
+const VERIFY_EMAIL_DEDUPE_KEY =/^verify-email\|[0-9a-f-]{36}\|[0-9a-f]{16}$/i;
 
 /** Shape identity-svc mints per verification token: verify-email|<userId>|<tokenHash[0:16]>. */
 export function isVerifyEmailDedupeKey(value: unknown): value is string {
@@ -198,7 +252,8 @@ export async function markSent(
         provider_message_id = ${providerMessageId},
         sent_at = now(),
         updated_at = now(),
-        last_error = NULL
+        last_error = NULL,
+        ${scrubSensitiveAssignments()}
     WHERE id = ${id}::uuid
   `);
 }
@@ -232,7 +287,8 @@ export async function markFailure(
           attempt = ${nextAttempt},
           last_error = ${input.error},
           failed_at = now(),
-          updated_at = now()
+          updated_at = now(),
+          ${scrubSensitiveAssignments()}
       WHERE id = ${input.id}::uuid
     `);
     return { terminal: true };

@@ -237,28 +237,29 @@ async function createTicket(
 }
 
 /** Queue a confirmation email via comms-svc when configured. Best-effort, but
- * the HTTP status is CHECKED — a resolved fetch is not success. */
-async function sendConfirmationEmail(record: SupportRequestRecord): Promise<void> {
+ * the HTTP status is CHECKED — a resolved fetch is not success. comms-svc
+ * renders the `help_center_support_ack` template and dedupes on the request
+ * id, so a retried submit never mails twice. */
+export async function sendConfirmationEmail(
+  record: Pick<SupportRequestRecord, "requestId" | "name" | "email" | "subject">,
+): Promise<void> {
   const url = process.env.COMMS_SVC_URL;
-  const subject = `We received your request (${record.requestId})`;
-  const text = `Hi ${record.name},\n\nThanks for contacting AIVO support. Your request ID is ${record.requestId}. We usually reply within a few hours.\n\nSubject: ${record.subject}\n\n— AIVO Support`;
   if (!url) {
-    if (process.env.NODE_ENV !== "production") console.info("[support] confirmation email (dev):", record.email, subject);
+    if (process.env.NODE_ENV !== "production") console.info("[support] confirmation email (dev):", record.requestId);
     return;
   }
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/comms/send`, {
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/comms/internal/support-ack`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...(process.env.INTERNAL_SERVICE_TOKEN ? { authorization: `Bearer ${process.env.INTERNAL_SERVICE_TOKEN}` } : {}),
+        ...(process.env.INTERNAL_SERVICE_TOKEN ? { "x-internal-key": process.env.INTERNAL_SERVICE_TOKEN } : {}),
       },
       body: JSON.stringify({
         to: record.email,
-        subject,
-        textBody: text,
-        tag: "help_center_support_ack",
-        dedupeKey: `support-ack-${record.requestId}`,
+        requestId: record.requestId,
+        name: record.name,
+        subject: record.subject,
       }),
       signal: AbortSignal.timeout(5000),
     });
