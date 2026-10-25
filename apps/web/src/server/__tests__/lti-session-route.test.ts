@@ -257,3 +257,133 @@ describe("POST /api/integrations/lti/session", () => {
     expect(jar["aivo_session"]).toBeUndefined();
   });
 });
+
+describe("IX04 — JIT-linked identity, LTI link and deep-link handoff", () => {
+  const AIVO_TEACHER = "00000000-0000-4000-8000-0000000000a7";
+  const AIVO_LEARNER_USER = "00000000-0000-4000-8000-0000000000b7";
+  const LEARNER_ROW = "00000000-0000-4000-8000-0000000000c7";
+  const ltiBlock = {
+    issuer: "https://canvas.instructure.com",
+    deploymentId: "dep-1",
+    contextId: "course-101",
+    contextTitle: "Period 3 Math",
+    contextDbId: "00000000-0000-4000-8000-0000000000d1",
+    resourceLinkId: "rl-1",
+    resourceLinkDbId: "00000000-0000-4000-8000-0000000000d2",
+    platformSub: "canvas-user-42",
+    classroomId: "00000000-0000-4000-8000-0000000000d3",
+    assignmentId: "00000000-0000-4000-8000-0000000000d4",
+  };
+
+  async function signDeepLink(claims: Record<string, unknown>, secret = SECRET): Promise<string> {
+    return new jose.SignJWT({ use: "lti_deep_link", ...claims })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("30m")
+      .sign(new TextEncoder().encode(secret));
+  }
+
+  it("seals the AIVO user, the learner id and ONLY the allowlisted LTI ids", async () => {
+    const { GET } = await routeHandlers();
+    const token = await signLtiSession({
+      sub: AIVO_LEARNER_USER,
+      role: "LEARNER",
+      tenantId: "00000000-0000-0000-0000-0000000000aa",
+      learnerId: LEARNER_ROW,
+      lti: ltiBlock,
+    } as TokenClaims);
+    const res = await GET(
+      new Request(`http://localhost/api/integrations/lti/session?aivo_lti_session=${encodeURIComponent(token)}`),
+    );
+    expect(res.status).toBe(303);
+    const session = await readSessionCookie();
+    expect(session).toMatchObject({ userId: AIVO_LEARNER_USER, role: "learner", learnerId: LEARNER_ROW });
+    expect(session!.lti).toEqual({
+      issuer: "https://canvas.instructure.com",
+      platformSub: "canvas-user-42",
+      deploymentId: "dep-1",
+      resourceLinkDbId: ltiBlock.resourceLinkDbId,
+      contextDbId: ltiBlock.contextDbId,
+      classroomId: ltiBlock.classroomId,
+      assignmentId: ltiBlock.assignmentId,
+    });
+  });
+
+  it("a learnerId on a non-learner token, malformed ids and pre-IX04 lti blocks are never sealed", async () => {
+    const { GET } = await routeHandlers();
+    const teacher = await signLtiSession({
+      sub: AIVO_TEACHER,
+      role: "TEACHER",
+      learnerId: LEARNER_ROW,
+      lti: { ...ltiBlock, assignmentId: "not-a-uuid", classroomId: 7 },
+    } as TokenClaims);
+    await GET(new Request(`http://localhost/api/integrations/lti/session?aivo_lti_session=${encodeURIComponent(teacher)}`));
+    const sealed = await readSessionCookie();
+    expect(sealed).not.toHaveProperty("learnerId");
+    expect((sealed!.lti as Record<string, unknown>).assignmentId).toBeNull();
+    expect((sealed!.lti as Record<string, unknown>).classroomId).toBeNull();
+
+    jar = {};
+    const legacy = await signLtiSession(teacherClaims); // pre-IX04: no platformSub
+    await GET(new Request(`http://localhost/api/integrations/lti/session?aivo_lti_session=${encodeURIComponent(legacy)}`));
+    expect(await readSessionCookie()).not.toHaveProperty("lti");
+  });
+
+  it("forwards a teacher's verified deep-link session to the picker", async () => {
+    const { GET } = await routeHandlers();
+    const token = await signLtiSession({ sub: AIVO_TEACHER, role: "TEACHER", lti: ltiBlock } as TokenClaims);
+    const dl = await signDeepLink({ aivo_user_id: AIVO_TEACHER, platform_iss: "https://canvas.instructure.com" });
+    const res = await GET(
+      new Request(
+        `http://localhost/api/integrations/lti/session?aivo_lti_session=${encodeURIComponent(token)}&next=${encodeURIComponent("/lti/deep-link")}&aivo_lti_deep_link=${encodeURIComponent(dl)}`,
+      ),
+    );
+    expect(res.status).toBe(303);
+    const location = new URL(res.headers.get("location")!);
+    expect(location.origin).toBe("http://localhost");
+    expect(location.pathname).toBe("/lti/deep-link");
+    expect(location.searchParams.get("session")).toBe(dl);
+  });
+
+  it("never forwards a forged, foreign-user or non-teacher deep-link session", async () => {
+    const { GET, POST } = await routeHandlers();
+    const teacher = await signLtiSession({ sub: AIVO_TEACHER, role: "TEACHER" });
+    const cases = [
+      await signDeepLink({ aivo_user_id: AIVO_TEACHER }, "attacker-secret"),
+      await signDeepLink({ aivo_user_id: "00000000-0000-4000-8000-00000000beef" }),
+      await signDeepLink({ aivo_user_id: AIVO_TEACHER, use: "lti_oidc_state" }),
+      "garbage",
+    ];
+    for (const dl of cases) {
+      jar = {};
+      const res = await GET(
+        new Request(
+          `http://localhost/api/integrations/lti/session?aivo_lti_session=${encodeURIComponent(teacher)}&aivo_lti_deep_link=${encodeURIComponent(dl)}`,
+        ),
+      );
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/teacher");
+    }
+    const learner = await signLtiSession({ sub: AIVO_LEARNER_USER, role: "LEARNER" });
+    const dl = await signDeepLink({ aivo_user_id: AIVO_LEARNER_USER });
+    const res = await POST(
+      new Request("http://localhost/api/integrations/lti/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ aivo_lti_session: learner, aivo_lti_deep_link: dl }),
+      }),
+    );
+    expect(((await res.json()) as { data: { next: string } }).data.next).toBe("/learner");
+
+    const okDl = await signDeepLink({ aivo_user_id: AIVO_TEACHER });
+    const ok = await POST(
+      new Request("http://localhost/api/integrations/lti/session", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ aivo_lti_session: teacher, aivo_lti_deep_link: okDl }).toString(),
+      }),
+    );
+    expect(((await ok.json()) as { data: { next: string } }).data.next).toBe(
+      `/lti/deep-link?session=${encodeURIComponent(okDl)}`,
+    );
+  });
+});
