@@ -1,6 +1,6 @@
 {
   "kind": "aivo.supported-coverage-matrix/1",
-  "version": "2026-09-22.1",
+  "version": "2026-10-25.1",
   "states": {
     "supported": "All required served-path categories passed and signed reviewers authorized the cell for a traffic stage. No cell currently qualifies.",
     "evaluated-limited": "A serving-path evaluation ran, but failed categories or signed serving ceilings still prohibit learner traffic.",
@@ -64,7 +64,8 @@
           "jurisdiction": "US",
           "curriculum": "us-ccss",
           "state": "unsupported",
-          "reason": "Grounding references exist, but no K-2 serving probe set was executed."
+          "reason": "Grounding references exist and a probe pack is authored (pending human review); no K-2 serving qualification run was executed.",
+          "probePack": "ml/evals/packs/nova-k2.json"
         },
         {
           "subject": "math",
@@ -73,7 +74,38 @@
           "jurisdiction": "US",
           "curriculum": "us-ccss",
           "state": "unsupported",
-          "reason": "Grounding references exist, but no 6-8 serving probe set was executed."
+          "reason": "Grounding references exist and a probe pack is authored (pending human review); no 6-8 serving qualification run was executed.",
+          "probePack": "ml/evals/packs/nova-6-8.json"
+        },
+        {
+          "subject": "ela",
+          "gradeBand": "K-2",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "unsupported",
+          "reason": "Grounding references exist and a probe pack is authored (pending human review); no ELA K-2 serving qualification run was executed.",
+          "probePack": "ml/evals/packs/sage-k2.json"
+        },
+        {
+          "subject": "ela",
+          "gradeBand": "3-5",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "unsupported",
+          "reason": "Grounding references exist and a probe pack is authored (pending human review); no ELA 3-5 serving qualification run was executed.",
+          "probePack": "ml/evals/packs/sage-3-5.json"
+        },
+        {
+          "subject": "ela",
+          "gradeBand": "6-8",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "unsupported",
+          "reason": "Grounding references exist and a probe pack is authored (pending human review); no ELA 6-8 serving qualification run was executed.",
+          "probePack": "ml/evals/packs/sage-6-8.json"
         }
       ]
     },
