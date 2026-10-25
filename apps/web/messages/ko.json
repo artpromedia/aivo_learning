@@ -1572,6 +1572,7 @@
       "yourPath": "나의 길",
       "pathMeterAria": "나의 길 {pct}%",
       "xpEarned": "+{xp} 경험치",
+      "xpOnItsWay": "경험치가 곧 반영돼요",
       "levelNow": "레벨 {level}",
       "newBadges": "{count, plural, other {새 배지 #개}}",
       "levelUpTitle": "레벨 {level}에 도달했어요!",

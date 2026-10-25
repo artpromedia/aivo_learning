@@ -1572,6 +1572,7 @@
       "yourPath": "ton parcours",
       "pathMeterAria": "{pct} % de ton parcours",
       "xpEarned": "+{xp} XP",
+      "xpOnItsWay": "Tes XP arrivent",
       "levelNow": "Niveau {level}",
       "newBadges": "{count, plural, one {# nouveau badge} other {# nouveaux badges}}",
       "levelUpTitle": "Tu as atteint le niveau {level} !",

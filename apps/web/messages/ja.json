@@ -1572,6 +1572,7 @@
       "yourPath": "きみの道",
       "pathMeterAria": "道のりの{pct}%",
       "xpEarned": "+{xp} 経験値",
+      "xpOnItsWay": "経験値はまもなく反映されます",
       "levelNow": "レベル{level}",
       "newBadges": "{count, plural, other {新しいバッジ#個}}",
       "levelUpTitle": "レベル{level}になったよ！",

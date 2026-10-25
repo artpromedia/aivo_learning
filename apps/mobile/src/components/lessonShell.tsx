@@ -1617,7 +1617,9 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
         <Text testID="complete-rewards" style={s.completeReviewLater}>
           {`${tp("xpEarned", { xp: rewards.xpAwarded })} · ${tp("levelNow", { level: rewards.level })}`}
         </Text>
-      ) : null}
+      ) : (
+        <Text testID="complete-rewards-pending" style={s.completeReviewLater}>{tp("xpOnItsWay")}</Text>
+      )}
       {rewards?.levelUp ? (
         <Text testID="complete-level-up" accessibilityRole="text" style={s.completeChecked}>
           {tp("levelUpTitle", { level: rewards.levelUp.to })}
