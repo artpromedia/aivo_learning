@@ -2129,6 +2129,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // P06: required supports floor the access plan — an independent rung may
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
+      // BX06: the planner's verdict on the class objective (bound / bridge /
+      // unbound) is persisted with the provenance, so the "Why this lesson"
+      // card and adult surfaces never claim an objective the walk left.
+      if (adaptivePlan?.objectiveBinding) curriculumProvenanceBlob.objectiveBinding = adaptivePlan.objectiveBinding;
       // The support plan for THIS task, judged against the served subject's
       // constructs (canonical subject access policy).
       taskSupports = resolveSessionSupports({
@@ -2184,7 +2188,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         // A concept request or homework is not the published classroom
         // objective: no curriculum ids are pinned for either.
-        const unpinnedObjective = body.supplemental === true || conceptTarget !== null || mode === "homework";
+        const unpinnedObjective =
+          body.supplemental === true ||
+          conceptTarget !== null ||
+          mode === "homework" ||
+          // BX06: teacherAlignment off — the teacher's objective is visible,
+          // not steering, so its ids are not pinned to this lesson.
+          targetBundle.teacherTarget?.reason === "teacher_alignment_off";
         const skillEv = boundSkill ? skillEvidence.get(boundSkill.skillId) ?? null : null;
         const authoritySourceType = targetBundle.canonicalForPlanner?.sourceType ?? null;
         const tenantScopedSource =
@@ -3576,6 +3586,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellState),
       usage,
       whyLesson,
+      // BX06: learner-safe binding verdict for the "from your class" chip —
+      // state + whether a class claim is allowed, nothing else (path
+      // distance and skill ids stay on adult surfaces).
+      objectiveBinding: adaptivePlan?.objectiveBinding
+        ? {
+            state: adaptivePlan.objectiveBinding.state,
+            classClaimAllowed: adaptivePlan.objectiveBinding.classClaimAllowed,
+          }
+        : null,
       // D05: entry provenance + progress rows (warm-up / assignment n of m;
       // target-role steps only — bridge work never increments it).
       entry: assignmentEntry,

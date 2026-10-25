@@ -858,6 +858,16 @@ export interface PrepareLessonResponse {
   /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
   lessonGoal?: LessonGoal | null;
   /**
+   * BX06: the planner's verdict on this week's class objective, learner-safe
+   * subset. "From your class" copy only when `classClaimAllowed` (bound or
+   * bridge); unbound → practice copy, no class claim. Null when no class
+   * objective was in play.
+   */
+  objectiveBinding?: {
+    state: "bound" | "bridge" | "unbound";
+    classClaimAllowed: boolean;
+  } | null;
+  /**
    * Canonical instructional-target truth for this serve: resolution state,
    * delivery mode, source, and typed degradation. Server-persisted values,
    * never a client guess (state-matrix.md rule).

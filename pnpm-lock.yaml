@@ -2026,6 +2026,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/pedagogy':
+        specifier: workspace:*
+        version: link:../../packages/pedagogy
       '@aivo/rate-limit':
         specifier: workspace:*
         version: link:../../packages/rate-limit
@@ -2041,6 +2044,9 @@ importers:
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
+      '@aivo/skill-graphs':
+        specifier: workspace:*
+        version: link:../../packages/skill-graphs
       '@aivo/special-interest-engine':
         specifier: workspace:*
         version: link:../../packages/special-interest-engine
