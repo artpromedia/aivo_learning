@@ -13,7 +13,8 @@
     "lesson:eval:test": "tsx --test evals/__tests__/*.test.ts",
     "content-review:packet": "tsx scripts/content-review-packet.ts",
     "task-support:seed": "tsx scripts/task-support-seed.ts",
-    "task-support:fixtures": "tsx scripts/task-support-fixtures.ts"
+    "task-support:fixtures": "tsx scripts/task-support-fixtures.ts",
+    "coverage:matrix": "tsx evals/coverage-matrix.ts"
   },
   "dependencies": {
     "@aivo/aivo-intelligence-contracts": "workspace:*",

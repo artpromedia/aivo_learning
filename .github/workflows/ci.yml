@@ -816,6 +816,61 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # BX05 — coverage reality as a CI gate: the committed 14×K-12 matrix
+  # (docs/release/coverage-matrix.json) is re-measured on every PR with the
+  # real prepare route against a scratch DB; the job fails when any cell
+  # regresses from S (objective-bound) or the servedRole=target count drops.
+  # Marketing claims and the matrix cannot drift apart silently.
+  coverage-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_coverage_matrix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_coverage_matrix"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_coverage_matrix
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm turbo build --filter="./packages/*"
+
+      - name: Migrate the scratch DB (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Import the item banks
+        run: |
+          pnpm assessment:bank:import
+          pnpm assessment:bank:import:v2
+
+      - name: Re-measure the 14×K-12 coverage matrix against the committed baseline
+        run: pnpm --filter @aivo/learning-svc coverage:matrix --check
+
   # integration-svc's real-Postgres suites: LMS classroom-sync readiness,
   # convergence and the teacher class-sync overview, machine alignment with
   # no approval gate for ordinary coursework, class-relationship authority on
