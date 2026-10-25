@@ -28910,5 +28910,16 @@
       "none": "Derzeit keine Hinweise.",
       "unavailable": "{count, plural, one {Der Datensatz von # Lernenden konnte nicht gelesen werden} other {Die Datensätze von # Lernenden konnten nicht gelesen werden}}"
     }
+  },
+  "supportReason": {
+    "title": "Grund für den Zugriff auf die Daten dieses Kindes",
+    "body": "Dies wird im Audit-Protokoll der Schule festgehalten.",
+    "label": "Grund",
+    "continue": "Weiter",
+    "cancel": "Abbrechen",
+    "tooShort": "Geben Sie mindestens {min} Zeichen ein.",
+    "tooLong": "Bleiben Sie unter {max} Zeichen.",
+    "required": "Für die angehefteten Lernziele dieses Kindes ist ein Zugriffsgrund nötig.",
+    "add": "Zugriffsgrund angeben"
   }
 }

@@ -3,6 +3,7 @@
  * the frontend Result<T> envelope. Fixture fallback is opt-in only for local demo/dev runs via
  * NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK or EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK.
  */
+import { supportReasonHeader } from "../support-reason";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
 
@@ -60,11 +61,13 @@ export async function viaService<W, T>(
   path: string,
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
-  options?: { contractErrors?: boolean },
+  options?: { contractErrors?: boolean; supportReason?: string },
 ): Promise<Result<T>> {
   let res: Response;
   try {
-    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), { headers: { accept: "application/json", ...authHeaders() } });
+    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
+      headers: { accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() },
+    });
   } catch {
     if (fixtureFallbackEnabled()) return fallback();
     return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
@@ -130,6 +133,8 @@ export async function viaServiceWrite<W, T>(
     headers?: Record<string, string>;
     contentType?: string;
     contractErrors?: boolean;
+    /** B03: sent as `x-support-reason` for admin access to child-level data. */
+    supportReason?: string;
   },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
@@ -140,6 +145,7 @@ export async function viaServiceWrite<W, T>(
       method: init.method,
       headers: {
         ...init.headers,
+        ...supportReasonHeader(init.supportReason),
         accept: "application/json",
         ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
         ...authHeaders(),
