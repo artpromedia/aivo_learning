@@ -339,7 +339,7 @@ test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignment
         .returning();
       const [version] = await tx
         .insert(curriculumVersions)
-        .values({ sourceId: source.id, tenantId: tenant.id, title: "BX10 math", subject: "math" } as any)
+        .values({ sourceId: source.id, tenantId: tenant.id, title: "BX10 math", subject: "math", createdBy: parent.id } as any)
         .returning();
       const [assignment] = await tx
         .insert(curriculumAssignments)
@@ -354,7 +354,27 @@ test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignment
         } as any)
         .returning();
 
+      // A slug-scoped assignment whose canonical twin is already live for the
+      // same (tenant, scope, subject, version, start): left as-is, because
+      // curriculum_assignments_live_exact_uq would refuse the rewrite and
+      // the twin already serves those learners.
+      const twinBase = {
+        curriculumVersionId: version.id,
+        tenantId: tenant.id,
+        scopeType: "DISTRICT",
+        subject: "reading",
+        effectiveFrom: "2026-08-01",
+        assignedBy: parent.id,
+      };
+      const [slugScoped] = await tx
+        .insert(curriculumAssignments)
+        .values({ ...twinBase, scopeId: "tx-houston-isd" } as any)
+        .returning();
+      await tx.insert(curriculumAssignments).values({ ...twinBase, scopeId: HOUSTON_ISD } as any);
+
       for (const stmt of backfill) await tx.execute(sql.raw(stmt));
+      const twinRead = await tx.execute(sql`SELECT scope_id FROM curriculum_assignments WHERE id = ${slugScoped.id}`);
+      assert.equal(((twinRead as any).rows ?? twinRead)[0].scope_id, "tx-houston-isd");
 
       const read = async () => {
         const r = await tx.execute(sql`

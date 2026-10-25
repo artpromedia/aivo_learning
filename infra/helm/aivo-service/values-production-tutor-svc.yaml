@@ -4,7 +4,8 @@
 # Loaded AFTER values-production.yaml by deploy-from-manifest.sh (pattern:
 # values-<env>-<name>.yaml), so keys here take precedence over the shared
 # production defaults. Keys not present here are inherited from
-# values-production.yaml unchanged (envFrom, resources, probes, ...).
+# values-production.yaml unchanged (resources, probes, ...) — envFrom is
+# overridden below (IX03).
 #
 # Sealed post-image agent-certification scorecard (docs/quality/
 # agent-certification.md). deploy-production.yml's publish-scorecard-secret
@@ -22,3 +23,35 @@
 agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
+
+# IX03 — the enterprise feature-flags map must reach tutor-svc pods.
+# routes/chat.ts + routes/homework.ts read AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS
+# (and ADVANCED_CONTENT_GENERATORS / PROBLEM_SESSION_LEDGER) from the pod
+# environment, but the shared values file mounts only aivo-common-env +
+# aivo-svc-urls — every flag resolved absent/OFF and the responsible-AI
+# guardrail plane was silently disabled. tutor-svc now refuses to boot in
+# production/staging without the key (src/boot-env.ts assertTutorBootEnv).
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` is a YAML list, and
+# Helm value lists REPLACE the base list rather than merging with it. This
+# file must therefore repeat EVERY entry values-production.yaml carries plus
+# the enterprise flags map. Removing an entry here removes it from the pod.
+#
+# Every ref is explicitly non-optional (`optional: false`): a pod scheduled
+# before its required ConfigMap/Secret exists must FAIL to start (rollout
+# stalls loudly, previous ReplicaSet keeps serving) — never boot half-
+# configured and silently lose the guardrail plane again.
+# deploy-from-manifest.sh applies aivo-enterprise-flags to the namespace
+# BEFORE any helm upgrade, so the non-optional mount is satisfiable on a
+# fresh cluster. CI proves this render via
+# scripts/ci/check-guardrail-flags-render.mjs.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

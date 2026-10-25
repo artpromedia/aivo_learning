@@ -27,7 +27,14 @@ export type FrameworkId =
   | "NCAS"
   | "SHAPE"
   | "ACTFL"
-  | "CEC-LS";
+  | "CEC-LS"
+  /**
+   * BX10: the SYNTHETIC test-fixture state (ISO user-assigned US-ZZ) that
+   * proves the state-standards path. Test-only — never served. No real
+   * state framework (TEKS or any other) is listed here: one is added only
+   * when that state's standards have been ingested under its recorded terms.
+   */
+  | "US-ZZ-FIXTURE";
 
 /** A reference to a single code in an external standards framework. */
 export interface FrameworkRef {

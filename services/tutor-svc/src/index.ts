@@ -30,11 +30,17 @@ import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
+import { assertTutorBootEnv } from "./boot-env.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
+  // IX03: production/staging pods must prove the aivo-enterprise-flags
+  // ConfigMap mounted (AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS present and
+  // boolean-shaped) before serving any child-facing reply. See boot-env.ts.
+  assertTutorBootEnv();
+
   // Agentic-mode certification gate (mirror of ai-svc main.py): when
   // AIVO_FEATURE_TUTOR_AGENTIC_MODE is enabled, a sealed agent-eval
   // scorecard must be mounted (AGENT_SCORECARD_PATH) whose

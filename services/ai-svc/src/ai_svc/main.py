@@ -139,9 +139,58 @@ def assert_lesson_generation_chain_self_hosted(env: dict[str, str] | None = None
         )
 
 
+#: The flag whose PRESENCE proves the aivo-enterprise-flags ConfigMap mounted.
+GUARDRAIL_FLAG_ENV = "AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS"
+_FLAG_TRUTHY = frozenset({"1", "true", "yes", "on"})
+_FLAG_FALSY = frozenset({"0", "false", "no", "off"})
+
+
+def assert_guardrail_flags_configured(env: dict[str, str] | None = None) -> None:
+    """Fail fast when a production/staging pod booted without the flags map.
+
+    IX03: the responsible-AI guardrail plane is gated by
+    AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS, which arrives ONLY through the
+    aivo-enterprise-flags ConfigMap (infra/k8s/base/enterprise/
+    feature-flags-configmap.yaml, envFrom'd by values-<env>-ai-svc.yaml).
+    Its consumers (services/responsible_ai_client.responsible_ai_enabled)
+    resolve an ABSENT value as OFF, so a pod that never received the map
+    used to serve every child-facing reply with the guardrail plane silently
+    disabled. Presence of the key is the mount proof (the same trick
+    admin-svc /ready uses with AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE).
+
+    Rule, in production OR staging (NODE_ENV / ENV): the key must be present
+    and boolean-shaped. An explicit falsy value ("false", "0", "no", "off") is
+    a legal operator kill-switch and boots. Unlike the older asserts above
+    (production-only), this guard also binds in staging so the rehearsal
+    environment refuses the same misconfiguration production would.
+    There is deliberately no opt-out env for this guard.
+    """
+    e = env if env is not None else dict(os.environ)
+    prod_like = {e.get("NODE_ENV"), e.get("ENV")} & {"production", "staging"}
+    if not prod_like:
+        return
+    raw = e.get(GUARDRAIL_FLAG_ENV)
+    if raw is None or not raw.strip():
+        raise RuntimeError(
+            f"ai-svc refused to boot: {GUARDRAIL_FLAG_ENV} is not set in a "
+            "production/staging pod, so the aivo-enterprise-flags ConfigMap never "
+            "mounted and the responsible-AI guardrail plane would run silently OFF. "
+            "Mount the map via envFrom (infra/helm/aivo-service/values-<env>-ai-svc.yaml); "
+            'an explicit "false" is the operator kill-switch.'
+        )
+    normalized = raw.strip().lower()
+    if normalized not in _FLAG_TRUTHY and normalized not in _FLAG_FALSY:
+        raise RuntimeError(
+            f"ai-svc refused to boot: {GUARDRAIL_FLAG_ENV}={raw!r} is not a boolean "
+            "(expected one of true/false/1/0/yes/no/on/off). An unparseable kill-switch "
+            "fails closed at boot instead of guessing."
+        )
+
+
 assert_llm_keys_configured()
 assert_no_mock_provider_in_production()
 assert_lesson_generation_chain_self_hosted()
+assert_guardrail_flags_configured()
 # Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
 # enabled, the deploy must mount a sealed agent-eval scorecard whose
 # aiSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose per-tutor

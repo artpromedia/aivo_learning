@@ -4,13 +4,19 @@ import { CONNECTOR_KINDS } from "@aivo/curriculum-source-contract";
 import { SOURCE_DESCRIPTOR_FIXTURES } from "@aivo/curriculum-source-contract/fixtures";
 
 describe("adapter registry ↔ contract parity", () => {
-  it("registers exactly the four launch adapters", () => {
+  it("registers exactly the four launch adapters plus the (refusing) Texas state connector", () => {
     expect(registeredSourceIds()).toEqual([
       "ae-moe",
       "gb-national-curriculum",
       "ng-nerdc",
       "us-ccss-csp",
+      "us-tx-tea",
     ]);
+  });
+
+  it("never registers the synthetic US-ZZ fixture connector", () => {
+    expect(connectorForSource("us-zz-fixture")).toBeNull();
+    expect(registeredSourceIds().some((id) => id.startsWith("us-zz"))).toBe(false);
   });
 
   it("every adapter's kind is a contract CONNECTOR_KINDS member", () => {

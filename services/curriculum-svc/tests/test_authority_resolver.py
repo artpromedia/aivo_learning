@@ -104,12 +104,20 @@ def test_golden_cases_cover_every_evidence_kind():
 
 
 def test_nothing_is_inferred_from_a_zip_without_a_district_mapping():
-    out = _resolver().resolve(ResolveRequest(country="US", postal_code="90210"))
+    # BX10: ZIPs resolve through the NCES directory. 55117's dominant NCES
+    # LEA is Roseville (2732430), which has no catalogue scope — so the ZIP is
+    # unmapped (the hand list once claimed it for Saint Paul) and the state is
+    # still never inferred from it.
+    out = _resolver().resolve(ResolveRequest(country="US", postal_code="55117"))
     assert out["status"] == "unresolved"
     assert out["reason"] == "postal_code_not_mapped"
     assert out["candidates"] == []
-    # The ZIP prefix could "suggest" California; the resolver must not.
-    assert "us-ca-cde" not in json.dumps(out)
+    assert "2732430" in out["message"]
+    assert "us-mn-mde" not in json.dumps(out)
+    # A ZIP absent from the NCES overlaps entirely is unmapped too.
+    miss = _resolver().resolve(ResolveRequest(country="US", postal_code="00000"))
+    assert miss["reason"] == "postal_code_not_mapped"
+    assert "us-ca-cde" not in json.dumps(miss)
 
 
 def test_a_bare_zip_is_a_us_lookup_but_still_only_names_a_district():

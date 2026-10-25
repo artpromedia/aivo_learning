@@ -368,7 +368,8 @@ def _check_us_district_leaids(districts: dict[str, dict]) -> None:
     directory = load_directory_bytes(_NCES_SOURCE.read_bytes())
     seen: dict[str, str] = {}
     for d in districts.values():
-        if d["country"] != "US":
+        if d["country"] != "US" or d.get("synthetic"):
+            # A synthetic fixture district exists only in a test compile.
             continue
         leaid = d.get("leaid")
         if not is_leaid(leaid):

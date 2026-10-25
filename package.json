@@ -120,6 +120,7 @@
     "audit:network-policy-render": "node scripts/ci/check-network-policy-render.mjs",
     "audit:network-policy-render:selftest": "node scripts/ci/check-network-policy-render.mjs --self-test",
     "audit:network-policy-render:test": "node --test scripts/ci/__tests__/check-network-policy-render.test.mjs",
+    "audit:guardrail-flags-render": "node scripts/ci/check-guardrail-flags-render.mjs",
     "audit:no-large-weights": "node scripts/ci/check-no-large-weights.mjs",
     "audit:no-large-weights:selftest": "node scripts/ci/check-no-large-weights.mjs --self-test",
     "audit:image-evidence": "node scripts/ci/check-image-evidence-policy.mjs",

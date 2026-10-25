@@ -215,6 +215,14 @@ export const GATES = [
   // and em-dashes in learner.* EN copy, clinical identifiers serialized into
   // client storage. Detection power is pinned by audit:mutation probes.
   { key: "learner:safety",         findings: ".sweep/findings-learner-safety.json" },
+  // FLAGS REACH THE PODS (IX03 item 1). The RENDERED ai-svc + tutor-svc
+  // Deployments (production + staging) must envFrom aivo-enterprise-flags
+  // non-optionally alongside the full shared base list (Helm lists REPLACE),
+  // and that map must carry a valid, ON AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS.
+  // Without the mount the guardrail flag resolved absent → OFF and the
+  // responsible-AI plane was silently disabled on every child-facing reply.
+  // Needs helm on PATH; a missing tool is a finding, never a quiet pass.
+  { key: "audit:guardrail-flags-render", findings: ".sweep/findings-check-guardrail-flags-render.json" },
   // Mutation tests validate that the auditors still detect planted defects.
   // Their process exit is the evidence; they intentionally emit no findings file.
   { key: "audit:mutation",         exitCodeGate: true },
