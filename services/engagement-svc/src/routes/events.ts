@@ -1,8 +1,9 @@
 import { FastifyInstance } from "fastify";
 import { eq, sql, desc } from "drizzle-orm";
 import { xpEvents, streaks, badges, virtualCurrency } from "@aivo/db";
-import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { authenticateRequest } from "../auth.js";
 import { emitEngagementAudit } from "../lib/audit.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
 
 /**
  * Sprint 6.1 (Gap #8) — canonical event ingestion + learner-state read.
@@ -151,14 +152,14 @@ export function registerEventRoutes(
       return reply.status(400).send({ error: `Invalid type. Allowed: ${allowedTypes.join(", ")}` });
     }
 
-    const allowedRoles = ["admin", "teacher", "service"];
-    const callerRole = claims.role || "";
-    const isSelf = claims.sub === body.learnerId;
-    if (!isSelf && !allowedRoles.includes(callerRole)) {
-      return reply.status(403).send({ error: "Not authorized for this learner" });
-    }
-
-    const tenantId = claims.tenantId || claims.sub;
+    // XP-bearing events: the learner, or a teacher with a live relationship.
+    const ownership = await requireLearnerAccess(db, reply, claims, body.learnerId, {
+      action: "write",
+      relationships: ["self", "teacher"],
+    });
+    if (!ownership) return;
+    const learnerId = ownership.learnerId;
+    const tenantId = ownership.tenantId;
     const authoredXp = Number(body.payload?.xp ?? 0);
     const xpAmount =
       body.type === "lesson_completed"
@@ -168,7 +169,7 @@ export function registerEventRoutes(
     if (xpAmount > 0) {
       await db.insert(xpEvents).values({
         tenantId,
-        learnerId: body.learnerId,
+        learnerId,
         eventType: body.type,
         xpAmount,
         metadata: body.payload ?? {},
@@ -191,11 +192,11 @@ export function registerEventRoutes(
       const [existing] = await db
         .select()
         .from(streaks)
-        .where(eq(streaks.learnerId, body.learnerId));
+        .where(eq(streaks.learnerId, learnerId));
 
       if (!existing) {
         await db.insert(streaks).values({
-          learnerId: body.learnerId,
+          learnerId,
           currentStreak: 1,
           longestStreak: 1,
           lastActivityDate: now,
@@ -218,14 +219,14 @@ export function registerEventRoutes(
               streakTier: getStreakTier(newStreak),
               updatedAt: now,
             })
-            .where(eq(streaks.learnerId, body.learnerId));
+            .where(eq(streaks.learnerId, learnerId));
         }
       }
     }
 
     const topic = process.env.ENGAGEMENT_EVENTS_TOPIC || "engagement.events";
     publishEvent(topic, {
-      learnerId: body.learnerId,
+      learnerId,
       type: body.type,
       xpAmount,
       payload: body.payload ?? {},
@@ -237,7 +238,7 @@ export function registerEventRoutes(
       request,
       eventType: "ENGAGEMENT_EVENT_INGESTED",
       tenantId,
-      learnerId: body.learnerId,
+      learnerId,
       resourceType: "engagement_event",
       details: { type: body.type, xpAmount, skillCode: body.payload?.skillCode ?? null },
     });
@@ -249,10 +250,12 @@ export function registerEventRoutes(
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const { learnerId } = request.params as { learnerId: string };
-    if (!requireSelfOrRole(claims, learnerId, "PARENT", "TEACHER", "PLATFORM_ADMIN")) {
-      return reply.status(403).send({ error: "Forbidden" });
-    }
+    const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+    const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+      action: "read",
+    });
+    if (!ownership) return;
+    const learnerId = ownership.learnerId;
 
     const [totalResult] = await db
       .select({ total: sql<number>`COALESCE(SUM(${xpEvents.xpAmount}), 0)` })

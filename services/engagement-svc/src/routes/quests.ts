@@ -1,40 +1,9 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, or, asc, sql } from "drizzle-orm";
-import {
-  quests,
-  questProgress,
-  xpEvents,
-  virtualCurrency,
-  currencyTransactions,
-  learners,
-} from "@aivo/db";
+import { eq, and, asc, sql } from "drizzle-orm";
+import { quests, questProgress, xpEvents, virtualCurrency, currencyTransactions } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
 import { emitEngagementAudit } from "../lib/audit.js";
-
-/**
- * Resolve the canonical `learners.id` for a request.
- *
- * Frontend historically passes `user.id` (users.id) as the "learnerId" because
- * the auth provider only exposes the user object. `learners.id` is different
- * from `users.id`, so we accept either form and resolve to the canonical
- * `learners.id`. Falls back to `claims.sub -> learners.userId` when no input
- * is supplied. Returns `null` if no matching learner row exists.
- */
-async function resolveLearnerId(
-  db: ReturnType<typeof import("@aivo/db").createDb>,
-  candidate: string | undefined | null,
-  authUserId: string | undefined | null,
-): Promise<string | null> {
-  const id = candidate || authUserId;
-  if (!id) return null;
-  const [row] = await db
-    .select({ id: learners.id })
-    .from(learners)
-    .where(or(eq(learners.id, id), eq(learners.userId, id)))
-    .limit(1);
-  return row?.id ?? null;
-}
 import { QUEST_WORLDS, resolveQuestWorld } from "../quest-worlds.js";
 import {
   getQuestsWorldsSchema,
@@ -122,7 +91,9 @@ export function registerQuestRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.params as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
       if (!ownership) return;
       const progress = await db
         .select()
@@ -148,7 +119,9 @@ export function registerQuestRoutes(
         return (reply as any).status(400).send({ error: "learnerId and questId required" });
       }
 
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
       if (!ownership) return;
       const learnerId = ownership.learnerId;
 
@@ -213,10 +186,11 @@ export function registerQuestRoutes(
         return (reply as any).status(400).send({ error: "score must be 0-100" });
       }
 
-      const learnerId = await resolveLearnerId(db, rawLearnerId, claims.sub);
-      if (!learnerId) {
-        return (reply as any).status(404).send({ error: "learner_not_found" });
-      }
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [quest] = await db.select().from(quests).where(eq(quests.id, questId));
       if (!quest) {
@@ -256,7 +230,7 @@ export function registerQuestRoutes(
 
       const xpAmount = quest.xpReward ?? 50;
       const coinAmount = quest.coinReward ?? 10;
-      const tenantId = claims.tenantId || claims.sub;
+      const tenantId = ownership.tenantId;
 
       await db.insert(xpEvents).values({
         tenantId,

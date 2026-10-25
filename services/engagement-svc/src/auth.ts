@@ -68,12 +68,3 @@ export async function authenticateRequest(
 export function requireRole(claims: AuthUser, ...roles: string[]): boolean {
   return roles.includes(claims.role);
 }
-
-export function requireSelfOrRole(
-  claims: AuthUser,
-  learnerId: string,
-  ...roles: string[]
-): boolean {
-  if (claims.sub === learnerId) return true;
-  return roles.includes(claims.role);
-}

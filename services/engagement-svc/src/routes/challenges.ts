@@ -40,7 +40,12 @@ export function registerChallengeRoutes(
         createdBy: string;
       };
 
-      const tenantId = claims.tenantId || claims.sub;
+      const ownership = await requireLearnerAccess(db, reply, claims, body.createdBy, {
+        action: "write",
+      });
+      if (!ownership) return;
+      const createdBy = ownership.learnerId;
+      const tenantId = ownership.tenantId;
 
       const [challenge] = await db
         .insert(challenges)
@@ -51,13 +56,13 @@ export function registerChallengeRoutes(
           title: body.title,
           inviteCode: generateInviteCode(),
           maxParticipants: body.maxParticipants || 2,
-          createdBy: body.createdBy,
+          createdBy,
         })
         .returning();
 
       await db.insert(challengeParticipants).values({
         challengeId: challenge.id,
-        learnerId: body.createdBy,
+        learnerId: createdBy,
       });
 
       await emitEngagementAudit({
@@ -65,7 +70,7 @@ export function registerChallengeRoutes(
         request,
         eventType: "CHALLENGE_CREATED",
         tenantId,
-        learnerId: body.createdBy,
+        learnerId: createdBy,
         resourceId: challenge.id,
         resourceType: "challenge",
         details: { challengeType: body.challengeType, subject: body.subject ?? null },
@@ -87,7 +92,9 @@ export function registerChallengeRoutes(
         learnerId: string;
       };
 
-      const ownership = await requireLearnerAccess(db, reply, claims, learnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, learnerId, {
+        action: "write",
+      });
       if (!ownership) return;
 
       const [challenge] = await db
@@ -152,7 +159,9 @@ export function registerChallengeRoutes(
         correct: boolean;
       };
 
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
       if (!ownership) return;
       const learnerId = ownership.learnerId;
 
@@ -260,7 +269,9 @@ export function registerChallengeRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.params as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
       if (!ownership) return;
       const participations = await db
         .select()
