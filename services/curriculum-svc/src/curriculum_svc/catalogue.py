@@ -387,9 +387,7 @@ class Catalogue:
             only = candidates[0]
             district = self._district_by_leaid.get(only.leaid) if only.district_id else explicit
             return ZipDistrictMatch(zip5, "single_candidate", district, tuple(candidates))
-        return ZipDistrictMatch(
-            zip5, "single_candidate" if explicit else "no_match", explicit, ()
-        )
+        return ZipDistrictMatch(zip5, "single_candidate" if explicit else "no_match", explicit, ())
 
     def resolve_district_by_zip(self, zip_code: str) -> District | None:
         """The catalogue district a ZIP names, or ``None``.

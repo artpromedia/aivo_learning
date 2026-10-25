@@ -228,9 +228,7 @@ class DistrictOut(BaseModel):
 
     @classmethod
     def from_district(cls, d: District) -> DistrictOut:
-        return cls(
-            id=d.id, name=d.name, state=d.state, zipCodes=list(d.zip_codes), leaid=d.leaid
-        )
+        return cls(id=d.id, name=d.name, state=d.state, zipCodes=list(d.zip_codes), leaid=d.leaid)
 
 
 class ContentPackOut(BaseModel):
@@ -278,9 +276,7 @@ def _resolve_district_from_zip(
         # The family's choice (a catalogue id or LEAID) is honoured only when
         # it is one of the districts this ZIP actually overlaps.
         chosen = cat.get_district(chosen_district_id)
-        if chosen is not None and any(
-            c.district_id == chosen.id for c in match.candidates
-        ):
+        if chosen is not None and any(c.district_id == chosen.id for c in match.candidates):
             return normalized, chosen
     if match.selection_required:
         # BX10: a ZIP spanning several NCES districts names none of them

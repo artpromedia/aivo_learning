@@ -441,11 +441,12 @@ def test_signals_finds_the_current_row_by_number_not_a_current_flag():
     hc = {
         "adapted_problems": [
             {"number": 6, "problem_text": "Label it.", "expected_answer": "x"},
-            {"number": 7, "problem_text": "3 + 4", "expected_answer": "7"},
+            {"number": 7, "problem_text": "30 + 12", "expected_answer": "42"},
         ],
         "current_problem_number": 7,
     }
-    assert _routing(hc).expected_answer == "7"
+    assert _routing(hc).expected_answer == "42"
+    assert signals.homework_expected_answer(hc) == "42"
     assert signals.current_homework_problem(hc) == (2, hc["adapted_problems"][1])
     # An unknown current number is no key (never a neighbour's).
     assert _routing({**hc, "current_problem_number": 9}).expected_answer is None

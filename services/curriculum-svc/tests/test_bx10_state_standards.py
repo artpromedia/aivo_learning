@@ -127,8 +127,13 @@ def test_zip_77002_resolves_through_nces_like_identity_svc():
     [
         # 50.16% Baltimore City / 49.84% Anne Arundel — once "resolved" to
         # Baltimore City by the highest-weight rule.
-        ("21226", [("2400090", "md-baltimore-city-public-schools"),
-                   ("2400060", "md-anne-arundel-county-public-schools")]),
+        (
+            "21226",
+            [
+                ("2400090", "md-baltimore-city-public-schools"),
+                ("2400060", "md-anne-arundel-county-public-schools"),
+            ],
+        ),
         # 51.4% Aldine / 48.6% Humble — once silently flipped Humble → Aldine.
         ("77338", [("4807710", "tx-aldine-isd"), ("4823910", "tx-humble-isd")]),
     ],
