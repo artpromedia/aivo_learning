@@ -24,6 +24,18 @@ export function fixtureFallbackEnabled(): boolean {
   }
 }
 
+/**
+ * B03: learning-svc answers every learner-access denial with
+ * `404 {"error":"not_found"}` (existence never leaks). That is a verdict on
+ * access, not "nothing here yet", so it gets a stable code callers can branch
+ * on instead of reading a bare SVC_404 as an empty state.
+ */
+export const LEARNER_ACCESS_DENIED = "learner_access_denied";
+
+function learnerAccessDenied(svc: string, status: number, body: Record<string, unknown> | null): boolean {
+  return svc === "learning" && status === 404 && body?.error === "not_found";
+}
+
 function serviceError<T>(
   svc: string,
   status: number,
@@ -123,7 +135,9 @@ export async function viaService<W, T>(
     const code =
       body?.code === "access_revoked" || body?.code === "relationship_not_found" || body?.code === "learner_not_permitted"
         ? body.code
-        : `SVC_${res.status}`;
+        : learnerAccessDenied(svc, res.status, body)
+          ? LEARNER_ACCESS_DENIED
+          : `SVC_${res.status}`;
     return serviceError<T>(svc, res.status, code, message, policy ? { policy } : undefined);
   }
   if (res.status === 204) return { status: "success", data: adapt(null as W) };
@@ -228,7 +242,9 @@ export async function viaServiceWrite<W, T>(
                 ? "STATE_CHANGED"
                 : res.status === 409 && body.code === "SUBSCRIPTION_ACTIVE"
                   ? "SUBSCRIPTION_ACTIVE"
-                  : `SVC_${res.status}`;
+                  : learnerAccessDenied(svc, res.status, body)
+                    ? LEARNER_ACCESS_DENIED
+                    : `SVC_${res.status}`;
       const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
       // C01 (fix round 4): a learner-scoped WRITE that family-svc refuses on
       // the canonical decision carries the same stable reason as the reads

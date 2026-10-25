@@ -30,6 +30,7 @@ import type {
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
+import { LEARNER_ACCESS_DENIED } from "@/lib/api/wire/transport";
 import { getLearnerOversight, getSubjectOversight, oversightActionHref, runOversightAction } from "@/lib/api/profile-visibility";
 
 type Reason = Exclude<OversightOutcome, "ok">;
@@ -54,7 +55,7 @@ function fmtDate(iso: string | null | undefined): string {
 /** Map a failed fetch to the oversight vocabulary: refusal ≠ outage ≠ empty. */
 export function failureReason(result: Result<unknown>): Reason {
   const code = result.status === "error" ? result.error?.code ?? "" : "";
-  if (code === "SVC_403" || code === "SVC_401" || code === "access_revoked" || code === "relationship_not_found" || code === "learner_not_permitted") {
+  if (code === "SVC_403" || code === "SVC_401" || code === LEARNER_ACCESS_DENIED || code === "access_revoked" || code === "relationship_not_found" || code === "learner_not_permitted") {
     return "unauthorized";
   }
   return "service_unavailable";
