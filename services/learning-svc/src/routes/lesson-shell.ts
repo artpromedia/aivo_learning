@@ -363,7 +363,13 @@ export interface ShellSessionData {
     evidenceRole?: "graph" | "practice_only" | null;
     /** BX02 item 5: this session IS the subject's placement probe — the
      * completion derives the subject's starting band from it. */
-    placementProbe?: { subjectKey: string; reason: string } | null;
+    placementProbe?: {
+      subjectKey: string;
+      reason: string;
+      /** The band the probe was served at (IX02): a GENERATED probe lesson
+       * has no registry span, so completion falls back to this. */
+      deliveryLevel?: string | null;
+    } | null;
     /** BX03 item 7: a learner-presented open topic. Its evidence keys are
      * `open:<slug>` (the lesson's own skillCode — not a graph id), so
      * delivery levels / progress-to-grade / raise-level never consume it. */
@@ -693,10 +699,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     for (const shellDef of listTutorShells()) {
       const slug = shellDef.slug as TutorKey;
       const subjectKey = canonicalSubjectKey(shellDef.subject) ?? shellDef.subject;
-      const deliveryBand =
-        (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
-        (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
-        gradeTarget;
+      // The SAME band resolver the planner binds with (pedagogy
+      // resolveGradeTargets): the subject's own band first, and an umbrella
+      // subject (Sage's "Reading & Writing") at the LOWER of its measured
+      // constituents (BX02 item 8). Reading `delivery_levels.reading` alone
+      // showed the hub a band the plan then did not serve (IX02 lane:
+      // reading 4 / writing 3 → hub said 4, Sage bound at 3).
+      const resolvedBand = resolveGradeTargets({
+        alignment,
+        learnerGradeLevel: learnerRow.gradeLevel ?? null,
+        subject: shellDef.subject,
+      });
+      const deliveryBand = resolvedBand.ok
+        ? resolvedBand.deliveryLevel
+        : (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+          (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+          gradeTarget;
       const range = allowedGradeRange({ targetGrade: gradeTarget, deliveryLevel: deliveryBand }, "on_grade");
       const inBand = getTemplatesForTutor(slug).filter((t) => {
         if (!range) return true;
@@ -1845,6 +1863,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let composed;
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
+    /** Per-skill durable evidence (latest masteryAfter per graph skill) from
+     * the planner's read of past sessions — the served skill's own prior
+     * seeds the session's mastery start (IX02). Null when no plan ran. */
+    let servedSkillEvidence: ReadonlyMap<string, { latestScore: number }> | null = null;
     /** BX03 item 7: the resolved open-topic serve (generated; there is no
      * authored content for a topic outside the graphs). */
     let openTopicServe: {
@@ -1867,6 +1889,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
+    /** The band a placement probe is served at (IX02): persisted on the
+     * session so a GENERATED probe lesson (no registry span) can still
+     * write its band at completion. */
+    let probeServeLevel: string | null = null;
     /** BX01: "practice_only" templates emit no graph-skill evidence. */
     let servedEvidenceRole: "graph" | "practice_only" = "graph";
     /** sha256:<hex> over the SERVED template (generated or authored). */
@@ -1923,6 +1949,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         { now },
       );
       const masteredSkillIds = masteredSkillIdsFrom(skillEvidence);
+      servedSkillEvidence = skillEvidence;
       const recentSkillIds = new Set(
         (recent as Array<{ sessionData: unknown }>)
           .slice(0, 3)
@@ -2447,10 +2474,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           targetGrade:
             adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
           deliveryLevel: placementProbe
-            ? (probeDeliveryLevel(
-                getTemplatesForTutor(tutorSlug).map((t) => t.gradeBand),
-                adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
-              ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
+            ? (probeServeLevel =
+                probeDeliveryLevel(
+                  getTemplatesForTutor(tutorSlug).map((t) => t.gradeBand),
+                  adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+                ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
             : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
       });
@@ -3115,7 +3143,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
-    const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
+    // The session's starting estimate: the SERVED skill's own durable evidence
+    // first (its latest masteryAfter — the same per-skill state the sequencer
+    // and the upward rule read), then the brain's subject aggregate, then the
+    // neutral prior. masteryBySkill carries only the subject-level number, so
+    // starting every session from it erased a skill's own progress: the
+    // learning-loop lane showed 13 all-correct Sage completions whose
+    // masteryAfter plateaued at the subject mean + the 15-point session cap,
+    // never crossing the upward rule's 65 floor (IX02, confirmed).
+    // Evidence is keyed by the served template's PRIMARY graph id
+    // (graph-evidence.ts masteryAfterKeys); a practice_only or legacy
+    // template keys its own skillCode, hence the second lookup.
+    const servedSkillPrior =
+      mode === "lesson"
+        ? servedSkillEvidence?.get(servedGraphSkillIds[0] ?? "")?.latestScore ??
+          servedSkillEvidence?.get(effectiveSkillCode)?.latestScore ??
+          null
+        : null;
+    const masteryStart =
+      servedSkillPrior ??
+      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ??
+      50;
     const shellState = initShellState({ now, mode, masteryStart });
 
     const sessionData: ShellSessionData = {
@@ -3135,7 +3183,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
-        placementProbe: placementProbe ?? null,
+        placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
         openTopic: openTopicServe
           ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
           : null,
@@ -4937,13 +4985,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       // A skill whose only work this session was guided moves nothing.
       const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
-        const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
+        // foldSubjectMastery works in PERCENT; MasteryMovement is 0-1 on
+        // both sides. Mixing them (a 0-1 "before" folded as a percent)
+        // started every fold from ~0% and emitted a percent as the signal
+        // value — a movement that "qualified" only by scale accident (IX02).
+        const beforePct = savedMastery[skill] ?? state.masteryStart;
         return {
           skillId: skill,
           subjectId: row.subject,
           subjectKey,
-          before: beforeSkill,
-          after: foldSubjectMastery(beforeSkill, s.correct / s.n),
+          before: beforePct / 100,
+          after: foldSubjectMastery(beforePct, s.correct / s.n) / 100,
         };
       });
       const sessionSkills = new Set(perSkill.keys());
@@ -5198,6 +5250,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // expected movement.
         // F1: quarantined content — the work is saved but proposes NO fold.
         let subjectAfter: number | null = null;
+        /** The brain's OWN subject prior the fold moved from (percent) —
+         * the only honest "before" for a movement whose "after" is the
+         * brain fold; the session's masteryStart is a different baseline
+         * (the served skill's prior / the neutral 50). */
+        let subjectBefore: number | null = null;
         // Independent evidence only: a session whose graded work was all
         // guided practice makes no mastery claim (no fold proposed).
         if (independent.length > 0 && !completionQuarantine) {
@@ -5212,18 +5269,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             observedAt: now,
           });
           subjectAfter = fold?.subjectAfter ?? null;
+          subjectBefore = fold?.subjectBefore ?? null;
           request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
         const masteryUpdates: Record<string, number> = {
-          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, independent.length ? correct / independent.length : 0.5),
+          // Percent in, percent out — the same scale as the owner's subjectAfter.
+          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
         };
 
         // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
         // decision to its measured consequence. Reward signals derive from
         // evidence only (mastery movement); the closed vocabulary in the
         // contracts package makes banned proxies unrepresentable.
-        const before = state.masteryStart / 100;
-        const after = masteryUpdates[familyKey] ?? before;
+        // Same baseline as the fold that produced `after`: the brain's prior
+        // when the fold ran, else the session's own start (local fold). A
+        // percent-minus-fraction mix clamped every reward to 1.0 before; a
+        // mixed baseline then read a first session as a LOSS (IX02 pin).
+        const subjectStartPct = subjectBefore ?? state.masteryStart;
+        const before = subjectStartPct / 100;
+        const after = (masteryUpdates[familyKey] ?? subjectStartPct) / 100;
         at("policy_outcome");
         await tx.insert(adaptivePolicyOutcomes).values({
           tenantId: row.tenantId,
@@ -5248,8 +5312,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, skillAfter]) => ({
           skillId: skill,
           subjectId: row.subject,
-          before: state.masteryStart / 100,
-          after: skillAfter as number,
+          before: subjectStartPct / 100,
+          after: (skillAfter as number) / 100,
         }));
         at("web_mastery");
         if (!completionQuarantine) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
@@ -5457,10 +5521,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (shellData.placementProbe && !completionQuarantine) {
           at("placement_probe");
           const probeTemplate = getTemplateById(shellData.templateId);
+          // The span the probe was served at: the authored template's own,
+          // else the band the prepare resolved for the probe (a GENERATED
+          // probe lesson is leveled by its cell and sits in no registry —
+          // the learning-loop lane's Pixel probe wrote nothing, IX02).
           const probeBand = probeBandFromAccuracy({
             independentCorrect: correct,
             independentAttempted: independent.length,
-            templateGradeBand: probeTemplate?.gradeBand,
+            templateGradeBand:
+              probeTemplate?.gradeBand ?? shellData.placementProbe.deliveryLevel ?? undefined,
             enrolledBand:
               (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
               learnerRow?.gradeLevel ?? null,

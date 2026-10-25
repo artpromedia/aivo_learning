@@ -140,14 +140,20 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
-async function seedLearner(grade = "3") {
+async function seedLearner(
+  grade = "3",
+  placement: { levels: Record<string, string>; statuses: Record<string, string> } = {
+    levels: { math: grade },
+    statuses: { math: "placed" },
+  },
+) {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const alignment = {
     grade_band: grade,
     delivery_level: grade,
-    delivery_levels: { math: grade },
-    delivery_levels_status: { math: "placed" },
+    delivery_levels: placement.levels,
+    delivery_levels_status: placement.statuses,
   };
   const [t] = await db.insert(tenants).values({ name: `bx03-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "BX03 Parent", email: `bx03-p-${stamp}@test.local`, role: "PARENT" } as any).returning();
@@ -327,6 +333,66 @@ test("open topic: kill switch 403; on → generated serve labelled open_topic; c
   } finally {
     delete process.env.AIVO_OPEN_TOPIC_LESSONS;
     delete process.env.AIVO_OPEN_TOPIC_DAILY_CAP;
+    delete process.env.AIVO_LESSON_SCRIPT_MODE;
+  }
+});
+
+test("IX02: a GENERATED placement probe still writes the subject's starting band (status placed, source placement_probe)", { skip: SKIP }, async () => {
+  // The learning-loop lane's Pixel step: coding has no bank items (the
+  // BX02 finalizer backfills the enrolled grade, status not_measured) and
+  // under llm_preferred the probe lesson is GENERATED through the ai-svc
+  // double. The probe band derived from the served template's registry
+  // span, which a generated template does not have — so the probe walked,
+  // completed, and wrote nothing (status stayed not_measured). The prepare
+  // now records the band the probe was served at and completion falls back
+  // to it.
+  const grade = "3";
+  const { learner, token } = await seedLearner(grade, {
+    levels: { math: grade, coding: grade },
+    statuses: { math: "placed", coding: "not_measured" },
+  });
+  const headers = { authorization: `Bearer ${token}` };
+  process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
+  try {
+    const prep = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers,
+      payload: { learnerId: learner.id, tutorSlug: "pixel", mode: "lesson", startFresh: true },
+    });
+    assert.equal(prep.statusCode, 200, prep.body);
+    const body = prep.json();
+    assert.equal(body.status, "ready", JSON.stringify(body).slice(0, 400));
+    assert.deepEqual(body.placementProbe, { subjectKey: "coding", reason: "not_measured", tutorSlug: "pixel" });
+    const sessionId = body.sessionId as string;
+
+    const { lessonSessions, learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    const shell = (row.sessionData as any).lessonShell;
+    assert.equal(row.contentSource, "generated", "the probe lesson is the generated one (no registry span)");
+    assert.equal(typeof shell.placementProbe?.deliveryLevel, "string", `the prepare recorded the probed band: ${JSON.stringify(shell.placementProbe)}`);
+
+    const { correctAnswerFor } = await import("@aivo/lesson-shell");
+    for (const step of shell.lesson.steps) {
+      const r = await app.inject({
+        method: "POST",
+        url: `/api/learning/lesson-shell/${sessionId}/answer`,
+        headers,
+        payload: { stepId: step.id, response: correctAnswerFor(step) as Record<string, unknown>, hintsUsed: 0, inputMode: "tap", clientEventId: `probe-${sessionId}-${step.id}` },
+      });
+      assert.equal(r.statusCode, 200, `${step.id}: ${r.body}`);
+    }
+    const done = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/complete`, headers, payload: {} });
+    assert.equal(done.statusCode, 200, done.body);
+
+    const [after] = await db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learner.id));
+    const alignment = (after.curriculumAlignment ?? {}) as any;
+    assert.equal(alignment.delivery_levels_status?.coding, "placed", JSON.stringify(alignment));
+    assert.equal(alignment.delivery_levels_source_by_subject?.coding, "placement_probe");
+    assert.equal(typeof alignment.delivery_levels?.coding, "string");
+    assert.equal(alignment.delivery_levels_status?.math, "placed", "a θ-measured band is never touched by a probe");
+  } finally {
     delete process.env.AIVO_LESSON_SCRIPT_MODE;
   }
 });
