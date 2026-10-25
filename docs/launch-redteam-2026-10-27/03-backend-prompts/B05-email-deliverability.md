@@ -57,3 +57,9 @@ node scripts/check-comms-audit.mjs
 
 ## Report back
 State what was changed, what was not changed and why, and any new gap discovered while working. Include the exact SendGrid console settings the operator must configure (URL, signed webhook on).
+
+## Added 2026-10-25 from the B04 report (same service, do these too)
+7. `POST /api/comms/email/batch` still lets PLATFORM_ADMIN and DISTRICT_ADMIN send raw `htmlBody` to up to 500 arbitrary recipients. Apply the B04 rule: internal key or PLATFORM_ADMIN only, templates only, no secret-bearing templates, district admins limited to recipients who are users of their own tenant (resolve server-side), per-caller rate limit. Same for `POST /api/comms/push` recipient scoping if it lacks it.
+8. identity-svc posts to `/api/comms/internal/mfa-recovery-used` (`services/identity-svc/src/routes/auth.ts:4549`), which comms-svc does not define, so the "recovery code used" security notice is a silent 404. Add the internal route and template (no secret content; tell the user a recovery code was used and how to secure the account).
+9. status-page-svc posts to `/api/comms/alerts/admin` (`services/status-page-svc/src/routes/status.ts:184`, `src/statuspage/ops-alerts-outbox.ts:200`), which comms-svc does not have, so service-down alerts never send. Point the caller at the existing `/api/comms/internal/admin-alert` (or add the route if the payload differs), with a contract test on both sides.
+Tests for 7 to 9 in `services/comms-svc/tests/` and `services/status-page-svc` / `services/identity-svc` as needed.
