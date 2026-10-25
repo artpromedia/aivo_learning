@@ -6,6 +6,7 @@ import {
 } from "../services/problem-session-store.js";
 import { isLearningEventType } from "@aivo/events";
 import { requireSessionAccess } from "../lib/learner-access.js";
+import { appendEventSchema } from "./schemas.js";
 
 interface AppendEventBody {
   eventType: string;
@@ -20,7 +21,7 @@ export function registerEventRoutes(
   app.post<{
     Params: { id: string };
     Body: AppendEventBody;
-  }>("/api/problem-sessions/:id/events", async (request, reply) => {
+  }>("/api/problem-sessions/:id/events", { schema: appendEventSchema }, async (request, reply) => {
     const body = request.body ?? ({} as AppendEventBody);
     if (!body.eventType || typeof body.eventType !== "string") {
       return reply.code(400).send({ error: "eventType is required" });

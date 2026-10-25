@@ -25,6 +25,10 @@
     "./password-policy-shared": {
       "types": "./dist/password-policy-shared.d.ts",
       "import": "./dist/password-policy-shared.js"
+    },
+    "./outbound-url": {
+      "types": "./dist/outbound-url.d.ts",
+      "import": "./dist/outbound-url.js"
     }
   },
   "scripts": {

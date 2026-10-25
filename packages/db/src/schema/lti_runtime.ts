@@ -26,6 +26,8 @@ export const ltiPlatforms = pgTable(
     authTokenUrl: text("auth_token_url").notNull(),
     authLoginUrl: text("auth_login_url").notNull(),
     label: text("label"),
+    /** Extra https origins AGS line items may live on (migration 0340). */
+    agsEndpoints: jsonb("ags_endpoints").$type<string[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => ({

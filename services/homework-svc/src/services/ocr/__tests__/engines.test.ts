@@ -142,7 +142,7 @@ describe("googleVisionEngine.recognize (injected fetch)", () => {
     const fetchFn = vi.fn(async () => ({ ok: false, status: 503 })) as unknown as typeof fetch;
     const engine = googleVisionEngine({ apiKey: "k", fetchFn });
     await expect(
-      engine.recognize({ mimeType: "image/png", learnerId: "l1", fileUrl: "https://x/y.png" }),
+      engine.recognize({ mimeType: "image/png", learnerId: "l1", base64: "QUJD" }),
     ).rejects.toThrow(/HTTP 503/);
   });
 
@@ -179,21 +179,18 @@ describe("textractEngine.recognize (injected detector)", () => {
     expect(detectFn).not.toHaveBeenCalled();
   });
 
-  it("fetches image bytes from a fileUrl before detecting", async () => {
-    const detectFn = vi.fn(async (bytes: Uint8Array) => {
-      expect(bytes.length).toBe(3);
-      return { Blocks: [{ BlockType: "LINE", Text: "ok", Confidence: 88 }] };
-    });
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue({ ok: true, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer } as Response);
+  it("never fetches a URL: a stray fileUrl on the input is ignored (G-017)", async () => {
+    const detectFn = vi.fn();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
     const out = await textractEngine({ detectFn }).recognize({
       mimeType: "image/png",
       learnerId: "l1",
-      fileUrl: "https://x/y.png",
-    });
-    expect(out.text).toBe("ok");
-    expect(fetchSpy).toHaveBeenCalledWith("https://x/y.png");
+      fileUrl: "http://169.254.169.254/latest/meta-data/",
+    } as any);
+    expect(out).toEqual({ text: "", confidence: 0 });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(detectFn).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });
 
@@ -207,9 +204,22 @@ describe("tesseractEngine.recognize (injected recognizer)", () => {
     const out = await engine.recognize({
       mimeType: "image/png",
       learnerId: "l1",
-      fileUrl: "https://x/p.png",
+      base64: "QUJD",
     });
     expect(out).toEqual({ text: "3 x 3 = 9", confidence: 0.65 });
+    // Always handed a data URL, never a bare string the library could load as a path/URL.
+    expect(recognizeFn.mock.calls[0][0]).toBe("data:image/png;base64,QUJD");
+  });
+
+  it("ignores a stray fileUrl (G-017)", async () => {
+    const recognizeFn = vi.fn();
+    const out = await tesseractEngine({ enabled: true, recognizeFn }).recognize({
+      mimeType: "image/png",
+      learnerId: "l1",
+      fileUrl: "file:///etc/passwd",
+    } as any);
+    expect(out).toEqual({ text: "", confidence: 0 });
+    expect(recognizeFn).not.toHaveBeenCalled();
   });
 
   it("is unavailable unless explicitly enabled", () => {

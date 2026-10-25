@@ -31,15 +31,23 @@ logger = logging.getLogger("curriculum-svc.authoring")
 
 router = APIRouter()
 
-# Roles permitted to mutate the catalogue. Internal service-token callers
-# (mode == "service") are trusted platform components and also allowed.
-ADMIN_ROLES = {"admin", "district_admin", "school_admin", "superadmin", "engineering"}
+# Roles permitted to mutate the GLOBAL catalogue every tenant resolves against
+# (G-018): platform staff only. identity-svc mints platform roles in upper
+# case (packages/security Role: PLATFORM_ADMIN, ENGINEERING); the lower-case
+# names are the legacy spellings. Tenant roles (DISTRICT_ADMIN, SCHOOL_ADMIN,
+# ...) are refused. The platform-admin console reaches these routes through
+# admin-svc with the internal service token (mode == "service"), also allowed.
+ADMIN_ROLES = frozenset({"PLATFORM_ADMIN", "ENGINEERING", "superadmin", "engineering"})
+
+
+def is_platform_author(role: str | None) -> bool:
+    return isinstance(role, str) and role in ADMIN_ROLES
 
 
 def require_admin(principal: Principal = Depends(require_service_or_user)) -> Principal:
     """Authorize a catalogue-mutating caller: an internal service, or a user
-    JWT carrying an admin role. Everyone else gets 403."""
-    if principal.mode == "service" or principal.role in ADMIN_ROLES:
+    JWT carrying a platform-staff role. Everyone else gets 403."""
+    if principal.mode == "service" or is_platform_author(principal.role):
         return principal
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,

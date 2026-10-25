@@ -82,9 +82,13 @@ function makeDb() {
   const platformRows = [
     {
       platformId: PLATFORM.platformId,
+      tenantId: TENANT,
       issuer: PLATFORM.issuer,
       clientId: PLATFORM.clientId,
       authTokenUrl: PLATFORM.authTokenUrl,
+      jwksUrl: "https://lms.example/jwks",
+      authLoginUrl: "https://lms.example/auth",
+      agsEndpoints: [],
     },
   ];
   const db = {
@@ -142,7 +146,7 @@ function makeDb() {
 
 async function buildScoreApp(db: any) {
   const app = Fastify({ logger: false });
-  registerLtiRoutes(app as any, db);
+  registerLtiRoutes(app as any, db, { outboundLookup: async () => [{ address: "93.184.216.34", family: 4 }] });
   await app.ready();
   return app;
 }

@@ -25,6 +25,13 @@ import {
   summarizeCompletedSession,
   type HomeworkEventPublisher,
 } from "../lib/homework-events.js";
+import {
+  answerSchema,
+  createHomeworkSessionSchema,
+  focusCheckSchema,
+  recentHomeworkSessionsSchema,
+  sessionOnlySchema,
+} from "./schemas.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 
@@ -199,7 +206,7 @@ export function registerHomeworkSessionRoutes(
        */
       sourceItemId?: string;
     };
-  }>("/api/homework-sessions", async (request, reply) => {
+  }>("/api/homework-sessions", { schema: createHomeworkSessionSchema }, async (request, reply) => {
     const body = request.body;
     if (!body?.learnerId || !body?.subject) {
       return reply.code(400).send({ error: "learnerId, subject are required" });
@@ -340,6 +347,7 @@ export function registerHomeworkSessionRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/homework-sessions/:id/step",
+    { schema: sessionOnlySchema },
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
@@ -367,7 +375,7 @@ export function registerHomeworkSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: { problemId: string; prompt?: string; skill?: string; subject?: string; correct: boolean };
-  }>("/api/homework-sessions/:id/answer", async (request, reply) => {
+  }>("/api/homework-sessions/:id/answer", { schema: answerSchema }, async (request, reply) => {
     const body = request.body;
     if (!body || typeof body.problemId !== "string" || typeof body.correct !== "boolean") {
       return reply.code(400).send({ error: "problemId and correct are required" });
@@ -418,7 +426,7 @@ export function registerHomeworkSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: { signals: FocusSignals };
-  }>("/api/homework-sessions/:id/focus-check", async (request, reply) => {
+  }>("/api/homework-sessions/:id/focus-check", { schema: focusCheckSchema }, async (request, reply) => {
     try {
       const session = await requireSession(request.params.id, db);
       // Focus observations read the session's adaptation profile — that is
@@ -441,6 +449,7 @@ export function registerHomeworkSessionRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/homework-sessions/:id/complete",
+    { schema: sessionOnlySchema },
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
@@ -496,6 +505,7 @@ export function registerHomeworkSessionRoutes(
 
   app.get<{ Params: { learnerId: string } }>(
     "/api/homework-sessions/learner/:learnerId/recent",
+    { schema: recentHomeworkSessionsSchema },
     async (request, reply) => {
       const ownership = await requireLearnerAccess(db, request, reply, request.params.learnerId);
       if (!ownership) return;

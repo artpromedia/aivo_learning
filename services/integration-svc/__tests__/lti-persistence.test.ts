@@ -312,6 +312,17 @@ describe.skipIf(SKIP)("LTI platform registration CRUD + AGS write-back round-tri
     expect(updated.label).toBe("Canvas Prod");
     expect(updated.jwksUrl).toBe(`${issuer}/jwks/v2`);
     expect(updated.deployments.map((d) => d.deploymentId).sort()).toEqual(["dep-B", "dep-C"]);
+    expect(updated.agsEndpoints).toEqual([]);
+
+    // 2b. G-017: extra AGS origins persist and feed the score route's lookup.
+    const withAgs = await mod.updatePlatform(db, reg.platformId, {
+      tenantId,
+      agsEndpoints: ["https://district.crud.test"],
+    });
+    expect(withAgs.agsEndpoints).toEqual(["https://district.crud.test"]);
+    const { resolvePlatformByIssuer } = await import("../src/lti/ags-token.js");
+    const target = await resolvePlatformByIssuer(db, tenantId, issuer);
+    expect(target).toMatchObject({ tenantId, agsEndpoints: ["https://district.crud.test"] });
 
     // 3. Cross-tenant update is rejected.
     await expect(

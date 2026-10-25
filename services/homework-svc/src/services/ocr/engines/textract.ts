@@ -75,19 +75,12 @@ const optionalImport = new Function("specifier", "return import(specifier);") as
   specifier: string,
 ) => Promise<unknown>;
 
-/** Decode the engine input into the raw image bytes Textract expects. */
-async function inputToBytes(input: OcrExtractInput): Promise<Uint8Array | null> {
-  if (input.base64) {
-    const comma = input.base64.indexOf(",");
-    const b64 = input.base64.startsWith("data:") && comma >= 0 ? input.base64.slice(comma + 1) : input.base64;
-    return Uint8Array.from(Buffer.from(b64, "base64"));
-  }
-  if (input.fileUrl && typeof globalThis.fetch === "function") {
-    const res = await globalThis.fetch(input.fileUrl);
-    if (!res.ok) throw new Error(`textract: fetch image HTTP ${res.status}`);
-    return new Uint8Array(await res.arrayBuffer());
-  }
-  return null;
+/** Decode the uploaded base64 into the raw image bytes Textract expects. */
+function inputToBytes(input: OcrExtractInput): Uint8Array | null {
+  if (!input.base64) return null;
+  const comma = input.base64.indexOf(",");
+  const b64 = input.base64.startsWith("data:") && comma >= 0 ? input.base64.slice(comma + 1) : input.base64;
+  return Uint8Array.from(Buffer.from(b64, "base64"));
 }
 
 /** Build the default detector, which loads the AWS SDK on demand. */
@@ -124,7 +117,7 @@ export function textractEngine(deps: TextractDeps = {}): OcrEngine {
       return configured;
     },
     async recognize(input: OcrExtractInput): Promise<OcrEngineResult> {
-      const bytes = await inputToBytes(input);
+      const bytes = inputToBytes(input);
       if (!bytes) return { text: "", confidence: 0 };
       const res = await detect(bytes);
       return parseTextractBlocks(res);

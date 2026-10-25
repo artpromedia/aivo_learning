@@ -1,7 +1,14 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import * as jose from "jose";
-import { mintAgsAccessToken, resolvePlatformForResourceLink, resolvePlatformByIssuer } from "../lti/ags-token.js";
+import {
+  httpsOrigin,
+  isAllowedAgsLineitemUrl,
+  mintAgsAccessToken,
+  resolvePlatformForResourceLink,
+  resolvePlatformByIssuer,
+} from "../lti/ags-token.js";
+import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
 import { validateLtiLaunch, type LtiLaunchPayload } from "../services/lti13-launch-validator.js";
 import { getRemoteJwks } from "../lti/jwks-cache.js";
 import { listPublicSigningJwks } from "../lti/signing-keys.js";
@@ -213,6 +220,25 @@ async function requireAgsScoreAccess(
     reply.code(401).send({ error: "Invalid token" });
     return null;
   }
+}
+
+const MAX_AGS_ENDPOINTS = 20;
+const AGS_ENDPOINTS_ERROR = `agsEndpoints must be an array of at most ${MAX_AGS_ENDPOINTS} https origins`;
+
+/**
+ * Normalize a registration's extra AGS origins: undefined when absent,
+ * the de-duplicated https origins when valid, null when invalid.
+ */
+function parseAgsEndpoints(value: unknown): string[] | undefined | null {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length > MAX_AGS_ENDPOINTS) return null;
+  const origins = new Set<string>();
+  for (const entry of value) {
+    const origin = httpsOrigin(entry);
+    if (!origin) return null;
+    origins.add(origin);
+  }
+  return [...origins];
 }
 
 /**
@@ -702,7 +728,7 @@ export function registerLtiOidcRoutes(
 export function registerLtiRoutes(
   app: FastifyInstance,
   db?: LtiDb,
-  opts: { store?: LtiRuntimeStore } = {},
+  opts: { store?: LtiRuntimeStore; outboundLookup?: OutboundLookup } = {},
 ): void {
   const store = resolveLtiStore(db, opts.store);
   ensureFormBodyParser(app);
@@ -892,6 +918,7 @@ export function registerLtiRoutes(
       authTokenUrl?: string;
       authLoginUrl?: string;
       label?: string;
+      agsEndpoints?: string[];
       deployments?: Array<{ deploymentId: string; label?: string }>;
     };
   }>("/api/lti/platforms", async (request, reply) => {
@@ -913,6 +940,10 @@ export function registerLtiRoutes(
         return reply.code(400).send({ error: `${k} is required` });
       }
     }
+    const agsEndpoints = parseAgsEndpoints(b.agsEndpoints);
+    if (agsEndpoints === null) {
+      return reply.code(400).send({ error: AGS_ENDPOINTS_ERROR });
+    }
     const result = await registerPlatform(db, {
       tenantId: claims.tenantId,
       issuer: b.issuer!,
@@ -921,6 +952,7 @@ export function registerLtiRoutes(
       authTokenUrl: b.authTokenUrl!,
       authLoginUrl: b.authLoginUrl!,
       label: typeof b.label === "string" ? b.label : undefined,
+      agsEndpoints,
       deployments: Array.isArray(b.deployments)
         ? b.deployments.filter(
             (d) => d && typeof d.deploymentId === "string" && d.deploymentId.trim(),
@@ -954,6 +986,7 @@ export function registerLtiRoutes(
       authTokenUrl?: string;
       authLoginUrl?: string;
       label?: string | null;
+      agsEndpoints?: string[];
       deployments?: Array<{ deploymentId: string; label?: string }>;
     };
   }>("/api/lti/platforms/:id", async (request, reply) => {
@@ -966,6 +999,10 @@ export function registerLtiRoutes(
     let labelPatch: string | null | undefined;
     if (b.label === null) labelPatch = null;
     else if (typeof b.label === "string") labelPatch = b.label;
+    const agsEndpoints = parseAgsEndpoints(b.agsEndpoints);
+    if (agsEndpoints === null) {
+      return reply.code(400).send({ error: AGS_ENDPOINTS_ERROR });
+    }
     try {
       const view = await updatePlatform(db, request.params.id, {
         tenantId: claims.tenantId,
@@ -973,6 +1010,7 @@ export function registerLtiRoutes(
         authTokenUrl: typeof b.authTokenUrl === "string" ? b.authTokenUrl : undefined,
         authLoginUrl: typeof b.authLoginUrl === "string" ? b.authLoginUrl : undefined,
         label: labelPatch,
+        agsEndpoints,
         deployments: Array.isArray(b.deployments)
           ? b.deployments.filter(
               (d) => d && typeof d.deploymentId === "string" && d.deploymentId.trim(),
@@ -1330,8 +1368,51 @@ export function registerLtiRoutes(
       tenant_id,
       lineitem_label,
     } = request.body ?? ({} as any);
-    if (!lineitem_url || typeof score !== "number" || !user_id) {
+    if (!lineitem_url || typeof lineitem_url !== "string" || typeof score !== "number" || !user_id) {
       return reply.code(400).send({ error: "missing_parameters" });
+    }
+    // A caller-held bearer is accepted from trusted internal services only;
+    // a JWT or LTI-bearer caller never chooses the credential that is sent.
+    if (access_token && caller.sub !== "internal-service") {
+      return reply.code(403).send({
+        error: "access_token_not_allowed",
+        code: "lti.access_token_requires_service_token",
+      });
+    }
+
+    // Resolve the platform registration (pinned to the caller's tenant)
+    // BEFORE anything is minted or sent: it is the authority for which
+    // origins may receive this platform's bearer.
+    if (!db || (!resource_link_db_id && !platform_issuer)) {
+      return reply.code(400).send({
+        error: "missing_parameters",
+        detail: "resource_link_db_id or platform_issuer is required",
+      });
+    }
+    // JWT callers are pinned to their token tenant; only the internal
+    // service caller (tenantId "") may name a tenant explicitly.
+    const issuerTenant = caller.tenantId || tenant_id || "";
+    let platform = resource_link_db_id
+      ? await resolvePlatformForResourceLink(db, resource_link_db_id)
+      : issuerTenant
+        ? await resolvePlatformByIssuer(db, issuerTenant, platform_issuer!)
+        : null;
+    if (platform && caller.tenantId && platform.tenantId !== caller.tenantId) platform = null;
+    if (platform && caller.sub.startsWith("lti-platform:") && caller.sub !== `lti-platform:${platform.clientId}`) {
+      platform = null;
+    }
+    if (!platform) {
+      return reply.code(404).send({ error: "platform_not_registered" });
+    }
+    if (!(await isAllowedAgsLineitemUrl(lineitem_url, platform, opts.outboundLookup))) {
+      request.log?.warn(
+        { platformId: platform.platformId, tenantId: platform.tenantId },
+        "AGS score refused: lineitem_url is not https on the registered platform origin",
+      );
+      return reply.code(422).send({
+        error: "lineitem_origin_mismatch",
+        code: "lti.lineitem_origin_mismatch",
+      });
     }
 
     // Duplicate-score dedupe: an identical (lineitem, user, score) post that
@@ -1364,22 +1445,12 @@ export function registerLtiRoutes(
     // Server-side token mint (the tool owns the key + platform registry).
     let bearer = access_token;
     if (!bearer) {
-      if (!db || (!resource_link_db_id && !platform_issuer)) {
-        return reply.code(400).send({
-          error: "missing_parameters",
-          detail: "resource_link_db_id or platform_issuer is required when no access_token is supplied",
-        });
-      }
-      // JWT callers are pinned to their token tenant; only the internal
-      // service caller (tenantId "") may name a tenant explicitly.
-      const issuerTenant = caller.tenantId || tenant_id || "";
-      const platform = resource_link_db_id
-        ? await resolvePlatformForResourceLink(db, resource_link_db_id)
-        : issuerTenant
-          ? await resolvePlatformByIssuer(db, issuerTenant, platform_issuer!)
-          : null;
-      if (!platform) {
-        return reply.code(404).send({ error: "platform_not_registered" });
+      // The client assertion is a credential too: never POST it to a token
+      // endpoint that is not a public https address.
+      try {
+        await assertSafeOutboundUrl(platform.authTokenUrl, { requireHttps: true, lookup: opts.outboundLookup });
+      } catch {
+        return reply.code(422).send({ error: "platform_token_url_unsafe", code: "lti.token_url_unsafe" });
       }
       try {
         bearer = await mintAgsAccessToken(platform);
@@ -1406,21 +1477,30 @@ export function registerLtiRoutes(
     }
 
     const url = `${lineitem_url.replace(/\/$/, "")}/scores`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${bearer}`,
-        "content-type": "application/vnd.ims.lis.v1.score+json",
-      },
-      body: JSON.stringify({
-        userId: user_id,
-        scoreGiven: score,
-        scoreMaximum: max_score,
-        activityProgress: activity_progress,
-        gradingProgress: grading_progress,
-        timestamp,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        // A redirect could carry the bearer off the verified origin.
+        redirect: "error",
+        signal: AbortSignal.timeout(15_000),
+        headers: {
+          authorization: `Bearer ${bearer}`,
+          "content-type": "application/vnd.ims.lis.v1.score+json",
+        },
+        body: JSON.stringify({
+          userId: user_id,
+          scoreGiven: score,
+          scoreMaximum: max_score,
+          activityProgress: activity_progress,
+          gradingProgress: grading_progress,
+          timestamp,
+        }),
+      });
+    } catch (err: any) {
+      request.log?.warn({ err: err?.message }, "AGS score POST failed");
+      return reply.code(502).send({ error: "platform_unreachable" });
+    }
     if (!res.ok) {
       return reply.code(res.status).send({ error: "platform_rejected_score", status: res.status });
     }

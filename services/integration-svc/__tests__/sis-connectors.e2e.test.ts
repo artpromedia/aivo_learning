@@ -8,9 +8,17 @@
  * automated approximation of a vendor-sandbox run; the credentialed live test
  * lives in sis-connectors.live.test.ts.
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
 import { syncSchoology, syncPowerSchool } from "../src/routes/connectors.js";
+
+// The vendor stub is plain http on loopback, which the production outbound
+// guard refuses (G-017, covered by src/__tests__/connector-outbound-url.test.ts).
+// This suite is about the wire shape, so the guard is lifted here only.
+vi.mock("../src/lib/outbound-guard.js", () => ({
+  connectorUrlRejection: async () => null,
+  setConnectorLookupForTests: () => undefined,
+}));
 
 /** Capturing fake db (the sync handlers only ever insert roster mappings). */
 function fakeDb() {

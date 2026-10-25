@@ -27,7 +27,7 @@ export interface TesseractResult {
   };
 }
 
-/** A function that runs OCR on an image reference (URL or base64) in a given language. */
+/** A function that runs OCR on an image data URL in a given language. */
 export type TesseractRecognizeFn = (image: string, lang: string) => Promise<TesseractResult>;
 
 export interface TesseractDeps {
@@ -78,8 +78,12 @@ export function tesseractEngine(deps: TesseractDeps = {}): OcrEngine {
       return enabled;
     },
     async recognize(input: OcrExtractInput): Promise<OcrEngineResult> {
-      const image = input.fileUrl ?? input.base64;
-      if (!image) return { text: "", confidence: 0 };
+      if (!input.base64) return { text: "", confidence: 0 };
+      // Always a data URL: tesseract.js treats a bare string as a path or
+      // URL to load, which must never be caller-controlled.
+      const image = input.base64.startsWith("data:")
+        ? input.base64
+        : `data:${input.mimeType || "application/octet-stream"};base64,${input.base64}`;
       const res = await recognize(image, lang);
       return parseTesseractResult(res);
     },
