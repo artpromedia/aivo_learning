@@ -1604,6 +1604,7 @@
       "yourPath": "तुम्हारा रास्ता",
       "pathMeterAria": "तुम्हारे रास्ते का {pct}%",
       "xpEarned": "+{xp} अनुभव अंक",
+      "xpOnItsWay": "आपके अनुभव अंक आ रहे हैं",
       "levelNow": "स्तर {level}",
       "newBadges": "{count, plural, one {# नया बैज} other {# नए बैज}}",
       "levelUpTitle": "तुम स्तर {level} पर पहुँच गए!",

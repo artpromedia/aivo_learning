@@ -212,6 +212,12 @@ export function CompleteOverlay({
             )}
           </div>
         )}
+        {/* IX01: no echo = the durable award is still landing; never a guessed number. */}
+        {!rewards && (
+          <p data-testid="complete-rewards-pending" role="status" className="mt-4 text-center text-[13px] font-semibold text-muted">
+            {tp("xpOnItsWay")}
+          </p>
+        )}
         {rewards?.levelUp && (
           <div
             role="status"

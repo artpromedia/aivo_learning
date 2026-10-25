@@ -1604,6 +1604,7 @@
       "yourPath": "你的路线",
       "pathMeterAria": "已走完路线的 {pct}%",
       "xpEarned": "+{xp} 经验值",
+      "xpOnItsWay": "经验值马上到账",
       "levelNow": "第 {level} 级",
       "newBadges": "{count, plural, other {# 枚新徽章}}",
       "levelUpTitle": "你升到第 {level} 级了！",
