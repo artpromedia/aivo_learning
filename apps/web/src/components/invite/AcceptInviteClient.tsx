@@ -146,8 +146,15 @@ export function AcceptInviteClient({
     // A resolver FAILURE (transport, 5xx, 401/429) is not "no such invitation":
     // remembered separately so the composite fallback below never runs on it.
     let resolveFailure: unknown = null;
+    // Same discipline for the my-invitations listing: a FAILED list is not an
+    // empty list, or a transient outage would show the B05 recipient the
+    // terminal "sent to a different account" state with no retry.
+    let listFailure: unknown = null;
     void Promise.all([
-      listMyInvitations({ status: "all" }).catch(() => ({ invitations: [] as AccessInvitationSummary[] })),
+      listMyInvitations({ status: "all" }).catch((error: unknown) => {
+        listFailure = error ?? new Error("invitation listing failed");
+        return { invitations: [] as AccessInvitationSummary[] };
+      }),
       token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
       // Exact, recipient-scoped resolution of the access invitation THIS token
       // names — it survives consumption, which the two reads above do not:
@@ -205,6 +212,15 @@ export function AcceptInviteClient({
           // addressed to someone else (or does not exist) — never "accept all".
           const mine = invitations.find((invitation) => invitation.id === inviteId);
           if (!mine) {
+            if (listFailure) {
+              // The listing never answered — name the failure and offer the
+              // retry; "sent to a different account" is a verdict the page
+              // may only reach on a real, successful listing.
+              setErrMsg(null);
+              setErrReason(resolveFailureReason(listFailure));
+              setPhase("error");
+              return;
+            }
             setPhase("other-account");
             return;
           }

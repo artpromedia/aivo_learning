@@ -277,6 +277,21 @@ describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {
     expect(acceptInvitation).not.toHaveBeenCalled();
   });
 
+  it("a FAILED listing names the failure with a retry — never the other-account verdict", async () => {
+    // Integrator fix on PR #281: "sent to a different account" is a verdict
+    // the page may only reach on a real, successful listing. A transport
+    // failure or 5xx renders the named, retryable error state instead.
+    listMyInvitations.mockRejectedValue(Object.assign(new Error("boom"), { status: 503 }));
+    await mountById("inv-1");
+    await settle();
+    expect(byTestId("invite-other-account")).toBeFalsy();
+    expect(
+      byTestId("invite-unavailable-server_error") ?? byTestId("invite-unavailable-network") ?? byTestId("invite-error"),
+      "the failure is named, with the retry CTA",
+    ).toBeTruthy();
+    expect(acceptInvitation).not.toHaveBeenCalled();
+  });
+
   it("an already-accepted invitation renders the accepted state, not an error", async () => {
     listMyInvitations.mockResolvedValue({ invitations: [{ ...pendingInvitation().invitation, status: "ACCEPTED" }] });
     await mountById("inv-1");
