@@ -10,6 +10,7 @@ import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
 import { pushDeliveryDecision } from "./push-delivery-policy.js";
 import { resolveNotificationTimezone } from "./notification-timezone.js";
 import type { ReservedEmailRow } from "./email-outbox.js";
+import { findSuppression, SUPPRESS_ALL } from "./email-suppression.js";
 
 export async function deliverEmailWithPolicy<T>(
   db: any,
@@ -30,6 +31,13 @@ export async function deliverEmailWithPolicy<T>(
     Math.min(createdAt.getTime() + 24 * 3_600_000, declaredExpiry),
   );
   if (expiresAt <= now) return { status: "suppressed", reason: "expired" };
+  const suppression = await findSuppression(db, row.to_email, row.template_alias ?? row.tag);
+  if (suppression) {
+    return {
+      status: "suppressed",
+      reason: suppression.category === SUPPRESS_ALL ? `recipient_suppressed:${suppression.reason}` : "recipient_unsubscribed",
+    };
+  }
   // Only a fixed server-rendered authentication template can be essential.
   // A raw message's tag, metadata or urgency never grants this exemption.
   const essential =

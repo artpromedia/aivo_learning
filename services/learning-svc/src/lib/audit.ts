@@ -105,6 +105,9 @@ export type LessonRunAuditEventType =
   | "OVERSIGHT_SUBJECT_READ"
   | "OVERSIGHT_CLASS_EXCEPTIONS_READ"
   | "OVERSIGHT_REVIEW_REQUESTED"
+  // Admin child-level access through requireLearnerAccess (platform support
+  // or district / sponsor admin with an x-support-reason, no link to the child).
+  | "LEARNER_SUPPORT_ACCESS"
   // Optional expanded / recap / reteach explanation requested (its narrated items become guided practice).
   | "LESSON_EXPLANATION_REQUESTED";
 

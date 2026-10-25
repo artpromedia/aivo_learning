@@ -210,6 +210,12 @@ jobs:
       - name: Unbound native fetch gate
         run: node scripts/ci/check-unbound-fetch.mjs
 
+      # B01: the BFF proxies (web + platform-admin) forward only allowlisted
+      # (svc, method, path) tuples. Every frontend call site (web, mobile,
+      # platform-admin) must match an entry, or it would 404 in production.
+      - name: BFF route allowlist coverage gate
+        run: node apps/web/scripts/extract-bff-calls.mjs --check
+
       # identity_links rows are minted only by the sanctioned trust paths
       # (verified-identifier match, conflict refusals, migration ledger,
       # audit event). The runbook's "no SQL inserts — ever" rule was prose

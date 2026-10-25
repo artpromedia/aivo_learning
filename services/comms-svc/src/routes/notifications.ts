@@ -13,7 +13,8 @@ import {
 } from "../lib/email-dispatch.js";
 import { isSendgridConfigured } from "../providers/sendgrid.js";
 import { enqueueEmail, getOutboxCounts, isVerifyEmailDedupeKey, isSensitiveEmailTemplate } from "../lib/email-outbox.js";
-import { renderTemplate, renderKnownTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
+import { renderTemplate, isKnownTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
+import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
@@ -69,6 +70,8 @@ import {
   internalNewsletterConfirmSchema,
   internalStatusNotificationSchema,
   internalSupportAckSchema,
+  internalMfaRecoveryUsedSchema,
+  internalOpsAlertSchema,
   listInAppNotificationsSchema,
   markInAppNotificationsReadSchema,
   publicContactSchema,
@@ -142,10 +145,52 @@ async function requireRelayCaller(req: any, reply: any) {
   return reply.code(403).send({ error: "forbidden" });
 }
 
+type BatchCaller =
+  | { kind: "internal" }
+  | { kind: "platform_admin" | "district_admin"; sub: string; tenantId: string | null };
+
+/** /api/comms/email/batch: the internal key, a PLATFORM_ADMIN, or a DISTRICT_ADMIN (recipients scoped later). */
+async function requireBatchCaller(req: any, reply: any) {
+  if (matchesInternalServiceToken(req.headers["x-internal-key"])) {
+    req.batchCaller = { kind: "internal" } satisfies BatchCaller;
+    return;
+  }
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+    try {
+      const payload: any = await verifyJWT(auth.slice(7));
+      const kind =
+        payload?.role === "PLATFORM_ADMIN" ? "platform_admin" : payload?.role === "DISTRICT_ADMIN" ? "district_admin" : null;
+      if (kind && typeof payload.sub === "string") {
+        req.user = payload;
+        req.batchCaller = {
+          kind,
+          sub: payload.sub,
+          tenantId: (payload.tenantId as string | undefined) ?? null,
+        } satisfies BatchCaller;
+        return;
+      }
+    } catch {
+      /* invalid token: same answer as a wrong role */
+    }
+  }
+  return reply.code(403).send({ error: "forbidden" });
+}
+
 const RELAY_RATE = {
   internal: { burst: 600, windowSeconds: 60 },
   platform_admin: { burst: 30, windowSeconds: 60 },
 } as const;
+// Per request (each up to 500 recipients).
+const BATCH_RATE = {
+  internal: { burst: 60, windowSeconds: 60 },
+  platform_admin: { burst: 10, windowSeconds: 3600 },
+  district_admin: { burst: 5, windowSeconds: 3600 },
+} as const;
+const PUSH_RATE = { burst: 60, windowSeconds: 60 } as const;
+const MFA_RECOVERY_NOTICE_RATE = { burst: 10, windowSeconds: 3600 } as const;
+// Per source service; status-page-svc already cools down per alerting service.
+const OPS_ALERT_RATE = { burst: 30, windowSeconds: 3600 } as const;
 // Per recipient, so a looping or abused intake cannot flood one inbox.
 const SUPPORT_ACK_RATE = { caller: { burst: 300, windowSeconds: 60 }, recipient: { burst: 5, windowSeconds: 3600 } } as const;
 
@@ -235,7 +280,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return false;
       }
       const template = body.template;
-      if (typeof template !== "string" || !renderKnownTemplate(template, {})) {
+      if (!isKnownTemplate(template)) {
         reply.code(400).send({ error: "unknown_template" });
         return false;
       }
@@ -274,7 +319,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           return reply.code(503).send({ error: "Email service not configured" });
         }
 
-        const rendered = renderTemplate(template, data || {});
+        const rendered = renderTemplate(template, withUnsubscribeLink(template, recipient, data || {}));
         try {
           const result = await sendEmail({
             to: recipient,
@@ -383,7 +428,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       let finalText = textBody || "";
 
       if (template) {
-        const rendered = renderTemplate(template, data || {});
+        const rendered = renderTemplate(template, withUnsubscribeLink(template, to, data || {}));
         finalSubject = finalSubject || rendered.subject;
         finalHtml = finalHtml || rendered.html;
         finalText = finalText || rendered.text;
@@ -422,16 +467,51 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Same rule as /send and /email, for up to 500 recipients: the internal key
+  // may send anything; admins send server-rendered, non-secret templates only;
+  // a DISTRICT_ADMIN only to users of their own tenant (resolved here, never
+  // trusted from the body). Rate limited per caller per request.
   app.post(
     "/api/comms/email/batch",
-    { schema: sendBatchEmailSchema, preHandler: requireAdmin },
+    { schema: sendBatchEmailSchema, preValidation: requireBatchCaller },
     async (request, reply) => {
+      const caller = (request as any).batchCaller as BatchCaller;
       const { emails } = request.body as any;
       if (!Array.isArray(emails) || emails.length === 0) {
         return reply.code(400).send({ error: "emails array required" });
       }
       if (emails.length > 500) {
         return reply.code(400).send({ error: "Maximum 500 emails per batch" });
+      }
+      const subject = caller.kind === "internal" ? "internal" : `user:${caller.sub}`;
+      if (!(await relayRateLimit(db, "comms:relay-batch", subject, BATCH_RATE[caller.kind], reply))) return reply;
+
+      for (const [index, e] of emails.entries()) {
+        if (!e || typeof e !== "object" || !isSingleAddress(e.to)) {
+          return reply.code(400).send({ error: "each entry needs a single email address in to", index });
+        }
+        if (caller.kind === "internal") continue;
+        if (["htmlBody", "textBody", "subject"].some((k) => e[k] !== undefined)) {
+          return reply.code(400).send({ error: "templates_only", index });
+        }
+        if (!isKnownTemplate(e.template)) return reply.code(400).send({ error: "unknown_template", index });
+        if (isSensitiveEmailTemplate(e.template)) return reply.code(400).send({ error: "template_not_allowed", index });
+      }
+
+      if (caller.kind === "district_admin") {
+        const wanted = [...new Set(emails.map((e: any) => String(e.to).trim().toLowerCase()))];
+        const { users } = await import("@aivo/db");
+        const { and, eq, inArray, sql } = await import("drizzle-orm");
+        const found = caller.tenantId
+          ? await db
+              .select({ email: users.email })
+              .from(users)
+              .where(and(eq(users.tenantId, caller.tenantId), inArray(sql`lower(${users.email})`, wanted)))
+          : [];
+        const inTenant = new Set(found.map((u: { email: string }) => u.email.toLowerCase()));
+        if (wanted.some((addr) => !inTenant.has(addr))) {
+          return reply.code(403).send({ error: "recipient_scope_denied" });
+        }
       }
 
       if (!isConfigured()) {
@@ -440,7 +520,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
       const prepared = emails.map((e: any) => {
         if (e.template) {
-          const rendered = renderTemplate(e.template, e.data || {});
+          const rendered = renderTemplate(e.template, withUnsubscribeLink(e.template, e.to, e.data || {}));
           return {
             to: e.to,
             subject: e.subject || rendered.subject,
@@ -452,16 +532,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return { to: e.to, subject: e.subject, htmlBody: e.htmlBody, textBody: e.textBody };
       });
 
-      const user = (request as any).user;
+      const actor =
+        caller.kind === "internal"
+          ? { tenantId: null, userId: null, actor: { kind: "internal_service" } }
+          : { tenantId: caller.tenantId, userId: caller.sub, actor: { kind: caller.kind, id: caller.sub } };
       try {
         const result = await sendBatchEmails(prepared);
         await emitCommsAudit({
           db,
           request,
           eventType: "NOTIFICATION_SENT",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: { channel: "email", template: "batch", batchSize: emails.length, ...result },
+          tenantId: actor.tenantId,
+          userId: actor.userId,
+          details: { channel: "email", template: "batch", batchSize: emails.length, actor: actor.actor, ...result },
         });
         return { status: "completed", ...result };
       } catch (err: any) {
@@ -470,9 +553,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           db,
           request,
           eventType: "NOTIFICATION_FAILED",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: { channel: "email", template: "batch", batchSize: emails.length, error: err.message },
+          tenantId: actor.tenantId,
+          userId: actor.userId,
+          details: { channel: "email", template: "batch", batchSize: emails.length, actor: actor.actor, error: err.message },
         });
         return reply.code(500).send({ error: "Failed to send batch emails", details: err.message });
       }
@@ -486,9 +569,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const { userId, title, body, data } = request.body as any;
       if (!userId || !title) return reply.code(400).send({ error: "userId and title required" });
 
-      // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
-      // within their own tenant; PLATFORM_ADMIN may target any tenant.
       const caller = (request as any).user;
+      if (!(await relayRateLimit(db, "comms:push", `user:${caller?.sub ?? "unknown"}`, PUSH_RATE, reply))) return reply;
+
+      // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
+      // within their own tenant; PLATFORM_ADMIN may target any tenant. A
+      // tenantless district admin matches nobody (null === null is not scope).
       if (caller?.role !== "PLATFORM_ADMIN") {
         const { users } = await import("@aivo/db");
         const { eq } = await import("drizzle-orm");
@@ -500,7 +586,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         if (!target) {
           return reply.code(404).send({ error: "User not found" });
         }
-        if (target.tenantId !== caller?.tenantId) {
+        if (!caller?.tenantId || target.tenantId !== caller.tenantId) {
           return reply.code(403).send({ error: "Cross-tenant push not allowed" });
         }
       }
@@ -784,6 +870,131 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           details: { channel: "email", template: "mfa_code", to, error: err.message },
         });
         return reply.code(500).send({ error: "Failed to send MFA code" });
+      }
+    },
+  );
+
+  // Security notice from identity-svc when a backup (recovery) code completed
+  // an MFA sign-in (services/identity-svc/src/routes/auth.ts). The payload is
+  // { to, name, remaining }; the email carries no code or link.
+  app.post(
+    "/api/comms/internal/mfa-recovery-used",
+    {
+      schema: internalMfaRecoveryUsedSchema,
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { to, name, remaining } = (request.body as any) || {};
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
+      }
+      if (!(await relayRateLimit(db, "comms:mfa-recovery-used:recipient", hashAddress(to)!, MFA_RECOVERY_NOTICE_RATE, reply))) return reply;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ toHash: hashAddress(to) }, "Backup-code security notice requested but email not configured (dev mode)");
+        return { status: "dev_mode" };
+      }
+      const templateModel = {
+        name: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : "there",
+        ...(Number.isInteger(remaining) && remaining >= 0 ? { remaining } : {}),
+      };
+      try {
+        const result = await sendTemplateEmail({
+          to,
+          templateAlias: "mfa_recovery_used",
+          templateModel,
+          tag: "mfa_recovery_used",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "mfa_recovery_used", to, status: result.status },
+        });
+        return reply.code(202).send({ status: result.status, messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to queue backup-code security notice");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "mfa_recovery_used", to, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send security notice" });
+      }
+    },
+  );
+
+  // Operations alert (status-page-svc: a service failing health checks, an
+  // ops-alerts outbox not draining). Payload { severity, title, message,
+  // source }; the recipient is the on-call mailbox from env, never the body.
+  app.post(
+    "/api/comms/internal/ops-alert",
+    {
+      schema: internalOpsAlertSchema,
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { severity, title, message, source } = (request.body as any) || {};
+      const to = (process.env.OPS_ALERT_EMAIL || process.env.SUPPORT_EMAIL || "").trim();
+      const level = typeof severity === "string" ? severity : "critical";
+      const origin = typeof source === "string" && source ? source.slice(0, 64) : "unknown";
+      const subject = `[AIVO Ops ${level.toUpperCase()}] ${String(title).slice(0, 200)}`;
+      if (!(await relayRateLimit(db, "comms:ops-alert", origin, OPS_ALERT_RATE, reply))) return reply;
+      if (!isSingleAddress(to)) {
+        logger.error({ source: origin, title }, "ops alert has no recipient: set OPS_ALERT_EMAIL");
+        if (process.env.NODE_ENV === "production") {
+          return reply.code(503).send({ error: "ops_alert_recipient_unconfigured" });
+        }
+        return { status: "logged_only", subject };
+      }
+      const text = [
+        `Severity: ${level}`,
+        `Source: ${origin}`,
+        `Time: ${new Date().toISOString()}`,
+        "",
+        String(message).slice(0, 2000),
+      ].join("\n");
+      const html = `<pre style="font-family:ui-monospace,monospace;font-size:13px;line-height:1.5">${text.replace(/[<>&]/g, (c) => (({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }) as any)[c])}</pre>`;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ source: origin, title }, "Ops alert (email not configured, logged to stdout)");
+        return { status: "logged_only", subject };
+      }
+      try {
+        const result = await sendEmail({ to, subject, htmlBody: html, textBody: text, tag: "ops_alert" });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "ops_alert", severity: level, source: origin, status: result.status },
+        });
+        return reply.code(202).send({ status: result.status, messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, source: origin }, "Failed to queue ops alert");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "ops_alert", severity: level, source: origin, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send ops alert" });
       }
     },
   );
@@ -1988,25 +2199,21 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "to and kind required" });
       }
       const appUrl = process.env.WEB_APP_URL || "http://localhost:3000";
-      const contributeUrl = `${appUrl.replace(/\/$/, "")}/accept-invite?email=${encodeURIComponent(to)}`;
-      const unsubscribeUrl = inviteId
-        ? `${appUrl.replace(/\/$/, "")}/notifications/unsubscribe?kind=${encodeURIComponent(
-            kind,
-          )}&invite=${encodeURIComponent(inviteId)}`
-        : "";
+      // The link carries the opaque invite id, never the recipient address
+      // (a URL ends up in browser history, proxy logs and provider click logs).
+      const contributeUrl = `${appUrl.replace(/\/$/, "")}/accept-invite${
+        inviteId ? `?invite=${encodeURIComponent(String(inviteId))}` : ""
+      }`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn({ toHash: hashAddress(to), kind }, "Contribution nudge requested but email not configured (dev mode)");
         return { status: "dev_mode", contributeUrl };
       }
-      const rendered = renderTemplate("contribution_nudge", {
-        kind,
-        learnerName,
-        inviterName,
-        contributeUrl,
-        unsubscribeUrl,
-      });
+      const rendered = renderTemplate(
+        "contribution_nudge",
+        withUnsubscribeLink("contribution_nudge", to, { kind, learnerName, inviterName, contributeUrl }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -2060,8 +2267,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         if (!Number.isNaN(ms)) hoursLeft = Math.max(0, Math.round(ms / (60 * 60 * 1000)));
       }
       const appUrl = process.env.WEB_APP_URL || "http://localhost:3000";
-      const resolvedAcceptUrl =
-        acceptUrl || `${appUrl.replace(/\/$/, "")}/accept-invite?email=${encodeURIComponent(to)}`;
+      const resolvedAcceptUrl = acceptUrl || `${appUrl.replace(/\/$/, "")}/accept-invite`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
@@ -2193,19 +2399,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
       const appUrl = (process.env.WEB_APP_URL || "http://localhost:3000").replace(/\/$/, "");
       const reviewUrl = `${appUrl}/parent/learners/${encodeURIComponent(learnerId)}/brain-timeline`;
-      const unsubscribeUrl = `${appUrl}/notifications`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn({ toHash: hashAddress(to), learnerId }, "Brain change reminder requested but email not configured (dev mode)");
         return { status: "dev_mode", reviewUrl };
       }
-      const rendered = renderTemplate("brain_changes_reminder", {
-        learnerName,
-        count: count ?? 1,
-        reviewUrl,
-        unsubscribeUrl,
-      });
+      const rendered = renderTemplate(
+        "brain_changes_reminder",
+        withUnsubscribeLink("brain_changes_reminder", to, { learnerName, count: count ?? 1, reviewUrl }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -2258,8 +2461,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, role, learnerFirstName, items, contributionsUrl, unsubscribeUrl } =
-        (request.body as any) || {};
+      const { to, role, learnerFirstName, items, contributionsUrl } = (request.body as any) || {};
       if (!to || (role !== "teacher" && role !== "caregiver" && role !== "therapist")) {
         return reply
           .code(400)
@@ -2270,10 +2472,6 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         typeof contributionsUrl === "string" && contributionsUrl.length > 0
           ? contributionsUrl
           : appUrl;
-      const resolvedUnsubscribeUrl =
-        typeof unsubscribeUrl === "string" && unsubscribeUrl.length > 0
-          ? unsubscribeUrl
-          : `${appUrl}/notifications`;
       // Privacy: forward ONLY label + reasoning for the contributor's own items.
       const safeItems = Array.isArray(items)
         ? items.map((i: any) => ({ label: i?.label, reasoning: i?.reasoning }))
@@ -2288,12 +2486,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return { status: "dev_mode", contributionsUrl: resolvedContributionsUrl };
       }
       const template = `contribution_acknowledged_${role}`;
-      const rendered = renderTemplate(template, {
-        learnerFirstName,
-        items: safeItems,
-        contributionsUrl: resolvedContributionsUrl,
-        unsubscribeUrl: resolvedUnsubscribeUrl,
-      });
+      // The caller's unsubscribeUrl (if any) is replaced by the signed
+      // one-click link for this recipient and category.
+      const rendered = renderTemplate(
+        template,
+        withUnsubscribeLink(template, to, {
+          learnerFirstName,
+          items: safeItems,
+          contributionsUrl: resolvedContributionsUrl,
+        }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -2973,7 +3175,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         logger.warn({ toHash: hashAddress(to) }, "Newsletter confirm requested but email not configured (dev mode)");
         return { status: "dev_mode" };
       }
-      const rendered = renderTemplate("newsletter_confirmation", {});
+      const rendered = renderTemplate("newsletter_confirmation", withUnsubscribeLink("newsletter_confirmation", to, {}));
       try {
         const result = await sendEmail({
           to,

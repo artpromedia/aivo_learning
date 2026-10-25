@@ -107,14 +107,28 @@ export interface PlatformView {
 }
 
 /**
+ * Thrown when a (issuer, client_id) pair is already registered by another
+ * tenant. Re-registration must never move a platform between tenants: the
+ * row's jwks/token URLs decide whose launches verify and who can mint AGS
+ * tokens, so a cross-tenant overwrite is a takeover, not an update.
+ */
+export class PlatformOwnedByAnotherTenantError extends Error {
+  constructor() {
+    super("platform (issuer, client_id) is registered to another tenant");
+    this.name = "PlatformOwnedByAnotherTenantError";
+  }
+}
+
+/**
  * Register (or update) an LTI platform and its deployments, keyed on the
- * natural (issuer, client_id) identity so re-registration is idempotent.
+ * natural (issuer, client_id) identity so re-registration is idempotent —
+ * within one tenant only (see PlatformOwnedByAnotherTenantError).
  */
 export async function registerPlatform(
   db: LtiDb,
   input: RegisterPlatformInput,
 ): Promise<{ platformId: string; deploymentIds: string[] }> {
-  const [platform] = await db
+  const inserted = await db
     .insert(ltiPlatforms)
     .values({
       tenantId: input.tenantId,
@@ -126,18 +140,34 @@ export async function registerPlatform(
       label: input.label ?? null,
       agsEndpoints: input.agsEndpoints ?? [],
     })
-    .onConflictDoUpdate({
-      target: [ltiPlatforms.issuer, ltiPlatforms.clientId],
-      set: {
-        tenantId: input.tenantId,
+    .onConflictDoNothing({ target: [ltiPlatforms.issuer, ltiPlatforms.clientId] })
+    .returning({ id: ltiPlatforms.id });
+
+  let platform = inserted[0];
+  if (!platform) {
+    // Conflict: the pair exists. Update it only inside the caller's tenant;
+    // the tenant guard in the WHERE keeps a concurrent cross-tenant caller
+    // from ever touching the row.
+    const updated = await db
+      .update(ltiPlatforms)
+      .set({
         jwksUrl: input.jwksUrl,
         authTokenUrl: input.authTokenUrl,
         authLoginUrl: input.authLoginUrl,
         label: input.label ?? null,
         ...(input.agsEndpoints ? { agsEndpoints: input.agsEndpoints } : {}),
-      },
-    })
-    .returning({ id: ltiPlatforms.id });
+      })
+      .where(
+        and(
+          eq(ltiPlatforms.issuer, input.issuer),
+          eq(ltiPlatforms.clientId, input.clientId),
+          eq(ltiPlatforms.tenantId, input.tenantId),
+        ),
+      )
+      .returning({ id: ltiPlatforms.id });
+    platform = updated[0];
+    if (!platform) throw new PlatformOwnedByAnotherTenantError();
+  }
 
   const deploymentIds: string[] = [];
   for (const d of input.deployments ?? []) {

@@ -2,8 +2,7 @@
  * Shared plumbing for the Complete Learning Experience routes (E1–E4):
  * co-learning, projects/portfolio, classroom live sessions, offline packages.
  *
- * learning-svc's legacy `requireLearnerAccess` checks tenant equality only.
- * Every E1–E4 route instead authorizes through the canonical relationship
+ * Every E1–E4 route authorizes through the canonical relationship
  * resolver (`resolveLearnerAccess`, ADR 0011 §3) on EVERY request — reads,
  * joins, shares, classroom commands, exports and queued replays alike — so a
  * supplied parentId / teacherId / classId is never authority, and a revoked

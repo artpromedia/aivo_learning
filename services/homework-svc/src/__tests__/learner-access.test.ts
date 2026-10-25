@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { learnerAccessGrants, learners } from "@aivo/db";
 import { buildApp } from "../server.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
 
 // Build a tiny in-memory DB stub that supports the single learners.id lookup
 // used by lib/learner-access.ts. requireLearnerAccess only calls
@@ -127,5 +129,204 @@ describe("homework-svc requireLearnerAccess scope check", () => {
     });
     expect(res.statusCode).toBe(403);
     await app.close();
+  });
+});
+
+// ── B03 / G-073: relationship-based access (resolveLearnerAccess) ──────────
+//
+// A table-aware stub for every query the canonical resolver issues: each
+// seeded row lists the ids that must ALL appear in the query's bound
+// parameters, so a grant only "matches" for the actor and learner it names.
+// Tables without seeded rows answer empty (no relationship).
+type SeededRow = { match: string[]; row: Record<string, unknown> };
+
+function boundStrings(node: any, out: string[] = [], seen = new WeakSet<object>()): string[] {
+  if (node == null || typeof node !== "object" || seen.has(node)) return out;
+  seen.add(node);
+  if (typeof node.value === "string") out.push(node.value);
+  if (Array.isArray(node.value)) for (const v of node.value) if (typeof v === "string") out.push(v);
+  if (Array.isArray(node.queryChunks)) for (const c of node.queryChunks) boundStrings(c, out, seen);
+  return out;
+}
+
+function makeRelationshipDb(seed: Map<unknown, SeededRow[]>) {
+  return {
+    select() {
+      return {
+        from(table: unknown) {
+          return {
+            where(expr: unknown) {
+              const ids = boundStrings(expr);
+              const rows = (seed.get(table) ?? [])
+                .filter((s) => s.match.every((id) => ids.includes(id)))
+                .map((s) => s.row);
+              const result = Promise.resolve(rows);
+              return Object.assign(result, { limit: async (n: number) => rows.slice(0, n) });
+            },
+          };
+        },
+      };
+    },
+  } as any;
+}
+
+function fakeReply() {
+  const reply = {
+    statusCode: 0,
+    body: undefined as unknown,
+    code(n: number) {
+      reply.statusCode = n;
+      return reply;
+    },
+    send(b: unknown) {
+      reply.body = b;
+      return reply;
+    },
+  };
+  return reply;
+}
+
+function ctxRequest(ctx: Record<string, unknown>, headers: Record<string, string> = {}) {
+  return { enterpriseContext: { sourceService: "test", ...ctx }, headers } as any;
+}
+
+describe("homework-svc requireLearnerAccess relationship policy", () => {
+  const learnerId = "11111111-1111-1111-1111-111111111111";
+  const learnerUserId = "22222222-2222-2222-2222-222222222222";
+  const parentId = "33333333-3333-3333-3333-333333333333";
+  const teacherId = "55555555-5555-5555-5555-555555555555";
+  const missingLearnerId = "66666666-6666-6666-6666-666666666666";
+  const tenantId = "00000000-0000-0000-0000-000000000001";
+  const learnerRow = { id: learnerId, userId: learnerUserId, parentId, tenantId, schoolId: null, districtId: null };
+
+  function seed(withGrant: boolean) {
+    const tables = new Map<unknown, SeededRow[]>();
+    tables.set(learners, [{ match: [learnerId], row: learnerRow }]);
+    if (withGrant) {
+      tables.set(learnerAccessGrants, [
+        { match: [teacherId, learnerId], row: { relationship: "district_teacher" } },
+      ]);
+    }
+    return makeRelationshipDb(tables);
+  }
+
+  const teacher = { actorId: teacherId, actorRole: "teacher", tenant: { tenantId, role: "teacher" } };
+
+  it("same-tenant teacher without a grant → 403", async () => {
+    const reply = fakeReply();
+    const res = await requireLearnerAccess(seed(false), ctxRequest(teacher), reply as any, learnerId);
+    expect(res).toBeNull();
+    expect(reply.statusCode).toBe(403);
+    expect(reply.body).toEqual({ error: "Forbidden" });
+  });
+
+  it("same-tenant teacher with an ACCEPTED grant → allowed", async () => {
+    const reply = fakeReply();
+    const res = await requireLearnerAccess(seed(true), ctxRequest(teacher), reply as any, learnerId);
+    expect(res).toEqual({ learnerId, tenantId });
+    expect(reply.statusCode).toBe(0);
+  });
+
+  it("nonexistent learner → 403 with the same body as an unauthorized caller", async () => {
+    const missing = fakeReply();
+    await requireLearnerAccess(seed(false), ctxRequest(teacher), missing as any, missingLearnerId);
+    const unauthorized = fakeReply();
+    await requireLearnerAccess(seed(false), ctxRequest(teacher), unauthorized as any, learnerId);
+    expect(missing.statusCode).toBe(403);
+    expect(missing.statusCode).toBe(unauthorized.statusCode);
+    expect(missing.body).toEqual(unauthorized.body);
+  });
+
+  it("nonexistent learner over the wire → 403, never 404", async () => {
+    const app = await buildApp({ skipAuth: true, db: seed(false) });
+    app.addHook("onRequest", async (req) => {
+      (req as any).enterpriseContext = { ...teacher, sourceService: "test" };
+    });
+    await app.ready();
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/homework-sessions",
+      payload: { learnerId: missingLearnerId, subject: "math" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "Forbidden" });
+    await app.close();
+  });
+
+  it('a user identity with role "service" (no verified service token) → 403', async () => {
+    const reply = fakeReply();
+    const res = await requireLearnerAccess(
+      seed(true),
+      ctxRequest({ actorId: teacherId, actorRole: "service", tenant: { tenantId, role: "service" } }),
+      reply as any,
+      learnerId,
+    );
+    expect(res).toBeNull();
+    expect(reply.statusCode).toBe(403);
+  });
+
+  it('a req.auth fallback with role "service" → 403', async () => {
+    const reply = fakeReply();
+    const res = await requireLearnerAccess(
+      seed(false),
+      { headers: {}, auth: { sub: "service", role: "service", tenantId } } as any,
+      reply as any,
+      learnerId,
+    );
+    expect(res).toBeNull();
+    expect(reply.statusCode).toBe(403);
+  });
+
+  it("a verified service identity (enterprise hook serviceName) → allowed; a foreign tenant scope → 403", async () => {
+    const ok = fakeReply();
+    const svc = { actorId: "service:tutor-svc", actorRole: "service", serviceName: "tutor-svc" };
+    expect(await requireLearnerAccess(seed(false), ctxRequest(svc), ok as any, learnerId)).toEqual({ learnerId, tenantId });
+    const scoped = fakeReply();
+    expect(
+      await requireLearnerAccess(seed(false), ctxRequest({ ...svc, tenant: { tenantId, role: "service" } }), scoped as any, learnerId),
+    ).toEqual({ learnerId, tenantId });
+    const foreign = fakeReply();
+    const res = await requireLearnerAccess(
+      seed(false),
+      ctxRequest({ ...svc, tenant: { tenantId: "00000000-0000-0000-0000-000000000009", role: "service" } }),
+      foreign as any,
+      learnerId,
+    );
+    expect(res).toBeNull();
+    expect(foreign.statusCode).toBe(403);
+  });
+
+  it("same-tenant district admin without a support reason → 403; platform admin needs a reason", async () => {
+    const district = fakeReply();
+    expect(
+      await requireLearnerAccess(
+        seed(false),
+        ctxRequest({ actorId: teacherId, actorRole: "district_admin", tenant: { tenantId, role: "district_admin" } }),
+        district as any,
+        learnerId,
+      ),
+    ).toBeNull();
+    expect(district.statusCode).toBe(403);
+    const platform = { actorId: teacherId, actorRole: "platform_admin" };
+    const bare = fakeReply();
+    expect(await requireLearnerAccess(seed(false), ctxRequest(platform), bare as any, learnerId)).toBeNull();
+    expect(bare.statusCode).toBe(403);
+    const reasoned = fakeReply();
+    expect(
+      await requireLearnerAccess(seed(false), ctxRequest(platform, { "x-support-reason": "ticket #4821" }), reasoned as any, learnerId),
+    ).toEqual({ learnerId, tenantId });
+  });
+
+  it("the learner (userId or device-session learners.id) and the parent of record → allowed", async () => {
+    for (const actorId of [learnerUserId, learnerId, parentId]) {
+      const reply = fakeReply();
+      const res = await requireLearnerAccess(
+        seed(false),
+        ctxRequest({ actorId, actorRole: "parent", tenant: { tenantId, role: "parent" } }),
+        reply as any,
+        learnerId,
+      );
+      expect(res).toEqual({ learnerId, tenantId });
+    }
   });
 });

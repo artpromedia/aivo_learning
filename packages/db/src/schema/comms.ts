@@ -117,3 +117,30 @@ export const emailOutbox = pgTable(
   }),
 );
 
+/**
+ * Recipients comms-svc must not mail (0340). `address_hash` is
+ * sha256(lowercase(trim(address))) hex; `category` is '*' (bounce /
+ * complaint: all but authentication mail), 'optional:*' (every
+ * non-transactional category) or one unsubscribe category.
+ */
+export const emailSuppressions = pgTable(
+  "email_suppressions",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    addressHash: text("address_hash").notNull(),
+    category: text("category").notNull(),
+    reason: text("reason").notNull(),
+    source: text("source").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    addressCategoryUidx: uniqueIndex("email_suppressions_address_category_uidx").on(
+      t.addressHash,
+      t.category,
+    ),
+  }),
+);
+

@@ -10,8 +10,8 @@
  *   3. access-plan resolves the CURRENT plan live through planAdaptiveLesson
  *      (targets + accessPlan + scaffoldRung + prerequisiteBridge +
  *      curriculumTarget) and answers 422 when the grade is unresolvable;
- *   4. all three routes are learner-scoped: a stranger tenant's token gets
- *      403, an unknown learner 404.
+ *   4. all three routes are learner-scoped: a stranger tenant's token and an
+ *      unknown learner both get 404 not_found (B03 — no existence oracle).
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -280,7 +280,7 @@ test("access-plan: resolved live via the planner; 422 when the grade is unresolv
   assert.equal(unresolvable.body.error, "grade_unresolvable");
 });
 
-test("scoping: a stranger tenant's token gets 403; unknown learner 404; no token 401", { skip: SKIP }, async () => {
+test("scoping: a stranger tenant's token and an unknown learner get 404; no token 401", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   await seedExplainability(fam, 1);
   const stranger = await seedFamily(); // different tenant entirely
@@ -291,7 +291,8 @@ test("scoping: a stranger tenant's token gets 403; unknown learner 404; no token
     `/api/learning/learners/${fam.learnerId}/access-plan?tutor=nova`,
   ]) {
     const forbidden = await get(fam, path, stranger.parentToken);
-    assert.equal(forbidden.status, 403, `${path} must reject a cross-tenant token`);
+    assert.equal(forbidden.status, 404, `${path} must reject a cross-tenant token`);
+    assert.deepEqual(forbidden.body, { error: "not_found" });
   }
 
   const missing = await get(fam, `/api/learning/learners/${randomUUID()}/adaptation-explainability`);
@@ -347,11 +348,11 @@ test("mastery-evidence (BD-02): scoped rows with support/bridge/version fields; 
   assert.equal(filtered.body.evidence.length, 1);
   assert.equal(filtered.body.evidence[0].isBridgeSkill, false);
 
-  // Learner-scoped like every adaptive read: cross-tenant token → 403.
+  // Learner-scoped like every adaptive read: cross-tenant token → 404.
   const forbidden = await get(
     fam,
     `/api/learning/learners/${fam.learnerId}/mastery-evidence`,
     stranger.parentToken,
   );
-  assert.equal(forbidden.status, 403);
+  assert.equal(forbidden.status, 404);
 });

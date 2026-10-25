@@ -9,6 +9,7 @@ import {
   serviceBaseUrl,
   buildUpstreamUrl,
 } from "@/lib/platform-api/service-registry";
+import { bffRouteDecision, normalizedPathForLog } from "@/lib/platform-api/bff-allowlist";
 import {
   modelServingAuthorization,
   modelServingScopeFor,
@@ -207,6 +208,21 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   const base = serviceBaseUrl(svc);
   if (!base) {
     return NextResponse.json({ error: "SERVICE_UNCONFIGURED" }, { status: 503 });
+  }
+  // B01: only allowlisted (svc, method, path) tuples are forwarded (lib/platform-api/bff-allowlist.ts).
+  const decision = bffRouteDecision(svc, req.method, path ?? []);
+  if (!decision.allowed) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        msg: "bff_route_denied",
+        svc,
+        method: req.method,
+        path: normalizedPathForLog(path ?? []),
+        reason: decision.reason,
+      }),
+    );
+    return NextResponse.json({ error: "NOT_FOUND", code: "NOT_FOUND" }, { status: 404 });
   }
 
   const url = buildUpstreamUrl(base, path ?? [], req.nextUrl.search);

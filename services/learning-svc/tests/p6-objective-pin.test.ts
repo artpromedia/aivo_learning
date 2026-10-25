@@ -36,6 +36,13 @@ async function seed() {
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "P6 Kid", gradeLevel: "4" } as any).returning();
   const [teacher] = await db.insert(users).values({ tenantId: t.id, name: "P6 Teacher", email: `p6-t-${stamp}@t.local`, role: "TEACHER" } as any).returning();
   const [district] = await db.insert(users).values({ tenantId: t.id, name: "P6 Dist", email: `p6-d-${stamp}@t.local`, role: "DISTRICT_ADMIN" } as any).returning();
+  // Same-tenant membership is never a relationship (B03): the teacher holds
+  // an ACCEPTED grant for the learner.
+  const { learnerAccessGrants } = await import("@aivo/db");
+  await db.insert(learnerAccessGrants).values({
+    tenantId: t.id, learnerId: learner.id, grantedBy: parent.id, userId: teacher.id,
+    relationship: "district_teacher", invitationSource: "district", status: "ACCEPTED",
+  } as any);
   return {
     tenantId: t.id, learnerId: learner.id,
     parentToken: await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" }),
@@ -44,8 +51,8 @@ async function seed() {
   };
 }
 
-async function call(method: string, path: string, body: any, token: string) {
-  const res = await app.inject({ method, url: path, headers: { authorization: `Bearer ${token}` }, payload: body });
+async function call(method: string, path: string, body: any, token: string, extra: Record<string, string> = {}) {
+  const res = await app.inject({ method, url: path, headers: { authorization: `Bearer ${token}`, ...extra }, payload: body });
   return { status: res.statusCode, body: res.json() };
 }
 
@@ -80,7 +87,12 @@ test("teacher pin upserts one row per learner+domain; unpin removes it; writes a
   const lock = await call("POST", `${base}/domains/sage/objective-pin`, { objectiveId: "x", districtManaged: true }, fam.teacherToken);
   assert.equal(lock.status, 403);
   assert.equal(lock.body.code, "district_managed_lock");
-  const ok = await call("POST", `${base}/domains/atlas/objective-pin`, { objectiveId: "x", districtManaged: true }, fam.districtToken);
+  // Child-level district authority needs the audited need-to-know reason.
+  const noReason = await call("POST", `${base}/domains/atlas/objective-pin`, { objectiveId: "x", districtManaged: true }, fam.districtToken);
+  assert.equal(noReason.status, 404);
+  const ok = await call("POST", `${base}/domains/atlas/objective-pin`, { objectiveId: "x", districtManaged: true }, fam.districtToken, {
+    "x-support-reason": "district curriculum lock",
+  });
   assert.equal(ok.status, 200);
 
   // Audit rows exist.

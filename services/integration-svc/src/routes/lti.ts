@@ -31,6 +31,7 @@ import { idempotencyKeys, ltiPlatforms } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   upsertAgsLineitem,
+  PlatformOwnedByAnotherTenantError,
   registerPlatform,
   listPlatforms,
   updatePlatform,
@@ -944,21 +945,32 @@ export function registerLtiRoutes(
     if (agsEndpoints === null) {
       return reply.code(400).send({ error: AGS_ENDPOINTS_ERROR });
     }
-    const result = await registerPlatform(db, {
-      tenantId: claims.tenantId,
-      issuer: b.issuer!,
-      clientId: b.clientId!,
-      jwksUrl: b.jwksUrl!,
-      authTokenUrl: b.authTokenUrl!,
-      authLoginUrl: b.authLoginUrl!,
-      label: typeof b.label === "string" ? b.label : undefined,
-      agsEndpoints,
-      deployments: Array.isArray(b.deployments)
-        ? b.deployments.filter(
-            (d) => d && typeof d.deploymentId === "string" && d.deploymentId.trim(),
-          )
-        : undefined,
-    });
+    let result: Awaited<ReturnType<typeof registerPlatform>>;
+    try {
+      result = await registerPlatform(db, {
+        tenantId: claims.tenantId,
+        issuer: b.issuer!,
+        clientId: b.clientId!,
+        jwksUrl: b.jwksUrl!,
+        authTokenUrl: b.authTokenUrl!,
+        authLoginUrl: b.authLoginUrl!,
+        label: typeof b.label === "string" ? b.label : undefined,
+        agsEndpoints,
+        deployments: Array.isArray(b.deployments)
+          ? b.deployments.filter(
+              (d) => d && typeof d.deploymentId === "string" && d.deploymentId.trim(),
+            )
+          : undefined,
+      });
+    } catch (err) {
+      if (err instanceof PlatformOwnedByAnotherTenantError) {
+        return reply.code(409).send({
+          error: "platform_already_registered",
+          code: "lti.platform_tenant_conflict",
+        });
+      }
+      throw err;
+    }
     request.log?.info(
       {
         event: "lti.platform.registered",

@@ -128,7 +128,7 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
         .from(holidayLearningPlans)
         .where(eq(holidayLearningPlans.id, planId));
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
-      const access = await requireLearnerAccess(request, reply, db, plan.learnerId);
+      const access = await requireLearnerAccess(request, reply, db, plan.learnerId, "write");
       if (!access) return;
       const body = (request.body ?? {}) as { idempotencyKey?: unknown; sessionId?: unknown };
       const idempotencyKey = (

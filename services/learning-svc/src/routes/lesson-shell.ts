@@ -628,7 +628,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { learnerId, subject, text } = request.body as { learnerId: string; subject?: string; text?: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
@@ -695,7 +695,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const body = (request.body ?? {}) as { objective?: unknown };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
-    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
     // R2: only a PENDING intake can be confirmed (a rejected or already-
     // confirmed intake is not silently re-bound), and the confirming adult
@@ -762,7 +762,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { intakeId } = request.params as { intakeId: string };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
-    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
     const [rejected] = await db
       .update(homeworkIntakes)
@@ -847,7 +847,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
       : shell;
 
-    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId, "write");
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
@@ -3007,7 +3007,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
 
     const shellData = shellOf(row);
@@ -3426,7 +3426,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3585,7 +3585,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3786,7 +3786,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!isValidAttemptKey(body.requestId)) return reply.code(400).send({ error: "invalid_request_id", message: ATTEMPT_KEY_INVALID_MESSAGE });
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3895,7 +3895,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3970,7 +3970,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -4003,7 +4003,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     // C04: paused from the locked row, in one transaction — an answer that
@@ -4027,7 +4027,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, sessionId));
     const shellData = shellOf(row);
@@ -4091,7 +4091,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const body = parsed.data;
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
 
     const payload = body.payload as Record<string, unknown>;
@@ -4165,7 +4165,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     at("load_session");
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });

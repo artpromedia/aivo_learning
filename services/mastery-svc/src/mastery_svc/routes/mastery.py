@@ -14,13 +14,21 @@ Literal-prefixed routes are declared before the parametrized ``/{learner_id}`` o
 so FastAPI never mistakes ``next-skill``/``difficulty-target`` for a learner id —
 and ``/{learner_id}/review-due`` is declared before ``/{learner_id}/{skill_id}``
 so ``review-due`` is never mistaken for a skill id.
+
+Every route here is service-token only (``require_learner_read`` /
+``require_service_caller``); a user JWT answers 403 ``forbidden``.
 """
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from mastery_svc.auth import AuthClaims, require_auth
+from mastery_svc.auth import (
+    AuthClaims,
+    require_auth,
+    require_learner_read,
+    require_service_caller,
+)
 from mastery_svc.codecs import mastery_wire_from_row
 from mastery_svc.error_envelopes import api_error
 from mastery_svc.models.database import get_db
@@ -81,8 +89,9 @@ def _tenant_scope(claims: AuthClaims, tenant_id: str | None) -> str | None:
 def observe(
     req: ObserveRequest,
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> ObserveResponse:
+    require_service_caller(claims, "mastery observations are internal (service token required)")
     try:
         row, duplicate = mastery_store.observe(db, req)
     except UnknownSkillId as exc:
@@ -116,13 +125,7 @@ def ingest_delayed_probe(
     trust level as the outbox-driven /observe senders). Idempotent per
     probe_id — a replay changes nothing and answers duplicate=true.
     """
-    if claims.role != "service":
-        raise HTTPException(
-            status_code=403,
-            detail=api_error(
-                "forbidden", "delayed-probe ingestion is internal (service token required)"
-            ),
-        )
+    require_service_caller(claims, "delayed-probe ingestion is internal (service token required)")
     try:
         memory_row, duplicate = memory_store.ingest_probe(db, req)
     except TenantScopeViolation as exc:
@@ -155,8 +158,9 @@ def next_skill(
     learner_id: str,
     subject: str,
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> NextSkill:
+    require_learner_read(claims, learner_id)
     row = mastery_store.next_skill(db, learner_id, subject)
     if not row:
         raise HTTPException(status_code=404, detail="No skills tracked for this learner/subject yet")
@@ -172,8 +176,9 @@ def difficulty_target(
     skill_id: str,
     enrolled_band: str = Query("12", description="Enrolled grade band the delivery level is relative to"),
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> DifficultyTarget:
+    require_learner_read(claims, learner_id)
     row = mastery_store.get_skill(db, learner_id, skill_id)
     if not row:
         raise HTTPException(status_code=404, detail="Skill not tracked yet")
@@ -189,12 +194,13 @@ def difficulty_target(
 def theta_reconciliation(
     learner_id: str,
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> dict:
     """Baseline-θ ↔ BKT-θ reconciliation report (GL-A6-7): per-subject anchor
     vs observation-weighted live θ, drift classified in logit units, both
     sides' versions carried together. Registered BEFORE the
     /{learner_id}/{skill_id} catch-all so the path is not swallowed."""
+    require_learner_read(claims, learner_id)
     return reconcile_learner_thetas(db, learner_id)
 
 
@@ -210,6 +216,7 @@ def review_due(
     """Retention reviews due for a learner (Workstream 3) — tenant-scoped,
     most urgent first (reviewPriority desc, nextReviewAt asc). Declared
     BEFORE /{learner_id}/{skill_id} so "review-due" is never a skill id."""
+    require_learner_read(claims, learner_id)
     scope = _tenant_scope(claims, tenant_id)
     if not scope:
         raise HTTPException(
@@ -250,6 +257,7 @@ def get_memory_state(
     """One skill's LearnerSkillMemoryState (Workstream 3). Honest fallback:
     a mastery row that predates the memory engine answers with the synthetic
     unverified/insufficient-evidence state (all estimates null)."""
+    require_learner_read(claims, learner_id)
     scope = _tenant_scope(claims, tenant_id)
     row = mastery_store.get_skill(db, learner_id, skill_id)
     if not row or (scope is not None and row.tenant_id is not None and row.tenant_id != scope):
@@ -274,8 +282,9 @@ def get_one(
     learner_id: str,
     skill_id: str,
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> SkillMastery:
+    require_learner_read(claims, learner_id)
     row = mastery_store.get_skill(db, learner_id, skill_id)
     if not row:
         raise HTTPException(status_code=404, detail="Skill not tracked yet")
@@ -290,8 +299,9 @@ def get_all(
     learner_id: str,
     subject: str | None = Query(None),
     db: Session = Depends(get_db),
-    _: AuthClaims = Depends(require_auth),
+    claims: AuthClaims = Depends(require_auth),
 ) -> dict:
+    require_learner_read(claims, learner_id)
     rows = mastery_store.list_skills(db, learner_id, subject)
     # The wire entry shape is owned by the codec module (GL-A6-1): one
     # encoder, parity-tested against the TS decoder, so the live read and
