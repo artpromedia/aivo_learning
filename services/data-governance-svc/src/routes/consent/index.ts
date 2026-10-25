@@ -19,6 +19,7 @@ import {
   isSchoolAdmin,
   tenantScopeFor,
 } from "../context.js";
+import { authorizeConsentWrite } from "./authorize.js";
 import {
   isUuid,
   recordConsent,
@@ -39,7 +40,9 @@ interface InternalConsentUpsertBody {
   tenantId?: string;
 }
 
-export function registerConsentRoutes(app: FastifyInstance): void {
+export function registerConsentRoutes(app: FastifyInstance, db: any = null): void {
+  // G-004: authority comes from the verified context and the learner row;
+  // body tenantId / actorId / actorRole are ignored.
   app.post<{ Body: Partial<RecordConsentInput> }>("/consent", async (request, reply) => {
     const actor = actorOf(request);
     const body = request.body ?? {};
@@ -49,16 +52,20 @@ export function registerConsentRoutes(app: FastifyInstance): void {
     if (!isUuid(body.subjectId)) {
       return reply.code(400).send({ error: "subjectId must be a UUID" });
     }
+    const authz = await authorizeConsentWrite(db, request, actor, body.subjectId, body.consentType);
+    if (!authz.allow) {
+      return reply.code(authz.status).send({ error: "consent write not permitted", code: authz.code });
+    }
     let rec;
     try {
       rec = await recordConsent({
-        tenantId: body.tenantId ?? actor.tenantId,
+        tenantId: authz.learnerTenantId,
         subjectId: body.subjectId,
-        subjectType: body.subjectType,
+        subjectType: "learner",
         consentType: body.consentType,
         granted: body.granted,
-        actorId: body.actorId ?? actor.actorId,
-        actorRole: body.actorRole ?? actor.actorRole,
+        actorId: actor.actorId,
+        actorRole: actor.actorRole,
         method: body.method,
         policyVersion: body.policyVersion,
         // GL-A3-1/2: machine-enforced purpose + effective period.
@@ -74,11 +81,12 @@ export function registerConsentRoutes(app: FastifyInstance): void {
       throw err;
     }
     void emitAuditEvent({
-      actorId: rec.actorId ?? undefined,
-      actorRole: rec.actorRole ?? "system",
+      actorId: actor.actorId ?? undefined,
+      actorRole: actor.actorRole ?? "system",
       action: rec.granted ? "consent_granted" : "consent_recorded",
       resourceType: "consent",
       resourceId: rec.id,
+      ...(authz.supportReason ? { reason: authz.supportReason } : {}),
       metadata: { consentType: rec.consentType, subjectId: rec.subjectId },
     });
     return reply.code(201).send(rec);
@@ -112,7 +120,12 @@ export function registerConsentRoutes(app: FastifyInstance): void {
       if (!isUuid(subjectId)) {
         return reply.code(400).send({ error: "subjectId must be a UUID" });
       }
+      const authz = await authorizeConsentWrite(db, request, actor, subjectId, consentType);
+      if (!authz.allow) {
+        return reply.code(authz.status).send({ error: "consent write not permitted", code: authz.code });
+      }
       const rec = await revokeConsent({
+        tenantId: authz.learnerTenantId,
         subjectId,
         consentType,
         actorId: actor.actorId,
@@ -124,6 +137,7 @@ export function registerConsentRoutes(app: FastifyInstance): void {
         action: "consent_revoked",
         resourceType: "consent",
         resourceId: rec?.id ?? subjectId,
+        ...(authz.supportReason ? { reason: authz.supportReason } : {}),
         metadata: { consentType, subjectId },
       });
       return reply.code(201).send(rec);
