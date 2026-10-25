@@ -48,7 +48,7 @@ import json
 import logging
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 
@@ -66,6 +66,8 @@ from ..services.budget_caps import (
     require_tenant_budget,
     tenant_budget_required_envelope,
 )
+from ..services.ai_errors import AiTypedError
+from ..services.consent_client import LEARNER_HEADER, require_learner_ai_consent
 from ..services.llm_gateway import generate_completion
 from ..services.prompt_builder import (
     BASELINE_PRESENTATION_PROMPT_VERSION,
@@ -279,9 +281,22 @@ def _rejection(
 
 
 @router.post("/baseline/present-item", response_model=PresentItemResponse)
-async def present_baseline_item(req: PresentItemRequest):
+async def present_baseline_item(
+    req: PresentItemRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
     started_at = time.monotonic()
     blueprint = req.blueprint
+    # B08: the presentation is personalised for one learner (interests,
+    # functioning level), so it is learner-bound. assessment-svc keeps its
+    # deterministic presentation on any non-200.
+    await require_learner_ai_consent(
+        x_aivo_learner_id,
+        subject=blueprint.subject,
+        grade=req.learner.gradeBand or blueprint.gradeBand,
+        locale=req.learner.locale,
+        skill_id=blueprint.skillId,
+    )
     prompt_version = (req.promptVersion or "").strip() or BASELINE_PRESENTATION_PROMPT_VERSION
     try:
         tenant_id = require_tenant_budget(req.tenantId, purpose="baseline.present-item")
@@ -366,6 +381,9 @@ async def present_baseline_item(req: PresentItemRequest):
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+        except AiTypedError:
+            # B08 typed outcome; assessment-svc presents deterministically.
+            raise
         except Exception as e:
             # Gateway exhaustion (all models in the cascade failed).
             logger.warning("baseline_presentation: gateway unreachable: %s", e)

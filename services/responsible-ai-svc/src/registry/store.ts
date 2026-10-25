@@ -106,7 +106,8 @@ export function createSeededStore(): RegistryStore {
   const tutorModel: ModelRecord = {
     id: "model-tutor-pro",
     name: "AIVO Tutor Pro",
-    provider: "anthropic",
+    // B08: production serves the self-hosted model through model-serving-svc.
+    provider: "aivo-tutor",
     modality: "text",
     status: "active",
     owner: { team: "Learning Platform", contact: "ml-platform@aivo.example" },
@@ -206,8 +207,8 @@ export function createSeededStore(): RegistryStore {
       humanOversight: "Teacher review queue for flagged turns; platform red-team weekly.",
       incidentEscalation: "Sev1/2 page on-call; RAI incident filed within 1h.",
       stakeholders: ["Educators", "Guardians", "District DPOs", "Learners"],
-      provenance: "Hosted via anthropic; revision pinned per model_versions.",
-      trainingDataSummary: "Vendor foundation model; no learner PII in fine-tuning.",
+      provenance: "self-hosted via model-serving-svc (aivo-tutor, Qwen3.5-35B-A3B FP8 open weights); revision pinned per model_versions.",
+      trainingDataSummary: "Open-weight foundation model (Apache-2.0) served unmodified; no learner PII in any training. Safety and curriculum scorecards: none passed yet (see ml/model-registry/aivo-tutor.json).",
       knownLimitations: [
         "May over-refuse on legitimate health-curriculum topics.",
         "Date arithmetic beyond 2030 occasionally hallucinated.",

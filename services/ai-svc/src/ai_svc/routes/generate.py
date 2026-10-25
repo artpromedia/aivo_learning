@@ -37,6 +37,7 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
+from ..services.consent_client import LEARNER_HEADER, require_learner_ai_consent
 from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
@@ -162,7 +163,20 @@ class TutorChatResponse(BaseModel):
 
 
 @router.post("/generate", response_model=ContentResponse)
-async def generate_content(req: ContentRequest):
+async def generate_content(
+    req: ContentRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
+    # B08: content generated FOR a named learner is learner-bound.
+    if req.brain_context.get("learner_id") or x_aivo_learner_id:
+        await require_learner_ai_consent(
+            x_aivo_learner_id,
+            req.brain_context.get("learner_id"),
+            brain_context=req.brain_context,
+            instructional_context=req.instructional_context,
+            subject=req.subject,
+            grade=req.grade_target,
+        )
     system_prompt, user_prompt = build_content_generation_prompt(
         subject=req.subject,
         topic=req.topic,
@@ -306,7 +320,19 @@ async def generate_content(req: ContentRequest):
 
 
 @router.post("/tutor/chat", response_model=TutorChatResponse)
-async def tutor_chat(req: TutorChatRequest):
+async def tutor_chat(
+    req: TutorChatRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
+    # B08: consent ledger check + learner context before any model call.
+    await require_learner_ai_consent(
+        x_aivo_learner_id,
+        req.learner_id,
+        req.brain_context.get("learner_id"),
+        brain_context=req.brain_context,
+        instructional_context=req.instructional_context,
+        locale=req.locale,
+    )
     # Four-area Discovery P04: a present instructional context is the single
     # source of the delivery / reading-demand levels. Its reading demand drives
     # the readability gate, its delivery band drives routing, and any top-level
@@ -596,7 +622,18 @@ def _record_grounding_status(
 
 
 @router.post("/generate-baseline", response_model=BaselineResponse)
-async def generate_baseline(req: BaselineRequest):
+async def generate_baseline(
+    req: BaselineRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
+    learner_hint = (req.parent_assessment or {}).get("learnerId")
+    if learner_hint or x_aivo_learner_id:
+        await require_learner_ai_consent(
+            x_aivo_learner_id,
+            learner_hint,
+            brain_context=req.parent_assessment or {},
+            grade=(req.parent_assessment or {}).get("gradeLevel"),
+        )
     from ..services.baseline_generator import SUBJECTS
 
     # Sprint 5 — PRE_SYMBOLIC short-circuit. The LLM is bypassed
@@ -892,7 +929,18 @@ def _discovery_validator(text: str) -> tuple[Any, list[str]]:
 
 
 @router.post("/generate-discovery-chapter", response_model=DiscoveryChapterResponse)
-async def generate_discovery_chapter(req: DiscoveryChapterRequest):
+async def generate_discovery_chapter(
+    req: DiscoveryChapterRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
+    learner_hint = (req.parent_assessment or {}).get("learnerId")
+    if learner_hint or x_aivo_learner_id:
+        await require_learner_ai_consent(
+            x_aivo_learner_id,
+            learner_hint,
+            brain_context=req.parent_assessment or {},
+            grade=(req.parent_assessment or {}).get("gradeLevel"),
+        )
     from ..services.baseline_generator import build_discovery_adventure_prompt
 
     grade_for_grounding = (

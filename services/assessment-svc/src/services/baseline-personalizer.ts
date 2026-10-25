@@ -263,7 +263,8 @@ export async function personalizeBaselineSnapshot(
   try {
     const res = await doFetch(`${aiSvcUrl}/api/ai/generate-baseline`, {
       method: "POST",
-      headers: aiSvcHeaders(),
+      // B08: ai-svc checks this learner's ai_personalization consent.
+      headers: aiSvcHeaders(learner.id ? { "x-aivo-learner-id": String(learner.id) } : undefined),
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(
         input.timeoutMs ?? (Number(process.env.BASELINE_LLM_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS),

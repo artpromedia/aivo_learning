@@ -123,6 +123,8 @@ describe("resolveEnterpriseFlags", () => {
       householdDiscountPolicy: true,
       // task-support@v1 binding: dark until approved content is qualified.
       taskSupportBinding: false,
+      // B08 AI kill switch: OFF unless an operator pulls it.
+      aiKill: false,
     });
   });
 

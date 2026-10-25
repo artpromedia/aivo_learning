@@ -24,6 +24,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .services.ai_errors import AiTypedError, find_typed_error
+
 # Frozen contract vocabulary — parity-tested against the JSON Schema artifact.
 API_ERROR_CODES = (
     "validation-failed",
@@ -94,8 +96,18 @@ def api_error(
 def install_error_envelope_handlers(app: FastAPI) -> None:
     """Register handlers that emit ApiErrorEnvelope for ad-hoc error paths."""
 
+    @app.exception_handler(AiTypedError)
+    async def _ai_typed(request: Request, exc: AiTypedError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content=exc.body())
+
     @app.exception_handler(StarletteHTTPException)
     async def _http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        # B08: most routes wrap the gateway call in `except Exception` and
+        # re-raise their own 5xx. A typed AI outcome in the chain is the
+        # frontend contract, so it wins over the route's generic wrapper.
+        typed = find_typed_error(exc)
+        if typed is not None:
+            return JSONResponse(status_code=typed.status_code, content=typed.body())
         if isinstance(exc.detail, dict):
             # Already-structured contract body — pass through untouched.
             return JSONResponse(

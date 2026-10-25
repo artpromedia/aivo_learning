@@ -447,6 +447,9 @@ export async function brainGenerate(
         "x-tenant-id": ctx.tenantId,
         "x-request-id": requestId,
         "x-aivo-schema-version": BRAIN_GENERATE_SCHEMA_VERSION,
+        // B08: ai-svc reads the learner's ai_personalization consent from the
+        // ledger for this id (third_party_ai_consent is ignored there).
+        ...(req.learnerId ? { "x-aivo-learner-id": req.learnerId } : {}),
       },
       body: JSON.stringify(body),
       signal: controller.signal,

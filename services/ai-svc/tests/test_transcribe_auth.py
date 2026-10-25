@@ -17,6 +17,11 @@ from fastapi.testclient import TestClient
 from ai_svc import auth as auth_module
 from ai_svc.main import app
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 VALID_AUDIO_B64 = base64.b64encode(b"\x00" * 32).decode()
 ENDPOINT = "/api/ai/transcribe"
 

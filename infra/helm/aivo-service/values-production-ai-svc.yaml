@@ -8,9 +8,11 @@
 # because the transcript store's S3 + KMS configuration never reaches the pod).
 #
 # Prerequisite: the operator must create ai-common-secrets in aivo-prod
-# (ANTHROPIC_API_KEY, OPENAI_API_KEY, SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
-# SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID) before this Helm release can reach
-# Ready. See:
+# (SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY, SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID)
+# before this Helm release can reach Ready. B08: it must NOT contain any hosted
+# model vendor key (ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY,
+# GOOGLE_API_KEY, GROQ_API_KEY) or OPENAI_API_BASE_URL — ai-svc refuses to
+# boot with any of them set. See:
 #   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
 #   docs/devops/kubernetes-secrets-provisioning.md
 # =============================================================================
@@ -36,35 +38,33 @@ env:
   # sends it as the bearer assertion; audience = the ONE scope this caller
   # needs (model-serving:invoke). The volume is declared below.
   AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke
-  # The ONE self-hosted inference boundary (charter invariant 13): the
-  # model-serving-svc gateway in this namespace. With this set, self-hosted
-  # routing is attempted for the models listed below; an unavailable plane
-  # falls back to the hosted cascade (logged, breaker-bounded) — never an
-  # outage. Serving actually starts only when a traffic-stage binding exists
-  # in the gateway's registry (the governed ladder, ADR 0018/0023).
+  # The ONE inference boundary (charter invariant 13, B08): the
+  # model-serving-svc gateway in this namespace. AIVO serves only its own
+  # models; there is NO hosted fallback. With no certified binding (today)
+  # every AI route answers a typed unavailable state, and lessons run on the
+  # deterministic runtime. Serving starts only when a traffic-stage binding
+  # exists in the gateway's registry (the governed ladder, ADR 0018/0023).
   AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
-  # Models AIVO serves itself (explicit operator allowlist; never guessed).
-  # aivo-educore = Qwen2.5-7B-Instruct on the RunPod pair behind the
-  # aivo-runtime-balancer. The ADR 0024 pool ids (aivo-tutor, aivo-reasoner)
-  # join this list when their pools are provisioned and bound.
-  AIVO_SELF_HOSTED_MODELS: "aivo-educore"
-  # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
-  # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
-  # Anthropic-primary with Gemini behind it:
-  #     anthropic/claude-haiku-4-5 → gemini/gemini-3.1-flash-lite
-  #
-  # This file used to override it to "gemini/gemini-3.1-flash-lite" while
-  # Anthropic credits were exhausted. That override was a SINGLE-MODEL chain,
-  # so it did not just change the primary — it deleted the fallback, and when
-  # the one model stopped answering the agent turn had nowhere to go. Live
-  # agent-eval recorded the result on every branch push for 15+ hours:
-  # modelIds [], liveRequests 0, 177 turns answered without ever reaching a
-  # model. Restoring the default restores both the provider order and the
-  # fallback.
-  #
-  # If a tier must be pinned again, pin a CHAIN, never one model, and keep
-  # AGENT_EVAL_MODEL_ID (GitHub secret) equal to its first entry — otherwise
-  # the live gate reports model_drift instead of certifying the release.
+  # B08: self_hosted_only is the only mode production boots with (main.py
+  # assert_no_hosted_providers refuses anything else).
+  AIVO_INFERENCE_MODE: "self_hosted_only"
+  # The serving model: aivo-tutor (Qwen3.5-35B-A3B FP8). aivo-reasoner is
+  # approved for adaptation only and aivo-educore is the offline CPU toy;
+  # ai-svc never selects either (inference_policy.NEVER_SERVE).
+  AIVO_SERVING_MODEL: "aivo-tutor"
+  AIVO_SELF_HOSTED_MODELS: "aivo-tutor"
+  # Canary controls for aivo-tutor (self_hosted_route.py). Tenants outside the
+  # cohort get ai.temporarily_unavailable, never a vendor. 0 until the signed
+  # verdicts for the math 3-5 cell exist (08-runpod-serving-plan.md step 9).
+  AIVO_SELF_HOSTED_ROLLOUT_PERCENT_AIVO_TUTOR: "0"
+  # AI kill switch (docs/runbooks/ai-kill-switch.md): "1" stops every model
+  # call at once; deterministic lesson and agent fallbacks keep working.
+  AIVO_KILL_AI: "0"
+  # The consent ledger (DATA_GOVERNANCE_SVC_URL) and the grounding reference
+  # provider (CURRICULUM_SVC_URL, B21) come from aivo-svc-urls.
+  # AGENT MODEL TIERS: none pinned. In self_hosted_only every tier resolves
+  # to the serving model (agent/tiering.py); an override keeps only servable
+  # aivo-* ids.
 
 # Sealed post-image agent-certification scorecard (docs/quality/
 # agent-certification.md). deploy-production.yml's publish-scorecard-secret

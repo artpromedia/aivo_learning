@@ -26,6 +26,11 @@ from ai_svc.routing.taxonomy import RoutingSignals
 from ai_svc.services import llm_gateway, self_hosted_route
 from ai_svc.vision.upload_validation import validate_upload
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DIGEST = "sha256:" + "b" * 64
 TUTOR_OK = json.dumps(
@@ -116,7 +121,7 @@ async def test_flag_off_is_byte_identical_legacy_behaviour(monkeypatch):
     result = await llm_gateway.generate_completion(
         system_prompt="s", user_prompt="u", routing=_ctx()
     )
-    assert result["content"] == "hosted answer" and hosted == [llm_gateway.MODEL_PRIORITY[0]]
+    assert result["content"] == "hosted answer" and hosted == [llm_gateway.HOSTED_MODEL_PRIORITY[0]]
     assert pools == [] and "routing" not in result
 
 
@@ -169,7 +174,7 @@ async def test_pools_unavailable_falls_back_to_the_legacy_chain_with_the_attempt
         result = await llm_gateway.generate_completion(
             system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1"
         )
-    assert result["content"] == "hosted answer" and hosted == [llm_gateway.MODEL_PRIORITY[0]]
+    assert result["content"] == "hosted answer" and hosted == [llm_gateway.HOSTED_MODEL_PRIORITY[0]]
     assert [m for m, _ in pools] == ["aivo-tutor", "aivo-reasoner"]
     assert result["served_pool"] == "hosted-fallback"
     assert result["escalation"]["finalOutcome"] == "fallback"
@@ -178,7 +183,7 @@ async def test_pools_unavailable_falls_back_to_the_legacy_chain_with_the_attempt
         for r in caplog.records
         if r.message.startswith('{"event": "routing_receipt"')
     ]
-    legacy = next(r for r in receipts if r["served_model"] == llm_gateway.MODEL_PRIORITY[0])
+    legacy = next(r for r in receipts if r["served_model"] == llm_gateway.HOSTED_MODEL_PRIORITY[0])
     assert legacy["route"][:2] == [
         {"model": "aivo-tutor", "outcome": "dual_model_unavailable"},
         {"model": "aivo-reasoner", "outcome": "dual_model_unavailable"},

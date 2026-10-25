@@ -36,7 +36,7 @@ from ai_svc.services import llm_gateway, self_hosted_route
 # The claim under test is "the hosted cascade's own head serves the
 # fallback", not a particular model generation — pin to the cascade itself
 # so a tier move in MODEL_PRIORITY cannot silently invalidate these tests.
-CASCADE_HEAD = llm_gateway.MODEL_PRIORITY[0]
+CASCADE_HEAD = llm_gateway.HOSTED_MODEL_PRIORITY[0]
 
 
 @pytest.fixture(autouse=True)
@@ -50,9 +50,39 @@ def _clean(monkeypatch):
         "INTERNAL_SERVICE_TOKEN",
     ):
         monkeypatch.delenv(var, raising=False)
+    # B08: the default-first + hosted-fallback machinery exists only in the
+    # local ``hybrid`` mode now; tests that pin production behaviour call
+    # _self_hosted_only() to drop back to the default.
+    monkeypatch.setenv("AIVO_INFERENCE_MODE", "hybrid")
+    monkeypatch.setenv("AIVO_ENV", "local")
     self_hosted_route._reset_counters_for_tests()
     yield
     self_hosted_route._reset_counters_for_tests()
+
+
+def _self_hosted_only(monkeypatch):
+    monkeypatch.delenv("AIVO_INFERENCE_MODE", raising=False)
+    monkeypatch.delenv("AIVO_ENV", raising=False)
+
+
+def _plane_unreachable(monkeypatch):
+    """The real strict invoke path with a gateway that cannot be reached."""
+    import httpx
+
+    class _Down:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def post(self, *a, **k):
+            raise httpx.ConnectError("plane down")
+
+    monkeypatch.setattr(self_hosted_route.httpx, "AsyncClient", _Down)
 
 
 def _enable_default(monkeypatch, model="aivo-educore"):
@@ -102,22 +132,23 @@ def _stub_plane(monkeypatch, result):
 
 
 @pytest.mark.asyncio
-async def test_unavailable_plane_falls_back_to_the_first_anthropic_model(monkeypatch):
-    # Today's reality: no AIVO model is trained, so the plane cannot serve.
+async def test_unavailable_plane_fails_closed_and_never_reaches_a_vendor(monkeypatch):
+    # B08 (was: "...falls back to the first anthropic model"). Today's
+    # reality: no certified binding exists, so the plane cannot serve and the
+    # learner gets the typed unavailable state — never a vendor.
+    from ai_svc.services.ai_errors import SelfHostedUnavailable
+
+    _self_hosted_only(monkeypatch)
     _enable_default(monkeypatch)
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
-    _stub_plane(monkeypatch, None)
+    _plane_unreachable(monkeypatch)
 
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", tenant_id=None
-    )
+    with pytest.raises(SelfHostedUnavailable) as err:
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", tenant_id=None)
 
-    # The learner request succeeded, served by the hosted cascade — whose
-    # head is Anthropic. The AIVO id never reached the vendor SDK.
-    assert result["content"] == "hosted answer"
-    assert result["model"] == CASCADE_HEAD
-    assert hosted_calls == [CASCADE_HEAD]
+    assert err.value.body() == {"code": "ai.temporarily_unavailable"}
+    assert hosted_calls == []
     assert self_hosted_route.routing_counters()["fell_back"] == 1
 
 
@@ -180,7 +211,27 @@ async def test_the_kill_switch_restores_hosted_only_routing(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_chat_path_gets_the_same_default_first_fallback(monkeypatch):
+async def test_chat_path_fails_closed_the_same_way(monkeypatch):
+    # B08 (was: "...gets the same default-first fallback").
+    from ai_svc.services.ai_errors import SelfHostedUnavailable
+
+    _self_hosted_only(monkeypatch)
+    _enable_default(monkeypatch)
+    hosted_calls: list[str] = []
+    _stub_hosted(monkeypatch, hosted_calls)
+    _plane_unreachable(monkeypatch)
+
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_chat_completion(
+            messages=[{"role": "system", "content": "s"}, {"role": "user", "content": "u"}],
+            tenant_id=None,
+        )
+    assert hosted_calls == []
+
+
+@pytest.mark.asyncio
+async def test_hybrid_chat_path_gets_the_same_default_first_fallback(monkeypatch):
+    # Local developer machines only (AIVO_ENV=local + AIVO_INFERENCE_MODE=hybrid).
     _enable_default(monkeypatch)
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)

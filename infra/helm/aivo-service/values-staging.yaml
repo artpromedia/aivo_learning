@@ -22,10 +22,10 @@ imagePullSecrets:
 # crash-loop on their first query (createDb("")).
 #
 # aivo-common-env secret contract (operator-managed): besides DATABASE_URL,
-# it MUST carry the LLM provider keys for ai-svc — ANTHROPIC_API_KEY
-# (primary chain), GEMINI_API_KEY / OPENAI_API_KEY (fallback chain).
-# ai-svc refuses to boot keyless when NODE_ENV/ENV=production (see
-# ai_svc/main.py assert_llm_keys_configured).
+# it MUST NOT carry any hosted model vendor credential or endpoint
+# (ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GOOGLE_API_KEY,
+# GROQ_API_KEY, OPENAI_API_BASE_URL). B08: ai-svc refuses to boot in staging
+# or production when any is present (ai_svc/main.py assert_no_hosted_providers).
 envFrom:
   - secretRef:
       name: aivo-common-env
@@ -153,8 +153,8 @@ env:
   # COMM-009 — first-choice transactional-email sender; the other configured
   # provider (Postmark <-> SendGrid) is automatic failover.
   EMAIL_PROVIDER_PRIMARY: "postmark"
-  # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
-  OPENAI_API_BASE_URL: "https://api.openai.com/v1"
+  # AI-003 / B08: no hosted model endpoint is configured (OPENAI_API_BASE_URL
+  # removed; ai-svc refuses to boot with it set).
   # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
   # `aivo` (svc minio.aivo.svc.cluster.local) — the terraform
   # modules/minio-server dedicated `minio` namespace has NOT been applied yet.
@@ -314,11 +314,7 @@ externalSecrets:
       remoteRef: { key: aivo-staging/identity, property: CLERK_JWT_KEY }
     - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
       remoteRef: { key: aivo-staging/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
-    # --- ai — AI-001/002, AISEC-001, STORE-010
-    - secretKey: ANTHROPIC_API_KEY
-      remoteRef: { key: aivo-staging/ai, property: ANTHROPIC_API_KEY }
-    - secretKey: OPENAI_API_KEY
-      remoteRef: { key: aivo-staging/ai, property: OPENAI_API_KEY }
+    # --- ai — AISEC-001, STORE-010 (B08: no hosted model vendor keys)
     - secretKey: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY
       remoteRef: { key: aivo-staging/ai, property: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY }
     - secretKey: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID

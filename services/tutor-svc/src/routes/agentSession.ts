@@ -381,12 +381,20 @@ export function parseObservation(raw: unknown): ParsedTurnObservation {
   };
 }
 
+/** B08: ai-svc reads the learner's ai_personalization consent for this id. */
+function learnerHeader(payload: Record<string, unknown>): Record<string, string> {
+  return typeof payload.learner_id === "string" && payload.learner_id
+    ? { "x-aivo-learner-id": payload.learner_id }
+    : {};
+}
+
 async function defaultCallAiTurn(payload: Record<string, unknown>): Promise<AiTurnResult> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/tutor-agent/turn`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Internal-Auth": INTERNAL_AI_TOKEN,
+      ...learnerHeader(payload),
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(AGENT_TURN_TIMEOUT_MS),
@@ -406,6 +414,7 @@ async function defaultComposeParentNote(
       headers: {
         "Content-Type": "application/json",
         "X-Internal-Auth": INTERNAL_AI_TOKEN,
+        ...learnerHeader(payload),
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(2_500),

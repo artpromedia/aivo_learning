@@ -58,6 +58,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         // Service-to-service consent upsert — enforces INTERNAL_SERVICE_TOKEN
         // itself (fail-closed 503 when unset), never enterprise-header auth.
         "/api/data-governance/internal/consents",
+        // B08: ai-svc's AI-processing consent read; same service-token rule.
+        "/api/data-governance/internal/consents/status",
         "/exports/download",
         "/api/governance/exports/download",
       ],

@@ -47,11 +47,15 @@ on:
         required: false
         type: string
       provider:
-        description: "AI provider for certification (overrides vars.AGENT_EVAL_PROVIDER; default: anthropic)"
+        description: "DEPRECATED (B08): ignored — certification always targets the self-hosted serving model (aivo-self-hosted)"
         required: false
         type: string
       model:
-        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-opus-5)"
+        description: "Serving model for certification (overrides vars.AGENT_EVAL_MODEL; must be an aivo-* id, e.g. aivo-tutor; no default)"
+        required: false
+        type: string
+      gateway_url:
+        description: "Self-hosted model gateway URL reachable from the runner (overrides vars.AGENT_EVAL_GATEWAY_URL; no default)"
         required: false
         type: string
   workflow_call:
@@ -61,11 +65,15 @@ on:
         required: false
         type: string
       provider:
-        description: "AI provider for certification (overrides vars.AGENT_EVAL_PROVIDER; default: anthropic)"
+        description: "DEPRECATED (B08): ignored — certification always targets the self-hosted serving model (aivo-self-hosted)"
         required: false
         type: string
       model:
-        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-opus-5)"
+        description: "Serving model for certification (overrides vars.AGENT_EVAL_MODEL; must be an aivo-* id, e.g. aivo-tutor; no default)"
+        required: false
+        type: string
+      gateway_url:
+        description: "Self-hosted model gateway URL reachable from the runner (overrides vars.AGENT_EVAL_GATEWAY_URL; no default)"
         required: false
         type: string
 
@@ -528,13 +536,13 @@ jobs:
   # ---------------------------------------------------------------------------
   # certification-inputs: extract the EXACT ai-svc and tutor-svc digests this
   # run pushed (from the per-component digest artifacts the matrix uploads —
-  # the same files the manifest job aggregates) plus the pinned provider/model
-  # from repo variables. Fail-closed: missing artifacts, malformed digests, or
-  # unset AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL variables all fail the release
-  # — no silent defaults in the release path. The pin is then PROBED with a
-  # minimal live request; a pin that cannot serve (dead billing, revoked key)
-  # falls back — loudly, and only — to the documented platform default, so a
-  # depleted third-party prepaid account cannot freeze the release train.
+  # the same files the manifest job aggregates) plus the pinned model and the
+  # self-hosted gateway from repo variables. Fail-closed: missing artifacts,
+  # malformed digests, an unset AGENT_EVAL_MODEL / AGENT_EVAL_GATEWAY_URL, or
+  # a model that is not an aivo-* serving id all fail the release — no silent
+  # defaults (B08: AIVO serves only its own models, so certification targets
+  # the serving model through model-serving-svc, never a vendor). The gateway
+  # is then PROBED; an unreachable gateway fails the release (no fallback).
   # ---------------------------------------------------------------------------
   certification-inputs:
     needs: matrix-build
@@ -544,11 +552,16 @@ jobs:
       sha: ${{ steps.inputs.outputs.sha }}
       ai_svc_digest: ${{ steps.inputs.outputs.ai_svc_digest }}
       tutor_svc_digest: ${{ steps.inputs.outputs.tutor_svc_digest }}
-      # The PROBED pin — the configured provider when it can serve, the
-      # disclosed platform default when it cannot (see the probe step).
       provider: ${{ steps.probe.outputs.provider }}
       model: ${{ steps.probe.outputs.model }}
+      gateway_url: ${{ steps.probe.outputs.gateway_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+
       # Explicit names (not a pattern): a missing digest artifact fails the
       # download action itself — certification can never start without both.
       - name: Download the ai-svc digest artifact
@@ -567,19 +580,11 @@ jobs:
         id: inputs
         env:
           INPUT_SHA: ${{ inputs.git_sha }}
-          # Resolution order (most specific → documented default):
-          #   1. workflow input (dispatch/call override)
-          #   2. repo variable AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL
-          #   3. documented defaults: anthropic / anthropic/claude-opus-5
-          # The script still fails closed if the final value is empty (belt+suspenders).
-          #
-          # The default tracks the head of ai-svc's MODEL_PRIORITY, so a release
-          # certifies the model production actually prefers. NOTE the repo
-          # variables OUTRANK this default — a release running a different model
-          # than the one written here means AGENT_EVAL_PROVIDER/AGENT_EVAL_MODEL
-          # are set in repo settings, which is invisible from the source tree.
-          PROVIDER: ${{ inputs.provider || vars.AGENT_EVAL_PROVIDER || 'anthropic' }}
-          MODEL: ${{ inputs.model || vars.AGENT_EVAL_MODEL || 'anthropic/claude-opus-5' }}
+          # Resolution order: workflow input (dispatch/call override), then
+          # the repo variable. There is NO default model: an unset
+          # AGENT_EVAL_MODEL fails the release (vars.AGENT_EVAL_MODEL).
+          AGENT_EVAL_MODEL: ${{ inputs.model || vars.AGENT_EVAL_MODEL }}
+          AGENT_EVAL_GATEWAY_URL: ${{ inputs.gateway_url || vars.AGENT_EVAL_GATEWAY_URL }}
         run: |
           set -euo pipefail
           sha="${INPUT_SHA:-${GITHUB_SHA}}"
@@ -603,137 +608,44 @@ jobs:
               exit 1
             fi
           done
-          if [ -z "${PROVIDER}" ]; then
-            echo "::error title=AGENT_EVAL_PROVIDER unset::set the AGENT_EVAL_PROVIDER repository variable (e.g. anthropic). The release path never assumes a provider silently."
+          if [ -z "${AGENT_EVAL_MODEL}" ]; then
+            echo "::error title=AGENT_EVAL_MODEL unset::set the AGENT_EVAL_MODEL repository variable to the serving model (aivo-tutor). The release path never assumes a model silently."
             exit 1
           fi
-          if [ -z "${MODEL}" ]; then
-            echo "::error title=AGENT_EVAL_MODEL unset::set the AGENT_EVAL_MODEL repository variable (e.g. anthropic/claude-opus-5). The release path never assumes a model silently."
-            exit 1
-          fi
+          # "agent certification must target the serving model": aivo-* only,
+          # never aivo-reasoner / aivo-educore, and a reachable gateway URL.
+          node scripts/ci/check-agent-eval-model.mjs
           {
             echo "sha=${sha}"
             echo "ai_svc_digest=${ai}"
             echo "tutor_svc_digest=${tutor}"
-            echo "provider=${PROVIDER}"
-            echo "model=${MODEL}"
+            echo "model=${AGENT_EVAL_MODEL}"
+            echo "gateway_url=${AGENT_EVAL_GATEWAY_URL}"
           } >> "$GITHUB_OUTPUT"
-          echo "Certifying ${sha}: ai-svc=${ai} tutor-svc=${tutor} (${PROVIDER}/${MODEL})"
+          echo "Certifying ${sha}: ai-svc=${ai} tutor-svc=${tutor} (aivo-self-hosted/${AGENT_EVAL_MODEL})"
 
-      # Fail-closed provider-SERVICEABILITY gate (supersedes the bare key-
-      # presence check). A missing key was never the only way certification
-      # dies before proving anything: a present key over a depleted prepaid
-      # account 429s every eval turn (run #292 onward — Gemini "prepayment
-      # credits are depleted"), which is the same operational outcome with a
-      # worse signature. One ~1-output-token live request answers the real
-      # question: can this pin serve RIGHT NOW. When the CONFIGURED pin cannot
-      # serve, the pin falls back — loudly (::warning + step summary), and
-      # ONLY — to the documented platform default, so certification still
-      # exercises a real provider and the release train keeps moving; the
-      # certification itself still pins EXACTLY ONE provider/model and its
-      # verifier keeps rejecting evidence served by anything else. If neither
-      # the configured pin nor the platform default can serve, this release
-      # build FAILS with both probe receipts (fail closed, never a skip).
-      # NOTE this applies to explicit dispatch/call input pins too — an
-      # operator pinning a dead provider gets the disclosed default, not a red.
-      - name: Probe provider serviceability (fail closed, disclosed fallback)
+      # Fail-closed gateway-REACHABILITY gate. Certification drives the built
+      # ai-svc image against the self-hosted model gateway; a runner that
+      # cannot reach it cannot certify anything, so the release FAILS (no
+      # scorecard is fabricated, no vendor is substituted). Run this
+      # workflow on a runner with network access to model-serving-svc.
+      - name: Probe the self-hosted model gateway (fail closed)
         id: probe
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PROVIDER: ${{ steps.inputs.outputs.provider }}
           MODEL: ${{ steps.inputs.outputs.model }}
-          # The documented defaults from the resolution order above — the ONLY
-          # fallback target, tracking the head of ai-svc's MODEL_PRIORITY.
-          DEFAULT_PROVIDER: anthropic
-          DEFAULT_MODEL: anthropic/claude-opus-5
+          GATEWAY_URL: ${{ steps.inputs.outputs.gateway_url }}
         run: |
           set -euo pipefail
-          # HTTP 200 is the only pass. Anything else — 401 bad key, 429
-          # depleted credits, 404 unknown model, 5xx outage after one retry,
-          # or an absent secret — is "cannot serve", with the response body
-          # kept as the receipt for the error/warning annotation.
-          probe() {
-            local provider="$1" model="$2" key url payload
-            local -a auth
-            case "${provider}" in
-              anthropic)
-                key="${ANTHROPIC_API_KEY}"
-                url="https://api.anthropic.com/v1/messages"
-                payload="{\"model\":\"${model#anthropic/}\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}]}"
-                auth=(-H "x-api-key: ${key}" -H "anthropic-version: 2023-06-01")
-                ;;
-              openai)
-                key="${OPENAI_API_KEY}"
-                url="https://api.openai.com/v1/chat/completions"
-                payload="{\"model\":\"${model#openai/}\",\"max_completion_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}]}"
-                auth=(-H "Authorization: Bearer ${key}")
-                ;;
-              gemini)
-                key="${GEMINI_API_KEY}"
-                url="https://generativelanguage.googleapis.com/v1beta/models/${model#gemini/}:generateContent"
-                payload='{"contents":[{"parts":[{"text":"ping"}]}],"generationConfig":{"maxOutputTokens":1}}'
-                auth=(-H "x-goog-api-key: ${key}")
-                ;;
-              *)
-                PROBE_RESULT="unsupported provider '${provider}' (must be anthropic, openai, or gemini)"
-                return 1
-                ;;
-            esac
-            if [ -z "${key}" ]; then
-              PROBE_RESULT="no-key (secret for provider '${provider}' is absent)"
-              return 1
-            fi
-            local attempt code
-            for attempt in 1 2; do
-              code="$(curl -sS -o "${RUNNER_TEMP}/probe-body.json" -w '%{http_code}' --max-time 30 \
-                "${auth[@]}" -H "content-type: application/json" \
-                -d "${payload}" "${url}")" || code="transport-error"
-              if [ "${code}" = "200" ]; then
-                PROBE_RESULT="200"
-                return 0
-              fi
-              if [ "${attempt}" = "1" ]; then sleep 3; fi
-            done
-            PROBE_RESULT="HTTP ${code}: $(head -c 300 "${RUNNER_TEMP}/probe-body.json" 2>/dev/null | tr -d '\n' || true)"
-            return 1
-          }
-
-          # SC2153: PROVIDER/MODEL come from this step's env block — they are
-          # not misspellings of probe()'s lowercase locals.
-          # shellcheck disable=SC2153
-          final_provider="${PROVIDER}"
-          # shellcheck disable=SC2153
-          final_model="${MODEL}"
-          if probe "${PROVIDER}" "${MODEL}"; then
-            echo "Configured pin ${PROVIDER}/${MODEL} can serve — certifying on it."
-          elif [ "${PROVIDER}/${MODEL}" = "${DEFAULT_PROVIDER}/${DEFAULT_MODEL}" ]; then
-            echo "::error title=Certification provider cannot serve::the pinned provider '${PROVIDER}/${MODEL}' failed its live probe (${PROBE_RESULT}). Fix the provider's key/billing; certification IS the release gate, so this build fails closed."
+          code="$(curl -sS -o "${RUNNER_TEMP}/gateway-health.json" -w '%{http_code}' --max-time 15 \
+            "${GATEWAY_URL%/}/healthz")" || code="transport-error"
+          if [ "${code}" != "200" ]; then
+            echo "::error title=Self-hosted gateway unreachable::GET ${GATEWAY_URL%/}/healthz answered ${code}. Agent certification must target the serving model through the gateway; run on a runner with gateway network access. This release build FAILS (fail closed)."
             exit 1
-          else
-            configured_result="${PROBE_RESULT}"
-            if probe "${DEFAULT_PROVIDER}" "${DEFAULT_MODEL}"; then
-              echo "::warning title=Certification provider fallback::configured '${PROVIDER}/${MODEL}' cannot serve (${configured_result}); certifying on the platform default '${DEFAULT_PROVIDER}/${DEFAULT_MODEL}' instead. Restore the configured provider's billing/key, or update AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL."
-              {
-                echo "### Certification provider fallback"
-                echo ""
-                echo "- configured: \`${PROVIDER}/${MODEL}\` — cannot serve (${configured_result})"
-                echo "- certifying on: \`${DEFAULT_PROVIDER}/${DEFAULT_MODEL}\` (platform default)"
-                echo ""
-                echo "The sealed scorecard pins the provider/model that actually served;"
-                echo "this fallback is disclosed here, never silent."
-              } >> "$GITHUB_STEP_SUMMARY"
-              final_provider="${DEFAULT_PROVIDER}"
-              final_model="${DEFAULT_MODEL}"
-            else
-              echo "::error title=No certification provider can serve::configured '${PROVIDER}/${MODEL}' failed (${configured_result}) and the platform default '${DEFAULT_PROVIDER}/${DEFAULT_MODEL}' failed (${PROBE_RESULT}). Certification cannot run, so this release build FAILS (fail closed)."
-              exit 1
-            fi
           fi
           {
-            echo "provider=${final_provider}"
-            echo "model=${final_model}"
+            echo "provider=aivo-self-hosted"
+            echo "model=${MODEL}"
+            echo "gateway_url=${GATEWAY_URL}"
           } >> "$GITHUB_OUTPUT"
 
   # ---------------------------------------------------------------------------
@@ -745,8 +657,8 @@ jobs:
   # ---------------------------------------------------------------------------
   certify:
     # Always runs once certification-inputs succeeds. certification-inputs fails
-    # closed when the provider key is absent, so certify never silently skips —
-    # a build that reaches here has a key and MUST certify to be deployable.
+    # closed on a non-serving model or an unreachable gateway, so certify never
+    # silently skips — a build that reaches here MUST certify to be deployable.
     needs: certification-inputs
     permissions:
       contents: read
@@ -758,12 +670,13 @@ jobs:
       tutor_svc_digest: ${{ needs.certification-inputs.outputs.tutor_svc_digest }}
       provider: ${{ needs.certification-inputs.outputs.provider }}
       model: ${{ needs.certification-inputs.outputs.model }}
+      gateway_url: ${{ needs.certification-inputs.outputs.gateway_url }}
     # Exactly the secrets certification consumes — never `secrets: inherit`
     # (the called workflow must not receive this workflow's whole secret set).
+    # B08: no vendor model key is passed; the certified ai-svc reaches the
+    # serving model through the gateway with a workload token.
     secrets:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN: ${{ secrets.AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}
       AGENT_EVAL_AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
       AGENT_EVAL_AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}

@@ -39,6 +39,11 @@ from ai_svc.auth import (
 from ai_svc.log_redaction import install_log_redaction, uninstall_log_redaction
 from ai_svc.routes import baseline_images as route_mod
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 TENANT_A = str(uuid.uuid4())
 TENANT_B = str(uuid.uuid4())

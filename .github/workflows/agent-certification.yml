@@ -24,9 +24,12 @@ name: Agent Certification
 #       the release path; the dispatch-only debug override never applies to
 #       workflow_call)
 #   (b) boot the exact images by digest in the isolated network; health-gate
-#   (c) live eval over HTTP against the running image (pytest; this workflow
-#       FAILS if the provider key secret is absent — a certification run can
-#       never silently skip)
+#   (c) live eval over HTTP against the running image (pytest), which reaches
+#       the SELF-HOSTED serving model (aivo-*) through model-serving-svc (B08:
+#       no vendor model is ever certified). This workflow FAILS if the model
+#       is not an aivo-* serving id, the gateway is unreachable from the
+#       runner, or the workload token is absent — a certification run can
+#       never silently skip, and no scorecard is fabricated
 #   (d) evidence upload (S3 + required server-side encryption) -> manifest -> scorecard sealing
 #   (e) independent fail-closed verification (pnpm agent:eval:verify)
 #   (f) publish the sealed scorecard as a workflow artifact
@@ -49,13 +52,17 @@ on:
         required: true
         type: string
       provider:
-        description: "Model provider under certification"
+        description: "Model provider under certification (B08: the self-hosted plane only)"
         required: true
         type: choice
-        options: [anthropic, openai, gemini]
-        default: anthropic
+        options: [aivo-self-hosted]
+        default: aivo-self-hosted
       model:
-        description: "litellm model id to pin (e.g. anthropic/claude-opus-5)"
+        description: "AIVO serving model id to pin (aivo-tutor); vendor ids fail the run"
+        required: true
+        type: string
+      gateway_url:
+        description: "Self-hosted model gateway URL reachable from this runner"
         required: true
         type: string
       allow_missing_ghcr_pat:
@@ -83,6 +90,9 @@ on:
       model:
         required: true
         type: string
+      gateway_url:
+        required: true
+        type: string
     # Explicit secret surface — callers pass exactly these instead of
     # `secrets: inherit` (zizmor secrets-inherit: a called workflow must not
     # receive the caller's entire secret set). All are declared optional at
@@ -91,11 +101,9 @@ on:
     # is absent — strictly better diagnostics than a generic workflow-level
     # validation failure.
     secrets:
-      ANTHROPIC_API_KEY:
-        required: false
-      OPENAI_API_KEY:
-        required: false
-      GEMINI_API_KEY:
+      # B08: the certified ai-svc reaches the serving model through the
+      # gateway; no vendor model key exists in this workflow.
+      AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN:
         required: false
       GHCR_PAT:
         required: false
@@ -130,6 +138,7 @@ env:
   TUTOR_SVC_DIGEST: ${{ inputs.tutor_svc_digest }}
   PROVIDER: ${{ inputs.provider }}
   MODEL: ${{ inputs.model }}
+  GATEWAY_URL: ${{ inputs.gateway_url }}
   EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
   # Isolated, throwaway certification environment on the runner.
   CERT_NETWORK: aivo-certification
@@ -162,39 +171,50 @@ jobs:
             echo "::error title=Same digest twice::ai-svc and tutor-svc can never share an image digest."
             exit 1
           fi
-          case "${PROVIDER}" in
-            anthropic|openai|gemini) ;;
-            *) echo "::error title=Bad provider::'${PROVIDER}' must be anthropic, openai, or gemini."; exit 1 ;;
-          esac
-          if [ -z "${MODEL}" ]; then
-            echo "::error title=Missing model::a pinned litellm model id is required."
+          if [ "${PROVIDER}" != "aivo-self-hosted" ]; then
+            echo "::error title=Bad provider::'${PROVIDER}' — agent certification must target the serving model on the self-hosted plane (aivo-self-hosted)."
             exit 1
           fi
+          case "${MODEL}" in
+            aivo-reasoner|aivo-educore)
+              echo "::error title=Model may never serve::agent certification must target the serving model: '${MODEL}' is not servable."; exit 1 ;;
+            aivo-*) ;;
+            *) echo "::error title=Not the serving model::agent certification must target the serving model: '${MODEL}' is not an aivo-* model id."; exit 1 ;;
+          esac
 
-      # Fail-closed and HONEST: without the provider key the eval suite would
-      # skip and this workflow would otherwise go green having proven nothing.
-      - name: Require the provider API key secret (fail-closed)
+      # Fail-closed and HONEST: without a reachable gateway and a workload
+      # token the eval cannot reach the serving model; this workflow would
+      # otherwise go green having proven nothing. No scorecard is fabricated.
+      - name: Require the self-hosted gateway and workload token (fail-closed)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN: ${{ secrets.AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN }}
         run: |
           set -euo pipefail
-          case "${PROVIDER}" in
-            anthropic) key="${ANTHROPIC_API_KEY}" ;;
-            openai) key="${OPENAI_API_KEY}" ;;
-            gemini) key="${GEMINI_API_KEY}" ;;
-          esac
-          if [ -z "${key}" ]; then
-            echo "::error title=No provider key::secret for provider '${PROVIDER}' is absent. A certification run without a live model key is meaningless — refusing to continue (the suite would skip, not certify)."
+          if [ -z "${GATEWAY_URL}" ]; then
+            echo "::error title=No gateway URL::certification must run from a runner with network access to the self-hosted model gateway (gateway_url input)."
             exit 1
           fi
-          echo "Provider key for '${PROVIDER}' is present."
+          if [ -z "${AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN}" ]; then
+            echo "::error title=No workload token::AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN is absent; the certified ai-svc cannot authenticate to the gateway (a production-mode ai-svc never sends a static secret)."
+            exit 1
+          fi
+          code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "${GATEWAY_URL%/}/healthz")" || code="transport-error"
+          if [ "${code}" != "200" ]; then
+            echo "::error title=Gateway unreachable::GET ${GATEWAY_URL%/}/healthz answered ${code}; certification cannot run until the gateway is reachable from this runner."
+            exit 1
+          fi
+          echo "Self-hosted gateway reachable; certifying ${MODEL}."
 
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.git_sha }}
           persist-credentials: false # no git operations after checkout
+
+      - name: Agent certification must target the serving model
+        env:
+          AGENT_EVAL_MODEL: ${{ inputs.model }}
+          AGENT_EVAL_GATEWAY_URL: ${{ inputs.gateway_url }}
+        run: node scripts/ci/check-agent-eval-model.mjs
 
       # Registry credential + existence check for BOTH digests. GHCR_PAT is
       # REQUIRED in the release path (workflow_call): without registry read
@@ -241,15 +261,14 @@ jobs:
       # An isolated docker network holds the two images under test plus the
       # minimum service containers tutor-svc's boot contract needs (postgres
       # for DATABASE_URL, nats for the realtime bus — production boot crashes
-      # without a reachable broker). ai-svc gets the provider key, the
-      # ephemeral INTERNAL_AI_TOKEN, and the pinned model
-      # (AIVO_AGENT_MODELS_DECISION) so the tier chain cannot silently fall
-      # back to a different model (the verifier rejects such evidence anyway).
+      # without a reachable broker). ai-svc gets the self-hosted gateway URL,
+      # a mounted workload token (never a vendor key — production refuses to
+      # boot with one), the ephemeral INTERNAL_AI_TOKEN, and the pinned
+      # serving model (AIVO_SERVING_MODEL + AIVO_AGENT_MODELS_DECISION) so the
+      # tier chain cannot silently move to a different model.
       - name: Start the isolated certification environment (exact digests)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN: ${{ secrets.AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN }}
         run: |
           set -euo pipefail
           # Ephemeral shared secret for X-Internal-Auth: generated per run,
@@ -273,17 +292,25 @@ jobs:
           docker run -d --name cert-nats --network "${CERT_NETWORK}" \
             nats:2.10-alpine
 
-          # ai-svc UNDER CERTIFICATION — the exact digest, production mode.
+          WORKLOAD_DIR="${RUNNER_TEMP}/cert-workload"
+          mkdir -p "${WORKLOAD_DIR}"
+          printf '%s' "${AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN}" > "${WORKLOAD_DIR}/token"
+          chmod 0444 "${WORKLOAD_DIR}/token"
+
+          # ai-svc UNDER CERTIFICATION — the exact digest, production mode,
+          # self_hosted_only (the boot guard refuses any vendor credential).
           docker run -d --name cert-ai-svc --network "${CERT_NETWORK}" \
             -p 127.0.0.1:18080:3000 \
             -e NODE_ENV=production \
-            -e ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
-            -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
-            -e GEMINI_API_KEY="${GEMINI_API_KEY}" \
+            -e AIVO_INFERENCE_MODE=self_hosted_only \
+            -e AIVO_MODEL_GATEWAY_URL="${GATEWAY_URL}" \
+            -e AIVO_SERVING_MODEL="${MODEL}" \
+            -e AIVO_WORKLOAD_TOKEN_FILE=/var/run/aivo/workload/token \
+            -v "${WORKLOAD_DIR}:/var/run/aivo/workload:ro" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
             -e AIVO_AGENT_MODELS_DECISION="${MODEL}" \
-            -e SPEECH_BUDDY_STT_PROVIDER=whisper \
-            -e SPEECH_BUDDY_TTS_PROVIDER=openai \
+            -e SPEECH_BUDDY_STT_PROVIDER=none \
+            -e SPEECH_BUDDY_TTS_PROVIDER=none \
             -e SPEECH_BUDDY_JUDGE_PROVIDER=llm \
             -e SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused \
             -e SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused \

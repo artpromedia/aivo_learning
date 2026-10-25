@@ -197,8 +197,14 @@ def test_tier_routing_passes_the_right_model_chain(monkeypatch):
 
     _inject_fake_gateway(monkeypatch, fake_generate)
     _run(run_turn(_req(model_tier="plan")))
-    assert seen["chain"] == MODEL_TIERS["plan"]
-    # Env override retiers without a deploy.
+    assert seen["chain"] == MODEL_TIERS["plan"] == ["aivo-tutor"]
+    # B08: in self_hosted_only an override keeps only servable AIVO ids;
+    # vendor ids and aivo-reasoner (adaptation only) never survive it.
+    monkeypatch.setenv("AIVO_AGENT_MODELS_DECISION", "x/model-a, aivo-reasoner, x/model-b")
+    assert tier_chain("decision") == ["aivo-tutor"]
+    # The local hybrid mode still honours a free-form override.
+    monkeypatch.setenv("AIVO_INFERENCE_MODE", "hybrid")
+    monkeypatch.setenv("AIVO_ENV", "local")
     monkeypatch.setenv("AIVO_AGENT_MODELS_DECISION", "x/model-a, x/model-b")
     assert tier_chain("decision") == ["x/model-a", "x/model-b"]
 

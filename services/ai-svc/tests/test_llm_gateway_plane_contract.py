@@ -28,7 +28,12 @@ except BaseException:
 
 from ai_svc.services import llm_gateway, self_hosted_route
 
-CASCADE_HEAD = llm_gateway.MODEL_PRIORITY[0]
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
+CASCADE_HEAD = llm_gateway.HOSTED_MODEL_PRIORITY[0]
 
 
 @pytest.fixture(autouse=True)

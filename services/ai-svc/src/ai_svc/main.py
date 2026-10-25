@@ -24,6 +24,7 @@ from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
 from .services.capacity_context import VerifiedCapacityContextMiddleware
+from .services.inference_policy import assert_self_hosted_boot
 
 app = FastAPI(
     title="AIVO AI Service",
@@ -69,30 +70,12 @@ app.add_middleware(
 )
 
 
-def assert_llm_keys_configured(env: dict[str, str] | None = None) -> None:
-    """Fail fast when production boots without any LLM provider key.
-
-    This service exists to call an LLM; a keyless production boot means every
-    generate / tutor-chat / homework call 503s — hours of silent learner-facing
-    failure instead of one loud rollout failure. Mirrors the speech stack's
-    enforce-real-providers-in-production behaviour. Keys arrive via the
-    aivo-common-env secret (see infra/helm/aivo-service/values-*.yaml).
-    AIVO_ALLOW_KEYLESS_AI=1 is the explicit opt-out for keyless demo topologies.
-    """
-    e = env if env is not None else dict(os.environ)
-    is_prod = e.get("NODE_ENV") == "production" or e.get("ENV") == "production"
-    if not is_prod:
-        return
-    if any(e.get(k) for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY")):
-        return
-    if e.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}:
-        return
-    raise RuntimeError(
-        "ai-svc booted in production with no LLM provider key set "
-        "(ANTHROPIC_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY). Every generation "
-        "route would 503. Add the key(s) to the aivo-common-env secret, or set "
-        "AIVO_ALLOW_KEYLESS_AI=1 to run keyless intentionally."
-    )
+def assert_no_hosted_providers(env: dict[str, str] | None = None) -> None:
+    """B08: production and staging refuse to boot with any vendor credential
+    or endpoint set, or with an inference mode other than self_hosted_only.
+    AIVO serves only its own models through model-serving-svc; without a
+    certified binding every AI route answers a typed unavailable state."""
+    assert_self_hosted_boot(env)
 
 
 def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> None:
@@ -117,7 +100,7 @@ def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> 
     )
 
 
-assert_llm_keys_configured()
+assert_no_hosted_providers()
 assert_no_mock_provider_in_production()
 # Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
 # enabled, the deploy must mount a sealed agent-eval scorecard whose

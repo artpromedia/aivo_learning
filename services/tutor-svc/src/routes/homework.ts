@@ -451,7 +451,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       try {
         const ocrRes = await fetch(`${AI_SVC_URL}/api/ai/homework/ocr`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+          // B08: ai-svc checks the learner's ai_personalization consent for this id.
+          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN, "x-aivo-learner-id": String(learnerId) },
           body: JSON.stringify({
             image_base64: imageBase64 || null,
             text_input: textInput || null,
@@ -520,7 +521,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           try {
             const adaptRes = await fetch(`${AI_SVC_URL}/api/ai/homework/adapt`, {
               method: "POST",
-              headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+              headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN, "x-aivo-learner-id": String(learnerId) },
               body: JSON.stringify({
                 extracted_problems: ocrData.problems,
                 brain_context: brainContext,
@@ -1059,7 +1060,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN, "x-aivo-learner-id": String(session.learnerId) },
           body: JSON.stringify({
             tutor_sku: session.tutorSku || "ADDON_TUTOR_MATH",
             learner_id: session.learnerId,

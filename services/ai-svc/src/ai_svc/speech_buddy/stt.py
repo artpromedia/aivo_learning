@@ -24,6 +24,8 @@ import time
 from dataclasses import dataclass
 from typing import Protocol
 
+from ..services.ai_errors import ProcessorUnavailable
+from ..services.inference_policy import self_hosted_only
 from ..services.media_gateway import MediaOutput, run_governed_media_call
 
 logger = logging.getLogger("ai-svc.speech_buddy.stt")
@@ -136,14 +138,42 @@ class WhisperSTT:
         )
 
 
+class UnavailableSTT:
+    """B08: AIVO self-hosts no speech recognition yet. Every call answers
+    ``503 {"code": "ai.processor_unavailable", "feature": "speech_buddy"}``."""
+
+    name = "unavailable-stt"
+
+    async def transcribe(
+        self,
+        audio_bytes: bytes,
+        *,
+        mime_type: str = "audio/webm",
+        locale: str | None = None,
+        tenant_id: str | None = None,
+    ) -> STTResult:
+        raise ProcessorUnavailable("speech_buddy")
+
+
+def _production_like() -> bool:
+    return os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+
+
 def get_default_stt() -> STTAdapter:
-    """Pick STT adapter based on env; production must use real transcription."""
-    provider = (os.environ.get("SPEECH_BUDDY_STT_PROVIDER") or "mock").lower()
-    if provider == "whisper":
+    """Pick the STT adapter from SPEECH_BUDDY_STT_PROVIDER.
+
+    ``none`` (the production value), or the hosted ``whisper`` provider in
+    ``self_hosted_only`` mode, is :class:`UnavailableSTT`. ``mock`` is the
+    dev/test default and is refused in production."""
+    default = "none" if _production_like() else "mock"
+    provider = (os.environ.get("SPEECH_BUDDY_STT_PROVIDER") or default).lower()
+    if provider == "whisper" and not self_hosted_only():
         return WhisperSTT()
-    if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
+    if provider in ("none", "whisper"):
+        return UnavailableSTT()
+    if _production_like():
         raise RuntimeError(
-            "SPEECH_BUDDY_STT_PROVIDER=whisper is required in production; mock STT is forbidden"
+            "SPEECH_BUDDY_STT_PROVIDER=mock is forbidden in production; set it to none"
         )
     return MockSTT()
 
@@ -153,6 +183,7 @@ __all__ = [
     "MockSTT",
     "STTAdapter",
     "STTResult",
+    "UnavailableSTT",
     "WhisperSTT",
     "get_default_stt",
 ]

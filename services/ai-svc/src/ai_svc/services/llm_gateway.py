@@ -9,10 +9,26 @@ from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
+from . import grounding_client
+from .ai_errors import (
+    AiUnsupportedScope,
+    HostedProviderForbidden,
+    ProcessorUnavailable,
+    SelfHostedUnavailable,
+)
 from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
+from .inference_policy import (
+    SERVING_MODEL_ID,
+    ai_killed,
+    resolve_serving_model,
+    self_hosted_only,
+    vision_model,
+)
+from .learner_ai_context import LearnerAIContext, current_learner_context, wire_grade_band
 from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
+    invoke_self_hosted_strict,
     is_aivo_model,
     should_try_self_hosted,
     try_self_hosted,
@@ -22,12 +38,16 @@ logger = logging.getLogger("ai-svc.llm_gateway")
 
 __all__ = [
     "COST_PER_1K_TOKENS",
+    "HOSTED_MODEL_PRIORITY",
+    "HOSTED_VISION_MODEL_PRIORITY",
     "MODEL_PRIORITY",
     "VISION_MODEL_PRIORITY",
     "TenantBudgetRequired",
     "generate_chat_completion",
     "generate_completion",
+    "model_priority",
     "require_tenant_budget",
+    "vision_model_priority",
 ]
 
 litellm.set_verbose = False
@@ -96,7 +116,12 @@ def _preflight_tenant_budget(tenant_id: str | None, *, purpose: str) -> None:
         require_tenant_budget(tenant_id, purpose=purpose)
 
 
-MODEL_PRIORITY = [
+#: B08: the production chain is the self-hosted serving model only. The
+#: hosted chains below are reachable solely in ``hybrid`` mode, which is
+#: honoured on local developer machines (AIVO_ENV=local) and nowhere else.
+MODEL_PRIORITY = [SERVING_MODEL_ID]
+
+HOSTED_MODEL_PRIORITY = [
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
     "anthropic/claude-sonnet-4-6",
@@ -169,11 +194,33 @@ def _thinking_config(model: str) -> dict | None:
     return {"type": "disabled"}
 
 
-VISION_MODEL_PRIORITY = [
+VISION_MODEL_PRIORITY = [SERVING_MODEL_ID]
+
+HOSTED_VISION_MODEL_PRIORITY = [
     "anthropic/claude-sonnet-4-6",
     "gemini/gemini-3.0-pro",
     "openai/gpt-5.5",
 ]
+
+
+def model_priority() -> list[str]:
+    """The text chain for the effective inference mode."""
+    return list(MODEL_PRIORITY if self_hosted_only() else HOSTED_MODEL_PRIORITY)
+
+
+def vision_model_priority() -> list[str]:
+    """The vision chain for the effective inference mode."""
+    return list(VISION_MODEL_PRIORITY if self_hosted_only() else HOSTED_VISION_MODEL_PRIORITY)
+
+
+async def _invoke_litellm(**kwargs):
+    """The ONE LiteLLM completion call site. In ``self_hosted_only`` mode a
+    non-``aivo-*`` id here is a programming error and nothing is sent."""
+    model = str(kwargs.get("model") or "")
+    if self_hosted_only() and not is_aivo_model(model):
+        logger.error(json.dumps({"event": "hosted_provider_forbidden", "model": model}))
+        raise HostedProviderForbidden(model)
+    return await litellm.acompletion(**kwargs)
 
 
 def _traffic_data_class(routing: RoutingContext | None) -> str:
@@ -412,9 +459,9 @@ async def _generate_completion_legacy(
     if model_chain:
         models_to_try = list(model_chain)
     elif preferred_model:
-        models_to_try = [preferred_model] + [m for m in MODEL_PRIORITY if m != preferred_model]
+        models_to_try = [preferred_model] + [m for m in HOSTED_MODEL_PRIORITY if m != preferred_model]
     else:
-        models_to_try = list(MODEL_PRIORITY)
+        models_to_try = list(HOSTED_MODEL_PRIORITY)
 
     # AIVO-engine-first (operator opt-in, AIVO_SELF_HOSTED_DEFAULT_MODEL):
     # every completion tries the self-hosted plane before ANY hosted
@@ -562,7 +609,7 @@ async def _generate_completion_legacy(
                 kwargs["thinking"] = thinking
             if response_format is not None:
                 kwargs["response_format"] = response_format
-            response = await litellm.acompletion(**kwargs)
+            response = await _invoke_litellm(**kwargs)
 
             content = response.choices[0].message.content
             usage = response.usage
@@ -644,9 +691,9 @@ async def _generate_chat_completion_legacy(
     # Dedupe the preferred model so it is not double-tried when it is already
     # in MODEL_PRIORITY (matches generate_completion's chain construction).
     models_to_try = (
-        [preferred_model] + [m for m in MODEL_PRIORITY if m != preferred_model]
+        [preferred_model] + [m for m in HOSTED_MODEL_PRIORITY if m != preferred_model]
         if preferred_model
-        else list(MODEL_PRIORITY)
+        else list(HOSTED_MODEL_PRIORITY)
     )
 
     # AIVO-engine-first (see generate_completion).
@@ -764,7 +811,7 @@ async def _generate_chat_completion_legacy(
             chat_thinking = _thinking_config(model)
             if chat_thinking is not None:
                 chat_kwargs["thinking"] = chat_thinking
-            response = await litellm.acompletion(**chat_kwargs)
+            response = await _invoke_litellm(**chat_kwargs)
             content = response.choices[0].message.content
             usage = response.usage
             prompt_tokens = usage.prompt_tokens if usage else 0
@@ -849,6 +896,157 @@ def _calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> i
 # and the decision (if any) is attached to the legacy receipt afterwards.
 # A high-impact task the pools could not serve is NEVER downgraded here: it
 # raises ``HighImpactReviewQueued`` for the route to answer safely.
+#
+# B08: in ``self_hosted_only`` mode none of that runs. The dual-model ladder
+# needs an advanced pool, and aivo-reasoner is approved for adaptation only,
+# so every request is served by the one serving model through
+# ``_serve_self_hosted_only`` below, or ends in a typed outcome.
+
+
+def _split_media(turns: list[dict]) -> tuple[list[dict], list[str]]:
+    """Text-only turns plus any image URLs found in content parts."""
+    images: list[str] = []
+    out: list[dict] = []
+    for turn in turns:
+        content = turn.get("content", "")
+        if isinstance(content, str):
+            out.append(turn)
+            continue
+        texts: list[str] = []
+        for part in content or []:
+            if not isinstance(part, dict):
+                continue
+            if part.get("type") == "text":
+                texts.append(str(part.get("text") or ""))
+            elif part.get("type") == "image_url":
+                url = (part.get("image_url") or {}).get("url")
+                if url:
+                    images.append(str(url))
+        out.append({**turn, "content": "\n".join(texts)})
+    return out, images
+
+
+def _curriculum_scope(ctx: LearnerAIContext, routing: RoutingContext | None) -> dict[str, str]:
+    """The learner context's scope, gaps filled from the route's signals."""
+    signals = routing.signals if routing is not None else None
+    subject = ctx.subject or (signals.subject if signals is not None else None)
+    grade_band = ctx.grade_band or (
+        wire_grade_band(signals.grade_band) if signals is not None else None
+    )
+    language = ctx.language
+    if not language and signals is not None and signals.locale:
+        language = str(signals.locale).split("-")[0].lower()
+    from dataclasses import replace
+
+    return replace(ctx, subject=subject, grade_band=grade_band, language=language).curriculum_scope()
+
+
+def _scope_complete(scope: dict[str, str]) -> bool:
+    return all(scope.get(k) for k in ("subject", "gradeBand", "language", "jurisdiction"))
+
+
+async def _serve_self_hosted_only(
+    *,
+    system_prompt: str,
+    turns: list[dict],
+    temperature: float,
+    max_tokens: int,
+    preferred_model: str | None,
+    model_chain: list | None,
+    tenant_id: str | None,
+    response_format: dict | None,
+    prompt_version: str | None,
+    routing: RoutingContext | None,
+    learner_context: LearnerAIContext | None,
+    purpose: str,
+) -> dict:
+    """Serve one call from the self-hosted gateway or raise a typed outcome.
+
+    Gateway application contract (SERVING_GUARDRAILS.md §4): the flat
+    ``prompt`` with the caller's bounds, ``trafficDataClass``, and for a
+    learner-bound call ``knownIdentifiers``, ``curriculumScope`` and the
+    ``curriculumReferences`` curriculum-svc returned for that scope. A scope
+    curriculum-svc reports unsupported (or answers with no references) ends
+    here as ``ai.unsupported_scope``; the gateway is not called.
+    """
+    _preflight_tenant_budget(tenant_id, purpose=purpose)
+    if tenant_id:
+        await get_ledger().check(tenant_id)
+
+    text_turns, images = _split_media(turns)
+    if images:
+        model = vision_model()
+        if model is None:
+            raise ProcessorUnavailable("vision")
+    else:
+        model = resolve_serving_model([preferred_model, *(model_chain or [])])
+
+    payload: dict = {
+        "prompt": _render_legacy_plane_prompt(system_prompt, text_turns),
+        "maxNewTokens": max_tokens,
+        "temperature": temperature,
+        "trafficDataClass": _traffic_data_class(routing),
+    }
+    if response_format is not None:
+        payload["responseSchema"] = response_format
+    if images:
+        payload["images"] = images
+
+    ctx = learner_context or current_learner_context()
+    route: list[dict] = []
+    if ctx is not None:
+        payload["knownIdentifiers"] = list(ctx.known_identifiers)
+        scope = _curriculum_scope(ctx, routing)
+        if not _scope_complete(scope):
+            raise AiUnsupportedScope(scope, ["grounding.scope_incomplete"])
+        query = next(
+            (str(t.get("content") or "") for t in reversed(text_turns) if t.get("role") == "user"),
+            "",
+        )
+        standard_codes = list(ctx.standard_codes) or sorted(
+            routing.curriculum_refs if routing is not None else []
+        )
+        grounding = await grounding_client.fetch_references(
+            scope, query=query, standard_codes=standard_codes, skill_id=ctx.skill_id
+        )
+        # Unchanged: the provider's scope carries the registered curriculum
+        # and its references the full official standard codes.
+        payload["curriculumScope"] = grounding.scope
+        payload["curriculumReferences"] = grounding.references
+
+    body = await invoke_self_hosted_strict(model, payload, tenant_id=tenant_id)
+    content, usage = extract_text(body.get("output"))
+    prompt_tokens = int(usage.get("inputTokens") or usage.get("promptTokens") or 0)
+    completion_tokens = int(usage.get("outputTokens") or usage.get("completionTokens") or 0)
+    route.append({"model": model, "outcome": "served_self_hosted", "provider": "self_hosted"})
+    return {
+        "content": content,
+        "model": model,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+        "cost_cents": 0,
+        "cache_hit": False,
+        "cache_read_tokens": 0,
+        "self_hosted": True,
+        "provider": "self_hosted",
+        "deployment_id": body.get("deploymentId"),
+        "artifact_digest": body.get("artifactDigest"),
+        "serving_stage": body.get("stage"),
+        "receipt_id": emit_routing_receipt(
+            tenant_id=tenant_id,
+            requested_model=preferred_model,
+            served_model=model,
+            route=route,
+            system_prompt=system_prompt,
+            response_content=content,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            cost_cents=0,
+            cache_hit=False,
+            prompt_version=prompt_version,
+        ),
+    }
 
 
 def _decide(
@@ -950,17 +1148,37 @@ async def generate_completion(
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
     hosted_allowed: bool = True,
+    learner_context: LearnerAIContext | None = None,
 ) -> dict:
     """Generate one completion.
 
-    ``hosted_allowed=False`` means this request may NOT reach a third-party
-    provider: the self-hosted pools may serve it, and if they cannot, the
-    call raises ``ThirdPartyTransferNotPermitted`` instead of cascading to
-    the hosted chain. It is a transfer gate, not a preference — the caller
-    passes False when the learner has no active third-party-AI permission,
-    and the whole point is that nothing leaves. Default True keeps every
-    non-learner-bound caller (evals, internal tooling) unchanged.
+    B08: ``AIVO_KILL_AI`` refuses first; in ``self_hosted_only`` mode (the
+    default) the call is served by the self-hosted serving model or raises a
+    typed outcome (see ``ai_errors``) — nothing reaches a vendor, and
+    ``hosted_allowed`` has nothing left to gate.
+
+    ``hybrid`` mode (local only): ``hosted_allowed=False`` means this request
+    may NOT reach a third-party provider: the self-hosted pools may serve it,
+    and if they cannot, the call raises ``ThirdPartyTransferNotPermitted``
+    instead of cascading to the hosted chain.
     """
+    if ai_killed():
+        raise SelfHostedUnavailable("kill_switch")
+    if self_hosted_only():
+        return await _serve_self_hosted_only(
+            system_prompt=system_prompt,
+            turns=[{"role": "user", "content": user_prompt}],
+            temperature=temperature,
+            max_tokens=max_tokens,
+            preferred_model=preferred_model,
+            model_chain=model_chain,
+            tenant_id=tenant_id,
+            response_format=response_format,
+            prompt_version=prompt_version,
+            routing=routing,
+            learner_context=learner_context,
+            purpose="llm_gateway.generate_completion",
+        )
     # F01: every plane call from this gateway declares its traffic class
     # (only routing.is_synthetic — program-authored eval lanes — is
     # `synthetic`; unknown defaults to the restrictive `real_learner`).
@@ -1021,9 +1239,31 @@ async def generate_chat_completion(
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
     hosted_allowed: bool = True,
+    learner_context: LearnerAIContext | None = None,
 ):
-    """Chat-shaped twin of ``generate_completion``; ``hosted_allowed`` has
-    the same transfer-gate meaning there."""
+    """Chat-shaped twin of ``generate_completion``; the kill switch, the
+    self-hosted-only path and ``hosted_allowed`` mean the same there."""
+    if ai_killed():
+        raise SelfHostedUnavailable("kill_switch")
+    if self_hosted_only():
+        system_text = next(
+            (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
+        )
+        result = await _serve_self_hosted_only(
+            system_prompt=system_text,
+            turns=[m for m in messages if m.get("role") != "system"],
+            temperature=temperature,
+            max_tokens=max_tokens,
+            preferred_model=preferred_model,
+            model_chain=None,
+            tenant_id=tenant_id,
+            response_format=None,
+            prompt_version=prompt_version,
+            routing=routing,
+            learner_context=learner_context,
+            purpose="llm_gateway.generate_chat_completion",
+        )
+        return result, result["model"]
     traffic_class = _traffic_data_class(routing)
     decision = _decide(routing, preferred_model, tenant_id)
     outcome: RoutedOutcome | None = None

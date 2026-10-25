@@ -29,6 +29,11 @@ from ..speech_buddy import (
     get_default_async_judge,
     get_default_planner,
 )
+from ..services.ai_errors import ProcessorUnavailable, SelfHostedUnavailable
+from ..services.consent_client import require_learner_ai_consent
+from ..services.inference_policy import ai_killed
+from ..speech_buddy.stt import UnavailableSTT
+from ..speech_buddy.tts import UnavailableTTS
 
 _FUNCTIONING_LEVELS = ("STANDARD", "SUPPORTED", "INTENSIVE")
 
@@ -56,6 +61,29 @@ def _check_internal(x_internal_key: str | None) -> None:
     expected = _internal_key()
     if not expected or not x_internal_key or x_internal_key != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
+
+
+def speech_buddy_availability() -> dict[str, object]:
+    """B08 feature flag: Speech Buddy is available only with a speech
+    provider AIVO serves itself (none exists yet) and the AI kill switch off."""
+    if ai_killed():
+        return {"feature": "speech_buddy", "available": False, "reason": "kill_switch"}
+    if isinstance(_orchestrator.stt, UnavailableSTT) or isinstance(_orchestrator.tts, UnavailableTTS):
+        return {
+            "feature": "speech_buddy",
+            "available": False,
+            "reason": "no_self_hosted_speech_provider",
+        }
+    return {"feature": "speech_buddy", "available": True, "reason": None}
+
+
+def _require_speech_available() -> None:
+    state = speech_buddy_availability()
+    if state["available"]:
+        return
+    if state["reason"] == "kill_switch":
+        raise SelfHostedUnavailable("kill_switch")
+    raise ProcessorUnavailable("speech_buddy")
 
 
 def _check_ownership(
@@ -147,9 +175,21 @@ class EndBody(BaseModel):
     reason: str = "completed"
 
 
-@router.post("/sessions")
-async def start_session(body: StartSessionBody, x_internal_key: str | None = Header(default=None, alias="x-internal-key")):
+@router.get("/availability")
+async def availability(x_internal_key: str | None = Header(default=None, alias="x-internal-key")):
     _check_internal(x_internal_key)
+    return speech_buddy_availability()
+
+
+@router.post("/sessions")
+async def start_session(
+    body: StartSessionBody,
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
+    x_aivo_learner_id: str | None = Header(default=None, alias="x-aivo-learner-id"),
+):
+    _check_internal(x_internal_key)
+    _require_speech_available()
+    await require_learner_ai_consent(x_aivo_learner_id, body.learnerId, locale=body.locale)
     if body.ageBand not in AGE_BANDS:
         raise HTTPException(status_code=400, detail=f"ageBand must be one of {AGE_BANDS}")
     skills = [s for s in body.targetedSkills if s in SKILL_TAGS]
@@ -212,6 +252,10 @@ async def run_turn(
 ):
     _check_internal(x_internal_key)
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
+    # No availability check here: a running session under the AI kill switch
+    # ends through the orchestrator's deterministic degraded pause (the
+    # planner/judge gateway calls refuse), and the STT/TTS adapters raise
+    # ai.processor_unavailable themselves.
     if body.text is None and body.audioBase64 is None:
         raise HTTPException(status_code=400, detail="text or audioBase64 required")
     # Red-team G08: mid-session profile revalidation. The caller resolves the

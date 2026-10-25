@@ -202,7 +202,7 @@ def test_receipt_row_binds_output_to_routing_decision():
         )
 
 
-def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog):
+def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog, hybrid_local):
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
     from ai_svc.services import moderation_client
@@ -218,7 +218,7 @@ def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog):
             usage=SimpleNamespace(prompt_tokens=5, completion_tokens=7),
         )
 
-    first, second, third = llm_gateway.MODEL_PRIORITY[0], llm_gateway.MODEL_PRIORITY[1], llm_gateway.MODEL_PRIORITY[2]
+    first, second, third = llm_gateway.HOSTED_MODEL_PRIORITY[0], llm_gateway.HOSTED_MODEL_PRIORITY[1], llm_gateway.HOSTED_MODEL_PRIORITY[2]
     monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda m: m == first)
 

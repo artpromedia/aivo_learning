@@ -1,5 +1,18 @@
 # Agent Certification — the live-model eval gate, end to end
 
+> **B08 (2026-10-25): certification targets the self-hosted serving model only.**
+> The release path reads the model from `vars.AGENT_EVAL_MODEL` (no default) and the
+> gateway from `vars.AGENT_EVAL_GATEWAY_URL`; `scripts/ci/check-agent-eval-model.mjs`
+> fails the release with "agent certification must target the serving model" for any
+> id that is not `aivo-*` (and for `aivo-reasoner` / `aivo-educore`). The certified
+> ai-svc image runs `self_hosted_only` against the gateway with a mounted workload token
+> (`AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN`); no vendor key exists in either workflow. The job
+> must run on a runner with network access to model-serving-svc; until the gateway is
+> reachable and a binding serves `aivo-tutor`, certification **fails closed** and no
+> scorecard is produced. ai-svc's boot verifier also refuses, in `self_hosted_only`, a
+> scorecard whose `provider.model` is not a servable `aivo-*` id. Sections below that
+> describe vendor providers and the vendor probe/fallback are historical.
+
 > Status: **gate machinery IMPLEMENTED and WIRED INTO THE RELEASE DAG** (this document
 > describes code that exists and is regression-tested offline). Certification is MANDATORY
 > and AUTOMATIC: every `build-artifacts.yml` run invokes `agent-certification.yml` against

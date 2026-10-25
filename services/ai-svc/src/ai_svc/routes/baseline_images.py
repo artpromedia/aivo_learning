@@ -52,7 +52,9 @@ from ..auth import (
     resolve_service_learner_scope,
 )
 from ..log_redaction import content_digest, hash_stable_id
+from ..services.ai_errors import ProcessorUnavailable, SelfHostedUnavailable
 from ..services.budget_caps import BudgetExceeded
+from ..services.inference_policy import ai_killed, self_hosted_only
 from ..services.image_generator import (
     DEFAULT_MEDIA_PURPOSE,
     DEFAULT_MODEL,
@@ -162,6 +164,17 @@ async def _serve(
         raise HTTPException(status_code=422, detail={"code": "style-invalid", "retryable": False})
 
     twemoji_fallback = _twemoji_url_for(concept)
+
+    # B08: AIVO self-hosts no image generator. The existing non-AI emoji
+    # presentation still serves when the concept has one; otherwise the
+    # caller gets the typed unavailable state (the baseline item renders
+    # without a picture).
+    if ai_killed() or self_hosted_only():
+        if twemoji_fallback:
+            return RedirectResponse(url=twemoji_fallback, status_code=302)
+        if ai_killed():
+            raise SelfHostedUnavailable("kill_switch")
+        raise ProcessorUnavailable("image")
 
     if not is_enabled():
         if twemoji_fallback:

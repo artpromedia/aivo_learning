@@ -70,17 +70,15 @@ def test_todays_honest_payload_shape(monkeypatch):
     payload = caps.capabilities_payload()
     modalities = payload["modalities"]
 
-    # OCR: real local engine plus disclosed hosted fallback.
+    # OCR: real local engine; B08 — no hosted fallback in self_hosted_only.
     assert modalities["ocr"]["local"]["state"] == "AVAILABLE_LOCAL"
-    assert modalities["ocr"]["hosted"]["egress"] == "hosted-vendor"
+    assert modalities["ocr"]["hosted"]["egress"] is None
     assert modalities["ocr"]["consentPurpose"] == "camera-document-capture"
 
-    # ASR: no local engine — the hosted whisper cascade is the only path,
-    # and its vendor egress is disclosed per modality (invariant 13's
-    # residual is a visible fact).
+    # ASR: no local engine and (B08) no hosted whisper cascade either.
     assert modalities["asr"]["local"]["state"] == "UNAVAILABLE"
-    assert modalities["asr"]["hosted"]["inUse"] is True
-    assert "whisper-1" in modalities["asr"]["hosted"]["models"]
+    assert modalities["asr"]["hosted"]["inUse"] is False
+    assert modalities["asr"]["hosted"]["models"] == []
     assert modalities["asr"]["consentRequired"] is True
     assert modalities["asr"]["consentPurpose"] == "voice-capture"
 
@@ -90,10 +88,12 @@ def test_todays_honest_payload_shape(monkeypatch):
     assert modalities["tts"]["hosted"]["inUse"] is False
     assert modalities["tts"]["hosted"]["egress"] is None
 
-    # Vision hosted config mirrors the gateway's own routing table.
-    from ai_svc.services.llm_gateway import VISION_MODEL_PRIORITY
-
-    assert modalities["vision"]["hosted"]["models"] == list(VISION_MODEL_PRIORITY)
+    # B08: self_hosted_only — no hosted vision vendor is in use, and vision is
+    # self-hosted only once an operator binds an image-capable AIVO model.
+    assert modalities["vision"]["hosted"] == {"inUse": False, "models": [], "egress": None}
+    assert modalities["vision"]["selfHosted"] == {"inUse": False, "models": []}
+    assert modalities["ocr"]["hosted"]["inUse"] is False
+    assert modalities["asr"]["hosted"]["inUse"] is False
 
     assert payload["clientPolicy"] == "governed-apis-only-no-raw-runtimes"
     assert payload["observedAt"]

@@ -46,7 +46,9 @@ from pathlib import Path
 import httpx
 
 from ..log_redaction import content_digest, hash_stable_id
+from .ai_errors import ProcessorUnavailable, SelfHostedUnavailable
 from .budget_caps import BudgetExceeded, get_ledger
+from .inference_policy import ai_killed, self_hosted_only
 from .media_gateway import emit_media_receipt, provider_for
 
 logger = logging.getLogger("ai_svc.image_generator")
@@ -373,6 +375,8 @@ async def _call_image_api(prompt: str, *, model: str) -> bytes:
     Raises :class:`ImageGenerationFailed` on any provider error so the
     caller can fall back rather than 500'ing.
     """
+    if self_hosted_only():
+        raise ProcessorUnavailable("image")
     # Late import — keeps this module importable in unit tests that
     # only exercise the cache/safety layers.
     try:
@@ -498,6 +502,12 @@ async def get_or_generate_image_bytes(
     ImageGenerationFailed
         Upstream provider returned an error or invalid response.
     """
+    # B08: kill switch and self-hosted-only refuse before the cache, so a
+    # previously generated vendor image is not served either.
+    if ai_killed():
+        raise SelfHostedUnavailable("kill_switch")
+    if self_hosted_only():
+        raise ProcessorUnavailable("image")
     if not is_enabled():
         raise ImageGenerationDisabled("BASELINE_IMAGE_GEN_ENABLED is off")
 

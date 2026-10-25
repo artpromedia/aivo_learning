@@ -293,6 +293,7 @@ interface PresentFail {
 async function callPresentItem(input: {
   item: ScoredBankItem;
   learner: {
+    id?: string | null;
     gradeLevel?: string | null;
     functioningLevel?: string | null;
     /** CC-07 follow-up: ai-svc attributes hosted spend to the learner's verified tenant. */
@@ -345,7 +346,8 @@ async function callPresentItem(input: {
   try {
     res = await doFetch(`${aiSvcUrl}/api/ai/baseline/present-item`, {
       method: "POST",
-      headers: aiSvcHeaders(),
+      // B08: ai-svc checks this learner's ai_personalization consent.
+      headers: aiSvcHeaders(input.learner.id ? { "x-aivo-learner-id": String(input.learner.id) } : undefined),
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });

@@ -27,6 +27,7 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
+from ..services.consent_client import LEARNER_HEADER, require_learner_ai_consent
 from ..services.llm_gateway import generate_completion
 from ..services.prompt_builder import (
     _build_language_directive,
@@ -239,9 +240,13 @@ _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patien
 
 
 @router.post("/ocr")
-async def homework_ocr(body: OCRRequest):
+async def homework_ocr(
+    body: OCRRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
     if not body.image_base64 and not body.text_input:
         raise HTTPException(status_code=400, detail="Either image_base64 or text_input is required")
+    await require_learner_ai_consent(x_aivo_learner_id)
     if body.image_base64:
         # ADR 0024: an upload is validated BEFORE any model sees it — MIME
         # allowlist, size ceiling, base64 shape and the file signature of the
@@ -271,9 +276,19 @@ async def homework_ocr(body: OCRRequest):
 
 
 @router.post("/adapt")
-async def adapt_homework_route(body: AdaptRequest):
+async def adapt_homework_route(
+    body: AdaptRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
     if not body.extracted_problems:
         raise HTTPException(status_code=400, detail="extracted_problems is required")
+    await require_learner_ai_consent(
+        x_aivo_learner_id,
+        body.brain_context.get("learner_id"),
+        brain_context=body.brain_context,
+        instructional_context=body.instructional_context,
+        subject=body.subject,
+    )
 
     try:
         result = await adapt_homework(
@@ -292,7 +307,19 @@ async def adapt_homework_route(body: AdaptRequest):
 
 
 @router.post("/chat")
-async def homework_chat(body: HomeworkChatRequest):
+async def homework_chat(
+    body: HomeworkChatRequest,
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
+):
+    await require_learner_ai_consent(
+        x_aivo_learner_id,
+        body.learner_id,
+        body.brain_context.get("learner_id"),
+        brain_context=body.brain_context,
+        instructional_context=body.instructional_context,
+        subject=(body.homework_context or {}).get("subject"),
+        locale=body.locale,
+    )
     # Four-area Discovery P04: a present instructional context drives the
     # readability gate (its reading demand), routing (its delivery band) and the
     # prompt block; a conflicting top-level brain_context.delivery_level is

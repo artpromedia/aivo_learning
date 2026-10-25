@@ -407,7 +407,7 @@ def test_speech_buddy_events_log_no_payload_or_ids(redaction, caplog, tmp_path, 
     assert queued.__dict__["correlation"].startswith("corr:")
 
 
-def test_image_generation_logs_carry_digests_not_prompts(redaction, caplog, tmp_path, monkeypatch):
+def test_image_generation_logs_carry_digests_not_prompts(redaction, caplog, tmp_path, monkeypatch, hybrid_local):
     monkeypatch.setenv("BASELINE_IMAGE_GEN_ENABLED", "1")
     monkeypatch.setattr(gen, "CACHE_DIR", tmp_path)
     concept = "a turquoise walrus balancing a teacup"

@@ -123,6 +123,18 @@ def collect_certification_errors(env: dict[str, str]) -> list[str]:
             "invalidates certification"
         )
 
+    # B08: a scorecard certifies the model it was run against. In
+    # self_hosted_only mode that must be the self-hosted serving model, never
+    # a vendor model (the release workflow fails before sealing one, too).
+    from ..services.inference_policy import self_hosted_only, servable_aivo_model
+
+    certified_model = (scorecard.get("provider") or {}).get("model")
+    if self_hosted_only(env) and not servable_aivo_model(certified_model):
+        errors.append(
+            "agent certification must target the serving model: the scorecard "
+            f"certifies {certified_model!r}, which is not a servable aivo-* model"
+        )
+
     git_sha = env.get(GIT_SHA_ENV)
     if git_sha and scorecard.get("gitSha") != git_sha:
         errors.append(

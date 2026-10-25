@@ -55,7 +55,7 @@ GIT_SHA = "ab" * 20
 AI_DIGEST = "sha256:" + "1" * 64
 TUTOR_DIGEST = "sha256:" + "2" * 64
 EVIDENCE_SHA = "e" * 64
-PROVIDER = {"name": "anthropic", "model": "anthropic/claude-sonnet-4-6"}
+PROVIDER = {"name": "aivo-self-hosted", "model": "aivo-tutor"}
 
 
 def _passing_runs() -> list[dict]:
@@ -105,11 +105,17 @@ def _kwargs(**overrides) -> dict:
     return base
 
 
-def _sealed(tmp_path: pathlib.Path, *, fail: str | None = None) -> dict:
+def _sealed(tmp_path: pathlib.Path, *, fail: str | None = None, provider: dict | None = None) -> dict:
     """A fully valid CERTIFIED scorecard (with real evidence hashing)."""
     evidence = tmp_path / "evidence.jsonl"
     evidence.write_text('{"type":"model_round_trip"}\n', encoding="utf-8")
-    card = build_scorecard(**_kwargs(evidence_sha256=sha256_file(evidence), tutors=_tutors(fail)))
+    card = build_scorecard(
+        **_kwargs(
+            evidence_sha256=sha256_file(evidence),
+            tutors=_tutors(fail),
+            provider=dict(provider or PROVIDER),
+        )
+    )
     manifest = {
         "bucket": "aivo-agent-eval",
         "key": f"agent-eval/{GIT_SHA}/{AI_DIGEST}/evidence.jsonl",
@@ -336,6 +342,16 @@ def test_boot_flag_off_is_a_noop():
 def test_boot_passes_on_fully_valid_fixture(tmp_path):
     env = _boot_env(tmp_path, _sealed(tmp_path))
     assert boot_verify.verify_agentic_boot(env)["mode"] == "verified"
+
+
+@pytest.mark.parametrize("model", ["anthropic/claude-opus-5", "aivo-reasoner", "aivo-educore"])
+def test_boot_refuses_a_scorecard_not_certified_on_the_serving_model(tmp_path, model):
+    """B08: in self_hosted_only a vendor-model (or never-serve) scorecard
+    certifies nothing about what production serves."""
+    sealed = _sealed(tmp_path, provider={"name": "anthropic", "model": model})
+    env = _boot_env(tmp_path, sealed)
+    with pytest.raises(boot_verify.CertificationBootError, match="serving model"):
+        boot_verify.verify_agentic_boot(env)
 
 
 def test_boot_refuses_digest_mismatch_in_production(tmp_path):

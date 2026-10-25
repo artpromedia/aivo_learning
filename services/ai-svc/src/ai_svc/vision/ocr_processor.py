@@ -14,7 +14,8 @@ from typing import Any
 
 from ..routing import signals as routing_signals
 from ..services.budget_caps import TenantBudgetRequired, require_tenant_budget
-from ..services.llm_gateway import VISION_MODEL_PRIORITY, generate_completion
+from ..services.ai_errors import AiTypedError
+from ..services.llm_gateway import generate_completion, vision_model_priority
 from .subject_detector import DetectedSubject, detect_subject
 
 logger = logging.getLogger(__name__)
@@ -143,7 +144,7 @@ async def process_ocr(
             user_prompt=user_content,
             max_tokens=3000,
             temperature=0.2,
-            model_chain=VISION_MODEL_PRIORITY,
+            model_chain=vision_model_priority(),
             tenant_id=tenant,
             # ADR 0024: visual homework is a mandatory advanced-pool task; the
             # hosted vision cascade above remains the configured fallback.
@@ -160,6 +161,8 @@ async def process_ocr(
 
         return doc
 
+    except AiTypedError:
+        raise
     except Exception as e:
         logger.error("OCR processing failed: %s", e)
         return ExtractedDocument(raw_text=f"OCR processing failed: {e!s}")
@@ -210,7 +213,7 @@ async def _process_pdf(pdf_base64: str, *, tenant_id: str | None = None) -> Extr
             ],
             max_tokens=3000,
             temperature=0.2,
-            model_chain=VISION_MODEL_PRIORITY,
+            model_chain=vision_model_priority(),
             tenant_id=tenant,
             routing=routing_signals.for_visual_homework(
                 mime_type="application/pdf", tenant_present=True, images=[]
@@ -223,7 +226,7 @@ async def _process_pdf(pdf_base64: str, *, tenant_id: str | None = None) -> Extr
         doc.detected_subject = await detect_subject(combined)
         return doc
 
-    except TenantBudgetRequired:
+    except (TenantBudgetRequired, AiTypedError):
         raise
     except Exception as e:
         logger.error("PDF processing failed: %s", e)

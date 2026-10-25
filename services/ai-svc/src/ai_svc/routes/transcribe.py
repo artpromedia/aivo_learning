@@ -48,6 +48,7 @@ from ..services.media_gateway import (
     STT_MODEL_PRIORITY,
     MediaEgressFailed,
     MediaOutput,
+    refuse_hosted_media,
     run_governed_media_call,
 )
 
@@ -184,6 +185,10 @@ async def transcribe(
     authorization: str | None = Header(default=None),
     learner_authorization: str | None = Header(default=None, alias="X-Aivo-Learner-Authorization"),
 ) -> TranscribeResponse:
+    # B08: every transcription model here is a hosted vendor; refuse before
+    # the capture-policy round trip or any decoding.
+    refuse_hosted_media("transcription")
+
     async def capture_policy_check():
         return await require_capture_upload(tenant_id=principal.tenant_id, authorization=learner_authorization if principal.kind == "service" else authorization,
             session_id=req.session_id, turn_id=req.turn_id, generation=req.capture_generation, locale=req.locale, allow_legacy=True)

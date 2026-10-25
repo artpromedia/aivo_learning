@@ -128,17 +128,28 @@ test("certification: debug override input exists ONLY for workflow_dispatch", ()
   );
 });
 
-test("certification: Gemini is a first-class provider with an explicit secret surface", () => {
+test("certification: B08 — only the self-hosted serving model is certified, no vendor key exists", () => {
   const callBlock = certification.split("workflow_call:")[1].split(/\nconcurrency:/)[0];
   const inputStep = stepBlock(certification, "Validate inputs (digest + sha formats, provider/model)");
-  const keyStep = stepBlock(certification, "Require the provider API key secret (fail-closed)");
+  const gatewayStep = stepBlock(certification, "Require the self-hosted gateway and workload token (fail-closed)");
   const startStep = stepBlock(certification, "Start the isolated certification environment (exact digests)");
-  assert.match(certification, /options: \[anthropic, openai, gemini\]/);
-  assert.match(callBlock, /GEMINI_API_KEY:/);
-  assert.match(inputStep, /anthropic\|openai\|gemini/);
-  assert.match(keyStep, /gemini\) key="\$\{GEMINI_API_KEY\}"/);
-  assert.match(startStep, /GEMINI_API_KEY="\$\{GEMINI_API_KEY\}"/);
-  assert.match(buildArtifacts, /GEMINI_API_KEY: \$\{\{ secrets\.GEMINI_API_KEY \}\}/);
+  assert.match(certification, /options: \[aivo-self-hosted\]/);
+  assert.match(callBlock, /gateway_url:/);
+  assert.match(callBlock, /AGENT_EVAL_GATEWAY_WORKLOAD_TOKEN:/);
+  assert.match(inputStep, /agent certification must target the serving model/);
+  assert.match(inputStep, /aivo-reasoner\|aivo-educore/);
+  assert.match(gatewayStep, /\/healthz/);
+  assert.match(gatewayStep, /exit 1/);
+  assert.match(startStep, /AIVO_INFERENCE_MODE=self_hosted_only/);
+  assert.match(startStep, /AIVO_MODEL_GATEWAY_URL="\$\{GATEWAY_URL\}"/);
+  assert.match(startStep, /AIVO_WORKLOAD_TOKEN_FILE=/);
+  assert.match(certification, /node scripts\/ci\/check-agent-eval-model\.mjs/);
+  for (const [name, src] of [["agent-certification.yml", certification], ["build-artifacts.yml", buildArtifacts]]) {
+    for (const key of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"]) {
+      assert.ok(!src.includes(key), `${name} must not carry ${key}`);
+    }
+    assert.ok(!/anthropic\/claude/.test(src), `${name} must not default to a vendor model`);
+  }
 });
 
 test("certification: both images run by EXACT digest in an isolated network", () => {
@@ -151,11 +162,13 @@ test("certification: both images run by EXACT digest in an isolated network", ()
   assert.match(step, /nats:2\.10-alpine/);
   // pinned model reaches the container (no silent fallback chain).
   assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{MODEL\}"/);
+  assert.match(step, /AIVO_SERVING_MODEL="\$\{MODEL\}"/);
   // ai-svc stays in production mode, so unrelated speech modules must receive
   // their complete import-time contract. The fake S3 endpoint is never dialed
   // by the tutor-agent eval; credentials and the encryption key are ephemeral.
-  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=whisper/);
-  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=openai/);
+  // B08: no self-hosted speech provider exists, so both are `none`.
+  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=none/);
+  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=none/);
   assert.match(step, /SPEECH_BUDDY_JUDGE_PROVIDER=llm/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused/);
@@ -267,28 +280,21 @@ test("build-artifacts: certification is invoked automatically with the exact dig
   assert.match(buildArtifacts, /uses: \.\/\.github\/workflows\/agent-certification\.yml/);
   assert.match(buildArtifacts, /ai_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.ai_svc_digest \}\}/);
   assert.match(buildArtifacts, /tutor_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.tutor_svc_digest \}\}/);
-  // provider/model come from repo variables and FAIL when unset.
-  assert.match(buildArtifacts, /vars\.AGENT_EVAL_PROVIDER/);
-  assert.match(buildArtifacts, /vars\.AGENT_EVAL_MODEL/);
-  assert.match(buildArtifacts, /AGENT_EVAL_PROVIDER unset/);
+  // B08: the model comes from the repo variable with NO default, FAILS when
+  // unset, and must be an aivo-* serving id (check-agent-eval-model.mjs).
+  assert.match(buildArtifacts, /vars\.AGENT_EVAL_MODEL \}\}/);
+  assert.match(buildArtifacts, /vars\.AGENT_EVAL_GATEWAY_URL/);
   assert.match(buildArtifacts, /AGENT_EVAL_MODEL unset/);
+  assert.match(buildArtifacts, /node scripts\/ci\/check-agent-eval-model\.mjs/);
+  assert.match(buildArtifacts, /gateway_url: \$\{\{ needs\.certification-inputs\.outputs\.gateway_url \}\}/);
 });
 
-test("build-artifacts: the provider probe is fail-closed with a disclosed default-only fallback", () => {
-  const step = stepBlock(buildArtifacts, "Probe provider serviceability (fail closed, disclosed fallback)");
-  // HTTP 200 is the only pass — a skipped or errored probe can never read as serving.
-  assert.match(step, /"\$\{code\}" = "200"/);
-  // The ONLY fallback target is the documented platform default…
-  assert.match(step, /DEFAULT_PROVIDER: anthropic/);
-  assert.match(step, /DEFAULT_MODEL: anthropic\/claude-opus-5/);
-  // …the fallback is disclosed, never silent…
-  assert.match(step, /::warning title=Certification provider fallback::/);
-  assert.match(step, /GITHUB_STEP_SUMMARY/);
-  // …and a world where nothing can serve still fails the release, with receipts.
-  assert.match(step, /No certification provider can serve/);
+test("build-artifacts: the gateway probe is fail-closed with no fallback", () => {
+  const step = stepBlock(buildArtifacts, "Probe the self-hosted model gateway (fail closed)");
+  assert.match(step, /"\$\{code\}" != "200"/);
   assert.match(step, /exit 1/);
-  // The job's provider/model outputs (which certify consumes via needs)
-  // come from the PROBED pin, not the raw resolution.
+  assert.ok(!/fallback/i.test(step.replace(/no fallback/gi, "")), "the gateway probe has no fallback target");
+  assert.match(step, /provider=aivo-self-hosted/);
   assert.match(buildArtifacts, /provider: \$\{\{ steps\.probe\.outputs\.provider \}\}/);
   assert.match(buildArtifacts, /model: \$\{\{ steps\.probe\.outputs\.model \}\}/);
 });

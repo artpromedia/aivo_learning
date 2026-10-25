@@ -141,6 +141,8 @@ export const aiSvc = {
     return call<StartSessionResponse>("/api/ai/speech-buddy/sessions", {
       method: "POST",
       body: JSON.stringify(body),
+      // B08: ai-svc checks the learner's ai_personalization consent for this id.
+      headers: ownerHeaders({ tenantId: body.tenantId, learnerId: body.learnerId }),
     });
   },
   runTurn(

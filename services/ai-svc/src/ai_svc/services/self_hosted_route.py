@@ -5,6 +5,13 @@ not a hosted provider. The self-hosted plane (model-serving-svc) exists and
 enforces its own bindings, but ai-svc still routed EVERY call to LiteLLM —
 so even a model AIVO was serving itself went out to a vendor.
 
+B08 (self-hosted only): in the default ``self_hosted_only`` inference mode
+the gateway calls :func:`invoke_self_hosted_strict`, which keeps every
+control below (breaker, rollout cohort, canary halt, workload token,
+counters) but RAISES a typed unavailable / refused / unsupported outcome
+instead of returning None. The hosted fallback described below exists only
+in ``hybrid`` mode, which is honoured on local developer machines alone.
+
 This module is the routing switch. It is deliberately conservative:
 
   * it only prefers the self-hosted plane for a model AIVO genuinely serves
@@ -664,32 +671,93 @@ def terminal_refusal(model_id: str, envelope: dict[str, Any]) -> dict[str, Any]:
 async def try_self_hosted(
     model_id: str, payload: dict[str, Any], tenant_id: str | None = None
 ) -> dict[str, Any] | None:
-    """Ask the self-hosted gateway to serve this call.
+    """Ask the self-hosted gateway to serve this call (``hybrid`` mode).
 
-    Returns the gateway's result on success, or None when the caller should
-    fall back to the hosted cascade. Never raises: a self-hosted problem is
-    a routing fallback, not a learner-visible failure.
+    Returns the gateway's result on success, a terminal refusal result for a
+    guardrail decision, or None when the caller should fall back to the
+    hosted cascade. Never raises.
     """
     if not should_try_self_hosted(model_id, tenant_id):
         return None
-    # SLO halt: a canary whose fallback rate breached its SLO routes
-    # EVERYTHING hosted until the halt expires. Counted, logged, never
-    # silent — and independent of the availability breaker below.
+    kind, value = await _invoke(model_id, payload, tenant_id)
+    if kind == "served":
+        return value
+    if kind == "terminal":
+        return terminal_refusal(model_id, value)
+    return None
+
+
+async def invoke_self_hosted_strict(
+    model_id: str, payload: dict[str, Any], tenant_id: str | None = None
+) -> dict[str, Any]:
+    """``self_hosted_only`` twin of :func:`try_self_hosted` (B08).
+
+    Same breaker, canary halt, rollout cohort, workload-token rule and
+    counters; only the destination of a failure changes. Returns the
+    gateway's body, or raises:
+
+      * :class:`SelfHostedUnavailable` — gateway unconfigured, model never
+        servable, tenant outside the rollout, canary halted, breaker open,
+        no workload token, unreachable, timed out, any non-terminal 503
+        (no binding, references required, overload) or other non-200;
+      * :class:`AiRefused` — the gateway's guardrail refused (422);
+      * :class:`AiUnsupportedScope` — the gateway answered ``unsupported``.
+    """
+    from .ai_errors import AiRefused, AiUnsupportedScope, SelfHostedUnavailable
+    from .inference_policy import NEVER_SERVE
+
+    if model_id in NEVER_SERVE:
+        raise SelfHostedUnavailable(f"model-never-serve:{NEVER_SERVE[model_id]}")
+    if not self_hosted_enabled():
+        raise SelfHostedUnavailable("self-hosted-routing-off")
+    if gateway_url() is None:
+        raise SelfHostedUnavailable("gateway-unconfigured")
+    if not tenant_eligible(model_id, tenant_id):
+        _counters["not_in_rollout"] += 1
+        raise SelfHostedUnavailable("not-in-rollout")
+    kind, value = await _invoke(model_id, payload, tenant_id)
+    if kind == "served":
+        return value
+    if kind == "terminal":
+        state = str(value.get("state") or "")
+        codes = [str(c) for c in (value.get("reasonCodes") or [])]
+        if state == "unsupported":
+            scope = dict(payload.get("curriculumScope") or {})
+            if "grounding.unsupported_modality" in codes:
+                scope.setdefault("modality", "image" if payload.get("images") else "document")
+            raise AiUnsupportedScope(scope, codes)
+        if state == "refused":
+            message = value.get("message")
+            raise AiRefused(codes, message if isinstance(message, str) else None)
+        raise SelfHostedUnavailable("unavailable:" + (",".join(codes) or "unspecified"))
+    raise SelfHostedUnavailable(str(value))
+
+
+async def _invoke(
+    model_id: str, payload: dict[str, Any], tenant_id: str | None
+) -> tuple[str, Any]:
+    """One gateway attempt: ``("served", body)``, ``("terminal", envelope)``
+    or ``("unavailable", reason)``. Eligibility (allowlist / rollout) is the
+    caller's check; the halt, breaker and auth checks live here."""
+    # SLO halt: a canary whose fallback rate breached its SLO is not
+    # attempted until the halt expires. Counted, logged, never silent —
+    # and independent of the availability breaker below.
     if time.monotonic() < _halted_until.get(model_id, 0.0):
         _counters["halted_skips"] += 1
-        return None
-    # Circuit breaker: a model that just fell back is not re-attempted until
+        return "unavailable", "canary-halted"
+    # Circuit breaker: a model that just failed is not re-attempted until
     # its window expires. The skip is counted (`suppressed`), so "how much
     # traffic is the breaker holding off" stays a measured number.
     if time.monotonic() < _suppressed_until.get(model_id, 0.0):
         _counters["suppressed"] += 1
-        return None
+        return "unavailable", "breaker-open"
     url = gateway_url()
-    assert url is not None  # guarded by should_try_self_hosted
+    if url is None:
+        return "unavailable", "gateway-unconfigured"
     headers, auth_blocker = gateway_auth_headers()
     _counters["attempted"] += 1
 
-    def _fall_back(reason: str, *, plane_failure: bool = True) -> None:
+    def _fall_back(reason: str, *, plane_failure: bool = True) -> tuple[str, str]:
         _counters["fell_back"] += 1
         # A request-specific admission/auth/context error is not evidence that
         # this model is unhealthy for every other tenant. It cannot halt a canary.
@@ -709,20 +777,19 @@ async def try_self_hosted(
                 }
             )
         )
+        return "unavailable", reason
 
     if auth_blocker is not None:
         # Production with no projected workload token: never send a static
-        # secret; fall back visibly (the breaker keeps the cost to one probe
-        # per window) and let the missing volume show up in the counters.
-        _fall_back(auth_blocker)
-        return None
+        # secret; fail visibly (the breaker keeps the cost to one probe per
+        # window) and let the missing volume show up in the counters.
+        return _fall_back(auth_blocker)
 
     try:
         from .capacity_context import capacity_headers
         headers = capacity_headers(model_id, payload, tenant_id, headers)
     except (ValueError, OSError, KeyError, TypeError):
-        _fall_back("capacity-context-unavailable", plane_failure=False)
-        return None
+        return _fall_back("capacity-context-unavailable", plane_failure=False)
 
     try:
         async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
@@ -732,14 +799,13 @@ async def try_self_hosted(
                 headers=headers,
             )
     except httpx.HTTPError as exc:
-        _fall_back(f"unreachable:{type(exc).__name__}")
-        return None
+        return _fall_back(f"unreachable:{type(exc).__name__}")
 
     if resp.status_code in (422, 503):
         # C11: a guardrail refusal is the plane's AUTHORITATIVE answer — it is
-        # served to the learner as a refusal and never re-sent to a hosted
-        # provider (the breaker stays closed; the SLO window counts it as a
-        # served decision, not a fallback).
+        # answered to the learner as a refusal and never re-sent anywhere else
+        # (the breaker stays closed; the SLO window counts it as a served
+        # decision, not a failure).
         try:
             envelope = resp.json().get("unavailable", {})
         except Exception:
@@ -757,26 +823,23 @@ async def try_self_hosted(
                     }
                 )
             )
-            return terminal_refusal(model_id, envelope)
+            return "terminal", envelope
     if resp.status_code == 503:
         # The gateway's honest unavailable envelope — a real answer, and the
-        # reason it gives is worth recording before falling back.
+        # reason it gives is worth recording.
         try:
             codes = resp.json().get("unavailable", {}).get("reasonCodes", [])
         except Exception:
             codes = []
         request_scoped = any(str(code).startswith(("shared-capacity-", "capacity-context-", "admission:", "rate-", "quota-")) for code in codes)
-        _fall_back(f"unavailable:{','.join(str(c) for c in codes) or 'unspecified'}", plane_failure=not request_scoped)
-        return None
+        return _fall_back(f"unavailable:{','.join(str(c) for c in codes) or 'unspecified'}", plane_failure=not request_scoped)
     if resp.status_code != 200:
-        _fall_back(f"http_{resp.status_code}", plane_failure=resp.status_code not in {400, 401, 403, 413, 422, 429})
-        return None
+        return _fall_back(f"http_{resp.status_code}", plane_failure=resp.status_code not in {400, 401, 403, 413, 422, 429})
 
     try:
         body = resp.json()
     except Exception:
-        _fall_back("unparseable-response")
-        return None
+        return _fall_back("unparseable-response")
 
     _counters["served"] += 1
     _record_outcome(model_id, served=True)
@@ -791,5 +854,4 @@ async def try_self_hosted(
             }
         )
     )
-    return body
-
+    return "served", body

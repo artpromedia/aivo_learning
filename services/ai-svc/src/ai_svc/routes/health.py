@@ -28,23 +28,33 @@ def _llm_readiness() -> dict:
     that spends tokens per scrape is a cost bug — but a keyless pod now
     reports degraded instead of a static ok while every generation 503s.
     """
-    from ..services.llm_gateway import MODEL_PRIORITY
+    from ..services import inference_policy
+    from ..services.llm_gateway import model_priority
     from ..services.moderation_client import is_model_disabled
 
-    providers = {
-        "anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")),
-        "gemini": bool(os.environ.get("GEMINI_API_KEY")),
-        "openai": bool(os.environ.get("OPENAI_API_KEY")),
-    }
-    disabled = [m for m in MODEL_PRIORITY if is_model_disabled(m)]
-    any_key = any(providers.values())
-    all_disabled = len(disabled) == len(MODEL_PRIORITY)
-    status = "ok" if any_key and not all_disabled else "degraded"
+    chain = model_priority()
+    disabled = [m for m in chain if is_model_disabled(m)]
+    all_disabled = len(disabled) == len(chain)
+    posture = inference_policy.posture()
+    if inference_policy.self_hosted_only():
+        # B08: readiness is the self-hosted plane being configured; vendor
+        # keys are not a readiness signal (they are a boot failure).
+        ready = bool(posture["gatewayConfigured"]) and not posture["aiKilled"]
+        providers: dict[str, bool] = {"selfHosted": bool(posture["gatewayConfigured"])}
+    else:
+        providers = {
+            "anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "gemini": bool(os.environ.get("GEMINI_API_KEY")),
+            "openai": bool(os.environ.get("OPENAI_API_KEY")),
+        }
+        ready = any(providers.values())
+    status = "ok" if ready and not all_disabled else "degraded"
     return {
         "status": status,
         "service": "ai-svc",
         "providersConfigured": providers,
-        "modelPriority": MODEL_PRIORITY,
+        "modelPriority": chain,
+        "inference": posture,
         "circuitBreakerDisabled": disabled,
         "promptVersions": PROMPT_VERSIONS,
         "mockMode": os.environ.get("AI_MOCK") == "1",

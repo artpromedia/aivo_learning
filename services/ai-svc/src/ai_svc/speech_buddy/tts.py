@@ -20,6 +20,8 @@ import os
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
+from ..services.ai_errors import ProcessorUnavailable
+from ..services.inference_policy import self_hosted_only
 from ..services.media_gateway import MediaOutput, run_governed_media_call
 from .types import AgeBand
 
@@ -163,13 +165,43 @@ class LitellmTTS:
         )
 
 
+class UnavailableTTS:
+    """B08: AIVO self-hosts no speech synthesis yet. Every call answers
+    ``503 {"code": "ai.processor_unavailable", "feature": "speech_buddy"}``."""
+
+    name = "unavailable-tts"
+
+    async def synthesize(
+        self,
+        text: str,
+        *,
+        age_band: AgeBand,
+        slow_talk: bool = False,
+        locale: str = "en",
+        tenant_id: str | None = None,
+    ) -> TTSResult:
+        raise ProcessorUnavailable("speech_buddy")
+
+
+def _production_like() -> bool:
+    return os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+
+
 def get_default_tts() -> TTSAdapter:
-    provider = (os.environ.get("SPEECH_BUDDY_TTS_PROVIDER") or "mock").lower()
-    if provider == "openai":
+    """Pick the TTS adapter from SPEECH_BUDDY_TTS_PROVIDER.
+
+    ``none`` (the production value), or the hosted ``openai`` provider in
+    ``self_hosted_only`` mode, is :class:`UnavailableTTS`. ``mock`` is the
+    dev/test default and is refused in production."""
+    default = "none" if _production_like() else "mock"
+    provider = (os.environ.get("SPEECH_BUDDY_TTS_PROVIDER") or default).lower()
+    if provider == "openai" and not self_hosted_only():
         return LitellmTTS()
-    if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
+    if provider in ("none", "openai"):
+        return UnavailableTTS()
+    if _production_like():
         raise RuntimeError(
-            "SPEECH_BUDDY_TTS_PROVIDER=openai is required in production; mock TTS is forbidden"
+            "SPEECH_BUDDY_TTS_PROVIDER=mock is forbidden in production; set it to none"
         )
     return MockTTS()
 
@@ -183,6 +215,7 @@ __all__ = [
     "MockTTS",
     "TTSAdapter",
     "TTSResult",
+    "UnavailableTTS",
     "VoicePreset",
     "get_default_tts",
 ]

@@ -928,7 +928,8 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-discovery-chapter`, {
           method: "POST",
-          headers: aiSvcHeaders(),
+          // B08: ai-svc checks this learner's ai_personalization consent.
+          headers: aiSvcHeaders({ "x-aivo-learner-id": String(learner.id) }),
           body: JSON.stringify({
             parent_assessment: parentPayload,
             chapter,
@@ -1519,7 +1520,8 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
           method: "POST",
-          headers: aiSvcHeaders(),
+          // B08: ai-svc checks this learner's ai_personalization consent.
+          headers: aiSvcHeaders({ "x-aivo-learner-id": String(learner.id) }),
           body: JSON.stringify({
             parent_assessment: {
               communicationMode: parentAssessment.communicationMode,
@@ -1678,7 +1680,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
 
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
           method: "POST",
-          headers: aiSvcHeaders(),
+          headers: aiSvcHeaders(
+            typeof learnerIdHint === "string" && learnerIdHint
+              ? { "x-aivo-learner-id": learnerIdHint }
+              : undefined,
+          ),
           body: JSON.stringify(forwardBody),
         });
         const text = await aiRes.text();

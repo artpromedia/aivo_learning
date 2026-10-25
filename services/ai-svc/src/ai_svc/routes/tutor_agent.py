@@ -19,6 +19,8 @@ from ai_svc.agent.parent_summary import (
     ParentSummaryResult,
     compose_parent_summary,
 )
+from ai_svc.routing.taxonomy import TUTOR_SUBJECT
+from ai_svc.services.consent_client import LEARNER_HEADER, require_learner_ai_consent
 
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
     "dev-tutor-svc-internal"
@@ -42,8 +44,18 @@ def _require_internal(x_internal_auth: str | None) -> None:
 async def tutor_agent_turn(
     request: AgentTurnRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
 ) -> TurnResult:
     _require_internal(x_internal_auth)
+    # B08: consent before the turn; the loop's deterministic fallback still
+    # answers every gateway outcome (unavailable, refused, unsupported, kill).
+    await require_learner_ai_consent(
+        x_aivo_learner_id,
+        request.learner_id,
+        subject=TUTOR_SUBJECT.get(request.tutor_key),
+        grade=request.delivery_level,
+        locale=request.locale,
+    )
     return await run_turn(request)
 
 
@@ -51,9 +63,13 @@ async def tutor_agent_turn(
 async def tutor_agent_parent_summary(
     request: ParentSummaryRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
+    x_aivo_learner_id: str | None = Header(default=None, alias=LEARNER_HEADER),
 ) -> ParentSummaryResult:
     """Wave E (S11) — compose a quality-gated parent note from a session
     digest. Returns summary=None with a fallback_reason when composition
     fails; the caller then keeps its deterministic summary."""
     _require_internal(x_internal_auth)
+    # The note is FOR the parent and names the learner, so the first name is
+    # not a forbidden identifier here; only the learner id is.
+    await require_learner_ai_consent(x_aivo_learner_id, request.learner_id)
     return await compose_parent_summary(request)

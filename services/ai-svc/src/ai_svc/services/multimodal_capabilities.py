@@ -126,14 +126,24 @@ def capabilities_payload() -> dict[str, Any]:
     """The complete discovery document. Detected + configured, never asserted."""
     # Imported here so the module stays importable without the vendor SDK
     # chain the gateway pulls in.
-    from .llm_gateway import VISION_MODEL_PRIORITY
+    from .inference_policy import self_hosted_only, vision_model
 
-    try:
-        from ..routes.transcribe import WHISPER_MODEL_PRIORITY
+    # B08: in self_hosted_only mode no hosted vendor is in use for any
+    # modality; vision is the self-hosted model the operator bound, if any.
+    if self_hosted_only():
+        hosted_vision: list[str] = []
+        asr_hosted_models: list[str] = []
+    else:
+        from .llm_gateway import HOSTED_VISION_MODEL_PRIORITY
 
-        asr_hosted_models = list(WHISPER_MODEL_PRIORITY)
-    except Exception:  # pragma: no cover - registry shape drift
-        asr_hosted_models = []
+        hosted_vision = list(HOSTED_VISION_MODEL_PRIORITY)
+        try:
+            from ..routes.transcribe import WHISPER_MODEL_PRIORITY
+
+            asr_hosted_models = list(WHISPER_MODEL_PRIORITY)
+        except Exception:  # pragma: no cover - registry shape drift
+            asr_hosted_models = []
+    self_hosted_vision = vision_model()
 
     return {
         "observedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -141,9 +151,9 @@ def capabilities_payload() -> dict[str, Any]:
             "ocr": {
                 "local": detect_local_ocr(),
                 "hosted": {
-                    "inUse": len(VISION_MODEL_PRIORITY) > 0,
-                    "models": list(VISION_MODEL_PRIORITY),
-                    "egress": "hosted-vendor",
+                    "inUse": len(hosted_vision) > 0,
+                    "models": list(hosted_vision),
+                    "egress": None if self_hosted_only() else "hosted-vendor",
                 },
                 # Camera/document capture — purpose-specific consent where
                 # tenant policy requires it, gated BEFORE capture.
@@ -153,9 +163,13 @@ def capabilities_payload() -> dict[str, Any]:
             "vision": {
                 "local": _detect_absent("vision", ()),
                 "hosted": {
-                    "inUse": len(VISION_MODEL_PRIORITY) > 0,
-                    "models": list(VISION_MODEL_PRIORITY),
-                    "egress": "hosted-vendor",
+                    "inUse": len(hosted_vision) > 0,
+                    "models": list(hosted_vision),
+                    "egress": None if self_hosted_only() else "hosted-vendor",
+                },
+                "selfHosted": {
+                    "inUse": self_hosted_vision is not None,
+                    "models": [self_hosted_vision] if self_hosted_vision else [],
                 },
                 "consentRequired": True,
                 "consentPurpose": "camera-document-capture",
@@ -165,7 +179,7 @@ def capabilities_payload() -> dict[str, Any]:
                 "hosted": {
                     "inUse": len(asr_hosted_models) > 0,
                     "models": asr_hosted_models,
-                    "egress": "hosted-vendor",
+                    "egress": None if self_hosted_only() else "hosted-vendor",
                 },
                 "consentRequired": True,
                 "consentPurpose": "voice-capture",

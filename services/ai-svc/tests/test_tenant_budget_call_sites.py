@@ -234,7 +234,7 @@ class _Resp:
 
 @pytest.mark.asyncio
 async def test_strict_mode_refuses_an_empty_tenant_before_any_provider_call(
-    monkeypatch, _fresh_ledger
+    monkeypatch, _fresh_ledger, hybrid_local
 ):
     monkeypatch.setenv("AIVO_LLM_REQUIRE_TENANT_BUDGET", "1")
     monkeypatch.delenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", raising=False)
@@ -262,7 +262,7 @@ async def test_strict_mode_refuses_an_empty_tenant_before_any_provider_call(
 
 
 @pytest.mark.asyncio
-async def test_default_mode_keeps_the_historical_no_tenant_pass_through(monkeypatch, _fresh_ledger):
+async def test_default_mode_keeps_the_historical_no_tenant_pass_through(monkeypatch, _fresh_ledger, hybrid_local):
     monkeypatch.delenv("AIVO_LLM_REQUIRE_TENANT_BUDGET", raising=False)
     monkeypatch.delenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", raising=False)
 

@@ -598,7 +598,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/tutor/chat`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+          // B08: ai-svc checks the learner's ai_personalization consent for this id.
+          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN, "x-aivo-learner-id": session.learnerId },
           body: JSON.stringify({
             tutor_sku: session.tutorSku,
             learner_id: session.learnerId,

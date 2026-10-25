@@ -132,6 +132,11 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Default OFF. Disabling stops new bindings only; already-bound sessions
   // keep scoring, drafts and receipts (work is preserved).
   taskSupportBinding: "AIVO_FEATURE_TASK_SUPPORT_BINDING",
+  // B08: the AI kill switch itself (default OFF). ON stops every model call
+  // in ai-svc (gateway, speech, image) with 503 ai.temporarily_unavailable;
+  // deterministic lesson and agent fallbacks keep working. ai-svc reads the
+  // same env var directly (docs/runbooks/ai-kill-switch.md).
+  aiKill: "AIVO_KILL_AI",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -389,6 +394,7 @@ export function resolveEnterpriseFlags(
     offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
+    aiKill: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.aiKill, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
@@ -1046,6 +1052,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "learning-svc lesson-shell prepare (task-support@v1). ON: one APPROVED domain item (NOVA-WP / LANG-SENT / LANG-TENSE) whose alignment matches the lesson's own skill code, subject, grade band and reviewed target language is bound into the lesson, scored per dimension. OFF (default): nothing new is bound; sessions already bound keep their drafts, supports and receipts. Unapproved (in_review) items never bind regardless of this flag.",
     surface: "ux",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  aiKill: {
+    key: "aiKill",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.aiKill,
+    label: "AI kill switch",
+    description:
+      "B08: ON stops every model call in ai-svc at once — text (tutor chat, homework, generation, agent turns), Speech Buddy and image entry points answer 503 ai.temporarily_unavailable; the deterministic lesson runtime, the agent's deterministic fallback and the Speech Buddy degraded pause keep working. OFF (default): AI runs only where a certified self-hosted binding serves. Runbook: docs/runbooks/ai-kill-switch.md.",
+    surface: "ai",
+    riskBand: "high",
     defaultValue: false,
   },
 };

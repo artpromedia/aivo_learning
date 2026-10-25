@@ -20,7 +20,9 @@ import {
   tenantScopeFor,
 } from "../context.js";
 import { authorizeConsentWrite } from "./authorize.js";
+import { timingSafeEqual } from "node:crypto";
 import {
+  currentConsents,
   isUuid,
   recordConsent,
   revokeConsent,
@@ -38,6 +40,12 @@ interface InternalConsentUpsertBody {
   actorId?: string;
   actorRole?: string;
   tenantId?: string;
+}
+
+function tokensEqual(presented: string, expected: string): boolean {
+  const a = Buffer.from(presented);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export function registerConsentRoutes(app: FastifyInstance, db: any = null): void {
@@ -141,6 +149,37 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
         metadata: { consentType, subjectId },
       });
       return reply.code(201).send(rec);
+    },
+  );
+
+  // ── internal service-to-service consent read (B08) ───────────────────────
+  // ai-svc checks `ai_personalization` before every learner-bound model call.
+  // Answers the CURRENT effective state (latest record per type, expiry
+  // applied) — never a historical row. x-service-token only, fail closed.
+  app.get<{ Querystring: { subjectId?: string; consentType?: string } }>(
+    "/api/data-governance/internal/consents/status",
+    async (request, reply) => {
+      const expected = process.env.INTERNAL_SERVICE_TOKEN;
+      if (!expected) {
+        return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
+      }
+      const presented = request.headers["x-service-token"];
+      if (typeof presented !== "string" || !tokensEqual(presented, expected)) {
+        return reply.code(401).send({ error: "service token required" });
+      }
+      const { subjectId, consentType } = request.query ?? {};
+      if (!subjectId || !isUuid(subjectId)) {
+        return reply.code(400).send({ error: "subjectId (UUID) is required" });
+      }
+      if (!consentType || typeof consentType !== "string") {
+        return reply.code(400).send({ error: "consentType is required" });
+      }
+      const current = await currentConsents(subjectId);
+      return reply.code(200).send({
+        subjectId,
+        consentType,
+        granted: current[consentType] === true,
+      });
     },
   );
 

@@ -42,6 +42,11 @@ from ai_svc.speech_buddy import (
 from ai_svc.speech_buddy.stt import STTResult, WhisperSTT
 from ai_svc.speech_buddy.tts import LitellmTTS
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 TENANT = "tenant-media-test"
 AUDIO = b"\x00\x01\x02fake-opus-bytes" * 64  # 1152 bytes, never a real recording
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32

@@ -28,6 +28,11 @@ from ai_svc.routing import flags, orchestrator
 from ai_svc.routing.taxonomy import assert_client_safe
 from ai_svc.services import llm_gateway, self_hosted_route
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
 DIGEST = "sha256:" + "c" * 64
 TUTOR_OK = json.dumps(
@@ -214,4 +219,4 @@ def test_kill_switch_returns_every_route_to_the_legacy_chain(monkeypatch):
         headers=HEADERS,
     )
     assert res.status_code == 200 and res.json()["response"] == "hosted answer"
-    assert plane == [] and hosted == [llm_gateway.MODEL_PRIORITY[0]]
+    assert plane == [] and hosted == [llm_gateway.HOSTED_MODEL_PRIORITY[0]]

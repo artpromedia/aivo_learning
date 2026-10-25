@@ -27,6 +27,11 @@ import re
 
 import pytest
 
+# B08: these pin the local ``hybrid`` (hosted-fallback) machinery; production
+# behaviour (self_hosted_only) is pinned in test_self_hosted_only.py.
+pytestmark = pytest.mark.usefixtures("hybrid_local")
+
+
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "ai_svc"
 
 # Published Anthropic rates, USD per MILLION tokens. The table under test is
@@ -70,21 +75,21 @@ def _anthropic_models_in_source() -> dict[str, list[str]]:
 class TestChainOrder:
     def test_priority_leads_with_the_newest_opus(self):
         g = _gateway()
-        assert g.MODEL_PRIORITY[0] == "anthropic/claude-opus-5"
-        assert g.MODEL_PRIORITY[1] == "anthropic/claude-opus-4-8"
+        assert g.HOSTED_MODEL_PRIORITY[0] == "anthropic/claude-opus-5"
+        assert g.HOSTED_MODEL_PRIORITY[1] == "anthropic/claude-opus-4-8"
 
     def test_anthropic_is_preferred_over_every_other_provider(self):
         # The whole chain is Anthropic-first by design; a non-Anthropic model
         # ahead of an Anthropic one would silently re-order the house model.
         g = _gateway()
-        providers = [m.split("/", 1)[0] for m in g.MODEL_PRIORITY]
+        providers = [m.split("/", 1)[0] for m in g.HOSTED_MODEL_PRIORITY]
         last_anthropic = max(i for i, p in enumerate(providers) if p == "anthropic")
         assert providers[: last_anthropic + 1] == ["anthropic"] * (last_anthropic + 1), (
-            f"non-Anthropic model ahead of an Anthropic one: {g.MODEL_PRIORITY}"
+            f"non-Anthropic model ahead of an Anthropic one: {g.HOSTED_MODEL_PRIORITY}"
         )
 
     def test_plan_tier_uses_the_newest_opus(self):
-        from ai_svc.agent.tiering import MODEL_TIERS
+        from ai_svc.agent.tiering import HOSTED_MODEL_TIERS as MODEL_TIERS
 
         assert MODEL_TIERS["plan"][0] == "anthropic/claude-opus-5"
 
@@ -107,9 +112,9 @@ class TestEveryOpusIsRegistered:
 
     def test_every_anthropic_model_in_a_chain_is_priced(self):
         g = _gateway()
-        from ai_svc.agent.tiering import MODEL_TIERS
+        from ai_svc.agent.tiering import HOSTED_MODEL_TIERS as MODEL_TIERS
 
-        chained = set(g.MODEL_PRIORITY) | set(g.VISION_MODEL_PRIORITY)
+        chained = set(g.HOSTED_MODEL_PRIORITY) | set(g.HOSTED_VISION_MODEL_PRIORITY)
         for chain in MODEL_TIERS.values():
             chained.update(chain)
 

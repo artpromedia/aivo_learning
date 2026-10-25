@@ -37,8 +37,13 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from ..log_redaction import hash_stable_id
+from .ai_errors import ProcessorUnavailable, SelfHostedUnavailable
 from .budget_caps import get_ledger, require_tenant_budget
+from .inference_policy import ai_killed, self_hosted_only
 from .routing_receipts import emit_routing_receipt
+
+#: Purpose label of the stand-alone /api/ai/transcribe route.
+TRANSCRIBE_PURPOSE = "transcribe"
 
 logger = logging.getLogger("ai-svc.media_gateway")
 
@@ -293,6 +298,15 @@ def _cost_for(
     )
 
 
+def refuse_hosted_media(feature: str) -> None:
+    """B08: every media model this gateway knows is a hosted vendor, so
+    outside a local ``hybrid`` setup nothing here may run."""
+    if ai_killed():
+        raise SelfHostedUnavailable("kill_switch")
+    if self_hosted_only():
+        raise ProcessorUnavailable(feature)
+
+
 async def run_governed_media_call(
     *,
     modality: MediaModality,
@@ -314,6 +328,7 @@ async def run_governed_media_call(
     """
     if modality not in ("transcription", "speech"):
         raise ValueError(f"run_governed_media_call does not serve {modality!r}")
+    refuse_hosted_media("transcription" if purpose == TRANSCRIBE_PURPOSE else "speech_buddy")
     tenant = require_tenant_budget(tenant_id, purpose=purpose)
     await get_ledger().check(tenant)
 
@@ -406,5 +421,6 @@ __all__ = [
     "estimate_speech_cost_cents",
     "estimate_transcription_cost_cents",
     "provider_for",
+    "refuse_hosted_media",
     "run_governed_media_call",
 ]

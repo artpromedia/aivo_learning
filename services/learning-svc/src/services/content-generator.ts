@@ -91,9 +91,15 @@ export async function generateLessonContent(params: {
   qualityGatePassed: boolean;
   qualityGateLog: Record<string, unknown>;
 }> {
+  const learnerId = params.brainContext?.learner_id;
   const res = await fetch(`${AI_SVC_URL}/api/ai/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Internal-Auth": INTERNAL_AI_TOKEN,
+      // B08: content for a named learner needs that learner's ai_personalization consent.
+      ...(typeof learnerId === "string" && learnerId ? { "x-aivo-learner-id": learnerId } : {}),
+    },
     body: JSON.stringify({
       subject: params.subject,
       topic: params.topic,
@@ -138,7 +144,11 @@ export async function chatWithTutor(params: {
 }> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/tutor/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Internal-Auth": INTERNAL_AI_TOKEN,
+      "x-aivo-learner-id": params.learnerId,
+    },
     body: JSON.stringify({
       tutor_sku: params.tutorSku,
       learner_id: params.learnerId,
