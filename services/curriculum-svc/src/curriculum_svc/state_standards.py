@@ -373,9 +373,7 @@ def load_source_card_registry(path: Path | None = None) -> dict | None:
 
 def card_is_synthetic(card: dict) -> bool:
     path = {str(p) for p in card.get("jurisdictionPath") or []}
-    return bool(path & SYNTHETIC_SUBDIVISIONS) or str(card.get("title", "")).startswith(
-        "SYNTHETIC"
-    )
+    return bool(path & SYNTHETIC_SUBDIVISIONS) or str(card.get("title", "")).startswith("SYNTHETIC")
 
 
 def terms_verdict(
@@ -385,7 +383,10 @@ def terms_verdict(
     serving. Fail closed on every path; first failing rule wins."""
     if not registry or not isinstance(registry.get("revisions"), list):
         return TermsVerdict(
-            source_card_id, False, "registry_unavailable", "the CC-23 source-card registry is absent"
+            source_card_id,
+            False,
+            "registry_unavailable",
+            "the CC-23 source-card registry is absent",
         )
     rows = [
         r
@@ -412,7 +413,9 @@ def terms_verdict(
     if state == "revoked" or any(
         isinstance(d, dict) and d.get("kind") == "revoke" for d in card.get("decisions") or []
     ):
-        return TermsVerdict(source_card_id, False, "card_revoked", "the card was revoked", synthetic=synthetic)
+        return TermsVerdict(
+            source_card_id, False, "card_revoked", "the card was revoked", synthetic=synthetic
+        )
     if state != "decided":
         suggested = (card.get("automation") or {}).get("suggestedClassification")
         return TermsVerdict(

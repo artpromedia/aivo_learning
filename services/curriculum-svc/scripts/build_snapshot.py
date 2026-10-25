@@ -401,7 +401,10 @@ def compile_snapshot(
     source cards are then admitted by the gate; ``source_card_registry``
     overrides the CC-23 registry the gate reads (tests). ``require_leaids``
     defaults to True for the production source tree."""
-    from curriculum_svc.state_standards import is_synthetic_state_catalogue, load_source_card_registry
+    from curriculum_svc.state_standards import (
+        is_synthetic_state_catalogue,
+        load_source_card_registry,
+    )
 
     # Must precede the first band resolution: the resolver reads the copy.
     _sync_scheme_artifact()

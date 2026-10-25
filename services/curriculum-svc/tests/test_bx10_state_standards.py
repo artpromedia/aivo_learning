@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,9 @@ from curriculum_svc.state_standards import (
 _SERVICE = Path(__file__).resolve().parents[1]
 _REPO = _SERVICE.parents[1]
 _SCRIPTS = _SERVICE / "scripts"
-_FIXTURE_REGISTRY = _REPO / "packages/curriculum-sync/fixtures/us-zz/source-card-registry.fixture.json"
+_FIXTURE_REGISTRY = (
+    _REPO / "packages/curriculum-sync/fixtures/us-zz/source-card-registry.fixture.json"
+)
 _FIXTURE_DOC = _REPO / "packages/curriculum-sync/fixtures/us-zz/SYNTHETIC-us-zz-mathematics.txt"
 DEV = {"X-Service-Token": "aivo-internal-dev-token"}
 
@@ -137,7 +140,9 @@ _ID_RESOLVER = _REPO / "services/identity-svc/src/services/zip-district-resolver
 )
 def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
     cat = get_catalogue()
-    zips = sorted({"77002", "00000"} | {z for d in cat.list_districts(country="US") for z in d.zip_codes})
+    zips = sorted(
+        {"77002", "00000"} | {z for d in cat.list_districts(country="US") for z in d.zip_codes}
+    )
     script = tmp_path / "zip.mts"
     script.write_text(
         f'import {{ resolveZipToDistricts }} from "{_ID_RESOLVER.as_posix()}";\n'
@@ -150,7 +155,7 @@ def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
         "process.exit(0);\n",
         encoding="utf-8",
     )
-    env = {k: v for k, v in __import__("os").environ.items() if k != "DATABASE_URL"}
+    env = {k: v for k, v in os.environ.items() if k != "DATABASE_URL"}
     proc = subprocess.run(
         [str(_TSX), str(script), *zips],
         cwd=_REPO / "services/identity-svc",
@@ -158,6 +163,7 @@ def test_zip_resolution_agrees_with_identity_svc_resolver(tmp_path):
         capture_output=True,
         text=True,
         timeout=120,
+        check=False,
     )
     assert proc.returncode == 0, proc.stderr
     identity = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -259,7 +265,9 @@ def test_every_us_district_is_served_ccss_exactly_once():
         packs = cat.list_packs(subject="math", grade_band="3", district_id=d.id)
         roles = [p.standards_role for p in packs if p.framework_code == "US-CCSS"]
         assert len(roles) == 1, (d.id, roles)
-        expected = "ccss" if ccss_relationship(d.state, "math").relationship == "adopted" else "ccss_proxy"
+        expected = (
+            "ccss" if ccss_relationship(d.state, "math").relationship == "adopted" else "ccss_proxy"
+        )
         assert roles == [expected], d.id
 
 
@@ -395,12 +403,33 @@ def test_a_state_pack_supersedes_the_ccss_proxy_only_for_the_bands_it_covers():
             {"id": "s1", "subject": "math", "gradeBand": "1", "stateCode": "ZZ.1", "stateOrder": 1},
         ],
         "contentPacks": [
-            {"id": "proxy-1", "subject": "math", "gradeBand": "1", "districtIds": ["d"],
-             "skillIds": ["c1"], "frameworkCode": "US-CCSS", "standardsRole": "ccss_proxy"},
-            {"id": "proxy-3", "subject": "math", "gradeBand": "3", "districtIds": ["d"],
-             "skillIds": ["c3"], "frameworkCode": "US-CCSS", "standardsRole": "ccss_proxy"},
-            {"id": "state-1", "subject": "math", "gradeBand": "1", "districtIds": ["d"],
-             "skillIds": ["s1"], "frameworkCode": "US-ZZ-FIXTURE", "standardsRole": "state_standards"},
+            {
+                "id": "proxy-1",
+                "subject": "math",
+                "gradeBand": "1",
+                "districtIds": ["d"],
+                "skillIds": ["c1"],
+                "frameworkCode": "US-CCSS",
+                "standardsRole": "ccss_proxy",
+            },
+            {
+                "id": "proxy-3",
+                "subject": "math",
+                "gradeBand": "3",
+                "districtIds": ["d"],
+                "skillIds": ["c3"],
+                "frameworkCode": "US-CCSS",
+                "standardsRole": "ccss_proxy",
+            },
+            {
+                "id": "state-1",
+                "subject": "math",
+                "gradeBand": "1",
+                "districtIds": ["d"],
+                "skillIds": ["s1"],
+                "frameworkCode": "US-ZZ-FIXTURE",
+                "standardsRole": "state_standards",
+            },
         ],
     }
     cat = load_catalogue_from_dict(raw)
@@ -420,10 +449,22 @@ def test_a_state_pack_supersedes_the_ccss_proxy_only_for_the_bands_it_covers():
     [
         (lambda r: None, None),
         (lambda r: r["registry"].__setitem__("state", "awaiting_review"), "terms_pending_review"),
-        (lambda r: r["registry"].__setitem__("state", "pending_second_approval"), "terms_pending_review"),
-        (lambda r: r["registry"].__setitem__("classification", "EVALUATION_ONLY"), "classification_forbids_serving"),
-        (lambda r: r["card"]["licence"].__setitem__("redistribution", "unclear"), "licence_not_permitting"),
-        (lambda r: r["card"]["licence"].__setitem__("commercialUse", "prohibited"), "licence_not_permitting"),
+        (
+            lambda r: r["registry"].__setitem__("state", "pending_second_approval"),
+            "terms_pending_review",
+        ),
+        (
+            lambda r: r["registry"].__setitem__("classification", "EVALUATION_ONLY"),
+            "classification_forbids_serving",
+        ),
+        (
+            lambda r: r["card"]["licence"].__setitem__("redistribution", "unclear"),
+            "licence_not_permitting",
+        ),
+        (
+            lambda r: r["card"]["licence"].__setitem__("commercialUse", "prohibited"),
+            "licence_not_permitting",
+        ),
         (lambda r: r["registry"].__setitem__("state", "revoked"), "card_revoked"),
         (lambda r: r["registry"].__setitem__("state", "superseded"), "no_source_card"),
     ],
@@ -442,7 +483,12 @@ def test_terms_gate_rules_match_the_typescript_twin(mutate, reason):
 
 @pytest.mark.parametrize(
     "script",
-    ["import_ccss.py", "build_snapshot.py", "build_authority_graph.py", "build_authority_golden_cases.py"],
+    [
+        "import_ccss.py",
+        "build_snapshot.py",
+        "build_authority_graph.py",
+        "build_authority_golden_cases.py",
+    ],
 )
 def test_generated_artifacts_are_in_sync(script):
     proc = subprocess.run(
@@ -451,5 +497,6 @@ def test_generated_artifacts_are_in_sync(script):
         capture_output=True,
         text=True,
         timeout=300,
+        check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
