@@ -190,6 +190,7 @@
     "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA",
     "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --",
     "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh",
+    "e2e:learning-loop": "bash e2e/learning-loop/scripts/run.sh",
     "e2e:fullstack": "bash e2e/fullstack/run.sh",
     "e2e:plane": "cd e2e && npx playwright test --config playwright.plane.config.ts",
     "test:release-families": "cd ml && python -m pytest tests/test_release_families_registry.py tests/test_release_families_gates.py tests/test_release_families_end_to_end.py tests/test_release_families_cli.py -q",

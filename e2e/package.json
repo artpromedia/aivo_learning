@@ -11,14 +11,19 @@
     "test:infra": "playwright test --config playwright.infra.config.ts",
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
     "report": "playwright show-report",
-    "test:golden-journey": "playwright test --config=playwright.golden.config.ts"
+    "test:golden-journey": "playwright test --config=playwright.golden.config.ts",
+    "test:learning-loop": "playwright test --config=playwright.learning-loop.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
     "@clerk/testing": "^2.2.28",
-    "@playwright/test": "^1.48.0",
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.0.0",
     "axe-core": "4.13.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0",
+    "playwright": "1.63.0"
   }
 }
