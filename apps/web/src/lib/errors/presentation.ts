@@ -56,6 +56,7 @@ const CODE_MESSAGE_KEY: Readonly<Record<string, string>> = Object.freeze({
   SVC_502: "unreachable",
   SVC_503: "unavailable",
   SVC_504: "timeout",
+  REQUEST_TIMEOUT: "timeout",
   SVC_408: "timeout",
 
   // The service answered, but not with what was asked for.

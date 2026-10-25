@@ -193,6 +193,17 @@ const MIN_ITEMS = 6;
 const MAX_ITEMS = 20;
 
 /**
+ * The absolute per-session serving bound an EXPLICIT `maxItems` may widen to
+ * (BX02). The per-subject floors (`SubjectBalanceOptions`) stopped fitting
+ * inside MAX_ITEMS once the bank grew past two academic subjects — five
+ * academic floors alone are 20 items — so a caller that STATES a budget may
+ * run past 20, up to this learner-time bound. An omitted `maxItems` still
+ * means MAX_ITEMS: no legacy run gets longer by default, and nothing may
+ * ever run past this bound.
+ */
+export const ABSOLUTE_ITEM_CAP = 36;
+
+/**
  * Break cadence — a calm pause is offered after every `BASELINE_BREAK_EVERY`
  * answered items. The single source of truth shared by the web runner
  * (`apps/web-v2/app/learner/baseline/[baselineId]`) and the mobile runner
@@ -682,11 +693,12 @@ export interface StopOptions {
    */
   minItems?: number;
   /**
-   * Item cap override (default `MAX_ITEMS`, the hard fatigue bound). A section
-   * caps its serving well below the whole-run MAX_ITEMS. Omitted ⇒ MAX_ITEMS,
-   * so legacy callers are unchanged. A cap above MAX_ITEMS never widens the
-   * hard bound — MAX_ITEMS still wins — and a non-finite / negative value is
-   * ignored.
+   * Item cap override (default `MAX_ITEMS`, the fatigue bound). A section
+   * caps its serving well below the whole-run MAX_ITEMS; a whole-bank run
+   * whose subject floors outgrow MAX_ITEMS states a bigger budget (BX02).
+   * Omitted ⇒ MAX_ITEMS, so legacy callers are unchanged. A cap above
+   * `ABSOLUTE_ITEM_CAP` never widens past that bound, and a non-finite /
+   * negative value is ignored.
    */
   maxItems?: number;
 }
@@ -739,13 +751,14 @@ export function shouldStop(state: BaselineState, opts: StopOptions = {}): StopDe
   const skipStreak = trailingSkipStreak(state);
   // Overrides default to the whole-run constants, so a caller that passes
   // neither (every legacy caller) is byte-identical. A section run passes its
-  // own floor/cap. The MAX_ITEMS hard fatigue bound can only ever TIGHTEN: a
-  // maxItems above it is clamped down; a minItems is clamped to [0, effective
-  // cap] so a floor can never sit above the cap. Non-finite / negative values
-  // fall back to the constant.
+  // own floor/cap; a whole-bank run whose subject floors outgrow MAX_ITEMS
+  // states a bigger budget (BX02), clamped to the ABSOLUTE_ITEM_CAP learner-
+  // time bound. A minItems is clamped to [0, effective cap] so a floor can
+  // never sit above the cap. Non-finite / negative values fall back to the
+  // constant.
   const cap =
     Number.isFinite(opts.maxItems) && (opts.maxItems as number) >= 0
-      ? Math.min(opts.maxItems as number, MAX_ITEMS)
+      ? Math.min(opts.maxItems as number, ABSOLUTE_ITEM_CAP)
       : MAX_ITEMS;
   const floor =
     Number.isFinite(opts.minItems) && (opts.minItems as number) >= 0

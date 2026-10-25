@@ -61,6 +61,7 @@ const VALID_LESSON = {
     {
       id: "s2", stage: "practice", kind: "mcq",
       prompt: "Which is more: 1/2 or 1/4?",
+      simplePrompt: "Which is more?",
       choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
       hints: ["Think of a pizza."],
       masteryDelta: 10,

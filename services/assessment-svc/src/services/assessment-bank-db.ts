@@ -487,6 +487,10 @@ export async function buildBaselineSnapshotFromDb(
     if (learnerGrade === null) return true;
     const g = parseGrade(it.gradeBand);
     if (g === null) return true;
+    // Fixed ±GRADE_WINDOW here on purpose, NOT the env-resolved BX02 window:
+    // a legacy session's pinned itemPoolSnapshotHash is re-verified against
+    // this rebuild on every respond/finalize, so this selection must stay
+    // byte-identical whatever AIVO_DELIVERY_POLICY says at replay time.
     return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
   });
 

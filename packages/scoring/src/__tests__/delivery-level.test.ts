@@ -25,6 +25,8 @@ import {
   normalizeGradeBand,
   projectOperationalBand,
   projectOperationalBandShadowV2,
+  projectOperationalBandV2,
+  resolveDeliveryPolicyVersion,
 } from "../delivery-level.js";
 
 describe("normalizeGradeBand", () => {
@@ -182,6 +184,51 @@ describe("projectOperationalBandShadowV2 (shadow only)", () => {
 
   it("refuses a ladder without a positive step", () => {
     expect(() => projectOperationalBandShadowV2(0, "7", { anchorGrade: 4, logitsPerGrade: 0 })).toThrow(/ladder/);
+  });
+});
+
+describe("projectOperationalBandV2 (BX02 item 7 — served only under AIVO_DELIVERY_POLICY=2)", () => {
+  const ladderTheta = (grade: number) =>
+    (grade - BASELINE_CORE_V2_GRADE_LADDER.anchorGrade) * BASELINE_CORE_V2_GRADE_LADDER.logitsPerGrade;
+
+  it("places a grade-7 learner with grade-3 ability AT grade 3 (v1 serves grade 5)", () => {
+    const theta = ladderTheta(3);
+    expect(deliveryLevelFromTheta(theta, "7")).toBe("5"); // the v1 misread the audit names
+    const v2 = projectOperationalBandV2(theta, "7", BASELINE_CORE_V2_GRADE_LADDER);
+    expect(v2).toMatchObject({ band: "3", policyVersion: "delivery-policy/2", sourceTheta: theta });
+    expect(v2.clampedAtFloor).toBe(false);
+  });
+
+  it("has no 3-band cap: the only floor is K", () => {
+    // v1 can never place a 7th grader below grade 4; v2 follows the ability.
+    expect(deliveryLevelFromTheta(ladderTheta(1), "7")).toBe("4");
+    expect(projectOperationalBandV2(ladderTheta(1), "7", BASELINE_CORE_V2_GRADE_LADDER).band).toBe("1");
+    const floored = projectOperationalBandV2(ladderTheta(-5), "7", BASELINE_CORE_V2_GRADE_LADDER);
+    expect(floored.band).toBe("K");
+    expect(floored.clampedAtFloor).toBe(true);
+  });
+
+  it("still clamps above-grade ability to the enrolled band (stretch stays with the upward loop)", () => {
+    const v2 = projectOperationalBandV2(ladderTheta(11), "7", BASELINE_CORE_V2_GRADE_LADDER);
+    expect(v2.band).toBe("7");
+    expect(v2.clampedAtTarget).toBe(true);
+  });
+
+  it("agrees with the ability grade at the anchor and on-level learners", () => {
+    expect(projectOperationalBandV2(ladderTheta(4), "4", BASELINE_CORE_V2_GRADE_LADDER).band).toBe("4");
+    expect(projectOperationalBandV2(ladderTheta(2), "2", BASELINE_CORE_V2_GRADE_LADDER).band).toBe("2");
+  });
+
+  it("resolveDeliveryPolicyVersion defaults to 1 and only '2' flips it", () => {
+    expect(resolveDeliveryPolicyVersion({})).toBe(1);
+    expect(resolveDeliveryPolicyVersion({ AIVO_DELIVERY_POLICY: "" })).toBe(1);
+    expect(resolveDeliveryPolicyVersion({ AIVO_DELIVERY_POLICY: "true" })).toBe(1);
+    expect(resolveDeliveryPolicyVersion({ AIVO_DELIVERY_POLICY: "2" })).toBe(2);
+  });
+
+  it("refuses non-finite θ and a stepless ladder", () => {
+    expect(() => projectOperationalBandV2(Number.NaN, "5", BASELINE_CORE_V2_GRADE_LADDER)).toThrow(/finite/);
+    expect(() => projectOperationalBandV2(0, "5", { anchorGrade: 4, logitsPerGrade: 0 })).toThrow(/ladder/);
   });
 });
 

@@ -66,6 +66,8 @@ let routes: Record<string, Route | (() => Route)> = {};
 const requests: { method: string; path: string }[] = [];
 
 beforeEach(() => {
+  // F02 reads retry once after 0–500 ms of jitter; pin it to 0 so settle() covers it.
+  vi.spyOn(Math, "random").mockReturnValue(0);
   requests.length = 0;
   routes = {};
   Element.prototype.scrollIntoView = vi.fn();
@@ -104,7 +106,8 @@ async function render() {
   await settle();
 }
 async function settle() {
-  for (let n = 0; n < 2; n += 1) {
+  // 4 rounds: an F02 read retry adds one timer hop before the re-read settles.
+  for (let n = 0; n < 4; n += 1) {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
       for (let i = 0; i < 16; i += 1) await Promise.resolve();

@@ -147,7 +147,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
 
   const base = serviceBaseUrl("admin");
   if (!base) {
-    if (process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true") {
+    if (process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production") {
       await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
       return NextResponse.json(fixtureProfile(id));
     }

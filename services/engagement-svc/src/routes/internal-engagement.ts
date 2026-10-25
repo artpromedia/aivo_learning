@@ -7,32 +7,57 @@
  *   attempts one synchronous delivery so the completion response can echo
  *   the award). Idempotent per (learner, event type, session) through the
  *   xp_events partial unique index — however many times the event is
- *   delivered, one award lands.
+ *   delivered, one award lands. The gate and every dependent effect (XP,
+ *   leaderboard, streak, badges, quest advancement, audit) commit in ONE
+ *   transaction, so at-least-once delivery either lands the whole award or
+ *   none of it and a redelivery after a mid-flight crash still heals.
+ *   A replay answers with the already-recorded award (the drain worker can
+ *   win the race against the synchronous echo, and the echo's response is
+ *   what the learner's completion screen renders — it must carry the real
+ *   XP, never 0).
  *
  * POST /api/engagement/internal/level-event
  *   `learner.level_up` / `learner.caught_up` from recommendation-svc when a
  *   parent-approved "Raise delivery level" effect is applied (or the raise
- *   reaches the enrolled grade). Awards a badge + milestone XP, idempotent
- *   by badge type.
+ *   reaches the enrolled grade). Awards a badge + milestone XP atomically,
+ *   idempotent through the badges (learner_id, badge_type) unique index
+ *   (migration 0344) — the insert itself is the gate, so concurrent
+ *   deliveries land exactly one badge and one milestone award.
  *
  * Auth: @aivo/security internal service identity (x-service-token headers,
  * audience "engagement-svc") — the same identity the outbox drain workers
- * present. No user JWT reaches these routes.
+ * present. No user JWT reaches these routes. Because these routes WRITE
+ * learner reward state, they hold a stricter line than the shared resolver:
+ * the repo-public dev fallback tokens are honoured only under
+ * NODE_ENV development/test, and the payload's learner must belong to the
+ * payload's tenant before anything is written.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
   badges,
+  currencyTransactions,
   leaderboardEntries,
+  learners,
   questProgress,
   quests,
   streaks,
+  virtualCurrency,
   xpEvents,
 } from "@aivo/db";
-import { resolveServiceIdentity } from "@aivo/security";
+import { resolveServiceIdentity, SERVICE_TOKEN_HEADER } from "@aivo/security";
 import { emitEngagementAudit } from "../lib/audit.js";
 import { computeLessonXp, resolveXpPolicy } from "../xp-policy.js";
 import { BADGE_RULES, calculateLevel, getStreakTier, xpForNextLevel } from "./xp.js";
+
+/**
+ * The @aivo/security resolver accepts these repo-public fallbacks whenever
+ * NODE_ENV !== "production". A staging/demo deployment (NODE_ENV=staging)
+ * that forgot to configure INTERNAL_SERVICE_TOKEN must fail closed on these
+ * write routes, not accept a string anyone can read out of the repository.
+ * An unset NODE_ENV counts as local development.
+ */
+const DEV_FALLBACK_TOKENS = new Set(["aivo-internal-dev-token", "aivo-internal-dev-key"]);
 
 function requireService(request: FastifyRequest, reply: FastifyReply): boolean {
   const identity = resolveServiceIdentity(request.headers as Record<string, unknown>, {
@@ -40,6 +65,47 @@ function requireService(request: FastifyRequest, reply: FastifyReply): boolean {
   });
   if (identity.kind !== "service") {
     reply.status(401).send({ error: "internal_service_identity_required" });
+    return false;
+  }
+  const presentedRaw = request.headers[SERVICE_TOKEN_HEADER];
+  const presented = Array.isArray(presentedRaw) ? presentedRaw[0] : presentedRaw;
+  const env = process.env.NODE_ENV ?? "development";
+  if (
+    typeof presented === "string" &&
+    DEV_FALLBACK_TOKENS.has(presented) &&
+    env !== "development" &&
+    env !== "test"
+  ) {
+    reply.status(401).send({ error: "internal_service_identity_required" });
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Internal payloads carry tenantId/learnerId stamped by the producing
+ * service. A mis-stamped pair would write one tenant's rewards into another
+ * tenant's ledgers (internal-reports DAU/WAU/MAU filter xp_events by
+ * tenant_id), so the learner is pinned to the tenant before anything is
+ * written. Returns false after sending the error response.
+ */
+async function requireLearnerInTenant(
+  db: any,
+  reply: FastifyReply,
+  learnerId: string,
+  tenantId: string,
+): Promise<boolean> {
+  const [learner] = await db
+    .select({ tenantId: learners.tenantId })
+    .from(learners)
+    .where(eq(learners.id, learnerId))
+    .limit(1);
+  if (!learner) {
+    reply.status(404).send({ error: "unknown_learner" });
+    return false;
+  }
+  if (learner.tenantId !== tenantId) {
+    reply.status(400).send({ error: "learner_tenant_mismatch" });
     return false;
   }
   return true;
@@ -84,6 +150,13 @@ async function totalXpFor(db: any, learnerId: string): Promise<number> {
   return Number(row.total);
 }
 
+/** Read the learner's streak without mutating it (replay path). */
+async function readStreak(db: any, learnerId: string): Promise<{ current: number; tier: string }> {
+  const [row] = await db.select().from(streaks).where(eq(streaks.learnerId, learnerId));
+  const current = row?.currentStreak ?? 0;
+  return { current, tier: getStreakTier(current) };
+}
+
 /** Advance the learner's daily streak (idempotent within a day). */
 async function advanceDailyStreak(db: any, learnerId: string): Promise<{ current: number; tier: string }> {
   const today = new Date();
@@ -125,6 +198,34 @@ async function advanceDailyStreak(db: any, learnerId: string): Promise<{ current
   return { current: next, tier };
 }
 
+/**
+ * Upsert the learner's GLOBAL leaderboard row. The conflict target is the
+ * partial unique index over (learner_id, scope) WHERE scope_id IS NULL
+ * (migration 0344) — the plain table constraint keeps NULLs distinct and
+ * never fires. weekly_xp accumulates per award; total_xp/level are absolute.
+ */
+async function upsertGlobalLeaderboard(
+  db: any,
+  learnerId: string,
+  totalXp: number,
+  level: number,
+  awarded: number,
+): Promise<void> {
+  await db
+    .insert(leaderboardEntries)
+    .values({ learnerId, scope: "global", totalXp, level, weeklyXp: awarded })
+    .onConflictDoUpdate({
+      target: [leaderboardEntries.learnerId, leaderboardEntries.scope],
+      targetWhere: sql`${leaderboardEntries.scopeId} IS NULL`,
+      set: {
+        totalXp,
+        level,
+        weeklyXp: sql`${leaderboardEntries.weeklyXp} + ${awarded}`,
+        updatedAt: new Date(),
+      },
+    });
+}
+
 /** How much one evidencing lesson advances a graph-bound quest chapter. */
 const QUEST_EVIDENCE_STEP = 25;
 
@@ -138,6 +239,7 @@ export function registerInternalEngagementRoutes(
     if (!body?.sessionId || !body.tenantId || !body.learnerId) {
       return reply.status(400).send({ error: "sessionId, tenantId and learnerId required" });
     }
+    if (!(await requireLearnerInTenant(db, reply, body.learnerId, body.tenantId))) return;
     const eventType = body.mode === "homework" ? "homework_completed" : "lesson_completed";
     const policy = await resolveXpPolicy(db, body.tenantId, eventType);
     if (!policy) return reply.status(400).send({ error: "no_xp_policy_for_event", eventType });
@@ -153,126 +255,197 @@ export function registerInternalEngagementRoutes(
       onGrade,
     });
 
-    const levelBefore = calculateLevel(await totalXpFor(db, body.learnerId));
+    // One transaction around the idempotency gate AND every dependent
+    // effect: the xp_events insert is the gate, so if badges/quests/audit
+    // fail mid-flight nothing commits and the redelivery runs the whole
+    // consumption again instead of seeing alreadyAwarded and skipping the
+    // lost effects forever.
+    const outcome = await db.transaction(async (tx) => {
+      const levelBefore = calculateLevel(await totalXpFor(tx, body.learnerId));
 
-    // Idempotency: one award per (learner, event type, session). A replay
-    // (drain worker after the synchronous echo, or a retried completion)
-    // inserts nothing and answers with the already-recorded award.
-    const inserted = await db
-      .insert(xpEvents)
-      .values({
-        tenantId: body.tenantId,
-        learnerId: body.learnerId,
-        eventType,
-        xpAmount,
-        sourceSessionId: body.sessionId,
-        metadata: {
-          tutorSlug: body.tutorSlug ?? null,
-          subjectKey: body.subjectKey ?? null,
-          servedRole: body.servedRole ?? null,
-          independentCorrect: body.independentCorrect ?? 0,
-          supportedSteps: body.supportedSteps ?? 0,
-          firstTimeSkill: body.firstTimeSkill === true,
-          onGrade,
-          graphSkillIds: body.graphSkillIds ?? [],
-          policySource: "server_policy",
-        },
-      })
-      .onConflictDoNothing()
-      .returning({ id: xpEvents.id });
-    const alreadyAwarded = inserted.length === 0;
-    const awarded = alreadyAwarded ? 0 : xpAmount;
+      // Idempotency: one award per (learner, event type, session) through
+      // the xp_events partial unique index.
+      const inserted = await tx
+        .insert(xpEvents)
+        .values({
+          tenantId: body.tenantId,
+          learnerId: body.learnerId,
+          eventType,
+          xpAmount,
+          sourceSessionId: body.sessionId,
+          metadata: {
+            tutorSlug: body.tutorSlug ?? null,
+            subjectKey: body.subjectKey ?? null,
+            servedRole: body.servedRole ?? null,
+            independentCorrect: body.independentCorrect ?? 0,
+            supportedSteps: body.supportedSteps ?? 0,
+            firstTimeSkill: body.firstTimeSkill === true,
+            onGrade,
+            graphSkillIds: body.graphSkillIds ?? [],
+            policySource: "server_policy",
+          },
+        })
+        .onConflictDoNothing()
+        .returning({ id: xpEvents.id });
 
-    const totalXp = await totalXpFor(db, body.learnerId);
-    const level = calculateLevel(totalXp);
+      if (inserted.length === 0) {
+        // Replay (drain worker after the synchronous echo, or a retried
+        // delivery). A redelivery is not learner activity: the streak, the
+        // leaderboard, badges and quests all stay untouched. The response
+        // still carries the ORIGINALLY recorded award, because in the
+        // drain-first race it is THIS response the completion screen
+        // renders — answering 0 would celebrate "+0 XP" for a lesson that
+        // earned real XP.
+        const [original] = await tx
+          .select({ xpAmount: xpEvents.xpAmount })
+          .from(xpEvents)
+          .where(
+            and(
+              eq(xpEvents.learnerId, body.learnerId),
+              eq(xpEvents.eventType, eventType),
+              eq(xpEvents.sourceSessionId, body.sessionId),
+            ),
+          )
+          .limit(1);
+        const originalXp = Number(original?.xpAmount ?? 0);
+        const totalXp = await totalXpFor(tx, body.learnerId);
+        const level = calculateLevel(totalXp);
+        // Level crossed by this award, measured as "with vs without it"
+        // against everything recorded so far — exact in the echo-race
+        // window (no later award has landed between the two deliveries).
+        const levelWithoutAward = calculateLevel(Math.max(0, totalXp - originalXp));
+        const rewards: LessonRewards = {
+          xpAwarded: originalXp,
+          totalXp,
+          level,
+          xpForNext: xpForNextLevel(level),
+          levelUp: level > levelWithoutAward ? { from: levelWithoutAward, to: level } : null,
+          newBadges: [],
+          streak: await readStreak(tx, body.learnerId),
+          questsAdvanced: [],
+        };
+        return { alreadyAwarded: true, rewards };
+      }
 
-    await db
-      .insert(leaderboardEntries)
-      .values({ learnerId: body.learnerId, scope: "global", totalXp, level, weeklyXp: awarded })
-      .onConflictDoNothing();
-    await db
-      .update(leaderboardEntries)
-      .set({ totalXp, level, updatedAt: new Date() })
-      .where(eq(leaderboardEntries.learnerId, body.learnerId));
+      const totalXp = await totalXpFor(tx, body.learnerId);
+      const level = calculateLevel(totalXp);
 
-    const streak = await advanceDailyStreak(db, body.learnerId);
+      await upsertGlobalLeaderboard(tx, body.learnerId, totalXp, level, xpAmount);
 
-    // Badge checks (same deterministic rules as the public route).
-    const existingBadges = await db
-      .select({ badgeType: badges.badgeType })
-      .from(badges)
-      .where(eq(badges.learnerId, body.learnerId));
-    const have = new Set(existingBadges.map((b: { badgeType: string }) => b.badgeType));
-    const newBadges: string[] = [];
-    if (!alreadyAwarded) {
+      // Streak mutation sits INSIDE the first-consumption path: only real
+      // learner activity moves lastActivityDate/currentStreak.
+      const streak = await advanceDailyStreak(tx, body.learnerId);
+
+      // Badge checks (same deterministic rules as the public route). The
+      // (learner_id, badge_type) unique index settles the race between two
+      // concurrently-completing sessions: the conflict loser simply does
+      // not report the badge as new.
+      const existingBadges = await tx
+        .select({ badgeType: badges.badgeType })
+        .from(badges)
+        .where(eq(badges.learnerId, body.learnerId));
+      const have = new Set(existingBadges.map((b: { badgeType: string }) => b.badgeType));
+      const newBadges: string[] = [];
       for (const rule of BADGE_RULES) {
         if (have.has(rule.type)) continue;
         if (rule.check(totalXp, level, eventType, 0)) {
-          await db.insert(badges).values({
-            tenantId: body.tenantId,
-            learnerId: body.learnerId,
-            badgeType: rule.type,
-            name: rule.name,
-            rarity: rule.rarity,
-          });
-          newBadges.push(rule.name);
+          const won = await tx
+            .insert(badges)
+            .values({
+              tenantId: body.tenantId,
+              learnerId: body.learnerId,
+              badgeType: rule.type,
+              name: rule.name,
+              rarity: rule.rarity,
+            })
+            .onConflictDoNothing()
+            .returning({ id: badges.id });
+          if (won.length > 0) newBadges.push(rule.name);
         }
       }
-    }
 
-    // Graph-bound quest chapters (BX04 item 5): progress advances ONLY from
-    // lesson.completed evidence on the chapter's own skills.
-    const questsAdvanced: LessonRewards["questsAdvanced"] = [];
-    const evidenceSkills = new Set((body.graphSkillIds ?? []).filter(Boolean));
-    if (!alreadyAwarded && evidenceSkills.size > 0) {
-      const open = await db
-        .select({
-          progressId: questProgress.id,
-          questId: quests.id,
-          score: questProgress.score,
-          tutorSlug: quests.tutorSlug,
-          graphSkillIds: quests.graphSkillIds,
-        })
-        .from(questProgress)
-        .innerJoin(quests, eq(questProgress.questId, quests.id))
-        .where(and(eq(questProgress.learnerId, body.learnerId), eq(questProgress.status, "IN_PROGRESS")))
-        .orderBy(asc(quests.chapterNumber));
-      for (const row of open) {
-        const bound = (row.graphSkillIds ?? []) as string[];
-        if (bound.length === 0) continue;
-        if (row.tutorSlug && body.tutorSlug && row.tutorSlug !== body.tutorSlug) continue;
-        if (!bound.some((id) => evidenceSkills.has(id))) continue;
-        const score = Math.min(100, (row.score ?? 0) + QUEST_EVIDENCE_STEP);
-        const completed = score >= 100;
-        // The IN_PROGRESS filter above guards the transition: this update is
-        // the single COMPLETED flip, so the quest XP lands exactly once.
-        const flipped = await db
-          .update(questProgress)
-          .set({
-            score,
-            ...(completed ? { status: "COMPLETED", completedAt: new Date() } : {}),
-            updatedAt: new Date(),
+      // Graph-bound quest chapters (BX04 item 5): progress advances ONLY
+      // from lesson.completed evidence on the chapter's own skills.
+      const questsAdvanced: LessonRewards["questsAdvanced"] = [];
+      const evidenceSkills = new Set((body.graphSkillIds ?? []).filter(Boolean));
+      if (evidenceSkills.size > 0) {
+        const open = await tx
+          .select({
+            progressId: questProgress.id,
+            questId: quests.id,
+            tutorSlug: quests.tutorSlug,
+            graphSkillIds: quests.graphSkillIds,
+            xpReward: quests.xpReward,
+            coinReward: quests.coinReward,
           })
-          .where(and(eq(questProgress.id, row.progressId), eq(questProgress.status, "IN_PROGRESS")))
-          .returning({ id: questProgress.id });
-        if (flipped.length === 0) continue;
-        if (completed) {
-          const questPolicy = await resolveXpPolicy(db, body.tenantId, "quest_completed");
-          await db.insert(xpEvents).values({
-            tenantId: body.tenantId,
-            learnerId: body.learnerId,
-            eventType: "quest_completed",
-            xpAmount: questPolicy?.baseXp ?? 50,
-            metadata: { questId: row.questId, completedBy: "lesson_evidence", sessionId: body.sessionId },
-          });
+          .from(questProgress)
+          .innerJoin(quests, eq(questProgress.questId, quests.id))
+          .where(and(eq(questProgress.learnerId, body.learnerId), eq(questProgress.status, "IN_PROGRESS")))
+          .orderBy(asc(quests.chapterNumber));
+        for (const row of open) {
+          const bound = (row.graphSkillIds ?? []) as string[];
+          if (bound.length === 0) continue;
+          if (row.tutorSlug && body.tutorSlug && row.tutorSlug !== body.tutorSlug) continue;
+          if (!bound.some((id) => evidenceSkills.has(id))) continue;
+          // Atomic advance in SQL — no read-modify-write. Two concurrent
+          // evidencing lessons serialize on the row lock and each
+          // re-evaluates the CURRENT score, so neither +25 is lost; the
+          // IN_PROGRESS filter makes the COMPLETED flip happen exactly once,
+          // which gates the completion rewards exactly once.
+          const [advanced] = await tx
+            .update(questProgress)
+            .set({
+              score: sql`LEAST(100, COALESCE(${questProgress.score}, 0) + ${QUEST_EVIDENCE_STEP})`,
+              status: sql`CASE WHEN COALESCE(${questProgress.score}, 0) + ${QUEST_EVIDENCE_STEP} >= 100 THEN 'COMPLETED' ELSE ${questProgress.status} END`,
+              completedAt: sql`CASE WHEN COALESCE(${questProgress.score}, 0) + ${QUEST_EVIDENCE_STEP} >= 100 THEN now() ELSE ${questProgress.completedAt} END`,
+              updatedAt: new Date(),
+            })
+            .where(and(eq(questProgress.id, row.progressId), eq(questProgress.status, "IN_PROGRESS")))
+            .returning({ score: questProgress.score, status: questProgress.status });
+          if (!advanced) continue;
+          const completed = advanced.status === "COMPLETED";
+          if (completed) {
+            // Evidence completion pays what the CHAPTER is configured to pay
+            // — the same xpReward/coinReward the public quest-complete route
+            // pays for unbound chapters — not a flat policy default. Coins
+            // land in the wallet with a ledger row, mirroring the public
+            // route.
+            const questXp = row.xpReward ?? 50;
+            const questCoins = row.coinReward ?? 10;
+            await tx.insert(xpEvents).values({
+              tenantId: body.tenantId,
+              learnerId: body.learnerId,
+              eventType: "quest_completed",
+              xpAmount: questXp,
+              metadata: { questId: row.questId, completedBy: "lesson_evidence", sessionId: body.sessionId },
+            });
+            if (questCoins > 0) {
+              await tx
+                .insert(virtualCurrency)
+                .values({ learnerId: body.learnerId, coins: questCoins, totalCoinsEarned: questCoins })
+                .onConflictDoUpdate({
+                  target: virtualCurrency.learnerId,
+                  set: {
+                    coins: sql`${virtualCurrency.coins} + ${questCoins}`,
+                    totalCoinsEarned: sql`${virtualCurrency.totalCoinsEarned} + ${questCoins}`,
+                    updatedAt: new Date(),
+                  },
+                });
+              await tx.insert(currencyTransactions).values({
+                learnerId: body.learnerId,
+                currencyType: "coins",
+                amount: questCoins,
+                reason: "quest_completed",
+                referenceId: row.questId,
+              });
+            }
+          }
+          questsAdvanced.push({ questId: row.questId, score: advanced.score ?? 0, completed });
         }
-        questsAdvanced.push({ questId: row.questId, score, completed });
       }
-    }
 
-    if (!alreadyAwarded) {
       await emitEngagementAudit({
-        db,
+        db: tx,
         request,
         eventType: "XP_AWARDED",
         tenantId: body.tenantId,
@@ -281,19 +454,21 @@ export function registerInternalEngagementRoutes(
         resourceType: "lesson_completion_award",
         details: { eventType, xpAmount, onGrade, firstTimeSkill: body.firstTimeSkill === true, newBadges, questsAdvanced },
       });
-    }
 
-    const rewards: LessonRewards = {
-      xpAwarded: awarded,
-      totalXp,
-      level,
-      xpForNext: xpForNextLevel(level),
-      levelUp: !alreadyAwarded && level > levelBefore ? { from: levelBefore, to: level } : null,
-      newBadges,
-      streak,
-      questsAdvanced,
-    };
-    return { alreadyAwarded, rewards };
+      const rewards: LessonRewards = {
+        xpAwarded: xpAmount,
+        totalXp,
+        level,
+        xpForNext: xpForNextLevel(level),
+        levelUp: level > levelBefore ? { from: levelBefore, to: level } : null,
+        newBadges,
+        streak,
+        questsAdvanced,
+      };
+      return { alreadyAwarded: false, rewards };
+    });
+
+    return outcome;
   });
 
   app.post("/api/engagement/internal/level-event", async (request, reply) => {
@@ -313,54 +488,69 @@ export function registerInternalEngagementRoutes(
     if (body.kind !== "level_up" && body.kind !== "caught_up") {
       return reply.status(400).send({ error: "kind must be level_up or caught_up" });
     }
+    if (!(await requireLearnerInTenant(db, reply, body.learnerId, body.tenantId))) return;
     const subject = body.subjectKey ?? "general";
-    // Badge identity doubles as the idempotency key for this event.
+    // Badge identity doubles as the idempotency key for this event. The
+    // public badge route refuses the level_up:/caught_up: namespace, so a
+    // row with this identity can only come from here.
     const badgeType =
       body.kind === "caught_up"
         ? `caught_up:${subject}`
         : `level_up:${subject}:${body.to ?? "next"}`;
-    const [existing] = await db
-      .select()
-      .from(badges)
-      .where(and(eq(badges.learnerId, body.learnerId), eq(badges.badgeType, badgeType)));
-    if (existing) return { alreadyAwarded: true, badge: existing, xpAwarded: 0 };
-
-    const [badge] = await db
-      .insert(badges)
-      .values({
-        tenantId: body.tenantId,
-        learnerId: body.learnerId,
-        badgeType,
-        name: body.kind === "caught_up" ? "Caught up!" : "Level up!",
-        description:
-          body.kind === "caught_up"
-            ? "Reached grade level in a subject — amazing work."
-            : `Moved up to level ${body.to ?? "the next band"} in a subject.`,
-        rarity: body.kind === "caught_up" ? "epic" : "rare",
-      })
-      .returning();
 
     const policy = await resolveXpPolicy(db, body.tenantId, "milestone_achieved");
     const xpAmount = policy?.baseXp ?? 10;
-    await db.insert(xpEvents).values({
-      tenantId: body.tenantId,
-      learnerId: body.learnerId,
-      eventType: "milestone_achieved",
-      xpAmount,
-      metadata: { kind: body.kind, subjectKey: subject, tutorSlug: body.tutorSlug ?? null, from: body.from ?? null, to: body.to ?? null, badgeType },
+
+    // Badge + milestone XP + audit commit atomically; the badges unique
+    // index (migration 0344) makes the INSERT itself the idempotency gate,
+    // so overlapping deliveries land exactly one badge and one award, and a
+    // crash can no longer leave a badge whose XP is permanently unawardable.
+    const outcome = await db.transaction(async (tx) => {
+      const [badge] = await tx
+        .insert(badges)
+        .values({
+          tenantId: body.tenantId,
+          learnerId: body.learnerId,
+          badgeType,
+          name: body.kind === "caught_up" ? "Caught up!" : "Level up!",
+          description:
+            body.kind === "caught_up"
+              ? "Reached grade level in a subject — amazing work."
+              : `Moved up to level ${body.to ?? "the next band"} in a subject.`,
+          rarity: body.kind === "caught_up" ? "epic" : "rare",
+        })
+        .onConflictDoNothing()
+        .returning();
+      if (!badge) {
+        const [existing] = await tx
+          .select()
+          .from(badges)
+          .where(and(eq(badges.learnerId, body.learnerId), eq(badges.badgeType, badgeType)));
+        return { alreadyAwarded: true, badge: existing, xpAwarded: 0 };
+      }
+
+      await tx.insert(xpEvents).values({
+        tenantId: body.tenantId,
+        learnerId: body.learnerId,
+        eventType: "milestone_achieved",
+        xpAmount,
+        metadata: { kind: body.kind, subjectKey: subject, tutorSlug: body.tutorSlug ?? null, from: body.from ?? null, to: body.to ?? null, badgeType },
+      });
+
+      await emitEngagementAudit({
+        db: tx,
+        request,
+        eventType: "BADGE_AWARDED",
+        tenantId: body.tenantId,
+        learnerId: body.learnerId,
+        resourceId: badge.id,
+        resourceType: "badge",
+        details: { badgeType, kind: body.kind, subjectKey: subject, xpAwarded: xpAmount },
+      });
+
+      return { alreadyAwarded: false, badge, xpAwarded: xpAmount };
     });
 
-    await emitEngagementAudit({
-      db,
-      request,
-      eventType: "BADGE_AWARDED",
-      tenantId: body.tenantId,
-      learnerId: body.learnerId,
-      resourceId: badge.id,
-      resourceType: "badge",
-      details: { badgeType, kind: body.kind, subjectKey: subject, xpAwarded: xpAmount },
-    });
-
-    return { alreadyAwarded: false, badge, xpAwarded: xpAmount };
+    return outcome;
   });
 }

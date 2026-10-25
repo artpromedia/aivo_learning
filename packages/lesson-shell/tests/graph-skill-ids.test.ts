@@ -27,6 +27,20 @@ function graphSkillIdsForSubject(subject: string): Set<string> {
   return ids;
 }
 
+/**
+ * Templates that teach a REAL academic skill the planner graphs do not model
+ * yet (launch red-team review): an empty annotation here is honest — the
+ * evidence stays on the display key as an unbound serve — where the nearest
+ * graph node would be semantically wrong or bands below the work. Remove an
+ * entry the moment a matching node lands in the graph.
+ */
+const GRAPH_GAP_TEMPLATES: ReadonlySet<string> = new Set([
+  // 4.MD.C.5 angle measure: no angle node exists near grade 4; the former
+  // ccss-math.2.G.A.1 annotation (grade-2 "recognise shapes") mis-keyed
+  // on-grade evidence two grades down (confirmed P2).
+  "nova.right-angles.v1",
+]);
+
 describe("LessonTemplate.graphSkillIds (BX01)", () => {
   const templates = getAllTemplates();
 
@@ -36,11 +50,58 @@ describe("LessonTemplate.graphSkillIds (BX01)", () => {
       expect(t.graphSkillIds, `${t.id} must declare graphSkillIds`).toBeDefined();
       if (t.evidenceRole === "practice_only") {
         expect(t.graphSkillIds, `${t.id} is practice_only, so it must declare []`).toEqual([]);
+      } else if (GRAPH_GAP_TEMPLATES.has(t.id)) {
+        expect(t.graphSkillIds, `${t.id} is a declared graph gap, so it must declare []`).toEqual([]);
       } else {
         expect(
           (t.graphSkillIds ?? []).length,
           `${t.id} must name at least one graph skill or be marked practice_only`,
         ).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("annotates within reach of the template's own band (no below-window evidence)", () => {
+    // Evidence lands where the walk can SEE it: an annotated node more than
+    // one grade below the template's lowest serving grade sits outside every
+    // [deliveryLevel..gradeTarget] window the template can be served in, so
+    // the work would credit a node the learner's plan never consults
+    // (confirmed P2 — nova.right-angles.v1 once declared a grade-2 node
+    // under a grade-4 lesson).
+    const gradeNum = (band: string): number | null => {
+      if (band === "PRE_K" || band === "K") return 0;
+      const n = Number.parseInt(band, 10);
+      return Number.isFinite(n) ? n : null;
+    };
+    const nodeByIdForSubject = (subject: string) => {
+      const keys = umbrellaSubjectKeys(subject);
+      const map = new Map<string, string>();
+      for (const g of SEED_GRAPHS) {
+        const key = canonicalSubjectKey(g.subject);
+        if (key !== null && keys.includes(key)) {
+          for (const s of g.skills) map.set(s.id, s.gradeBand);
+        }
+      }
+      return map;
+    };
+    for (const t of templates) {
+      if (t.tutorSlug === "homework" || !t.graphSkillIds?.length) continue;
+      const subject = TUTOR_SHELLS[t.tutorSlug as TutorKey]?.subject;
+      if (!subject) continue;
+      const bands = nodeByIdForSubject(subject);
+      const [lowRaw, highRaw] = String(t.gradeBand).split("-");
+      const low = gradeNum(lowRaw!);
+      const high = gradeNum(highRaw ?? lowRaw!);
+      if (low === null) continue;
+      for (const id of t.graphSkillIds) {
+        const nodeBand = bands.get(id);
+        if (nodeBand === undefined) continue; // the resolve test owns existence
+        const nodeGrade = gradeNum(nodeBand);
+        if (nodeGrade === null) continue;
+        expect(
+          nodeGrade >= low - 1 && (high === null || nodeGrade <= high),
+          `${t.id} (band ${t.gradeBand}): "${id}" sits at grade ${nodeBand}, outside [${low - 1}..${high ?? low}]`,
+        ).toBe(true);
       }
     }
   });

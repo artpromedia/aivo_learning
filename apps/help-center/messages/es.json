@@ -273,6 +273,13 @@
       "title": "No encontramos esa página",
       "body": "Puede que la página se haya movido o que el enlace esté desactualizado. Prueba a buscar o explora una categoría.",
       "browse": "Explorar categorías populares"
+    },
+    "errorBoundary": {
+      "title": "No pudimos cargar esta página",
+      "body": "Inténtalo de nuevo. Si sigue ocurriendo, puedes contactar con soporte.",
+      "reference": "Referencia: {digest}",
+      "tryAgain": "Intentar de nuevo",
+      "contactSupport": "Contactar con soporte"
     }
   },
   "language": {

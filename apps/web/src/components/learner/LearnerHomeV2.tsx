@@ -45,7 +45,7 @@ import { HolidayTodayCard } from "@/components/learner/HolidayTodayCard";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
-import { ErrorState } from "@/components/states/ErrorState";
+import { ErrorState, isConnectionError } from "@/components/states/ErrorState";
 import { HomeSkeleton } from "@/components/home";
 import { ReadAloudButton } from "./ReadAloudButton";
 import {
@@ -165,6 +165,8 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
   const isLoading = missionRead.status === "loading" || learner.status === "loading";
   const isError = !isLoading && mission === null;
   const isReady = !isLoading && !isError;
+  const missionErrorCode = missionRead.status === "error" ? missionRead.error?.code : undefined;
+  const connectionFailure = isConnectionError(missionErrorCode);
 
   /* ---- analytics: one mission_shown per rendered mission state ---- */
   const missionState = !online
@@ -317,8 +319,10 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
           <HomeSkeleton label={th("loadingHome")} />
         ) : isError ? (
           <ErrorState
-            title={t("errorTitle")}
-            body={t("errorBody")}
+            code={missionErrorCode}
+            variant="learner"
+            title={connectionFailure ? undefined : t("errorTitle")}
+            body={connectionFailure ? undefined : t("errorBody")}
             retryLabel={t("errorRetry")}
             helpLabel={t("errorHelp")}
             onRetry={() => {

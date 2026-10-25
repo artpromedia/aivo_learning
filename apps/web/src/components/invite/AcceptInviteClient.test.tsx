@@ -235,3 +235,67 @@ describe("AcceptInviteClient — accept waits for the exact-invitation resolutio
     expect(byTestId("invite-accepted")).toBeTruthy();
   });
 });
+
+describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {
+  async function mountById(inviteId: string) {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await act(async () => {
+      root!.render(
+        <AcceptInviteClient token={null} inviteId={inviteId} inviteEmail={null} currentEmail={EMAIL} homeHref="/home" />,
+      );
+    });
+  }
+
+  it("resolves the pending invitation by id for the signed-in user and accepts exactly it", async () => {
+    listMyInvitations.mockResolvedValue({ invitations: [pendingInvitation().invitation] });
+    await mountById("inv-1");
+    await settle();
+    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all" });
+    expect(resolveInvitationByToken).not.toHaveBeenCalled();
+    expect(cta()!.disabled).toBe(false);
+    await act(async () => {
+      cta()!.click();
+    });
+    await settle();
+    expect(acceptInvitation).toHaveBeenCalledWith("inv-1", undefined);
+    expect(acceptInvite).not.toHaveBeenCalled();
+    expect(byTestId("invite-accepted")).toBeTruthy();
+  });
+
+  it("an invitation not listed for this account says it was sent to a different account", async () => {
+    listMyInvitations.mockResolvedValue({ invitations: [pendingInvitation().invitation] });
+    await mountById("inv-someone-else");
+    await settle();
+    const state = byTestId("invite-other-account");
+    expect(state?.textContent).toContain("This invitation was sent to a different account.");
+    expect(state?.querySelector("a")?.getAttribute("href")).toBe(
+      `/signin?returnTo=${encodeURIComponent("/accept-invite?invite=inv-someone-else")}`,
+    );
+    expect(acceptInvite).not.toHaveBeenCalled();
+    expect(acceptInvitation).not.toHaveBeenCalled();
+  });
+
+  it("a FAILED listing names the failure with a retry — never the other-account verdict", async () => {
+    // Integrator fix on PR #281: "sent to a different account" is a verdict
+    // the page may only reach on a real, successful listing. A transport
+    // failure or 5xx renders the named, retryable error state instead.
+    listMyInvitations.mockRejectedValue(Object.assign(new Error("boom"), { status: 503 }));
+    await mountById("inv-1");
+    await settle();
+    expect(byTestId("invite-other-account")).toBeFalsy();
+    expect(
+      byTestId("invite-unavailable-server_error") ?? byTestId("invite-unavailable-network") ?? byTestId("invite-error"),
+      "the failure is named, with the retry CTA",
+    ).toBeTruthy();
+    expect(acceptInvitation).not.toHaveBeenCalled();
+  });
+
+  it("an already-accepted invitation renders the accepted state, not an error", async () => {
+    listMyInvitations.mockResolvedValue({ invitations: [{ ...pendingInvitation().invitation, status: "ACCEPTED" }] });
+    await mountById("inv-1");
+    await settle();
+    expect(byTestId("invite-accepted")).toBeTruthy();
+  });
+});

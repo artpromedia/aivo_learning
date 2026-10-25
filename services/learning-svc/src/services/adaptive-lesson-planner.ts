@@ -124,6 +124,16 @@ export interface PlanAdaptiveLessonInput {
    */
   conceptTarget?: ConceptTargetInput | null;
   /**
+   * BX03 item 3 — a learner-presented topic the intake resolver bound to one
+   * of the subject's OWN graph skills (`POST /lesson-shell/intake`, then
+   * prepare's `objectiveGraphSkillId`). Pins the sequencer decision to that
+   * skill — the walk still bridges its prerequisites — so the presented
+   * topic becomes a BOUND lesson. The route validated the id against
+   * `walkGraphFor(subject)` before passing it; an id not in the graph is a
+   * route-level 422, never a silent fallback.
+   */
+  intakeObjectiveSkillId?: string | null;
+  /**
    * abc-design §C: evidence + district policy for the `foundation-plan@v1`
    *  rule. Absent → the plan carries no foundationPlan (legacy callers).
    */
@@ -194,6 +204,41 @@ export function walkGraphFor(
 function bandIndexForWalk(band: string): number | null {
   const n = normalizeGradeBand(band === "PRE_K" ? "K" : band);
   return n ? gradeBandIndex(n) : null;
+}
+
+/** The decision record for an intake-resolved objective (BX03 item 3): the
+ * learner presented the topic, the resolver bound it to this REAL graph
+ * node, and the plan teaches exactly that — no sequencer walk. */
+function intakeObjectiveDecision(node: PrerequisiteGraphNode): SkillSequencerDecision {
+  const selected: NextSkillChoice = {
+    skillId: node.id,
+    title: node.title,
+    gradeBand: node.gradeBand,
+    prerequisites: [...node.prerequisites],
+    frameworkRefs: node.standardCode ? [{ framework: "AIVO", code: node.standardCode }] : [],
+    graphTitle: "intake objective",
+    graphFramework: "AIVO",
+  };
+  return {
+    sequencerVersion: SEQUENCER_VERSION,
+    totalConsidered: 1,
+    excludedCounts: {},
+    candidates: [
+      {
+        skillId: selected.skillId,
+        title: selected.title,
+        gradeBand: selected.gradeBand,
+        graphFramework: "AIVO",
+        eligible: true,
+        viaFallback: false,
+        reasonCodes: ["intake-objective-target"],
+      },
+    ],
+    candidateDetailTruncated: false,
+    usedNearestBandFallback: false,
+    selected,
+    selectionReasonCodes: ["intake-objective-target"],
+  };
 }
 
 /** The decision record for a concept-request target (no sequencer walk). */
@@ -268,11 +313,19 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
 
   const canonical = input.canonicalCurriculumTarget ?? null;
   const concept = input.conceptTarget ?? null;
+  // BX03: an intake-resolved objective pins the decision to the learner's
+  // OWN presented topic (a real graph node — the route validated it); like a
+  // concept request, the walk below still bridges its prerequisites.
+  const intakeTarget = !concept && input.intakeObjectiveSkillId
+    ? walkGraphFor(input.subject).get(input.intakeObjectiveSkillId) ?? null
+    : null;
   // B3: a resolved concept request names the target directly; the sequencer
   // walk only runs when no concept was requested. The concept's own
   // prerequisites are bridged by the walk below, never used to refuse it.
   const skillDecision = concept
     ? conceptDecision(concept)
+    : intakeTarget
+    ? intakeObjectiveDecision(intakeTarget)
     : decideNextSkill({
         subject: input.subject,
         deliveryLevel: targets.deliveryLevel,

@@ -40,7 +40,12 @@
 export const MIN_ITEMS_IN_WINDOW = 8;
 export const MIN_SUBJECTS_IN_WINDOW = 2;
 export const GRADE_WINDOW = 3;
-export const SUBJECTS = new Set(["math", "reading", "science", "writing", "social_studies", "sel", "speech"]);
+// BX02 item 6: full academic tutor-subject vocabulary (twin of the import guard).
+export const SUBJECTS = new Set([
+  "math", "reading", "science", "writing", "social_studies", "sel", "speech",
+  "geography", "coding", "world_languages", "stem_engineering",
+  "executive_function", "life_skills", "creative_arts", "music", "physical_education",
+]);
 export const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 
 /** Item measures (mirrors COVERAGE_MEASURES, discovery-coverage-blueprint.ts). Absent = academic_irt. */

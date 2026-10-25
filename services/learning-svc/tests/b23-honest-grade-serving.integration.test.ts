@@ -115,13 +115,22 @@ test("C2: a grade-12 Nova learner gets Nova's HS lesson bound to the objective �
   assert.equal(res.body.status, "ready", JSON.stringify(res.body).slice(0, 400));
   assert.notEqual(res.body.lesson.title, "Comparing fractions");
   // BX01: linear-functions declares ccss-math.HSF.BF.A.1, which the grade-12
-  // walk names (target or bridge toward HSF.BF.B.4) — the goal card may then
-  // claim the planner objective instead of the old unbound "practice" label.
+  // walk deterministically binds as a BRIDGE toward HSF.BF.B.4 — the goal
+  // card may then claim the planner objective instead of the old unbound
+  // "practice" label, but ONLY together with the learner-visible warm-up
+  // trace (launch red-team review: the either-role pin with no goal-text
+  // assertion let an objective the lesson doesn't teach headline the card
+  // with no trace at all).
   assert.equal(res.body.lessonGoal?.kind, "objective");
+  assert.equal(res.body.lessonGoal?.role, "bridge");
+  assert.equal(res.body.lessonGoal?.goal, "Find and verify inverse functions");
   assert.ok(
-    res.body.lessonGoal?.role === "target" || res.body.lessonGoal?.role === "bridge",
-    `bound role, got ${res.body.lessonGoal?.role}`,
+    typeof res.body.lessonGoal?.warmUp === "string" && res.body.lessonGoal.warmUp.length > 0,
+    `a bridge card always names its warm-up; got ${JSON.stringify(res.body.lessonGoal)}`,
   );
+  // The served lesson's own objective stays visible to adult surfaces via
+  // the contract (quality_gate_result); the card never claims it was taught.
+  assert.notEqual(res.body.lessonGoal?.goal, res.body.lesson.objective);
 });
 
 test("C1: a bound serve keeps the planner objective, kind objective (the K stage-handoff binding)", { skip: SKIP }, async () => {

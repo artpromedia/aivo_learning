@@ -51,6 +51,7 @@ const ARITHMETIC_LESSON = {
     {
       id: "s2", stage: "practice", kind: "mcq",
       prompt: "What is 7 + 5?",
+      simplePrompt: "7 + 5 = ?",
       choices: [{ t: "12", correct: true }, { t: "11" }],
       hints: ["Count on from 7."],
       masteryDelta: 10,

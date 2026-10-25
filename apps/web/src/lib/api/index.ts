@@ -67,6 +67,7 @@ import type {
   SupportCaseWriteBody,
 } from "../contracts/support-cases";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./wire/timeout";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
 import type { LearnerSupportCaseList, LearnerSupportCaseListWire } from "./support-cases";
@@ -287,15 +288,22 @@ function identityBackendUnavailable<T>(): Promise<Result<T>> {
  * { status, data } | { status, error } envelope this layer already exposes. Other Phase-1
  * surfaces remain mock-backed above. Relative URLs — these are invoked from client components.
  */
-async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: number }): Promise<Result<T>> {
   try {
     const auth = authHeaders();
-    const res = await fetch(
-      apiUrl(path),
-      init?.body
-        ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
-        : { ...init, headers: { ...auth, ...init?.headers } },
-    );
+    const request: RequestInit = init?.body
+      ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
+      : { ...init, headers: { ...auth, ...init?.headers } };
+    const isRead = (request.method ?? "GET").toUpperCase() === "GET";
+    const outcome = await fetchWithDeadline(apiUrl(path), request, {
+      timeoutMs: opts?.timeoutMs ?? (isRead ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
+      retry: isRead,
+    });
+    if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
+    if (outcome.kind !== "response") {
+      return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET", details: { retryable: true } } };
+    }
+    const res = outcome.res;
     const json = (await res.json()) as Result<T>;
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };

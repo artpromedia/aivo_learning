@@ -103,6 +103,7 @@ export const COMPLETION_STAGES = [
   "scaffold_explainability",
   "mastery_evidence",
   "plan_closure",
+  "placement_probe",
   "engagement",
   "lesson_completed_event",
   "session_summary",

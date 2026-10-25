@@ -72,12 +72,19 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
         prompt: `Here is the big idea. We go one small step at a time.${leak}`,
         hints: [],
       },
+      // BX03 item 6: every scored step carries the scaffold rungs the
+      // composer withdraws support through — simplePrompt, a hint (the
+      // anotherWay synthesis source) and, for >2-choice steps, a valid
+      // reduced subset containing the correct choice. The scaffold-rungs
+      // HARD grounding gate rejects a generation without them.
       {
         id: "s3",
         stage: "guided",
         kind: "guided",
         prompt: "Which part is bigger?",
+        simplePrompt: "Which is bigger?",
         choices: choices(cap),
+        ...(cap > 2 ? { reduced: [0, 1] } : {}),
         hints: ["Look at the pieces."],
         masteryDelta: 8,
       },
@@ -86,10 +93,12 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
         stage: "practice",
         kind: "mcq",
         prompt: "Pick the bigger part.",
+        simplePrompt: "Pick the bigger one.",
         choices: opts.breakSchema
           ? // No correct choice — must be discarded by lessonSchema.
             [{ t: "one half" }, { t: "one third" }]
           : choices(cap),
+        ...(cap > 2 && !opts.breakSchema ? { reduced: [0, 1] } : {}),
         hints: ["Think of a pizza."],
         masteryDelta: 10,
       },
@@ -98,6 +107,7 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
         stage: "practice",
         kind: "order",
         prompt: "Put the parts in order from small to big.",
+        simplePrompt: "Small to big.",
         items: [{ t: "one fourth" }, { t: "one third" }, { t: "one half" }],
         answer: [0, 1, 2],
         hints: ["Start with the smallest."],
@@ -108,7 +118,9 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
         stage: "show",
         kind: "mcq",
         prompt: "Show what you know: pick the bigger part.",
+        simplePrompt: "Pick the bigger one.",
         choices: choices(cap),
+        ...(cap > 2 ? { reduced: [0, 1] } : {}),
         hints: ["You can do this."],
         isCheck: true,
         masteryDelta: 12,

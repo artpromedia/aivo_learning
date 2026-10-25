@@ -45,18 +45,21 @@ function generatedLessonFor(skillCode: string, topic: string) {
       { id: "g1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
       {
         id: "g2", stage: "guided", kind: "guided", prompt: "Try one with me.",
+        simplePrompt: "Try with me.",
         choices: [{ t: "Right", correct: true }, { t: "Not this" }],
         hints: ["Look again."], masteryDelta: 12,
       },
       {
         id: "g3", stage: "practice", kind: "mcq", prompt: "Pick the answer.",
+        simplePrompt: "Pick one.",
         choices: [{ t: "Yes", correct: true }, { t: "No" }],
         hints: ["Think about it."], difficultyTier: "core", masteryDelta: 12,
       },
       {
         id: "g4", stage: "show", kind: "mcq", prompt: "Show what you know.",
+        simplePrompt: "Show me.",
         choices: [{ t: "This one", correct: true }, { t: "Other" }],
-        hints: [], isCheck: true, masteryDelta: 12,
+        hints: ["You know this."], isCheck: true, masteryDelta: 12,
       },
       { id: "g5", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
     ],
