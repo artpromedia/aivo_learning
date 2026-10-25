@@ -268,7 +268,7 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
   return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
 }
 
-function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal }: StepActivityProps) {
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal, tutor }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const tg = useTranslations("learner.lesson.goal");
   const tb = useTranslations("bridge");
@@ -288,7 +288,12 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           {/* B23/C1: a practice serve names the SERVED lesson's own goal with
               a Practice label; the planner objective never renders above a
               lesson that teaches something else (web parity). */}
-          {lessonGoal.kind === "practice" ? (
+          {(lessonGoal as { kind?: string }).kind === "probe" ? (
+            <>
+              <Text style={s.goalText} testID="lesson-goal-probe">{tg("probe", { tutor: tutor.name })}</Text>
+              <Text style={s.goalWarmUp} testID="lesson-goal-probe-note">{tg("probeNote", { tutor: tutor.name })}</Text>
+            </>
+          ) : lessonGoal.kind === "practice" ? (
             <>
               <Text style={s.goalText} testID="lesson-goal-practice">{tg("practice", { title: lessonGoal.goal })}</Text>
               <Text style={s.goalSupports} testID="lesson-goal-practice-note">{tg("practiceNote")}</Text>

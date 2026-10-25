@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { getLearnerLevels } from "@/lib/api";
+import { useLevelCopy } from "@/lib/levels/useLevelCopy";
 import { type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
 import type { SyncState } from "@/lib/lesson-shell/readiness";
 import { Button } from "@/components/primitives/Button";
@@ -37,6 +39,7 @@ export function CompleteOverlay({
   quietCelebration,
   syncState,
   rewards,
+  probeLearnerId,
 }: {
   summary: SessionSummary;
   tutor: TutorShellIdentity;
@@ -61,6 +64,12 @@ export function CompleteOverlay({
    * line rather than a guessed number.
    */
   rewards?: LessonRewards | null;
+  /**
+   * BX02: set when this lesson was the subject's placement probe. The
+   * completion wrote the starting band server-side; the overlay re-reads it
+   * from BX04 /levels instead of guessing.
+   */
+  probeLearnerId?: string | null;
 }) {
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
@@ -190,6 +199,7 @@ export function CompleteOverlay({
             can leave, retries are automatic, and no spinner is unbounded
             (the motion-safe pulse is decoration on a live region, not a
             wait gate). Rendered only for a real pending state. */}
+        {probeLearnerId ? <ProbeResultLine learnerId={probeLearnerId} tutor={tutor} /> : null}
         {rewards && (
           <div data-testid="complete-rewards" className="mt-4 rounded-[16px] border border-subtle bg-surface px-4 py-3 text-center">
             <p className="text-[14px] font-extrabold text-ink">
@@ -247,5 +257,27 @@ export function CompleteOverlay({
         </div>
       </div>
     </div>
+  );
+}
+
+/** "{tutor} starts you at Level {band}" after a placement probe; silent until the server has a band. */
+function ProbeResultLine({ learnerId, tutor }: { learnerId: string; tutor: TutorShellIdentity }) {
+  const t = useTranslations("learner.lesson.goal");
+  const levelCopy = useLevelCopy("learner");
+  const [band, setBand] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    void getLearnerLevels(learnerId).then((r) => {
+      if (!live || r.status !== "success") return;
+      const row = (r.data ?? []).find((l) => l.tutorSlug === tutor.slug);
+      setBand(row?.deliveryBand ?? null);
+    });
+    return () => { live = false; };
+  }, [learnerId, tutor.slug]);
+  if (!band) return null;
+  return (
+    <p data-testid="complete-probe-result" role="status" className="mt-3 text-center font-heading text-[17px] font-bold text-ink">
+      {t("probeDone", { tutor: tutor.name, level: levelCopy({ deliveryBand: band, gradeBand: null }).label })}
+    </p>
   );
 }

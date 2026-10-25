@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "你从这里开始",
+      "parentTitle": "{name} 从这里开始",
+      "learnerBody": "每位导师都从你的水平开始。这里没有任何成绩。",
+      "parentBody": "根据探索得出的每位导师的起始级别。课程会继续朝 {name} 的年级目标前进。",
+      "placed": "{tutor} 让你从 {level} 开始",
+      "finding": "{tutor} 会在你的第一节课找到你的级别",
+      "observation": "{tutor} 从你告诉我们的内容开始",
+      "parentPlaced": "{tutor} 从 {level} 开始",
+      "parentFinding": "{tutor} 会在第一节课找到起始级别",
+      "parentObservation": "{tutor} 从你分享的内容开始",
+      "workingToward": "朝 {target} 年级前进",
+      "cta": "继续",
+      "loading": "正在加载起始级别…",
+      "unavailable": "暂时无法加载起始级别。它们已保存，稍后可在学习档案中查看。",
+      "sectionTitle": "起始级别"
+    },
     "steps": {
       "aboutYou": "关于你",
       "addLearner": "添加学习者",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "和 {tutor} 一起找到你的级别",
+        "probeNote": "这里没有成绩。试几次就能帮 {tutor} 选好起点。",
+        "probeDone": "{tutor} 让你从 {level} 开始",
         "label": "今天的目标",
         "warmUp": "先来个快速热身：{skill}",
         "practice": "练习：{title}",

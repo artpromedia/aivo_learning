@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "여기서 시작해요",
+      "parentTitle": "{name}의 시작 지점",
+      "learnerBody": "모든 튜터는 너의 레벨에서 시작해요. 여기엔 성적이 없었어요.",
+      "parentBody": "탐색으로 정한 튜터별 시작 레벨이에요. 수업은 계속 {name}의 학년을 향해 나아가요.",
+      "placed": "{tutor}가 {level}에서 시작하게 해 줄 거예요",
+      "finding": "{tutor}가 첫 수업에서 너의 레벨을 찾아 줄 거예요",
+      "observation": "{tutor}는 네가 알려 준 것에서 시작해요",
+      "parentPlaced": "{tutor}는 {level}에서 시작해요",
+      "parentFinding": "{tutor}가 첫 수업에서 시작 레벨을 찾아요",
+      "parentObservation": "{tutor}는 공유해 주신 내용에서 시작해요",
+      "workingToward": "{target}학년을 향해",
+      "cta": "계속",
+      "loading": "시작 레벨을 불러오는 중…",
+      "unavailable": "지금은 시작 레벨을 불러올 수 없어요. 저장되어 있으니 나중에 학습 프로필에서 볼 수 있어요.",
+      "sectionTitle": "시작 레벨"
+    },
     "steps": {
       "aboutYou": "당신에 대해",
       "addLearner": "학습자 추가",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "{tutor}와 함께 너의 레벨을 찾아보자",
+        "probeNote": "여기엔 성적이 없어요. 몇 번 시도하면 {tutor}가 알맞은 시작점을 고를 수 있어요.",
+        "probeDone": "{tutor}가 {level}에서 시작하게 해 줄 거예요",
         "label": "오늘의 목표",
         "warmUp": "먼저 가벼운 워밍업: {skill}",
         "practice": "연습: {title}",

@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "Hier fängst du an",
+      "parentTitle": "Hier fängt {name} an",
+      "learnerBody": "Jeder Tutor beginnt auf deiner Stufe. Nichts davon war eine Note.",
+      "parentBody": "Die Startstufe jedes Tutors aus der Entdeckung. Die Lektionen arbeiten weiter auf die Klasse von {name} hin.",
+      "placed": "{tutor} lässt dich auf {level} starten",
+      "finding": "{tutor} findet deine Stufe in deiner ersten Lektion",
+      "observation": "{tutor} startet mit dem, was du uns erzählt hast",
+      "parentPlaced": "{tutor} startet auf {level}",
+      "parentFinding": "{tutor} findet die Startstufe in der ersten Lektion",
+      "parentObservation": "{tutor} startet mit dem, was Sie geteilt haben",
+      "workingToward": "Auf dem Weg zu Klasse {target}",
+      "cta": "Weiter",
+      "loading": "Startstufen werden geladen…",
+      "unavailable": "Die Startstufen können gerade nicht laden. Sie sind gespeichert und später im Lernprofil zu sehen.",
+      "sectionTitle": "Startstufen"
+    },
     "steps": {
       "aboutYou": "Über dich",
       "addLearner": "Lernende:n hinzufügen",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "Lass uns mit {tutor} deine Stufe finden",
+        "probeNote": "Hier gibt es keine Noten. Ein paar Versuche helfen {tutor}, den richtigen Start zu finden.",
+        "probeDone": "{tutor} lässt dich auf {level} starten",
         "label": "Ziel für heute",
         "warmUp": "Erst ein kurzes Aufwärmen: {skill}",
         "practice": "Übung: {title}",

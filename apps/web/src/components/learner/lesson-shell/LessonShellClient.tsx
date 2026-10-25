@@ -728,7 +728,13 @@ export function LessonShellClient({
     }
     return (
       <ShellStateRoot uiState={uiState}>
-        <CompleteOverlay summary={view.summary} tutor={tutor} syncState={view.syncState} rewards={view.rewards} />
+        <CompleteOverlay
+          summary={view.summary}
+          tutor={tutor}
+          syncState={view.syncState}
+          rewards={view.rewards}
+          probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
+        />
       </ShellStateRoot>
     );
   }

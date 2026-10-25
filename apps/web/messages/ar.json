@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "من هنا تبدأ",
+      "parentTitle": "من أين يبدأ {name}",
+      "learnerBody": "كل معلم يبدأ من مستواك. لا شيء هنا كان درجة.",
+      "parentBody": "المستوى الابتدائي لكل معلم من الاستكشاف. تستمر الدروس نحو صف {name}.",
+      "placed": "يبدأ بك {tutor} من {level}",
+      "finding": "سيجد {tutor} مستواك في درسك الأول",
+      "observation": "يبدأ {tutor} مما أخبرتنا به",
+      "parentPlaced": "يبدأ {tutor} من {level}",
+      "parentFinding": "سيجد {tutor} المستوى الابتدائي في الدرس الأول",
+      "parentObservation": "يبدأ {tutor} مما شاركته",
+      "workingToward": "نحو الصف {target}",
+      "cta": "متابعة",
+      "loading": "جارٍ تحميل المستويات الابتدائية…",
+      "unavailable": "لا يمكن تحميل المستويات الابتدائية الآن. إنها محفوظة ويمكنك رؤيتها لاحقًا في ملف التعلم.",
+      "sectionTitle": "المستويات الابتدائية"
+    },
     "steps": {
       "aboutYou": "نبذة عنك",
       "addLearner": "إضافة متعلّم",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "لنجد مستواك مع {tutor}",
+        "probeNote": "لا توجد درجات هنا. بعض المحاولات تساعد {tutor} على اختيار نقطة البداية المناسبة.",
+        "probeDone": "يبدأ بك {tutor} من {level}",
         "label": "هدف اليوم",
         "warmUp": "إحماء سريع أولًا: {skill}",
         "practice": "تدريب: {title}",

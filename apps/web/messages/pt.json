@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "É aqui que você começa",
+      "parentTitle": "Onde {name} começa",
+      "learnerBody": "Cada tutor começa no seu nível. Nada aqui foi uma nota.",
+      "parentBody": "O nível inicial de cada tutor a partir da descoberta. As lições continuam rumo à série de {name}.",
+      "placed": "{tutor} faz você começar no {level}",
+      "finding": "{tutor} vai encontrar seu nível na sua primeira lição",
+      "observation": "{tutor} começa pelo que você nos contou",
+      "parentPlaced": "{tutor} começa no {level}",
+      "parentFinding": "{tutor} vai encontrar o nível inicial na primeira lição",
+      "parentObservation": "{tutor} começa pelo que você compartilhou",
+      "workingToward": "Rumo à série {target}",
+      "cta": "Continuar",
+      "loading": "Carregando níveis iniciais…",
+      "unavailable": "Os níveis iniciais não carregaram agora. Eles estão salvos e aparecem depois no perfil de aprendizagem.",
+      "sectionTitle": "Níveis iniciais"
+    },
     "steps": {
       "aboutYou": "Sobre você",
       "addLearner": "Adicionar aluno",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "Vamos encontrar seu nível com {tutor}",
+        "probeNote": "Sem notas aqui. Algumas tentativas ajudam {tutor} a escolher onde começar.",
+        "probeDone": "{tutor} faz você começar no {level}",
         "label": "Meta de hoje",
         "warmUp": "Primeiro um aquecimento rápido: {skill}",
         "practice": "Prática: {title}",

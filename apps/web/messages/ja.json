@@ -908,6 +908,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "ここからスタート",
+      "parentTitle": "{name}さんのスタート地点",
+      "learnerBody": "どのチューターもきみのレベルから始めるよ。ここに成績はなかったよ。",
+      "parentBody": "ディスカバリーでわかった各チューターのスタートレベルです。レッスンは引き続き{name}さんの学年をめざします。",
+      "placed": "{tutor}は{level}からスタートするよ",
+      "finding": "{tutor}が最初のレッスンできみのレベルを見つけるよ",
+      "observation": "{tutor}は教えてくれたことからスタートするよ",
+      "parentPlaced": "{tutor}は{level}からスタート",
+      "parentFinding": "{tutor}が最初のレッスンでスタートレベルを見つけます",
+      "parentObservation": "{tutor}は共有された内容からスタートします",
+      "workingToward": "{target}年生をめざして",
+      "cta": "つづける",
+      "loading": "スタートレベルを読み込み中…",
+      "unavailable": "いまはスタートレベルを読み込めません。保存されているので、あとで学習プロフィールで確認できます。",
+      "sectionTitle": "スタートレベル"
+    },
     "steps": {
       "aboutYou": "あなたについて",
       "addLearner": "学習者を追加",
@@ -3014,6 +3031,9 @@
         }
       },
       "goal": {
+        "probe": "{tutor}といっしょにきみのレベルを見つけよう",
+        "probeNote": "ここに成績はないよ。何回か試すと、{tutor}がちょうどいいスタートを選べるよ。",
+        "probeDone": "{tutor}は{level}からスタートするよ",
         "label": "きょうの目標",
         "warmUp": "まずはちょっとウォームアップ：{skill}",
         "practice": "れんしゅう：{title}",

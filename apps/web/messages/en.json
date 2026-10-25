@@ -942,6 +942,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "Here is where you start",
+      "parentTitle": "Where {name} starts",
+      "learnerBody": "Every tutor starts at your level. Nothing here was a grade.",
+      "parentBody": "Each tutor's starting level from the discovery. Lessons keep working toward {name}'s grade.",
+      "placed": "{tutor} starts you at {level}",
+      "finding": "{tutor} will find your level in your first lesson",
+      "observation": "{tutor} starts from what you told us",
+      "parentPlaced": "{tutor} starts at {level}",
+      "parentFinding": "{tutor} will find the starting level in the first lesson",
+      "parentObservation": "{tutor} starts from what you shared",
+      "workingToward": "Working toward grade {target}",
+      "cta": "Continue",
+      "loading": "Loading starting levels…",
+      "unavailable": "Starting levels can't load right now. They are saved, and you can see them on the learning profile later.",
+      "sectionTitle": "Starting levels"
+    },
     "steps": {
       "aboutYou": "About you",
       "addLearner": "Add learner",
@@ -6435,6 +6452,9 @@
         }
       },
       "goal": {
+        "probe": "Let's find your level in {tutor}",
+        "probeNote": "No grades here. A few tries help {tutor} pick the right place to start.",
+        "probeDone": "{tutor} starts you at {level}",
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
         "practice": "Practice: {title}",

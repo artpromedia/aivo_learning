@@ -107,6 +107,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/baseline/:param/discovery" },
     { method: "POST", pattern: "/api/baseline/:param/finalize" },
     { method: "POST", pattern: "/api/baseline/:param/pause" },
+    { method: "GET", pattern: "/api/baseline/:param/placements" },
     { method: "POST", pattern: "/api/baseline/:param/respond" },
     { method: "POST", pattern: "/api/baseline/:param/start" },
     { method: "POST", pattern: "/api/iep/documents" },
