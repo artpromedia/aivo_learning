@@ -78,6 +78,17 @@ module "postgres" {
     schedule       = "0 0 3 * * *"
   }
 
+  # B14 / G-009 (D-02 Case A): same transaction-mode pooler production runs,
+  # so staging rehearses the exact connection path (prepare:false via
+  # PG_POOLER=transaction) before launch. Smaller: one instance in front of
+  # the single staging Postgres instance.
+  pooler = {
+    enabled           = true
+    instances         = 1
+    default_pool_size = 20
+    max_client_conn   = 2000
+  }
+
   tags = local.tags
 }
 
@@ -112,9 +123,12 @@ resource "vault_kv_secret_v2" "platform" {
   delete_all_versions = false
 
   data_json = jsonencode({
-    DATABASE_URL = module.postgres.database_url
-    REDIS_URL    = module.redis.redis_url
-    NATS_URL     = module.nats.nats_url
+    # Services connect THROUGH the transaction-mode pooler (B14/G-009);
+    # migrations and CREATE INDEX CONCURRENTLY use DATABASE_URL_DIRECT.
+    DATABASE_URL        = module.postgres.pooler_database_url
+    DATABASE_URL_DIRECT = module.postgres.database_url
+    REDIS_URL           = module.redis.redis_url
+    NATS_URL            = module.nats.nats_url
   })
 
   custom_metadata {

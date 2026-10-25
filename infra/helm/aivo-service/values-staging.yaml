@@ -64,6 +64,12 @@ env:
   OTEL_ENABLED: "true"
   OTEL_SERVICE_NAME: "{{ .Values.serviceName }}"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
+  # ── DB connection budget (B14 / G-009) — same contract as production so
+  # staging rehearses the pooler path. See values-production.yaml for the
+  # full rationale; scripts/ci/check-db-connection-budget.mjs enforces the
+  # Σ(maxReplicas × PG_POOL_MAX) ≤ max_client_conn sum for both environments.
+  PG_POOL_MAX: "5"
+  PG_POOLER: "transaction"
   # Adaptive-learning P0 canary: the BKT knowledge-tracing model (mastery-svc)
   # drives live delivery-level resolution and receives item-level lesson
   # observations. Staging-first; promote to values-production.yaml once the

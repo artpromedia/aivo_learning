@@ -78,6 +78,18 @@ module "postgres" {
     schedule       = "0 0 2 * * *"
   }
 
+  # B14 / G-009 (D-02 Case A — CNPG serves production): PgBouncer in
+  # transaction mode between the 24 pooled Node services and the primary.
+  # Services get the pooler URL as DATABASE_URL (below); migrations keep
+  # DATABASE_URL_DIRECT. If D-02 resolves to the db1 single host instead,
+  # leave this disabled and apply infra/k8s/base/pgbouncer/ (Case B).
+  pooler = {
+    enabled           = true
+    instances         = 2
+    default_pool_size = 40
+    max_client_conn   = 2000
+  }
+
   tags = local.tags
 }
 
@@ -113,9 +125,14 @@ resource "vault_kv_secret_v2" "platform" {
   delete_all_versions = false
 
   data_json = jsonencode({
-    DATABASE_URL = module.postgres.database_url
-    REDIS_URL    = module.redis.redis_url
-    NATS_URL     = module.nats.nats_url
+    # Services connect THROUGH the transaction-mode pooler (B14/G-009). The
+    # direct rw URL stays alongside it: migrations (session advisory lock)
+    # and CREATE INDEX CONCURRENTLY break through a transaction pooler and
+    # must use DATABASE_URL_DIRECT.
+    DATABASE_URL        = module.postgres.pooler_database_url
+    DATABASE_URL_DIRECT = module.postgres.database_url
+    REDIS_URL           = module.redis.redis_url
+    NATS_URL            = module.nats.nats_url
   })
 
   custom_metadata {

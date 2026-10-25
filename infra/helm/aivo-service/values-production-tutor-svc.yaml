@@ -22,3 +22,10 @@
 agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
+
+# DB-heavy service (session reads/writes on every chat turn): larger
+# postgres.js pool than the fleet default. Counted by
+# scripts/ci/check-db-connection-budget.mjs (B14/G-009). env is a MAP, so
+# this merges with the shared values-production.yaml env.
+env:
+  PG_POOL_MAX: "8"

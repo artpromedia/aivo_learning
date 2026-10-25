@@ -40,11 +40,18 @@ resources:
     cpu: "200m"
     memory: "512Mi"
 
-# Production HPA
+# Production HPA.
+# maxReplicas is part of the DB connection budget (B14/G-009): the CI gate
+# scripts/ci/check-db-connection-budget.mjs asserts Σ(maxReplicas ×
+# PG_POOL_MAX) across the 24 @aivo/db services stays under the pooler's
+# max_client_conn (2000). The previous ceiling of 20 made the sum 2,640 —
+# arithmetically over the pooler limit, and 20 pods × 32 services was never
+# schedulable on the 3-node cluster anyway. Raising it again requires raising
+# max_client_conn (pooler) in lockstep or the gate fails the build.
 autoscaling:
   enabled: true
   minReplicas: 3
-  maxReplicas: 20
+  maxReplicas: 12
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 75
   behavior:
@@ -84,6 +91,19 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
   RATE_LIMIT_ENABLED: "true"
   CACHE_TTL: "3600"
+  # ── DB connection budget (B14 / G-009) ────────────────────────────────────
+  # Fleet default postgres.js pool cap. Without this every @aivo/db service
+  # falls back to the code default of 10, and Σ(maxReplicas × pool) blows past
+  # the pooler's max_client_conn. DB-heavy services (learning, family,
+  # identity, tutor) override to 8 in their values-production-<svc>.yaml.
+  # scripts/ci/check-db-connection-budget.mjs enforces the sum.
+  PG_POOL_MAX: "5"
+  # DATABASE_URL points at a TRANSACTION-mode pooler (CNPG Pooler — Case A —
+  # or infra/k8s/base/pgbouncer — Case B). postgres.js prepared statements
+  # assume a session-stable backend and break behind one, so @aivo/db
+  # createDb() turns them off under this flag. Safe either way: against a
+  # direct Postgres it only skips the prepared-statement optimization.
+  PG_POOLER: "transaction"
   # ---------------------------------------------------------------------------
   # Non-secret runtime configuration (decisions recorded in the credential
   # matrix; secrets NEVER go here — they live in the externalSecrets block).

@@ -17,6 +17,6 @@ DROP INDEX IF EXISTS "audit_events_on_behalf_of_id_idx";
 
 DROP INDEX IF EXISTS "audit_events_user_id_idx";
 
-DROP INDEX IF EXISTS "lesson_sessions_tenant_learner_started_idx";
+DROP INDEX IF EXISTS "lesson_sessions_learner_started_idx";
 
-DROP INDEX IF EXISTS "tutor_sessions_tenant_learner_started_idx";
+DROP INDEX IF EXISTS "tutor_sessions_learner_started_idx";

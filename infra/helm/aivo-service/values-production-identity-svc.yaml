@@ -14,3 +14,11 @@ readinessProbe:
   httpGet:
     path: /ready
     port: http
+
+# DB-heavy service (every request authenticates): larger postgres.js pool
+# than the fleet default. Counted by scripts/ci/check-db-connection-budget.mjs
+# (B14/G-009) — raising it must keep Σ(maxReplicas × PG_POOL_MAX) under the
+# pooler's max_client_conn. env is a MAP, so this merges with the shared
+# values-production.yaml env rather than replacing it.
+env:
+  PG_POOL_MAX: "8"

@@ -21,3 +21,8 @@
 agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
+
+# DB-heavy service: larger postgres.js pool than the fleet default, same as
+# production (B14/G-009 — scripts/ci/check-db-connection-budget.mjs counts it).
+env:
+  PG_POOL_MAX: "8"

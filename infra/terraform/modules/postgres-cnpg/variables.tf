@@ -96,3 +96,19 @@ variable "tags" {
   default     = {}
   description = "Common labels applied to every resource."
 }
+
+variable "pooler" {
+  type = object({
+    enabled           = bool
+    instances         = number
+    default_pool_size = number
+    max_client_conn   = number
+  })
+  default = {
+    enabled           = false
+    instances         = 2
+    default_pool_size = 40
+    max_client_conn   = 2000
+  }
+  description = "CNPG Pooler (PgBouncer, transaction mode) in front of the rw service (B14/G-009, D-02 Case A). Services connect through it; migrations keep the direct rw URL (database_url output)."
+}

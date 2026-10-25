@@ -1,0 +1,6 @@
+# learning-svc staging overrides — same DB pool sizing as production so
+# staging rehearses the launch connection budget (B14/G-009; counted by
+# scripts/ci/check-db-connection-budget.mjs). env is a MAP, so this merges
+# with the shared values-staging.yaml env rather than replacing it.
+env:
+  PG_POOL_MAX: "8"

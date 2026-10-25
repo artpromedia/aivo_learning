@@ -217,6 +217,18 @@ jobs:
       - name: identity_links sanctioned-writers gate
         run: node scripts/ci/check-identity-links-writes.mjs
 
+      # B14 / G-009: the fleet's Postgres connection arithmetic must fit the
+      # transaction pooler — Σ(maxReplicas × PG_POOL_MAX) over every @aivo/db
+      # service ≤ the pooler's max_client_conn, the pooler's server pool ≤ 180
+      # (direct headroom under max_connections=200), PG_POOLER=transaction set
+      # so postgres.js runs with prepare:false, and the two D-02 pooler
+      # variants (CNPG Pooler / standalone PgBouncer) agreeing on the limit.
+      # The self-test keeps the gate able to fail (over-budget fixtures).
+      - name: DB connection budget gate (+ self-test)
+        run: |
+          node --test scripts/ci/__tests__/check-db-connection-budget.test.mjs
+          node scripts/ci/check-db-connection-budget.mjs
+
       # The executable journey contract (e2e/journeys/journey-manifest.yaml)
       # had a validator that no workflow invoked, so the manifest could
       # silently drift from the specs and evidence it describes.

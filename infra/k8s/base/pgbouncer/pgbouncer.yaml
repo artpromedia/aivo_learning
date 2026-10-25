@@ -1,0 +1,159 @@
+# =============================================================================
+# PgBouncer — standalone transaction-mode pooler in front of the db1 host
+# (B14 / G-009, D-02 Case B: production Postgres is the single db1 server at
+# 10.0.0.1:5432, docs/devops/server-inventory.md — NOT the CNPG cluster).
+# -----------------------------------------------------------------------------
+# APPLY EXACTLY ONE of the two pooler variants once D-02 is answered:
+#   Case A (CNPG serves prod)  -> the CNPG Pooler in
+#                                 infra/terraform/modules/postgres-cnpg/pooler.tf
+#                                 (enabled from infra/terraform/envs/<env>);
+#                                 do NOT apply this file.
+#   Case B (db1 single host)   -> THIS file:
+#                                 kubectl apply -f infra/k8s/base/pgbouncer/pgbouncer.yaml
+#
+# Case B operator steps (in order):
+#   1. Seed Vault secret/aivo-prod/platform with DATABASE_URL_DIRECT = the
+#      current direct db1 URL (postgresql://<user>:<pass>@10.0.0.1:5432/<db>).
+#      The ExternalSecret below materializes it for PgBouncer.
+#   2. Apply this file; wait for both pods Ready.
+#   3. Flip DATABASE_URL in the same Vault doc to
+#      postgresql://<user>:<pass>@pgbouncer.aivo-prod.svc.cluster.local:5432/<db>
+#      — ESO refresh + Stakater reloader roll the services onto the pooler.
+#   4. The chart already ships PG_POOLER=transaction (values-production.yaml),
+#      so postgres.js runs with prepare:false; verify no service logs
+#      "prepared statement ... does not exist".
+#   Migrations and CREATE INDEX CONCURRENTLY keep DATABASE_URL_DIRECT:
+#   session advisory locks and CONCURRENTLY break through transaction pooling.
+#
+# Sizing contract (asserted by scripts/ci/check-db-connection-budget.mjs):
+#   max_client_conn 2000 >= Σ(service maxReplicas × PG_POOL_MAX)
+#   default_pool_size 40 × 2 replicas = 80 server connections <= 180,
+#   leaving >= 20 direct connections of headroom under max_connections=200.
+# =============================================================================
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: pgbouncer-env
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: pgbouncer
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target: { name: pgbouncer-env, creationPolicy: Owner, deletionPolicy: Retain }
+  data:
+    # The DIRECT upstream URL (db1) — never the pooler's own URL (loop).
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL_DIRECT }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: pgbouncer
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pgbouncer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pgbouncer
+        app.kubernetes.io/part-of: aivo-platform
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: pgbouncer
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: pgbouncer
+          # edoburu/pgbouncer v1.24.1-p1, pinned by digest (B14 constraint:
+          # never a mutable tag). The entrypoint renders pgbouncer.ini from
+          # DATABASE_URL + the env below.
+          image: edoburu/pgbouncer@sha256:3db3d7223e93af52b4116f642951a1a5fa44702a88c2a59cf7562cac19320c9e
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: pgbouncer-env
+          env:
+            - name: POOL_MODE
+              value: "transaction"
+            - name: MAX_CLIENT_CONN
+              value: "2000"
+            - name: DEFAULT_POOL_SIZE
+              value: "40"
+            - name: AUTH_TYPE
+              value: "scram-sha-256"
+          readinessProbe:
+            tcpSocket:
+              port: postgres
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: postgres
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false # entrypoint writes pgbouncer.ini
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgbouncer
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: pgbouncer
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pgbouncer
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pgbouncer
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: pgbouncer
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pgbouncer

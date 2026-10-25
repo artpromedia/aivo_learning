@@ -4,12 +4,16 @@
 -- Query audit (what each index serves — no application query changes):
 --   tutor_sessions   — services/tutor-svc/src/routes/chat.ts
 --                      GET /api/tutor/sessions/:learnerId filters learner_id
---                      ORDER BY started_at DESC LIMIT 20; the only existing
---                      index is tutor_sessions_curriculum_version_idx (0182),
---                      so every read is a seq scan over the fastest-growing
---                      table. (tenant_id, learner_id, started_at DESC) serves
---                      the filter + ordering in one backward-free index scan
---                      and keeps tenant-scoped variants covered.
+--                      ONLY, ORDER BY started_at DESC LIMIT 20; the only
+--                      existing index is tutor_sessions_curriculum_version_idx
+--                      (0182), so every read is a seq scan over the fastest-
+--                      growing table. learner_id LEADS the composite: the hot
+--                      query carries no tenant_id, and Postgres 16 has no
+--                      skip scan, so a tenant-leading index could never serve
+--                      it. A learner belongs to exactly one tenant, so the
+--                      tenant-scoped variants (learning-svc filters learner_id
+--                      AND tenant_id together) are equally served — the tenant
+--                      predicate filters rows that already share one tenant.
 --   lesson_sessions  — same shape (learner history reads in learning-svc);
 --                      existing indexes cover delivery_mode / pacing_plan_id /
 --                      curriculum_version_id only, never learner_id.
@@ -29,11 +33,11 @@
 -- production, pre-create the SAME indexes CONCURRENTLY out of band first
 -- (docs/devops/runbook-hot-indexes-2026-10.md); IF NOT EXISTS then makes each
 -- statement below a no-op.
-CREATE INDEX IF NOT EXISTS "tutor_sessions_tenant_learner_started_idx"
-  ON "tutor_sessions" ("tenant_id", "learner_id", "started_at" DESC);
+CREATE INDEX IF NOT EXISTS "tutor_sessions_learner_started_idx"
+  ON "tutor_sessions" ("learner_id", "started_at" DESC);
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "lesson_sessions_tenant_learner_started_idx"
-  ON "lesson_sessions" ("tenant_id", "learner_id", "started_at" DESC);
+CREATE INDEX IF NOT EXISTS "lesson_sessions_learner_started_idx"
+  ON "lesson_sessions" ("learner_id", "started_at" DESC);
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "audit_events_user_id_idx"
   ON "audit_events" ("user_id");

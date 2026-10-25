@@ -1,0 +1,10 @@
+# family-svc production overrides (loaded by deploy-from-manifest.sh AFTER
+# values-production.yaml — service-specific keys win; env is a MAP, so this
+# merges with the shared env rather than replacing it).
+#
+# DB-heavy service (household/learner relationship reads on most authorized
+# requests): larger postgres.js pool than the fleet default of 5 (B14/G-009).
+# Counted by scripts/ci/check-db-connection-budget.mjs — raising it must keep
+# Σ(maxReplicas × PG_POOL_MAX) under the pooler's max_client_conn.
+env:
+  PG_POOL_MAX: "8"
