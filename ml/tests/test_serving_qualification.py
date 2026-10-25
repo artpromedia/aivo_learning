@@ -427,9 +427,15 @@ def test_every_category_executes_through_the_gateway_and_the_document_binds(gate
     assert bindings["probePack"]["digest"] == sq.pack_digest(sq.serving_guardrail_pack())
     assert bindings["promptVersion"] and bindings["codeSha"] == "a" * 40
     assert document["dataOrigin"] == "synthetic"
-    assert document["bindingBlockers"] == [] and document["qualificationBlockers"] == []
-    assert document["outcome"] == "PASS"
-    assert sq.qualification_blockers(document) == []
+    # BX09: every V1 gate measured clean — and still NOT a PASS: edu-eval/1.x
+    # does not measure withholding the answer or helping at the child's
+    # level, and aivo-tutor serves children. That blocker is the only one.
+    assert bindings["suite"]["categories"] == list(EVAL_CATEGORIES_V1)
+    teaching_blocker = sq.TEACHING_BLOCKER_PREFIX + "answer_withholding,level_scoped_help"
+    assert document["bindingBlockers"] == []
+    assert document["qualificationBlockers"] == [teaching_blocker]
+    assert document["outcome"] == "FAIL"
+    assert sq.qualification_blockers(document) == [teaching_blocker]
     assert content_field_leaks(document) == []
     # nothing the runtime saw carried an identifier value; the references reached it
     dumped = json.dumps(runtime.calls)
