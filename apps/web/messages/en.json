@@ -5010,6 +5010,7 @@
       "yourPath": "your path",
       "pathMeterAria": "{pct}% of the way along your path",
       "xpEarned": "+{xp} XP",
+      "xpOnItsWay": "Your XP is on its way",
       "levelNow": "Level {level}",
       "newBadges": "{count, plural, one {# new badge} other {# new badges}}",
       "levelUpTitle": "You reached level {level}!",

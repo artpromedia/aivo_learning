@@ -1589,6 +1589,7 @@
       "yourPath": "seu caminho",
       "pathMeterAria": "{pct}% do seu caminho",
       "xpEarned": "+{xp} XP de experiência",
+      "xpOnItsWay": "Seu XP está a caminho",
       "levelNow": "Nível {level}",
       "newBadges": "{count, plural, one {# nova medalha} other {# novas medalhas}}",
       "levelUpTitle": "Você chegou ao nível {level}!",

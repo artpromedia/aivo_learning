@@ -128,5 +128,6 @@ describe("CompleteOverlay — BX04 rewards (FX02)", () => {
     render(<CompleteOverlay summary={baseSummary} tutor={tutor} quietCelebration={false} />);
     expect(document.querySelector('[data-testid="complete-rewards"]')).toBeNull();
     expect(document.body.textContent).not.toMatch(/\+\d+ XP/);
+    expect(document.querySelector('[data-testid="complete-rewards-pending"]')?.textContent).toBe("Your XP is on its way");
   });
 });

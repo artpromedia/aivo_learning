@@ -1589,6 +1589,7 @@
       "yourPath": "مسارك",
       "pathMeterAria": "{pct}٪ من مسارك",
       "xpEarned": "+{xp} نقطة خبرة",
+      "xpOnItsWay": "نقاط خبرتك في الطريق",
       "levelNow": "المستوى {level}",
       "newBadges": "{count, plural, one {شارة جديدة واحدة} other {# شارات جديدة}}",
       "levelUpTitle": "وصلت إلى المستوى {level}!",
