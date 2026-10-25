@@ -1115,6 +1115,26 @@
         {
           "file": "tests/learner-access-relationship.test.ts",
           "minCases": 9
+        },
+        {
+          "file": "tests/bx03-intake-open-topic.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx03-pregenerate-promote.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/ix01-contract-lesson-shell.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ix02-mastery-carry-over.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/placement-probe.integration.test.ts",
+          "minCases": 1
         }
       ]
     },
@@ -1488,6 +1508,10 @@
         {
           "file": "test/assessments-ownership.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "test/ix01-contract-placements.test.ts",
+          "minCases": 1
         }
       ]
     }

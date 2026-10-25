@@ -71,6 +71,14 @@ async function main(): Promise<void> {
     console.error("DATABASE_URL is required (scratch DB with migrations + item banks)");
     process.exit(1);
   }
+  // CC-08: this eval SEEDS learners (and their brain_states row) to measure
+  // first-target projections — a fixture write the write-authority gate
+  // classifies as test_fixture on the condition that it can never run
+  // against a production database.
+  if (process.env.AIVO_DEPLOY_ENV === "production" || process.env.NODE_ENV === "production") {
+    console.error("coverage-matrix seeds fixture learners and refuses to run against a production environment");
+    process.exit(1);
+  }
 
   // Production lesson configuration (09 report "How it was measured").
   process.env.AIVO_LESSON_SCRIPT_MODE = "authored_only";
