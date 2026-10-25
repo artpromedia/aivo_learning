@@ -150,6 +150,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/brain/pacing/calendars/:param/:param/import" },
   ],
   comms: [
+    // External entry points (B05): email one-click unsubscribe links and the
+    // SendGrid signed event webhook reach comms-svc only through this proxy
+    // (production has no public ingress to the service). No frontend call
+    // site exists for these three, by design.
+    { method: "GET", pattern: "/api/comms/public/unsubscribe" },
+    { method: "POST", pattern: "/api/comms/public/unsubscribe" },
+    { method: "POST", pattern: "/api/comms/webhook/email-events" },
     { method: "POST", pattern: "/api/comms/devices" },
     { method: "DELETE", pattern: "/api/comms/devices/:param" },
     { method: "GET", pattern: "/api/comms/in-app-notifications" },
