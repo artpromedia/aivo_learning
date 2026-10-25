@@ -266,6 +266,7 @@ const GENERATED_LESSON = {
     {
       id: "g2", stage: "practice", kind: "mcq",
       prompt: "Which is more: 1/2 or 1/4?",
+      simplePrompt: "Which is more?",
       choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
       hints: ["Think of a pizza."],
       masteryDelta: 10,
@@ -342,7 +343,13 @@ interface Family {
   parentToken: string;
 }
 
-async function seedFamily(): Promise<Family> {
+/** Default grade 3: nova's planner target there (3.NF.A.1) is BOUND by an
+ * authored template since BX01, and BX03's selection order serves the bound
+ * authored lesson under llm_preferred WITHOUT consulting generation. Tests
+ * that exercise the GENERATION path seed grade 4 instead — nova's grade-4
+ * target (4.NBT.B.4) has no authored lesson, so the selection is unbound
+ * and generation is consulted exactly as before. */
+async function seedFamily(gradeLevel = "3"): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = dbmod;
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `prov-${stamp}`, type: "B2C_FAMILY" } as any).returning();
@@ -356,7 +363,7 @@ async function seedFamily(): Promise<Family> {
     .returning();
   const [learner] = await db
     .insert(learners)
-    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Kai Prov", gradeLevel: "3" } as any)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Kai Prov", gradeLevel } as any)
     .returning();
   await db.insert(brainStates).values({
     tenantId: t.id,
@@ -364,7 +371,7 @@ async function seedFamily(): Promise<Family> {
     masteryLevels: { math: 0.62 },
     functioningLevelProfile: { level: "STANDARD" },
     activeAccommodations: [],
-    curriculumAlignment: { grade_band: "3" },
+    curriculumAlignment: { grade_band: gradeLevel, delivery_level: gradeLevel },
     approvalStatus: "approved",
     version: 1,
   } as any);
@@ -414,11 +421,13 @@ async function sourceEventsFor(learnerId: string) {
 }
 
 /**
- * Cache rows THIS suite's route serves: nova × graph skills × gradeTarget 3.
+ * Cache rows THIS suite's route serves: nova × graph skills × one grade.
  * Scoped because test files run in parallel processes against the same
  * database (golden-path-adaptive.test.ts owns the gradeTarget-4 cells).
+ * BX03 moved the generation tests to grades 7/9 — the bound grade-3 cell is
+ * short-circuited to the authored template and never generates.
  */
-async function generatedScriptRows() {
+async function generatedScriptRows(gradeTarget = "9") {
   const { generatedLessonScripts } = dbmod;
   const { and, eq } = await import("drizzle-orm");
   const rows = await db
@@ -426,9 +435,23 @@ async function generatedScriptRows() {
     .from(generatedLessonScripts)
     .where(and(
       eq(generatedLessonScripts.tutorSlug, "nova"),
-      eq(generatedLessonScripts.gradeTarget, "3"),
+      eq(generatedLessonScripts.gradeTarget, gradeTarget),
     ));
   return rows.filter((r: any) => String(r.skillCode).startsWith("ccss-"));
+}
+
+/** Shared-DB hygiene: the cross-learner cache would serve a PRIOR run's
+ * script and mask the path under test, so each generation test clears its
+ * own grade's nova cells first. */
+async function clearNovaCells(gradeTarget: string) {
+  const { generatedLessonScripts } = dbmod;
+  const { and, eq } = await import("drizzle-orm");
+  await db
+    .delete(generatedLessonScripts)
+    .where(and(
+      eq(generatedLessonScripts.tutorSlug, "nova"),
+      eq(generatedLessonScripts.gradeTarget, gradeTarget),
+    ));
 }
 
 before(async () => {
@@ -470,7 +493,12 @@ test("authored_only (default) serves authored with honest provenance + source ev
 test("llm_preferred + generation failure → authored_fallback WITH typed reason, persisted + evented (never silent)", { skip: SKIP }, async () => {
   process.env[LESSON_SCRIPT_MODE_ENV] = "llm_preferred";
   aiMode = "fail";
-  const fam = await seedFamily();
+  // Grade 7: nova's walk target there has no authored lesson (coverage
+  // matrix: nova-7 = practice), so the selection is UNBOUND and generation
+  // is consulted — BX03's selection order short-circuits BOUND authored
+  // serves before generation, and nova's grade-3 selection is bound now.
+  const fam = await seedFamily("7");
+  await clearNovaCells("7");
   const { status, body } = await prepare(fam);
   assert.equal(status, 200);
   assert.equal(body.status, "ready", JSON.stringify(body));
@@ -508,10 +536,14 @@ test("llm_required + generation failure → typed 503 preparing state, NO sessio
 test("generated serve persists full provenance + source event; second learner hits the cross-learner cache", { skip: SKIP }, async () => {
   process.env[LESSON_SCRIPT_MODE_ENV] = "llm_required";
   aiMode = "ok";
+  await clearNovaCells("9");
   const before = (await generatedScriptRows()).length;
   const callsBefore = aiCalls;
 
-  const famA = await seedFamily();
+  // Grade 9 — unbound selection (see the fallback test above), and a
+  // DIFFERENT grade than that test so its ai-unreachable run can never hit
+  // the cross-learner cache this test writes on a shared DB.
+  const famA = await seedFamily("9");
   const resA = await prepare(famA);
   assert.equal(resA.status, 200);
   assert.equal(resA.body.status, "ready", JSON.stringify(resA.body));
@@ -535,16 +567,10 @@ test("generated serve persists full provenance + source event; second learner hi
   assert.ok(receipt, "grounding receipt persisted on the session row");
   assert.equal(receipt.hardFailure, false, "a served artifact never carries a hard-gate failure");
   assert.equal(receipt.servedArtifactHash, rowA.contentHash);
-  assert.equal(receipt.gradeTarget, "3");
+  assert.equal(receipt.gradeTarget, "9");
   assert.ok(Array.isArray(receipt.validatorVerdicts) && receipt.validatorVerdicts.length >= 5);
   const verdictKeys = receipt.validatorVerdicts.map((v: any) => v.validatorKey).sort();
-  assert.deepEqual(verdictKeys, [
-    "answer-key-arithmetic",
-    "answer-key-structure",
-    "exact-target",
-    "readability-heuristic",
-    "source-integrity",
-  ]);
+  assert.deepEqual(verdictKeys, ["answer-key-arithmetic", "answer-key-structure", "exact-target", "readability-heuristic", "scaffold-rungs", "source-integrity"]);
   // Workstream 9 — the resolved LanguageContext rides the same real row;
   // this family set no language preference, so it is the honest
   // "no preference resolved -> explicit English default" record, never a
@@ -582,7 +608,7 @@ test("generated serve persists full provenance + source event; second learner hi
   // Second learner, same cell → cache hit: no new row, no new ai-svc call.
   const callsAfterA = aiCalls;
   assert.ok(callsAfterA > callsBefore, "first serve called ai-svc");
-  const famB = await seedFamily();
+  const famB = await seedFamily("9");
   const resB = await prepare(famB);
   assert.equal(resB.status, 200);
   assert.equal(resB.body.status, "ready");

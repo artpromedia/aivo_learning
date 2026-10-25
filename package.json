@@ -185,6 +185,8 @@
     "assessment:eval:verify": "node scripts/ci/verify-assessment-scorecard.mjs",
     "lesson:eval": "pnpm --filter @aivo/learning-svc lesson:eval",
     "lesson:eval:test": "pnpm --filter @aivo/learning-svc lesson:eval:test",
+    "lessons:pregenerate": "pnpm --filter @aivo/learning-svc lessons:pregenerate",
+    "lessons:promote": "pnpm --filter @aivo/learning-svc lessons:promote",
     "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA",
     "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --",
     "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh",

@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -124,6 +124,7 @@ import {
   type StepTaskEvidence,
   type TaskEvidenceReceipt,
   type TaskSupportSchema,
+  type LessonTemplate,
 } from "@aivo/lesson-shell";
 import {
   getSubjectsForTutor,
@@ -274,6 +275,7 @@ import {
   classifyAccessPlan,
   dbScriptStore,
   lessonContentHash,
+  resolveCertifiedTemplate,
   resolveLeveledTemplate,
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
@@ -296,9 +298,18 @@ import {
   planAdaptiveLesson,
   planHomeworkSupport,
   prerequisiteEvidenceFromSkillState,
+  walkGraphFor,
   type ConceptTargetInput,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
+import {
+  openTopicDailyCap,
+  openTopicLessonsEnabled,
+  openTopicSkillCode,
+  openTopicSlug,
+  resolveTopicToSkill,
+} from "../services/topic-intake.js";
+import { graphsForSubject } from "../services/skill-sequencer.js";
 import {
   foundationBridgeDescriptor,
   medianSessionGain,
@@ -340,7 +351,7 @@ export interface ShellSessionData {
     instructionContractDigest?: string | null;
     /** How the served template relates to the contract's objective. */
     objectiveBinding?: string | null;
-    servedRole?: "target" | "bridge" | "unbound" | null;
+    servedRole?: "target" | "bridge" | "unbound" | "open_topic" | null;
     /** BX01: the served template's skill-graph ids — the keys the completion
      * fold records evidence under (first = primary). Absent on sessions
      * prepared before BX01 (the fold falls back to the template registry,
@@ -351,6 +362,10 @@ export interface ShellSessionData {
     /** BX02 item 5: this session IS the subject's placement probe — the
      * completion derives the subject's starting band from it. */
     placementProbe?: { subjectKey: string; reason: string } | null;
+    /** BX03 item 7: a learner-presented open topic. Its evidence keys are
+     * `open:<slug>` (the lesson's own skillCode — not a graph id), so
+     * delivery levels / progress-to-grade / raise-level never consume it. */
+    openTopic?: { subjectText: string; slug: string } | null;
     /**
      * B3/B8: the concept request + reviewed bundle this serve teaches; the
      * adaptive-action route reads the bundle's representations and
@@ -707,6 +722,110 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     };
   });
 
+  // ---- Topic intake (BX03 item 3) ----------------------------------------
+  // A learner-presented topic → the tutor + graph skill that teaches it.
+  // Deterministic: the homework subject detector picks the tutor, then the
+  // rarity-weighted resolver binds the text to one of that tutor's OWN graph
+  // skills (validated graph ids only — never a model-invented skill). No
+  // match is the typed `unresolved` state, which routes to the open-topic
+  // path (item 7) when AIVO_OPEN_TOPIC_LESSONS is on instead of ending the
+  // request. The client then calls prepare with `objectiveGraphSkillId` (or
+  // `openTopic`), and the server re-validates either — this response is a
+  // suggestion, never an authority.
+  app.post("/api/learning/lesson-shell/intake", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "lessonShellTopicIntake",
+      summary: "Resolve a learner-presented topic to a tutor + graph skill (or the typed unresolved/open-topic state)",
+      body: {
+        type: "object",
+        required: ["learnerId"],
+        additionalProperties: true,
+        properties: {
+          learnerId: { type: "string" },
+          text: { type: "string", maxLength: 2000 },
+          photoRef: { type: "string" },
+        },
+      },
+      response: { 200: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, text, photoRef } = request.body as {
+      learnerId: string;
+      text?: string;
+      photoRef?: string;
+    };
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
+    if (!access) return;
+    const cleanText = typeof text === "string"
+      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 2000)
+      : "";
+    if (!cleanText) {
+      // Photo-only intake: no OCR/vision subject resolution exists on this
+      // route today (the homework photo path is a separate, unbuilt lane) —
+      // say so instead of guessing a subject from nothing.
+      return {
+        state: "unresolved",
+        reason: photoRef ? "photo_resolution_unavailable" : "empty_text",
+        openTopicAvailable: false,
+      };
+    }
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    const enrolledGrade: string | null = learnerRow?.gradeLevel ?? null;
+
+    const detection = detectHomeworkTutor({ subject: null, text: cleanText });
+    const shell = getTutorShell(detection.tutorSlug)!;
+    const resolved = resolveTopicToSkill(shell.subject, cleanText, enrolledGrade);
+    if (resolved) {
+      return {
+        state: "resolved",
+        tutorSlug: detection.tutorSlug,
+        graphSkillId: resolved.graphSkillId,
+        // The SKILL's own grade band — "fractions on a number line" is a
+        // grade-3 objective whatever grade the learner is enrolled in; the
+        // prepare plan still bridges prerequisites and honours delivery.
+        gradeTarget: resolved.gradeBand,
+        confidence: resolved.confidence,
+        skillTitle: resolved.title,
+        standardCode: resolved.standardCode,
+      };
+    }
+    // Unresolved → the open-topic path (kill-switched, default off).
+    const alignment = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const levels =
+      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+        ? (alignment.delivery_levels as Record<string, unknown>)
+        : {};
+    const subjectKey = canonicalSubjectKey(shell.subject) ?? shell.subject;
+    const deliveryLevel =
+      (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+      (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+      enrolledGrade;
+    if (openTopicLessonsEnabled()) {
+      return {
+        state: "open_topic",
+        openTopic: {
+          subjectText: cleanText.slice(0, 200),
+          tutorSlug: detection.confidence === "fallback" ? "general" : detection.tutorSlug,
+          gradeTarget: enrolledGrade,
+          deliveryLevel,
+        },
+        // "general" has no shell of its own; prepare takes the fallback tutor.
+        prepareTutorSlug: detection.tutorSlug,
+      };
+    }
+    return {
+      state: "unresolved",
+      reason: "no_graph_skill_match",
+      tutorSlug: detection.tutorSlug,
+      openTopicAvailable: false,
+    };
+  });
+
   // ---- Homework intake confirm / reject (D05) ------------------------------
   app.post("/api/learning/lesson-shell/homework/intake/:intakeId/confirm", {
     schema: {
@@ -827,6 +946,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
            */
           conceptId: { type: "string" },
           /**
+           * BX03 item 3: a graph skill the topic-intake resolver bound
+           * (POST /api/learning/lesson-shell/intake). Re-validated here
+           * against the tutor's own graphs; pins the plan's objective so the
+           * learner-presented topic becomes a BOUND lesson.
+           */
+          objectiveGraphSkillId: { type: "string" },
+          /**
+           * BX03 item 7: an open-topic request — any subject the learner
+           * presents that no graph skill covers. Gated by
+           * AIVO_OPEN_TOPIC_LESSONS (default off) and a per-learner daily
+           * cap; served as servedRole "open_topic" practice that claims no
+           * standard and feeds no delivery level.
+           */
+          openTopic: {
+            type: "object",
+            required: ["subjectText"],
+            properties: { subjectText: { type: "string", minLength: 2, maxLength: 200 } },
+          },
+          /**
            * The locale the CLIENT's chrome is rendering in. Recorded, never
            * authoritative: the lesson's language comes from the learner's
            * stored instructional axis, and the response says which language
@@ -835,7 +973,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           locale: { type: "string" },
         },
       },
-      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 429: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -857,6 +995,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       intakeId?: string;
       /** B3: a concept resolved through concept intake (server re-validates). */
       conceptId?: string;
+      /** BX03: intake-resolved graph objective (server re-validates). */
+      objectiveGraphSkillId?: string;
+      /** BX03 item 7: open-topic request (kill-switched, capped, unbound). */
+      openTopic?: { subjectText?: string };
       /** Profile Visibility & Recap pack: capabilities this client declares (absent key = undeclared). */
       clientCapabilities?: unknown;
       /** Supports an ADULT caller attests they are providing (ignored from a learner token). */
@@ -1165,6 +1307,45 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: entry.mapping.conceptId },
         });
       }
+    }
+
+    // ---- BX03 item 3: intake-resolved graph objective -----------------
+    // Re-validated against the tutor's OWN graphs — the client echo of the
+    // intake response is never trusted as-is, and an id outside this
+    // subject's graphs is a typed 422, not a silent fallback walk.
+    let intakeObjectiveSkillId: string | null = null;
+    if (body.objectiveGraphSkillId && mode === "lesson" && !conceptTarget) {
+      const node = walkGraphFor(identity.subject).get(body.objectiveGraphSkillId);
+      if (!node) {
+        return reply.code(422).send({
+          error: "unknown_graph_skill",
+          code: "unknown_graph_skill",
+          graphSkillId: body.objectiveGraphSkillId,
+          subject: identity.subject,
+        });
+      }
+      intakeObjectiveSkillId = node.id;
+    }
+
+    // ---- BX03 item 7: open-topic request (kill-switched) ---------------
+    const openTopicText =
+      mode === "lesson" && !conceptTarget && !intakeObjectiveSkillId
+        ? (body.openTopic?.subjectText ?? "").trim().slice(0, 200) || null
+        : null;
+    if (body.openTopic && !openTopicText) {
+      return reply.code(422).send({
+        error: "open_topic_invalid",
+        code: "open_topic_invalid",
+        message: "openTopic.subjectText is required (lesson mode, no other objective in the same request)",
+      });
+    }
+    if (openTopicText && !openTopicLessonsEnabled()) {
+      // Default OFF — on only after the open-topic scorecard is sealed (D-24).
+      return reply.code(403).send({
+        error: "open_topic_disabled",
+        code: "open_topic_disabled",
+        retryable: false,
+      });
     }
 
     // ---- Instructional LanguageContext (Workstream 9) ----------------
@@ -1569,6 +1750,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let composed;
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
+    /** BX03 item 7: the resolved open-topic serve (generated; there is no
+     * authored content for a topic outside the graphs). */
+    let openTopicServe: {
+      subjectText: string;
+      slug: string;
+      skillCode: string;
+      template: LessonTemplate;
+      scriptId: string;
+      model: string | null;
+      promptVersion: string | null;
+      modelPolicyVersion: string | null;
+      contentHash: string | null;
+      qualityGateResult: Record<string, unknown> | null;
+      safetyGateResult: Record<string, unknown> | null;
+      generatedAt: Date | null;
+      groundingReceipt: unknown;
+      certified: Record<string, unknown> | null;
+    } | null = null;
     const scriptMode = lessonScriptMode();
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
@@ -1741,6 +1940,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           prerequisiteEvidence,
           gapSkillIds,
           conceptTarget,
+          intakeObjectiveSkillId,
           foundation: {
             evidenceBySkill: skillEvidence,
             medianGainPerSession: medianSessionGain(
@@ -1988,6 +2188,108 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      // ---- BX03 item 7: open-topic serve --------------------------------
+      // Any subject the learner presents gets a lesson: generated on demand
+      // through the SAME generator and per-request gates, served as
+      // `servedRole: "open_topic"` practice that claims no standard. The
+      // evidence key is `open:<slug>` (the lesson's own skillCode), which is
+      // not a graph id — so delivery levels, progress-to-grade and the
+      // raise-level rule (all graph-id consumers) never see it.
+      if (openTopicText && adaptivePlan) {
+        // Per-learner daily cap: open-topic is a supplement, never the
+        // learner's whole day.
+        const cap = openTopicDailyCap();
+        const midnightUtc = new Date();
+        midnightUtc.setUTCHours(0, 0, 0, 0);
+        const [capRow] = await db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(lessonSessions)
+          .where(
+            and(
+              eq(lessonSessions.learnerId, learnerId),
+              gte(lessonSessions.startedAt, midnightUtc),
+              sql`${lessonSessions.sessionData} -> 'lessonShell' -> 'openTopic' IS NOT NULL`,
+            ),
+          );
+        if ((capRow?.count ?? 0) >= cap) {
+          return reply.code(429).send({
+            error: "open_topic_daily_cap",
+            code: "open_topic_daily_cap",
+            retryable: true,
+            cap,
+          });
+        }
+        const slug = openTopicSlug(openTopicText);
+        const openCell = {
+          tutorSlug,
+          subject: identity.subject,
+          skillCode: openTopicSkillCode(openTopicText),
+          topic: openTopicText,
+          gradeTarget: adaptivePlan.targets.gradeTarget,
+          deliveryLevel: adaptivePlan.targets.deliveryLevel,
+          functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          difficultyBand: adaptation.difficultyBand,
+          locale: servedLocale,
+          accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
+          curriculumVersionRef: null,
+          curriculumVersionId: null,
+          // No contract on purpose: an open-topic lesson pins no curriculum
+          // and claims no standard; curriculum_adherence is recorded
+          // not_applicable below, never silently skipped.
+          instructionContract: null,
+          pinnedSources: [],
+          readingDemand: adaptivePlan.accessPlan.readingDemand,
+          brainContext: {
+            learner_id: learnerId,
+            tenant_id: tenantId,
+            access_plan: adaptivePlan.accessPlan,
+          },
+        };
+        const certifiedOpen = await resolveCertifiedTemplate(db, openCell, request.log);
+        const generatedOpen = certifiedOpen
+          ? null
+          : await resolveLeveledTemplate(dbScriptStore(db), openCell, request.log);
+        if (!certifiedOpen && (!generatedOpen || generatedOpen.outcome !== "generated")) {
+          // No authored fallback exists for a topic outside the graphs — the
+          // honest answer is a typed, retryable unavailability.
+          const reason =
+            generatedOpen && generatedOpen.outcome === "failed" ? generatedOpen.reason : "flag_off";
+          request.log.warn(
+            { event: "open_topic_unavailable", learnerId, tutorSlug, slug, reason },
+            "open-topic lesson could not be generated",
+          );
+          return reply.code(503).send({
+            error: "open_topic_unavailable",
+            code: "open_topic_unavailable",
+            retryable: true,
+            reason,
+          });
+        }
+        const src = certifiedOpen ?? (generatedOpen as Extract<typeof generatedOpen, { outcome: "generated" }>);
+        openTopicServe = {
+          subjectText: openTopicText,
+          slug,
+          skillCode: openCell.skillCode,
+          template: src.template,
+          scriptId: src.scriptId,
+          model: src.model,
+          promptVersion: src.promptVersion,
+          modelPolicyVersion: src.modelPolicyVersion,
+          contentHash: src.contentHash,
+          qualityGateResult: mergeServeExtras(src.qualityGateResult, {
+            groundingReceipt: src.groundingReceipt,
+            // The adherence gate cannot apply to a lesson that pins no
+            // curriculum — recorded, never silently skipped.
+            curriculum_adherence: "not_applicable: open_topic",
+            ...(certifiedOpen ? { certified: certifiedOpen.certified } : {}),
+          }),
+          safetyGateResult: src.safetyGateResult,
+          generatedAt: src.generatedAt,
+          groundingReceipt: src.groundingReceipt,
+          certified: certifiedOpen ? { ...certifiedOpen.certified } : null,
+        };
+      }
+
       // Authored selection — objective-first when a contract exists (WS3):
       // a template teaching the bound target wins, then one teaching a
       // bridge, and a band-only pick is labelled "unbound", never aligned.
@@ -2007,6 +2309,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               objectiveBinding: "target" as const,
               rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
               learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
+            },
+          }
+        : openTopicServe
+        ? {
+            // BX03 item 7: the generated open-topic lesson IS the selection —
+            // there is no authored content for a topic outside the graphs,
+            // so band selection never runs and can never substitute an
+            // unrelated lesson for the learner's own ask.
+            template: openTopicServe.template,
+            context: {
+              tutorSlug,
+              subject: adaptation.subject,
+              skillCode: openTopicServe.skillCode,
+              templateId: openTopicServe.template.id,
+              lessonVersion: openTopicServe.template.version,
+              difficultyBand: adaptation.difficultyBand,
+              objectiveBinding: "no_contract" as const,
+              rationale: `open-topic request "${openTopicServe.subjectText}" (AIVO_OPEN_TOPIC_LESSONS)`,
+              learnerRationale: `Let's learn about ${openTopicServe.subjectText}.`,
             },
           }
         : selectLesson({
@@ -2083,15 +2404,41 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // skill is the cell.
       let template = selection.template;
       effectiveSkillCode = selection.context.skillCode;
+      if (openTopicServe) {
+        // BX03 item 7: the open-topic serve already resolved its generated
+        // template (certified row first, then the gated live path); stamp
+        // its provenance here — the normal generation and variant branches
+        // below never run for it.
+        provenance = {
+          contentSource: "generated",
+          generationMode: scriptMode,
+          generatedScriptId: openTopicServe.scriptId,
+          contentModel: openTopicServe.model,
+          promptVersion: openTopicServe.promptVersion,
+          modelPolicyVersion: openTopicServe.modelPolicyVersion,
+          qualityGateResult: openTopicServe.qualityGateResult,
+          safetyGateResult: openTopicServe.safetyGateResult,
+          fallbackReason: null,
+          contentGeneratedAt: openTopicServe.generatedAt,
+          contentHash: openTopicServe.contentHash,
+        };
+      }
       // A concept bundle's reviewed, source-pinned authored lesson is served
       // as authored content: generation never replaces it (B6).
-      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
+      if (!openTopicServe && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
-        const generated = await resolveLeveledTemplate(
-          dbScriptStore(db),
-          {
+        // BX03 item 4 — selection order under llm_preferred: a BOUND authored
+        // template (the selection already teaches the planner's target or a
+        // bridge) wins; generated content never replaces a lesson that
+        // already teaches the objective. llm_required keeps its own promise
+        // (authored is never silently substituted), so it skips this short
+        // circuit and still answers generated-or-503.
+        const authoredBound =
+          selection.context.objectiveBinding === "target" ||
+          selection.context.objectiveBinding === "bridge";
+        const generationCell = {
             tutorSlug,
             subject: identity.subject,
             skillCode,
@@ -2127,10 +2474,53 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             currentMastery: adaptation.masteryBySkill[skillCode] != null
               ? adaptation.masteryBySkill[skillCode]! / 100
               : undefined,
-          },
-          request.log,
-        );
-        if (generated.outcome === "generated") {
+        } as const;
+        // BX03 selection order: (1) bound authored (llm_preferred), (2) the
+        // certified script promoted for THIS image, (3) the live/cached
+        // generation path (itself bootable only with a sealed scorecard in
+        // the llm modes), (4) the authored fallback, (5) empty state.
+        const certified =
+          scriptMode === "llm_preferred" && authoredBound
+            ? null
+            : await resolveCertifiedTemplate(db, generationCell, request.log);
+        const generated =
+          (scriptMode === "llm_preferred" && authoredBound) || certified
+            ? null
+            : await resolveLeveledTemplate(dbScriptStore(db), generationCell, request.log);
+        if (scriptMode === "llm_preferred" && authoredBound) {
+          request.log.info(
+            {
+              event: "lesson_gen.skipped_bound_authored",
+              learnerId,
+              tutorSlug,
+              skillCode,
+              templateId: selection.context.templateId,
+              objectiveBinding: selection.context.objectiveBinding,
+            },
+            "authored template already teaches the objective; generation not consulted (BX03 selection order)",
+          );
+        } else if (certified) {
+          template = certified.template;
+          effectiveSkillCode = certified.template.skillCode;
+          provenance = {
+            contentSource: "generated",
+            generationMode: scriptMode,
+            generatedScriptId: certified.scriptId,
+            contentModel: certified.model,
+            promptVersion: certified.promptVersion,
+            modelPolicyVersion: certified.modelPolicyVersion,
+            qualityGateResult: mergeServeExtras(certified.qualityGateResult, {
+              groundingReceipt: certified.groundingReceipt,
+              // The promotion record rides with the serve so an audit can
+              // walk serve → certified row → sealed scorecard → image.
+              certified: certified.certified,
+            }),
+            safetyGateResult: certified.safetyGateResult,
+            fallbackReason: null,
+            contentGeneratedAt: certified.generatedAt,
+            contentHash: certified.contentHash,
+          };
+        } else if (generated && generated.outcome === "generated") {
           template = generated.template;
           effectiveSkillCode = generated.template.skillCode;
           provenance = {
@@ -2152,7 +2542,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentGeneratedAt: generated.generatedAt,
             contentHash: generated.contentHash,
           };
-        } else if (scriptMode === "llm_required") {
+        } else if (generated && scriptMode === "llm_required") {
           // llm_required is a promise: no generated script, no lesson —
           // an honest, retryable "preparing" state instead of a silent
           // authored substitution. No session row is created.
@@ -2174,7 +2564,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             state: "preparing",
             reason: generated.reason,
           });
-        } else {
+        } else if (generated) {
           // llm_preferred: the authored curriculum-aligned template serves
           // instead (never a degraded chat) — labelled authored_fallback
           // with the typed reason, persisted and evented, never silent.
@@ -2196,7 +2586,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "AI leveled-script unavailable; serving authored template as authored_fallback",
           );
         }
-      } else if (adaptivePlan && mode === "lesson") {
+      } else if (!openTopicServe && adaptivePlan && mode === "lesson") {
         // CERTIFIED-VARIANT GATE (authored_only, migration 0232): when the
         // plan's reading demand sits BELOW the enrolled-grade target, the
         // authored path may only serve (1) a certified variant from the
@@ -2416,7 +2806,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // row and evented; a hard failure is a typed refusal under
     // AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT=enforce and a recorded,
     // visible unverified serve under the default `record`.
-    if (instructionContract) {
+    if (instructionContract && !openTopicServe) {
+      // BX03 item 7: an open-topic serve pins NO curriculum and claims no
+      // standard — checking it against the plan's contract would refuse (or
+      // record) a mismatch the serve never asserted. Its own labelling is
+      // servedRole "open_topic" + curriculum_adherence not_applicable.
       // A02/B6: the bundle's authored lesson cites the bundle digest it was
       // pinned with; anything else served under a bundle contract cites
       // nothing, and required_sources stays unresolved (never relabelled).
@@ -2548,11 +2942,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // BX02 item 5: a placement probe is labelled as exactly that — never
         // a grade objective, never plain practice ("Let's find your level").
         kind: placementProbe ? "probe" : boundServe ? "objective" : "practice",
-        warmUp: warmUps.length ? warmUps.join(" · ") : null,
+        // A BRIDGE serve shows the planner objective as the goal BY DESIGN —
+        // but only ever WITH its learner-visible warm-up trace. When the
+        // walked skill is itself the bridge, the bridge entry equals boundId
+        // and the filter above empties warmUps — the served lesson's own
+        // title is then the trace, so the card never claims an objective the
+        // lesson doesn't teach without saying a warm-up comes first
+        // (launch red-team review, confirmed P2).
+        warmUp: warmUps.length
+          ? warmUps.join(" · ")
+          : servedRole === "bridge"
+            ? composed.lesson.title
+            : null,
         role: servedRole,
         supports,
         bridgeKind: bridgeDesc?.kind ?? null,
         plannedSessions: bridgeDesc?.plannedSessions ?? null,
+      };
+    }
+    if (openTopicServe && adaptivePlan) {
+      // BX03 item 7: the open-topic card claims no standard and no grade —
+      // "A lesson on {topic}", labelled practice with its own role.
+      const supports: NonNullable<PrepareLessonResponse["lessonGoal"]>["supports"] = [];
+      if (adaptivePlan.accessPlan.audioSupport) supports.push("read_aloud");
+      if (adaptivePlan.accessPlan.visualSupport !== "none") supports.push("visuals");
+      if (adaptivePlan.accessPlan.stepSize !== "standard") supports.push("small_steps");
+      lessonGoal = {
+        goal: `A lesson on ${openTopicServe.subjectText}`,
+        kind: "practice",
+        warmUp: null,
+        role: "open_topic",
+        supports,
+        bridgeKind: null,
+        plannedSessions: null,
       };
     }
 
@@ -2615,10 +3037,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         selectionRationale: selection.context.rationale,
         instructionContractDigest: instructionContract?.digest ?? null,
         objectiveBinding: selection.context.objectiveBinding ?? null,
-        servedRole: contractConformance?.servedRole ?? null,
+        servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
         placementProbe: placementProbe ?? null,
+        openTopic: openTopicServe
+          ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
+          : null,
         entry: assignmentEntry,
         concept: conceptTarget
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
@@ -4460,8 +4885,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         pastSessions as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
         { now },
       );
+      // Only REAL graph nodes ride as snapshot signals: a practice_only
+      // homework frame's display key ("Guided homework support") and an
+      // open-topic `open:<slug>` key are durable masteryAfter evidence, but
+      // neither is a skill — lifting them here let a homework label count
+      // toward the upward delivery rule's distinct-skill floor (launch
+      // red-team review, confirmed P2).
+      const snapshotSubject = shellData.tutorSlug
+        ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
+        : null;
+      const subjectGraphIds = new Set(
+        (snapshotSubject ? graphsForSubject(snapshotSubject) : []).flatMap((g) =>
+          g.skills.map((sk) => sk.id),
+        ),
+      );
       const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
-        .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
+        .filter(
+          ([skill, score]) =>
+            subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
+        )
         .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
 
       const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
@@ -4642,7 +5084,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             masteryAfter: Object.fromEntries(
               evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
             ),
-            xpEarned: state.stars * 10,
+            // A quarantined completion is SAVED WORK: its lesson-completed
+            // event is suppressed below, so no XP is ever awarded for it —
+            // advertising stars×10 here showed learners XP that nothing
+            // granted (launch red-team review, confirmed P2). Zero is the
+            // honest display until a revalidation re-award flow exists; the
+            // suppression is recorded on the session's quarantine marker.
+            xpEarned: completionQuarantine ? 0 : state.stars * 10,
             sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
           })
           .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))

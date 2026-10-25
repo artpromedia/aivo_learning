@@ -802,6 +802,13 @@ Hard rules:
 - stage must be one of: ready, learn, guided, practice, show, reflect.
 - kind must be one of: welcome, checkin, teach, guided, mcq, speak, order, reflect, exit.
 - every mcq/guided step: 2-4 choices, EXACTLY ONE with "correct": true; hints ≤ 3.
+- every scored step (mcq/guided/order) MUST carry "simplePrompt" (a shorter,
+  simpler wording of the same question) and at least one hint — the shell
+  withdraws support through these rungs, and a script without them is
+  rejected by the serving gate (scaffold-rungs), never served.
+- every mcq/guided step with MORE than 2 choices MUST also carry "reduced":
+  the indices of exactly 2 choices to keep for reduced-choice access plans,
+  always including the correct one (example: "reduced": [0, 2]).
 - masteryDelta between 6 and 15; exactly one practice step tagged "difficultyTier": "challenge".
 - every prompt, hint, and feedback line respects the delivery-level reading grade stated above.""")
 

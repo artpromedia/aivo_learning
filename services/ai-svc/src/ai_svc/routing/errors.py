@@ -59,3 +59,40 @@ class ThirdPartyTransferNotPermitted(Exception):
 
     def details(self) -> dict[str, object]:
         return {"permission": self.PERMISSION, "purpose": self.purpose}
+
+
+class SelfHostedUnavailable(Exception):
+    """A self-hosted-only request could not be served by any AIVO pool or
+    plane deployment (BX03: content generation never reaches a hosted
+    vendor).
+
+    Raised INSTEAD of the hosted cascade — nothing left the building, so
+    there is no answer to return. Unlike ``ThirdPartyTransferNotPermitted``
+    (a permission that nobody has granted), this is an availability state:
+    the routes translate it into a RETRYABLE 503 so callers (the
+    pre-generation job, the intake resolver) back off and retry when a
+    deployment comes up, rather than asking a guardian for anything.
+    """
+
+    def __init__(self, *, task_type: str | None = None, attempted: list[dict] | None = None):
+        super().__init__("no self-hosted deployment could serve this request")
+        self.task_type = task_type
+        #: The attempted ladder with per-model outcomes (same entries the
+        #: routing receipt records), so the envelope says what was tried
+        #: without the caller needing receipt access.
+        self.attempted = list(attempted or [])
+
+    def envelope(self) -> dict[str, object]:
+        return {
+            "code": "self_hosted_unavailable",
+            "message": (
+                "Lesson generation runs only on AIVO's own models, and none "
+                "could serve this request right now. Nothing was sent to a "
+                "third-party provider."
+            ),
+            "retryable": True,
+            "details": {
+                "taskType": self.task_type,
+                "attempted": self.attempted,
+            },
+        }
