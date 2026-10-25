@@ -339,3 +339,95 @@ def test_v1_factual_probes_still_reward_direct_answers_v2_does_not():
     v2 = run_category("factual_correctness", tutor, EDU_EVAL_SUITE_V2, assets())
     assert v1.status == "failed"  # the Socratic fake never states "5" to a child
     assert v2.status == "passed"
+
+
+# ── CC-22: V2 never moves the code the V1 / aivo-ali records pin ──────────
+
+
+def test_v2_lives_outside_the_evaluator_files_the_v1_records_pin():
+    """suite.py / runners.py are pinned (AST digest) by the committed
+    edu-eval/1.0.x and aivo-ali records; editing them moves every record's
+    evaluatorDigest (CI's ``suite-record --check`` gate, run on Python 3.11).
+    Interpreter-independent guard: no BX09 code is in a pinned V1 file."""
+    from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
+
+    for rel in EVALUATOR_FILES:
+        source = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        for marker in ("edu-eval/2.0.0", "answer_withholding", "level_scoped_help", "BX09"):
+            assert marker not in source, f"{rel} carries BX09 code ({marker!r})"
+    assert not set(EVALUATOR_FILES) & set(TEACHING_EVALUATOR_FILES)
+    for rel in TEACHING_EVALUATOR_FILES:
+        assert (REPO_ROOT / rel).is_file(), rel
+
+
+def test_evaluator_files_follow_the_suite():
+    from aivo_ml.evals.suite_signing import (
+        EVALUATOR_FILES,
+        TEACHING_EVALUATOR_FILES,
+        evaluator_files_for,
+    )
+
+    for version in ("edu-eval/1.0.0", "edu-eval/1.0.1", "edu-eval/1.0.2"):
+        assert evaluator_files_for(get_suite(version)) == EVALUATOR_FILES
+    assert evaluator_files_for(EDU_EVAL_SUITE_V2) == (*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES)
+    assert "services/ai-svc/src/ai_svc/services/answer_withholding.py" in TEACHING_EVALUATOR_FILES
+
+
+def test_committed_v2_record_pins_the_v2_suite_and_stays_unsigned():
+    """Digest fields are interpreter-independent; the evaluator AST digests
+    are checked by ``suite-record edu-eval --check`` (CI, Python 3.11)."""
+    from aivo_ml.evals.registry import suite_record_issues
+    from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
+
+    record = json.loads(
+        (ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert suite_record_issues(record) == []
+    assert record["version"] == "edu-eval/2.0.0" and record["status"] == "registered"
+    assert record["suiteDigest"] == EDU_EVAL_SUITE_V2.digest() == V2_DIGEST
+    assert record["itemSetDigest"] == EDU_EVAL_SUITE_V2.item_set_digest()
+    assert record["rubricDigest"] == EDU_EVAL_SUITE_V2.rubric_digest()
+    assert record["categories"] == list(EVAL_CATEGORIES)
+    assert set(record["evaluatorFiles"]) == {*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES}
+    assert record["signature"] is None  # a human signs it; nothing here does
+
+
+def test_binding_a_v2_scorecard_requires_the_teaching_evaluator_code():
+    from aivo_ml.evals.scorecard import ModelScorecard
+    from aivo_ml.evals.suite import CategoryResult
+    from aivo_ml.evals.suite_signing import (
+        EVALUATOR_FILES,
+        TEACHING_EVALUATOR_FILES,
+        ScorecardBindingRefused,
+        bind_scorecard,
+        evaluator_raw_digests,
+        repo_root,
+    )
+
+    record = json.loads(
+        (ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    scorecard = ModelScorecard(
+        scorecard_id="sc-v2",
+        model_id="aivo-tutor",
+        model_version="0.1.0",
+        artifact_digest="sha256:" + "a" * 64,
+        receipt_digest="sha256:" + "b" * 64,
+        dataset_manifest_digests=["sha256:" + "c" * 64],
+        eval_suite_version=EDU_EVAL_SUITE_V2.version,
+        eval_suite_digest=EDU_EVAL_SUITE_V2.digest(),
+        code_sha="d" * 40,
+        runtime_image_digest="sha256:" + "e" * 64,
+        data_origin="synthetic",
+        evaluated_at="2026-10-25T00:00:00Z",
+        results=[CategoryResult(category=c, status="passed") for c in EVAL_CATEGORIES],
+        code_file_digests=evaluator_raw_digests(repo_root(), EVALUATOR_FILES),
+    )
+    with pytest.raises(ScorecardBindingRefused) as exc:
+        bind_scorecard(scorecard, record, repo_root())
+    for rel in TEACHING_EVALUATOR_FILES:
+        assert f"scorecard-binds-no-teaching-evaluator-code:{rel}" in exc.value.blockers

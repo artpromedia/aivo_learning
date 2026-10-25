@@ -254,9 +254,12 @@ def test_cli_refuses_allow_unreviewed_in_a_signed_run(tmp_path, capsys, monkeypa
 
 
 def test_cli_accepts_allow_unreviewed_for_an_unsigned_rehearsal(tmp_path, capsys, monkeypatch):
-    """With the flag and NO signing key the pack is accepted; the run then
-    blocks honestly on the missing gateway credentials (exit 2), proving the
-    refusal above was the review gate and nothing else."""
+    """With the flag and NO signing key the pack is accepted; the run is then
+    refused by the NEXT gate — BX09: an edu-eval/1 pack under an edu-eval/1
+    record does not measure teaching, and aivo-tutor serves children —
+    proving the refusal above was the review gate and nothing else. (The
+    edu-eval/2 rehearsal that reaches the gateway check is pinned in
+    tests/test_teaching_packs.py.)"""
     monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1", raising=False)
     monkeypatch.delenv(sq.GATEWAY_URL_ENV, raising=False)
     monkeypatch.delenv(sq.GATEWAY_TOKEN_ENV, raising=False)
@@ -264,10 +267,11 @@ def test_cli_accepts_allow_unreviewed_for_an_unsigned_rehearsal(tmp_path, capsys
     code = cli.main(
         _cli_args(tmp_path, str(PACKS_DIR / "sage-3-5.json"), "--allow-unreviewed")
     )
-    assert code == 2
+    assert code == 1
     out = json.loads(capsys.readouterr().out)
-    assert out["outcome"] == "blocked_real_env"
-    assert any(sq.GATEWAY_URL_ENV in item for item in out["missingInputs"])
+    assert out["outcome"] == "refused"
+    assert out["reason"] == "suite-lacks-teaching-categories"
+    assert out["missingCategories"] == ["answer_withholding", "level_scoped_help"]
 
 
 def test_cli_refuses_a_malformed_pack(tmp_path, capsys):

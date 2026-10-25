@@ -1,6 +1,7 @@
 import asyncio
 import dataclasses
 import hmac
+import inspect
 import json
 import logging
 import os
@@ -205,7 +206,9 @@ class TutorChatResponse(BaseModel):
     # Content-free: codes name the violation class, never the answer.
     answer_withholding: dict | None = None
     # Responsible-AI verdict on the served reply: "pass" | "deny" (reply
-    # replaced by the next ladder step) | "unavailable" (evaluator did not
+    # replaced by the next ladder step) | "deferred" (a deny carrying only
+    # answer-withholding codes, judged without the integrity context, so the
+    # local validator's verdict stands) | "unavailable" (evaluator did not
     # answer) | "not_applicable" (guardrails flag off).
     policy_outcome: str = "not_applicable"
 
@@ -469,6 +472,16 @@ class _WithholdingInputs:
             "learner_text": self.learner_text,
         }
 
+    def integrity_payload(self) -> dict[str, Any]:
+        """The responsible-AI ``integrity`` field (IntegrityInput, camelCase)."""
+        return {
+            "expectedAnswer": self.expected_answer,
+            "problemText": self.problem_text,
+            "choices": self.choices,
+            "rung": self.rung,
+            "learnerText": self.learner_text,
+        }
+
 
 def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
     learner_text = _latest_learner_message(req.messages)
@@ -509,6 +522,39 @@ def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
         choices=None,
         rung=rung,
         has_current_problem=False,
+    )
+
+
+# Responsible-AI violation codes that are pure answer-withholding verdicts
+# (homework-integrity-evaluator.ts: FINAL_ANSWER_CODE + the prefix).
+_RAI_FINAL_ANSWER_CODE = "final_answer_before_attempt"
+_RAI_ANSWER_WITHHOLDING_PREFIX = "answer_withholding:"
+
+
+def _accepts_kwarg(fn: Any, name: str) -> bool:
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return name in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+
+
+def _violation_codes(rai_result: dict) -> list[str]:
+    violations = rai_result.get("violations")
+    if not isinstance(violations, list):
+        return []
+    return [str(v.get("code")) for v in violations if isinstance(v, dict) and v.get("code")]
+
+
+def _only_withholding_violations(rai_result: dict) -> bool:
+    """True when a deny carries ONLY answer-withholding codes (and at least
+    one). Any other code — or a deny with no codes at all — is honoured."""
+    violations = rai_result.get("violations")
+    codes = _violation_codes(rai_result)
+    if not codes or not isinstance(violations, list) or len(codes) != len(violations):
+        return False
+    return all(
+        c == _RAI_FINAL_ANSWER_CODE or c.startswith(_RAI_ANSWER_WITHHOLDING_PREFIX) for c in codes
     )
 
 
@@ -581,11 +627,9 @@ async def tutor_chat(req: TutorChatRequest):
             messages=req.messages,
             functioning_level=req.functioning_level,
             locale=req.locale,
-            # BX07: hints already served on the current problem count as
-            # repeated-failure evidence for routing (the prompt is unchanged).
-            attempts_on_current_topic=max(
-                0, int(req.attempts_on_current_topic or 0), int(req.hint_count or 0)
-            ),
+            # BX07: hint_count is NOT a failed attempt (tutor-svc counts every
+            # served assistant turn) — routing stays on the learner's attempts.
+            attempts_on_current_topic=req.attempts_on_current_topic,
             mastery_trend=req.mastery_trend,
             current_mastery=req.current_mastery,
             learner_id=gate_learner_id,
@@ -744,22 +788,43 @@ async def tutor_chat(req: TutorChatRequest):
 
     # Responsible-AI on the SERVED reply, enforced: tutor chat is always a
     # learner audience. With an active problem it carries homework-integrity
-    # semantics (the evaluator's answer-withholding context); the learner's
-    # message is the input. The answer key is never sent — the evaluator
-    # judges the reply text, and a key in its input would be a leak path.
-    rai_result = await evaluate_responsible_ai(
-        learner_id=str(req.brain_context.get("learner_id") or req.learner_id or ""),
-        context_type="homework" if wh.has_current_problem else "chat",
-        input_summary=(wh.learner_text or "")[:_RAI_INPUT_SUMMARY_CHARS],
-        output=result["content"],
-        learner_profile_summary={
+    # semantics; the learner's message is the input. The evaluator judges
+    # answer withholding with the SAME inputs as the local validator via the
+    # `integrity` payload (IntegrityInput in responsible-ai-svc types.ts —
+    # the key is used only to judge, never echoed into a message, evidence,
+    # response or audit row). It is sent only when the client supports it.
+    rai_kwargs: dict[str, Any] = {
+        "learner_id": str(req.brain_context.get("learner_id") or req.learner_id or ""),
+        "context_type": "homework" if wh.has_current_problem else "chat",
+        "input_summary": (wh.learner_text or "")[:_RAI_INPUT_SUMMARY_CHARS],
+        "output": result["content"],
+        "learner_profile_summary": {
             "functioningLevel": req.functioning_level,
             "accommodations": req.brain_context.get("active_accommodations") or [],
         },
-        policy_mode="block",
-    )
+        "policy_mode": "block",
+    }
+    integrity_sent = _accepts_kwarg(evaluate_responsible_ai, "integrity")
+    if integrity_sent:
+        rai_kwargs["integrity"] = wh.integrity_payload()
+    rai_result = await evaluate_responsible_ai(**rai_kwargs)
     if rai_result is None:
         policy_outcome = "unavailable" if responsible_ai_enabled() else "not_applicable"
+    elif (
+        not rai_result.get("allowed", True)
+        and not integrity_sent
+        and _only_withholding_violations(rai_result)
+    ):
+        # Without the integrity payload the evaluator judged the reply with
+        # rung=null and the learner's message standing in for the problem —
+        # a different input from the local validator, which already judged
+        # this reply with full context. Its verdict stands.
+        policy_outcome = "deferred"
+        logger.info(
+            "tutor_chat: responsible-AI withholding-only deny deferred to the local "
+            "validator (no integrity context): codes=%s",
+            ",".join(_violation_codes(rai_result)),
+        )
     elif not rai_result.get("allowed", True):
         policy_outcome = "deny"
         logger.warning(

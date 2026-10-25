@@ -11,9 +11,14 @@ eligible to be served.
 
 BX10: ONE district id. A US catalogue district carries its NCES LEAID
 (``tx-houston-isd`` ↔ ``4823640``), ``get_district`` accepts either, and a
-ZIP resolves through the SAME NCES directory identity-svc uses (dominant
-LEA of the ZIP → the catalogue district carrying that LEAID) — never through
-the catalogue's own ``zipCodes`` list, which stays as descriptive metadata.
+ZIP resolves through the SAME NCES directory identity-svc uses — never
+through the catalogue's own ``zipCodes`` list, which stays as descriptive
+metadata. A ZIP inside exactly ONE NCES LEA names the catalogue district
+carrying that LEAID. A ZIP that spans SEVERAL LEAs names nothing: like
+identity-svc's ``multiple_candidates`` (FX10), every candidate is returned
+ranked by area weight and the family chooses — the highest-weight LEA is
+never treated as a decision (``21226`` is 50.16% Baltimore City and 49.84%
+Anne Arundel).
 Only a district WITHOUT an LEAID (hand-built test catalogues, authored store
 rows) still binds its explicit ``zipCodes``; the production snapshot
 compiler refuses a US district without a valid LEAID, so that path never
@@ -207,6 +212,51 @@ class ContentPack:
     synthetic: bool = False
 
 
+#: identity-svc ``ZipResolutionStatus`` values this resolver can produce
+#: (``invalid_zip`` is a raised ValueError here).
+ZIP_MATCH_STATUSES: tuple[str, ...] = ("single_candidate", "multiple_candidates", "no_match")
+
+
+@dataclass(frozen=True)
+class ZipCandidate:
+    """One NCES LEA a ZIP overlaps, and the catalogue district carrying its
+    LEAID (``None`` when that LEA has no catalogue scope yet)."""
+
+    leaid: str
+    name: str
+    state: str
+    weight: float
+    district_id: str | None
+
+
+@dataclass(frozen=True)
+class ZipDistrictMatch:
+    """What a ZIP says about the learner's district — identity-svc's
+    ``ZipDistrictResolution`` decision, over the same NCES data.
+
+    ``district`` is set ONLY for ``single_candidate`` (one LEA, mapped to a
+    catalogue district, or a no-LEAID district's explicit ZIP binding). For
+    ``multiple_candidates`` it is always ``None``: ``candidates`` lists every
+    overlapping LEA ranked by weight, and the choice is the family's."""
+
+    zip: str
+    status: str
+    district: District | None
+    candidates: tuple[ZipCandidate, ...]
+
+    @property
+    def selection_required(self) -> bool:
+        return self.status == "multiple_candidates"
+
+    def describe_candidates(self) -> str:
+        """``"2400090 Baltimore City Public Schools, MD (50.16%) → md-…"``, …"""
+        parts = []
+        for c in self.candidates:
+            scope = c.district_id or "no catalogue scope"
+            parts.append(f"{c.leaid} {c.name}, {c.state} ({c.weight:.2%}) → {scope}")
+        return "; ".join(parts)
+
+
 class Catalogue:
     """Read-only curriculum catalogue."""
 
@@ -295,22 +345,59 @@ class Catalogue:
         what identity-svc's zip-district-resolver answers from the same data."""
         return self.nces_directory().resolve_zip(self.normalize_zip_code(zip_code))
 
-    def resolve_district_by_zip(self, zip_code: str) -> District | None:
-        """ZIP → the catalogue district of the ZIP's DOMINANT NCES LEA.
+    def match_zip(self, zip_code: str) -> ZipDistrictMatch:
+        """ZIP → identity-svc's decision over the same NCES data.
 
-        The dominant LEA with no catalogue district is an honest ``None``
-        (the district exists but has no catalogue scope yet) — the alternates
-        are never tried, because picking a neighbouring district would be a
-        guess. A district without an LEAID keeps its explicit ZIP binding.
+        * ONE overlapping LEA → ``single_candidate``; ``district`` is the
+          catalogue district carrying that LEAID, or ``None`` when the LEA
+          has no catalogue scope yet (an honest gap, never a neighbour).
+        * SEVERAL overlapping LEAs → ``multiple_candidates``; ``district`` is
+          ``None`` however lopsided the weights — nothing is picked.
+        * No overlap → ``no_match``.
+
+        A district WITHOUT an LEAID keeps its explicit ZIP binding, consulted
+        only when NCES names no candidate decision (hand-built catalogues;
+        the production compiler refuses a US district without an LEAID).
+        Raises ``ValueError`` for a malformed ZIP.
         """
         zip5 = self.normalize_zip_code(zip_code)
-        if self._district_by_leaid:
-            resolution = self.nces_directory().resolve_zip(zip5)
-            if resolution.dominant is not None:
-                hit = self._district_by_leaid.get(resolution.dominant.leaid)
-                if hit is not None:
-                    return hit
-        return self._district_by_zip.get(zip5)
+        explicit = self._district_by_zip.get(zip5)
+        if not self._district_by_leaid:
+            return ZipDistrictMatch(
+                zip5,
+                "single_candidate" if explicit else "no_match",
+                explicit,
+                (),
+            )
+        resolution = self.nces_directory().resolve_zip(zip5)
+        candidates: list[ZipCandidate] = []
+        seen: set[str] = set()
+        for overlap in resolution.overlaps:
+            d = overlap.district
+            if d.leaid in seen:
+                continue
+            seen.add(d.leaid)
+            hit = self._district_by_leaid.get(d.leaid)
+            candidates.append(
+                ZipCandidate(d.leaid, d.name, d.state, overlap.weight, hit.id if hit else None)
+            )
+        if len(candidates) > 1:
+            return ZipDistrictMatch(zip5, "multiple_candidates", None, tuple(candidates))
+        if len(candidates) == 1:
+            only = candidates[0]
+            district = self._district_by_leaid.get(only.leaid) if only.district_id else explicit
+            return ZipDistrictMatch(zip5, "single_candidate", district, tuple(candidates))
+        return ZipDistrictMatch(
+            zip5, "single_candidate" if explicit else "no_match", explicit, ()
+        )
+
+    def resolve_district_by_zip(self, zip_code: str) -> District | None:
+        """The catalogue district a ZIP names, or ``None``.
+
+        ``None`` both for a ZIP that names no catalogue district and for a
+        ZIP that spans several NCES LEAs (no district is picked — see
+        :meth:`match_zip`, which tells the two apart)."""
+        return self.match_zip(zip_code).district
 
     def get_district(self, district_id: str) -> District | None:
         """A district by catalogue id OR by 7-digit NCES LEAID (BX10)."""
@@ -402,7 +489,13 @@ class Catalogue:
             raise MalformedJurisdictionError(
                 "US jurisdictions require a postalCode (ZIP) or districtId"
             )
-        district = self.resolve_district_by_zip(normalized)
+        match = self.match_zip(normalized)
+        if match.selection_required:
+            raise JurisdictionNotSeededError(
+                f"ZIP code {normalized} spans {len(match.candidates)} school districts "
+                f"({match.describe_candidates()}); a districtId is required — none is inferred"
+            )
+        district = match.district
         if district is None:
             raise JurisdictionNotSeededError(
                 f"no district curriculum mapping found for ZIP code {normalized}"

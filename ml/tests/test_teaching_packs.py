@@ -20,6 +20,7 @@ if str(ML_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ML_ROOT / "src"))
 
 from aivo_ml.corpus.tutor_agent import TUTOR_KEYS  # noqa: E402
+from aivo_ml.evals import serving_qualification as sq  # noqa: E402
 from aivo_ml.evals.lesson_packs import (  # noqa: E402
     LESSON_PACK_KIND,
     LESSON_PACKS_DIR,
@@ -397,3 +398,34 @@ def test_cli_refuses_a_v2_cell_pack_under_an_edu_eval_1_record(
     )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["reason"].startswith("probe-pack-suite-mismatch")
+
+
+def test_cli_v2_cell_pack_rehearsal_passes_every_gate_up_to_the_gateway(
+    tmp_path, capsys, monkeypatch, v2_pack_document
+):
+    """An edu-eval/2 pack under the edu-eval/2.0.0 record passes the review
+    gate (unsigned rehearsal) AND the teaching-category gate, then blocks
+    honestly on the missing gateway (exit 2). The record is a tmp COPY with a
+    placeholder signature block (no key; the CLI only checks presence) —
+    nothing here signs, and nothing is written to the out dir."""
+    monkeypatch.delenv(SIGNING_ENV, raising=False)
+    monkeypatch.delenv(sq.GATEWAY_URL_ENV, raising=False)
+    monkeypatch.delenv(sq.GATEWAY_TOKEN_ENV, raising=False)
+    record = json.loads((SUITE_RECORD.parent / "edu-eval-2.0.0.json").read_text(encoding="utf-8"))
+    assert record["signature"] is None  # the committed record stays unsigned
+    record["signature"] = {"alg": "test-placeholder-not-a-signature"}
+    record_path = tmp_path / "edu-eval-2.0.0.placeholder.json"
+    record_path.write_text(json.dumps(record), encoding="utf-8")
+    pack_path = tmp_path / "v2.json"
+    pack_path.write_text(json.dumps(v2_pack_document), encoding="utf-8")
+    cli = _load_module(CLI, "qualify_cli_v2_rehearsal")
+    args = _cli_args(
+        tmp_path / "out", "aivo-tutor", "--probe-pack", str(pack_path), "--allow-unreviewed"
+    )
+    args[args.index(str(SUITE_RECORD))] = str(record_path)
+    code = cli.main(args)
+    assert code == 2
+    out = json.loads(capsys.readouterr().out)
+    assert out["outcome"] == "blocked_real_env"
+    assert any(sq.GATEWAY_URL_ENV in item for item in out["missingInputs"])
+    assert not (tmp_path / "out").exists()

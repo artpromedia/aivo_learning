@@ -549,19 +549,55 @@ class AuthorityResolver:
                         str(exc),
                         selection_required=True,
                     )
-                district = self.catalogue.resolve_district_by_zip(zip5)
+                match = self.catalogue.match_zip(zip5)
+                if match.selection_required:
+                    # BX10: the ZIP spans several NCES districts. Exactly as
+                    # identity-svc's `multiple_candidates` (FX10): NOTHING is
+                    # picked, however lopsided the weights — the family
+                    # chooses. Each candidate travels as an evidence row
+                    # (`scopeId` = LEAID, `districtId` = catalogue district
+                    # or the LEAID when it has no catalogue scope) so the
+                    # body stays inside the frozen CC-12 contract.
+                    for c in match.candidates:
+                        considered.append(
+                            {
+                                "tier": "postal_code_candidate",
+                                "scopeId": c.leaid,
+                                "districtId": c.district_id or c.leaid,
+                            }
+                        )
+                    # The STATE is certain when every candidate shares it
+                    # (identity-svc `nces_zip_multiple_candidates`): report
+                    # it in resolvedJurisdiction; the district stays open.
+                    if j.country is None:
+                        j.country = "US"
+                    states = {c.state for c in match.candidates}
+                    if j.subdivision is None and len(states) == 1:
+                        sub = self.graph.subdivision_for_region("US", next(iter(states)))
+                        if sub is not None:
+                            j.subdivision = sub.code
+                    return self._unresolved(
+                        "selection_required",
+                        [],
+                        considered,
+                        j,
+                        f"ZIP {zip5} spans {len(match.candidates)} school districts "
+                        f"({match.describe_candidates()}); a districtId is required — no "
+                        "district is picked from a postal code that spans districts",
+                        selection_required=True,
+                    )
+                district = match.district
                 if district is None:
                     # NEVER infer a state or authority from an unmapped ZIP.
                     # BX10: the ZIP resolves through the NCES directory; say
                     # which LEA it names when that LEA has no catalogue scope.
                     nces_note = ""
-                    if self.catalogue.has_nces_districts():
-                        dominant = self.catalogue.resolve_zip_nces(zip5).dominant
-                        if dominant is not None:
-                            nces_note = (
-                                f" (its dominant NCES district is {dominant.leaid} "
-                                f"{dominant.name}, {dominant.state}, which has no catalogue scope)"
-                            )
+                    if match.candidates:
+                        only = match.candidates[0]
+                        nces_note = (
+                            f" (its NCES district is {only.leaid} "
+                            f"{only.name}, {only.state}, which has no catalogue scope)"
+                        )
                     return self._unresolved(
                         "postal_code_not_mapped",
                         [],

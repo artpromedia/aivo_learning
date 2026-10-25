@@ -356,7 +356,9 @@ def resolve_jurisdiction(
     Evidence precedence for an in-school learner is ``schoolId`` pin >
     ``districtId`` (pin, or the district's served framework — a catalogue
     id or a 7-digit NCES LEAID; a US ``postalCode`` names the catalogue
-    district of its dominant NCES LEA) > ``authorityId``
+    district of its NCES LEA only when the ZIP lies in ONE LEA — a ZIP that
+    spans several is ``selection_required`` with each candidate LEA as a
+    ``postal_code_candidate`` evidence row, nothing picked) > ``authorityId``
     (parent / homeschool selection) > jurisdiction default (``country`` +
     ``subdivision``/``region``). A ``schoolingMode=homeschool`` learner
     never inherits school/district evidence. ``authorityVersionId`` pins an

@@ -265,13 +265,49 @@ class DistrictResolveResponse(BaseModel):
     district: DistrictOut
 
 
-def _resolve_district_from_zip(zip_code: str) -> tuple[str, District]:
+def _resolve_district_from_zip(
+    zip_code: str, chosen_district_id: str | None = None
+) -> tuple[str, District]:
     cat = get_catalogue()
     try:
         normalized = cat.normalize_zip_code(zip_code)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    district = cat.resolve_district_by_zip(normalized)
+    match = cat.match_zip(normalized)
+    if match.selection_required and chosen_district_id:
+        # The family's choice (a catalogue id or LEAID) is honoured only when
+        # it is one of the districts this ZIP actually overlaps.
+        chosen = cat.get_district(chosen_district_id)
+        if chosen is not None and any(
+            c.district_id == chosen.id for c in match.candidates
+        ):
+            return normalized, chosen
+    if match.selection_required:
+        # BX10: a ZIP spanning several NCES districts names none of them
+        # (identity-svc `multiple_candidates`, FX10) — the family chooses.
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "reason": "postal_code_spans_districts",
+                "selectionRequired": True,
+                "zipCode": normalized,
+                "message": (
+                    f"ZIP code {normalized} spans {len(match.candidates)} school districts; "
+                    "a districtId is required — none is inferred."
+                ),
+                "candidates": [
+                    {
+                        "leaid": c.leaid,
+                        "name": c.name,
+                        "state": c.state,
+                        "weight": c.weight,
+                        "districtId": c.district_id,
+                    }
+                    for c in match.candidates
+                ],
+            },
+        )
+    district = match.district
     if district is None:
         raise HTTPException(
             status_code=404,
@@ -283,15 +319,21 @@ def _resolve_district_from_zip(zip_code: str) -> tuple[str, District]:
 @router.get("/districts/resolve", response_model=DistrictResolveResponse)
 def resolve_district(
     zipCode: str = Query(..., min_length=5, max_length=10),
+    districtId: str | None = Query(default=None, max_length=128),
     _auth: Principal = Depends(require_service_or_user),
 ) -> DistrictResolveResponse:
     """Resolve the learner's enrollment ZIP code to the district whose
-    curriculum should be served. (US ZIP path — the ZIP's dominant NCES LEA,
-    from the same directory identity-svc uses, mapped to its catalogue
-    district; it names a district and asserts nothing about an authority;
-    see ``/jurisdictions/resolve`` for the authority resolver.)
+    curriculum should be served. (US ZIP path — the ZIP's NCES LEA, from the
+    same directory identity-svc uses, mapped to its catalogue district; it
+    names a district and asserts nothing about an authority; see
+    ``/jurisdictions/resolve`` for the authority resolver.)
+
+    BX10: a ZIP that spans several NCES districts names NONE of them — 409
+    ``postal_code_spans_districts`` with every candidate (LEAID, weight,
+    catalogue district id) — unless ``districtId`` is the family's choice
+    among exactly those candidates.
     """
-    normalized, district = _resolve_district_from_zip(zipCode)
+    normalized, district = _resolve_district_from_zip(zipCode, districtId)
     return DistrictResolveResponse(zipCode=normalized, district=DistrictOut.from_district(district))
 
 

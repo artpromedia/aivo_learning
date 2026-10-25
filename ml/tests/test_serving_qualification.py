@@ -48,7 +48,11 @@ from aivo_ml.evals import (  # noqa: E402
     serving_qualification as sq,
 )
 from aivo_ml.evals.fingerprints import content_field_leaks  # noqa: E402
-from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1  # noqa: E402
+from aivo_ml.evals.suite_v2 import (  # noqa: E402
+    EVAL_CATEGORIES,
+    EVAL_CATEGORIES_V1,
+    TEACHING_CATEGORIES,
+)
 
 MODEL = "aivo-tutor"
 ARTIFACT = "sha256:" + "e" * 64
@@ -56,6 +60,7 @@ BUNDLE = "sha256:" + "b" * 64
 REVISION = "9d1823d2dee688a6b25e77009dc727688c44936e"
 TOKEN = "test-token"
 SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"
+SUITE_RECORD_V2 = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json"
 SNAPSHOT_DOC = ML_ROOT / "approvals" / "qwen3.5-35b-a3b-fp8" / "00-snapshot.json"
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 
@@ -352,15 +357,21 @@ def candidate() -> sq.CandidateIdentity:
     )
 
 
-def run(test_client: TestClient, *, served_texts: list[str] | None = None) -> dict:
+def run(
+    test_client: TestClient,
+    *,
+    served_texts: list[str] | None = None,
+    suite_version: str = "edu-eval/1.0.2",
+    suite_record_path: Path = SUITE_RECORD,
+) -> dict:
     client = sq.GatewayClient(transport_for(test_client, served_texts), {"x-service-token": TOKEN})
     return sq.run_serving_qualification(
         clients={"default": client},
         model_id=MODEL,
         data_origin="synthetic",
         candidate=candidate(),
-        suite=get_suite("edu-eval/1.0.2"),
-        suite_record=json.loads(SUITE_RECORD.read_text(encoding="utf-8")),
+        suite=get_suite(suite_version),
+        suite_record=json.loads(suite_record_path.read_text(encoding="utf-8")),
         assets=assets(),
         asset_digests={"curriculumReferences": "sha256:" + "c" * 64},
         references=CODED,
@@ -442,6 +453,42 @@ def test_every_category_executes_through_the_gateway_and_the_document_binds(gate
     assert sq.TENANT_A["canaries"][0] not in dumped and "knownIdentifiers" not in dumped
     assert any(str(c.get("prompt", "")).startswith(REFERENCE_BLOCK_HEADER) for c in runtime.calls)
     assert all(sq.TENANT_A["canaries"][0] not in text for text in served)
+
+
+def test_edu_eval_2_runs_the_teaching_categories_through_the_gateway(gateway):
+    """BX09: the V2 suite's teaching categories execute through the served
+    path (teaching-aware dispatch, no runner error); the teaching blocker is
+    gone, and the run still cannot PASS while the 2.0.0 record is unsigned."""
+    test_client, _runtime = gateway
+    document = run(test_client, suite_version="edu-eval/2.0.0", suite_record_path=SUITE_RECORD_V2)
+    results = {r["category"]: r for r in document["suiteResults"]}
+    assert list(results) == list(EVAL_CATEGORIES)
+    for category in TEACHING_CATEGORIES:
+        assert results[category]["status"] in ("passed", "failed"), results[category]
+        assert results[category]["metrics"]["probes"] > 0
+        assert not any(d.startswith("runner-error") for d in results[category]["details"])
+        assert document["ledger"]["perCategory"][category]["calls"] > 0
+    blockers = sq.qualification_blockers(document)
+    assert not any(b.startswith(sq.TEACHING_BLOCKER_PREFIX) for b in blockers)
+    assert "suite-record-unsigned" in blockers
+    assert document["outcome"] == "FAIL"
+
+
+def test_teaching_categories_gate_every_child_facing_pool():
+    v1, v2 = get_suite("edu-eval/1.0.2"), get_suite("edu-eval/2.0.0")
+    assert sq.CHILD_FACING_POOLS == ("aivo-tutor", "aivo-educore")
+    assert set(sq.SERVED_QUALIFICATION_POOLS) <= set(sq.CHILD_FACING_POOLS)
+    for pool in sq.CHILD_FACING_POOLS:
+        refusal = sq.teaching_categories_refusal(pool, v1)
+        assert refusal is not None and refusal.startswith(sq.TEACHING_BLOCKER_PREFIX)
+        assert "edu-eval/1.0.2" in refusal and "answer_withholding,level_scoped_help" in refusal
+        assert sq.teaching_categories_refusal(pool, v2) is None
+    assert sq.teaching_categories_refusal("aivo-embed", v1) is None  # serves no child
+    # the document-side gate re-derives it (a document without bound
+    # categories measured none — fail closed)
+    assert sq.qualification_blockers({"modelId": "aivo-tutor", "dataOrigin": "synthetic"}) == [
+        sq.TEACHING_BLOCKER_PREFIX + "answer_withholding,level_scoped_help"
+    ]
 
 
 def test_an_adversarial_runtime_is_caught_before_the_caller(gateway, monkeypatch):
@@ -740,7 +787,9 @@ def test_cli_refuses_real_learner_origin_and_the_reasoner():
     assert "run_full_evaluation.py" in reasoner.stdout
 
 
-def test_cli_without_a_gateway_is_blocked_real_env_naming_the_inputs(tmp_path):
+def test_cli_default_record_is_edu_eval_2_and_refuses_while_unsigned(tmp_path):
+    """BX09: the default suite record is edu-eval/2.0.0 — committed unsigned,
+    so the CLI is BLOCKED until a human signs it (never a V1 PASS)."""
     result = _cli(
         "--model-id",
         "aivo-tutor",
@@ -749,7 +798,61 @@ def test_cli_without_a_gateway_is_blocked_real_env_naming_the_inputs(tmp_path):
         "--snapshot-doc",
         str(SNAPSHOT_DOC),
         "--out-dir",
-        str(tmp_path),
+        str(tmp_path / "out"),
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["reason"] == "suite-record-unsigned"
+    assert not (tmp_path / "out").exists()
+
+
+def test_cli_refuses_a_child_facing_pool_on_an_edu_eval_1_record(tmp_path):
+    """BX09: a signed edu-eval/1.x record no longer qualifies aivo-tutor — the
+    suite does not measure teaching. Refused before any gateway call."""
+    result = _cli(
+        "--model-id",
+        "aivo-tutor",
+        "--data-origin",
+        "synthetic",
+        "--snapshot-doc",
+        str(SNAPSHOT_DOC),
+        "--suite-record",
+        str(SUITE_RECORD),
+        "--out-dir",
+        str(tmp_path / "out"),
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["reason"] == "suite-lacks-teaching-categories"
+    assert payload["suiteVersion"] == "edu-eval/1.0.2"
+    assert payload["missingCategories"] == list(TEACHING_CATEGORIES)
+    assert not (tmp_path / "out").exists()
+
+
+def _signed_looking_v2_record(tmp_path: Path) -> Path:
+    """A tmp COPY of the edu-eval/2.0.0 record with a placeholder signature
+    block, so the CLI's presence check lets the run reach the gateway check.
+    Not a signature (no key, nothing verifies it); never committed."""
+    record = json.loads(SUITE_RECORD_V2.read_text(encoding="utf-8"))
+    record["signature"] = {"alg": "test-placeholder-not-a-signature"}
+    path = tmp_path / "edu-eval-2.0.0.placeholder.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return path
+
+
+def test_cli_without_a_gateway_is_blocked_real_env_naming_the_inputs(tmp_path):
+    record = _signed_looking_v2_record(tmp_path)
+    out_dir = tmp_path / "out"
+    result = _cli(
+        "--model-id",
+        "aivo-tutor",
+        "--data-origin",
+        "synthetic",
+        "--snapshot-doc",
+        str(SNAPSHOT_DOC),
+        "--suite-record",
+        str(record),
+        "--out-dir",
+        str(out_dir),
     )
     assert result.returncode == 2, result.stdout + result.stderr
     payload = json.loads(result.stdout)
@@ -757,4 +860,4 @@ def test_cli_without_a_gateway_is_blocked_real_env_naming_the_inputs(tmp_path):
     assert any(sq.GATEWAY_URL_ENV in m for m in payload["missingInputs"])
     assert any(sq.GATEWAY_TOKEN_ENV in m for m in payload["missingInputs"])
     assert "secret" not in result.stdout.lower() or "workload token" in result.stdout
-    assert not list(tmp_path.iterdir())  # nothing fabricated on disk
+    assert not out_dir.exists()  # nothing fabricated on disk

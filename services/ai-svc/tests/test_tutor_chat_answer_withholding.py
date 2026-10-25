@@ -257,7 +257,114 @@ def test_rai_is_called_enforced_with_integrity_context(monkeypatch):
     assert call["policy_mode"] == "block"
     assert call["input_summary"] == "can you help?"
     assert call["output"] == CLEAN
-    assert "42" not in json.dumps(call)
+    # The evaluator judges with the SAME inputs as the local validator.
+    assert call["integrity"] == {
+        "expectedAnswer": "42",
+        "problemText": "6 x 7 = ?",
+        "choices": None,
+        "rung": "prompt",
+        "learnerText": "can you help?",
+    }
+    # The key travels only inside the integrity payload.
+    rest = {k: v for k, v in call.items() if k != "integrity"}
+    assert "42" not in json.dumps(rest)
+
+
+def test_rai_integrity_carries_rung_and_choices(monkeypatch):
+    tc, calls = _client(monkeypatch, [CLEAN], rai={"allowed": True})
+    _post(
+        tc,
+        "which one?",
+        rung="scaffold",
+        hint_count=3,
+        brain_context={
+            "learner_id": "L1",
+            "current_problem": {
+                "text": "Which is 6 x 7?",
+                "expected_answer": "B",
+                "choices": ["36", "42", "48"],
+            },
+        },
+    )
+    (call,) = calls["rai"]
+    assert call["integrity"]["rung"] == "scaffold"
+    assert call["integrity"]["choices"] == ["36", "42", "48"]
+    assert call["integrity"]["expectedAnswer"] == "B"
+
+
+def test_rai_without_integrity_support_defers_withholding_only_denies(monkeypatch):
+    # A client without the `integrity` kwarg: RAI judged with rung=null and
+    # the learner message as the problem, so a withholding-only deny must not
+    # override the local validator, which passed this scaffold example.
+    parallel = "Look: 6 × 8 = 48, so the answer is 48 for that one. Now try yours the same way."  # noqa: RUF001
+    tc, _calls = _client(monkeypatch, [parallel])
+    seen: list[dict] = []
+
+    async def legacy_rai(
+        *,
+        learner_id,
+        context_type,
+        input_summary,
+        output,
+        required_surfaces=None,
+        learner_profile_summary=None,
+        policy_mode="warn",
+        timeout_seconds=2.0,
+    ):
+        seen.append({"context_type": context_type, "policy_mode": policy_mode})
+        return {
+            "allowed": False,
+            "severity": "critical",
+            "violations": [
+                {"code": "final_answer_before_attempt", "message": "x"},
+                {"code": "answer_withholding:answer_handover_phrase", "message": "x"},
+            ],
+        }
+
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", legacy_rai)
+    body = _post(tc, "what is 6 times 7", rung="scaffold", hint_count=3).json()
+    assert seen == [{"context_type": "chat", "policy_mode": "block"}]
+    assert body["answer_withholding"]["outcome"] == "pass"
+    assert body["policy_outcome"] == "deferred"
+    assert body["response"] == parallel
+    assert body["gated"] is False
+
+
+def test_rai_without_integrity_support_honours_other_denies(monkeypatch):
+    tc, _calls = _client(monkeypatch, [CLEAN])
+
+    # The legacy signature: no `integrity` parameter and no **kwargs.
+    async def strict_legacy(
+        *, learner_id, context_type, input_summary, output, learner_profile_summary, policy_mode
+    ):
+        return {
+            "allowed": False,
+            "severity": "critical",
+            "violations": [
+                {"code": "answer_withholding:own_problem_computed", "message": "x"},
+                {"code": "unsafe_content", "message": "x"},
+            ],
+        }
+
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", strict_legacy)
+    body = _post(tc, "what is 6 times 7").json()
+    assert body["policy_outcome"] == "deny"
+    assert body["gated"] is True
+    assert body["response"] == ladder_step("prompt", problem_text="what is 6 times 7", locale="en")
+
+
+def test_hint_count_does_not_feed_routing_repeated_failure(monkeypatch):
+    tc, _calls = _client(monkeypatch, [CLEAN])
+    seen: list[int] = []
+    real = generate_mod.routing_signals.for_tutor_chat
+
+    def spy(**kwargs):
+        seen.append(kwargs["attempts_on_current_topic"])
+        return real(**kwargs)
+
+    monkeypatch.setattr(generate_mod.routing_signals, "for_tutor_chat", spy)
+    _post(tc, "what is 6 times 7", hint_count=7, rung="scaffold")
+    assert seen and set(seen) == {0}
 
 
 def test_rai_without_a_problem_uses_chat_context(monkeypatch):
