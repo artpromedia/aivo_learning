@@ -14620,6 +14620,7 @@
       "willSee": "Ce que vous pourrez voir",
       "wrongAccountBody": "Cette invitation est destinée à un autre compte. Elle a été envoyée à {invited}. Vous êtes connecté en tant que {current}.",
       "wrongAccountCta": "Changer de compte",
+      "sentToOtherAccount": "Cette invitation a été envoyée à un autre compte.",
       "wrongAccountTitle": "Cette invitation concerne un autre compte",
       "revokedTitle": "Invitation indisponible",
       "revokedBody": "Cette invitation a été révoquée ou n’est plus active. Demandez un nouveau lien à la personne qui vous a invité.",

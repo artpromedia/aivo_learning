@@ -14620,6 +14620,7 @@
       "willSee": "Lo que podrás ver",
       "wrongAccountBody": "Esta invitación es para otra cuenta. Se envió a {invited}. Has iniciado sesión como {current}.",
       "wrongAccountCta": "Cambiar de cuenta",
+      "sentToOtherAccount": "Esta invitación se envió a otra cuenta.",
       "wrongAccountTitle": "Esta invitación es para otra cuenta",
       "revokedTitle": "La invitación ya no está disponible",
       "revokedBody": "Esta invitación fue revocada o ya no está activa. Pide un nuevo enlace a la persona que te invitó.",

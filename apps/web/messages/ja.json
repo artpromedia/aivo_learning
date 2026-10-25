@@ -14620,6 +14620,7 @@
       "willSee": "あなたが確認できる内容",
       "wrongAccountBody": "この招待は別のアカウント宛てです。{invited} に送信されましたが、現在は {current} としてログインしています。",
       "wrongAccountCta": "アカウントを切り替え",
+      "sentToOtherAccount": "この招待は別のアカウントに送信されました。",
       "wrongAccountTitle": "この招待は別のアカウント宛てです",
       "revokedTitle": "招待を利用できません",
       "revokedBody": "この招待は取り消されたか、もう有効ではありません。招待した人に新しいリンクを依頼してください。",

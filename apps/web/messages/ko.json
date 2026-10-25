@@ -14620,6 +14620,7 @@
       "willSee": "볼 수 있는 내용",
       "wrongAccountBody": "이 초대는 다른 계정으로 보낸 것입니다. {invited}에게 전송되었지만 현재 {current}으로 로그인되어 있습니다.",
       "wrongAccountCta": "계정 전환",
+      "sentToOtherAccount": "이 초대는 다른 계정으로 전송되었습니다.",
       "wrongAccountTitle": "이 초대는 다른 계정용입니다",
       "revokedTitle": "초대를 더 이상 사용할 수 없음",
       "revokedBody": "이 초대는 취소되었거나 더 이상 활성 상태가 아닙니다. 초대한 사람에게 새 링크를 요청하세요.",

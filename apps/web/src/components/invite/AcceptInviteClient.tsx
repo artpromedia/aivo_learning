@@ -15,7 +15,7 @@ import type { AccessInvitationSummary } from "@/lib/contracts/learner-permission
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
 
-type Phase = "confirm" | "decline-confirm" | "accepted" | "declined" | "revoked" | "empty" | "error";
+type Phase = "confirm" | "decline-confirm" | "accepted" | "declined" | "revoked" | "empty" | "error" | "other-account";
 
 /**
  * Pull the upstream HTTP status back out of the Result error envelope
@@ -94,11 +94,14 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
  */
 export function AcceptInviteClient({
   token,
+  inviteId = null,
   inviteEmail,
   currentEmail,
   homeHref,
 }: {
   token: string | null;
+  /** B05: nudge emails link `/accept-invite?invite=<id>` (no token, no email). */
+  inviteId?: string | null;
   inviteEmail: string | null;
   currentEmail: string;
   homeHref: string;
@@ -125,7 +128,7 @@ export function AcceptInviteClient({
   // it answered 403 (its verified-email gate) and a perfectly live
   // invitation rendered as "no longer available for your account"
   // (Deploy — Staging #928). Bumping `resolveAttempt` re-runs the resolution.
-  const [resolving, setResolving] = React.useState(Boolean(token));
+  const [resolving, setResolving] = React.useState(Boolean(token || inviteId));
   const [resolveAttempt, setResolveAttempt] = React.useState(0);
   const [inviterName, setInviterName] = React.useState<string | null>(null);
   // Set from the accept RESPONSE (server truth): the learner whose PARENT
@@ -139,7 +142,7 @@ export function AcceptInviteClient({
 
   React.useEffect(() => {
     let cancelled = false;
-    if (token) setResolving(true);
+    if (token || inviteId) setResolving(true);
     // A resolver FAILURE (transport, 5xx, 401/429) is not "no such invitation":
     // remembered separately so the composite fallback below never runs on it.
     let resolveFailure: unknown = null;
@@ -194,6 +197,38 @@ export function AcceptInviteClient({
             setPhase("error");
             return;
           }
+        }
+
+        if (!token && inviteId) {
+          // B05 nudge link: resolve the named invitation among the ones
+          // family-svc lists for THIS signed-in user. Absent means it was
+          // addressed to someone else (or does not exist) — never "accept all".
+          const mine = invitations.find((invitation) => invitation.id === inviteId);
+          if (!mine) {
+            setPhase("other-account");
+            return;
+          }
+          if (mine.status === "PENDING") {
+            setCanonicalInvitationId(mine.id);
+            setCanonicalLearnerId(mine.learnerId);
+            return;
+          }
+          if (mine.status === "ACCEPTED") {
+            setGuardianLearnerId(mine.relationship === "guardian" ? mine.learnerId : null);
+            setPhase("accepted");
+            return;
+          }
+          if (mine.status === "DECLINED") {
+            setPhase("declined");
+            return;
+          }
+          if (mine.status === "EXPIRED") {
+            setErrReason("expired");
+            setPhase("error");
+            return;
+          }
+          setPhase("revoked");
+          return;
         }
 
         if (resolveFailure) {
@@ -251,7 +286,7 @@ export function AcceptInviteClient({
     return () => {
       cancelled = true;
     };
-  }, [inviteEmail, token, resolveAttempt]);
+  }, [inviteEmail, token, inviteId, resolveAttempt]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -499,6 +534,24 @@ export function AcceptInviteClient({
               <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
                 {teamAccept("revokedBody")}
               </p>
+            </div>
+          )}
+
+          {phase === "other-account" && (
+            <div data-testid="invite-other-account" aria-live="polite">
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
+                <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
+              </div>
+              <h1 className="font-heading text-[23px] font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+                {teamAccept("sentToOtherAccount")}
+              </p>
+              <a
+                href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?invite=${encodeURIComponent(inviteId ?? "")}`)}`}
+                className="mt-5 inline-flex h-12 items-center justify-center rounded-[14px] bg-primary px-5 font-extrabold text-white"
+              >
+                {teamAccept("wrongAccountCta")}
+              </a>
             </div>
           )}
 
