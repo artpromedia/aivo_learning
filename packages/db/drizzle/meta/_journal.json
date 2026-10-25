@@ -2388,6 +2388,13 @@
       "when": 1792526401420,
       "tag": "0340_lti_platform_ags_endpoints",
       "breakpoints": true
+    },
+    {
+      "idx": 341,
+      "version": "7",
+      "when": 1792526401421,
+      "tag": "0341_email_suppressions",
+      "breakpoints": true
     }
   ]
 }

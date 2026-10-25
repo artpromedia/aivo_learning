@@ -421,6 +421,11 @@ externalSecrets:
     # whole comms-svc-secrets ESO sync.
     - secretKey: SENDGRID_API_KEY
       remoteRef: { key: aivo-prod/comms, property: SENDGRID_API_KEY }
+    # COMM-010 — SendGrid Signed Event Webhook verification key (public, but
+    # managed with the other webhook credentials). Empty = the sendgrid event
+    # webhook answers 401 to everything (fail closed); same seed-empty rule.
+    - secretKey: SENDGRID_WEBHOOK_PUBLIC_KEY
+      remoteRef: { key: aivo-prod/comms, property: SENDGRID_WEBHOOK_PUBLIC_KEY }
     - secretKey: TWILIO_ACCOUNT_SID
       remoteRef: { key: aivo-prod/comms, property: TWILIO_ACCOUNT_SID }
     - secretKey: TWILIO_AUTH_TOKEN

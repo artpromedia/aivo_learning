@@ -44,6 +44,7 @@ import { hashAddress } from "./address-hash.js";
 import { _sendEmailDirect, _sendTemplateEmailDirect, type SendResult } from "./postmark.js";
 import { isEmailConfigured, isPermanentError, sendRawWithFailover } from "./email-dispatch.js";
 import { renderKnownTemplate } from "./templates.js";
+import { withUnsubscribeLink } from "./unsubscribe.js";
 
 const logger = createLogger("comms-svc:email-worker");
 
@@ -104,7 +105,7 @@ export async function deliverOne(
     // email. Only aliases this repo can't render fall through to Postmark.
     const alias = row.template_alias ?? "";
     const model = (row.template_model ?? {}) as Record<string, unknown>;
-    const rendered = renderKnownTemplate(alias, model);
+    const rendered = renderKnownTemplate(alias, withUnsubscribeLink(alias, row.to_email, model));
     if (rendered) {
       const result = await sendRaw({
         to: row.to_email,

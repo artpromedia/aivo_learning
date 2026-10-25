@@ -342,6 +342,9 @@ externalSecrets:
     # whole comms-svc-secrets ESO sync.
     - secretKey: SENDGRID_API_KEY
       remoteRef: { key: aivo-staging/comms, property: SENDGRID_API_KEY }
+    # COMM-010 — SendGrid Signed Event Webhook verification key; empty = 401.
+    - secretKey: SENDGRID_WEBHOOK_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/comms, property: SENDGRID_WEBHOOK_PUBLIC_KEY }
     # --- integration — ID-014
     - secretKey: LTI_SESSION_SECRET
       remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }

@@ -1,10 +1,9 @@
 import { FastifyInstance } from "fastify";
 import { createLogger } from "@aivo/observability";
 import { opsAlertsOutboxSchema } from "./schemas.js";
+import { sendOpsAlert } from "../statuspage/ops-alert.js";
 
 const logger = createLogger("status-page-svc:ops-alerts-outbox");
-
-const IS_PROD = process.env.NODE_ENV === "production";
 
 interface OutboxSource {
   service: string;
@@ -187,34 +186,21 @@ async function escalate(tile: OutboxTile, consecutive: number) {
   const last = lastEscalationAt[tile.service] || 0;
   if (Date.now() - last < ESCALATION_COOLDOWN_MS) return;
   lastEscalationAt[tile.service] = Date.now();
-  const commsUrl = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
-  if (!token || !commsUrl) {
+  const result = await sendOpsAlert({
+    severity: "critical",
+    title: `On-call queue not draining: ${tile.service}`,
+    message: `ops-alerts outbox depth=${tile.depth} dropped=${tile.droppedTotal} for ${consecutive} consecutive checks.`,
+  });
+  if (result.sent) {
+    logger.info({ service: tile.service, consecutive }, "ops_alerts_outbox.escalation_fired");
+  } else if (result.reason === "no_comms_url" || result.reason === "no_token") {
     logger.error(
       { service: tile.service, consecutive },
       "ops_alerts_outbox.escalation_skipped_no_token_or_url",
     );
-    return;
-  }
-  try {
-    await fetch(`${commsUrl}/api/comms/alerts/admin`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-internal-service": "status-page-svc",
-        "x-service-token": token,
-      },
-      body: JSON.stringify({
-        severity: "critical",
-        title: `On-call queue not draining: ${tile.service}`,
-        message: `ops-alerts outbox depth=${tile.depth} dropped=${tile.droppedTotal} for ${consecutive} consecutive checks.`,
-        source: "status-page-svc",
-      }),
-    });
-    logger.info({ service: tile.service, consecutive }, "ops_alerts_outbox.escalation_fired");
-  } catch (err: any) {
+  } else {
     logger.error(
-      { service: tile.service, err: err.message },
+      { service: tile.service, reason: result.reason, status: result.status, err: result.error },
       "ops_alerts_outbox.escalation_failed",
     );
   }

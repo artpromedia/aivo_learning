@@ -105,7 +105,8 @@ test("renders a graceful body when no items are present", () => {
   const r = renderTemplate("contribution_acknowledged_teacher", {
     learnerFirstName: "Maya",
     items: [],
-    contributionsUrl: "#",
+    // A real URL: "#" is now treated as missing and the CTA is omitted (B05, G-096).
+    contributionsUrl: "https://app.example.test/contributions",
     unsubscribeUrl: "#",
   });
   assert.match(r.html, /now part of Maya's (approved learning )?plan/);
