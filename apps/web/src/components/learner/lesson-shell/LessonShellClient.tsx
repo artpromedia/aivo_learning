@@ -27,6 +27,7 @@ import {
   type LearnerPresentationMode,
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -159,6 +160,8 @@ export interface LessonShellClientProps {
   entrySource?: "teacher_assigned" | "homework_upload";
   assignmentId?: string;
   assignmentVersion?: number;
+  /** FX04: an open topic from "What do you want to learn?" — practice, never toward grade. */
+  openTopic?: string;
   intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
@@ -180,6 +183,7 @@ export function LessonShellClient({
   entrySource,
   assignmentId,
   assignmentVersion,
+  openTopic,
   intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
@@ -190,6 +194,16 @@ export function LessonShellClient({
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
+  // FX04: "being prepared" variant of no_lesson_for_grade, from BX03 readiness.
+  const [tutorPreparing, setTutorPreparing] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness().then((rows) => {
+      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === tutorSlug && r.readiness === "preparing"));
+    });
+    return () => { live = false; };
+  }, [tutorSlug]);
+  const tti = useTranslations("learner.topicIntake");
   const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
@@ -640,6 +654,7 @@ export function LessonShellClient({
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
           state={view.systemState}
+          preparing={tutorPreparing}
           tutor={view.tutor}
           tutorSlug={tutorSlug}
           learnerId={learnerId}
@@ -945,7 +960,13 @@ export function LessonShellClient({
 
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
-      <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+      <GoalCard
+        goal={openTopic
+          ? ({ ...(view.lessonGoal ?? {}), goal: tti("openTopic", { topic: openTopic }), kind: "practice" } as NonNullable<typeof view.lessonGoal>)
+          : view.lessonGoal}
+        tutor={tutor}
+        largeText={largeText}
+      />
       {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
         <div
           data-testid="lesson-bridge-return"

@@ -5000,6 +5000,22 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Practice today",
+      "preparing": "A lesson for your level is being prepared",
+      "none": "No lesson here yet",
+      "nextLesson": "Next: {title}"
+    },
+    "topicIntake": {
+      "title": "What do you want to learn?",
+      "placeholder": "Type a topic, like fractions or volcanoes",
+      "submit": "Find a lesson",
+      "working": "Looking…",
+      "unresolvedTitle": "Let's try that another way",
+      "unresolvedSub": "Pick a tutor to start with, or try different words.",
+      "error": "We couldn't look that up right now. Try again in a moment.",
+      "openTopic": "A lesson on {topic}"
+    },
     "progress": {
       "caughtUp": "Caught up!",
       "yourPath": "your path",
@@ -5920,6 +5936,10 @@
         "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
         "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
         "noLessonForGradeCta": "Back to my tutors",
+        "preparingTitle": "{tutor} is preparing a lesson for your level",
+        "preparingSub": "It will be ready soon. We can let you know.",
+        "notifyToggle": "Tell me when it's ready",
+        "notifyOn": "We'll let you know when it's ready",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },

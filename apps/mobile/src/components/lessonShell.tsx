@@ -1484,7 +1484,7 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
 /** specs/04 system states, never blame the learner, always a way forward.
  *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
  *  never a generic retry loop. */
-export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline }: {
+export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline, preparing }: {
   state: SystemState;
   tutorName: string;
   context: Record<string, string | number | null> | null;
@@ -1492,6 +1492,8 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   onBack: () => void;
   /** baseline_required only: opens the learner-context warm-up (web parity). */
   onStartBaseline?: () => void;
+  /** FX04 (web parity): BX03 readiness said this tutor's lesson is being prepared. */
+  preparing?: boolean;
 }) {
   const t = useTranslations("learner.lesson");
   // WS8 G — reason-specific gate copy (web parity): the lesson service being
@@ -1507,7 +1509,9 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
           ? // B23/C2: nothing in the tutor's catalogue for this learner's band
             // group — the honest state (web parity), never an off-grade lesson.
             // Its own back-CTA key, so the button copy matches web exactly.
-            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
+            preparing
+            ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta" }
+            : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
           : STATE_COPY[state];
   const backCta = (copy as { cta?: string }).cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;

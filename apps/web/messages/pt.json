@@ -1579,6 +1579,22 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Prática de hoje",
+      "preparing": "Uma lição para o seu nível está sendo preparada",
+      "none": "Ainda não há lição aqui",
+      "nextLesson": "A seguir: {title}"
+    },
+    "topicIntake": {
+      "title": "O que você quer aprender?",
+      "placeholder": "Digite um tema, como frações ou vulcões",
+      "submit": "Encontrar uma lição",
+      "working": "Procurando…",
+      "unresolvedTitle": "Vamos tentar de outro jeito",
+      "unresolvedSub": "Escolha um tutor para começar ou tente outras palavras.",
+      "error": "Não conseguimos procurar agora. Tente de novo em instantes.",
+      "openTopic": "Uma lição sobre {topic}"
+    },
     "progress": {
       "caughtUp": "Em dia!",
       "yourPath": "seu caminho",
@@ -2499,6 +2515,10 @@
         "noLessonForGradeTitle": "{tutor} ainda não tem uma lição para a sua série",
         "noLessonForGradeSub": "Novas lições estão a caminho. Experimente outro tutor hoje.",
         "noLessonForGradeCta": "Voltar para meus tutores",
+        "preparingTitle": "{tutor} está preparando uma lição para o seu nível",
+        "preparingSub": "Ela ficará pronta em breve. Podemos avisar você.",
+        "notifyToggle": "Me avise quando estiver pronta",
+        "notifyOn": "Vamos avisar quando estiver pronta",
         "serviceUnavailableTitle": "{tutor} não consegue abrir sua lição agora",
         "serviceUnavailableSub": "Nada mudou e nada se perdeu — seus apoios e seu progresso estão salvos. Tente de novo daqui a pouco."
       },

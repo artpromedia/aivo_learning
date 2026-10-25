@@ -28,6 +28,7 @@
  */
 
 import * as React from "react";
+import { TopicIntake } from "@/components/learner/TopicIntake";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -419,6 +420,9 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
 
               {/* D05: teacher assignments, read-only when withdrawn. */}
               <AssignedToYou learnerId={userId} />
+
+              {/* FX04: "What do you want to learn?" (BX03 intake; hidden until the route is live). */}
+              <TopicIntake learnerId={userId} />
 
               {/* Journey strip: Standard only, real trail. */}
               {p.showJourney && (

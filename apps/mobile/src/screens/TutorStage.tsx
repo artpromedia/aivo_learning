@@ -1,4 +1,5 @@
 import * as React from "react";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -133,6 +134,15 @@ function newClientEventId(): string {
  */
 export function TutorStage() {
   const { setScreen, currentUser, stageTutor, navigate } = useApp();
+  // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
+  const [tutorPreparing, setTutorPreparing] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness().then((rows) => {
+      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === stageTutor && r.readiness === "preparing"));
+    });
+    return () => { live = false; };
+  }, [stageTutor]);
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
@@ -680,6 +690,7 @@ export function TutorStage() {
     body = (
       <SystemStateCard
         state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume">}
+        preparing={tutorPreparing}
         tutorName={tutorName}
         context={session.stateContext}
         onRetry={() => session.start()}

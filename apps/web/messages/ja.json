@@ -1579,6 +1579,22 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "今日の練習",
+      "preparing": "あなたのレベルに合ったレッスンを準備中です",
+      "none": "ここにはまだレッスンがありません",
+      "nextLesson": "次：{title}"
+    },
+    "topicIntake": {
+      "title": "何を学びたい？",
+      "placeholder": "分数や火山など、トピックを入力してね",
+      "submit": "レッスンをさがす",
+      "working": "さがしています…",
+      "unresolvedTitle": "別の方法でためしてみよう",
+      "unresolvedSub": "始めるチューターを選ぶか、別の言葉でためしてね。",
+      "error": "今は調べられませんでした。少ししてからもう一度ためしてね。",
+      "openTopic": "{topic}のレッスン"
+    },
     "progress": {
       "caughtUp": "追いついたね！",
       "yourPath": "きみの道",
@@ -2499,6 +2515,10 @@
         "noLessonForGradeTitle": "{tutor}には、きみの学年のレッスンがまだないよ",
         "noLessonForGradeSub": "あたらしいレッスンをじゅんびちゅう。きょうはべつのチューターをためしてみてね。",
         "noLessonForGradeCta": "チューターにもどる",
+        "preparingTitle": "{tutor}があなたのレベルに合ったレッスンを準備しています",
+        "preparingSub": "もうすぐ準備できます。お知らせできます。",
+        "notifyToggle": "準備できたら知らせて",
+        "notifyOn": "準備できたらお知らせします",
         "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
         "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },

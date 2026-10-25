@@ -16,6 +16,7 @@ import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
+import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
@@ -81,6 +82,15 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
     [levels.status, levels.data],
   );
+  // FX04 (web parity): BX03 per-tutor readiness; empty = unlabelled cards.
+  const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness().then((rows) => live && setReadinessRows(rows));
+    return () => { live = false; };
+  }, []);
+  const readinessByTutor = React.useMemo(() => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)), [readinessRows]);
+  const trd = useTranslations("learner.readiness");
   // Weekly usage limit · real entitlement read, surfaced only when limited.
   const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
   const [allOpen, setAllOpen] = React.useState(false);
@@ -378,7 +388,20 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       : recent
                         ? { text: t("badgeRecent"), fg: C.primaryDeeper, bg: C.primaryWash }
                         : null;
-                  const verb = locked
+                  const ready = locked ? undefined : readinessByTutor.get(tut.id);
+                  const preparing = ready?.readiness === "preparing";
+                  const readinessLine = !ready
+                    ? null
+                    : ready.readiness === "practice_only"
+                      ? trd("practiceOnly")
+                      : ready.readiness === "preparing"
+                        ? trd("preparing")
+                        : ready.readiness === "none"
+                          ? trd("none")
+                          : ready.nextLessonTitle
+                            ? trd("nextLesson", { title: ready.nextLessonTitle })
+                            : null;
+                  const verb = locked || ready?.readiness === "none"
                     ? t("verbSeeWhy")
                     : forYou || recent
                       ? t("verbJumpBack")
@@ -386,7 +409,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   return (
                     <Pressable
                       key={tut.id}
-                      onPress={() => openPreview(tut.id)}
+                      onPress={preparing ? undefined : () => openPreview(tut.id)}
+                      accessibilityState={preparing ? { disabled: true } : undefined}
                       accessibilityRole="button"
                       accessibilityLabel={
                         locked
@@ -423,6 +447,11 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           );
                         })()}
                         <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
+                        {readinessLine ? (
+                          <Text testID={`tutors-card-${tut.id}-readiness-${ready!.readiness}`} style={s.tutorPromise} numberOfLines={2}>
+                            {readinessLine}
+                          </Text>
+                        ) : null}
                         {/* Semantic entitlement state (WS2): the flows assert
                             tutors-card-<slug>-unlocked/-locked by id on the
                             EXISTING verb line — a locked manifest tutor fails
@@ -432,7 +461,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           testID={tutorCardEntitlementTestId(tut)}
                           style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
                         >
-                          {verb} <Text accessibilityElementsHidden>→</Text>
+                          {preparing ? "" : <>{verb} <Text accessibilityElementsHidden>→</Text></>}
                         </Text>
                       </View>
                     </Pressable>

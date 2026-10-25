@@ -1579,6 +1579,22 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Entraînement du jour",
+      "preparing": "Une leçon à ton niveau est en préparation",
+      "none": "Pas encore de leçon ici",
+      "nextLesson": "Ensuite : {title}"
+    },
+    "topicIntake": {
+      "title": "Qu'est-ce que tu veux apprendre ?",
+      "placeholder": "Écris un sujet, comme les fractions ou les volcans",
+      "submit": "Trouver une leçon",
+      "working": "Recherche…",
+      "unresolvedTitle": "Essayons autrement",
+      "unresolvedSub": "Choisis un tuteur pour commencer, ou essaie d'autres mots.",
+      "error": "Impossible de chercher pour l'instant. Réessaie dans un moment.",
+      "openTopic": "Une leçon sur {topic}"
+    },
     "progress": {
       "caughtUp": "À jour !",
       "yourPath": "ton parcours",
@@ -2499,6 +2515,10 @@
         "noLessonForGradeTitle": "{tutor} n'a pas encore de leçon pour ton niveau",
         "noLessonForGradeSub": "De nouvelles leçons arrivent. Essaie un autre tuteur aujourd'hui.",
         "noLessonForGradeCta": "Retour à mes tuteurs",
+        "preparingTitle": "{tutor} prépare une leçon à ton niveau",
+        "preparingSub": "Elle sera bientôt prête. Nous pouvons te prévenir.",
+        "notifyToggle": "Préviens-moi quand elle est prête",
+        "notifyOn": "Nous te préviendrons quand elle sera prête",
         "serviceUnavailableTitle": "{tutor} n'arrive pas à ouvrir ta leçon pour le moment",
         "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment."
       },

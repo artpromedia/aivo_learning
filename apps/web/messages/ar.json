@@ -1579,6 +1579,22 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "تدريب اليوم",
+      "preparing": "يتم تحضير درس يناسب مستواك",
+      "none": "لا يوجد درس هنا بعد",
+      "nextLesson": "التالي: {title}"
+    },
+    "topicIntake": {
+      "title": "ماذا تريد أن تتعلم؟",
+      "placeholder": "اكتب موضوعًا، مثل الكسور أو البراكين",
+      "submit": "ابحث عن درس",
+      "working": "جارٍ البحث…",
+      "unresolvedTitle": "لنجرّب بطريقة أخرى",
+      "unresolvedSub": "اختر معلمًا للبدء، أو جرّب كلمات مختلفة.",
+      "error": "تعذّر البحث الآن. حاول مرة أخرى بعد قليل.",
+      "openTopic": "درس عن {topic}"
+    },
     "progress": {
       "caughtUp": "لقد لحقت بالركب!",
       "yourPath": "مسارك",
@@ -2499,6 +2515,10 @@
         "noLessonForGradeTitle": "ليس لدى {tutor} درس لصفّك بعد",
         "noLessonForGradeSub": "دروس جديدة في الطريق. جرّب معلّمًا آخر اليوم.",
         "noLessonForGradeCta": "العودة إلى معلّميّ",
+        "preparingTitle": "{tutor} يحضّر درسًا يناسب مستواك",
+        "preparingSub": "سيكون جاهزًا قريبًا. يمكننا إخبارك.",
+        "notifyToggle": "أخبرني عندما يصبح جاهزًا",
+        "notifyOn": "سنخبرك عندما يصبح جاهزًا",
         "serviceUnavailableTitle": "{tutor} لا يستطيع الوصول إلى درسك الآن",
         "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
       },

@@ -66,6 +66,8 @@ import {
 } from "@/components/learner/discovery/InterestControlSheet";
 import { LevelChip } from "@/components/learner/LevelChip";
 import type { TutorLevel } from "@/lib/api";
+import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { TopicIntake } from "@/components/learner/TopicIntake";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash, #F3EEFE)";
@@ -129,6 +131,17 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const levels = useResult(() => api.getLearnerLevels(learnerId), [learnerId]);
+  // FX04: per-tutor readiness (BX03). Empty = unlabelled cards, never "ready" by default.
+  const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness().then((rows) => live && setReadinessRows(rows));
+    return () => { live = false; };
+  }, []);
+  const readinessByTutor = React.useMemo(
+    () => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)),
+    [readinessRows],
+  );
   const levelByTutor = React.useMemo(
     () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
     [levels.status, levels.data],
@@ -337,6 +350,8 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
             <span aria-hidden>🔊</span>
           </button>
         </div>
+        {/* FX04: bring your own topic (hidden until BX03 intake is live). */}
+        <TopicIntake learnerId={learnerId} compact />
 
         {/* Weekly usage limit: a real entitlement read, only when limited. */}
         {usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null && (
@@ -622,6 +637,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                       recent={recentTutorIds.has(tut.id)}
                       radius={p.vars.radius}
                       level={levelByTutor.get(tut.id)}
+                      readiness={readinessByTutor.get(tut.id)}
                     />
                   ))}
                 </div>
@@ -774,13 +790,14 @@ function MadeForYouCard({
   );
 }
 
-function TutorCard({
+export function TutorCard({
   tutor,
   promise,
   forYou,
   recent,
   radius,
   level,
+  readiness,
 }: {
   tutor: Tutor;
   promise: string;
@@ -788,6 +805,8 @@ function TutorCard({
   recent: boolean;
   radius: number;
   level?: TutorLevel;
+  /** FX04: server readiness; absent = no claim either way. */
+  readiness?: TutorReadiness;
 }) {
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
@@ -803,7 +822,24 @@ function TutorCard({
         ? { text: t("badgeRecent"), fg: "var(--brand-800, #5B21B6)", bg: "var(--brand-wash, #F3EEFE)" }
         : null;
 
-  const verb = locked
+  const tr = useTranslations("learner.readiness");
+  // FX04: "preparing" never taps through to the no_lesson_for_grade state;
+  // "none" stays visible and honest with the existing "See why" verb.
+  const preparing = !locked && readiness?.readiness === "preparing";
+  const none = !locked && readiness?.readiness === "none";
+  const readinessLine = locked || !readiness
+    ? null
+    : readiness.readiness === "practice_only"
+      ? tr("practiceOnly")
+      : readiness.readiness === "preparing"
+        ? tr("preparing")
+        : readiness.readiness === "none"
+          ? tr("none")
+          : readiness.nextLessonTitle
+            ? tr("nextLesson", { title: readiness.nextLessonTitle })
+            : null;
+
+  const verb = locked || none
     ? t("verbSeeWhy")
     : forYou || recent
       ? t("verbJumpBack")
@@ -811,7 +847,10 @@ function TutorCard({
 
   return (
     <Link
-      href={`/learner/stages/${tutor.id}`}
+      href={preparing ? "#" : `/learner/stages/${tutor.id}`}
+      onClick={preparing ? (e) => e.preventDefault() : undefined}
+      aria-disabled={preparing || undefined}
+      data-readiness={readiness?.readiness}
       data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
@@ -858,6 +897,15 @@ function TutorCard({
           {promise}
         </span>
         {level && !locked && <LevelChip level={level} />}
+        {readinessLine && (
+          <span
+            data-testid={`tutors-card-${tutor.id}-readiness-${readiness!.readiness}`}
+            className="mt-1 block text-[12px] font-bold"
+            style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+          >
+            {readinessLine}
+          </span>
+        )}
         {/* Entitlement state contract (doc 03/09): exactly ONE of
             tutors-card-<slug>-unlocked / -locked mounts per card — an
             invisible hook on the EXISTING verb line, mobile testID parity. */}
@@ -866,7 +914,7 @@ function TutorCard({
           className="mt-1 block text-[12.5px] font-extrabold"
           style={{ color: locked ? "var(--learner-warm-ink-soft, #6B6459)" : shell?.color ?? "var(--aivo-primary, #7C3AED)" }}
         >
-          {verb} <span aria-hidden>→</span>
+          {preparing ? null : <>{verb} <span aria-hidden>→</span></>}
         </span>
       </span>
     </Link>
