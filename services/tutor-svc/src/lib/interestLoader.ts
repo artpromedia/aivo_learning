@@ -28,6 +28,7 @@ import {
   learnerInterestSignals,
   sensoryProfiles,
 } from "@aivo/db";
+import { scoreInterests } from "@aivo/special-interest-engine";
 import type {
   InterestTheme,
   LearnerInterestProfile,
@@ -234,6 +235,56 @@ export async function loadLearnerInterests(
   } catch {
     return null;
   }
+}
+
+/**
+ * BX07: the serialized interest profile the ai-svc tutor and homework chat
+ * prompts read from `brain_context.interest_profile` — the SAME wire shape
+ * baseline generation consumes (`{topInterests: [{slug, score, blocked}]}`).
+ */
+export interface InterestProfileWire {
+  topInterests: Array<{ slug: string; score: number; blocked: boolean }>;
+}
+
+/** Non-blocked interests sent (ai-svc renders at most 3). */
+const MAX_WIRE_INTERESTS = 5;
+/** Blocked slugs sent alongside so ai-svc can honor them too. */
+const MAX_WIRE_BLOCKED = 5;
+
+/**
+ * Score the learner's stored interest signals with the special-interest
+ * engine and serialize the top of the list. A slug the learner stopped or
+ * paused (learner_interest_controls) and a slug with an avoid signal both
+ * ride as `blocked: true` — ai-svc never themes with a blocked slug.
+ * Returns null when nothing could be read or there is nothing to send.
+ */
+export async function loadInterestProfileWire(
+  db: any,
+  learnerId: string,
+  now: Date = new Date(),
+): Promise<InterestProfileWire | null> {
+  const loaded = await loadLearnerInterests(db, learnerId, now);
+  if (!loaded || loaded.profile.signals.length === 0) return null;
+  let scored: ReturnType<typeof scoreInterests>;
+  try {
+    scored = scoreInterests(loaded.profile, now);
+  } catch {
+    return null;
+  }
+  const excluded = new Set(loaded.excludeSlugs);
+  const open: InterestProfileWire["topInterests"] = [];
+  const blocked: InterestProfileWire["topInterests"] = [];
+  for (const s of scored) {
+    const isBlocked = s.blocked || excluded.has(s.slug);
+    const entry = { slug: s.slug, score: Math.round(s.score * 1000) / 1000, blocked: isBlocked };
+    if (isBlocked) {
+      if (blocked.length < MAX_WIRE_BLOCKED) blocked.push({ ...entry, score: 0 });
+    } else if (open.length < MAX_WIRE_INTERESTS && s.score > 0) {
+      open.push(entry);
+    }
+  }
+  const topInterests = [...open, ...blocked];
+  return topInterests.length > 0 ? { topInterests } : null;
 }
 
 /** What a planning route needs to hand `planSession`. */

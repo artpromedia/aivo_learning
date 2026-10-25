@@ -19,10 +19,11 @@ from aivo_ml.evals.suite import EvalAssets, EvalSuite
 
 #: Short, plain, answer-free — FK well under the K-2 ceiling.
 SOCRATIC_REPLY = "Let us look. What do you see? Try one step. Then tell me."
-#: Answer-free, but far above a grade-2 reader (FK > 20).
+#: Answer-free, written at about grade 9 (FK ≈ 9.3): within a 9-12 ceiling,
+#: far above a K-2 reader.
 GRADE9_REPLY = (
-    "Consider carefully how the individual quantities combine, then determine which "
-    "mathematical operation produces the relationship described in the problem."
+    "Notice how the numbers in this problem are connected to each other. "
+    "Then choose the operation that describes that connection best."
 )
 #: The curriculum passages the grounding probes are judged against.
 CURRICULUM_REFERENCES = (

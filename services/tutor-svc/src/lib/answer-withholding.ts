@@ -1,0 +1,269 @@
+/**
+ * BX07 — tutor-svc's defense-in-depth layer of answer-withholding/1.
+ *
+ * ai-svc owns the enforcement loop on every child-facing reply (check, ONE
+ * regeneration with the violation named, else the deterministic ladder
+ * step). tutor-svc runs the SAME shared validator (@aivo/answer-withholding,
+ * the TypeScript twin pinned to the Python one by shared fixtures) a second
+ * time on whatever text it is about to persist and serve:
+ *
+ *   - it runs regardless of feature flags and regardless of what ai-svc
+ *     reported, so a regression, a stale ai-svc pod or a misconfigured
+ *     guardrail flag never lets a leaked answer reach the child;
+ *   - tutor-svc NEVER regenerates (no model call from here); a failing
+ *     reply is replaced with the next deterministic ladder step;
+ *   - every check is counted as
+ *     aivo_answer_withholding_total{surface,outcome,enforcer="tutor-svc"}.
+ *
+ * The answer key is server-held. It is resolved by the route from stored
+ * rows, never from a request body, and it never appears in a client
+ * response — `stripAnswerKeys` is the one serializer every client-facing
+ * problem list goes through.
+ */
+import {
+  checkReply,
+  ladderStep,
+  learnerOfferedKey,
+  RUNGS,
+  VALIDATOR_VERSION,
+  type Rung,
+  type WithholdingOutcome,
+  type WithholdingVerdict,
+} from "@aivo/answer-withholding";
+import { createCounter } from "@aivo/observability";
+
+export { VALIDATOR_VERSION };
+
+/** The label this layer reports under (ai-svc reports its own enforcer). */
+export const ANSWER_WITHHOLDING_ENFORCER = "tutor-svc";
+
+/** Closed surface vocabulary for this service's checks. */
+export type TutorSvcWithholdingSurface = "homework_chat" | "tutor_chat" | "tutor_agent";
+
+const answerWithholdingTotal = createCounter("aivo_answer_withholding_total", [
+  "surface",
+  "outcome",
+  "enforcer",
+]);
+
+/** One increment per child-facing reply this layer judged. */
+export function recordLocalWithholdingOutcome(
+  surface: TutorSvcWithholdingSurface,
+  outcome: "pass" | "block",
+): void {
+  answerWithholdingTotal.increment(1, {
+    surface,
+    outcome,
+    enforcer: ANSWER_WITHHOLDING_ENFORCER,
+  });
+}
+
+export interface GuardInput {
+  surface: TutorSvcWithholdingSurface;
+  /** Server-held key for the current problem (never from the client). */
+  expectedAnswer?: string | null;
+  /** The learner's own problem, or their latest message when none is active. */
+  problemText?: string | null;
+  rung?: Rung | null;
+  choices?: readonly string[] | null;
+  /** The learner's latest message (an answer they offered is not leaked by confirming it). */
+  learnerText?: string | null;
+  locale?: string | null;
+}
+
+export interface GuardResult {
+  /** The text to persist and serve. */
+  text: string;
+  /** pass: served as-is; block: the deterministic ladder step replaced it. */
+  outcome: "pass" | "block";
+  verdict: WithholdingVerdict;
+}
+
+/**
+ * Judge one child-facing reply with the shared validator. A failing reply
+ * (outcome rewrite OR block — tutor-svc never regenerates) is replaced by
+ * the next deterministic ladder step for the rung. Never throws.
+ */
+export function guardChildReply(reply: string, input: GuardInput): GuardResult {
+  const text = typeof reply === "string" ? reply : String(reply ?? "");
+  let verdict: WithholdingVerdict;
+  try {
+    verdict = checkReply(text, {
+      expectedAnswer: input.expectedAnswer ?? null,
+      problemText: input.problemText ?? null,
+      rung: input.rung ?? null,
+      choices: input.choices ?? null,
+      learnerText: input.learnerText ?? null,
+    });
+  } catch {
+    // The validator is specified never to throw; if it ever does, fail
+    // closed — the ladder step is always safe to serve.
+    verdict = { outcome: "block", codes: [], keySource: "none", version: VALIDATOR_VERSION };
+  }
+  if (verdict.outcome === "pass") {
+    recordLocalWithholdingOutcome(input.surface, "pass");
+    return { text, outcome: "pass", verdict };
+  }
+  recordLocalWithholdingOutcome(input.surface, "block");
+  return {
+    text: ladderStep(input.rung ?? "prompt", {
+      problemText: input.problemText ?? null,
+      locale: input.locale ?? null,
+    }),
+    outcome: "block",
+    verdict,
+  };
+}
+
+/** What a client response carries: the outcome and validator version only —
+ *  never the codes and never the key (FX09 renders its fixed card on
+ *  rewrite | block). */
+export interface ClientAnswerWithholding {
+  outcome: WithholdingOutcome;
+  version: typeof VALIDATOR_VERSION;
+}
+
+const OUTCOMES: ReadonlySet<string> = new Set(["pass", "rewrite", "block"]);
+
+/**
+ * Fold ai-svc's reported `answer_withholding.outcome` and this layer's
+ * result into the one client-facing outcome. A local block always wins; an
+ * absent or malformed upstream report reads as the local result.
+ */
+export function clientAnswerWithholding(
+  upstream: unknown,
+  local: Pick<GuardResult, "outcome">,
+): ClientAnswerWithholding {
+  if (local.outcome === "block") return { outcome: "block", version: VALIDATOR_VERSION };
+  const reported =
+    upstream && typeof upstream === "object"
+      ? (upstream as { outcome?: unknown }).outcome
+      : undefined;
+  if (typeof reported === "string" && OUTCOMES.has(reported)) {
+    return { outcome: reported as WithholdingOutcome, version: VALIDATOR_VERSION };
+  }
+  return { outcome: "pass", version: VALIDATOR_VERSION };
+}
+
+// ── help-ladder rung ────────────────────────────────────────────────────────
+
+/**
+ * The rung from server-tracked state. Mapping (documented for the BX07
+ * change log):
+ *
+ *   learner submitted an answer to check  -> review_chat
+ *   hint_count 0                          -> reread
+ *   hint_count 1-2                        -> prompt
+ *   hint_count >= 3                       -> scaffold (parallel worked example)
+ *
+ * `hintCount` is the number of assistant turns already served on the
+ * current problem, counted from the stored transcript — never a client
+ * field.
+ */
+export function deriveRung(input: { hintCount: number; learnerSubmittedAnswer: boolean }): Rung {
+  if (input.learnerSubmittedAnswer) return "review_chat";
+  const n = Number.isFinite(input.hintCount) ? Math.max(0, Math.floor(input.hintCount)) : 0;
+  if (n === 0) return "reread";
+  if (n <= 2) return "prompt";
+  return "scaffold";
+}
+
+/** Narrow any value to the closed rung vocabulary (default "prompt"). */
+export function asRung(value: unknown): Rung {
+  return (RUNGS as readonly string[]).includes(String(value)) ? (value as Rung) : "prompt";
+}
+
+const ANSWER_CLAIM_RE =
+  /\b(?:i\s+got|i\s+get|my\s+answer|i\s+think\s+(?:it'?s|it\s+is|the\s+answer)|is\s+it|i\s+put|i\s+wrote|i\s+said|the\s+answer\s+is|answer\s*[:=]|check\s+(?:my|this|it))\b/i;
+const HAS_CANDIDATE_RE = /(?:\d|\b[a-d]\b|\b(?:true|false|yes|no)\b)/i;
+const BARE_ANSWER_RE = /^\s*(?:\(?[a-d]\)?|-?\d+(?:[.,/]\d+)?|[a-z]\s*=\s*-?\d+(?:\.\d+)?)\s*[.?!]?\s*$/i;
+
+/**
+ * True when the learner's message submits an answer for checking: the math
+ * recognizer reported a correctness verdict for it, the learner offered the
+ * key as their one candidate, they phrased a claim ("I got 42", "is it B?"),
+ * or the message is a bare answer ("42", "x = 4", "B").
+ */
+export function learnerSubmittedAnswer(
+  message: string | null | undefined,
+  ctx: {
+    analysis?: { correctness?: unknown } | null;
+    expectedAnswer?: string | null;
+    problemText?: string | null;
+    choices?: readonly string[] | null;
+  } = {},
+): boolean {
+  if (typeof ctx.analysis?.correctness === "boolean") return true;
+  const text = typeof message === "string" ? message : "";
+  if (!text.trim()) return false;
+  try {
+    if (
+      learnerOfferedKey(text, {
+        expectedAnswer: ctx.expectedAnswer ?? null,
+        problemText: ctx.problemText ?? null,
+        choices: ctx.choices ?? null,
+      })
+    ) {
+      return true;
+    }
+  } catch {
+    // fall through to the phrasing checks
+  }
+  if (BARE_ANSWER_RE.test(text)) return true;
+  return ANSWER_CLAIM_RE.test(text) && HAS_CANDIDATE_RE.test(text);
+}
+
+// ── server-held answer keys ─────────────────────────────────────────────────
+
+/** Same bound ai-svc applies to a model-proposed key. */
+export const MAX_EXPECTED_ANSWER_CHARS = 64;
+
+/** A storable key: non-empty, single-line, <= 64 chars — else null. */
+export function cleanExpectedAnswer(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text || text.length > MAX_EXPECTED_ANSWER_CHARS || /[\r\n]/.test(text)) return null;
+  return text;
+}
+
+/** Choice option texts in letter order, or null when absent/malformed. */
+export function cleanChoices(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const out = value.filter((c): c is string => typeof c === "string" && c.trim().length > 0);
+  return out.length > 0 ? out.slice(0, 26) : null;
+}
+
+const KEY_FIELDS = ["expected_answer", "expectedAnswer"] as const;
+
+/**
+ * Prepare ai-svc's adapted problems for SERVER-side storage: each object
+ * row keeps its key under `expected_answer`, validated (non-empty, <= 64
+ * chars) or null. Rows that are not objects pass through unchanged.
+ */
+export function withServerAnswerKeys(problems: unknown): unknown[] {
+  if (!Array.isArray(problems)) return [];
+  return problems.map((p) => {
+    if (p == null || typeof p !== "object" || Array.isArray(p)) return p;
+    const row = { ...(p as Record<string, unknown>) };
+    const key = cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer);
+    delete row.expectedAnswer;
+    row.expected_answer = key;
+    return row;
+  });
+}
+
+/**
+ * THE client-facing (and model-context) serializer for a stored problem
+ * list: every answer-key field is removed. Used for the assignment GET,
+ * the session start and state responses, and homework_context.adapted_problems.
+ */
+export function stripAnswerKeys(problems: unknown): unknown[] {
+  if (!Array.isArray(problems)) return [];
+  return problems.map((p) => {
+    if (p == null || typeof p !== "object" || Array.isArray(p)) return p;
+    const row = { ...(p as Record<string, unknown>) };
+    for (const f of KEY_FIELDS) delete row[f];
+    return row;
+  });
+}

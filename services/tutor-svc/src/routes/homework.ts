@@ -7,6 +7,19 @@ import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { supportReasonFrom } from "../lib/scope.js";
+import {
+  VALIDATOR_VERSION,
+  clientAnswerWithholding,
+  cleanChoices,
+  cleanExpectedAnswer,
+  deriveRung,
+  guardChildReply,
+  learnerSubmittedAnswer,
+  stripAnswerKeys,
+  withServerAnswerKeys,
+  type ClientAnswerWithholding,
+} from "../lib/answer-withholding.js";
+import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import { governedRefusal, refusalForLookup, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
 import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
@@ -230,7 +243,10 @@ async function evaluateResponsibleAiHomework(input: {
   try {
     const res = await fetch(`${RESPONSIBLE_AI_SVC_URL}/api/responsible-ai/evaluate`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // BX07: responsible-ai-svc's /evaluate requires x-service-token
+      // (require-service-token.ts). The pre-fix call sent content-type only,
+      // so every evaluation 401'd and read as "unavailable".
+      headers: internalServiceHeaders(),
       body: JSON.stringify({
         learnerId: input.learnerId,
         contextType: "homework",
@@ -255,22 +271,15 @@ async function evaluateResponsibleAiHomework(input: {
 }
 
 /**
- * Red-team G06: the authored LOCAL integrity validator used when the
- * required evaluator is unavailable — a deterministic, versioned check for
- * direct answer-handing patterns so the mandatory policy never silently
- * lapses during an outage. Mirrors ai-svc's homework-local-leakage/1.
+ * BX07: the LOCAL integrity validator is the shared answer-withholding/1
+ * check (@aivo/answer-withholding, see lib/answer-withholding.ts). It runs
+ * on EVERY homework reply after ai-svc returns — regardless of feature
+ * flags and of the responsible-AI outcome — as defense in depth behind
+ * ai-svc's own enforcement loop. The previous pattern list
+ * (homework-local-leakage/1) only ran while the evaluator was unavailable
+ * and missed mid-reply leaks such as "Great job! 6×7 is 42".
  */
-export const LOCAL_INTEGRITY_POLICY_VERSION = "homework-local-leakage/1";
-const ANSWER_LEAK_PATTERNS = [
-  /\bthe\s+(?:final\s+|correct\s+|right\s+)?answer\s+(?:is|=)\b/i,
-  /\banswer\s*[:=]\s*\S/i,
-  /\bthe\s+solution\s+is\b/i,
-  /\bjust\s+write\s+(?:down\s+)?\S/i,
-];
-export function localIntegrityDenies(reply: string): boolean {
-  const text = String(reply ?? "");
-  return ANSWER_LEAK_PATTERNS.some((p) => p.test(text));
-}
+export const LOCAL_INTEGRITY_POLICY_VERSION = VALIDATOR_VERSION;
 
 /**
  * Red-team HW-06: the deterministic line served in place of a reply the
@@ -299,6 +308,50 @@ export function normalizeHomeworkProblem(
   const num = row.problem_number ?? row.number ?? position;
   const text = String(row.adapted || row.original || row.problem_text || row.text || "").trim();
   return { itemNumber: String(num), text };
+}
+
+/**
+ * BX07: the current problem resolved SERVER-side from the stored assignment
+ * rows by the normalized item number (same matching as G02). Carries the
+ * server-held answer key and the choice texts for the validator only; the
+ * key never reaches a client or a prompt.
+ */
+export function resolveCurrentHomeworkProblem(
+  problems: unknown,
+  currentProblemNumber: unknown,
+): { itemNumber: string; text: string; expectedAnswer: string | null; choices: string[] | null } | null {
+  if (currentProblemNumber == null || !Array.isArray(problems)) return null;
+  const wanted = String(currentProblemNumber);
+  for (let i = 0; i < problems.length; i += 1) {
+    const normalized = normalizeHomeworkProblem(problems[i], i + 1);
+    if (normalized.itemNumber !== wanted) continue;
+    const row =
+      problems[i] && typeof problems[i] === "object" ? (problems[i] as Record<string, unknown>) : {};
+    return {
+      ...normalized,
+      expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
+      choices: cleanChoices(row.choices),
+    };
+  }
+  return null;
+}
+
+/**
+ * BX07: assistant turns already served on one problem, counted from the
+ * stored transcript (each turn is stamped with the server-resolved item
+ * number). Safety-route lines are not hints.
+ */
+export function homeworkHintCount(messages: unknown, itemNumber: string | null): number {
+  if (!Array.isArray(messages)) return 0;
+  let n = 0;
+  for (const m of messages) {
+    if (!m || typeof m !== "object") continue;
+    const row = m as { role?: unknown; safetyRoute?: unknown; problemNumber?: unknown };
+    if (row.role !== "assistant" || row.safetyRoute === true) continue;
+    const stamped = row.problemNumber == null ? null : String(row.problemNumber);
+    if (stamped === itemNumber) n += 1;
+  }
+  return n;
 }
 
 const SUBJECT_TO_SKU: Record<string, string> = {
@@ -550,7 +603,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             originalFileType: mimeType || "text/plain",
             extractedText: ocrData.raw_text || textInput || "",
             extractedProblems: rawProblems,
-            adaptedProblems: adaptedProblems.length > 0 ? adaptedProblems : rawProblems,
+            // BX07: each adapted row keeps its server-held expected_answer
+            // (validated); every client-facing serialization strips it.
+            adaptedProblems: adaptedProblems.length > 0 ? withServerAnswerKeys(adaptedProblems) : rawProblems,
             homeworkMode: functioningLevel,
             status: finalStatus,
             detectedSubject,
@@ -659,7 +714,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this assignment" });
       }
 
-      return assignment;
+      // BX07: the stored rows carry the server-held answer keys — never serialized.
+      return {
+        ...assignment,
+        extractedProblems: stripAnswerKeys(assignment.extractedProblems),
+        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+      };
     },
   );
 
@@ -817,7 +877,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         assignmentId,
         tutorSku,
         subject: assignment.subject,
-        adaptedProblems: assignment.adaptedProblems,
+        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
         ...(usage ? { usage } : {}),
       };
     },
@@ -854,7 +914,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         learnerId: session.learnerId,
         tutorSku: session.tutorSku,
         subject: assignment?.subject || "",
-        adaptedProblems: assignment?.adaptedProblems || [],
+        adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
         messages: session.messages || [],
         startedAt: session.startedAt,
         endedAt: session.endedAt,
