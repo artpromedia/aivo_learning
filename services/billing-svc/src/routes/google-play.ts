@@ -504,10 +504,17 @@ async function acknowledgeAfterEntitlement(
   }
 }
 
-/** Constant-time check of the optional RTDN shared-secret query param. */
-function rtdnPushTokenOk(request: FastifyRequest): boolean {
-  const expected = process.env.RTDN_PUSH_TOKEN;
-  if (!expected) return true;
+/**
+ * Constant-time check of the RTDN shared-secret query param. Optional in
+ * dev/test; in production/staging an unset token refuses every push (boot
+ * also requires it — boot-env.ts) instead of accepting anyone's.
+ */
+export function rtdnPushTokenOk(
+  request: FastifyRequest,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const expected = env.RTDN_PUSH_TOKEN;
+  if (!expected) return env.NODE_ENV !== "production" && env.NODE_ENV !== "staging";
   const got = (request.query as Record<string, unknown> | undefined)?.token;
   if (typeof got !== "string" || got.length === 0) return false;
   const a = Buffer.from(got);

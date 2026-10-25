@@ -30,6 +30,7 @@ import {
   isPlanId,
   isPurchaseOrigin,
   isSelfServePlan,
+  isTutorAddonGranting,
   isTutorSku,
   listAmountCentsForPlan,
   normalizeStoredPlan,
@@ -181,6 +182,8 @@ function normalizeTutorSubStatus(s: string | null): TutorSubscriptionStatus {
     case "canceled":
     case "cancelled":
       return "canceled";
+    case "expired":
+      return "expired";
     default:
       return "inactive";
   }
@@ -218,7 +221,11 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
   const out: TutorSubscriptionRecord[] = [];
   for (const r of rows) {
     if (!isTutorSku(r.tutorSku)) continue;
-    out.push({ tutorSku: r.tutorSku, status: normalizeTutorSubStatus(r.status) });
+    out.push({
+      tutorSku: r.tutorSku,
+      status: normalizeTutorSubStatus(r.status),
+      graceEndsAt: r.graceEndsAt ?? null,
+    });
   }
   return out;
 }
@@ -1228,7 +1235,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const status = subscription?.status ?? "active";
       const included = getIncludedTutorSkusForPlan(plan);
       const purchased = tutorSubs
-        .filter((t) => t.status === "active" || t.status === "grace_period")
+        .filter((t) => isTutorAddonGranting(t))
         .map((t) => t.tutorSku);
       const effective = computeEffectiveTutorSkus({
         subscription,

@@ -481,6 +481,10 @@ put_doc_metadata billing "Billing" "BILL-001,BILL-002,BILL-003,BILL-006"
 seed_field billing STRIPE_SECRET_KEY operator required
 seed_field billing STRIPE_WEBHOOK_SECRET operator required
 seed_field billing STRIPE_PUBLISHABLE_KEY operator required
+# B15 (G-055): shared secret on the Google Play RTDN push URL (?token=…).
+# billing-svc refuses to boot in production without it; the same value must be
+# set on the Pub/Sub push subscription's endpoint URL.
+seed_field billing RTDN_PUSH_TOKEN hex32 required
 # BILL-006: reachable in production through the web checkout country selector
 # (apps/web gateways.ts — in->razorpay, ke->mpesa, no feature flag), so
 # production requires them; staging uses sandbox creds or skips.

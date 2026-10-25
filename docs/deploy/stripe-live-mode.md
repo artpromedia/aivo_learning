@@ -25,9 +25,12 @@ Values are examples of **format only** — never commit real values.
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` | `apps/web/src/server/services/billing/gateways.ts` (`StripeGateway.verifyWebhook` → `parseWebhook` — verifies the `Stripe-Signature` header; **fail-closed in production when unset**) |
 | `STRIPE_PRICE_PRO` | `price_…` | `priceIdForPlan()` in `apps/web/src/app/api/billing/checkout/session/route.ts` — Price for the "pro" plan |
 | `STRIPE_PRICE_PREMIUM` | `price_…` | same file — Price for the "premium" plan |
-| `STRIPE_PRICE_FAMILY` | `price_…` | same file — shared last-resort Price used when the plan-specific variable is unset |
+| `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` | `price_…` | billing-svc `getPriceIdForPlanInterval` / `getPlanForPriceId` — annual Prices (no fallback to monthly) |
+| `STRIPE_COUPON_HOUSEHOLD_15` / `_25` / `_35` / `_40` | Stripe coupon id | billing-svc household checkout — one percent-off-forever coupon per discount tier; checkout fails closed without it |
+| `RTDN_PUSH_TOKEN` | random ≥16 chars | billing-svc Google Play RTDN push secret (`?token=` on the Pub/Sub push URL); **required at boot in production** |
+| `STRIPE_PRICE_FAMILY` | `price_…` | legacy grandfathered family price only — **no longer a fallback** for Pro/Premium (B15) |
 | `APP_URL` (or `NEXT_PUBLIC_APP_URL`) | `https://app.example.com` | `appBaseUrl()` in both `checkout/session/route.ts` and `portal/session/route.ts` — base for Stripe success/cancel/return URLs; falls back to the request origin when unset |
-| `BILLING_SVC_URL` | `http://billing-svc:3000` | topology switch (`apps/web/src/lib/services/registry.ts`, `apps/web/src/lib/api/index.ts`). **Leave unset** for the self-contained topology this runbook covers |
+| `BILLING_SVC_URL` | `http://billing-svc:3000` | topology switch (`apps/web/src/lib/services/registry.ts`, `apps/web/src/lib/api/index.ts`). Unset = self-contained topology. **In production (`NODE_ENV=production`) the BFF checkout now refuses with `503 SERVICE_UNCONFIGURED` while it is unset** (B15): the self-contained path never revokes on refunds or chargebacks |
 
 Notes:
 
@@ -83,8 +86,9 @@ then update the env var within Stripe's overlap window.
    portal configuration). Dashboard work — nothing in the repo changes.
 2. **Keys:** set `STRIPE_SECRET_KEY=sk_live_…` in the production secret store.
    Never place a live key in any non-production environment.
-3. **Prices:** set `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM` (or
-   `STRIPE_PRICE_FAMILY`) to the **live-mode** `price_…` ids from step 1.
+3. **Prices:** set `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM` and
+   `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` to the
+   **live-mode** `price_…` ids from step 1 (there is no shared fallback).
 4. **Webhook secret rotation:** create (or re-use) the **live-mode** webhook
    endpoint per section 2 — live mode has a *different* `whsec_…` than test
    mode — and set `STRIPE_WEBHOOK_SECRET` to it.

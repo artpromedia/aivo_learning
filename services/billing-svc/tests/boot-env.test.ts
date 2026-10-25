@@ -126,6 +126,7 @@ describe("billing-svc boot env contract", () => {
       "INTERNAL_SERVICE_KEY is required but unset",
       "AIVO_INTERNAL_SECRET is required but unset",
       "JWT_PUBLIC_KEY is required but unset",
+      "RTDN_PUSH_TOKEN is required but unset",
     ]);
   });
 
@@ -138,6 +139,7 @@ describe("billing-svc boot env contract", () => {
         INTERNAL_SERVICE_KEY: "an-actually-long-internal-key",
         AIVO_INTERNAL_SECRET: "another-long-internal-secret",
         JWT_PUBLIC_KEY: "-----BEGIN PUBLIC KEY-----\nMIIBIjAN…\n-----END PUBLIC KEY-----",
+        RTDN_PUSH_TOKEN: "a-long-random-rtdn-push-secret",
         IDENTITY_SVC_URL: "not a url",
       } as NodeJS.ProcessEnv,
       nodeEnv: "production",
@@ -162,6 +164,7 @@ describe("billing-svc boot env contract", () => {
         INTERNAL_SERVICE_KEY: "an-actually-long-internal-key",
         AIVO_INTERNAL_SECRET: "another-long-internal-secret",
         JWT_PUBLIC_KEY: "not-a-pem",
+        RTDN_PUSH_TOKEN: "a-long-random-rtdn-push-secret",
       } as NodeJS.ProcessEnv,
       nodeEnv: "production",
       collect: true,

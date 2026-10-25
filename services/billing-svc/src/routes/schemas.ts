@@ -970,6 +970,110 @@ export const adminCreateSubscriptionSchema = {
   },
 } as const;
 
+/** B15 — operator revoke of a plan subscription (support / fraud / refund). */
+export const adminRevokeSubscriptionSchema = {
+  tags: ["Billing", "Plans"],
+  operationId: "adminRevokeSubscription",
+  summary: "Platform billing operator: cancel a plan now, optionally refund, revoke entitlements",
+  params: {
+    type: "object",
+    required: ["id"],
+    properties: { id: { type: "string", minLength: 1 } },
+  },
+  body: {
+    type: "object",
+    required: ["reason", "refund", "note"],
+    additionalProperties: false,
+    properties: {
+      reason: { type: "string", enum: ["refund", "fraud", "support"] },
+      refund: { type: "string", enum: ["none", "full", "prorated"] },
+      note: { type: "string", minLength: 1, maxLength: 500 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["subscriptionId", "status", "refundId", "entitlementsRevoked"],
+      additionalProperties: false,
+      properties: {
+        subscriptionId: { type: "string" },
+        status: { type: "string", enum: ["canceled"] },
+        refundId: { type: ["string", "null"] },
+        entitlementsRevoked: { type: "integer" },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+    428: errorResponse,
+    502: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+/** B15 — bounded, paginated subscription lookup for support. */
+export const adminSearchSubscriptionsSchema = {
+  tags: ["Billing", "Plans"],
+  operationId: "adminSearchSubscriptions",
+  summary: "Platform billing operator: find subscriptions by owner email and/or tenant",
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      email: { type: "string", maxLength: 320 },
+      tenantId: { type: "string", maxLength: 64 },
+      cursor: { type: "string", maxLength: 512 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["items", "nextCursor"],
+      additionalProperties: false,
+      properties: {
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "id",
+              "tenantId",
+              "ownerEmailMasked",
+              "plan",
+              "status",
+              "currentPeriodEnd",
+              "provider",
+              "lastInvoiceAmountCents",
+              "canceledReason",
+              "disputeOpen",
+            ],
+            properties: {
+              id: { type: "string" },
+              tenantId: { type: "string" },
+              ownerEmailMasked: { type: ["string", "null"] },
+              plan: { type: "string" },
+              status: { type: "string" },
+              currentPeriodEnd: { type: ["string", "null"] },
+              provider: { type: "string" },
+              lastInvoiceAmountCents: { type: ["integer", "null"] },
+              canceledReason: { type: ["string", "null"] },
+              disputeOpen: { type: "boolean" },
+            },
+          },
+        },
+        nextCursor: { type: ["string", "null"] },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+  },
+} as const;
+
 // ── checkout / portal / entitlements / resume ───────────────────────────────
 
 export const createCheckoutSessionSchema = {

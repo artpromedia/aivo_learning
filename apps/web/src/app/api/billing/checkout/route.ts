@@ -1,40 +1,23 @@
-import { z } from "zod";
-import { authorize, ok, guard, fail } from "@/server/core/http";
-import { parseJson } from "@/server/core/validate";
-import { getDb } from "@/server/db/client";
-import { getCheckout, createCheckout } from "@/server/services/devices/service";
-import { authorizeEnrollment, certificationRequestContext, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/billing/checkout?country=us|in|ke — the country-appropriate gateway + price. */
-export async function GET(req: Request) {
-  return guard(async () => {
-    const auth = await authorize("billing:manage");
-    if (auth instanceof NextResponse) return auth;
-    const country = new URL(req.url).searchParams.get("country") ?? "us";
-    return ok(getCheckout(country));
-  });
+/**
+ * Retired legacy country-gateway checkout (B15, G-048).
+ *
+ * It charged a flat $19 / ₹999 / KSh1500 regardless of plan and routed India
+ * and Kenya to Razorpay / M-Pesa adapters that fabricated payment references,
+ * and nothing it sold was ever revoked on a refund. No caller remains in
+ * apps/ (web and mobile both start checkout at /api/billing/checkout/session),
+ * so both methods answer 410 Gone with the replacement route.
+ */
+const GONE = { code: "billing.checkout_moved", use: "/api/billing/checkout/session" } as const;
+
+export async function GET() {
+  return NextResponse.json(GONE, { status: 410 });
 }
 
-const Body = z.object({ country: z.string().min(2).max(4), plan: z.string().min(1).max(40).default("family") });
-
-/** POST /api/billing/checkout — initiate checkout via the selected gateway (audited). */
-export async function POST(req: Request) {
-  return guard(async () => {
-    const auth = await authorize("billing:manage");
-    if (auth instanceof NextResponse) return auth;
-    const parsed = await parseJson(req, Body);
-    if (parsed instanceof NextResponse) return parsed;
-    const db = await getDb();
-    try {
-      await authorizeEnrollment(db, { operation: "checkout", tenantId: auth.actor.tenantId, learnerId: null, planId: parsed.data.plan ?? "family", ...certificationRequestContext(auth.actor, req.headers, "web-checkout") });
-      return ok(await createCheckout(db, auth.actor, parsed.data.country, parsed.data.plan ?? "family"));
-    } catch (error) {
-      if (error instanceof UnsupportedEnrollmentError) return fail(error.code, error.message, error.statusCode);
-      throw error;
-    }
-  });
+export async function POST() {
+  return NextResponse.json(GONE, { status: 410 });
 }

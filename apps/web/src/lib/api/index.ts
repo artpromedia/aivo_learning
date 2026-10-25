@@ -28,7 +28,7 @@ import type {
   ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage, CompletionObservationReceipt,
   DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView,
-  DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
+  DeviceEnrollmentView, DeviceEnrollmentMint,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
@@ -6225,9 +6225,6 @@ export const cancelDeviceEnrollment = (id: ID) =>
 /** Revoke a device's enrollment token (lost device) — device auth fails closed. */
 export const revokeDeviceEnrollment = (deviceId: ID) =>
   call<{ revoked: true }>(`/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment`, { method: "POST", body: "{}" });
-export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
-export const createCheckout = (country: string, plan = "family") =>
-  call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });
 
 // ---------- surface enrichments ----------
 /** S8 — Bayesian-Knowledge-Tracing calibrated mastery per CBM series (alongside EWMA/CBM). */

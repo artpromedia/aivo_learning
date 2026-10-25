@@ -36,6 +36,11 @@ export const bootEnvContract: BootEnvContract = {
       validate: (v) =>
         v.includes("BEGIN PUBLIC KEY") ? null : "JWT_PUBLIC_KEY must be a PEM (SPKI) public key",
     },
+    // Shared secret on the Google Play RTDN Pub/Sub push URL (?token=…).
+    // Without it the RTDN route cannot tell Google's push from anyone's, so
+    // production must configure it (B15, G-055); routes/google-play.ts also
+    // refuses every push in production while it is unset.
+    { name: "RTDN_PUSH_TOKEN", kind: "secret" },
     // Peer URLs — jobs degrade without them; validated when set.
     { name: "IDENTITY_SVC_URL", kind: "url", required: false },
     { name: "COMMS_SVC_URL", kind: "url", required: false },

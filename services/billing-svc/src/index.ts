@@ -52,6 +52,8 @@ import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
+import { runAddonGraceExpiryForScheduler } from "./jobs/addon-grace-expiry.js";
+import { setBillingOpsAlertSink } from "./lib/ops-alert-sink.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -204,6 +206,17 @@ async function start() {
   });
   handles["billing.daily-trial-ending-reminders"] = trialEndingHandle;
 
+  // Daily tutor add-on grace expiry (B15): grace_period rows past
+  // grace_ends_at → expired. Readers also honor grace_ends_at at read time.
+  const addonGraceHandle = startSafeCron({
+    jobName: "billing.addon-grace-expiry",
+    ledger,
+    lock,
+    log: logger,
+    run: () => runAddonGraceExpiryForScheduler(db),
+  });
+  handles["billing.addon-grace-expiry"] = addonGraceHandle;
+
   // Daily Stripe reconciliation. Walks active subscriptions and repairs
   // local drift if a webhook was dropped or arrived out of order.
   // No-ops cleanly when Stripe is not configured.
@@ -296,6 +309,10 @@ async function start() {
       if (sharedSql) await sharedSql.end({ timeout: 1 });
     },
   });
+
+  // Webhook handlers and admin routes page through this (refund/dispute
+  // revocations, unmapped prices); before this line they only log.
+  setBillingOpsAlertSink((input) => opsAlerts.client.page(input));
 
   if (opsAlerts.pgRequestedButUnwired) {
     logger.warn(

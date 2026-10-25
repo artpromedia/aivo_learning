@@ -324,6 +324,14 @@ export function getDisplayPrice(id: PlanId): string {
   return `$${dollars}/learner/month`;
 }
 
+/**
+ * Stored in `subscriptions.plan` when a provider subscription's billed price
+ * maps to no configured plan and carries no usable plan metadata. Grants the
+ * Free floor (see normalizeStoredPlan): an unrecognized price is an operator
+ * problem, never a paid grant.
+ */
+export const UNMAPPED_STORED_PLAN = "unmapped" as const;
+
 export interface NormalizedPlan {
   planId: PlanId;
   /** True when a legacy stored value was mapped to a canonical plan. */
@@ -343,6 +351,10 @@ export interface NormalizedPlan {
  *   - unknown / blank stored value → premium-equivalent all-access (never
  *     lock out an existing payer on a typo).
  *
+ *   - `unmapped` (UNMAPPED_STORED_PLAN) → Free. billing-svc stores it when a
+ *     provider subscription's price resolves to no plan; it must never reach
+ *     the unknown→premium fallback below.
+ *
  * A learner with NO subscription row is on Free; callers pass `null`/`""`
  * only for stored paid rows, so the unknown→premium fallback is safe.
  */
@@ -350,6 +362,7 @@ export function normalizeStoredPlan(raw: string | null | undefined): NormalizedP
   const value = (raw ?? "").trim().toLowerCase();
   switch (value) {
     case "free":
+    case UNMAPPED_STORED_PLAN:
       return { planId: "free", grandfathered: false, sponsorshipType: "free" };
     case "pro":
       return { planId: "pro", grandfathered: false, sponsorshipType: "consumer" };

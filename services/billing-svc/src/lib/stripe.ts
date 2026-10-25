@@ -429,7 +429,7 @@ export function getPriceIdForPlanInterval(
   interval: "monthly" | "annual",
 ): string {
   if (interval === "monthly") return getPriceIdForPlan(plan);
-  const envName = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL" : "STRIPE_PRICE_PREMIUM_ANNUAL";
+  const envName = SELF_SERVE_ANNUAL_PRICE_ENV[plan];
   const v = process.env[envName];
   if (!v) throw new StripeNotConfiguredError(envName);
   return v;
@@ -673,13 +673,22 @@ export async function changeSubscriptionPlan(args: {
  * Map a Stripe Price id back to its canonical plan via the configured
  * STRIPE_PRICE_* env vars. The authoritative answer for "what plan is this
  * subscription on" — metadata is the fallback, since a price swap without
- * a metadata update must not leave the local plan stale.
+ * a metadata update must not leave the local plan stale. Annual prices
+ * (getPriceIdForPlanInterval) map to the same plan as the monthly ones: an
+ * annual subscriber without plan metadata must not resolve to `unmapped`.
  */
+const SELF_SERVE_ANNUAL_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: "STRIPE_PRICE_PRO_ANNUAL",
+  premium: "STRIPE_PRICE_PREMIUM_ANNUAL",
+};
+
 export function getPlanForPriceId(priceId: string | null | undefined): SelfServePlan | null {
   if (!priceId) return null;
-  for (const [plan, envName] of Object.entries(SELF_SERVE_PRICE_ENV)) {
-    if (process.env[envName] && process.env[envName] === priceId) {
-      return plan as SelfServePlan;
+  for (const table of [SELF_SERVE_PRICE_ENV, SELF_SERVE_ANNUAL_PRICE_ENV]) {
+    for (const [plan, envName] of Object.entries(table)) {
+      if (process.env[envName] && process.env[envName] === priceId) {
+        return plan as SelfServePlan;
+      }
     }
   }
   return null;

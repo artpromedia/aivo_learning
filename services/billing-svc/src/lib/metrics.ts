@@ -96,3 +96,19 @@ export const reconciliationDrift = createCounter(
 export const couponsCreated = createCounter("billing_coupons_created_total", ["type"]);
 
 export const couponsRedeemed = createCounter("billing_coupons_redeemed_total", ["type"]);
+
+// B15 — request-time ops alerts (kind is the bounded BillingOpsAlertKind set).
+export const opsAlertsRaised = createCounter("billing_ops_alerts_raised_total", [
+  "kind",
+  "severity",
+]);
+
+// B15 — plan revocations outside the provider lifecycle. `reason` is
+// refunded | dispute_lost | fraud | support; `source` is webhook | admin.
+export const planRevocations = createCounter("billing_plan_revocations_total", [
+  "reason",
+  "source",
+]);
+
+// B15 — tutor add-on rows flipped grace_period → expired by the daily job.
+export const tutorAddonGraceExpired = createCounter("billing_tutor_addon_grace_expired_total");

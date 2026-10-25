@@ -97,6 +97,9 @@ const ALLOW_FILE_SUFFIXES = [
   "services/billing-svc/src/routes/schemas.ts",
   // Wire adapter pure mappers — no I/O.
   "apps/web/src/lib/api/wire/billing.ts",
+  // B15: the retired legacy checkout is a 410 tombstone — every method
+  // answers Gone and mutates nothing, so there is nothing to audit.
+  "apps/web/src/app/api/billing/checkout/route.ts",
   // Entitlements package source — defines the gating API; the AUDIT is
   // checking that protected routes call into it, not the package itself.
   "packages/billing-entitlements/src/index.ts",

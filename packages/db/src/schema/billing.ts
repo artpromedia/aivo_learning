@@ -139,6 +139,18 @@ export const subscriptions = pgTable(
      * purchase settles or is cancelled; drives the client's pending card.
      */
     pendingPurchase: jsonb("pending_purchase"),
+    /**
+     * Why AIVO ended the plan outside the provider's own lifecycle
+     * (drizzle/0339): refunded | dispute_lost | fraud | support. NULL for an
+     * ordinary cancellation. Non-null is also the revocation latch — a
+     * replayed refund/dispute or a second operator revoke is a no-op.
+     */
+    canceledReason: varchar("canceled_reason", { length: 32 }),
+    /** A chargeback is open on one of this plan's charges (access unchanged). */
+    disputeOpen: boolean("dispute_open").default(false).notNull(),
+    disputeId: varchar("dispute_id", { length: 255 }),
+    /** Provider time of the last dispute event applied (out-of-order guard). */
+    disputeEventAt: timestamp("dispute_event_at"),
     metadata: jsonb("metadata").default({}),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -180,6 +192,10 @@ export const tutorSubscriptions = pgTable(
     uniqueIndex("tutor_subs_user_sku_unique")
       .on(table.userId, table.tutorSku)
       .where(sql`${table.status} in ('active', 'grace_period')`),
+    // The daily billing.addon-grace-expiry sweep scans only grace rows.
+    index("tutor_subs_grace_expiry_idx")
+      .on(table.graceEndsAt)
+      .where(sql`${table.status} = 'grace_period'`),
   ],
 );
 

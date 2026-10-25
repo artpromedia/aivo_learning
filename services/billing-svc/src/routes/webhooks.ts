@@ -13,6 +13,7 @@ import {
   isAddOnId,
   isStoredPlanId,
   isTutorSku,
+  UNMAPPED_STORED_PLAN,
   type AddOnId,
   type StoredPlanId,
   type TutorSku,
@@ -22,6 +23,7 @@ import {
   getWebhookSecret,
   getAddOnForPriceId,
   getPlanForPriceId,
+  stripeConfigured,
   StripeNotConfiguredError,
   STRIPE_METADATA_TENANT_KEY,
   STRIPE_METADATA_PLAN_KEY,
@@ -76,6 +78,11 @@ import {
 import { stripeWebhookSchema } from "./schemas.js";
 import { claimEvent, markApplied, markFailed, markQuarantined } from "../lib/provider-inbox.js";
 import { STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
+import { revokePlanSubscription } from "../lib/plan-revocation.js";
+import { raiseBillingOpsAlert } from "../lib/ops-alert-sink.js";
+
+/** A stored plan value: a known plan, or the Free-floor `unmapped` marker. */
+type WebhookStoredPlan = StoredPlanId | typeof UNMAPPED_STORED_PLAN;
 
 /**
  * Stripe webhook receiver.
@@ -357,9 +364,15 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       return;
     case "charge.refunded":
       // Refund of an ADD-ON charge (AIVO Focus) → immediate revocation of
-      // the add-on entitlement. Plan charges are unaffected (plan refunds
-      // remain an operator workflow via admin-subscriptions).
+      // the add-on entitlement. A FULL refund of a PLAN charge cancels the
+      // plan now (B15); a partial plan refund is audited and alerted only.
       await handleChargeRefunded(db, event.data.object as Stripe.Charge, log, eventCreated);
+      return;
+    case "charge.dispute.created":
+      await handleDisputeCreated(db, event.data.object as Stripe.Dispute, log, eventCreated);
+      return;
+    case "charge.dispute.closed":
+      await handleDisputeClosed(db, event.data.object as Stripe.Dispute, log, eventCreated);
       return;
     case "payment_method.attached":
       await handlePaymentMethodAttached(db, event.data.object as Stripe.PaymentMethod, log);
@@ -401,8 +414,8 @@ export function unixToDate(secs: number | null | undefined): Date | null {
  * (STRIPE_PRICE_FOCUS) is authoritative; the `aivo_purchase_kind=addon` +
  * `aivo_addon_id` metadata is the fallback for price rotations. Add-on
  * subscriptions are projected onto `focus_addon_subscriptions` and MUST
- * NEVER enter the plan pipeline — the plan fallback ("family") would
- * otherwise mint a paid plan row from a $9.99 add-on.
+ * NEVER enter the plan pipeline — it would otherwise mint a plan row
+ * from a $9.99 add-on.
  */
 export function readAddOnFromSubscription(sub: Stripe.Subscription): AddOnId | null {
   const priceAddOn = getAddOnForPriceId(sub.items?.data?.[0]?.price?.id ?? null);
@@ -566,7 +579,7 @@ async function handleCheckoutCompleted(
     return;
   }
   // ADD-ON checkout (AIVO Focus): never create a plan `subscriptions` row —
-  // the plan fallback below would mint "family" from a $9.99 add-on. The
+  // the plan pipeline below would mint a plan row from a $9.99 add-on. The
   // authoritative add-on state lands on customer.subscription.created
   // moments later and is projected onto focus_addon_subscriptions there.
   if (readAddOnFromSessionMetadata(session.metadata)) {
@@ -594,7 +607,10 @@ async function handleCheckoutCompleted(
     .limit(1);
   if (existing.length > 0) return;
 
-  const plan = readPlanFromMetadata(session.metadata) ?? "family";
+  // B15 (G-050): no recognizable plan → `unmapped` (Free floor) and an ops
+  // alert. The old `?? "family"` fallback normalized to premium all-access.
+  const mappedPlan = readPlanFromMetadata(session.metadata);
+  const plan: WebhookStoredPlan = mappedPlan ?? UNMAPPED_STORED_PLAN;
   const userId = (session.metadata?.userId as string | undefined) ?? null;
   if (!userId) {
     log.warn("Checkout session missing userId metadata; cannot create subscription row", {
@@ -608,7 +624,7 @@ async function handleCheckoutCompleted(
   // "active"/"paid", since nothing has been charged — keeps the linkage
   // row truthful if the two events race.
   const consentAt = session.metadata?.[STRIPE_METADATA_CONSENT_AT_KEY];
-  await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: session.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
+  await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: session.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: mappedPlan ?? "free" });
   const consentVersion = session.metadata?.[STRIPE_METADATA_CONSENT_VERSION_KEY];
   await db.insert(subscriptions).values({
     tenantId,
@@ -638,6 +654,17 @@ async function handleCheckoutCompleted(
     resourceId: stripeSubscriptionId,
     details: { plan, stripeCustomerId },
   });
+
+  if (!mappedPlan) {
+    await reportUnmappedPrice(db, log, {
+      tenantId,
+      userId,
+      stripeSubscriptionId,
+      priceId: null,
+      source: "checkout.session.completed",
+    });
+    return;
+  }
 
   // §9: enqueue the parent confirmation email exactly once (idempotent on the
   // Stripe subscription id, so the customer.subscription.created upsert that
@@ -669,8 +696,12 @@ async function handleSubscriptionUpsert(
   const primaryPriceId = sub.items.data[0]?.price?.id ?? null;
   // Plan resolution: the billed Stripe Price is authoritative (a portal or
   // API price swap must never leave the local plan stale); metadata is the
-  // fallback for grandfathered/legacy prices that have no env mapping.
-  const plan = getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata) ?? "family";
+  // fallback for grandfathered/legacy prices that have no env mapping. When
+  // neither resolves, the row is stored `unmapped` (Free floor) and ops is
+  // alerted — never the old "family" (→ premium) default (B15, G-050).
+  const mappedPlan = getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata);
+  const plan: WebhookStoredPlan = mappedPlan ?? UNMAPPED_STORED_PLAN;
+  const entitlementPlan = mappedPlan ?? "free";
   const stripeCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const stripeStatus = sub.status as string;
   const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
@@ -692,7 +723,7 @@ async function handleSubscriptionUpsert(
     .limit(1);
 
   if (existing.length === 0) {
-    if (["active", "trialing"].includes(stripeStatus)) await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
+    if (["active", "trialing"].includes(stripeStatus)) await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: entitlementPlan });
     if (!tenantId) {
       log.warn("subscription.upsert: missing tenant metadata; cannot create row", {
         subId: sub.id,
@@ -745,7 +776,15 @@ async function handleSubscriptionUpsert(
     // email. Skip non-live states (incomplete/past_due) — we confirm once the
     // subscription is actually usable. A trialing start renders the trial
     // terms (length, first-charge date, cancel-before copy).
-    if (stripeStatus === "active" || stripeStatus === "trialing") {
+    if (!mappedPlan) {
+      await reportUnmappedPrice(db, log, {
+        tenantId,
+        userId,
+        stripeSubscriptionId: sub.id,
+        priceId: primaryPriceId,
+        source: eventType,
+      });
+    } else if (stripeStatus === "active" || stripeStatus === "trialing") {
       await enqueueSubscriptionConfirmation(db, {
         stripeSubscriptionId: sub.id,
         tenantId,
@@ -771,10 +810,22 @@ async function handleSubscriptionUpsert(
       });
       return;
     }
+    // A revoked row (refund / lost dispute / operator) is terminal: Stripe
+    // cannot reactivate a cancelled subscription, so a live status here is an
+    // event that raced the cancel and must not restore paid access.
+    if (existing[0].canceledReason && stripeStatus !== "canceled") {
+      webhookEventsStale.increment(1, { type: eventType });
+      log.warn("subscription.upsert: ignoring live status on a revoked subscription", {
+        subId: sub.id,
+        canceledReason: existing[0].canceledReason,
+        stripeStatus,
+      });
+      return;
+    }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     const prevPlan = (existing[0].plan as string | null) ?? null;
     if (["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || prevPlan !== plan)) {
-      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId: existing[0].tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId: existing[0].tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: entitlementPlan });
     }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
@@ -838,13 +889,15 @@ async function handleSubscriptionUpsert(
     // Trial converted to paid: the first charge happened per the recorded
     // consent. One notification per subscription (idempotent).
     if (prevStatus === "trialing" && stripeStatus === "active") {
-      await enqueueTrialConverted(db, {
-        stripeSubscriptionId: sub.id,
-        tenantId: existing[0].tenantId,
-        userId: existing[0].userId,
-        plan,
-        currentPeriodEnd,
-      });
+      if (mappedPlan) {
+        await enqueueTrialConverted(db, {
+          stripeSubscriptionId: sub.id,
+          tenantId: existing[0].tenantId,
+          userId: existing[0].userId,
+          plan,
+          currentPeriodEnd,
+        });
+      }
       await emitBillingAudit(db, log, {
         eventType: "billing.subscription.trial_converted",
         tenantId: existing[0].tenantId,
@@ -853,17 +906,42 @@ async function handleSubscriptionUpsert(
         details: { plan, currentPeriodEnd: currentPeriodEnd?.toISOString() ?? null },
       });
     }
-    // Plan changed (upgrade/downgrade via our plan-change API or the
-    // Stripe portal): notify with old → new labels.
-    if (prevPlan && prevPlan !== plan) {
-      await enqueuePlanChanged(db, {
-        stripeSubscriptionId: sub.id,
+    if (!mappedPlan && prevPlan !== UNMAPPED_STORED_PLAN) {
+      await reportUnmappedPrice(db, log, {
         tenantId: existing[0].tenantId,
         userId: existing[0].userId,
-        fromPlan: prevPlan,
-        toPlan: plan,
-        eventCreated,
+        stripeSubscriptionId: sub.id,
+        priceId: primaryPriceId,
+        source: eventType,
       });
+    }
+    // Plan changed (upgrade/downgrade via our plan-change API or the
+    // Stripe portal): notify with old → new labels. An `unmapped` row that
+    // becomes mapped (ops fixed the price env) gets its first confirmation
+    // instead; nothing parent-facing names the `unmapped` marker.
+    if (prevPlan && prevPlan !== plan) {
+      if (prevPlan === UNMAPPED_STORED_PLAN) {
+        if (stripeStatus === "active" || stripeStatus === "trialing") {
+          await enqueueSubscriptionConfirmation(db, {
+            stripeSubscriptionId: sub.id,
+            tenantId: existing[0].tenantId,
+            userId: existing[0].userId,
+            plan,
+            currentPeriodEnd,
+            isTrial: stripeStatus === "trialing",
+            trialEndsAt,
+          });
+        }
+      } else if (plan !== UNMAPPED_STORED_PLAN) {
+        await enqueuePlanChanged(db, {
+          stripeSubscriptionId: sub.id,
+          tenantId: existing[0].tenantId,
+          userId: existing[0].userId,
+          fromPlan: prevPlan,
+          toPlan: plan,
+          eventCreated,
+        });
+      }
       await emitBillingAudit(db, log, {
         eventType: "billing.subscription.plan_changed",
         tenantId: existing[0].tenantId,
@@ -1150,7 +1228,12 @@ async function handleSubscriptionDeleted(
     .set({
       stripeStatus: "canceled",
       status: "CANCELLED",
-      lifecycleStatus: deriveLifecycleStatus("canceled", null, false),
+      // A revoked row (refund / lost dispute / operator) keeps its
+      // `refunded` / `revoked` lifecycle when the provider's own deleted
+      // event for our cancel lands afterwards.
+      lifecycleStatus: existing[0]?.canceledReason
+        ? (existing[0].lifecycleStatus ?? deriveLifecycleStatus("canceled", null, false))
+        : deriveLifecycleStatus("canceled", null, false),
       cancelAtPeriodEnd: false,
       canceledAt: unixToDate(sub.canceled_at ?? undefined) ?? new Date(),
       lastStripeEventAt: eventCreated,
@@ -1420,12 +1503,66 @@ async function upsertInvoiceCache(db: any, invoice: Stripe.Invoice, tenantId: st
 }
 
 /**
- * charge.refunded → immediate ADD-ON revocation. The charge names its
- * invoice; the invoice mirror (or the invoice's subscription field on the
- * charge object's expandable) names the subscription; a Focus row on that
- * subscription is moved to `refunded` (entitlement OFF now — a refunded
- * period is never kept). Charges that don't map to an add-on subscription
- * are acknowledged untouched.
+ * The Stripe subscription a charge paid for: the charge names its invoice;
+ * the expanded invoice, the local invoice mirror, or (when the mirror has not
+ * caught up and Stripe is configured) the invoice itself names the
+ * subscription. A Stripe read failure throws, so the event stays retryable.
+ */
+async function resolveSubscriptionForCharge(
+  db: any,
+  charge: Pick<Stripe.Charge, "invoice">,
+): Promise<{ invoiceId: string | null; stripeSubscriptionId: string | null }> {
+  const invoiceId =
+    typeof charge.invoice === "string" ? charge.invoice : (charge.invoice?.id ?? null);
+  if (!invoiceId) return { invoiceId: null, stripeSubscriptionId: null };
+  const inv =
+    typeof charge.invoice === "object" && charge.invoice
+      ? (charge.invoice as Stripe.Invoice)
+      : null;
+  if (inv?.subscription) {
+    return {
+      invoiceId,
+      stripeSubscriptionId:
+        typeof inv.subscription === "string" ? inv.subscription : (inv.subscription?.id ?? null),
+    };
+  }
+  const [row] = await db
+    .select({ stripeSubscriptionId: invoicesTable.stripeSubscriptionId })
+    .from(invoicesTable)
+    .where(eq(invoicesTable.stripeInvoiceId, invoiceId))
+    .limit(1);
+  if (row?.stripeSubscriptionId) return { invoiceId, stripeSubscriptionId: row.stripeSubscriptionId };
+  if (!stripeConfigured()) return { invoiceId, stripeSubscriptionId: null };
+  const fetched = await getStripe().invoices.retrieve(invoiceId);
+  const sub = fetched?.subscription;
+  return {
+    invoiceId,
+    stripeSubscriptionId: typeof sub === "string" ? sub : (sub?.id ?? null),
+  };
+}
+
+async function loadPlanSubscriptionRow(db: any, stripeSubscriptionId: string) {
+  const [row] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * charge.refunded → immediate revocation.
+ *
+ *   - ADD-ON charge (AIVO Focus): the Focus row on that subscription moves
+ *     to `refunded` (entitlement OFF now — a refunded period is never kept).
+ *   - PLAN charge, FULL refund: the Stripe subscription is cancelled now
+ *     (`prorate: false`), the row becomes `canceled` / `refunded`, learner
+ *     plan assignments fall to the Free floor, and the parent gets the
+ *     subscription-ended email (lib/plan-revocation.ts).
+ *   - PLAN charge, PARTIAL refund: goodwill credit — access is unchanged;
+ *     audited and alerted so a human can decide.
+ *
+ * Charges that map to neither are acknowledged untouched.
  */
 async function handleChargeRefunded(
   db: any,
@@ -1433,33 +1570,17 @@ async function handleChargeRefunded(
   log: any,
   eventCreated: Date,
 ) {
-  const invoiceId =
-    typeof charge.invoice === "string" ? charge.invoice : (charge.invoice?.id ?? null);
-  if (!invoiceId) return;
-  let stripeSubscriptionId: string | null = null;
-  const inv =
-    typeof charge.invoice === "object" && charge.invoice
-      ? (charge.invoice as Stripe.Invoice)
-      : null;
-  if (inv?.subscription) {
-    stripeSubscriptionId =
-      typeof inv.subscription === "string" ? inv.subscription : (inv.subscription?.id ?? null);
-  }
-  if (!stripeSubscriptionId) {
-    const [row] = await db
-      .select({ stripeSubscriptionId: invoicesTable.stripeSubscriptionId })
-      .from(invoicesTable)
-      .where(eq(invoicesTable.stripeInvoiceId, invoiceId))
-      .limit(1);
-    stripeSubscriptionId = row?.stripeSubscriptionId ?? null;
-  }
-  if (!stripeSubscriptionId) return;
+  const { invoiceId, stripeSubscriptionId } = await resolveSubscriptionForCharge(db, charge);
+  if (!invoiceId || !stripeSubscriptionId) return;
   const focusRow = await loadFocusAddonRowByIdentity(
     db,
     "stripeSubscriptionId",
     stripeSubscriptionId,
   );
-  if (!focusRow) return;
+  if (!focusRow) {
+    await handlePlanChargeRefunded(db, charge, { invoiceId, stripeSubscriptionId }, log, eventCreated);
+    return;
+  }
   await applyFocusAddonState(db, {
     tenantId: focusRow.tenantId,
     learnerId: focusRow.learnerId,
@@ -1481,6 +1602,264 @@ async function handleChargeRefunded(
   log.info("charge.refunded: focus add-on revoked", {
     subId: stripeSubscriptionId,
     tenantId: focusRow.tenantId,
+  });
+}
+
+async function handlePlanChargeRefunded(
+  db: any,
+  charge: Stripe.Charge,
+  ref: { invoiceId: string; stripeSubscriptionId: string },
+  log: any,
+  eventCreated: Date,
+) {
+  const row = await loadPlanSubscriptionRow(db, ref.stripeSubscriptionId);
+  if (!row) {
+    log.info("charge.refunded: no local plan subscription for charge", {
+      chargeId: charge.id,
+      subId: ref.stripeSubscriptionId,
+    });
+    return;
+  }
+  // Already revoked (an operator revoke issued this refund, or an earlier
+  // refund/dispute ended the plan): nothing left to decide.
+  if (row.canceledReason) {
+    log.info("charge.refunded: plan already revoked", {
+      chargeId: charge.id,
+      subId: ref.stripeSubscriptionId,
+      canceledReason: row.canceledReason,
+    });
+    return;
+  }
+  const amount = charge.amount ?? 0;
+  const amountRefunded = charge.amount_refunded ?? 0;
+  const fullRefund = charge.refunded === true || (amount > 0 && amountRefunded >= amount);
+  const money = {
+    chargeId: charge.id,
+    invoiceId: ref.invoiceId,
+    amountCents: amount,
+    amountRefundedCents: amountRefunded,
+    currency: charge.currency ?? null,
+  };
+  if (!fullRefund) {
+    await emitBillingAudit(db, log, {
+      eventType: "billing.plan.partial_refund",
+      tenantId: row.tenantId,
+      userId: row.userId,
+      resourceId: ref.stripeSubscriptionId,
+      details: { ...money, accessChanged: false },
+    });
+    await raiseBillingOpsAlert({
+      kind: "billing.plan.partial_refund",
+      severity: "warning",
+      title: "billing-svc: partial refund on a plan charge (access unchanged)",
+      message:
+        "A plan charge was partially refunded. Paid access was NOT revoked; use the admin revoke route if the refund was meant to end the plan.",
+      context: { tenantId: row.tenantId, subscriptionId: row.id, ...money },
+    });
+    return;
+  }
+  const result = await revokePlanSubscription(db, log, {
+    row,
+    reason: "refunded",
+    source: "webhook",
+    eventTime: eventCreated,
+    stripe: getStripe(),
+    details: money,
+  });
+  if (result.revoked) {
+    await raiseBillingOpsAlert({
+      kind: "billing.plan.refund_revoked",
+      severity: "info",
+      title: "billing-svc: plan revoked after a full refund",
+      message: "A full refund of a plan charge cancelled the subscription and revoked paid access.",
+      context: {
+        tenantId: row.tenantId,
+        subscriptionId: row.id,
+        entitlementsRevoked: result.entitlementsRevoked,
+        ...money,
+      },
+    });
+  }
+}
+
+/** The plan subscription a dispute's charge paid for, or null. */
+async function resolvePlanRowForDispute(db: any, dispute: Stripe.Dispute) {
+  let charge: Pick<Stripe.Charge, "invoice"> | null =
+    typeof dispute.charge === "object" && dispute.charge ? dispute.charge : null;
+  if (!charge?.invoice) {
+    const chargeId = typeof dispute.charge === "string" ? dispute.charge : (dispute.charge?.id ?? null);
+    if (!chargeId || !stripeConfigured()) return null;
+    charge = await getStripe().charges.retrieve(chargeId);
+  }
+  const { stripeSubscriptionId } = await resolveSubscriptionForCharge(db, charge);
+  if (!stripeSubscriptionId) return null;
+  return loadPlanSubscriptionRow(db, stripeSubscriptionId);
+}
+
+function disputeEventIsStale(row: any, eventCreated: Date): boolean {
+  const prev = row.disputeEventAt as Date | null;
+  return !!prev && eventCreated.getTime() < new Date(prev).getTime();
+}
+
+async function reportUnattributedDispute(dispute: Stripe.Dispute, eventType: string) {
+  await raiseBillingOpsAlert({
+    kind: "billing.dispute.unattributed",
+    severity: "warning",
+    title: "billing-svc: chargeback on a charge with no plan subscription",
+    message: "A Stripe dispute could not be matched to a local plan subscription; review it in Stripe.",
+    context: { disputeId: dispute.id, status: dispute.status, eventType },
+  });
+}
+
+/**
+ * charge.dispute.created → audit, ops alert, flag the plan `dispute_open`.
+ * Access is unchanged: most chargebacks are contested, and revoking on open
+ * would punish a customer whose bank opened one in error.
+ */
+async function handleDisputeCreated(
+  db: any,
+  dispute: Stripe.Dispute,
+  log: any,
+  eventCreated: Date,
+) {
+  const row = await resolvePlanRowForDispute(db, dispute);
+  if (!row) {
+    await reportUnattributedDispute(dispute, "charge.dispute.created");
+    return;
+  }
+  // A redelivered `created` arriving after the dispute closed must not
+  // re-open it.
+  if (disputeEventIsStale(row, eventCreated)) {
+    webhookEventsStale.increment(1, { type: "charge.dispute.created" });
+    return;
+  }
+  if (row.disputeId === dispute.id && row.disputeEventAt) return;
+  await db
+    .update(subscriptions)
+    .set({ disputeOpen: true, disputeId: dispute.id, disputeEventAt: eventCreated, updatedAt: new Date() })
+    .where(eq(subscriptions.id, row.id));
+  const details = {
+    disputeId: dispute.id,
+    amountCents: dispute.amount ?? null,
+    currency: dispute.currency ?? null,
+    disputeReason: dispute.reason ?? null,
+    disputeStatus: dispute.status ?? null,
+    accessChanged: false,
+  };
+  await emitBillingAudit(db, log, {
+    eventType: "billing.plan.dispute_opened",
+    tenantId: row.tenantId,
+    userId: row.userId,
+    resourceId: row.stripeSubscriptionId ?? row.id,
+    details,
+  });
+  await raiseBillingOpsAlert({
+    kind: "billing.dispute.opened",
+    severity: "warning",
+    title: "billing-svc: chargeback opened on a plan charge",
+    message: "Submit evidence in Stripe. Access stays on until the dispute closes; a lost dispute revokes the plan.",
+    context: { tenantId: row.tenantId, subscriptionId: row.id, ...details },
+  });
+}
+
+/**
+ * charge.dispute.closed → `lost` revokes the plan exactly like a full
+ * refund (reason `dispute_lost`); any other outcome (`won`,
+ * `warning_closed`) clears the flag and leaves access alone.
+ */
+async function handleDisputeClosed(
+  db: any,
+  dispute: Stripe.Dispute,
+  log: any,
+  eventCreated: Date,
+) {
+  const row = await resolvePlanRowForDispute(db, dispute);
+  if (!row) {
+    await reportUnattributedDispute(dispute, "charge.dispute.closed");
+    return;
+  }
+  if (disputeEventIsStale(row, eventCreated)) {
+    webhookEventsStale.increment(1, { type: "charge.dispute.closed" });
+    return;
+  }
+  const lost = dispute.status === "lost";
+  await db
+    .update(subscriptions)
+    .set({ disputeOpen: false, disputeId: dispute.id, disputeEventAt: eventCreated, updatedAt: new Date() })
+    .where(eq(subscriptions.id, row.id));
+  const details = {
+    disputeId: dispute.id,
+    disputeStatus: dispute.status ?? null,
+    amountCents: dispute.amount ?? null,
+    currency: dispute.currency ?? null,
+  };
+  await emitBillingAudit(db, log, {
+    eventType: "billing.plan.dispute_closed",
+    tenantId: row.tenantId,
+    userId: row.userId,
+    resourceId: row.stripeSubscriptionId ?? row.id,
+    details: { ...details, accessChanged: lost },
+  });
+  if (!lost) return;
+  const result = await revokePlanSubscription(db, log, {
+    row,
+    reason: "dispute_lost",
+    source: "webhook",
+    eventTime: eventCreated,
+    stripe: getStripe(),
+    details,
+  });
+  await raiseBillingOpsAlert({
+    kind: "billing.dispute.lost",
+    severity: "warning",
+    title: "billing-svc: chargeback lost on a plan charge",
+    message: result.revoked
+      ? "The dispute was lost; the subscription was cancelled and paid access revoked."
+      : "The dispute was lost; the subscription had already been revoked.",
+    context: {
+      tenantId: row.tenantId,
+      subscriptionId: row.id,
+      entitlementsRevoked: result.entitlementsRevoked,
+      ...details,
+    },
+  });
+}
+
+/**
+ * B15 (G-050): a subscription whose billed price maps to no configured plan
+ * and whose metadata names none is stored `unmapped` — the Free floor — and
+ * ops is told, because a customer is paying for something AIVO cannot name.
+ */
+async function reportUnmappedPrice(
+  db: any,
+  log: any,
+  args: {
+    tenantId: string | null;
+    userId: string | null;
+    stripeSubscriptionId: string;
+    priceId: string | null;
+    source: string;
+  },
+) {
+  await emitBillingAudit(db, log, {
+    eventType: "billing.plan.price_unmapped",
+    tenantId: args.tenantId,
+    userId: args.userId,
+    resourceId: args.stripeSubscriptionId,
+    details: { priceId: args.priceId, source: args.source, storedPlan: UNMAPPED_STORED_PLAN },
+  });
+  await raiseBillingOpsAlert({
+    kind: "billing.price_unmapped",
+    severity: "critical",
+    title: "billing-svc: Stripe price maps to no plan (customer held at Free)",
+    message:
+      "A paid Stripe subscription's price matches no STRIPE_PRICE_* env and carries no aivo_plan_id metadata. It was stored as plan `unmapped` (Free floor). Map the price; the next subscription event re-resolves the plan.",
+    context: {
+      tenantId: args.tenantId,
+      stripeSubscriptionId: args.stripeSubscriptionId,
+      priceId: args.priceId,
+      source: args.source,
+    },
   });
 }
 

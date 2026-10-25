@@ -14,8 +14,17 @@ export type SubscriptionStatus =
   | "incomplete_expired"
   | "inactive";
 
-/** Tutor add-on lifecycle state from `tutor_subscriptions.status`. */
-export type TutorSubscriptionStatus = "active" | "grace_period" | "canceled" | "inactive";
+/**
+ * Tutor add-on lifecycle state from `tutor_subscriptions.status`. `expired`
+ * is written by billing-svc's daily `billing.addon-grace-expiry` job once a
+ * `grace_period` row passes its `grace_ends_at`.
+ */
+export type TutorSubscriptionStatus =
+  | "active"
+  | "grace_period"
+  | "canceled"
+  | "expired"
+  | "inactive";
 
 /**
  * How to treat Stripe `past_due`. Default `allow`: keep the learner
@@ -98,6 +107,25 @@ export const ACTIVE_TUTOR_SUB_STATUSES: ReadonlySet<TutorSubscriptionStatus> = n
   "active",
   "grace_period",
 ]);
+
+/**
+ * Does a tutor add-on row grant its tutor at `now`? `active` always does.
+ * `grace_period` does only until `graceEndsAt`: the status alone is not
+ * enough, because the row stays `grace_period` until the daily expiry job
+ * runs. A grace row without a readable end date keeps the pre-B15 reading
+ * (granting) — every writer stamps one, and the job is the backstop.
+ */
+export function isTutorAddonGranting(
+  row: { status: TutorSubscriptionStatus; graceEndsAt?: Date | string | null },
+  now: Date = new Date(),
+): boolean {
+  if (row.status === "active") return true;
+  if (row.status !== "grace_period") return false;
+  if (row.graceEndsAt == null) return true;
+  const end = new Date(row.graceEndsAt).getTime();
+  if (!Number.isFinite(end)) return true;
+  return end > now.getTime();
+}
 
 /* ---------------------------------------------------------------------------
  * Subscription LIFECYCLE vocabulary (design handoff, boards 1f/1g/1i).

@@ -172,6 +172,17 @@ export async function POST(req: Request) {
   return guard(async () => {
     const auth = await authorize("billing:manage");
     if (auth instanceof NextResponse) return auth;
+    // B15 (G-047): in production the self-contained path must not sell. Its
+    // webhook only ever grants (gateways.ts parseStripeEvent maps no refund,
+    // dispute or cancellation), so a refunded or charged-back plan would keep
+    // paid access. Production routes payments through billing-svc.
+    if (process.env.NODE_ENV === "production" && !(process.env.BILLING_SVC_URL || "").trim()) {
+      return fail(
+        "SERVICE_UNCONFIGURED",
+        "Checkout is unavailable: BILLING_SVC_URL is not configured. Production checkout runs through billing-svc, which revokes access on refunds and chargebacks.",
+        503,
+      );
+    }
     const parsed = await parseJson(req, Body);
     if (parsed instanceof NextResponse) return parsed;
     const { planId, learnerId } = parsed.data;

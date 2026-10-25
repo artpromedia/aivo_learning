@@ -106,7 +106,18 @@ export type BillingAuditEventType =
   | "billing.household.provider_transition"
   | "billing.household.verified"
   // Operator recovery console (R15/D06): manual provider-inbox replay.
-  | "billing.recovery.replay_dispatched";
+  | "billing.recovery.replay_dispatched"
+  // B15 — plan revocation outside the provider lifecycle (refund, lost
+  // chargeback, operator revoke), dispute bookkeeping, unmapped prices and
+  // tutor add-on grace expiry.
+  | "billing.plan.refund_revoked"
+  | "billing.plan.partial_refund"
+  | "billing.plan.dispute_opened"
+  | "billing.plan.dispute_closed"
+  | "billing.plan.dispute_revoked"
+  | "billing.plan.admin_revoked"
+  | "billing.plan.price_unmapped"
+  | "billing.addon.grace_expired";
 
 export interface EmitArgs {
   strict?: boolean;
