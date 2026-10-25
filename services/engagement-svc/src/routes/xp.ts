@@ -8,7 +8,7 @@ import {
   currencyTransactions,
   leaderboardEntries,
 } from "@aivo/db";
-import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { authenticateRequest } from "../auth.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
 import { emitEngagementAudit } from "../lib/audit.js";
 import {
@@ -162,17 +162,18 @@ export function registerXpRoutes(
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const allowedRoles = ["admin", "teacher", "service"];
-    const callerRole = claims.role || "";
-    const isSelf = claims.sub === (request.body as AwardXpBody).learnerId;
-    if (!isSelf && !allowedRoles.includes(callerRole)) {
-      return reply.status(403).send({ error: "Not authorized to award XP for this learner" });
-    }
-
-    const body = request.body as AwardXpBody;
-    if (!body.learnerId || !body.eventType || !body.xpAmount) {
+    const rawBody = request.body as AwardXpBody;
+    if (!rawBody.learnerId || !rawBody.eventType || !rawBody.xpAmount) {
       return reply.status(400).send({ error: "learnerId, eventType, and xpAmount required" });
     }
+
+    // The learner, or a teacher with a live relationship to them.
+    const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
+      action: "write",
+      relationships: ["self", "teacher"],
+    });
+    if (!ownership) return;
+    const body: AwardXpBody = { ...rawBody, learnerId: ownership.learnerId };
 
     if (!XP_EVENT_TYPES.includes(body.eventType as any)) {
       return reply
@@ -198,7 +199,7 @@ export function registerXpRoutes(
       return reply.status(400).send({ error: "gemReward must be 0-100" });
     }
 
-    const tenantId = claims.tenantId || claims.sub;
+    const tenantId = ownership.tenantId;
 
     await db.insert(xpEvents).values({
       tenantId,
@@ -345,20 +346,12 @@ export function registerXpRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (
-        !requireSelfOrRole(
-          claims,
-          learnerId,
-          "PARENT",
-          "TEACHER",
-          "CAREGIVER",
-          "THERAPIST",
-          "PLATFORM_ADMIN",
-        )
-      ) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [totalResult] = await db
         .select({ total: sql<number>`COALESCE(SUM(${xpEvents.xpAmount}), 0)` })
@@ -389,7 +382,7 @@ export function registerXpRoutes(
         .limit(20);
 
       return {
-        learnerId,
+        learnerId: rawLearnerId,
         totalXp,
         level,
         xpForNextLevel: xpForNextLevel(level),
@@ -426,7 +419,9 @@ export function registerXpRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.body as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
       if (!ownership) return;
       const learnerId = ownership.learnerId;
 
@@ -508,7 +503,9 @@ export function registerXpRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.body as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
       if (!ownership) return;
       const learnerId = ownership.learnerId;
       const [existing] = await db.select().from(streaks).where(eq(streaks.learnerId, learnerId));
@@ -545,7 +542,7 @@ export function registerXpRoutes(
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const body = request.body as {
+    const rawBody = request.body as {
       learnerId: string;
       badgeType: string;
       name: string;
@@ -553,7 +550,14 @@ export function registerXpRoutes(
       rarity?: string;
     };
 
-    const tenantId = claims.tenantId || claims.sub;
+    // Same authority as an XP award: the learner, or a related teacher.
+    const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
+      action: "write",
+      relationships: ["self", "teacher"],
+    });
+    if (!ownership) return;
+    const body = { ...rawBody, learnerId: ownership.learnerId };
+    const tenantId = ownership.tenantId;
 
     const existing = await db.select().from(badges).where(eq(badges.learnerId, body.learnerId));
 
@@ -666,10 +670,12 @@ export function registerXpRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (!requireSelfOrRole(claims, learnerId, "PARENT", "TEACHER", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [currency] = await db
         .select()

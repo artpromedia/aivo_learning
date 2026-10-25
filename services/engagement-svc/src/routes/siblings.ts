@@ -1,8 +1,12 @@
 import { FastifyInstance } from "fastify";
 import { eq, or, and, desc, sql } from "drizzle-orm";
 import { siblingLinks, leaderboardEntries, xpEvents } from "@aivo/db";
-import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { authenticateRequest } from "../auth.js";
 import { emitEngagementAudit } from "../lib/audit.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
+
+// Sibling links are family structure: the learner or a guardian decides.
+const FAMILY = ["self", "guardian"] as const;
 import {
   siblingsLinkSchema,
   getSiblingsByLearnerIdSchema,
@@ -21,15 +25,27 @@ export function registerSiblingRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerAId, learnerBId, familyLeaderboard } = request.body as {
+      const body = request.body as {
         learnerAId: string;
         learnerBId: string;
         familyLeaderboard?: boolean;
       };
+      const { familyLeaderboard } = body;
 
-      if (!requireSelfOrRole(claims, learnerAId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      // Linking exposes each learner's XP to the other: the caller must hold
+      // the relationship on BOTH learners.
+      const ownerA = await requireLearnerAccess(db, reply, claims, body.learnerAId, {
+        action: "write",
+        relationships: FAMILY,
+      });
+      if (!ownerA) return;
+      const ownerB = await requireLearnerAccess(db, reply, claims, body.learnerBId, {
+        action: "write",
+        relationships: FAMILY,
+      });
+      if (!ownerB) return;
+      const learnerAId = ownerA.learnerId;
+      const learnerBId = ownerB.learnerId;
 
       const existing = await db
         .select()
@@ -58,7 +74,7 @@ export function registerSiblingRoutes(
         db,
         request,
         eventType: "SIBLING_LINK_CREATED",
-        tenantId: claims.tenantId ?? null,
+        tenantId: ownerA.tenantId,
         learnerId: learnerAId,
         resourceId: link.id,
         resourceType: "sibling_link",
@@ -76,10 +92,13 @@ export function registerSiblingRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (!requireSelfOrRole(claims, learnerId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+        relationships: FAMILY,
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const links = await db
         .select()
@@ -101,10 +120,13 @@ export function registerSiblingRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (!requireSelfOrRole(claims, learnerId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+        relationships: FAMILY,
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const links = await db
         .select()
@@ -143,14 +165,19 @@ export function registerSiblingRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerAId, learnerBId } = request.body as {
+      const { learnerAId: rawLearnerAId, learnerBId } = request.body as {
         learnerAId: string;
         learnerBId: string;
       };
 
-      if (!requireSelfOrRole(claims, learnerAId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      // Removing a link only narrows what each learner sees: authority over
+      // learner A suffices (B may have left the family).
+      const ownerA = await requireLearnerAccess(db, reply, claims, rawLearnerAId, {
+        action: "write",
+        relationships: FAMILY,
+      });
+      if (!ownerA) return;
+      const learnerAId = ownerA.learnerId;
 
       await db
         .delete(siblingLinks)
@@ -165,7 +192,7 @@ export function registerSiblingRoutes(
         db,
         request,
         eventType: "SIBLING_LINK_REMOVED",
-        tenantId: claims.tenantId ?? null,
+        tenantId: ownerA.tenantId,
         learnerId: learnerAId,
         resourceType: "sibling_link",
         details: { learnerAId, learnerBId },

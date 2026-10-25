@@ -7,8 +7,9 @@ import {
   currencyTransactions,
   xpEvents,
 } from "@aivo/db";
-import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { authenticateRequest } from "../auth.js";
 import { emitEngagementAudit } from "../lib/audit.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
 import {
   getShopItemsSchema,
   getShopInventoryByLearnerIdSchema,
@@ -45,10 +46,12 @@ export function registerShopRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (!requireSelfOrRole(claims, learnerId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const inventory = await db
         .select()
@@ -66,15 +69,23 @@ export function registerShopRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId, itemId, currencyType } = request.body as {
+      const {
+        learnerId: rawLearnerId,
+        itemId,
+        currencyType,
+      } = request.body as {
         learnerId: string;
         itemId: string;
         currencyType: "coins" | "gems";
       };
 
-      if (!requireSelfOrRole(claims, learnerId, "PARENT", "PLATFORM_ADMIN")) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      // Spending the learner's wallet: the learner or a guardian only.
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+        relationships: ["self", "guardian"],
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [item] = await db.select().from(avatarItems).where(eq(avatarItems.id, itemId));
       if (!item) return reply.status(404).send({ error: "Item not found" });
@@ -144,7 +155,7 @@ export function registerShopRoutes(
         db,
         request,
         eventType: "SHOP_PURCHASE_COMPLETED",
-        tenantId: claims.tenantId ?? null,
+        tenantId: ownership.tenantId,
         learnerId,
         resourceId: itemId,
         resourceType: "avatar_item",
@@ -165,15 +176,22 @@ export function registerShopRoutes(
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const { learnerId, itemId, equipped } = request.body as {
+    const {
+      learnerId: rawLearnerId,
+      itemId,
+      equipped,
+    } = request.body as {
       learnerId: string;
       itemId: string;
       equipped: boolean;
     };
 
-    if (!requireSelfOrRole(claims, learnerId, "PARENT", "PLATFORM_ADMIN")) {
-      return reply.status(403).send({ error: "Forbidden" });
-    }
+    const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+      action: "write",
+      relationships: ["self", "guardian"],
+    });
+    if (!ownership) return;
+    const learnerId = ownership.learnerId;
 
     const [inv] = await db
       .select()
@@ -200,7 +218,7 @@ export function registerShopRoutes(
       db,
       request,
       eventType: "SHOP_ITEM_EQUIPPED",
-      tenantId: claims.tenantId ?? null,
+      tenantId: ownership.tenantId,
       learnerId,
       resourceId: itemId,
       resourceType: "avatar_item",

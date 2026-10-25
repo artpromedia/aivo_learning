@@ -34,7 +34,11 @@ export type EngagementAuditEventType =
   | "LESSON_PLAN_CREATED"
   | "LESSON_PLAN_GENERATED"
   | "LESSON_PLAN_UPDATED"
-  | "ENGAGEMENT_EVENT_INGESTED";
+  | "ENGAGEMENT_EVENT_INGESTED"
+  // Reads (no content in the row): a non-self SEL check-in read, and a
+  // district/sponsor admin drilldown onto one learner.
+  | "engagement.sel.read"
+  | "ENGAGEMENT_SUPPORT_ACCESS_READ";
 
 export interface EmitEngagementAuditInput {
   db: any;
@@ -42,6 +46,8 @@ export interface EmitEngagementAuditInput {
   eventType: EngagementAuditEventType;
   tenantId: string | null;
   learnerId: string | null;
+  /** Verified caller, when the handler holds claims the request does not carry. */
+  actor?: { sub: string; role?: string | null };
   resourceId?: string | null;
   resourceType?: string;
   details?: Record<string, unknown>;
@@ -52,6 +58,7 @@ export async function emitEngagementAudit(input: EmitEngagementAuditInput): Prom
   // when present; the older xp/sel handlers carry them as `claims` only and
   // never write back to the request, so we accept either path.
   const auth =
+    input.actor ??
     (input.request as any).auth ??
     (input.request as any).user ??
     {};
@@ -75,10 +82,10 @@ export async function emitEngagementAudit(input: EmitEngagementAuditInput): Prom
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
+    // No learner or actor identifiers in the log line.
     input.request.log.warn(
       {
         eventType: input.eventType,
-        learnerId: input.learnerId,
         err: (err as Error).message,
       },
       "engagement-svc audit append failed",
