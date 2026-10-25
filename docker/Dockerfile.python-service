@@ -77,6 +77,14 @@ COPY packages/skill-graphs/data/catalogue.generated.json ./packages/skill-graphs
 # python-service image so the generic Dockerfile stays service-agnostic.
 COPY ml/evals/coverage/supported-matrix.json ./ml/evals/coverage/supported-matrix.json
 
+# B21 grounding references: the source registry and every committed source set
+# under it, which curriculum-svc's POST /internal/grounding/references serves
+# verbatim (curriculum_svc.grounding_references walks its ancestors for the
+# repo-relative registry path, landing on /app here; production refuses to
+# boot without it). Data only (~1.5 MB). The whole directory is copied so a
+# source added to the registry needs no Dockerfile change.
+COPY packages/content-pack/data/sources/ ./packages/content-pack/data/sources/
+
 # C13 operator readiness: the committed model-program evidence the gateway's
 # GET /model-program/status/readiness reads (operator_status.EVIDENCE_FILES),
 # at the same repo-relative paths under /app — the nearest ancestor of

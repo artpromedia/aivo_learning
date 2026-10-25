@@ -1,0 +1,181 @@
+{
+  "kind": "aivo.grounding-reference-registry/1",
+  "version": "2026-10-25.1",
+  "description": "Reference sources the curriculum-svc grounding provider (POST /internal/grounding/references) serves verbatim to the model-serving gateway, per (subject, gradeBand, language, jurisdiction, curriculum). Coverage expands by adding a source entry and its committed files; the provider refuses to load an entry whose license is not recorded as cleared for serving or whose file bytes do not match the pinned sha256. Whether a scope is answered at all is decided by ml/evals/coverage/supported-matrix.json, not by this file.",
+  "sources": [
+    {
+      "sourceId": "us-ccss-math-k8",
+      "title": "Common Core State Standards for Mathematics, Kindergarten-Grade 8 (2010)",
+      "authority": "CCSS",
+      "authorityName": "National Governors Association Center for Best Practices and Council of Chief State School Officers",
+      "subject": "math",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "us-ccss",
+      "format": "csp-standard-set/1",
+      "codePrefixes": ["CCSS.Math.Content."],
+      "license": {
+        "identifier": "CC-BY-3.0-US",
+        "url": "http://creativecommons.org/licenses/by/3.0/us/",
+        "rightsHolder": "D2L Corporation (Common Standards Project API, per data.license); statements © 2010 NGA Center / CCSSO",
+        "attribution": "© Copyright 2010 National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "License recorded per file under data.license (CC BY 3.0 US) and in packages/content-pack/data/sources/README.md; statement text reproduced verbatim (ADR-0041); the same statements are already served by curriculum-svc's catalogue (catalogue.imported.json).",
+        "recordedIn": [
+          "packages/content-pack/data/sources/README.md",
+          "packages/content-pack/data/sources/ccss/math-grade-*.json#data.license"
+        ],
+        "openReviews": [
+          {
+            "ref": "docs/aivo-model-program/evidence/cc-13/source-cards/us-ccss-csp-api-2010.json",
+            "status": "suggested HOLD_RIGHTS_UNCLEAR; no human classification recorded (cc-23 ledger PENDING_HUMAN_REVIEW)",
+            "note": "The card records that the API wrapper's CC BY 3.0 US claim cannot relicense the NGA/CCSSO statements, which are under the CCSS Public License (text unretrieved, card us-ccss-2010). Model training use is separately excluded in ml/datasets/licensed-corpus/RIGHTS_REGISTER.md."
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "ccss/math-grade-k.json",
+          "grade": "K",
+          "gradeBand": "K-2",
+          "sha256": "0c305c77b1576de7abd41cf7b5699200906ce44d8e42b06c42bd7949f6bcab15"
+        },
+        {
+          "path": "ccss/math-grade-1.json",
+          "grade": "1",
+          "gradeBand": "K-2",
+          "sha256": "bb88dce4cea502612a4e4d16864fd2d0a0a65e3393472738bbeb05eabde67d4e"
+        },
+        {
+          "path": "ccss/math-grade-2.json",
+          "grade": "2",
+          "gradeBand": "K-2",
+          "sha256": "54d2b427804c696fa7794d513339992ce0270f1ed6cb5b69cfd8d96e9cd6cb81"
+        },
+        {
+          "path": "ccss/math-grade-3.json",
+          "grade": "3",
+          "gradeBand": "3-5",
+          "sha256": "fb96f894e8fc176e6d56e15b6e75db58e0e682c900009ba2dd96a3575c192ce1"
+        },
+        {
+          "path": "ccss/math-grade-4.json",
+          "grade": "4",
+          "gradeBand": "3-5",
+          "sha256": "44bfbed8a13a62a55c5b072f298374ffca5deca09023800cff462b93d70a554c"
+        },
+        {
+          "path": "ccss/math-grade-5.json",
+          "grade": "5",
+          "gradeBand": "3-5",
+          "sha256": "bd9b27a2586b4bb2951156c7d30051f9cf056216ef4ffd9e17484192a5dbf91a"
+        },
+        {
+          "path": "ccss/math-grade-6.json",
+          "grade": "6",
+          "gradeBand": "6-8",
+          "sha256": "bd240f18e6767bcfc5b5d9022a8082dd66c8be707a3f426533203cc7aa94da57"
+        },
+        {
+          "path": "ccss/math-grade-7.json",
+          "grade": "7",
+          "gradeBand": "6-8",
+          "sha256": "ca6f448857a7b7fd25c6953b68d50285303189ef229fd35697c24246fc7fb2f3"
+        },
+        {
+          "path": "ccss/math-grade-8.json",
+          "grade": "8",
+          "gradeBand": "6-8",
+          "sha256": "14a2822e1603d14a2639e0a4a7b33826b2c7d23c52ebf0df7097dc34cbe3a798"
+        }
+      ]
+    },
+    {
+      "sourceId": "us-ccss-ela-k8",
+      "title": "Common Core State Standards for English Language Arts & Literacy, Kindergarten-Grade 8 (2010)",
+      "authority": "CCSS",
+      "authorityName": "National Governors Association Center for Best Practices and Council of Chief State School Officers",
+      "subject": "ela",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "us-ccss",
+      "format": "csp-standard-set/1",
+      "codePrefixes": ["CCSS.ELA-Literacy."],
+      "license": {
+        "identifier": "CC-BY-3.0-US",
+        "url": "http://creativecommons.org/licenses/by/3.0/us/",
+        "rightsHolder": "D2L Corporation (Common Standards Project API, per data.license); statements © 2010 NGA Center / CCSSO",
+        "attribution": "© Copyright 2010 National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "License recorded per file under data.license (CC BY 3.0 US) and in packages/content-pack/data/sources/README.md; statement text reproduced verbatim (ADR-0041); the same statements are already served by curriculum-svc's catalogue (catalogue.imported.json). Only standard statements are indexed: no Appendix B text exemplars or third-party excerpts are in these files.",
+        "recordedIn": [
+          "packages/content-pack/data/sources/README.md",
+          "packages/content-pack/data/sources/ccss/ela-grade-*.json#data.license"
+        ],
+        "openReviews": [
+          {
+            "ref": "docs/aivo-model-program/evidence/cc-13/source-cards/us-ccss-csp-api-2010.json",
+            "status": "suggested HOLD_RIGHTS_UNCLEAR; no human classification recorded (cc-23 ledger PENDING_HUMAN_REVIEW)",
+            "note": "The card records that the API wrapper's CC BY 3.0 US claim cannot relicense the NGA/CCSSO statements, which are under the CCSS Public License (text unretrieved, card us-ccss-2010). Model training use is separately excluded in ml/datasets/licensed-corpus/RIGHTS_REGISTER.md."
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "ccss/ela-grade-k.json",
+          "grade": "K",
+          "gradeBand": "K-2",
+          "sha256": "dc0ef4314222fb1a5577829c426edb708c11721a752b33892de1ce2a9105afdb"
+        },
+        {
+          "path": "ccss/ela-grade-1.json",
+          "grade": "1",
+          "gradeBand": "K-2",
+          "sha256": "6ce4a7b4f3bd770ee866881174c132946d1c4219fda13fc9658361a477045e83"
+        },
+        {
+          "path": "ccss/ela-grade-2.json",
+          "grade": "2",
+          "gradeBand": "K-2",
+          "sha256": "75413031d9f4349298d78157dac4bcac0e2713505f685e9e9e857d8c705207b9"
+        },
+        {
+          "path": "ccss/ela-grade-3.json",
+          "grade": "3",
+          "gradeBand": "3-5",
+          "sha256": "926375edfb60fb29d02d718271dbfe990b9fec1bf5362bf951ebe406d1ec48df"
+        },
+        {
+          "path": "ccss/ela-grade-4.json",
+          "grade": "4",
+          "gradeBand": "3-5",
+          "sha256": "79e1799040f83041764f20a2e21f5d858dc3541681acfad9ac39c558c2ac568b"
+        },
+        {
+          "path": "ccss/ela-grade-5.json",
+          "grade": "5",
+          "gradeBand": "3-5",
+          "sha256": "86069519cb5bd8dc9bfc0f3eb6272401d88f444be6fa1f42bf19d2a273ed6ec0"
+        },
+        {
+          "path": "ccss/ela-grade-6.json",
+          "grade": "6",
+          "gradeBand": "6-8",
+          "sha256": "bf710f904355c502a7c375c18a04d06613a80a0d4f6a5c085b493ba7de0c7b41"
+        },
+        {
+          "path": "ccss/ela-grade-7.json",
+          "grade": "7",
+          "gradeBand": "6-8",
+          "sha256": "0c6cfa7489322b898acd1f1fe7461f5fa33a3120159529fbb88b3d387e14be21"
+        },
+        {
+          "path": "ccss/ela-grade-8.json",
+          "grade": "8",
+          "gradeBand": "6-8",
+          "sha256": "91766dc35f11ff4895ff2fd8413a24314d95116db234c43d5e55b80c95ca9af8"
+        }
+      ]
+    }
+  ]
+}
