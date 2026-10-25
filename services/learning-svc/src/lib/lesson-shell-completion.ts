@@ -104,6 +104,7 @@ export const COMPLETION_STAGES = [
   "mastery_evidence",
   "plan_closure",
   "engagement",
+  "lesson_completed_event",
   "session_summary",
   "completed_event",
   "commit",

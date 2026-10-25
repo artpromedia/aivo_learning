@@ -30,7 +30,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
 
-const XP_EVENT_TYPES = [
+export const XP_EVENT_TYPES = [
   "lesson_completed",
   "tutor_session_completed",
   "homework_completed",
@@ -47,7 +47,7 @@ const XP_EVENT_TYPES = [
   "milestone_achieved",
 ] as const;
 
-function calculateLevel(totalXp: number): number {
+export function calculateLevel(totalXp: number): number {
   let level = 1;
   while (totalXp >= level * level * 100) {
     totalXp -= level * level * 100;
@@ -56,27 +56,32 @@ function calculateLevel(totalXp: number): number {
   return level;
 }
 
-function xpForNextLevel(level: number): number {
+export function xpForNextLevel(level: number): number {
   return level * level * 100;
 }
 
-function getStreakTier(streak: number): string {
+export function getStreakTier(streak: number): string {
   if (streak >= 30) return "gold";
   if (streak >= 14) return "purple";
   if (streak >= 7) return "orange";
   return "grey";
 }
 
+/**
+ * BX04: the public award body carries WHAT happened (event type + an
+ * evidence reference), never what it is worth. A body naming xpAmount /
+ * coinReward / gemReward is refused with 400 — the award is computed
+ * server-side from the XP policy (xp-policy.ts).
+ */
 interface AwardXpBody {
   learnerId: string;
   eventType: string;
-  xpAmount: number;
-  coinReward?: number;
-  gemReward?: number;
+  /** Evidence reference (e.g. the lesson/assessment session id). */
+  evidenceRef?: string;
   metadata?: Record<string, unknown>;
 }
 
-const BADGE_RULES: {
+export const BADGE_RULES: {
   type: string;
   name: string;
   rarity: string;
@@ -162,12 +167,18 @@ export function registerXpRoutes(
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const rawBody = request.body as AwardXpBody;
-    if (!rawBody.learnerId || !rawBody.eventType || !rawBody.xpAmount) {
-      return reply.status(400).send({ error: "learnerId, eventType, and xpAmount required" });
+    const rawBody = request.body as AwardXpBody & {
+      xpAmount?: unknown;
+      coinReward?: unknown;
+      gemReward?: unknown;
+    };
+    if (!rawBody.learnerId || !rawBody.eventType) {
+      return reply.status(400).send({ error: "learnerId and eventType required" });
     }
 
-    // The learner, or a teacher with a live relationship to them.
+    // The learner, or a teacher with a live relationship to them — resolved
+    // FIRST so every denial stays the indistinguishable 404 (B02), before any
+    // body-shape verdict can leak that the learner exists.
     const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
       action: "write",
       relationships: ["self", "teacher"],
@@ -175,38 +186,59 @@ export function registerXpRoutes(
     if (!ownership) return;
     const body: AwardXpBody = { ...rawBody, learnerId: ownership.learnerId };
 
+    // BX04: the client never chooses the award. A body that tries is refused
+    // outright (not silently ignored) so an old client fails loudly instead
+    // of appearing to work with a different number.
+    if (
+      rawBody.xpAmount !== undefined ||
+      rawBody.coinReward !== undefined ||
+      rawBody.gemReward !== undefined
+    ) {
+      return reply.status(400).send({
+        error: "client_xp_not_allowed",
+        message:
+          "xpAmount/coinReward/gemReward are server-computed from the XP policy; post only eventType and an evidence reference",
+      });
+    }
+
     if (!XP_EVENT_TYPES.includes(body.eventType as any)) {
       return reply
         .status(400)
         .send({ error: `Invalid eventType. Must be one of: ${XP_EVENT_TYPES.join(", ")}` });
     }
-
-    if (typeof body.xpAmount !== "number" || body.xpAmount <= 0 || body.xpAmount > 1000) {
-      return reply.status(400).send({ error: "xpAmount must be a positive number, max 1000" });
-    }
-
-    if (
-      body.coinReward !== undefined &&
-      (typeof body.coinReward !== "number" || body.coinReward < 0 || body.coinReward > 500)
-    ) {
-      return reply.status(400).send({ error: "coinReward must be 0-500" });
-    }
-
-    if (
-      body.gemReward !== undefined &&
-      (typeof body.gemReward !== "number" || body.gemReward < 0 || body.gemReward > 100)
-    ) {
-      return reply.status(400).send({ error: "gemReward must be 0-100" });
+    // Lesson/homework/tutor-session completions are awarded ONLY from the
+    // learning-svc lesson.completed event (internal route, idempotent per
+    // session) — the learner's own client cannot mint them.
+    const SERVER_ONLY_EVENTS = new Set([
+      "lesson_completed",
+      "homework_completed",
+      "tutor_session_completed",
+    ]);
+    if (SERVER_ONLY_EVENTS.has(body.eventType)) {
+      return reply.status(400).send({
+        error: "server_awarded_event",
+        message: `${body.eventType} is awarded from the lesson completion record, not from the client`,
+      });
     }
 
     const tenantId = ownership.tenantId;
+    const { resolveXpPolicy } = await import("../xp-policy.js");
+    const policy = await resolveXpPolicy(db, tenantId, body.eventType);
+    if (!policy) {
+      return reply.status(400).send({ error: "no_xp_policy_for_event", eventType: body.eventType });
+    }
+    const xpAmount = policy.baseXp;
 
     await db.insert(xpEvents).values({
       tenantId,
       learnerId: body.learnerId,
       eventType: body.eventType,
-      xpAmount: body.xpAmount,
-      metadata: body.metadata || {},
+      xpAmount,
+      metadata: {
+        ...(body.metadata || {}),
+        ...(body.evidenceRef ? { evidenceRef: body.evidenceRef } : {}),
+        policySource: "server_policy",
+      },
     });
 
     const [totalResult] = await db
@@ -224,7 +256,7 @@ export function registerXpRoutes(
         scope: "global",
         totalXp,
         level,
-        weeklyXp: body.xpAmount,
+        weeklyXp: xpAmount,
       })
       .onConflictDoNothing();
 
@@ -232,51 +264,6 @@ export function registerXpRoutes(
       .update(leaderboardEntries)
       .set({ totalXp, level, updatedAt: new Date() })
       .where(eq(leaderboardEntries.learnerId, body.learnerId));
-
-    if (body.coinReward || body.gemReward) {
-      const [existing] = await db
-        .select()
-        .from(virtualCurrency)
-        .where(eq(virtualCurrency.learnerId, body.learnerId));
-
-      if (existing) {
-        await db
-          .update(virtualCurrency)
-          .set({
-            coins: sql`${virtualCurrency.coins} + ${body.coinReward || 0}`,
-            gems: sql`${virtualCurrency.gems} + ${body.gemReward || 0}`,
-            totalCoinsEarned: sql`${virtualCurrency.totalCoinsEarned} + ${body.coinReward || 0}`,
-            totalGemsEarned: sql`${virtualCurrency.totalGemsEarned} + ${body.gemReward || 0}`,
-            updatedAt: new Date(),
-          })
-          .where(eq(virtualCurrency.learnerId, body.learnerId));
-      } else {
-        await db.insert(virtualCurrency).values({
-          learnerId: body.learnerId,
-          coins: body.coinReward || 0,
-          gems: body.gemReward || 0,
-          totalCoinsEarned: body.coinReward || 0,
-          totalGemsEarned: body.gemReward || 0,
-        });
-      }
-
-      if (body.coinReward) {
-        await db.insert(currencyTransactions).values({
-          learnerId: body.learnerId,
-          currencyType: "coins",
-          amount: body.coinReward,
-          reason: body.eventType,
-        });
-      }
-      if (body.gemReward) {
-        await db.insert(currencyTransactions).values({
-          learnerId: body.learnerId,
-          currencyType: "gems",
-          amount: body.gemReward,
-          reason: body.eventType,
-        });
-      }
-    }
 
     const existingBadges = await db
       .select()
@@ -321,20 +308,19 @@ export function registerXpRoutes(
       resourceType: "xp_award",
       details: {
         eventType: body.eventType,
-        xpAmount: body.xpAmount,
-        coinReward: body.coinReward ?? 0,
-        gemReward: body.gemReward ?? 0,
+        xpAmount,
+        policySource: "server_policy",
         newBadges,
       },
     });
 
     return {
-      xpAwarded: body.xpAmount,
+      xpAwarded: xpAmount,
       totalXp,
       level,
       xpForNext: xpForNextLevel(level),
-      coinsAwarded: body.coinReward || 0,
-      gemsAwarded: body.gemReward || 0,
+      coinsAwarded: 0,
+      gemsAwarded: 0,
       newBadges,
     };
   });

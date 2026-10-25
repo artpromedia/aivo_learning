@@ -400,13 +400,13 @@ describe("xp", { skip: SKIP }, () => {
   });
 
   it("the learner awards their own XP against the learner's tenant", async () => {
+    // BX04: the client posts only the event — the award is the server policy's.
     const res = await call("POST", "/api/engagement/xp/award", tokens.learnerA, {
       learnerId: ids.learnerUserA,
       eventType: "daily_login",
-      xpAmount: 10,
     });
     assert.equal(res.statusCode, 200);
-    assert.equal(res.json().xpAwarded, 10);
+    assert.equal(res.json().xpAwarded, 2);
     const result: any = await db.execute(
       sql`SELECT tenant_id FROM xp_events WHERE learner_id = ${ids.learnerA}`,
     );

@@ -196,6 +196,16 @@ export function registerQuestRoutes(
       if (!quest) {
         return (reply as any).status(404).send({ error: "quest_not_found", questId });
       }
+      // BX04: a graph-bound chapter completes ONLY from lesson.completed
+      // evidence on its own skills (internal-engagement.ts), never from the
+      // client's own POST.
+      const boundSkills = (quest.graphSkillIds ?? []) as string[];
+      if (boundSkills.length > 0) {
+        return (reply as any).status(409).send({
+          error: "evidence_required",
+          message: "this chapter advances from completed lessons on its skills, not from this endpoint",
+        });
+      }
 
       const [existing] = await db
         .select()

@@ -11,12 +11,14 @@
     "test": "vitest run && node --test --import tsx tests/*.test.ts"
   },
   "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/scheduling": "workspace:*",
+    "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@fastify/cors": "^11.0.0",
     "@fastify/swagger": "^9.6.0",

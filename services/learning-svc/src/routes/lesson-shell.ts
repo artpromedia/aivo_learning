@@ -174,7 +174,15 @@ import {
   proposeSessionMasteryToBrainState,
 } from "../services/completion-rollup.js";
 import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitter.js";
-import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
+import {
+  deliverLessonCompletedNow,
+  emitLessonCompletedEvent,
+  emitMasterySignals,
+  emitMasteryObservations,
+  type LessonCompletedEventPayload,
+  type MasteryMovement,
+} from "../services/mastery-signal-emitter.js";
+import { resolveGraphEvidenceKeying } from "../services/graph-evidence.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -325,6 +333,13 @@ export interface ShellSessionData {
     /** How the served template relates to the contract's objective. */
     objectiveBinding?: string | null;
     servedRole?: "target" | "bridge" | "unbound" | null;
+    /** BX01: the served template's skill-graph ids — the keys the completion
+     * fold records evidence under (first = primary). Absent on sessions
+     * prepared before BX01 (the fold falls back to the template registry,
+     * then to the legacy display skillCode). */
+    graphSkillIds?: string[] | null;
+    /** BX01: "practice_only" = no graph-skill evidence from this session. */
+    evidenceRole?: "graph" | "practice_only" | null;
     /**
      * B3/B8: the concept request + reviewed bundle this serve teaches; the
      * adaptive-action route reads the bundle's representations and
@@ -1540,6 +1555,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
     const scriptMode = lessonScriptMode();
     let effectiveSkillCode = "";
+    /** BX01: the served template's declared skill-graph ids (evidence keys). */
+    let servedGraphSkillIds: string[] = [];
+    /** BX01: "practice_only" templates emit no graph-skill evidence. */
+    let servedEvidenceRole: "graph" | "practice_only" = "graph";
     /** sha256:<hex> over the SERVED template (generated or authored). */
     let servedContentHash: string | null = null;
     /** Certified authored-variant serve facts (authored_only gate, 0232). */
@@ -1597,7 +1616,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const recentSkillIds = new Set(
         (recent as Array<{ sessionData: unknown }>)
           .slice(0, 3)
-          .map((r) => shellOf(r as never)?.lesson.skillCode)
+          .flatMap((r) => {
+            const sh = shellOf(r as never);
+            // BX01: the sequencer walks graph ids, so rotation must see the
+            // graph skills recent sessions actually taught, not only the
+            // display skillCode.
+            return [sh?.lesson.skillCode, ...(sh?.graphSkillIds ?? [])];
+          })
           .filter((s): s is string => typeof s === "string"),
       );
 
@@ -2281,6 +2306,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           adaptation.difficultyBand,
         );
 
+      // BX01: capture the SERVED template's graph-skill annotation for
+      // conformance below and for the completion fold (persisted with the
+      // session). A generated template's skillCode is already a graph id.
+      servedGraphSkillIds = template.graphSkillIds ?? [];
+      servedEvidenceRole = template.evidenceRole ?? "graph";
+
       composed = composeLesson({
         template,
         adaptation,
@@ -2369,6 +2400,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const servedBundleTemplate = conceptBundle !== null && composed.templateId === conceptBundle.template.id;
       contractConformance = checkLessonConformance(instructionContract, {
         skillCode: effectiveSkillCode,
+        // BX01: an authored template annotated with the planner's target
+        // graph skill binds as target/bridge instead of unbound.
+        graphSkillIds: servedGraphSkillIds,
         locale: servedLocale,
         contentSource: provenance.contentSource,
         measuredReadabilityGrade: persistedReadability,
@@ -2557,6 +2591,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         instructionContractDigest: instructionContract?.digest ?? null,
         objectiveBinding: selection.context.objectiveBinding ?? null,
         servedRole: contractConformance?.servedRole ?? null,
+        graphSkillIds: servedGraphSkillIds,
+        evidenceRole: servedEvidenceRole,
         entry: assignmentEntry,
         concept: conceptTarget
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
@@ -4173,6 +4209,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     at("build_summary");
     const alreadyCompleted = row.status === "COMPLETED";
     let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
+    /** BX04: the engagement award echoed on the response (null = pending delivery). */
+    let lessonRewards: Record<string, unknown> | null = null;
     const now = new Date();
     const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
 
@@ -4326,9 +4364,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // known-strong skills, and the REAL placement profile — an empty
       // currentProfile made every upward/stretch trigger unreachable.
       const savedMastery = (shellData.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
+      // BX01: evidence is keyed on SKILL-GRAPH ids (a bridge step's own
+      // constructId, else the served template's declared graphSkillIds), so
+      // the sequencer walk, progress-to-grade-level and the upward
+      // delivery-level rule can finally see what the learner did. A
+      // practice_only template (homework frames) folds session mastery but
+      // emits no graph-skill evidence and no level movement.
+      const evidenceKeying = resolveGraphEvidenceKeying(shellData);
       const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
       for (const o of graded) {
-        const key = o.skillCode || shellData.lesson.skillCode;
+        const key = evidenceKeying.keyOf(o);
         const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
         if (o.practice === "guided") {
           cur.guided += 1; // scaffolded work: counted, never credited
@@ -4356,7 +4401,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           attempted: s.n,
           correct: s.correct,
           supports: independent.filter(
-            (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+            (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
           ).length,
           guided: s.guided,
         }),
@@ -4395,6 +4440,41 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const baselineCompletedAt = profileNow?.baselineCompletedAt
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
+
+      // BX04: everything engagement-svc needs to compute the award from
+      // SERVER-GRADED evidence — independent vs supported counts, the graph
+      // skills, first-evidence detection against the durable per-skill
+      // state, and the delivery-vs-grade bands for the on-grade bonus.
+      const alignmentForRewards = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const rewardDeliveryBand =
+        (subjectKey &&
+          alignmentForRewards.delivery_levels &&
+          typeof alignmentForRewards.delivery_levels === "object" &&
+          typeof (alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] === "string"
+            ? ((alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] as string)
+            : null) ??
+        (typeof alignmentForRewards.delivery_level === "string" ? alignmentForRewards.delivery_level : null);
+      const rewardGradeBand =
+        (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
+        (learnerRow?.gradeLevel ?? null);
+      const lessonCompletedPayload: LessonCompletedEventPayload = {
+        sessionId,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSlug: shellData.tutorSlug ?? null,
+        subjectKey: subjectKey ?? null,
+        mode: shellData.mode === "homework" ? "homework" : "lesson",
+        independentCorrect: correct,
+        supportedSteps: Math.max(0, graded.length - independent.length),
+        graphSkillIds: evidenceKeying.graphSkillIds,
+        firstTimeSkill:
+          !evidenceKeying.practiceOnly &&
+          evidenceKeying.graphSkillIds.some((id) => !pastEvidence.has(id)),
+        servedRole: shellData.servedRole ?? null,
+        deliveryBand: rewardDeliveryBand,
+        gradeBand: rewardGradeBand,
+        stars: state.stars,
+      };
 
       // Scaffold fold (Phase 3 G3, CC-08): the ladder is OWNED by brain-svc —
       // this service computes the proposal (kept for scaffold_end) and sends
@@ -4523,7 +4603,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // it): the estimate replayed over INDEPENDENT outcomes only. The
             // learner-facing `state.masteryEst` (credited live by the
             // verdicts, guided pass included) stays in the shell state.
-            masteryAfter: { [shellData.lesson.skillCode]: independentMasteryEstimate(shellData.lesson, state) },
+            // BX01: keyed by the GRAPH skills the lesson taught, so the
+            // sequencer's mastered/recent evidence and the upward rule's
+            // snapshots read the same ids the planner walks. Sessions with
+            // no graph annotation keep the legacy display key.
+            masteryAfter: Object.fromEntries(
+              evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
+            ),
             xpEarned: state.stars * 10,
             sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
           })
@@ -4600,7 +4686,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // enqueue failure aborts the claim, so a retry re-runs everything
         // instead of silently losing the signals.
         at("mastery_signals");
-        if (!completionQuarantine) await emitMasterySignals({
+        // BX01: practice_only sessions emit no level movement signals — the
+        // graph-keyed movements above are the signal; nothing here invents
+        // one from a display code.
+        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -4625,7 +4714,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         at("mastery_observations");
-        if (!completionQuarantine) await emitMasteryObservations({
+        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -4637,7 +4726,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subject: subjectKey ?? row.subject,
           steps: graded.map((o) => ({
             stepId: o.stepId,
-            skillId: o.skillCode || shellData.lesson.skillCode,
+            // BX01: the graph skill the step belongs to — the id BKT and the
+            // sequencer actually read.
+            skillId: evidenceKeying.keyOf(o),
             correct: o.result === "correct",
             // C03: guided practice (the explainer narrated this step's
             // answer) is a supported observation, never independent mastery.
@@ -4727,18 +4818,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               {
                 ...sst,
                 supports: graded.filter(
-                  (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+                  (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
                 ).length,
                 // Phase 3 fix: REAL per-skill hint totals from the graded
                 // step outcomes (this was hardcoded 0).
                 hints: graded
-                  .filter((o) => (o.skillCode || shellData.lesson.skillCode) === skillCode)
+                  .filter((o) => evidenceKeying.keyOf(o) === skillCode)
                   .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0),
               },
             ]),
           );
           at("mastery_evidence");
-          await persistMasteryEvidence(tx, {
+          // BX01: practice_only sessions write no graph-skill evidence rows —
+          // display-code rows are exactly what the progress view cannot read.
+          if (!evidenceKeying.practiceOnly) await persistMasteryEvidence(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             lessonSessionId: sessionId,
@@ -4772,8 +4865,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // fallback when no evidence was proposed.
           const scaffoldNow = (proposedScaffoldLevels ??
             (brainNow?.scaffoldLevels ?? {})) as ScaffoldLevels;
+          // BX01: the ladder is keyed the way the planner reads it back
+          // (graph skill id); the display code survives as the legacy key
+          // for sessions with no graph annotation.
+          const scaffoldKey = evidenceKeying.primaryGraphSkillId ?? shellData.lesson.skillCode;
           const endRung =
-            scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
+            scaffoldNow[scaffoldKey]?.level ?? scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
           at("plan_closure");
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
@@ -4783,6 +4880,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // of never.
         at("engagement");
         await recordLessonEngagement(tx, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
+
+        // BX04: the ONE reward event — engagement-svc computes the XP from
+        // its server policy and server-graded evidence (idempotent per
+        // session); the client never posts an amount. Same tx as the claim.
+        at("lesson_completed_event");
+        if (!completionQuarantine) {
+          await emitLessonCompletedEvent({ db: tx, payload: lessonCompletedPayload });
+        }
 
         // One-payload session summary for every adult dashboard. Carries the
         // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
@@ -4862,6 +4967,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
       if (txOut.claimed) {
         at("post_claim");
+        // BX04: best-effort synchronous award echo — the durable award is the
+        // outbox row committed with the claim; this call hits the same
+        // idempotent endpoint so the client can render rewards NOW. A failure
+        // leaves rewards off the response (drain worker still lands the award).
+        if (!completionQuarantine) {
+          try {
+            lessonRewards = await deliverLessonCompletedNow(
+              lessonCompletedPayload,
+              String((request as { requestId?: string }).requestId ?? request.id),
+            );
+          } catch (err) {
+            request.log.warn({ event: "lesson_shell.rewards_echo_failed", err: String(err) }, "synchronous rewards echo failed; outbox delivery still lands the award");
+          }
+        }
         // Holiday-plan item completion (WS3 rule F): AFTER the committed
         // claim, never on an aborted one. Idempotent per (item, session); a
         // failure is surfaced in the response as committed:false so the
@@ -4919,6 +5038,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         : {}),
       ...(holidayCompletion ? { holiday: holidayCompletion } : {}),
+      // BX04: server-computed award (engagement-svc policy) — the client
+      // renders this instead of posting its own xpAmount. Absent when the
+      // synchronous echo failed; the outbox delivery still lands the award.
+      ...(lessonRewards ? { rewards: lessonRewards } : {}),
     };
   });
 

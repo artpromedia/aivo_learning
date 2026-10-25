@@ -292,6 +292,8 @@ describe("F05: lesson-shell completion is one transaction", () => {
         [
           `brain-cmd:mastery-fold:${SESSION_ID}:math`,
           `brain-cmd:scaffold:${SESSION_ID}`,
+          // BX04: the one lesson-completion reward event, committed with the claim.
+          `lesson-completed:${SESSION_ID}`,
           `mastery-observations:${SESSION_ID}:${LEARNER_ID}`,
           `mastery-signals:${SESSION_ID}`,
         ].sort(),

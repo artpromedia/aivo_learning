@@ -21,6 +21,8 @@ const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 // CC-08: brain-svc is the owner of brain_states; its command inbox is an
 // outbox audience like the other two (same default as lesson-shell.ts).
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+// BX04: engagement-svc consumes lesson.completed and owns the XP award.
+const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
 const SERVICE_NAME = "learning-svc";
 
 /** Structural slice of the Drizzle handle used for outbox enqueue. */
@@ -208,6 +210,76 @@ export async function emitMasterySignals(input: {
 }
 
 /**
+ * BX04 — the ONE lesson-completion reward event. Enqueued in the SAME
+ * transaction as the completion claim (durable, exactly-once through the
+ * engagement-svc idempotency on sessionId), and optionally delivered
+ * synchronously right after commit so the completion response can echo the
+ * award (`deliverLessonCompletedNow`); the drain worker's later delivery of
+ * the same row answers alreadyAwarded and changes nothing.
+ */
+export interface LessonCompletedEventPayload {
+  sessionId: string;
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string | null;
+  subjectKey: string | null;
+  mode: "lesson" | "homework";
+  independentCorrect: number;
+  supportedSteps: number;
+  graphSkillIds: string[];
+  firstTimeSkill: boolean;
+  servedRole: string | null;
+  deliveryBand: string | null;
+  gradeBand: string | null;
+  stars: number;
+}
+
+export async function emitLessonCompletedEvent(input: {
+  db: OutboxDbLike;
+  payload: LessonCompletedEventPayload;
+  correlationId?: string;
+}): Promise<void> {
+  await enqueueAdaptiveEvent(input.db, {
+    tenantId: input.payload.tenantId,
+    learnerId: input.payload.learnerId,
+    eventType: "learning.lesson_completed",
+    aggregateType: "lesson_session",
+    aggregateId: input.payload.sessionId,
+    payload: input.payload as unknown as Record<string, unknown>,
+    sourceService: SERVICE_NAME,
+    audience: "engagement-svc",
+    targetPath: "/api/engagement/internal/lesson-completed",
+    correlationId: input.correlationId,
+    idempotencyKey: `lesson-completed:${input.payload.sessionId}`,
+  });
+}
+
+/**
+ * Best-effort synchronous award echo (after the completion committed): one
+ * authenticated call to the same idempotent endpoint the outbox targets. A
+ * failure returns null — the response carries no rewards block and the drain
+ * worker still lands the durable award.
+ */
+export async function deliverLessonCompletedNow(
+  payload: LessonCompletedEventPayload,
+  correlationId?: string,
+): Promise<Record<string, unknown> | null> {
+  const result: ServiceCallResult<{ alreadyAwarded?: boolean; rewards?: Record<string, unknown> }> =
+    await callInternalService({
+      serviceName: SERVICE_NAME,
+      audience: "engagement-svc",
+      url: `${ENGAGEMENT_SVC_URL}/api/engagement/internal/lesson-completed`,
+      tenantId: payload.tenantId,
+      correlationId,
+      idempotencyKey: `lesson-completed:${payload.sessionId}`,
+      body: payload,
+    });
+  if (!result.ok) return null;
+  const data = result.data as { rewards?: Record<string, unknown> } | undefined;
+  return data?.rewards ?? null;
+}
+
+/**
  * Drain-worker delivery for learning-svc outbox rows: authenticated
  * internal call with response inspection. 5xx/429/network → retryable;
  * other non-2xx → dead-letter (visible in the backlog metric, never
@@ -254,7 +326,9 @@ export async function deliverLearningOutboxRow(
         ? MASTERY_SVC_URL
         : row.audience === "brain-svc"
           ? BRAIN_SVC_URL
-          : null;
+          : row.audience === "engagement-svc"
+            ? ENGAGEMENT_SVC_URL
+            : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }

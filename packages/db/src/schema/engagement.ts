@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   boolean,
+  numeric,
   text,
   unique,
 } from "drizzle-orm/pg-core";
@@ -23,9 +24,39 @@ export const xpEvents = pgTable("xp_events", {
     .notNull(),
   eventType: varchar("event_type", { length: 100 }).notNull(),
   xpAmount: integer("xp_amount").notNull(),
+  /** BX04: the lesson session this award came from — the idempotency anchor
+   * (partial unique index per learner/event/session, migration 0342). */
+  sourceSessionId: uuid("source_session_id"),
   metadata: jsonb("metadata").default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/**
+ * BX04: server-side XP policy — what an event is WORTH is a policy row
+ * (platform default: tenant_id NULL; tenant rows override), never a number
+ * the learner's client chose. Multipliers shape the lesson-completion award:
+ * independent steps earn, supported steps participate.
+ */
+export const xpPolicies = pgTable(
+  "xp_policies",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").references(() => tenants.id),
+    eventType: varchar("event_type", { length: 100 }).notNull(),
+    baseXp: integer("base_xp").notNull(),
+    independentMultiplier: numeric("independent_multiplier", { precision: 4, scale: 2 })
+      .default("1")
+      .notNull(),
+    supportedMultiplier: numeric("supported_multiplier", { precision: 4, scale: 2 })
+      .default("0")
+      .notNull(),
+    firstSkillBonus: integer("first_skill_bonus").default(0).notNull(),
+    onGradeBonus: integer("on_grade_bonus").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [unique("uq_xp_policies_tenant_event").on(t.tenantId, t.eventType)],
+);
 
 export const badges = pgTable("badges", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -132,6 +163,12 @@ export const quests = pgTable(
     narrativeIntro: text("narrative_intro"),
     narrativeOutro: text("narrative_outro"),
     subject: varchar("subject", { length: 100 }).notNull(),
+    /** BX04: the tutor whose lessons advance this chapter (null = unbound). */
+    tutorSlug: varchar("tutor_slug", { length: 50 }),
+    /** BX04: skill-graph ids whose lesson.completed evidence advances this
+     * chapter. Non-empty = the chapter completes ONLY from lesson evidence,
+     * never from the client's quest-complete POST. */
+    graphSkillIds: jsonb("graph_skill_ids").$type<string[]>().default([]).notNull(),
     xpReward: integer("xp_reward").default(50),
     coinReward: integer("coin_reward").default(10),
     bossAssessment: jsonb("boss_assessment").default({}),
