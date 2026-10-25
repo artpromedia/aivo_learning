@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 360 | 276 | 711 |
-| apps/platform-admin | 76 | 14 | 549 |
-| apps/help-center | 14 | 10 | 70 |
+| apps/platform-admin | 77 | 14 | 549 |
+| apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 102 (102 registered) | — | 324 |
-| **Repo** | **450 + 102 screens** | **300** | **1654** |
+| **Repo** | **452 + 102 screens** | **300** | **1654** |
 
 ## apps/web
 
@@ -410,6 +410,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/curriculum-mappings` | operator | createCurriculumMapping (bff-service → services/admin-svc)<br>deleteCurriculumMapping (bff-service → services/admin-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>previewJurisdiction (bff-service → services/admin-svc)<br>readCurriculumSource (server-read → services/admin-svc)<br>updateCurriculumMapping (bff-service → services/admin-svc) |
 | `/platform/curriculum-ops` | operator | — |
 | `/platform/denied` | operator | — |
+| `/platform/e2e-render-error` | operator | — |
 | `/platform/emails` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readEmailsSource (server-read → services/admin-svc)<br>resendEmail (bff-service → services/admin-svc) |
 | `/platform/exports` | operator | — |
 | `/platform/feature-flags` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readFeatureFlagsSource (server-read → services/admin-svc)<br>toggleFlag (bff-service → services/admin-svc) |
@@ -493,6 +494,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/articles/[slug]` | public | /api/feedback (next-local → help-center-app) |
 | `/contact` | public | /api/support/attachments (next-local → help-center-app)<br>/api/support/attachments/* (next-local → help-center-app)<br>/api/support/requests (next-local → help-center-app) |
 | `/contact/success` | public | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
+| `/e2e-render-error` | public | — |
 | `/requests/[requestId]` | authed_owner | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
 | `/search` | public | /api/search (next-local → help-center-app)<br>/api/search/failure (next-local → help-center-app) |
 | `/status` | public | — |
