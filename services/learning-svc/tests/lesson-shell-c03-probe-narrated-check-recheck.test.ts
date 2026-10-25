@@ -61,7 +61,7 @@ async function seedFamily(): Promise<Family> {
     .returning();
   const [learner] = await db
     .insert(learners)
-    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Rae Recheck", gradeLevel: "3" } as any)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Rae Recheck", gradeLevel: "2" } as any)
     .returning();
   await db.insert(brainStates).values({
     tenantId: t.id,
@@ -69,7 +69,7 @@ async function seedFamily(): Promise<Family> {
     masteryLevels: { speech: 0.62 },
     functioningLevelProfile: { level: "STANDARD" },
     activeAccommodations: [],
-    curriculumAlignment: { grade_band: "3" },
+    curriculumAlignment: { grade_band: "2" },
     approvalStatus: "approved",
     version: 1,
   } as any);

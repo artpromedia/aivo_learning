@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "Uma lição que combina com a meta da sua turma ainda não está pronta. Não vamos te dar outra lição no lugar — sua meta continua a mesma.",
         "objectiveUnverifiedCta": "Tentar de novo",
         "objectiveUnverifiedCta2": "Voltar às minhas etapas",
+        "noLessonForGradeTitle": "{tutor} ainda não tem uma lição para a sua série",
+        "noLessonForGradeSub": "Novas lições estão a caminho. Experimente outro tutor hoje.",
+        "noLessonForGradeCta": "Voltar para meus tutores",
         "serviceUnavailableTitle": "{tutor} não consegue abrir sua lição agora",
         "serviceUnavailableSub": "Nada mudou e nada se perdeu — seus apoios e seu progresso estão salvos. Tente de novo daqui a pouco."
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "Meta de hoje",
         "warmUp": "Primeiro um aquecimento rápido: {skill}",
+        "practice": "Prática: {title}",
+        "practiceNote": "Esta prática fortalece habilidades para a sua série.",
         "supportsLabel": "Ajudas ativadas",
         "supports": {
           "read_aloud": "Ler em voz alta",

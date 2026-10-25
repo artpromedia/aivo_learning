@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "クラスの目標に合うレッスンはまだ準備中です。代わりに別のレッスンを渡すことはしません — 目標はそのままです。",
         "objectiveUnverifiedCta": "もう一度試す",
         "objectiveUnverifiedCta2": "ステージに戻る",
+        "noLessonForGradeTitle": "{tutor}には、きみの学年のレッスンがまだないよ",
+        "noLessonForGradeSub": "あたらしいレッスンをじゅんびちゅう。きょうはべつのチューターをためしてみてね。",
+        "noLessonForGradeCta": "チューターにもどる",
         "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
         "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "きょうの目標",
         "warmUp": "まずはちょっとウォームアップ：{skill}",
+        "practice": "れんしゅう：{title}",
+        "practiceNote": "このれんしゅうで、きみの学年の力をきたえるよ。",
         "supportsLabel": "オンになっているヘルプ",
         "supports": {
           "read_aloud": "読み上げ",

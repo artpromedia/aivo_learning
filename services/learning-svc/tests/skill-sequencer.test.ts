@@ -96,3 +96,26 @@ test("recent skills rotate out when alternatives exist", () => {
   })!;
   assert.notEqual(rotated.skillId, first.skillId);
 });
+
+test("Harmony's lesson-shell registry subject maps to the SEL graphs (B23/C3)", () => {
+  // "Feelings & SEL" used to slug to "feelings-and-sel" and match ZERO
+  // graphs, so Harmony's contract never had a planner target.
+  const ids = graphsForSubject("Feelings & SEL").map((g) => g.id);
+  for (const expected of ["casel-sel-k2", "casel-sel-3-12", "sel-k12-depth", "prek-sel-foundations"]) {
+    assert.ok(ids.includes(expected), `missing SEL graph ${expected}; got ${ids.join(", ")}`);
+  }
+});
+
+test("Harmony yields a planner target at every K-12 band (B23/C3)", () => {
+  const holes: string[] = [];
+  for (const band of ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]) {
+    const pick = pickNextSkill({
+      subject: "Feelings & SEL",
+      deliveryLevel: band,
+      gradeTarget: band,
+      masteredSkillIds: new Set(),
+    });
+    if (!pick) holes.push(band);
+  }
+  assert.deepEqual(holes, [], `Harmony bands with no available skill: ${holes.join(", ")}`);
+});

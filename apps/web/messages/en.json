@@ -5878,6 +5878,9 @@
         "objectiveUnverifiedSub": "A lesson that matches your class goal isn't ready yet. We won't hand you a different lesson instead, your goal stays the same.",
         "objectiveUnverifiedCta": "Try again",
         "objectiveUnverifiedCta2": "Back to my stages",
+        "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
+        "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
+        "noLessonForGradeCta": "Back to my tutors",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
@@ -6412,6 +6415,8 @@
       "goal": {
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
+        "practice": "Practice: {title}",
+        "practiceNote": "This practice builds skills for your grade.",
         "supportsLabel": "Helps that are on",
         "supports": {
           "read_aloud": "Read aloud",

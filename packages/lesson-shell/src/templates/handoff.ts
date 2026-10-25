@@ -68,6 +68,9 @@ function handoffTemplate(input: HandoffLessonInput): LessonTemplate {
     version: 1,
     skillCode: input.skillCode,
     difficultyBand: "on_grade",
+    // Every Stage handoff is early-elementary intro content (Make 5, blend
+    // "sun", sink-or-float…), whatever grade the learner is enrolled in.
+    gradeBand: "K-2",
     lesson: {
       title: input.topic,
       objective: input.objective,

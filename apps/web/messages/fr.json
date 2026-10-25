@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "Une leçon qui correspond à l'objectif de ta classe n'est pas encore prête. Nous ne te donnerons pas une autre leçon à la place — ton objectif reste le même.",
         "objectiveUnverifiedCta": "Réessayer",
         "objectiveUnverifiedCta2": "Retour à mes étapes",
+        "noLessonForGradeTitle": "{tutor} n'a pas encore de leçon pour ton niveau",
+        "noLessonForGradeSub": "De nouvelles leçons arrivent. Essaie un autre tuteur aujourd'hui.",
+        "noLessonForGradeCta": "Retour à mes tuteurs",
         "serviceUnavailableTitle": "{tutor} n'arrive pas à ouvrir ta leçon pour le moment",
         "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment."
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "L'objectif du jour",
         "warmUp": "D'abord un petit échauffement : {skill}",
+        "practice": "Entraînement : {title}",
+        "practiceNote": "Cet entraînement renforce des compétences pour ton niveau.",
         "supportsLabel": "Aides activées",
         "supports": {
           "read_aloud": "Lecture à voix haute",

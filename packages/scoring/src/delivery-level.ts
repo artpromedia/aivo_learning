@@ -125,7 +125,21 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
   if (input == null) return null;
   const raw = String(input).trim().toLowerCase();
   if (raw.length === 0) return null;
-  if (raw === "k" || raw === "0" || raw === "kindergarten" || raw === "pre-k" || raw === "prek") {
+  if (
+    raw === "k" ||
+    raw === "0" ||
+    raw === "kindergarten" ||
+    raw === "pre-k" ||
+    raw === "prek" ||
+    // The platform's own stored GradeBand spellings (B23/C5): a learner
+    // provisioned as PRE_K/PreK/PK previously normalized to null and got no
+    // plan or contract at all. Every PreK spelling floors to K, exactly as
+    // "pre-k" always has.
+    raw === "pre_k" ||
+    raw === "pre k" ||
+    raw === "pk" ||
+    raw === "preschool"
+  ) {
     // Pre-K floors to K: the catalogue's lowest band.
     return "K";
   }
@@ -143,6 +157,76 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
 /** Index of a band in the K→12 ladder (K = 0). */
 export function gradeBandIndex(band: GradeBand): number {
   return GRADE_BANDS.indexOf(band);
+}
+
+// ---------------------------------------------------------------------------
+// Grade band GROUPS (B23/C2/C4) — the platform's coarse K-2 / 3-5 / 6-8 /
+// 9-12 vocabulary. Content (lesson templates, tutor-svc content packs) is
+// authored per group; a learner may be served content from their own group,
+// never a grade-3 lesson under a grade-12 goal.
+// ---------------------------------------------------------------------------
+
+export const GRADE_BAND_GROUPS = ["K-2", "3-5", "6-8", "9-12"] as const;
+export type GradeBandGroup = (typeof GRADE_BAND_GROUPS)[number];
+
+const GROUP_BOUNDS: Record<GradeBandGroup, { lo: number; hi: number }> = {
+  "K-2": { lo: 0, hi: 2 },
+  "3-5": { lo: 3, hi: 5 },
+  "6-8": { lo: 6, hi: 8 },
+  "9-12": { lo: 9, hi: 12 },
+};
+
+/**
+ * The band group a grade belongs to. PRE_K groups with K-2 (it delivers at
+ * K); ADULT groups with 9-12 (it delivers at 12), mirroring
+ * `deliveryBandForExtended`.
+ */
+export function gradeBandGroupOf(band: GradeBand | ExtendedGradeBand): GradeBandGroup {
+  const delivered = band === "PRE_K" || band === "ADULT" ? deliveryBandForExtended(band) : band;
+  const idx = gradeBandIndex(delivered as GradeBand);
+  for (const group of GRADE_BAND_GROUPS) {
+    const { lo, hi } = GROUP_BOUNDS[group];
+    if (idx >= lo && idx <= hi) return group;
+  }
+  // Unreachable for a valid GradeBand; keep the top group as the honest cap.
+  return "9-12";
+}
+
+/** Index of a group in the K-2 → 9-12 ladder (K-2 = 0). */
+export function gradeBandGroupIndex(group: GradeBandGroup): number {
+  return GRADE_BAND_GROUPS.indexOf(group);
+}
+
+/** Inclusive grade-index bounds ([K..12] as 0..12) of a band group. */
+export function gradeBandGroupBounds(group: GradeBandGroup): { lo: number; hi: number } {
+  return GROUP_BOUNDS[group];
+}
+
+/**
+ * Parse a grade SPAN label ("K", "3", "K-2", "3-5", "K-8", "PRE_K") into
+ * inclusive grade-index bounds (K = 0 … 12 = 12). PreK endpoints floor to K
+ * and ADULT endpoints cap at 12, as everywhere else. Null for anything
+ * unparseable — a span must say what it is, never be assumed.
+ */
+export function parseGradeSpan(input: string | null | undefined): { lo: number; hi: number } | null {
+  if (input == null) return null;
+  const raw = String(input).trim();
+  if (raw.length === 0) return null;
+  const endpointIndex = (part: string): number | null => {
+    const extended = normalizeExtendedGradeBand(part);
+    if (!extended) return null;
+    return gradeBandIndex(deliveryBandForExtended(extended));
+  };
+  // A range is "<endpoint>-<endpoint>" — but endpoints themselves may carry
+  // hyphens ("pre-k"), so try the whole string as one endpoint first.
+  const single = endpointIndex(raw);
+  if (single != null) return { lo: single, hi: single };
+  const m = raw.match(/^(.+?)\s*-\s*(.+)$/);
+  if (!m) return null;
+  const lo = endpointIndex(m[1]!);
+  const hi = endpointIndex(m[2]!);
+  if (lo == null || hi == null) return null;
+  return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
 
 /**
@@ -321,6 +405,11 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   // key so an SEL placement is never split across two delivery_levels keys
   // (four-area Discovery, contract §2.5; alias-drift fix).
   "social emotional": "social",
+  // Harmony's REGISTRY subject (B23/C3). It slugged to "feelings-and-sel",
+  // which matched no skill graph, so Harmony's planner contract never had a
+  // target and its SEL placement split from the persisted "social" key.
+  "feelings & sel": "social",
+  "feelings and sel": "social",
   speech: "speech",
   "speech & language therapy": "speech",
   "speech and language therapy": "speech",

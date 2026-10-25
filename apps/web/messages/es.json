@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "Todavía no está lista una lección que coincida con la meta de tu clase. No te daremos otra lección en su lugar — tu meta sigue siendo la misma.",
         "objectiveUnverifiedCta": "Intentar de nuevo",
         "objectiveUnverifiedCta2": "Volver a mis etapas",
+        "noLessonForGradeTitle": "{tutor} todavía no tiene una lección para tu grado",
+        "noLessonForGradeSub": "Nuevas lecciones vienen en camino. Prueba con otro tutor hoy.",
+        "noLessonForGradeCta": "Volver a mis tutores",
         "serviceUnavailableTitle": "{tutor} no puede abrir tu lección ahora mismo",
         "serviceUnavailableSub": "Nada ha cambiado y nada se ha perdido — tus apoyos y tu progreso están guardados. Inténtalo de nuevo en un ratito."
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "La meta de hoy",
         "warmUp": "Primero un calentamiento rápido: {skill}",
+        "practice": "Práctica: {title}",
+        "practiceNote": "Esta práctica fortalece destrezas para tu grado.",
         "supportsLabel": "Ayudas activadas",
         "supports": {
           "read_aloud": "Leer en voz alta",

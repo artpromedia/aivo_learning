@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "तुम्हारी कक्षा के लक्ष्य से मेल खाता पाठ अभी तैयार नहीं है। हम उसकी जगह कोई और पाठ नहीं देंगे — तुम्हारा लक्ष्य वही रहेगा।",
         "objectiveUnverifiedCta": "फिर से कोशिश करें",
         "objectiveUnverifiedCta2": "मेरे चरणों पर वापस",
+        "noLessonForGradeTitle": "{tutor} के पास तुम्हारी कक्षा के लिए अभी कोई पाठ नहीं है",
+        "noLessonForGradeSub": "नए पाठ जल्द आ रहे हैं। आज कोई और ट्यूटर आज़माओ।",
+        "noLessonForGradeCta": "मेरे ट्यूटर्स पर वापस जाओ",
         "serviceUnavailableTitle": "{tutor} अभी तुम्हारे पाठ तक नहीं पहुँच पा रहा",
         "serviceUnavailableSub": "कुछ नहीं बदला और कुछ खोया नहीं — तुम्हारी सहायताएँ और प्रगति सुरक्षित हैं। थोड़ी देर में फिर कोशिश करो।"
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "आज का लक्ष्य",
         "warmUp": "पहले एक छोटा वार्म-अप: {skill}",
+        "practice": "अभ्यास: {title}",
+        "practiceNote": "यह अभ्यास तुम्हारी कक्षा के लिए हुनर मज़बूत करता है।",
         "supportsLabel": "चालू सहायताएँ",
         "supports": {
           "read_aloud": "ज़ोर से पढ़ना",

@@ -20,6 +20,7 @@ export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
     version: 2,
     skillCode: "HW.guided-support",
     difficultyBand: "on_grade",
+    gradeBand: "K-12",
     lesson: {
       title: "Tonight’s homework",
       objective: "Understand the question, solve it yourself, and prove it.",
@@ -89,6 +90,7 @@ export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "HW.guided-support",
     difficultyBand: "on_grade",
+    gradeBand: "K-12",
     lesson: {
       title: "Tonight’s homework",
       objective: "Understand it, try it, check it — together.",

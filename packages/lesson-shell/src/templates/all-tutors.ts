@@ -112,6 +112,9 @@ function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
     version: 1,
     skillCode: content.lesson.skill,
     difficultyBand: "on_grade",
+    // The all-tutors entry lessons are K/Grade-1 copy for every tutor
+    // (content-pack lessons/all-tutors.ts) — B23/C2 grade guard metadata.
+    gradeBand: "K-2",
     lesson: {
       title: content.lesson.title,
       objective: content.lesson.objective,

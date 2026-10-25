@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "الدرس الذي يطابق هدف صفك ليس جاهزًا بعد. لن نعطيك درسًا مختلفًا بدلًا منه — يبقى هدفك كما هو.",
         "objectiveUnverifiedCta": "حاول مرة أخرى",
         "objectiveUnverifiedCta2": "العودة إلى مراحلي",
+        "noLessonForGradeTitle": "ليس لدى {tutor} درس لصفّك بعد",
+        "noLessonForGradeSub": "دروس جديدة في الطريق. جرّب معلّمًا آخر اليوم.",
+        "noLessonForGradeCta": "العودة إلى معلّميّ",
         "serviceUnavailableTitle": "{tutor} لا يستطيع الوصول إلى درسك الآن",
         "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "هدف اليوم",
         "warmUp": "إحماء سريع أولًا: {skill}",
+        "practice": "تدريب: {title}",
+        "practiceNote": "هذا التدريب يقوّي مهارات تناسب صفّك.",
         "supportsLabel": "المساعدات المفعَّلة",
         "supports": {
           "read_aloud": "القراءة بصوت عالٍ",

@@ -87,6 +87,7 @@ import {
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
+  getTemplatesForTutor,
   selectLesson,
   shellEventRequestSchema,
   splitIndependentEvidence,
@@ -1979,9 +1980,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               targetStatus: instructionContract.curriculum.targetStatus,
             }
           : null,
+        // B23/C2 grade guard: band selection may only serve content from the
+        // learner's band group (delivery level widens it downward). The
+        // planner's resolved targets are the truth; the adaptation grade is
+        // the fallback for plans without targets.
+        gradeContext: {
+          targetGrade:
+            adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+          deliveryLevel: adaptivePlan?.targets.deliveryLevel ?? null,
+        },
       });
       if (!selection) {
-        return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+        // B3: a refused concept request keeps ITS typed refusal — the grade
+        // guard below must never relabel "no content teaches this concept".
+        if (conceptTarget) {
+          request.log.warn(
+            { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId },
+            "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
+          );
+          return state("empty_curriculum", {
+            stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: conceptTarget.conceptId },
+          });
+        }
+        // B23/C2: templates exist for this tutor but none within the
+        // learner's band group — the honest typed refusal, never a grade-3
+        // lesson under a grade-12 goal. A tutor with no templates at all
+        // keeps the legacy reason.
+        const hasAnyTemplates = getTemplatesForTutor(tutorSlug).length > 0;
+        return state("empty_curriculum", {
+          stateContext: {
+            reason: hasAnyTemplates ? "no_lesson_for_grade" : "no_lesson_available",
+            subject: identity.subject,
+          },
+        });
       }
 
       // Content source (ADR 0014 Decision 6): the deterministic planner has
@@ -2445,10 +2476,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // active prerequisites; "modified_curriculum" is still never emitted
       // (no field marks an approved modified curriculum, Closure Pack D08).
       const bridgeDesc = warmUps.length > 0 ? foundationBridgeDescriptor(adaptivePlan.foundationPlan) : null;
+      // B23/C1: the goal card may claim the planner objective ONLY when the
+      // served lesson actually teaches it (servedRole target/bridge). An
+      // unbound serve shows the SERVED lesson's own objective, labelled
+      // practice — never "Find and verify inverse functions" above a
+      // comparing-fractions lesson. Adult surfaces keep the full contract
+      // (it rides quality_gate_result).
+      const servedRole = contractConformance?.servedRole ?? null;
+      const boundServe = servedRole === "target" || servedRole === "bridge";
       lessonGoal = {
-        goal: ct?.lessonObjective ?? composed.lesson.title,
+        goal: boundServe
+          ? (ct?.lessonObjective ?? composed.lesson.title)
+          : (composed.lesson.objective || composed.lesson.title),
+        kind: boundServe ? "objective" : "practice",
         warmUp: warmUps.length ? warmUps.join(" · ") : null,
-        role: contractConformance?.servedRole ?? null,
+        role: servedRole,
         supports,
         bridgeKind: bridgeDesc?.kind ?? null,
         plannedSessions: bridgeDesc?.plannedSessions ?? null,

@@ -74,6 +74,8 @@ const welcome = (id: string): Step => ({ id, stage: "ready", kind: "welcome", pr
 interface BandLessonInput {
   id: string;
   skillCode: string;
+  /** Grade span of the lesson's content (B23/C2 guard; `parseGradeSpan` syntax). */
+  gradeBand: string;
   scene: SceneSpec;
   title: string;
   objective: string;
@@ -92,6 +94,7 @@ function bandLesson(input: BandLessonInput): LessonTemplate {
     version: 1,
     skillCode: input.skillCode,
     difficultyBand: BAND_TO_DIFFICULTY[input.scene.band],
+    gradeBand: input.gradeBand,
     lesson: {
       title: input.title,
       objective: input.objective,
@@ -115,6 +118,7 @@ const FRACLINE = bandScene("band-fracline");
 
 const FRACTIONS_ON_A_LINE = bandLesson({
   id: "nova.fractions-number-line.v1",
+  gradeBand: "3",
   skillCode: "3.NF.A.2 — Fractions on a number line",
   scene: FRACLINE,
   title: "Fractions on a number line",
@@ -239,6 +243,7 @@ const ANGLE = bandScene("band-angle");
 
 const RIGHT_ANGLES = bandLesson({
   id: "nova.right-angles.v1",
+  gradeBand: "4",
   skillCode: "4.MD.C.5 — Angle measure",
   scene: ANGLE,
   title: "Right angles",
@@ -346,6 +351,7 @@ const BALANCE = bandScene("band-balance");
 
 const BALANCE_EQUATIONS = bandLesson({
   id: "nova.balance-equations.v1",
+  gradeBand: "6",
   skillCode: "6.EE.B.7 — Solve one-step equations",
   scene: BALANCE,
   title: "Keeping the equation balanced",
@@ -455,6 +461,7 @@ const COORDPLOT = bandScene("band-coordplot");
 
 const COORDINATE_PLANE = bandLesson({
   id: "nova.coordinate-plane.v1",
+  gradeBand: "6",
   skillCode: "6.G.A.3 — Polygons in the coordinate plane",
   scene: COORDPLOT,
   title: "Points on the coordinate plane",
@@ -562,6 +569,7 @@ const FUNCGRAPH = bandScene("band-funcgraph");
 
 const LINEAR_FUNCTIONS = bandLesson({
   id: "nova.linear-functions.v1",
+  gradeBand: "9-12",
   skillCode: "A-CED.A.2 — Create equations in two variables",
   scene: FUNCGRAPH,
   title: "Fitting a line to two points",

@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "符合你班级目标的课还没准备好。我们不会换一节别的课给你——你的目标不变。",
         "objectiveUnverifiedCta": "再试一次",
         "objectiveUnverifiedCta2": "回到我的关卡",
+        "noLessonForGradeTitle": "{tutor} 还没有适合你年级的课程",
+        "noLessonForGradeSub": "新课程正在路上。今天先试试别的辅导老师吧。",
+        "noLessonForGradeCta": "回到我的辅导老师",
         "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
         "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "今天的目标",
         "warmUp": "先来个快速热身：{skill}",
+        "practice": "练习：{title}",
+        "practiceNote": "这个练习帮你打好适合你年级的基础。",
         "supportsLabel": "已开启的帮助",
         "supports": {
           "read_aloud": "朗读",

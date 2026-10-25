@@ -815,6 +815,15 @@ export interface TutorShellIdentity {
 export interface LessonGoal {
   /** The objective in learner words (contract lessonObjective or lesson title). */
   goal: string;
+  /**
+   * B23/C1: what `goal` IS. "objective" = the planner's bound objective (the
+   * served lesson teaches it: servedRole target/bridge). "practice" = the
+   * SERVED lesson's own objective — an unbound serve never shows the planner
+   * goal above a lesson that teaches something else; clients render the
+   * practice label. Absent on payloads persisted before the field existed:
+   * clients treat absent as "objective" (legacy rendering).
+   */
+  kind?: "objective" | "practice";
   /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
   warmUp: string | null;
   /** How the served lesson relates to the bound objective; null = no contract. */
@@ -1455,6 +1464,16 @@ export interface LessonTemplate {
   skillCode: string;
   /** Band the template targets; selection matches the learner's band. */
   difficultyBand: DifficultyBand;
+  /**
+   * The GRADE span this template's content is written for ("K-2", "3",
+   * "3-5", "K-8", …; `parseGradeSpan` in @aivo/scoring is the syntax). The
+   * B23/C2 grade guard refuses to band-select a template outside the
+   * learner's band group, so a registered tutor template MUST declare it
+   * (the registry test enforces completeness); a template without one is
+   * never band-eligible. Optional only for non-registry templates (generated
+   * scripts, concept bundles) that never reach band selection.
+   */
+  gradeBand?: string;
   lesson: Lesson;
 }
 

@@ -2457,6 +2457,9 @@
         "objectiveUnverifiedSub": "Eine Lektion, die zu deinem Klassenziel passt, ist noch nicht fertig. Wir geben dir keine andere Lektion stattdessen — dein Ziel bleibt dasselbe.",
         "objectiveUnverifiedCta": "Noch einmal versuchen",
         "objectiveUnverifiedCta2": "Zurück zu meinen Stationen",
+        "noLessonForGradeTitle": "{tutor} hat noch keine Lektion für deine Klassenstufe",
+        "noLessonForGradeSub": "Neue Lektionen sind unterwegs. Probier heute einen anderen Tutor.",
+        "noLessonForGradeCta": "Zurück zu meinen Tutoren",
         "serviceUnavailableTitle": "{tutor} kommt gerade nicht an deine Lektion",
         "serviceUnavailableSub": "Nichts hat sich geändert und nichts ist verloren — deine Hilfen und dein Fortschritt sind gespeichert. Versuch es gleich noch einmal."
       },
@@ -2991,6 +2994,8 @@
       "goal": {
         "label": "Ziel für heute",
         "warmUp": "Erst ein kurzes Aufwärmen: {skill}",
+        "practice": "Übung: {title}",
+        "practiceNote": "Diese Übung stärkt Fähigkeiten für deine Klassenstufe.",
         "supportsLabel": "Eingeschaltete Hilfen",
         "supports": {
           "read_aloud": "Vorlesen",

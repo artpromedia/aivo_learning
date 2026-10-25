@@ -281,6 +281,14 @@ describe("C03 probe (web-local): the ~recheck of a narrated CHECK is guided prac
     const { getDb } = await import("../db/client");
     const { prepareShellSession } = await import("../services/lesson-shell/store");
     const db = await getDb();
+    // Echo's authored catalogue is all K-2 content; the B23/C2 grade guard
+    // honestly refuses a grade-3 Echo serve, so this block's learner moves
+    // to grade 2 (the nova block above genuinely needs grade 3).
+    {
+      const s = await import("../db/schema");
+      const { eq } = await import("drizzle-orm");
+      await db.update(s.learners).set({ grade: "Grade 2" }).where(eq(s.learners.id, LEARNER));
+    }
     const prepared = await prepareShellSession(db, actor, { learnerId: LEARNER, tutorSlug: "echo", mode: "lesson", startFresh: true });
     expect(prepared.status, JSON.stringify(prepared)).toBe("ready");
     const sessionId = prepared.sessionId!;

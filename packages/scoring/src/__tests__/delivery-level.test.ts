@@ -10,7 +10,12 @@ import {
   DELIVERY_POLICY_VERSION,
   EXTENDED_GRADE_BANDS,
   GRADE_BANDS,
+  GRADE_BAND_GROUPS,
   canonicalSubjectKey,
+  gradeBandGroupBounds,
+  gradeBandGroupIndex,
+  gradeBandGroupOf,
+  parseGradeSpan,
   deliveryBandForExtended,
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
@@ -313,11 +318,12 @@ describe("deliveryLevelsFromThetas (Wave C, G1)", () => {
 
 describe("extended grade bands (GL-A5-4)", () => {
   it("preserves PRE_K instead of flooring or dropping it", () => {
-    // The K-12 normalizer is INCONSISTENT about pre-K: the hyphen form
-    // floors to K while the underscore form skill-graphs actually authors
-    // ("PRE_K") parses to null. Either way the distinction is lost.
+    // The K-12 normalizer floors EVERY pre-K spelling to K (B23/C5 — the
+    // underscore form the platform itself stores used to parse to null, so
+    // a PRE_K learner got no plan or contract at all). The lossless
+    // vocabulary below is where the distinction survives.
     expect(normalizeGradeBand("pre-k")).toBe("K");
-    expect(normalizeGradeBand("PRE_K")).toBeNull();
+    expect(normalizeGradeBand("PRE_K")).toBe("K");
     // The lossless vocabulary keeps the distinction the skill graph authors.
     expect(normalizeExtendedGradeBand("PRE_K")).toBe("PRE_K");
     expect(normalizeExtendedGradeBand("pre-k")).toBe("PRE_K");
@@ -359,5 +365,76 @@ describe("extended grade bands (GL-A5-4)", () => {
     for (const band of EXTENDED_GRADE_BANDS) {
       expect(normalizeExtendedGradeBand(band)).toBe(band);
     }
+  });
+});
+
+describe("PRE_K spellings (B23/C5)", () => {
+  it("normalizes every platform PreK spelling to K — a PRE_K learner gets a plan", () => {
+    for (const v of ["PRE_K", "pre_k", "PreK", "PK", "pk", "pre k", "Pre K", "preschool"]) {
+      expect(normalizeGradeBand(v), v).toBe("K");
+    }
+  });
+
+  it("keeps PRE_K lossless on the extended vocabulary", () => {
+    for (const v of ["PRE_K", "pre_k", "PK", "preschool"]) {
+      expect(normalizeExtendedGradeBand(v), v).toBe("PRE_K");
+    }
+  });
+});
+
+describe("grade band groups (B23/C2/C4)", () => {
+  it("groups each grade into the platform K-2 / 3-5 / 6-8 / 9-12 vocabulary", () => {
+    expect(gradeBandGroupOf("K")).toBe("K-2");
+    expect(gradeBandGroupOf("2")).toBe("K-2");
+    expect(gradeBandGroupOf("3")).toBe("3-5");
+    expect(gradeBandGroupOf("5")).toBe("3-5");
+    expect(gradeBandGroupOf("6")).toBe("6-8");
+    expect(gradeBandGroupOf("8")).toBe("6-8");
+    expect(gradeBandGroupOf("9")).toBe("9-12");
+    expect(gradeBandGroupOf("12")).toBe("9-12");
+  });
+
+  it("groups PRE_K with K-2 and ADULT with 9-12 (the delivery projections)", () => {
+    expect(gradeBandGroupOf("PRE_K")).toBe("K-2");
+    expect(gradeBandGroupOf("ADULT")).toBe("9-12");
+  });
+
+  it("orders groups and exposes their bounds", () => {
+    expect(GRADE_BAND_GROUPS.map(gradeBandGroupIndex)).toEqual([0, 1, 2, 3]);
+    expect(gradeBandGroupBounds("K-2")).toEqual({ lo: 0, hi: 2 });
+    expect(gradeBandGroupBounds("9-12")).toEqual({ lo: 9, hi: 12 });
+  });
+});
+
+describe("parseGradeSpan (B23/C2)", () => {
+  it("parses single grades and PreK spellings", () => {
+    expect(parseGradeSpan("K")).toEqual({ lo: 0, hi: 0 });
+    expect(parseGradeSpan("3")).toEqual({ lo: 3, hi: 3 });
+    expect(parseGradeSpan("12")).toEqual({ lo: 12, hi: 12 });
+    expect(parseGradeSpan("PRE_K")).toEqual({ lo: 0, hi: 0 });
+    expect(parseGradeSpan("pre-k")).toEqual({ lo: 0, hi: 0 });
+  });
+
+  it("parses inclusive ranges, K endpoints included", () => {
+    expect(parseGradeSpan("K-2")).toEqual({ lo: 0, hi: 2 });
+    expect(parseGradeSpan("3-5")).toEqual({ lo: 3, hi: 5 });
+    expect(parseGradeSpan("K-8")).toEqual({ lo: 0, hi: 8 });
+    expect(parseGradeSpan("9-12")).toEqual({ lo: 9, hi: 12 });
+    expect(parseGradeSpan("K-12")).toEqual({ lo: 0, hi: 12 });
+    expect(parseGradeSpan("5-3")).toEqual({ lo: 3, hi: 5 });
+  });
+
+  it("returns null for unparseable spans — a span must say what it is", () => {
+    for (const v of [null, undefined, "", "  ", "novice", "elementary", "13", "K-13", "3..5"]) {
+      expect(parseGradeSpan(v), String(v)).toBeNull();
+    }
+  });
+});
+
+describe("Harmony subject mapping (B23/C3)", () => {
+  it("canonicalises the Harmony registry subject to the persisted SEL key", () => {
+    expect(canonicalSubjectKey("Feelings & SEL")).toBe("social");
+    expect(canonicalSubjectKey("feelings and sel")).toBe("social");
+    expect(umbrellaSubjectKeys("Feelings & SEL")).toEqual(["social"]);
   });
 });

@@ -468,7 +468,7 @@ test("unavailable content and recovery; unapproved items are practice only (T21 
   // Approved item whose stored key became unreadable: work kept, no verdict.
   const broken = await approvedCopy("sage.sent.combine-because.6-8-004");
   await db.update(dbmod.domainItems).set({ answerKey: { corrupted: true } }).where(orm.eq(dbmod.domainItems.id, broken.id));
-  const prep = await prepare(fam, "sage");
+  const prep = await prepare(fam, "nova");
   const step = { ...taskSupportStepFor({ ...broken, answerKey: contentItem("sage.sent.combine-because.6-8-004").answerKey } as any)!, id: `ts-broken-${randomUUID().slice(0, 6)}` };
   await injectCurrentStep(prep.sessionId, step);
   const value = { method: "text", text: "We postponed the recording because the fire alarm went off." };
@@ -488,7 +488,7 @@ test("unavailable content and recovery; unapproved items are practice only (T21 
 
   // T17: a connector-only answer to the full-combination task is connector
   // evidence only; the sentence was not elicited.
-  const prep2 = await prepare(fam, "sage");
+  const prep2 = await prepare(fam, "nova");
   const step2 = { ...taskSupportStepFor(broken as any)!, id: `ts-conn-${randomUUID().slice(0, 6)}` };
   await injectCurrentStep(prep2.sessionId, step2);
   const conn = await answer(fam, prep2.sessionId, step2, { method: "choice", connectiveId: "k1" });
@@ -502,7 +502,7 @@ test("unavailable content and recovery; unapproved items are practice only (T21 
 
   // In-review (unapproved) content: practice only, never a scored claim.
   const pending = await approvedCopy("sage.sent.connector-select.6-8-005", () => {}, "in_review");
-  const prep3 = await prepare(fam, "sage");
+  const prep3 = await prepare(fam, "nova");
   const step3 = { ...taskSupportStepFor(pending as any)!, id: `ts-pending-${randomUUID().slice(0, 6)}` };
   assert.equal(step3.domainTask!.taskSupport!.capability, "practice_only");
   await injectCurrentStep(prep3.sessionId, step3);
