@@ -10269,14 +10269,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Níveis de funcionamento — Aprendizagem que atende cada aluno onde ele está",
-        "description": "A AIVO se adapta entre os níveis de funcionamento, ajustando dificuldade, ritmo, modalidade e carga sensorial para que alunos, do baixo nível verbal ao padrão, recebam uma experiência que se ajusta — nunca padronizada para todos.",
-        "keywords": "níveis de funcionamento, níveis de aprendizagem adaptativa, diferenciação em educação especial, alunos com baixo nível verbal, carga sensorial, neurodivergente"
+        "description": "As lições se adaptam à forma como cada criança se comunica e aprende. Estamos ampliando o suporte para mais séries e disciplinas.",
+        "keywords": "aprendizagem adaptativa, diferenciação na educação especial, necessidades de comunicação, carga sensorial"
       },
       "breadcrumb": "Níveis de funcionamento",
       "hero": {
         "eyebrow": "Níveis de funcionamento",
         "title": "Aprendizagem que atende cada aluno onde ele está",
-        "sub": "A AIVO se adapta entre os níveis de funcionamento — do baixo nível verbal ao padrão — ajustando dificuldade, ritmo, modalidade e carga sensorial para que cada aluno receba uma experiência que se ajusta, e não uma trilha padronizada para todos.",
+        "sub": "As lições se adaptam à forma como cada criança se comunica e aprende. Estamos ampliando o suporte para mais séries e disciplinas.",
         "ctaPrimary": "Teste grátis",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a AIVO funciona",
@@ -10301,7 +10301,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os níveis de funcionamento na AIVO?",
-        "a": "Os níveis de funcionamento são a forma como a AIVO adapta a experiência às necessidades de cada aluno, em vez de assumir um padrão único. O Cérebro Virtual posiciona cada aluno em um espectro — do baixo nível verbal ao padrão — e adapta dificuldade, ritmo, modalidade e carga sensorial de acordo. Os níveis são um ponto de partida, não um rótulo: o Cérebro Virtual continua se ajustando conforme o aluno cresce, e tudo é mapeado para metas no estilo IEP.",
+        "a": "A AIVO adapta a experiência a cada estudante em vez de presumir um padrão único. As lições se adaptam à forma como cada criança se comunica e aprende, ajustando dificuldade, ritmo, modalidade e carga sensorial. Um ponto de partida não é um rótulo: o Virtual Brain continua se ajustando à medida que o estudante cresce. Estamos ampliando o suporte para mais séries e disciplinas.",
         "facts": [
           "Adapta-se do baixo nível verbal ao padrão",
           "Ajusta dificuldade, ritmo e modalidade",
@@ -10384,14 +10384,14 @@
         "items": [
           {
             "q": "Quais níveis de funcionamento a AIVO apoia?",
-            "a": "A AIVO se adapta em um espectro que vai do baixo nível verbal ao padrão, ajustando dificuldade, ritmo, modalidade e apresentação sensorial para que a experiência se ajuste a cada aluno."
+            "a": "As lições se adaptam à forma como cada criança se comunica e aprende. Estamos ampliando o suporte para mais séries e disciplinas."
           },
           {
             "q": "Um nível de funcionamento é um rótulo permanente?",
             "a": "Não. Um nível é um ponto de partida, não um rótulo. O Cérebro Virtual continua se ajustando conforme o aluno cresce, de modo que a experiência se move com ele."
           },
           {
-            "q": "Como a AIVO apoia alunos com baixo nível verbal?",
+            "q": "Como a AIVO apoia estudantes que se comunicam de formas diferentes?",
             "a": "A AIVO oferece modos de baixa estimulação, apoios visuais e em áudio e carga de linguagem reduzida, sem pressão de tempo — atendendo às necessidades de comunicação com gentileza."
           },
           {
@@ -13141,7 +13141,7 @@
           "items": [
             {
               "q": "O Aivo substitui o meu currículo?",
-              "a": "Não. O Aivo oferece prática adaptativa e evidências de progresso ao lado do currículo que você conduz. Você decide o que é ensinado; o Aivo ajuda a fixar o aprendizado."
+              "a": "Não. Traga seus próprios planos de aula: a Aivo acrescenta prática adaptativa e evidências de progresso a eles, e você decide o que é ensinado. Mais fontes de currículo estão a caminho."
             },
             {
               "q": "Posso usá-lo para mais de uma criança?",

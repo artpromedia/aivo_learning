@@ -10269,14 +10269,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Funktionsniveaus — Lernen, das jeden Schüler dort abholt, wo er steht",
-        "description": "AIVO passt sich über alle Funktionsniveaus hinweg an und stimmt Schwierigkeit, Tempo, Modalität und sensorische Belastung so ab, dass Lernende von gering-verbal bis Standardniveau ein Erlebnis erhalten, das passt — niemals eine Einheitslösung.",
-        "keywords": "Funktionsniveaus, adaptive Lernstufen, Differenzierung in der Sonderpädagogik, gering-verbale Lernende, sensorische Belastung, neurodivergent"
+        "description": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
+        "keywords": "adaptives Lernen, Differenzierung in der Sonderpädagogik, Kommunikationsbedürfnisse, sensorische Belastung"
       },
       "breadcrumb": "Funktionsniveaus",
       "hero": {
         "eyebrow": "Funktionsniveaus",
         "title": "Lernen, das jeden Schüler dort abholt, wo er steht",
-        "sub": "AIVO passt sich über alle Funktionsniveaus hinweg an — von gering-verbal bis Standardniveau — und stimmt Schwierigkeit, Tempo, Modalität und sensorische Belastung so ab, dass jeder Lernende ein Erlebnis erhält, das passt, statt einer Einheitslösung.",
+        "sub": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
         "ctaPrimary": "Kostenlos testen",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert AIVO",
@@ -10301,7 +10301,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was sind Funktionsniveaus in AIVO?",
-        "a": "Funktionsniveaus sind die Art, wie AIVO das Erlebnis an die Bedürfnisse jedes Lernenden anpasst, statt von einer Standardannahme auszugehen. Das Virtuelle Gehirn ordnet jeden Lernenden auf einem Spektrum ein — von gering-verbal bis Standardniveau — und passt Schwierigkeit, Tempo, Modalität und sensorische Belastung entsprechend an. Niveaus sind ein Ausgangspunkt, kein Etikett: Das Virtuelle Gehirn passt sich weiter an, während der Lernende wächst, und alles wird auf IEP-artige Ziele abgebildet.",
+        "a": "AIVO passt das Erlebnis an jedes Kind an, statt von einem Standard auszugehen. Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt, und stimmen Schwierigkeit, Tempo, Modalität und sensorische Belastung ab. Ein Ausgangspunkt ist kein Etikett: Das Virtual Brain passt sich weiter an, während das Kind wächst. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer.",
         "facts": [
           "Passt sich von gering-verbal bis Standardniveau an",
           "Stimmt Schwierigkeit, Tempo und Modalität ab",
@@ -10384,14 +10384,14 @@
         "items": [
           {
             "q": "Welche Funktionsniveaus unterstützt AIVO?",
-            "a": "AIVO passt sich über ein Spektrum von gering-verbal bis Standardniveau an und stimmt Schwierigkeit, Tempo, Modalität und sensorische Darstellung so ab, dass das Erlebnis zu jedem Lernenden passt."
+            "a": "Die Lektionen passen sich daran an, wie jedes Kind kommuniziert und lernt. Wir erweitern die Unterstützung auf weitere Klassenstufen und Fächer."
           },
           {
             "q": "Ist ein Funktionsniveau ein dauerhaftes Etikett?",
             "a": "Nein. Ein Niveau ist ein Ausgangspunkt, kein Etikett. Das Virtuelle Gehirn passt sich weiter an, während der Lernende wächst, sodass sich das Erlebnis mit ihm bewegt."
           },
           {
-            "q": "Wie unterstützt AIVO gering-verbale Lernende?",
+            "q": "Wie unterstützt AIVO Lernende, die auf unterschiedliche Weise kommunizieren?",
             "a": "AIVO bietet reizarme Modi, visuelle und akustische Unterstützung sowie reduzierte sprachliche Belastung, ohne Zeitdruck — und geht behutsam auf Kommunikationsbedürfnisse ein."
           },
           {
@@ -13141,7 +13141,7 @@
           "items": [
             {
               "q": "Ersetzt Aivo meinen Lehrplan?",
-              "a": "Nein. Aivo bietet adaptive Übungen und Nachweise über den Lernfortschritt ergänzend zu dem Lehrplan, den Sie leiten. Sie entscheiden, was unterrichtet wird; Aivo sorgt dafür, dass es hängen bleibt."
+              "a": "Nein. Bringen Sie Ihre eigenen Unterrichtspläne mit: Aivo ergänzt sie um adaptive Übungen und Nachweise über den Lernfortschritt, und Sie entscheiden, was unterrichtet wird. Weitere Lehrplanquellen folgen."
             },
             {
               "q": "Kann ich es für mehr als ein Kind nutzen?",
