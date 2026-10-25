@@ -365,12 +365,17 @@ async def _resolve_location(
         params.update(pins)
         return await _resolve_jurisdiction(client, params)
 
-    # US path — ZIP names the catalogue district (legacy behaviour).
+    # US path — ZIP names the catalogue district (legacy behaviour). A pinned
+    # districtId rides along: curriculum-svc honours it when it is one of the
+    # ZIP's candidate districts (BX10 — a ZIP spanning districts names none).
     if zip_code:
+        resolve_params = {"zipCode": zip_code}
+        if "districtId" in pins:
+            resolve_params["districtId"] = pins["districtId"]
         try:
             dr = await client.get(
                 f"{_CURRICULUM_SVC_URL}/districts/resolve",
-                params={"zipCode": zip_code},
+                params=resolve_params,
                 headers=_service_headers(),
             )
         except httpx.HTTPError as exc:
@@ -384,6 +389,10 @@ async def _resolve_location(
                 dr.status_code,
                 extra={"zip_sha256": content_digest(zip_code)},
             )
+            # The ZIP alone could not name a district (e.g. 409 — it spans
+            # several); explicit district / school evidence still can.
+            if "districtId" in pins or "schoolId" in pins:
+                return await _resolve_jurisdiction(client, {"country": "US", **pins})
             return None, None
         try:
             district = (dr.json() or {}).get("district") or {}
