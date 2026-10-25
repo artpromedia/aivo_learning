@@ -9,12 +9,12 @@
         "controls": 711
       },
       "platform-admin": {
-        "routes": 76,
+        "routes": 77,
         "apis": 14,
         "controls": 549
       },
       "help-center": {
-        "routes": 14,
+        "routes": 15,
         "apis": 10,
         "controls": 70
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 450,
+      "routes": 452,
       "apis": 300,
       "screens": 102,
       "controls": 1654
@@ -10278,6 +10278,12 @@
           "controls": []
         },
         {
+          "route": "/platform/e2e-render-error",
+          "file": "apps/platform-admin/src/app/platform/e2e-render-error/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/emails",
           "file": "apps/platform-admin/src/app/platform/emails/page.tsx",
           "persona": "operator",
@@ -14526,6 +14532,12 @@
               "store": "help-center-db"
             }
           ]
+        },
+        {
+          "route": "/e2e-render-error",
+          "file": "apps/help-center/src/app/(site)/e2e-render-error/page.tsx",
+          "persona": "public",
+          "controls": []
         },
         {
           "route": "/requests/[requestId]",
