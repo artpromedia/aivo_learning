@@ -7,7 +7,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../DesignSystemView", () => ({ default: () => null }));
 
-import DesignSystemPage, { designSystemVisible, metadata } from "../page";
+import DesignSystemPage, { metadata } from "../page";
+import { designSystemVisible } from "../visibility";
 
 afterEach(() => vi.unstubAllEnvs());
 
