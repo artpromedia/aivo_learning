@@ -629,8 +629,6 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/lesson-shell/prepare" },
     { method: "GET", pattern: "/api/learning/lesson-shell/summaries/:param" },
     { method: "GET", pattern: "/api/learning/lesson-shell/tutors" },
-    // FX04 / IX01 item 6: "What do you want to learn?" topic intake (BX03).
-    { method: "POST", pattern: "/api/learning/lesson-shell/intake" },
     { method: "PUT", pattern: "/api/learning/media/:param/content" }, // MANUAL_REVIEW
     { method: "PATCH", pattern: "/api/learning/milestones/:param" },
     { method: "GET", pattern: "/api/learning/offline/catalog" },
