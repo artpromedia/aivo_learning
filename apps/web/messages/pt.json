@@ -28911,5 +28911,221 @@
       "none": "Nenhuma exceção no momento.",
       "unavailable": "{count, plural, one {O registro de # aluno não pôde ser lido} other {Os registros de # alunos não puderam ser lidos}}"
     }
+  },
+  "billing": {
+    "page": {
+      "individualPlan": "Assinatura individual do estudante"
+    },
+    "checkout": {
+      "pending": {
+        "title": "Estamos confirmando seu pagamento",
+        "body": "O faturamento ainda não registrou o pagamento. Esta página se atualiza sozinha — por favor, não pague novamente."
+      },
+      "ready": {
+        "title": "O plano do seu estudante está ativo",
+        "body": "O faturamento registrou a assinatura e o novo plano está pronto para uso."
+      },
+      "unknown": {
+        "title": "Estamos confirmando seu pagamento",
+        "body": "Não conseguimos mostrar aqui o status em tempo real deste pagamento. O faturamento mostrará o plano assim que seu pagamento for confirmado — por favor, não pague novamente."
+      },
+      "plan": "Plano: <b>{plan}</b>",
+      "checkAgain": "Verificar novamente",
+      "checkedTimes": "Verificado {count, plural, one {# vez} other {# vezes}}.",
+      "backToLearner": "Voltar ao meu estudante",
+      "viewBilling": "Ver faturamento"
+    },
+    "household": {
+      "loading": "Carregando o faturamento da família…",
+      "tryAgain": "Tentar novamente",
+      "getHelp": "Obter ajuda",
+      "learnerFallback": "Estudante",
+      "restoreFailed": "Não foi possível restaurar esta assinatura. Tente novamente.",
+      "perMonth": "/mês",
+      "perYear": "/ano",
+      "perYearBilledAnnually": "/ano cobrado anualmente",
+      "annual": "Anual",
+      "monthly": "Mensal",
+      "sponsor": {
+        "district": "distrito escolar",
+        "school": "escola",
+        "enterprise": "organização",
+        "pilot": "programa piloto",
+        "scholarship": "bolsa",
+        "ngo": "organização patrocinadora",
+        "other": "patrocinador"
+      },
+      "hold": {
+        "title": "Verifique sua família para liberar a economia",
+        "body": "Seus estudantes têm direito ao desconto por estudante adicional. Até que sua família seja verificada, cada estudante paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
+        "bodyWithSavings": "Seus estudantes têm direito ao desconto por estudante adicional — {amount}/mês de economia para a família. Até que sua família seja verificada, cada estudante paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
+        "cta": "Verificar família"
+      },
+      "reconciling": "Uma assinatura está aguardando a confirmação do provedor de pagamento — os totais da família a excluem até a confirmação (normalmente em menos de um minuto).",
+      "title": "Faturamento e assinaturas",
+      "subtitle": "Cada estudante mantém o próprio plano — gerencie cada um separadamente.",
+      "updating": "Atualizando os preços da família… nada é cobrado enquanto isso.",
+      "updatingAria": "Os preços da família estão sendo atualizados. Os totais serão atualizados em breve.",
+      "totalAria": "O total mensal da sua família é {amount}.",
+      "monthlyTotal": "Total mensal da sua família",
+      "scheduled": {
+        "title": "Alteração agendada",
+        "body": "Há um cancelamento agendado — as posições e os preços dos demais estudantes são reajustados no fim do período (veja a prévia do cancelamento para os valores exatos)."
+      },
+      "empty": {
+        "title": "Ainda não há assinaturas de estudantes",
+        "body": "Cada estudante tem uma assinatura individual. Estudantes adicionais dão à sua família um desconto automático.",
+        "cta": "Adicionar uma assinatura de estudante"
+      },
+      "col": {
+        "learner": "Estudante",
+        "plan": "Plano",
+        "interval": "Intervalo",
+        "list": "Tabela",
+        "position": "Posição",
+        "discount": "Desconto",
+        "net": "Preço líquido",
+        "renews": "Renova",
+        "status": "Situação",
+        "actions": "Ações"
+      },
+      "sponsored": "Patrocinado",
+      "paidLearner": "{pos} estudante pagante",
+      "rowAria": {
+        "sponsored": "{name}, acesso patrocinado coberto por {sponsor}. Não é uma posição paga.",
+        "paid": "{name}, assinatura individual {plan}. {pos} estudante pagante. Tabela {list}. Desconto por estudante adicional de {percent} por cento, menos {discount}. Líquido {net}.",
+        "plain": "{name}, assinatura individual {plan}."
+      },
+      "age": "{age} anos",
+      "storeSet": "definido pela loja",
+      "sponsoredAria": "Patrocinado — não é uma posição paga.",
+      "positionAria": "Posição: {pos} estudante pagante. As posições podem mudar quando estudantes pagantes entram ou saem.",
+      "waitingFor": "Aguardando a confirmação de {provider}",
+      "providerFallback": "o provedor",
+      "coveredBy": "Coberto por {sponsor}",
+      "managedBySponsor": "Gerenciado pelo patrocinador",
+      "manageIn": "Gerenciar em {store}",
+      "restore": "Restaurar",
+      "changePlan": "Mudar plano",
+      "cancel": "Cancelar",
+      "positionsNote": "As posições seguem a ordem de início das assinaturas e são recalculadas automaticamente quando um estudante pagante sai, entra ou passa a ser patrocinado.",
+      "addAnother": "+ Adicionar outro estudante",
+      "status": {
+        "cancels": "Cancela em {date}",
+        "paid": "Pago",
+        "trial": "Teste",
+        "pastDue": "Problema no pagamento",
+        "confirming": "Confirmando…"
+      },
+      "cancelModal": {
+        "failed": "Não foi possível agendar o cancelamento. Tente novamente.",
+        "title": "Cancelar a assinatura de {name}?",
+        "loading": "Verificando o impacto na sua família…",
+        "keepsAccess": "{name} mantém acesso completo até <b>{date}</b>; depois, o plano termina.",
+        "periodEndFallback": "o fim do período atual",
+        "shiftIntro": "Como {name} ocupa uma posição paga, as posições — e os preços — dos outros estudantes mudarão na próxima renovação:",
+        "caption": "Mudanças de preço para os demais estudantes se o plano de {name} terminar",
+        "col": {
+          "learner": "Estudante",
+          "position": "Posição",
+          "now": "Agora",
+          "after": "Depois",
+          "change": "Diferença"
+        },
+        "stays": "continua em {pos}",
+        "noChange": "sem alteração",
+        "totalNow": "Total mensal da sua família agora",
+        "totalAfter": "Depois que o plano de {name} terminar",
+        "keep": "Manter o plano de {name}",
+        "scheduling": "Agendando…",
+        "confirm": "Cancelar no fim do período",
+        "restoreNote": "Sem taxas nem cobrança proporcional. Você pode restaurar o plano de {name} até {date} e nada muda.",
+        "periodEndsFallback": "o fim do período"
+      }
+    },
+    "addLearner": {
+      "loading": "Carregando sua família…",
+      "unavailable": "O faturamento da família está indisponível no momento. Tente novamente em breve.",
+      "learner": {
+        "title": "Quem está entrando na AIVO?",
+        "sub": "Cada estudante tem a própria assinatura e o próprio cérebro de aprendizagem.",
+        "choose": "Escolha o estudante",
+        "sponsoredNote": "{name} não precisa de uma assinatura da família — {sponsor} cobre o acesso completo. Você será avisado se isso mudar.",
+        "alreadySubscribed": "Já assinante — {plan}",
+        "noSubscription": "Ainda sem assinatura",
+        "sponsored": "Patrocinado",
+        "create": "Criar um novo perfil de estudante"
+      },
+      "plan": {
+        "title": "Um plano só para {name}",
+        "discounted": "Como seu {pos} estudante pagante, o plano de {name} tem {percent}% de desconto — qualquer que seja o plano escolhido.",
+        "fullPrice": "{name} é seu {pos} estudante pagante, pelo preço de tabela. Cada estudante adicional depois disso economiza mais.",
+        "choose": "Escolha o plano de {name}",
+        "preview": "Preço prévio — confirmado na cotação abaixo.",
+        "interval": "Intervalo de cobrança",
+        "monthly": "Mensal",
+        "annualFree": "Anual · 2 meses grátis"
+      },
+      "quote": {
+        "title": "Assinatura individual de {name}",
+        "err": {
+          "duplicate": "{name} já tem uma assinatura ativa — nada foi cobrado.",
+          "sponsored": "O acesso de {name} é patrocinado — não é preciso uma assinatura da família, e nada foi cobrado.",
+          "providerDiscount": "Nosso provedor de pagamento ainda não consegue aplicar este desconto da família automaticamente. Sua conta foi encaminhada à nossa equipe de faturamento — nenhum valor incorreto foi cobrado.",
+          "campaign": "{message} Nada foi cobrado.",
+          "unavailable": "O pagamento está indisponível no momento. Tente novamente."
+        },
+        "changed": {
+          "title": "O preço mudou antes do pagamento",
+          "body": "Sua cotação anterior ({old}) não é mais válida — os estudantes pagantes da sua família mudaram. Revise o novo preço de {name} ({next}) e aprove-o novamente abaixo. Nada foi cobrado."
+        },
+        "promo": {
+          "aria": "Código promocional",
+          "label": "Código promocional (opcional)",
+          "apply": "Aplicar",
+          "remove": "Remover código"
+        },
+        "expired": "Sua cotação anterior expirou, então buscamos um preço novo. Revise-o e aprove novamente — nada foi cobrado.",
+        "removeCodeHint": "Remova o código para ver seu preço sem ele.",
+        "held": "{name} tem direito ao desconto de {percent}% por estudante adicional. Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
+        "heldWithAmount": "{name} tem direito ao desconto de {percent}% por estudante adicional (−{amount}). Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
+        "notApplied": "O código {code} não está incluído neste preço — o pagamento da família ainda não aplica códigos promocionais aqui. O preço abaixo é o que você pagaria.",
+        "notSelected": "{code} não é usado neste preço — {reason} As ofertas não são cumulativas; o preço abaixo é o que você pagaria.",
+        "listPrice": "Preço de tabela — {plan}, {interval}",
+        "position": "Posição na família",
+        "discount": "Desconto por estudante adicional",
+        "price": "Preço de {name}",
+        "campaignPercent": "{percent}% de desconto na primeira cobrança",
+        "firstChargeOnly": "somente na primeira cobrança",
+        "firstCharge": "Primeira cobrança",
+        "renewsAt": "Depois renova por",
+        "totalToday": "Total da família hoje",
+        "totalAfter": "Total da família após adicionar {name}",
+        "consentCampaign": ", mais {code} na primeira cobrança",
+        "consentCampaignWithFirst": ", mais {code} na primeira cobrança — primeira cobrança {amount}",
+        "consentAria": "Aprovo a assinatura de {name} por {amount} com o desconto de {percent}% por estudante adicional aplicado{campaign}.",
+        "consent": "Aprovo a assinatura de {name} por <b>{amount}</b> (desconto de {percent}% por estudante adicional aplicado{campaign}). Os preços podem mudar se os estudantes pagantes da minha família mudarem — a mudança sempre será mostrada antes.",
+        "starting": "Iniciando o pagamento…",
+        "pay": "Confirmar e pagar {amount}",
+        "quote": "Cotação",
+        "expires": "expira em"
+      },
+      "campaign": {
+        "cantUse": "Este código não pode ser usado: {clause}",
+        "cantApply": "Este código não pode ser aplicado.",
+        "reason": {
+          "not_found": "não encontramos esse código — confira a grafia.",
+          "not_a_price_campaign": "ele concede acesso em vez de desconto no preço; resgate-o na sua página de faturamento.",
+          "inactive": "ele não está mais disponível.",
+          "not_active_yet": "ele ainda não está ativo.",
+          "expired": "ele expirou.",
+          "exhausted": "ele atingiu o limite de resgates.",
+          "per_user_limit_reached": "você já o usou o número máximo de vezes.",
+          "customer_restricted": "ele é reservado para outra conta.",
+          "household_discount_selected": "o desconto recorrente da sua família se aplica no lugar, e ele se repete a cada renovação.",
+          "household_pending_verification": "sua família ainda está sendo verificada, então nenhum desconto se aplica a esta cotação ainda."
+        }
+      }
+    }
   }
 }

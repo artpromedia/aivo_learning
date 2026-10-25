@@ -28911,5 +28911,221 @@
       "none": "現在、要対応事項はありません。",
       "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
     }
+  },
+  "billing": {
+    "page": {
+      "individualPlan": "学習者の個別サブスクリプション"
+    },
+    "checkout": {
+      "pending": {
+        "title": "お支払いを確認しています",
+        "body": "請求システムにまだお支払いが記録されていません。このページは自動で更新されます。再度お支払いはしないでください。"
+      },
+      "ready": {
+        "title": "お子さまのプランが有効になりました",
+        "body": "請求システムにサブスクリプションが記録され、新しいプランをご利用いただけます。"
+      },
+      "unknown": {
+        "title": "お支払いを確認しています",
+        "body": "この決済のリアルタイムの状況はここでは表示できません。お支払いが確認されると請求ページにプランが表示されます。再度お支払いはしないでください。"
+      },
+      "plan": "プラン：<b>{plan}</b>",
+      "checkAgain": "もう一度確認",
+      "checkedTimes": "{count, plural, other {# 回}}確認しました。",
+      "backToLearner": "お子さまのページに戻る",
+      "viewBilling": "請求を表示"
+    },
+    "household": {
+      "loading": "世帯の請求情報を読み込んでいます…",
+      "tryAgain": "再試行",
+      "getHelp": "ヘルプ",
+      "learnerFallback": "学習者",
+      "restoreFailed": "このサブスクリプションを復元できませんでした。もう一度お試しください。",
+      "perMonth": "/月",
+      "perYear": "/年",
+      "perYearBilledAnnually": "/年（年払い）",
+      "annual": "年払い",
+      "monthly": "月払い",
+      "sponsor": {
+        "district": "学区",
+        "school": "学校",
+        "enterprise": "団体",
+        "pilot": "パイロットプログラム",
+        "scholarship": "奨学金",
+        "ngo": "支援団体",
+        "other": "スポンサー"
+      },
+      "hold": {
+        "title": "世帯を確認して割引を有効にしましょう",
+        "body": "お子さまは追加学習者割引の対象です。世帯の確認が完了するまでは各学習者にプランの定価が請求されます。確認後に割引が適用され、差額はさかのぼってクレジットされます。",
+        "bodyWithSavings": "お子さまは追加学習者割引の対象です（世帯で月 {amount} の節約）。世帯の確認が完了するまでは各学習者にプランの定価が請求されます。確認後に割引が適用され、差額はさかのぼってクレジットされます。",
+        "cta": "世帯を確認"
+      },
+      "reconciling": "決済事業者の確認待ちのサブスクリプションがあります。確認されるまで世帯の合計には含まれません（通常1分以内）。",
+      "title": "請求とサブスクリプション",
+      "subtitle": "学習者ごとに個別のプランがあり、別々に管理できます。",
+      "updating": "世帯の料金を更新しています…その間に請求は発生しません。",
+      "updatingAria": "世帯の料金を更新しています。合計はまもなく更新されます。",
+      "totalAria": "世帯の月額合計は {amount} です。",
+      "monthlyTotal": "世帯の月額合計",
+      "scheduled": {
+        "title": "予定されている変更",
+        "body": "解約が予定されています。残りの学習者の順位と料金は期間終了時に再計算されます（正確な金額は解約プレビューでご確認ください）。"
+      },
+      "empty": {
+        "title": "学習者のサブスクリプションはまだありません",
+        "body": "学習者ごとに個別のサブスクリプションがあります。学習者を追加すると、世帯に自動で割引が適用されます。",
+        "cta": "学習者のサブスクリプションを追加"
+      },
+      "col": {
+        "learner": "学習者",
+        "plan": "プラン",
+        "interval": "期間",
+        "list": "定価",
+        "position": "順位",
+        "discount": "割引",
+        "net": "正味価格",
+        "renews": "更新日",
+        "status": "状態",
+        "actions": "操作"
+      },
+      "sponsored": "スポンサー提供",
+      "paidLearner": "{pos}の有料学習者",
+      "rowAria": {
+        "sponsored": "{name}、{sponsor}が負担するスポンサー提供のアクセス。有料の順位ではありません。",
+        "paid": "{name}、{plan} の個別サブスクリプション。{pos}の有料学習者。定価 {list}。追加学習者割引 {percent}パーセント、{discount} 引き。正味 {net}。",
+        "plain": "{name}、{plan} の個別サブスクリプション。"
+      },
+      "age": "{age}歳",
+      "storeSet": "ストアが設定",
+      "sponsoredAria": "スポンサー提供：有料の順位ではありません。",
+      "positionAria": "順位：{pos}の有料学習者。有料学習者の加入や退会で順位が変わることがあります。",
+      "waitingFor": "{provider} の確認待ち",
+      "providerFallback": "決済事業者",
+      "coveredBy": "{sponsor}が負担",
+      "managedBySponsor": "スポンサーが管理",
+      "manageIn": "{store} で管理",
+      "restore": "復元",
+      "changePlan": "プランを変更",
+      "cancel": "解約",
+      "positionsNote": "順位はサブスクリプションの開始順で決まり、有料学習者の退会・加入・スポンサー提供への切り替え時に自動で再計算されます。",
+      "addAnother": "+ 学習者をもう1人追加",
+      "status": {
+        "cancels": "{date} に解約",
+        "paid": "支払い済み",
+        "trial": "トライアル",
+        "pastDue": "支払いの問題",
+        "confirming": "確認中…"
+      },
+      "cancelModal": {
+        "failed": "解約を予約できませんでした。もう一度お試しください。",
+        "title": "{name} のサブスクリプションを解約しますか？",
+        "loading": "世帯への影響を確認しています…",
+        "keepsAccess": "{name} は <b>{date}</b> までフルアクセスを維持し、その後プランが終了します。",
+        "periodEndFallback": "現在の期間の終了",
+        "shiftIntro": "{name} は有料の順位にあるため、他の学習者の順位と料金は次回更新時に変わります：",
+        "caption": "{name} のプランが終了した場合の残りの学習者の料金変更",
+        "col": {
+          "learner": "学習者",
+          "position": "順位",
+          "now": "現在",
+          "after": "変更後",
+          "change": "差額"
+        },
+        "stays": "{pos}のまま",
+        "noChange": "変更なし",
+        "totalNow": "現在の世帯の月額合計",
+        "totalAfter": "{name} のプラン終了後",
+        "keep": "{name} のプランを継続",
+        "scheduling": "予約しています…",
+        "confirm": "期間終了時に解約",
+        "restoreNote": "手数料や日割り請求はありません。{date} までなら {name} のプランを復元でき、何も変わりません。",
+        "periodEndsFallback": "期間終了"
+      }
+    },
+    "addLearner": {
+      "loading": "世帯情報を読み込んでいます…",
+      "unavailable": "現在、世帯の請求をご利用いただけません。しばらくしてからもう一度お試しください。",
+      "learner": {
+        "title": "AIVO に参加するのはどなたですか？",
+        "sub": "学習者ごとに専用のサブスクリプションと学習ブレインがあります。",
+        "choose": "学習者を選択",
+        "sponsoredNote": "{name} には世帯のサブスクリプションは不要です。{sponsor}がフルアクセスを負担しています。変更があればお知らせします。",
+        "alreadySubscribed": "登録済み：{plan}",
+        "noSubscription": "未登録",
+        "sponsored": "スポンサー提供",
+        "create": "新しい学習者プロフィールを作成"
+      },
+      "plan": {
+        "title": "{name} 専用のプラン",
+        "discounted": "{pos}の有料学習者として、{name} のプランはどのプランを選んでも {percent}% 割引になります。",
+        "fullPrice": "{name} は{pos}の有料学習者で、定価となります。その後に追加する学習者ほど割引が大きくなります。",
+        "choose": "{name} のプランを選択",
+        "preview": "参考価格：下の見積もりで確定します。",
+        "interval": "請求期間",
+        "monthly": "月払い",
+        "annualFree": "年払い · 2か月無料"
+      },
+      "quote": {
+        "title": "{name} の個別サブスクリプション",
+        "err": {
+          "duplicate": "{name} にはすでに有効なサブスクリプションがあります。請求は発生していません。",
+          "sponsored": "{name} のアクセスはスポンサー提供です。世帯のサブスクリプションは不要で、請求は発生していません。",
+          "providerDiscount": "決済事業者はまだこの世帯割引を自動で適用できません。お客さまのアカウントは請求チームに引き継がれました。誤った金額は請求されていません。",
+          "campaign": "{message} 請求は発生していません。",
+          "unavailable": "現在、決済をご利用いただけません。もう一度お試しください。"
+        },
+        "changed": {
+          "title": "決済前に料金が変わりました",
+          "body": "以前の見積もり（{old}）は無効になりました。世帯の有料学習者が変わったためです。{name} の新しい料金（{next}）をご確認のうえ、下で再度承認してください。請求は発生していません。"
+        },
+        "promo": {
+          "aria": "プロモーションコード",
+          "label": "プロモーションコード（任意）",
+          "apply": "適用",
+          "remove": "コードを削除"
+        },
+        "expired": "以前の見積もりの有効期限が切れたため、新しい料金を取得しました。ご確認のうえ再度承認してください。請求は発生していません。",
+        "removeCodeHint": "コードを削除すると、コードなしの料金を確認できます。",
+        "held": "{name} は {percent}% の追加学習者割引の対象です。世帯の確認後に、さかのぼってクレジットとして適用されます。それまでは、この見積もりは定価です。",
+        "heldWithAmount": "{name} は {percent}% の追加学習者割引の対象です（−{amount}）。世帯の確認後に、さかのぼってクレジットとして適用されます。それまでは、この見積もりは定価です。",
+        "notApplied": "コード {code} はこの料金に含まれていません。世帯の決済ではまだここでプロモーションコードを適用できません。下の料金がお支払い額です。",
+        "notSelected": "{code} はこの料金には使われていません。{reason} 特典は併用できません。下の料金がお支払い額です。",
+        "listPrice": "定価：{plan}、{interval}",
+        "position": "世帯での順位",
+        "discount": "追加学習者割引",
+        "price": "{name} の料金",
+        "campaignPercent": "初回請求が {percent}% 割引",
+        "firstChargeOnly": "初回請求のみ",
+        "firstCharge": "初回請求",
+        "renewsAt": "その後の更新料金",
+        "totalToday": "本日の世帯合計",
+        "totalAfter": "{name} 追加後の世帯合計",
+        "consentCampaign": "、さらに初回請求に {code} を適用",
+        "consentCampaignWithFirst": "、さらに初回請求に {code} を適用（初回請求 {amount}）",
+        "consentAria": "{percent}% の追加学習者割引を適用した {amount} で {name} のサブスクリプションを承認します{campaign}。",
+        "consent": "{name} のサブスクリプションを <b>{amount}</b> で承認します（{percent}% の追加学習者割引を適用{campaign}）。世帯の有料学習者が変わると料金が変わることがありますが、変更は必ず先に表示されます。",
+        "starting": "決済を開始しています…",
+        "pay": "確認して {amount} を支払う",
+        "quote": "見積もり",
+        "expires": "有効期限"
+      },
+      "campaign": {
+        "cantUse": "このコードは使用できません：{clause}",
+        "cantApply": "このコードは適用できません。",
+        "reason": {
+          "not_found": "コードが見つかりませんでした。綴りをご確認ください。",
+          "not_a_price_campaign": "これは料金割引ではなくアクセスを付与するコードです。請求ページから引き換えてください。",
+          "inactive": "このコードは現在利用できません。",
+          "not_active_yet": "このコードはまだ有効になっていません。",
+          "expired": "このコードは期限切れです。",
+          "exhausted": "このコードは利用上限に達しました。",
+          "per_user_limit_reached": "このコードはすでに上限回数まで使用されています。",
+          "customer_restricted": "このコードは別のアカウント専用です。",
+          "household_discount_selected": "代わりに世帯の継続割引が適用され、更新のたびに繰り返し適用されます。",
+          "household_pending_verification": "世帯の確認がまだ完了していないため、この見積もりにはまだ割引が適用されません。"
+        }
+      }
+    }
   }
 }

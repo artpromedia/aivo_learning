@@ -28911,5 +28911,221 @@
       "none": "目前没有例外情况。",
       "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
     }
+  },
+  "billing": {
+    "page": {
+      "individualPlan": "学习者个人订阅"
+    },
+    "checkout": {
+      "pending": {
+        "title": "我们正在确认您的付款",
+        "body": "账单系统尚未记录这笔付款。此页面会自动更新——请勿重复付款。"
+      },
+      "ready": {
+        "title": "您孩子的套餐已生效",
+        "body": "账单系统已记录该订阅，新套餐现在即可使用。"
+      },
+      "unknown": {
+        "title": "我们正在确认您的付款",
+        "body": "我们无法在此显示这次结账的实时状态。付款确认后，账单页面会显示该套餐——请勿重复付款。"
+      },
+      "plan": "套餐：<b>{plan}</b>",
+      "checkAgain": "重新检查",
+      "checkedTimes": "已检查 {count, plural, other {# 次}}。",
+      "backToLearner": "返回我的孩子",
+      "viewBilling": "查看账单"
+    },
+    "household": {
+      "loading": "正在加载家庭账单…",
+      "tryAgain": "重试",
+      "getHelp": "获取帮助",
+      "learnerFallback": "学习者",
+      "restoreFailed": "无法恢复此订阅。请重试。",
+      "perMonth": "/月",
+      "perYear": "/年",
+      "perYearBilledAnnually": "/年，按年计费",
+      "annual": "按年",
+      "monthly": "按月",
+      "sponsor": {
+        "district": "学区",
+        "school": "学校",
+        "enterprise": "机构",
+        "pilot": "试点项目",
+        "scholarship": "奖学金",
+        "ngo": "资助机构",
+        "other": "资助方"
+      },
+      "hold": {
+        "title": "验证您的家庭以解锁优惠",
+        "body": "您的孩子符合额外学习者折扣条件。在家庭完成验证之前，每位学习者按其套餐的标价收费；验证后，折扣生效，差额将追溯退还为抵扣额。",
+        "bodyWithSavings": "您的孩子符合额外学习者折扣条件——家庭每月可节省 {amount}。在家庭完成验证之前，每位学习者按其套餐的标价收费；验证后，折扣生效，差额将追溯退还为抵扣额。",
+        "cta": "验证家庭"
+      },
+      "reconciling": "有一项订阅正在等待支付服务商确认——在确认之前，家庭合计不包含该订阅（通常不到一分钟）。",
+      "title": "账单与订阅",
+      "subtitle": "每位学习者保留自己的套餐——可分别管理。",
+      "updating": "正在更新家庭价格……期间不会产生任何费用。",
+      "updatingAria": "家庭价格正在更新，合计将很快刷新。",
+      "totalAria": "您的家庭每月合计为 {amount}。",
+      "monthlyTotal": "您的家庭每月合计",
+      "scheduled": {
+        "title": "已安排的变更",
+        "body": "已安排取消——其余学习者的排位和价格将在周期结束时重新计算（具体金额请查看取消预览）。"
+      },
+      "empty": {
+        "title": "还没有学习者订阅",
+        "body": "每位学习者都有一份个人订阅。额外的学习者会让您的家庭自动享受折扣。",
+        "cta": "添加学习者订阅"
+      },
+      "col": {
+        "learner": "学习者",
+        "plan": "套餐",
+        "interval": "周期",
+        "list": "标价",
+        "position": "排位",
+        "discount": "折扣",
+        "net": "净价",
+        "renews": "续订",
+        "status": "状态",
+        "actions": "操作"
+      },
+      "sponsored": "受资助",
+      "paidLearner": "第 {pos} 位付费学习者",
+      "rowAria": {
+        "sponsored": "{name}，受资助访问，由其{sponsor}承担。不属于付费排位。",
+        "paid": "{name}，{plan} 学习者个人订阅。第 {pos} 位付费学习者。标价 {list}。额外学习者折扣 {percent}%，减 {discount}。净价 {net}。",
+        "plain": "{name}，{plan} 学习者个人订阅。"
+      },
+      "age": "{age} 岁",
+      "storeSet": "由应用商店定价",
+      "sponsoredAria": "受资助——不属于付费排位。",
+      "positionAria": "排位：第 {pos} 位付费学习者。付费学习者加入或离开时，排位可能变化。",
+      "waitingFor": "正在等待 {provider} 确认",
+      "providerFallback": "服务商",
+      "coveredBy": "由{sponsor}承担",
+      "managedBySponsor": "由资助方管理",
+      "manageIn": "在 {store} 中管理",
+      "restore": "恢复",
+      "changePlan": "更改套餐",
+      "cancel": "取消",
+      "positionsNote": "排位按订阅开始顺序排列，当付费学习者离开、加入或转为受资助时会自动重新计算。",
+      "addAnother": "+ 再添加一位学习者",
+      "status": {
+        "cancels": "{date} 取消",
+        "paid": "已付费",
+        "trial": "试用",
+        "pastDue": "付款问题",
+        "confirming": "确认中…"
+      },
+      "cancelModal": {
+        "failed": "无法安排取消。请重试。",
+        "title": "要取消 {name} 的订阅吗？",
+        "loading": "正在检查对您家庭的影响…",
+        "keepsAccess": "{name} 在 <b>{date}</b> 之前保留完整访问权限，之后套餐结束。",
+        "periodEndFallback": "当前周期结束",
+        "shiftIntro": "由于 {name} 占有付费排位，其他学习者的排位和价格将在下次续订时变化：",
+        "caption": "如果 {name} 的套餐结束，其余学习者的价格变化",
+        "col": {
+          "learner": "学习者",
+          "position": "排位",
+          "now": "现在",
+          "after": "之后",
+          "change": "变化"
+        },
+        "stays": "保持第 {pos} 位",
+        "noChange": "无变化",
+        "totalNow": "您的家庭当前每月合计",
+        "totalAfter": "{name} 的套餐结束后",
+        "keep": "保留 {name} 的套餐",
+        "scheduling": "正在安排…",
+        "confirm": "在周期结束时取消",
+        "restoreNote": "无任何费用，不按比例收取部分月费。您可以在 {date} 之前恢复 {name} 的套餐，一切保持不变。",
+        "periodEndsFallback": "周期结束"
+      }
+    },
+    "addLearner": {
+      "loading": "正在加载您的家庭…",
+      "unavailable": "家庭账单暂时不可用。请稍后重试。",
+      "learner": {
+        "title": "谁要加入 AIVO？",
+        "sub": "每位学习者都有自己的订阅和学习大脑。",
+        "choose": "选择学习者",
+        "sponsoredNote": "{name} 不需要家庭订阅——其{sponsor}承担完整访问费用。如有变化，我们会通知您。",
+        "alreadySubscribed": "已订阅——{plan}",
+        "noSubscription": "尚未订阅",
+        "sponsored": "受资助",
+        "create": "创建新的学习者档案"
+      },
+      "plan": {
+        "title": "专属于 {name} 的套餐",
+        "discounted": "作为您的第 {pos} 位付费学习者，无论选择哪个套餐，{name} 的套餐都可享 {percent}% 折扣。",
+        "fullPrice": "{name} 是您的第 {pos} 位付费学习者，按标价收费。之后每增加一位学习者都能节省更多。",
+        "choose": "选择 {name} 的套餐",
+        "preview": "预估价格——以下方报价为准。",
+        "interval": "计费周期",
+        "monthly": "按月",
+        "annualFree": "按年 · 免费 2 个月"
+      },
+      "quote": {
+        "title": "{name} 的学习者个人订阅",
+        "err": {
+          "duplicate": "{name} 已有有效订阅——未产生任何费用。",
+          "sponsored": "{name} 的访问已受资助——无需家庭订阅，未产生任何费用。",
+          "providerDiscount": "我们的支付服务商暂时无法自动应用此家庭折扣。您的账户已转交给我们的账单团队——未收取任何错误金额。",
+          "campaign": "{message} 未产生任何费用。",
+          "unavailable": "结账暂时不可用。请重试。"
+        },
+        "changed": {
+          "title": "结账前价格已变化",
+          "body": "您之前的报价（{old}）已失效——您家庭的付费学习者发生了变化。请查看 {name} 的新价格（{next}），并在下方重新确认。尚未收取任何费用。"
+        },
+        "promo": {
+          "aria": "优惠码",
+          "label": "优惠码（可选）",
+          "apply": "应用",
+          "remove": "移除优惠码"
+        },
+        "expired": "您之前的报价已过期，我们已获取新的价格。请查看并重新确认——尚未收取任何费用。",
+        "removeCodeHint": "移除优惠码即可查看不含优惠码的价格。",
+        "held": "{name} 符合 {percent}% 的额外学习者折扣条件。家庭验证后，该折扣将以抵扣额形式追溯生效。在此之前，此报价按标价计算。",
+        "heldWithAmount": "{name} 符合 {percent}% 的额外学习者折扣条件（−{amount}）。家庭验证后，该折扣将以抵扣额形式追溯生效。在此之前，此报价按标价计算。",
+        "notApplied": "优惠码 {code} 未包含在此价格中——家庭结账暂时无法在此应用优惠码。下方价格即为您将支付的金额。",
+        "notSelected": "此价格未使用 {code}——{reason} 优惠不可叠加；下方价格即为您将支付的金额。",
+        "listPrice": "标价——{plan}，{interval}",
+        "position": "家庭排位",
+        "discount": "额外学习者折扣",
+        "price": "{name} 的价格",
+        "campaignPercent": "首次扣款享 {percent}% 折扣",
+        "firstChargeOnly": "仅限首次扣款",
+        "firstCharge": "首次扣款",
+        "renewsAt": "之后续订价格",
+        "totalToday": "今日家庭合计",
+        "totalAfter": "添加 {name} 后的家庭合计",
+        "consentCampaign": "，另在首次扣款时使用 {code}",
+        "consentCampaignWithFirst": "，另在首次扣款时使用 {code}——首次扣款 {amount}",
+        "consentAria": "我同意以 {amount} 为 {name} 订阅，并已应用 {percent}% 的额外学习者折扣{campaign}。",
+        "consent": "我同意以 <b>{amount}</b> 为 {name} 订阅（已应用 {percent}% 的额外学习者折扣{campaign}）。如果我家庭的付费学习者发生变化，价格可能随之调整——任何变化都会先向我展示。",
+        "starting": "正在开始结账…",
+        "pay": "确认并支付 {amount}",
+        "quote": "报价",
+        "expires": "到期时间"
+      },
+      "campaign": {
+        "cantUse": "此优惠码无法使用：{clause}",
+        "cantApply": "此优惠码无法应用。",
+        "reason": {
+          "not_found": "我们找不到该优惠码——请检查拼写。",
+          "not_a_price_campaign": "它用于开通访问权限而非价格折扣；请在账单页面兑换。",
+          "inactive": "它已不再可用。",
+          "not_active_yet": "它尚未生效。",
+          "expired": "它已过期。",
+          "exhausted": "它已达到兑换上限。",
+          "per_user_limit_reached": "您已达到其最大使用次数。",
+          "customer_restricted": "它仅限其他账户使用。",
+          "household_discount_selected": "将改为应用您的家庭循环折扣，且每次续订都会生效。",
+          "household_pending_verification": "您的家庭仍在验证中，因此此报价暂不适用任何折扣。"
+        }
+      }
+    }
   }
 }

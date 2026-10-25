@@ -29242,5 +29242,221 @@
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
     }
+  },
+  "billing": {
+    "page": {
+      "individualPlan": "Individual learner subscription"
+    },
+    "checkout": {
+      "pending": {
+        "title": "We're confirming your payment",
+        "body": "Billing hasn't recorded the payment yet. This page updates on its own — please don't pay again."
+      },
+      "ready": {
+        "title": "Your learner's plan is active",
+        "body": "Billing has recorded the subscription and the new plan is ready to use."
+      },
+      "unknown": {
+        "title": "We're confirming your payment",
+        "body": "We can't show a live status for this checkout here. Billing will show the plan once your payment is confirmed — please don't pay again."
+      },
+      "plan": "Plan: <b>{plan}</b>",
+      "checkAgain": "Check again",
+      "checkedTimes": "Checked {count, plural, one {# time} other {# times}}.",
+      "backToLearner": "Back to my learner",
+      "viewBilling": "View billing"
+    },
+    "household": {
+      "loading": "Loading household billing…",
+      "tryAgain": "Try again",
+      "getHelp": "Get help",
+      "learnerFallback": "Learner",
+      "restoreFailed": "Couldn't restore this subscription. Please try again.",
+      "perMonth": "/mo",
+      "perYear": "/yr",
+      "perYearBilledAnnually": "/yr billed annually",
+      "annual": "Annual",
+      "monthly": "Monthly",
+      "sponsor": {
+        "district": "school district",
+        "school": "school",
+        "enterprise": "organization",
+        "pilot": "pilot program",
+        "scholarship": "scholarship",
+        "ngo": "sponsoring organization",
+        "other": "sponsor"
+      },
+      "hold": {
+        "title": "Verify your household to unlock savings",
+        "body": "Your learners qualify for the additional learner discount. Until your household is verified, each learner is charged their plan's list price; once verified, the discount applies and the difference is credited retroactively.",
+        "bodyWithSavings": "Your learners qualify for the additional learner discount — {amount}/mo in household savings. Until your household is verified, each learner is charged their plan's list price; once verified, the discount applies and the difference is credited retroactively.",
+        "cta": "Verify household"
+      },
+      "reconciling": "A subscription is waiting for its payment provider's confirmation — household totals exclude it until the provider confirms (usually under a minute).",
+      "title": "Billing & subscriptions",
+      "subtitle": "Each learner keeps their own plan — manage them independently.",
+      "updating": "Updating household prices… nothing is charged meanwhile.",
+      "updatingAria": "Household prices are updating. Totals will refresh shortly.",
+      "totalAria": "Your household monthly total {amount}.",
+      "monthlyTotal": "Your household monthly total",
+      "scheduled": {
+        "title": "Scheduled change",
+        "body": "A cancellation is scheduled — remaining learners' positions and prices rebalance at period end (see the cancel preview for exact amounts)."
+      },
+      "empty": {
+        "title": "No learner subscriptions yet",
+        "body": "Each learner gets an individual learner subscription. Additional learners earn your household an automatic discount.",
+        "cta": "Add a learner subscription"
+      },
+      "col": {
+        "learner": "Learner",
+        "plan": "Plan",
+        "interval": "Interval",
+        "list": "List",
+        "position": "Position",
+        "discount": "Discount",
+        "net": "Net price",
+        "renews": "Renews",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "sponsored": "Sponsored",
+      "paidLearner": "{pos} paid learner",
+      "rowAria": {
+        "sponsored": "{name}, sponsored access covered by their {sponsor}. Not a paid position.",
+        "paid": "{name}, {plan} individual learner subscription. {pos} paid learner. List {list}. Additional learner discount {percent} percent, minus {discount}. Net {net}.",
+        "plain": "{name}, {plan} individual learner subscription."
+      },
+      "age": "age {age}",
+      "storeSet": "set by the store",
+      "sponsoredAria": "Sponsored — not a paid position.",
+      "positionAria": "{pos} paid learner position. Positions can change when paid learners join or leave.",
+      "waitingFor": "Waiting for {provider} confirmation",
+      "providerFallback": "provider",
+      "coveredBy": "Covered by {sponsor}",
+      "managedBySponsor": "Managed by the sponsor",
+      "manageIn": "Manage in {store}",
+      "restore": "Restore",
+      "changePlan": "Change plan",
+      "cancel": "Cancel",
+      "positionsNote": "Positions follow subscription start order and recalculate automatically when a paid learner leaves, joins, or becomes sponsored.",
+      "addAnother": "+ Add another learner",
+      "status": {
+        "cancels": "Cancels {date}",
+        "paid": "Paid",
+        "trial": "Trial",
+        "pastDue": "Payment issue",
+        "confirming": "Confirming…"
+      },
+      "cancelModal": {
+        "failed": "Couldn't schedule the cancellation. Please try again.",
+        "title": "Cancel {name}'s subscription?",
+        "loading": "Checking the impact on your household…",
+        "keepsAccess": "{name} keeps full access until <b>{date}</b>, then their plan ends.",
+        "periodEndFallback": "the end of the current period",
+        "shiftIntro": "Because {name} holds a paid position, the other learners' positions — and prices — will shift at their next renewal:",
+        "caption": "Price changes for remaining learners if {name}'s plan ends",
+        "col": {
+          "learner": "Learner",
+          "position": "Position",
+          "now": "Now",
+          "after": "After",
+          "change": "Change"
+        },
+        "stays": "stays {pos}",
+        "noChange": "no change",
+        "totalNow": "Your household monthly total now",
+        "totalAfter": "After {name}'s plan ends",
+        "keep": "Keep {name}'s plan",
+        "scheduling": "Scheduling…",
+        "confirm": "Cancel at period end",
+        "restoreNote": "No fees, no partial-month charge. You can restore {name}'s plan until {date} and nothing changes.",
+        "periodEndsFallback": "the period ends"
+      }
+    },
+    "addLearner": {
+      "loading": "Loading your household…",
+      "unavailable": "Household billing is unavailable right now. Please try again shortly.",
+      "learner": {
+        "title": "Who's joining AIVO?",
+        "sub": "Each learner gets their own subscription and learner brain.",
+        "choose": "Choose the learner",
+        "sponsoredNote": "{name} doesn't need a household subscription — their {sponsor} covers full access. You'll be notified if that changes.",
+        "alreadySubscribed": "Already subscribed — {plan}",
+        "noSubscription": "No subscription yet",
+        "sponsored": "Sponsored",
+        "create": "Create a new learner profile"
+      },
+      "plan": {
+        "title": "A plan just for {name}",
+        "discounted": "As your {pos} paid learner, {name}'s plan gets {percent}% off — whichever plan you pick.",
+        "fullPrice": "{name} is your {pos} paid learner, at full list price. Each additional learner after that saves more.",
+        "choose": "Choose {name}'s plan",
+        "preview": "Preview price — confirmed on the quote below.",
+        "interval": "Billing interval",
+        "monthly": "Monthly",
+        "annualFree": "Annual · 2 months free"
+      },
+      "quote": {
+        "title": "{name}'s individual learner subscription",
+        "err": {
+          "duplicate": "{name} already has a live subscription — nothing was charged.",
+          "sponsored": "{name}'s access is sponsored — they don't need a household subscription, and nothing was charged.",
+          "providerDiscount": "Our payment provider can't apply this household discount automatically yet. Your account has been routed to our billing team — no incorrect amount was charged.",
+          "campaign": "{message} Nothing was charged.",
+          "unavailable": "Checkout is unavailable right now. Please try again."
+        },
+        "changed": {
+          "title": "The price changed before checkout",
+          "body": "Your previous quote ({old}) is no longer valid — your household's paid learners changed. Review {name}'s new price ({next}) and approve it again below. Nothing has been charged."
+        },
+        "promo": {
+          "aria": "Promotion code",
+          "label": "Promotion code (optional)",
+          "apply": "Apply",
+          "remove": "Remove code"
+        },
+        "expired": "Your previous quote expired, so we fetched a fresh price. Review it and approve again — nothing has been charged.",
+        "removeCodeHint": "Remove the code to see your price without it.",
+        "held": "{name} qualifies for the {percent}% additional learner discount. It applies — retroactively, as a credit — once your household is verified. Until then this quote is at list price.",
+        "heldWithAmount": "{name} qualifies for the {percent}% additional learner discount (−{amount}). It applies — retroactively, as a credit — once your household is verified. Until then this quote is at list price.",
+        "notApplied": "The code {code} isn't included in this price — household checkout can't apply promotion codes here yet. The price below is what you'd pay.",
+        "notSelected": "{code} isn't used in this price — {reason} Offers aren't stacked; the price below is what you'd pay.",
+        "listPrice": "List price — {plan}, {interval}",
+        "position": "Household position",
+        "discount": "Additional learner discount",
+        "price": "{name}'s price",
+        "campaignPercent": "{percent}% off the first charge",
+        "firstChargeOnly": "first charge only",
+        "firstCharge": "First charge",
+        "renewsAt": "Then renews at",
+        "totalToday": "Household total today",
+        "totalAfter": "Household total after adding {name}",
+        "consentCampaign": ", plus {code} on the first charge",
+        "consentCampaignWithFirst": ", plus {code} on the first charge — first charge {amount}",
+        "consentAria": "I approve {name}'s subscription at {amount} with the {percent}% additional learner discount applied{campaign}.",
+        "consent": "I approve {name}'s subscription at <b>{amount}</b> ({percent}% additional learner discount applied{campaign}). Prices may shift if my household's paid learners change — I'll always be shown the change first.",
+        "starting": "Starting checkout…",
+        "pay": "Confirm and pay {amount}",
+        "quote": "Quote",
+        "expires": "expires"
+      },
+      "campaign": {
+        "cantUse": "This code can't be used: {clause}",
+        "cantApply": "This code can't be applied.",
+        "reason": {
+          "not_found": "we couldn't find that code — check the spelling.",
+          "not_a_price_campaign": "it grants access rather than a price discount; redeem it from your billing page instead.",
+          "inactive": "it is no longer available.",
+          "not_active_yet": "it isn't active yet.",
+          "expired": "it has expired.",
+          "exhausted": "it has reached its redemption limit.",
+          "per_user_limit_reached": "you've already used it the maximum number of times.",
+          "customer_restricted": "it is reserved for a different account.",
+          "household_discount_selected": "your recurring household discount applies instead, and it repeats every renewal.",
+          "household_pending_verification": "your household is still being verified, so no discount applies to this quote yet."
+        }
+      }
+    }
   }
 }
