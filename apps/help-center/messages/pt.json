@@ -13,7 +13,8 @@
       "backToHome": "Voltar ao Início da Ajuda",
       "contactSupport": "Falar com o Suporte",
       "signIn": "Entrar",
-      "breadcrumb": "Trilha de navegação"
+      "breadcrumb": "Trilha de navegação",
+      "loading": "Carregando…"
     },
     "nav": {
       "home": "Início da Ajuda",
@@ -273,6 +274,13 @@
       "title": "Não encontramos essa página",
       "body": "A página pode ter sido movida ou o link pode estar desatualizado. Tente pesquisar ou navegue por uma categoria.",
       "browse": "Navegar pelas categorias populares"
+    },
+    "errorBoundary": {
+      "title": "Não foi possível carregar esta página",
+      "body": "Tente novamente. Se continuar acontecendo, você ainda pode falar com o suporte.",
+      "reference": "Referência: {digest}",
+      "tryAgain": "Tentar novamente",
+      "contactSupport": "Falar com o suporte"
     }
   },
   "language": {
