@@ -19,12 +19,15 @@ export type MeasurementAuditEventType =
   | "MEASUREMENT_REVIEWER_ASSIGNED"
   | "MEASUREMENT_REVIEW_SUBMITTED"
   | "MEASUREMENT_EXPORT_CREATED"
-  | "MEASUREMENT_REFUSED";
+  | "MEASUREMENT_REFUSED"
+  | "RESEARCH_ANONYMIZED_EXPORT_ACCESSED";
 
 export interface EmitMeasurementAuditInput {
   db: any;
   request: FastifyRequest;
   eventType: MeasurementAuditEventType;
+  /** Defaults to "measurement". */
+  resourceType?: string;
   tenantId: string | null;
   resourceId?: string | null;
   /**
@@ -46,7 +49,7 @@ export async function emitMeasurementAudit(input: EmitMeasurementAuditInput): Pr
       userId: actorId && UUID_RE.test(actorId) ? actorId : null,
       onBehalfOfId: null,
       eventType: input.eventType,
-      resourceType: "measurement",
+      resourceType: input.resourceType ?? "measurement",
       resourceId: input.resourceId ?? null,
       details: {
         actorId,

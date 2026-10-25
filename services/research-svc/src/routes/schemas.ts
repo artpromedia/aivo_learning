@@ -107,7 +107,12 @@ export const exportAnonymizedSchema = {
   querystring: {
     type: "object",
     additionalProperties: true,
-    properties: { format: { type: "string", enum: ["json"] } },
+    properties: {
+      format: { type: "string", enum: ["json"] },
+      // An active research_study protocol (with ethics approval) that lists
+      // functioningLevel in population.exportFields releases that field.
+      protocolId: { type: "string" },
+    },
   },
   response: {
     200: {
@@ -117,6 +122,9 @@ export const exportAnonymizedSchema = {
       properties: {
         format: { type: "string" },
         exportedAt: { type: "string", format: "date-time" },
+        // Only learners with this active consent are exported.
+        consentType: { type: "string" },
+        fields: { type: "array", items: { type: "string" } },
         participants: {
           type: "array",
           items: {
@@ -131,8 +139,10 @@ export const exportAnonymizedSchema = {
         },
       },
     },
+    400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
     // Honest unavailable envelope when the pseudonym keyring is not
     // configured — the export fails closed rather than emitting unkeyed ids.
     503: {

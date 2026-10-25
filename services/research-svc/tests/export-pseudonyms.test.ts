@@ -3,14 +3,16 @@
  * tenant-scoped, stable pseudonyms instead of positional P-numbers.
  *
  * DB-backed (real Postgres via DATABASE_URL): seeds two tenants with one
- * learner each and verifies — fail-closed 503 without a keyring, stable
+ * research-consented learner each (the export only carries learners with an
+ * active research_participation consent — see anonymized-export-consent) and
+ * verifies — fail-closed 503 without a keyring, stable
  * `p<v>_<hex16>` participant ids, no raw learner uuids on the wire, and
  * district-admin exports scoped to their own tenant.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
-import { createDb, tenants, users, learners } from "@aivo/db";
+import { createDb, tenants, users, learners, consents } from "@aivo/db";
 import { signJWT, pseudonymFor, type PseudonymKeyring } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { buildApp } from "../src/index.js";
@@ -59,6 +61,11 @@ beforeAll(async () => {
   ]);
   await seedLearner(tenantA, learnerA, "A");
   await seedLearner(tenantB, learnerB, "B");
+  // G-065: the export only carries learners with an active research consent.
+  await db.insert(consents).values([
+    { tenantId: tenantA, subjectId: learnerA, consentType: "research_participation", granted: true, actorRole: "parent" },
+    { tenantId: tenantB, subjectId: learnerB, consentType: "research_participation", granted: true, actorRole: "parent" },
+  ]);
 
   platformToken = await signJWT({ sub: randomUUID(), tenantId: tenantA, role: "PLATFORM_ADMIN" });
   districtAToken = await signJWT({ sub: randomUUID(), tenantId: tenantA, role: "DISTRICT_ADMIN" });
@@ -73,7 +80,10 @@ beforeAll(async () => {
 afterAll(async () => {
   if (SKIP) return;
   await app?.close();
-  for (const id of seededLearnerIds) await db.delete(learners).where(eq(learners.id, id));
+  for (const id of seededLearnerIds) {
+    await db.delete(consents).where(eq(consents.subjectId, id));
+    await db.delete(learners).where(eq(learners.id, id));
+  }
   for (const t of [tenantA, tenantB]) {
     await db.delete(users).where(eq(users.tenantId, t));
     await db.delete(tenants).where(eq(tenants.id, t));

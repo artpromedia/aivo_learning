@@ -12,9 +12,11 @@
  * tenant only (every query is scoped). Other roles are refused.
  */
 import { FastifyInstance } from "fastify";
-import { learners, tutorSessions, lessonSessions, learnerSkillMastery } from "@aivo/db";
+import { consents, learners, tutorSessions, lessonSessions, learnerSkillMastery } from "@aivo/db";
 import { verifyJWT, keyringFromEnv, pseudonymFor } from "@aivo/security";
 import { count, countDistinct, sql, eq, and, gte, avg } from "drizzle-orm";
+import { emitMeasurementAudit } from "../lib/audit.js";
+import { getProtocol, governanceRefsIssues, type ProtocolRow } from "../services/measurement/protocols.js";
 import {
   listCohortsSchema,
   engagementMetricsSchema,
@@ -59,6 +61,24 @@ export async function requireResearchAccess(req: any, reply: any) {
 
 const PERIOD_DAYS = 30;
 const FUNCTIONING_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const RESEARCH_CONSENT_TYPE = "research_participation";
+
+/**
+ * A protocol releases functioningLevel only when it is an active (or amended)
+ * research study whose governance refs pass activation rules (research
+ * consent purpose + ethics approval) and whose population lists the field
+ * in `exportFields`.
+ */
+export function protocolReleasesFunctioningLevel(
+  p: Pick<ProtocolRow, "status" | "purpose" | "governanceRefs" | "population">,
+): boolean {
+  if (p.status !== "active" && p.status !== "amended") return false;
+  if (p.purpose !== "research_study" || governanceRefsIssues(p).length > 0) return false;
+  const population = p.population as { exportFields?: unknown } | null;
+  return Array.isArray(population?.exportFields) && population.exportFields.includes("functioningLevel");
+}
 
 function periodStart(): Date {
   return new Date(Date.now() - PERIOD_DAYS * 24 * 60 * 60 * 1000);
@@ -242,33 +262,80 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
       const user = (request as any).user as ResearchUser;
       const scopedToTenant = user.tenantScope ?? undefined;
 
-      const baseQuery = db
+      // functioningLevel is a disability-adjacent attribute: exported only
+      // under a governed research protocol that lists it explicitly.
+      const protocolId = (request.query as { protocolId?: unknown } | undefined)?.protocolId;
+      let includeFunctioningLevel = false;
+      if (protocolId !== undefined) {
+        if (typeof protocolId !== "string" || !UUID_RE.test(protocolId)) {
+          return reply.status(400).send({ error: "protocolId must be a UUID" });
+        }
+        const protocol = await getProtocol(db, protocolId);
+        if (!protocol || (scopedToTenant && protocol.tenantId && protocol.tenantId !== scopedToTenant)) {
+          return reply.status(404).send({ error: "protocol not found" });
+        }
+        includeFunctioningLevel = protocolReleasesFunctioningLevel(protocol);
+      }
+
+      // Only learners with an active, currently effective research_participation
+      // consent on the canonical ledger are exported. Consent timestamps are
+      // UTC wall-clock `timestamp without time zone`.
+      const consented = sql`exists (
+        select 1 from ${consents}
+         where ${consents.subjectId} = ${learners.id}
+           and ${consents.consentType} = ${RESEARCH_CONSENT_TYPE}
+           and ${consents.granted} = true
+           and ${consents.revokedAt} is null
+           and (${consents.effectiveFrom} is null or ${consents.effectiveFrom} <= timezone('utc', now()))
+           and (${consents.effectiveUntil} is null or ${consents.effectiveUntil} > timezone('utc', now()))
+      )`;
+      const rows = await db
         .select({
           id: learners.id,
           tenantId: learners.tenantId,
           functioningLevel: learners.functioningLevel,
           createdAt: learners.createdAt,
         })
-        .from(learners);
-      const rows = scopedToTenant
-        ? await baseQuery.where(eq(learners.tenantId, scopedToTenant))
-        : await baseQuery;
+        .from(learners)
+        .where(scopedToTenant ? and(eq(learners.tenantId, scopedToTenant), consented) : consented);
 
       // Stable keyed pseudonyms, tenant-scoped so two tenants' exports can
       // never be joined; sorted so row order stops mirroring insertion order.
       const anonymized = rows
         .map((l: any) => ({
           participantId: pseudonymFor(l.id, `research-export:${l.tenantId}`, keyring),
-          functioningLevel: l.functioningLevel || "STANDARD",
+          ...(includeFunctioningLevel ? { functioningLevel: l.functioningLevel || "STANDARD" } : {}),
           enrolledAt: l.createdAt,
         }))
         .sort((a: any, b: any) => a.participantId.localeCompare(b.participantId));
+      const fields = includeFunctioningLevel
+        ? ["participantId", "functioningLevel", "enrolledAt"]
+        : ["participantId", "enrolledAt"];
+
+      // Access audit: scope and shape only, never exported rows.
+      await emitMeasurementAudit({
+        db,
+        request,
+        eventType: "RESEARCH_ANONYMIZED_EXPORT_ACCESSED",
+        resourceType: "research_export",
+        tenantId: scopedToTenant ?? null,
+        resourceId: typeof protocolId === "string" ? protocolId : null,
+        actor: { actorId: user.sub, role: user.role },
+        details: {
+          scope: scopedToTenant ? "tenant" : "platform",
+          consentType: RESEARCH_CONSENT_TYPE,
+          participantCount: anonymized.length,
+          fields,
+        },
+      });
 
       reply.header("Content-Type", "application/json");
       reply.header("Content-Disposition", "attachment; filename=aivo-research-export.json");
       return {
         format: "AIVO_RESEARCH_EXPORT_v1",
         exportedAt: new Date().toISOString(),
+        consentType: RESEARCH_CONSENT_TYPE,
+        fields,
         participants: anonymized,
       };
     },

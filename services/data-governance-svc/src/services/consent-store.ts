@@ -104,6 +104,8 @@ export interface RecordConsentInput {
 }
 
 export interface RevokeConsentInput {
+  /** Tenant stamped on the revocation record (the learner's own tenant). */
+  tenantId?: string | null;
   subjectId: string;
   consentType: string;
   actorId?: string | null;
@@ -155,6 +157,7 @@ export class InMemoryConsentStore implements ConsentStore {
     assertValidPurpose(input);
     if (!input.granted) {
       const revoked = await this.revoke({
+        tenantId: input.tenantId,
         subjectId: input.subjectId,
         consentType: input.consentType,
         actorId: input.actorId,
@@ -212,7 +215,7 @@ export class InMemoryConsentStore implements ConsentStore {
     }
     const revocation: ConsentRecord = {
       id: randomUUID(),
-      tenantId: null,
+      tenantId: input.tenantId ?? null,
       subjectId: input.subjectId,
       subjectType: "learner",
       consentType: input.consentType,
@@ -302,6 +305,7 @@ export class PostgresConsentStore implements ConsentStore {
     }
     if (!input.granted) {
       const revoked = await this.revoke({
+        tenantId: input.tenantId,
         subjectId: input.subjectId,
         consentType: input.consentType,
         actorId: input.actorId,
@@ -384,7 +388,7 @@ export class PostgresConsentStore implements ConsentStore {
     const [row] = await this.db
       .insert(consents)
       .values({
-        tenantId: null,
+        tenantId: uuidOrNull(input.tenantId),
         subjectId: input.subjectId,
         subjectType: "learner",
         consentType: input.consentType,

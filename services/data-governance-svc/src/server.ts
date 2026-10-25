@@ -95,7 +95,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.
   registerDsarRoutes(app);
-  registerConsentRoutes(app);
+  registerConsentRoutes(app, db);
   registerCatalogRoutes(app);
   registerRetentionPolicyRoutes(app);
   return app;
