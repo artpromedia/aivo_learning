@@ -19,9 +19,13 @@
  *   E  typed empty/refusal state (empty_curriculum, content_variant_unavailable, …)
  *   U  unexpected failure (non-2xx / unknown state)
  *
- * The --check gate fails when any cell regresses from S, or the total
- * servedRole=target count drops below the committed baseline — so marketing
- * claims and the matrix cannot drift apart silently.
+ * The --check gate re-measures ALL 196 cells and fails when ANY cell moves
+ * down the ladder S > P > E > O > U (losing a bound lesson, losing in-band
+ * practice, an honest refusal turning into an off-band serve or an error),
+ * or when the total servedRole=target count drops below the committed
+ * baseline — so marketing claims and the matrix cannot drift apart silently.
+ * Improvements (anything moving up the ladder) pass; refresh the baseline by
+ * re-running without --check when they land.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -213,12 +217,20 @@ async function main(): Promise<void> {
       console.error(`--check: no committed baseline at ${out}; run without --check first`);
       process.exit(1);
     }
+    // Severity ladder over ALL 196 cells: S (bound) > P (in-band practice) >
+    // E (honest refusal) > O (off-band serve — dishonest) > U (failure). Any
+    // downward move in any cell is a regression, not only S cells.
+    const RANK: Record<CellCode, number> = { S: 4, P: 3, E: 2, O: 1, U: 0 };
     const regressions: string[] = [];
-    for (const tutor of matrix.tutors) {
-      for (const grade of matrix.grades) {
-        const was = baseline.record?.[tutor]?.[grade];
-        const now = matrix.record[tutor]?.[grade];
-        if (was === "S" && now !== "S") regressions.push(`${tutor}×${grade}: S → ${now}`);
+    for (const pass of ["record", "enforce"] as const) {
+      for (const tutor of matrix.tutors) {
+        for (const grade of matrix.grades) {
+          const was = baseline[pass]?.[tutor]?.[grade] as CellCode | undefined;
+          const now = matrix[pass][tutor]?.[grade];
+          if (was && now && RANK[now] < RANK[was]) {
+            regressions.push(`${pass} ${tutor}×${grade}: ${was} → ${now}`);
+          }
+        }
       }
     }
     if (matrix.servedRoleTargetCount < (baseline.servedRoleTargetCount ?? 0)) {

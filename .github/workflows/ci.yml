@@ -816,11 +816,13 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  # BX05 — coverage reality as a CI gate: the committed 14×K-12 matrix
-  # (docs/release/coverage-matrix.json) is re-measured on every PR with the
-  # real prepare route against a scratch DB; the job fails when any cell
-  # regresses from S (objective-bound) or the servedRole=target count drops.
-  # Marketing claims and the matrix cannot drift apart silently.
+  # BX05 — coverage reality as a CI gate: all 196 cells of the committed
+  # 14×K-12 matrix (docs/release/coverage-matrix.json) are re-measured on
+  # every PR with the real prepare route against a scratch DB; the job fails
+  # when ANY cell moves down the S > P > E > O > U ladder (bound lesson lost,
+  # in-band practice lost, honest refusal turned off-band serve or error) or
+  # the servedRole=target count drops. Marketing claims and the matrix cannot
+  # drift apart silently.
   coverage-matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 30
