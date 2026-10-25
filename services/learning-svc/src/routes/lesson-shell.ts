@@ -89,7 +89,9 @@ import {
   scoreAnswer,
   getTemplateById,
   getTemplatesForTutor,
+  allowedGradeRange,
   selectLesson,
+  templateBindsSkill,
   shellEventRequestSchema,
   splitIndependentEvidence,
   startBreak,
@@ -309,7 +311,7 @@ import {
   openTopicSlug,
   resolveTopicToSkill,
 } from "../services/topic-intake.js";
-import { graphsForSubject } from "../services/skill-sequencer.js";
+import { decideNextSkill, graphsForSubject } from "../services/skill-sequencer.js";
 import {
   foundationBridgeDescriptor,
   medianSessionGain,
@@ -641,13 +643,106 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     schema: {
       tags: ["LessonShell"],
       operationId: "listLessonShellTutors",
-      summary: "List the 14 tutor shell definitions (+ homework mode)",
-      response: { 200: LOOSE },
+      summary:
+        "List the 14 tutor shell definitions (+ homework mode); with ?learnerId= each tutor carries its per-learner readiness",
+      querystring: {
+        type: "object",
+        properties: { learnerId: { type: "string" } },
+      },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
     },
-  }, async () => ({
-    tutors: listTutorShells(),
-    homework: HOMEWORK_SHELL,
-  }));
+  }, async (request, reply) => {
+    const { learnerId } = (request.query ?? {}) as { learnerId?: string };
+    const base = { tutors: listTutorShells(), homework: HOMEWORK_SHELL };
+    if (!learnerId) return base;
+
+    // IX01 item 5 (BX03/BX05): per-tutor readiness for the hub. A PROJECTION
+    // from the learner's placement bands, the authored catalogue and the
+    // generation mode — the same semantics the coverage matrix measures for
+    // a fresh walk — not a served-lesson guarantee (prepare stays the
+    // authority and may still refuse with its own typed states).
+    //   ready          — an authored template in the learner's band teaches
+    //                    the subject's projected next target;
+    //   practice_only  — in-band templates exist but none binds the target;
+    //   preparing      — nothing in band, but the generation pipeline is on
+    //                    (llm modes) and can produce the cell;
+    //   none           — nothing in band and generation is off.
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
+    if (!access) return;
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
+    const alignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const levels =
+      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+        ? (alignment.delivery_levels as Record<string, unknown>)
+        : {};
+    const gradeTarget =
+      (typeof alignment.grade_band === "string" ? (alignment.grade_band as string) : null) ??
+      learnerRow.gradeLevel ??
+      null;
+    const scriptModeNow = lessonScriptMode();
+
+    const readinessByTutor: Record<
+      string,
+      { readiness: "ready" | "practice_only" | "preparing" | "none"; nextLessonTitle: string | null; deliveryBand: string | null }
+    > = {};
+    for (const shellDef of listTutorShells()) {
+      const slug = shellDef.slug as TutorKey;
+      const subjectKey = canonicalSubjectKey(shellDef.subject) ?? shellDef.subject;
+      const deliveryBand =
+        (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+        (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+        gradeTarget;
+      const range = allowedGradeRange({ targetGrade: gradeTarget, deliveryLevel: deliveryBand }, "on_grade");
+      const inBand = getTemplatesForTutor(slug).filter((t) => {
+        if (!range) return true;
+        const [loRaw, hiRaw] = String(t.gradeBand).split("-");
+        const lo = gradeNumberOf(loRaw === "K" ? "K" : loRaw);
+        const hi = gradeNumberOf((hiRaw ?? loRaw) === "K" ? "K" : (hiRaw ?? loRaw));
+        if (lo == null || hi == null) return false;
+        return hi >= range.lo && lo <= range.hi;
+      });
+      // The projected next target for a FRESH walk in this window — the same
+      // first-target projection the coverage matrix measures.
+      const decision =
+        gradeTarget && deliveryBand
+          ? decideNextSkill({
+              subject: shellDef.subject,
+              deliveryLevel: deliveryBand,
+              gradeTarget,
+              masteredSkillIds: new Set<string>(),
+            })
+          : null;
+      const target = decision?.selected ?? null;
+      const bound = target
+        ? inBand.find((t) =>
+            templateBindsSkill(t, {
+              id: target.skillId,
+              title: target.title,
+              gradeBand: target.gradeBand,
+              standardCode: target.frameworkRefs?.[0]?.code ?? null,
+            } as never),
+          ) ?? null
+        : null;
+      readinessByTutor[slug] =
+        bound !== null
+          ? { readiness: "ready", nextLessonTitle: bound.lesson.title, deliveryBand }
+          : inBand.length > 0
+            ? { readiness: "practice_only", nextLessonTitle: inBand[0]!.lesson.title, deliveryBand }
+            : scriptModeNow !== "authored_only"
+              ? { readiness: "preparing", nextLessonTitle: target?.title ?? null, deliveryBand }
+              : { readiness: "none", nextLessonTitle: null, deliveryBand };
+    }
+    return {
+      ...base,
+      learnerId,
+      readiness: readinessByTutor,
+    };
+  });
 
   // ---- Homework intake (deterministic v1 subject detection) --------------
   app.post("/api/learning/lesson-shell/homework/intake", {
