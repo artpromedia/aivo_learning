@@ -14,6 +14,10 @@ import { randomUUID } from "node:crypto";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
+import { sql } from "drizzle-orm";
+import { startRateLimitCleanup } from "@aivo/rate-limit";
+import { configureImpersonationRevocation } from "@aivo/security/impersonation-revocation";
+import { clientIp, trustedProxyCidrs } from "./lib/trusted-proxy.js";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   initKeys,
@@ -214,6 +218,15 @@ export async function buildApp() {
 
   const db = createDb(dbUrl);
 
+  // B11 (G-057): wire the shared impersonation-revocation check against
+  // impersonation_sessions, and sweep expired per-account lockout windows
+  // (services/login-lockout.ts rows in rate_limits) so the table stays
+  // bounded. Both are no-ops without traffic.
+  configureImpersonationRevocation({ db, sqlTag: sql });
+  const stopRateLimitCleanup = startRateLimitCleanup(db, {
+    onError: (err) => logger.warn({ err }, "rate-limit cleanup sweep failed"),
+  });
+
   // Clerk schema gate, boot edition (workstream 3): when the Clerk door is
   // open, name any missing 0228_clerk_adult_authentication object in the
   // boot log immediately — the /ready probe refuses readiness on the same
@@ -266,9 +279,12 @@ export async function buildApp() {
     logger: false,
     // Behind ingress-nginx + Cloudflare, request.ip would otherwise be
     // the proxy's address — collapsing all users into one rate-limit
-    // bucket and triggering 429 storms on the parent dashboard. Trust
-    // X-Forwarded-For so request.ip resolves to the real client IP.
-    trustProxy: true,
+    // bucket and triggering 429 storms on the parent dashboard. But
+    // `true` trusted X-Forwarded-For from ANY peer, so any request that
+    // reached the origin directly could spoof its identity (B11 /
+    // G-022). Trust only the published Cloudflare ranges + the cluster
+    // ranges the ingress pod lives in (override: TRUSTED_PROXY_CIDRS).
+    trustProxy: trustedProxyCidrs(),
     // Correlation (workstream 6): adopt the web bridge's x-request-id as
     // req.id so one id threads browser → bridge → this service's logs, and
     // the support reference (lib/support-ref.ts) hashes identically on both
@@ -349,6 +365,7 @@ export async function buildApp() {
       }
     });
   }
+  app.addHook("onClose", async () => stopRateLimitCleanup());
 
   await app.register(rateLimit, {
     // Parent dashboard fans out many independent /api/users/learners
@@ -359,18 +376,15 @@ export async function buildApp() {
     // Behind Cloudflare + ingress-nginx, request.ip can collapse to a
     // Cloudflare POP IP (shared by many users) even with trustProxy,
     // because ingress-nginx is not configured with the Cloudflare CIDR
-    // set. Cloudflare always sends CF-Connecting-IP with the real
-    // client IP, so use it as the bucket key and fall back to req.ip
-    // for direct-to-cluster calls (smoke tests, in-cluster traffic).
+    // set. Cloudflare sends CF-Connecting-IP with the real client IP —
+    // but a spoofed copy of that header from an UNTRUSTED peer minted a
+    // fresh bucket per value (B11 / G-022), so the key now comes from
+    // lib/trusted-proxy.ts: the header only when the socket peer is a
+    // trusted proxy, the socket address otherwise.
     max: 300,
     timeWindow: "1 minute",
     ...(rateLimitRedis ? { redis: rateLimitRedis } : {}),
-    keyGenerator: (req: any) => {
-      const cf = req.headers?.["cf-connecting-ip"];
-      if (typeof cf === "string" && cf.length > 0) return cf;
-      if (Array.isArray(cf) && cf[0]) return cf[0];
-      return req.ip;
-    },
+    keyGenerator: (req: any) => clientIp(req),
   });
 
   // Profile-photo upload pipeline: bound the request size to the avatar

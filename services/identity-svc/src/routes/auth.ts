@@ -123,6 +123,13 @@ import {
   INVITE_REQUEST_NEW_HOUR_LIMIT,
   INVITE_REQUEST_NEW_DAY_LIMIT,
 } from "../lib/invite-rate-limit.js";
+import {
+  clearLoginFailures,
+  getLoginLockState,
+  isForgotPasswordThrottled,
+  recordLoginFailure,
+} from "../services/login-lockout.js";
+import { clientIp as trustedClientIp } from "../lib/trusted-proxy.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -403,6 +410,73 @@ const COMMS_URL = requireCommsUrl();
  */
 const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 const emailMatches = (email: string) => sql`lower(${users.email}) = ${normalizeEmail(email)}`;
+
+/**
+ * B11 (G-022) — per-account login lockout, shared by the public, admin and
+ * district password doors (services/login-lockout.ts holds the policy).
+ *
+ * refusePasswordLoginIfLocked runs BEFORE the user lookup, so a locked
+ * account answers the identical 429 for right passwords, wrong passwords and
+ * nonexistent accounts (no enumeration oracle). recordPasswordLoginFailure
+ * counts a failed credential check and, when THIS failure establishes the
+ * lock, writes the `auth.lockout` audit row and notifies the account owner
+ * once through comms-svc's internal route (fire-and-forget: the lock holds
+ * whether or not the email sends).
+ */
+async function refusePasswordLoginIfLocked(
+  db: any,
+  req: { headers: Record<string, string | string[] | undefined> },
+  reply: any,
+  email: string,
+): Promise<boolean> {
+  const lock = await getLoginLockState(db, email, trustedClientIp(req as any));
+  if (!lock.locked) return false;
+  reply
+    .status(429)
+    .header("Retry-After", String(lock.retryAfterSeconds))
+    .send({ code: "auth.locked", retryAfterSeconds: lock.retryAfterSeconds });
+  return true;
+}
+
+async function recordPasswordLoginFailure(
+  db: any,
+  req: { headers: Record<string, string | string[] | undefined> },
+  email: string,
+  user?: { id: string; tenantId?: string | null; email?: string | null; name?: string | null } | null,
+): Promise<void> {
+  const ip = trustedClientIp(req as any);
+  const outcome = await recordLoginFailure(db, email, ip);
+  if (!outcome.lockedNow) return;
+
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      eventType: "auth.lockout",
+      resourceType: "user",
+      resourceId: user?.id ?? null,
+      details: { email: normalizeEmail(email), lockSeconds: outcome.lockSeconds },
+      ipAddress: ip || null,
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+  } catch {
+    // best-effort audit; the lock itself is already durable
+  }
+
+  if (user?.email) {
+    // Once per lock (the lock is established exactly once). B04's comms
+    // lockdown: only the x-internal-key-gated internal route may send.
+    void fetch(`${COMMS_URL}/api/comms/internal/account-lockout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken() },
+      body: JSON.stringify({
+        to: user.email,
+        name: user.name ?? undefined,
+        lockMinutes: Math.max(1, Math.round(outcome.lockSeconds / 60)),
+      }),
+    }).catch(() => undefined);
+  }
+}
 
 /**
  * Timing-safe receiver check for `x-internal-key`, accepting the shared
@@ -1015,8 +1089,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const { email, password } = req.body as any;
       const db = (app as any).db;
 
+      // B11 (G-022): a locked account 429s BEFORE lookup/verification, so the
+      // response is identical with or without an account — and even with the
+      // correct password.
+      if (await refusePasswordLoginIfLocked(db, req, reply, email)) return reply;
+
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
+        await recordPasswordLoginFailure(db, req, email, user ?? null);
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
@@ -1026,8 +1106,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const valid = await verifyPassword(user.passwordHash, password);
       if (!valid) {
+        await recordPasswordLoginFailure(db, req, email, user);
         return reply.status(401).send({ error: "Invalid credentials" });
       }
+      await clearLoginFailures(db, email);
 
       if (isPlatformRole(user.role)) {
         // Typed contract, one shape on every customer door (red-team round 3):
@@ -1196,9 +1278,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         logAdminLogin({ requestId: req.id, stage, cause, status, userId, durationMs: Date.now() - started, ...extra });
 
       try {
+        // B11 (G-022): the admin door shares the lockout buckets with the
+        // public and district doors — same 429 whether or not the account
+        // exists, even with the correct password.
+        if (await refusePasswordLoginIfLocked(db, req, reply, email)) return reply;
+
         const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
         if (!user || !user.passwordHash) {
           userId = user?.id;
+          await recordPasswordLoginFailure(db, req, email, user ?? null);
           outcome(user ? "no_password_hash" : "user_not_found", 401);
           return reply.status(401).send({ error: genericError });
         }
@@ -1212,13 +1300,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // argon2 throws on a hash it cannot parse (e.g. an imported
           // non-argon2 hash). Account-specific: refuse generically, name it
           // internally.
+          await recordPasswordLoginFailure(db, req, email, user);
           outcome("password_hash_unverifiable", 401, { errName: errorName(err) });
           return reply.status(401).send({ error: genericError });
         }
         if (!validPw) {
+          await recordPasswordLoginFailure(db, req, email, user);
           outcome("password_mismatch", 401);
           return reply.status(401).send({ error: genericError });
         }
+        await clearLoginFailures(db, email);
 
         stage = "role_gate";
         if (user.role === "DISTRICT_ADMIN") {
@@ -1536,8 +1627,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       };
 
+      // B11 (G-022): shared per-account lockout with the other password doors.
+      if (await refusePasswordLoginIfLocked(db, req, reply, email)) return reply;
+
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
+        await recordPasswordLoginFailure(db, req, email, user ?? null);
         await emitDistrictLoginFailure(null, null, "unknown_user");
         return reply.status(401).send({ error: genericError });
       }
@@ -1560,9 +1655,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const validPw = await verifyPassword(user.passwordHash, password);
       if (!validPw) {
+        await recordPasswordLoginFailure(db, req, email, user);
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "bad_password");
         return reply.status(401).send({ error: genericError });
       }
+      await clearLoginFailures(db, email);
 
       if (isPlatformRole(user.role)) {
         // Typed, and disclosed only to a caller who just proved the
@@ -2367,6 +2464,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       };
 
       try {
+        // B11 (G-022): per-email cooldown (60 s) + 5/hour, per-IP 20/hour.
+        // The response stays the generic success either way (no enumeration,
+        // no throttle oracle) — a throttled request just sends nothing.
+        const throttled = await isForgotPasswordThrottled(
+          db,
+          normalizedEmail,
+          trustedClientIp(request as any),
+        );
+        if (throttled) return genericResponse;
+
         const [user] = await db
           .select()
           .from(users)

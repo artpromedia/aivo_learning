@@ -51,6 +51,13 @@ export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly DataPurpose
   service_improvement: ["tenant-service-improvement"],
   model_training: ["cross-tenant-model-training"],
   research_participation: ["research"],
+  // B11 (G-021): guardian (for minors) / subject (for adults) authorization
+  // for support "View As" impersonation, read by identity-svc's consent
+  // resolver. Deliberately authorizes NONE of the six data purposes — it
+  // gates access, not data reuse. Writable only by the guardian of record or
+  // platform support (consent/authorize.ts keeps it out of the
+  // school-official set).
+  support_access: [],
 } as const;
 
 export function isDataPurpose(value: string): value is DataPurpose {

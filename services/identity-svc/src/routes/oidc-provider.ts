@@ -27,6 +27,7 @@ import { eq, desc } from "drizzle-orm";
 import { createHash, randomBytes } from "node:crypto";
 import * as jose from "jose";
 import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
+import { hasInternalServiceToken, matchesInternalServiceToken } from "@aivo/security";
 import { OidcStore } from "../services/oidc-store.js";
 
 const AUTH_CODE_TTL_MS = 60_000;
@@ -284,8 +285,14 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
   app.post("/oidc/rotate", async (req: any, reply) => {
     // Reuse the existing admin-IP allowlist + step-up auth gates by
     // exposing this only through the admin router in a follow-up. For
-    // now require the INTERNAL_SERVICE_TOKEN to avoid public rotation.
-    if (req.headers["x-service-token"] !== process.env.INTERNAL_SERVICE_TOKEN) {
+    // now require the internal service token to avoid public rotation.
+    // B11 (G-058): fail CLOSED when the token is unconfigured — the old
+    // `header !== process.env.X` compare let a missing header through when
+    // the env var was also unset (undefined !== undefined is false).
+    if (!hasInternalServiceToken()) {
+      return reply.code(503).send({ error: "internal service token not configured" });
+    }
+    if (!matchesInternalServiceToken(req.headers["x-service-token"])) {
       return reply.code(401).send({ error: "unauthorized" });
     }
     const [previousActive] = await db

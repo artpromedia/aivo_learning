@@ -33,6 +33,7 @@ import {
   type ImpersonationSession,
   type ImpersonationStore,
 } from "../lib/impersonation-store.js";
+import { clientIp as trustedClientIp } from "../lib/trusted-proxy.js";
 
 // Customer-side impersonation stays role-gated to org admins; the PLATFORM
 // path is decided by the canonical capability policy (impersonation.start:
@@ -96,9 +97,8 @@ export interface StartBody {
 }
 
 function clientIp(req: FastifyRequest): string | null {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string") return fwd.split(",")[0].trim();
-  return req.ip ?? null;
+  // B11 (G-022): forwarded headers only count from trusted proxy peers.
+  return trustedClientIp(req) || null;
 }
 
 function userAgent(req: FastifyRequest): string | null {
@@ -106,7 +106,7 @@ function userAgent(req: FastifyRequest): string | null {
   return typeof ua === "string" ? ua : null;
 }
 
-async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
+async function readActorToken(req: FastifyRequest): Promise<JWTPayload | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) return null;
   try {
@@ -119,6 +119,21 @@ async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
 export function registerImpersonationRoutes(app: FastifyInstance, deps: ImpersonationDeps): void {
   const store = deps.store ?? getImpersonationStore();
   const now = deps.now ?? Date.now;
+
+  // B11 (G-057): the verifier path for impersonation tokens inside this
+  // service. A signed token stays cryptographically valid until imp_exp, so
+  // a stopped/remote-ended session must be refused here by its imp_sid row
+  // (downstream services run the same check via
+  // @aivo/security/impersonation-revocation — B12).
+  async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
+    const claims = await readActorToken(req);
+    if (!claims || claims.imp !== true) return claims;
+    const sid = typeof claims.imp_sid === "string" ? claims.imp_sid : "";
+    if (!sid) return null;
+    const session = await store.get(sid);
+    if (!session || session.revokedAt || session.endedAt) return null;
+    return claims;
+  }
   const verifyStepUp =
     deps.verifyStepUp ??
     (async (req: FastifyRequest) => {
@@ -215,7 +230,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     const startedAt = new Date(now()).toISOString();
     const endsAt = new Date(now() + ttl * 1000).toISOString();
 
-    const session: ImpersonationSession = store.create({
+    const session: ImpersonationSession = await store.create({
       actorId: actor.userId,
       subjectId: subject.userId,
       tenantId: subject.tenantId,
@@ -280,19 +295,42 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
         : ((req.body as { session_id?: string } | undefined)?.session_id ?? undefined);
     if (!sessionId) return reply.code(400).send({ error: "No active impersonation session" });
 
-    const session = store.end(sessionId, new Date(now()).toISOString());
+    const session = await store.get(sessionId);
     if (!session) return reply.code(404).send({ error: "Session not found" });
+
+    // B11 (G-057): only the session's own operator (or a platform admin via
+    // the remote kill switch's capability) may stop it — any authenticated
+    // user could previously end any session id.
+    const callerId = claims.imp === true ? (claims.act ?? "") : claims.sub;
+    const isOperator = !!callerId && session.actorId === callerId;
+    const isPlatform = claims.imp !== true && hasPlatformCapability(claims, "impersonation.start");
+    if (!isOperator && !isPlatform) {
+      await deps.audit({
+        action: "auth.impersonation.refused",
+        actorId: callerId || claims.sub,
+        subjectId: session.subjectId,
+        ip: clientIp(req),
+        ua: userAgent(req),
+        details: { sessionId: session.id, code: "STOP_NOT_OPERATOR" },
+      });
+      return reply.code(403).send({ error: "Only the session's operator may stop it" });
+    }
+
+    const ended = session.endedAt
+      ? session
+      : await store.end(sessionId, new Date(now()).toISOString());
+    if (!ended) return reply.code(404).send({ error: "Session not found" });
 
     await deps.audit({
       action: "auth.impersonation.stop",
-      actorId: session.actorId,
-      subjectId: session.subjectId,
-      reason: session.reason,
+      actorId: ended.actorId,
+      subjectId: ended.subjectId,
+      reason: ended.reason,
       ip: clientIp(req),
       ua: userAgent(req),
-      details: { sessionId: session.id },
+      details: { sessionId: ended.id, revokedAt: ended.revokedAt },
     });
-    return { stopped: true, sessionId: session.id };
+    return { stopped: true, sessionId: ended.id };
   });
 
   // D-09 (F21): remote kill switch for a stuck-active session. Unlike /stop
@@ -320,11 +358,11 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       const reason = String((req.body as { reason?: string } | undefined)?.reason ?? "").trim();
       if (reason.length < 3) return reply.code(400).send({ error: "reason_required" });
 
-      const session = store.get(req.params.id);
+      const session = await store.get(req.params.id);
       if (!session) return reply.code(404).send({ error: "Session not found" });
       if (session.endedAt) return { ended: true, sessionId: session.id, alreadyEnded: true };
 
-      const ended = store.end(session.id, new Date(now()).toISOString());
+      const ended = await store.end(session.id, new Date(now()).toISOString());
       if (!ended) return reply.code(404).send({ error: "Session not found" });
 
       await deps.audit({
@@ -344,7 +382,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     const claims = await readActor(req);
     if (!claims) return reply.code(401).send({ error: "Authentication required" });
     const actorId = claims.imp === true ? (claims.act ?? "") : claims.sub;
-    const active = store.activeForActor(actorId, now());
+    const active = await store.activeForActor(actorId, now());
     return { active: active ?? null };
   });
 
@@ -357,12 +395,12 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       // only their own history.
       const platformReviewer = hasPlatformCapability(claims, "impersonation.start");
       if (platformReviewer && req.query.adminId) {
-        return { sessions: store.historyForActor(req.query.adminId) };
+        return { sessions: await store.historyForActor(req.query.adminId) };
       }
       if (platformReviewer) {
-        return { sessions: store.all() };
+        return { sessions: await store.all() };
       }
-      return { sessions: store.historyForActor(claims.sub) };
+      return { sessions: await store.historyForActor(claims.sub) };
     },
   );
 }

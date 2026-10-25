@@ -884,6 +884,23 @@ export const internalMfaRecoveryUsedSchema = {
   },
 } as const;
 
+export const internalAccountLockoutSchema = {
+  ...internalSchema(
+    "internalSendAccountLockout",
+    "Internal: security notice that repeated failed sign-ins locked the account (B11)",
+  ),
+  body: {
+    type: "object",
+    required: ["to"],
+    additionalProperties: true,
+    properties: {
+      to: { type: "string", maxLength: 254 },
+      name: { type: "string" },
+      lockMinutes: { type: "integer", minimum: 1 },
+    },
+  },
+} as const;
+
 export const internalOpsAlertSchema = {
   ...internalSchema(
     "internalSendOpsAlert",

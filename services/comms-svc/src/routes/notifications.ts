@@ -71,6 +71,7 @@ import {
   internalStatusNotificationSchema,
   internalSupportAckSchema,
   internalMfaRecoveryUsedSchema,
+  internalAccountLockoutSchema,
   internalOpsAlertSchema,
   listInAppNotificationsSchema,
   markInAppNotificationsReadSchema,
@@ -189,6 +190,9 @@ const BATCH_RATE = {
 } as const;
 const PUSH_RATE = { burst: 60, windowSeconds: 60 } as const;
 const MFA_RECOVERY_NOTICE_RATE = { burst: 10, windowSeconds: 3600 } as const;
+// Per recipient: one lock = one notice, and locks double in length, so even a
+// sustained stuffing run yields only a handful of emails an hour.
+const ACCOUNT_LOCKOUT_NOTICE_RATE = { burst: 10, windowSeconds: 3600 } as const;
 // Per source service; status-page-svc already cools down per alerting service.
 const OPS_ALERT_RATE = { burst: 30, windowSeconds: 3600 } as const;
 // Per recipient, so a looping or abused intake cannot flood one inbox.
@@ -927,6 +931,66 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           eventType: "NOTIFICATION_FAILED",
           tenantId: null,
           details: { channel: "email", template: "mfa_recovery_used", to, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send security notice" });
+      }
+    },
+  );
+
+  // Security notice from identity-svc when repeated failed sign-ins locked an
+  // account (B11 login lockout, services/identity-svc/src/services/
+  // login-lockout.ts). Payload { to, name, lockMinutes }; the email carries no
+  // code or link and never says who tried.
+  app.post(
+    "/api/comms/internal/account-lockout",
+    {
+      schema: internalAccountLockoutSchema,
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { to, name, lockMinutes } = (request.body as any) || {};
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
+      }
+      if (!(await relayRateLimit(db, "comms:account-lockout:recipient", hashAddress(to)!, ACCOUNT_LOCKOUT_NOTICE_RATE, reply))) return reply;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ toHash: hashAddress(to) }, "Account-lockout security notice requested but email not configured (dev mode)");
+        return { status: "dev_mode" };
+      }
+      const templateModel = {
+        name: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : "there",
+        ...(Number.isInteger(lockMinutes) && lockMinutes > 0 ? { lockMinutes } : {}),
+      };
+      try {
+        const result = await sendTemplateEmail({
+          to,
+          templateAlias: "account_lockout",
+          templateModel,
+          tag: "account_lockout",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "account_lockout", to, status: result.status },
+        });
+        return reply.code(202).send({ status: result.status, messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to queue account-lockout security notice");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "account_lockout", to, error: err.message },
         });
         return reply.code(500).send({ error: "Failed to send security notice" });
       }

@@ -48,7 +48,7 @@ const TEMPLATE_DELIVERY_POLICY: Record<string, TemplateDeliveryPolicy> = {
 
 /** Never tracked, whatever the table says: codes, token links, IEP and billing mail. */
 const NEVER_TRACKED = new Set([
-  "mfa_code", "mfa_recovery_used", "password_reset", "verify_email", "staff_credentials",
+  "mfa_code", "mfa_recovery_used", "account_lockout", "password_reset", "verify_email", "staff_credentials",
   "collaboration_invite", "district_admin_invite", "parent_invite", "school_admin_invite",
   "teacher_invite", "teacher_invite_parent", "invite_expiry_warning", "invite_request_new",
   "trial_ending", "trial_started", "trial_converted", "payment_failed", "cancel_scheduled",
@@ -131,6 +131,8 @@ function rendererFor(templateId: string): ((data: TemplateData) => Rendered) | n
       return renderMfaCode;
     case "mfa_recovery_used":
       return renderMfaRecoveryUsed;
+    case "account_lockout":
+      return renderAccountLockout;
     case "district_admin_invite":
       return renderDistrictAdminInvite;
     case "parent_invite":
@@ -616,6 +618,37 @@ function renderMfaRecoveryUsed(data: TemplateData) {
     text: `Hi ${name},\n\nSomeone just signed in to your ${BRAND_NAME} account with one of your backup codes.${
       remainingLine ? ` ${remainingLine}` : ""
     }\n\nIf this wasn't you, change your password now, generate a new set of backup codes in your account security settings, and contact support: ${HELP_URL}`,
+  };
+}
+
+// B11 login lockout — security notice that repeated failed sign-ins locked
+// the account. No code, no link, no attempt details beyond the duration.
+function renderAccountLockout(data: TemplateData) {
+  const name = String((data.name as string) || "there").slice(0, 120);
+  const minutesRaw = Number(data.lockMinutes);
+  const minutes = Number.isInteger(minutesRaw) && minutesRaw > 0 ? minutesRaw : null;
+  const durationLine = minutes
+    ? minutes >= 60
+      ? `Sign-in for your account is paused for about ${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? "" : "s"}.`
+      : `Sign-in for your account is paused for about ${minutes} minute${minutes === 1 ? "" : "s"}.`
+    : "Sign-in for your account is temporarily paused.";
+  const subject = `Your ${BRAND_NAME} account is temporarily locked`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "🔒",
+    heading: "Too many failed sign-in attempts",
+    subheading: `Hi ${esc(name)}, several sign-in attempts to your ${BRAND_NAME} account failed in a row, so we locked it as a precaution.`,
+    bodyHtml: `<div style="text-align:center;">${esc(durationLine)} You can sign in again after that, and a successful sign-in clears the counter.</div>`,
+    notice: {
+      tone: "warn",
+      html: "If this wasn't you, someone may be guessing your password. Once the lock lifts, sign in and change your password, and consider turning on multi-factor authentication in your security settings.",
+    },
+    footerLinks: [{ label: "Contact support", href: HELP_URL }],
+  });
+  return {
+    subject,
+    html,
+    text: `Hi ${name},\n\nSeveral sign-in attempts to your ${BRAND_NAME} account failed in a row, so we locked it as a precaution. ${durationLine}\n\nIf this wasn't you, someone may be guessing your password. Once the lock lifts, sign in and change your password, and consider turning on multi-factor authentication. Contact support: ${HELP_URL}`,
   };
 }
 
@@ -1783,6 +1816,7 @@ export const AVAILABLE_TEMPLATES = [
   },
   { id: "mfa_code", name: "MFA Verification Code", channels: ["email"] },
   { id: "mfa_recovery_used", name: "MFA Backup Code Used (Security Notice)", channels: ["email"] },
+  { id: "account_lockout", name: "Account Locked After Failed Sign-ins (Security Notice)", channels: ["email"] },
   { id: "district_admin_invite", name: "District Admin Invite", channels: ["email"] },
   { id: "parent_invite", name: "Parent Invite (into district tenant)", channels: ["email"] },
   { id: "trial_ending", name: "Trial Ending Reminder", channels: ["email", "in_app"] },

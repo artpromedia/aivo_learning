@@ -29,6 +29,10 @@
     "./outbound-url": {
       "types": "./dist/outbound-url.d.ts",
       "import": "./dist/outbound-url.js"
+    },
+    "./impersonation-revocation": {
+      "types": "./dist/impersonation-revocation.d.ts",
+      "import": "./dist/impersonation-revocation.js"
     }
   },
   "scripts": {

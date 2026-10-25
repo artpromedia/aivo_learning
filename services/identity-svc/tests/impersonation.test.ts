@@ -406,7 +406,7 @@ describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
       payload: { subject_user_id: "learner-1", reason: "help with login", ttl_seconds: 600, guardian_consent: true },
     });
     assert.equal(res.statusCode, 201);
-    return res.json().session_id ?? res.json().sessionId ?? (deps.store as any).all()[0].id;
+    return res.json().session.id;
   }
 
   it("platform admin ends another operator's stuck session — audited with the original actor", async () => {
@@ -424,9 +424,10 @@ describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
     });
     assert.equal(res.statusCode, 200, res.body);
     assert.equal(res.json().ended, true);
-    // The session is durably ended in the store.
-    const stored = (deps.store as any).get(sessionId);
+    // The session is durably ended in the store — and revoked (B11).
+    const stored = await (deps.store as any).get(sessionId);
     assert.ok(stored.endedAt, "endedAt set");
+    assert.ok(stored.revokedAt, "revokedAt set");
     // Audited with the ORIGINAL actor recorded.
     const evt = (deps as any)._audited.find((e: any) => e.action === "auth.impersonation.remote_end");
     assert.ok(evt, "remote_end audited");
@@ -501,7 +502,7 @@ describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
     assert.equal(r5.statusCode, 404);
 
     // The real session is untouched by all the refusals.
-    assert.equal((deps.store as any).get(sessionId).endedAt, null);
+    assert.equal((await (deps.store as any).get(sessionId)).endedAt, null);
     await app.close();
   });
 });
