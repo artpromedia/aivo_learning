@@ -40,24 +40,81 @@ import {
 } from "@aivo/adaptive-baseline";
 import { canonicalSubjectKey, DELIVERY_THETA_BOUNDARIES } from "@aivo/scoring";
 
-/** Canonical subject keys whose per-subject placement the product requires. */
-const CORE_PLACEMENT_KEYS = new Set(["reading", "math"]);
+/**
+ * Canonical subject keys whose per-subject placement the product requires —
+ * BX02 item 1: the FULL academic tutor-subject set, not only reading + math.
+ * SEL (`social`) and Speech never carry an academic placement (contract
+ * §1.2), so they are deliberately absent whatever the bank holds.
+ */
+export const ACADEMIC_PLACEMENT_KEYS: ReadonlySet<string> = new Set([
+  "math",
+  "reading",
+  "writing",
+  "science",
+  "social-studies",
+  "geography",
+  "coding",
+  "world-languages",
+  "engineering",
+  "executive-function",
+  "life-skills",
+  "art",
+  "music",
+  "physical-education",
+]);
 
 /**
- * Resolve the bank's own subject vocabulary to the academic cores (reading,
- * math): the engine guarantees those subjects reach the per-subject item
- * floor within the budget, so `estimateSubjectThetas` can actually emit the
- * "reading = grade 2, math = grade 4" split instead of silently collapsing
- * to one blended level.
+ * Headroom the run keeps beyond the guaranteed subject floors, so the CAT
+ * still has items to sharpen θ after every covered subject met its floor.
+ */
+const SUBJECT_FLOORS_HEADROOM = 8;
+/** The learner's hard time budget, however many subjects the bank covers. */
+export const PLACEMENT_RUN_ITEM_CAP_MAX = 36;
+
+/**
+ * SEL / Speech (canonical keys): never an academic placement (contract §1.2),
+ * but their SERVING floor is still guaranteed — the four-area product needs
+ * SEL observation evidence out of the same run, and without a floor the
+ * expanded academic floors starve the SEL items out of the budget entirely.
+ */
+const OBSERVATION_SERVING_KEYS: ReadonlySet<string> = new Set(["social", "speech"]);
+
+/**
+ * Resolve the bank's own subject vocabulary to the subjects the run must
+ * cover (BX02 item 1): the engine guarantees the per-subject item floor for
+ * EVERY academic subject the bank can actually measure (≥ floor items), so
+ * `estimateSubjectThetas` emits a per-subject split for everything the bank
+ * covers instead of collapsing 5 subjects into one blended level — plus the
+ * SEL/Speech observation sections (served, never academically scored).
+ *
+ * The run budget must fit the guarantee: floors for N subjects need N×floor
+ * items, which outgrows the engine's default MAX_ITEMS (20) as the bank
+ * grows — `maxItems` is therefore floors + headroom, capped at
+ * PLACEMENT_RUN_ITEM_CAP_MAX (the learner's time budget; the engine's
+ * ABSOLUTE_ITEM_CAP enforces the same bound). With today's v2 bank (math,
+ * reading, writing, science, social studies + sel) that is 6×4 + 8 = 32.
  */
 export function subjectBalanceForBank(bank: readonly BaselineItem[]): SubjectBalanceOptions {
-  const core = new Set<string>();
+  const countsByRaw = new Map<string, number>();
   for (const it of bank) {
     if (!it.subjectId) continue;
     const key = canonicalSubjectKey(it.subjectId);
-    if (key && CORE_PLACEMENT_KEYS.has(key)) core.add(it.subjectId);
+    if (key && (ACADEMIC_PLACEMENT_KEYS.has(key) || OBSERVATION_SERVING_KEYS.has(key))) {
+      countsByRaw.set(it.subjectId, (countsByRaw.get(it.subjectId) ?? 0) + 1);
+    }
   }
-  return { minItems: SUBJECT_THETA_MIN_ITEMS, coreSubjects: [...core] };
+  // Only a subject the bank can measure (≥ floor items) is guaranteed; a
+  // 2-item subject would hold the run hostage for a floor it cannot reach
+  // before exhaustion anyway.
+  const core = [...countsByRaw.entries()]
+    .filter(([, n]) => n >= SUBJECT_THETA_MIN_ITEMS)
+    .map(([subjectId]) => subjectId);
+  const floors = core.length * SUBJECT_THETA_MIN_ITEMS;
+  return {
+    minItems: SUBJECT_THETA_MIN_ITEMS,
+    coreSubjects: core,
+    maxItems: Math.min(Math.max(20, floors + SUBJECT_FLOORS_HEADROOM), PLACEMENT_RUN_ITEM_CAP_MAX),
+  };
 }
 
 export type StopDecision = ReturnType<typeof shouldStop>;
@@ -226,9 +283,16 @@ function runOptions(
       placementBoundaries: DELIVERY_THETA_BOUNDARIES,
       holdForSubjectCoverage: !coreSubjectsCovered(state, bank, subjectBalance),
       bankExhausted: candidate === null,
-      // Section floor/cap; omitted ⇒ the engine's MIN_ITEMS / MAX_ITEMS.
+      // Section floor/cap; omitted ⇒ the engine's MIN_ITEMS / MAX_ITEMS —
+      // except that a whole-bank run's cap must match the subject-balance
+      // budget (BX02 item 1): the expanded floors do not fit inside the
+      // engine default, so selection and the stop rule share one budget.
       ...(overrides?.limits?.minItems !== undefined ? { minItems: overrides.limits.minItems } : {}),
-      ...(overrides?.limits?.maxItems !== undefined ? { maxItems: overrides.limits.maxItems } : {}),
+      ...(overrides?.limits?.maxItems !== undefined
+        ? { maxItems: overrides.limits.maxItems }
+        : subjectBalance.maxItems !== undefined
+          ? { maxItems: subjectBalance.maxItems }
+          : {}),
     } as const,
   };
 }

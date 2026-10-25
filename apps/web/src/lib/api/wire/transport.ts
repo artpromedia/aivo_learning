@@ -3,8 +3,10 @@
  * the frontend Result<T> envelope. Fixture fallback is opt-in only for local demo/dev runs via
  * NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK or EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK.
  */
+import { supportReasonHeader } from "../support-reason";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./timeout";
 
 export function fixtureFallbackEnabled(): boolean {
   try {
@@ -20,6 +22,18 @@ export function fixtureFallbackEnabled(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * B03: learning-svc answers every learner-access denial with
+ * `404 {"error":"not_found"}` (existence never leaks). That is a verdict on
+ * access, not "nothing here yet", so it gets a stable code callers can branch
+ * on instead of reading a bare SVC_404 as an empty state.
+ */
+export const LEARNER_ACCESS_DENIED = "learner_access_denied";
+
+function learnerAccessDenied(svc: string, status: number, body: Record<string, unknown> | null): boolean {
+  return svc === "learning" && status === 404 && body?.error === "not_found";
 }
 
 function serviceError<T>(
@@ -38,6 +52,17 @@ function serviceError<T>(
       ...(details ? { details } : {}),
     },
   };
+}
+
+/** A request that produced no response: the deadline passed, the network failed, or the caller aborted. */
+async function transportFailure<T>(
+  svc: string,
+  kind: "timeout" | "network" | "aborted",
+  fallback: () => Promise<Result<T>>,
+): Promise<Result<T>> {
+  if (fixtureFallbackEnabled()) return fallback();
+  if (kind === "timeout") return { status: "error", error: timeoutError() };
+  return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`, { retryable: true });
 }
 
 function learningExperienceError(body: Record<string, unknown>): { code: string; details: Record<string, unknown> } | null {
@@ -60,15 +85,18 @@ export async function viaService<W, T>(
   path: string,
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
-  options?: { contractErrors?: boolean },
+  options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal; supportReason?: string },
 ): Promise<Result<T>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), { headers: { accept: "application/json", ...authHeaders() } });
-  } catch {
-    if (fixtureFallbackEnabled()) return fallback();
-    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
-  }
+  const outcome = await fetchWithDeadline(
+    apiUrl(`/api/bff/${svc}${path}`),
+    {
+      headers: { accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() },
+      signal: options?.signal,
+    },
+    { timeoutMs: options?.timeoutMs ?? READ_TIMEOUT_MS, retry: true },
+  );
+  if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
+  const res = outcome.res;
   let earlyBody: Record<string, unknown> | null = null;
   let earlyBodyRead = false;
   if (res.status === 502 || res.status === 503) {
@@ -107,7 +135,9 @@ export async function viaService<W, T>(
     const code =
       body?.code === "access_revoked" || body?.code === "relationship_not_found" || body?.code === "learner_not_permitted"
         ? body.code
-        : `SVC_${res.status}`;
+        : learnerAccessDenied(svc, res.status, body)
+          ? LEARNER_ACCESS_DENIED
+          : `SVC_${res.status}`;
     return serviceError<T>(svc, res.status, code, message, policy ? { policy } : undefined);
   }
   if (res.status === 204) return { status: "success", data: adapt(null as W) };
@@ -130,16 +160,22 @@ export async function viaServiceWrite<W, T>(
     headers?: Record<string, string>;
     contentType?: string;
     contractErrors?: boolean;
+    timeoutMs?: number;
+    signal?: AbortSignal;
+    /** B03: sent as `x-support-reason` for admin access to child-level data. */
+    supportReason?: string;
   },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
+  const outcome = await fetchWithDeadline(
+    apiUrl(`/api/bff/${svc}${path}`),
+    {
       method: init.method,
+      signal: init.signal,
       headers: {
         ...init.headers,
+        ...supportReasonHeader(init.supportReason),
         accept: "application/json",
         ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
         ...authHeaders(),
@@ -150,11 +186,11 @@ export async function viaServiceWrite<W, T>(
           : init.contentType
             ? (init.body as BodyInit)
             : JSON.stringify(init.body),
-    });
-  } catch {
-    if (fixtureFallbackEnabled()) return fallback();
-    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
-  }
+    },
+    { timeoutMs: init.timeoutMs ?? WRITE_TIMEOUT_MS, retry: false },
+  );
+  if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
+  const res = outcome.res;
   // A 502/503 body is parsed ONCE and reused by the generic error path below.
   // `res.json()` a second time throws (the body stream is already consumed),
   // so re-reading it there used to yield `null` and flatten every TYPED 503
@@ -206,7 +242,9 @@ export async function viaServiceWrite<W, T>(
                 ? "STATE_CHANGED"
                 : res.status === 409 && body.code === "SUBSCRIPTION_ACTIVE"
                   ? "SUBSCRIPTION_ACTIVE"
-                  : `SVC_${res.status}`;
+                  : learnerAccessDenied(svc, res.status, body)
+                    ? LEARNER_ACCESS_DENIED
+                    : `SVC_${res.status}`;
       const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
       // C01 (fix round 4): a learner-scoped WRITE that family-svc refuses on
       // the canonical decision carries the same stable reason as the reads

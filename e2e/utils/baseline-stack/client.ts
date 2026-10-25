@@ -48,6 +48,8 @@ export interface BaselineStack {
   /** Set when the golden-journey services were requested (learning/recommendation). */
   learningUrl: string | null;
   recommendationUrl: string | null;
+  /** Set when engagement-svc was requested (IX02 learning loop). */
+  engagementUrl: string | null;
   sidecarUrl: string;
   databaseUrl: string;
   internalToken: string;
@@ -90,6 +92,11 @@ async function postJson(url: string, body: unknown): Promise<{ status: number; j
 export interface StartBaselineStackOptions {
   /** Also boot learning-svc + recommendation-svc (golden journey, WS12). */
   goldenJourney?: boolean;
+  /** Also boot engagement-svc (IX02 learning loop, BX04 XP consumer). */
+  engagement?: boolean;
+  /** IX02: launcher-local ai-svc HTTP double (fake generator, model
+   *  "aivo-educore") — the launcher sets its own AI_SVC_URL; nothing hosted. */
+  aiStub?: boolean;
   /** Extra env for the launcher (deterministic scenario knobs). */
   extraEnv?: Record<string, string>;
 }
@@ -109,6 +116,7 @@ export async function startBaselineStack(
     "brain",
     "learning",
     "recommendation",
+    "engagement",
   ]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-jwt-"));
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
@@ -146,8 +154,17 @@ export async function startBaselineStack(
           RECOMMENDATION_SVC_URL: `http://127.0.0.1:${ports.recommendation}`,
         }
       : {}),
+    ...(options.engagement
+      ? {
+          E2E_ENGAGEMENT_PORT: String(ports.engagement),
+          ENGAGEMENT_SVC_URL: `http://127.0.0.1:${ports.engagement}`,
+        }
+      : {}),
+    ...(options.aiStub ? { E2E_AI_STUB: "1" } : {}),
     ...(options.extraEnv ?? {}),
   };
+  // No inherited AI endpoint ever leaks into the stack. With aiStub the
+  // launcher sets its OWN loopback AI_SVC_URL after this is cleared.
   delete env.AI_SVC_URL;
   delete env.NATS_URL;
 
@@ -197,6 +214,7 @@ export async function startBaselineStack(
     brainUrl: `http://127.0.0.1:${ports.brain}`,
     learningUrl: options.goldenJourney ? `http://127.0.0.1:${ports.learning}` : null,
     recommendationUrl: options.goldenJourney ? `http://127.0.0.1:${ports.recommendation}` : null,
+    engagementUrl: options.engagement ? `http://127.0.0.1:${ports.engagement}` : null,
     sidecarUrl,
     databaseUrl: DEFAULT_DATABASE_URL,
     internalToken: INTERNAL_SERVICE_TOKEN,

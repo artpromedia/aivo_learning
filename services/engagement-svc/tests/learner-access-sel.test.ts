@@ -400,10 +400,13 @@ describe("xp", { skip: SKIP }, () => {
   });
 
   it("the learner awards their own XP against the learner's tenant", async () => {
-    // BX04: the client posts only the event — the award is the server policy's.
+    // BX04: the client posts only the event — the award is the server
+    // policy's. The evidenceRef names the reported occurrence (idempotency
+    // anchor; required since the adversarial-review fixes).
     const res = await call("POST", "/api/engagement/xp/award", tokens.learnerA, {
       learnerId: ids.learnerUserA,
       eventType: "daily_login",
+      evidenceRef: "login-2026-10-25",
     });
     assert.equal(res.statusCode, 200);
     assert.equal(res.json().xpAwarded, 2);

@@ -19,7 +19,7 @@
  * operational delivery band from ONE resolver. learning-svc re-exports it
  * unchanged, so every existing import and test path is preserved.
  */
-import { canonicalSubjectKey, normalizeGradeBand } from "@aivo/scoring";
+import { canonicalSubjectKey, gradeBandIndex, normalizeGradeBand, umbrellaSubjectKeys, type GradeBand } from "@aivo/scoring";
 
 export type GradeTargetSource =
   | "alignment_subject"
@@ -69,10 +69,22 @@ export function resolveGradeTargets(opts: {
       a.delivery_levels && typeof a.delivery_levels === "object"
         ? (a.delivery_levels as Record<string, unknown>)
         : null;
-    const subjectBand =
-      subjectKey && levels && typeof levels[subjectKey] === "string"
-        ? normalizeGradeBand(levels[subjectKey] as string)
-        : null;
+    // BX02 item 8: an umbrella subject (Sage's "Reading & Writing", Compass's
+    // "Executive Function & Life Skills") spans several measured curricula —
+    // its delivery band is the LOWER of the constituent bands present, so the
+    // writing band that WAS measured actually gates writing-heavy work
+    // instead of being ignored in favour of delivery_levels.reading alone.
+    let subjectBand: GradeBand | null = null;
+    if (levels) {
+      const keys = opts.subject ? umbrellaSubjectKeys(opts.subject) : subjectKey ? [subjectKey] : [];
+      for (const key of keys.length > 0 ? keys : subjectKey ? [subjectKey] : []) {
+        const band =
+          typeof levels[key] === "string" ? normalizeGradeBand(levels[key] as string) : null;
+        if (band && (subjectBand === null || gradeBandIndex(band) < gradeBandIndex(subjectBand))) {
+          subjectBand = band;
+        }
+      }
+    }
     if (subjectBand) {
       return {
         ok: true,

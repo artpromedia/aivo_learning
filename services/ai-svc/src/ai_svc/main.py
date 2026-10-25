@@ -117,8 +117,31 @@ def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> 
     )
 
 
+def assert_lesson_generation_chain_self_hosted(env: dict[str, str] | None = None) -> None:
+    """Fail fast when the lesson-generation model chain names a hosted model.
+
+    BX03: content generation (lesson / practice) is self-hosted only — the
+    chain `AIVO_LESSON_GENERATION_MODEL_CHAIN` may contain AIVO-family ids
+    exclusively, in EVERY environment. A hosted id here is never a routing
+    instruction: a pod that booted with one would be one code path away from
+    sending learner-derived curriculum prompts to a third-party vendor, so
+    the misconfiguration is refused at boot, not discovered in traffic.
+    There is deliberately no opt-out env for this guard.
+    """
+    from .services.self_hosted_route import hosted_entries_in_lesson_chain
+
+    hosted = hosted_entries_in_lesson_chain(env)
+    if hosted:
+        raise RuntimeError(
+            "ai-svc refused to boot: AIVO_LESSON_GENERATION_MODEL_CHAIN contains "
+            f"non-self-hosted model id(s) {hosted!r}. Lesson generation never uses a "
+            "hosted vendor (BX03); list AIVO-family ids (aivo-*) only."
+        )
+
+
 assert_llm_keys_configured()
 assert_no_mock_provider_in_production()
+assert_lesson_generation_chain_self_hosted()
 # Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
 # enabled, the deploy must mount a sealed agent-eval scorecard whose
 # aiSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose per-tutor

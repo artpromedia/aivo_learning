@@ -26,6 +26,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import en from "../../../../messages/en.json";
+import es from "../../../../messages/es.json";
+import ar from "../../../../messages/ar.json";
 import { HouseholdBillingCenter } from "./HouseholdBillingCenter";
 
 const PARENT = "bbbbbbbb-2222-4222-8222-222222222222";
@@ -91,7 +95,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function renderCenter(summaryBody: unknown) {
+const CATALOGS = { en, es, ar } as const;
+
+async function renderCenter(summaryBody: unknown, locale: keyof typeof CATALOGS = "en") {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: unknown) => {
@@ -113,7 +119,11 @@ async function renderCenter(summaryBody: unknown) {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<HouseholdBillingCenter parentId={PARENT} />);
+    root!.render(
+      <NextIntlClientProvider locale={locale} messages={CATALOGS[locale] as unknown as AbstractIntlMessages}>
+        <HouseholdBillingCenter parentId={PARENT} />
+      </NextIntlClientProvider>,
+    );
   });
   await act(async () => {
     await Promise.resolve();
@@ -205,5 +215,46 @@ describe("HouseholdBillingCenter edge states", () => {
     await renderCenter(summary({ householdTotalCents: 0, subscriptions: [] }));
     expect(text()).toContain("No learner subscriptions yet");
     expect(text()).toContain("policy household-graduated.v3");
+  });
+});
+
+/** English literals that were hardcoded before F08 moved billing copy to `billing.*`. */
+const OLD_ENGLISH = [
+  "Billing & subscriptions",
+  "Each learner keeps their own plan",
+  "Your household monthly total",
+  "Verify your household",
+  "Positions follow subscription start order",
+  "Change plan",
+  "paid learner",
+  "Net price",
+  "Renews",
+  "Actions",
+];
+
+describe("HouseholdBillingCenter in other locales", () => {
+  const populated = () =>
+    summary({
+      priceState: "held_pending_verification",
+      heldMonthlySavingsCents: 5600,
+      subscriptions: [
+        row(L.maya),
+        row(L.leo, { planId: "premium", listAmountCents: 5999, netAmountCents: 5099, paidLearnerPosition: 2, discountPercent: 15, discountAmountCents: 900 }),
+      ],
+    });
+
+  it("es: renders the Spanish catalog and none of the old English literals", async () => {
+    await renderCenter(populated(), "es");
+    expect(text()).toContain("Facturación y suscripciones");
+    expect(text()).toContain("Verifica tu hogar");
+    expect(text()).toContain("2.º estudiante de pago");
+    for (const s of OLD_ENGLISH) expect(text()).not.toContain(s);
+  });
+
+  it("ar: renders the Arabic catalog and none of the old English literals", async () => {
+    await renderCenter(populated(), "ar");
+    expect(text()).toContain("الفوترة والاشتراكات");
+    expect(text()).toContain("توثيق الأسرة");
+    for (const s of OLD_ENGLISH) expect(text()).not.toContain(s);
   });
 });

@@ -249,7 +249,13 @@ const RIGHT_ANGLES = bandLesson({
   id: "nova.right-angles.v1",
   gradeBand: "4",
   skillCode: "4.MD.C.5 — Angle measure",
-  graphSkillIds: ["ccss-math.2.G.A.1"],
+  // No graph annotation on purpose: the math graph holds no angle-measure
+  // node near grade 4, and the launch red-team review confirmed that the
+  // earlier ccss-math.2.G.A.1 annotation (grade-2 "recognise shapes") put
+  // this lesson's evidence on a node two grades below the work and outside
+  // every on-grade walk window. An honest unbound serve beats mis-keyed
+  // evidence; annotate when a real angle node lands in the graph.
+  graphSkillIds: [],
   scene: ANGLE,
   title: "Right angles",
   objective: "Recognise a right angle and build one at exactly 90 degrees.",

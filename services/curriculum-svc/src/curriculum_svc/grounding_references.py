@@ -41,6 +41,12 @@ from typing import Any
 REGISTRY_ENV = "GROUNDING_REFERENCES_REGISTRY"
 COVERAGE_MATRIX_ENV = "GROUNDING_COVERAGE_MATRIX"
 COVERAGE_POOL_ENV = "GROUNDING_COVERAGE_POOL"
+#: B24 eval lane: a qualification run for a NEW cell needs references while
+#: the coverage matrix still says ``unsupported`` (B21 gap 3). The lane is
+#: opt-in per deployment (this env var), additionally fenced in production
+#: (:data:`EVAL_ENVIRONMENT_ENV`), and NEVER changes the reported coverage.
+EVAL_LANE_ENV = "GROUNDING_EVAL_LANE_ENABLED"
+EVAL_ENVIRONMENT_ENV = "AIVO_EVAL_ENVIRONMENT"
 DEFAULT_POOL = "aivo-tutor"
 
 REGISTRY_KIND = "aivo.grounding-reference-registry/1"
@@ -127,6 +133,26 @@ def coverage_matrix_path(env: Mapping[str, str] | None = None) -> Path:
 def coverage_pool(env: Mapping[str, str] | None = None) -> str:
     source = os.environ if env is None else env
     return (source.get(COVERAGE_POOL_ENV) or "").strip() or DEFAULT_POOL
+
+
+def _is_production(env: Mapping[str, str]) -> bool:
+    return env.get("NODE_ENV") == "production" or env.get("ENV") == "production"
+
+
+def eval_lane_refusal(env: Mapping[str, str] | None = None) -> str | None:
+    """Why an ``evalLane`` request is refused here, or None when the lane is
+    open. The lane is for qualification runs only: it must be switched on per
+    deployment, and a production deployment additionally has to declare
+    itself an evaluation environment. Serving callers never send the flag."""
+    source = os.environ if env is None else env
+    if (source.get(EVAL_LANE_ENV) or "").strip() != "1":
+        return f"eval lane disabled ({EVAL_LANE_ENV} is not 1)"
+    if _is_production(source) and (source.get(EVAL_ENVIRONMENT_ENV) or "").strip() != "1":
+        return (
+            f"eval lane refused in production unless {EVAL_ENVIRONMENT_ENV}=1 "
+            "declares this deployment an evaluation environment"
+        )
+    return None
 
 
 # ── Scope ─────────────────────────────────────────────────────────────────
@@ -642,7 +668,13 @@ def select_references(
     standard_codes: Sequence[str] = (),
     max_references: int = MAX_REFERENCES,
     max_bytes: int = MAX_REFERENCE_BYTES,
+    eval_lane: bool = False,
 ) -> Selection:
+    """``eval_lane=True`` (B24) serves a scope whose registered sources exist
+    even while the matrix says ``unsupported`` — the reference supply for a
+    NEW cell's qualification run. ``coverage`` is still reported honestly
+    from the matrix; the lane widens nothing a serving caller sees, because
+    the route refuses the flag outside an evaluation environment."""
     max_references = max(0, min(max_references, MAX_REFERENCES))
     max_bytes = max(0, min(max_bytes, MAX_REFERENCE_BYTES))
     if scope.curriculum is None:
@@ -652,7 +684,7 @@ def select_references(
     coverage = "unsupported"
     if index.passage_count(scope) > 0:
         coverage = matrix.support_state(pool, scope.to_dict())
-    if coverage == "unsupported":
+    if coverage == "unsupported" and not (eval_lane and index.passage_count(scope) > 0):
         return Selection([], scope.to_dict(), "unsupported", index.asset_digest)
     chosen: list[Passage] = []
     used = 0

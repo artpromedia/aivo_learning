@@ -177,3 +177,19 @@ test.describe("plane visual fixture matrix (doc 16)", () => {
     });
   }
 });
+
+test.describe("skip link (G-094)", () => {
+  test("the first Tab stop is Skip to content, and Enter moves focus to the console main", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await signInAs(context, baseURL!, "PLATFORM_ADMIN");
+    const page = await context.newPage();
+    await page.goto("/platform");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: /skip to (main )?content/i });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#platform-main")).toBeFocused();
+    await context.close();
+  });
+});

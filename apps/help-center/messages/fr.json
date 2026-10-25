@@ -273,6 +273,13 @@
       "title": "Nous n'avons pas trouvé cette page",
       "body": "La page a peut-être été déplacée ou le lien est peut-être obsolète. Essayez de rechercher ou de parcourir une catégorie.",
       "browse": "Parcourir les catégories populaires"
+    },
+    "errorBoundary": {
+      "title": "Nous n'avons pas pu charger cette page",
+      "body": "Veuillez réessayer. Si le problème persiste, vous pouvez contacter l'assistance.",
+      "reference": "Référence : {digest}",
+      "tryAgain": "Réessayer",
+      "contactSupport": "Contacter l'assistance"
     }
   },
   "language": {

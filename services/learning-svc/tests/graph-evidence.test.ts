@@ -31,6 +31,22 @@ test("keys outcomes on the template's primary graph skill; bridge steps key thei
   assert.deepEqual(k.masteryAfterKeys, ["ccss-math.3.NF.A.1"]);
 });
 
+test("masteryAfter lands ONLY on the primary — a secondary declared id earns nothing it never keyed", () => {
+  // Launch red-team review, confirmed P1: writing the whole-session estimate
+  // under EVERY declared id gave K-2 entry templates' secondary PreK ids
+  // durable evidence from sessions where they keyed zero outcomes — phantom
+  // mastered/regressed states and a free third "distinct skill" for the
+  // upward delivery rule.
+  const k = resolveGraphEvidenceKeying({
+    lesson: LESSON,
+    templateId: "x.custom.v1",
+    graphSkillIds: ["ccss-math.K.OA.A.5", "prek.math.notice-quantity"],
+    evidenceRole: "graph",
+  });
+  assert.deepEqual(k.masteryAfterKeys, ["ccss-math.K.OA.A.5"]);
+  assert.deepEqual(k.graphSkillIds, ["ccss-math.K.OA.A.5", "prek.math.notice-quantity"]);
+});
+
 test("practice_only emits no graph keys and keeps legacy display keying", () => {
   const k = resolveGraphEvidenceKeying({
     lesson: LESSON,

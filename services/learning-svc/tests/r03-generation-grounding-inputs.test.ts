@@ -65,7 +65,7 @@ const LESSON = {
   already: ["Fractions"], byEnd: "You'll find a unit rate.",
   steps: [
     { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    { id: "s2", stage: "practice", kind: "mcq", prompt: "12 km in 3 h: km per hour?", choices: [{ t: "4", correct: true }, { t: "3" }], hints: ["Divide."], masteryDelta: 10 },
+    { id: "s2", stage: "practice", kind: "mcq", prompt: "12 km in 3 h: km per hour?", simplePrompt: "12 ÷ 3 = ?", choices: [{ t: "4", correct: true }, { t: "3" }], hints: ["Divide."], masteryDelta: 10 },
     { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
   ],
   nextUp: "Percent.", homeworkTie: null,

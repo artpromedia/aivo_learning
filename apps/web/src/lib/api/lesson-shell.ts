@@ -29,6 +29,7 @@ import type { Result } from "@/lib/contracts/types";
 // it without pulling this transport module in.
 import type { AgentProfileState } from "@/lib/lesson-shell/readiness";
 import { apiUrl, authHeaders } from "./wire/base";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError } from "./wire/timeout";
 
 /**
  * The documented setup-degrade codes: "the service is simply not configured
@@ -72,19 +73,35 @@ export async function jsonCall<T>(
   method?: string,
   refTag = "LESSON",
 ): Promise<Result<T>> {
+  const resolvedMethod = method ?? (body === undefined ? "GET" : "POST");
+  const init: RequestInit = {
+    method: resolvedMethod,
+    headers: {
+      accept: "application/json",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...authHeaders(),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  };
+  const networkError: Result<T> = {
+    status: "error",
+    error: { code: "NETWORK", message: "Network error", ref: `AIVO-${refTag}-NETWORK` },
+  };
   let res: Response;
-  try {
-    res = await fetch(apiUrl(path), {
-      method: method ?? (body === undefined ? "GET" : "POST"),
-      headers: {
-        accept: "application/json",
-        ...(body === undefined ? {} : { "content-type": "application/json" }),
-        ...authHeaders(),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-  } catch {
-    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: `AIVO-${refTag}-NETWORK` } };
+  if (resolvedMethod === "GET") {
+    // Reads get the F02 deadline + one retry on a lost request (dual() owns
+    // the 502/503 → mirror decision). Writes keep their exact failure shape:
+    // the lesson outbox classifies NETWORK and owns write retry.
+    const outcome = await fetchWithDeadline(apiUrl(path), init, { timeoutMs: READ_TIMEOUT_MS, retry: true, retryOnStatus: false });
+    if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
+    if (outcome.kind !== "response") return networkError;
+    res = outcome.res;
+  } else {
+    try {
+      res = await fetch(apiUrl(path), init);
+    } catch {
+      return networkError;
+    }
   }
   const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (payload && (payload.status === "success" || payload.status === "error")) {

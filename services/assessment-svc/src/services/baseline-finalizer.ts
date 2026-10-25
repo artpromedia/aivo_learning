@@ -101,7 +101,7 @@ import {
   normalizeGradeBand,
   type ValidatedScaleArtifact,
 } from "@aivo/scoring";
-import { ESTIMATOR_VERSION, SGD_ESTIMATOR_VERSION } from "@aivo/adaptive-baseline";
+import { ESTIMATOR_VERSION, SGD_ESTIMATOR_VERSION, SUBJECT_THETA_MIN_ITEMS } from "@aivo/adaptive-baseline";
 import { loadPinnedScaleArtifacts } from "./scale-artifacts.js";
 import {
   SUBJECT_ESTIMATE_SEED,
@@ -743,6 +743,28 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // posterior to SGD); the per-subject θs are the configured mode's.
         estimator: servingEstimatorVersion,
         subjectEstimator: subjectEstimatorVersion,
+        // BX02 item 7: a ladder bank records BOTH policies' bands; the
+        // AIVO_DELIVERY_POLICY flag decides which one serves (default v1).
+        ladder: authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion),
+        // BX02 item 1/4: every academic tutor subject gets a band + honest
+        // status (placed / insufficient_items / not_measured); SEL/Speech get
+        // observation when governed evidence exists. The counts come from the
+        // SERVING snapshot — what this learner could actually have been asked.
+        placement: {
+          bankSubjectItemCounts: (() => {
+            const counts: Record<string, number> = {};
+            for (const it of snapshot.items) {
+              const key = canonicalSubjectKey(it.baseline.subjectId ?? null);
+              if (key) counts[key] = (counts[key] ?? 0) + 1;
+            }
+            return counts;
+          })(),
+          placementFloor: SUBJECT_THETA_MIN_ITEMS,
+          observationSubjects: [
+            ...(validatedSelProfile ? ["social"] : []),
+            ...(validatedSpeechProfile ? ["speech"] : []),
+          ],
+        },
       });
       const patch =
         (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??
