@@ -8,7 +8,14 @@
  * either.
  *
  * Mapping rules (most-privileged-wins):
- *   - Administrator / SysAdmin                          -> DISTRICT_ADMIN
+ *   - Administrator / SysAdmin                          -> TEACHER (never an
+ *                                                          AIVO admin: BX11 —
+ *                                                          district roles come
+ *                                                          only from AIVO's own
+ *                                                          tenant records, an
+ *                                                          LMS-asserted role
+ *                                                          must not grant
+ *                                                          DISTRICT_ADMIN)
  *   - Instructor / TeachingAssistant / ContentDeveloper -> TEACHER
  *   - Learner / Student                                 -> LEARNER (mapped to a
  *                                                          STUDENT shadow user)
@@ -16,7 +23,7 @@
  *   - anything else                                     -> LEARNER (least-priv)
  */
 
-export type AivoRole = "DISTRICT_ADMIN" | "TEACHER" | "CAREGIVER" | "LEARNER";
+export type AivoRole = "TEACHER" | "CAREGIVER" | "LEARNER";
 
 const ADMIN_VOCAB = [
   "Administrator",
@@ -63,7 +70,11 @@ function any(haystack: string[], needles: string[]): boolean {
 
 export function mapLisRolesToAivoRole(roles: string[] | undefined): AivoRole {
   const safe = roles ?? [];
-  if (any(safe, ADMIN_VOCAB)) return "DISTRICT_ADMIN";
+  // An LMS "Administrator" is staff in that LMS, so TEACHER is the ceiling —
+  // AIVO admin roles are granted only by AIVO's own tenant records, never by
+  // a platform-asserted claim (a forged or over-broad LMS role must not be
+  // able to administer a district).
+  if (any(safe, ADMIN_VOCAB)) return "TEACHER";
   if (any(safe, TEACHER_VOCAB)) return "TEACHER";
   if (any(safe, CAREGIVER_VOCAB)) return "CAREGIVER";
   if (any(safe, LEARNER_VOCAB)) return "LEARNER";

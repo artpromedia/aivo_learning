@@ -92,8 +92,15 @@ beforeAll(async () => {
   stub.get("/id-jwks", async () => ({
     keys: [await publicJwk(idToken.publicKey as jose.CryptoKey, "id-token-key")],
   }));
+  // A real platform's JWKS carries every key it signs with — client
+  // assertions AND launch id_tokens. BX11 verifies launches against the
+  // REGISTERED JWKS only (no caller-supplied key URL), so the registered set
+  // must hold the id-token key too.
   stub.get("/assert-jwks-1", async () => ({
-    keys: [await publicJwk(assert1.publicKey as jose.CryptoKey, "assert-1")],
+    keys: [
+      await publicJwk(assert1.publicKey as jose.CryptoKey, "assert-1"),
+      await publicJwk(idToken.publicKey as jose.CryptoKey, "id-token-key"),
+    ],
   }));
   stub.get("/assert-jwks-2", async () => ({
     keys: [await publicJwk(assert2.publicKey as jose.CryptoKey, "assert-2")],
@@ -177,7 +184,9 @@ async function requestToken(
 }
 
 /** Drive login-init + a signed launch so the context roster is persisted. */
-async function performLaunch(): Promise<void> {
+async function performLaunch(
+  claimOverrides: Record<string, unknown> = {},
+): Promise<{ location: string }> {
   const login = await tool.inject({
     method: "GET",
     url: `/api/lti/login?iss=${encodeURIComponent(fixture.issuer)}&login_hint=u1&target_link_uri=${encodeURIComponent("/learn/lesson-1")}`,
@@ -187,7 +196,7 @@ async function performLaunch(): Promise<void> {
   const nonce = redirect.searchParams.get("nonce")!;
   const state = redirect.searchParams.get("state")!;
 
-  const idToken = await new jose.SignJWT({ ...fixture.claims, nonce })
+  const idToken = await new jose.SignJWT({ ...fixture.claims, ...claimOverrides, nonce })
     .setProtectedHeader({ alg: "RS256", kid: "id-token-key" })
     .setIssuer(fixture.issuer)
     .setAudience(fixture.audience)
@@ -196,18 +205,16 @@ async function performLaunch(): Promise<void> {
     .setExpirationTime("5m")
     .sign(idTokenKey);
 
+  // BX11: the launch is the platform's real form post — id_token + state
+  // only. Verification material comes from the registration, never the body.
   const res = await tool.inject({
     method: "POST",
     url: "/api/lti/launch",
-    payload: {
-      id_token: idToken,
-      state,
-      platform_jwks_url: `${stubBase}/id-jwks`,
-      issuer: fixture.issuer,
-      audience: fixture.audience,
-    },
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    payload: new URLSearchParams({ id_token: idToken, state }).toString(),
   });
   expect(res.statusCode).toBe(302);
+  return { location: String(res.headers.location ?? "") };
 }
 
 describe("AIVO JWKS publish + key rotation", () => {
@@ -223,21 +230,33 @@ describe("AIVO JWKS publish + key rotation", () => {
   });
 
   it("deep-linking responses sign with the CURRENT key/kid and verify against the JWKS", async () => {
+    // BX11: selection requires the deep-link session a VERIFIED
+    // LtiDeepLinkingRequest launch minted — drive that launch first.
+    const { location } = await performLaunch({
+      "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiDeepLinkingRequest",
+      "https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings": {
+        deep_link_return_url: "https://lms.example/deep_link_return",
+        data: "opaque-dl-data-1",
+      },
+    });
+    const deepLinkSession = new URL(location).searchParams.get("aivo_lti_deep_link");
+    expect(deepLinkSession).toBeTruthy();
+
     const res = await tool.inject({
       method: "POST",
       url: "/api/lti/deeplinking/select",
       payload: {
-        deployment_id: "1:abc",
-        issuer: fixture.issuer,
-        audience: fixture.audience,
+        deep_link_session: deepLinkSession,
         content_items: [{ type: "ltiResourceLink", url: "https://aivo.example/learn/l1" }],
       },
     });
     expect(res.statusCode).toBe(200);
-    const { jwt } = res.json() as { jwt: string };
+    const { jwt, return_url } = res.json() as { jwt: string; return_url?: string };
     expect(jose.decodeProtectedHeader(jwt).kid).toBe(CURRENT_KID);
+    expect(return_url).toBe("https://lms.example/deep_link_return");
 
-    // The published JWKS must verify what we sign.
+    // The published JWKS must verify what we sign — addressed to the
+    // platform the SESSION names, with the opaque data echoed back.
     const jwksRes = await tool.inject({ method: "GET", url: "/.well-known/jwks.json" });
     const keySet = jose.createLocalJWKSet(jwksRes.json());
     const { payload } = await jose.jwtVerify(jwt, keySet, {
@@ -247,6 +266,33 @@ describe("AIVO JWKS publish + key rotation", () => {
     expect(payload["https://purl.imsglobal.org/spec/lti/claim/message_type"]).toBe(
       "LtiDeepLinkingResponse",
     );
+    expect(payload["https://purl.imsglobal.org/spec/lti-dl/claim/data"]).toBe("opaque-dl-data-1");
+  });
+
+  it("deep-linking selection without a verified launch session is refused", async () => {
+    const unauthenticated = await tool.inject({
+      method: "POST",
+      url: "/api/lti/deeplinking/select",
+      payload: {
+        content_items: [{ type: "ltiResourceLink", url: "https://aivo.example/learn/l1" }],
+      },
+    });
+    expect(unauthenticated.statusCode).toBe(401);
+    expect(unauthenticated.json()).toMatchObject({ error: "missing_deep_link_session" });
+
+    // The pre-BX11 body contract (caller names the platform) is a hard 400.
+    const pinned = await tool.inject({
+      method: "POST",
+      url: "/api/lti/deeplinking/select",
+      payload: {
+        deployment_id: "1:abc",
+        issuer: fixture.issuer,
+        audience: fixture.audience,
+        content_items: [{ type: "ltiResourceLink", url: "https://aivo.example/learn/l1" }],
+      },
+    });
+    expect(pinned.statusCode).toBe(400);
+    expect(pinned.json()).toMatchObject({ error: "platform_pinning_in_body" });
   });
 });
 

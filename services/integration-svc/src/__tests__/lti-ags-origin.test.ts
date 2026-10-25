@@ -222,3 +222,44 @@ describe("AGS score lineitem origin (G-017)", () => {
     await app.close();
   });
 });
+
+describe("agsScoresUrl (BX11 item 5)", () => {
+  it("appends /scores to the PATH, preserving a query string", async () => {
+    const { agsScoresUrl } = await import("../lti/ags-token.js");
+    expect(agsScoresUrl("https://lms.example.com/api/lti/courses/1/line_items/9")).toBe(
+      "https://lms.example.com/api/lti/courses/1/line_items/9/scores",
+    );
+    // Canvas-style line items carry a query string — /scores goes on the
+    // path, the query survives.
+    expect(agsScoresUrl("https://lms.example.com/api/lti/courses/1/line_items/9?type_id=x")).toBe(
+      "https://lms.example.com/api/lti/courses/1/line_items/9/scores?type_id=x",
+    );
+    expect(agsScoresUrl("https://lms.example.com/line_items/9/")).toBe(
+      "https://lms.example.com/line_items/9/scores",
+    );
+  });
+
+  it("the score route posts to the query-preserving scores URL", async () => {
+    const lineitem = "https://lms.example.com/api/lti/courses/1/line_items/9?type_id=x";
+    const app = await buildApp([platformRow()]);
+    const posted: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        posted.push(String(url));
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }),
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/lti/ags/score",
+      headers: asService,
+      payload: score(lineitem),
+    });
+    expect(res.statusCode).toBe(200);
+    expect(posted).toEqual([
+      "https://lms.example.com/api/lti/courses/1/line_items/9/scores?type_id=x",
+    ]);
+    await app.close();
+  });
+});
