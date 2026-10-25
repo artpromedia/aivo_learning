@@ -14625,6 +14625,7 @@
       "willSee": "Was Sie sehen können",
       "wrongAccountBody": "Diese Einladung gilt für ein anderes Konto. Sie wurde an {invited} gesendet. Du bist als {current} angemeldet.",
       "wrongAccountCta": "Konto wechseln",
+      "sentToOtherAccount": "Diese Einladung wurde an ein anderes Konto gesendet.",
       "wrongAccountTitle": "Diese Einladung ist für ein anderes Konto",
       "revokedTitle": "Einladung nicht mehr verfügbar",
       "revokedBody": "Diese Einladung wurde widerrufen oder ist nicht mehr aktiv. Bitte die einladende Person um einen neuen Link.",

@@ -14625,6 +14625,7 @@
       "willSee": "O que você poderá ver",
       "wrongAccountBody": "Este convite é para outra conta. Foi enviado para {invited}. Você está conectado como {current}.",
       "wrongAccountCta": "Trocar de conta",
+      "sentToOtherAccount": "Este convite foi enviado para outra conta.",
       "wrongAccountTitle": "Este convite é para uma conta diferente",
       "revokedTitle": "Convite não disponível",
       "revokedBody": "Este convite foi revogado ou não está mais ativo. Peça um novo link à pessoa que convidou você.",

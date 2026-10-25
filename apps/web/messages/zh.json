@@ -14625,6 +14625,7 @@
       "willSee": "您将能够看到的内容",
       "wrongAccountBody": "此邀请属于其他账户。邀请发送给 {invited}，而你登录的是 {current}。",
       "wrongAccountCta": "切换账户",
+      "sentToOtherAccount": "此邀请已发送给另一个账户。",
       "wrongAccountTitle": "此邀请面向另一个账户",
       "revokedTitle": "邀请已不可用",
       "revokedBody": "此邀请已被撤销或不再有效。请向邀请你的人索取新链接。",

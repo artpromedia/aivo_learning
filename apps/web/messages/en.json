@@ -9351,6 +9351,7 @@
       "wrongAccountTitle": "This invite is for a different account",
       "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Switch account",
+      "sentToOtherAccount": "This invitation was sent to a different account.",
       "sentToday": "today",
       "demoLabel": "Preview scenario",
       "scenarios": {
