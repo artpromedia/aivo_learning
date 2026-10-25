@@ -493,13 +493,17 @@ seed_field billing MPESA_WEBHOOK_SECRET operator prod-only
 
 # --- comms (COMM-001..006, COMM-008) ----------------------------------------------
 ensure_doc comms
-put_doc_metadata comms "Comms/Lifecycle" "COMM-001,COMM-002,COMM-003,COMM-004,COMM-005,COMM-006,COMM-008,COMM-009"
+put_doc_metadata comms "Comms/Lifecycle" "COMM-001,COMM-002,COMM-003,COMM-004,COMM-005,COMM-006,COMM-008,COMM-009,COMM-010"
 seed_field comms POSTMARK_API_TOKEN operator required
 seed_field comms POSTMARK_WEBHOOK_SECRET hex32 required
 # COMM-009 — SendGrid (second transactional-email provider; failover partner
 # to Postmark). The chart's externalSecrets block references this field, so it
 # must exist even before an operator supplies the real SG. key.
 seed_field comms SENDGRID_API_KEY operator-or-empty optional
+# COMM-010 — SendGrid Signed Event Webhook verification key (base64 DER from
+# the SendGrid console). Seeded empty for the same externalSecrets reason;
+# empty means comms-svc rejects every sendgrid event post with 401.
+seed_field comms SENDGRID_WEBHOOK_PUBLIC_KEY operator-or-empty optional
 seed_field comms MAILGUN_WEBHOOK_SIGNING_KEY operator optional
 seed_field comms TWILIO_ACCOUNT_SID operator prod-only
 seed_field comms TWILIO_AUTH_TOKEN operator prod-only
