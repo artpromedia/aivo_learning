@@ -60,10 +60,17 @@ async def evaluate(
     required_surfaces: list[str] | None = None,
     learner_profile_summary: dict[str, Any] | None = None,
     policy_mode: str = "warn",
+    integrity: dict[str, Any] | None = None,
     timeout_seconds: float = 2.0,
 ) -> dict[str, Any] | None:
     """POST to ``/api/responsible-ai/evaluate``. Returns the response dict
-    on success, ``None`` on any failure or when the flag is off."""
+    on success, ``None`` on any failure or when the flag is off.
+
+    ``integrity`` is the evaluator's ``IntegrityInput`` (camelCase:
+    expectedAnswer, problemText, choices, rung, learnerText) — the same inputs
+    the local answer-withholding validator judged with. The evaluator uses the
+    key only to judge; it never echoes it into a message, evidence or audit row
+    (responsible-ai-svc/src/services/types.ts)."""
 
     if not responsible_ai_enabled():
         return None
@@ -78,6 +85,8 @@ async def evaluate(
         body["requiredSurfaces"] = required_surfaces
     if learner_profile_summary:
         body["learnerProfileSummary"] = learner_profile_summary
+    if integrity:
+        body["integrity"] = {k: v for k, v in integrity.items() if v is not None}
     token = service_token()
     if token is None:
         logger.warning(

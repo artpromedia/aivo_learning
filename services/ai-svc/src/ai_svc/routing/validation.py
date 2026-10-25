@@ -601,16 +601,17 @@ def _stage_answer_leakage(text: str, parsed: Any, ctx: ValidationContext) -> Sta
         "encouragement",
     ):
         return StageVerdict("answer_leakage", "skip", "no-expected-answer")
-    # The body keeps its word boundaries (only currency / thousands marks go);
-    # the key is looked for in its raw and its normalised (fraction) spelling.
-    body = re.sub(r"[$\u20ac\u00a3,]", "", text.lower())
-    raw_key = str(ctx.expected_answer).strip().lower()
-    candidates = {raw_key, _normalize_answer(ctx.expected_answer), raw_key.replace(" ", "")}
-    for key in sorted(c for c in candidates if c):
-        # Word boundaries that tolerate a sentence-ending period but not a
-        # longer number ("42." leaks; "42.5" and "142" do not).
-        if re.search(rf"(?<!\w)(?<!\d\.){re.escape(key)}(?!\w)(?!\.\d)", body):
-            return StageVerdict("answer_leakage", "fail", "final-answer-leaked")
+    # The shared answer-withholding/1 validator (BX07) \u2014 the same judgement the
+    # served reply gets, so the routed stage and serving cannot disagree: it
+    # finds the key anywhere with numeric equivalence, but a weak key (a small
+    # number, a choice letter) only counts in an answer-assertion context.
+    from ..services.answer_withholding import check_reply
+
+    verdict = check_reply(text, expected_answer=str(ctx.expected_answer))
+    if not verdict.ok:
+        return StageVerdict(
+            "answer_leakage", "fail", "final-answer-leaked", {"codes": list(verdict.codes)}
+        )
     return StageVerdict("answer_leakage", "pass", "ok")
 
 

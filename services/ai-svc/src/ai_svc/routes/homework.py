@@ -780,6 +780,15 @@ async def homework_chat(body: HomeworkChatRequest):
                 "accommodations": body.brain_context.get("active_accommodations") or [],
             },
             policy_mode="enforce",
+            # Same inputs the local validator judged with (IntegrityInput);
+            # the evaluator never echoes the key into a message or audit row.
+            integrity={
+                "expectedAnswer": withholding_inputs["expected_answer"],
+                "problemText": withholding_inputs["problem_text"],
+                "choices": withholding_inputs["choices"],
+                "rung": withholding_inputs["rung"],
+                "learnerText": withholding_inputs["learner_text"],
+            },
         )
         if rai_result is None:
             # Unavailable is never an implicit pass — and the deterministic

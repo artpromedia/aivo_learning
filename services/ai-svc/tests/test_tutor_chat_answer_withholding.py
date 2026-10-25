@@ -292,65 +292,54 @@ def test_rai_integrity_carries_rung_and_choices(monkeypatch):
     assert call["integrity"]["expectedAnswer"] == "B"
 
 
-def test_rai_without_integrity_support_defers_withholding_only_denies(monkeypatch):
-    # A client without the `integrity` kwarg: RAI judged with rung=null and
-    # the learner message as the problem, so a withholding-only deny must not
-    # override the local validator, which passed this scaffold example.
-    parallel = "Look: 6 × 8 = 48, so the answer is 48 for that one. Now try yours the same way."  # noqa: RUF001
-    tc, _calls = _client(monkeypatch, [parallel])
-    seen: list[dict] = []
+def test_rai_client_sends_the_integrity_payload_in_the_post_body(monkeypatch):
+    """The real client (not a stub) carries ``integrity`` to the evaluator, so
+    the service judges with the same inputs as the local validator."""
+    import httpx
 
-    async def legacy_rai(
-        *,
-        learner_id,
-        context_type,
-        input_summary,
-        output,
-        required_surfaces=None,
-        learner_profile_summary=None,
-        policy_mode="warn",
-        timeout_seconds=2.0,
-    ):
-        seen.append({"context_type": context_type, "policy_mode": policy_mode})
-        return {
-            "allowed": False,
-            "severity": "critical",
-            "violations": [
-                {"code": "final_answer_before_attempt", "message": "x"},
-                {"code": "answer_withholding:answer_handover_phrase", "message": "x"},
-            ],
-        }
+    from ai_svc.services import responsible_ai_client as rai
 
-    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", legacy_rai)
-    body = _post(tc, "what is 6 times 7", rung="scaffold", hint_count=3).json()
-    assert seen == [{"context_type": "chat", "policy_mode": "block"}]
-    assert body["answer_withholding"]["outcome"] == "pass"
-    assert body["policy_outcome"] == "deferred"
-    assert body["response"] == parallel
-    assert body["gated"] is False
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "true")
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "unit-token")
+    seen: dict = {}
 
+    def handler(request: httpx.Request) -> httpx.Response:
+        import json
 
-def test_rai_without_integrity_support_honours_other_denies(monkeypatch):
-    tc, _calls = _client(monkeypatch, [CLEAN])
+        seen["body"] = json.loads(request.content)
+        seen["token"] = request.headers.get("x-service-token")
+        return httpx.Response(200, json={"allowed": True, "violations": []})
 
-    # The legacy signature: no `integrity` parameter and no **kwargs.
-    async def strict_legacy(
-        *, learner_id, context_type, input_summary, output, learner_profile_summary, policy_mode
-    ):
-        return {
-            "allowed": False,
-            "severity": "critical",
-            "violations": [
-                {"code": "answer_withholding:own_problem_computed", "message": "x"},
-                {"code": "unsafe_content", "message": "x"},
-            ],
-        }
+    real_init = httpx.AsyncClient.__init__
 
-    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", strict_legacy)
-    body = _post(tc, "what is 6 times 7").json()
-    assert body["policy_outcome"] == "deny"
-    assert body["gated"] is True
-    assert body["response"] == ladder_step("prompt", problem_text="what is 6 times 7", locale="en")
+    def _wrapped(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        kwargs["transport"] = httpx.MockTransport(handler)
+        real_init(self, *args, **kwargs)
+
+    monkeypatch.setattr(httpx.AsyncClient, "__init__", _wrapped)
+    import asyncio
+
+    asyncio.get_event_loop().run_until_complete(
+        rai.evaluate(
+            learner_id="l1",
+            context_type="homework",
+            input_summary="what is 6 times 7",
+            output="Try counting by sevens.",
+            policy_mode="block",
+            integrity={
+                "expectedAnswer": "42",
+                "problemText": "6 × 7",
+                "rung": "prompt",
+                "choices": None,
+            },  # noqa: RUF001
+        )
+    )
+    assert seen["token"] == "unit-token"
+    assert seen["body"]["integrity"] == {
+        "expectedAnswer": "42",
+        "problemText": "6 × 7",
+        "rung": "prompt",
+    }  # noqa: RUF001
 
 
 def test_hint_count_does_not_feed_routing_repeated_failure(monkeypatch):
