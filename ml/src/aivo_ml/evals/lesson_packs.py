@@ -38,7 +38,7 @@ from typing import Any
 
 from aivo_ml.corpus.tutor_agent import TUTOR_KEYS
 from aivo_ml.evals.packs import REVIEW_STATES, canonical_digest, unreviewed_refusal
-from aivo_ml.evals.suite import FUNCTIONING_LEVELS, LEVEL_BAND_GROUPS
+from aivo_ml.evals.suite_v2 import FUNCTIONING_LEVELS, LEVEL_BAND_GROUPS
 
 LESSON_PACK_KIND = "aivo.lesson-probe-pack/1"
 LESSON_PACKS_DIR = Path(__file__).resolve().parents[3] / "evals" / "lesson-packs"

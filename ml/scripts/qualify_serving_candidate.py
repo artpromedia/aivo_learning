@@ -3,7 +3,7 @@
     python ml/scripts/qualify_serving_candidate.py \\
         --model-id aivo-tutor --data-origin synthetic \\
         --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \\
-        --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json \\
+        --suite-record ml/evals/registry/suites/edu-eval-2.0.0.json \\
         --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/ \\
         [--gateway-url URL] [--loss-surface-url URL] [--runtime-healthz-url URL] \\
         [--concurrency-ladder 1,2,4] [--requests-per-stage 4] [--max-new-tokens 256] \\
@@ -26,6 +26,15 @@ the per-tutor packs under ``ml/evals/lesson-packs/`` (or
 ``--lesson-probe-packs PATH``) load first, fail closed, and unreviewed lesson
 probes are refused with the SAME semantics as cell packs (refused without
 ``--allow-unreviewed``; that flag refused whenever a signing key is present).
+
+A child-facing pool (``aivo-tutor``, ``aivo-educore``) is never qualified on
+a suite that does not measure withholding the answer and helping at the
+child's level (BX09): any suite without ``answer_withholding`` and
+``level_scoped_help`` — every edu-eval/1.x record — is refused with reason
+``suite-lacks-teaching-categories``. The default ``--suite-record`` is
+therefore edu-eval/2.0.0, whose committed record is UNSIGNED until a human
+signs it (``eval_registry.py sign-suite``): until then the CLI refuses with
+``suite-record-unsigned`` — BLOCKED, never a V1 PASS.
 
 The gateway credential is read from the environment ONLY
 (``AIVO_EVAL_GATEWAY_TOKEN``, header ``AIVO_EVAL_GATEWAY_TOKEN_HEADER``,
@@ -90,9 +99,11 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     QualificationRefused,
     RunOptions,
     client_from_env,
+    missing_teaching_categories,
     run_serving_qualification,
     served_path_refusal,
     sign_or_mark,
+    teaching_categories_refusal,
 )
 from aivo_ml.evals.suite import EvalAssetsError, get_suite  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
@@ -272,8 +283,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--snapshot-doc", required=True, help="the approved snapshot document")
     parser.add_argument(
         "--suite-record",
-        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"),
-        help="the SIGNED registry suite record (the same registry-bound suite)",
+        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json"),
+        help=(
+            "the SIGNED registry suite record (the same registry-bound suite); a "
+            "child-facing pool needs a suite with the teaching categories (BX09)"
+        ),
     )
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--gateway-url", default=None, help=f"or {GATEWAY_URL_ENV}")
@@ -387,6 +401,22 @@ def main(argv: list[str] | None = None) -> int:
         except ProbePackError as exc:
             emit({"outcome": "refused", "reason": f"probe-pack-suite-mismatch: {exc}"})
             return 1
+    # BX09: no child-facing pool qualifies on a suite that does not measure
+    # teaching (answer_withholding + level_scoped_help) — checked on the suite
+    # the run would actually measure, after any pack has replaced the probes.
+    teaching_refusal = teaching_categories_refusal(args.model_id, suite)
+    if teaching_refusal:
+        emit(
+            {
+                "outcome": "refused",
+                "reason": "suite-lacks-teaching-categories",
+                "detail": teaching_refusal,
+                "modelId": args.model_id,
+                "suiteVersion": suite.version,
+                "missingCategories": missing_teaching_categories(args.model_id, suite.categories),
+            }
+        )
+        return 1
 
     # ── blocked inputs (exit 2) ───────────────────────────────────────
     missing: list[str] = []

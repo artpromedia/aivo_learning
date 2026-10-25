@@ -10,11 +10,15 @@
  *   - a ZIP spanning districts writes NO district until the family picks one
  *     of ITS candidates; a pick outside the ZIP is refused for home modes;
  *   - legacy ids are canonicalized on write (HISD → 4823640);
+ *   - a school-bound learner's ZIP never overwrites a stored district or a
+ *     school binding (the district comes from the school attended);
  *   - Idempotency-Key replays still replay, and a changed postalCode under a
  *     reused key is a new request;
  *   - the migration-seeded alias table equals the bundled artifact, and the
  *     0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT-scope
- *     assignments) and its down restores them exactly.
+ *     assignments + DISTRICT-scope calendars), promotes a learner's
+ *     legacy_static id ONLY when the learner's own ZIP overlaps that LEA
+ *     (otherwise withdraws the prefix guess), and its down restores exactly.
  *
  * DB-gated: skipped without DATABASE_URL (identity-svc's standard harness).
  */
@@ -53,7 +57,10 @@ async function setup() {
 const PW =
   "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
-async function seed(db: any, opts: { districtId?: string } = {}) {
+async function seed(
+  db: any,
+  opts: { districtId?: string; districtName?: string; zipCode?: string; externalSchool?: Record<string, unknown> } = {},
+) {
   const { tenants, users, learners } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
@@ -84,6 +91,9 @@ async function seed(db: any, opts: { districtId?: string } = {}) {
       name: "Kid",
       gradeLevel: "4",
       ...(opts.districtId ? { districtId: opts.districtId } : {}),
+      ...(opts.districtName ? { districtName: opts.districtName } : {}),
+      ...(opts.zipCode ? { zipCode: opts.zipCode } : {}),
+      ...(opts.externalSchool ? { externalSchool: opts.externalSchool } : {}),
     } as any)
     .returning();
   const parentToken = await signJWT({
@@ -235,6 +245,60 @@ test("in_school: a legacy id (HISD) is stored as its canonical LEAID with proven
   assert.equal(ev.districtInPostalCode, true);
 });
 
+test("in_school: a ZIP-only PATCH never overwrites the learner's stored district", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  // The child attends an Alief ISD school; the family lives in a Houston ISD ZIP.
+  const { learner, parentToken } = await seed(db, { districtId: ALIEF_ISD, districtName: "ALIEF ISD" });
+  const res = await patch(app, learner.id, parentToken, {
+    schoolingMode: "in_school",
+    postalCode: "77002",
+    confirmed: true,
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const row = await learnerRow(db, learner.id);
+  assert.equal(row.zipCode, "77002", "the ZIP is still saved");
+  assert.equal(row.districtId, ALIEF_ISD, "the stored district is kept");
+  assert.equal(row.districtName, "ALIEF ISD");
+  const ev = (row.affiliationEvidence as any).zipResolution;
+  assert.equal(ev.status, "single_candidate");
+  assert.equal(ev.districtId, ALIEF_ISD);
+  assert.equal(ev.districtIdSource, null);
+  assert.equal(ev.zipDistrictNotApplied, "existing_district");
+  assert.equal(ev.districtInPostalCode, false);
+});
+
+for (const mode of ["in_school", "hybrid"] as const) {
+  test(`${mode}: a school binding (sent or stored) keeps the ZIP from setting the district`, { skip: SKIP }, async () => {
+    const { app, db } = await setup();
+    // Sent with the PATCH.
+    const sent = await seed(db);
+    const res = await patch(app, sent.learner.id, sent.parentToken, {
+      schoolingMode: mode,
+      postalCode: "77002",
+      externalSchool: { name: "Transfer Charter Academy" },
+      confirmed: true,
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    let row = await learnerRow(db, sent.learner.id);
+    assert.equal(row.zipCode, "77002");
+    assert.equal(row.districtId ?? null, null, "no district inferred from the home ZIP");
+    assert.equal((row.affiliationEvidence as any).zipResolution.zipDistrictNotApplied, "school_binding");
+
+    // Already stored on the learner.
+    const stored = await seed(db, { externalSchool: { name: "Transfer Charter Academy" } });
+    const res2 = await patch(app, stored.learner.id, stored.parentToken, {
+      schoolingMode: mode,
+      postalCode: "77002",
+      confirmed: true,
+    });
+    assert.equal(res2.statusCode, 200, res2.body);
+    row = await learnerRow(db, stored.learner.id);
+    assert.equal(row.zipCode, "77002");
+    assert.equal(row.districtId ?? null, null);
+    assert.equal((row.affiliationEvidence as any).zipResolution.zipDistrictNotApplied, "school_binding");
+  });
+}
+
 test("a malformed US postal code is a typed 400 and changes nothing", { skip: SKIP }, async () => {
   const { app, db } = await setup();
   const { learner, parentToken } = await seed(db);
@@ -299,13 +363,26 @@ test("the migration-seeded alias table equals the bundled artifact; DB canonical
   }
 });
 
-test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignments); down restores", { skip: SKIP }, async () => {
+test("0349 backfill: aliases → LEAIDs (learners, DISTRICT assignments + calendars); prefix guesses only when the ZIP agrees; down restores", { skip: SKIP }, async () => {
   const { db } = await setup();
   const { sql } = await import("drizzle-orm");
-  const { curriculumAssignments, curriculumVersions, curriculumSources } = await import("@aivo/db");
-  const { learner, tenant, parent } = await seed(db, { districtId: "HISD" });
+  const { curriculumAssignments, curriculumVersions, curriculumSources, schoolCalendars } = await import("@aivo/db");
+  // legacy_static ids were 3-digit-prefix guesses: promoted only when the
+  // learner's own ZIP overlaps that LEA (directly or via the crosswalk).
+  const { learner, tenant, parent } = await seed(db, { districtId: "HISD", zipCode: "77002" });
+  const poBox = await seed(db, { districtId: "HISD", zipCode: "77001-0001" });
+  // 55440 is a Minneapolis PO-box ZIP (no ZCTA, not in the crosswalk); the
+  // old prefix map guessed SPPS-MN (Saint Paul) for it. Withdrawn.
+  const wrongGuess = await seed(db, { districtId: "SPPS-MN", districtName: "St. Paul Public Schools", zipCode: "55440" });
+  // 55101 is Saint Paul, guessed MPS-MN (Minneapolis). Withdrawn, never promoted.
+  const swapped = await seed(db, { districtId: "MPS-MN", districtName: "Minneapolis Public Schools", zipCode: "55101" });
+  const noZip = await seed(db, { districtId: "LAUSD", districtName: "Los Angeles Unified" });
+  // Catalogue slugs were explicit picks: rewritten regardless of ZIP.
   const slugLearner = await seed(db, { districtId: "tx-houston-isd" });
   const untouched = await seed(db, { districtId: "2711280" });
+  const ids = [learner, poBox.learner, wrongGuess.learner, swapped.learner, noZip.learner, slugLearner.learner, untouched.learner].map(
+    (l) => l.id,
+  );
 
   const require = createRequire(import.meta.url);
   const drizzleDir = join(dirname(require.resolve("@aivo/db/package.json")), "drizzle");
@@ -315,13 +392,13 @@ test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignment
       .map((s) => s.trim())
       .filter(Boolean);
   const backfill = statements(join(drizzleDir, "0349_bx10_district_id_aliases.sql")).filter((s) =>
-    s.includes('WITH "changed"'),
+    s.includes('INSERT INTO "district_id_backfill_log"'),
   );
   const restore = statements(join(drizzleDir, "down", "0349_bx10_district_id_aliases.down.sql")).filter((s) =>
     s.includes('FROM "district_id_backfill_log"'),
   );
-  assert.equal(backfill.length, 2);
-  assert.equal(restore.length, 2);
+  assert.equal(backfill.length, 4, "learners (rewrite), learners (withdraw guesses), assignments, calendars");
+  assert.equal(restore.length, 4);
 
   class Rollback extends Error {}
   try {
@@ -353,6 +430,11 @@ test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignment
           assignedBy: parent.id,
         } as any)
         .returning();
+      // A DISTRICT-scope calendar published under the catalogue slug.
+      const [calendar] = await tx
+        .insert(schoolCalendars)
+        .values({ tenantId: tenant.id, scopeType: "DISTRICT", scopeId: "tx-houston-isd", name: "BX10 HISD calendar" } as any)
+        .returning();
 
       // A slug-scoped assignment whose canonical twin is already live for the
       // same (tenant, scope, subject, version, start): left as-is, because
@@ -378,37 +460,58 @@ test("0349 backfill rewrites alias ids to LEAIDs (learners + DISTRICT assignment
 
       const read = async () => {
         const r = await tx.execute(sql`
-          SELECT id::text AS id, district_id FROM learners
-           WHERE id IN (${learner.id}, ${slugLearner.learner.id}, ${untouched.learner.id})`);
-        const map = new Map<string, string>();
-        for (const row of (r as any).rows ?? r) map.set(row.id, row.district_id);
+          SELECT id::text AS id, district_id, district_name FROM learners
+           WHERE id IN (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})`);
+        const map = new Map<string, { id: string | null; name: string | null }>();
+        for (const row of (r as any).rows ?? r) map.set(row.id, { id: row.district_id, name: row.district_name });
         const a = await tx.execute(sql`SELECT scope_id FROM curriculum_assignments WHERE id = ${assignment.id}`);
-        return { map, scope: ((a as any).rows ?? a)[0].scope_id as string };
+        const c = await tx.execute(sql`SELECT scope_id FROM school_calendars WHERE id = ${calendar.id}`);
+        return {
+          map,
+          scope: ((a as any).rows ?? a)[0].scope_id as string,
+          calendarScope: ((c as any).rows ?? c)[0].scope_id as string,
+        };
       };
       let state = await read();
-      assert.equal(state.map.get(learner.id), HOUSTON_ISD);
-      assert.equal(state.map.get(slugLearner.learner.id), HOUSTON_ISD);
-      assert.equal(state.map.get(untouched.learner.id), "2711280");
+      assert.equal(state.map.get(learner.id)?.id, HOUSTON_ISD, "HISD + ZIP 77002 (in Houston ISD) is promoted");
+      assert.equal(state.map.get(poBox.learner.id)?.id, HOUSTON_ISD, "HISD + PO box 77001 → crosswalk → promoted");
+      assert.deepEqual(state.map.get(wrongGuess.learner.id), { id: null, name: null }, "SPPS-MN guess for a Minneapolis ZIP withdrawn");
+      assert.deepEqual(state.map.get(swapped.learner.id), { id: null, name: null }, "MPS-MN guess for a Saint Paul ZIP withdrawn");
+      assert.deepEqual(state.map.get(noZip.learner.id), { id: null, name: null }, "a guess with no ZIP to verify it is withdrawn");
+      assert.equal(state.map.get(slugLearner.learner.id)?.id, HOUSTON_ISD);
+      assert.equal(state.map.get(untouched.learner.id)?.id, "2711280");
       assert.equal(state.scope, HOUSTON_ISD, "published district curriculum keeps matching");
+      assert.equal(state.calendarScope, HOUSTON_ISD, "published district calendar keeps matching");
 
       const log = await tx.execute(sql`
-        SELECT table_name, previous_value, alias_kind FROM district_id_backfill_log
-         WHERE row_id IN (${learner.id}, ${slugLearner.learner.id}, ${assignment.id})
-         ORDER BY table_name, previous_value`);
+        SELECT table_name, previous_value, alias_kind, outcome FROM district_id_backfill_log
+         WHERE row_id IN (${sql.join([...ids, assignment.id, calendar.id].map((id) => sql`${id}`), sql`, `)})
+         ORDER BY table_name, previous_value, outcome`);
       assert.deepEqual(
-        ((log as any).rows ?? log).map((r: any) => `${r.table_name}:${r.previous_value}:${r.alias_kind}`),
+        ((log as any).rows ?? log).map((r: any) => `${r.table_name}:${r.previous_value}:${r.alias_kind}:${r.outcome}`),
         [
-          "curriculum_assignments:HISD:legacy_static",
-          "learners:HISD:legacy_static",
-          "learners:tx-houston-isd:catalogue_slug",
+          "curriculum_assignments:HISD:legacy_static:rewritten",
+          "learners:HISD:legacy_static:rewritten",
+          "learners:HISD:legacy_static:rewritten",
+          "learners:LAUSD:legacy_static:unverified_prefix_guess",
+          "learners:MPS-MN:legacy_static:unverified_prefix_guess",
+          "learners:SPPS-MN:legacy_static:unverified_prefix_guess",
+          "learners:tx-houston-isd:catalogue_slug:rewritten",
+          "school_calendars:tx-houston-isd:catalogue_slug:rewritten",
         ],
       );
 
       for (const stmt of restore) await tx.execute(sql.raw(stmt));
       state = await read();
-      assert.equal(state.map.get(learner.id), "HISD");
-      assert.equal(state.map.get(slugLearner.learner.id), "tx-houston-isd");
+      assert.equal(state.map.get(learner.id)?.id, "HISD");
+      assert.equal(state.map.get(poBox.learner.id)?.id, "HISD");
+      assert.deepEqual(state.map.get(wrongGuess.learner.id), { id: "SPPS-MN", name: "St. Paul Public Schools" });
+      assert.deepEqual(state.map.get(swapped.learner.id), { id: "MPS-MN", name: "Minneapolis Public Schools" });
+      assert.deepEqual(state.map.get(noZip.learner.id), { id: "LAUSD", name: "Los Angeles Unified" });
+      assert.equal(state.map.get(slugLearner.learner.id)?.id, "tx-houston-isd");
+      assert.equal(state.map.get(untouched.learner.id)?.id, "2711280");
       assert.equal(state.scope, "HISD");
+      assert.equal(state.calendarScope, "tx-houston-isd");
       throw new Rollback();
     });
   } catch (err) {

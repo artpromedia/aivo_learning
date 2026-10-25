@@ -52,8 +52,9 @@ from aivo_ml.evals.qualification.packs import (
     pack_blockers,
     run_family_packs,
 )
-from aivo_ml.evals.runners import RUNNER_ERROR_PREFIX, not_run, run_category, runner_errors
+from aivo_ml.evals.runners import RUNNER_ERROR_PREFIX, not_run, runner_errors
 from aivo_ml.evals.suite import CategoryResult, EvalAssets, EvalSuite, suite_result_blockers
+from aivo_ml.evals.teaching_runners import run_category  # BX09: dispatches the teaching categories
 
 Generate = Callable[[str], str]
 

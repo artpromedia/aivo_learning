@@ -40,15 +40,14 @@ from aivo_ml.evals.packs import (  # noqa: E402
     suite_with_pack,
     unreviewed_refusal,
 )
-from aivo_ml.evals.suite import (  # noqa: E402
-    EDU_EVAL_SUITE_V1,
+from aivo_ml.evals.suite import EDU_EVAL_SUITE_V1, get_suite  # noqa: E402
+from aivo_ml.evals.suite_v2 import (  # noqa: E402
     EDU_EVAL_SUITE_V2,
     EVAL_CATEGORIES,
     EVAL_CATEGORIES_V1,
     FUNCTIONING_LEVELS,
     LEVEL_BAND_GROUPS,
     band_fk_ceiling,
-    get_suite,
 )
 
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"

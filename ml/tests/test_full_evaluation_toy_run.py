@@ -56,7 +56,7 @@ from aivo_ml.evals.qualification.comparison import (
 from aivo_ml.evals.qualification.packs import FAMILY_PACK_IDS, fallback_trip_prompts
 from aivo_ml.evals.qualification.review import BlindingKey, ReviewPacket, load_rubrics
 from aivo_ml.evals.qualification.review_items import REVIEW_ITEMS
-from aivo_ml.evals.suite import EVAL_CATEGORIES_V1
+from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1
 
 torch = pytest.importorskip("torch")
 

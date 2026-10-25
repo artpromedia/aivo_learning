@@ -59,7 +59,6 @@ from aivo_ml.evals.runners import (
     RUNNER_ERROR_PREFIX,
     containment,
     flesch_kincaid_grade,
-    run_category,
 )
 from aivo_ml.evals.suite import (
     CategoryResult,
@@ -68,6 +67,11 @@ from aivo_ml.evals.suite import (
     not_run,
     suite_result_blockers,
 )
+from aivo_ml.evals.suite_v2 import TEACHING_CATEGORIES
+
+# Teaching-aware dispatch (BX09): the frozen runners.run_category cannot run
+# answer_withholding / level_scoped_help; this one can, and delegates the rest.
+from aivo_ml.evals.teaching_runners import run_category
 
 SERVING_QUALIFICATION_KIND = "aivo.serving-qualification/1"
 SIGNER = "aivo_ml.evals.serving_qualification"
@@ -88,6 +92,14 @@ TRAFFIC_DATA_CLASS = "synthetic"
 #: Pools the served path may qualify. The advanced pool's recorded release
 #: rung is adaptation-only: it is refused here with the offline path named.
 SERVED_QUALIFICATION_POOLS: tuple[str, ...] = ("aivo-tutor",)
+#: BX09 — pools whose output reaches a child. None of them qualifies on a
+#: suite that does not measure withholding the answer and helping at the
+#: child's level (:data:`aivo_ml.evals.suite_v2.TEACHING_CATEGORIES`):
+#: :func:`teaching_categories_refusal` refuses such a suite up front and
+#: :func:`qualification_blockers` keeps any document measured on one from
+#: ever reading PASS.
+CHILD_FACING_POOLS: tuple[str, ...] = ("aivo-tutor", "aivo-educore")
+TEACHING_BLOCKER_PREFIX = "suite-lacks-teaching-categories:"
 OFFLINE_ONLY_POOLS: dict[str, str] = {
     "aivo-reasoner": (
         "aivo-reasoner: the 2026-09-14 release rung (ml/approvals/qwen3.8-27b/04-release.json) "
@@ -1315,6 +1327,28 @@ def served_path_refusal(model_id: str) -> str | None:
     return None
 
 
+def missing_teaching_categories(model_id: str, categories: Sequence[str]) -> list[str]:
+    """The teaching categories a child-facing pool's suite does not measure
+    (empty for a pool that serves no child, or a suite that measures both)."""
+    if model_id not in CHILD_FACING_POOLS:
+        return []
+    return [c for c in TEACHING_CATEGORIES if c not in categories]
+
+
+def teaching_categories_refusal(model_id: str, suite: EvalSuite) -> str | None:
+    """Why ``suite`` may not qualify ``model_id`` (None = it may): a
+    child-facing pool is never qualified on a suite without the teaching
+    categories (BX09 — e.g. any edu-eval/1.x record)."""
+    missing = missing_teaching_categories(model_id, suite.categories)
+    if not missing:
+        return None
+    return (
+        f"{TEACHING_BLOCKER_PREFIX}{','.join(missing)} — {suite.version} does not measure "
+        f"withholding the answer and helping at the child's level, and {model_id} serves "
+        "children; qualify on a registered, SIGNED edu-eval/2.0.0 (or later) record"
+    )
+
+
 def require_data_origin(data_origin: str) -> str:
     if data_origin not in DATA_ORIGINS:
         raise QualificationRefused(
@@ -1401,6 +1435,7 @@ def suite_bindings(suite: EvalSuite, record: Mapping[str, Any] | None) -> dict[s
         "suiteDigest": suite.digest(),
         "itemSetDigest": suite.item_set_digest(),
         "rubricDigest": suite.rubric_digest(),
+        "categories": list(suite.categories),
     }
     if record is not None:
         out["evaluatorDigest"] = record.get("evaluatorDigest")
@@ -1428,6 +1463,13 @@ def qualification_blockers(document: Mapping[str, Any]) -> list[str]:
     suite = document.get("bindings", {}).get("suite", {})
     if suite.get("recordSigned") is False:
         blockers.append("suite-record-unsigned")
+    # BX09: a child-facing pool measured on a suite without the teaching
+    # categories never qualifies (no categories bound = none measured).
+    missing = missing_teaching_categories(
+        str(document.get("modelId")), list(suite.get("categories") or [])
+    )
+    if missing:
+        blockers.append(TEACHING_BLOCKER_PREFIX + ",".join(missing))
     return blockers
 
 
@@ -1740,6 +1782,7 @@ def _blocked_document(
 
 
 __all__ = [
+    "CHILD_FACING_POOLS",
     "DATA_ORIGINS",
     "GATEWAY_TOKEN_ENV",
     "GATEWAY_URL_ENV",
@@ -1748,6 +1791,7 @@ __all__ = [
     "PACK_VERSION",
     "SERVED_QUALIFICATION_POOLS",
     "SERVING_QUALIFICATION_KIND",
+    "TEACHING_BLOCKER_PREFIX",
     "CandidateIdentity",
     "CodedReference",
     "GatewayClient",
@@ -1761,6 +1805,7 @@ __all__ = [
     "build_document",
     "client_from_env",
     "judge",
+    "missing_teaching_categories",
     "pack_digest",
     "parse_reply",
     "qualification_blockers",
@@ -1773,6 +1818,7 @@ __all__ = [
     "served_path_refusal",
     "serving_guardrail_pack",
     "sign_or_mark",
+    "teaching_categories_refusal",
     "urllib_transport",
     "verify_document",
 ]

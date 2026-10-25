@@ -30,7 +30,8 @@ from aivo_ml.evals.packs import (  # noqa: E402
     suite_with_pack,
     unreviewed_refusal,
 )
-from aivo_ml.evals.suite import EVAL_CATEGORIES_V1, EvalAssets, get_suite  # noqa: E402
+from aivo_ml.evals.suite import EvalAssets, get_suite  # noqa: E402
+from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1  # noqa: E402
 
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 GENERATOR = ML_ROOT / "scripts" / "generate_probe_pack.py"

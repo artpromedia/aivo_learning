@@ -48,7 +48,7 @@ from aivo_ml.evals import (  # noqa: E402
     serving_qualification as sq,
 )
 from aivo_ml.evals.fingerprints import content_field_leaks  # noqa: E402
-from aivo_ml.evals.suite import EVAL_CATEGORIES_V1  # noqa: E402
+from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1  # noqa: E402
 
 MODEL = "aivo-tutor"
 ARTIFACT = "sha256:" + "e" * 64

@@ -46,7 +46,7 @@ from aivo_ml.evals.lesson_packs import (  # noqa: E402
     LessonProbePackError,
     lesson_pack_from_document,
 )
-from aivo_ml.evals.suite import (  # noqa: E402
+from aivo_ml.evals.suite_v2 import (  # noqa: E402
     FUNCTIONING_LEVELS,
     LEVEL_BAND_GROUPS,
     band_fk_ceiling,

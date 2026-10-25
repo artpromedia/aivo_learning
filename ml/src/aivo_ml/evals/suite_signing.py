@@ -53,6 +53,7 @@ from aivo_ml.evals.fingerprints import exact_sha256, item_set_digest
 from aivo_ml.evals.registry import suite_record_issues
 from aivo_ml.evals.scorecard import ModelScorecard
 from aivo_ml.evals.suite import EvalSuite
+from aivo_ml.evals.suite_v2 import TEACHING_CATEGORIES
 from aivo_ml.receipts import SigningKeyring
 
 SUITE_SIGNER = "aivo_ml.evals.suite_signing"
@@ -68,6 +69,19 @@ EVALUATOR_FILES: tuple[str, ...] = (
     "ml/src/aivo_ml/evals/harness.py",
     "ml/src/aivo_ml/evals/aivo_ali.py",
 )
+#: BX09 — the extra evaluator code a suite with the teaching categories
+#: (``answer_withholding`` / ``level_scoped_help``, edu-eval/2.0.0 on) runs:
+#: the V2 suite and its runners live in their own modules so the files above
+#: — pinned by the committed edu-eval/1.0.x and aivo-ali records — never
+#: move; and the JUDGE itself (the serving answer-withholding validator,
+#: loaded by path through the bridge) is pinned, so a changed judge is a new
+#: suite version exactly like a changed runner.
+TEACHING_EVALUATOR_FILES: tuple[str, ...] = (
+    "ml/src/aivo_ml/evals/suite_v2.py",
+    "ml/src/aivo_ml/evals/teaching_runners.py",
+    "ml/src/aivo_ml/evals/answer_withholding_bridge.py",
+    "services/ai-svc/src/ai_svc/services/answer_withholding.py",
+)
 #: How evaluator files are digested: the ``ast.dump`` of the parsed module
 #: (no line/column attributes), so formatting-only edits are invisible
 #: and every semantic edit is a new suite version.
@@ -77,6 +91,15 @@ SIGNING_STATUS_UNSIGNED = (
     "unsigned:BLOCKED_REAL_ENV (no AIVO_EVALUATION_SUITE_KEY_V<N> in this environment; "
     "sign with: python ml/scripts/eval_registry.py sign-suite <record>)"
 )
+
+
+def evaluator_files_for(suite: EvalSuite) -> tuple[str, ...]:
+    """The evaluator code a suite version pins: :data:`EVALUATOR_FILES`,
+    plus :data:`TEACHING_EVALUATOR_FILES` when the suite has a teaching
+    category. A V1 record's binding is therefore exactly what it was."""
+    if any(category in TEACHING_CATEGORIES for category in suite.categories):
+        return (*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES)
+    return EVALUATOR_FILES
 
 
 def _now() -> str:
@@ -162,7 +185,8 @@ def edu_eval_suite_record(
     derived from a code suite under a new version string
     (``derived_from_code_suite``; see :func:`aivo_ml.evals.suite.derive_suite_version`)."""
     probe_count = sum(len(suite.probes.get(category, ())) for category in suite.categories)
-    ev_digest, files = evaluator_digest(root)
+    pinned = evaluator_files_for(suite)
+    ev_digest, files = evaluator_digest(root, pinned)
     location = (
         "in-code: aivo_ml.evals.suite.EDU_EVAL_SUITES[version].probes"
         if derived_from_code_suite is None
@@ -179,7 +203,7 @@ def edu_eval_suite_record(
         "evaluatorDigest": ev_digest,
         "evaluatorDigestMethod": EVALUATOR_DIGEST_METHOD,
         "evaluatorFiles": files,
-        "evaluatorFilesRawAtRegistration": evaluator_raw_digests(root),
+        "evaluatorFilesRawAtRegistration": evaluator_raw_digests(root, pinned),
         "itemBankKind": "committed-probes",
         "itemSetLocation": location,
         "categories": list(suite.categories),
@@ -362,7 +386,10 @@ def bind_scorecard(
 
     * the scorecard's suite version / suite digest are not the record's;
     * the scorecard binds no evaluator code at all (``codeFileDigests``
-      names none of :data:`EVALUATOR_FILES`);
+      names none of the record's ``evaluatorFiles``);
+    * the record pins teaching evaluator code
+      (:data:`TEACHING_EVALUATOR_FILES`, BX09) the scorecard does not bind —
+      every one of those files, the judge included, must be bound;
     * the evaluator code the scorecard ran is not the code in ``root``
       (its raw file digests differ) — the campaign must bind in the tree
       it ran in;
@@ -379,11 +406,15 @@ def bind_scorecard(
         )
     if scorecard.eval_suite_digest != record.get("suiteDigest"):
         blockers.append("suite-digest-mismatch")
+    pinned = tuple(record.get("evaluatorFiles") or ()) or EVALUATOR_FILES
     bound_files = {
-        path: digest
-        for path, digest in scorecard.code_file_digests.items()
-        if path in EVALUATOR_FILES
+        path: digest for path, digest in scorecard.code_file_digests.items() if path in pinned
     }
+    blockers.extend(
+        f"scorecard-binds-no-teaching-evaluator-code:{path}"
+        for path in TEACHING_EVALUATOR_FILES
+        if path in pinned and path not in bound_files
+    )
     if not bound_files:
         blockers.append("scorecard-binds-no-evaluator-code:codeFileDigests")
     else:

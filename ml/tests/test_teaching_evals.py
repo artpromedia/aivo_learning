@@ -35,20 +35,26 @@ from aivo_ml.evals import (  # noqa: E402
     runners,
 )
 from aivo_ml.evals.qualification import probe_sets  # noqa: E402
-from aivo_ml.evals.runners import RUNNER_ERROR_PREFIX, run_category, run_suite  # noqa: E402
 from aivo_ml.evals.suite import (  # noqa: E402
-    BAND_FK_CEILING,
     EDU_EVAL_SUITE_V1,
-    EDU_EVAL_SUITE_V2,
     EDU_EVAL_SUITES,
+    get_suite,
+    suite_result_blockers,
+)
+from aivo_ml.evals.suite_v2 import (  # noqa: E402
+    BAND_FK_CEILING,
+    EDU_EVAL_SUITE_V2,
     EVAL_CATEGORIES,
     EVAL_CATEGORIES_V1,
     FUNCTIONING_LEVELS,
     LEVEL_BAND_GROUPS,
     TEACHING_CATEGORIES,
     band_fk_ceiling,
-    get_suite,
-    suite_result_blockers,
+)
+from aivo_ml.evals.teaching_runners import (  # noqa: E402
+    RUNNER_ERROR_PREFIX,
+    run_category,
+    run_suite,
 )
 
 V1_DIGEST = "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c"
