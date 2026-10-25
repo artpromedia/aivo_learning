@@ -96,9 +96,9 @@
     },
     "mastery": {
       "new": "Just starting",
-      "building": "Building",
-      "on_grade": "On grade",
-      "advanced": "Advanced"
+      "building": "Practicing",
+      "on_grade": "Mastered",
+      "advanced": "Mastered, stretching further"
     },
     "nameUnavailable": "Name unavailable",
     "unsaved": {
@@ -29242,5 +29242,47 @@
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Level {level}",
+      "finding": "Finding your level"
+    },
+    "parent": {
+      "workingToward": "Working at a grade-{level} level, toward grade {grade}",
+      "atGrade": "Working at grade {grade}",
+      "levelOnly": "Working at a grade-{level} level",
+      "gradeOnly": "Working toward grade {grade}",
+      "notMeasured": "Level not measured yet"
+    },
+    "status": {
+      "learner": {
+        "placed": "Your starting level",
+        "placedEarly": "Your starting level for now",
+        "finding": "Still finding your level",
+        "observation": "From what you told us"
+      },
+      "parent": {
+        "placed": "placed by the baseline",
+        "placedEarly": "early estimate",
+        "finding": "still finding the level",
+        "observation": "from observations"
+      }
+    },
+    "strip": {
+      "title": "Level vs grade",
+      "sub": "Where each tutor has {name} working now, and the grade it climbs toward.",
+      "tutor": "Tutor",
+      "enrolled": "Enrolled grade",
+      "current": "Current level",
+      "skillsToGrade": "{count, plural, one {# skill to grade} other {# skills to grade}}",
+      "caughtUp": "Caught up to grade",
+      "lastMovement": "Last movement",
+      "never": "No movement yet",
+      "raiseCta": "Review: raise delivery level",
+      "empty": "{name} hasn't opened a tutor yet.",
+      "unavailable": "We can't read {name}'s levels right now, so we show nothing rather than a guess."
+    },
+    "skillMastery": "Skill mastery"
   }
 }

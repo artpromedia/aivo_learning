@@ -31,6 +31,10 @@ import { dataStateTone, skillStateTone, type SourceEnvelope } from "@aivo/adapti
 import { StateChip } from "@/components/adaptive/StateChip";
 import { useResult } from "@/lib/api/useResult";
 import { getProgressToGradeLevel } from "@/lib/api/adaptive-learning";
+import { LevelLabel } from "@aivo/learner-ui";
+import { useLevelCopy } from "@/lib/levels/useLevelCopy";
+import { humanizeSubjectKey, subjectTutorLeaf } from "@/lib/levels/subjectName";
+import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 import type { FamilyOverviewVM } from "@/server/services/adaptive-family/types";
 import { fetchFamilyOverview } from "./api";
 
@@ -98,6 +102,12 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
   const t = useTranslations("parentAdaptive.overview.levels");
   const tData = useTranslations("states.data");
   const levels = useResult(() => getProgressToGradeLevel(learnerId), [learnerId]);
+  const ts = useTranslations("tutors.subjects");
+  const levelCopy = useLevelCopy("parent");
+  const subjectName = (key: string) => {
+    const leaf = subjectTutorLeaf(key);
+    return leaf ? ts(leaf) : humanizeSubjectKey(key);
+  };
 
   return (
     <OverviewCard
@@ -115,15 +125,17 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
                 key={sub.subjectKey}
                 className="flex flex-wrap items-center gap-2.5 border-b border-surface py-2 last:border-b-0"
               >
-                <span className="w-24 text-[13.5px] font-extrabold text-ink">{sub.subjectKey}</span>
-                <StateChip tone="brand">
-                  {sub.gradeBand ? t("goal", { band: sub.gradeBand }) : t("goalUnknown")}
-                </StateChip>
-                <StateChip tone="supported">
-                  {sub.deliveryLevel
-                    ? t("presentedAt", { band: sub.deliveryLevel })
-                    : t("presentedAtUnknown")}
-                </StateChip>
+                <span className="w-24 text-[13.5px] font-extrabold text-ink">{subjectName(sub.subjectKey)}</span>
+                {(() => {
+                  const copy = levelCopy({ deliveryBand: sub.deliveryLevel, gradeBand: sub.gradeBand });
+                  return (
+                    <LevelLabel
+                      label={copy.label}
+                      caughtUp={sub.caughtUp ?? copy.caughtUp}
+                      data-testid={`overview-level-${sub.subjectKey}`}
+                    />
+                  );
+                })()}
               </div>
             ))}
           </div>
@@ -180,6 +192,12 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
           {envelope.asOf ? " · " + fmtDay(envelope.asOf) : null}
         </StateChip>
       </div>
+
+      <LevelVsGradeStrip
+        learnerId={learnerId}
+        name={name}
+        recommendationsHref={`/parent/learners/${encodeURIComponent(learnerId)}#recommendations`}
+      />
 
       <div className="grid gap-3.5 md:grid-cols-2">
         <OverviewCard

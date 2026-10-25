@@ -48,6 +48,10 @@ export interface SubjectProgress {
   deliveryLevel: string | null;
   /** gradeBand − deliveryLevel in bands (0 = presented at grade level). */
   gapBands: number | null;
+  /** BX01: delivery level has reached the enrolled grade band. */
+  caughtUp?: boolean;
+  /** BX01: graph skills in [delivery level .. enrolled grade] not yet mastered independently. */
+  skillsToGrade?: number | null;
   counts: MasteryOutcomeCounts;
   distinctSkills: number;
   latestTargetStandard: unknown;

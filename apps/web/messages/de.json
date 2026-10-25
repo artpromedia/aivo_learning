@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning. Persönliche Abenteuer für jedes Kind."
     },
     "mastery": {
-      "advanced": "Fortgeschritten",
-      "building": "Im Aufbau",
-      "new": "Gerade gestartet",
-      "on_grade": "Auf Klassenstufe"
+      "advanced": "Beherrscht, geht weiter",
+      "building": "Übt",
+      "new": "Fängt gerade an",
+      "on_grade": "Beherrscht"
     },
     "validation": {
       "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
@@ -28910,5 +28910,47 @@
       "none": "Derzeit keine Hinweise.",
       "unavailable": "{count, plural, one {Der Datensatz von # Lernenden konnte nicht gelesen werden} other {Die Datensätze von # Lernenden konnten nicht gelesen werden}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Stufe {level}",
+      "finding": "Wir finden deine Stufe"
+    },
+    "parent": {
+      "workingToward": "Arbeitet auf dem Niveau von Klasse {level}, Ziel Klasse {grade}",
+      "atGrade": "Arbeitet auf dem Niveau von Klasse {grade}",
+      "levelOnly": "Arbeitet auf dem Niveau von Klasse {level}",
+      "gradeOnly": "Arbeitet auf Klasse {grade} hin",
+      "notMeasured": "Niveau noch nicht gemessen"
+    },
+    "status": {
+      "learner": {
+        "placed": "Deine Startstufe",
+        "placedEarly": "Deine Startstufe für jetzt",
+        "finding": "Wir suchen deine Stufe noch",
+        "observation": "Nach dem, was du uns erzählt hast"
+      },
+      "parent": {
+        "placed": "durch die Eingangseinschätzung eingestuft",
+        "placedEarly": "erste Schätzung",
+        "finding": "Niveau wird noch ermittelt",
+        "observation": "nach Beobachtungen"
+      }
+    },
+    "strip": {
+      "title": "Niveau und Klasse",
+      "sub": "Auf welchem Niveau {name} bei jedem Tutor gerade arbeitet und auf welche Klasse es hinarbeitet.",
+      "tutor": "Tutor",
+      "enrolled": "Eingeschriebene Klasse",
+      "current": "Aktuelles Niveau",
+      "skillsToGrade": "{count, plural, one {# Fähigkeit bis zur Klasse} other {# Fähigkeiten bis zur Klasse}}",
+      "caughtUp": "Klassenniveau erreicht",
+      "lastMovement": "Letzte Veränderung",
+      "never": "Noch keine Veränderung",
+      "raiseCta": "Prüfen: Darstellungsniveau anheben",
+      "empty": "{name} hat noch keinen Tutor geöffnet.",
+      "unavailable": "Wir können die Niveaus von {name} gerade nicht lesen und zeigen deshalb nichts statt einer Vermutung."
+    },
+    "skillMastery": "Fähigkeitsbeherrschung"
   }
 }

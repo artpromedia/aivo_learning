@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning. 모든 아이를 위한 맞춤형 모험."
     },
     "mastery": {
-      "advanced": "심화",
-      "building": "성장 중",
-      "new": "이제 시작",
-      "on_grade": "학년 수준"
+      "advanced": "숙달, 더 나아가는 중",
+      "building": "연습 중",
+      "new": "시작 단계",
+      "on_grade": "숙달"
     },
     "validation": {
       "email": "유효한 이메일 주소를 입력하세요",
@@ -28910,5 +28910,47 @@
       "none": "현재 예외 사항이 없어요.",
       "unavailable": "{count, plural, other {학습자 #명의 기록을 읽지 못했어요}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "레벨 {level}",
+      "finding": "레벨을 찾는 중"
+    },
+    "parent": {
+      "workingToward": "{level}학년 수준에서 학습 중, 목표는 {grade}학년",
+      "atGrade": "{grade}학년 수준에서 학습 중",
+      "levelOnly": "{level}학년 수준에서 학습 중",
+      "gradeOnly": "{grade}학년을 향해 학습 중",
+      "notMeasured": "아직 수준을 측정하지 않았습니다"
+    },
+    "status": {
+      "learner": {
+        "placed": "시작 레벨",
+        "placedEarly": "지금의 시작 레벨",
+        "finding": "아직 레벨을 찾는 중",
+        "observation": "알려 준 내용 기준"
+      },
+      "parent": {
+        "placed": "기초 진단으로 배치",
+        "placedEarly": "초기 추정",
+        "finding": "수준 확인 중",
+        "observation": "관찰 기준"
+      }
+    },
+    "strip": {
+      "title": "수준과 학년",
+      "sub": "튜터별로 {name}이(가) 지금 어느 수준에서 학습하고 어느 학년을 향하는지 보여 줍니다.",
+      "tutor": "튜터",
+      "enrolled": "등록 학년",
+      "current": "현재 수준",
+      "skillsToGrade": "{count, plural, other {학년까지 #개 기술}}",
+      "caughtUp": "학년 수준 도달",
+      "lastMovement": "최근 변화",
+      "never": "아직 변화 없음",
+      "raiseCta": "검토: 제시 수준 올리기",
+      "empty": "{name}은(는) 아직 튜터를 열지 않았습니다.",
+      "unavailable": "지금은 {name}의 수준을 읽을 수 없어 추측 대신 아무것도 표시하지 않습니다."
+    },
+    "skillMastery": "기술 숙달"
   }
 }

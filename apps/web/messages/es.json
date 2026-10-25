@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning. Aventuras personalizadas para cada niño."
     },
     "mastery": {
-      "advanced": "Avanzado",
-      "building": "En desarrollo",
-      "new": "Recién empieza",
-      "on_grade": "Al nivel del grado"
+      "advanced": "Dominada, avanzando más",
+      "building": "Practicando",
+      "new": "Empezando",
+      "on_grade": "Dominada"
     },
     "validation": {
       "email": "Introduce una dirección de correo electrónico válida",
@@ -28924,5 +28924,47 @@
       "none": "No hay excepciones por ahora.",
       "unavailable": "{count, plural, one {No se pudo leer el registro de # estudiante} other {No se pudieron leer los registros de # estudiantes}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Nivel {level}",
+      "finding": "Buscando tu nivel"
+    },
+    "parent": {
+      "workingToward": "Trabaja a nivel de grado {level}, hacia el grado {grade}",
+      "atGrade": "Trabaja en el grado {grade}",
+      "levelOnly": "Trabaja a nivel de grado {level}",
+      "gradeOnly": "Avanza hacia el grado {grade}",
+      "notMeasured": "Nivel aún no medido"
+    },
+    "status": {
+      "learner": {
+        "placed": "Tu nivel inicial",
+        "placedEarly": "Tu nivel inicial por ahora",
+        "finding": "Seguimos buscando tu nivel",
+        "observation": "Según lo que nos contaste"
+      },
+      "parent": {
+        "placed": "ubicado por la evaluación inicial",
+        "placedEarly": "estimación preliminar",
+        "finding": "aún buscando el nivel",
+        "observation": "según observaciones"
+      }
+    },
+    "strip": {
+      "title": "Nivel frente a grado",
+      "sub": "En qué nivel trabaja {name} con cada tutor y hacia qué grado avanza.",
+      "tutor": "Tutor",
+      "enrolled": "Grado inscrito",
+      "current": "Nivel actual",
+      "skillsToGrade": "{count, plural, one {# habilidad para el grado} other {# habilidades para el grado}}",
+      "caughtUp": "Ya alcanzó su grado",
+      "lastMovement": "Último cambio",
+      "never": "Sin cambios aún",
+      "raiseCta": "Revisar: subir el nivel de presentación",
+      "empty": "{name} aún no ha abierto ningún tutor.",
+      "unavailable": "No podemos leer los niveles de {name} ahora, así que no mostramos nada en lugar de adivinar."
+    },
+    "skillMastery": "Dominio de habilidades"
   }
 }

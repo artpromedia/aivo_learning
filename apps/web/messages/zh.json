@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning。为每个孩子定制专属冒险之旅。"
     },
     "mastery": {
-      "advanced": "进阶",
-      "building": "巩固中",
-      "new": "刚刚起步",
-      "on_grade": "达到年级水平"
+      "advanced": "已掌握，继续拓展",
+      "building": "练习中",
+      "new": "刚开始",
+      "on_grade": "已掌握"
     },
     "validation": {
       "email": "请输入有效的电子邮箱地址",
@@ -28911,5 +28911,47 @@
       "none": "目前没有例外情况。",
       "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "第{level}级",
+      "finding": "正在寻找你的级别"
+    },
+    "parent": {
+      "workingToward": "按{level}年级水平学习，目标是{grade}年级",
+      "atGrade": "按{grade}年级水平学习",
+      "levelOnly": "按{level}年级水平学习",
+      "gradeOnly": "正朝{grade}年级前进",
+      "notMeasured": "尚未测出水平"
+    },
+    "status": {
+      "learner": {
+        "placed": "你的起始级别",
+        "placedEarly": "你目前的起始级别",
+        "finding": "还在寻找你的级别",
+        "observation": "根据你告诉我们的内容"
+      },
+      "parent": {
+        "placed": "由入门评估确定",
+        "placedEarly": "初步估计",
+        "finding": "仍在确定水平",
+        "observation": "根据观察"
+      }
+    },
+    "strip": {
+      "title": "水平与年级",
+      "sub": "{name}在每位导师处当前的学习水平，以及正在迈向的年级。",
+      "tutor": "导师",
+      "enrolled": "在读年级",
+      "current": "当前水平",
+      "skillsToGrade": "{count, plural, other {距年级还有#项技能}}",
+      "caughtUp": "已达到年级水平",
+      "lastMovement": "最近变化",
+      "never": "暂无变化",
+      "raiseCta": "查看：提高呈现水平",
+      "empty": "{name}还没有打开任何导师。",
+      "unavailable": "目前无法读取{name}的水平，因此不显示任何内容，而不是猜测。"
+    },
+    "skillMastery": "技能掌握"
   }
 }

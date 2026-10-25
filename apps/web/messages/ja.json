@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning. すべての子どもにパーソナライズされた冒険を。"
     },
     "mastery": {
-      "advanced": "上級",
-      "building": "育成中",
+      "advanced": "習得、さらに先へ",
+      "building": "練習中",
       "new": "始めたばかり",
-      "on_grade": "学年相当"
+      "on_grade": "習得"
     },
     "validation": {
       "email": "有効なメールアドレスを入力してください",
@@ -28911,5 +28911,47 @@
       "none": "現在、要対応事項はありません。",
       "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "レベル{level}",
+      "finding": "あなたのレベルをさがしています"
+    },
+    "parent": {
+      "workingToward": "{level}年生レベルで学習中、目標は{grade}年生",
+      "atGrade": "{grade}年生レベルで学習中",
+      "levelOnly": "{level}年生レベルで学習中",
+      "gradeOnly": "{grade}年生を目指して学習中",
+      "notMeasured": "レベルはまだ測定されていません"
+    },
+    "status": {
+      "learner": {
+        "placed": "スタートのレベル",
+        "placedEarly": "今のところのスタートレベル",
+        "finding": "まだレベルをさがしています",
+        "observation": "教えてくれた内容から"
+      },
+      "parent": {
+        "placed": "初回診断で決定",
+        "placedEarly": "暫定の見立て",
+        "finding": "レベルを確認中",
+        "observation": "観察にもとづく"
+      }
+    },
+    "strip": {
+      "title": "レベルと学年",
+      "sub": "各チューターで{name}さんが今どのレベルで学び、どの学年を目指しているか。",
+      "tutor": "チューター",
+      "enrolled": "在籍学年",
+      "current": "現在のレベル",
+      "skillsToGrade": "{count, plural, other {学年まであと#スキル}}",
+      "caughtUp": "学年レベルに到達",
+      "lastMovement": "最近の変化",
+      "never": "まだ変化はありません",
+      "raiseCta": "確認: 提示レベルを上げる",
+      "empty": "{name}さんはまだチューターを開いていません。",
+      "unavailable": "現在{name}さんのレベルを読み取れないため、推測ではなく何も表示しません。"
+    },
+    "skillMastery": "スキル習得度"
   }
 }

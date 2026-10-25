@@ -91,10 +91,10 @@
       "rights": "© {year} AIVO Learning. Des aventures personnalisées pour chaque enfant."
     },
     "mastery": {
-      "advanced": "Avancé",
-      "building": "En progression",
-      "new": "Tout juste commencé",
-      "on_grade": "Au niveau"
+      "advanced": "Maîtrisée, va plus loin",
+      "building": "S'exerce",
+      "new": "Débute",
+      "on_grade": "Maîtrisée"
     },
     "validation": {
       "email": "Veuillez saisir une adresse e-mail valide",
@@ -28910,5 +28910,47 @@
       "none": "Aucune exception pour le moment.",
       "unavailable": "{count, plural, one {Le dossier de # élève n'a pas pu être lu} other {Les dossiers de # élèves n'ont pas pu être lus}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Niveau {level}",
+      "finding": "On cherche ton niveau"
+    },
+    "parent": {
+      "workingToward": "Travaille à un niveau de classe {level}, vers la classe {grade}",
+      "atGrade": "Travaille au niveau de la classe {grade}",
+      "levelOnly": "Travaille à un niveau de classe {level}",
+      "gradeOnly": "Progresse vers la classe {grade}",
+      "notMeasured": "Niveau pas encore mesuré"
+    },
+    "status": {
+      "learner": {
+        "placed": "Ton niveau de départ",
+        "placedEarly": "Ton niveau de départ pour l'instant",
+        "finding": "On cherche encore ton niveau",
+        "observation": "D'après ce que tu nous as dit"
+      },
+      "parent": {
+        "placed": "placé par l'évaluation initiale",
+        "placedEarly": "estimation provisoire",
+        "finding": "niveau encore en cours d'évaluation",
+        "observation": "d'après les observations"
+      }
+    },
+    "strip": {
+      "title": "Niveau et classe",
+      "sub": "Le niveau actuel de {name} avec chaque tuteur et la classe visée.",
+      "tutor": "Tuteur",
+      "enrolled": "Classe d'inscription",
+      "current": "Niveau actuel",
+      "skillsToGrade": "{count, plural, one {# compétence avant la classe} other {# compétences avant la classe}}",
+      "caughtUp": "A rattrapé sa classe",
+      "lastMovement": "Dernier changement",
+      "never": "Aucun changement pour l'instant",
+      "raiseCta": "Examiner : relever le niveau de présentation",
+      "empty": "{name} n'a encore ouvert aucun tuteur.",
+      "unavailable": "Nous ne pouvons pas lire les niveaux de {name} pour l'instant ; nous n'affichons rien plutôt que de deviner."
+    },
+    "skillMastery": "Maîtrise des compétences"
   }
 }

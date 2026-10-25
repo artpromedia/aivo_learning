@@ -12,6 +12,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
+import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 import { OversightPanel } from "@/components/oversight/OversightPanel";
 import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
 import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
@@ -52,6 +53,7 @@ export default function OverviewTab() {
 
   return (
     <div className="space-y-4">
+      <LevelVsGradeStrip learnerId={learnerId} name={name} recommendationsHref="#recommendations" />
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.map((k) => (
           <div key={k.label} className="rounded-2xl border border-default bg-card p-4">
@@ -62,7 +64,9 @@ export default function OverviewTab() {
       </div>
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
-      <RecommendationApprovalsCard learnerId={learnerId} />
+      <div id="recommendations" className="scroll-mt-4">
+        <RecommendationApprovalsCard learnerId={learnerId} />
+      </div>
       <GuardianParticipationCard learnerId={learnerId} />
       <LearnerSupportCasesCard learnerId={learnerId} />
       {/* Quiet entry to the tutor-memories review surface (Design: AIVO
