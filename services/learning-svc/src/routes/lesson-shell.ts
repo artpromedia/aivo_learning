@@ -87,6 +87,7 @@ import {
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
+  getTemplateById,
   getTemplatesForTutor,
   selectLesson,
   shellEventRequestSchema,
@@ -183,6 +184,13 @@ import {
   type MasteryMovement,
 } from "../services/mastery-signal-emitter.js";
 import { resolveGraphEvidenceKeying } from "../services/graph-evidence.js";
+import {
+  applyPlacementProbeResult,
+  placementProbeFor,
+  probeBandFromAccuracy,
+  probeDeliveryLevel,
+  type PlacementProbeContext,
+} from "../services/placement-probe.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -340,6 +348,9 @@ export interface ShellSessionData {
     graphSkillIds?: string[] | null;
     /** BX01: "practice_only" = no graph-skill evidence from this session. */
     evidenceRole?: "graph" | "practice_only" | null;
+    /** BX02 item 5: this session IS the subject's placement probe — the
+     * completion derives the subject's starting band from it. */
+    placementProbe?: { subjectKey: string; reason: string } | null;
     /**
      * B3/B8: the concept request + reviewed bundle this serve teaches; the
      * adaptive-action route reads the bundle's representations and
@@ -1038,6 +1049,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Curriculum: a resolvable grade context is the minimum unit of alignment.
     const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    // BX02 item 5: a subject the baseline could not measure (status
+    // insufficient_items / not_measured) is NOT blocked — its first lesson
+    // serves as a labelled PLACEMENT PROBE and the completion writes the
+    // resulting band (see services/placement-probe.ts).
+    const placementProbe = placementProbeFor(alignment, canonicalSubjectKey(identity.subject), mode);
     const gradeLevel =
       (typeof alignment.grade_band === "string" && alignment.grade_band) ||
       (learnerRow.gradeLevel ?? null);
@@ -2008,11 +2024,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // B23/C2 grade guard: band selection may only serve content from the
         // learner's band group (delivery level widens it downward). The
         // planner's resolved targets are the truth; the adaptation grade is
-        // the fallback for plans without targets.
+        // the fallback for plans without targets. A placement probe (BX02
+        // item 5) widens the floor to the tutor's nearest entry-lesson band —
+        // the probe must reach SOME lesson instead of an empty state.
         gradeContext: {
           targetGrade:
             adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
-          deliveryLevel: adaptivePlan?.targets.deliveryLevel ?? null,
+          deliveryLevel: placementProbe
+            ? (probeDeliveryLevel(
+                getTemplatesForTutor(tutorSlug).map((t) => t.gradeBand),
+                adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+              ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
+            : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
       });
       if (!selection) {
@@ -2522,7 +2545,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         goal: boundServe
           ? (ct?.lessonObjective ?? composed.lesson.title)
           : (composed.lesson.objective || composed.lesson.title),
-        kind: boundServe ? "objective" : "practice",
+        // BX02 item 5: a placement probe is labelled as exactly that — never
+        // a grade objective, never plain practice ("Let's find your level").
+        kind: placementProbe ? "probe" : boundServe ? "objective" : "practice",
         warmUp: warmUps.length ? warmUps.join(" · ") : null,
         role: servedRole,
         supports,
@@ -2593,6 +2618,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         servedRole: contractConformance?.servedRole ?? null,
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
+        placementProbe: placementProbe ?? null,
         entry: assignmentEntry,
         concept: conceptTarget
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
@@ -2988,6 +3014,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       progress: progressFor(sessionData.lessonShell),
       // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
       lessonGoal,
+      // BX02 item 5: typed probe context — the frontend labels the session
+      // "Let's find your level in {tutor}" (IX01 contract; stateContext
+      // carries the tutor on refusal states, this carries it on ready).
+      ...(placementProbe
+        ? { placementProbe: { subjectKey: placementProbe.subjectKey, reason: placementProbe.reason, tutorSlug } }
+        : {}),
       curriculum: {
         schoolingMode: targetBundle.provenance.schoolingMode,
         deliveryMode: targetBundle.provenance.deliveryMode,
@@ -4873,6 +4905,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             scaffoldNow[scaffoldKey]?.level ?? scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
           at("plan_closure");
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
+        }
+
+        // BX02 item 5: a completed placement probe writes the subject's
+        // starting band (coarse, source-labelled placement_probe; see
+        // services/placement-probe.ts). Same tx as the claim; the helper
+        // refuses to overwrite a θ-measured or parent-approved band.
+        if (shellData.placementProbe && !completionQuarantine) {
+          at("placement_probe");
+          const probeTemplate = getTemplateById(shellData.templateId);
+          const probeBand = probeBandFromAccuracy({
+            independentCorrect: correct,
+            independentAttempted: independent.length,
+            templateGradeBand: probeTemplate?.gradeBand,
+            enrolledBand:
+              (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
+              learnerRow?.gradeLevel ?? null,
+          });
+          if (probeBand) {
+            await applyPlacementProbeResult(tx, request.log, {
+              learnerId: row.learnerId,
+              subjectKey: shellData.placementProbe.subjectKey,
+              band: probeBand,
+              sessionId,
+            });
+          }
         }
 
         // Engagement (streaks, milestones, badges) — committed with the

@@ -33,7 +33,7 @@ import type {
   ElaSubdomainKey,
 } from "@aivo/aivo-intelligence-contracts";
 import type { BankSnapshot, SnapshotItemRole } from "./baseline-bank.js";
-import { GRADE_WINDOW } from "./baseline-grade-window.js";
+import { GRADE_WINDOW, withinBaselineGradeWindow } from "./baseline-grade-window.js";
 import {
   coverageBlueprintHash,
   sectionForBankSubject,
@@ -81,7 +81,7 @@ export const MIN_SUBJECTS_IN_WINDOW = 2;
  * commit to it without an import cycle, re-exported here for every existing
  * caller).
  */
-export { GRADE_WINDOW };
+export { GRADE_WINDOW, withinBaselineGradeWindow };
 
 /**
  * Parse a grade band into a number. Accepts the shapes the platform stores:
@@ -118,7 +118,9 @@ export function assessBankCoverage(
     if (grade === null) return true; // no learner grade → no window to apply
     const g = parseGrade(it.gradeBand);
     if (g === null) return true; // ungraded item → usable at any grade
-    return Math.abs(g - grade) <= GRADE_WINDOW;
+    // BX02 item 7: the window is env-resolved (delivery-policy/2 widens the
+    // downward reach to K so a far-below-grade learner can be measured).
+    return withinBaselineGradeWindow(g, grade);
   });
 
   const subjects = [...new Set(inWindow.map((it) => it.subject))].sort();

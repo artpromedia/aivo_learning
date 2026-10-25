@@ -193,7 +193,9 @@
     "test:release-families": "cd ml && python -m pytest tests/test_release_families_registry.py tests/test_release_families_gates.py tests/test_release_families_end_to_end.py tests/test_release_families_cli.py -q",
     "test:load-tests": "cd load-tests && python -m pytest -q",
     "curriculum:coverage": "pnpm --filter @aivo/tutor-svc exec tsx scripts/curriculum-coverage-check.ts",
-    "audit:serving-coverage-sync": "node scripts/ci/check-serving-coverage-sync.mjs"
+    "audit:serving-coverage-sync": "node scripts/ci/check-serving-coverage-sync.mjs",
+    "assessment:bank:candidates": "pnpm --filter @aivo/assessment-svc exec tsx scripts/generate-bank-candidates.ts",
+    "assessment:bank:review": "pnpm --filter @aivo/assessment-svc exec tsx scripts/promote-bank-candidates.ts"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

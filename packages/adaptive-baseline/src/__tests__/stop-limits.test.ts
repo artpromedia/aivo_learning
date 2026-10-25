@@ -59,9 +59,15 @@ describe("shouldStop item-limit overrides", () => {
     expect(shouldStop(stateWith(7), { maxItems: 8 }).reason).not.toBe("max_items");
   });
 
-  it("maxItems can only tighten the hard cap, never widen past MAX_ITEMS", () => {
-    // A cap above 20 must not let a run exceed the fatigue bound.
-    expect(shouldStop(stateWith(20), { maxItems: 40 }).reason).toBe("max_items");
+  it("an explicit maxItems may widen past MAX_ITEMS, never past ABSOLUTE_ITEM_CAP", () => {
+    // BX02: a stated budget (expanded subject floors) runs past 20…
+    expect(shouldStop(stateWith(20), { maxItems: 28 }).stop).toBe(false);
+    expect(shouldStop(stateWith(28), { maxItems: 28 }).reason).toBe("max_items");
+    // …but the absolute learner-time bound always wins…
+    expect(shouldStop(stateWith(36), { maxItems: 40 }).reason).toBe("max_items");
+    expect(shouldStop(stateWith(35), { maxItems: 40 }).stop).toBe(false);
+    // …and an omitted cap still means the legacy MAX_ITEMS.
+    expect(shouldStop(stateWith(20)).reason).toBe("max_items");
   });
 
   it("a minItems above the cap is clamped so the floor never sits above the cap", () => {
