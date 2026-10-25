@@ -31,8 +31,8 @@ export function contractStubsEnabled(): boolean {
 export const TUTOR_READINESS_STUB: TutorReadiness[] = [
   { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions on a number line" },
   { tutorSlug: "sage", readiness: "practice_only" },
-  { tutorSlug: "pixel", readiness: "preparing" },
-  { tutorSlug: "quill", readiness: "none" },
+  { tutorSlug: "spark", readiness: "preparing" },
+  { tutorSlug: "chrono", readiness: "none" },
 ];
 
 export function readinessFromTutorsPayload(tutors: unknown): TutorReadiness[] {
@@ -66,7 +66,7 @@ export async function getTutorReadiness(): Promise<TutorReadiness[]> {
 
 export type TopicIntakeResult =
   | { kind: "resolved"; tutorSlug: string; graphSkillId: string; gradeTarget: string | null; confidence: number | null }
-  | { kind: "open_topic"; topic: string; tutorSlug: string | "general" }
+  | { kind: "open_topic"; topic: string; tutorSlug: string | "general"; suggestions?: string[] }
   | { kind: "unresolved"; suggestions: string[] };
 
 interface TopicIntakeWire {
@@ -82,7 +82,12 @@ interface TopicIntakeWire {
 
 export function adaptTopicIntake(w: TopicIntakeWire | null | undefined): TopicIntakeResult {
   if (w?.kind === "open_topic" && typeof w.topic === "string") {
-    return { kind: "open_topic", topic: w.topic, tutorSlug: w.tutorSlug ?? "general" };
+    return {
+      kind: "open_topic",
+      topic: w.topic,
+      tutorSlug: w.tutorSlug ?? "general",
+      suggestions: Array.isArray(w.suggestions) ? w.suggestions.slice(0, 3) : [],
+    };
   }
   if (w?.tutorSlug && w.graphSkillId) {
     return { kind: "resolved", tutorSlug: w.tutorSlug, graphSkillId: w.graphSkillId, gradeTarget: w.gradeTarget ?? null, confidence: w.confidence ?? null };
@@ -101,8 +106,8 @@ export async function submitTopicIntake(learnerId: string, text: string): Promis
     const data: TopicIntakeResult = /fraction|math|number/.test(lower)
       ? { kind: "resolved", tutorSlug: "nova", graphSkillId: "math.fractions.number-line", gradeTarget: null, confidence: 0.8 }
       : lower.trim().length > 2
-        ? { kind: "open_topic", topic: text.trim().slice(0, 80), tutorSlug: "general" }
-        : { kind: "unresolved", suggestions: ["nova", "sage", "quill"] };
+        ? { kind: "open_topic", topic: text.trim().slice(0, 80), tutorSlug: "general", suggestions: ["spark", "chrono", "sage"] }
+        : { kind: "unresolved", suggestions: ["nova", "sage", "spark"] };
     return { status: "success", data };
   }
   return viaServiceWrite<TopicIntakeWire, TopicIntakeResult>(

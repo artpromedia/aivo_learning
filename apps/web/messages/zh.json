@@ -1593,6 +1593,7 @@
       "unresolvedTitle": "我们换个方式试试",
       "unresolvedSub": "选一位导师开始，或换个说法试试。",
       "error": "现在无法查找。请稍后再试。",
+      "chooseTutor": "选一位导师来上关于{topic}的课",
       "openTopic": "关于{topic}的课程"
     },
     "progress": {

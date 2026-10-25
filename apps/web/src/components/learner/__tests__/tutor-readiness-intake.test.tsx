@@ -72,12 +72,12 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
     const rows = readinessFromTutorsPayload([
       { slug: "nova", readiness: "ready", nextLessonTitle: "Fractions" },
       { slug: "sage" },
-      { slug: "pixel", readiness: "bogus" },
-      { tutorSlug: "quill", readiness: "none" },
+      { slug: "spark", readiness: "bogus" },
+      { tutorSlug: "chrono", readiness: "none" },
     ]);
     expect(rows).toEqual([
       { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions" },
-      { tutorSlug: "quill", readiness: "none", nextLessonTitle: null },
+      { tutorSlug: "chrono", readiness: "none", nextLessonTitle: null },
     ]);
     expect(readinessFromTutorsPayload(undefined)).toEqual([]);
   });
@@ -96,11 +96,11 @@ describe("hub TutorCard readiness (FX04)", () => {
     for (const [r] of cases) expect(q(`tutors-card-${r.tutorSlug}`)).not.toBeNull();
     expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Next: Fractions on a number line");
     expect(q("tutors-card-sage-readiness-practice_only")?.textContent).toBe("Practice today");
-    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("A lesson for your level is being prepared");
-    expect(q("tutors-card-quill-readiness-none")?.textContent).toBe("No lesson here yet");
-    expect(q("tutors-card-pixel")?.getAttribute("aria-disabled")).toBe("true");
-    expect(q("tutors-card-pixel")?.getAttribute("href")).toBe("#");
-    expect(q("tutors-card-quill-unlocked")?.textContent).toContain("See why");
+    expect(q("tutors-card-spark-readiness-preparing")?.textContent).toBe("A lesson for your level is being prepared");
+    expect(q("tutors-card-chrono-readiness-none")?.textContent).toBe("No lesson here yet");
+    expect(q("tutors-card-spark")?.getAttribute("aria-disabled")).toBe("true");
+    expect(q("tutors-card-spark")?.getAttribute("href")).toBe("#");
+    expect(q("tutors-card-chrono-unlocked")?.textContent).toContain("See why");
   });
 
   it("no readiness = unlabelled card that still taps through", () => {
@@ -119,10 +119,12 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
   it("adapts the three outcomes and builds the shell href", () => {
     const resolved = adaptTopicIntake({ tutorSlug: "nova", graphSkillId: "math.fractions", gradeTarget: "4", confidence: 0.9 });
     expect(topicIntakeHref(resolved)).toBe("/learner/stage/nova?graphSkillId=math.fractions");
-    const open = adaptTopicIntake({ kind: "open_topic", topic: "volcanoes", tutorSlug: "general" });
-    expect(topicIntakeHref(open)).toBe("/learner/stage/general?topic=volcanoes");
-    const un = adaptTopicIntake({ state: "unresolved", suggestions: ["nova", "sage", "quill", "pixel"] });
-    expect(un).toEqual({ kind: "unresolved", suggestions: ["nova", "sage", "quill"] });
+    const general = adaptTopicIntake({ kind: "open_topic", topic: "volcanoes", tutorSlug: "general" });
+    expect(topicIntakeHref(general)).toBeNull();
+    const open = adaptTopicIntake({ kind: "open_topic", topic: "volcanoes", tutorSlug: "spark" });
+    expect(topicIntakeHref(open)).toBe("/learner/stage/spark?topic=volcanoes");
+    const un = adaptTopicIntake({ state: "unresolved", suggestions: ["nova", "sage", "chrono", "spark"] });
+    expect(un).toEqual({ kind: "unresolved", suggestions: ["nova", "sage", "chrono"] });
     expect(topicIntakeHref(un)).toBeNull();
   });
 
@@ -151,6 +153,15 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
     expect(push).toHaveBeenCalledWith("/learner/stage/nova?graphSkillId=math.fractions.number-line");
   });
 
+  it("a general open topic asks the learner to pick a tutor, carrying the topic", async () => {
+    process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
+    render(<TopicIntake learnerId="l1" />);
+    await type("volcanoes");
+    expect(push).not.toHaveBeenCalled();
+    expect(q("topic-intake-choose-tutor")?.textContent).toContain("Pick a tutor for a lesson on volcanoes");
+    expect(q("topic-intake-suggestion-spark")?.getAttribute("href")).toBe("/learner/stage/spark?topic=volcanoes");
+  });
+
   it("unresolved renders a kind retry with suggested tutors", async () => {
     process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
     render(<TopicIntake learnerId="l1" />);
@@ -163,7 +174,7 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
 
 describe("no_lesson_for_grade — being prepared (FX04)", () => {
   it("shows the preparing variant with a notify opt-in", () => {
-    const props = { state: "empty_curriculum", tutor: null, tutorSlug: "pixel", learnerId: "l1", context: { reason: "no_lesson_for_grade" }, onRetry: () => {} } as unknown as Parameters<typeof LessonStateScreen>[0];
+    const props = { state: "empty_curriculum", tutor: null, tutorSlug: "spark", learnerId: "l1", context: { reason: "no_lesson_for_grade" }, onRetry: () => {} } as unknown as Parameters<typeof LessonStateScreen>[0];
     render(<LessonStateScreen {...props} preparing />);
     expect(document.body.textContent).toContain("is preparing a lesson for your level");
     expect(q("lesson-preparing-notify")?.textContent).toContain("Tell me when it's ready");

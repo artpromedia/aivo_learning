@@ -1593,6 +1593,7 @@
       "unresolvedTitle": "다른 방법으로 해 볼까요",
       "unresolvedSub": "시작할 튜터를 고르거나 다른 말로 해 보세요.",
       "error": "지금은 찾을 수 없었어요. 잠시 후 다시 해 보세요.",
+      "chooseTutor": "{topic} 수업을 함께할 튜터를 골라요",
       "openTopic": "{topic}에 대한 수업"
     },
     "progress": {

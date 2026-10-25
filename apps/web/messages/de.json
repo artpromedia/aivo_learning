@@ -1593,6 +1593,7 @@
       "unresolvedTitle": "Versuchen wir es anders",
       "unresolvedSub": "Wähle einen Tutor zum Start oder probiere andere Wörter.",
       "error": "Das konnten wir gerade nicht nachschlagen. Versuch es gleich noch einmal.",
+      "chooseTutor": "Wähle einen Tutor für eine Lektion über {topic}",
       "openTopic": "Eine Lektion über {topic}"
     },
     "progress": {

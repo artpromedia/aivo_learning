@@ -1593,6 +1593,7 @@
       "unresolvedTitle": "Probemos de otra forma",
       "unresolvedSub": "Elige un tutor para empezar o prueba con otras palabras.",
       "error": "No pudimos buscarlo ahora. Inténtalo de nuevo en un momento.",
+      "chooseTutor": "Elige un tutor para una lección sobre {topic}",
       "openTopic": "Una lección sobre {topic}"
     },
     "progress": {
