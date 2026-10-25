@@ -1172,7 +1172,7 @@
         "partner_assisted": "Assisté par un partenaire",
         "partner_response": "Le dit à un partenaire",
         "physical_therapy": "Physiothérapie",
-        "pre_symbolic": "Pré-symbolique (gestes, réactions)",
+        "pre_symbolic": "Communique par gestes et réactions",
         "quiet_space": "Espace calme",
         "quietSpace": "Un espace calme",
         "read_aloud": "Lecture à voix haute",
@@ -10303,7 +10303,7 @@
         "q": "Que sont les niveaux de fonctionnement dans AIVO ?",
         "a": "AIVO adapte l’expérience à chaque apprenant au lieu de supposer un modèle unique. Les leçons s’adaptent à la façon dont chaque enfant communique et apprend, en ajustant la difficulté, le rythme, la modalité et la charge sensorielle. Un point de départ n’est pas une étiquette : le Virtual Brain continue de s’ajuster à mesure que l’apprenant progresse. Nous étendons la prise en charge à davantage de niveaux et de matières.",
         "facts": [
-          "S’adapte du peu verbal au standard",
+          "S'adapte à la façon de communiquer de chaque enfant",
           "Règle la difficulté, le rythme et la modalité",
           "Ajuste la charge sensorielle pour chaque apprenant",
           "Un point de départ, pas une étiquette figée",

@@ -1172,7 +1172,7 @@
         "partner_assisted": "Con asistencia de un acompañante",
         "partner_response": "Le dice a un acompañante",
         "physical_therapy": "Fisioterapia",
-        "pre_symbolic": "Presimbólico (gestos, reacciones)",
+        "pre_symbolic": "Se comunica con gestos y reacciones",
         "quiet_space": "Espacio tranquilo",
         "quietSpace": "Un espacio tranquilo",
         "read_aloud": "Lectura en voz alta",
@@ -10303,7 +10303,7 @@
         "q": "¿Qué son los niveles de funcionamiento en AIVO?",
         "a": "AIVO adapta la experiencia a cada estudiante en lugar de suponer un modelo único. Las lecciones se adaptan a cómo cada niño se comunica y aprende, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial. Un punto de partida no es una etiqueta: el Virtual Brain sigue ajustándose a medida que el estudiante crece. Estamos ampliando el apoyo a más grados y materias.",
         "facts": [
-          "Se adapta desde el poco verbal hasta el estándar",
+          "Se adapta a la forma de comunicarse de cada niño",
           "Ajusta la dificultad, el ritmo y la modalidad",
           "Adapta la carga sensorial a cada alumno",
           "Un punto de partida, no una etiqueta fija",
