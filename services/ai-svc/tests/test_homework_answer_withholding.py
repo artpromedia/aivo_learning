@@ -479,7 +479,9 @@ def test_signals_never_hands_the_routed_stage_a_key_it_cannot_judge():
         verdict = _stage_answer_leakage(
             hint,
             None,
-            ValidationContext(task_type="hint", requirements=["answer_leakage"], expected_answer=key),
+            ValidationContext(
+                task_type="hint", requirements=["answer_leakage"], expected_answer=key
+            ),
         )
         assert verdict.verdict != "fail", (hc, verdict)
     step = _stage_answer_leakage(
