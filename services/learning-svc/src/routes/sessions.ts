@@ -557,7 +557,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       return reply.code(400).send({ error: "learnerId and tutorSku required" });
     }
 
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const tenantId = access.tenantId;
 
@@ -1289,7 +1289,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         .where(eq(lessonSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const access = await requireLearnerAccess(request, reply, db, session.learnerId);
+      const access = await requireLearnerAccess(request, reply, db, session.learnerId, "write");
       if (!access) return;
 
       // A repeat POST (client retry after a lost response) must not
@@ -1916,7 +1916,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
       const tenantId = access.tenantId;
 
@@ -2124,7 +2124,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       // Sprint C-12 (ADR 0042) — explicit teach gate. No learning path is
@@ -2193,7 +2193,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       const [path] = await db
@@ -2251,7 +2251,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       const [path] = await db
@@ -2361,7 +2361,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // the learner's tenant) can post telemetry for this learnerId. Without
     // this, any authenticated user could fabricate telemetry against any
     // learner. requireLearnerAccess refuses on tenant mismatch.
-    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId, "write");
     if (!access) return;
     // When a sessionId is supplied, double-check it belongs to the same
     // learner — otherwise an attacker in the same tenant could attribute

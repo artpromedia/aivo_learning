@@ -74,7 +74,7 @@ export function registerProgressRoutes(app: FastifyInstance, db: any): void {
 
   app.post("/api/learning/progress/:learnerId/probe", async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const body = (request.body ?? {}) as { seriesId?: string; score?: number; task?: string };
     if (!body.seriesId || typeof body.score !== "number") return reply.code(400).send({ error: "seriesId and score required" });

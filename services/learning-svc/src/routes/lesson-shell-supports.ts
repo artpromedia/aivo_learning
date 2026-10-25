@@ -64,7 +64,7 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     const report = parsed.data;
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     const shell = shellOf(row);
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
@@ -170,7 +170,7 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     }
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     const shell = shellOf(row);
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });

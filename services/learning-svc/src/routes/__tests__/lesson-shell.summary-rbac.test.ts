@@ -21,7 +21,7 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { signJWT, initKeys } from "@aivo/security";
-import { learners, lessonSessionSummaries } from "@aivo/db";
+import { learnerAccessGrants, learners, lessonSessionSummaries } from "@aivo/db";
 
 const TENANT = "00000000-0000-0000-0000-000000000001";
 const LEARNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -71,7 +71,14 @@ const SUMMARY_ROW = {
   createdAt: new Date("2026-08-10T15:20:00Z"),
 };
 
-/** Table-aware fake db: learner scope lookups + stored summary rows. */
+/**
+ * Table-aware fake db: learner scope lookups (the relationship resolver's
+ * learner row + ACCEPTED teacher/therapist grants, so every reader holds a
+ * real relationship) + stored summary rows.
+ */
+const LEARNER_ROW = { id: LEARNER, tenantId: TENANT, parentId: "u-parent", userId: "u-learner", schoolId: null, districtId: null };
+const GRANT_ROWS = [{ relationship: "district_teacher" }, { relationship: "district_therapist" }];
+
 function makeDb() {
   const chain = (rows: unknown[]) => {
     const q: Record<string, unknown> = {
@@ -87,7 +94,8 @@ function makeDb() {
         from(table: unknown) {
           return {
             where: () => {
-              if (table === learners) return chain([{ tenantId: TENANT }]);
+              if (table === learners) return chain([LEARNER_ROW]);
+              if (table === learnerAccessGrants) return chain(GRANT_ROWS);
               if (table === lessonSessionSummaries) return chain([SUMMARY_ROW]);
               return chain([]);
             },
@@ -128,7 +136,11 @@ before(async () => {
 });
 
 async function readSummary(role: keyof typeof tokens, url = `/api/learning/lesson-shell/${SESSION}/summary`) {
-  const res = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${tokens[role]}` } });
+  // A district admin's child-level read is a drilldown: it needs the audited
+  // need-to-know reason (ADR 0011), the others read through their relationship.
+  const headers: Record<string, string> = { authorization: `Bearer ${tokens[role]}` };
+  if (role === "district") headers["x-support-reason"] = "district progress review";
+  const res = await app.inject({ method: "GET", url, headers });
   assert.equal(res.statusCode, 200, res.body);
   return res.json();
 }

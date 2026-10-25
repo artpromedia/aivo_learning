@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { resolveLearnerAccess, teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
-import { requireLearnerAccess, resolveTenantId } from "../lib/tenant.js";
+import { checkLearnerAccess, requireLearnerAccess } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { callerOf, experienceEnabled, UUID_RE } from "../lib/learning-experience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
@@ -93,7 +93,8 @@ async function teacherAuth(request: any, reply: any, db: any) {
     reply.code(401).send({ error: "Authentication required" });
     return null;
   }
-  const tenantId = auth?.tenantId || (await resolveTenantId(request, db));
+  // Verified JWT tenant only — a client x-tenant-id header is never authority.
+  const tenantId = typeof auth?.tenantId === "string" && auth.tenantId ? auth.tenantId : null;
   if (!tenantId) {
     reply.code(400).send({ error: "tenant could not be resolved" });
     return null;
@@ -209,11 +210,9 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       allowed = true;
     } else if (Array.isArray(row.learnerIds) && row.learnerIds.length > 0) {
       for (const lid of row.learnerIds as string[]) {
-        const access = await requireLearnerAccess(request, reply, db, lid);
-        if (access) { allowed = true; break; }
-        reply.sent = false; // reset — requireLearnerAccess already replied 401/403
+        const check = await checkLearnerAccess(request, db, lid);
+        if (check.ok) { allowed = true; break; }
       }
-      if (!allowed && reply.sent) return;
     }
     if (!allowed) return reply.code(404).send({ error: "not found" });
 

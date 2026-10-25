@@ -265,12 +265,13 @@ test("word problem: prepare binds an approved aligned item; keyword trap, suppor
   assert.deepEqual(resumed.body.taskSupport.drafts[step.id].draft, { understand: { choiceId: "q1" } });
   capture("session.get.task-support-resume", { planVersion: resumed.body.planVersion, taskSupport: resumed.body.taskSupport });
 
-  // T23: another tenant can neither read nor write this session's task work.
+  // T23: another tenant can neither read nor write this session's task work
+  // (uniform 404 not_found from requireLearnerAccess, B03).
   const intruder = await seedFamily("1");
   const foreign = await call(intruder.parentToken, "PUT", `/api/learning/lesson-shell/${sessionId}/task-draft`, { stepId: step.id, binding, baseRevision: 1, stage: null, draft: {} });
-  assert.equal(foreign.status, 403);
+  assert.equal(foreign.status, 404);
   const foreignSupport = await call(intruder.parentToken, "POST", `/api/learning/lesson-shell/${sessionId}/task-support`, { stepId: step.id, supportId: "sp-read", requestId: `r-${randomUUID()}`, binding });
-  assert.equal(foreignSupport.status, 403);
+  assert.equal(foreignSupport.status, 404);
 
   // Supports: read-aloud is ACCESS (no hint charge), the vocabulary cue is
   // a linguistic cue on the relationship (one rung). Replays never re-charge.

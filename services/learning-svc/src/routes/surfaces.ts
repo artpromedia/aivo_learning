@@ -47,7 +47,7 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
 
   app.post("/api/learning/surfaces/:learnerId", async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const body = (request.body ?? {}) as { surface?: WorkSurfaceKind; payload?: SurfacePayload };
     const surface = (["ink", "geometry", "math", "scratchpad"] as const).includes(body.surface as WorkSurfaceKind) ? (body.surface as WorkSurfaceKind) : "scratchpad";
