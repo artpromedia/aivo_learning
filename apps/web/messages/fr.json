@@ -10269,14 +10269,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Niveaux de fonctionnement — Un apprentissage qui rejoint chaque élève là où il en est",
-        "description": "AIVO s’adapte aux différents niveaux de fonctionnement, en réglant la difficulté, le rythme, la modalité et la charge sensorielle pour que les apprenants, du peu verbal au niveau standard, bénéficient d’une expérience adaptée — jamais uniforme.",
-        "keywords": "niveaux de fonctionnement, niveaux d’apprentissage adaptatif, différenciation en éducation spécialisée, apprenants peu verbaux, charge sensorielle, neurodivergent"
+        "description": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières.",
+        "keywords": "apprentissage adaptatif, différenciation en éducation spécialisée, besoins de communication, charge sensorielle"
       },
       "breadcrumb": "Niveaux de fonctionnement",
       "hero": {
         "eyebrow": "Niveaux de fonctionnement",
         "title": "Un apprentissage qui rejoint chaque élève là où il en est",
-        "sub": "AIVO s’adapte aux différents niveaux de fonctionnement — du peu verbal au standard — en réglant la difficulté, le rythme, la modalité et la charge sensorielle pour que chaque apprenant bénéficie d’une expérience adaptée, et non d’un parcours uniforme.",
+        "sub": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières.",
         "ctaPrimary": "Essai gratuit",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
@@ -10301,7 +10301,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les niveaux de fonctionnement dans AIVO ?",
-        "a": "Les niveaux de fonctionnement sont la façon dont AIVO adapte l’expérience aux besoins de chaque apprenant au lieu de présupposer une seule valeur par défaut. Le Cerveau Virtuel situe chaque apprenant sur un spectre — du peu verbal au standard — et adapte en conséquence la difficulté, le rythme, la modalité et la charge sensorielle. Les niveaux sont un point de départ, pas une étiquette : le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, et tout se relie à des objectifs de type IEP.",
+        "a": "AIVO adapte l’expérience à chaque apprenant au lieu de supposer un modèle unique. Les leçons s’adaptent à la façon dont chaque enfant communique et apprend, en ajustant la difficulté, le rythme, la modalité et la charge sensorielle. Un point de départ n’est pas une étiquette : le Virtual Brain continue de s’ajuster à mesure que l’apprenant progresse. Nous étendons la prise en charge à davantage de niveaux et de matières.",
         "facts": [
           "S’adapte du peu verbal au standard",
           "Règle la difficulté, le rythme et la modalité",
@@ -10384,14 +10384,14 @@
         "items": [
           {
             "q": "Quels niveaux de fonctionnement AIVO prend-il en charge ?",
-            "a": "AIVO s’adapte sur un spectre allant du peu verbal au standard, en réglant la difficulté, le rythme, la modalité et la présentation sensorielle pour que l’expérience convienne à chaque apprenant."
+            "a": "Les leçons s’adaptent à la façon dont chaque enfant communique et apprend. Nous étendons la prise en charge à davantage de niveaux et de matières."
           },
           {
             "q": "Un niveau de fonctionnement est-il une étiquette permanente ?",
             "a": "Non. Un niveau est un point de départ, pas une étiquette. Le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, de sorte que l’expérience évolue avec lui."
           },
           {
-            "q": "Comment AIVO soutient-il les apprenants peu verbaux ?",
+            "q": "Comment AIVO accompagne-t-il les apprenants qui communiquent de différentes manières ?",
             "a": "AIVO propose des modes à faible stimulation, des appuis visuels et audio et une charge langagière réduite, sans pression temporelle — en répondant aux besoins de communication avec douceur."
           },
           {
@@ -13141,7 +13141,7 @@
           "items": [
             {
               "q": "Aivo remplace-t-il mon programme scolaire ?",
-              "a": "Non. Aivo propose des exercices adaptatifs et des preuves de progression en complément du programme que vous dirigez. Vous décidez ce qui est enseigné ; Aivo aide à l'assimiler durablement."
+              "a": "Non. Apportez vos propres plans de cours : Aivo y ajoute une pratique adaptative et des preuves de progrès, et c’est vous qui décidez de ce qui est enseigné. D’autres sources de programmes arrivent bientôt."
             },
             {
               "q": "Puis-je l'utiliser pour plusieurs enfants ?",

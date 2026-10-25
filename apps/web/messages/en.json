@@ -1220,7 +1220,7 @@
         "sign_language": "Uses sign language",
         "limited_verbal": "A few words",
         "non_verbal": "Communicates without speech",
-        "pre_symbolic": "Pre-symbolic (gestures, reactions)",
+        "pre_symbolic": "Communicates with gestures and reactions",
         "with_prompts": "Independent with prompts",
         "guided": "Guided/hand-steadied",
         "switch_access": "Switch access",
@@ -14552,14 +14552,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Functioning Levels — Learning That Meets Every Student Where They Are",
-        "description": "AIVO adapts across functioning levels, tuning difficulty, pace, modality, and sensory load so learners from low-verbal to standard get an experience that fits — never one-size-fits-all.",
-        "keywords": "functioning levels, adaptive learning levels, special education differentiation, low-verbal learners, sensory load, neurodiverse"
+        "description": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects.",
+        "keywords": "adaptive learning, special education differentiation, communication needs, sensory load"
       },
       "breadcrumb": "Functioning levels",
       "hero": {
         "eyebrow": "Functioning levels",
         "title": "Learning that meets every student where they are",
-        "sub": "AIVO adapts across functioning levels — from low-verbal to standard — tuning difficulty, pace, modality, and sensory load so every learner gets an experience that fits, not a one-size-fits-all track.",
+        "sub": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How AIVO works",
@@ -14584,7 +14584,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are functioning levels in AIVO?",
-        "a": "Functioning levels are how AIVO tailors the experience to each learner's needs instead of assuming one default. The Virtual Brain places each learner on a spectrum — from low-verbal to standard — and adapts difficulty, pace, modality, and sensory load accordingly. Levels are a starting point, not a label: the Virtual Brain keeps adjusting as the learner grows, and everything maps to IEP-style goals.",
+        "a": "AIVO tailors the experience to each learner instead of assuming one default. Lessons adapt to how each child communicates and learns, tuning difficulty, pace, modality, and sensory load. A starting point is not a label: the Virtual Brain keeps adjusting as the learner grows. We are expanding support across grades and subjects.",
         "facts": [
           "Adapts from low-verbal to standard",
           "Tunes difficulty, pace, and modality",
@@ -14667,14 +14667,14 @@
         "items": [
           {
             "q": "What functioning levels does AIVO support?",
-            "a": "AIVO adapts across a spectrum from low-verbal to standard, tuning difficulty, pacing, modality, and sensory presentation so the experience fits each learner."
+            "a": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects."
           },
           {
             "q": "Is a functioning level a permanent label?",
             "a": "No. A level is a starting point, not a label. The Virtual Brain keeps adjusting as the learner grows, so the experience moves with them."
           },
           {
-            "q": "How does AIVO support low-verbal learners?",
+            "q": "How does AIVO support learners who communicate in different ways?",
             "a": "AIVO offers low-stimulation modes, visual and audio supports, and reduced language load, with no time pressure — meeting communication needs gently."
           },
           {
@@ -17449,7 +17449,7 @@
           "items": [
             {
               "q": "Does Aivo replace my curriculum?",
-              "a": "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick."
+              "a": "No. Bring your own lesson plans: Aivo adds adaptive practice and progress evidence alongside them, and you decide what is taught. More curriculum sources are coming."
             },
             {
               "q": "Can I use it for more than one child?",

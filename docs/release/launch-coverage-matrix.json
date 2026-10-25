@@ -249,7 +249,7 @@
     },
     {
       "id": "functioning-levels",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["learningProfile"],
       "surfaces": ["web"],
       "patterns": ["\\b(low|non|pre)[-\\s](verbal|symbolic)\\b"],
@@ -259,7 +259,7 @@
     },
     {
       "id": "curriculum-you-lead",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["curriculum"],
       "surfaces": ["web"],
       "patterns": ["curriculum you lead"],

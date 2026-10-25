@@ -41,7 +41,7 @@ export const accessibilityArticles = [
     subcategoryId: "display",
     audiences: ["parent", "learner", "teacher", "therapist", "public"],
     productAreas: ["accessibility"],
-    tags: ["screen reader", "voiceover", "talkback", "nvda", "jaws", "blind"],
+    tags: ["screen reader", "assistive technology", "blind"],
     related: ["keyboard-navigation", "manage-accessibility-settings", "report-an-accessibility-issue"],
     blocks: [
       p("AIVO is built with semantic structure, labels, and landmarks so screen readers can navigate headings, links, forms, and lessons."),
