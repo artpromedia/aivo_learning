@@ -1500,8 +1500,10 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
         : state === "empty_curriculum" && reason === "no_lesson_for_grade"
           ? // B23/C2: nothing in the tutor's catalogue for this learner's band
             // group — the honest state (web parity), never an off-grade lesson.
-            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub" }
+            // Its own back-CTA key, so the button copy matches web exactly.
+            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
           : STATE_COPY[state];
+  const backCta = (copy as { cta?: string }).cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (
     <View style={s.card}>
@@ -1526,9 +1528,9 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
           </Pressable>
         </ScanTarget>
       ) : null}
-      <ScanTarget onActivate={onBack} label={t("states.inactiveCta")} radius={RADIUS.md}>
+      <ScanTarget onActivate={onBack} label={t(backCta)} radius={RADIUS.md}>
         <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
-          <Text style={s.ghostBtnText}>{t("states.inactiveCta")}</Text>
+          <Text style={s.ghostBtnText}>{t(backCta)}</Text>
         </Pressable>
       </ScanTarget>
     </View>
