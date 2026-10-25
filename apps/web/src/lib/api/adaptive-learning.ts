@@ -328,13 +328,23 @@ export function listAdaptiveDomains(learnerId: string): Promise<Result<AdaptiveD
   );
 }
 
+/** B03: admin access to child-level data carries a support reason (`x-support-reason`). */
+export interface SupportAccessOptions {
+  supportReason?: string;
+}
+
 /** D: one domain in full. */
-export function getAdaptiveDomain(learnerId: string, tutorSlug: string): Promise<Result<AdaptiveDomainDetail>> {
+export function getAdaptiveDomain(
+  learnerId: string,
+  tutorSlug: string,
+  opts?: SupportAccessOptions,
+): Promise<Result<AdaptiveDomainDetail>> {
   return viaService<AdaptiveDomainDetail, AdaptiveDomainDetail>(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}`,
     (w) => w,
     () => unavailable<AdaptiveDomainDetail>(),
+    { supportReason: opts?.supportReason },
   );
 }
 
@@ -370,12 +380,16 @@ export function getAdaptiveConformance(days = 7): Promise<Result<AdaptiveConform
 }
 
 /** Admin 3: list the learner's active teacher objective pins. */
-export function listObjectivePins(learnerId: string): Promise<Result<{ pins: Array<{ tutorSlug: string; objectiveId: string; pinnedAt: string; pinnedBy: string }> }>> {
+export function listObjectivePins(
+  learnerId: string,
+  opts?: SupportAccessOptions,
+): Promise<Result<{ pins: Array<{ tutorSlug: string; objectiveId: string; pinnedAt: string; pinnedBy: string }> }>> {
   return viaService(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/objective-pins`,
     (w) => w as { pins: Array<{ tutorSlug: string; objectiveId: string; pinnedAt: string; pinnedBy: string }> },
     () => unavailable(),
+    { supportReason: opts?.supportReason },
   );
 }
 
@@ -384,22 +398,27 @@ export function pinTeacherObjective(
   learnerId: string,
   tutorSlug: string,
   input: { objectiveId: string; objectiveSnapshot?: Record<string, unknown> | null; districtManaged?: boolean },
+  opts?: SupportAccessOptions,
 ): Promise<Result<{ pin: { id: string; tutorSlug: string; objectiveId: string; pinnedAt: string } }>> {
   return viaServiceWrite(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}/objective-pin`,
-    { method: "POST", body: input },
+    { method: "POST", body: input, supportReason: opts?.supportReason },
     (w) => w as { pin: { id: string; tutorSlug: string; objectiveId: string; pinnedAt: string } },
     () => unavailable(),
   );
 }
 
 /** Admin 3: remove the teacher pin for a learner domain. */
-export function unpinTeacherObjective(learnerId: string, tutorSlug: string): Promise<Result<{ ok: true }>> {
+export function unpinTeacherObjective(
+  learnerId: string,
+  tutorSlug: string,
+  opts?: SupportAccessOptions,
+): Promise<Result<{ ok: true }>> {
   return viaServiceWrite(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}/objective-pin`,
-    { method: "DELETE" },
+    { method: "DELETE", supportReason: opts?.supportReason },
     (w) => w as { ok: true },
     () => unavailable(),
   );

@@ -12,7 +12,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { LifecycleStateChip } from "@/components/iep-canonical/LifecycleStateChip";
 import { MEETING_TYPE_LABELS, TEAM_ROLE_LABELS } from "@/components/iep-canonical/tokens";
 import type { CaseRecord, CaseSlice } from "./caseRecord";
@@ -61,6 +61,7 @@ export function OverviewTab({
   onSwitchTab: (tab: CaseTabId) => void;
 }) {
   const t = useTranslations("staffIep.case.overview");
+  const locale = useLocale();
   const tCase = useTranslations("staffIep.case");
   const state = record.plan.lifecycleState;
   const phaseIdx = phaseIndexFor(state);
@@ -74,8 +75,8 @@ export function OverviewTab({
         severity: d.severity,
         text: d.description,
         tag: d.overdue
-          ? t("waiting.overdueTag", { date: fmtDate(d.dueDate) ?? d.dueDate })
-          : t("waiting.dueTag", { date: fmtDate(d.dueDate) ?? d.dueDate }),
+          ? t("waiting.overdueTag", { date: fmtDate(d.dueDate, locale) ?? d.dueDate })
+          : t("waiting.dueTag", { date: fmtDate(d.dueDate, locale) ?? d.dueDate }),
       });
     }
   }
@@ -237,7 +238,7 @@ export function OverviewTab({
                 {MEETING_TYPE_LABELS[upcoming.meetingType] ?? upcoming.meetingType.replace(/_/g, " ")}
               </div>
               <div className="text-[12px] font-semibold text-muted">
-                {fmtDateTime(upcoming.agreedTime) ?? t("meetingTimeUnset")} · {upcoming.status}
+                {fmtDateTime(upcoming.agreedTime, locale) ?? t("meetingTimeUnset")} · {upcoming.status}
               </div>
             </div>
             <Link

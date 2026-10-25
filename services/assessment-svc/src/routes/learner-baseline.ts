@@ -1053,6 +1053,30 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as { learnerId: string };
       const body = req.body as any;
 
+      // BX02 item 9: this route writes learner_profiles and delivery levels
+      // from CLIENT-REPORTED accuracy — the server-scored finalizer
+      // (/api/baseline/:learnerId/finalize) is the only production writer.
+      // Every call is logged (flag on or off) so a lingering client is
+      // visible; without the migration-window flag the route is gone.
+      app.log.warn(
+        {
+          event: "legacy_client_baseline_complete_called",
+          learnerId,
+          userSub: user?.sub,
+          userRole: user?.role,
+          legacyFlagOn: resolveEnterpriseFlags(process.env).legacyClientBaseline,
+        },
+        "[discovery/complete] client-counted baseline writer invoked (retired path)",
+      );
+      if (!resolveEnterpriseFlags(process.env).legacyClientBaseline) {
+        return reply.status(410).send({
+          error: "gone",
+          message:
+            "The client-counted Discovery completion is retired: placement is written only by the server-scored finalizer. Use /api/baseline/:learnerId/{start,respond,finalize}.",
+          replacement: "/api/baseline/:learnerId",
+        });
+      }
+
       try {
         app.log.info(
           {

@@ -82,6 +82,10 @@ export async function generateLessonContent(params: {
    * (course/unit/objectives/standards) forwarded verbatim to ai-svc's prompt
    * builder. Omitted when no curriculum resolved or the run is supplemental. */
   curriculumContext?: Record<string, unknown> | null;
+  /** F01/BX03: "synthetic" for program-authored traffic ONLY (the
+   * pre-generation job, eval lanes). Omitted — every learner-bound call —
+   * means ai-svc declares the restrictive real_learner class to the plane. */
+  trafficDataClass?: "synthetic";
 }): Promise<{
   content: string;
   model: string;
@@ -105,6 +109,7 @@ export async function generateLessonContent(params: {
       ...(params.currentMastery !== undefined ? { current_mastery: params.currentMastery } : {}),
       ...(params.masteryTrend !== undefined ? { mastery_trend: params.masteryTrend } : {}),
       ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
+      ...(params.trafficDataClass ? { traffic_data_class: params.trafficDataClass } : {}),
     }),
   });
 

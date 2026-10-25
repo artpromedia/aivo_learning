@@ -338,8 +338,12 @@ test("runGroundingGates: hardFailure is false when every hard gate passes/not-ru
     steps: [
       { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
       {
+        // BX03 item 6: the scored step carries the scaffold rungs — the
+        // scaffold-rungs gate is HARD, so this fixture must satisfy it for
+        // the soft-readability assertion below to isolate readability.
         id: "s2", stage: "practice", kind: "mcq", prompt: "Which fraction is bigger?",
-        choices: [{ t: "1/2", correct: true }, { t: "1/4" }], hints: [],
+        simplePrompt: "Which is bigger?",
+        choices: [{ t: "1/2", correct: true }, { t: "1/4" }], hints: ["Compare the parts."],
       },
       { id: "s3", stage: "reflect", kind: "reflect", prompt: "r", hints: [] },
     ],

@@ -9,6 +9,7 @@ import path from "node:path";
  * locally-snapshotted registry that these gates validate.
  */
 export default defineConfig({
+  esbuild: { jsx: "automatic" },
   test: {
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     environment: "node",

@@ -47,7 +47,14 @@ export const SERVED_CONTENT_LANGUAGE = "en";
  * The raw subjects the bank tables hold, spelled exactly: validate-bank's
  * SUBJECTS (packages/item-bank/scripts/validate-bank-lib.mjs) — twin-tested.
  */
-export const IMPORTABLE_SUBJECTS = Object.freeze(["math", "reading", "writing", "science", "social_studies", "sel", "speech"]);
+// BX02 item 6: the full academic tutor-subject vocabulary (bank snake_case)
+// — the candidate-authoring pipeline for the previously empty subjects
+// imports through the same guard, review state and freeze rules.
+export const IMPORTABLE_SUBJECTS = Object.freeze([
+  "math", "reading", "writing", "science", "social_studies", "sel", "speech",
+  "geography", "coding", "world_languages", "stem_engineering",
+  "executive_function", "life_skills", "creative_arts", "music", "physical_education",
+]);
 
 /** Item measures (validate-bank MEASURES / the coverage blueprint's COVERAGE_MEASURES; the 0297 CHECK). Absent = academic_irt. */
 export const MEASURES = Object.freeze(["academic_irt", "sel_task", "communication_measure"]);

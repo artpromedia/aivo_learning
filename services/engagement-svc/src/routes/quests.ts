@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, asc, sql } from "drizzle-orm";
+import { eq, and, asc, ne, sql } from "drizzle-orm";
 import { quests, questProgress, xpEvents, virtualCurrency, currencyTransactions } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
@@ -228,7 +228,11 @@ export function registerQuestRoutes(
         };
       }
 
-      await db
+      // BX04 adversarial review: the status flip is the award gate. Two
+      // in-flight completes can both pass the read above; only the request
+      // whose UPDATE actually moves the row off COMPLETED awards XP/coins —
+      // the loser takes the already-completed path below.
+      const flipped = await db
         .update(questProgress)
         .set({
           status: "COMPLETED",
@@ -236,7 +240,23 @@ export function registerQuestRoutes(
           completedAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(and(eq(questProgress.learnerId, learnerId), eq(questProgress.questId, questId)));
+        .where(
+          and(
+            eq(questProgress.learnerId, learnerId),
+            eq(questProgress.questId, questId),
+            ne(questProgress.status, "COMPLETED"),
+          ),
+        )
+        .returning({ id: questProgress.id });
+      if (flipped.length === 0) {
+        return {
+          completed: true,
+          score: existing.score ?? score,
+          xpAwarded: 0,
+          coinAwarded: 0,
+          alreadyCompleted: true,
+        };
+      }
 
       const xpAmount = quest.xpReward ?? 50;
       const coinAmount = quest.coinReward ?? 10;

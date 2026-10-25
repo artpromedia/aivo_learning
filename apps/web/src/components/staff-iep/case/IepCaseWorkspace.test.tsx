@@ -29,6 +29,7 @@ vi.mock("next-intl", () => {
         enMessages as Record<string, unknown>,
       );
   return {
+    useLocale: () => "en",
     useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const raw = lookup(full);

@@ -48,6 +48,16 @@ env:
   # aivo-runtime-balancer. The ADR 0024 pool ids (aivo-tutor, aivo-reasoner)
   # join this list when their pools are provisioned and bound.
   AIVO_SELF_HOSTED_MODELS: "aivo-educore"
+  # BX03 — the lesson/practice CONTENT-GENERATION ladder. Self-hosted only by
+  # contract: a hosted id in this list refuses to boot
+  # (main.assert_lesson_generation_chain_self_hosted), and /api/ai/generate
+  # fails closed with the typed self_hosted_unavailable envelope rather than
+  # ever cascading to a hosted vendor. aivo-educore develops lessons; the
+  # ADR 0024 pools (aivo-tutor escalation, aivo-reasoner advanced reasoning)
+  # take over per routing policy once bound — until then the plane answers
+  # honestly unavailable for them and only aivo-educore (allowlisted above)
+  # serves.
+  AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-educore,aivo-tutor,aivo-reasoner"
   # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
   # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
   # Anthropic-primary with Gemini behind it:

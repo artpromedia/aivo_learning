@@ -1,0 +1,651 @@
+{
+  "kind": "aivo.grounding-reference-registry/1",
+  "version": "2026-10-25.aivo-owned.1",
+  "description": "AIVO-owned grounding reference sources (B24, decision D-25): AIVO-authored skill summaries from the planner skill graphs and authored lesson copy, compiled per coverage-matrix subject and band group by packages/content-pack/scripts/build-aivo-grounding-sources.mjs (--check verifies drift). Every entry is servingClearance pending-governance-D-25, so the curriculum-svc provider REFUSES to load this registry until the D-25 decision flips it to cleared. This file is deliberately SEPARATE from grounding-registry.json: a pending source must never block the cleared registry from loading.",
+  "sources": [
+    {
+      "sourceId": "aivo-owned-coding",
+      "title": "AIVO-owned instructional text — coding (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "coding",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/coding-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "ad6d3708e3e20ee9d73022e12265dae129ce6557d8ceb55e7caafe964ac6434f"
+        },
+        {
+          "path": "aivo-owned/coding-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "116c39789d9b9e302600447a972a2bfcb382bc56ac7462f0da8b3e6d158688ff"
+        },
+        {
+          "path": "aivo-owned/coding-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "974a0cc02f78a3c0957989c30b89eafafe7dcbf774f5df75e614f3f21924bda7"
+        },
+        {
+          "path": "aivo-owned/coding-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "37ab309fc95dea099f23ef10257aa4b6d1d43fb8b4b7313436401f78d41c762a"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-creative",
+      "title": "AIVO-owned instructional text — creative (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "creative",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/creative-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "821cb90f3633a709a3e6d7b353a3faf7d7f04ebb44b2f79672a367d785f1161a"
+        },
+        {
+          "path": "aivo-owned/creative-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "4c4a5e3e9a443bbd4ab22cf5b2f3a26565e3088de6b8becd58bc6cafd23faa61"
+        },
+        {
+          "path": "aivo-owned/creative-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "c23a2a6d42cfcdfb9ad40c560c2e68f9cc81326e0324575790ce380b97dda2f3"
+        },
+        {
+          "path": "aivo-owned/creative-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "90ac03fa1040cde7d57f11523f1dd180d29ef7d5a9df1554a3afc74c9af5182d"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-ela",
+      "title": "AIVO-owned instructional text — ela (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "ela",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/ela-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "911ad533afa856e7c7d64d10e8dbe5ce7a634e74b5d98cfc68ab30facaa49851"
+        },
+        {
+          "path": "aivo-owned/ela-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "cbd78e1705f512f336e123935f36eb8eb3646dc2f5f33b8792a0381d16ea557a"
+        },
+        {
+          "path": "aivo-owned/ela-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "30be7f6aa39816321ca47ae89412890405bfe81933519aad99214204f7003a15"
+        },
+        {
+          "path": "aivo-owned/ela-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "aa3ba62c5701f2f62a2cbcd18946f6905f6d9fff8e885ee463dff4af06a7acc1"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-geography",
+      "title": "AIVO-owned instructional text — geography (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "geography",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/geography-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "9a10d6812070bfc6cd2ace78ba13c26d40d1ce16dfb4f1174d1ab00423ef41f8"
+        },
+        {
+          "path": "aivo-owned/geography-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "53655b06c5007e295a13e308a3e612f94b5dfce1faf97257b65347e253b5960b"
+        },
+        {
+          "path": "aivo-owned/geography-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "b422b4b88e2ea443bb0354940c9a7694b461bf9bcc51cc90b45a50af1fb5b7f5"
+        },
+        {
+          "path": "aivo-owned/geography-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "7203166632f10d1ca411023c49087ab1a695d2ad711829a43d71ae86d2539fbe"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-languages",
+      "title": "AIVO-owned instructional text — languages (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "languages",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/languages-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "20380b5631e673fc5c2eeea1c56a326d5c1d4714f3836ddc97a0a5c710a5b1d4"
+        },
+        {
+          "path": "aivo-owned/languages-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "5ef01bea83c29bbbec3b63d00b1b8b9eefecf407147718ebd5fe2cd478312f58"
+        },
+        {
+          "path": "aivo-owned/languages-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "14467cd963d0e80c9358bbb91691390c8683ac5ba46ea685265e3f9bda0bee42"
+        },
+        {
+          "path": "aivo-owned/languages-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "978f28a1d00520f4b647a2374812af4b515205cfa84d346f93dc85cdeb4e7a12"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-life-skills",
+      "title": "AIVO-owned instructional text — life_skills (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "life_skills",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/life-skills-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "08d8eff34b98b084ff5ef98b75b36fe07b00d8baf2e0a3781ff6baa1bd383c43"
+        },
+        {
+          "path": "aivo-owned/life-skills-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "2a334a99c4e77a524cf9d02a9ad58d5f589c30fc3b83de29c05713561f1688c3"
+        },
+        {
+          "path": "aivo-owned/life-skills-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "75b01264432467cd25afba9db5a1693b82173de19d52f1ea6015b04474b31cdc"
+        },
+        {
+          "path": "aivo-owned/life-skills-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "eeabfe8b1c624fd128f739303254e56f23e54f1fb6e40eaa55ae964a99059cee"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-math",
+      "title": "AIVO-owned instructional text — math (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "math",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/math-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "3a4b612808128a9cfe994df06c8066bef8cd5976d05904a56f0386b1b45dbf8f"
+        },
+        {
+          "path": "aivo-owned/math-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "cc9e1b7fac55ee81e54b46cd65db71679ba1d99039974450a67e2d249499b2fd"
+        },
+        {
+          "path": "aivo-owned/math-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "a79c2dbbc2b23d295fedaaba03d854f777b8b1ee468ae8cf237b923b12e4e4a9"
+        },
+        {
+          "path": "aivo-owned/math-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "b85103c4624dcd1db1a5addd8446f764013f796199f40e1c8859a84e9e2ce3fd"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-music",
+      "title": "AIVO-owned instructional text — music (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "music",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/music-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "8db692d2889a02dc8a5c5191b938fe79cbefd95f65d62958d64e61832eb347a3"
+        },
+        {
+          "path": "aivo-owned/music-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "0c1fcbd13071cf15fd66f0f4e51f2893d1a8bc62b83c736b7f1a79434a1efc2a"
+        },
+        {
+          "path": "aivo-owned/music-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "23f180ad17d781d833dd75dff3e7ce5ec55cccfa0cbfa7c88656a1663de54f75"
+        },
+        {
+          "path": "aivo-owned/music-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "2ab259e993330fc9633478ababef8db4275ab13de34abbcbbee98fe582bc9aed"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-pe",
+      "title": "AIVO-owned instructional text — pe (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "pe",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/pe-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "078c4bcd2bde6e712b77df4dc72ee826644187e2de52525737c5a6eab418a0d0"
+        },
+        {
+          "path": "aivo-owned/pe-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "dba0da7eba6597b8b12c2499a4b5930772e244bfc9e3e89793de5eb49b166ce7"
+        },
+        {
+          "path": "aivo-owned/pe-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "dfeba2b64dd473dd5e07baef00aaa4d68d96a8607b4a518b52c8809ecf03042d"
+        },
+        {
+          "path": "aivo-owned/pe-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "4940a18cd66acd8563a9c1b519d61777b1de6905833335f5eb5eaad53261f16a"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-science",
+      "title": "AIVO-owned instructional text — science (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "science",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/science-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "544595570a966a7c7f17a7d4269dcfa5abf394a9d60c329d2dbdc3b2eda325a2"
+        },
+        {
+          "path": "aivo-owned/science-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "8c6d0c88a478cc98198fc65eb4f80b97e7e1d6b9a94562d74414411d727d163f"
+        },
+        {
+          "path": "aivo-owned/science-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "810ed2934a8556282b11eef226fb9e490b29ce49d4374f24cd833905a8586906"
+        },
+        {
+          "path": "aivo-owned/science-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "b76bfa0569cc732d06ff66b6e72d28ad1859b19247b85ffee4b5616840169535"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-sel",
+      "title": "AIVO-owned instructional text — sel (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "sel",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/sel-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "bd2874a938e80f783cdceec36547446e781088f9cfcab6eacea664d2e815dd15"
+        },
+        {
+          "path": "aivo-owned/sel-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "ecc8fd0fe9d292d80cb12db0d2f2ec32208b94b903c9b929a9c991246cf34b4a"
+        },
+        {
+          "path": "aivo-owned/sel-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "203291f4d0d7ff483d9cda6192a9fa76872660ceb10d347c89a1fe98164a678c"
+        },
+        {
+          "path": "aivo-owned/sel-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "895194648a90734b25f68ff6ee05c16e889385e3d52a474ebd9e5a099e5e7767"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-social-studies",
+      "title": "AIVO-owned instructional text — social_studies (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "social_studies",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/social-studies-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "1a27f57bd06833e766b2581201ba85f9c9a6e6654d9b0843aec76dd127ac5518"
+        },
+        {
+          "path": "aivo-owned/social-studies-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "a1768f9a8ecd5e632dd1ae996075353b0dd5f0358fffc0b816d40286ca346917"
+        },
+        {
+          "path": "aivo-owned/social-studies-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "c85265143d47e83faea431ed9bab19e13a3231e47cde191deff522eb858cac7a"
+        },
+        {
+          "path": "aivo-owned/social-studies-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "8e9fa4886052af56d89bc0a6b4b4254a2ddc4d91aa6bbe63a71ff47d7c54cda3"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-speech",
+      "title": "AIVO-owned instructional text — speech (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "speech",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/speech-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "1932dffaa089437bf42d1ef4a2ebe82aa5355a959b06284d94a540fc9482f571"
+        },
+        {
+          "path": "aivo-owned/speech-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "8dfc8f4389315b169329df1839b1707b79bac7d6fe5d83be212280b4b85aebc8"
+        },
+        {
+          "path": "aivo-owned/speech-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "0b0421791293ce08b6edcd38394426ca19b50b2f55482a5f94782f30c131d3e7"
+        },
+        {
+          "path": "aivo-owned/speech-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "9dd12e3fe34fc82b656a64a7136a903bb3abaaa559736a1e5e8958b6f65722f2"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-stem",
+      "title": "AIVO-owned instructional text — stem (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "stem",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "pending-governance-D-25",
+        "clearanceBasis": "AIVO owns this text (authored skill summaries and design-package lesson copy); whether it is the authority the tutor cites is editorial-governance decision D-25 (docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to load this source until a human flips servingClearance to \"cleared\".",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/stem-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "dc7acc74030fe5c2c830a96c3afb0fe6d1c36809829894dc3312ee2144b73a88"
+        },
+        {
+          "path": "aivo-owned/stem-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "787a731d55fcb1cf1e3f1e358da7ab97a949b89774d6fb2726f920170a343245"
+        },
+        {
+          "path": "aivo-owned/stem-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "91585687390fc8cec898589a124199cf82d5195ebaa740af79caea28dd84e781"
+        },
+        {
+          "path": "aivo-owned/stem-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "a2a882f6a305fb67d27e0e159452258bd1f3230d1ec9381e7ab60e238e991ac7"
+        }
+      ]
+    }
+  ]
+}

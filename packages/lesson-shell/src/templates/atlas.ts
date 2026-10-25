@@ -28,7 +28,12 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "atlas",
     version: 1,
     skillCode: "GEO.3.W1",
-    graphSkillIds: ["ncge.std1.elem", "ncge.k2.S3.1"],
+    // ncge.std1.elem (grade 3, "use maps and spatial tools") is the primary
+    // evidence key AND the only annotation: the semantically-exact
+    // ncge.k2.S3.1 sits at grade K — below every window a grade-3 template
+    // can serve into (band guard blocks K-2 learners), so it could only ever
+    // collect evidence the walk never consults (launch red-team P2 class).
+    graphSkillIds: ["ncge.std1.elem"],
     difficultyBand: "on_grade",
     gradeBand: "3",
     lesson: {

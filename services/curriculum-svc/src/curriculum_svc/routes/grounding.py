@@ -39,6 +39,11 @@ class GroundingReferencesRequest(BaseModel):
     max_bytes: int = Field(
         default=gr.MAX_REFERENCE_BYTES, alias="maxBytes", ge=1, le=gr.MAX_REFERENCE_BYTES
     )
+    # B24 eval lane — qualification runs only. Serving callers (B08's ai-svc
+    # client) never send it; the route refuses it unless the deployment
+    # opted in via GROUNDING_EVAL_LANE_ENABLED (plus AIVO_EVAL_ENVIRONMENT
+    # in production).
+    eval_lane: bool = Field(default=False, alias="evalLane")
 
 
 class ReferenceOut(BaseModel):
@@ -82,6 +87,17 @@ def grounding_references(
     body: GroundingReferencesRequest,
     _auth: Principal = Depends(require_service),
 ) -> dict:
+    if body.eval_lane:
+        refusal = gr.eval_lane_refusal()
+        if refusal is not None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=api_error(
+                    "forbidden",
+                    "the grounding eval lane is not open on this deployment",
+                    details={"reason": refusal},
+                ),
+            )
     try:
         index, matrix = gr.load_provider()
     except gr.GroundingSourceError as exc:
@@ -103,5 +119,6 @@ def grounding_references(
         standard_codes=[*(body.standard_codes or []), *_skill_codes(body.skill_id)],
         max_references=body.max_references,
         max_bytes=body.max_bytes,
+        eval_lane=body.eval_lane,
     )
     return selection.to_response()

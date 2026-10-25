@@ -2,28 +2,38 @@
  * lesson:eval — the generated-lesson certification harness CLI
  * (ADR 0014 Decision 6; docs/quality/content-certification.md).
  *
- *   pnpm --filter @aivo/learning-svc lesson:eval -- --out <path> [--dry-run]
+ *   pnpm --filter @aivo/learning-svc lesson:eval -- --out <path> [--fake]
  *        [--budget N] [--seed N]
  *
  * LIVE mode (default) drives the REAL generation path — ai-svc
- * POST /api/ai/generate with content_type LESSON_SHELL through the
- * production orchestration — and therefore requires:
- *   AI_SVC_URL            base URL of a running ai-svc (with model keys)
+ * POST /api/ai/generate (the B08 self-hosted-only path) with
+ * `traffic_data_class: "synthetic"` on every request — and therefore
+ * requires:
+ *   AI_SVC_URL            base URL of a running ai-svc (self-hosted gateway)
  *   INTERNAL_AI_TOKEN     the shared X-Internal-Auth secret
  * Without BOTH, the CLI SKIPS: exit 0, a clear message, and NO scorecard —
  * a keyless environment must never fake a verdict in either direction.
+ *
+ * Self-hosted only (B24): a live run REFUSES to start when any hosted-model
+ * configuration is present (vendor API keys, OPENAI_API_BASE_URL, or
+ * AIVO_INFERENCE_MODE other than self_hosted_only), and FAILS after the run
+ * if any observed model id is not an `aivo-*` self-hosted model. A
+ * certification evidence run must never measure a vendor.
  *
  * Sealing a CERTIFIED scorecard additionally requires:
  *   SEAL=1                the explicit decision to seal this run
  *   LESSON_IMAGE_DIGEST   sha256:<64 hex> of the exact learning-svc image
  * Anything less emits status "uncertified-local", which every verifier
- * rejects BY DESIGN.
+ * rejects BY DESIGN — this CLI prints the exact sealing steps instead of
+ * ever sealing on its own.
  *
- * --dry-run runs the whole pipeline against the built-in deterministic FAKE
- * generator (no model, no network) to prove corpus→gates→aggregate→seal→
- * verify wiring; it ALWAYS emits "uncertified-local" regardless of env.
+ * --fake (alias --dry-run) runs the whole pipeline against the built-in
+ * deterministic fixture engine (no model, no network) to prove corpus→
+ * gates→aggregate→seal→verify wiring; it ALWAYS emits "uncertified-local"
+ * regardless of env.
  *
- * Exit codes: 0 = run complete (or clean keyless skip); 1 = a SEAL=1 run
+ * Exit codes: 0 = run complete (or clean keyless skip); 1 = hosted-model
+ * configuration present, a non-self-hosted model observed, a SEAL=1 run
  * whose gates failed, or an infra failure (ai-svc unreachable mid-run).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -32,7 +42,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildCorpus, DEFAULT_BUDGET, DEFAULT_SEED } from "./corpus.js";
 import { makeFakeGenerator } from "./fake-generator.js";
 import { evaluateGates } from "./gates.js";
-import { EvalRunError, runCorpus, type GenerateFn } from "./runner.js";
+import { EvalRunError, runCorpus, type CellRunResult, type GenerateFn } from "./runner.js";
 import { buildScorecard, type LessonScorecard } from "./scorecard.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -49,7 +59,8 @@ export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { out: DEFAULT_OUT, dryRun: false, budget: DEFAULT_BUDGET, seed: DEFAULT_SEED };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]!;
-    if (a === "--dry-run") args.dryRun = true;
+    // --fake is the CI lane name (B24); --dry-run is the original spelling.
+    if (a === "--fake" || a === "--dry-run") args.dryRun = true;
     else if (a === "--out" && argv[i + 1]) args.out = resolve(argv[(i += 1)]!);
     else if (a === "--budget" && argv[i + 1]) args.budget = Number(argv[(i += 1)]);
     else if (a === "--seed" && argv[i + 1]) args.seed = Number(argv[(i += 1)]);
@@ -57,9 +68,68 @@ export function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
+/**
+ * Hosted-model configuration that disqualifies a LIVE run before it starts
+ * (B24: "no hosted model anywhere — fail if one is configured"). Mirrors
+ * B08's ai-svc boot guard; names only the variable, never a value.
+ */
+export const HOSTED_MODEL_ENV_VARS = [
+  "ANTHROPIC_API_KEY",
+  "OPENAI_API_KEY",
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GROQ_API_KEY",
+  "OPENAI_API_BASE_URL",
+] as const;
+
+export function hostedModelConfigError(env: NodeJS.ProcessEnv = process.env): string | null {
+  const present = HOSTED_MODEL_ENV_VARS.filter((name) => (env[name] ?? "").trim() !== "");
+  if (present.length > 0) {
+    return `hosted-model configuration present: ${present.join(", ")} — unset before a live eval`;
+  }
+  const mode = (env.AIVO_INFERENCE_MODE ?? "").trim();
+  if (mode !== "" && mode !== "self_hosted_only") {
+    return `AIVO_INFERENCE_MODE=${mode} — the live eval runs against self_hosted_only ai-svc`;
+  }
+  return null;
+}
+
+/** Observed model ids that are not self-hosted `aivo-*` models (fail the run). */
+export function selfHostedViolations(results: CellRunResult[]): string[] {
+  const offenders = new Set<string>();
+  for (const result of results) {
+    const model = result.captured?.model;
+    if (model && !/^aivo[-_]/.test(model)) offenders.add(model);
+  }
+  return [...offenders].sort();
+}
+
+/** The sealing steps, printed — never performed — by this harness. */
+export function sealingInstructions(outPath: string): string[] {
+  return [
+    "This scorecard is UNSEALED (status uncertified-local); every verifier rejects it by design.",
+    "To produce the sealed scorecard that lets llm_preferred/llm_required boot:",
+    "  1. Build and push the learning-svc image; record its exact digest (sha256:<64 hex>).",
+    "  2. Operator re-runs this eval LIVE against the deployment running THAT image:",
+    "     SEAL=1 LESSON_IMAGE_DIGEST=sha256:<digest> AI_SVC_URL=<self-hosted ai-svc> \\",
+    `     INTERNAL_AI_TOKEN=<secret> pnpm lesson:eval -- --out ${outPath}`,
+    "     (SEAL=1 is the explicit human decision to seal; it certifies only when every gate",
+    "     passes live — a failing run exits 1 and seals nothing.)",
+    "  3. Verify independently: pnpm lesson:eval:verify -- --scorecard <path> \\",
+    "     --image-digest sha256:<digest>",
+    "  4. Sign-off: the D-24 reviewers (security, legal, educational, release —",
+    "     docs/launch-redteam-2026-10-27/05-human-decisions.md) approve the sealed artifact.",
+    "  5. Deploy mounts the sealed scorecard at LESSON_SCORECARD_PATH and injects",
+    "     LESSON_IMAGE_DIGEST; boot refuses any other image, prompt, policy or schema version",
+    "     (services/learning-svc/src/certification/verify-lesson-scorecard.ts). Every",
+    "     learning-svc release changes the digest and therefore needs a fresh sealed run.",
+  ];
+}
+
 export interface RunLessonEvalResult {
   scorecard: LessonScorecard;
   outPath: string;
+  results: CellRunResult[];
 }
 
 /**
@@ -80,8 +150,9 @@ export async function runLessonEval(
   } else if (args.dryRun) {
     generate = makeFakeGenerator();
   } else {
-    const mod = await import("../src/services/content-generator.js");
-    generate = mod.generateLessonContent as unknown as GenerateFn;
+    // The B08 ai-svc path with traffic_data_class synthetic on every call.
+    const mod = await import("./live-generator.js");
+    generate = mod.makeLiveGenerator();
   }
 
   const corpus = buildCorpus(args.budget, args.seed);
@@ -131,12 +202,9 @@ export async function runLessonEval(
   log(`scorecard: ${args.out}`);
   log(`status: ${scorecard.status}`);
   if (scorecard.status === "uncertified-local") {
-    log(
-      "NOTE: uncertified-local certifies NOTHING (every verifier rejects it by design). " +
-        "A certified scorecard requires a live run with all gates passing, SEAL=1, and LESSON_IMAGE_DIGEST set.",
-    );
+    for (const line of sealingInstructions(args.out)) log(line);
   }
-  return { scorecard, outPath: args.out };
+  return { scorecard, outPath: args.out, results };
 }
 
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
@@ -145,15 +213,37 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
   if (!args.dryRun && (!process.env.AI_SVC_URL || !process.env.INTERNAL_AI_TOKEN)) {
     process.stdout.write(
       "lesson-eval: SKIP — AI_SVC_URL and/or INTERNAL_AI_TOKEN are not set.\n" +
-        "The live generated-lesson eval needs a running ai-svc (with model keys) and the shared\n" +
-        "internal auth token; refusing to fake a verdict without them. No scorecard was written.\n" +
-        "Run with --dry-run to exercise the harness machinery without a model.\n",
+        "The live generated-lesson eval needs a running self-hosted ai-svc (B08 path) and the\n" +
+        "shared internal auth token; refusing to fake a verdict without them. No scorecard was\n" +
+        "written. Run with --fake to exercise the harness machinery without a model.\n",
     );
     return 0;
   }
+  if (!args.dryRun) {
+    const hostedError = hostedModelConfigError();
+    if (hostedError) {
+      process.stderr.write(
+        `lesson-eval: REFUSED — ${hostedError}.\n` +
+          "The generated-lesson eval measures the self-hosted serving path only; a hosted model\n" +
+          "anywhere in the environment would make this run mislabelled evidence.\n",
+      );
+      return 1;
+    }
+  }
 
   try {
-    const { scorecard } = await runLessonEval(args);
+    const { scorecard, results } = await runLessonEval(args);
+    if (!args.dryRun) {
+      const offenders = selfHostedViolations(results);
+      if (offenders.length > 0) {
+        process.stderr.write(
+          `lesson-eval: FAILED — non-self-hosted model(s) observed: ${offenders.join(", ")}.\n` +
+            "Every generation must come from an aivo-* model through the gateway; this run is\n" +
+            "not certification evidence.\n",
+        );
+        return 1;
+      }
+    }
     const sealRequested = process.env.SEAL === "1";
     if (sealRequested && !args.dryRun && scorecard.status !== "certified") {
       process.stderr.write(

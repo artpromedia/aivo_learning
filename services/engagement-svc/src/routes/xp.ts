@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { eq, sql, desc, and, isNull } from "drizzle-orm";
+import { eq, sql, desc, and, gte, isNull } from "drizzle-orm";
 import {
   xpEvents,
   streaks,
@@ -79,6 +80,39 @@ interface AwardXpBody {
   /** Evidence reference (e.g. the lesson/assessment session id). */
   evidenceRef?: string;
   metadata?: Record<string, unknown>;
+}
+
+/**
+ * BX04 adversarial review: the award surface splits by who can truthfully
+ * report the event. Everything evidence-derived — the lesson/quest/challenge/
+ * assessment/streak/badge/level families — is emitted by the server from its
+ * own records (internal lesson-completed intake, quest routes, level events,
+ * badge rules), so the public route refuses it exactly like the original
+ * three lesson types: a client posting one is minting, not reporting. Only
+ * the engagement pings the client alone can observe stay postable, and each
+ * needs an evidence reference (idempotent per reference) under a per-day
+ * cap, so neither replaying a ref nor inventing fresh ones mints unbounded
+ * XP.
+ */
+export const CLIENT_REPORTABLE_EVENTS = new Set(["sel_checkin", "break_activity", "daily_login"]);
+
+/** Per-(learner, event type) awards allowed per UTC day on the public route. */
+export const CLIENT_EVENT_DAILY_CAPS: Record<string, number> = {
+  sel_checkin: 5,
+  break_activity: 10,
+  daily_login: 1,
+};
+
+/**
+ * Deterministic UUID for a client award's (eventType, evidenceRef), stored
+ * as xp_events.source_session_id so the SAME partial unique index that makes
+ * lesson awards idempotent per session (migration 0342) dedupes client pings
+ * per evidence reference. The fold keeps its own namespace, so it can never
+ * collide with a real session id on the internal intake.
+ */
+export function evidenceSessionKey(eventType: string, evidenceRef: string): string {
+  const h = createHash("sha256").update(`client-award:${eventType}:${evidenceRef}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
 
 export const BADGE_RULES: {
@@ -206,18 +240,23 @@ export function registerXpRoutes(
         .status(400)
         .send({ error: `Invalid eventType. Must be one of: ${XP_EVENT_TYPES.join(", ")}` });
     }
-    // Lesson/homework/tutor-session completions are awarded ONLY from the
-    // learning-svc lesson.completed event (internal route, idempotent per
-    // session) — the learner's own client cannot mint them.
-    const SERVER_ONLY_EVENTS = new Set([
-      "lesson_completed",
-      "homework_completed",
-      "tutor_session_completed",
-    ]);
-    if (SERVER_ONLY_EVENTS.has(body.eventType)) {
+    // Server-awarded families (everything outside the client-reportable
+    // pings) are refused outright: their awards come from the server's own
+    // records — internal lesson-completed intake, quest routes, level
+    // events, badge rules — never from the learner's client.
+    if (!CLIENT_REPORTABLE_EVENTS.has(body.eventType)) {
       return reply.status(400).send({
         error: "server_awarded_event",
-        message: `${body.eventType} is awarded from the lesson completion record, not from the client`,
+        message: `${body.eventType} is awarded from the server-side record of the event, not from the client`,
+      });
+    }
+    // A client ping must name WHICH occurrence it reports; the reference is
+    // the idempotency anchor below.
+    const evidenceRef = typeof body.evidenceRef === "string" ? body.evidenceRef.trim() : "";
+    if (!evidenceRef) {
+      return reply.status(400).send({
+        error: "evidence_ref_required",
+        message: `${body.eventType} needs an evidenceRef naming the reported occurrence (awards land once per reference)`,
       });
     }
 
@@ -229,17 +268,83 @@ export function registerXpRoutes(
     }
     const xpAmount = policy.baseXp;
 
-    await db.insert(xpEvents).values({
-      tenantId,
-      learnerId: body.learnerId,
-      eventType: body.eventType,
-      xpAmount,
-      metadata: {
-        ...(body.metadata || {}),
-        ...(body.evidenceRef ? { evidenceRef: body.evidenceRef } : {}),
-        policySource: "server_policy",
-      },
-    });
+    const sourceSessionId = evidenceSessionKey(body.eventType, evidenceRef);
+
+    const alreadyAwardedResponse = async () => {
+      // Same evidence replayed: the earlier award stands and nothing else
+      // moves (no leaderboard write, no badge checks, no audit row). A
+      // retried request stays idempotent even once the daily cap is full.
+      const [totalResult] = await db
+        .select({ total: sql<number>`COALESCE(SUM(${xpEvents.xpAmount}), 0)` })
+        .from(xpEvents)
+        .where(eq(xpEvents.learnerId, body.learnerId));
+      const totalXp = Number(totalResult.total);
+      const level = calculateLevel(totalXp);
+      return {
+        xpAwarded: 0,
+        alreadyAwarded: true,
+        totalXp,
+        level,
+        xpForNext: xpForNextLevel(level),
+        coinsAwarded: 0,
+        gemsAwarded: 0,
+        newBadges: [],
+      };
+    };
+    const [recorded] = await db
+      .select({ id: xpEvents.id })
+      .from(xpEvents)
+      .where(
+        and(
+          eq(xpEvents.learnerId, body.learnerId),
+          eq(xpEvents.eventType, body.eventType),
+          eq(xpEvents.sourceSessionId, sourceSessionId),
+        ),
+      )
+      .limit(1);
+    if (recorded) return alreadyAwardedResponse();
+
+    // Per-day cap: idempotency alone would still let a client mint by
+    // inventing fresh references, so each type is bounded per UTC day. The
+    // count is a read-then-insert (a concurrent burst can land cap+1), which
+    // is acceptable for a bound — the unique index below stays the hard
+    // idempotency guarantee.
+    const cap = CLIENT_EVENT_DAILY_CAPS[body.eventType] ?? 1;
+    const utcDayStart = new Date();
+    utcDayStart.setUTCHours(0, 0, 0, 0);
+    const [todayCount] = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(xpEvents)
+      .where(
+        and(
+          eq(xpEvents.learnerId, body.learnerId),
+          eq(xpEvents.eventType, body.eventType),
+          gte(xpEvents.createdAt, utcDayStart),
+        ),
+      );
+    if (Number(todayCount.count) >= cap) {
+      return reply.status(429).send({ error: "daily_event_cap", eventType: body.eventType, cap });
+    }
+
+    // Idempotent per (learner, eventType, evidenceRef) through the same
+    // xp_events partial unique index that guards lesson awards.
+    const inserted = await db
+      .insert(xpEvents)
+      .values({
+        tenantId,
+        learnerId: body.learnerId,
+        eventType: body.eventType,
+        xpAmount,
+        sourceSessionId,
+        metadata: {
+          ...(body.metadata || {}),
+          evidenceRef,
+          policySource: "server_policy",
+        },
+      })
+      .onConflictDoNothing()
+      .returning({ id: xpEvents.id });
+    if (inserted.length === 0) return alreadyAwardedResponse();
 
     const [totalResult] = await db
       .select({ total: sql<number>`COALESCE(SUM(${xpEvents.xpAmount}), 0)` })
@@ -249,6 +354,9 @@ export function registerXpRoutes(
     const totalXp = Number(totalResult.total);
     const level = calculateLevel(totalXp);
 
+    // Global leaderboard upsert against the partial unique index over
+    // (learner_id, scope) WHERE scope_id IS NULL (migration 0344): one row
+    // per learner accumulates; weekly_xp adds up per award.
     await db
       .insert(leaderboardEntries)
       .values({
@@ -258,12 +366,16 @@ export function registerXpRoutes(
         level,
         weeklyXp: xpAmount,
       })
-      .onConflictDoNothing();
-
-    await db
-      .update(leaderboardEntries)
-      .set({ totalXp, level, updatedAt: new Date() })
-      .where(eq(leaderboardEntries.learnerId, body.learnerId));
+      .onConflictDoUpdate({
+        target: [leaderboardEntries.learnerId, leaderboardEntries.scope],
+        targetWhere: sql`${leaderboardEntries.scopeId} IS NULL`,
+        set: {
+          totalXp,
+          level,
+          weeklyXp: sql`${leaderboardEntries.weeklyXp} + ${xpAmount}`,
+          updatedAt: new Date(),
+        },
+      });
 
     const existingBadges = await db
       .select()
@@ -281,14 +393,20 @@ export function registerXpRoutes(
     for (const rule of BADGE_RULES) {
       if (existingTypes.has(rule.type)) continue;
       if (rule.check(totalXp, level, body.eventType, eventCount)) {
-        await db.insert(badges).values({
-          tenantId,
-          learnerId: body.learnerId,
-          badgeType: rule.type,
-          name: rule.name,
-          rarity: rule.rarity,
-        });
-        newBadges.push(rule.name);
+        // The (learner_id, badge_type) unique index settles concurrent
+        // awards; the conflict loser does not report the badge as new.
+        const won = await db
+          .insert(badges)
+          .values({
+            tenantId,
+            learnerId: body.learnerId,
+            badgeType: rule.type,
+            name: rule.name,
+            rarity: rule.rarity,
+          })
+          .onConflictDoNothing()
+          .returning({ id: badges.id });
+        if (won.length > 0) newBadges.push(rule.name);
       }
     }
 
@@ -316,6 +434,7 @@ export function registerXpRoutes(
 
     return {
       xpAwarded: xpAmount,
+      alreadyAwarded: false,
       totalXp,
       level,
       xpForNext: xpForNextLevel(level),
@@ -537,6 +656,8 @@ export function registerXpRoutes(
     };
 
     // Same authority as an XP award: the learner, or a related teacher.
+    // Access is resolved FIRST so every denial stays the indistinguishable
+    // 404 (B02); body-shape verdicts come after.
     const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
       action: "write",
       relationships: ["self", "teacher"],
@@ -545,6 +666,16 @@ export function registerXpRoutes(
     const body = { ...rawBody, learnerId: ownership.learnerId };
     const tenantId = ownership.tenantId;
 
+    // The level_up:/caught_up: namespace is the idempotency identity of the
+    // internal level-event route: a forged row would permanently pre-empt
+    // the genuine milestone (badge AND its XP). Internal-only.
+    if (/^(level_up|caught_up)(:|$)/.test(body.badgeType ?? "")) {
+      return reply.status(400).send({
+        error: "reserved_badge_type",
+        message: "level_up/caught_up badges are awarded from the internal level event, not from this endpoint",
+      });
+    }
+
     const existing = await db.select().from(badges).where(eq(badges.learnerId, body.learnerId));
 
     const alreadyHas = existing.find((b) => b.badgeType === body.badgeType);
@@ -552,6 +683,8 @@ export function registerXpRoutes(
       return { alreadyEarned: true, badge: alreadyHas };
     }
 
+    // The (learner_id, badge_type) unique index settles the race two
+    // concurrent awards of the same type would otherwise lose.
     const [badge] = await db
       .insert(badges)
       .values({
@@ -562,7 +695,15 @@ export function registerXpRoutes(
         description: body.description,
         rarity: body.rarity || "common",
       })
+      .onConflictDoNothing()
       .returning();
+    if (!badge) {
+      const [raced] = await db
+        .select()
+        .from(badges)
+        .where(and(eq(badges.learnerId, body.learnerId), eq(badges.badgeType, body.badgeType)));
+      return { alreadyEarned: true, badge: raced };
+    }
 
     await emitEngagementAudit({
       db,

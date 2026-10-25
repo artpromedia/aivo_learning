@@ -149,7 +149,9 @@ describe("BX04 server-authoritative XP", () => {
     const replay = await lessonCompleted(payload);
     assert.equal(replay.status, 200, JSON.stringify(replay.body));
     assert.equal(replay.body.alreadyAwarded, true);
-    assert.equal(replay.body.rewards.xpAwarded, 0);
+    // The replay answers with the ORIGINALLY recorded award: in the
+    // drain-first race, this response is what the completion screen renders.
+    assert.equal(replay.body.rewards.xpAwarded, 38, "replay echoes the recorded award");
     assert.equal(replay.body.rewards.totalXp, first.body.rewards.totalXp, "replay moved the total");
   });
 
