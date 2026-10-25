@@ -226,6 +226,7 @@ describe("BX07 homework helper", () => {
     assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
     assert.equal(body.integrityGated, true);
     assert.equal(body.policyEnforcedBy, "answer-withholding/1");
+    assert.equal(body.rung, "reread", "the client gets the server-derived rung for the ladder label");
     assert.ok(!res.body.includes("expected_answer") && !res.body.includes("codes"), "no key or codes in the client body");
 
     const chat = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!;
@@ -251,6 +252,7 @@ describe("BX07 homework helper", () => {
     assert.equal(stored.content, LADDER_LINES.en.reread);
     assert.equal(stored.problemNumber, "1");
     assert.deepEqual(stored.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+    assert.equal(stored.rung, "reread");
 
     const metrics = exportMetrics();
     assert.match(metrics, /aivo_answer_withholding_total\{[^}]*enforcer="tutor-svc"[^}]*\}/);
@@ -288,10 +290,11 @@ describe("BX07 homework helper", () => {
     ];
     await boot(prior);
     aiReply = "Good thinking — what would 6 groups of 2 be?";
-    await send({ message: "still stuck", currentProblemNumber: 1 });
+    const scaffoldRes = await send({ message: "still stuck", currentProblemNumber: 1 });
     let ctx = calls.find((c) => c.url.endsWith("/api/ai/homework/chat"))!.body.homework_context;
     assert.equal(ctx.hint_count, 3);
     assert.equal(ctx.rung, "scaffold");
+    assert.equal(scaffoldRes.json().rung, "scaffold", "the client sees the same rung ai-svc was given");
 
     await boot(prior.slice(0, 3));
     calls = [];

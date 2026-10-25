@@ -1261,6 +1261,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           timestamp: new Date().toISOString(),
           problemNumber: currentItemNumber,
           answerWithholding,
+          // BX07: the help-ladder rung this reply was written for (server-derived).
+          rung,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
@@ -1315,6 +1317,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
           // BX07 contract item 6 (camelCase, like the rest of this response).
           answerWithholding,
+          // The help-ladder rung (reread | prompt | scaffold | review_chat)
+          // the server derived for this reply; the ladder card labels it.
+          rung,
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
