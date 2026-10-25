@@ -40,6 +40,9 @@ const template: ConceptContentBundle["template"] = {
   version: 1,
   skillCode: `${CELLS_TARGET_SKILL_ID} — Plant and animal cell parts and their jobs`,
   difficultyBand: "on_grade",
+  // Middle-school life science (the concept registry serves this bundle for
+  // the grade 6-8 science cells concept) — grade-guard metadata.
+  gradeSpan: { min: "6", max: "8" },
   lesson: {
     title: "Plant and animal cells",
     objective: "Explain what a few cell parts do, and compare typical plant and animal cells.",

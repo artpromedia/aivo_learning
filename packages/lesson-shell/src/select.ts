@@ -12,6 +12,14 @@
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
+import {
+  GRADE_BAND_GROUPS,
+  gradeBandGroupBounds,
+  gradeBandGroupIndex,
+  gradeBandIndex,
+  normalizeGradeBand,
+  type GradeBand,
+} from "@aivo/scoring";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -42,6 +50,14 @@ export interface SelectInput {
   recentTemplateIds?: string[];
   /** The instruction contract's objective; absent = legacy band selection. */
   objective?: SelectionObjective | null;
+  /**
+   * Grade facts for the grade guard (coverage-reality gap 2): the enrolled
+   * (target) band and the placement delivery band. When absent, both fall
+   * back to `adaptation.targetGradeLevel ?? adaptation.gradeLevel`; with no
+   * resolvable grade at all the guard cannot run and selection behaves as
+   * before (callers refuse unresolvable grades upstream).
+   */
+  grade?: { enrolled: GradeBand | null; delivery?: GradeBand | null } | null;
 }
 
 export interface SelectResult {
@@ -50,6 +66,46 @@ export interface SelectResult {
 }
 
 const BAND_ORDER = ["below_grade", "approaching_grade", "on_grade", "above_grade"] as const;
+
+/**
+ * The inclusive K→12 ladder-index window of grade-appropriate content for
+ * this learner (the GRADE GUARD, coverage-reality gap 2):
+ *   - base: the enrolled grade's band group (K-2 / 3-5 / 6-8 / 9-12);
+ *   - a below-grade DELIVERY placement widens the window DOWN to the
+ *     delivery band's group (a grade-7 learner reading at 3 may get 3-5
+ *     content, served as labelled practice — never a lowered goal);
+ *   - an above-grade learner keeps the upward widening the band heuristic
+ *     already gave them, bounded to the NEXT band group up.
+ * Returns null when no grade is resolvable (guard cannot run).
+ */
+export function gradeGuardWindow(args: {
+  enrolled: GradeBand | null;
+  delivery?: GradeBand | null;
+  difficultyBand: (typeof BAND_ORDER)[number];
+}): { lo: number; hi: number } | null {
+  if (!args.enrolled) return null;
+  const base = gradeBandGroupBounds(args.enrolled);
+  let lo = base.lo;
+  let hi = base.hi;
+  const delivery = args.delivery ?? null;
+  if (delivery && gradeBandIndex(delivery) < gradeBandIndex(args.enrolled)) {
+    lo = Math.min(lo, gradeBandGroupBounds(delivery).lo);
+  }
+  if (args.difficultyBand === "above_grade") {
+    const nextGroup = GRADE_BAND_GROUPS[Math.min(gradeBandGroupIndex(args.enrolled) + 1, GRADE_BAND_GROUPS.length - 1)]!;
+    hi = Math.max(hi, gradeBandIndex(nextGroup[nextGroup.length - 1]!));
+  }
+  return { lo, hi };
+}
+
+/** True iff the template's authored grade span touches the guard window.
+ *  A template object without a span (runtime-constructed before the field
+ *  existed) makes no grade claim and stays selectable — the compiled
+ *  catalogue always carries one (type-required, pinned in tests). */
+function templateInWindow(template: LessonTemplate, window: { lo: number; hi: number }): boolean {
+  if (!template.gradeSpan) return true;
+  return gradeBandIndex(template.gradeSpan.min) <= window.hi && gradeBandIndex(template.gradeSpan.max) >= window.lo;
+}
 
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
@@ -111,6 +167,19 @@ export function selectLesson(input: SelectInput): SelectResult | null {
     }
   }
 
+  // GRADE GUARD (coverage-reality gap 2): the band heuristic below only ever
+  // sees templates whose authored grade span touches the learner's band-group
+  // window. Objective matching above is untouched — a template that teaches
+  // the bound target wins regardless of band. With a resolvable grade and
+  // nothing in group, selection honestly returns null (the caller serves a
+  // typed "no lesson for your grade yet" state), never an off-grade lesson.
+  const enrolled =
+    input.grade?.enrolled ??
+    normalizeGradeBand(input.adaptation.targetGradeLevel ?? input.adaptation.gradeLevel);
+  const guardWindow = gradeGuardWindow({ enrolled, delivery: input.grade?.delivery ?? null, difficultyBand: band });
+  const inGroup = guardWindow ? templates.filter((t) => templateInWindow(t, guardWindow)) : templates;
+  if (inGroup.length === 0) return null;
+
   // Prefer: exact band match not recently done → nearest band not recently
   // done → exact band even if recent → first template (stable order).
   const bandIndex = BAND_ORDER.indexOf(band);
@@ -122,7 +191,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // changed what every on-grade Nova learner was served — a content decision
   // nobody made, taken by string comparison.
   const registrationOrder = new Map(templates.map((t, i) => [t.id, i]));
-  const byDistance = [...templates].sort((a, b) => {
+  const byDistance = [...inGroup].sort((a, b) => {
     const da = Math.abs(BAND_ORDER.indexOf(a.difficultyBand) - bandIndex);
     const dbb = Math.abs(BAND_ORDER.indexOf(b.difficultyBand) - bandIndex);
     if (da !== dbb) return da - dbb;
@@ -149,7 +218,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
       // hand and no matching template this is honestly "unbound"; without a
       // contract the legacy path made no objective claim at all.
       objectiveBinding: objective ? "unbound" : "no_contract",
-      rationale: `${objective ? "objective=unbound (no authored template teaches the bound target or a bridge); " : ""}band=${band} (${masteryNote}); template=${template.id}${fresh ? "" : " (repeat: all templates recently done)"}`,
+      rationale: `${objective ? "objective=unbound (no authored template teaches the bound target or a bridge); " : ""}band=${band} (${masteryNote}); gradeGuard=${guardWindow ? `${enrolled} window [${guardWindow.lo}..${guardWindow.hi}] (${inGroup.length}/${templates.length} in group)` : "off (no resolvable grade)"}; template=${template.id}${fresh ? "" : " (repeat: all templates recently done)"}`,
       learnerRationale: learnerRationaleFor(band, Boolean(fresh)),
     },
   };

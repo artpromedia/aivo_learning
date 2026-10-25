@@ -38,6 +38,7 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "MUS.K2.R1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "2" },
     lesson: {
       title: "Copy the beat",
       objective: "Read a beat pattern of short and long beats, then copy and build it.",
@@ -172,6 +173,7 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "MUS.2.R2",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "2", max: "2" },
     lesson: {
       title: "The eight-count beat",
       objective: "Read an 8-count beat for drum and clap, then play it back.",

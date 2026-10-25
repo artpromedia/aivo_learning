@@ -42,6 +42,7 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "3.NF.d",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Comparing fractions",
       objective: "Compare two fractions using >, < or =.",

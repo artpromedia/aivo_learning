@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "다른 튜터 보러 가기",
         "weeklyLimitCta2": "이번 주의 성공 돌아보기",
         "weeklyLimitResets": "{day}에 배움 시간이 다시 열려요.",
+        "noLessonForGradeTitle": "{tutor}에게는 아직 네 학년 수업이 없어.",
+        "noLessonForGradeSub": "새 수업을 준비하고 있어. 오늘은 다른 튜터를 만나 보자.",
         "emptyCurriculumTitle": "레슨을 준비하고 있어요",
         "emptyCurriculumSub": "선생님이 아직 단원을 추가하지 않았어요. 우리가 알려 드렸어요!",
         "emptyCurriculumCta": "다른 튜터 해 보기",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "오늘의 목표",
+        "practice": "연습: {title}",
+        "practiceNote": "이 연습은 네 학년에 필요한 실력을 키워 줘.",
         "warmUp": "먼저 가벼운 워밍업: {skill}",
         "supportsLabel": "켜져 있는 도움",
         "supports": {

@@ -40,6 +40,7 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "ART.K2.C1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "2" },
     lesson: {
       title: "Shapes become animals",
       objective: "Turn simple shapes into an animal drawing.",
@@ -170,6 +171,7 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "ART.K2.E1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "2" },
     lesson: {
       title: "A picture that feels like morning",
       objective: "Turn the feeling of 'morning' into a picture that is all yours.",

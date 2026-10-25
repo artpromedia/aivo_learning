@@ -282,9 +282,21 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           learner-visible trace of a prerequisite bridge. Server-provided;
           absent = unchanged card. No grade labels, ever. */}
       {lessonGoal ? (
-        <View style={s.goalCard} testID="lesson-goal-card" accessibilityLabel={tg("label")}>
-          <Text style={s.goalLabel}>{tg("label")}</Text>
-          <Text style={s.goalText}>{lessonGoal.goal}</Text>
+        <View style={s.goalCard} testID="lesson-goal-card" accessibilityLabel={lessonGoal.kind === "practice" ? tg("practice", { title: lessonGoal.goal }) : tg("label")}>
+          {/* Truthfulness (B23): a practice serve shows the SERVED lesson's
+              own goal under a Practice label, never the class objective it
+              does not teach. No grade labels, ever. */}
+          {lessonGoal.kind === "practice" ? (
+            <>
+              <Text style={s.goalText} testID="lesson-goal-practice">{tg("practice", { title: lessonGoal.goal })}</Text>
+              <Text style={s.goalSupports}>{tg("practiceNote")}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={s.goalLabel}>{tg("label")}</Text>
+              <Text style={s.goalText}>{lessonGoal.goal}</Text>
+            </>
+          )}
           {lessonGoal.warmUp ? <Text style={s.goalWarmUp} testID="lesson-warmup-chip">✦ {tg("warmUp", { skill: lessonGoal.warmUp })}</Text> : null}
           {/* D08: the server's bridgeKind names what the bridge IS (learner words). */}
           {lessonGoal.bridgeKind === "foundation" ? (
@@ -1487,7 +1499,11 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
       ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
       : state === "empty_curriculum" && reason === "objective_unverified"
         ? { title: "states.objectiveUnverifiedTitle", sub: "states.objectiveUnverifiedSub", retry: true }
-        : STATE_COPY[state];
+        : state === "empty_curriculum" && reason === "no_lesson_for_grade"
+          ? // Grade guard (B23): nothing authored for this tutor sits in the
+            // learner's band group — say exactly that, with a way forward.
+            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub" }
+          : STATE_COPY[state];
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (
     <View style={s.card}>

@@ -40,6 +40,7 @@ export const LINGUA_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "WL.SP.1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "8" },
     lesson: {
       title: "Greetings in Spanish",
       objective: "Say hola, adiós and gracias at just the right moments.",
@@ -170,6 +171,7 @@ export const LINGUA_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "WL.SP.2",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "8" },
     lesson: {
       title: "El gato bebe leche",
       objective: "Say and build the Spanish sentence “El gato bebe leche” — the cat drinks milk.",

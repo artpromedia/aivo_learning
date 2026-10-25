@@ -34,7 +34,7 @@ import { createHash } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
-import { canonicalSubjectKey } from "@aivo/scoring";
+import { canonicalSubjectKey, normalizeGradeBand } from "@aivo/scoring";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
 import { generateLessonContent } from "./content-generator.js";
@@ -462,12 +462,20 @@ export function validateGeneratedTemplate(
   const lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
   const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
   if (!parsed.success) return null;
+  // A generated script is composed FOR this cell's delivery..target window,
+  // so that window is its honest absolute grade span (grade guard metadata).
+  const gradeTarget = normalizeGradeBand(cell.gradeTarget);
+  const deliveryLevel = normalizeGradeBand(cell.deliveryLevel);
   return {
     id: templateId(cell),
     tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
     version: 1,
     skillCode: cell.skillCode,
     difficultyBand: cell.difficultyBand,
+    gradeSpan: {
+      min: deliveryLevel ?? gradeTarget ?? "K",
+      max: gradeTarget ?? deliveryLevel ?? "12",
+    },
     lesson: parsed.data,
   };
 }

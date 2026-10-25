@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "Meine anderen Tutoren ansehen",
         "weeklyLimitCta2": "Die Erfolge dieser Woche ansehen",
         "weeklyLimitResets": "Mehr Lernzeit gibt es wieder am {day}.",
+        "noLessonForGradeTitle": "{tutor} hat noch keine Lektion für deine Klassenstufe.",
+        "noLessonForGradeSub": "Neue Lektionen sind unterwegs. Probiere heute einen anderen Tutor.",
         "emptyCurriculumTitle": "Deine Lektionen werden gerade geplant",
         "emptyCurriculumSub": "Deine Lehrkraft hat noch keine Einheiten hinzugefügt. Wir haben ihr Bescheid gesagt!",
         "emptyCurriculumCta": "Einen anderen Tutor probieren",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "Ziel für heute",
+        "practice": "Üben: {title}",
+        "practiceNote": "Dieses Üben stärkt Fähigkeiten für deine Klassenstufe.",
         "warmUp": "Erst ein kurzes Aufwärmen: {skill}",
         "supportsLabel": "Eingeschaltete Hilfen",
         "supports": {

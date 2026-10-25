@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "عرض معلّميّ الآخرين",
         "weeklyLimitCta2": "مراجعة إنجازات هذا الأسبوع",
         "weeklyLimitResets": "يُفتح مزيد من وقت التعلّم {day}.",
+        "noLessonForGradeTitle": "ليس لدى {tutor} درس لصفّك بعد.",
+        "noLessonForGradeSub": "دروس جديدة في الطريق. جرّب معلّمًا آخر اليوم.",
         "emptyCurriculumTitle": "دروسك قيد التخطيط",
         "emptyCurriculumSub": "لم يضف معلّم صفّك الوحدات بعد. لقد أخبرناه!",
         "emptyCurriculumCta": "جرّب معلّمًا آخر",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "هدف اليوم",
+        "practice": "تدريب: {title}",
+        "practiceNote": "هذا التدريب يبني مهارات تناسب صفّك.",
         "warmUp": "إحماء سريع أولًا: {skill}",
         "supportsLabel": "المساعدات المفعَّلة",
         "supports": {

@@ -14,6 +14,7 @@ import { z } from "zod";
 import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
+import type { GradeBand } from "@aivo/scoring";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
@@ -815,6 +816,17 @@ export interface TutorShellIdentity {
 export interface LessonGoal {
   /** The objective in learner words (contract lessonObjective or lesson title). */
   goal: string;
+  /**
+   * What `goal` IS (truthfulness, coverage-reality gap 1): "objective" only
+   * when the served lesson is bound to the planner objective (role target or
+   * bridge) — the goal line is the class objective; "practice" when the
+   * serve is unbound (or has no contract) — the goal line is the SERVED
+   * lesson's own objective and clients render it under a Practice label,
+   * never the planner objective the lesson does not teach. Optional for
+   * payloads persisted before the field existed: absent renders the legacy
+   * single goal line.
+   */
+  kind?: "objective" | "practice";
   /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
   warmUp: string | null;
   /** How the served lesson relates to the bound objective; null = no contract. */
@@ -1455,6 +1467,15 @@ export interface LessonTemplate {
   skillCode: string;
   /** Band the template targets; selection matches the learner's band. */
   difficultyBand: DifficultyBand;
+  /**
+   * ABSOLUTE grade span the content is authored for (inclusive K-12 bands).
+   * `difficultyBand` above is RELATIVE to the learner's own grade; this is
+   * the other axis, and the grade guard in `selectLesson` serves a template
+   * only when this span touches the learner's band group — a grade-12
+   * learner can no longer receive a grade-3 lesson through the band
+   * heuristic (coverage-reality gap 2). Adult metadata, never learner copy.
+   */
+  gradeSpan: { min: GradeBand; max: GradeBand };
   lesson: Lesson;
 }
 

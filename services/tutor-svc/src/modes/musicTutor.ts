@@ -34,7 +34,7 @@ export const musicTutor: TutorDefinition = defineTutor({
     "ncas-music-9-12",
     "music-k12-depth",
   ],
-  defaultContentPackRefs: ["music-k-fall-2026"],
+  defaultContentPackRefs: ["music-k-fall-2026", "music-k2-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.

@@ -313,11 +313,13 @@ describe("deliveryLevelsFromThetas (Wave C, G1)", () => {
 
 describe("extended grade bands (GL-A5-4)", () => {
   it("preserves PRE_K instead of flooring or dropping it", () => {
-    // The K-12 normalizer is INCONSISTENT about pre-K: the hyphen form
-    // floors to K while the underscore form skill-graphs actually authors
-    // ("PRE_K") parses to null. Either way the distinction is lost.
+    // The K-12 normalizer floors EVERY pre-K spelling to K (B23 fixed the
+    // former inconsistency where the underscore form skill-graphs and the
+    // platform's GradeBand enum actually store, "PRE_K", parsed to null —
+    // which left those learners with no plan and no contract). The
+    // distinction itself lives in the lossless extended vocabulary below.
     expect(normalizeGradeBand("pre-k")).toBe("K");
-    expect(normalizeGradeBand("PRE_K")).toBeNull();
+    expect(normalizeGradeBand("PRE_K")).toBe("K");
     // The lossless vocabulary keeps the distinction the skill graph authors.
     expect(normalizeExtendedGradeBand("PRE_K")).toBe("PRE_K");
     expect(normalizeExtendedGradeBand("pre-k")).toBe("PRE_K");

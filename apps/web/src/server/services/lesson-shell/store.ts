@@ -24,6 +24,7 @@ import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import {
   composeLesson,
   deriveAdaptationProfile,
+  getTemplatesForTutor,
   getTutorShell,
   initShellState,
   isResumable,
@@ -701,7 +702,11 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       .filter((id): id is string => typeof id === "string");
     selection = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds });
     if (!selection) {
-      return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+      // The grade guard (via the adaptation's grade) found nothing authored
+      // in the learner's band group — the same typed state learning-svc
+      // serves; "no templates at all" keeps its own reason.
+      const reason = getTemplatesForTutor(tutorSlug).length > 0 ? "no_lesson_for_grade" : "no_lesson_available";
+      return state("empty_curriculum", { stateContext: { reason, subject: identity.subject } });
     }
     composed = composeLesson({
       template: selection.template,

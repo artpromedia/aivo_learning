@@ -61,6 +61,7 @@ import {
   detectHomeworkTutor,
   effectiveScaffolds,
   endBreak,
+  getTemplatesForTutor,
   getTutorShell,
   independentMasteryEstimate,
   initShellState,
@@ -186,7 +187,7 @@ import {
   type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
 import { completionReceipt } from "../services/completion-receipt.js";
-import { canonicalSubjectKey } from "@aivo/scoring";
+import { canonicalSubjectKey, normalizeGradeBand } from "@aivo/scoring";
 import {
   applyRequiredSupportFloor,
   buildLessonInstructionContract,
@@ -1979,9 +1980,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               targetStatus: instructionContract.curriculum.targetStatus,
             }
           : null,
+        // GRADE GUARD facts (coverage-reality gap 2): the planner's resolved
+        // enrolled target and delivery placement; before a plan exists, the
+        // learner's resolved grade (grade_unresolvable already refused above).
+        grade: adaptivePlan
+          ? {
+              enrolled: normalizeGradeBand(adaptivePlan.targets.gradeTarget),
+              delivery: normalizeGradeBand(adaptivePlan.targets.deliveryLevel),
+            }
+          : { enrolled: normalizeGradeBand(gradeLevel), delivery: null },
       });
       if (!selection) {
-        return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+        // Null selection is either "this tutor has no templates at all"
+        // (no_lesson_available, unreached today) or the grade guard speaking:
+        // templates exist but none sits in the learner's band group. Each is
+        // its own honest, typed empty state — never an off-grade lesson
+        // (coverage-reality gap 2).
+        const reason = getTemplatesForTutor(tutorSlug).length > 0 ? "no_lesson_for_grade" : "no_lesson_available";
+        return state("empty_curriculum", { stateContext: { reason, subject: identity.subject } });
       }
 
       // Content source (ADR 0014 Decision 6): the deterministic planner has
@@ -2445,10 +2461,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // active prerequisites; "modified_curriculum" is still never emitted
       // (no field marks an approved modified curriculum, Closure Pack D08).
       const bridgeDesc = warmUps.length > 0 ? foundationBridgeDescriptor(adaptivePlan.foundationPlan) : null;
+      // C1 (coverage-reality gap 1): the goal line may name the planner
+      // objective ONLY when the served lesson is actually bound to it (role
+      // target or bridge). An unbound serve shows the SERVED lesson's own
+      // objective under a Practice label — the planner objective stays on
+      // adult surfaces (it rides the contract in quality_gate_result).
+      const servedRole = contractConformance?.servedRole ?? null;
+      // Homework is the one honest exception: its "objective" IS the
+      // learner's own confirmed homework (A04), and the guided-support frame
+      // works exactly that task — the contract simply has no target skill to
+      // bind, so servedRole reads unbound there without any mismatch.
+      const objectiveBound = servedRole === "target" || servedRole === "bridge" || mode === "homework";
       lessonGoal = {
-        goal: ct?.lessonObjective ?? composed.lesson.title,
+        goal: objectiveBound
+          ? (ct?.lessonObjective ?? composed.lesson.title)
+          : (composed.lesson.objective || composed.lesson.title),
+        kind: objectiveBound ? "objective" : "practice",
         warmUp: warmUps.length ? warmUps.join(" · ") : null,
-        role: contractConformance?.servedRole ?? null,
+        role: servedRole,
         supports,
         bridgeKind: bridgeDesc?.kind ?? null,
         plannedSessions: bridgeDesc?.plannedSessions ?? null,

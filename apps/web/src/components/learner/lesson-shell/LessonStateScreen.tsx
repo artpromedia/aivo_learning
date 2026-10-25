@@ -138,6 +138,15 @@ export function LessonStateScreen({
       break;
     }
     case "empty_curriculum":
+      if (context?.reason === "no_lesson_for_grade") {
+        // Grade guard (B23): nothing authored for this tutor sits in the
+        // learner's band group, so the shell says exactly that — never an
+        // off-grade lesson, never blame, always a way forward.
+        title = t("states.noLessonForGradeTitle", { tutor: name });
+        sub = t("states.noLessonForGradeSub");
+        ctas = [backCta(t("states.emptyCurriculumCta"))];
+        break;
+      }
       if (context?.reason === "objective_unverified") {
         // WS8 G (enforce mode): the content on hand does not match the class
         // goal, so Nova waits rather than hand over a different lesson. The

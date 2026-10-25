@@ -54,6 +54,7 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "ELA.3.R.7",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Words & their meanings",
       objective: "Use context clues to figure out new words.",
@@ -195,6 +196,7 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "ELA.3.R.1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Reading for meaning",
       objective: "Find the reason a character does something — right there in the text.",

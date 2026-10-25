@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "ほかのチューターを見る",
         "weeklyLimitCta2": "今週のがんばりをふりかえる",
         "weeklyLimitResets": "{day}に、まなびの時間がまたふえるよ。",
+        "noLessonForGradeTitle": "{tutor}には、あなたの学年のレッスンがまだありません。",
+        "noLessonForGradeSub": "新しいレッスンを準備中です。今日はほかのチューターをためしてみてね。",
         "emptyCurriculumTitle": "きみのレッスンをいま計画しているよ",
         "emptyCurriculumSub": "先生がまだ単元を追加していないよ。もう知らせておいたからね！",
         "emptyCurriculumCta": "べつのチューターをためす",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "きょうの目標",
+        "practice": "れんしゅう: {title}",
+        "practiceNote": "このれんしゅうで、あなたの学年の力がそだちます。",
         "warmUp": "まずはちょっとウォームアップ：{skill}",
         "supportsLabel": "オンになっているヘルプ",
         "supports": {

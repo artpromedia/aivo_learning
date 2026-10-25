@@ -42,6 +42,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SCI.3.LS1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "What plants need",
       objective: "Name the four things plants need to live and grow.",
@@ -200,6 +201,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SCI.2.PS1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "2", max: "2" },
     lesson: {
       title: "Sink or float? The apple test",
       objective: "Run one real experiment: predict, observe, then explain why the apple floats.",

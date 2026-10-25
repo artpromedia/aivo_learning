@@ -28,7 +28,7 @@ export const selTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: ["prek-sel-foundations", "casel-sel-k2", "casel-sel-3-12", "sel-k12-depth"],
-  defaultContentPackRefs: ["sel-k-fall-2026"],
+  defaultContentPackRefs: ["sel-k-fall-2026", "sel-k2-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.

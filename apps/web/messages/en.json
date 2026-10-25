@@ -5858,6 +5858,8 @@
         "weeklyLimitCta": "See my other tutors",
         "weeklyLimitCta2": "Review this week's wins",
         "weeklyLimitResets": "More learning time unlocks {day}.",
+        "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet.",
+        "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
         "emptyCurriculumTitle": "Your lessons are being planned",
         "emptyCurriculumSub": "Your teacher or grown-up is choosing what comes next. Check back soon!",
         "emptyCurriculumCta": "Back to my tutors",
@@ -6411,6 +6413,8 @@
       },
       "goal": {
         "label": "Today's goal",
+        "practice": "Practice: {title}",
+        "practiceNote": "This practice builds skills for your grade.",
         "warmUp": "Quick warm-up first: {skill}",
         "supportsLabel": "Helps that are on",
         "supports": {

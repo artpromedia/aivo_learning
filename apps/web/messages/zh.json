@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "看看我的其他辅导老师",
         "weeklyLimitCta2": "回顾这周的胜利",
         "weeklyLimitResets": "{day}会解锁更多学习时间。",
+        "noLessonForGradeTitle": "{tutor}还没有适合你年级的课程。",
+        "noLessonForGradeSub": "新课程正在准备中。今天试试别的小老师吧。",
         "emptyCurriculumTitle": "你的课程正在安排中",
         "emptyCurriculumSub": "你的老师还没有添加单元。我们已经告诉他们了！",
         "emptyCurriculumCta": "试试别的辅导老师",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "今天的目标",
+        "practice": "练习：{title}",
+        "practiceNote": "这个练习能帮你练好本年级需要的本领。",
         "warmUp": "先来个快速热身：{skill}",
         "supportsLabel": "已开启的帮助",
         "supports": {

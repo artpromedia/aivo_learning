@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "Ver meus outros tutores",
         "weeklyLimitCta2": "Rever as vitórias da semana",
         "weeklyLimitResets": "Mais tempo de aprendizado desbloqueia {day}.",
+        "noLessonForGradeTitle": "{tutor} ainda não tem uma lição para a sua série.",
+        "noLessonForGradeSub": "Novas lições estão a caminho. Experimente outro tutor hoje.",
         "emptyCurriculumTitle": "Suas lições estão sendo planejadas",
         "emptyCurriculumSub": "Seu professor ainda não adicionou unidades. Já avisamos!",
         "emptyCurriculumCta": "Tentar outro tutor",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "Meta de hoje",
+        "practice": "Prática: {title}",
+        "practiceNote": "Esta prática desenvolve habilidades para a sua série.",
         "warmUp": "Primeiro um aquecimento rápido: {skill}",
         "supportsLabel": "Ajudas ativadas",
         "supports": {

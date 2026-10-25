@@ -52,6 +52,7 @@ export const PIXEL_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "CS.K2.A",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "2" },
     lesson: {
       title: "Putting steps in order",
       objective: "Arrange code blocks so the cat does a trick.",
@@ -155,6 +156,7 @@ export const PIXEL_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "CS.3.B",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       // The workbench task (W2 §4.4, pixel): the turtle should draw a square
       // but draws a triangle; run it, watch the output, then fix the bug.

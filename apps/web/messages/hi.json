@@ -2437,6 +2437,8 @@
         "weeklyLimitCta": "मेरे दूसरे ट्यूटर्स देखो",
         "weeklyLimitCta2": "इस हफ़्ते की जीत देखो",
         "weeklyLimitResets": "{day} को और सीखने का समय खुलेगा।",
+        "noLessonForGradeTitle": "{tutor} के पास तुम्हारी कक्षा के लिए अभी कोई पाठ नहीं है।",
+        "noLessonForGradeSub": "नए पाठ जल्द आ रहे हैं। आज कोई और ट्यूटर आज़माओ।",
         "emptyCurriculumTitle": "तुम्हारे पाठ तैयार किए जा रहे हैं",
         "emptyCurriculumSub": "तुम्हारे टीचर ने अभी यूनिट नहीं जोड़ी हैं। हमने उन्हें बता दिया है!",
         "emptyCurriculumCta": "कोई और ट्यूटर आज़माओ",
@@ -2990,6 +2992,8 @@
       },
       "goal": {
         "label": "आज का लक्ष्य",
+        "practice": "अभ्यास: {title}",
+        "practiceNote": "यह अभ्यास तुम्हारी कक्षा के लिए कौशल बनाता है।",
         "warmUp": "पहले एक छोटा वार्म-अप: {skill}",
         "supportsLabel": "चालू सहायताएँ",
         "supports": {

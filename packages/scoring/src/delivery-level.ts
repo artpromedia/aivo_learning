@@ -125,7 +125,21 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
   if (input == null) return null;
   const raw = String(input).trim().toLowerCase();
   if (raw.length === 0) return null;
-  if (raw === "k" || raw === "0" || raw === "kindergarten" || raw === "pre-k" || raw === "prek") {
+  if (
+    raw === "k" ||
+    raw === "0" ||
+    raw === "kindergarten" ||
+    raw === "pre-k" ||
+    raw === "prek" ||
+    // The platform's own stored spellings (GradeBand enum "PRE_K", the
+    // provision wizard's "PreK", skill-graphs "PRE_K", plus the common
+    // shorthands): a learner stored with any of them previously parsed to
+    // null and got no plan and no contract (coverage-reality gap 4).
+    raw === "pre_k" ||
+    raw === "pre k" ||
+    raw === "pk" ||
+    raw === "preschool"
+  ) {
     // Pre-K floors to K: the catalogue's lowest band.
     return "K";
   }
@@ -143,6 +157,41 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
 /** Index of a band in the K→12 ladder (K = 0). */
 export function gradeBandIndex(band: GradeBand): number {
   return GRADE_BANDS.indexOf(band);
+}
+
+/**
+ * Standard US band groups over the K-12 ladder — the platform's band-group
+ * vocabulary (early/primary K-2, elementary 3-5, middle 6-8, high 9-12).
+ * Curriculum slices, authored lesson templates and content packs are
+ * authored per group, so "within the learner's band group" is the unit of
+ * grade-appropriateness for serving decisions (PRE_K callers floor to K via
+ * `normalizeGradeBand` first; content-pack floor validation keeps its own
+ * extended copy with PRE_K/ADULT groups).
+ */
+export const GRADE_BAND_GROUPS: readonly (readonly GradeBand[])[] = [
+  ["K", "1", "2"],
+  ["3", "4", "5"],
+  ["6", "7", "8"],
+  ["9", "10", "11", "12"],
+];
+
+/** Index of the band group a band belongs to (K-2 = 0 … 9-12 = 3). */
+export function gradeBandGroupIndex(band: GradeBand): number {
+  return GRADE_BAND_GROUPS.findIndex((group) => group.includes(band));
+}
+
+/**
+ * The inclusive K→12 ladder-index bounds of a band's group, e.g. "4" →
+ * {lo: index("3"), hi: index("5")}.
+ */
+export function gradeBandGroupBounds(band: GradeBand): { lo: number; hi: number } {
+  const group = GRADE_BAND_GROUPS[gradeBandGroupIndex(band)]!;
+  return { lo: gradeBandIndex(group[0]!), hi: gradeBandIndex(group[group.length - 1]!) };
+}
+
+/** True iff both bands sit in the same band group. */
+export function sameGradeBandGroup(a: GradeBand, b: GradeBand): boolean {
+  return gradeBandGroupIndex(a) === gradeBandGroupIndex(b);
 }
 
 /**
@@ -321,6 +370,12 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   // key so an SEL placement is never split across two delivery_levels keys
   // (four-area Discovery, contract §2.5; alias-drift fix).
   "social emotional": "social",
+  // Harmony's lesson-shell registry subject ("Feelings & SEL"). It used to
+  // slugify to "feelings-and-sel", a key no skill graph and no persisted
+  // delivery_levels row uses, so `graphsForSubject` returned ZERO graphs and
+  // Harmony's planner contract never had a target (coverage-reality gap 3).
+  "feelings & sel": "social",
+  "feelings and sel": "social",
   speech: "speech",
   "speech & language therapy": "speech",
   "speech and language therapy": "speech",

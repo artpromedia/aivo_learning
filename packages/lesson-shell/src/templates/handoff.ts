@@ -60,6 +60,17 @@ interface HandoffLessonInput {
   steps: Step[];
 }
 
+/**
+ * Handoff lessons are early-entry content (K-band skills), so their grade
+ * span is K-2 — except Harmony's (early SEL carries through grade 5) and
+ * Lingua's (novice language fits any beginner through middle school),
+ * matching the measured coverage-reality judgements.
+ */
+const HANDOFF_GRADE_SPANS: Partial<Record<LessonTemplate["tutorSlug"], LessonTemplate["gradeSpan"]>> = {
+  harmony: { min: "K", max: "5" },
+  lingua: { min: "K", max: "8" },
+};
+
 function handoffTemplate(input: HandoffLessonInput): LessonTemplate {
   const steps = [welcome(), ...input.steps].map((s, i) => ({ ...s, id: `hs${i}-${input.tutorSlug}` }));
   return {
@@ -68,6 +79,7 @@ function handoffTemplate(input: HandoffLessonInput): LessonTemplate {
     version: 1,
     skillCode: input.skillCode,
     difficultyBand: "on_grade",
+    gradeSpan: HANDOFF_GRADE_SPANS[input.tutorSlug] ?? { min: "K", max: "2" },
     lesson: {
       title: input.topic,
       objective: input.objective,

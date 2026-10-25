@@ -29,6 +29,7 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "GEO.3.W1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Continents & oceans",
       objective: "Name Earth’s seven continents and five oceans.",
@@ -161,6 +162,7 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "GEO.3.EA1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Match the place to its clue",
       objective: "Match three East African places to their clues using clue words.",

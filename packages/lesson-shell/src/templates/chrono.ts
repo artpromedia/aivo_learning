@@ -59,6 +59,7 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SS.3.H1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "3" },
     lesson: {
       title: "Life long ago vs. today",
       objective: "Compare how kids lived long ago with how you live today.",
@@ -192,6 +193,7 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SS.5.H2",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "5", max: "5" },
     lesson: {
       title: "Moving west",
       objective: "Use a timeline and two primary sources to explain why people moved west in the 1840s.",

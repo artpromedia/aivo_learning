@@ -32,6 +32,7 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "PE.K2.M1",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "2" },
     lesson: {
       title: "Move & freeze",
       objective: "Play move & freeze: move your body, stop it, and take one calm breath.",
@@ -180,6 +181,7 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "PE.35.M2",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "3", max: "5" },
     lesson: {
       title: "March at your pace",
       objective: "March in place — standing or seated — at a pace you choose, and rest on purpose.",

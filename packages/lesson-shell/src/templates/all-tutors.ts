@@ -112,6 +112,13 @@ function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
     version: 1,
     skillCode: content.lesson.skill,
     difficultyBand: "on_grade",
+    // Early-entry lessons: K-2 content, except Harmony's early SEL (carries
+    // through grade 5) and Lingua's novice language (any beginner through
+    // middle school) — the measured coverage-reality judgements.
+    gradeSpan:
+      slug === "harmony" ? { min: "K", max: "5" }
+      : slug === "lingua" ? { min: "K", max: "8" }
+      : { min: "K", max: "2" },
     lesson: {
       title: content.lesson.title,
       objective: content.lesson.objective,

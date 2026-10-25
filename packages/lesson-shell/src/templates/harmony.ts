@@ -34,6 +34,7 @@ export const HARMONY_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SEL.2",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "5" },
     lesson: {
       title: "Big feelings, small steps",
       objective: "Name a feeling and pick a tool that helps.",
@@ -127,6 +128,7 @@ export const HARMONY_TEMPLATES: LessonTemplate[] = [
     version: 1,
     skillCode: "SEL.3",
     difficultyBand: "on_grade",
+    gradeSpan: { min: "K", max: "5" },
     lesson: {
       title: "How are you feeling?",
       objective: "Name your feeling, hear what it’s telling you, and pick a next step that fits.",

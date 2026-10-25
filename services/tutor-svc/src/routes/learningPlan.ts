@@ -29,6 +29,7 @@ import {
   tutorSessions,
 } from "@aivo/db";
 import { getSeededPack, type ContentPack } from "@aivo/content-pack";
+import { normalizeGradeBand, sameGradeBandGroup } from "@aivo/scoring";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   type TutorLearningPlanV2,
@@ -165,6 +166,24 @@ export interface PlanContentPackCandidate {
  * ONLY when `AIVO_DRAFT_TUTOR_CONTENT` allows; the plan then records the
  * supplement digest if — and only if — it cites a draft activity.
  */
+/**
+ * How a pack's grade band matches a pinned learner band: "exact" is the same
+ * stored label; "group" is the same US band group (a "K" or "K-2" pack
+ * covers PreK/K/1/2, a "3" pack covers 3-5, "6" covers 6-8, "9" covers
+ * 9-12 — bands normalize first, so a literal "PRE_K" learner matches the
+ * "K" packs and the "PRE_K" speech-early pack alike). The previous exact
+ * string equality left every non-K learner in a band group without a pack
+ * of that exact label with nothing (coverage-reality gap 5).
+ */
+function packBandMatch(packBand: string, pinnedBand: string): "exact" | "group" | null {
+  if (packBand === pinnedBand) return "exact";
+  const pack = normalizeGradeBand(packBand);
+  const pinned = normalizeGradeBand(pinnedBand);
+  if (!pack || !pinned) return null;
+  if (pack === pinned) return "exact";
+  return sameGradeBandGroup(pack, pinned) ? "group" : null;
+}
+
 export function resolvePlanContentPacks(
   tutorKey: string,
   requestedPackId: string | undefined,
@@ -180,18 +199,24 @@ export function resolvePlanContentPacks(
     const pack = getSeededPack(requestedPackId);
     return pack ? [layered(pack, `seeded:${requestedPackId}`)] : [];
   }
-  const out: PlanContentPackCandidate[] = [];
+  const defaults: Array<{ candidate: PlanContentPackCandidate; match: "exact" | "group" }> = [];
   const def = getTutorDefinition(tutorKey);
   for (const ref of def?.defaultContentPackRefs ?? []) {
     const pack = getSeededPack(ref);
-    if (pack && (!gradeBand || pack.gradeBand === gradeBand)) {
-      out.push(layered(pack, `default:${ref}`));
-    }
+    if (!pack) continue;
+    const match = gradeBand ? packBandMatch(pack.gradeBand, gradeBand) : "exact";
+    if (match) defaults.push({ candidate: layered(pack, `default:${ref}`), match });
   }
-  // A grade-mismatched starter is acceptable ONLY when no band was pinned;
-  // a pinned band with no matching pack is an honest refusal.
+  // Exact-band packs stay ahead of band-group matches; within each tier the
+  // tutor definition's ref order (its curation priority) is preserved.
+  const out: PlanContentPackCandidate[] = [
+    ...defaults.filter((d) => d.match === "exact").map((d) => d.candidate),
+    ...defaults.filter((d) => d.match === "group").map((d) => d.candidate),
+  ];
+  // A starter outside the learner's band group is acceptable ONLY when no
+  // band was pinned; a pinned band with no in-group pack is an honest refusal.
   const starter = getStarterContentPack(tutorKey);
-  if (starter && (!gradeBand || starter.gradeBand === gradeBand)) {
+  if (starter && (!gradeBand || packBandMatch(starter.gradeBand, gradeBand) !== null)) {
     out.push(layered(starter, "starter"));
   }
   return out;
