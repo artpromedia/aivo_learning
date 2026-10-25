@@ -244,7 +244,8 @@ function stepKey(step: Step): StepKey {
 }
 
 /**
- * Copy a learner can see on a scored step BEFORE answering it, with the
+ * Copy a learner can see on a step BEFORE answering the scored step it
+ * leads to (the step itself, or an unscored teach/checkin card), with the
  * validator rung it is judged at: "scaffold" for worked examples and
  * alternate representations (a parallel problem is allowed), "prompt" for
  * everything else. NOT checked, by design: the options/items/visuals the

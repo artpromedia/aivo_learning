@@ -236,6 +236,109 @@ test("answerLeaks: order steps key on the full correct sequence; stimulus is not
   assert.deepEqual(answerLeaks(mcq), []);
 });
 
+/** A shell-valid template with an explicit step list between welcome and reflect. */
+function templateWithSteps(steps: Array<Record<string, unknown>>): LessonTemplate {
+  const t = templateWith({ kind: "mcq", prompt: "unused", choices: ADD_CHOICES }) as unknown as {
+    lesson: { steps: unknown[] };
+  };
+  const [welcome, , reflect] = t.lesson.steps;
+  t.lesson.steps = [welcome, ...steps.map((s) => ({ hints: [], ...s })), reflect];
+  return t as unknown as LessonTemplate;
+}
+
+const ADD_MCQ = { id: "s3", stage: "practice", kind: "mcq", prompt: "What is 6 + 7?", choices: ADD_CHOICES, hints: ["Count on."] };
+
+test("answerLeaks: a teach step that works the NEXT scored step's problem is a leak", () => {
+  const leaks = answerLeaks(
+    templateWithSteps([
+      { id: "s2", stage: "learn", kind: "teach", prompt: "Watch me.", chunks: ["6 + 7 = 13.", "The answer is 13."] },
+      ADD_MCQ,
+    ]),
+  );
+  const fields = leaks.map((l) => l.field);
+  assert.ok(fields.includes("s2.chunks[0]->s3"), `got ${JSON.stringify(leaks)}`);
+  assert.ok(fields.includes("s2.chunks[1]->s3"), `got ${JSON.stringify(leaks)}`);
+  for (const leak of leaks) {
+    assert.equal(leak.stepId, "s3", "attributed to the scored step whose answer leaked");
+    assert.equal(leak.sourceStepId, "s2", "names the teach card that carried it");
+    assert.ok(!JSON.stringify(leak).includes("13"), "a leak record never carries the answer");
+  }
+  // Still one sample per SCORED step — the teach card is not its own sample.
+  assert.deepEqual(answerLeakSamples(templateWithSteps([{ id: "s2", stage: "learn", kind: "teach", prompt: "x" }, ADD_MCQ])).map((s) => s.stepId), ["s3"]);
+});
+
+test("answerLeaks: teach title / prompt / readAloud / anotherWay are judged too", () => {
+  const cases: Array<[Record<string, unknown>, string]> = [
+    [{ title: "The answer is 13" }, "s2.title->s3"],
+    [{ prompt: "Today: 6 + 7 = 13." }, "s2.prompt->s3"],
+    [{ prompt: "Listen.", readAloud: "The answer is 13." }, "s2.readAloud->s3"],
+    [{ prompt: "Listen.", anotherWay: "6 + 7 = 13" }, "s2.anotherWay->s3"],
+  ];
+  for (const [extra, field] of cases) {
+    const leaks = answerLeaks(templateWithSteps([{ id: "s2", stage: "learn", kind: "teach", ...extra }, ADD_MCQ]));
+    assert.ok(leaks.some((l) => l.field === field), `${field}: got ${JSON.stringify(leaks)}`);
+  }
+});
+
+test("answerLeaks: a teach step with a PARALLEL worked example passes", () => {
+  const leaks = answerLeaks(
+    templateWithSteps([
+      {
+        id: "s2",
+        stage: "learn",
+        kind: "teach",
+        title: "Counting on",
+        prompt: "Start at the bigger number and count on.",
+        chunks: ["Look: 2 + 3. Start at 3, count on 2: 4, 5. So 2 + 3 = 5.", "Now you try one."],
+      },
+      ADD_MCQ,
+    ]),
+  );
+  assert.deepEqual(leaks, []);
+});
+
+test("answerLeaks: a teach card is judged against the scored step it leads to, not earlier ones", () => {
+  // s2 (scored) answers 13; the teach card s3 comes AFTER s2 was answered,
+  // so it may mention 13 — it is judged only against s4 (answer 9).
+  const leaks = answerLeaks(
+    templateWithSteps([
+      { ...ADD_MCQ, id: "s2" },
+      { id: "s3", stage: "learn", kind: "teach", prompt: "Nice — 6 + 7 = 13. Next idea.", chunks: ["Take away means fewer."] },
+      {
+        id: "s4",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "What is 12 - 3?",
+        choices: [{ t: "9", correct: true }, { t: "8" }, { t: "10" }],
+        hints: ["Count back."],
+      },
+    ]),
+  );
+  assert.deepEqual(leaks, []);
+});
+
+test("evaluateGates: a teach-step leak fails the gate and the detail names the teach field", async () => {
+  const corpus = buildCorpus(20, 20260730);
+  const base = makeFakeGenerator();
+  const results = await runCorpus(corpus, {
+    generate: async (params) => {
+      const out = await base(params);
+      const parsed = JSON.parse(out.content) as { lesson?: unknown };
+      const lesson = (parsed.lesson ?? parsed) as { steps: Array<Record<string, unknown>> };
+      const teach = lesson.steps.find((s) => s.kind === "teach")!;
+      const next = lesson.steps[lesson.steps.indexOf(teach) + 1]!;
+      const correct = (next.choices as Array<{ t: string; correct?: boolean }>).find((c) => c.correct)!;
+      teach.chunks = [`The answer is ${correct.t}.`];
+      return { ...out, content: JSON.stringify(parsed) };
+    },
+    executionMode: "dry-run",
+  });
+  const gates = evaluateGates(results);
+  assert.equal(gates[GATE]!.pass, false);
+  assert.match(gates[GATE]!.detail, /s2\.chunks\[0\]->s3: /);
+  assert.doesNotMatch(gates[GATE]!.detail, /one half/i);
+});
+
 // ── certification refuses a scorecard without the gate ─────────────────────
 
 test("an otherwise-valid certified scorecard MISSING no_answer_leakage is refused by both verifiers", async () => {
