@@ -1126,7 +1126,7 @@
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "tests/ix01-contract-lesson-shell.test.ts",

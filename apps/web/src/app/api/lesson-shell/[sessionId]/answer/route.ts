@@ -20,6 +20,7 @@ import {
   applyAnswer,
   classifyPracticeEvidence,
   getTutorShell,
+  isItemExposed,
   narratedWorkedExample,
   planContinuation,
   projectStepsForClient,
@@ -158,6 +159,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
           answer: body.response as never,
           priorAttempts: prior.attempts,
           hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+          // BX07: read from the server's durable ledger, never the client.
+          answerExposed: isItemExposed(prior, step.id),
         });
 
         // C03: an answer on the ITEM the served explainer narrated ("The

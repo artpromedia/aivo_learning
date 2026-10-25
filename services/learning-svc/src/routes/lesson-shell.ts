@@ -3807,9 +3807,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               priorAttempts: prior.attempts,
               hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
               // BX07: an item whose answer the server already modelled (the
-              // stuck ladder's show-me, a worked example / try-with-me, a
-              // task-support reveal) is credited at the "shown" tier — never
-              // as independent work. Read from the durable ledger, never the client.
+              // stuck ladder's show-me, an adaptive worked example /
+              // try-with-me, a task-support reveal, an expanded explanation
+              // whose worked example narrates this item) is credited at the
+              // ¼ "shown" tier even with no hints — never as independent
+              // work. Every writer of the durable exposure ledger counts, on
+              // purpose; read from that ledger, never the client.
               answerExposed: isItemExposed(prior, step.id),
             });
         // C03: the server's own practice classification of this attempt —

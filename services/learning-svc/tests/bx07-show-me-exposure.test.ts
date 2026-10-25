@@ -14,7 +14,11 @@
  *      (not ½, not full) and counts under `independent.supported` on the
  *      completion summary — a supported observation, never independent;
  *   3. control: a hint-only correct answer is unchanged — ½ credit, no
- *      practice classification, no exposure.
+ *      practice classification, no exposure;
+ *   4. the ¼ "shown" tier follows the exposure LEDGER, not show-me alone: an
+ *      item an expanded explanation's worked example narrated (the other
+ *      ledger writer a learner reaches without an adult) earns it too, even
+ *      with no hints — intended, so it is pinned here.
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -26,7 +30,8 @@ import { correctAnswerFor, type Lesson, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 // The pre-lesson explainer's worked example is a different guided-practice
-// source; keep it off so the only exposure under test is show-me.
+// source; keep it off so the only exposure under test is show-me (the last
+// test turns it on for itself to pin the narrated-item credit).
 const EXPLAINER_FLAG = "AIVO_FEATURE_LESSON_EXPLAINERS";
 
 let app: any;
@@ -245,4 +250,34 @@ test("BX07 control: a hint-only correct answer keeps today's half credit and sta
   assert.equal(right.body.practice, null, "no guided classification for a plain hint");
   const outcome = (await storedShell(sessionId)).state.outcomes.find((o) => o.stepId === step.id);
   assert.equal(outcome?.practice, undefined);
+});
+
+test("BX07: an item an expanded explanation's worked example narrated is credited at the shown tier too, even with no hints", { skip: SKIP }, async () => {
+  // Every writer of the exposure ledger counts — on purpose: a correct tap on
+  // an item whose answer was already worked for the learner is supported
+  // practice, never independent work. Before BX07 this item was already
+  // classified guided yet earned FULL credit with no hints.
+  process.env[EXPLAINER_FLAG] = "true";
+  try {
+    const { fam, sessionId } = await preparedSession();
+    const x = await inject(fam, "POST", `/api/learning/lesson-shell/${sessionId}/explainer/expanded`, { purpose: "preview" });
+    assert.equal(x.status, 200, JSON.stringify(x.body).slice(0, 400));
+    const ex = x.body.expanded as { status: string; narratedStepIds?: string[] };
+    assert.equal(ex.status, "ready", JSON.stringify(ex).slice(0, 400));
+    const narratedId = ex.narratedStepIds?.[0];
+    assert.ok(narratedId, "the preview narrates a keyed guided item");
+    assert.ok(exposedIds((await storedShell(sessionId)).state).includes(narratedId!), "narration wrote the exposure ledger");
+
+    const step = await advanceTo(fam, sessionId, "bx07n", (s) => s.id === narratedId);
+    const full = step.masteryDelta ?? (step.isCheck ? 12 : 8);
+    const right = await answer(fam, sessionId, step, correctAnswerFor(step) as Record<string, unknown>, "bx07n-right", 0);
+    assert.equal(right.status, 200, JSON.stringify(right.body));
+    assert.equal(right.body.result, "correct");
+    assert.equal(right.body.practice, "guided");
+    assert.equal(right.body.masteryDelta, Math.round(full * 0.25), `narrated item: shown tier (¼ of ${full}), not full`);
+    const outcome = (await storedShell(sessionId)).state.outcomes.find((o) => o.stepId === step.id);
+    assert.equal(outcome?.practice, "guided");
+  } finally {
+    delete process.env[EXPLAINER_FLAG];
+  }
 });

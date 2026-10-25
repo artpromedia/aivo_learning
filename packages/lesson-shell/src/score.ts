@@ -9,11 +9,14 @@
  *  - Right after any hint or miss → ½ credit ("show" steps with
  *    noHintPenalty keep full credit after exactly one hint).
  *  - Right after the item's answer was MODELLED to the learner (the stuck
- *    ladder's show-me rung, a worked example / try-with-me on this item —
- *    the runtime passes `answerExposed`) → ¼ credit, the same tier as the
- *    solve-together reveal, stamped `creditBasis: "shown"`. Tapping an
- *    answer that was just shown is supported practice, never independent
- *    credit (BX07).
+ *    ladder's show-me rung, an adaptive worked example / try-with-me on
+ *    this item, a task-support reveal, or an expanded explanation whose
+ *    worked-example scene narrates this item — every writer of the durable
+ *    `adaptive.exposedItemIds` ledger; the runtime passes `answerExposed`)
+ *    → ¼ credit, the same tier as the solve-together reveal, stamped
+ *    `creditBasis: "shown"`, whatever the hint count. Tapping an answer that
+ *    was already worked on this item is supported practice, never
+ *    independent credit (BX07).
  *  - Wrong #1 → reveal hints[0], learner retries (no advance).
  *  - Wrong #2 → "solve together" support mode: correct answer highlighted,
  *    anotherWay opens, ¼ credit, advance enabled.
@@ -59,8 +62,9 @@ export interface ScoreInput {
   hintsUsed: number;
   /**
    * BX07: the SERVER's durable ledger says this item's answer was already
-   * modelled to the learner (stuck-ladder show-me, a worked example on the
-   * item, try-with-me, a task-support reveal) — learning-svc passes
+   * modelled to the learner (stuck-ladder show-me, an adaptive worked
+   * example / try-with-me on the item, a task-support reveal, an expanded
+   * explanation's worked example narrating the item) — learning-svc passes
    * `isItemExposed(state, step.id)`. A correct answer is then credited as
    * supported (`creditBasis: "shown"`, ¼ credit), never as independent work.
    * Absent/false keeps the original ladder exactly.
