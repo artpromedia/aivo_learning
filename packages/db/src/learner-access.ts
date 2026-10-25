@@ -31,7 +31,7 @@
  * for services that need learner-scoped read/decide authority
  * (recommendation-svc, learning-svc, reports-svc, brain reads).
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { Database } from "./index.js";
 import {
   caseloadAssignments,
@@ -204,6 +204,8 @@ export async function resolveLearnerAccess(
         eq(learnerAccessGrants.userId, actorId),
         eq(learnerAccessGrants.learnerId, learnerId),
         eq(learnerAccessGrants.status, "ACCEPTED"),
+        lte(learnerAccessGrants.effectiveAt, sql`now()`),
+        or(isNull(learnerAccessGrants.expiresAt), gt(learnerAccessGrants.expiresAt, sql`now()`)),
       ),
     );
   for (const g of grants) {
