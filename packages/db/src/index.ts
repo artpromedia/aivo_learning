@@ -10,6 +10,13 @@ import * as schema from "./schema/index.js";
  *   PG_POOL_MAX                 — max connections (default 10)
  *   PG_POOL_IDLE_TIMEOUT_SEC    — idle-timeout (default 30s)
  *   PG_POOL_MAX_LIFETIME_SEC    — max connection lifetime (default 1800s)
+ *   PG_POOLER                   — "transaction" when DATABASE_URL points at a
+ *                                 transaction-mode pooler (PgBouncer / CNPG
+ *                                 Pooler). Disables postgres.js prepared
+ *                                 statements, which assume a session-stable
+ *                                 server connection and break the moment a
+ *                                 pooler hands consecutive statements to
+ *                                 different server backends (B14 / G-009).
  *
  * Two gauges are exported via @aivo/observability:
  *   pg_pool_busy  — connections currently in use
@@ -43,10 +50,12 @@ export function createDb(url: string, overrides: CreateDbOverrides = {}) {
   const max = overrides.max ?? intFromEnv("PG_POOL_MAX", 10);
   const idle_timeout = intFromEnv("PG_POOL_IDLE_TIMEOUT_SEC", 30);
   const max_lifetime = intFromEnv("PG_POOL_MAX_LIFETIME_SEC", 1800);
+  const prepare = process.env.PG_POOLER !== "transaction";
   const client = postgres(url, {
     max,
     idle_timeout,
     max_lifetime,
+    prepare,
     ...(overrides.connection ? { connection: overrides.connection as never } : {}),
     onnotice: () => {
       /* suppress libpq NOTICE chatter */
