@@ -31,7 +31,7 @@ For each item: the mitigation for launch, and a risk statement a non-engineer ca
 
 ## G-023 AI safety filtering is strongest in English only
 
-**Mitigation.** B09 turns on the responsible-AI check in blocking mode for learner output and sends all non-English learner output through the semantic check. If B09 is not green by Monday 18:00, the go/no-go meeting chooses between (a) AI tutor and homework chat off for all learners via the B08 kill switch `AIVO_KILL_HOSTED_AI`, with lessons still available, or (b) launch with the current regex filter and explicitly accept the risk under D-04. There is no per-locale switch today; adding one is a small follow-up, not something to improvise on Monday.
+**Mitigation.** B09 turns on the responsible-AI check in blocking mode for learner output and sends all non-English learner output through the semantic check. If B09 is not green by Monday 18:00, the go/no-go meeting chooses between (a) AI tutor and homework chat off for all learners via the B08 kill switch `AIVO_KILL_AI`, with lessons still available, or (b) launch with the current regex filter and explicitly accept the risk under D-04. There is no per-locale switch today; adding one is a small follow-up, not something to improvise on Monday.
 **Plain-language risk.** Our filter that stops harmful AI replies to children recognizes English words best. In other languages it is weaker. Until the stronger check is proven, we either turn the AI chat off on day one (lessons still work) or knowingly accept that weaker filtering.
 
 ## G-036 Staging can reach the production database network
@@ -54,10 +54,15 @@ For each item: the mitigation for launch, and a risk statement a non-engineer ca
 **Mitigation.** If store credentials, Apple Team ID and Android fingerprints are not in place by Monday noon (D-09, D-10), launch on web only. Mobile users are directed to the web app. Mobile follows when store review completes.
 **Plain-language risk.** The phone apps may not be ready for the app stores by Tuesday. If so, families use AIVO in a web browser at first, which works on phones too.
 
-## G-005 If Legal cannot register the extra AI vendors in time
+## G-104 Our own AI models have not passed safety and curriculum evaluation
 
-**Mitigation.** B08 enforces the current register: only Anthropic receives learner content. Speech Buddy, AI-generated images and the vision fallback for homework photos are off. F03 shows honest "not ready yet" states.
-**Plain-language risk.** Some AI features use companies we have not yet listed in our privacy disclosures. Until we list them properly, those features stay off. Children can still use lessons, the AI tutor and homework help in text.
+**Mitigation.** B08 removes every outside AI vendor and makes the AI features report "not available right now" when no approved model is serving. Unless the evaluation scorecards and a production approval exist by the Monday 16:00 go/no-go (D-23), launch with AI tutoring, homework help and AI-generated content turned off. Lessons, assessments, IEP tools, family features and billing do not depend on the AI model. Turn AI on per cohort once the model passes evaluation, using the existing canary rollout controls.
+**Plain-language risk.** AIVO now runs AI only on its own models, which is good for privacy. Those models have not yet passed the safety and curriculum tests we require before children use them. If they are not ready by Monday, families get AIVO without the AI tutor at first; everything else works.
+
+## Speech Buddy and AI images
+
+**Mitigation.** These features used outside vendors for speech and images and have no in-house replacement yet. B08 turns them off with an honest "not ready yet" message (F03). Re-enable when self-hosted speech and image models are qualified.
+**Plain-language risk.** The talking practice feature and AI-drawn pictures will not be available at launch.
 
 ## G-039 Backups not yet proven
 

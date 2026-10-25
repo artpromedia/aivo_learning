@@ -7,7 +7,7 @@ Times are the launch team's local time. "Verifier" is a role; fill names into th
 | # | Item | Gap / prompt | Verifier |
 |---|---|---|---|
 | S1 | Wave 1 merged and green on main: B01, B02, B03, B04, B06; F01, F02, F06 | G-001 to G-004, G-013, G-014, G-015, G-044 | Engineering lead |
-| S2 | Decisions D-01, D-02, D-04, D-08, D-11, D-20, D-22 recorded | 05 file | Release manager |
+| S2 | Decisions D-02, D-04, D-08, D-11, D-20, D-22 recorded | 05 file | Release manager |
 | S3 | Assessment bank v1 and v2 imported in production; `review_state = approved` | G-012 / D-11 | Release manager |
 | S4 | Manual production restore drill passed, receipt recorded, measured RTO written down; daily CronJob unsuspended | G-039 / D-15 | Database owner |
 | S5 | Wave 2 started: B18, B08, B11, B13, B14, B05 | | Engineering lead |
@@ -21,7 +21,7 @@ Times are the launch team's local time. "Verifier" is a role; fill names into th
 | 10:00 | M3 | Credential matrix reconciled; `node scripts/env/check-env.mjs --env production --strict` passes against the production ESO key list; unsafe defaults rotated or scheduled with a plan | G-035 / D-07, B17 | Security lead |
 | 10:00 | M4 | Pooler deployed in staging and production; `node scripts/ci/check-db-connection-budget.mjs` passes | G-009 / B14 | Infrastructure lead |
 | 11:00 | M5 | Load test `k6-launch.js` on staging at D-20 numbers: p95 < 800 ms non-AI, errors < 1%, zero "too many clients"; peak connections recorded | G-042, G-009 / B14 | Infrastructure lead |
-| 12:00 | M6 | Decisions D-03, D-05, D-09, D-10, D-16, D-17, D-18, D-19 recorded | 05 file | Release manager |
+| 12:00 | M6 | Decisions D-01, D-03, D-05, D-09, D-10, D-16, D-17, D-18, D-19 recorded | 05 file | Release manager |
 | 12:00 | M7 | Alertmanager routes verified live: synthetic `severity=page` alert reaches PagerDuty and is acknowledged | G-034 / B17, D-14 | Operations lead |
 | 13:00 | M8 | Wave 3 merged: B07 (at least change 6), B09, B10, B12, B15, B16, B17, B19; F03, F04, F05, F07, F08 | | Engineering lead |
 | 14:00 | M9 | `node scripts/check-public-claims.mjs --release` passes | G-011 / F04 | Marketing owner |
@@ -40,7 +40,8 @@ Times are the launch team's local time. "Verifier" is a role; fill names into th
 |---|---|---|
 | All P0 code fixes merged, deployed to staging, and verified by M11 | G-001, G-002, G-003, G-004, G-006, G-007, G-009 | M11 transcripts, M4/M5 |
 | DSAR never reports false completion (B07 change 6 at minimum) and the manual deletion runbook exists with a named operator | G-008, G-028 | test run, runbook link |
-| AI vendor decision implemented: register and code agree | G-005, G-006 | B08 test output; register diff |
+| No learner content can reach an outside AI vendor: B08 deployed, vendor keys absent from production, boot guard active | G-005, G-006 | B08 test output; `kubectl get secret` key list; ai-svc boot log |
+| AI features either backed by a certified self-hosted binding or off | G-104 / D-23 | scorecard ids in `ml/model-registry/*.json` and gateway binding, or `AIVO_KILL_AI=1` in production |
 | Certificate not HOLD | G-011 | M13 |
 | Assessment bank approved in production | G-012 | S3 |
 | Restore drill passed with known RTO | G-039 | S4 |
@@ -84,7 +85,7 @@ Roll back the application (`rollback.yml`, previous ReplicaSet or last verified 
 | 5xx rate on web BFF | > 2% for 10 minutes | Roll back the last deploy |
 | DB connection errors ("too many clients") | any sustained for 2 minutes | Scale services down to minimum replicas, then roll back if not cleared in 10 minutes |
 | Cross-tenant or cross-family data seen by a user | any confirmed report | Roll back the last deploy, or hotfix a denial for the affected route in `apps/web/src/lib/services/bff-allowlist.ts` (a code change that needs the normal deploy path, so prepare the patch in advance), and start the incident and breach-assessment process |
-| Unsafe AI output shown to a learner | any confirmed report | `AIVO_KILL_HOSTED_AI=1` immediately, then investigate; do not wait for rollback |
+| Unsafe AI output shown to a learner | any confirmed report | `AIVO_KILL_AI=1` immediately, then investigate; do not wait for rollback |
 | Payment double-charge or access not granted after payment | > 3 confirmed in 1 hour | Pause new checkouts (billing flag), investigate webhook inbox |
 | Email complaint rate | > 0.3% in any hour | Pause non-transactional sends; keep reset and verification |
 | Login failure rate (excluding lockouts) | > 10% for 15 minutes | Roll back identity-svc deploy; check Clerk status |
