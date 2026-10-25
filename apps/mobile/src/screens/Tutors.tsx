@@ -3,7 +3,8 @@ import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-nati
 import { getTutorShell } from "@aivo/lesson-shell";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, LearnerUsageInfo, LessonRun, Tutor } from "@mobile/shared";
+import type { Learner, LearnerUsageInfo, LessonRun, Tutor, TutorLevel } from "@mobile/shared";
+import { describeLevel } from "@aivo/learner-ui/level-vocabulary";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
 import type { TutorShellDefinition } from "@aivo/lesson-shell";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
@@ -58,6 +59,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const tHome = useTranslations("learner.home");
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
+  const tr = useTranslations();
+  const tp = useTranslations("learner.progress");
 
   // /learner/stages?all=1 (ADR 0021): the intent's query is consumed here -
   // the all-tutors catalog opens expanded, collapse bypassed (web parity).
@@ -72,6 +75,12 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     undefined as never,
   );
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  // FX02: per-tutor level from BX04 (server-derived from progress toward grade).
+  const levels = useData<TutorLevel[]>(() => api.getLearnerLevels(learnerId), [learnerId], []);
+  const levelByTutor = React.useMemo(
+    () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
+    [levels.status, levels.data],
+  );
   // Weekly usage limit · real entitlement read, surfaced only when limited.
   const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
   const [allOpen, setAllOpen] = React.useState(false);
@@ -403,6 +412,16 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           ) : null}
                         </View>
                         <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
+                        {(() => {
+                          const lvl = levelByTutor.get(tut.id);
+                          if (!lvl || locked) return null;
+                          const copy = describeLevel({ deliveryBand: lvl.deliveryBand, gradeBand: lvl.gradeBand }, "learner");
+                          return (
+                            <Text testID={`level-chip-${tut.id}`} style={[s.tutorSubject, { color: lvl.caughtUp ? C.teal : C.primaryDeeper }]} numberOfLines={1}>
+                              {lvl.caughtUp ? `${tr(copy.primary.key, copy.primary.values)} · ${tp("caughtUp")}` : tr(copy.primary.key, copy.primary.values)}
+                            </Text>
+                          );
+                        })()}
                         <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
                         {/* Semantic entitlement state (WS2): the flows assert
                             tutors-card-<slug>-unlocked/-locked by id on the

@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "Em dia!",
+      "yourPath": "seu caminho",
+      "pathMeterAria": "{pct}% do seu caminho",
+      "xpEarned": "+{xp} XP de experiência",
+      "levelNow": "Nível {level}",
+      "newBadges": "{count, plural, one {# nova medalha} other {# novas medalhas}}",
+      "levelUpTitle": "Você chegou ao nível {level}!",
+      "levelUpBody": "Nível {from} → nível {to}. Continue assim!",
+      "pathTitle": "{tutor}: seu caminho",
+      "pathUnavailable": "Seu caminho não carregou agora. Tente de novo em breve.",
+      "pathEmpty": "{tutor} vai mostrar seu caminho depois da sua primeira lição.",
+      "pathNode": "Nível {band}",
+      "pathBack": "Voltar aos tutores",
+      "viewPath": "Ver seu caminho",
+      "levelUpNext": "Veja o que vem a seguir no seu caminho",
+      "pathState": {
+        "mastered": "Feito",
+        "current": "Você está aqui",
+        "next": "Em seguida"
+      }
+    },
     "safeSpace": "Espaço seguro",
     "home": {
       "greeting": "Oi {name}! ☁️",

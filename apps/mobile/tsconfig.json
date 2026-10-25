@@ -30,6 +30,7 @@
       "@aivo/security/password-policy-shared": [
         "../../packages/security/src/password-policy-shared"
       ],
+      "@aivo/learner-ui/level-vocabulary": ["../../packages/learner-ui/src/levelVocabulary"],
       "@aivo/learner-ui/presentation": [
         "../../packages/learner-ui/src/presentation/safeUnknown"
       ],

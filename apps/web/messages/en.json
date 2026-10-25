@@ -4983,6 +4983,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "Caught up!",
+      "yourPath": "your path",
+      "pathMeterAria": "{pct}% of the way along your path",
+      "xpEarned": "+{xp} XP",
+      "levelNow": "Level {level}",
+      "newBadges": "{count, plural, one {# new badge} other {# new badges}}",
+      "levelUpTitle": "You reached level {level}!",
+      "levelUpBody": "Level {from} → level {to}. Keep going!",
+      "pathTitle": "{tutor}: your path",
+      "pathUnavailable": "Your path can't load right now. Try again soon.",
+      "pathEmpty": "{tutor} will show your path after your first lesson.",
+      "pathNode": "Level {band}",
+      "pathBack": "Back to tutors",
+      "viewPath": "See your path",
+      "levelUpNext": "See what's next on your path",
+      "pathState": {
+        "mastered": "Done",
+        "current": "You are here",
+        "next": "Coming up"
+      }
+    },
     "safeSpace": "Safe Space",
     "settings": {
       "title": "Settings",

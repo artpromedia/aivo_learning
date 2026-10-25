@@ -174,6 +174,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/engagement/break/log" },
     { method: "GET", pattern: "/api/engagement/breaks/catalog" },
     { method: "GET", pattern: "/api/engagement/challenges/learner/:param" },
+    { method: "GET", pattern: "/api/engagement/learners/:param/levels" },
     { method: "GET", pattern: "/api/engagement/learners/:param/state" },
     { method: "GET", pattern: "/api/engagement/quests/progress/:param" },
     { method: "GET", pattern: "/api/engagement/quests/worlds" },

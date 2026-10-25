@@ -61,6 +61,7 @@ import {
   answerLessonShellStep,
   closeAgentSession,
   completeLessonShellSession,
+  type LessonRewards,
   flushLessonShellEventOutbox,
   listLessonShellTutors,
   openAgentSession,
@@ -298,6 +299,8 @@ export interface LessonSessionView {
   taskSupport: TaskSupportResumeState | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   summary: SessionSummary | null;
+  /** BX04 rewards echoed by the complete response; null when the echo failed. */
+  rewards: LessonRewards | null;
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
   /**
@@ -1259,6 +1262,7 @@ export function useLessonSession(options: {
   }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
+  const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
   // Starts true (matches the server-rendered markup); the connectivity effect
   // corrects it from navigator.onLine right after hydration.
@@ -2013,6 +2017,7 @@ export function useLessonSession(options: {
       if (done && done.status === "success" && done.data) {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
+        setRewards(done.data.rewards ?? null);
         setCompletionSync(null);
         setErrorCode((code) => (code === "save" ? null : code));
         setStatus("complete");
@@ -2996,6 +3001,7 @@ export function useLessonSession(options: {
     taskSupport,
     resume,
     summary,
+    rewards,
     breakNudge,
     online,
     syncState,

@@ -793,9 +793,20 @@ export function pauseLessonShellSession(sessionId: string): Promise<Result<{ acc
   return dual(`/api/learning/lesson-shell/${id}/pause`, `/api/lesson-shell/${id}/pause`, {});
 }
 
+/** BX04: the server-authoritative award echoed by the complete response. */
+export interface LessonRewards {
+  xpAwarded: number;
+  totalXp?: number;
+  level: number;
+  xpForNext?: number;
+  levelUp: { from: number; to: number } | null;
+  newBadges: string[];
+  streak?: { current: number; tier: string };
+}
+
 export function completeLessonShellSession(
   sessionId: string,
-): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary }>> {
+): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary; rewards?: LessonRewards }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/complete`, `/api/lesson-shell/${id}/complete`, {});
 }

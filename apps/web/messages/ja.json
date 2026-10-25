@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "追いついたね！",
+      "yourPath": "きみの道",
+      "pathMeterAria": "道のりの{pct}%",
+      "xpEarned": "+{xp} 経験値",
+      "levelNow": "レベル{level}",
+      "newBadges": "{count, plural, other {新しいバッジ#個}}",
+      "levelUpTitle": "レベル{level}になったよ！",
+      "levelUpBody": "レベル{from} → レベル{to}。その調子！",
+      "pathTitle": "{tutor}：きみの道",
+      "pathUnavailable": "いまは道のりを読み込めません。少ししてからもう一度試してね。",
+      "pathEmpty": "最初のレッスンのあと、{tutor}が道のりを見せてくれるよ。",
+      "pathNode": "レベル{band}",
+      "pathBack": "チューターに戻る",
+      "viewPath": "道のりを見る",
+      "levelUpNext": "道のりの次を見てみよう",
+      "pathState": {
+        "mastered": "クリア",
+        "current": "いまここ",
+        "next": "このあと"
+      }
+    },
     "safeSpace": "安心スペース",
     "home": {
       "greeting": "こんにちは、{name}！☁️",

@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "따라잡았어요!",
+      "yourPath": "나의 길",
+      "pathMeterAria": "나의 길 {pct}%",
+      "xpEarned": "+{xp} 경험치",
+      "levelNow": "레벨 {level}",
+      "newBadges": "{count, plural, other {새 배지 #개}}",
+      "levelUpTitle": "레벨 {level}에 도달했어요!",
+      "levelUpBody": "레벨 {from} → 레벨 {to}. 계속 가요!",
+      "pathTitle": "{tutor}: 나의 길",
+      "pathUnavailable": "지금은 길을 불러올 수 없어요. 잠시 후 다시 해 보세요.",
+      "pathEmpty": "첫 수업이 끝나면 {tutor}가 나의 길을 보여 줄 거예요.",
+      "pathNode": "레벨 {band}",
+      "pathBack": "튜터로 돌아가기",
+      "viewPath": "나의 길 보기",
+      "levelUpNext": "나의 길에서 다음 단계를 확인해요",
+      "pathState": {
+        "mastered": "완료",
+        "current": "지금 여기",
+        "next": "다음"
+      }
+    },
     "safeSpace": "안전한 공간",
     "home": {
       "greeting": "안녕, {name}! ☁️",

@@ -10,6 +10,7 @@
  * languages), so web and mobile speak with one voice.
  */
 import * as React from "react";
+import type { LessonRewards } from "@/lib/api/lesson-shell";
 import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -1590,8 +1591,9 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 
 /** Completion, rendered ONLY after the server confirmed the completion write
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
-export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
+export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSummary; rewards?: LessonRewards | null; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
+  const tp = useTranslations("learner.progress");
   const conf = summary.confidence;
   const independent = summary.scored === true ? summary.independent : undefined;
   const gradedTotal = independent ? independent.solo + independent.supported : 0;
@@ -1610,6 +1612,16 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
             {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
           </Text>
         </View>
+      ) : null}
+      {rewards ? (
+        <Text testID="complete-rewards" style={s.completeReviewLater}>
+          {`${tp("xpEarned", { xp: rewards.xpAwarded })} · ${tp("levelNow", { level: rewards.level })}`}
+        </Text>
+      ) : null}
+      {rewards?.levelUp ? (
+        <Text testID="complete-level-up" accessibilityRole="text" style={s.completeChecked}>
+          {tp("levelUpTitle", { level: rewards.levelUp.to })}
+        </Text>
       ) : null}
       {summary.completed ? (
         <Text testID="complete-review-later" style={s.completeReviewLater}>{t("completeReviewLater")}</Text>

@@ -64,6 +64,8 @@ import {
   type InterestActionOutcome,
   type InterestControlSubject,
 } from "@/components/learner/discovery/InterestControlSheet";
+import { LevelChip } from "@/components/learner/LevelChip";
+import type { TutorLevel } from "@/lib/api";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash, #F3EEFE)";
@@ -126,6 +128,11 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
+  const levels = useResult(() => api.getLearnerLevels(learnerId), [learnerId]);
+  const levelByTutor = React.useMemo(
+    () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
+    [levels.status, levels.data],
+  );
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const [allOpen, setAllOpen] = React.useState(false);
   const [lastTriedAt, setLastTriedAt] = React.useState<Date | null>(null);
@@ -614,6 +621,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                       forYou={readyTutorIds.has(tut.id)}
                       recent={recentTutorIds.has(tut.id)}
                       radius={p.vars.radius}
+                      level={levelByTutor.get(tut.id)}
                     />
                   ))}
                 </div>
@@ -772,12 +780,14 @@ function TutorCard({
   forYou,
   recent,
   radius,
+  level,
 }: {
   tutor: Tutor;
   promise: string;
   forYou: boolean;
   recent: boolean;
   radius: number;
+  level?: TutorLevel;
 }) {
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
@@ -847,6 +857,7 @@ function TutorCard({
         <span className="block text-[12.5px] font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
           {promise}
         </span>
+        {level && !locked && <LevelChip level={level} />}
         {/* Entitlement state contract (doc 03/09): exactly ONE of
             tutors-card-<slug>-unlocked / -locked mounts per card — an
             invisible hook on the EXISTING verb line, mobile testID parity. */}

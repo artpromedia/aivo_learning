@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "बराबरी पर आ गए!",
+      "yourPath": "तुम्हारा रास्ता",
+      "pathMeterAria": "तुम्हारे रास्ते का {pct}%",
+      "xpEarned": "+{xp} अनुभव अंक",
+      "levelNow": "स्तर {level}",
+      "newBadges": "{count, plural, one {# नया बैज} other {# नए बैज}}",
+      "levelUpTitle": "तुम स्तर {level} पर पहुँच गए!",
+      "levelUpBody": "स्तर {from} → स्तर {to}। चलते रहो!",
+      "pathTitle": "{tutor}: तुम्हारा रास्ता",
+      "pathUnavailable": "तुम्हारा रास्ता अभी लोड नहीं हो सका। जल्द फिर कोशिश करो।",
+      "pathEmpty": "{tutor} तुम्हारे पहले पाठ के बाद तुम्हारा रास्ता दिखाएगा।",
+      "pathNode": "स्तर {band}",
+      "pathBack": "ट्यूटर्स पर वापस",
+      "viewPath": "अपना रास्ता देखो",
+      "levelUpNext": "देखो तुम्हारे रास्ते पर आगे क्या है",
+      "pathState": {
+        "mastered": "पूरा",
+        "current": "तुम यहाँ हो",
+        "next": "आगे"
+      }
+    },
     "safeSpace": "सुरक्षित स्थान",
     "home": {
       "greeting": "नमस्ते {name}! ☁️",

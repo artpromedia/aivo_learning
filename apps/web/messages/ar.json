@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "لقد لحقت بالركب!",
+      "yourPath": "مسارك",
+      "pathMeterAria": "{pct}٪ من مسارك",
+      "xpEarned": "+{xp} نقطة خبرة",
+      "levelNow": "المستوى {level}",
+      "newBadges": "{count, plural, one {شارة جديدة واحدة} other {# شارات جديدة}}",
+      "levelUpTitle": "وصلت إلى المستوى {level}!",
+      "levelUpBody": "المستوى {from} ← المستوى {to}. واصل!",
+      "pathTitle": "{tutor}: مسارك",
+      "pathUnavailable": "لا يمكن تحميل مسارك الآن. حاول مرة أخرى قريبًا.",
+      "pathEmpty": "سيعرض {tutor} مسارك بعد درسك الأول.",
+      "pathNode": "المستوى {band}",
+      "pathBack": "العودة إلى المعلمين",
+      "viewPath": "شاهد مسارك",
+      "levelUpNext": "شاهد ما التالي في مسارك",
+      "pathState": {
+        "mastered": "تم",
+        "current": "أنت هنا",
+        "next": "قادم"
+      }
+    },
     "safeSpace": "مساحة آمنة",
     "home": {
       "greeting": "مرحبًا {name}! ☁️",

@@ -15,6 +15,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
@@ -801,7 +802,7 @@ export function TutorStage() {
       </View>
     );
   } else if (session.status === "complete" && session.summary) {
-    body = <CompleteCard summary={session.summary} onDone={() => setScreen("complete")} />;
+    body = <CompleteCard summary={session.summary} rewards={session.rewards} onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />;
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
   } else if (session.step && session.lesson && session.tutor) {

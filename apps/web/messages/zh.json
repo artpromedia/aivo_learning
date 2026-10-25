@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "赶上啦！",
+      "yourPath": "你的路线",
+      "pathMeterAria": "已走完路线的 {pct}%",
+      "xpEarned": "+{xp} 经验值",
+      "levelNow": "第 {level} 级",
+      "newBadges": "{count, plural, other {# 枚新徽章}}",
+      "levelUpTitle": "你升到第 {level} 级了！",
+      "levelUpBody": "第 {from} 级 → 第 {to} 级，继续加油！",
+      "pathTitle": "{tutor}：你的路线",
+      "pathUnavailable": "暂时无法加载你的路线，请稍后再试。",
+      "pathEmpty": "第一节课后，{tutor} 会给你看你的路线。",
+      "pathNode": "第 {band} 级",
+      "pathBack": "返回导师",
+      "viewPath": "查看你的路线",
+      "levelUpNext": "看看你路线上的下一步",
+      "pathState": {
+        "mastered": "已完成",
+        "current": "你在这里",
+        "next": "即将到来"
+      }
+    },
     "safeSpace": "安全空间",
     "home": {
       "greeting": "你好 {name}！☁️",

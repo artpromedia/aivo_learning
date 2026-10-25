@@ -5,6 +5,7 @@
  * endpoint parity by sharing this API surface.
  */
 export * as api from "@/lib/api";
+export type { TutorLevel } from "@/lib/api";
 export { useResult } from "@/lib/api/useResult";
 // Teacher syllabus pipeline types live in lib/api (wire-level shapes, not contracts).
 export type { SyllabusUpload, SyllabusUploadList, SyllabusAlignmentEntry } from "@/lib/api";

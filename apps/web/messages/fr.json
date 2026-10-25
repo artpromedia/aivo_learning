@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "À jour !",
+      "yourPath": "ton parcours",
+      "pathMeterAria": "{pct} % de ton parcours",
+      "xpEarned": "+{xp} XP",
+      "levelNow": "Niveau {level}",
+      "newBadges": "{count, plural, one {# nouveau badge} other {# nouveaux badges}}",
+      "levelUpTitle": "Tu as atteint le niveau {level} !",
+      "levelUpBody": "Niveau {from} → niveau {to}. Continue !",
+      "pathTitle": "{tutor} : ton parcours",
+      "pathUnavailable": "Ton parcours ne peut pas se charger. Réessaie bientôt.",
+      "pathEmpty": "{tutor} te montrera ton parcours après ta première leçon.",
+      "pathNode": "Niveau {band}",
+      "pathBack": "Retour aux tuteurs",
+      "viewPath": "Voir ton parcours",
+      "levelUpNext": "Découvre la suite de ton parcours",
+      "pathState": {
+        "mastered": "Fait",
+        "current": "Tu es ici",
+        "next": "À venir"
+      }
+    },
     "safeSpace": "Espace sécurisé",
     "home": {
       "greeting": "Salut {name} ! ☁️",

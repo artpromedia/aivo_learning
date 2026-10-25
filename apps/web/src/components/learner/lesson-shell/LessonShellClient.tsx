@@ -728,7 +728,7 @@ export function LessonShellClient({
     }
     return (
       <ShellStateRoot uiState={uiState}>
-        <CompleteOverlay summary={view.summary} tutor={tutor} syncState={view.syncState} />
+        <CompleteOverlay summary={view.summary} tutor={tutor} syncState={view.syncState} rewards={view.rewards} />
       </ShellStateRoot>
     );
   }

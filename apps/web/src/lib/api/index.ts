@@ -1057,12 +1057,22 @@ export const logBreak = (learnerId: ID, activityType: string, durationSeconds?: 
     () => ({ logged: true }),
     () => unavailable<{ logged: true }>("ENGAGEMENT_SERVICE_UNCONFIGURED", "Break logging is unavailable right now.", "AIVO-ENGAGE-503"));
 
-/** Award XP for an event (e.g. "lesson_completed") → totals + any new badges, in one call. */
-export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
-  viaServiceWrite<XpAwardResult, XpAwardResult>(
-    "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
-    (w) => w,
-    () => unavailable<XpAwardResult>("ENGAGEMENT_SERVICE_UNCONFIGURED", "XP awards are unavailable right now.", "AIVO-ENGAGE-503"));
+/** BX04: one learner level per tutor, derived server-side from progress toward grade. */
+export interface TutorLevel {
+  tutorSlug: string;
+  subjectKey: string;
+  deliveryBand: string | null;
+  gradeBand: string | null;
+  skillsMastered: number;
+  skillsToGrade: number | null;
+  caughtUp: boolean;
+}
+export const getLearnerLevels = (learnerId: ID) =>
+  viaService<{ levels?: TutorLevel[] }, TutorLevel[]>(
+    "engagement",
+    `/api/engagement/learners/${encodeURIComponent(learnerId)}/levels`,
+    (w) => (Array.isArray(w?.levels) ? w.levels : []),
+    () => unavailable<TutorLevel[]>("ENGAGEMENT_SERVICE_UNCONFIGURED", "Levels are unavailable right now.", "AIVO-ENGAGE-503"));
 export const listChallenges = (learnerId: ID) =>
   viaService<Challenge[], Challenge[]>("engagement", `/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<Challenge[]>([]));
 /** Family (siblings) leaderboard — XP per sibling, ranked. */

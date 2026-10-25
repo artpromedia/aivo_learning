@@ -1562,6 +1562,28 @@
     }
   },
   "learner": {
+    "progress": {
+      "caughtUp": "Aufgeholt!",
+      "yourPath": "dein Weg",
+      "pathMeterAria": "{pct} % deines Weges geschafft",
+      "xpEarned": "+{xp} EP",
+      "levelNow": "Stufe {level}",
+      "newBadges": "{count, plural, one {# neues Abzeichen} other {# neue Abzeichen}}",
+      "levelUpTitle": "Du hast Stufe {level} erreicht!",
+      "levelUpBody": "Stufe {from} → Stufe {to}. Weiter so!",
+      "pathTitle": "{tutor}: dein Weg",
+      "pathUnavailable": "Dein Weg kann gerade nicht laden. Versuch es bald wieder.",
+      "pathEmpty": "{tutor} zeigt dir deinen Weg nach deiner ersten Lektion.",
+      "pathNode": "Stufe {band}",
+      "pathBack": "Zurück zu den Tutoren",
+      "viewPath": "Deinen Weg ansehen",
+      "levelUpNext": "Sieh, was als Nächstes auf deinem Weg kommt",
+      "pathState": {
+        "mastered": "Geschafft",
+        "current": "Du bist hier",
+        "next": "Als Nächstes"
+      }
+    },
     "safeSpace": "Sicherer Raum",
     "home": {
       "greeting": "Hallo {name}! ☁️",
