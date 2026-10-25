@@ -500,3 +500,21 @@ def test_generated_artifacts_are_in_sync(script):
         check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_postgres_rows_get_their_leaid_and_role_back_from_the_snapshot():
+    # The curriculum_* tables have no leaid / standards_role columns yet; a
+    # row seeded from the snapshot regains them by id, an authored row does not.
+    from curriculum_svc.store import _carry_bx10_fields_from_snapshot
+
+    districts = [
+        {"id": "tx-houston-isd", "name": "HOUSTON ISD", "state": "TX", "zipCodes": ["77092"]},
+        {"id": "authored-d", "name": "A", "state": "TX", "zipCodes": ["75001"]},
+    ]
+    packs = [{"id": "us-ccss-proxy-math-3"}, {"id": "authored-pack"}]
+    _carry_bx10_fields_from_snapshot(districts, packs)
+    assert districts[0]["leaid"] == "4823640" and "leaid" not in districts[1]
+    assert packs[0]["standardsRole"] == "ccss_proxy" and "standardsRole" not in packs[1]
+    cat = load_catalogue_from_dict({"districts": districts, "skills": [], "contentPacks": []})
+    assert cat.get_district("4823640").id == "tx-houston-isd"
+    assert cat.resolve_district_by_zip("77002").id == "tx-houston-isd"
