@@ -29247,5 +29247,16 @@
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
     }
+  },
+  "supportReason": {
+    "title": "Reason for accessing this student's data",
+    "body": "This is recorded for the school's audit log.",
+    "label": "Reason",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "tooShort": "Enter at least {min} characters.",
+    "tooLong": "Keep it under {max} characters.",
+    "required": "Viewing this student's objective pins needs an access reason.",
+    "add": "Add access reason"
   }
 }

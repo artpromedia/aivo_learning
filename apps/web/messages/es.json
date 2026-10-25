@@ -28929,5 +28929,16 @@
       "none": "No hay excepciones por ahora.",
       "unavailable": "{count, plural, one {No se pudo leer el registro de # estudiante} other {No se pudieron leer los registros de # estudiantes}}"
     }
+  },
+  "supportReason": {
+    "title": "Motivo para acceder a los datos de este estudiante",
+    "body": "Esto queda registrado en el registro de auditoría de la escuela.",
+    "label": "Motivo",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "tooShort": "Escribe al menos {min} caracteres.",
+    "tooLong": "Usa menos de {max} caracteres.",
+    "required": "Para ver los objetivos fijados de este estudiante necesitas indicar un motivo de acceso.",
+    "add": "Indicar motivo de acceso"
   }
 }

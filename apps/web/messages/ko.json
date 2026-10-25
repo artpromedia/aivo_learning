@@ -28915,5 +28915,16 @@
       "none": "현재 예외 사항이 없어요.",
       "unavailable": "{count, plural, other {학습자 #명의 기록을 읽지 못했어요}}"
     }
+  },
+  "supportReason": {
+    "title": "이 학생의 데이터에 접근하는 이유",
+    "body": "이 내용은 학교의 감사 로그에 기록됩니다.",
+    "label": "이유",
+    "continue": "계속",
+    "cancel": "취소",
+    "tooShort": "{min}자 이상 입력하세요.",
+    "tooLong": "{max}자 미만으로 입력하세요.",
+    "required": "이 학생의 고정된 학습 목표를 보려면 접근 이유가 필요합니다.",
+    "add": "접근 이유 입력"
   }
 }

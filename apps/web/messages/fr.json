@@ -28915,5 +28915,16 @@
       "none": "Aucune exception pour le moment.",
       "unavailable": "{count, plural, one {Le dossier de # élève n'a pas pu être lu} other {Les dossiers de # élèves n'ont pas pu être lus}}"
     }
+  },
+  "supportReason": {
+    "title": "Motif d’accès aux données de cet élève",
+    "body": "Ce motif est consigné dans le journal d’audit de l’établissement.",
+    "label": "Motif",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "tooShort": "Saisissez au moins {min} caractères.",
+    "tooLong": "Restez sous {max} caractères.",
+    "required": "Consulter les objectifs épinglés de cet élève nécessite un motif d’accès.",
+    "add": "Indiquer un motif d’accès"
   }
 }

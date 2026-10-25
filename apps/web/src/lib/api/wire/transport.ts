@@ -3,6 +3,7 @@
  * the frontend Result<T> envelope. Fixture fallback is opt-in only for local demo/dev runs via
  * NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK or EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK.
  */
+import { supportReasonHeader } from "../support-reason";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./timeout";
@@ -72,11 +73,14 @@ export async function viaService<W, T>(
   path: string,
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
-  options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal },
+  options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal; supportReason?: string },
 ): Promise<Result<T>> {
   const outcome = await fetchWithDeadline(
     apiUrl(`/api/bff/${svc}${path}`),
-    { headers: { accept: "application/json", ...authHeaders() }, signal: options?.signal },
+    {
+      headers: { accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() },
+      signal: options?.signal,
+    },
     { timeoutMs: options?.timeoutMs ?? READ_TIMEOUT_MS, retry: true },
   );
   if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
@@ -144,6 +148,8 @@ export async function viaServiceWrite<W, T>(
     contractErrors?: boolean;
     timeoutMs?: number;
     signal?: AbortSignal;
+    /** B03: sent as `x-support-reason` for admin access to child-level data. */
+    supportReason?: string;
   },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
@@ -155,6 +161,7 @@ export async function viaServiceWrite<W, T>(
       signal: init.signal,
       headers: {
         ...init.headers,
+        ...supportReasonHeader(init.supportReason),
         accept: "application/json",
         ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
         ...authHeaders(),
