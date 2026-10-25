@@ -1,5 +1,6 @@
 import { ServerClient, Models } from "postmark";
 import { createLogger } from "@aivo/observability";
+import { hashAddress } from "./address-hash.js";
 
 const logger = createLogger("comms-svc:postmark");
 
@@ -95,7 +96,7 @@ export async function sendEmail(options: EmailOptions): Promise<SendResult> {
       dedupeKey: options.dedupeKey,
     });
     logger.info(
-      { to: options.to, outboxId: id, status, durable: true },
+      { toHash: hashAddress(options.to), outboxId: id, status, durable: true },
       "Email enqueued to outbox",
     );
     return { messageId: id, status: "queued" };
@@ -115,7 +116,7 @@ export async function sendTemplateEmail(options: TemplateEmailOptions): Promise<
       dedupeKey: options.dedupeKey,
     });
     logger.info(
-      { to: options.to, template: options.templateAlias, outboxId: id, status, durable: true },
+      { toHash: hashAddress(options.to), template: options.templateAlias, outboxId: id, status, durable: true },
       "Template email enqueued to outbox",
     );
     return { messageId: id, status: "queued" };
@@ -168,7 +169,7 @@ export async function _sendEmailDirect(options: EmailOptions): Promise<SendResul
   });
 
   assertPostmarkAccepted(result);
-  logger.info({ to: options.to, messageId: result.MessageID }, "Email sent (direct)");
+  logger.info({ toHash: hashAddress(options.to), messageId: result.MessageID }, "Email sent (direct)");
 
   return {
     messageId: result.MessageID,
@@ -192,7 +193,7 @@ export async function _sendTemplateEmailDirect(options: TemplateEmailOptions): P
 
   assertPostmarkAccepted(result);
   logger.info(
-    { to: options.to, template: options.templateAlias, messageId: result.MessageID },
+    { toHash: hashAddress(options.to), template: options.templateAlias, messageId: result.MessageID },
     "Template email sent (direct)",
   );
 

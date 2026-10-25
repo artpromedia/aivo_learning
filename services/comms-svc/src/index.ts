@@ -29,6 +29,8 @@ import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
 import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
 import { runDigestCleanupOnce } from "./lib/digest-cleanup.js";
+import { runEmailOutboxRetentionOnce } from "./lib/email-outbox-retention.js";
+import { startRateLimitCleanup } from "@aivo/rate-limit";
 import {
   runContributionNudgeForScheduler,
   runExpiryWarningForScheduler,
@@ -180,6 +182,14 @@ async function start() {
     log: logger,
     run: () => runDigestCleanupOnce(db),
   });
+  startSafeCron({
+    jobName: "comms.email-outbox-retention",
+    lock,
+    ledger,
+    log: logger,
+    run: () => runEmailOutboxRetentionOnce(db),
+  });
+  const stopRateLimitCleanup = startRateLimitCleanup(db as any);
 
   // ADR 0011 Phase 10 / BD-12: durable task escalation + expiry sweep —
   // high-priority unread tasks past the window get their escalation marker;
@@ -246,6 +256,7 @@ async function start() {
   }
 
   app.addHook("onClose", async () => {
+    stopRateLimitCleanup();
     if (emailWorker) await emailWorker.stop();
   });
 

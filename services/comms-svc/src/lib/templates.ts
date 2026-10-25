@@ -131,6 +131,8 @@ export function renderKnownTemplate(
       return renderEvaluationDecidedParent(data);
     case "newsletter_confirmation":
       return renderNewsletterConfirmation(data);
+    case "help_center_support_ack":
+      return renderHelpCenterSupportAck(data);
     default:
       return null;
   }
@@ -1481,6 +1483,33 @@ function renderNewsletterConfirmation(_data: TemplateData) {
   };
 }
 
+// Help-center "we received your request" acknowledgement. Deliberately plain:
+// no CTA and no footer links, so there is nothing for link tracking to rewrite.
+// name and subject are the requester's own form input and are escaped.
+function renderHelpCenterSupportAck(data: TemplateData) {
+  const name = String((data.name as string) || "there").slice(0, 120);
+  const requestId = String((data.requestId as string) || "").slice(0, 64);
+  const requestSubject = String((data.subject as string) || "").slice(0, 160);
+  const subject = `We received your request (${requestId})`;
+  const html = simpleArchetype({
+    subject,
+    heading: "We received your request",
+    subheading: `Hi ${esc(name)}, thanks for contacting ${BRAND_NAME} support.`,
+    bodyHtml: `<div style="text-align:center;">Your request ID is <b style="color:#0F172A;">${esc(requestId)}</b>. We usually reply within a few hours.</div>${
+      requestSubject ? `<div style="text-align:center;margin-top:10px;color:#64748B;">Subject: ${esc(requestSubject)}</div>` : ""
+    }`,
+    footerLines: [`${BRAND_NAME} Support`],
+    footerLinks: [],
+  });
+  return {
+    subject,
+    html,
+    text: `Hi ${name},\n\nThanks for contacting ${BRAND_NAME} support. Your request ID is ${requestId}. We usually reply within a few hours.${
+      requestSubject ? `\n\nSubject: ${requestSubject}` : ""
+    }\n\n- ${BRAND_NAME} Support`,
+  };
+}
+
 /** HTML-escape an interpolated value. The contributor acknowledgement folds a
  *  user-authored reasoning snippet into the email body, so it must be escaped
  *  (defence against HTML/script injection — the snippet is the contributor's
@@ -1672,6 +1701,11 @@ export const AVAILABLE_TEMPLATES = [
   {
     id: "newsletter_confirmation",
     name: "Newsletter Subscription Confirmation",
+    channels: ["email"],
+  },
+  {
+    id: "help_center_support_ack",
+    name: "Help Center Support Request Acknowledgement",
     channels: ["email"],
   },
 ];

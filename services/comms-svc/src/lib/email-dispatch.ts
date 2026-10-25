@@ -1,4 +1,5 @@
 import { createLogger } from "@aivo/observability";
+import { hashAddress } from "./address-hash.js";
 import {
   _sendEmailDirect,
   isConfigured as isPostmarkConfigured,
@@ -168,7 +169,7 @@ export async function sendRawWithFailover(
       const result = await send(options);
       if (failures.length > 0) {
         logger.warn(
-          { to: options.to, provider, failedFirst: failures },
+          { toHash: hashAddress(options.to), provider, failedFirst: failures },
           "email delivered via fallback provider",
         );
       }
@@ -182,7 +183,7 @@ export async function sendRawWithFailover(
       failures.push(`${provider}: ${message}`);
       if (isPermanentError(err)) break; // same envelope fails everywhere — don't spray it
       logger.warn(
-        { to: options.to, provider, error: message },
+        { toHash: hashAddress(options.to), provider, error: message },
         "email provider send failed; trying next configured provider",
       );
     }

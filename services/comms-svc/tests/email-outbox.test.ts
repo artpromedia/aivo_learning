@@ -64,17 +64,24 @@ function renderQuery(q: unknown): { text: string; params: unknown[] } {
   // bound `values`. We don't need to actually run it — we just need to
   // identify which helper called us. Render a best-effort textual form.
   const fq = q as FakeQuery;
-  const chunks = fq?.queryChunks ?? [];
   const params: unknown[] = [];
   let text = "";
-  for (const c of chunks) {
-    if (c && typeof c === "object" && "value" in (c as Record<string, unknown>)) {
-      text += String((c as { value: string }).value);
-    } else {
-      params.push(c);
-      text += `$${params.length}`;
+  // Nested sql`` fragments (e.g. the sensitive-row scrub) are inlined the
+  // way drizzle flattens them, not counted as a bound parameter.
+  const walk = (chunks: unknown[]) => {
+    for (const c of chunks) {
+      if (c && typeof c === "object" && Array.isArray((c as FakeQuery).queryChunks)) {
+        walk((c as FakeQuery).queryChunks);
+      } else if (c && typeof c === "object" && "value" in (c as Record<string, unknown>)) {
+        const v = (c as { value: unknown }).value;
+        text += Array.isArray(v) ? v.join("") : String(v);
+      } else {
+        params.push(c);
+        text += `$${params.length}`;
+      }
     }
-  }
+  };
+  walk(fq?.queryChunks ?? []);
   return { text, params };
 }
 

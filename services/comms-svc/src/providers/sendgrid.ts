@@ -1,4 +1,5 @@
 import { createLogger } from "@aivo/observability";
+import { hashAddress } from "../lib/address-hash.js";
 import type { HealthCheckOutcome } from "@aivo/observability";
 import type { EmailOptions, SendResult } from "../lib/postmark.js";
 
@@ -114,7 +115,7 @@ export async function _sendEmailViaSendgrid(
 
   const messageId = res.headers.get("x-message-id") ?? "accepted";
   logger.info(
-    { to: options.to, messageId },
+    { toHash: hashAddress(options.to), messageId },
     "Email sent via SendGrid (direct)",
   );
   return { messageId, status: "sent" };
