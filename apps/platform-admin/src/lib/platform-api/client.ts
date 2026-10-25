@@ -8,7 +8,8 @@ import type { Result } from "./types";
  * in production, where `NEXT_PUBLIC_PLATFORM_FIXTURES` is unset.
  */
 
-const FIXTURES_ENABLED = process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true";
+const FIXTURES_ENABLED =
+  process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production";
 
 /**
  * Browser → platform BFF GET.
