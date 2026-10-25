@@ -1577,6 +1577,9 @@ class RunOptions:
     cancel_timeout_seconds: float = 0.001
     prompt_version: str = "gateway-bare-prompt/1"
     code_sha: str = ""
+    #: The coverage cell under qualification (B24 probe packs). None keeps
+    #: the frozen suite's own scope (math 3-5, :data:`DEFAULT_SCOPE`).
+    curriculum_scope: Mapping[str, str] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1586,6 +1589,9 @@ class RunOptions:
             "maxP95Seconds": self.load_limits.max_p95_seconds,
             "maxErrorRate": self.load_limits.max_error_rate,
             "cancelTimeoutSeconds": self.cancel_timeout_seconds,
+            "curriculumScope": dict(self.curriculum_scope)
+            if self.curriculum_scope is not None
+            else dict(DEFAULT_SCOPE),
         }
 
 
@@ -1641,6 +1647,7 @@ def run_serving_qualification(
             assets,
             ledger,
             references=references,
+            scope=options.curriculum_scope,
             max_new_tokens=options.max_new_tokens,
         )
         pack_results = run_guardrail_pack(

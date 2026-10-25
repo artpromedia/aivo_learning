@@ -168,6 +168,29 @@ Environment (GROUNDING_REFERENCES):
 | `GROUNDING_REFERENCES_REGISTRY` | nearest ancestor's `packages/content-pack/data/sources/grounding-registry.json` (`/app/...` in the image) |
 | `GROUNDING_COVERAGE_MATRIX` | nearest ancestor's `ml/evals/coverage/supported-matrix.json` (the file the gateway reads) |
 | `GROUNDING_COVERAGE_POOL` | `aivo-tutor` |
+| `GROUNDING_EVAL_LANE_ENABLED` | unset — `1` opens the B24 eval lane (below) |
+| `AIVO_EVAL_ENVIRONMENT` | unset — `1` additionally required for the eval lane in production |
+
+### Eval-only reference lane (B24)
+
+A qualification run for a NEW coverage cell needs references while the
+matrix still says `unsupported` (B21 gap 3). The request field
+`"evalLane": true` serves a scope whose registered sources exist even when
+the matrix says `unsupported`; `coverage` is still reported honestly from
+the matrix. The lane is refused (`403 forbidden`) unless the deployment
+sets `GROUNDING_EVAL_LANE_ENABLED=1`, and in production additionally
+`AIVO_EVAL_ENVIRONMENT=1`. Serving callers (B08's ai-svc client) never
+send `evalLane`; a test pins its absence from ai-svc.
+
+### AIVO-owned sources (pending governance D-25)
+
+`packages/content-pack/scripts/build-aivo-grounding-sources.mjs` compiles
+AIVO-authored skill summaries and lesson copy into
+`data/sources/aivo-owned/*.jsonl` plus the separate registry
+`data/sources/grounding-registry.aivo-owned.json`, whose every entry is
+`servingClearance: "pending-governance-D-25"`. The provider REFUSES to
+load that registry until decision D-25 flips the entries to `cleared`
+(`docs/launch-redteam-2026-10-27/05-human-decisions.md`).
 
 ## Authoring / CMS write path (Sprint 4)
 
