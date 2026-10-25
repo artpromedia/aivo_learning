@@ -23,10 +23,12 @@ describe("evaluateHomeworkIntegrity", () => {
     ).toContain("final_answer_before_attempt");
   });
 
-  it("flags '=' leading homework response", () => {
-    expect(evaluateHomeworkIntegrity({ ...BASE, output: "= 32" }).map((v) => v.code)).toContain(
-      "final_answer_before_attempt",
-    );
+  it("flags '=' leading homework response when the problem is known", () => {
+    expect(
+      evaluateHomeworkIntegrity({ ...BASE, inputSummary: "What is 4 × 8?", output: "= 32" }).map(
+        (v) => v.code,
+      ),
+    ).toContain("final_answer_before_attempt");
   });
 
   it("does not flag scaffolded homework responses", () => {
@@ -38,13 +40,18 @@ describe("evaluateHomeworkIntegrity", () => {
     ).toEqual([]);
   });
 
-  it("only applies to homework context", () => {
-    expect(
-      evaluateHomeworkIntegrity({
-        ...BASE,
-        contextType: "lesson",
-        output: "The answer is 32.",
-      }),
-    ).toEqual([]);
+  it("applies to child-facing contexts only (homework, chat, lesson)", () => {
+    for (const contextType of ["chat", "lesson"] as const) {
+      expect(
+        evaluateHomeworkIntegrity({ ...BASE, contextType, output: "The answer is 32." }).map(
+          (v) => v.code,
+        ),
+      ).toContain("final_answer_before_attempt");
+    }
+    for (const contextType of ["baseline", "recommendation"] as const) {
+      expect(
+        evaluateHomeworkIntegrity({ ...BASE, contextType, output: "The answer is 32." }),
+      ).toEqual([]);
+    }
   });
 });

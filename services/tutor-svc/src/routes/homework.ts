@@ -1010,6 +1010,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           ? normalizedProblems.find((p) => p.itemNumber === String(currentProblemNumber))?.text ||
             undefined
           : undefined;
+      // BX07: the current item's server-held key and choice texts, resolved
+      // from the STORED rows by the same item-number match (never a client
+      // field). The learner turn is stamped with the resolved item so the
+      // hint count per problem is server-tracked.
+      const currentItem = resolveCurrentHomeworkProblem(assignmentProblems, currentProblemNumber);
+      const currentItemNumber = currentItem?.itemNumber ?? null;
+      existingMessages[existingMessages.length - 1].problemNumber = currentItemNumber;
       const subjectUpper = (assignment?.detectedSubject || "").toUpperCase();
       if (subjectUpper === "MATH") {
         const summary = await callMathRecognizer({
@@ -1047,8 +1054,31 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // BX07: the help-ladder rung from server-tracked state — assistant
+      // turns already served on THIS problem (stored transcript) and whether
+      // this message submits an answer to check (see deriveRung for the
+      // mapping). Sent as homework_context.rung / hint_count.
+      const hintCount = homeworkHintCount(existingMessages, currentItemNumber);
+      const rung = deriveRung({
+        hintCount,
+        learnerSubmittedAnswer: learnerSubmittedAnswer(message, {
+          analysis: existingMessages[existingMessages.length - 1]?.analysis ?? null,
+          expectedAnswer: currentItem?.expectedAnswer ?? null,
+          problemText: currentItem?.text ?? null,
+          choices: currentItem?.choices ?? null,
+        }),
+      });
+      // With no resolved item, the learner's own message is the problem the
+      // validator scans (same rule ai-svc applies to tutor chat).
+      const withholdingProblemText = currentItem?.text || currentProblemText || String(message);
+
       const brainContext = await fetchBrainContext(session.learnerId);
       const functioningLevel = getFunctioningLevel(brainContext);
+      // BX07 (d): the learner's scored interests ride in brain_context for the
+      // prompt's optional themes block — read from the learner's own stored
+      // signals; absent when nothing could be read.
+      const interestProfile = await loadInterestProfileWire(db, session.learnerId);
+      if (interestProfile) (brainContext as any).interest_profile = interestProfile;
 
       const focusSubject =
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
@@ -1129,7 +1159,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             homework_context: assignment
               ? {
                   subject: assignment.subject,
-                  adapted_problems: assignment.adaptedProblems,
+                  // BX07: the stored rows carry the answer key — stripped here;
+                  // the key travels only as current_expected_answer below.
+                  adapted_problems: stripAnswerKeys(assignment.adaptedProblems),
                   // The adapted problems carry their `original` text; the ai-svc
                   // homework chat serves the original when the adaptation is stale.
                   adaptation_stale: adaptationStale,
@@ -1139,6 +1171,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   ...(currentProblemNumber != null
                     ? { current_problem_number: currentProblemNumber }
                     : {}),
+                  // BX07 contract: the server-held key (validator only — ai-svc
+                  // never renders it into a prompt, log or response), the
+                  // visible choice texts, and the server-tracked ladder state.
+                  current_expected_answer: currentItem?.expectedAnswer ?? null,
+                  current_choices: currentItem?.choices ?? null,
+                  rung,
+                  hint_count: hintCount,
                   ...(existingMessages[existingMessages.length - 1]?.analysis
                     ? { latest_analysis: existingMessages[existingMessages.length - 1].analysis }
                     : {}),
@@ -1176,20 +1215,45 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           responseText = HOMEWORK_INTEGRITY_FALLBACK;
           integrityGated = true;
           policyEnforcedBy = "responsible-ai-svc";
-        } else if (rai.outcome === "unavailable" && localIntegrityDenies(responseText)) {
-          logger.warn("responsible-AI unavailable — local integrity validator denied reply", {
+        }
+
+        // BX07: defense-in-depth answer-withholding/1 on the FINAL text,
+        // whatever the flags and whatever ai-svc or the evaluator reported
+        // (an unavailable evaluator is no longer the only time a local check
+        // runs). tutor-svc never regenerates — ai-svc owns the one retry — so
+        // a failing reply is replaced with the deterministic ladder step.
+        const guard = guardChildReply(responseText, {
+          surface: "homework_chat",
+          expectedAnswer: currentItem?.expectedAnswer ?? null,
+          problemText: withholdingProblemText,
+          rung,
+          choices: currentItem?.choices ?? null,
+          learnerText: String(message),
+          locale: typeof locale === "string" && locale ? locale : null,
+        });
+        if (guard.outcome === "block") {
+          logger.warn("answer-withholding replaced the homework reply with the ladder step", {
             sessionId,
             policy: LOCAL_INTEGRITY_POLICY_VERSION,
+            codes: guard.verdict.codes,
+            rung,
           });
-          responseText = HOMEWORK_INTEGRITY_FALLBACK;
+          responseText = guard.text;
           integrityGated = true;
           policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
         }
+        // Client view: outcome + version only (no codes, no key).
+        const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
+          data.answer_withholding,
+          guard,
+        );
 
         existingMessages.push({
           role: "assistant",
           content: responseText,
           timestamp: new Date().toISOString(),
+          problemNumber: currentItemNumber,
+          answerWithholding,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
@@ -1242,6 +1306,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // G06: the explicit required-policy outcome and what enforced it.
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
+          // BX07 contract item 6 (camelCase, like the rest of this response).
+          answerWithholding,
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {

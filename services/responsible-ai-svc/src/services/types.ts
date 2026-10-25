@@ -2,7 +2,43 @@ export type ContextType = "lesson" | "homework" | "chat" | "baseline" | "recomme
 
 export type Severity = "none" | "low" | "medium" | "high" | "critical";
 
-export type PolicyMode = "warn" | "block";
+/**
+ * Wire policy modes. `enforce` is an explicit alias of `block` (ai-svc sends
+ * `enforce` on child-facing replies); `resolvePolicyMode` in
+ * escalation-policy.ts maps every value to an effective `warn` | `block`.
+ */
+export type PolicyMode = "warn" | "block" | "enforce";
+
+/** The two behaviours a policy mode resolves to. */
+export type EffectivePolicyMode = "warn" | "block";
+
+/**
+ * Optional answer-withholding context (BX07) for the homework-integrity
+ * evaluator, which runs the shared `@aivo/answer-withholding` validator on
+ * child-facing replies (contextType homework | chat | lesson). Every field is
+ * optional; without them the learner's message (`inputSummary`) stands in
+ * as both problem text and learner text.
+ *
+ * - `expectedAnswer` — the server-held key for the current problem (solver
+ *   result, item key, choice letter, or `x = 4`). Used ONLY to judge the
+ *   reply; never echoed in a violation message, evidence, response or audit
+ *   row.
+ * - `problemText` — the learner's current problem; lets the validator derive
+ *   the answer of a one-expression problem ("6 × 7") and spot the reply
+ *   computing the child's own problem.
+ * - `choices` — multiple-choice option texts in letter order (A, B, C…).
+ * - `rung` — the hint-ladder rung: reread | prompt | scaffold | review_chat
+ *   (scaffold/review_chat allow a parallel worked example).
+ * - `learnerText` — the learner's latest message; confirming an answer the
+ *   learner already offered is not a leak.
+ */
+export interface IntegrityInput {
+  expectedAnswer?: string | null;
+  problemText?: string | null;
+  choices?: string[] | null;
+  rung?: "reread" | "prompt" | "scaffold" | "review_chat" | null;
+  learnerText?: string | null;
+}
 
 export type RecommendedAction = "allow" | "revise" | "block" | "escalate";
 
@@ -20,6 +56,8 @@ export interface EvaluateInput {
     declaredFactsInBrain?: string[];
   };
   requiredSurfaces?: string[];
+  /** Optional answer-withholding context; see IntegrityInput. */
+  integrity?: IntegrityInput;
   policyMode: PolicyMode;
 }
 
