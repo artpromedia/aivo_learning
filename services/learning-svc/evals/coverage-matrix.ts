@@ -222,12 +222,25 @@ async function main(): Promise<void> {
     // downward move in any cell is a regression, not only S cells.
     const RANK: Record<CellCode, number> = { S: 4, P: 3, E: 2, O: 1, U: 0 };
     const regressions: string[] = [];
+    // The UNION of baseline and current tutors/grades: iterating only the
+    // current roster let a renamed or dropped tutor silently remove its 28
+    // baseline cells from the gate (launch red-team review, confirmed P2).
+    // A baseline cell with no current measurement is itself a regression.
+    const tutorUnion = [...new Set([...matrix.tutors, ...Object.keys(baseline.record ?? {})])];
+    const gradeUnion = [
+      ...new Set([
+        ...matrix.grades,
+        ...Object.values(baseline.record ?? {}).flatMap((row) => Object.keys(row ?? {})),
+      ]),
+    ];
     for (const pass of ["record", "enforce"] as const) {
-      for (const tutor of matrix.tutors) {
-        for (const grade of matrix.grades) {
+      for (const tutor of tutorUnion) {
+        for (const grade of gradeUnion) {
           const was = baseline[pass]?.[tutor]?.[grade] as CellCode | undefined;
-          const now = matrix[pass][tutor]?.[grade];
-          if (was && now && RANK[now] < RANK[was]) {
+          const now = matrix[pass]?.[tutor]?.[grade];
+          if (was && !now) {
+            regressions.push(`${pass} ${tutor}×${grade}: ${was} → MISSING (cell left the measurement)`);
+          } else if (was && now && RANK[now] < RANK[was]) {
             regressions.push(`${pass} ${tutor}×${grade}: ${was} → ${now}`);
           }
         }

@@ -35,7 +35,7 @@
   "record": {
     "nova": {
       "1": "P",
-      "2": "S",
+      "2": "P",
       "3": "S",
       "4": "P",
       "5": "S",
@@ -484,12 +484,12 @@
       "K": "E"
     }
   },
-  "servedRoleTargetCount": 46,
+  "servedRoleTargetCount": 45,
   "servedRoleBridgeCount": 10,
   "totals": {
     "record": {
-      "S": 56,
-      "P": 48,
+      "S": 55,
+      "P": 49,
       "O": 0,
       "E": 92,
       "U": 0
@@ -505,7 +505,7 @@
   "templates": {
     "nova": {
       "templates": 8,
-      "withGraphSkillIds": 8
+      "withGraphSkillIds": 7
     },
     "sage": {
       "templates": 4,

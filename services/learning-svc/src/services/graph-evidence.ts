@@ -69,7 +69,18 @@ export function resolveGraphEvidenceKeying(shell: EvidenceKeyedShell): GraphEvid
       if (practiceOnly) return legacyKeyOf(outcome);
       return constructByStep.get(outcome.stepId) ?? primaryGraphSkillId ?? legacyKeyOf(outcome);
     },
+    // ONLY the key the session's outcomes actually landed on (the primary —
+    // bridge constructs key their own per-step evidence through keyOf, and
+    // the whole-session estimate is not theirs). Writing the estimate under
+    // EVERY declared id credited/debited skills with zero outcomes in the
+    // session: a K-2 entry template's secondary PreK id collected durable
+    // masteryAfter evidence it never earned, inflating the upward
+    // delivery-level rule's distinct-skill count, marking the PreK node
+    // mastered without one outcome, and flipping it "regressed" off other
+    // lessons' estimates (launch red-team review, confirmed P1).
     masteryAfterKeys:
-      practiceOnly || graphSkillIds.length === 0 ? [shell.lesson.skillCode] : graphSkillIds,
+      practiceOnly || primaryGraphSkillId === null
+        ? [shell.lesson.skillCode]
+        : [primaryGraphSkillId],
   };
 }
