@@ -29244,6 +29244,62 @@
     }
   },
   "billing": {
+    "coupon": {
+      "title": "Have a pilot or promo code?",
+      "intro": "Pilot codes from your school, district, or program unlock full platform access. Promo codes apply a discount at checkout.",
+      "inputLabel": "Coupon or pilot code",
+      "apply": "Apply",
+      "checking": "Checking…",
+      "redeem": "Redeem code",
+      "redeeming": "Redeeming…",
+      "accepted": "Code accepted.",
+      "validUntil": "valid until {date}",
+      "emailBound": "reserved for a specific email address — redeem with the account it was sent to",
+      "checkFailed": "We couldn't check that code right now. Please try again.",
+      "invalidFallback": "This code can't be used right now.",
+      "redeemFallback": "The code couldn't be redeemed. Please try again or contact support.",
+      "invalid": {
+        "not_found": "That code doesn't match any active coupon. Check the spelling and try again.",
+        "inactive": "This code has been deactivated. Contact the organization that gave it to you.",
+        "expired": "This code has expired.",
+        "exhausted": "This code has already been fully used.",
+        "not_active_yet": "This code isn't active yet — check the start date on your invitation.",
+        "too_many_requests": "Too many attempts. Please wait a minute and try again.",
+        "missing_code": "Enter a code first."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "This code is reserved for a different account. Sign in with the email address the code was sent to.",
+        "tenant_mismatch": "This code can't be redeemed for this account.",
+        "per_user_limit_reached": "You've already redeemed this code the maximum number of times.",
+        "exhausted": "This code was just fully used. Contact the organization that gave it to you.",
+        "expired": "This code has expired.",
+        "not_active_yet": "This code isn't active yet — check the start date on your invitation.",
+        "inactive": "This code has been deactivated.",
+        "too_many_requests": "Too many attempts. Please wait a minute and try again.",
+        "not_found": "That code doesn't match any active coupon."
+      },
+      "grant": {
+        "discount": "{pct}% off your subscription at checkout",
+        "days": "{days, plural, one {# day of access} other {# days of access}}",
+        "platform": "platform access",
+        "pilot": "Full platform pilot access — {access}",
+        "pilotSeats": "Full platform pilot access — {access}, up to {seats} learner seats",
+        "subscription": "Subscription grant — {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Discount reserved",
+        "pilotTitle": "Pilot access active",
+        "discountReserved": "Your {pct}% discount is reserved.",
+        "discountAlreadyReserved": "Your {pct}% discount is already reserved.",
+        "reservedUntil": "Reserved until {date}.",
+        "discountNote": "It's applied to your price at checkout and only counts once your payment is confirmed — nothing has been charged yet.",
+        "alreadyRedeemed": "This code was already redeemed for your account — your access is unchanged.",
+        "accessActive": "Your access is now active.",
+        "accessActiveUntil": "Your access is now active until {date}.",
+        "seats": "Includes up to {seats} learner seats.",
+        "startNow": "You can add learners and start learning right away."
+      }
+    },
     "page": {
       "individualPlan": "Individual learner subscription"
     },

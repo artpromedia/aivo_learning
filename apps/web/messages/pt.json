@@ -28913,6 +28913,62 @@
     }
   },
   "billing": {
+    "coupon": {
+      "title": "Tem um código piloto ou promocional?",
+      "intro": "Códigos piloto da sua escola, distrito ou programa liberam o acesso completo à plataforma. Códigos promocionais aplicam um desconto no pagamento.",
+      "inputLabel": "Código de cupom ou piloto",
+      "apply": "Aplicar",
+      "checking": "Verificando…",
+      "redeem": "Resgatar código",
+      "redeeming": "Resgatando…",
+      "accepted": "Código aceito.",
+      "validUntil": "válido até {date}",
+      "emailBound": "reservado para um endereço de e-mail específico — resgate com a conta para a qual foi enviado",
+      "checkFailed": "Não conseguimos verificar esse código agora. Tente novamente.",
+      "invalidFallback": "Este código não pode ser usado agora.",
+      "redeemFallback": "Não foi possível resgatar o código. Tente novamente ou fale com o suporte.",
+      "invalid": {
+        "not_found": "Esse código não corresponde a nenhum cupom ativo. Verifique a grafia e tente novamente.",
+        "inactive": "Este código foi desativado. Fale com a organização que o forneceu.",
+        "expired": "Este código expirou.",
+        "exhausted": "Este código já foi totalmente usado.",
+        "not_active_yet": "Este código ainda não está ativo — confira a data de início no seu convite.",
+        "too_many_requests": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+        "missing_code": "Digite um código primeiro."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Este código está reservado para outra conta. Entre com o e-mail para o qual o código foi enviado.",
+        "tenant_mismatch": "Este código não pode ser resgatado nesta conta.",
+        "per_user_limit_reached": "Você já resgatou este código o número máximo de vezes.",
+        "exhausted": "Este código acabou de se esgotar. Fale com a organização que o forneceu.",
+        "expired": "Este código expirou.",
+        "not_active_yet": "Este código ainda não está ativo — confira a data de início no seu convite.",
+        "inactive": "Este código foi desativado.",
+        "too_many_requests": "Muitas tentativas. Aguarde um minuto e tente novamente.",
+        "not_found": "Esse código não corresponde a nenhum cupom ativo."
+      },
+      "grant": {
+        "discount": "{pct}% de desconto na sua assinatura no pagamento",
+        "days": "{days, plural, one {# dia de acesso} other {# dias de acesso}}",
+        "platform": "acesso à plataforma",
+        "pilot": "Acesso piloto completo à plataforma — {access}",
+        "pilotSeats": "Acesso piloto completo à plataforma — {access}, até {seats} vagas de estudante",
+        "subscription": "Assinatura concedida — {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Desconto reservado",
+        "pilotTitle": "Acesso piloto ativo",
+        "discountReserved": "Seu desconto de {pct}% está reservado.",
+        "discountAlreadyReserved": "Seu desconto de {pct}% já está reservado.",
+        "reservedUntil": "Reservado até {date}.",
+        "discountNote": "Ele é aplicado ao seu preço no pagamento e só conta quando o pagamento é confirmado — nada foi cobrado ainda.",
+        "alreadyRedeemed": "Este código já foi resgatado para sua conta — seu acesso não mudou.",
+        "accessActive": "Seu acesso já está ativo.",
+        "accessActiveUntil": "Seu acesso está ativo até {date}.",
+        "seats": "Inclui até {seats} vagas de estudante.",
+        "startNow": "Você já pode adicionar estudantes e começar a aprender."
+      }
+    },
     "page": {
       "individualPlan": "Assinatura individual do estudante"
     },

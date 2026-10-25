@@ -28912,6 +28912,62 @@
     }
   },
   "billing": {
+    "coupon": {
+      "title": "Haben Sie einen Pilot- oder Aktionscode?",
+      "intro": "Pilotcodes Ihrer Schule, Ihres Schulbezirks oder Programms schalten den vollen Plattformzugang frei. Aktionscodes gewähren an der Kasse einen Rabatt.",
+      "inputLabel": "Gutschein- oder Pilotcode",
+      "apply": "Anwenden",
+      "checking": "Wird geprüft…",
+      "redeem": "Code einlösen",
+      "redeeming": "Wird eingelöst…",
+      "accepted": "Code akzeptiert.",
+      "validUntil": "gültig bis {date}",
+      "emailBound": "für eine bestimmte E-Mail-Adresse reserviert – lösen Sie ihn mit dem Konto ein, an das er gesendet wurde",
+      "checkFailed": "Wir konnten den Code gerade nicht prüfen. Bitte versuchen Sie es erneut.",
+      "invalidFallback": "Dieser Code kann gerade nicht verwendet werden.",
+      "redeemFallback": "Der Code konnte nicht eingelöst werden. Versuchen Sie es erneut oder wenden Sie sich an den Support.",
+      "invalid": {
+        "not_found": "Dieser Code passt zu keinem aktiven Gutschein. Prüfen Sie die Schreibweise und versuchen Sie es erneut.",
+        "inactive": "Dieser Code wurde deaktiviert. Wenden Sie sich an die Organisation, die ihn Ihnen gegeben hat.",
+        "expired": "Dieser Code ist abgelaufen.",
+        "exhausted": "Dieser Code wurde bereits vollständig verwendet.",
+        "not_active_yet": "Dieser Code ist noch nicht aktiv – prüfen Sie das Startdatum in Ihrer Einladung.",
+        "too_many_requests": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "missing_code": "Geben Sie zuerst einen Code ein."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Dieser Code ist für ein anderes Konto reserviert. Melden Sie sich mit der E-Mail-Adresse an, an die der Code gesendet wurde.",
+        "tenant_mismatch": "Dieser Code kann für dieses Konto nicht eingelöst werden.",
+        "per_user_limit_reached": "Sie haben diesen Code bereits so oft wie möglich eingelöst.",
+        "exhausted": "Dieser Code wurde soeben aufgebraucht. Wenden Sie sich an die Organisation, die ihn Ihnen gegeben hat.",
+        "expired": "Dieser Code ist abgelaufen.",
+        "not_active_yet": "Dieser Code ist noch nicht aktiv – prüfen Sie das Startdatum in Ihrer Einladung.",
+        "inactive": "Dieser Code wurde deaktiviert.",
+        "too_many_requests": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "not_found": "Dieser Code passt zu keinem aktiven Gutschein."
+      },
+      "grant": {
+        "discount": "{pct} % Rabatt auf Ihr Abo an der Kasse",
+        "days": "{days, plural, one {# Tag Zugang} other {# Tage Zugang}}",
+        "platform": "Plattformzugang",
+        "pilot": "Voller Pilotzugang zur Plattform – {access}",
+        "pilotSeats": "Voller Pilotzugang zur Plattform – {access}, bis zu {seats} Lernendenplätze",
+        "subscription": "Abo-Gutschrift – {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Rabatt reserviert",
+        "pilotTitle": "Pilotzugang aktiv",
+        "discountReserved": "Ihr Rabatt von {pct} % ist reserviert.",
+        "discountAlreadyReserved": "Ihr Rabatt von {pct} % ist bereits reserviert.",
+        "reservedUntil": "Reserviert bis {date}.",
+        "discountNote": "Er wird an der Kasse auf Ihren Preis angewendet und zählt erst, wenn Ihre Zahlung bestätigt ist – es wurde noch nichts berechnet.",
+        "alreadyRedeemed": "Dieser Code wurde bereits für Ihr Konto eingelöst – Ihr Zugang bleibt unverändert.",
+        "accessActive": "Ihr Zugang ist jetzt aktiv.",
+        "accessActiveUntil": "Ihr Zugang ist bis {date} aktiv.",
+        "seats": "Umfasst bis zu {seats} Lernendenplätze.",
+        "startNow": "Sie können sofort Lernende hinzufügen und loslegen."
+      }
+    },
     "page": {
       "individualPlan": "Individuelles Lernenden-Abo"
     },

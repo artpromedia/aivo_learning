@@ -28913,6 +28913,62 @@
     }
   },
   "billing": {
+    "coupon": {
+      "title": "有试点码或优惠码吗？",
+      "intro": "来自学校、学区或项目的试点码可解锁平台完整访问权限。优惠码会在结账时提供折扣。",
+      "inputLabel": "优惠码或试点码",
+      "apply": "应用",
+      "checking": "正在检查…",
+      "redeem": "兑换代码",
+      "redeeming": "正在兑换…",
+      "accepted": "代码已接受。",
+      "validUntil": "有效期至 {date}",
+      "emailBound": "仅限特定电子邮箱——请使用收到该代码的账户兑换",
+      "checkFailed": "暂时无法检查该代码，请重试。",
+      "invalidFallback": "此代码目前无法使用。",
+      "redeemFallback": "无法兑换该代码。请重试或联系支持团队。",
+      "invalid": {
+        "not_found": "该代码与任何有效优惠券都不匹配。请检查拼写后重试。",
+        "inactive": "此代码已停用。请联系向你提供代码的机构。",
+        "expired": "此代码已过期。",
+        "exhausted": "此代码已全部用完。",
+        "not_active_yet": "此代码尚未生效——请查看邀请中的开始日期。",
+        "too_many_requests": "尝试次数过多。请稍等一分钟后重试。",
+        "missing_code": "请先输入代码。"
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "此代码已保留给另一个账户。请使用收到该代码的邮箱登录。",
+        "tenant_mismatch": "此代码无法在此账户中兑换。",
+        "per_user_limit_reached": "你兑换此代码的次数已达上限。",
+        "exhausted": "此代码刚刚被用完。请联系向你提供代码的机构。",
+        "expired": "此代码已过期。",
+        "not_active_yet": "此代码尚未生效——请查看邀请中的开始日期。",
+        "inactive": "此代码已停用。",
+        "too_many_requests": "尝试次数过多。请稍等一分钟后重试。",
+        "not_found": "该代码与任何有效优惠券都不匹配。"
+      },
+      "grant": {
+        "discount": "结账时订阅享 {pct}% 折扣",
+        "days": "{days, plural, other {# 天访问权限}}",
+        "platform": "平台访问权限",
+        "pilot": "平台完整试点访问——{access}",
+        "pilotSeats": "平台完整试点访问——{access}，最多 {seats} 个学生名额",
+        "subscription": "订阅赠送——{access}"
+      },
+      "redeemed": {
+        "discountTitle": "折扣已预留",
+        "pilotTitle": "试点访问已启用",
+        "discountReserved": "你的 {pct}% 折扣已预留。",
+        "discountAlreadyReserved": "你的 {pct}% 折扣已经预留。",
+        "reservedUntil": "预留至 {date}。",
+        "discountNote": "折扣将在结账时计入价格，且仅在付款确认后才算使用——目前尚未扣款。",
+        "alreadyRedeemed": "此代码已为你的账户兑换过——你的访问权限保持不变。",
+        "accessActive": "你的访问权限现已启用。",
+        "accessActiveUntil": "你的访问权限有效期至 {date}。",
+        "seats": "最多包含 {seats} 个学生名额。",
+        "startNow": "你现在就可以添加学生并开始学习。"
+      }
+    },
     "page": {
       "individualPlan": "学习者个人订阅"
     },

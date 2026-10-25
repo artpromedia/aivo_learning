@@ -28926,6 +28926,62 @@
     }
   },
   "billing": {
+    "coupon": {
+      "title": "¿Tienes un código piloto o promocional?",
+      "intro": "Los códigos piloto de tu escuela, distrito o programa desbloquean el acceso completo a la plataforma. Los códigos promocionales aplican un descuento al pagar.",
+      "inputLabel": "Código de cupón o piloto",
+      "apply": "Aplicar",
+      "checking": "Comprobando…",
+      "redeem": "Canjear código",
+      "redeeming": "Canjeando…",
+      "accepted": "Código aceptado.",
+      "validUntil": "válido hasta el {date}",
+      "emailBound": "reservado para una dirección de correo concreta: canjéalo con la cuenta a la que se envió",
+      "checkFailed": "No pudimos comprobar ese código ahora. Inténtalo de nuevo.",
+      "invalidFallback": "Este código no se puede usar ahora.",
+      "redeemFallback": "No se pudo canjear el código. Inténtalo de nuevo o contacta con soporte.",
+      "invalid": {
+        "not_found": "Ese código no coincide con ningún cupón activo. Revisa la ortografía e inténtalo de nuevo.",
+        "inactive": "Este código se ha desactivado. Contacta con la organización que te lo dio.",
+        "expired": "Este código ha caducado.",
+        "exhausted": "Este código ya se ha usado por completo.",
+        "not_active_yet": "Este código aún no está activo: revisa la fecha de inicio en tu invitación.",
+        "too_many_requests": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "missing_code": "Primero introduce un código."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "Este código está reservado para otra cuenta. Inicia sesión con el correo al que se envió el código.",
+        "tenant_mismatch": "Este código no se puede canjear para esta cuenta.",
+        "per_user_limit_reached": "Ya has canjeado este código el número máximo de veces.",
+        "exhausted": "Este código se acaba de agotar. Contacta con la organización que te lo dio.",
+        "expired": "Este código ha caducado.",
+        "not_active_yet": "Este código aún no está activo: revisa la fecha de inicio en tu invitación.",
+        "inactive": "Este código se ha desactivado.",
+        "too_many_requests": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "not_found": "Ese código no coincide con ningún cupón activo."
+      },
+      "grant": {
+        "discount": "{pct}% de descuento en tu suscripción al pagar",
+        "days": "{days, plural, one {# día de acceso} other {# días de acceso}}",
+        "platform": "acceso a la plataforma",
+        "pilot": "Acceso piloto completo a la plataforma: {access}",
+        "pilotSeats": "Acceso piloto completo a la plataforma: {access}, hasta {seats} plazas de estudiante",
+        "subscription": "Suscripción concedida: {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Descuento reservado",
+        "pilotTitle": "Acceso piloto activo",
+        "discountReserved": "Tu descuento del {pct}% está reservado.",
+        "discountAlreadyReserved": "Tu descuento del {pct}% ya está reservado.",
+        "reservedUntil": "Reservado hasta el {date}.",
+        "discountNote": "Se aplica a tu precio al pagar y solo cuenta cuando se confirma el pago; todavía no se ha cobrado nada.",
+        "alreadyRedeemed": "Este código ya se canjeó para tu cuenta; tu acceso no cambia.",
+        "accessActive": "Tu acceso ya está activo.",
+        "accessActiveUntil": "Tu acceso está activo hasta el {date}.",
+        "seats": "Incluye hasta {seats} plazas de estudiante.",
+        "startNow": "Ya puedes añadir estudiantes y empezar a aprender."
+      }
+    },
     "page": {
       "individualPlan": "Suscripción individual del estudiante"
     },

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -34,49 +35,64 @@ type Phase =
   | { step: "redeem_failed"; info: api.CouponValidationInfo; message: string }
   | { step: "redeemed"; result: api.CouponRedemptionInfo };
 
-const INVALID_MESSAGES: Record<string, string> = {
-  not_found: "That code doesn't match any active coupon. Check the spelling and try again.",
-  inactive: "This code has been deactivated. Contact the organization that gave it to you.",
-  expired: "This code has expired.",
-  exhausted: "This code has already been fully used.",
-  not_active_yet: "This code isn't active yet — check the start date on your invitation.",
-  too_many_requests: "Too many attempts. Please wait a minute and try again.",
-  missing_code: "Enter a code first.",
+const INVALID_REASONS = new Set([
+  "not_found",
+  "inactive",
+  "expired",
+  "exhausted",
+  "not_active_yet",
+  "too_many_requests",
+  "missing_code",
+]);
+
+const REDEEM_REASON_KEYS: Record<string, string> = {
+  coupon_not_assigned_to_user: "coupon_not_assigned_to_user",
+  customer_restricted: "coupon_not_assigned_to_user",
+  tenant_mismatch: "tenant_mismatch",
+  per_user_limit_reached: "per_user_limit_reached",
+  exhausted: "exhausted",
+  expired: "expired",
+  not_active_yet: "not_active_yet",
+  inactive: "inactive",
+  too_many_requests: "too_many_requests",
+  not_found: "not_found",
 };
 
-const REDEEM_MESSAGES: Record<string, string> = {
-  coupon_not_assigned_to_user:
-    "This code is reserved for a different account. Sign in with the email address the code was sent to.",
-  tenant_mismatch: "This code can't be redeemed for this account.",
-  per_user_limit_reached: "You've already redeemed this code the maximum number of times.",
-  customer_restricted:
-    "This code is reserved for a different account. Sign in with the email address the code was sent to.",
-  exhausted: "This code was just fully used. Contact the organization that gave it to you.",
-  expired: "This code has expired.",
-  not_active_yet: "This code isn't active yet — check the start date on your invitation.",
-  inactive: "This code has been deactivated.",
-  too_many_requests: "Too many attempts. Please wait a minute and try again.",
-  not_found: "That code doesn't match any active coupon.",
-};
+type CouponTranslate = (key: string, values?: Record<string, string | number>) => string;
 
-function grantSummary(info: api.CouponValidationInfo): string {
-  if (info.couponType === "DISCOUNT") return `${info.discountPct ?? 0}% off your subscription at checkout`;
-  const days = info.grantsDurationDays ? `${info.grantsDurationDays} days of access` : "platform access";
+export function invalidMessage(reason: string | null | undefined, t: CouponTranslate): string | null {
+  return reason && INVALID_REASONS.has(reason) ? t(`invalid.${reason}`) : null;
+}
+
+export function redeemErrorMessage(reason: string, t: CouponTranslate): string | null {
+  const key = REDEEM_REASON_KEYS[reason];
+  return key ? t(`redeemError.${key}`) : null;
+}
+
+export function grantSummary(info: api.CouponValidationInfo, t: CouponTranslate): string {
+  if (info.couponType === "DISCOUNT") return t("grant.discount", { pct: info.discountPct ?? 0 });
+  const access = info.grantsDurationDays
+    ? t("grant.days", { days: info.grantsDurationDays })
+    : t("grant.platform");
   if (info.couponType === "PROVISIONING") {
-    const seats = info.grantsSeatLimit != null ? `, up to ${info.grantsSeatLimit} learner seats` : "";
-    return `Full platform pilot access — ${days}${seats}`;
+    return info.grantsSeatLimit != null
+      ? t("grant.pilotSeats", { access, seats: info.grantsSeatLimit })
+      : t("grant.pilot", { access });
   }
-  return `Subscription grant — ${days}`;
+  return t("grant.subscription", { access });
 }
 
 export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
+  const t = useTranslations("billing.coupon");
+  const locale = useLocale();
   const [code, setCode] = React.useState("");
   const [phase, setPhase] = React.useState<Phase>({ step: "idle" });
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale);
 
   async function applyCode() {
     const trimmed = code.trim();
     if (!trimmed) {
-      setPhase({ step: "invalid", reason: INVALID_MESSAGES.missing_code });
+      setPhase({ step: "invalid", reason: t("invalid.missing_code") });
       return;
     }
     setPhase({ step: "validating" });
@@ -84,20 +100,11 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
     if (res.status !== "success" || !res.data) {
       const details = res.status === "error" ? (res.error?.details as Record<string, unknown> | undefined) : undefined;
       const reasonKey = typeof details?.reason === "string" ? details.reason : undefined;
-      setPhase({
-        step: "invalid",
-        reason:
-          (reasonKey && INVALID_MESSAGES[reasonKey]) ??
-          (res.status === "error" ? res.error?.message : undefined) ??
-          "We couldn't check that code right now. Please try again.",
-      });
+      setPhase({ step: "invalid", reason: invalidMessage(reasonKey, t) ?? t("checkFailed") });
       return;
     }
     if (!res.data.valid) {
-      setPhase({
-        step: "invalid",
-        reason: INVALID_MESSAGES[res.data.reason ?? ""] ?? "This code can't be used right now.",
-      });
+      setPhase({ step: "invalid", reason: invalidMessage(res.data.reason, t) ?? t("invalidFallback") });
       return;
     }
     setPhase({ step: "valid", info: res.data });
@@ -115,34 +122,41 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
       (typeof details?.reason === "string" && details.reason) ||
       (typeof details?.error === "string" && details.error) ||
       "";
-    setPhase({
-      step: "redeem_failed",
-      info,
-      message:
-        REDEEM_MESSAGES[key] ??
-        (res.status === "error" ? res.error?.message : undefined) ??
-        "The code couldn't be redeemed. Please try again or contact support.",
-    });
+    setPhase({ step: "redeem_failed", info, message: redeemErrorMessage(key, t) ?? t("redeemFallback") });
   }
 
   if (phase.step === "redeemed") {
     const r = phase.result;
-    const until = r.expiresAt ? new Date(r.expiresAt).toLocaleDateString() : null;
+    let message: string;
+    if (r.couponType === "DISCOUNT") {
+      const pct = r.discountPct ?? 0;
+      message = [
+        r.alreadyReserved ? t("redeemed.discountAlreadyReserved", { pct }) : t("redeemed.discountReserved", { pct }),
+        r.reservationExpiresAt
+          ? t("redeemed.reservedUntil", { date: new Date(r.reservationExpiresAt).toLocaleString(locale) })
+          : null,
+        t("redeemed.discountNote"),
+      ]
+        .filter(Boolean)
+        .join(" ");
+    } else if (r.alreadyRedeemed) {
+      message = t("redeemed.alreadyRedeemed");
+    } else {
+      message = [
+        r.expiresAt ? t("redeemed.accessActiveUntil", { date: fmtDate(r.expiresAt) }) : t("redeemed.accessActive"),
+        r.grantsSeatLimit != null ? t("redeemed.seats", { seats: r.grantsSeatLimit }) : null,
+        t("redeemed.startNow"),
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
     return (
       <Card padding="lg">
         <div className="mb-1 font-heading text-base font-bold text-ink">
-          {r.couponType === "DISCOUNT" ? "Discount reserved" : "Pilot access active"}
+          {r.couponType === "DISCOUNT" ? t("redeemed.discountTitle") : t("redeemed.pilotTitle")}
         </div>
         <p className="text-sm text-muted" role="status">
-          {r.couponType === "DISCOUNT"
-            ? `Your ${r.discountPct ?? 0}% discount is ${r.alreadyReserved ? "already " : ""}reserved${
-                r.reservationExpiresAt ? ` until ${new Date(r.reservationExpiresAt).toLocaleString()}` : ""
-              }. It's applied to your price at checkout and only counts once your payment is confirmed — nothing has been charged yet.`
-            : r.alreadyRedeemed
-              ? "This code was already redeemed for your account — your access is unchanged."
-              : `Your access is now active${until ? ` until ${until}` : ""}.${
-                  r.grantsSeatLimit != null ? ` Includes up to ${r.grantsSeatLimit} learner seats.` : ""
-                } You can add learners and start learning right away.`}
+          {message}
         </p>
       </Card>
     );
@@ -156,11 +170,8 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
 
   return (
     <Card padding="lg">
-      <div className="mb-1 font-heading text-base font-bold text-ink">Have a pilot or promo code?</div>
-      <p className="mb-3 text-sm text-muted">
-        Pilot codes from your school, district, or program unlock full platform access. Promo codes
-        apply a discount at checkout.
-      </p>
+      <div className="mb-1 font-heading text-base font-bold text-ink">{t("title")}</div>
+      <p className="mb-3 text-sm text-muted">{t("intro")}</p>
       <div className="flex flex-wrap gap-2">
         <input
           value={code}
@@ -172,16 +183,16 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
             if (e.key === "Enter" && !busy) void applyCode();
           }}
           placeholder="PILOT-XXXXXXXXXX"
-          aria-label="Coupon or pilot code"
+          aria-label={t("inputLabel")}
           className="min-w-[220px] flex-1 rounded-xl border border-default bg-card px-3.5 py-2.5 font-mono text-sm text-ink outline-none focus:border-primary"
         />
         {validInfo ? (
           <Button onClick={() => redeem(validInfo)} disabled={busy}>
-            {phase.step === "redeeming" ? "Redeeming…" : "Redeem code"}
+            {phase.step === "redeeming" ? t("redeeming") : t("redeem")}
           </Button>
         ) : (
           <Button onClick={applyCode} disabled={busy} variant="secondary">
-            {phase.step === "validating" ? "Checking…" : "Apply"}
+            {phase.step === "validating" ? t("checking") : t("apply")}
           </Button>
         )}
       </div>
@@ -197,15 +208,15 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
       )}
       {validInfo && phase.step !== "redeem_failed" && (
         <div className="mt-3 rounded-xl bg-surface px-3.5 py-2.5 text-sm text-muted-strong" role="status">
-          <span className="font-bold text-ink">Code accepted. </span>
-          {grantSummary(validInfo)}
-          {validInfo.expiresAt
-            ? ` · valid until ${new Date(validInfo.expiresAt).toLocaleDateString()}`
-            : ""}
-          {validInfo.emailBound
-            ? " · reserved for a specific email address — redeem with the account it was sent to"
-            : ""}
-          {validInfo.description ? ` · ${validInfo.description}` : ""}
+          <span className="font-bold text-ink">{t("accepted")} </span>
+          {[
+            grantSummary(validInfo, t),
+            validInfo.expiresAt ? t("validUntil", { date: fmtDate(validInfo.expiresAt) }) : null,
+            validInfo.emailBound ? t("emailBound") : null,
+            validInfo.description || null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </div>
       )}
     </Card>
