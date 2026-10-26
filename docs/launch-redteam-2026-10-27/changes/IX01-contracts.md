@@ -438,7 +438,12 @@ child as a score.
      `objectiveKey` is the objective id.
   3. Else `objectiveSource: null`, `reason: "no_class_objective_this_week"`.
 - **Cell state.** Each cell comes from the child's persisted lesson
-  provenance in the window, for the subject:
+  provenance in the window, for the subject. A session matches a
+  weekly-plan objective by the persisted `weeklyPlan.id` and
+  `objectiveIndex`. It matches a syllabus objective by
+  `objectiveBinding.objectiveId`, the one objective the planner bound or
+  bridged the walk to. `curriculum_objective_ids` stands in only when the
+  binding names no objective and the list holds exactly one.
   - `taught`: a completed session matching the objective with binding
     `bound`. In a weekly plan only, a matching pre-BX06 session with no
     binding also counts as taught.
@@ -481,6 +486,15 @@ Privacy (copy rule):
 Render: "Taught", "Building toward it — working at {deliveryBand}" (teacher
 only), "Practice only", "Not started". The class view renders counts only.
 
+**[deviation]** The contract matched a syllabus objective on the binding's
+`objectiveId` OR membership in `curriculum_objective_ids`. That list is the
+resolver's whole-unit objective set, so the OR marked a lesson bound to one
+objective as "taught" on every objective of its unit, including an unmapped
+one that could never steer. That is the labelled-not-taught case this view
+exists to expose. The binding's `objectiveId` now decides. A session whose
+binding names a different objective, or none over a multi-objective list,
+is `practice_only` for that objective.
+
 ## 13. "Asked for the answer {n} times; got guidance instead" (FX09 item 4) — new in IX03
 
 `GET /api/tutors/learners/:learnerId/answer-requests?days=7&sessionId=<uuid>`
@@ -493,9 +507,15 @@ fixture `tests/fixtures/answer-requests.json`.
 BX07 recorded per assistant turn what answer-withholding did, but nothing
 recorded that the child asked for the answer. This read decides it from the
 stored homework and tutor-chat transcripts with a deterministic classifier,
-`answer-request/1`. It makes no model call. An answer the child offers ("I
-got 42", "is it B?") is never a request, by the same rule that moves the
-rung to `review_chat`.
+`answer-request/1`. It makes no model call. It errs toward not counting,
+because the count is a claim to the child's adults about what the child
+said. These are never requests:
+- an answer the child offers ("I got 42", "is it B?"), by the same rule that
+  moves the rung to `review_chat`;
+- an ask the child negates in the same clause ("please don't give me the
+  answer", "I'm not asking you to tell me the answer");
+- a question about the task ("where do I type the answer?", "what do I
+  write first?", "can you tell me what the question is asking?").
 
 - **Auth:** a Bearer JWT.
   - LEARNER: 403 `{error: "adult_view_only"}`.
@@ -512,10 +532,20 @@ rung to `review_chat`.
 - **Counting:** the newest 50 sessions started in the window, across both
   tables.
   - A child turn that asks for the answer adds 1 to `answerRequests`.
-  - If the next turn is a served, non-safety assistant reply, it also adds 1
-    to `guidanceServed`.
-  - If that reply's `answerWithholding.outcome` is `rewrite` or `block`, or it
-    is `integrityGated`, it also adds 1 to `repliesWithheld`.
+  - If the next turn is a non-safety assistant reply that the server
+    verified withheld the answer, it also adds 1 to `guidanceServed`.
+    Verified means one of two things:
+    - the reply was withheld: `answerWithholding.outcome` is `rewrite` or
+      `block`, or it is `integrityGated`. Each of these also adds 1 to
+      `repliesWithheld`;
+    - it was a `pass`, and re-checking the stored text with
+      answer-withholding/1 passes against a key. Homework uses the
+      problem's server-held key. Tutor chat uses the key derived from the
+      child's own problem.
+  - A `pass` with no key to check against (`keySource: "none"`, for example
+    "what is the capital of France?") proves nothing, so it is not guidance.
+    Neither is a pass whose stored text states the answer. Such a request
+    stays in `answerRequests` only.
 
 ```ts
 // FIXTURE_ANSWER_REQUEST_COUNTS
@@ -537,7 +567,9 @@ rung to `review_chat`.
 Closed enum: `ANSWER_REQUEST_SURFACES` (2); `ANSWER_REQUEST_CLASSIFIER_VERSION`.
 
 Render: "Asked for the answer {n} times; got guidance instead" with **n =
-`totals.guidanceServed`** (or a session row's), shown only when n ≥ 1.
+`totals.guidanceServed`** (or a session row's), shown only when n ≥ 1. Every
+reply counted in n was verified by the server, so the copy never claims
+more than the server checked.
 `repliesWithheld` is optional adult detail ("the tutor's first draft was
 rewritten {k} times"). Never render text from the session here; the body
 carries none, and the suite checks the serialized body for the child's
@@ -547,6 +579,23 @@ words.
 child's. A child message persisted without a reply, for example a governed
 refusal, is counted as a request but not as guidance, even if a later turn
 replied.
+
+**[deviation]** Contract B.13 counted any served non-safety reply as
+guidance and called that "true by construction". It is not: a tutor-chat
+`pass` with no key to check is unverified, and the reply may have handed
+over the answer. `guidanceServed` now counts verified guidance only. The
+shape is unchanged; `answerRequests − guidanceServed` is the requests with
+no verified guidance reply. The classifier's pattern list also differs from
+B.13's:
+- the negation guard is new;
+- `just (the )?answer`, `(write|type) (the )?answer`, `what do i
+  (write|put)` and `tell me what … (is|equals|makes)` are anchored to request
+  forms;
+- `what's the final answer` and `just give me the number` are added, the
+  ways journey (c) asks.
+
+The version stays `answer-request/1` because the classifier has not
+shipped.
 
 ---
 

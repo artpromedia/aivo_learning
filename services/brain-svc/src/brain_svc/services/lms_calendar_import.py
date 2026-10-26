@@ -11,16 +11,21 @@ pure half of that route:
     are classified by the ONE closure classifier the ICS importer uses
     (``calendar_import.classify_closure``) — an LMS "Picture Day" or
     "Holiday Concert" is skipped with the ICS importer's reason, never turned
-    into an instructional pause. Lossless-by-inventory: every event becomes a
-    break or a ``skipped`` entry with its reason.
+    into an instructional pause — and then by a STRICTER course-event veto
+    (:data:`_LMS_COURSE_EVENT_VETO_RE`): an ICS import is previewed and
+    committed by an admin, an LMS import publishes with no person in the
+    loop, and course calendars are written by teachers ("Quiz after
+    Thanksgiving Break", "Winter Break Packet Due"). Lossless-by-inventory:
+    every event becomes a break or a ``skipped`` entry with its reason.
   * :func:`lms_calendar_fingerprint` makes re-imports idempotent (the same
     calendar → the same hex, whatever order the provider listed events in).
   * :func:`decide_lms_import` is the precedence rule. An LMS calendar NEVER
     overwrites a hand-entered ('manual') classroom calendar or another LMS
     course's, yields to any SCHOOL/DISTRICT calendar with terms, and never
-    replaces terms with fewer terms. Google Classroom exposes no term dates,
-    so its imports always end ``no_term_dates`` (integration-svc normally
-    never calls for it at all).
+    replaces terms with fewer terms — except that a past year's calendar
+    from the same connection gives way to the new year's. Google Classroom
+    exposes no term dates, so its imports always end ``no_term_dates``
+    (enforced here; integration-svc normally never calls for it at all).
 
 No I/O here; ``routes/pacing.py`` does the reads, the lock and the publish
 (through ``_publish_scope_calendar``, so plan flagging, audit, counters and
@@ -31,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -60,6 +66,40 @@ _NAME_MAX = 255
 
 #: Wider scopes an LMS classroom calendar yields to, most specific first.
 _WIDER_SCOPES = ("SCHOOL", "DISTRICT")
+
+#: LMS-only veto, applied AFTER the shared closure classifier accepted an
+#: event. A teacher's course calendar mostly holds classwork, deadlines and
+#: classroom happenings that MENTION a break ("Quiz after Thanksgiving
+#: Break", "Spring Break reading log due", "Holiday Party", "Brain break")
+#: and one-day markers of a break's edge ("Winter Break begins", "Last day
+#: before break") — none of which is the closure itself. A false break
+#: pauses the class's pacing week for every learner with no one confirming
+#: it; a missed closure is listed in ``skipped`` with this reason, where an
+#: admin can see it. So the asymmetry decides: word-bounded, and any hit
+#: skips the event.
+_LMS_COURSE_EVENT_VETO_RE = re.compile(
+    r"\b(?:due|deadline|quiz|quizzes|test|tests|exam|exams|assessment|homework|hw|"
+    r"packet|assignment|assignments|project|projects|log|journal|worksheet|essay|"
+    r"reading|review|study|lab|presentation|submit|submission|turn\s+in|"
+    r"after|before|back|return|returns|resume|resumes|start|starts|begin|begins|"
+    r"ends?|last\s+day|first\s+day|"
+    r"party|parties|sing|sing-?along|potluck|craft|crafts|cards?|gift|gifts|"
+    r"exchange|treats?|parade|movie|activity|activities|challenge|contest|club|trip|"
+    r"brain|movement|snack|water|lunch|indoor|outdoor|"
+    r"early\s+(?:release|dismissal)|half\s+day|minimum\s+day|make-?up)\b",
+    re.IGNORECASE,
+)
+
+#: The inventory reason for an event the shared classifier accepted but the
+#: LMS veto refused (contrast :data:`NOT_A_CLOSURE_REASON`).
+LMS_COURSE_EVENT_REASON = (
+    "course event does not read as a school closure (names classwork, a "
+    "deadline, a classroom activity or the edge of a break)"
+)
+
+#: Providers whose course API exposes no term dates (contract A.1): an
+#: import attributed to one never publishes, whatever rows it carries.
+PROVIDERS_WITHOUT_TERM_DATES = ("google_classroom",)
 
 
 @dataclass
@@ -118,11 +158,12 @@ def normalize_lms_calendar(terms: list[dict], events: list[dict]) -> NormalizedL
     Terms are ordered by start date (ties: end date, provider ref) and
     numbered 1..n — provider ids never become term numbers. Each event is
     classified with :func:`classify_closure`; a non-closure is skipped with
-    the ICS importer's reason, an end-before-start event is skipped the way
-    the ICS parser skips it, and an exact duplicate of an imported closure
-    is skipped as such. Dates are NOT validated here beyond parsing — term
-    problems surface through ``validate_calendar_payload`` exactly as for a
-    hand-entered calendar.
+    the ICS importer's reason, a closure-worded course event the LMS veto
+    refuses with :data:`LMS_COURSE_EVENT_REASON`, an end-before-start event
+    is skipped the way the ICS parser skips it, and an exact duplicate of an
+    imported closure is skipped as such. Dates are NOT validated here beyond
+    parsing — term problems surface through ``validate_calendar_payload``
+    exactly as for a hand-entered calendar.
     """
     out = NormalizedLmsCalendar()
 
@@ -174,6 +215,9 @@ def normalize_lms_calendar(terms: list[dict], events: list[dict]) -> NormalizedL
         kind = classify_closure(title)
         if kind is None:
             out.skipped.append({"item": label, "reason": NOT_A_CLOSURE_REASON})
+            continue
+        if _LMS_COURSE_EVENT_VETO_RE.search(title):
+            out.skipped.append({"item": label, "reason": LMS_COURSE_EVENT_REASON})
             continue
         name = title[:_NAME_MAX]
         key = (kind, name, ev_start, ev_end)
@@ -234,12 +278,30 @@ def select_wider_calendar(rows: list[dict] | None) -> dict | None:
     return None
 
 
-def _same_source(source_ref: dict, incoming_source: dict) -> bool:
+def _same_connection(source_ref: dict, incoming_source: dict) -> bool:
     return str(source_ref.get("connectionId") or "").lower() == str(
         incoming_source.get("connectionId") or ""
-    ).lower() and str(source_ref.get("externalCourseId") or "") == str(
-        incoming_source.get("externalCourseId") or ""
-    )
+    ).lower()
+
+
+def _same_source(source_ref: dict, incoming_source: dict) -> bool:
+    return _same_connection(source_ref, incoming_source) and str(
+        source_ref.get("externalCourseId") or ""
+    ) == str(incoming_source.get("externalCourseId") or "")
+
+
+def _rolled_over(current: dict, incoming_first_term_start: str | None) -> bool:
+    """The current LMS calendar is a past year's: every term it holds ended
+    before the incoming calendar's first term starts (``current`` carries
+    ``last_term_end``). A zero-term row (a yield row) holds no term that
+    could still govern, so it counts as rolled over. A partial re-read of
+    the SAME year (the provider lists only the later grading periods) still
+    overlaps the current terms and never qualifies."""
+    if _term_count(current) <= 0:
+        return True
+    last_end = _iso_or_none(current.get("last_term_end"))
+    first_start = _iso_or_none(incoming_first_term_start)
+    return bool(last_end and first_start and last_end < first_start)
 
 
 def decide_lms_import(
@@ -249,16 +311,20 @@ def decide_lms_import(
     incoming_source: dict,
     incoming_term_count: int,
     fingerprint: str,
+    incoming_first_term_start: str | None = None,
 ) -> LmsImportDecision:
     """Pure precedence for one incoming LMS calendar (route rules 5-8).
 
     ``current`` — the newest CLASSROOM calendar of the classroom
-    ``{id, source, source_ref, term_count}`` or None; ``wider`` — the
-    governing SCHOOL/DISTRICT calendar with terms ``{id, scope_type}`` or
-    None (:func:`select_wider_calendar`); ``incoming_source`` —
-    ``{connectionId, externalCourseId, ...}``.
+    ``{id, source, source_ref, term_count, last_term_end}`` or None;
+    ``wider`` — the governing SCHOOL/DISTRICT calendar with terms
+    ``{id, scope_type}`` or None (:func:`select_wider_calendar`);
+    ``incoming_source`` — ``{provider, connectionId, externalCourseId, ...}``;
+    ``incoming_first_term_start`` — the incoming calendar's first term start
+    (ISO date; None disables the year-rollover rule).
 
-    1. no incoming terms → ``skipped/no_term_dates``;
+    1. no incoming terms, or a provider that exposes no term dates (Google
+       Classroom) → ``skipped/no_term_dates``;
     2. a hand-entered current calendar → ``skipped/manual_calendar_exists``;
        another LMS course's → ``skipped/other_lms_source_owns_calendar``;
     3. a wider calendar with terms governs → ``yielded`` when this source's
@@ -270,13 +336,24 @@ def decide_lms_import(
        ``unchanged``;
     6. otherwise ``published``.
 
+    Year rollover (IX03 deviation from contract A.5 rules 5 and 7, so a
+    classroom is never stranded on last year's LMS terms, which outrank the
+    school's): when the current calendar came from the SAME connection and
+    every term it holds ended before the incoming first term starts, a
+    re-mapped course may replace it (rule 2) and fewer terms may replace
+    more (rule 4) — e.g. last year's four quarters, this year's two
+    semesters. Another connection's calendar is never replaced.
+
     A yield row carries the fingerprint of the calendar it yielded, so it
     never answers ``unchanged``: once the wider calendar stops governing,
     the same LMS calendar publishes again.
     """
     if incoming_term_count <= 0:
         return LmsImportDecision("skipped", "no_term_dates")
+    if str(incoming_source.get("provider") or "") in PROVIDERS_WITHOUT_TERM_DATES:
+        return LmsImportDecision("skipped", "no_term_dates")
     own = False
+    rolled_over = False
     current_id: str | None = None
     source_ref: dict = {}
     if current is not None:
@@ -285,7 +362,10 @@ def decide_lms_import(
             return LmsImportDecision("skipped", "manual_calendar_exists", {"calendarId": current_id})
         raw_ref = current.get("source_ref")
         source_ref = raw_ref if isinstance(raw_ref, dict) else {}
-        if not _same_source(source_ref, incoming_source):
+        rolled_over = _same_connection(source_ref, incoming_source) and _rolled_over(
+            current, incoming_first_term_start
+        )
+        if not _same_source(source_ref, incoming_source) and not rolled_over:
             return LmsImportDecision(
                 "skipped", "other_lms_source_owns_calendar", {"calendarId": current_id}
             )
@@ -298,14 +378,21 @@ def decide_lms_import(
         if own and _term_count(current) > 0:
             return LmsImportDecision("yielded", None, {"governedBy": governed_by})
         return LmsImportDecision("skipped", "wider_calendar_governs", {"governedBy": governed_by})
-    if own and _term_count(current) > incoming_term_count:
+    if own and not rolled_over and _term_count(current) > incoming_term_count:
         return LmsImportDecision(
             "skipped",
             "fewer_terms_than_current",
             {"currentTermCount": _term_count(current), "incomingTermCount": incoming_term_count},
         )
-    if own and not source_ref.get("yieldedTo") and source_ref.get("fingerprint") == fingerprint:
+    if (
+        own
+        and _same_source(source_ref, incoming_source)
+        and not source_ref.get("yieldedTo")
+        and source_ref.get("fingerprint") == fingerprint
+    ):
         return LmsImportDecision("unchanged", None, {"calendarId": current_id})
+    if rolled_over and (_term_count(current) > 0 or not _same_source(source_ref, incoming_source)):
+        return LmsImportDecision("published", None, {"rolledOver": True})
     return LmsImportDecision("published")
 
 

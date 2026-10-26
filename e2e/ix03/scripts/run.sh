@@ -28,6 +28,8 @@
 # anything that tries to leave.
 #
 # Run:  pnpm e2e:ix03   (from the repo root)
+#       Extra arguments reach Playwright, e.g. one journey with its own floor:
+#       IX03_MIN_PASSED=7 bash e2e/ix03/scripts/run.sh tests/ix03-journey-a-syllabus.e2e.spec.ts
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -159,7 +161,7 @@ mkdir -p "$OUTPUT_DIR"
 
 log "running the IX03 journeys (a: syllabus, b: break, c: answer withholding)..."
 set +e
-(cd "$E2E_DIR" && npm run test:ix03) 2>&1 | tee "$OUTPUT_DIR/playwright.log"
+(cd "$E2E_DIR" && npm run test:ix03 -- "$@") 2>&1 | tee "$OUTPUT_DIR/playwright.log"
 # $? after a pipeline is tee's status — take the suite's own exit code.
 STATUS="${PIPESTATUS[0]}"
 set -e

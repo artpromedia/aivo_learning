@@ -4,11 +4,15 @@ Pure pieces of ``services/lms_calendar_import.py`` and the request-shape /
 auth edges of ``POST /api/brain/pacing/internal/calendars/lms-import``:
 
   * normalization: terms numbered by start date, events classified by the
-    ICS importer's ONE closure classifier with its reason text, lossless
-    inventory (every event is a break or a ``skipped`` entry);
+    ICS importer's ONE closure classifier with its reason text, then by the
+    stricter LMS course-event veto (a teacher's "Quiz after Thanksgiving
+    Break" never becomes a break), lossless inventory (every event is a
+    break or a ``skipped`` entry);
   * fingerprint stability (provider listing order never changes it);
-  * every ``decide_lms_import`` precedence branch, and the wider-calendar
-    pick (newest row per scope, SCHOOL before DISTRICT);
+  * every ``decide_lms_import`` precedence branch (Google Classroom never
+    publishes; a past year's calendar from the same connection gives way to
+    the new year's), and the wider-calendar pick (newest row per scope,
+    SCHOOL before DISTRICT);
   * the route refuses non-service callers and tenant mismatches before any
     store access, rejects any body key outside the contract (422), and
     answers 503 (rolled back) on a store error.
@@ -36,6 +40,7 @@ from brain_svc.services.lms_calendar_import import (
     CALENDAR_SOURCE_LMS,
     CALENDAR_SOURCE_MANUAL,
     LMS_CALENDAR_PROVIDERS,
+    LMS_COURSE_EVENT_REASON,
     LMS_IMPORT_OUTCOMES,
     LMS_SKIP_REASONS,
     MAX_LMS_TERMS,
@@ -150,6 +155,63 @@ def test_one_classifier_serves_ics_and_lms_imports():
     assert parse_ics_calendar(ics).skipped == [{"item": "Picture Day", "reason": NOT_A_CLOSURE_REASON}]
 
 
+#: Teacher-written course events that MENTION a break (IX03 review): the
+#: shared ICS classifier accepts each of them; the LMS veto must not.
+COURSE_EVENTS_NOT_CLOSURES = (
+    "Quiz after Thanksgiving Break",
+    "Unit test (after break)",
+    "Back from break: Unit 4 starts",
+    "Last day before Winter Break",
+    "Winter Break Packet Due",
+    "Spring Break reading log due",
+    "Holiday Party",
+    "Holiday Sing-Along",
+    "Brain break",
+    "Day off from homework",
+    "Winter Break begins",
+    "Spring break ends",
+    "Indoor recess",
+    "Early dismissal - holiday",
+    "Holiday make-up day",
+)
+
+#: Plain closure titles an LMS course calendar carries — still breaks.
+COURSE_CLOSURES = (
+    "Winter Break",
+    "Thanksgiving Break",
+    "No School",
+    "No School - Teacher Work Day",
+    "Labor Day - No School",
+    "MLK Day (No School)",
+    "Spring Recess",
+    "Fall Break!",
+    "In-Service Day",
+    "School Closed",
+)
+
+
+def test_course_events_that_only_mention_a_break_never_become_breaks():
+    events = [
+        {"title": t, "startDate": "2026-11-09", "endDate": "2026-11-09", "externalRef": f"e{i}"}
+        for i, t in enumerate(COURSE_EVENTS_NOT_CLOSURES)
+    ]
+    out = normalize_lms_calendar(TERMS, events)
+    assert out.breaks == []
+    assert out.skipped == [{"item": t, "reason": LMS_COURSE_EVENT_REASON} for t in COURSE_EVENTS_NOT_CLOSURES]
+    # The veto is LMS-only: an admin-previewed ICS import keeps its rule.
+    assert all(classify_closure(t) == "break" for t in COURSE_EVENTS_NOT_CLOSURES)
+
+
+def test_plain_closure_titles_on_a_course_calendar_still_become_breaks():
+    events = [
+        {"title": t, "startDate": f"2026-11-{9 + i:02d}", "endDate": f"2026-11-{9 + i:02d}"}
+        for i, t in enumerate(COURSE_CLOSURES)
+    ]
+    out = normalize_lms_calendar(TERMS, events)
+    assert sorted(b["name"] for b in out.breaks) == sorted(COURSE_CLOSURES)
+    assert out.skipped == []
+
+
 def test_more_than_the_term_bound_is_truncated_with_a_warning():
     many = [
         {"title": f"P{i}", "startDate": f"2026-{i:02d}-01", "endDate": f"2026-{i:02d}-20"}
@@ -207,13 +269,14 @@ def _own(term_count=2, fingerprint=FP, **ref):
     }
 
 
-def _decide(current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE):
+def _decide(current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE, first_start=None):
     return decide_lms_import(
         current=current,
         wider=wider,
         incoming_source=source,
         incoming_term_count=terms,
         fingerprint=fingerprint,
+        incoming_first_term_start=first_start,
     )
 
 
@@ -227,6 +290,13 @@ def test_no_terms_is_never_imported():
 
 def test_a_first_import_publishes():
     assert _decide().outcome == "published"
+
+
+def test_google_classroom_never_publishes_whatever_rows_arrive():
+    google = {**SOURCE, "provider": "google_classroom"}
+    for current in (None, _own()):
+        d = _decide(current=current, source=google)
+        assert (d.outcome, d.reason) == ("skipped", "no_term_dates")
 
 
 def test_a_hand_entered_classroom_calendar_is_never_overwritten():
@@ -270,6 +340,44 @@ def test_terms_are_never_replaced_with_fewer_terms():
     d = _decide(current=_own(term_count=4), terms=2)
     assert (d.outcome, d.reason) == ("skipped", "fewer_terms_than_current")
     assert d.detail == {"currentTermCount": 4, "incomingTermCount": 2}
+
+
+def test_a_past_years_calendar_from_the_same_connection_gives_way_to_the_new_year():
+    last_year = {**_own(term_count=4), "last_term_end": "2026-06-05"}
+    # The same course, four quarters → two semesters.
+    d = _decide(current=last_year, terms=2, fingerprint="d" * 64, first_start="2026-08-17")
+    assert d.outcome == "published" and d.detail == {"rolledOver": True}
+    # The classroom re-mapped to this year's course on the same connection.
+    d = _decide(current=last_year, source={**SOURCE, "externalCourseId": "202"}, first_start="2026-08-17")
+    assert d.outcome == "published" and d.detail == {"rolledOver": True}
+    # A wider calendar still governs a rolled-over classroom.
+    d = _decide(current=last_year, wider=WIDER, first_start="2026-08-17")
+    assert d.outcome == "yielded"
+    # Another connection never takes over, rollover or not.
+    d = _decide(
+        current=last_year, source={**SOURCE, "connectionId": OTHER_CONN}, first_start="2026-08-17"
+    )
+    assert (d.outcome, d.reason) == ("skipped", "other_lms_source_owns_calendar")
+    # A partial re-read of the SAME year overlaps the current terms: still refused.
+    this_year = {**_own(term_count=4), "last_term_end": "2027-06-04"}
+    d = _decide(current=this_year, terms=2, fingerprint="e" * 64, first_start="2027-01-04")
+    assert (d.outcome, d.reason) == ("skipped", "fewer_terms_than_current")
+    d = _decide(current=this_year, source={**SOURCE, "externalCourseId": "202"}, first_start="2027-01-04")
+    assert (d.outcome, d.reason) == ("skipped", "other_lms_source_owns_calendar")
+    # A start-date-less caller disables the rule (the pre-rollover behaviour).
+    assert _decide(current=last_year, terms=2, fingerprint="d" * 64).reason == "fewer_terms_than_current"
+
+
+def test_a_re_mapped_course_waits_out_a_yield_row_then_takes_the_classroom():
+    yield_row = {**_own(term_count=0, yieldedTo={"scopeType": "SCHOOL"}), "last_term_end": None}
+    other_course = {**SOURCE, "externalCourseId": "202"}
+    d = _decide(current=yield_row, wider=WIDER, source=other_course, first_start="2026-08-17")
+    assert (d.outcome, d.reason) == ("skipped", "wider_calendar_governs")
+    d = _decide(current=yield_row, source=other_course, first_start="2026-08-17")
+    assert d.outcome == "published" and d.detail == {"rolledOver": True}
+    # The yield row's own course just publishes again (no rollover to record).
+    d = _decide(current=yield_row, first_start="2026-08-17")
+    assert d.outcome == "published" and d.detail == {}
 
 
 def test_the_same_calendar_is_unchanged_and_a_changed_one_publishes():

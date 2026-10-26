@@ -163,7 +163,20 @@ jobs and the nightly reconcile read them fresh on every run.
   another LMS course's calendar, or any school/district calendar with
   terms, and never replaces terms with fewer terms. When the school or
   district publishes a calendar later, the LMS classroom calendar yields to
-  it automatically.
+  it automatically. A district calendar that starts governing later (its
+  learners are enrolled after the import) is caught by the nightly
+  reconcile, which always re-asks brain-svc.
+- **A reconnect strands an imported calendar.** brain-svc ties an LMS
+  classroom calendar to the connection + course that imported it.
+  Disconnecting and reconnecting the LMS creates a NEW connection, so every
+  later import for that classroom is `skipped/other_lms_source_owns_calendar`
+  and its term dates stop refreshing. A re-map on the SAME connection is
+  handled only across a school year: next year's course replaces last
+  year's calendar once all of its terms have ended. A mid-year re-map to
+  another course strands the calendar the same way. The readiness `calendar`
+  row says `STALE`. Recover with §8; the lasting fix (brain-svc letting a
+  live connection take over from one that is no longer live) is open — see
+  `changes/IX03.md`, Item 2.
 - Only all-day course events that read as a school closure become breaks
   (brain-svc's conservative classifier — the same one the ICS importer
   uses). Timed events are class sessions and are ignored.
@@ -188,13 +201,19 @@ jobs and the nightly reconcile read them fresh on every run.
      `n/n mapped classroom(s) have term dates (… LMS-imported · … classroom · … school · … district)`,
      or `CALENDAR_MISSING` with the reason (Google exposes none; import is
      off for this district; the LMS course has no term dates; last import
-     failed (`<reason>`); no import has run yet).
+     failed (`<reason>`); no import has run yet), or `STALE` when a
+     classroom's LMS calendar came from a course that no longer feeds it
+     (reconnect / re-map — §4, §8).
 2. **Sync now** (`POST /api/classroom-sync/connections/:id/sync`, domain
    `instructional.full`) and read the run's `counts`: `calendarsPublished`,
    `calendarsUnchanged`, `calendarsYielded`, `calendarsSkipped`,
    `calendarsUnsupported`, `calendarsFailed` (also in
    `GET …/health` → last runs). A second sync with nothing changed must show
-   `calendarsUnchanged` and no new calendar row.
+   `calendarsUnchanged` and no new calendar row (decided in integration-svc,
+   no brain-svc call). The nightly `instructional.reconcile` always asks
+   brain-svc again — a school or district calendar, or a learner's
+   district, may have changed — and brain-svc answers `unchanged` without
+   writing, or `yielded` when a wider calendar now governs.
 3. Per course, the CALENDAR cursor says what happened:
    ```sql
    SELECT course_key, status, cursor->>'outcome' AS outcome, cursor->>'reason' AS reason,
@@ -215,10 +234,17 @@ jobs and the nightly reconcile read them fresh on every run.
      JOIN classroom_enrollments e ON e.learner_id = p.learner_id AND e.removed_at IS NULL
     WHERE e.classroom_id = :'classroom' AND p.status = 'active';
    ```
-6. Spot-check one learner on one break day:
-   `GET /api/brain/<learnerId>/curriculum-context?on=<a break date>` — the
-   break is recognised and the lesson previews next term (BX08); on the
-   first school day after it, the lesson returns to the class objective.
+6. Spot-check one learner on one break day. `subject` is required (the
+   mapped class's subject); call with the service token, or with the JWT of
+   an adult who has a live relationship to the learner:
+   ```bash
+   curl -s "$BRAIN_SVC_URL/api/brain/<learnerId>/curriculum-context?subject=math&on=<a break date>" \
+     -H "x-service-token: $INTERNAL_SERVICE_TOKEN"
+   ```
+   `calendarState` is `holiday` and `deliveryMode` `holiday_prep`: the
+   lesson previews next term (BX08). Repeat with `on=<the first school day
+   after it>`: `calendarState` `instruction`, `deliveryMode` `school_sync`,
+   and the lesson returns to the class objective.
 
 ## 7. Monitor (first two weeks)
 
@@ -247,6 +273,18 @@ sync log and the CALENDAR cursors (§6.3).
   calendar (the LMS classroom calendar yields automatically) or have the
   school enter the classroom calendar by hand (a hand-entered calendar
   always wins over an LMS one).
+- **A `STALE` calendar row after a reconnect or re-map (§4):** the old
+  connection's (or old course's) term dates keep governing and can no
+  longer refresh. Confirm it — the new connection's CALENDAR cursor (§6.3)
+  says `skipped` / `other_lms_source_owns_calendar`, and
+  `GET /api/brain/pacing/calendars/CLASSROOM/<classroomId>` shows
+  `source: "lms"` with the OLD `sourceRef.externalCourseId` or an import
+  older than the reconnect. Then either have the school or district publish
+  its calendar (the stranded LMS calendar yields to it; readiness turns
+  `READY` with the school/district count), or have the school enter the
+  classroom calendar by hand (LMS import then stays off for that classroom,
+  `manual_calendar_exists`). Do not reconnect again — every reconnect mints
+  another connection. Re-check readiness after the change.
 - **Imported classwork:** `DELETE /api/classroom-sync/connections/:id/data`
   (not flag-gated, so it works with the flags off).
 

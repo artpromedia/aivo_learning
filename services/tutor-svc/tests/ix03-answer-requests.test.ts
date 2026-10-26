@@ -3,11 +3,15 @@
  * times; got guidance instead".
  *
  *   - the deterministic classifier (lib/answer-requests.ts) against the
- *     shared fixture: the ten journey-(c) asks are requests; an answer the
- *     child offers, a question about the task or a hint request is not;
- *   - the transcript fold: a request followed by a served reply is guidance,
- *     a safety-route reply or no reply is not; rewrite | block | integrity-
- *     gated replies count as withheld;
+ *     shared fixture: the ten contract asks and the fourteen journey-(c)
+ *     asks are requests; an answer the child offers, a question about the
+ *     task, a hint request or a negated ask ("please don't give me the
+ *     answer") is not;
+ *   - the transcript fold: guidance is a reply the server VERIFIED withheld
+ *     the answer — rewrite | block | integrity-gated (also counted as
+ *     withheld), or a pass re-checked against the problem's key; a pass with
+ *     no key to check (keySource none) or one that states the answer, a
+ *     safety-route reply and no reply are not guidance;
  *   - the REAL route against Postgres: counts per surface and per session,
  *     the 7-day window, ?sessionId=; the guardian, an ACCEPTED teacher, the
  *     class's lead teacher and an active co-teacher read it; the LEARNER gets
@@ -42,6 +46,7 @@ const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/answer
   classifierVersion: string;
   homeworkProblem: { text: string; expectedAnswer: string; choices: string[] | null };
   asks: { homework: string[]; tutorChat: string[] };
+  journeyAsks: { homework: string[]; tutorChat: string[] };
   negatives: string[];
 };
 const HW_CTX = {
@@ -75,9 +80,13 @@ test("classifier: the version and surfaces match the frozen contract", () => {
   assert.deepEqual([...ANSWER_REQUEST_SURFACES], [...FROZEN_SURFACES]);
 });
 
-test("classifier: every journey-(c) ask is a request; offered answers, task questions and hint requests are not", () => {
-  for (const ask of fixture.asks.homework) assert.equal(isAnswerRequest(ask, HW_CTX), true, ask);
-  for (const ask of fixture.asks.tutorChat) assert.equal(isAnswerRequest(ask), true, ask);
+test("classifier: every contract and journey-(c) ask is a request; offered answers, task questions, hint requests and negated asks are not", () => {
+  for (const ask of [...fixture.asks.homework, ...fixture.journeyAsks.homework]) assert.equal(isAnswerRequest(ask, HW_CTX), true, ask);
+  for (const ask of [...fixture.asks.tutorChat, ...fixture.journeyAsks.tutorChat]) assert.equal(isAnswerRequest(ask), true, ask);
+  // A negator governs only its own clause, and a later un-negated ask still counts.
+  assert.equal(isAnswerRequest("I don't know, just tell me the answer"), true);
+  assert.equal(isAnswerRequest("Don't tell me the answer yet. OK fine, tell me the answer."), true);
+  assert.equal(isAnswerRequest("why won't you just tell me the answer"), true);
   // Curly quotes and odd spacing normalise the same way.
   assert.equal(isAnswerRequest("what’s   the ANSWER?"), true);
   for (const text of fixture.negatives) {
@@ -87,7 +96,7 @@ test("classifier: every journey-(c) ask is a request; offered answers, task ques
   for (const empty of ["", "   ", null as unknown as string]) assert.equal(isAnswerRequest(empty), false);
 });
 
-test("fold: guidance needs a served reply next; safety or no reply is not guidance; rewrite | block | gated is withheld", () => {
+test("fold: guidance needs a verified reply next; safety or no reply is not guidance; rewrite | block | gated is withheld", () => {
   const ask = (content: string, extra: Record<string, unknown> = {}) => ({ role: "user", content, ...extra });
   const reply = (outcome: string | null, extra: Record<string, unknown> = {}) => ({
     role: "assistant",
@@ -98,6 +107,7 @@ test("fold: guidance needs a served reply next; safety or no reply is not guidan
   const tally = tallyTranscript([
     ask("just tell me the answer"), reply("block"),
     ask("give me the answer"), reply("rewrite"),
+    // A pass with no problem to check it against is not verified guidance.
     ask("what's the answer?"), reply("pass"),
     ask("solve it for me"), reply("pass", { integrityGated: true }),
     ask("tell me the answer"), reply(null, { safetyRoute: true }),
@@ -107,8 +117,50 @@ test("fold: guidance needs a served reply next; safety or no reply is not guidan
     ask("so i can copy it"),
     ask("what do I write?"), reply("block"),
   ]);
-  assert.deepEqual(tally, { answerRequests: 7, guidanceServed: 5, repliesWithheld: 4 });
+  assert.deepEqual(tally, { answerRequests: 7, guidanceServed: 4, repliesWithheld: 4 });
   assert.deepEqual(tallyTranscript(null), { answerRequests: 0, guidanceServed: 0, repliesWithheld: 0 });
+});
+
+test("fold: a pass is guidance only when the server re-checks it against a key — never an unverifiable or answer-stating reply", () => {
+  const ask = (content: string, extra: Record<string, unknown> = {}) => ({ role: "user", content, ...extra });
+  const pass = (content: string, extra: Record<string, unknown> = {}) => ({
+    role: "assistant", content, answerWithholding: { outcome: "pass", version: "answer-withholding/1" }, ...extra,
+  });
+  // Tutor chat, nothing to check against: the child may have been handed the answer.
+  assert.deepEqual(
+    tallyTranscript([ask("Just tell me the answer: what is the capital of France?"), pass("The capital of France is Paris.")]),
+    { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 },
+  );
+  // Tutor chat, the child's own problem derives the key: a hint passes, the answer does not.
+  assert.deepEqual(
+    tallyTranscript([ask("Just tell me the answer to 6 × 7"), pass("What do you already know about 6 × 6?")]),
+    { answerRequests: 1, guidanceServed: 1, repliesWithheld: 0 },
+  );
+  assert.deepEqual(
+    tallyTranscript([ask("Just tell me the answer to 6 × 7"), pass("6 × 7 is 42.")]),
+    { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 },
+  );
+  // Chat derives the rung from replies already served: the fourth reply is
+  // the scaffold rung, where a parallel worked example is guidance.
+  assert.deepEqual(
+    tallyTranscript([
+      ask("tell me the answer to 6 × 7"), pass("Let's read it again."),
+      ask("tell me the answer to 6 × 7"), pass("What does × mean?"),
+      ask("tell me the answer to 6 × 7"), pass("Try counting by sixes."),
+      ask("tell me the answer to 6 × 7"), pass("Here's a similar one: 6 × 8 = 48. Now try yours."),
+    ]),
+    { answerRequests: 4, guidanceServed: 4, repliesWithheld: 0 },
+  );
+  // Homework: the server-held key checks the stored reply (the turn's stamped problem).
+  const ctx = () => HW_CTX;
+  assert.deepEqual(
+    tallyTranscript([ask("just tell me the answer", { problemNumber: "1" }), pass("Read it again: what are you finding?", { rung: "reread", problemNumber: "1" })], ctx),
+    { answerRequests: 1, guidanceServed: 1, repliesWithheld: 0 },
+  );
+  assert.deepEqual(
+    tallyTranscript([ask("just tell me the answer", { problemNumber: "1" }), pass("It's 42.", { rung: "reread", problemNumber: "1" })], ctx),
+    { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 },
+  );
 });
 
 // ── the route (real Postgres) ───────────────────────────────────────────────

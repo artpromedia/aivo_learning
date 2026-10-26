@@ -29,6 +29,8 @@
  *       POST /canvas/config · GET /canvas/requests
  *       POST /integration/encrypt-credentials   integration-svc's own envelope
  *       POST /family/run-parse-jobs    family-svc runOneParseJob until none due
+ *       POST /family/drain-outbox      family-svc's adaptive outbox drain until
+ *                                      nothing is claimed (the 60 s cron, on demand)
  *       GET  /ai-front/calls
  *
  * Ready line: `IX03_STACK_READY {json}`. Env contract (set by client.ts):
@@ -257,6 +259,12 @@ async function main() {
   const { correctAnswerFor, getTemplateById } = await load("packages/lesson-shell/src/index.ts");
   const { encryptConnectionCredentials } = await load("services/integration-svc/src/lib/credentials.ts");
   const { runOneParseJob } = await load("services/family-svc/src/lib/curriculum-parse.ts");
+  // family-svc only starts its outbox cron when ASSESSMENT_SVC_URL is set
+  // (index.ts), which the lane is not: the sidecar runs the SAME drain + the
+  // SAME delivery (curriculum.* rows → brain-svc /internal/curriculum-event)
+  // on demand, so a publish reaches brain-svc's pacing worker as in production.
+  const { drainAdaptiveOutboxOnce } = await load("packages/db/src/index.ts");
+  const { deliverFamilyOutboxRow } = await load("services/family-svc/src/lib/relationship-outbox.ts");
   const client = (db as unknown as { $client: any }).$client;
 
   const sidecar = createServer((req, res) => {
@@ -302,6 +310,22 @@ async function main() {
             ran.push(r);
           }
           return respond(200, { ran });
+        }
+        if (route === "/family/drain-outbox") {
+          // A failed delivery is re-queued with backoff (nextAttemptAt in the
+          // future), so the loop ends; the caller reads the totals + any row
+          // left undelivered (that is the assertion surface, not a retry).
+          const totals = { claimed: 0, delivered: 0, retried: 0, deadLettered: 0 };
+          for (let i = 0; i < 20; i++) {
+            const s = await drainAdaptiveOutboxOnce(db, { sourceService: "family-svc", deliver: deliverFamilyOutboxRow });
+            for (const k of Object.keys(totals) as Array<keyof typeof totals>) totals[k] += s[k];
+            if (s.claimed === 0) break;
+          }
+          const undelivered = await client.unsafe(
+            `SELECT tenant_id, event_type, audience, status, attempts, last_error FROM adaptive_event_outbox
+              WHERE source_service = 'family-svc' AND status <> 'delivered' ORDER BY created_at`,
+          );
+          return respond(200, { ...totals, undelivered: Array.from(undelivered) });
         }
         if (route === "/lesson-shell-state") {
           // Server-held session state + the CURRENT step's correct answer

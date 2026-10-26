@@ -11,18 +11,23 @@
  *     feature disabled"); a tenant without the override is still skipped;
  *   - classroomSyncCalendars off → coursework syncs, no calendar is read and
  *     brain-svc is never called;
- *   - published → the CALENDAR cursor stores the fingerprint; a second run
- *     with the same provider calendar is decided locally (zero brain calls)
- *     and keeps the last decided outcome;
+ *   - published → the CALENDAR cursor stores the fingerprint; a second full
+ *     run with the same provider calendar is decided locally (zero brain
+ *     calls) and keeps the last decided outcome; the nightly reconcile always
+ *     re-asks (a district calendar that starts governing after the import is
+ *     yielded to, and the LMS calendar returns once it stops governing);
  *   - the request carries the service identity + tenant and EXACTLY the import
  *     body brain-svc's model accepts;
  *   - brain 503 → failed/brain_unavailable, cursor ERROR, run partial, the
- *     course's coursework still persisted; 404/422/skipped map to their
- *     typed outcomes;
+ *     course's coursework still persisted; brain's own 404 →
+ *     skipped/classroom_not_found (re-asked), a route-level 404 →
+ *     failed/brain_unavailable; 422/skipped map to their typed outcomes;
  *   - Google Classroom → unsupported/provider_exposes_no_term_dates (no read);
  *     a mapping without a classroom → skipped/no_mapped_classroom;
  *   - readiness row 4 is per mapped classroom: READY (LMS / school / district
- *     governed) or CALENDAR_MISSING with each reason text;
+ *     governed), CALENDAR_MISSING with each reason text, or STALE when the
+ *     course that imported a classroom's LMS calendar no longer feeds it
+ *     (a reconnect mints a new connection);
  *   - the nightly reconcile producer honours the tenant flag (and the kill).
  *
  * The brain double does on `published` what brain-svc does to the row the
@@ -163,8 +168,15 @@ async function expectedFingerprint(state: CanvasState): Promise<string> {
 
 type BrainMode =
   | { kind: "publish" }
-  | { kind: "status"; status: number }
+  | { kind: "unchanged" }
+  | { kind: "yield"; scopeType: string; calendarId: string }
+  | { kind: "status"; status: number; body?: unknown }
   | { kind: "skip"; reason: string };
+
+/** brain-svc's error envelope for its own `HTTPException(404, "classroom not found")`. */
+const BRAIN_CLASSROOM_NOT_FOUND = { error: { code: "not-found", message: "classroom not found", retryable: false } };
+/** What a brain-svc image WITHOUT the import route answers (FastAPI's route 404, enveloped). */
+const BRAIN_ROUTE_NOT_FOUND = { error: { code: "not-found", message: "Not Found", retryable: false } };
 
 interface BrainCall {
   method: string;
@@ -307,6 +319,65 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
     return cal.id as string;
   }
 
+  /** A learner of `districtId`, live-enrolled in the world's classroom. */
+  async function enrollDistrictLearner(world: World, districtId: string): Promise<string> {
+    const [parent] = await db
+      .insert(users)
+      .values({ tenantId: world.tenantId, name: "Parent", role: "PARENT", email: `ix03-p-${world.label}-${world.tenantId}@test.local` })
+      .returning();
+    const [learnerUser] = await db
+      .insert(users)
+      .values({ tenantId: world.tenantId, name: "Learner", role: "LEARNER", email: `ix03-l-${world.label}-${world.tenantId}@test.local` })
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({ tenantId: world.tenantId, userId: learnerUser.id, parentId: parent.id, name: "Learner", districtId })
+      .returning();
+    await db.insert(classroomEnrollments).values({ classroomId: world.classroomId, learnerId: learner.id });
+    return learner.id as string;
+  }
+
+  /**
+   * What a Canvas reconnect does (routes/connectors.ts: a disconnected row is
+   * never reused — a NEW connection row is inserted): the same course,
+   * rediscovered and re-confirmed against the same classroom.
+   */
+  async function reconnect(world: World, label: string): Promise<World> {
+    const [connection] = await db
+      .insert(integrationConnections)
+      .values({
+        tenantId: world.tenantId,
+        connectorId: "canvas_lms",
+        connectorName: "Canvas",
+        connectorType: "lms",
+        status: "active",
+        config: { canvasUrl: CANVAS, syncMode: "classwork" },
+        credentials: { apiToken: `canvas-token-${label}` },
+      })
+      .returning();
+    created.connections.push(connection.id);
+    const [course] = await db
+      .insert(externalCourses)
+      .values({
+        tenantId: world.tenantId,
+        connectionId: connection.id,
+        provider: "canvas_lms",
+        externalId: COURSE_EXTERNAL_ID,
+        name: "Grade 5 Math",
+        gradeLevels: ["5"],
+      })
+      .returning();
+    await db.insert(externalCourseMappings).values({
+      tenantId: world.tenantId,
+      externalCourseId: course.id,
+      aivoClassId: world.classroomId,
+      schoolId: world.schoolId,
+      mappingStatus: "CONFIRMED",
+      mappedAt: new Date(),
+    });
+    return { ...world, label, connectionId: connection.id, courseRowId: course.id };
+  }
+
   let worldA: World; // overrides on; Canvas; published
   let worldNoOverride: World; // no override at all (env off) → job skipped
   let worldCalOff: World; // classroomSync on, calendars off
@@ -337,7 +408,7 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
         }
         const mode = brainMode;
         if (mode.kind === "status") {
-          res.writeHead(mode.status, { "content-type": "application/json" }).end(JSON.stringify({ detail: "double" }));
+          res.writeHead(mode.status, { "content-type": "application/json" }).end(JSON.stringify(mode.body ?? { detail: "double" }));
           return;
         }
         if (mode.kind === "skip") {
@@ -346,12 +417,44 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
             .end(JSON.stringify({ outcome: "skipped", reason: mode.reason, fingerprint: null, skipped: [], warnings: [] }));
           return;
         }
+        // brain-svc's source_ref for an LMS row: the import's source + fingerprint.
+        const sourceRef = JSON.stringify({ ...body.source, fingerprint: "a".repeat(64), timezoneSource: "provider" });
+        if (mode.kind === "unchanged") {
+          const [current] = await db
+            .select({ id: schoolCalendars.id })
+            .from(schoolCalendars)
+            .where(and(eq(schoolCalendars.scopeType, "CLASSROOM"), eq(schoolCalendars.scopeId, body.classroomId)))
+            .orderBy(sql`created_at DESC`)
+            .limit(1);
+          res
+            .writeHead(200, { "content-type": "application/json" })
+            .end(JSON.stringify({ outcome: "unchanged", calendarId: current?.id ?? null, fingerprint: "a".repeat(64) }));
+          return;
+        }
+        if (mode.kind === "yield") {
+          // brain-svc's yield row: zero terms, source 'lms', source_ref + yieldedTo.
+          const [row] = await db
+            .insert(schoolCalendars)
+            .values({ tenantId: body.tenantId, scopeType: "CLASSROOM", scopeId: body.classroomId, name: body.name })
+            .returning();
+          const ref = JSON.stringify({ ...JSON.parse(sourceRef), yieldedTo: { scopeType: mode.scopeType, calendarId: mode.calendarId } });
+          await db.execute(sql`UPDATE school_calendars SET source = 'lms', source_ref = CAST(${ref} AS jsonb) WHERE id = ${row.id}`);
+          res.writeHead(200, { "content-type": "application/json" }).end(
+            JSON.stringify({
+              outcome: "yielded",
+              calendarId: row.id,
+              governedBy: { scopeType: mode.scopeType, calendarId: mode.calendarId },
+              pacingRefresh: {},
+            }),
+          );
+          return;
+        }
         // published: write what brain-svc writes for the readiness read.
         const [cal] = await db
           .insert(schoolCalendars)
           .values({ tenantId: body.tenantId, scopeType: "CLASSROOM", scopeId: body.classroomId, name: body.name, timezone: body.timezone ?? "America/Chicago" })
           .returning();
-        await db.execute(sql`UPDATE school_calendars SET source = 'lms' WHERE id = ${cal.id}`);
+        await db.execute(sql`UPDATE school_calendars SET source = 'lms', source_ref = CAST(${sourceRef} AS jsonb) WHERE id = ${cal.id}`);
         for (const [i, t] of (body.terms as any[]).entries()) {
           await db.insert(schoolCalendarTerms).values({ calendarId: cal.id, termNumber: i + 1, title: t.title, startDate: t.startDate, endDate: t.endDate });
         }
@@ -483,7 +586,7 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
     expect(JSON.stringify(body)).not.toContain("canvas-token");
   });
 
-  it("a second run with the same calendar is decided locally: unchanged, zero brain calls, the cursor keeps its decided outcome", async () => {
+  it("a second full run with the same calendar is decided locally (zero brain calls, the cursor keeps its decided outcome); the nightly reconcile re-asks brain-svc", async () => {
     const before = await calendarCursor(worldA);
     const result = await run(worldA);
     expect(result.status).toBe("completed");
@@ -494,20 +597,73 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
     expect(after?.cursor).toMatchObject({ outcome: "published", fingerprint: (before?.cursor as any).fingerprint });
     expect((after?.cursor as any).calendarId).toBe((before?.cursor as any).calendarId);
 
-    // A reconcile run takes the same step (still unchanged); a delta run never does.
-    const reconcile = await run(worldA, {}, [], "instructional.reconcile");
-    expect(reconcile.counts.calendarsUnchanged).toBe(1);
-    expect(brainCalls).toHaveLength(1);
+    // Reconcile never decides locally: precedence depends on state outside
+    // the LMS calendar, and only brain-svc re-checks it (here: unchanged).
+    brainMode = { kind: "unchanged" };
+    try {
+      const reconcile = await run(worldA, {}, [], "instructional.reconcile");
+      expect(reconcile.counts.calendarsUnchanged).toBe(1);
+      expect(brainCalls).toHaveLength(2);
+      expect(brainCalls[1].headers["x-idempotency-key"]).toBe(brainCalls[0].headers["x-idempotency-key"]);
+    } finally {
+      brainMode = { kind: "publish" };
+    }
+    expect((await calendarCursor(worldA))?.cursor).toMatchObject({
+      outcome: "unchanged",
+      calendarId: (before?.cursor as any).calendarId,
+      breakCount: 1,
+      skippedCount: 1,
+    });
+  });
+
+  it("reconcile re-checks precedence for an unchanged calendar: a district calendar that starts governing after the import yields it, and it publishes again once the district stops governing", async () => {
+    const world = await seedWorld("late-district");
+    expect((await run(world)).counts.calendarsPublished).toBe(1);
+    const districtId = `D-${world.tenantId.slice(0, 8)}`;
+    const districtCal = await insertCalendar(world.tenantId, "DISTRICT", districtId, true);
+    // The district learner is enrolled AFTER the import (roster sync / BX10's
+    // ZIP → district), so the district's own publish yielded nothing.
+    const learnerId = await enrollDistrictLearner(world, districtId);
+
+    // A full "Sync now" with the same LMS calendar still decides locally…
+    const calls = brainCalls.length;
+    expect((await run(world)).counts.calendarsUnchanged).toBe(1);
+    expect(brainCalls.length).toBe(calls);
+
+    // …but the nightly reconcile asks, and brain-svc yields to the district.
+    brainMode = { kind: "yield", scopeType: "DISTRICT", calendarId: districtCal };
+    try {
+      const reconcile = await run(world, {}, [], "instructional.reconcile");
+      expect(reconcile.counts.calendarsYielded).toBe(1);
+      expect(brainCalls.length).toBe(calls + 1);
+    } finally {
+      brainMode = { kind: "publish" };
+    }
+    expect((await calendarCursor(world))?.cursor).toMatchObject({ outcome: "yielded" });
+    expect((await readiness(world)).detail).toBe(
+      "1/1 mapped classroom(s) have term dates (0 LMS-imported · 0 classroom · 0 school · 1 district)",
+    );
+
+    // The learner leaves: the district no longer governs, and the same LMS
+    // calendar publishes again on the next reconcile.
+    await db.execute(sql`UPDATE classroom_enrollments SET removed_at = now() WHERE learner_id = ${learnerId}`);
+    const back = await run(world, {}, [], "instructional.reconcile");
+    expect(back.counts.calendarsPublished).toBe(1);
+    expect(brainCalls.length).toBe(calls + 2);
+    expect((await readiness(world)).detail).toBe(
+      "1/1 mapped classroom(s) have term dates (1 LMS-imported · 0 classroom · 0 school · 0 district)",
+    );
   });
 
   it("classroomSyncCalendars off for the tenant → coursework syncs, but no calendar is read and brain-svc is never called", async () => {
     const calls: string[] = [];
+    const before = brainCalls.length;
     const result = await run(worldCalOff, {}, calls);
     expect(result.status).toBe("completed");
     expect(result.counts.itemsCreated).toBe(1);
     expect(Object.keys(result.counts).filter((k) => k.startsWith("calendars"))).toEqual([]);
     expect(calls.some((c) => c.includes("/grading_periods") || c.includes("/calendar_events"))).toBe(false);
-    expect(brainCalls).toHaveLength(1);
+    expect(brainCalls.length).toBe(before);
     expect(await calendarCursor(worldCalOff)).toBeNull();
   });
 
@@ -546,13 +702,25 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
     expect((await calendarCursor(world))?.status).toBe("IDLE");
   });
 
-  it("brain 404 → skipped/classroom_not_found; 422 → failed/brain_rejected_payload; a skipped decision keeps its reason through unchanged runs", async () => {
+  it("brain's own 404 → skipped/classroom_not_found (always re-asked); a route-level 404 → failed/brain_unavailable; 422 → failed/brain_rejected_payload; a skipped decision keeps its reason through unchanged runs", async () => {
     const world = await seedWorld("brain-says");
     try {
-      brainMode = { kind: "status", status: 404 };
+      // A brain-svc image without the import route (version skew / rollback)
+      // is not a decision about the classroom.
+      brainMode = { kind: "status", status: 404, body: BRAIN_ROUTE_NOT_FOUND };
+      const noRoute = await run(world);
+      expect(noRoute.counts.calendarsFailed).toBe(1);
+      expect(noRoute.errors[0].code).toBe("brain_unavailable");
+      expect((await calendarCursor(world))?.cursor).toMatchObject({ outcome: "failed", reason: "brain_unavailable" });
+
+      brainMode = { kind: "status", status: 404, body: BRAIN_CLASSROOM_NOT_FOUND };
       const notFound = await run(world);
       expect(notFound.counts.calendarsSkipped).toBe(1);
       expect((await calendarCursor(world))?.cursor).toMatchObject({ outcome: "skipped", reason: "classroom_not_found" });
+      // Not a precedence decision: the same fingerprint asks brain-svc again.
+      const asked = brainCalls.length;
+      expect((await run(world)).counts.calendarsSkipped).toBe(1);
+      expect(brainCalls.length).toBe(asked + 1);
 
       brainMode = { kind: "status", status: 422 };
       const rejected = await run(world, { events: [...EVENTS, ...winterBreak(["2026-12-24"], 5010)] });
@@ -687,6 +855,41 @@ describeIf("IX03 classroom-sync calendar step (real Postgres + brain-svc double)
     // No confirmed mapping at all.
     const pending = await seedWorld("pending", { mappingStatus: "PENDING" });
     expect(await readiness(pending)).toMatchObject({ state: "PENDING", detail: "no confirmed course mapping yet" });
+  });
+
+  it("readiness row 4: an LMS calendar whose importing course no longer feeds the classroom (a reconnect) is STALE, not READY; a school calendar recovers it", async () => {
+    const world = await seedWorld("reconnect");
+    expect((await run(world)).counts.calendarsPublished).toBe(1);
+    const again = await reconnect(world, "reconnect-2");
+    // While the original connection is live and its course still mapped, it owns the calendar legitimately.
+    expect(await readiness(again)).toMatchObject({
+      state: "READY",
+      detail: "1/1 mapped classroom(s) have term dates (1 LMS-imported · 0 classroom · 0 school · 0 district)",
+    });
+
+    await db.update(integrationConnections).set({ status: "disconnected" }).where(eq(integrationConnections.id, world.connectionId));
+    // brain-svc keys ownership on connectionId + externalCourseId, so it refuses the new connection.
+    brainMode = { kind: "skip", reason: "other_lms_source_owns_calendar" };
+    try {
+      expect((await run(again)).counts.calendarsSkipped).toBe(1);
+    } finally {
+      brainMode = { kind: "publish" };
+    }
+    expect((await calendarCursor(again))?.cursor).toMatchObject({ outcome: "skipped", reason: "other_lms_source_owns_calendar" });
+    expect(await readiness(again)).toMatchObject({
+      state: "STALE",
+      detail:
+        "1 of 1 mapped classroom(s) keep LMS term dates that can no longer refresh — the course that imported them no longer feeds the classroom (other_lms_source_owns_calendar: reconnected or re-mapped); see docs/runbooks/classroom-sync-tenant-enablement.md §8",
+    });
+
+    // Runbook §8: the school publishes its calendar and brain-svc yields the
+    // LMS classroom calendar to it (a zero-term LMS row) — the school governs.
+    await insertCalendar(world.tenantId, "SCHOOL", world.schoolId, true);
+    await insertCalendar(world.tenantId, "CLASSROOM", world.classroomId, false, "lms");
+    expect(await readiness(again)).toMatchObject({
+      state: "READY",
+      detail: "1/1 mapped classroom(s) have term dates (0 LMS-imported · 0 classroom · 1 school · 0 district)",
+    });
   });
 
   it("the nightly reconcile producer enqueues only connections whose tenant resolves classroomSync on (the kill switch wins)", async () => {

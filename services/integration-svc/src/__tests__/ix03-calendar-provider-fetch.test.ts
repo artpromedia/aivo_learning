@@ -22,10 +22,16 @@ import { schoologyInstructional } from "../instructional/schoology.js";
 import { googleClassroomInstructional } from "../instructional/google-classroom.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
 import {
+  DEFAULT_CALENDAR_TIMEZONE,
   INSTRUCTIONAL_CAPABILITIES,
   InstructionalError,
+  MAX_CALENDAR_EVENTS,
+  MAX_CALENDAR_TERMS,
+  finalizeCalendar,
   type ConnectorContext,
   type InstructionalCalendar,
+  type InstructionalCalendarEvent,
+  type InstructionalCalendarTerm,
 } from "../instructional/contract.js";
 import { buildBrainLmsImportBody, calendarFingerprint } from "../instructional/calendar-sync.js";
 
@@ -156,6 +162,23 @@ describe("Canvas — course calendar (grading periods / enrollment term / all-da
       { title: "Semester 2", startDate: "2027-01-04", endDate: "2027-05-28", externalRef: "902" },
     ]);
     expect(cal.warnings).toEqual([]);
+  });
+
+  it("a course without a valid IANA time_zone reads instants in brain-svc's default zone (never UTC) and states no zone", async () => {
+    expect(DEFAULT_CALENDAR_TIMEZONE).toBe("America/Chicago"); // brain-svc DEFAULT_CALENDAR_TZ
+    for (const time_zone of [undefined, "Central Time (US & Canada)"]) {
+      const cal = await canvasInstructional.fetchCourseCalendar!(
+        ctxFor({ canvasUrl: CANVAS }, canvasHandler({ course: { ...CANVAS_COURSE, time_zone } })),
+        "4401",
+      );
+      // brain-svc stores the calendar in its default zone (timezoneSource "default").
+      expect(cal.timezone).toBeNull();
+      // 2026-12-19T05:59:59Z is 23:59:59 on Dec 18 there; UTC would end the term on the 19th.
+      expect(cal.terms).toEqual([
+        { title: "Semester 1", startDate: "2026-08-17", endDate: "2026-12-18", externalRef: "901" },
+        { title: "Semester 2", startDate: "2027-01-04", endDate: "2027-05-28", externalRef: "902" },
+      ]);
+    }
   });
 
   it("all-day events are kept and consecutive same-title days merge — a weekend gap is never bridged", async () => {
@@ -426,6 +449,69 @@ const SAMPLE: InstructionalCalendar = {
   ],
   warnings: [],
 };
+
+describe("finalizeCalendar caps keep the window nearest today, never the oldest history", () => {
+  const TODAY = "2026-10-26";
+  const plusDays = (date: string, n: number) => {
+    const [y, m, d] = date.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  };
+  const term = (startDate: string, endDate: string): InstructionalCalendarTerm => ({
+    title: `T ${startDate}`,
+    startDate,
+    endDate,
+    externalRef: startDate,
+  });
+  /** Distinct titles, so consecutive days never merge. */
+  const daily = (from: string, count: number, prefix: string): InstructionalCalendarEvent[] =>
+    Array.from({ length: count }, (_, i) => {
+      const day = plusDays(from, i);
+      return { title: `${prefix} ${day}`, startDate: day, endDate: day, externalRef: `${prefix}${i}` };
+    });
+  const finalize = (terms: InstructionalCalendarTerm[], events: InstructionalCalendarEvent[]) =>
+    finalizeCalendar({ externalCourseId: "4401", timezone: null, termsFrom: "grading_periods", terms, events, warnings: [], today: TODAY });
+
+  it("more than 12 terms → 12 consecutive terms from the current one, slid back when fewer remain", () => {
+    const terms: InstructionalCalendarTerm[] = [];
+    for (let y = 2020; y <= 2026; y += 1) {
+      terms.push(term(`${y}-08-17`, `${y}-12-18`), term(`${y + 1}-01-04`, `${y + 1}-05-28`));
+    }
+    terms.push(term("2027-08-16", "2027-12-17")); // 15 terms, the current one (2026-08-17) is 13th
+    const cal = finalize([...terms].reverse(), []);
+    expect(cal.terms).toHaveLength(MAX_CALENDAR_TERMS);
+    expect(cal.warnings).toContain("terms_truncated");
+    expect(cal.terms.map((t) => t.startDate)).toContain("2026-08-17");
+    expect(cal.terms[0].startDate).toBe("2022-01-04");
+    expect(cal.terms.at(-1)?.startDate).toBe("2027-08-16");
+  });
+
+  it("more than 500 events → history outside the kept terms' span is dropped first, so this year's closures survive", () => {
+    const history = daily("2019-01-01", 600, "Old event"); // all before the terms
+    const closures: InstructionalCalendarEvent[] = [
+      { title: "Labor Day", startDate: "2026-09-07", endDate: "2026-09-07", externalRef: "ld" },
+      { title: "Winter Break", startDate: "2026-12-21", endDate: "2026-12-23", externalRef: "wb" },
+    ];
+    const cal = finalize([term("2026-08-17", "2026-12-18"), term("2027-01-04", "2027-05-28")], [...history, ...closures]);
+    expect(cal.warnings).toContain("events_truncated");
+    expect(cal.events).toEqual(closures);
+  });
+
+  it("still more than 500 inside the span → the window starts at the current term's start (its earlier closures stay)", () => {
+    const terms = [term("2025-08-18", "2026-05-29"), term("2026-08-17", "2027-05-28")];
+    const cal = finalize(terms, daily("2025-08-18", 700, "Event"));
+    expect(cal.events).toHaveLength(MAX_CALENDAR_EVENTS);
+    expect(cal.events.map((e) => e.startDate)).toContain("2026-08-17"); // the current term's first day
+    expect(cal.events.at(-1)?.startDate).toBe("2027-05-28"); // nothing past the kept span
+    expect(cal.events[0].startDate > "2025-08-18").toBe(true); // the oldest history went first
+  });
+
+  it("under the caps nothing is dropped — even events outside every term", () => {
+    const outside: InstructionalCalendarEvent = { title: "Summer Break", startDate: "2027-06-01", endDate: "2027-08-13", externalRef: "sb" };
+    const cal = finalize([term("2026-08-17", "2027-05-28")], [outside]);
+    expect(cal.events).toEqual([outside]);
+    expect(cal.warnings).toEqual([]);
+  });
+});
 
 describe("calendarFingerprint + buildBrainLmsImportBody", () => {
   it("the fingerprint is order-independent and ignores provider ids, but moves with any date, title or zone", () => {

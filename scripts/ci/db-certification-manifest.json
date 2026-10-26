@@ -1359,7 +1359,7 @@
         },
         {
           "file": "src/__tests__/ix03-calendar-sync-step.test.ts",
-          "minCases": 10
+          "minCases": 12
         }
       ]
     },

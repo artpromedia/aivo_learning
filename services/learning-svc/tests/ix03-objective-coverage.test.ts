@@ -11,7 +11,9 @@
  *   - both objective sources: the classroom's READY weekly plan, else the
  *     paced unit of its active syllabus assignment; the legacy weekly-plan
  *     rule (a matching session with NO binding is taught) applies to the
- *     weekly plan only;
+ *     weekly plan only; on a syllabus unit the binding's own objectiveId
+ *     decides — the whole-unit curriculum_objective_ids list never credits
+ *     an objective the lesson was not bound to;
  *   - privacy: a removed enrollment is absent; `deliveryBand` appears only in
  *     a building_toward cell; without include=students the body carries
  *     `students: null` and no learner id, name or band anywhere;
@@ -185,14 +187,22 @@ before(async () => {
   const sBound = await mkLearner("Fay Syllabus", classC.id);
   const sBridge = await mkLearner("Gus Syllabus", classC.id);
   const sLegacy = await mkLearner("Hal Syllabus", classC.id);
-  await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id] });
+  const sBridgeWide = await mkLearner("Ivy Syllabus", classC.id);
+  const sBridgeNoId = await mkLearner("Jon Syllabus", classC.id);
+  // Production shape: curriculum_objective_ids is the resolver's WHOLE-unit
+  // list; the binding's objectiveId names the one objective the walk served.
+  await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  // A bridge naming no objective over a one-objective list: that objective.
   await session(sBridge.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id] });
+  await session(sBridgeWide.id, { deliveryLevel: "3", prov: binding("bridge", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  // A bridge naming no objective over a multi-objective unit pins none of them.
+  await session(sBridgeNoId.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id, o2.id] });
   // Syllabus source has no legacy rule: a matching session with no binding is practice.
   await session(sLegacy.id, { prov: {}, objectiveIds: [o1.id] });
 
   Object.assign(w, {
     tenant, classA, classB, classC, plan, o1, o2,
-    taught, bridge, practice, notStarted, removed, sBound, sBridge, sLegacy,
+    taught, bridge, practice, notStarted, removed, sBound, sBridge, sLegacy, sBridgeWide, sBridgeNoId,
     leadToken: await token(lead, "TEACHER", tenant.id),
     coToken: await token(coTeacher, "TEACHER", tenant.id),
     otherToken: await token(otherTeacher, "TEACHER", tenant.id),
@@ -288,9 +298,17 @@ test("syllabus unit: the paced unit's objectives; bound / bridge by objective id
   assert.equal(cells.get("Gus Syllabus")![0].state, "building_toward");
   assert.equal(cells.get("Gus Syllabus")![0].deliveryBand, "2");
   assert.equal(cells.get("Hal Syllabus")![0].state, "practice_only");
-  for (const name of ["Fay Syllabus", "Gus Syllabus", "Hal Syllabus"]) {
+  assert.equal(cells.get("Ivy Syllabus")![0].state, "building_toward");
+  assert.equal(cells.get("Ivy Syllabus")![0].deliveryBand, "3");
+  assert.equal(cells.get("Jon Syllabus")![0].state, "practice_only", "a bridge naming no objective over a multi-objective unit");
+  // The whole-unit curriculum_objective_ids list never credits the objectives
+  // the lesson was not bound to (taught vs merely labelled).
+  for (const name of ["Fay Syllabus", "Gus Syllabus", "Hal Syllabus", "Ivy Syllabus", "Jon Syllabus"]) {
     assert.equal(cells.get(name)![1].state, "practice_only", `${name}: a math lesson this week, not objective 2`);
+    assert.equal(cells.get(name)![1].deliveryBand, null, name);
   }
+  assert.deepEqual(body.objectives[0].counts, { taught: 1, building_toward: 2, practice_only: 2, not_started: 0 });
+  assert.deepEqual(body.objectives[1].counts, { taught: 0, building_toward: 0, practice_only: 5, not_started: 0 });
 });
 
 test("no class objective this week → typed reason, empty objectives, no rows", { skip: SKIP }, async () => {

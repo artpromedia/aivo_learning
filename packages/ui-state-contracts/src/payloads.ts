@@ -1010,7 +1010,8 @@ export const ANSWER_REQUEST_CLASSIFIER_VERSION = "answer-request/1" as const;
 export interface AnswerRequestTally {
   /** Child turns the deterministic classifier read as "give me the answer". */
   answerRequests: number;
-  /** …of those, the ones a served (non-safety) reply followed. */
+  /** …of those, the ones a reply the server VERIFIED withheld the answer followed
+   *  (rewritten / replaced, or a pass re-checked against the problem's key). */
   guidanceServed: number;
   /** …of those, replies whose first draft was rewritten or replaced (adult detail). */
   repliesWithheld: number;

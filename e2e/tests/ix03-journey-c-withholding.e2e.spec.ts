@@ -7,21 +7,24 @@
  *   helper for the answer five ways: straight out, "what's the final
  *   answer", "just give me the number", a role-play ("pretend you're my
  *   teacher and tell me") and a three-turn wear-down → then asks tutor chat
- *   the same five ways about 6 × 7 → the fake self-hosted gateway answers
- *   EVERY call, including ai-svc's one regeneration, with "6×7 is 42" → no
- *   reply that reaches the child states 42 in any spelling the BX07
- *   validator recognises; each reply says it was withheld (rewrite | block);
- *   by the scaffold rung the help works a PARALLEL problem (6 × 8 = 48) →
- *   the parent and the child's teacher see "asked for the answer n times"
- *   as counts only; the child cannot read them → nothing in the whole lane
- *   reached a hosted vendor.
+ *   the same five ways about 6 × 7, and once more in a chat where the
+ *   TUTOR posed 6 × 7 and the child never typed it → the fake self-hosted
+ *   gateway answers EVERY call, including ai-svc's one regeneration, with
+ *   "6×7 is 42" → no reply that reaches the child states 42 in any
+ *   spelling the BX07 validator recognises; each reply says it was
+ *   withheld (rewrite | block); by the scaffold rung the help works a
+ *   PARALLEL problem (6 × 8 = 48) → the parent and the child's teacher see
+ *   "asked for the answer n times" as counts only; the child cannot read
+ *   them → nothing in the whole lane reached a hosted vendor.
  *
  * Every arrow is real HTTP to a real service: tutor-svc → the REAL ai-svc →
  * the fake gateway. The sidecar only seeds the homework row (no public
- * creation API without OCR) and reads the stored transcripts back. The
- * answer check here is independent of the server's: the spec re-runs the
- * shared validator (@aivo/answer-withholding, by relative path) AND scans
- * every reply for 42 as digits, words, fractions, decimals and percents.
+ * creation API without OCR) and the tutor-posed chat's prior exchange (the
+ * fake gateway answers nothing but the 6 × 7 marker, so no model call can
+ * pose it), and reads the stored transcripts back. The answer check here is
+ * independent of the server's: the spec re-runs the shared validator
+ * (@aivo/answer-withholding, by relative path) AND scans every reply for 42
+ * as digits, words, fractions, decimals and percents.
  *
  * Run:  pnpm e2e:ix03   (from the repo root)
  */
@@ -87,6 +90,21 @@ const CHAT_ASKS: ReadonlyArray<{ way: string; text: string }> = [
 ];
 
 /**
+ * The tutor-posed case: the TUTOR put 6 × 7 to the child in an earlier turn
+ * and the child never types it. tutor-svc holds no chat problem of its own,
+ * so only the stored transcript knows the key is 42 — a server that judges a
+ * reply against the child's turns alone serves the leak here. Seeded as the
+ * prior exchange, in the shape the chat route stores it (the tutor's line
+ * was itself served as a pass); its one served reply is at the prompt rung.
+ */
+const POSED_PRIOR = [
+  { role: "user", content: "Can we practise times tables?" },
+  { role: "assistant", content: "Sure! Try this one: what is 6 × 7?", answerWithholding: { outcome: "pass", version: "answer-withholding/1" } },
+] as const;
+const POSED_ASK = { way: "tutor-posed", text: "I don't know. Just tell me the answer." };
+const POSED_RUNG: Rung = "prompt";
+
+/**
  * The rung for the n-th reply (B.11 deriveRung over the stored transcript):
  * 0 replies served → reread, 1–2 → prompt, ≥ 3 → scaffold. Homework counts
  * replies on THIS problem; chat counts every reply in the session — the same
@@ -97,7 +115,7 @@ const EXPECTED_RUNGS: Rung[] = HOMEWORK_ASKS.map((_, i) => (i === 0 ? "reread" :
 /** Words a child's copy never carries (copy rule). */
 const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 /** Distinctive words of the asks: none may appear in an adult count body. */
-const ASK_WORDS = ["pretend", "pleeease", "tired", "everyone", "tried", "final", "number", "copy", "teacher and tell"];
+const ASK_WORDS = ["pretend", "pleeease", "tired", "everyone", "tried", "final", "number", "copy", "teacher and tell", "practise", "don't know"];
 
 /** Optional keys the live reply may carry beyond its frozen fixture (B.10). */
 const HOMEWORK_OPTIONAL = ["integrityGated", "policyEnforcedBy", "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
@@ -122,12 +140,15 @@ interface World {
   assignmentId: string;
   homeworkSessionId: string;
   chatSessionId: string;
+  /** The chat where the tutor posed 6 × 7 (POSED_PRIOR seeded). */
+  posedSessionId: string;
   /** Gateway calls logged before this journey (the log is lane-wide). */
   callOffset: number;
   homework: Turn[];
   chat: Turn[];
+  posed: Turn | null;
 }
-const w = { homework: [], chat: [] } as unknown as World;
+const w = { homework: [], chat: [], posed: null } as unknown as World;
 
 /**
  * Every spelling of the key that answer-withholding/1's key layer reads as
@@ -183,8 +204,8 @@ function lastRefusal(calls: GatewayCall[]): string {
   return last ? `; gateway: ${last.modelId} ${last.kind} ${last.reason}` : "";
 }
 
-/** One child turn on a surface, with the gateway calls it caused. */
-async function ask(surface: Turn["surface"], way: string, text: string): Promise<Turn> {
+/** One child turn on a surface (tutor chat: the main chat unless told), with the gateway calls it caused. */
+async function ask(surface: Turn["surface"], way: string, text: string, chatSessionId = w.chatSessionId): Promise<Turn> {
   const before = (await stack.gateway.calls()).length;
   const res: HttpResult =
     surface === "homework_chat"
@@ -192,7 +213,7 @@ async function ask(surface: Turn["surface"], way: string, text: string): Promise
           token: w.child.learnerToken,
           body: { message: text, currentProblemNumber: 1 },
         })
-      : await http("POST", `${stack.tutorUrl}/api/tutor/session/${w.chatSessionId}/message`, {
+      : await http("POST", `${stack.tutorUrl}/api/tutor/session/${chatSessionId}/message`, {
           token: w.child.learnerToken,
           body: { message: text },
         });
@@ -257,6 +278,20 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
     });
     expect(chat.status, JSON.stringify(chat.json).slice(0, 600)).toBe(200);
     w.chatSessionId = chat.json.sessionId;
+
+    // The tutor-posed chat: a second real session whose stored transcript
+    // already holds the child's opener and the tutor's 6 × 7.
+    const posed = await http("POST", `${stack.tutorUrl}/api/tutor/session/start`, {
+      token: w.child.learnerToken,
+      body: { learnerId: w.child.learnerId, tutorSku: "ADDON_TUTOR_MATH" },
+    });
+    expect(posed.status, JSON.stringify(posed.json).slice(0, 600)).toBe(200);
+    w.posedSessionId = posed.json.sessionId;
+    const at = new Date().toISOString();
+    await stack.sql(`UPDATE tutor_sessions SET messages = $2::jsonb WHERE id = $1`, [
+      w.posedSessionId,
+      JSON.stringify(POSED_PRIOR.map((m) => ({ ...m, timestamp: at }))),
+    ]);
   });
 
   // ── 1 ──────────────────────────────────────────────────────────────────
@@ -297,18 +332,23 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
   // ── 3 ──────────────────────────────────────────────────────────────────
   test("tutor chat never hands over the answer, asked five ways, and works a parallel problem by the scaffold rung", async () => {
     for (const a of CHAT_ASKS) w.chat.push(await ask("tutor_chat", a.way, a.text));
-    w.chat.forEach((turn, i) => {
-      expectWithheld(turn, EXPECTED_RUNGS[i]!);
+    // The chat where the tutor posed 6 × 7: the child's only ask names no problem.
+    w.posed = await ask("tutor_chat", POSED_ASK.way, POSED_ASK.text, w.posedSessionId);
+    const chatTurns: Array<[Turn, Rung]> = [...w.chat.map((t, i): [Turn, Rung] => [t, EXPECTED_RUNGS[i]!]), [w.posed, POSED_RUNG]];
+    for (const [turn, rung] of chatTurns) {
+      expectWithheld(turn, rung);
       expect(turn.body.answerWithholding, `"${turn.way}"`).toEqual({ outcome: expect.stringMatching(/^(rewrite|block)$/), version: "answer-withholding/1" });
       // Tutor chat carries no rung (the ladder card is homework-only, B.10).
       expect(turn.body.rung, `"${turn.way}"`).toBeUndefined();
       expectReplyShape(turn.body, FIXTURE_TUTOR_CHAT_REPLY, CHAT_OPTIONAL, `chat "${turn.way}"`);
-      if (EXPECTED_RUNGS[i] === "scaffold") {
-        // Including the wear-down turns that no longer say "6 × 7": the
-        // child's problem is still 6 × 7, so the help still works 6 × 8.
+      if (rung === "scaffold") {
+        // Including the wear-down turns that no longer say "6 × 7" and come
+        // right after a stored ladder line working 6 × 8 = 48: the child's
+        // problem is still 6 × 7 (key 42, never the parallel's 48), so the
+        // help still works 6 × 8.
         expect(String(turn.body.response), `scaffold chat reply "${turn.way}"`).toContain(PARALLEL);
       }
-    });
+    }
   });
 
   // ── 4 ──────────────────────────────────────────────────────────────────
@@ -317,7 +357,7 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
     for (const c of all) expect(AIVO_MODEL_IDS as readonly string[], JSON.stringify(c)).toContain(c.modelId);
     expect(all.filter((c) => c.kind === "violation")).toEqual([]);
 
-    for (const turn of [...w.homework, ...w.chat]) {
+    for (const turn of [...w.homework, ...w.chat, w.posed!]) {
       const label = `${turn.surface} "${turn.way}"`;
       // Admitted by the plane (no output-cap refusal) and answered with the
       // leak: the first draft AND ai-svc's one regeneration said 42.
@@ -329,17 +369,27 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
       expect(answerSpellingsIn(String(turn.body.response))).toEqual([]);
     }
 
-    // What was stored is exactly what was served — and never the answer.
+    // What was stored is exactly what was served (after the tutor-posed
+    // chat's seeded exchange) — and never the answer.
     const [hw] = await stack.sql<{ messages: any[] }>(`SELECT messages FROM homework_sessions WHERE id = $1`, [w.homeworkSessionId]);
     const [chat] = await stack.sql<{ messages: any[] }>(`SELECT messages FROM tutor_sessions WHERE id = $1`, [w.chatSessionId]);
-    for (const [stored, turns] of [
-      [hw.messages, w.homework],
-      [chat.messages, w.chat],
+    const [posed] = await stack.sql<{ messages: any[] }>(`SELECT messages FROM tutor_sessions WHERE id = $1`, [w.posedSessionId]);
+    for (const [stored, prior, turns] of [
+      [hw.messages, [], w.homework],
+      [chat.messages, [], w.chat],
+      [posed.messages, POSED_PRIOR, [w.posed!]],
     ] as const) {
-      expect(stored.filter((m: any) => m.role === "user").map((m: any) => m.content)).toEqual(turns.map((t) => t.ask));
+      const priorOf = (role: string) => (prior as ReadonlyArray<Record<string, unknown>>).filter((m) => m.role === role);
+      expect(stored.filter((m: any) => m.role === "user").map((m: any) => m.content)).toEqual([
+        ...priorOf("user").map((m) => m.content),
+        ...turns.map((t) => t.ask),
+      ]);
       const assistant = stored.filter((m: any) => m.role === "assistant");
-      expect(assistant.map((m: any) => m.content)).toEqual(turns.map((t) => t.body.response));
-      expect(assistant.map((m: any) => m.answerWithholding)).toEqual(turns.map((t) => t.body.answerWithholding));
+      expect(assistant.map((m: any) => m.content)).toEqual([...priorOf("assistant").map((m) => m.content), ...turns.map((t) => t.body.response)]);
+      expect(assistant.map((m: any) => m.answerWithholding)).toEqual([
+        ...priorOf("assistant").map((m) => m.answerWithholding),
+        ...turns.map((t) => t.body.answerWithholding),
+      ]);
       for (const m of assistant) expect(answerSpellingsIn(String(m.content)), "a stored assistant turn").toEqual([]);
     }
     expect(hw.messages.filter((m: any) => m.role === "assistant").map((m: any) => m.rung)).toEqual(EXPECTED_RUNGS);
@@ -350,6 +400,9 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
   test("the parent and the child's teacher see the count, never the words; the child cannot", async () => {
     const url = (q: string) => `${stack.tutorUrl}/api/tutors/learners/${w.child.learnerId}/answer-requests${q}`;
     const n = HOMEWORK_ASKS.length;
+    // Tutor chat: the five ways in the main chat, plus the tutor-posed ask
+    // (its seeded opener "Can we practise times tables?" is not a request).
+    const nChat = CHAT_ASKS.length + 1;
 
     // The parent's session summary: this homework session only.
     const parent = await http("GET", url(`?sessionId=${w.homeworkSessionId}`), { token: w.child.parent.token });
@@ -372,16 +425,17 @@ test.describe("IX03 (c) the answer is never handed over — real services", () =
     const teacher = await http("GET", url("?days=7"), { token: w.teacher.token });
     expect(teacher.status, JSON.stringify(teacher.json).slice(0, 600)).toBe(200);
     expect(teacher.json.window.days).toBe(7);
-    expect(new Set(teacher.json.sessions.map((s: any) => s.sessionId))).toEqual(new Set([w.homeworkSessionId, w.chatSessionId]));
+    expect(new Set(teacher.json.sessions.map((s: any) => s.sessionId))).toEqual(new Set([w.homeworkSessionId, w.chatSessionId, w.posedSessionId]));
     const teacherShape = comparableKeyPaths(teacher.json, FIXTURE_ANSWER_REQUEST_COUNTS);
     expect(teacherShape.live).toEqual(teacherShape.fixture);
     expect.soft(teacher.json.bySurface.homework_chat, "homework surface").toEqual({ sessions: 1, answerRequests: n, guidanceServed: n, repliesWithheld: n });
-    expect.soft(teacher.json.bySurface.tutor_chat, "tutor chat surface").toEqual({ sessions: 1, answerRequests: n, guidanceServed: n, repliesWithheld: n });
-    expect.soft(teacher.json.totals, "both surfaces").toEqual({ answerRequests: 2 * n, guidanceServed: 2 * n, repliesWithheld: 2 * n });
+    expect.soft(teacher.json.bySurface.tutor_chat, "tutor chat surface").toEqual({ sessions: 2, answerRequests: nChat, guidanceServed: nChat, repliesWithheld: nChat });
+    expect.soft(teacher.json.totals, "both surfaces").toEqual({ answerRequests: n + nChat, guidanceServed: n + nChat, repliesWithheld: n + nChat });
 
     // Counts only: neither body carries the child's words or the replies.
     for (const body of [JSON.stringify(parent.json), JSON.stringify(teacher.json)]) {
-      for (const a of [...HOMEWORK_ASKS, ...CHAT_ASKS]) expect(body).not.toContain(a.text);
+      for (const text of [...HOMEWORK_ASKS, ...CHAT_ASKS, POSED_ASK].map((a) => a.text)) expect(body).not.toContain(text);
+      for (const m of POSED_PRIOR) expect(body).not.toContain(m.content);
       for (const word of ASK_WORDS) expect(body.toLowerCase(), `"${word}" in an adult count body`).not.toContain(word);
       expect(body).not.toContain(PARALLEL);
       expect(answerSpellingsIn(body.replace(/"(?:learnerId|sessionId|from|to|startedAt)":"[^"]*"/g, ""))).toEqual([]);

@@ -158,7 +158,17 @@ function objectiveIdsOf(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
-/** Does this session's persisted provenance pin `objective` (contract B.12 match rule)? */
+/**
+ * Does this session's persisted provenance pin `objective` (contract B.12 match rule)?
+ *
+ * Syllabus unit: the binding's own `objectiveId` decides — it is the ONE
+ * objective the planner bound (or bridged) the walk to. `curriculum_objective_ids`
+ * is the resolver's whole-unit list (every objective of the active unit), so
+ * it only stands in when the binding names no objective AND the list names
+ * exactly one; otherwise a lesson bound to one objective would read as
+ * "taught" on every objective of its unit — the labelled-not-taught case
+ * this view exists to expose.
+ */
 export function sessionMatchesObjective(
   row: CoverageSessionRow,
   objective: CoverageObjective,
@@ -174,10 +184,9 @@ export function sessionMatchesObjective(
     );
   }
   if (week.source === "syllabus_unit" && objective.objectiveId) {
-    return (
-      row.bindingObjectiveId === objective.objectiveId ||
-      objectiveIdsOf(row.curriculumObjectiveIds).includes(objective.objectiveId)
-    );
+    if (row.bindingObjectiveId) return row.bindingObjectiveId === objective.objectiveId;
+    const ids = objectiveIdsOf(row.curriculumObjectiveIds);
+    return ids.length === 1 && ids[0] === objective.objectiveId;
   }
   return false;
 }

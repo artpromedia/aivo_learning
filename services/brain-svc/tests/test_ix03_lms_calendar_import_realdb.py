@@ -5,18 +5,25 @@
   1. a Canvas course's terms + Winter Break publish as the classroom's
      calendar (``source 'lms'``), through the one publish path: the child's
      pacing plan is laid by BX08's refresh with ``reason=calendar_imported``;
-     GET exposes ``source`` / ``sourceRef`` (never the connection);
+     GET exposes ``source`` / ``sourceRef`` (never the connection, never to
+     another tenant); a teacher's "Quiz after Thanksgiving Break" never
+     pauses a pacing week;
   2. a replay is ``unchanged`` and writes nothing; a changed calendar
      re-publishes and re-lays the plan; fewer terms never replace more;
   3. a hand-entered classroom calendar is never overwritten, and another
-     LMS course never takes over a classroom's calendar;
+     LMS course never takes over a classroom's calendar — unless it is a
+     past year's calendar from the same connection;
   4. a SCHOOL or DISTRICT calendar with terms governs: the import is skipped,
      or — when the LMS calendar came first — handed back with a zero-term
-     yield row; a later hand-entered SCHOOL publish yields it automatically
-     and the child's effective calendar then has the school's terms;
+     yield row (in the wider calendar's timezone); a later hand-entered
+     SCHOOL publish yields it automatically and the child's effective
+     calendar then has the school's terms;
   5. refusals (403 non-service / tenant mismatch, 404 another tenant's
-     classroom), honest skips (no terms, invalid terms, defaulted timezone);
-  6. the advisory locks the precedence rule relies on are really taken.
+     classroom), honest skips (no terms, invalid terms, Google Classroom,
+     defaulted timezone);
+  6. the advisory locks the precedence rule relies on are really taken, and
+     a school publish never buries a person's in-flight classroom calendar
+     under a yield row (two real sessions).
 
 Dates are relative to today (term 1 began ten weeks ago). Skips without a
 database (AIVO_TEST_DATABASE_URL / DATABASE_URL), like the other DB-gated
@@ -28,6 +35,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import threading
+import time
 import uuid
 from datetime import date, timedelta
 
@@ -417,6 +426,45 @@ def test_an_lms_calendar_publishes_and_lays_the_childs_pacing_plan(ids, audits, 
         db.close()
 
 
+def _pacing_weeks(db, learner_id: str, start: date, end: date) -> dict[str, str]:
+    rows = db.execute(
+        text("""SELECT w.week_start, w.kind FROM learner_pacing_weeks w
+                JOIN learner_pacing_plans p ON p.id = w.pacing_plan_id
+                WHERE p.learner_id = CAST(:lid AS uuid) AND p.status = 'active'
+                  AND w.week_start BETWEEN :a AND :b
+                ORDER BY w.week_start"""),
+        {"lid": learner_id, "a": start, "b": end},
+    ).mappings().all()
+    return {r["week_start"].isoformat(): r["kind"] for r in rows}
+
+
+def test_a_course_event_that_mentions_a_break_never_pauses_a_pacing_week(ids):
+    db = SessionLocal()
+    try:
+        today = _dates()["today"]
+        monday = today - timedelta(days=today.weekday()) + timedelta(weeks=2)  # a term-1 school week
+        events = [
+            *_events(),
+            {"title": "Quiz after Thanksgiving Break", "startDate": monday.isoformat(),
+             "endDate": monday.isoformat(), "externalRef": "ev-9"},
+        ]
+        out = _import(db, _body(ids, events=events))
+        assert out["outcome"] == "published"
+        assert [b["name"] for b in out["breaks"]] == ["Winter Break"]
+        assert {"item": "Quiz after Thanksgiving Break",
+                "reason": "course event does not read as a school closure (names classwork, a "
+                          "deadline, a classroom activity or the edge of a break)"} in out["skipped"]
+        # The child's plan pauses for no week before the real Winter Break
+        # (the false break had made the quiz's week kind=break and pushed
+        # every later unit back a week).
+        d = _dates()
+        weeks = _pacing_weeks(db, ids["learner"], d["t1"][0], d["winter"][0] - timedelta(days=1))
+        assert "instruction" in weeks.values()
+        assert "break" not in weeks.values() and weeks.get(monday.isoformat()) != "break"
+    finally:
+        db.close()
+
+
 def test_a_replay_is_unchanged_and_writes_nothing(ids, refreshes):
     db = SessionLocal()
     try:
@@ -498,6 +546,40 @@ def test_another_lms_course_never_takes_over_the_classroom_calendar(ids):
         db.close()
 
 
+def test_a_past_years_lms_calendar_gives_way_to_the_new_year(ids, audits):
+    today = _dates()["today"]
+
+    def span(a: int, b: int, title: str) -> dict:
+        return {"title": title, "startDate": (today + timedelta(days=a)).isoformat(),
+                "endDate": (today + timedelta(days=b)).isoformat(), "externalRef": title}
+
+    db = SessionLocal()
+    try:
+        # Last year's course: two terms, both over.
+        old = _import(db, _body(ids, terms=[span(-420, -280, "Old fall"), span(-270, -130, "Old spring")],
+                                events=[]))
+        assert old["outcome"] == "published"
+        # This year the classroom maps to another course on the same
+        # connection, one term: neither the other-course nor the fewer-terms
+        # rule may strand the classroom on terms that are all in the past.
+        new = _import(db, _body(ids, course="202", terms=[span(-30, 150, "This year")], events=[]))
+        assert new["outcome"] == "published"
+        newest = _classroom_rows(db, ids["classroom"])[0]
+        assert str(newest["id"]) == new["calendarId"] and newest["term_count"] == 1
+        assert newest["source_ref"]["externalCourseId"] == "202"
+        details = next(a["details"] for a in audits if a["resource_id"] == new["calendarId"])
+        assert details["rolledOver"] is True
+        # Last year's course never takes the classroom back.
+        again = _import(db, _body(ids, terms=[span(-420, -280, "Old fall"), span(-270, -130, "Old spring")],
+                                  events=[]))
+        assert again["outcome"] == "skipped" and again["reason"] == "other_lms_source_owns_calendar"
+        # Another connection never rolls over.
+        other = _import(db, _body(ids, connection=OTHER_CONN, terms=[span(200, 300, "Next year")], events=[]))
+        assert other["outcome"] == "skipped" and other["reason"] == "other_lms_source_owns_calendar"
+    finally:
+        db.close()
+
+
 # ---------------------------------------------------------------------------
 # 3. School and district calendars govern
 # ---------------------------------------------------------------------------
@@ -561,6 +643,8 @@ def test_an_lms_calendar_yields_when_a_wider_calendar_with_terms_exists(ids, ref
         assert str(newest["id"]) == out["calendarId"]
         assert newest["source"] == "lms" and (newest["term_count"], newest["break_count"]) == (0, 0)
         assert newest["source_ref"]["yieldedTo"] == out["governedBy"]
+        # The yield row carries the governing calendar's zone, not the course's.
+        assert newest["timezone"] == "America/Chicago"
         assert newest["source_ref"]["fingerprint"] == first["fingerprint"]
         # Idempotent: already handed back.
         again = _import(db, _body(ids))
@@ -594,6 +678,7 @@ def test_a_school_publish_yields_the_lms_calendar_and_the_child_gets_the_school_
         newest = _classroom_rows(db, ids["classroom"])[0]
         assert newest["source"] == "lms" and newest["term_count"] == 0
         assert newest["source_ref"]["yieldedTo"] == {"scopeType": "SCHOOL", "calendarId": school["calendarId"]}
+        assert newest["timezone"] == "America/Chicago"  # the school's zone (the course's is New York)
         got = asyncio.run(get_scope_calendar("CLASSROOM", ids["classroom"], db=db, auth=_Auth()))
         assert got["calendar"]["sourceRef"]["yieldedTo"]["scopeType"] == "SCHOOL"
 
@@ -623,6 +708,31 @@ def test_when_the_wider_calendar_stops_governing_the_lms_calendar_returns(ids):
         assert out["outcome"] == "published"
         assert out["fingerprint"] == first["fingerprint"] and out["calendarId"] != first["calendarId"]
         assert _classroom_rows(db, ids["classroom"])[0]["term_count"] == 2
+    finally:
+        db.close()
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "IX03 brain-cal review, outside brain-cal's files: unit_pacing.resolve_version_calendar "
+        "takes the classroom's newest row even when it is a zero-term yield row, so a "
+        "CLASSROOM-assigned syllabus is never re-laid onto the governing school calendar. "
+        "Strict: this XPASSes (fails) once unit_pacing skips term-less rows; drop the marker then."
+    ),
+)
+def test_after_a_yield_the_classroom_syllabus_is_laid_on_the_school_calendar(ids):
+    from brain_svc.services.unit_pacing import compute_and_store_version_unit_pacing
+
+    db = SessionLocal()
+    try:
+        _import(db, _body(ids))
+        school = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+        assert school["lmsCalendarsYielded"] == 1
+        record = compute_and_store_version_unit_pacing(db, ids["version"], tenant_id=ids["tenant"])
+        db.rollback()
+        assert record["calendarScope"] == {"type": "SCHOOL", "id": ids["school"]}
+        assert record["degradedReason"] is None
     finally:
         db.close()
 
@@ -677,6 +787,37 @@ def test_no_terms_and_invalid_terms_are_skipped_and_a_bad_timezone_defaults(ids)
         row = _classroom_rows(db, ids["classroom"])[0]
         assert row["timezone"] == "America/Chicago"
         assert row["source_ref"]["timezoneSource"] == "default"
+    finally:
+        db.close()
+
+
+def test_google_classroom_never_publishes_a_calendar(ids):
+    db = SessionLocal()
+    try:
+        body = _body(ids)
+        body["source"] = {**body["source"], "provider": "google_classroom"}
+        out = _import(db, body)
+        assert out["outcome"] == "skipped" and out["reason"] == "no_term_dates"
+        assert out["fingerprint"] is None
+        assert _classroom_rows(db, ids["classroom"]) == []
+        assert _lms_counter("google_classroom", "skipped", "no_term_dates") >= 1
+    finally:
+        db.close()
+
+
+def test_get_reads_only_the_callers_tenant(ids):
+    from brain_svc.routes.pacing import get_scope_calendar
+
+    db = SessionLocal()
+    try:
+        _import(db, _body(ids))
+        foreign = asyncio.run(get_scope_calendar(
+            "CLASSROOM", ids["classroom"], db=db, auth=_Auth("DISTRICT_ADMIN", tenant_id=ids["other_tenant"])))
+        assert foreign == {"scope": {"type": "CLASSROOM", "id": ids["classroom"]}, "calendar": None}
+        own = asyncio.run(get_scope_calendar(
+            "CLASSROOM", ids["classroom"], db=db, auth=_Auth("DISTRICT_ADMIN", tenant_id=ids["tenant"])))
+        assert own["calendar"]["source"] == "lms"
+        assert own["calendar"]["sourceRef"]["externalCourseId"] == "101"
     finally:
         db.close()
 
@@ -748,3 +889,85 @@ def test_a_school_publish_excludes_imports_under_its_scope(ids):
     finally:
         holder.close()
         waiter.close()
+
+
+def _waiting_on(db, key: str) -> bool:
+    """Whether some session of this database waits on advisory lock ``key``."""
+    return bool(
+        db.execute(
+            text("""SELECT count(*) FROM pg_locks l, (SELECT hashtextextended(:k, 0) AS h) x
+                    WHERE l.locktype = 'advisory' AND NOT l.granted
+                      AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                      AND l.classid::bigint = ((x.h >> 32) & 4294967295)
+                      AND l.objid::bigint = (x.h & 4294967295)"""),
+            {"k": key},
+        ).scalar()
+    )
+
+
+def test_a_school_publish_never_buries_an_in_flight_hand_entered_classroom_calendar(ids):
+    """Two real sessions (IX03 review): a person's classroom publish holds
+    the classroom lock and has written its row; a concurrent SCHOOL publish
+    with terms must wait for it, re-read the classroom and yield nothing —
+    the person's calendar stays current, and no later import replaces it."""
+    person = SessionLocal()
+    probe = SessionLocal()
+    try:
+        assert _import(probe, _body(ids))["outcome"] == "published"
+        key = f"lms-calendar:{ids['classroom']}"
+        # What _publish_scope_calendar holds mid-way through a hand-entered
+        # CLASSROOM publish: the classroom lock, its row written, uncommitted.
+        person.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": key})
+        manual_id = str(uuid.uuid4())
+        person.execute(
+            text("""INSERT INTO school_calendars (id, tenant_id, scope_type, scope_id, name, timezone,
+                                                  source, created_at, updated_at)
+                    VALUES (:id, :tid, 'CLASSROOM', :cid, 'Room calendar', 'America/Chicago',
+                            'manual', clock_timestamp(), clock_timestamp())"""),
+            {"id": manual_id, "tid": ids["tenant"], "cid": ids["classroom"]},
+        )
+        d = _dates()
+        person.execute(
+            text("""INSERT INTO school_calendar_terms (calendar_id, term_number, title, start_date, end_date)
+                    VALUES (:cid, 1, 'Room year', :s, :e)"""),
+            {"cid": manual_id, "s": d["t1"][0], "e": d["t2"][1]},
+        )
+
+        result: dict = {}
+
+        def _school_publish() -> None:
+            db = SessionLocal()
+            try:
+                result["out"] = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+            except Exception as exc:  # surfaced by the assertions below
+                result["error"] = exc
+            finally:
+                db.close()
+
+        worker = threading.Thread(target=_school_publish, daemon=True)
+        worker.start()
+        deadline = time.monotonic() + 20
+        while not _waiting_on(probe, key):
+            probe.rollback()
+            assert worker.is_alive(), f"the school publish never waited on the classroom lock: {result}"
+            assert time.monotonic() < deadline, "the school publish neither waited nor finished"
+            time.sleep(0.05)
+        probe.rollback()
+        person.commit()
+        worker.join(timeout=60)
+        assert not worker.is_alive() and "error" not in result, result
+        assert result["out"]["lmsCalendarsYielded"] == 0
+
+        rows = _classroom_rows(probe, ids["classroom"])
+        assert str(rows[0]["id"]) == manual_id and rows[0]["source"] == "manual"
+        assert not any((r["source_ref"] or {}).get("yieldedTo") for r in rows)
+        # The school drops its terms; Classroom Sync runs again: the person wins.
+        _put(probe, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="X", terms=False))
+        out = _import(probe, _body(ids))
+        assert out["outcome"] == "skipped" and out["reason"] == "manual_calendar_exists"
+        assert str(_classroom_rows(probe, ids["classroom"])[0]["id"]) == manual_id
+    finally:
+        person.rollback()
+        probe.rollback()
+        person.close()
+        probe.close()

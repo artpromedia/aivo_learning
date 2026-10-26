@@ -3,25 +3,31 @@
  * LEVEL, AND THE FIRST SCHOOL DAY RETURNS TO THE CLASS, end to end against
  * the REAL services (contract §C.7 b; item 2 + BX08 + B.9).
  *
- *   a grade-5 math class whose teacher has published next term's syllabus
- *   (one term-2 unit, its coded objective confirmed to a grade-5 skill) and
- *   one child enrolled in grade 5 whose math is delivered at 3 → the
- *   district turns on classroom sync + LMS calendars for ITSELF (override
- *   rows; the fleet flags stay "false") → "Sync now" imports the Canvas
- *   grading periods and the all-day "Winter Break" events into the
- *   classroom's calendar, which lays the child's pacing plan → on the break
- *   day the child's lesson previews next term ONE STEP AHEAD OF THEIR OWN
- *   LEVEL (delivery 3 + 1 = band 4, not enrolled 5 + 1) from the teacher's
- *   syllabus, and the child's copy carries no level and no class claim the
- *   server did not make → the district's calendar moves on, the next sync
- *   imports it, and on the first school day the lesson is aligned to the
- *   class objective again → an unchanged calendar is not re-published and a
- *   hand-entered classroom calendar is never overwritten.
+ *   a grade-5 math class whose teacher has published the year's syllabus
+ *   (a term-1 unit and a term-2 unit, each coded objective confirmed to a
+ *   grade-5 skill) and one child enrolled in grade 5 whose math is
+ *   delivered at 3 → the district turns on classroom sync + LMS calendars
+ *   for ITSELF (override rows; the fleet flags stay "false") → "Sync now"
+ *   imports the Canvas grading periods and the all-day "Winter Break"
+ *   events into the classroom's calendar, which lays the child's pacing
+ *   plan → on the break day the child's lesson previews NEXT term (never
+ *   this term's unit) ONE STEP AHEAD OF THEIR OWN LEVEL (delivery 3 + 1 =
+ *   band 4, not enrolled 5 + 1) from the teacher's syllabus, and the
+ *   child's copy carries no level and no class claim the server did not
+ *   make → the plan reaches its first school day back in term 2 on the
+ *   class unit; the district then corrects its dates, the next sync imports
+ *   them, and on today's first school day the lesson is aligned to the
+ *   class objective again → an unchanged calendar is not re-published and
+ *   a hand-entered classroom calendar is never overwritten.
  *
  * "Today" is the LEARNER's day: the Canvas course (and so the imported
- * calendar) runs on LEARNER_TZ, brain-svc reads the date in the calendar's
- * zone, and every date below is computed in that zone — never UTC. The
- * zone sits 10 hours behind UTC so a UTC day anywhere in the chain shows.
+ * calendar) runs on the learner's zone, brain-svc reads the date in the
+ * calendar's zone, and every date below is computed in that zone — never
+ * UTC. The zone is picked at run time so the learner's day is never the
+ * UTC day (learnerZone), and the break starts or ends on the learner's
+ * today (canvasCalendar), so a UTC-day reader lands on a school day. The
+ * effective date brain reads and the one learning-svc stores are asserted
+ * on every lesson.
  *
  * Every arrow is real HTTP to a real service; the sidecar only seeds rows
  * with no public creation API, flips the per-tenant override (the stored
@@ -61,8 +67,22 @@ import {
 
 const STACK_ENABLED = process.env.E2E_IX03_STACK === "1";
 
-/** The learner's (= the Canvas course's) timezone: every day boundary below. */
-const LEARNER_TZ = "Pacific/Honolulu";
+/**
+ * The learner's (= the Canvas course's) timezone: every day boundary below.
+ * Both zones change day at 10:00 UTC: before it Honolulu (UTC−10) is a day
+ * BEHIND the UTC day, from it Kiritimati (UTC+14) is a day AHEAD, so the
+ * learner's day is never the UTC day. IX03_B_LEARNER_TZ forces one of the
+ * two (local reproduction of the other branch).
+ */
+const LEARNER_ZONES = { behind: "Pacific/Honolulu", ahead: "Pacific/Kiritimati" } as const;
+function learnerZone(now: Date): string {
+  const forced = process.env.IX03_B_LEARNER_TZ;
+  if (forced) {
+    if (!Object.values(LEARNER_ZONES).includes(forced as never)) throw new Error(`IX03_B_LEARNER_TZ must be one of ${Object.values(LEARNER_ZONES).join(", ")}`);
+    return forced;
+  }
+  return now.getUTCHours() < 10 ? LEARNER_ZONES.behind : LEARNER_ZONES.ahead;
+}
 
 /**
  * Next term's coded objective. The graph's grade-5 skill for it has a
@@ -76,12 +96,23 @@ const OBJECTIVE_TEXT = "Multiply multi-digit whole numbers using the standard al
 /** The objective skill's grade-4 prerequisite: the preview band's step toward it. */
 const BRIDGE_SKILL_ID = "ccss-math.4.NBT.B.4";
 const UNIT_TITLE = "Multi-Digit Multiplication";
+/**
+ * This term's unit, laid on Term 1 and also confirmed: the decoy a break
+ * day must NOT preview (a resolver that took the version's first unit, not
+ * next term's, would serve it). Its skill has no prerequisite and no
+ * authored lesson on its path.
+ */
+const TERM1_OBJECTIVE_CODE = "5.G.A.1";
+const TERM1_OBJECTIVE_SKILL_ID = "ccss-math.5.G.A.1";
+const TERM1_OBJECTIVE_TEXT = "Graph points on the coordinate plane to solve problems.";
+const TERM1_UNIT_TITLE = "The Coordinate Plane";
 const MATH_TUTOR = "nova";
 
 const SYLLABUS = [
-  "Grade 5 Mathematics — Term 2",
+  "Grade 5 Mathematics",
   "",
-  `Unit 1: ${UNIT_TITLE} (6 weeks). Objectives: ${OBJECTIVE_TEXT} ${OBJECTIVE_CODE}`,
+  `Unit 1: ${TERM1_UNIT_TITLE} (4 weeks). Objectives: ${TERM1_OBJECTIVE_TEXT} ${TERM1_OBJECTIVE_CODE}`,
+  `Unit 2: ${UNIT_TITLE} (6 weeks). Objectives: ${OBJECTIVE_TEXT} ${OBJECTIVE_CODE}`,
   "",
 ].join("\n");
 
@@ -91,6 +122,22 @@ const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 const CLASS_CLAIM = /from your class|your class|class goal|class topic/i;
 /** The grade fields learnerSessionProvenance drops on every break day. */
 const BREAK_GRADE_FIELDS = ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"];
+/**
+ * Every name a break-day level travels under: the contract's (B.9 adult
+ * keys + the grade fields above) and the planner's / quality gate's names
+ * for the same grade window. None may carry a value at any depth of a
+ * child's read on a break day.
+ */
+const LEARNER_LEVEL_KEYS = new Set<string>([
+  ...BREAK_LEVEL_FIELDS,
+  ...BREAK_GRADE_FIELDS,
+  "targetGradeLevel",
+  "gradeTarget",
+  "targetGrade",
+  "objectiveGradeBand",
+]);
+/** A generated lesson's id names its cell: `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>`. */
+const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
 
 // ── learner-local calendar arithmetic (tiny, pure) ─────────────────────────
 
@@ -120,17 +167,30 @@ let stack: Ix03Stack;
 
 interface World {
   run: string;
+  /** The learner's (= the course's) zone for this run (learnerZone). */
+  tz: string;
   /** The learner-local day the calendar was seeded around. */
   today: string;
+  /** The UTC day at seeding — what a UTC-day reader would take for today. */
+  utcDay: string;
+  /**
+   * The first break day, in days from today: -5 when the learner is a day
+   * behind UTC (the break ENDS today; the UTC day opens Term 2), 0 when a
+   * day ahead (the break STARTS today; the UTC day closes Term 1).
+   */
+  breakStart: number;
   district: SeededDistrict;
   teacher: SeededUser;
   classroomId: string;
   child: SeededLearner;
   versionId: string;
   objectiveId: string;
+  term1ObjectiveId: string;
   course: { id: number; name: string; courseCode: string };
   connectionId: string;
   lmsCalendarId: string;
+  /** The child's active pacing plan laid by the import (during the break). */
+  pacingPlanId: string;
   breakId: string;
   /** The first school day after the break (brain's first_school_day_after). */
   firstSchoolDay: string;
@@ -141,25 +201,39 @@ interface World {
 const w = {} as World;
 
 /**
- * The Canvas course calendar, `shift` days from the seeded layout: Term 1
- * [today-60, today-3], Term 2 [today+4, today+90], one all-day "Winter
- * Break" event per day today-2..today+3 (Canvas stores one row per day; the
- * adapter merges them into one span), plus an all-day school event the
- * closure classifier must skip and a timed class session the adapter drops.
+ * The day to hand the stub for a grading-period bound. The stub writes each
+ * bound as noon UTC (stub-canvas.ts `instant`), which in a zone 12+ hours
+ * ahead of UTC is already the next local day; it gets the day whose noon
+ * UTC falls on `day` in the learner's zone (the same day for Honolulu).
+ */
+function stubPeriodDay(day: string): string {
+  return addDays(day, -daysBetween(day, dayIn(w.tz, new Date(`${day}T12:00:00Z`))));
+}
+
+/**
+ * The Canvas course calendar, `shift` days from the seeded layout (b =
+ * w.breakStart): Term 1 [today-60, today+b-1], Term 2 [today+b+6,
+ * today+90], one all-day "Winter Break" event per day today+b..today+b+5
+ * (Canvas stores one row per day; the adapter merges them into one span),
+ * plus an all-day school event the closure classifier must skip and a
+ * TIMED partial-day closure that only the adapter's all-day filter keeps
+ * out (brain's classify_closure reads "No school p.m." as a break and would
+ * close the whole day).
  */
 function canvasCalendar(shift: number): StubCanvasConfig {
   const at = (n: number) => addDays(w.today, n + shift);
+  const b = w.breakStart;
   return {
-    timeZone: LEARNER_TZ,
+    timeZone: w.tz,
     enrollmentTerm: null,
     gradingPeriods: [
-      { id: 7101, title: "Term 1", startDate: at(-60), endDate: at(-3) },
-      { id: 7102, title: "Term 2", startDate: at(4), endDate: at(90) },
+      { id: 7101, title: "Term 1", startDate: stubPeriodDay(at(-60)), endDate: stubPeriodDay(at(b - 1)) },
+      { id: 7102, title: "Term 2", startDate: stubPeriodDay(at(b + 6)), endDate: stubPeriodDay(at(90)) },
     ],
     events: [
-      ...[-2, -1, 0, 1, 2, 3].map((n) => ({ id: 7200 + n + 2, title: "Winter Break", date: at(n) })),
+      ...[0, 1, 2, 3, 4, 5].map((n) => ({ id: 7200 + n, title: "Winter Break", date: at(b + n) })),
       { id: 7300, title: "Picture Day", date: at(-20) },
-      { id: 7301, title: "Math block", date: at(-10), allDay: false },
+      { id: 7301, title: "No school p.m.", date: at(-10), allDay: false },
     ],
   };
 }
@@ -189,6 +263,7 @@ async function calendarCursor(): Promise<any> {
 async function persisted(sessionId: string): Promise<any> {
   const [row] = await stack.sql<any>(
     `SELECT s.curriculum_provenance, s.delivery_mode, s.curriculum_source,
+            to_char(s.effective_date, 'YYYY-MM-DD') AS effective_date,
             s.session_data->'lessonShell'->>'servedRole' AS served_role,
             d.grade_target, d.delivery_level, d.selected_skill_id
        FROM lesson_sessions s
@@ -251,6 +326,42 @@ function assertChildCopy(where: string, copy: { lessonGoal?: unknown; whyLesson?
   if (copy.objectiveBinding) expect(Object.keys(copy.objectiveBinding).sort(), `${where}: learner binding shape`).toEqual(["classClaimAllowed", "state"]);
 }
 
+function sameVerdict(x: any, verdict: any): boolean {
+  return (
+    !!x && typeof x === "object" && !!verdict &&
+    Object.keys(x).sort().join() === "classClaimAllowed,state" &&
+    x.state === verdict.state && x.classClaimAllowed === verdict.classClaimAllowed
+  );
+}
+
+/**
+ * A whole break-day read the child's client receives, at every depth: no
+ * value under any LEARNER_LEVEL_KEYS name, no generated-lesson id (its
+ * `-g<band>-d<level>` cell IS the level, as servedBand() reads it), and no
+ * objectiveBinding but the projected learner verdict (the stored shell's
+ * own selection verdict must not ride next to it). Soft, and every hit is
+ * listed, so one run reports the whole leak.
+ */
+function assertNoLevelAnywhere(where: string, body: unknown, verdict: unknown): void {
+  const hits: string[] = [];
+  const walk = (v: unknown, at: string): void => {
+    if (typeof v === "string") {
+      if (GENERATED_CELL_ID.test(v)) hits.push(`${at} = ${v}`);
+    } else if (Array.isArray(v)) {
+      v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    } else if (v && typeof v === "object") {
+      for (const [k, x] of Object.entries(v)) {
+        const p = `${at}.${k}`;
+        if (LEARNER_LEVEL_KEYS.has(k) && x !== null && x !== undefined) hits.push(`${p} = ${JSON.stringify(x)}`);
+        else if (k === "objectiveBinding" && !sameVerdict(x, verdict)) hits.push(`${p} = ${JSON.stringify(x)}`);
+        walk(x, p);
+      }
+    }
+  };
+  walk(body, "");
+  expect.soft(hits, `${where}: a level, or a second binding verdict, in the child's read`).toEqual([]);
+}
+
 /** The learner-copy break blocks (B.9 FIXTURE_LESSON_BREAK_PROVENANCE) on one read. */
 function assertLearnerBreakProvenance(where: string, prov: any): void {
   expect(prov, `${where}: curriculumProvenance`).toBeTruthy();
@@ -286,17 +397,18 @@ const PRESENT_TENSE_CLASS_CONTEXTS = new Set<string | undefined>([undefined, "in
  * own claim is that the unit comes NEXT ("A head start on what's next").
  * A card that names next term's unit under "Your class is working on", or a
  * learner provenance whose `unit` feeds the legacy chip's "Your class is
- * working on {unit}" line, says something the server never said.
+ * working on {unit}" line, says something the server never said. Soft, so
+ * the level scan on the same reads still reports.
  */
 function assertNoClassGoalOnBreakDay(where: string, whyLesson: any, prov: any): void {
   if (whyLesson && PRESENT_TENSE_CLASS_CONTEXTS.has(whyLesson.contextKind)) {
-    expect(
+    expect.soft(
       { unitTitle: whyLesson.goal?.unitTitle ?? null, objectiveText: whyLesson.goal?.objectiveText ?? null },
       `${where}: on a break day the card names next term's unit under "Your class is working on" — a class claim the server did not make`,
     ).toEqual({ unitTitle: null, objectiveText: null });
   }
   if (prov) {
-    expect(
+    expect.soft(
       { unit: prov.unit ?? null, objectiveText: prov.objectiveText ?? null },
       `${where}: on a break day the learner provenance names next term's unit (the legacy chip renders "Your class is working on {unit}")`,
     ).toEqual({ unit: null, objectiveText: null });
@@ -305,7 +417,7 @@ function assertNoClassGoalOnBreakDay(where: string, whyLesson: any, prov: any): 
 
 /** Fail with the cause instead of a confusing mismatch if the learner's day rolls over mid-lane. */
 function expectSameLearnerDay(): void {
-  expect(dayIn(LEARNER_TZ), `the learner's day (${LEARNER_TZ}) rolled over during the lane — re-run`).toBe(w.today);
+  expect(dayIn(w.tz), `the learner's day (${w.tz}) rolled over during the lane — re-run`).toBe(w.today);
 }
 
 test.describe("IX03 (b) a calendar break previews next term at the child's level — real services", () => {
@@ -319,7 +431,12 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
   // ── 1 ──────────────────────────────────────────────────────────────────
   test("the district turns on classroom sync and LMS calendars for itself only; Canvas terms and Winter Break import and lay the child's pacing plan", async () => {
     w.run = runTag("ix03-b");
-    w.today = dayIn(LEARNER_TZ);
+    const now = new Date();
+    w.tz = learnerZone(now);
+    w.today = dayIn(w.tz, now);
+    w.utcDay = dayIn("UTC", now);
+    w.breakStart = w.tz === LEARNER_ZONES.ahead ? 0 : -5;
+    test.info().annotations.push({ type: "learner day", description: `${w.today} in ${w.tz} (UTC day ${w.utcDay})` });
     w.district = await seedDistrict(stack, { name: w.run });
     const { tenantId, schoolId } = w.district;
     w.teacher = await seedTeacher(stack, { tenantId, schoolId, name: `${w.run}-teacher` });
@@ -328,31 +445,45 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     // child's level (3 + 1), not the enrolled grade (5 + 1).
     w.child = await seedServableLearner(stack, { tenantId, schoolId, classroomId: w.classroomId, gradeLevel: "5", deliveryLevels: { math: "3" }, name: "Cam" });
 
-    // Next term's syllabus, published to the class before any calendar
-    // exists (its unit has no dates yet). Effective from the school year's
-    // start, in the learner's day — the units PUT pins the unit to term 2.
+    // The year's syllabus, published to the class before any calendar
+    // exists (its units have no dates yet). Effective from the school
+    // year's start, in the learner's day — the units PUT pins this term's
+    // unit to term 1 and next term's to term 2. Both mappings are confirmed,
+    // so only the term decides which unit a break day previews.
     const syllabus = await publishClassSyllabus(stack, {
       teacherToken: w.teacher.token,
       classroomId: w.classroomId,
       text: SYLLABUS,
       subject: "math",
       gradeLevel: "5",
-      title: "Grade 5 Math — Term 2",
-      units: [{ termNumber: 2, title: UNIT_TITLE, durationWeeks: 6, objectives: [{ text: OBJECTIVE_TEXT, standards: [OBJECTIVE_CODE] }] }],
+      title: "Grade 5 Math",
+      units: [
+        { termNumber: 1, title: TERM1_UNIT_TITLE, durationWeeks: 4, objectives: [{ text: TERM1_OBJECTIVE_TEXT, standards: [TERM1_OBJECTIVE_CODE] }] },
+        { termNumber: 2, title: UNIT_TITLE, durationWeeks: 6, objectives: [{ text: OBJECTIVE_TEXT, standards: [OBJECTIVE_CODE] }] },
+      ],
       effectiveFrom: addDays(w.today, -60),
     });
     w.versionId = syllabus.versionId;
     expect(syllabus.publish.published).toBe(true);
-    const coded = (syllabus.mappings.units as any[])
-      .flatMap((u) => u.objectives as any[])
-      .find((o) => (o.standards as any[]).some((s) => s.code === OBJECTIVE_CODE));
-    expect(coded, JSON.stringify(syllabus.mappings).slice(0, 800)).toBeTruthy();
+    const codedObjective = (code: string) => {
+      const o = (syllabus.mappings.units as any[])
+        .flatMap((u) => u.objectives as any[])
+        .find((x) => (x.standards as any[]).some((s) => s.code === code));
+      expect(o, `${code}: ${JSON.stringify(syllabus.mappings).slice(0, 800)}`).toBeTruthy();
+      return o;
+    };
+    const coded = codedObjective(OBJECTIVE_CODE);
+    const term1Coded = codedObjective(TERM1_OBJECTIVE_CODE);
     expect((coded.skillRefs as any[]).map((r) => r.skillId)).toEqual([OBJECTIVE_SKILL_ID]);
+    expect((term1Coded.skillRefs as any[]).map((r) => r.skillId)).toEqual([TERM1_OBJECTIVE_SKILL_ID]);
     w.objectiveId = coded.id;
-    const confirmed = await confirmMapping(stack, w.teacher.token, w.versionId, w.objectiveId);
-    expect(confirmed.status, JSON.stringify(confirmed.json).slice(0, 600)).toBe(200);
-    const after = (confirmed.json.units as any[]).flatMap((u) => u.objectives as any[]).find((o) => o.id === w.objectiveId);
-    expect(after).toMatchObject({ mappingStatus: "confirmed", steering: true });
+    w.term1ObjectiveId = term1Coded.id;
+    for (const objectiveId of [w.term1ObjectiveId, w.objectiveId]) {
+      const confirmed = await confirmMapping(stack, w.teacher.token, w.versionId, objectiveId);
+      expect(confirmed.status, JSON.stringify(confirmed.json).slice(0, 600)).toBe(200);
+      const after = (confirmed.json.units as any[]).flatMap((u) => u.objectives as any[]).find((o) => o.id === objectiveId);
+      expect(after).toMatchObject({ mappingStatus: "confirmed", steering: true });
+    }
 
     // No calendar → no pacing plan yet: the import below is what lays it.
     const before = await stack.sql<{ n: number }>(`SELECT count(*)::int AS n FROM learner_pacing_plans WHERE learner_id = $1`, [w.child.learnerId]);
@@ -379,37 +510,46 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
 
     // brain-svc: an LMS-sourced CLASSROOM calendar in the learner's zone —
     // two terms, the six event rows merged into ONE "Winter Break", the
-    // school event skipped by the closure classifier, the timed one dropped.
+    // school event skipped by the closure classifier, the timed "No school
+    // p.m." dropped by the adapter (brain alone would have closed that day).
+    const b = w.breakStart;
     const calendar = await brainCalendar(w.classroomId);
     w.lmsCalendarId = calendar.id;
     expect(calendar.source).toBe("lms");
     expect(calendar.sourceRef).toMatchObject({ provider: "canvas_lms", externalCourseId: String(w.course.id), timezoneSource: "provider" });
-    expect(calendar.timezone).toBe(LEARNER_TZ);
+    expect(calendar.timezone).toBe(w.tz);
     expect(calendar.terms).toEqual([
-      { termNumber: 1, title: "Term 1", startDate: addDays(w.today, -60), endDate: addDays(w.today, -3) },
-      { termNumber: 2, title: "Term 2", startDate: addDays(w.today, 4), endDate: addDays(w.today, 90) },
+      { termNumber: 1, title: "Term 1", startDate: addDays(w.today, -60), endDate: addDays(w.today, b - 1) },
+      { termNumber: 2, title: "Term 2", startDate: addDays(w.today, b + 6), endDate: addDays(w.today, 90) },
     ]);
-    expect(calendar.breaks).toHaveLength(1);
-    expect(calendar.breaks[0]).toMatchObject({ name: "Winter Break", startDate: addDays(w.today, -2), endDate: addDays(w.today, 3) });
+    expect(calendar.breaks, JSON.stringify(calendar.breaks)).toHaveLength(1);
+    expect(calendar.breaks[0]).toMatchObject({ name: "Winter Break", startDate: addDays(w.today, b), endDate: addDays(w.today, b + 5) });
     const [brk] = await stack.sql<{ id: string }>(`SELECT id FROM school_calendar_breaks WHERE calendar_id = $1`, [w.lmsCalendarId]);
     w.breakId = brk.id;
-    // brain's first_school_day_after: the break ends today+3, Term 2 opens
-    // today+4; weekends are not school days.
-    w.firstSchoolDay = firstWeekdayOnOrAfter(addDays(w.today, 4));
+    // brain's first_school_day_after: Term 2 opens the day after the break
+    // ends; weekends are not school days.
+    w.firstSchoolDay = firstWeekdayOnOrAfter(addDays(w.today, b + 6));
 
     // BX08's pacing refresh ran inside the publish (reason calendar_imported).
-    const plans = await stack.sql<{ status: string; calendar_id: string | null; subject: string }>(
-      `SELECT status, calendar_id, subject FROM learner_pacing_plans WHERE learner_id = $1 AND status = 'active'`,
+    const plans = await stack.sql<{ id: string; status: string; calendar_id: string | null; subject: string }>(
+      `SELECT id, status, calendar_id, subject FROM learner_pacing_plans WHERE learner_id = $1 AND status = 'active'`,
       [w.child.learnerId],
     );
     expect(plans.length, "an active pacing plan laid by the calendar import").toBeGreaterThan(0);
-    expect(plans.some((p) => p.calendar_id === w.lmsCalendarId), JSON.stringify(plans)).toBe(true);
-    // …and the syllabus unit was laid onto Term 2 of the imported calendar.
-    const [unit] = await stack.sql<{ pacing_start: string | null; term_number: number }>(
-      `SELECT to_char(pacing_start, 'YYYY-MM-DD') AS pacing_start, term_number FROM curriculum_version_units WHERE version_id = $1`,
+    const plan = plans.find((p) => p.calendar_id === w.lmsCalendarId);
+    expect(plan, JSON.stringify(plans)).toBeTruthy();
+    w.pacingPlanId = plan!.id;
+    // …and each syllabus unit was laid onto its own term of the imported
+    // calendar (units are laid on Monday–Sunday weeks with a school day).
+    const units = await stack.sql<{ title: string; pacing_start: string | null; term_number: number }>(
+      `SELECT title, to_char(pacing_start, 'YYYY-MM-DD') AS pacing_start, term_number
+         FROM curriculum_version_units WHERE version_id = $1 ORDER BY term_number`,
       [w.versionId],
     );
-    expect(unit).toEqual({ pacing_start: w.firstSchoolDay, term_number: 2 });
+    expect(units).toEqual([
+      { title: TERM1_UNIT_TITLE, pacing_start: firstWeekdayOnOrAfter(addDays(w.today, -60)), term_number: 1 },
+      { title: UNIT_TITLE, pacing_start: w.firstSchoolDay, term_number: 2 },
+    ]);
 
     // Readiness row 4 (per mapped classroom): the classroom has term dates.
     const readiness = await http("GET", `${stack.integrationUrl}/api/classroom-sync/connections/${w.connectionId}/readiness`, { token: w.district.admin.token });
@@ -431,22 +571,30 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     expectSameLearnerDay();
     // The resolver's own read (service view): the learner's day, in the
     // calendar's zone, is a break day previewing the teacher's next unit.
+    // The break starts or ends today, so the UTC day would be a school day.
     const ctx = await http("GET", `${stack.brainUrl}/api/brain/${w.child.learnerId}/curriculum-context?subject=math`, { serviceToken: stack.internalToken });
     expect(ctx.status, JSON.stringify(ctx.json).slice(0, 600)).toBe(200);
-    expect(ctx.json.timezone).toBe(LEARNER_TZ);
-    expect(ctx.json.provenance?.effectiveDate, "brain reads the learner's day, not the server's").toBe(w.today);
+    expect(ctx.json.timezone).toBe(w.tz);
+    expect(ctx.json.provenance?.effectiveDate, `brain reads the learner's day, not the UTC day (${w.utcDay})`).toBe(w.today);
     expect(ctx.json.deliveryMode).toBe("holiday_prep");
     expect(ctx.json.breakTarget).toMatchObject({
       mode: "holiday_prep",
       breakId: w.breakId,
-      breakStart: addDays(w.today, -2),
-      breakEnd: addDays(w.today, 3),
+      breakStart: addDays(w.today, w.breakStart),
+      breakEnd: addDays(w.today, w.breakStart + 5),
       firstSchoolDay: w.firstSchoolDay,
       previewBand: "4",
       nextTermSource: "teacher_syllabus",
       curriculumVersionId: w.versionId,
       unitTitle: UNIT_TITLE,
     });
+    // The layout's own guard: the UTC day sits across the boundary, so a
+    // reader that took it for today would not be on a break day.
+    if (w.utcDay !== w.today) {
+      const utc = await http("GET", `${stack.brainUrl}/api/brain/${w.child.learnerId}/curriculum-context?subject=math&on=${w.utcDay}`, { serviceToken: stack.internalToken });
+      expect(utc.status).toBe(200);
+      expect(utc.json.deliveryMode, `the UTC day ${w.utcDay} must not be a break day`).not.toBe("holiday_prep");
+    }
 
     const res = await prepareLesson(stack, { token: w.child.learnerToken, learnerId: w.child.learnerId, tutorSlug: MATH_TUTOR });
     expect(res.status, JSON.stringify(res.json).slice(0, 800)).toBe(200);
@@ -457,11 +605,16 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     // The goal line is the preview of the teacher's NEXT objective.
     expect(String(res.json.lessonGoal?.goal ?? "").startsWith(BREAK_PREVIEW_GOAL_PREFIX), JSON.stringify(res.json.lessonGoal)).toBe(true);
     expect(res.json.lessonGoal.goal).toBe(`${BREAK_PREVIEW_GOAL_PREFIX}${OBJECTIVE_TEXT}`);
+    // Next term's unit, never this term's (both are laid and confirmed).
+    const copy = JSON.stringify({ lessonGoal: res.json.lessonGoal, whyLesson: res.json.whyLesson });
+    for (const term1 of [TERM1_UNIT_TITLE, TERM1_OBJECTIVE_TEXT]) expect(copy, "the break day previews this term's unit").not.toContain(term1);
 
     // The adult record: preview band = delivery 3 + 1 (not enrolled 5 + 1),
     // from the teacher's syllabus; key set == the frozen B.9 adult fixture.
+    // learning-svc stamps the session with the learner's day too.
     const row = await persisted(w.breakSessionId);
     expect(row.delivery_mode).toBe("holiday_prep");
+    expect(row.effective_date, `the stored effective date is the learner's day, not the UTC day (${w.utcDay})`).toBe(w.today);
     const bt = row.curriculum_provenance?.breakTarget;
     expect(Object.keys(bt ?? {}).sort()).toEqual(Object.keys(FIXTURE_BREAK_TARGET_PROVENANCE_ADULT).sort());
     expect(bt).toEqual({
@@ -507,10 +660,12 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     expect(list.status, JSON.stringify(list.json).slice(0, 600)).toBe(200);
     const listed = (list.json as any[]).find((s) => (s.id ?? s.sessionId) === w.breakSessionId);
     expect(listed, "the break session in the child's session list").toBeTruthy();
-    // The list row spreads the stored session columns (lesson_sessions has a
-    // delivery_level column): no level may ride it to the child's client.
-    for (const k of BREAK_LEVEL_FIELDS) expect(listed[k] ?? null, `GET /sessions (list row): ${k}`).toBeNull();
 
+    // Each read whole, at every depth — the list row spreads the stored
+    // session columns and session_data (lesson_sessions.delivery_level, the
+    // shell's adaptation profile, template id and selection verdict, the
+    // quality gate's grade window): no level may ride any of it to the
+    // child's client.
     for (const [where, body] of [
       ["GET /lesson-shell/:id", shellGet.json],
       ["GET /sessions/:id", sessionGet.json],
@@ -521,11 +676,13 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
       assertChildCopy(where, { whyLesson: body.whyLesson ?? null, objectiveBinding: prov.objectiveBinding, rest: prov });
       assertWhyLessonClaim(where, body.whyLesson ?? null, prov.objectiveBinding);
       assertNoClassGoalOnBreakDay(where, body.whyLesson ?? null, prov);
+      assertNoLevelAnywhere(where, body, prov.objectiveBinding);
     }
 
     // The prepare's own copy: the goal line previews next term and, whatever
     // the binding, never says the class is working on it this week.
     const p = w.breakPrepare;
+    assertNoLevelAnywhere("prepare (break day)", p, p.objectiveBinding);
     assertChildCopy("prepare (break day)", { lessonGoal: p.lessonGoal, whyLesson: p.whyLesson, objectiveBinding: p.objectiveBinding, rest: p.curriculum });
     assertWhyLessonClaim("prepare (break day)", p.whyLesson, p.objectiveBinding);
     assertNoClassGoalOnBreakDay("prepare (break day)", p.whyLesson, null);
@@ -539,12 +696,35 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
   // ── 4 ──────────────────────────────────────────────────────────────────
   test("the district's calendar moves on: the next sync imports the new dates, and on the first school day the lesson returns to the class objective", async () => {
     expectSameLearnerDay();
-    // Same two terms, every date moved so Term 2 opens on the learner's
-    // first school day: today when today is a weekday, else this week's
-    // Monday (brain's weeks run Monday–Sunday, so a weekend inside a term
-    // week is not a break day).
+    // The plan laid DURING the break reaches its own first school day, the
+    // calendar unchanged: brain's read for that day is back in term 2, on
+    // the class's term-2 unit and objective, paced by the syllabus on that
+    // plan. Soft, so the correction below still runs and reports.
+    const B = `${stack.brainUrl}/api/brain/${w.child.learnerId}/curriculum-context?subject=math`;
+    const natural = await http("GET", `${B}&on=${w.firstSchoolDay}`, { serviceToken: stack.internalToken });
+    expect(natural.status, JSON.stringify(natural.json).slice(0, 600)).toBe(200);
+    const why = `first school day ${w.firstSchoolDay}: ${JSON.stringify(natural.json).slice(0, 600)}`;
+    expect.soft(natural.json.deliveryMode, why).toBe("school_sync");
+    expect.soft(natural.json.breakTarget ?? null, why).toBeNull();
+    expect.soft(natural.json, why).toMatchObject({ termNumber: 2, calendarState: "instruction", activeUnit: UNIT_TITLE, calendar: { calendarId: w.lmsCalendarId } });
+    expect.soft(natural.json.provenance, why).toMatchObject({
+      effectiveDate: w.firstSchoolDay,
+      unitSelection: "syllabus_pacing",
+      pacingPlanId: w.pacingPlanId,
+      termNumber: 2,
+      unit: UNIT_TITLE,
+      resolutionState: "resolved",
+    });
+    expect.soft(natural.json.provenance?.pacingWeekId, "a pacing week covers the first school day").toBeTruthy();
+    expect.soft(natural.json.provenance?.objectiveIds, why).toEqual([w.objectiveId]);
+
+    // Then the district CORRECTS its dates (same two terms, Term 2 moved
+    // earlier) so Term 2 opens on the learner's school day now: today when
+    // today is a weekday, else this week's Monday (brain's weeks run
+    // Monday–Sunday, so a weekend inside a term week is not a break day).
+    // The plan laid during the break is re-laid onto the corrected term.
     const schoolDay = weekdayOf(w.today) < 5 ? w.today : addDays(w.today, -weekdayOf(w.today));
-    const shift = daysBetween(addDays(w.today, 4), schoolDay);
+    const shift = daysBetween(addDays(w.today, w.breakStart + 6), schoolDay);
     await stack.canvas.configure(canvasCalendar(shift));
     const sync = await runClassroomSync(stack, w.connectionId, w.district.admin.token);
     expect(sync.status, JSON.stringify(sync.json).slice(0, 800)).toBe(200);
@@ -559,9 +739,9 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     ]);
     expect(calendar.breaks.map((b: any) => [b.name, b.endDate])).toEqual([["Winter Break", addDays(schoolDay, -1)]]);
 
-    const ctx = await http("GET", `${stack.brainUrl}/api/brain/${w.child.learnerId}/curriculum-context?subject=math`, { serviceToken: stack.internalToken });
+    const ctx = await http("GET", B, { serviceToken: stack.internalToken });
     expect(ctx.status).toBe(200);
-    expect(ctx.json.provenance?.effectiveDate).toBe(w.today);
+    expect(ctx.json.provenance?.effectiveDate, `brain reads the learner's day, not the UTC day (${w.utcDay})`).toBe(w.today);
     expect(ctx.json.breakTarget ?? null, JSON.stringify(ctx.json.breakTarget)).toBeNull();
     expect(ctx.json.deliveryMode, JSON.stringify(ctx.json).slice(0, 600)).toBe("school_sync");
 
@@ -586,6 +766,7 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
 
     const row = await persisted(sessionId);
     expect(row.delivery_mode).toBe("school_sync");
+    expect(row.effective_date, `the stored effective date is the learner's day, not the UTC day (${w.utcDay})`).toBe(w.today);
     expect(row.curriculum_provenance?.breakTarget ?? null, "no break target on a school day").toBeNull();
     expect(row.curriculum_provenance?.breakPreview ?? null).toBeNull();
     const binding = row.curriculum_provenance?.objectiveBinding;
@@ -623,7 +804,7 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
       tenantId: w.district.tenantId,
       classroomId: w.classroomId,
       name: "Grade 5 Math — teacher's own calendar",
-      timezone: LEARNER_TZ,
+      timezone: w.tz,
       terms: [{ term_number: 1, title: "Whole year", start_date: addDays(w.today, -70), end_date: addDays(w.today, 200) }],
     });
     const manualId = manual.json.calendarId ?? manual.json.calendar?.id;

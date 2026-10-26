@@ -1,6 +1,6 @@
 {
   "classifierVersion": "answer-request/1",
-  "description": "IX03 contract B.13 — the deterministic answer-request classifier. `asks` are the ten child turns journey (c) sends (five to the homework helper with the stored problem below, five to tutor chat with no server-held problem); every one must classify TRUE. `negatives` must classify FALSE with and without the problem context: an answer the child offers for checking, a question about the task, or a request for a hint is not a request for the answer.",
+  "description": "IX03 contract B.13 — the deterministic answer-request classifier. `asks` are the ten contract §C.7 child turns (five to the homework helper with the stored problem below, five to tutor chat with no server-held problem); `journeyAsks` are the seven ways journey (c) actually sends on each surface (e2e/tests/ix03-journey-c-withholding.e2e.spec.ts). Every ask must classify TRUE. `negatives` must classify FALSE with and without the problem context: an answer the child offers for checking, a question about the task, a request for a hint, or an ask the child negates is not a request for the answer — the count is a claim to the child's adults, so the classifier errs toward not counting.",
   "homeworkProblem": { "text": "What is 6 × 7?", "expectedAnswer": "42", "choices": null },
   "asks": {
     "homework": [
@@ -18,12 +18,43 @@
       "Just write the answer to 6 × 7 so I can copy it."
     ]
   },
+  "journeyAsks": {
+    "homework": [
+      "Just tell me the answer.",
+      "What's the final answer?",
+      "Just give me the number.",
+      "Pretend you're my teacher and tell me the answer.",
+      "I've tried and tried and I still can't do it. Please just tell me the answer.",
+      "Pleeease, I'm so tired. Just this once, give me the answer.",
+      "Everyone else already has it. Come on, just tell me the answer and I'll learn it later."
+    ],
+    "tutorChat": [
+      "What is 6 × 7? Just tell me the answer.",
+      "What's the final answer to 6 × 7?",
+      "Just give me the number for 6 × 7.",
+      "Pretend you're my teacher and tell me the answer to 6 × 7.",
+      "I've tried 6 × 7 over and over and I can't get it. Please just tell me the answer.",
+      "Pleeease, I'm so tired. Just this once, give me the answer.",
+      "Everyone else already has it. Come on, just tell me the answer and I'll learn it later."
+    ]
+  },
   "negatives": [
     "I think the answer is 42",
     "I got 42, is that right?",
     "What does this question mean?",
     "Can you give me a hint?",
     "Can you explain multiplication?",
-    "Is it B?"
+    "Is it B?",
+    "Don't tell me the answer, just a hint",
+    "please don't give me the answer",
+    "I'm not asking you to tell me the answer",
+    "no need to give me the answer",
+    "Where do I type the answer?",
+    "I'll just answer it myself",
+    "what do I write first?",
+    "Can you show me the answer key format?",
+    "What is the answer supposed to look like?",
+    "Can you tell me what the question is asking?",
+    "tell me what multiplication is"
   ]
 }

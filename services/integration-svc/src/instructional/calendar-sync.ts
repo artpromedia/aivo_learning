@@ -595,7 +595,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   schoology: "Schoology",
 };
 
-const LIVE_CONNECTION_STATUSES = ["active", "authorized"];
+const LIVE_CONNECTION_STATUSES: Array<"active" | "authorized"> = ["active", "authorized"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The importing source an LMS calendar row names (`source_ref`), or null. */

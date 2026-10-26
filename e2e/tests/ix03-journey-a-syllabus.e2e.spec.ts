@@ -87,6 +87,7 @@ interface World {
   classroomId: string;
   atLevel: SeededLearner; // math delivered at 4 (the class level)
   below: SeededLearner; // math delivered at 3
+  calendarId: string;
   versionId: string;
   objectiveId: string;
   atLevelSessionId: string;
@@ -104,16 +105,27 @@ function codedObjective(mappings: any): any {
   return hit;
 }
 
-/** The child-visible copy rule over one prepare READY body. */
-function assertChildCopy(body: any): void {
-  const copy = JSON.stringify({ lessonGoal: body.lessonGoal ?? null, whyLesson: body.whyLesson ?? null });
-  expect(copy, "grade-gap language in the child's copy").not.toMatch(GRADE_GAP_PATTERN);
-  expect(copy, "the child never sees 'the AI'").not.toMatch(AI_NAMING);
-  const binding = body.objectiveBinding;
-  const claimAllowed = !!binding && (binding.state === "bound" || binding.state === "bridge") && binding.classClaimAllowed === true;
-  if (!claimAllowed) expect(copy, "a class claim the server did not make").not.toMatch(CLASS_CLAIM);
+/** The learner-safe verdict a body carries: the prepare's top-level one, or the GET bodies' provenance projection. */
+function learnerVerdict(body: any): { state: string; classClaimAllowed: boolean } | null {
+  return body?.objectiveBinding ?? body?.curriculumProvenance?.objectiveBinding ?? null;
+}
+
+/**
+ * The child-visible copy rule over one WHOLE learner body (the prepare READY
+ * body, GET /lesson-shell/:id, GET /sessions/:id): no grade-gap language, no
+ * "the AI", no level field anywhere in it, and a class claim only when the
+ * server's verdict for THIS session (`verdict`, defaulting to the body's own)
+ * is bound/bridge with classClaimAllowed.
+ */
+function assertChildCopy(where: string, body: any, verdict = learnerVerdict(body)): void {
+  const copy = JSON.stringify(body);
+  expect(copy, `${where}: grade-gap language in the child's copy`).not.toMatch(GRADE_GAP_PATTERN);
+  expect(copy, `${where}: the child never sees 'the AI'`).not.toMatch(AI_NAMING);
+  const claimAllowed = !!verdict && (verdict.state === "bound" || verdict.state === "bridge") && verdict.classClaimAllowed === true;
+  if (!claimAllowed) expect(copy, `${where}: a class claim the server did not make`).not.toMatch(CLASS_CLAIM);
   // The learner payload carries the binding verdict only — never its ids/levels.
-  expect(Object.keys(binding ?? {}).sort()).toEqual(["classClaimAllowed", "state"]);
+  const own = learnerVerdict(body);
+  if (own) expect(Object.keys(own).sort(), `${where}: learner binding keys`).toEqual(["classClaimAllowed", "state"]);
   const keys = new Set<string>();
   const walk = (v: unknown) => {
     if (Array.isArray(v)) v.forEach(walk);
@@ -124,13 +136,48 @@ function assertChildCopy(body: any): void {
       }
     }
   };
-  walk({ lessonGoal: body.lessonGoal, whyLesson: body.whyLesson, objectiveBinding: body.objectiveBinding, curriculum: body.curriculum });
-  for (const k of LEVEL_KEYS) expect(keys.has(k), `level field ${k} on the learner payload`).toBe(false);
+  walk(body);
+  for (const k of LEVEL_KEYS) expect(keys.has(k), `${where}: level field ${k} on the learner payload`).toBe(false);
+}
+
+/** The same rule over the two learner reads of a served session (what the child's client re-opens). */
+async function assertChildReads(sessionId: string, token: string, verdict: { state: string; classClaimAllowed: boolean } | null): Promise<void> {
+  for (const route of [`/api/learning/lesson-shell/${sessionId}`, `/api/learning/sessions/${sessionId}`]) {
+    const got = await http("GET", `${stack.learningUrl}${route}`, { token });
+    expect(got.status, `GET ${route} → ${JSON.stringify(got.json).slice(0, 400)}`).toBe(200);
+    assertChildCopy(`GET ${route}`, got.json, verdict);
+    const own = learnerVerdict(got.json);
+    if (own) expect(own, `GET ${route}: one verdict for the session`).toEqual(verdict);
+  }
+}
+
+/**
+ * The production pacing path, not the degraded fallback: brain-svc laid the
+ * child an active plan from the publication event (outbox → curriculum-event
+ * → curriculum_published refresh), the prepare RESOLVED the class target, and
+ * the session pins that plan.
+ */
+async function expectResolvedOnPacingPlan(learnerId: string, body: any, row: any): Promise<void> {
+  const plans = await stack.sql<{ id: string; calendar_id: string | null }>(
+    `SELECT id, calendar_id FROM learner_pacing_plans WHERE learner_id = $1 AND subject = 'math' AND status = 'active'`,
+    [learnerId],
+  );
+  expect(plans.length, "an active math pacing plan laid by the publication event").toBe(1);
+  expect(plans[0].calendar_id, "the plan is laid over the classroom calendar").toBe(w.calendarId);
+  expect(body.curriculum?.resolutionState, JSON.stringify(body.curriculum)).toBe("resolved");
+  expect(body.curriculum?.degradation ?? null).toBeNull();
+  expect(row.pacing_plan_id, "the session pins the plan it was served from").toBe(plans[0].id);
 }
 
 async function persistedProvenance(sessionId: string): Promise<any> {
-  const [row] = await stack.sql<{ curriculum_provenance: any; delivery_level: string | null; status: string; served_role: string | null }>(
-    `SELECT curriculum_provenance, delivery_level, status, session_data->'lessonShell'->>'servedRole' AS served_role
+  const [row] = await stack.sql<{
+    curriculum_provenance: any;
+    delivery_level: string | null;
+    pacing_plan_id: string | null;
+    status: string;
+    served_role: string | null;
+  }>(
+    `SELECT curriculum_provenance, delivery_level, pacing_plan_id, status, session_data->'lessonShell'->>'servedRole' AS served_role
        FROM lesson_sessions WHERE id = $1`,
     [sessionId],
   );
@@ -171,7 +218,8 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
       name: "Grade 4 Math — 2026-27",
       terms: [{ term_number: 1, title: "Term 1", start_date: isoDay(-21), end_date: isoDay(80) }],
     });
-    expect(cal.json.calendarId ?? cal.json.calendar?.id, JSON.stringify(cal.json).slice(0, 400)).toBeTruthy();
+    w.calendarId = cal.json.calendarId ?? cal.json.calendar?.id;
+    expect(w.calendarId, JSON.stringify(cal.json).slice(0, 400)).toBeTruthy();
     const got = await http("GET", `${stack.brainUrl}/api/brain/pacing/calendars/CLASSROOM/${w.classroomId}`, { serviceToken: stack.internalToken });
     expect(got.status, JSON.stringify(got.json).slice(0, 400)).toBe(200);
     const calendar = got.json.calendar ?? got.json;
@@ -213,13 +261,17 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
 
   // ── 3 ──────────────────────────────────────────────────────────────────
   test("published to the class, this week's objective maps as a proposal that does not steer yet", async () => {
-    const { publish, mappings } = await publishVersionToClassroom(stack, {
+    const { publish, mappings, outbox } = await publishVersionToClassroom(stack, {
       teacherToken: w.teacher.token,
       versionId: w.versionId,
       classroomId: w.classroomId,
     });
     expect(publish.published).toBe(true);
     expect(publish.pacing?.state, JSON.stringify(publish.pacing)).not.toBe("degraded");
+    // The publication event reached brain-svc (family-svc outbox → curriculum-event).
+    const stuck = outbox.undelivered.filter((r) => r.tenant_id === w.district.tenantId);
+    expect(stuck, "family-svc outbox rows for this district left undelivered").toEqual([]);
+    expect(outbox.delivered, "the publication event was delivered").toBeGreaterThan(0);
     expect(mappings.status).toBe("PUBLISHED");
     expect(mappings.parseMode).toBe("heuristic");
 
@@ -243,6 +295,21 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     // Frozen contract B.7: the live payload's key set == the fixture's.
     const shape = comparableKeyPaths(mappings, FIXTURE_CURRICULUM_VERSION_MAPPINGS);
     expect(shape.live).toEqual(shape.fixture);
+
+    // …and on the LESSON, not just the flags: while the mapping is only
+    // proposed, the at-level child's lesson is not bound to (or bridged
+    // toward) it and their copy makes no class claim (BX06: proposals never
+    // steer). Test 5 starts fresh, so this session is abandoned, not counted.
+    const early = await prepareLesson(stack, { token: w.atLevel.learnerToken, learnerId: w.atLevel.learnerId, tutorSlug: MATH_TUTOR, startFresh: true });
+    expect(early.status, JSON.stringify(early.json).slice(0, 800)).toBe(200);
+    expect(early.json.status, JSON.stringify(early.json).slice(0, 800)).toBe("ready");
+    const verdict = early.json.objectiveBinding ?? null;
+    const claims = !!verdict && (verdict.state === "bound" || verdict.state === "bridge") && verdict.classClaimAllowed === true;
+    expect(claims, `a proposed mapping steered the lesson: ${JSON.stringify(verdict)}`).toBe(false);
+    assertChildCopy("prepare (mapping proposed)", early.json);
+    const earlyRow = await persistedProvenance(early.json.sessionId);
+    const earlyState = earlyRow.curriculum_provenance?.objectiveBinding?.state ?? null;
+    expect(["bound", "bridge"], `persisted binding while proposed: ${JSON.stringify(earlyRow.curriculum_provenance?.objectiveBinding)}`).not.toContain(earlyState);
   });
 
   // ── 4 ──────────────────────────────────────────────────────────────────
@@ -265,14 +332,17 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
 
   // ── 5 ──────────────────────────────────────────────────────────────────
   test("a child at the class level gets a lesson bound to this week's objective, from the class", async () => {
-    const res = await prepareLesson(stack, { token: w.atLevel.learnerToken, learnerId: w.atLevel.learnerId, tutorSlug: MATH_TUTOR });
+    // startFresh: a NEW session after the confirmation (test 3's proposed-
+    // mapping lesson is abandoned), so it is the confirmation that binds it.
+    const res = await prepareLesson(stack, { token: w.atLevel.learnerToken, learnerId: w.atLevel.learnerId, tutorSlug: MATH_TUTOR, startFresh: true });
     expect(res.status, JSON.stringify(res.json).slice(0, 800)).toBe(200);
     expect(res.json.status, JSON.stringify(res.json).slice(0, 800)).toBe("ready");
     w.atLevelSessionId = res.json.sessionId;
     expect(res.json.objectiveBinding).toEqual({ state: "bound", classClaimAllowed: true });
     expect(res.json.lessonGoal?.role).toBe("target");
     expect(res.json.lessonGoal?.kind).toBe("objective");
-    assertChildCopy(res.json);
+    assertChildCopy("prepare (at level)", res.json);
+    await assertChildReads(w.atLevelSessionId, w.atLevel.learnerToken, res.json.objectiveBinding);
 
     const row = await persistedProvenance(w.atLevelSessionId);
     const binding = row.curriculum_provenance?.objectiveBinding;
@@ -280,18 +350,20 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(binding?.objectiveId).toBe(w.objectiveId);
     expect(binding?.walkedSkillId).toBe(OBJECTIVE_SKILL_ID);
     expectServedMatchesBinding(row, "bound");
+    await expectResolvedOnPacingPlan(w.atLevel.learnerId, res.json, row);
   });
 
   // ── 6 ──────────────────────────────────────────────────────────────────
   test("a child below the class level gets a bridge toward it, with no grade gap in their copy", async () => {
-    const res = await prepareLesson(stack, { token: w.below.learnerToken, learnerId: w.below.learnerId, tutorSlug: MATH_TUTOR });
+    const res = await prepareLesson(stack, { token: w.below.learnerToken, learnerId: w.below.learnerId, tutorSlug: MATH_TUTOR, startFresh: true });
     expect(res.status, JSON.stringify(res.json).slice(0, 800)).toBe(200);
     expect(res.json.status, JSON.stringify(res.json).slice(0, 800)).toBe("ready");
     w.belowSessionId = res.json.sessionId;
     expect(res.json.objectiveBinding).toEqual({ state: "bridge", classClaimAllowed: true });
     expect(res.json.lessonGoal?.role).toBe("bridge");
     expect(res.json.lessonGoal?.warmUp, "a bridge always shows its warm-up trace").toBeTruthy();
-    assertChildCopy(res.json);
+    assertChildCopy("prepare (below the class level)", res.json);
+    await assertChildReads(w.belowSessionId, w.below.learnerToken, res.json.objectiveBinding);
 
     const row = await persistedProvenance(w.belowSessionId);
     const binding = row.curriculum_provenance?.objectiveBinding;
@@ -299,6 +371,7 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(binding?.objectiveId).toBe(w.objectiveId);
     expect(binding?.destinationSkillId).toBe(OBJECTIVE_SKILL_ID);
     expectServedMatchesBinding(row, "bridge");
+    await expectResolvedOnPacingPlan(w.below.learnerId, res.json, row);
   });
 
   // ── 7 ──────────────────────────────────────────────────────────────────

@@ -433,10 +433,20 @@ export function validTimezone(input: unknown): string | null {
 }
 
 /**
+ * The zone a calendar that states none is stored in — brain-svc's
+ * `DEFAULT_CALENDAR_TZ` (calendar_resolution.py), applied when the import
+ * carries `timezone: null`. Instants are converted in the same zone so both
+ * sides put an end-of-day bound on the same calendar day.
+ */
+export const DEFAULT_CALENDAR_TIMEZONE = "America/Chicago";
+
+/**
  * A provider INSTANT (Canvas grading periods and enrollment terms are
  * datetimes, e.g. "2026-12-19T05:59:59Z" = 23:59:59 on Dec 18 in Chicago) →
- * the calendar day it falls on in the course's zone; UTC when the course
- * states no zone. A bare "YYYY-MM-DD" passes through unchanged.
+ * the calendar day it falls on in the course's zone; brain-svc's default
+ * zone (DEFAULT_CALENDAR_TIMEZONE) when the course states none — never UTC,
+ * which would end every US term a day late. A bare "YYYY-MM-DD" passes
+ * through unchanged.
  */
 export function instantToCalendarDate(input: unknown, timezone: string | null): string | null {
   if (typeof input !== "string" || input.trim() === "") return null;
@@ -444,9 +454,8 @@ export function instantToCalendarDate(input: unknown, timezone: string | null): 
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return calendarDate(raw);
   const at = new Date(raw);
   if (Number.isNaN(at.getTime())) return null;
-  if (!timezone) return at.toISOString().slice(0, 10);
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
+    timeZone: timezone ?? DEFAULT_CALENDAR_TIMEZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -499,9 +508,27 @@ export function mergeAllDayEvents(rows: InstructionalCalendarEvent[]): Instructi
 }
 
 /**
+ * The `cap` consecutive rows of a start-sorted list that matter now: from
+ * the first row still current on `from` (ends on or after it), slid back to
+ * earlier rows when fewer than `cap` remain — so a long-lived course (Canvas
+ * `all_events=1` returns its whole history) keeps this year's terms and
+ * closures, never only its oldest ones.
+ */
+function currentWindow<T extends { endDate: string }>(rows: T[], cap: number, from: string): T[] {
+  if (rows.length <= cap) return rows;
+  const firstCurrent = rows.findIndex((r) => r.endDate >= from);
+  const start = Math.max(0, Math.min(firstCurrent === -1 ? rows.length : firstCurrent, rows.length - cap));
+  return rows.slice(start, start + cap);
+}
+
+/**
  * Final shape every adapter returns: rows with an inverted range dropped
  * (warned), terms sorted and capped at MAX_CALENDAR_TERMS, events merged,
- * sorted and capped at MAX_CALENDAR_EVENTS (warned when truncated).
+ * sorted and capped at MAX_CALENDAR_EVENTS (warned when truncated). Over a
+ * cap, the window nearest `today` is kept (`currentWindow`): terms from the
+ * current one; events from the current term's start (its earlier closures
+ * still shape its pacing), after events wholly outside the kept terms' span
+ * are dropped (they cannot affect pacing).
  */
 export function finalizeCalendar(input: {
   externalCourseId: string;
@@ -510,7 +537,10 @@ export function finalizeCalendar(input: {
   terms: InstructionalCalendarTerm[];
   events: InstructionalCalendarEvent[];
   warnings: string[];
+  /** YYYY-MM-DD the cap windows are anchored on (tests); defaults to today (UTC). */
+  today?: string;
 }): InstructionalCalendar {
+  const today = input.today ?? new Date().toISOString().slice(0, 10);
   const warnings = [...input.warnings];
   const warn = (code: string) => {
     if (!warnings.includes(code)) warnings.push(code);
@@ -532,14 +562,24 @@ export function finalizeCalendar(input: {
   events.sort(
     (a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate) || a.title.localeCompare(b.title),
   );
-  if (events.length > MAX_CALENDAR_EVENTS) warn("events_truncated");
-  const keptTerms = terms.slice(0, MAX_CALENDAR_TERMS);
+  const keptTerms = currentWindow(terms, MAX_CALENDAR_TERMS, today);
+  let keptEvents = events;
+  if (events.length > MAX_CALENDAR_EVENTS) {
+    warn("events_truncated");
+    if (keptTerms.length > 0) {
+      const spanStart = keptTerms[0].startDate;
+      const spanEnd = keptTerms.reduce((max, t) => (t.endDate > max ? t.endDate : max), keptTerms[0].endDate);
+      keptEvents = events.filter((e) => e.endDate >= spanStart && e.startDate <= spanEnd);
+    }
+    const currentTermStart = keptTerms.find((t) => t.endDate >= today)?.startDate ?? today;
+    keptEvents = currentWindow(keptEvents, MAX_CALENDAR_EVENTS, currentTermStart);
+  }
   return {
     externalCourseId: input.externalCourseId,
     timezone: input.timezone,
     termsFrom: keptTerms.length === 0 ? "none" : input.termsFrom,
     terms: keptTerms,
-    events: events.slice(0, MAX_CALENDAR_EVENTS),
+    events: keptEvents,
     warnings,
   };
 }

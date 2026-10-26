@@ -587,15 +587,35 @@ export async function uploadClassSyllabus(
   return { versionId, documentId, version };
 }
 
+export interface OutboxDrain {
+  claimed: number;
+  delivered: number;
+  retried: number;
+  deadLettered: number;
+  /** Every family-svc outbox row not yet delivered (any tenant), oldest first. */
+  undelivered: Array<{ tenant_id: string | null; event_type: string; audience: string; status: string; attempts: number; last_error: string | null }>;
+}
+
+/**
+ * Deliver family-svc's pending outbox rows now — what its 60 s drain cron
+ * does in production (the lane runs no cron): `curriculum.*` publication
+ * events reach brain-svc's /internal/curriculum-event, which applies them
+ * and runs the curriculum_published pacing refresh.
+ */
+export function drainFamilyOutbox(stack: Ix03Stack): Promise<OutboxDrain> {
+  return stack.sidecarPost("/family/drain-outbox");
+}
+
 /**
  * Publish a draft version to the classroom through the REAL route ([units PUT
  * first when given]; objective → skill mapping and brain-svc unit pacing run
- * inside publish), then read the teacher's mappings review payload.
+ * inside publish), deliver the publication event to brain-svc (the outbox
+ * drain), then read the teacher's mappings review payload.
  */
 export async function publishVersionToClassroom(
   stack: Ix03Stack,
   opts: { teacherToken: string; versionId: string; classroomId: string; units?: unknown[]; effectiveFrom?: string },
-): Promise<{ publish: any; mappings: any }> {
+): Promise<{ publish: any; mappings: any; outbox: OutboxDrain }> {
   const F = stack.familyUrl;
   const versionId = opts.versionId;
   if (opts.units) {
@@ -619,12 +639,13 @@ export async function publishVersionToClassroom(
     [200],
     "publish",
   ).json;
+  const outbox = await drainFamilyOutbox(stack);
   const mappings = must(
     await http("GET", `${F}/api/teacher/curriculum/versions/${versionId}/mappings`, { token: opts.teacherToken }),
     [200],
     "mappings",
   ).json;
-  return { publish, mappings };
+  return { publish, mappings, outbox };
 }
 
 /** Upload → parse → [units] → publish to the classroom → mappings (the two steps above). */
@@ -640,18 +661,24 @@ export async function publishClassSyllabus(
     units?: unknown[];
     effectiveFrom?: string;
   },
-): Promise<{ versionId: string; documentId: string; version: any; publish: any; mappings: any }> {
+): Promise<{ versionId: string; documentId: string; version: any; publish: any; mappings: any; outbox: OutboxDrain }> {
   const uploaded = await uploadClassSyllabus(stack, opts);
   const published = await publishVersionToClassroom(stack, { ...opts, versionId: uploaded.versionId });
   return { ...uploaded, ...published };
 }
 
-/** The teacher confirms one proposed objective → skill mapping (BX06 PATCH). */
-export function confirmMapping(stack: Ix03Stack, teacherToken: string, versionId: string, objectiveId: string): Promise<HttpResult> {
-  return http("PATCH", `${stack.familyUrl}/api/teacher/curriculum/versions/${versionId}/mappings`, {
+/** The teacher confirms one proposed objective → skill mapping (BX06 PATCH), then any event it queued is delivered. */
+export async function confirmMapping(
+  stack: Ix03Stack,
+  teacherToken: string,
+  versionId: string,
+  objectiveId: string,
+): Promise<HttpResult & { outbox: OutboxDrain }> {
+  const res = await http("PATCH", `${stack.familyUrl}/api/teacher/curriculum/versions/${versionId}/mappings`, {
     token: teacherToken,
     body: { decisions: [{ objectiveId, action: "confirm" }] },
   });
+  return { ...res, outbox: await drainFamilyOutbox(stack) };
 }
 
 export function getMappings(stack: Ix03Stack, teacherToken: string, versionId: string): Promise<HttpResult> {

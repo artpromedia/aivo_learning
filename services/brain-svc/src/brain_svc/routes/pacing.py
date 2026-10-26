@@ -92,6 +92,7 @@ from brain_svc.services.lms_calendar_import import (
     LMS_SKIP_REASONS,
     MAX_LMS_EVENTS,
     MAX_LMS_TERMS,
+    PROVIDERS_WITHOUT_TERM_DATES,
     decide_lms_import,
     lms_calendar_fingerprint,
     normalize_lms_calendar,
@@ -507,6 +508,8 @@ async def get_scope_calendar(
     IX03: ``source`` says who wrote it (``manual`` | ``lms``) and
     ``sourceRef`` (LMS rows only) which provider course it came from and
     whether it yielded to a wider calendar — never connection credentials.
+    A user JWT reads only its own tenant's calendars (a service caller
+    carries no tenant claim and is unaffected).
     """
     scope = scope_type.upper()
     if scope not in _SCOPE_CALENDAR_TYPES:
@@ -522,9 +525,10 @@ async def get_scope_calendar(
                       source, source_ref
                FROM school_calendars
                WHERE scope_type = :stype AND scope_id = :sid
+                 AND (CAST(:tid AS uuid) IS NULL OR tenant_id = CAST(:tid AS uuid))
                ORDER BY created_at DESC LIMIT 1"""
             ),
-            {"stype": scope, "sid": scope_id},
+            {"stype": scope, "sid": scope_id, "tid": getattr(auth, "tenant_id", None) or None},
         )
         .mappings()
         .first()
@@ -683,7 +687,9 @@ async def _publish_scope_calendar(
     )
     yielded: list[dict] = []
     if scope in _LMS_WIDER_SCOPES and calendar.terms and source == CALENDAR_SOURCE_MANUAL:
-        yielded = _yield_lms_classroom_calendars(db, tenant_id, scope, scope_id, str(calendar_id))
+        yielded = _yield_lms_classroom_calendars(
+            db, tenant_id, scope, scope_id, str(calendar_id), calendar.timezone
+        )
     learner_ids = resolve_affected_learner_ids(db, scope, scope_id, tenant_id)
     flagged = 0
     if learner_ids:
@@ -811,16 +817,30 @@ def _lms_scope_lock_key(tenant_id: str, scope: str, scope_id: str) -> str:
 
 
 def _yield_lms_classroom_calendars(
-    db: Session, tenant_id: str, scope: str, scope_id: str, wider_calendar_id: str
+    db: Session,
+    tenant_id: str,
+    scope: str,
+    scope_id: str,
+    wider_calendar_id: str,
+    wider_timezone: str | None,
 ) -> list[dict]:
     """A hand-entered SCHOOL/DISTRICT calendar with terms was just inserted:
     every classroom in its scope whose CURRENT calendar is an LMS import with
     terms gets a zero-term yield row (``source 'lms'``, the import's
-    ``source_ref`` + ``yieldedTo``), so the wider terms govern its learners.
-    Same transaction as the wider calendar. The exclusive scope lock waits
-    for in-flight LMS imports under this scope (they hold it shared) and
-    keeps new ones out until this commits. Returns
-    ``[{classroomId, calendarId, learnerIds}]``."""
+    ``source_ref`` + ``yieldedTo``, the WIDER calendar's timezone — readers
+    that take a classroom's newest row for its zone then agree with the
+    terms that govern), so the wider terms govern its learners. Same
+    transaction as the wider calendar.
+
+    Locks, always scope before classroom (the LMS import takes them in the
+    same order; a hand-entered classroom publish takes only its classroom's,
+    so no cycle exists): the exclusive scope lock waits for in-flight LMS
+    imports under this scope (they hold it shared) and keeps new ones out
+    until this commits; each candidate classroom's lock then waits for an
+    in-flight hand-entered classroom publish, and the classroom's newest row
+    is re-read under it — a person's calendar committed meanwhile is never
+    buried under a yield row. Returns ``[{classroomId, calendarId,
+    learnerIds}]``."""
     db.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
         {"k": _lms_scope_lock_key(tenant_id, scope, scope_id)},
@@ -863,12 +883,22 @@ def _yield_lms_classroom_calendars(
         .all()
     )
     yielded: list[dict] = []
-    for row in rows:
-        if row["source"] != CALENDAR_SOURCE_LMS or int(row["term_count"] or 0) <= 0:
+    candidates = sorted(
+        str(r["scope_id"])
+        for r in rows
+        if r["source"] == CALENDAR_SOURCE_LMS and int(r["term_count"] or 0) > 0
+    )
+    for classroom_id in candidates:
+        _lock_lms_classroom(db, classroom_id)
+        row = _newest_classroom_calendar(db, tenant_id, classroom_id)
+        if (
+            row is None
+            or row["source"] != CALENDAR_SOURCE_LMS
+            or int(row["term_count"] or 0) <= 0
+        ):
             continue
         ref = dict(row["source_ref"]) if isinstance(row["source_ref"], dict) else {}
         ref["yieldedTo"] = {"scopeType": scope, "calendarId": wider_calendar_id}
-        classroom_id = str(row["scope_id"])
         yield_id = _insert_calendar(
             db,
             tenant_id,
@@ -876,7 +906,7 @@ def _yield_lms_classroom_calendars(
             CalendarInput(
                 name=row["name"],
                 academic_year=row["academic_year"],
-                timezone=row["timezone"] or DEFAULT_CALENDAR_TZ,
+                timezone=wider_timezone or row["timezone"] or DEFAULT_CALENDAR_TZ,
             ),
             scope_type="CLASSROOM",
             scope_id=classroom_id,
@@ -1442,13 +1472,13 @@ def _classroom_district_ids(db: Session, tenant_id: str, classroom_id: str) -> l
 
 
 def _share_lms_scope_locks(
-    db: Session, tenant_id: str, school_id: str, district_ids: list[str]
+    db: Session, tenant_id: str, school_id: str | None, district_ids: list[str]
 ) -> None:
     """Shared side of the wider-publish yield lock: many LMS imports run
     together, but none overlaps a SCHOOL/DISTRICT publish of its scope (which
     takes the same key exclusively in ``_yield_lms_classroom_calendars``)."""
     keys = sorted(
-        [_lms_scope_lock_key(tenant_id, "SCHOOL", school_id)]
+        ([_lms_scope_lock_key(tenant_id, "SCHOOL", school_id)] if school_id else [])
         + [_lms_scope_lock_key(tenant_id, "DISTRICT", d) for d in district_ids]
     )
     for key in keys:
@@ -1463,7 +1493,9 @@ def _newest_classroom_calendar(db: Session, tenant_id: str, classroom_id: str) -
             text(
                 """SELECT c.id, c.name, c.academic_year, c.timezone, c.source, c.source_ref,
                           (SELECT count(*) FROM school_calendar_terms t
-                            WHERE t.calendar_id = c.id) AS term_count
+                            WHERE t.calendar_id = c.id) AS term_count,
+                          (SELECT max(t.end_date) FROM school_calendar_terms t
+                            WHERE t.calendar_id = c.id) AS last_term_end
                    FROM school_calendars c
                    WHERE c.tenant_id = CAST(:tid AS uuid)
                      AND c.scope_type = 'CLASSROOM'
@@ -1488,7 +1520,7 @@ def _wider_calendar_rows(
     rows = (
         db.execute(
             text(
-                """SELECT c.id, c.scope_type, c.scope_id, c.created_at,
+                """SELECT c.id, c.scope_type, c.scope_id, c.timezone, c.created_at,
                           (SELECT count(*) FROM school_calendar_terms t
                             WHERE t.calendar_id = c.id) AS term_count
                    FROM school_calendars c
@@ -1568,7 +1600,6 @@ async def import_lms_calendar(
         }
 
     try:
-        _lock_lms_classroom(db, classroom_id)
         classroom = (
             db.execute(
                 text(
@@ -1582,16 +1613,30 @@ async def import_lms_calendar(
         )
         if not classroom:
             raise HTTPException(status_code=404, detail="classroom not found")
-        if not normalized.terms:
+        if not normalized.terms or provider in PROVIDERS_WITHOUT_TERM_DATES:
             return _skipped("no_term_dates")
         problems = validate_calendar_payload(normalized.terms, normalized.breaks)
         if problems:
             return _skipped("validation_failed", problems=problems)
         fingerprint = lms_calendar_fingerprint(timezone, normalized.terms, normalized.breaks)
 
+        # Locks, scope before classroom — the order a SCHOOL/DISTRICT
+        # publish's yield takes them in (``_yield_lms_classroom_calendars``),
+        # so the two can never wait on each other in a cycle.
         school_id = str(classroom["school_id"])
         district_ids = _classroom_district_ids(db, tenant_id, classroom_id)
         _share_lms_scope_locks(db, tenant_id, school_id, district_ids)
+        _lock_lms_classroom(db, classroom_id)
+        # A learner of a new district enrolled between the read and the
+        # locks: share that district's lock too (out of order, so a
+        # simultaneous district publish may deadlock with this import —
+        # Postgres aborts one; this one answers 503 and the caller retries).
+        late = [
+            d for d in _classroom_district_ids(db, tenant_id, classroom_id) if d not in district_ids
+        ]
+        if late:
+            _share_lms_scope_locks(db, tenant_id, None, late)
+            district_ids = sorted([*district_ids, *late])
         current = _newest_classroom_calendar(db, tenant_id, classroom_id)
         wider = select_wider_calendar(_wider_calendar_rows(db, tenant_id, school_id, district_ids))
         decision = decide_lms_import(
@@ -1600,6 +1645,7 @@ async def import_lms_calendar(
             incoming_source=incoming_source,
             incoming_term_count=len(normalized.terms),
             fingerprint=fingerprint,
+            incoming_first_term_start=normalized.terms[0]["start_date"],
         )
         if decision.outcome == "skipped":
             return _skipped(str(decision.reason), fingerprint, **decision.detail)
@@ -1623,9 +1669,11 @@ async def import_lms_calendar(
             "importWarnings": len(warnings),
             "idempotencyKey": (x_idempotency_key or "").strip()[:160] or None,
             "correlationId": (x_correlation_id or "").strip()[:160] or None,
+            "rolledOver": bool(decision.detail.get("rolledOver")),
         }
         if decision.outcome == "yielded":
-            assert current is not None  # decide_lms_import yields only its own calendar
+            # decide_lms_import yields only its own calendar, to a wider one
+            assert current is not None and wider is not None
             governed_by = decision.detail["governedBy"]
             raw_ref = current.get("source_ref")
             yield_ref = {
@@ -1640,7 +1688,9 @@ async def import_lms_calendar(
                 ScopeCalendarInput(
                     name=current.get("name"),
                     academic_year=current.get("academic_year"),
-                    timezone=current.get("timezone") or timezone,
+                    # The governing calendar's zone, as the wider-publish
+                    # yield writes it (see _yield_lms_classroom_calendars).
+                    timezone=wider.get("timezone") or current.get("timezone") or timezone,
                     tenant_id=tenant_id,
                 ),
                 import_details={**import_details, "lmsOutcome": "yielded", "yieldedTo": governed_by},
