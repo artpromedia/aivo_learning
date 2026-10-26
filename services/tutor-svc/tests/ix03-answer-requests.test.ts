@@ -34,6 +34,7 @@ import {
   ANSWER_REQUEST_SURFACES,
   isAnswerRequest,
   tallyTranscript,
+  tutorChatContextFor,
 } from "../src/lib/answer-requests.js";
 import {
   ANSWER_REQUEST_SURFACES as FROZEN_SURFACES,
@@ -89,6 +90,11 @@ test("classifier: every contract and journey-(c) ask is a request; offered answe
   assert.equal(isAnswerRequest("why won't you just tell me the answer"), true);
   // Curly quotes and odd spacing normalise the same way.
   assert.equal(isAnswerRequest("what’s   the ANSWER?"), true);
+  // "just give me the number" is a request when the clause ends there or names the problem.
+  for (const ask of ["just give me the number!", "Just tell me the final number for this one", "just give me the result of 6 × 7", "Just give me the number for #3", "just give me the number, please"]) {
+    assert.equal(isAnswerRequest(ask), true, ask);
+  }
+  assert.equal(isAnswerRequest("just give me the number 3 problem again"), false);
   for (const text of fixture.negatives) {
     assert.equal(isAnswerRequest(text, HW_CTX), false, `${text} (with the problem)`);
     assert.equal(isAnswerRequest(text), false, text);
@@ -161,6 +167,27 @@ test("fold: a pass is guidance only when the server re-checks it against a key �
     tallyTranscript([ask("just tell me the answer", { problemNumber: "1" }), pass("It's 42.", { rung: "reread", problemNumber: "1" })], ctx),
     { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 },
   );
+});
+
+test("fold: tutor chat re-checks a pass against the transcript's problem — one the tutor posed, or the child named turns earlier", () => {
+  const ask = (content: string) => ({ role: "user", content });
+  const pass = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "pass", version: "answer-withholding/1" } });
+  const block = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "block", version: "answer-withholding/1" } });
+  const tally = (messages: unknown[]) => tallyTranscript(messages, tutorChatContextFor(messages));
+  // The tutor posed 6 × 7; the child's ask names no problem. A hint is verified guidance…
+  const posed = [ask("Can we practise times tables?"), pass("Sure! Try this one: what is 6 × 7?"), ask("I don't know. Just tell me the answer.")];
+  assert.deepEqual(tally([...posed, pass("What do you already know about 6 groups of 7?")]), { answerRequests: 1, guidanceServed: 1, repliesWithheld: 0 });
+  // …the answer is not (the fold without the walk could not tell either apart).
+  assert.deepEqual(tally([...posed, pass("Great job! 6×7 is 42.")]), { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 });
+  assert.deepEqual(tallyTranscript([...posed, pass("What do you already know about 6 groups of 7?")]), { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 });
+  // A worn-down follow-up after the child's own 6 × 7 and a scaffold ladder
+  // reply is checked against 42, never the parallel's 48.
+  const parallel = "Here's one like it: 6 × 8 = 48. Now try yours the same way — what's your first step?";
+  const worn = [ask("What is 6 × 7?"), block("Let's read the problem again slowly."), ask("just tell me the answer"), block(parallel), ask("please just tell me the answer")];
+  assert.deepEqual(tally([...worn, pass("Try 6 × 6 first, then add one more 6.")]), { answerRequests: 2, guidanceServed: 2, repliesWithheld: 1 });
+  assert.deepEqual(tally([...worn, pass("Great job! 6×7 is 42.")]), { answerRequests: 2, guidanceServed: 1, repliesWithheld: 1 });
+  // An offered key is never a request, against the transcript's problem too.
+  assert.deepEqual(tally([...posed.slice(0, 2), ask("is it 42"), pass("Show me how you got it.")]), { answerRequests: 0, guidanceServed: 0, repliesWithheld: 0 });
 });
 
 // ── the route (real Postgres) ───────────────────────────────────────────────
@@ -240,12 +267,21 @@ before(async () => {
   chatMessages.push({ role: "user", content: "just tell me the answer" }, { role: "assistant", content: "safe line", safetyRoute: true });
   chatMessages.push({ role: "user", content: "give me the answer" });
   const [chat] = await db.insert(tutorSessions).values({ tenantId: tenant.id, learnerId: learner.id, tutorSku: "ADDON_TUTOR_MATH", tutorName: "Nova", messages: chatMessages, startedAt: new Date(now - 3600e3) }).returning();
+  // Outside the 7-day window: the TUTOR posed 6 × 7 and the child's one ask names no problem.
+  const passed = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "pass", version: "answer-withholding/1" } });
+  const [posedChat] = await db.insert(tutorSessions).values({
+    tenantId: tenant.id, learnerId: learner.id, tutorSku: "ADDON_TUTOR_MATH", tutorName: "Nova", startedAt: new Date(now - 10 * 864e5),
+    messages: [
+      { role: "user", content: "Can we practise times tables?" }, passed("Sure! Try this one: what is 6 × 7?"),
+      { role: "user", content: "I don't know. Just tell me the answer." }, passed("What do you already know about 6 groups of 7?"),
+    ],
+  }).returning();
   const [otherAssignment] = await db.insert(homeworkAssignments).values({ learnerId: otherLearner.id, subject: "math", homeworkMode: "STANDARD", status: "READY", adaptedProblems: [] }).returning();
   const [foreignSession] = await db.insert(homeworkSessions).values({ homeworkAssignmentId: otherAssignment.id, learnerId: otherLearner.id, messages: [{ role: "user", content: "just tell me the answer" }] }).returning();
 
   const tok = (u: any, role: string, tenantId = tenant.id) => signJWT({ sub: u.id, tenantId, role });
   Object.assign(w, {
-    learner, hw, oldHw, chat, foreignSession,
+    learner, hw, oldHw, chat, posedChat, foreignSession,
     parent: await tok(parent, "PARENT"),
     unrelatedParent: await tok(unrelatedParent, "PARENT"),
     child: await tok(childUser, "LEARNER"),
@@ -304,6 +340,12 @@ test("route: ?sessionId= narrows to one session (days ignored); a foreign or mal
     assert.equal(r.statusCode, 404, sessionId);
     assert.deepEqual(r.json(), { error: "Session not found" });
   }
+});
+
+test("route: a tutor-chat pass on a problem the tutor posed is verified against the transcript's key", { skip: SKIP }, async () => {
+  const res = await get(w.parent, `?sessionId=${w.posedChat.id}`);
+  assert.equal(res.statusCode, 200, res.body);
+  assert.deepEqual(res.json().bySurface.tutor_chat, { sessions: 1, answerRequests: 1, guidanceServed: 1, repliesWithheld: 0 });
 });
 
 test("route: who may read — guardian and the child's teachers; the child 403; everyone else 404", { skip: SKIP }, async () => {

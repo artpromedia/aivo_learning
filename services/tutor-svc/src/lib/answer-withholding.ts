@@ -22,6 +22,9 @@
  */
 import {
   checkReply,
+  CODE_OWN_PROBLEM,
+  deriveExpectedAnswer,
+  LADDER_LINES,
   ladderStep,
   learnerOfferedKey,
   RUNGS,
@@ -215,6 +218,120 @@ export function learnerSubmittedAnswer(
   }
   if (BARE_ANSWER_RE.test(text)) return true;
   return ANSWER_CLAIM_RE.test(text) && HAS_CANDIDATE_RE.test(text);
+}
+
+// ── tutor chat: the server-held current problem ─────────────────────────────
+
+/** A tutor-chat problem in the shape ai-svc's `brain_context.current_problem` takes. */
+export interface ChatCurrentProblem {
+  text: string;
+  /** Always null: the validator derives the key from `text`, so no key is stored or sent. */
+  expected_answer: null;
+  choices: null;
+}
+
+/** The parallel ladder line's fixed head and tail in every locale ("Here's one like it: " … ". Now try yours …"). */
+const PARALLEL_LADDER_PARTS = Object.values(LADDER_LINES).map((lines) => {
+  const [head = "", tail = ""] = lines.parallel.split("{example}");
+  return { head, tail };
+});
+
+function isParallelLadderLine(text: string): boolean {
+  const t = text.trim();
+  return PARALLEL_LADDER_PARTS.some(
+    ({ head, tail }) => t.length > head.length + tail.length && t.startsWith(head) && t.endsWith(tail),
+  );
+}
+
+/**
+ * The problem one stored chat turn puts to the child, or null. A turn of
+ * either role poses a problem when the shared validator derives a key from
+ * its text (exactly one simple expression: "What is 6 × 7?", "Try this one:
+ * what is 6 × 7?"). Never a problem: a safety-route turn; the server's own
+ * ladder lines (an assistant turn stored as `block`, or the parallel line
+ * "Here's one like it: 6 × 8 = 48 …"); and any turn that works its own
+ * expression ("6 × 8 = 48", "6 × 6 = 36, now what?"), which is a worked
+ * example or a step of the child's working, never the child's problem — else
+ * the parallel's 48 becomes the key and the 42 leak passes.
+ */
+function posedProblemText(turn: unknown): string | null {
+  if (!turn || typeof turn !== "object") return null;
+  const row = turn as Record<string, unknown>;
+  if (row.safetyRoute === true || typeof row.content !== "string") return null;
+  const text = row.content;
+  if (row.role === "assistant") {
+    const outcome = (row.answerWithholding as { outcome?: unknown } | null | undefined)?.outcome;
+    if (outcome === "block" || isParallelLadderLine(text)) return null;
+  } else if (row.role !== "user") {
+    return null;
+  }
+  try {
+    if (!deriveExpectedAnswer(text)) return null;
+    return checkReply(text, { problemText: text }).codes.includes(CODE_OWN_PROBLEM) ? null : text;
+  } catch {
+    return null;
+  }
+}
+
+/** Did a child turn strictly between `from` and `to` offer the key of the problem posed at `from`? */
+function solvedBetween(rows: unknown[], problemText: string, from: number, to: number): boolean {
+  for (let k = from + 1; k < to; k += 1) {
+    const row = rows[k] as { role?: unknown; content?: unknown } | null;
+    if (row?.role !== "user" || typeof row.content !== "string") continue;
+    try {
+      if (learnerOfferedKey(row.content, { problemText })) return true;
+    } catch {
+      // an unjudgeable turn solves nothing
+    }
+  }
+  return false;
+}
+
+/**
+ * The tutor chat's current problem at each turn of one stored transcript —
+ * `reader(i)` is the problem the route judges turn `i` against (the route
+ * calls it after pushing the child's new turn). Walking newest to oldest,
+ * the first posed problem (posedProblemText) is the key, with one rule for
+ * the tutor's own turns: a problem the tutor writes while an older problem is
+ * still open is a hint on that problem ("What do you already know about 6 ×
+ * 6?" while the child is on 6 × 7), not a new one; it replaces the older
+ * problem only once the child has offered the older key. A child's own new
+ * problem always replaces the key. Each turn is judged at most once per
+ * reader.
+ */
+export function chatProblemReader(messages: unknown): (index: number) => ChatCurrentProblem | null {
+  const rows: unknown[] = Array.isArray(messages) ? messages : [];
+  const posed = new Map<number, string | null>();
+  const posedAt = (i: number): string | null => {
+    if (!posed.has(i)) posed.set(i, posedProblemText(rows[i]));
+    return posed.get(i) ?? null;
+  };
+  // The walk only ever compares consecutive posed turns, so across every
+  // turn of a transcript (the answer-requests fold) each pair is judged once.
+  const solved = new Map<string, boolean>();
+  const solvedAt = (from: number, to: number, text: string): boolean => {
+    const key = `${from}:${to}`;
+    if (!solved.has(key)) solved.set(key, solvedBetween(rows, text, from, to));
+    return solved.get(key) === true;
+  };
+  return (index) => {
+    let current = -1;
+    for (let i = Math.min(index, rows.length - 1); i >= 0; i -= 1) {
+      const text = posedAt(i);
+      if (text === null) continue;
+      if (current >= 0 && solvedAt(i, current, text)) break;
+      current = i;
+      if ((rows[i] as { role?: unknown }).role === "user") break;
+    }
+    const text = current >= 0 ? posedAt(current) : null;
+    return text === null ? null : { text, expected_answer: null, choices: null };
+  };
+}
+
+/** The current problem after the newest stored turn (see chatProblemReader). */
+export function chatCurrentProblem(messages: unknown): ChatCurrentProblem | null {
+  const rows: unknown[] = Array.isArray(messages) ? messages : [];
+  return chatProblemReader(rows)(rows.length - 1);
 }
 
 // ── server-held answer keys ─────────────────────────────────────────────────

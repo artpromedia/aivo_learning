@@ -6,7 +6,10 @@
  *     learner-reachable session read returns in place of the stored blob; on
  *     a break day its `breakTarget` / `breakPreview` must carry exactly the
  *     learner fixture's keys and no level field (previewBand, deliveryLevel,
- *     enrolledGrade, capped, basis) — the copy rule's "no grade gap";
+ *     enrolledGrade, capped, basis) — the copy rule's "no grade gap"; no
+ *     class goal and no class claim on any break day, whatever the binding
+ *     (IX03 product decision); no grade field (gradeLevel,
+ *     upcomingGradeLevel, planGradeLevel) on any day;
  *   - breakTargetProvenance is the adult record lesson_sessions persists
  *     (brain-svc _BREAK_TARGET_PROVENANCE_KEYS), with or without the
  *     resolver's own provenance block;
@@ -77,6 +80,8 @@ function persistedBreakDayBlob(binding: Record<string, unknown> | null): Record<
     curriculumSource: "teacher_uploaded_plan",
     unit: "Fractions, term 2",
     objectiveText: "Add fractions with unlike denominators",
+    gradeLevel: "5",
+    upcomingGradeLevel: "6",
     breakTarget: { ...FIXTURE_BREAK_TARGET_PROVENANCE_ADULT },
     breakPreview: {
       mode: "holiday_prep",
@@ -104,8 +109,15 @@ test("learner copy on a break day: breakTarget / breakPreview carry exactly the 
   assert.doesNotMatch(JSON.stringify(copy), LEVEL_WORDS);
   // The stored blob is never mutated (the adult record keeps every level field).
   assert.equal((stored.breakTarget as Record<string, unknown>).previewBand, "4");
-  // A class-claiming binding keeps the class goal on the card.
-  assert.equal(copy.unit, "Fractions, term 2");
+  for (const field of ["gradeLevel", "upcomingGradeLevel"]) assert.equal(field in copy, false, `learner copy leaked ${field}`);
+  // IX03: no class goal on any break day, even under a class-claiming
+  // binding (the BX08 pin kept `unit` here): the class is on break, so next
+  // term's unit is not what it is working on now. Both learner verdicts say so.
+  assert.equal("unit" in copy, false);
+  assert.equal("objectiveText" in copy, false);
+  assert.deepEqual(copy.objectiveBinding, { state: "bound", classClaimAllowed: false });
+  assert.equal((copy.breakPreview as Record<string, unknown>).classClaimAllowed, false);
+  assert.equal((stored.breakPreview as Record<string, unknown>).classClaimAllowed, true, "the adult record keeps the planner's verdict");
   assert.ok((BREAK_TARGET_MODES as readonly string[]).includes(String((copy.breakTarget as any).mode)));
   assert.ok((NEXT_TERM_SOURCES as readonly string[]).includes(String((copy.breakTarget as any).nextTermSource)));
 });
@@ -119,13 +131,23 @@ test("learner copy on a break day without a class-claiming binding: no class goa
   }
 });
 
-test("a school-day blob gains no break block, and a class-claiming binding keeps the class goal", () => {
-  const stored = { curriculumSource: "teacher_uploaded_plan", unit: "Place value", objectiveBinding: { state: "bound", classClaimAllowed: true } };
+test("a school-day blob gains no break block, a class-claiming binding keeps the class goal, and no grade field survives", () => {
+  const stored = {
+    curriculumSource: "teacher_uploaded_plan",
+    unit: "Place value",
+    gradeLevel: "4",
+    upcomingGradeLevel: "5",
+    planGradeLevel: "4",
+    objectiveBinding: { state: "bound", classClaimAllowed: true },
+  };
   const copy = learnerSessionProvenance(stored)!;
   assert.equal("breakTarget" in copy, false);
   assert.equal("breakPreview" in copy, false);
   assert.equal(copy.unit, "Place value");
   assert.equal((copy.objectiveBinding as { classClaimAllowed?: unknown }).classClaimAllowed, true);
+  // IX03: the grade fields are adult provenance on school days too.
+  for (const field of ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"]) assert.equal(field in copy, false, field);
+  assert.equal(stored.gradeLevel, "4", "the stored blob keeps the grade for adult reads");
   assert.equal(learnerSessionProvenance(null), null);
 });
 

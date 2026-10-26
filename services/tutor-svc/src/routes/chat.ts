@@ -20,10 +20,12 @@ import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import {
+  chatCurrentProblem,
   clientAnswerWithholding,
   deriveRung,
   guardChildReply,
   learnerSubmittedAnswer,
+  type ChatCurrentProblem,
   type ClientAnswerWithholding,
 } from "../lib/answer-withholding.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
@@ -244,18 +246,22 @@ async function fetchBrainContext(learnerId: string): Promise<Record<string, unkn
 /**
  * BX07 — the tutor chat's server-known current problem, if any.
  *
- * A free-form tutor chat session (`/api/tutor/session/*`) tracks NO active
- * problem server-side: nothing in tutor_sessions records which item the
- * learner is on or its key. A `current_problem` therefore never comes from
- * the client and is never inferred here; the validator falls back to the
- * learner's latest message as both problem text and learner text (the same
- * rule ai-svc applies). Any `current_problem` that rode in on a stored
- * brain-context copy is dropped so only server code can ever set one.
+ * A free-form tutor chat session (`/api/tutor/session/*`) stores no item or
+ * key, so the problem comes from the stored transcript alone (with the
+ * child's new turn already pushed): the newest turn, of either role, that
+ * poses one simple expression the shared validator derives a key from —
+ * never a safety line, a ladder line or a worked example, and never a
+ * tutor's hint while an older problem is still open (chatCurrentProblem).
+ * Without it a worn-down follow-up ("just tell me the answer") was judged
+ * only against itself and "6×7 is 42" passed. The key
+ * itself is never stored or sent: `expected_answer` stays null and the
+ * validator derives it from `text`. A `current_problem` never comes from the
+ * client; one that rode in on a stored brain-context copy is dropped so only
+ * server code can ever set one. Null (nothing posed yet) → the validator
+ * falls back to the learner's latest message, the same rule ai-svc applies.
  */
-function serverCurrentProblem(
-  _session: Record<string, unknown>,
-): { text: string; expected_answer: string | null; choices: string[] | null } | null {
-  return null;
+function serverCurrentProblem(messages: unknown[]): ChatCurrentProblem | null {
+  return chatCurrentProblem(messages);
 }
 
 /** BX07: assistant turns already served in this chat (stored transcript). */
@@ -542,7 +548,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       };
       // BX07: only server code sets the current problem (see serverCurrentProblem).
       delete liveBrainContext.current_problem;
-      const currentProblem = serverCurrentProblem(session);
+      const currentProblem = serverCurrentProblem(existingMessages);
       if (currentProblem) liveBrainContext.current_problem = currentProblem;
       // BX07 (d): scored interests for the prompt's optional themes block,
       // from the learner's own stored signals (absent when unreadable).
@@ -701,10 +707,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         }
 
         // BX07: defense-in-depth answer-withholding/1 on the final text —
-        // regardless of flags and of what ai-svc reported. No server-known
-        // problem → the learner's latest message is the problem text AND the
-        // learner text. tutor-svc never regenerates: a failing reply becomes
-        // the deterministic ladder step.
+        // regardless of flags and of what ai-svc reported — against the
+        // transcript's current problem (serverCurrentProblem); with none
+        // posed yet, the learner's latest message is the problem text. It is
+        // always the learner text. tutor-svc never regenerates: a failing
+        // reply becomes the deterministic ladder step.
         const guard = guardChildReply(String(data.response ?? ""), {
           surface: "tutor_chat",
           expectedAnswer: currentProblem?.expected_answer ?? null,

@@ -15,9 +15,10 @@
  *      is the holiday card with no class goal;
  *   3. after the break the normal school target returns;
  *   4. a teacher_syllabus break target steers via the objective's skillRefs
- *      (bound, class claim allowed; a grade-5 next-unit objective bridges
- *      from its grade-4 prerequisite; teacherAlignment off drops the steer
- *      but keeps the preview window);
+ *      (bound, the planner's class claim allowed on the adult record — the
+ *      child is still told nothing about the class, IX03; a grade-5
+ *      next-unit objective bridges from its grade-4 prerequisite;
+ *      teacherAlignment off drops the steer but keeps the preview window);
  *   5. summer_bridge (opted in) teaches next-band standards and the wire
  *      target validates against the contract schema; summer_bridge without
  *      the opt-in is refused; the holidayPlans flag off keeps today's path —
@@ -31,8 +32,10 @@
  *   8. "today" for a plan without its own timezone is its calendar's date,
  *      then the resolver's learner timezone — never UTC;
  *   9. the "Why this lesson" card withholds the class goal on a break day for
- *      EVERY reader (Lesson Shell prepare + GET, sessions GET) unless the
- *      objective binding binds or bridges with classClaimAllowed — a
+ *      EVERY reader (Lesson Shell prepare + GET, sessions GET) whatever the
+ *      objective binding — IX03 changed the BX08 rule, which let a bound
+ *      teacher-syllabus preview name next term's unit: the class is on
+ *      break, so that unit is not what it is working on now — and a
  *      parent-approved holiday item on a teacher-syllabus break day keeps
  *      only its holiday card on all three, never the next term's unit; and
  *      the provenance both GETs return is the learner copy: the legacy
@@ -602,7 +605,8 @@ test("4. a teacher_syllabus break target steers via the objective's skillRefs; a
   assert.equal(p.skill?.skillId, "ccss-math.4.NBT.B.4");
   assert.equal(p.objectiveBinding?.state, "bound");
   assert.equal(p.objectiveBinding?.objectiveId, objectiveId);
-  assert.equal(p.objectiveBinding?.classClaimAllowed, true, "the class's own published next unit may say so");
+  // The planner's (adult) verdict: the class's own published next unit.
+  assert.equal(p.objectiveBinding?.classClaimAllowed, true, "the adult record: the class's own published next unit");
   assert.equal(p.curriculumTarget?.lessonObjective, `A head start on what's next: ${NEXT_UNIT}`);
   assert.equal(p.breakPreview?.nextTermSource, "teacher_syllabus");
 
@@ -621,9 +625,13 @@ test("4. a teacher_syllabus break target steers via the objective's skillRefs; a
   assert.equal(ic.objectiveId, objectiveId);
   assert.equal(shellRow.decision.selectedSkillId, "ccss-math.4.NBT.B.4");
   assert.equal(shell.objectiveBinding?.state, "bound");
-  assert.equal(shell.objectiveBinding?.classClaimAllowed, true);
-  // A bound teacher_syllabus preview may name the class's next objective.
-  assert.equal(shell.whyLesson?.goal?.objectiveText, NEXT_UNIT);
+  // IX03 (changed from the BX08 pin, which allowed it): the child gets no
+  // class claim on a break day, a bound teacher-syllabus preview included —
+  // next term's unit is not what the class is working on now. The stored
+  // binding keeps the planner's verdict for adult surfaces.
+  assert.equal(shell.objectiveBinding?.classClaimAllowed, false);
+  assert.equal(shellRow.prov.objectiveBinding?.classClaimAllowed, true, "the adult record keeps the planner's verdict");
+  assert.equal(shell.whyLesson, null, "no class goal card on a break day");
 
   // A grade-5 next-unit objective (mapped to 5.NF.A.1) with preview band 4:
   // the walk takes its grade-4 prerequisite on the child's path (bridge).
@@ -934,10 +942,10 @@ function assertLearnerCopy(label: string, body: any, opts: { chip: "fallback" | 
       assert.equal(field in block, false, `${label}: ${key}.${field} reaches the child`);
     }
   }
-  // A break-day lesson is a preview at its own band: no enrolled grade for
-  // the chip's "This matches what {grade} graders learn".
+  // No enrolled grade for the chip's "This matches what {grade} graders
+  // learn" (IX03: on any day; a break-day lesson is a preview at its own band).
   for (const key of ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"]) {
-    assert.equal(key in prov, false, `${label}: ${key} reaches the child on a break day`);
+    assert.equal(key in prov, false, `${label}: ${key} reaches the child`);
   }
   // The binding travels in the prepare's learner shape only.
   if (prov.objectiveBinding) {
@@ -952,7 +960,7 @@ function assertLearnerCopy(label: string, body: any, opts: { chip: "fallback" | 
   assert.doesNotMatch(JSON.stringify(body.whyLesson ?? null), /grade \d|below|the AI\b/i, label);
 }
 
-test("9. the Why-this-lesson card withholds the class goal on a break day for every reader unless the binding binds or bridges", { skip: SKIP }, async () => {
+test("9. the Why-this-lesson card withholds the class goal on a break day for every reader, whatever the binding", { skip: SKIP }, async () => {
   const objectiveId = randomUUID();
   const previewPins = { versionId: randomUUID(), unitId: randomUUID() };
   const objective = { id: objectiveId, text: NEXT_UNIT, standardCodes: ["4.NBT.B.4"], focusStandardCodes: ["4.NBT.B.4"], skillRefs: ["ccss-math.4.NBT.B.4"], mappingStatus: "confirmed" };
@@ -983,21 +991,23 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
     process.env.AIVO_FEATURE_HOLIDAY_PLANS = prior;
   }
 
-  // A bound teacher_syllabus preview (classClaimAllowed): every reader may
-  // name the class's own next unit.
+  // A bound teacher_syllabus preview (the planner's classClaimAllowed): IX03
+  // changed the BX08 pin, which let every reader name the class's next
+  // unit. The class is on break, so no reader names it — no card, the
+  // chip's plain line, and every learner verdict says no class claim.
   const bound = await prepare(ctx());
   const { prov } = await persisted(bound.sessionId);
   assert.equal(prov.objectiveBinding?.state, "bound");
-  assert.equal(prov.objectiveBinding?.classClaimAllowed, true);
-  assert.equal(bound.whyLesson?.goal?.objectiveText, NEXT_UNIT, "prepare");
+  assert.equal(prov.objectiveBinding?.classClaimAllowed, true, "the adult record keeps the planner's verdict");
+  assert.equal(bound.whyLesson, null, "prepare");
+  assert.deepEqual(bound.objectiveBinding, { state: "bound", classClaimAllowed: false }, "prepare: no class claim on a break day");
   const readers = await whyLessonReaders(bound.sessionId);
-  assert.equal(readers.shellGet?.goal?.unitTitle, "Multi-digit addition", "Lesson Shell GET");
-  assert.equal(readers.sessionsGet?.goal?.unitTitle, "Multi-digit addition", "sessions GET");
-  for (const card of [bound.whyLesson, readers.shellGet, readers.sessionsGet]) {
-    assert.doesNotMatch(JSON.stringify(card), /grade \d|below|the AI\b/i);
+  assert.equal(readers.shellGet, null, "Lesson Shell GET");
+  assert.equal(readers.sessionsGet, null, "sessions GET");
+  for (const [label, body] of readers.bodies) {
+    assertLearnerCopy(label, body, { chip: "fallback" });
+    assert.deepEqual(body.curriculumProvenance.objectiveBinding, bound.objectiveBinding, `${label}: the prepare's learner verdict`);
   }
-  // Bound: the chip may name the class's own next unit; the level fields still go.
-  for (const [label, body] of readers.bodies) assertLearnerCopy(label, body, { chip: "classPlan" });
 
   // A parent-approved holiday item on the same break day (today's open
   // item wins the plain launch): the persisted `unit` is still the next

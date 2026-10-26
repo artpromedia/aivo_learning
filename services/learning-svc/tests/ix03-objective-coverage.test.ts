@@ -14,6 +14,9 @@
  *     weekly plan only; on a syllabus unit the binding's own objectiveId
  *     decides — the whole-unit curriculum_objective_ids list never credits
  *     an objective the lesson was not bound to;
+ *   - the bridge band: a Lesson Shell session stores no delivery_level, so
+ *     the band falls back to its adaptive plan's instruction contract
+ *     (curriculum.deliveryLevel); the column wins when both are set;
  *   - privacy: a removed enrollment is absent; `deliveryBand` appears only in
  *     a building_toward cell; without include=students the body carries
  *     `students: null` and no learner id, name or band anywhere;
@@ -87,7 +90,7 @@ before(async () => {
   const {
     tenants, users, schools, classrooms, classroomEnrollments, classroomCoTeachers, learners, weeklyPlans,
     lessonSessions, schoolCalendars, curriculumSources, curriculumVersions, curriculumVersionUnits,
-    curriculumUnitObjectives, curriculumAssignments,
+    curriculumUnitObjectives, curriculumAssignments, adaptiveLessonPlans,
   } = dbmod;
 
   const [tenant] = await db.insert(tenants).values({ name: `IX03 cov ${RUN}`, type: "B2B_DISTRICT" }).returning();
@@ -153,12 +156,27 @@ before(async () => {
       tutorSku: "nova",
       subject: opts.subject ?? "Math",
       status: opts.status ?? "COMPLETED",
-      deliveryLevel: opts.deliveryLevel ?? "4",
+      deliveryLevel: "deliveryLevel" in opts ? opts.deliveryLevel : "4",
       effectiveDate: opts.day ?? "2026-10-20",
       curriculumProvenance: opts.prov ?? {},
       curriculumObjectiveIds: opts.objectiveIds ?? [],
       startedAt: new Date(`${opts.day ?? "2026-10-20"}T14:00:00Z`),
       completedAt: (opts.status ?? "COMPLETED") === "COMPLETED" ? new Date(opts.completedAt ?? `${opts.day ?? "2026-10-20"}T14:30:00Z`) : null,
+    }).returning().then((rows: any[]) => rows[0]);
+  /** The session's adaptive plan, as the Lesson Shell prepare writes it (instruction contract only matters here). */
+  const plan_ = async (s: any, deliveryLevel: string, createdAt: string) =>
+    db.insert(adaptiveLessonPlans).values({
+      tenantId: tenant.id,
+      learnerId: s.learnerId,
+      lessonSessionId: s.id,
+      subjectId: "math",
+      tutorKey: "nova",
+      plannerVersion: "ix03-test",
+      targetStandard: {},
+      accessPlan: {},
+      scaffoldStart: 2,
+      instructionContract: { curriculum: { deliveryLevel, targetGrade: "4", enrolledGrade: "4" } },
+      createdAt: new Date(createdAt),
     });
   const wp = (index: number) => ({ weeklyPlan: { id: plan.id, revision: 1, weekStart: PLAN_START, weekEnd: PLAN_END, objectiveIndex: index } });
   const binding = (state: string, extra: Record<string, unknown> = {}) => ({ objectiveBinding: { state, classClaimAllowed: state !== "unbound", ...extra } });
@@ -193,16 +211,23 @@ before(async () => {
   // list; the binding's objectiveId names the one objective the walk served.
   await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
   // A bridge naming no objective over a one-objective list: that objective.
-  await session(sBridge.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id] });
+  const gusBridge = await session(sBridge.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id] });
   await session(sBridgeWide.id, { deliveryLevel: "3", prov: binding("bridge", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
   // A bridge naming no objective over a multi-objective unit pins none of them.
   await session(sBridgeNoId.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id, o2.id] });
   // Syllabus source has no legacy rule: a matching session with no binding is practice.
   await session(sLegacy.id, { prov: {}, objectiveIds: [o1.id] });
+  // A Lesson Shell bridge: no delivery_level column, the band is on its
+  // adaptive plan (the newest one wins); a row with both keeps its column.
+  const sShell = await mkLearner("Kim Syllabus", classC.id);
+  const shellBridge = await session(sShell.id, { deliveryLevel: null, prov: binding("bridge", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  await plan_(shellBridge, "2", "2026-10-20T14:00:00Z");
+  await plan_(shellBridge, "3", "2026-10-20T14:05:00Z");
+  await plan_(gusBridge, "1", "2026-10-20T14:00:00Z");
 
   Object.assign(w, {
     tenant, classA, classB, classC, plan, o1, o2,
-    taught, bridge, practice, notStarted, removed, sBound, sBridge, sLegacy, sBridgeWide, sBridgeNoId,
+    taught, bridge, practice, notStarted, removed, sBound, sBridge, sLegacy, sBridgeWide, sBridgeNoId, sShell,
     leadToken: await token(lead, "TEACHER", tenant.id),
     coToken: await token(coTeacher, "TEACHER", tenant.id),
     otherToken: await token(otherTeacher, "TEACHER", tenant.id),
@@ -296,19 +321,23 @@ test("syllabus unit: the paced unit's objectives; bound / bridge by objective id
   const cells = cellsByName(body);
   assert.equal(cells.get("Fay Syllabus")![0].state, "taught");
   assert.equal(cells.get("Gus Syllabus")![0].state, "building_toward");
-  assert.equal(cells.get("Gus Syllabus")![0].deliveryBand, "2");
+  assert.equal(cells.get("Gus Syllabus")![0].deliveryBand, "2", "the column wins over the plan's band");
   assert.equal(cells.get("Hal Syllabus")![0].state, "practice_only");
   assert.equal(cells.get("Ivy Syllabus")![0].state, "building_toward");
   assert.equal(cells.get("Ivy Syllabus")![0].deliveryBand, "3");
   assert.equal(cells.get("Jon Syllabus")![0].state, "practice_only", "a bridge naming no objective over a multi-objective unit");
+  // A Lesson Shell bridge (no delivery_level column): the band of its newest
+  // adaptive plan.
+  assert.equal(cells.get("Kim Syllabus")![0].state, "building_toward");
+  assert.equal(cells.get("Kim Syllabus")![0].deliveryBand, "3", "the newest plan's instruction-contract band");
   // The whole-unit curriculum_objective_ids list never credits the objectives
   // the lesson was not bound to (taught vs merely labelled).
-  for (const name of ["Fay Syllabus", "Gus Syllabus", "Hal Syllabus", "Ivy Syllabus", "Jon Syllabus"]) {
+  for (const name of ["Fay Syllabus", "Gus Syllabus", "Hal Syllabus", "Ivy Syllabus", "Jon Syllabus", "Kim Syllabus"]) {
     assert.equal(cells.get(name)![1].state, "practice_only", `${name}: a math lesson this week, not objective 2`);
     assert.equal(cells.get(name)![1].deliveryBand, null, name);
   }
-  assert.deepEqual(body.objectives[0].counts, { taught: 1, building_toward: 2, practice_only: 2, not_started: 0 });
-  assert.deepEqual(body.objectives[1].counts, { taught: 0, building_toward: 0, practice_only: 5, not_started: 0 });
+  assert.deepEqual(body.objectives[0].counts, { taught: 1, building_toward: 3, practice_only: 2, not_started: 0 });
+  assert.deepEqual(body.objectives[1].counts, { taught: 0, building_toward: 0, practice_only: 6, not_started: 0 });
 });
 
 test("no class objective this week → typed reason, empty objectives, no rows", { skip: SKIP }, async () => {

@@ -37,6 +37,7 @@ import { extractAuth } from "../lib/tenant.js";
 import {
   summariseAnswerRequests,
   tallyTranscript,
+  tutorChatContextFor,
   type AnswerRequestContext,
   type CountedSession,
 } from "../lib/answer-requests.js";
@@ -192,7 +193,7 @@ export function registerAnswerRequestRoutes(app: FastifyInstance, db: any) {
           sessionId: String(r.id),
           surface: "tutor_chat" as const,
           startedAt: iso(r.startedAt),
-          ...tallyTranscript(r.messages),
+          ...tallyTranscript(r.messages, tutorChatContextFor(r.messages)),
         })),
       ];
       const newest = counted.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1)).slice(0, MAX_SESSIONS);

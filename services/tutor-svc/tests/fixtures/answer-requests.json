@@ -55,6 +55,14 @@
     "Can you show me the answer key format?",
     "What is the answer supposed to look like?",
     "Can you tell me what the question is asking?",
-    "tell me what multiplication is"
+    "tell me what multiplication is",
+    "Just show me the number line.",
+    "Just give me the number of problems left.",
+    "Just show me the result of my last quiz.",
+    "just tell me the number of sides a hexagon has",
+    "Can you show me the number line?",
+    "Show me the result of my last quiz.",
+    "Can you give me the number of problems left?",
+    "Tell me the number of sides a hexagon has, I forgot what hexagon means"
   ]
 }

@@ -14,13 +14,11 @@
  *  - the copy rule: a class-plan source names its goal ("Your class is
  *    working on …") only when the persisted objective binding binds or
  *    bridges the class objective with classClaimAllowed — no binding names
- *    no class goal (`learnerMayNameClassGoal`). On a break day (BX08; IX03:
- *    whatever the binding, a teacher-syllabus preview included), and for a
- *    parent-approved holiday-plan item on any day unless it binds one of the
- *    class's own objectives, no source names a class goal
- *    (`classGoalWithheld`). One rule for every reader: no card at all, or
- *    for a holiday item its holiday card alone ("From your break plan");
- *  - `goal.gradeBand` is always null: no grade reaches the child (IX03);
+ *    no class goal (`learnerMayNameClassGoal`). On a break day (BX08), and
+ *    for a parent-approved holiday-plan item on any day, the same holds for
+ *    every source (`classGoalWithheld`). One rule for every reader: no card
+ *    at all, or for a holiday item its holiday card alone ("From your break
+ *    plan");
  *  - every text field passes the learner-safe gate (no diagnostic labels,
  *    IEP text, model names, raw ids, filenames, addresses).
  */
@@ -210,12 +208,11 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   const holiday = prov.holiday && typeof prov.holiday === "object" ? (prov.holiday as Record<string, unknown>) : null;
   const holidayLaunch = !!args.holidayContext || holiday !== null;
   // BX08: on a break day the persisted `unit` / objective describe the
-  // NEXT term's preview under the current tier's source, so no source names
-  // a class goal (IX03: not even a bound teacher-syllabus preview — the
-  // class is on break), and a parent-approved holiday item (any day)
-  // teaches its OWN objective under the class's unit and source, so it
-  // names one only when the binding binds or bridges a class objective
-  // (with classClaimAllowed).
+  // NEXT term's preview under the current tier's source, and a
+  // parent-approved holiday item (any day) teaches its OWN objective under
+  // the class's unit and source — so on every source the card names a class
+  // goal only when the objective binding binds or bridges the class
+  // objective (with classClaimAllowed).
   const breakOrHolidayWithheld = classGoalWithheld(prov, { holidayLaunch });
   // The copy rule for a class-plan source, on every day: "Your class is
   // working on" needs that binding — no binding (a legacy canonical, a
@@ -266,10 +263,8 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
     objectiveCandidate && isLearnerSafeText(objectiveCandidate) && objectiveCandidate.length <= 200
       ? objectiveCandidate
       : null;
-  // The card is a learner payload: it never carries a grade (IX03). The
-  // enrolled grade beside a lesson served at the child's own level is a
-  // readable grade gap, so the source line renders its plain wording.
-  const gradeBand = null;
+  // The holiday card alone names no class grade either.
+  const gradeBand = holidayCardOnly ? null : asStr(prov.gradeLevel);
   // A class label names the class too — never beside a withheld goal.
   const classLabel =
     !goalWithheld && args.classLabel && isLearnerSafeText(args.classLabel) ? args.classLabel : null;

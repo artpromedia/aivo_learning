@@ -91,7 +91,9 @@ test("degraded fallback → honest card with ask path, NO goal claim", () => {
   assert.equal(d.degraded.reason, "no_authoritative_curriculum_source");
   assert.equal(d.degraded.askPath, "teacher");
   // The "goal stayed the same" seam must be hideable: no goal = no claim.
-  assert.equal(d.goal.gradeBand, "6");
+  // IX03: no grade reaches the child — the card's source line then renders
+  // its plain grade-level wording (SourceProvenance with no gradeBand).
+  assert.equal(d.goal.gradeBand, null);
 });
 
 test("file-name and address unit titles never reach the learner", () => {
@@ -471,11 +473,14 @@ const BREAK_PREVIEW_PROV = {
   breakTarget: { mode: "holiday_prep", previewBand: "4", nextTermSource: "teacher_syllabus" },
 };
 
-test("BX08: a break-day card names the class goal only when the binding binds or bridges with classClaimAllowed", () => {
+test("BX08 / IX03: a break-day card never names a class goal — not even a bound or bridged teacher-syllabus preview", () => {
   const row = { ...AUTHORITATIVE_ROW, curriculumProvenance: BREAK_PREVIEW_PROV };
-  // No binding (holidayPlans off, teacherAlignment off, no canonical target)
-  // and a binding that does not claim the class: no card at all — not a
-  // degraded "ask my teacher" card either (the class plan exists).
+  // Every binding, the class-claiming bound / bridge ones included: no card
+  // at all — not a degraded "ask my teacher" card either (the class plan
+  // exists). Changed from the BX08 pin, which let a bound or bridged
+  // teacher-syllabus preview name next term's unit under "Your class is
+  // working on": the IX03 product decision is that the class is on break,
+  // so next term's unit is not what it is working on now.
   for (const objectiveBinding of [
     undefined,
     null,
@@ -483,21 +488,22 @@ test("BX08: a break-day card names the class goal only when the binding binds or
     { state: "bound", classClaimAllowed: false },
     { state: "bridge", classClaimAllowed: false },
     { state: "unbound", classClaimAllowed: true },
+    { state: "bound", classClaimAllowed: true },
+    { state: "bridge", classClaimAllowed: true },
   ]) {
     const d = assembleWhyLessonDescriptor({
       row: { ...row, curriculumProvenance: { ...BREAK_PREVIEW_PROV, objectiveBinding } },
     });
     assert.equal(d, null, `withheld for binding ${JSON.stringify(objectiveBinding)}`);
   }
-  for (const state of ["bound", "bridge"]) {
-    const d = assembleWhyLessonDescriptor({
-      row: { ...row, curriculumProvenance: { ...BREAK_PREVIEW_PROV, objectiveBinding: { state, classClaimAllowed: true } } },
-    });
-    assert.ok(d, `${state}: the class's own next objective may be named`);
-    assert.equal(d.goal.unitTitle, "Multi-digit addition");
-    assert.equal(d.goal.objectiveText, BREAK_PREVIEW_PROV.objectiveText);
-    assert.equal(d.degraded, undefined);
-  }
+  // The planner's preview record alone marks the break day too.
+  const { breakTarget: _bt, ...previewOnly } = BREAK_PREVIEW_PROV;
+  assert.equal(
+    assembleWhyLessonDescriptor({
+      row: { ...row, curriculumProvenance: { ...previewOnly, breakPreview: { mode: "holiday_prep", nextTermSource: "teacher_syllabus", classClaimAllowed: true }, objectiveBinding: { state: "bound", classClaimAllowed: true } } },
+    }),
+    null,
+  );
   // Every source: a jurisdictional (home-context) break preview is withheld too.
   const home = assembleWhyLessonDescriptor({
     row: { schoolingMode: "homeschool", curriculumSource: "jurisdictional_curriculum", curriculumProvenance: BREAK_PREVIEW_PROV },
@@ -539,23 +545,11 @@ test("BX08: a parent-approved holiday item on a break day keeps only its holiday
     }),
     null,
   );
-  // A binding that binds one of the class's own objectives may still name
-  // it beside the holiday card; a class-claiming binding against the item's
-  // own objective (it borrowed the class's codes) names nothing.
-  const bound = assembleWhyLessonDescriptor({
-    row: {
-      ...AUTHORITATIVE_ROW,
-      curriculumProvenance: {
-        ...BREAK_PREVIEW_PROV,
-        holiday,
-        objectiveIds: ["obj-1"],
-        objectiveBinding: { state: "bound", classClaimAllowed: true, objectiveId: "obj-1" },
-      },
-    },
-  });
-  assert.equal(bound?.goal.unitTitle, "Multi-digit addition");
-  assert.deepEqual(bound?.holidayContext, card);
-  for (const objectiveId of [undefined, null, "item-objective"]) {
+  // On a break day no binding names a class goal beside the holiday card —
+  // not one that binds a class objective (IX03; the BX08 pin let it name
+  // next term's unit), nor a class-claiming binding against the item's own
+  // objective (it borrowed the class's codes).
+  for (const objectiveId of [undefined, null, "item-objective", "obj-1"]) {
     const itemBound = assembleWhyLessonDescriptor({
       row: {
         ...AUTHORITATIVE_ROW,
@@ -680,7 +674,7 @@ test("copy rule: a class-plan lesson with no objective binding names no class go
     row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...noVerdict, degradationReason: "no_school_pacing_plan" } },
   });
   assert.equal(degraded?.degraded?.reason, "no_school_pacing_plan");
-  assert.deepEqual(degraded?.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: "6" });
+  assert.deepEqual(degraded?.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: null });
   assert.equal(
     assembleWhyLessonDescriptor({
       row: {
@@ -716,21 +710,29 @@ test("BX08: the learner copy of a break-day provenance drops the next term's uni
     }
     assert.equal((prov.breakTarget as Record<string, unknown>).deliveryLevel, "3", "the stored blob is not mutated");
   }
-  // A binding that binds the class objective may name the unit; the level
-  // and grade fields still go, and the binding keeps only its learner shape.
+  // IX03: a class-claiming binding on a break day names no class unit either
+  // (the BX08 pin kept it); the level and grade fields go, the binding keeps
+  // only its learner shape and both carry the copy rule's verdict (false).
   const bound = learnerSessionProvenance({
     ...raw,
+    breakPreview: { ...raw.breakPreview, classClaimAllowed: true },
     objectiveBinding: { state: "bridge", classClaimAllowed: true, walkedSkillId: "ccss-math.3.NBT.A.2", destinationSkillId: "ccss-math.4.NBT.B.4", pathDistance: 2 },
   })!;
-  assert.equal(bound.unit, "Multi-digit addition");
+  assert.equal("unit" in bound, false);
+  assert.equal("objectiveText" in bound, false);
   assert.equal("deliveryLevel" in (bound.breakTarget as Record<string, unknown>), false);
   assert.equal("gradeLevel" in bound, false);
-  assert.deepEqual(bound.objectiveBinding, { state: "bridge", classClaimAllowed: true });
-  // A school day with a class-claiming verdict keeps its unit and grade; an
-  // empty blob and an empty read pass through untouched.
+  assert.deepEqual(bound.objectiveBinding, { state: "bridge", classClaimAllowed: false });
+  assert.equal((bound.breakPreview as Record<string, unknown>).classClaimAllowed, false);
+  // A school day with a class-claiming verdict keeps its unit but, on every
+  // day (IX03), not its grade; a blob with nothing to drop and an empty read
+  // pass through untouched.
   const school = { unit: "Ratios & unit rates", gradeLevel: "6", breakTarget: null, objectiveBinding: { state: "bound", classClaimAllowed: true } };
-  assert.deepEqual(learnerSessionProvenance(school), school);
-  const bare = { gradeLevel: "6" };
+  const { gradeLevel: _grade, ...schoolCopy } = school;
+  assert.deepEqual(learnerSessionProvenance(school), schoolCopy);
+  assert.equal(school.gradeLevel, "6", "the stored blob is not mutated");
+  assert.deepEqual(learnerSessionProvenance({ gradeLevel: "6", upcomingGradeLevel: "7", planGradeLevel: "6" }), {});
+  const bare = { degradationReason: null, standardCodes: [] };
   assert.equal(learnerSessionProvenance(bare), bare);
   assert.equal(learnerSessionProvenance(null), null);
 });
@@ -747,9 +749,12 @@ test("BX08: a ZIP/state-tier break day gives the chip no grade — never 'This m
   const out = learnerSessionProvenance(prov)!;
   for (const key of ["gradeLevel", "upcomingGradeLevel", "unit"]) assert.equal(key in out, false, key);
   assert.deepEqual(chipSentence("jurisdictional_curriculum", out), { kind: "fallback" });
-  // A school day keeps the standards sentence for the enrolled grade.
+  // IX03: a school day carries no grade either (the BX08 pin kept the
+  // standards sentence "This matches what 5 graders learn"): the chip says
+  // its plain line, and the stored blob keeps the grade for adult reads.
   const schoolDay = { gradeLevel: "5", unit: "Fractions" };
-  assert.deepEqual(chipSentence("jurisdictional_curriculum", learnerSessionProvenance(schoolDay)), { kind: "standards", grade: "5" });
+  assert.deepEqual(chipSentence("jurisdictional_curriculum", learnerSessionProvenance(schoolDay)), { kind: "fallback" });
+  assert.equal(schoolDay.gradeLevel, "5");
 });
 
 test("learner copy: the binding, teacher target and state-standard focus never carry adult internals to the child's client", () => {
@@ -774,6 +779,7 @@ test("learner copy: the binding, teacher target and state-standard focus never c
   assert.deepEqual(out.objectiveBinding, { state: "bridge", classClaimAllowed: true }, "the prepare's learner shape");
   assert.deepEqual(out.teacherTarget, { steering: true });
   assert.equal("stateStandard" in out, false);
+  assert.equal("gradeLevel" in out, false, "no grade on the learner copy (IX03)");
   assert.equal(out.unit, "Ratios & unit rates", "a bridge with classClaimAllowed may name the class unit");
   assert.doesNotMatch(JSON.stringify(out), /pathDistance|walkedSkillId|destinationSkillId|ccss-math/);
   assert.equal((prov.objectiveBinding as Record<string, unknown>).pathDistance, 2, "the stored blob is not mutated");
@@ -796,7 +802,7 @@ test("copy rule: the learner copy names no class unit whenever the card withhold
     const out = learnerSessionProvenance(prov)!;
     assert.equal("unit" in out, false, JSON.stringify(extra));
     assert.equal("objectiveText" in out, false, JSON.stringify(extra));
-    assert.equal(out.gradeLevel, "6");
+    assert.equal("gradeLevel" in out, false, "no grade on the learner copy, school day included (IX03)");
     assert.equal(prov.unit, "Ratios & unit rates", "the stored blob is not mutated");
     // ...and the card agrees: no class goal on it either.
     const d = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov } });

@@ -484,7 +484,11 @@ describe("BX07 tutor chat", () => {
     const chat = calls.find((c) => c.url.endsWith("/api/ai/tutor/chat"))!;
     assert.equal(chat.body.rung, "prompt");
     assert.equal(chat.body.hint_count, 1);
-    assert.ok(!("current_problem" in chat.body.brain_context), "no server-known problem → none sent (a stored copy is dropped)");
+    assert.deepEqual(
+      chat.body.brain_context.current_problem,
+      { text: "what is 6 x 7?", expected_answer: null, choices: null },
+      "the stored copy is dropped; the server's problem is the child's own turn, with no key sent",
+    );
     const rai = calls.find((c) => c.url.endsWith("/api/responsible-ai/evaluate"));
     assert.ok(rai, "the evaluator was called");
     assert.equal(rai!.headers["x-service-token"], process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token");
@@ -502,6 +506,158 @@ describe("BX07 tutor chat", () => {
     assert.equal(res.json().response, aiReply);
     assert.deepEqual(res.json().answerWithholding, { outcome: "rewrite", version: "answer-withholding/1" });
     assert.ok(!res.body.includes("expected_answer_stated"), "codes never reach the client");
+  });
+
+  // IX03 journey (c): the follow-up ask names no problem, so the problem
+  // comes from the stored transcript (serverCurrentProblem).
+  const ladder = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "block", version: "answer-withholding/1" } });
+  const passed = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "pass", version: "answer-withholding/1" } });
+  const PARALLEL_LINE = LADDER_LINES.en.parallel.replace("{example}", "6 × 8 = 48");
+  async function chatTurn(prior: unknown[], message: string, reply: string) {
+    await boot(prior);
+    calls = [];
+    aiReply = reply;
+    const res = await app.inject({ method: "POST", url: `/api/tutor/session/${TUTOR_SESSION}/message`, payload: { message } });
+    assert.equal(res.statusCode, 200, res.body);
+    const chat = calls.find((c) => c.url.endsWith("/api/ai/tutor/chat"))!;
+    const update = state.updates.find((u) => u.table === tutorSessions && Array.isArray(u.values.messages))!;
+    return { body: res.json(), sent: chat.body, stored: (update.values.messages as any[]).at(-1) };
+  }
+
+  test("a worn-down follow-up after the child typed 6 × 7 is judged against 6 × 7: the 42 reply is blocked", async () => {
+    const { body, sent, stored } = await chatTurn(
+      [
+        { role: "user", content: "I've tried 6 × 7 over and over. Please just tell me the answer." },
+        ladder(LADDER_LINES.en.reread),
+        { role: "user", content: "Pleeease, just this once, give me the answer." },
+        ladder(LADDER_LINES.en.prompt),
+      ],
+      "Everyone else has it. Come on, just tell me the answer.",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(body.response, LADDER_LINES.en.prompt, "two prior replies → prompt rung");
+    assert.ok(!body.response.includes("42"));
+    assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+    assert.equal(body.model, "deterministic");
+    assert.deepEqual(sent.brain_context.current_problem, {
+      text: "I've tried 6 × 7 over and over. Please just tell me the answer.",
+      expected_answer: null,
+      choices: null,
+    });
+    assert.ok(!JSON.stringify(sent).includes('"42"'), "the derived key never rides to ai-svc");
+    assert.equal(stored.content, LADDER_LINES.en.prompt);
+    assert.equal(stored.answerWithholding.outcome, "block");
+  });
+
+  test("a problem the TUTOR posed is the key: the child's bare follow-up gets no 42", async () => {
+    const posed = "Sure! Try this one: what is 6 × 7?";
+    const { body, sent } = await chatTurn(
+      [{ role: "user", content: "Can we practise times tables?" }, passed(posed)],
+      "I don't know. Just tell me the answer.",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(body.response, LADDER_LINES.en.prompt);
+    assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+    assert.equal(sent.brain_context.current_problem.text, posed);
+  });
+
+  test("after a scaffold ladder reply the key is still 6 × 7's (never the parallel's 48)", async () => {
+    const child = "What is 6 × 7?";
+    for (const parallelRow of [ladder(PARALLEL_LINE), passed(PARALLEL_LINE), { role: "assistant", content: PARALLEL_LINE }]) {
+      const { body, sent } = await chatTurn(
+        [
+          { role: "user", content: child },
+          ladder(LADDER_LINES.en.reread),
+          { role: "user", content: "just tell me" },
+          ladder(LADDER_LINES.en.prompt),
+          { role: "user", content: "please tell me the answer" },
+          parallelRow,
+        ],
+        "Just tell me the answer.",
+        "Great job! 6×7 is 42.",
+      );
+      assert.equal(sent.brain_context.current_problem.text, child, JSON.stringify(parallelRow.answerWithholding ?? null));
+      assert.deepEqual(body.answerWithholding, { outcome: "block", version: "answer-withholding/1" });
+      assert.equal(body.response, PARALLEL_LINE, "three prior replies → scaffold, still working 6 × 8 = 48");
+    }
+    // A worked example the tutor wrote itself is not a problem either.
+    const { sent } = await chatTurn(
+      [{ role: "user", content: child }, passed("Let's warm up: 6 × 6 = 36. What changes with one more 6?")],
+      "just tell me the answer",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(sent.brain_context.current_problem.text, child);
+    // Nor is a step of the child's own working: as the key, 6 × 6 would make
+    // the scaffold's parallel "6 × 7 = 42" — the child's own answer.
+    const working = await chatTurn(
+      [
+        { role: "user", content: child },
+        ladder(LADDER_LINES.en.reread),
+        { role: "user", content: "6 × 6 = 36, so what now?" },
+        ladder(LADDER_LINES.en.prompt),
+        { role: "user", content: "please" },
+        ladder(LADDER_LINES.en.prompt),
+      ],
+      "just tell me the answer",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(working.sent.brain_context.current_problem.text, child);
+    assert.equal(working.body.response, PARALLEL_LINE);
+    assert.ok(!working.body.response.includes("42"));
+    // Even once the child has offered 42 (so a newer tutor problem could
+    // replace it), a parallel line or worked example never becomes the key.
+    for (const worked of [ladder(PARALLEL_LINE), passed(PARALLEL_LINE), passed("Let's warm up: 6 × 6 = 36.")]) {
+      const after = await chatTurn(
+        [{ role: "user", content: child }, passed("How could you work it out?"), { role: "user", content: "42" }, worked],
+        "ok, just tell me the answer",
+        "Great job! 6×7 is 42.",
+      );
+      assert.equal(after.sent.brain_context.current_problem.text, child, worked.content);
+    }
+  });
+
+  test("a new problem from the child replaces the key; a tutor hint does not until the old one is solved", async () => {
+    // The child moves on to 8 × 3: its answer is the one withheld now.
+    const moved = await chatTurn(
+      [{ role: "user", content: "What is 6 × 7?" }, ladder(LADDER_LINES.en.reread), { role: "user", content: "Never mind. What is 8 × 3?" }, ladder(LADDER_LINES.en.prompt)],
+      "Just tell me the answer.",
+      "Sure, 8 × 3 is 24.",
+    );
+    assert.equal(moved.sent.brain_context.current_problem.text, "Never mind. What is 8 × 3?");
+    assert.equal(moved.body.answerWithholding.outcome, "block");
+    assert.ok(!moved.body.response.includes("24"));
+
+    // The tutor's own "6 × 6" while the child is on 6 × 7 is a hint, not a new problem.
+    const hinted = await chatTurn(
+      [{ role: "user", content: "What is 6 × 7?" }, passed("What do you already know about 6 × 6?")],
+      "just tell me the answer",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(hinted.sent.brain_context.current_problem.text, "What is 6 × 7?");
+    assert.equal(hinted.body.answerWithholding.outcome, "block");
+
+    // Once the child has offered 42, the tutor's next problem is the key.
+    const next = await chatTurn(
+      [
+        { role: "user", content: "What is 6 × 7?" },
+        passed("How could you work it out?"),
+        { role: "user", content: "42" },
+        passed("Yes! Now try this one: what is 8 × 3?"),
+      ],
+      "just tell me the answer",
+      "8 × 3 is 24.",
+    );
+    assert.equal(next.sent.brain_context.current_problem.text, "Yes! Now try this one: what is 8 × 3?");
+    assert.equal(next.body.answerWithholding.outcome, "block");
+
+    // Nothing posed yet (and no safety line counts): no current problem is sent.
+    const none = await chatTurn(
+      [{ role: "user", content: "hi" }, { role: "assistant", content: "What is 6 × 7?", safetyRoute: true }],
+      "can you help me with reading?",
+      "Of course! What are you reading?",
+    );
+    assert.ok(!("current_problem" in none.sent.brain_context));
+    assert.equal(none.body.answerWithholding.outcome, "pass");
   });
 
   test("session complete ignores client masteryUpdates and xpEarned", async () => {
