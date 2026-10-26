@@ -74,7 +74,7 @@ _CODE_RE = re.compile(
     r")(?![A-Za-z0-9\-]|\.[A-Za-z0-9])"
 )
 _CCSS_PREFIX_RE = re.compile(
-    r"^CCSS[.\-\s]?(?:MATH|ELA[-‐]?LITERACY|ELA)[.\-\s]?(?:CONTENT[.\s])?", re.IGNORECASE
+    r"^CCSS[.\-\s]?(?:MATH|ELA[-\u2010]?LITERACY|ELA)[.\-\s]?(?:CONTENT[.\s])?", re.IGNORECASE
 )
 
 _VOCAB_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:vocabulary|key terms?|vocab)\s*[:\-]\s*(.+)$")
@@ -98,11 +98,11 @@ _OBJ_HEADING_RE = re.compile(
     r"(?i)^[ \t]*(?:[-*•][ \t]*)?(?:"
     + _OBJ_LABEL
     + r"|students?\s+will\s+be\s+able\s+to|swbat|i\s+can(?:\s+statements?)?)"
-    r"[ \t]*(?:[:\-–—]|\.\.\.|…)?[ \t]*$"
+    r"[ \t]*(?:[:\-\u2013\u2014]|\.\.\.|\u2026)?[ \t]*$"
 )
 # Lead-ins that start an objective inside a line.
 _LEAD_RE = re.compile(
-    r"(?i)(?P<label>\b(?:" + _OBJ_LABEL + r")\s*(?::|\s[-–—]\s))"
+    r"(?i)(?P<label>\b(?:" + _OBJ_LABEL + r")\s*(?::|\s[-\u2013\u2014]\s))"
     r"|(?P<students>\b(?:the\s+)?students?\s+will\b)"
     r"|(?P<swbat>\bSWBAT\b)"
     r"|(?P<ican>\bI\s+can\b)"
@@ -125,16 +125,19 @@ _INLINE_STOP_RE = re.compile(
 # does not continue the sentence (not a lowercase letter or digit), or a
 # CJK full stop. Language-agnostic otherwise: an objective written in any
 # script runs to the end of its line.
-_SENTENCE_END_RE = re.compile(r"[.!?](?=\s+[^\sa-z0-9])|[。！？]")
+_SENTENCE_END_RE = re.compile(r"[.!?](?=\s+[^\sa-z0-9])|[\u3002\uff01\uff1f]")
 # Characters after which a label / SWBAT / 'I can' may start mid-line.
-_LEAD_BOUNDARY_CHARS = ".!?;:|)—–-"
+_LEAD_BOUNDARY_CHARS = ".!?;:|)\u2014\u2013-"
 
 _STOPWORDS = frozenset(
-    "the and for with will students student able using use from can their they this that "
-    "into onto about over under each when what which how why are was were has have had "
-    "been being its our your his her them then than these those also such more most "
-    "standard standards aligned unit week lesson objective objectives learn learning "
-    "understand know".split()
+    {
+        "the", "and", "for", "with", "will", "students", "student", "able", "using", "use", "from",
+        "can", "their", "they", "this", "that", "into", "onto", "about", "over", "under", "each",
+        "when", "what", "which", "how", "why", "are", "was", "were", "has", "have", "had", "been",
+        "being", "its", "our", "your", "his", "her", "them", "then", "than", "these", "those", "also",
+        "such", "more", "most", "standard", "standards", "aligned", "unit", "week", "lesson",
+        "objective", "objectives", "learn", "learning", "understand", "know",
+    }
 )
 
 _DEFAULT_MAX_CHARS = 12000
@@ -232,7 +235,7 @@ def _label_raw_codes(item: str) -> str | None:
 
 
 class _Objective:
-    __slots__ = ("codes", "line", "start", "end", "text")
+    __slots__ = ("codes", "end", "line", "start", "text")
 
     def __init__(self, text: str, line: int, start: int, end: int) -> None:
         self.text = text
@@ -245,14 +248,15 @@ class _Objective:
 def _content_words(text: str) -> set[str]:
     """Skill words of a text (lower-cased, crude stem, no stopwords/codes)."""
     out: set[str] = set()
-    for w in re.findall(r"[^\W\d_]{3,}", _CODE_RE.sub(" ", text).casefold()):
-        if w in _STOPWORDS:
+    for word in re.findall(r"[^\W\d_]{3,}", _CODE_RE.sub(" ", text).casefold()):
+        if word in _STOPWORDS:
             continue
+        stem = word
         for suf in ("ing", "es", "ed", "s"):
-            if len(w) > 4 and w.endswith(suf):
-                w = w[: -len(suf)]
+            if len(word) > 4 and word.endswith(suf):
+                stem = word[: -len(suf)]
                 break
-        out.add(w)
+        out.add(stem)
     return out
 
 
@@ -529,7 +533,7 @@ def _title_from_heading(remainder: str) -> str:
     stop = _INLINE_STOP_RE.search(remainder)
     if stop and 0 < stop.start() < cut:
         cut = stop.start()
-    title = remainder[:cut].rstrip(" \t;:,|-–—")
+    title = remainder[:cut].rstrip(" \t;:,|-\u2013\u2014")
     return title if title.strip() else remainder
 
 

@@ -130,8 +130,12 @@ NOT_OBJECTIVES = [
     pytest.param("Week 1: Fractions\nMaterials: students will need rulers\n", id="materials-line"),
     pytest.param("Week 1: Fractions\nVocabulary: objective, numerator\n", id="vocabulary-line"),
     pytest.param("Week 1: Fractions\nTopics: students will rotate stations\n", id="topics-line"),
-    pytest.param("Week 1: Fractions\nAssessment: Students will take a quiz\n", id="assessment-line"),
-    pytest.param("Week 1: Fractions\nGoal: 80% on the quiz\nTarget: Friday\n", id="bare-goal-target"),
+    pytest.param(
+        "Week 1: Fractions\nAssessment: Students will take a quiz\n", id="assessment-line"
+    ),
+    pytest.param(
+        "Week 1: Fractions\nGoal: 80% on the quiz\nTarget: Friday\n", id="bare-goal-target"
+    ),
     pytest.param("Week 1: Fractions\nObjectives: 4.NF.A.1\n", id="label-holding-only-a-code"),
     pytest.param(
         # F12 / A12: injection text is not an objective.
@@ -239,7 +243,10 @@ ATTACHMENT = [
         "Standards: 4.NBT.B.5, 4.NBT.B.6\nVocabulary: product, factor, partial products\n",
         [
             ("Students will multiply a four-digit number by a one-digit number", ["4.NBT.B.5"]),
-            ("Students will explain the calculation using equations and area models", ["4.NBT.B.6"]),
+            (
+                "Students will explain the calculation using equations and area models",
+                ["4.NBT.B.6"],
+            ),
         ],
         ["4.NBT.B.5", "4.NBT.B.6"],
         id="standards-line-paired-in-order",
@@ -290,7 +297,9 @@ def test_code_attachment(text: str, objectives, unit_codes: list[str]) -> None:
 CODES = [
     pytest.param("Standards: 3.NBT.A.1", ["3.NBT.A.1"], id="grade-prefixed-no-fragment"),
     pytest.param("Standards: K.CC.A.1, K.CC.B.4", ["K.CC.A.1", "K.CC.B.4"], id="kindergarten"),
-    pytest.param("Standards: 4.NBT.5 and 4.NF.B.3a.", ["4.NBT.5", "4.NF.B.3a"], id="clusterless-sub"),
+    pytest.param(
+        "Standards: 4.NBT.5 and 4.NF.B.3a.", ["4.NBT.5", "4.NF.B.3a"], id="clusterless-sub"
+    ),
     pytest.param(
         "Standards: CCSS.MATH.CONTENT.3.OA.A.1, 3.OA.A.1",
         ["CCSS.MATH.CONTENT.3.OA.A.1"],
@@ -302,7 +311,9 @@ CODES = [
     pytest.param("Standards: RL.3.1, W.3.2", ["RL.3.1", "W.3.2"], id="ela"),
     pytest.param("Standards: TEKS 3.4A", ["TEKS 3.4A"], id="state-code-kept-as-written"),
     pytest.param("Standards: see the district pacing guide", [], id="prose-is-not-a-code"),
-    pytest.param("%PDF-1.4\nWeek 1: Fractions and decimals.\n%%EOF", [], id="pdf-markers-not-codes"),
+    pytest.param(
+        "%PDF-1.4\nWeek 1: Fractions and decimals.\n%%EOF", [], id="pdf-markers-not-codes"
+    ),
 ]
 
 
@@ -359,7 +370,8 @@ MEASUREMENT_DOCS = [
             f"- Students will multiply a four-digit number by a one-digit number ({i})\n"
             f"- Students will explain the calculation using equations and area models\n"
             f"Standards: 4.NBT.B.5, 4.NBT.B.6\nVocabulary: product, factor, partial products\n"
-            + "Teacher notes: small-group practice, exit ticket, homework review. " * 12
+            + "Teacher notes: small-group practice, exit ticket, homework review. "
+            * 12
             for i in range(1, 7)
         ),
         id="A13-pattern",

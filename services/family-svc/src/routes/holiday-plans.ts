@@ -29,7 +29,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import {
-  classroomEnrollments,
+  enqueueAdaptiveEvent,
   holidayLearningPlanItems,
   holidayLearningPlans,
   holidayLearningPreferences,
@@ -53,6 +53,7 @@ import {
   type HolidayPlanStatus,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { governingCalendarsFor, learnerTimezone } from "../lib/holiday-calendar.js";
 import { enforceRateLimit } from "@aivo/rate-limit";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -64,12 +65,31 @@ import {
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
-const RECOMMEND_TIMEOUT_MS = 6000;
+export const RECOMMEND_TIMEOUT_MS = 6000;
+
+/** brain-svc deterministic recommend endpoint for one learner (preview + BX08 proposer). */
+export function brainRecommendUrl(learnerId: string): string {
+  const base = (process.env.BRAIN_SVC_URL || BRAIN_SVC_URL).replace(/\/$/, "");
+  return `${base}/api/brain/pacing/${encodeURIComponent(learnerId)}/holiday-plan/recommend`;
+}
+
+export function internalServiceToken(): string {
+  return process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
+}
+
+/**
+ * BX08: a plan the system proposed (PROPOSED = DRAFT +
+ * source_snapshot.proposedBy = "system"; the contract lifecycle matrix has
+ * no separate PROPOSED status).
+ */
+export function isSystemProposed(plan: { sourceSnapshot?: unknown } | null | undefined): boolean {
+  return ((plan?.sourceSnapshot ?? {}) as Record<string, unknown>).proposedBy === "system";
+}
 
 /** Eligibility window: a confirmed break starting within this many days. */
 const ELIGIBILITY_HORIZON_DAYS = 60;
 
-const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
+export const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
 
 /**
  * Family-defined learning periods (education-contexts §F): every period
@@ -230,7 +250,7 @@ function tutorForSubject(subject: string): string {
 // ---------------------------------------------------------------------------
 // Preference shaping (contract camelCase ⇄ stored row)
 // ---------------------------------------------------------------------------
-interface PreferencesInput {
+export interface PreferencesInput {
   availableDays: string[];
   preferredTimes: string[];
   maxMinutesPerDay: number;
@@ -242,7 +262,7 @@ interface PreferencesInput {
   reminderPreference?: string;
 }
 
-function sanitizePreferences(raw: unknown): PreferencesInput {
+export function sanitizePreferences(raw: unknown): PreferencesInput {
   const body = (raw ?? {}) as Record<string, unknown>;
   const minutes = Number.parseInt(String(body.maxMinutesPerDay ?? ""), 10);
   const focus = String(body.focus ?? "balanced");
@@ -300,7 +320,21 @@ async function upsertPreferences(
     .onConflictDoUpdate({ target: holidayLearningPreferences.learnerId, set: values });
 }
 
-function preferencesToContract(row: any): Record<string, unknown> {
+/** The brain-svc recommend `preferences` body (snake_case) for sanitized preferences. */
+export function recommendPreferencesBody(prefs: PreferencesInput): Record<string, unknown> {
+  return {
+    available_days: prefs.availableDays,
+    preferred_time_windows: prefs.preferredTimes,
+    max_minutes_per_day: prefs.maxMinutesPerDay,
+    rest_days: prefs.restDays,
+    offline_days: prefs.offlineDays,
+    emphasize_subjects: prefs.emphasizeSubjects,
+    exclude_subjects: prefs.excludeSubjects,
+    focus: prefs.focus,
+  };
+}
+
+export function preferencesToContract(row: any): Record<string, unknown> {
   const priorities = (row?.subjectPriorities ?? {}) as Record<string, unknown>;
   return {
     availableDays: Array.isArray(row?.preferredDays) ? row.preferredDays : [],
@@ -328,7 +362,7 @@ interface DayValidationSuccess {
   totalMinutes: number;
 }
 
-function validateDaysPayload(
+export function validateDaysPayload(
   days: unknown,
   window: { start: string; end: string },
   cap: number,
@@ -408,7 +442,7 @@ function validateDaysPayload(
   return { ok: true, totalMinutes: total };
 }
 
-function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
+export function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
   const rows: any[] = [];
   for (const day of days) {
     const date = String(day.date);
@@ -557,6 +591,16 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
     learnerId: plan.learnerId,
     breakRef: await loadBreakRef(db, plan),
     status: plan.status,
+    // BX08: the system drafted this plan for an upcoming school break.
+    proposed: snapshot.proposedBy === "system",
+    ...(snapshot.proposedBy === "system" && snapshot.proposal && typeof snapshot.proposal === "object"
+      ? {
+          proposal: {
+            holidayLearning: (snapshot.proposal as Record<string, unknown>).holidayLearning ?? null,
+            proposedAt: (snapshot.proposal as Record<string, unknown>).proposedAt ?? null,
+          },
+        }
+      : {}),
     version: plan.planVersion,
     preferences: prefs,
     days,
@@ -661,30 +705,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
    * never from color, naming, or the mere presence of a school id.
    */
   async function governingCalendars(learnerId: string) {
-    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
-    if (!learner) return [] as (typeof schoolCalendars.$inferSelect)[];
-    const enrollments = await db
-      .select({ classroomId: classroomEnrollments.classroomId })
-      .from(classroomEnrollments)
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
-    const classroomIds = enrollments.map((e: { classroomId: string }) => String(e.classroomId));
-    const scopeConds = [
-      and(eq(schoolCalendars.scopeType, "LEARNER"), eq(schoolCalendars.learnerId, learnerId)),
-    ];
-    if (classroomIds.length > 0) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "CLASSROOM"), inArray(schoolCalendars.scopeId, classroomIds)));
-    }
-    if (learner.schoolId) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(learner.schoolId))));
-    }
-    if (learner.districtId) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), eq(schoolCalendars.scopeId, String(learner.districtId))));
-    }
-    return await db
-      .select()
-      .from(schoolCalendars)
-      .where(and(eq(schoolCalendars.tenantId, learner.tenantId), or(...scopeConds)))
-      .orderBy(desc(schoolCalendars.createdAt));
+    return governingCalendarsFor(db, learnerId);
   }
 
   // NOTE deliberately no single-calendar "precedence pick" for eligibility:
@@ -994,6 +1015,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         plans: plans.map((p: any) => ({
           id: p.id,
           status: p.status,
+          proposed: isSystemProposed(p),
           version: p.planVersion,
           breakId: p.breakId,
           startDate: p.startDate,
@@ -1075,16 +1097,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             },
             body: JSON.stringify({
               break_id: brk.id,
-              preferences: {
-                available_days: prefs.availableDays,
-                preferred_time_windows: prefs.preferredTimes,
-                max_minutes_per_day: prefs.maxMinutesPerDay,
-                rest_days: prefs.restDays,
-                offline_days: prefs.offlineDays,
-                emphasize_subjects: prefs.emphasizeSubjects,
-                exclude_subjects: prefs.excludeSubjects,
-                focus: prefs.focus,
-              },
+              preferences: recommendPreferencesBody(prefs),
             }),
             signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
           },

@@ -39,14 +39,27 @@ type ParentLearnerRow = Record<string, unknown> & { id: string };
  * BX06 contract G — learner_settings.alignment_preferences. CLOSED keys and
  * values owned by this route (BX08 adds holidayLearning here): anything
  * else is a 400, never stored. `null` clears a key back to the tenant
- * default (tenants.settings.teacherAlignmentDefault, platform default 'on' —
+ * default (tenants.settings.teacherAlignmentDefault, platform default 'on';
+ * tenants.settings.holidayLearningDefault, platform default 'ask_me' —
  * decision D-28).
  */
-export const ALIGNMENT_PREFERENCE_KEYS = ["teacherAlignment"] as const;
+export const ALIGNMENT_PREFERENCE_KEYS = ["teacherAlignment", "holidayLearning"] as const;
 export type AlignmentPreferenceKey = (typeof ALIGNMENT_PREFERENCE_KEYS)[number];
 export const TEACHER_ALIGNMENT_VALUES = ["on", "off"] as const;
 export type TeacherAlignment = (typeof TEACHER_ALIGNMENT_VALUES)[number];
 export const PLATFORM_TEACHER_ALIGNMENT_DEFAULT: TeacherAlignment = "on";
+/**
+ * BX08 item 5 — what happens when a school break is coming:
+ *   automatic → the system proposes a plan 7 days ahead and starts it on the
+ *               break's first day unless the parent declined it;
+ *   ask_me    → the system proposes; the parent approves before it starts;
+ *   off       → nothing is proposed.
+ * Effective value: learner → tenants.settings.holidayLearningDefault →
+ * platform default 'ask_me' (decision D-28).
+ */
+export const HOLIDAY_LEARNING_VALUES = ["automatic", "ask_me", "off"] as const;
+export type HolidayLearning = (typeof HOLIDAY_LEARNING_VALUES)[number];
+export const PLATFORM_HOLIDAY_LEARNING_DEFAULT: HolidayLearning = "ask_me";
 
 export function validateAlignmentPreferencesPatch(
   raw: unknown,
@@ -70,6 +83,9 @@ export function validateAlignmentPreferencesPatch(
     if (k === "teacherAlignment" && !(TEACHER_ALIGNMENT_VALUES as readonly unknown[]).includes(value)) {
       return { ok: false, error: "teacherAlignment must be 'on' or 'off'", field: k };
     }
+    if (k === "holidayLearning" && !(HOLIDAY_LEARNING_VALUES as readonly unknown[]).includes(value)) {
+      return { ok: false, error: "holidayLearning must be 'automatic', 'ask_me' or 'off'", field: k };
+    }
     set[k] = value as string;
   }
   return { ok: true, set, clear };
@@ -85,6 +101,22 @@ export function effectiveTeacherAlignment(
   const tenant = (tenantSettings as Record<string, unknown> | null)?.teacherAlignmentDefault;
   if (tenant === "on" || tenant === "off") return { teacherAlignment: tenant, source: "tenant_default" };
   return { teacherAlignment: PLATFORM_TEACHER_ALIGNMENT_DEFAULT, source: "platform_default" };
+}
+
+function isHolidayLearning(value: unknown): value is HolidayLearning {
+  return (HOLIDAY_LEARNING_VALUES as readonly unknown[]).includes(value);
+}
+
+/** Effective holidayLearning: learner setting → tenant default → platform 'ask_me' (D-28). */
+export function effectiveHolidayLearning(
+  prefs: unknown,
+  tenantSettings: unknown,
+): { holidayLearning: HolidayLearning; source: "learner" | "tenant_default" | "platform_default" } {
+  const own = (prefs as Record<string, unknown> | null)?.holidayLearning;
+  if (isHolidayLearning(own)) return { holidayLearning: own, source: "learner" };
+  const tenant = (tenantSettings as Record<string, unknown> | null)?.holidayLearningDefault;
+  if (isHolidayLearning(tenant)) return { holidayLearning: tenant, source: "tenant_default" };
+  return { holidayLearning: PLATFORM_HOLIDAY_LEARNING_DEFAULT, source: "platform_default" };
 }
 
 export async function registerParentDashboardRoutes(app: FastifyInstance) {
@@ -119,16 +151,19 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
-      const alignmentEffective = effectiveTeacherAlignment(
+      const tenantSettings = await learnerTenantSettings(learnerId);
+      const alignmentEffective = effectiveTeacherAlignment(existing?.alignmentPreferences ?? {}, tenantSettings);
+      const holidayLearningEffective = effectiveHolidayLearning(
         existing?.alignmentPreferences ?? {},
-        await learnerTenantSettings(learnerId),
+        tenantSettings,
       );
-      if (existing) return { ...existing, alignmentEffective };
+      if (existing) return { ...existing, alignmentEffective, holidayLearningEffective };
 
       return {
         learnerId,
         alignmentPreferences: {},
         alignmentEffective,
+        holidayLearningEffective,
         accommodations: {
           readAloud: true,
           simplifiedUI: false,
@@ -237,12 +272,11 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
+      const tenantSettings = await learnerTenantSettings(learnerId);
       return {
         ...updated,
-        alignmentEffective: effectiveTeacherAlignment(
-          updated?.alignmentPreferences ?? {},
-          await learnerTenantSettings(learnerId),
-        ),
+        alignmentEffective: effectiveTeacherAlignment(updated?.alignmentPreferences ?? {}, tenantSettings),
+        holidayLearningEffective: effectiveHolidayLearning(updated?.alignmentPreferences ?? {}, tenantSettings),
       };
     },
   );

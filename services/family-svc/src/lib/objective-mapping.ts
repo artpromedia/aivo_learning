@@ -172,6 +172,134 @@ function clusterless(code: string): string | null {
   return m ? `${m[1]}.${m[2]}.${m[3]}`.toLowerCase() : null;
 }
 
+// ---------------------------------------------------------------------------
+// The grade a standard code names itself (BX06 coverage defect 1)
+// ---------------------------------------------------------------------------
+
+const GRADE_ORDER = ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
+
+function gradeToken(raw: string): string | null {
+  const t = raw.trim().toUpperCase();
+  if (t === "PK" || t === "PREK") return "PRE_K";
+  if (t === "K") return "K";
+  if (/^(?:[1-9]|1[0-2])$/.test(t)) return String(Number(t));
+  return null;
+}
+
+function gradeRange(lo: string, hi: string): string[] | null {
+  const a = GRADE_ORDER.indexOf(lo as (typeof GRADE_ORDER)[number]);
+  const b = GRADE_ORDER.indexOf(hi as (typeof GRADE_ORDER)[number]);
+  if (a < 0 || b < 0 || b < a) return null;
+  return GRADE_ORDER.slice(a, b + 1) as unknown as string[];
+}
+
+const HS_GRADES = ["9", "10", "11", "12"];
+const MS_GRADES = ["6", "7", "8"];
+/** CSTA level → grade bands (1A K-2, 1B 3-5, 2 6-8, 3A 9-10, 3B 11-12). */
+const CSTA_LEVELS: Record<string, string[]> = {
+  "1A": ["K", "1", "2"],
+  "1B": ["3", "4", "5"],
+  "2": MS_GRADES,
+  "3A": ["9", "10"],
+  "3B": ["11", "12"],
+};
+
+function gradesOfBareCode(c: string): string[] | null {
+  let m: RegExpExecArray | null;
+  // CCSS K-8 math / grade-first ELA: "3.NBT.A.1", "K.CC.A.1", "1.RL.2".
+  if ((m = /^(PK|K|[1-9]|1[0-2])\.[A-Za-z]{1,5}(?:\.|$)/i.exec(c))) {
+    const g = gradeToken(m[1]!);
+    return g ? [g] : null;
+  }
+  // CCSS high-school math: "HSA-SSE.A.1", "HSN.RN.A.1", "HSF-IF.C.7".
+  if (/^HS[A-Z]?[-.][A-Z]/i.test(c) && !/^HS-[A-Z]{2,4}\d/i.test(c)) return HS_GRADES;
+  // CCSS ELA strand-first: "RL.3.1", "W.4.2a", "RI.9-10.6", "L.K.1".
+  if ((m = /^(?:RL|RI|RF|RH|RST|WHST|W|SL|L)\.(K|[1-9]|1[0-2])(?:-(\d{1,2}))?\./i.exec(c))) {
+    const lo = gradeToken(m[1]!);
+    if (!lo) return null;
+    if (!m[2]) return [lo];
+    const hi = gradeToken(m[2]);
+    return hi ? gradeRange(lo, hi) : null;
+  }
+  // NGSS / NGSS engineering: "4-PS3-2", "3-5-ETS1-1", "K-2-ETS1-1", "MS-LS1-1", "HS-PS1-1".
+  if (/^MS-[A-Z]{2,4}\d?-\d/i.test(c)) return MS_GRADES;
+  if (/^HS-[A-Z]{2,4}\d?-\d/i.test(c)) return HS_GRADES;
+  if ((m = /^(K|[1-9]|1[0-2])(?:-(\d{1,2}))?-[A-Z]{2,4}\d?-\d/i.exec(c))) {
+    const lo = gradeToken(m[1]!);
+    if (!lo) return null;
+    if (!m[2]) return [lo];
+    const hi = gradeToken(m[2]);
+    return hi ? gradeRange(lo, hi) : null;
+  }
+  // CSTA: "1A-AP-08", "2-AP-13", "3B-NI-05".
+  if ((m = /^(1A|1B|2|3A|3B)-[A-Z]{2,3}-\d/i.exec(c))) return CSTA_LEVELS[m[1]!.toUpperCase()] ?? null;
+  // C3 social studies: "D2.His.1.3-5", "D1.1.K-2".
+  if ((m = /^D\d\.(?:[A-Za-z]+\.)?\d+\.(K|\d{1,2})-(\d{1,2})$/i.exec(c))) {
+    const lo = gradeToken(m[1]!);
+    const hi = gradeToken(m[2]!);
+    return lo && hi ? gradeRange(lo, hi) : null;
+  }
+  return null;
+}
+
+/**
+ * The grade bands a standard code names ITSELF ("3.NBT.A.1" → ["3"],
+ * "HSA-SSE.A.1" → 9-12, "3-5-ETS1-1" → 3..5), or null when the code carries
+ * no grade of its own — a grade-less fragment ("NBT.A.1") or a framework
+ * code with no grade token ("Standard 1"). A skill id typed as a code
+ * ("ccss-math.4.NBT.B.4") is read through its id prefix.
+ */
+export function standardCodeGrades(code: string): string[] | null {
+  const c = normalizeStandardCode(code);
+  if (!c) return null;
+  const direct = gradesOfBareCode(c);
+  if (direct) return direct;
+  const stripped = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.(.+)$/.exec(c);
+  return stripped ? gradesOfBareCode(stripped[1]!) : null;
+}
+
+/** The code with its own grade token removed ("3.NBT.A.1" → "NBT.A.1"). */
+function withoutGrade(code: string): string | null {
+  const c = normalizeStandardCode(code);
+  const m =
+    /^(?:PK|K|[1-9]|1[0-2])\.(.+)$/i.exec(c) ||
+    /^((?:RL|RI|RF|RH|RST|WHST|W|SL|L))\.(?:K|[1-9]|1[0-2])(?:-\d{1,2})?\.(.+)$/i.exec(c) ||
+    /^(?:K|[1-9]|1[0-2]|MS|HS)(?:-\d{1,2})?-(.+)$/i.exec(c);
+  if (!m) return null;
+  return (m.length === 3 ? `${m[1]}.${m[2]}` : m[1]!).toLowerCase();
+}
+
+/**
+ * True when `fragment` (a grade-less code) is the same standard as the
+ * grade-prefixed `full` code: "NBT.A.1" ↔ "3.NBT.A.1", "RL.1" ↔ "RL.3.1",
+ * "SSE.A.1" ↔ "HSA-SSE.A.1", "PS2-1" ↔ "3-PS2-1".
+ */
+export function isFragmentOf(fragment: string, full: string): boolean {
+  const f = normalizeStandardCode(fragment).toLowerCase();
+  const c = normalizeStandardCode(full).toLowerCase();
+  if (!f || !c || f === c) return false;
+  if (standardCodeGrades(fragment) !== null || standardCodeGrades(full) === null) return false;
+  if (withoutGrade(full) === f) return true;
+  return c.endsWith(`.${f}`) || c.endsWith(`-${f}`);
+}
+
+/**
+ * Dedupe a list of standard codes (normalised, case-insensitive) and drop a
+ * grade-less fragment whenever the same list also carries a grade-prefixed
+ * form of it. First spelling wins; order is kept.
+ */
+export function dedupeStandardCodes(codes: readonly string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of codes) {
+    const key = normalizeStandardCode(raw).toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(raw);
+  }
+  return out.filter((c) => !out.some((other) => isFragmentOf(c, other)));
+}
+
 /** Standard-code-shaped tokens inside free text (weekly plan objectives). */
 const TEXT_CODE_RE =
   /\b(?:CCSS[.\-\s]?(?:MATH|ELA[-‐]?LITERACY)[.\-\s]?(?:CONTENT[.])?)?((?:K|[1-9]|1[0-2])\.[A-Z]{1,4}\.(?:[A-Z]\.)?\d{1,2}[a-z]?|(?:RL|RI|RF|W|SL|L)\.(?:K|[1-9]|1[0-2])\.\d{1,2}[a-z]?|(?:K|[1-9]|HS|MS)-[A-Z]{2,4}\d?-\d{1,2})\b/g;
