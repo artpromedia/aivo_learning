@@ -1728,6 +1728,7 @@ jobs:
           pnpm --filter @aivo/comms-svc test
           pnpm --filter @aivo/integration-svc test
           pnpm --filter @aivo/identity-svc test
+          pnpm --filter @aivo/tenant-svc test
           pnpm --filter @aivo/data-governance-svc test
           pnpm --filter @aivo/research-svc test
 

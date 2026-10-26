@@ -53,7 +53,13 @@ import {
   type HolidayPlanStatus,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { governingCalendarsFor, learnerTimezone } from "../lib/holiday-calendar.js";
+import {
+  DEFAULT_CALENDAR_TZ,
+  governingCalendarsFor,
+  learnerTimezone,
+  resolveEffectiveCalendar,
+  todayInTimezone,
+} from "../lib/holiday-calendar.js";
 import { enforceRateLimit } from "@aivo/rate-limit";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -191,10 +197,6 @@ export function workloadCapForGrade(gradeLevel: unknown): number {
   if (n <= 5) return 30;
   if (n <= 8) return 40;
   return 50;
-}
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 function plusDaysIso(iso: string, days: number): string {
@@ -793,7 +795,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const calendarById = new Map(
         calendars.map((c: { id: string }) => [String(c.id), c] as const),
       );
-      const today = todayIso();
+      // "Today" is the learner's date in their effective (term calendar's)
+      // timezone — never UTC's, never a family calendar's column default.
+      const timezone = await learnerTimezone(db, learnerId);
+      const today = todayInTimezone(timezone);
       const horizon = plusDaysIso(today, ELIGIBILITY_HORIZON_DAYS);
       const [upcoming] = await db
         .select()
@@ -827,7 +832,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           name: upcoming.name ?? "School break",
           startDate: upcoming.startDate,
           endDate: upcoming.endDate,
-          timezone: calendar.timezone,
+          timezone,
           // Which scope supplied this break: LEARNER = a family-defined §F
           // period; CLASSROOM/SCHOOL/DISTRICT = a real school break. The
           // wizard's "school break" option must never wear a family period.
@@ -882,7 +887,15 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       ) {
         return reply.code(400).send({ error: "invalid_period_dates", code: "invalid_period_dates" });
       }
-      if (endDate < todayIso()) {
+      const timezone =
+        typeof body.timezone === "string" && IANA_TZ_RE.test(body.timezone)
+          ? body.timezone
+          : null;
+      // "Already over" is judged on the learner's own date: the effective
+      // calendar's timezone, else the zone this request names for a first
+      // family calendar — never UTC's (an LA evening is still that day).
+      const effective = await resolveEffectiveCalendar(db, learnerId);
+      if (endDate < todayInTimezone(effective?.timezone ?? timezone ?? DEFAULT_CALENDAR_TZ)) {
         return reply.code(400).send({ error: "period_already_over", code: "period_already_over" });
       }
       const spanDays =
@@ -894,10 +907,6 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         typeof body.name === "string" && body.name.trim()
           ? body.name.trim().slice(0, 120)
           : periodType.replace(/_/g, " ");
-      const timezone =
-        typeof body.timezone === "string" && IANA_TZ_RE.test(body.timezone)
-          ? body.timezone
-          : null;
 
       // The learner's own LEARNER-scope calendar (newest), created on first
       // use. BX08 item 6: a family period only ADDS break days — the
@@ -915,7 +924,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .orderBy(desc(schoolCalendars.createdAt))
         .limit(1);
       if (!calendar) {
-        const inheritedTz = timezone ?? (await learnerTimezone(db, learnerId));
+        const inheritedTz = timezone ?? effective?.timezone ?? DEFAULT_CALENDAR_TZ;
         [calendar] = await db
           .insert(schoolCalendars)
           .values({
@@ -1833,13 +1842,17 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/archive",
     { schema: holidaySchema("archiveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/archive", { params: planParams, body: passthroughObject }) },
-    archiveOrDecline,
+    async (request, reply) => {
+      return archiveOrDecline(request, reply);
+    },
   );
 
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/decline",
     { schema: holidaySchema("declineHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/decline", { params: planParams, body: passthroughObject }) },
-    archiveOrDecline,
+    async (request, reply) => {
+      return archiveOrDecline(request, reply);
+    },
   );
 
   // ── Item mark (parent surface; learner marks ride the queue rails) ───────

@@ -519,6 +519,16 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/classroom-sync/teacher/items/:param" },
     { method: "GET", pattern: "/api/classroom-sync/teacher/items/:param/learners" },
     { method: "GET", pattern: "/api/integrations/connection/:param" },
+    // IX04 contract §G3 (the FX11 activity picker and assignment pages). Each
+    // route authenticates the caller itself: a learner reads only an enrolled
+    // classroom's active assignments, edits need the creator or an admin, and
+    // deep linking also needs the launch's signed deep_link_session.
+    { method: "GET", pattern: "/api/lms/assignments" },
+    { method: "POST", pattern: "/api/lms/assignments" },
+    { method: "GET", pattern: "/api/lms/assignments/:param" },
+    { method: "PATCH", pattern: "/api/lms/assignments/:param" },
+    { method: "GET", pattern: "/api/lti/deeplinking/activities" },
+    { method: "POST", pattern: "/api/lti/deeplinking/select" },
   ],
   learning: [
     { method: "GET", pattern: "/api/learning/admin/adaptive/conformance" },

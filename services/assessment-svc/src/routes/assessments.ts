@@ -269,7 +269,7 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
         if (completed) {
           await emitAssessmentCompletedLmsEvent(tx, {
             id: completed.id,
-            // Tenant and learner from the verified attempt row, never a body.
+            // Tenant and learner from the verified attempt row (never the request).
             tenantId: authorized.attempt.tenantId,
             learnerId: authorized.attempt.learnerId,
             type: completed.type,

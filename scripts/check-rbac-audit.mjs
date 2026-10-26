@@ -1058,7 +1058,18 @@ function acceptsScopedIdentifier(routePath, handlerBody, registerSlice) {
   return false;
 }
 
+// Exact public paths, for a pre-auth surface whose prefix other (authed)
+// routes may share. A substring entry would exempt those too.
+const PUBLIC_ROUTE_EXACT = new Set([
+  // IX04 LTI Dynamic Registration: the LMS opens this page with no AIVO
+  // session. The credential is the signed, tenant-bound, single-use
+  // `aivo_registration` token (HS256, jti claimed once); the tenant comes
+  // from that token, never from the caller.
+  "/api/lti/register",
+]);
+
 function isPublicRoute(routePath) {
+  if (PUBLIC_ROUTE_EXACT.has(routePath)) return true;
   for (const p of PUBLIC_ROUTE_SUBSTRINGS) {
     if (routePath.includes(p)) return true;
   }
