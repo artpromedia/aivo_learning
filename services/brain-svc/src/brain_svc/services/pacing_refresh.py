@@ -34,13 +34,20 @@ engaged. This module is the one place that makes plans exist:
     nothing (``unchanged``). Homeschool / not-in-school learners are never
     touched (``not_school_bound``).
 
-``refresh_learners_pacing`` — the batch form the triggers call (calendar
-publish/import/save, curriculum published, classroom joined, family learning
-period), one transaction per learner, failures counted never raised.
+``refresh_learners_pacing(session_factory, ids, ...)`` — the batch form the
+triggers call (calendar publish/import/save, curriculum published, classroom
+joined, family learning period): one session + transaction per learner, run
+in a worker thread so the sync SQLAlchemy work never blocks the event loop
+(the catalogue fetch is bridged back onto the loop); failures counted, never
+raised. Request-path triggers refresh a small inline batch
+(``BRAIN_PACING_REFRESH_INLINE_LIMIT``, default 50) and hand the rest to a
+background task (:func:`schedule_background_refresh`), the nightly repair
+being the durable backstop.
 
 ``run_pacing_repair_once`` / ``run_pacing_repair_loop`` — the nightly,
-fleet-safe (pg advisory lock) repair pass over every school-bound learner
-with a term calendar: creates missing plans and re-lays stale ones.
+fleet-safe (pg advisory lock on a dedicated autocommit connection that never
+does other work) repair pass over every school-bound learner with a term
+calendar: creates missing plans and re-lays stale ones.
 Kill switch ``BRAIN_PACING_REPAIR_ENABLED=false``; interval
 ``BRAIN_PACING_REPAIR_INTERVAL_SECONDS`` (default 86400).
 
@@ -59,6 +66,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy import text
+from sqlalchemy.orm import sessionmaker
 
 from brain_svc._observability import inc_counter
 from brain_svc.services.calendar_resolution import resolve_effective_calendar
@@ -914,8 +922,60 @@ def _empty_aggregate(reason: str) -> dict:
     }
 
 
+def session_factory_for(db: Any) -> Callable[[], Any]:
+    """Fresh sessions on ``db``'s engine — how a request-path trigger hands
+    the batch refresh its own per-learner sessions (the request session only
+    resolved who is affected and has already committed the trigger)."""
+    return sessionmaker(bind=db.get_bind(), autoflush=False)
+
+
+def _bridge_to_loop(fetch: FetchUnits, loop: asyncio.AbstractEventLoop) -> FetchUnits:
+    """Run the catalogue fetch (async httpx, plus the batch memo) on the
+    CALLER's event loop while a worker thread does the sync DB work: the
+    thread blocks on the fetch, the loop keeps serving requests."""
+
+    async def _fetch(subject: str, grade_band: str, **kwargs: Any) -> list[dict]:
+        fut = asyncio.run_coroutine_threadsafe(fetch(subject, grade_band, **kwargs), loop)
+        return await asyncio.wrap_future(fut)
+
+    return _fetch
+
+
+def _refresh_one_in_thread(
+    session_factory: Callable[[], Any],
+    learner_id: str,
+    *,
+    reason: str,
+    on: str | None,
+    subjects: list[str] | None,
+    fetch_units: FetchUnits,
+) -> dict:
+    """One learner, one session, one transaction — run in a worker thread
+    (``asyncio.to_thread``) so the sync SQLAlchemy work never runs on the
+    event loop. Commits on success; rolls back and re-raises on failure."""
+    db = session_factory()
+    try:
+        out = asyncio.run(
+            refresh_learner_pacing(
+                db,
+                learner_id,
+                reason=reason,
+                on=on,
+                subjects=subjects,
+                fetch_units=fetch_units,
+            )
+        )
+        db.commit()
+        return out
+    except BaseException:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
 async def refresh_learners_pacing(
-    db: Any,
+    session_factory: Callable[[], Any],
     learner_ids: list[str],
     *,
     reason: str,
@@ -924,10 +984,11 @@ async def refresh_learners_pacing(
     limit: int = 2000,
     fetch_units: FetchUnits | None = None,
 ) -> dict:
-    """Refresh many learners, one transaction each (commit per learner;
-    a failing learner is rolled back, counted in ``failed`` and never stops
-    the batch). Learners beyond ``limit`` are ``deferred`` to the nightly
-    repair. Returns aggregate counts (``refreshed`` = learners with a plan
+    """Refresh many learners, one session + transaction each, OFF the event
+    loop (a worker thread per learner, the loop yields between learners).
+    A failing learner is rolled back, counted in ``failed`` and never stops
+    the batch. Learners beyond ``limit`` are ``deferred`` (not refreshed
+    here). Returns aggregate counts (``refreshed`` = learners with a plan
     created or re-laid)."""
     if reason not in REFRESH_REASONS:
         raise ValueError(f"unknown pacing refresh reason: {reason}")
@@ -936,20 +997,19 @@ async def refresh_learners_pacing(
     agg["deferred"] = max(0, len(ids) - limit)
     ids = ids[: max(0, limit)]
     agg["learners"] = len(ids)
-    fetch = _memoized(fetch_units or fetch_grade_units)
+    fetch = _bridge_to_loop(_memoized(fetch_units or fetch_grade_units), asyncio.get_running_loop())
     for lid in ids:
         try:
-            out = await refresh_learner_pacing(
-                db,
+            out = await asyncio.to_thread(
+                _refresh_one_in_thread,
+                session_factory,
                 lid,
                 reason=reason,
                 on=on,
                 subjects=[subject] if subject else None,
                 fetch_units=fetch,
             )
-            db.commit()
         except Exception as exc:
-            db.rollback()
             agg["failed"] += 1
             logger.warning(
                 "pacing refresh failed for learner",
@@ -970,6 +1030,51 @@ async def refresh_learners_pacing(
                 value=float(agg[outcome]),
             )
     return agg
+
+
+#: Strong references to in-flight background refreshes (an un-referenced
+#: asyncio task can be garbage-collected mid-run).
+_BACKGROUND_REFRESHES: set[asyncio.Task] = set()
+
+
+def background_refresh_enabled(env: dict | None = None) -> bool:
+    source = env if env is not None else os.environ
+    return str(source.get("BRAIN_PACING_REFRESH_BACKGROUND", "true")).strip().lower() != "false"
+
+
+def schedule_background_refresh(
+    session_factory: Callable[[], Any],
+    learner_ids: list[str],
+    *,
+    reason: str,
+    subject: str | None = None,
+) -> int:
+    """Hand learners past a request-path trigger's inline limit to a
+    background task on this pod (still off the loop, one thread-run learner
+    at a time). Not durable — a pod restart drops it — so the nightly repair
+    stays the backstop that converges whatever this misses. Returns how many
+    learners were scheduled (0 when disabled / nothing to do / no loop)."""
+    ids = list(dict.fromkeys(str(i) for i in learner_ids or [] if i))
+    if not ids or not background_refresh_enabled():
+        return 0
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return 0
+
+    async def _run() -> None:
+        try:
+            agg = await refresh_learners_pacing(
+                session_factory, ids, reason=reason, subject=subject, limit=len(ids)
+            )
+            logger.info("background pacing refresh (%s): %s", reason, agg)
+        except Exception:  # never surfaces; the nightly repair converges
+            logger.exception("background pacing refresh failed")
+
+    task = loop.create_task(_run())
+    _BACKGROUND_REFRESHES.add(task)
+    task.add_done_callback(_BACKGROUND_REFRESHES.discard)
+    return len(ids)
 
 
 def _repair_candidates(db: Any, after_id: str | None, limit: int) -> list[str]:
@@ -1012,6 +1117,17 @@ def _repair_candidates(db: Any, after_id: str | None, limit: int) -> list[str]:
     return [str(r["id"]) for r in rows]
 
 
+def _candidate_page(
+    session_factory: Callable[[], Any], after_id: str | None, limit: int
+) -> list[str]:
+    db = session_factory()
+    try:
+        return _repair_candidates(db, after_id, limit)
+    finally:
+        db.rollback()
+        db.close()
+
+
 async def run_pacing_repair_once(
     session_factory: Callable[[], Any],
     *,
@@ -1020,12 +1136,25 @@ async def run_pacing_repair_once(
     fetch_units: FetchUnits | None = None,
 ) -> dict:
     """One fleet-safe repair pass: elect via ``pg_try_advisory_lock``, then
-    walk every candidate learner in pages of ``limit`` (commit per learner).
-    Idempotent — a second pass over unchanged inputs writes nothing."""
-    db = session_factory()
+    walk every candidate learner in pages of ``limit`` (one session +
+    transaction per learner, off the event loop). Idempotent — a second
+    pass over unchanged inputs writes nothing.
+
+    The election lock lives on a DEDICATED autocommit connection that does
+    nothing else: a session-level advisory lock belongs to the connection,
+    and a Session hands its connection back to the pool at every commit — a
+    lock taken on a committing work session leaks onto a pooled connection
+    and an unlock on another connection is a no-op, freezing the repair
+    fleet-wide. Paging and per-learner refreshes use their own sessions."""
     totals = {**_empty_aggregate("repair"), "lockAcquired": False, "pages": 0}
+    probe = session_factory()
     try:
-        acquired = db.execute(
+        bind = probe.get_bind()
+    finally:
+        probe.close()
+    with bind.connect() as lock_conn:
+        lock_conn.execution_options(isolation_level="AUTOCOMMIT")
+        acquired = lock_conn.execute(
             text("SELECT pg_try_advisory_lock(:key)"), {"key": _PACING_REPAIR_LOCK_KEY}
         ).scalar()
         if not acquired:
@@ -1035,13 +1164,12 @@ async def run_pacing_repair_once(
             after: str | None = None
             fetch = _memoized(fetch_units or fetch_grade_units)
             while True:
-                ids = _repair_candidates(db, after, limit)
-                db.commit()
+                ids = await asyncio.to_thread(_candidate_page, session_factory, after, limit)
                 if not ids:
                     break
                 totals["pages"] += 1
                 agg = await refresh_learners_pacing(
-                    db, ids, reason="repair", on=on, limit=limit, fetch_units=fetch
+                    session_factory, ids, reason="repair", on=on, limit=limit, fetch_units=fetch
                 )
                 for k in (
                     "learners",
@@ -1057,10 +1185,9 @@ async def run_pacing_repair_once(
                 if len(ids) < limit:
                     break
         finally:
-            db.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": _PACING_REPAIR_LOCK_KEY})
-            db.commit()
-    finally:
-        db.close()
+            lock_conn.execute(
+                text("SELECT pg_advisory_unlock(:key)"), {"key": _PACING_REPAIR_LOCK_KEY}
+            )
     logger.info("pacing repair pass: %s", totals)
     return totals
 
@@ -1114,6 +1241,8 @@ __all__ = [
     "relay_pacing_plan",
     "run_pacing_repair_loop",
     "run_pacing_repair_once",
+    "schedule_background_refresh",
     "scope_from_catalogue_units",
     "scope_from_published_version",
+    "session_factory_for",
 ]

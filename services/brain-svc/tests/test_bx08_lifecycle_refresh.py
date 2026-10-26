@@ -186,6 +186,154 @@ def test_repair_kill_switch_and_interval(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# The batch refresh runs OFF the event loop
+# ---------------------------------------------------------------------------
+class _FakeSession:
+    def __init__(self, log: list):
+        self.log = log
+
+    def commit(self):
+        self.log.append("commit")
+
+    def rollback(self):
+        self.log.append("rollback")
+
+    def close(self):
+        self.log.append("close")
+
+
+def test_the_batch_refresh_never_blocks_the_event_loop(monkeypatch):
+    """Reviewer repro: every learner's sync SQLAlchemy work ran on the
+    event loop, stalling the pod for the whole pass. Each learner now runs
+    in a worker thread on its own session (commit + close per learner); the
+    catalogue fetch is bridged back onto the loop."""
+    import threading
+    import time
+
+    import brain_svc.services.pacing_refresh as refresh
+
+    main_thread = threading.get_ident()
+    log: list = []
+    worker_threads: set[int] = set()
+    fetch_threads: list[int] = []
+
+    async def _blocking_refresh(db, learner_id, *, fetch_units, **_kw):
+        worker_threads.add(threading.get_ident())
+        await fetch_units("math", "5", zip_code="77002", district_id=None)
+        time.sleep(0.15)  # stands in for the sync DB round trips
+        return {"created": ["math"], "relaid": [], "unchanged": [], "skipped": []}
+
+    async def _units(*_a, **_k):
+        fetch_threads.append(threading.get_ident())
+        return []
+
+    monkeypatch.setattr(refresh, "refresh_learner_pacing", _blocking_refresh)
+
+    async def _main():
+        ticks = 0
+        stop = asyncio.Event()
+
+        async def _ticker():
+            nonlocal ticks
+            while not stop.is_set():
+                ticks += 1
+                await asyncio.sleep(0.01)
+
+        t = asyncio.create_task(_ticker())
+        agg = await refresh.refresh_learners_pacing(
+            lambda: _FakeSession(log), ["a", "b", "c"], reason="repair", fetch_units=_units
+        )
+        stop.set()
+        await t
+        return agg, ticks
+
+    agg, ticks = asyncio.run(_main())
+    assert agg["created"] == 3 and agg["refreshed"] == 3 and agg["failed"] == 0
+    # ~0.45 s of blocking work; the loop kept ticking through it.
+    assert ticks >= 20, ticks
+    assert main_thread not in worker_threads
+    assert fetch_threads and set(fetch_threads) == {main_thread}
+    assert log == ["commit", "close"] * 3
+
+
+def test_a_failing_learner_rolls_back_only_its_own_session(monkeypatch):
+    import brain_svc.services.pacing_refresh as refresh
+
+    log: list = []
+
+    async def _refresh(db, learner_id, **_kw):
+        if learner_id == "bad":
+            raise RuntimeError("store down")
+        return {"created": [], "relaid": [], "unchanged": ["math"], "skipped": []}
+
+    monkeypatch.setattr(refresh, "refresh_learner_pacing", _refresh)
+    agg = asyncio.run(
+        refresh.refresh_learners_pacing(
+            lambda: _FakeSession(log), ["ok1", "bad", "ok2"], reason="repair"
+        )
+    )
+    assert agg["failed"] == 1 and agg["unchanged"] == 2
+    assert log == ["commit", "close", "rollback", "close", "commit", "close"]
+
+
+def test_request_path_triggers_refresh_a_small_batch_and_defer_the_rest(monkeypatch):
+    import brain_svc.routes.pacing as pacing_routes
+
+    inline: list = []
+    background: list = []
+
+    async def _batch(factory, ids, **kw):
+        inline.extend(ids)
+        out = dict.fromkeys(
+            (
+                "learners",
+                "refreshed",
+                "created",
+                "relaid",
+                "unchanged",
+                "skipped",
+                "failed",
+                "deferred",
+            ),
+            0,
+        )
+        out["learners"] = len(ids)
+        return out
+
+    def _schedule(factory, ids, **kw):
+        background.extend(ids)
+        return len(ids)
+
+    monkeypatch.setattr(pacing_routes, "refresh_learners_pacing", _batch)
+    monkeypatch.setattr(pacing_routes, "schedule_background_refresh", _schedule)
+    monkeypatch.setattr(pacing_routes, "session_factory_for", lambda db: lambda: db)
+    monkeypatch.delenv("BRAIN_PACING_REFRESH_INLINE_LIMIT", raising=False)
+    assert pacing_routes._inline_refresh_limit() == 50
+    monkeypatch.setenv("BRAIN_PACING_REFRESH_INLINE_LIMIT", "2")
+    out = asyncio.run(
+        pacing_routes._refresh_pacing_best_effort(
+            object(), ["a", "b", "c", "a", "d", "e"], reason="calendar_published"
+        )
+    )
+    assert inline == ["a", "b"]
+    assert background == ["c", "d", "e"]
+    assert out["learners"] == 2 and out["deferred"] == 3 and out["degraded"] is None
+
+
+def test_background_refresh_switch_and_no_loop():
+    from brain_svc.services.pacing_refresh import (
+        background_refresh_enabled,
+        schedule_background_refresh,
+    )
+
+    assert background_refresh_enabled({}) is True
+    assert background_refresh_enabled({"BRAIN_PACING_REFRESH_BACKGROUND": "false"}) is False
+    # Outside a running loop nothing is scheduled (the repair converges).
+    assert schedule_background_refresh(lambda: None, ["a"], reason="repair") == 0
+    assert schedule_background_refresh(lambda: None, [], reason="repair") == 0
+
+
+# ---------------------------------------------------------------------------
 # Internal pacing-refresh route gates
 # ---------------------------------------------------------------------------
 class _Auth:
@@ -204,6 +352,7 @@ class _NeverDB:
 
 
 LID = "00000000-0000-4000-8000-000000000001"
+CID = "00000000-0000-4000-8000-0000000000c1"
 
 
 def _refresh(role: str, event_type, payload):
@@ -247,6 +396,16 @@ def test_pacing_refresh_route_dead_letters_what_can_never_succeed():
             "pacing.refresh.requested",
             {"reason": "classroom_joined", "learnerIds": [LID], "tenantId": "t"},
         ),
+        # A malformed scope id can never resolve (uuid columns): dead-letter
+        # it (400), never a 503 the outbox retries forever.
+        (
+            "pacing.refresh.requested",
+            {"reason": "classroom_joined", "scopeType": "CLASSROOM", "scopeId": "not-a-uuid"},
+        ),
+        (
+            "pacing.refresh.requested",
+            {"reason": "learning_period_created", "scopeType": "LEARNER", "scopeId": "c1"},
+        ),
     ]
     for event_type, payload in bad:
         assert validate_pacing_refresh_event(event_type, payload), (event_type, payload)
@@ -260,7 +419,7 @@ def test_pacing_refresh_route_dead_letters_what_can_never_succeed():
                 "reason": "classroom_joined",
                 "learnerIds": [LID],
                 "scopeType": "CLASSROOM",
-                "scopeId": "c1",
+                "scopeId": CID,
             },
         )
         == []

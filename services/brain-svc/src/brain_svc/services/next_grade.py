@@ -2,7 +2,7 @@
 
 The summer bridge previews the NEXT grade band. Those units come from
 curriculum-svc (the single source of curriculum truth, ADR-0040) via the
-jurisdiction-scoped ``/lookup`` — never from an LLM. Mirrors the transport
+jurisdiction-scoped ``/api/curriculum/lookup`` — never from an LLM. Mirrors the transport
 discipline of ``curriculum_validator.py``: service-token header, short
 timeout, and every failure returns ``[]`` so the caller degrades to plain
 holiday prep instead of inventing a preview (ADR-0041).
@@ -26,6 +26,19 @@ import httpx
 logger = logging.getLogger("brain-svc.next-grade")
 
 _CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
+
+#: curriculum-svc mounts its routers under ``/api/curriculum`` (main.py);
+#: ``CURRICULUM_SVC_URL`` is the service ROOT (svc-urls-configmap:
+#: ``http://curriculum-svc:3000``), exactly as identity-svc / learning-svc
+#: use it. Every lookup brain-svc makes goes through this one path.
+CURRICULUM_API_PREFIX = "/api/curriculum"
+CURRICULUM_LOOKUP_PATH = f"{CURRICULUM_API_PREFIX}/lookup"
+
+
+def curriculum_lookup_url() -> str:
+    """The absolute ``GET /api/curriculum/lookup`` URL (read at call time so
+    a test or a late env override sees the current base)."""
+    return f"{_CURRICULUM_SVC_URL.rstrip('/')}{CURRICULUM_LOOKUP_PATH}"
 
 # Pacing subjects → catalogue subjects. The web app paces "reading"; the
 # CCSS catalogue names the strand "ela". Sage's umbrella tutor domain
@@ -256,12 +269,12 @@ def _lookup_params(
 
 
 async def _lookup(params: dict[str, str], timeout_seconds: float) -> tuple[int | None, Any]:
-    """GET /lookup → (status_code, parsed body). (None, None) on transport
-    failure; a non-JSON body parses as None."""
+    """GET /api/curriculum/lookup → (status_code, parsed body). (None, None)
+    on transport failure; a non-JSON body parses as None."""
     try:
         async with httpx.AsyncClient(timeout=timeout_seconds) as client:
             r = await client.get(
-                f"{_CURRICULUM_SVC_URL}/lookup", params=params, headers=_service_headers()
+                curriculum_lookup_url(), params=params, headers=_service_headers()
             )
     except httpx.HTTPError as exc:
         logger.warning("curriculum lookup transport error: %s", exc)
@@ -359,6 +372,24 @@ def _split_zip_candidates(detail: Any) -> list[dict] | None:
     ]
 
 
+#: Lookup refusals that mean "no district for this evidence": a bad or
+#: unknown ZIP (400/404) and the authority resolver's 409 (split ZIP →
+#: candidates; ``postal_code_not_mapped`` → nothing). Every other non-200
+#: is ``unavailable``.
+_NOT_MAPPED_STATUSES = frozenset({400, 404, 409})
+
+
+def _refusal_body(data: Any) -> dict | None:
+    """The structured refusal of a non-200 lookup. curriculum-svc's error
+    envelope handler sends a dict-valued HTTPException detail AS the body
+    (error_envelopes.py), so the refusal sits at the root; a FastAPI-default
+    ``{"detail": {...}}`` wrapper is accepted as a fallback."""
+    if not isinstance(data, dict):
+        return None
+    detail = data.get("detail")
+    return detail if isinstance(detail, dict) else data
+
+
 def _empty_jurisdiction(status: str) -> dict:
     return {
         "status": status,
@@ -378,15 +409,16 @@ async def fetch_zip_jurisdiction(
     district_id: str | None = None,
     timeout_seconds: float = 5.0,
 ) -> dict:
-    """The ZIP-jurisdiction tier's evidence from curriculum-svc ``/lookup``
-    (BX10 phase 2, contract B.3). NEVER raises.
+    """The ZIP-jurisdiction tier's evidence from curriculum-svc
+    ``GET /api/curriculum/lookup`` (BX10 phase 2, contract B.3). NEVER raises.
 
     ``districtId`` (the learner's LEAID) is preferred over ``zipCode``. Maps:
     200 with a district → ``resolved`` (district, ``standardsProvenance``,
     skills with ``stateCode``/``stateOrder``/``crosswalk``, units); a 409
-    split-ZIP refusal → ``selection_required`` with the ranked candidates and
-    NOTHING picked; any other 4xx (or a 200 naming no district) →
-    ``not_mapped``; transport/5xx → ``unavailable``; no ZIP and no district →
+    split-ZIP refusal (read from the body root) → ``selection_required`` with
+    the ranked candidates and NOTHING picked; 400/404, a non-split 409 (or a
+    200 naming no district) → ``not_mapped``; transport, 5xx and every other
+    non-200 (401/403/429 …) → ``unavailable``; no ZIP and no district →
     ``no_zip``. Returns ``{"status", "district", "standardsProvenance",
     "skills", "units", "candidates"}``.
     """
@@ -398,8 +430,12 @@ async def fetch_zip_jurisdiction(
         if status is None or status >= 500:
             return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
         if status != 200:
-            detail = data.get("detail") if isinstance(data, dict) else None
-            candidates = _split_zip_candidates(detail) if status == 409 else None
+            if status not in _NOT_MAPPED_STATUSES:
+                # 401/403 (missing or rotated service token), 429, any other
+                # 4xx: an outage of the lookup — never "this ZIP is unmapped".
+                logger.warning("zip jurisdiction lookup refused status=%s", status)
+                return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
+            candidates = _split_zip_candidates(_refusal_body(data)) if status == 409 else None
             if candidates:
                 out = _empty_jurisdiction(ZIP_STATUS_SELECTION_REQUIRED)
                 out["candidates"] = candidates

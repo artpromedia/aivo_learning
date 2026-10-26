@@ -12,7 +12,8 @@
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
     "report": "playwright show-report",
     "test:golden-journey": "playwright test --config=playwright.golden.config.ts",
-    "test:learning-loop": "playwright test --config=playwright.learning-loop.config.ts"
+    "test:learning-loop": "playwright test --config=playwright.learning-loop.config.ts",
+    "test:lms-passback": "playwright test --config=playwright.lms-passback.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

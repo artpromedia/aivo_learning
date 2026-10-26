@@ -720,6 +720,104 @@ def test_the_repair_lock_elects_one_runner():
         holder.close()
 
 
+def _repair_lock_holders(conn) -> int:
+    from brain_svc.services.pacing_refresh import _PACING_REPAIR_LOCK_KEY
+
+    return int(
+        conn.execute(
+            text(
+                """SELECT count(*) FROM pg_locks
+                   WHERE locktype = 'advisory' AND granted AND objsubid = 1
+                     AND ((classid::bigint << 32) | objid::bigint) = :k"""
+            ),
+            {"k": _PACING_REPAIR_LOCK_KEY},
+        ).scalar()
+    )
+
+
+def test_the_repair_lock_never_leaks_onto_a_pooled_connection(ids):
+    """Reviewer repro: the election lock was taken on a work session that
+    committed (handing its connection back to the pool), so the unlock ran
+    on another connection and the lock stayed held fleet-wide. With the
+    production pool shape and a warmed pool, a pass must leave NO holder and
+    another pod (a fresh engine) must win the next election."""
+    from brain_svc.services.pacing_refresh import _PACING_REPAIR_LOCK_KEY, run_pacing_repair_once
+
+    async def _no_units(*_a, **_k):
+        return []
+
+    pod_engine = create_engine(DB_URL, pool_pre_ping=True, pool_size=5)
+    other_engine = create_engine(DB_URL)
+    try:
+        pod_sessions = sessionmaker(bind=pod_engine, autoflush=False)
+        warm = [pod_engine.connect() for _ in range(5)]  # warm the pool
+        for c in warm:
+            c.execute(text("SELECT 1"))
+            c.close()
+        db = pod_sessions()
+        try:
+            _publish_calendar(db, ids)  # candidates exist: a real pass runs
+        finally:
+            db.close()
+        first = asyncio.run(run_pacing_repair_once(pod_sessions, fetch_units=_no_units))
+        assert first["lockAcquired"] is True and first["pages"] >= 1
+        with other_engine.connect() as probe:
+            assert _repair_lock_holders(probe) == 0
+            assert probe.execute(
+                text("SELECT pg_try_advisory_lock(:k)"), {"k": _PACING_REPAIR_LOCK_KEY}
+            ).scalar()
+            probe.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": _PACING_REPAIR_LOCK_KEY})
+        # Another pod's pass is elected too, and so is this pod's next one.
+        other = asyncio.run(
+            run_pacing_repair_once(sessionmaker(bind=other_engine), fetch_units=_no_units)
+        )
+        assert other["lockAcquired"] is True
+        again = asyncio.run(run_pacing_repair_once(pod_sessions, fetch_units=_no_units))
+        assert again["lockAcquired"] is True
+        with other_engine.connect() as probe:
+            assert _repair_lock_holders(probe) == 0
+    finally:
+        pod_engine.dispose()
+        other_engine.dispose()
+
+
+def test_an_explicit_rebase_defaults_to_the_learners_date(ids, monkeypatch):
+    """Contract §0.2: the rebase boundary is the learner's date (the
+    governing calendar's timezone), never the server's UTC date."""
+    import brain_svc.routes.pacing as pacing_routes
+    from brain_svc.routes.pacing import RebasePacingRequest, rebase_pacing_plan
+
+    asked: list = []
+    real = pacing_routes._today_in_timezone
+
+    def _recording(tz):
+        asked.append(tz)
+        return real(tz)
+
+    monkeypatch.setattr(pacing_routes, "_today_in_timezone", _recording)
+    db = SessionLocal()
+    try:
+        _publish_calendar(db, ids)
+        db.execute(
+            text(
+                """UPDATE learner_pacing_plans SET rebase_state = 'rebase_required'
+                   WHERE learner_id = CAST(:lid AS uuid) AND status = 'active'"""
+            ),
+            {"lid": ids["l1"]},
+        )
+        db.commit()
+        out = asyncio.run(
+            rebase_pacing_plan(
+                ids["l1"], RebasePacingRequest(subject="math"), db=db, auth=_Auth("service")
+            )
+        )
+        assert out["rebased"] is True
+        assert TZ in asked  # resolved from the governing calendar's timezone
+        assert out["boundary"] == _today().isoformat()
+    finally:
+        db.close()
+
+
 def test_summer_bridge_preview_band_is_one_step_ahead_of_the_child(ids, monkeypatch):
     import brain_svc.routes.pacing as pacing_routes
     from brain_svc.routes.pacing import get_current_pacing_week

@@ -1235,6 +1235,10 @@
         ],
         "lms-grade-passback-and-teacher-assignments": [
           "src/__tests__/passback-journey.test.ts"
+        ],
+        "ix04-district-lms-journeys": [
+          "src/__tests__/ix04-journey-lti.test.ts",
+          "src/__tests__/ix04-journey-google-classroom.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -1327,6 +1331,14 @@
         {
           "file": "src/__tests__/passback-journey.test.ts",
           "minCases": 16
+        },
+        {
+          "file": "src/__tests__/ix04-journey-lti.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "src/__tests__/ix04-journey-google-classroom.test.ts",
+          "minCases": 7
         }
       ]
     },

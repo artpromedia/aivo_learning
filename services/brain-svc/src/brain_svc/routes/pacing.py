@@ -100,6 +100,8 @@ from brain_svc.services.pacing_refresh import (
     EmptyStoredScope,
     refresh_learners_pacing,
     relay_pacing_plan,
+    schedule_background_refresh,
+    session_factory_for,
 )
 from brain_svc.services.unit_pacing import (
     VersionNotFound,
@@ -288,12 +290,15 @@ def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
 
 
 def _inline_refresh_limit() -> int:
-    """How many learners a request-path trigger refreshes inline; the rest
-    are counted ``deferred`` and left to the nightly repair."""
+    """How many learners a request-path trigger refreshes before it answers
+    (default 50 — each learner is a few DB round trips, so a district-wide
+    publish must not hold the request for minutes). The rest are counted
+    ``deferred``: a background task on this pod refreshes them off the event
+    loop, and the nightly repair is the durable backstop."""
     try:
-        return max(0, int(os.environ.get("BRAIN_PACING_REFRESH_INLINE_LIMIT", "2000")))
+        return max(0, int(os.environ.get("BRAIN_PACING_REFRESH_INLINE_LIMIT", "50")))
     except ValueError:
-        return 2000
+        return 50
 
 
 async def _refresh_pacing_best_effort(
@@ -315,10 +320,17 @@ async def _refresh_pacing_best_effort(
             "deferred": 0,
             "degraded": None,
         }
+    ids = list(dict.fromkeys(str(i) for i in learner_ids if i))
+    limit = _inline_refresh_limit()
     try:
+        # Per-learner sessions on the request session's engine, run off the
+        # event loop (the request session already committed the trigger).
+        factory = session_factory_for(db)
         agg = await refresh_learners_pacing(
-            db, learner_ids, reason=reason, subject=subject, limit=_inline_refresh_limit()
+            factory, ids[:limit], reason=reason, subject=subject, limit=limit
         )
+        agg["deferred"] = len(ids[limit:])
+        schedule_background_refresh(factory, ids[limit:], reason=reason, subject=subject)
     except Exception as exc:
         db.rollback()
         logger.warning("pacing refresh after %s failed: %s", reason, type(exc).__name__)
@@ -1044,6 +1056,14 @@ def validate_pacing_refresh_event(event_type, payload) -> list[str]:
         problems.append(f"payload.scopeType must be one of {sorted(_PACING_REFRESH_SCOPES)}")
     if scope_type is not None and not str(payload.get("scopeId") or "").strip():
         problems.append("payload.scopeId is required with scopeType")
+    elif scope_type is not None and str(scope_type) in _PACING_REFRESH_SCOPES:
+        # Both scopes key uuid columns (learners.id / classroom_enrollments.
+        # classroom_id): a malformed id can never resolve, so it is a 400
+        # (dead-letter), not a store error the producer retries forever.
+        try:
+            uuid_mod.UUID(str(payload.get("scopeId")))
+        except ValueError:
+            problems.append("payload.scopeId must be a uuid")
     if not learner_ids and scope_type is None:
         problems.append("payload needs learnerIds or scopeType + scopeId")
     subject = payload.get("subject")
@@ -1106,7 +1126,7 @@ async def ingest_pacing_refresh(
             )
         db.commit()
         result = await refresh_learners_pacing(
-            db,
+            session_factory_for(db),
             list(dict.fromkeys(learner_ids)),
             reason=reason,
             subject=str(payload["subject"]) if payload.get("subject") else None,
@@ -1670,7 +1690,10 @@ async def rebase_pacing_plan(
             status_code=403,
             detail="only service/platform callers may override the rebase boundary date",
         )
-    on_date = _require_iso_date(request.on, "on") if request.on else date.today().isoformat()
+    # Validated up front (a bad override is a 400 before any read); the
+    # default boundary is resolved below from the governing calendar's
+    # timezone — the learner's date, never the server's UTC date.
+    explicit_on = _require_iso_date(request.on, "on") if request.on else None
 
     plan = (
         db.execute(
@@ -1727,6 +1750,9 @@ async def rebase_pacing_plan(
         else []
     )
     calendar_id = stored_calendar["id"] if stored_calendar else None
+    on_date = explicit_on or _today_in_timezone(
+        stored_calendar.get("timezone") if stored_calendar else None
+    )
 
     # BX08: the preserved-history re-lay is ONE shared function
     # (pacing_refresh.relay_pacing_plan) — this explicit rebase and the

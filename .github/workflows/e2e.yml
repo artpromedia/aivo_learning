@@ -458,3 +458,38 @@ jobs:
           name: learning-loop-screenshots
           path: e2e/learning-loop/output/
           if-no-files-found: ignore
+
+  # IX04 — DISTRICT CONNECTS ONCE, ANY TEACHER ASSIGNS, WORK LANDS IN THE
+  # GRADEBOOK: scratch PostgreSQL 16 + the REAL identity-svc, tenant-svc and
+  # integration-svc, with a stub LMS (LTI 1.3 platform + Google Classroom
+  # API) as a sidecar behind the launcher's network seam, driven over real
+  # HTTP from IMS Dynamic Registration through a teacher's deep-link
+  # assignment, the consent-gated student launch, the lesson completion
+  # (learning-svc's real producer + outbox deliverer), a 503 retry, and the
+  # 8/10 score at the stub's line item; the Google Classroom leg ends at
+  # studentSubmissions.patch; a privacy audit checks every request the stub
+  # LMS received. The runner FAILS (never skips) on missing prerequisites and
+  # enforces a ran-count floor (LMS_PASSBACK_MIN_PASSED=11). Pinned by name
+  # in scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
+  lms-passback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: LMS passback — real services, stub LMS (blocking)
+        run: pnpm e2e:lms-passback
