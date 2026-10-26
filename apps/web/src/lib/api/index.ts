@@ -480,7 +480,15 @@ export const getLearner = async (id: ID): Promise<Result<Learner | undefined>> =
   return res;
 };
 /** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
-export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
+export const createLearner = (input: {
+  firstName: string;
+  lastName?: string;
+  grade?: string;
+  iep?: string;
+  /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
+  zipCode?: string;
+  country?: string;
+}) =>
   call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
 /** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
 export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
