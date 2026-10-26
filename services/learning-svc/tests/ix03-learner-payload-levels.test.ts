@@ -28,9 +28,15 @@
  *   - no selection internal (templateId, adaptation, qualityGateResult,
  *     qualityGateLog, brainContextSnapshot, selectionRationale,
  *     graphSkillIds, the explanation's adult copy and evidence refs);
- *   - no string that spells a level ("deliveryLevel=3", "grade-5",
- *     "Grade 5"), and no generated-lesson cell id (`gen-…-g<band>-d<level>`
- *     IS the level), even after the shell's template id is rewritten to one;
+ *   - no string that spells a level, in any case ("deliveryLevel=3",
+ *     "grade-5", "Grade 5", "grade 3", "4th grade", a scene's seed label
+ *     "Fractions · Grade 3"), and no generated-lesson cell id
+ *     (`gen-…-g<band>-d<level>` IS the level), even after the shell's
+ *     template id is rewritten to one;
+ *   - on a scene lesson (nova.fractions-number-line.v1, the band interface
+ *     the Stage labels "{pack} · {scene.skill}"), the scene's skill is the
+ *     topic only — on the prepare, every read, the list and a resume, and
+ *     also for a row stored with the content-pack seed's graded label;
  *   - no `whyLesson.goal.gradeBand`;
  *   - on the break day, no class claim: the prepare's and every copy's
  *     binding verdict is classClaimAllowed false, no card, no `unit`, even
