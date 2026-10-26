@@ -12,6 +12,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerChatRoutes } from "./routes/chat.js";
 import { registerHomeworkRoutes } from "./routes/homework.js";
+import { registerAnswerRequestRoutes } from "./routes/answer-requests.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
 import websocket from "@fastify/websocket";
 import { registerSpeechBuddyRoutes } from "./routes/speechBuddy.js";
@@ -101,6 +102,8 @@ export async function buildApp() {
   registerStoreRoutes(app, db);
   registerChatRoutes(app, db);
   registerHomeworkRoutes(app, db);
+  // IX03 (B.13): "asked for the answer n times; got guidance instead" — adult counts only.
+  registerAnswerRequestRoutes(app, db);
   registerCurriculumRoutes(app, db);
   registerEfRoutes(app, db);
   registerTutorSessionRoutes(app, db);

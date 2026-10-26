@@ -121,8 +121,10 @@ async function seedFamily(): Promise<{ tenantId: string; learnerId: string; pare
   return { tenantId: t.id, learnerId: learner.id, parentToken };
 }
 
-/** The resolver context the stub serves — a published grade-6 target. */
-function resolvedContext(learnerId: string, tenantId: string) {
+/** The resolver context the stub serves — a published grade-6 target
+ *  (`standardCode`: the class objective's code; 6.RP.A.2 is not a graph
+ *  frameworkRef, 6.RP.A.3 is). */
+function resolvedContext(learnerId: string, tenantId: string, standardCode = "6.RP.A.2") {
   return {
     learnerId,
     tenantId,
@@ -141,13 +143,13 @@ function resolvedContext(learnerId: string, tenantId: string) {
     resolutionState: "resolved",
     resolverVersion: "curriculum-resolver/2",
     resolutionHash: `sha256:${"b".repeat(64)}`,
-    standards: ["6.RP.A.2"],
+    standards: [standardCode],
     objectiveDetails: [
       {
         id: "44444444-4444-4444-8444-444444444444",
         text: "Use ratio reasoning to solve unit-rate problems.",
         requirement: "required",
-        standardCodes: ["6.RP.A.2"],
+        standardCodes: [standardCode],
         // BX06 (contract C): the objective's confirmed graph-skill mapping —
         // an UNMAPPED teacher objective never steers and the WhyLesson card
         // then makes no class claim (see bx06-syllabus-steering.test.ts).
@@ -327,6 +329,14 @@ test("approved external focus is persisted with provider provenance", { skip: SK
 });
 
 test("holiday-plan item launches through the canonical shell and completes on session completion", { skip: SKIP }, async () => {
+  // The class code off the graph (no binding) and on it (the walk matches a
+  // class code, so the holiday canonical's binding reads `bound` — against
+  // the ITEM's objective, not the class's): the card is the holiday card
+  // alone either way.
+  for (const standardCode of ["6.RP.A.2", "6.RP.A.3"]) await holidayLaunchCase(standardCode);
+});
+
+async function holidayLaunchCase(standardCode: string) {
   const fam = await seedFamily();
   const { holidayLearningPlans, holidayLearningPlanItems, schoolCalendars, schoolCalendarBreaks } =
     await import("@aivo/db");
@@ -375,7 +385,7 @@ test("holiday-plan item launches through the canonical shell and completes on se
     .returning();
 
   installFetchStub((url) => {
-    if (url.includes("/curriculum-context")) return jsonResponse(resolvedContext(fam.learnerId, fam.tenantId));
+    if (url.includes("/curriculum-context")) return jsonResponse(resolvedContext(fam.learnerId, fam.tenantId, standardCode));
     return jsonResponse({}, { status: 404 });
   });
   try {
@@ -390,12 +400,18 @@ test("holiday-plan item launches through the canonical shell and completes on se
     // The plan item's objective IS the immediate target (WS3 rule F), but it
     // is the parent's plan, not the class's. Copy rule (changed from the WS3
     // pin that showed it under "Your class is working on"): with no
-    // objective binding that binds or bridges the class objective, the card
-    // is the holiday card alone — no unit, no objective, no class heading.
+    // objective binding that binds or bridges one of the CLASS's own
+    // objectives, the card is the holiday card alone — no unit, no
+    // objective, no class heading, no class grade — and its source line
+    // reads "From your break plan".
     assert.deepEqual(body.whyLesson.holidayContext, { planDay: 1, planLength: 1, breakName: "School break", approvedByParent: true });
-    assert.deepEqual(body.whyLesson.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: "6" });
+    assert.deepEqual(body.whyLesson.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: null }, standardCode);
     assert.equal(body.whyLesson.contextKind, undefined);
     assert.equal(body.whyLesson.degraded, undefined);
+    assert.equal(body.whyLesson.source, "holiday_plan");
+    assert.doesNotMatch(JSON.stringify(body.whyLesson), /Ratios|unit rates strong/);
+    // The prepare's learner verdict for the "from your class" chip agrees.
+    assert.equal(body.objectiveBinding?.classClaimAllowed ?? false, false, standardCode);
 
     // Launch marked the item started (idempotent progress event).
     const [afterStart] = await db
@@ -411,7 +427,15 @@ test("holiday-plan item launches through the canonical shell and completes on se
     assert.equal(prov.holiday.itemId, item.id);
     assert.equal(prov.holiday.planId, plan.id);
     assert.equal(prov.holiday.objectiveText, "Keep unit rates strong over break.", "the item's objective rides the holiday leg");
-    assert.equal(prov.objectiveBinding ?? null, null);
+    if (standardCode === "6.RP.A.2") {
+      assert.equal(prov.objectiveBinding ?? null, null);
+    } else {
+      // The case discriminates: a class-claiming verdict exists, but on the
+      // item's objective (it names no class objective id).
+      assert.equal(prov.objectiveBinding?.state, "bound", JSON.stringify(prov.objectiveBinding));
+      assert.equal(prov.objectiveBinding?.classClaimAllowed, true);
+      assert.equal(prov.objectiveBinding?.objectiveId ?? null, null);
+    }
     // Both session reads build the same holiday card from the persisted leg,
     // and their provenance gives the legacy chip no class unit to name.
     for (const url of [`/api/learning/lesson-shell/${body.sessionId}`, `/api/learning/sessions/${body.sessionId}`]) {
@@ -425,6 +449,10 @@ test("holiday-plan item launches through the canonical shell and completes on se
       }
       assert.equal(readBody.curriculumProvenance.unit, undefined, `${url}: no class unit for the chip`);
       assert.equal(readBody.curriculumProvenance.holiday.itemId, item.id);
+      if (readBody.curriculumProvenance.objectiveBinding) {
+        assert.deepEqual(Object.keys(readBody.curriculumProvenance.objectiveBinding).sort(), ["classClaimAllowed", "state"], `${url}: the learner shape only`);
+        assert.equal(readBody.curriculumProvenance.objectiveBinding.classClaimAllowed, false, `${url}: no class claim`);
+      }
     }
 
     // Completing the session commits the item completion BEFORE responding.
@@ -445,7 +473,7 @@ test("holiday-plan item launches through the canonical shell and completes on se
   } finally {
     restoreFetch();
   }
-});
+}
 
 test("a paused holiday plan refuses the launch with a typed reason", { skip: SKIP }, async () => {
   const fam = await seedFamily();

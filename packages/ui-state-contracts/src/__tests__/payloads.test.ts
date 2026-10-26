@@ -286,6 +286,7 @@ test("mappings (7): envelope, unit and objective key sets; four closed enums; re
       }
     }
   }
+  assert.ok(FIXTURE_CURRICULUM_VERSION_MAPPINGS_DECIDED.weeklyPlansUpdated.every((id) => typeof id === "string"));
   for (const d of FIXTURE_MAPPING_DECISIONS_REQUEST.decisions) {
     assert.ok((OBJECTIVE_MAPPING_ACTIONS as readonly string[]).includes(d.action));
   }

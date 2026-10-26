@@ -253,7 +253,7 @@ import {
   servingCellFor,
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
-import { learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
+import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import {
   adaptiveContextFor,
@@ -320,6 +320,7 @@ import {
   resolveFoundationPolicy,
 } from "../services/foundation-plan.js";
 import {
+  AUTHORITATIVE_CURRICULUM_SOURCES,
   resolveInstructionalTarget,
   type ResolvedTargetBundle,
 } from "../services/instructional-target.js";
@@ -2022,7 +2023,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           // WS3: the live resolver's published objective is preserved by the
           // planner — internal graphs map/enrich it, never replace it. A
-          // holiday-plan item launch pins the ITEM's objective (rule F).
+          // holiday-plan item launch pins the ITEM's objective (rule F). It
+          // borrows the class objective's standard codes, except from a
+          // teacher objective stamped `teacher_objective_unbound` (BX06: it
+          // never steers, not even through its codes). The binding computed
+          // here is against the ITEM's objective, so child copy names the
+          // class goal from it only when the item's objective is one of the
+          // class's own (holiday-target.ts `holidayClassGoalWithheld`).
           canonicalCurriculumTarget: holidayLaunch
             ? {
                 curriculumVersionId: holidayLaunch.versionId,
@@ -2030,7 +2037,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 unitTitle: targetBundle.canonicalForPlanner?.unitTitle ?? null,
                 objectiveId: holidayLaunch.objectiveIds[0] ?? null,
                 objectiveText: holidayLaunch.objectiveText,
-                standardCodes: targetBundle.canonicalForPlanner?.standardCodes ?? [],
+                standardCodes: targetBundle.canonicalForPlanner?.unboundReason
+                  ? []
+                  : (targetBundle.canonicalForPlanner?.standardCodes ?? []),
                 framework: targetBundle.canonicalForPlanner?.framework ?? null,
                 gradeTarget: targetBundle.canonicalForPlanner?.gradeTarget ?? learnerRow.gradeLevel ?? null,
                 sourceType: targetBundle.canonicalForPlanner?.sourceType ?? "teacher_uploaded_plan",
@@ -3585,10 +3594,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     // Server-assembled "Same goal, different path" descriptor from the
-    // PERSISTED provenance just committed (clients render verbatim). BX08:
-    // on a break day or a holiday-plan launch the card names a class goal
-    // only when the planner's binding binds/bridges the class objective
-    // (decided inside the assembler, the same rule every read applies).
+    // PERSISTED provenance just committed (clients render verbatim). Copy
+    // rule: the card names a class goal only when the planner's binding
+    // binds/bridges the class objective with classClaimAllowed — on a
+    // holiday-plan launch, one of the class's own objectives (decided inside
+    // the assembler, the same rule every read applies).
     const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: targetBundle.provenance.curriculumSource,
@@ -3627,11 +3637,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLesson,
       // BX06: learner-safe binding verdict for the "from your class" chip —
       // state + whether a class claim is allowed, nothing else (path
-      // distance and skill ids stay on adult surfaces).
+      // distance and skill ids stay on adult surfaces). The claim follows
+      // the copy rule the card applies: a class-plan source, and no break
+      // day or holiday-plan launch withholding it (a holiday item's binding
+      // is against the ITEM's objective).
       objectiveBinding: adaptivePlan?.objectiveBinding
         ? {
             state: adaptivePlan.objectiveBinding.state,
-            classClaimAllowed: adaptivePlan.objectiveBinding.classClaimAllowed,
+            classClaimAllowed:
+              adaptivePlan.objectiveBinding.classClaimAllowed &&
+              AUTHORITATIVE_CURRICULUM_SOURCES.has(targetBundle.provenance.curriculumSource ?? "") &&
+              learnerMayNameClassGoal(curriculumProvenanceBlob, { holidayLaunch: holidayLaunch !== null }),
           }
         : null,
       // D05: entry provenance + progress rows (warm-up / assignment n of m;

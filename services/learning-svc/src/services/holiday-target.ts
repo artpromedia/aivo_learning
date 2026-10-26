@@ -454,8 +454,10 @@ export function learnerSessionProvenance(
       out[key] = copy;
     }
   }
+  // `classClaimAllowed` here is the copy rule's verdict (a holiday item
+  // bound only through the class's codes may not claim the class).
   const binding = out.objectiveBinding;
-  if (isRecord(binding)) out.objectiveBinding = { state: binding.state ?? null, classClaimAllowed: binding.classClaimAllowed === true };
+  if (isRecord(binding)) out.objectiveBinding = { state: binding.state ?? null, classClaimAllowed: !dropGoal };
   const teacherTarget = out.teacherTarget;
   if (isRecord(teacherTarget)) out.teacherTarget = { steering: teacherTarget.steering === true };
   delete out.stateStandard;

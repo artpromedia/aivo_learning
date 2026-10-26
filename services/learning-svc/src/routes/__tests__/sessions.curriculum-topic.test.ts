@@ -314,6 +314,106 @@ describe("GEN-ED Phase 7 — curriculum-grounded topic selection", () => {
     assert.equal(aiBodies[0].curriculum_context, undefined);
   });
 
+  it("copy rule: a grounded run records its bound verdict; the create response is the learner copy", async () => {
+    const aiBodies: any[] = [];
+    installSyncedStubs(aiBodies);
+    const captured: Captured = { rows: [], updates: [] };
+    const app = await buildApp(captured);
+    let body: any;
+    try {
+      ({ body } = await createSession(app, {}));
+    } finally {
+      await app.close();
+    }
+    // The lesson verifiably targets the resolved class objective, so the row
+    // records the verdict the "Your class is working on" copy needs.
+    const ready = captured.updates.find((u) => u?.status === "CONTENT_READY");
+    assert.deepEqual(ready?.curriculumProvenance?.objectiveBinding, {
+      state: "bound",
+      basis: "grounded_generation",
+      reason: null,
+      objectiveId: OBJECTIVE_ID,
+      objectiveText: OBJECTIVE_TEXT,
+      unitTitle: "Fractions & Decimals",
+      sourceType: "school_curriculum",
+      classClaimAllowed: true,
+    });
+    assert.equal(ready.curriculumProvenance.unit, "Fractions & Decimals", "the rest of the blob is kept");
+    // The response is the learner copy: the class unit may be named, the
+    // binding travels in its learner shape only.
+    assert.equal(body.curriculumProvenance.unit, "Fractions & Decimals");
+    assert.deepEqual(body.curriculumProvenance.objectiveBinding, { state: "bound", classClaimAllowed: true });
+  });
+
+  it("copy rule: a run without a verdict (supplemental) and a break-day preview run name no class goal in the create response", async () => {
+    // Supplemental: the client topic, no verdict → no class unit for the chip.
+    {
+      const aiBodies: any[] = [];
+      installSyncedStubs(aiBodies);
+      const captured: Captured = { rows: [], updates: [] };
+      const app = await buildApp(captured);
+      let body: any;
+      try {
+        ({ body } = await createSession(app, { topic: "dinosaur battles", supplemental: true }));
+      } finally {
+        await app.close();
+      }
+      const ready = captured.updates.find((u) => u?.status === "CONTENT_READY");
+      assert.equal(ready?.curriculumProvenance, undefined, "no verdict is written");
+      assert.equal("unit" in body.curriculumProvenance, false);
+      assert.equal(body.curriculumProvenance.supplementalTopic, true);
+      restoreFetch();
+    }
+    // BX08: a break day whose next term is a skill-graph preview — the
+    // resolver's objective is not the class's published syllabus, so the
+    // verdict refuses the class claim, and the learner copy drops the unit,
+    // the grade and every level field.
+    const level = { previewBand: "4", deliveryLevel: "3", enrolledGrade: "5", capped: false, basis: "delivery_level" };
+    const breakDay = {
+      ...SYNCED_CONTEXT,
+      breakTarget: { mode: "holiday_prep", nextTermSource: "skill_graph", ...level },
+      provenance: { ...SYNCED_CONTEXT.provenance, breakTarget: { mode: "holiday_prep", nextTermSource: "skill_graph", ...level } },
+    };
+    const aiBodies: any[] = [];
+    installSyncedStubs(aiBodies, breakDay);
+    const captured: Captured = { rows: [], updates: [] };
+    const app = await buildApp(captured);
+    let body: any;
+    try {
+      ({ body } = await createSession(app, {}));
+    } finally {
+      await app.close();
+    }
+    const ready = captured.updates.find((u) => u?.status === "CONTENT_READY");
+    assert.equal(ready?.curriculumProvenance?.objectiveBinding?.state, "bound");
+    assert.equal(ready.curriculumProvenance.objectiveBinding.classClaimAllowed, false);
+    const prov = body.curriculumProvenance;
+    for (const key of ["unit", "gradeLevel"]) assert.equal(key in prov, false, key);
+    for (const field of Object.keys(level)) assert.equal(field in prov.breakTarget, false, `breakTarget.${field}`);
+    assert.equal(prov.breakTarget.mode, "holiday_prep");
+    assert.deepEqual(prov.objectiveBinding, { state: "bound", classClaimAllowed: false });
+    restoreFetch();
+
+    // A break block the parser refuses (a summer bridge without the parent
+    // opt-in) is still a break day: never class work.
+    const unopted = {
+      ...SYNCED_CONTEXT,
+      breakTarget: { mode: "summer_bridge", nextTermSource: "teacher_syllabus", summerBridgeOptIn: false },
+      provenance: { ...SYNCED_CONTEXT.provenance, breakTarget: { mode: "summer_bridge", nextTermSource: "teacher_syllabus" } },
+    };
+    installSyncedStubs([], unopted);
+    const captured2: Captured = { rows: [], updates: [] };
+    const app2 = await buildApp(captured2);
+    try {
+      ({ body } = await createSession(app2, {}));
+    } finally {
+      await app2.close();
+    }
+    const ready2 = captured2.updates.find((u) => u?.status === "CONTENT_READY");
+    assert.equal(ready2?.curriculumProvenance?.objectiveBinding?.classClaimAllowed, false);
+    assert.equal("unit" in body.curriculumProvenance, false);
+  });
+
   it("falls back to the active unit as topic when the published unit has no objectives", async () => {
     const aiBodies: any[] = [];
     installSyncedStubs(aiBodies, {

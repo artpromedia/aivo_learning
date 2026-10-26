@@ -487,9 +487,10 @@ export interface CurriculumVersionMappingsPayload {
   units: CurriculumMappingUnit[];
 }
 
-/** PATCH 200: the refreshed review payload + how many live weekly plans took the decisions. */
+/** PATCH 200: the refreshed review payload + the live weekly plans that took the decisions. */
 export interface CurriculumVersionMappingsDecidedPayload extends CurriculumVersionMappingsPayload {
-  weeklyPlansUpdated: number;
+  /** Ids of the live weekly plans whose copied objective mapping was synced (not a count). */
+  weeklyPlansUpdated: string[];
 }
 
 export interface MappingDecision {
@@ -621,7 +622,7 @@ export const FIXTURE_CURRICULUM_VERSION_MAPPINGS_DECIDED: CurriculumVersionMappi
       ],
     },
   ],
-  weeklyPlansUpdated: 1,
+  weeklyPlansUpdated: ["99999999-9999-4999-8999-999999999999"],
 };
 
 /** 409 — confirm on an objective with no skill to confirm. */

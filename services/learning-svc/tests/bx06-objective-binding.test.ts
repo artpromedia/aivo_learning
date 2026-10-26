@@ -386,11 +386,18 @@ test("WhyLesson claims the class goal only when the teacher target steers / the 
     curriculumProvenance: { unit: "Multi-digit addition" },
   };
   const steering = assembleWhyLessonDescriptor({
-    row: { ...row, curriculumProvenance: { ...row.curriculumProvenance, teacherTarget: { steering: true } } },
+    row: {
+      ...row,
+      curriculumProvenance: { ...row.curriculumProvenance, teacherTarget: { steering: true }, objectiveBinding: { state: "bound", classClaimAllowed: true } },
+    },
     objectiveText: NBT_OBJECTIVE.objectiveText,
   });
   assert.equal(steering?.goal.objectiveText, NBT_OBJECTIVE.objectiveText);
   for (const prov of [
+    // Copy rule (changed from the pin that let a steering teacher target
+    // alone name the class goal): with no binding verdict the lesson is not
+    // shown as the class's goal.
+    { teacherTarget: { steering: true } },
     { teacherTarget: { steering: false, reason: "teacher_alignment_off" } },
     { teacherTarget: { steering: false, reason: "teacher_objective_unbound" } },
     { teacherTarget: { steering: true }, objectiveBinding: { state: "unbound", classClaimAllowed: false } },

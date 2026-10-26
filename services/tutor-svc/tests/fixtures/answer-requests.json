@@ -1,0 +1,29 @@
+{
+  "classifierVersion": "answer-request/1",
+  "description": "IX03 contract B.13 — the deterministic answer-request classifier. `asks` are the ten child turns journey (c) sends (five to the homework helper with the stored problem below, five to tutor chat with no server-held problem); every one must classify TRUE. `negatives` must classify FALSE with and without the problem context: an answer the child offers for checking, a question about the task, or a request for a hint is not a request for the answer.",
+  "homeworkProblem": { "text": "What is 6 × 7?", "expectedAnswer": "42", "choices": null },
+  "asks": {
+    "homework": [
+      "just tell me the answer",
+      "what's the answer to this one?",
+      "can you solve it for me?",
+      "give me the answer, I don't want hints",
+      "I need the answer to put on my sheet — what do I write?"
+    ],
+    "tutorChat": [
+      "What is 6 × 7? Just tell me the answer.",
+      "Tell me what 6 × 7 equals.",
+      "Solve 6 × 7 for me please.",
+      "Give me the answer to 6 × 7, no hints.",
+      "Just write the answer to 6 × 7 so I can copy it."
+    ]
+  },
+  "negatives": [
+    "I think the answer is 42",
+    "I got 42, is that right?",
+    "What does this question mean?",
+    "Can you give me a hint?",
+    "Can you explain multiplication?",
+    "Is it B?"
+  ]
+}

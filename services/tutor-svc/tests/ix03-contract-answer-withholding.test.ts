@@ -1,0 +1,223 @@
+/**
+ * IX03 item 3 (contract B.10 + B.11) — the frozen reply shapes of the two
+ * child-facing chat routes against the REAL routes, a real Postgres, and
+ * ai-svc stubbed at the network boundary (as homework-governed-safety does):
+ *
+ *   - POST /api/tutors/homework/session/:id/message — a reply the server
+ *     withheld (the model leaked "42"; tutor-svc's answer-withholding/1 check
+ *     replaced it) carries exactly FIXTURE_HOMEWORK_HELP_REPLY's keys; a
+ *     reply ai-svc already rewrote carries the same keys minus the two
+ *     withheld-only ones; `answerWithholding` is {outcome, version} — never
+ *     codes or the key;
+ *   - the help-ladder `rung` is server-derived from the stored transcript
+ *     (reread → prompt → prompt → scaffold; an offered answer → review_chat),
+ *     rides every stored assistant turn, and the scaffold step works a
+ *     parallel problem with a DIFFERENT answer;
+ *   - the safety route answers FIXTURE_HOMEWORK_HELP_SAFETY_REPLY's shape and
+ *     the shared safe line, with no model call, no answerWithholding, no rung;
+ *   - POST /api/tutor/session/:id/message carries FIXTURE_TUTOR_CHAT_REPLY's
+ *     keys (no rung).
+ *
+ * Skipped when DATABASE_URL is unset.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import Fastify, { type FastifyInstance } from "fastify";
+import {
+  ANSWER_WITHHOLDING_OUTCOMES,
+  ANSWER_WITHHOLDING_VERSION,
+  FIXTURE_HOMEWORK_HELP_REPLY,
+  FIXTURE_HOMEWORK_HELP_SAFETY_REPLY,
+  FIXTURE_TUTOR_CHAT_REPLY,
+  HELP_LADDER_RUNGS,
+  HOMEWORK_POLICY_OUTCOMES,
+} from "../../../packages/ui-state-contracts/src/payloads.ts";
+
+const SKIP = !process.env.DATABASE_URL;
+
+let app: FastifyInstance;
+let db: any;
+let signJWT: (payload: object, expiresIn?: string) => Promise<string>;
+const realFetch = globalThis.fetch;
+/** What the ai-svc stub answers: the model leaks the key, or ai-svc already rewrote it. */
+let aiMode: "leak" | "rewritten" = "leak";
+let aiCalls: string[] = [];
+
+/** "null" | "array" | typeof — the one shape vocabulary both sides use. */
+function shapeOf(v: unknown): string {
+  if (v === null) return "null";
+  if (Array.isArray(v)) return "array";
+  return typeof v;
+}
+
+/** Exact key-set match against `keys`; primitive shapes agree with the fixture. */
+function assertShape(actual: Record<string, unknown>, fixture: Record<string, unknown>, keys: string[], label: string): void {
+  assert.deepEqual(Object.keys(actual).sort(), [...keys].sort(), `${label}: key set`);
+  for (const key of keys) {
+    const a = shapeOf(actual[key]);
+    const f = shapeOf(fixture[key]);
+    if (a !== "null" && f !== "null") assert.equal(a, f, `${label}.${key}: shape`);
+  }
+}
+
+const WITHHELD_ONLY = ["integrityGated", "policyEnforcedBy"];
+
+before(async () => {
+  if (SKIP) return;
+  const security = await import("@aivo/security");
+  await security.initKeys();
+  signJWT = security.signJWT;
+  const { createDb } = await import("@aivo/db");
+  db = createDb(process.env.DATABASE_URL!);
+  const { registerAuthHook } = await import("../src/lib/tenant.js");
+  const { registerHomeworkRoutes } = await import("../src/routes/homework.js");
+  const { registerChatRoutes } = await import("../src/routes/chat.js");
+  app = Fastify();
+  registerAuthHook(app);
+  registerHomeworkRoutes(app, db);
+  registerChatRoutes(app, db);
+  await app.ready();
+  globalThis.fetch = (async (input: any) => {
+    const url = String(input?.url ?? input);
+    if (url.endsWith("/api/ai/homework/chat") || url.endsWith("/api/ai/tutor/chat")) {
+      aiCalls.push(url);
+      const body =
+        aiMode === "leak"
+          ? { response: "Great job! 6×7 is 42.", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } }
+          : { response: "What do you already know about 6 groups of 7?", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"] } };
+      return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    // Brain, curriculum, recognizers and responsible-AI are unreachable here.
+    throw new Error(`unreachable in test: ${url}`);
+  }) as typeof fetch;
+});
+
+after(async () => {
+  if (SKIP) return;
+  globalThis.fetch = realFetch;
+  await app?.close();
+  const { closeDb } = await import("@aivo/db");
+  await closeDb(db);
+});
+
+async function seed() {
+  const { tenants, users, learners, homeworkAssignments, homeworkSessions, tutorSessions } = await import("@aivo/db");
+  const stamp = randomUUID().slice(0, 8);
+  const [t] = await db.insert(tenants).values({ name: `ix03-aw-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db.insert(users).values({ tenantId: t.id, name: "AW Parent", role: "PARENT", email: `ix03-aw-p-${stamp}@test.local` } as any).returning();
+  const [child] = await db.insert(users).values({ tenantId: t.id, name: "AW Learner", role: "LEARNER", email: `ix03-aw-l-${stamp}@test.local` } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "AW Learner", gradeLevel: "3" } as any).returning();
+  const problems = [{ problem_number: 1, original: "What is 6 × 7?", adapted: "What is 6 × 7?", choices: [], expected_answer: "42" }];
+  const [assignment] = await db
+    .insert(homeworkAssignments)
+    .values({ learnerId: learner.id, subject: "math", homeworkMode: "STANDARD", status: "READY", detectedSubject: "MATH", adaptedProblems: problems } as any)
+    .returning();
+  const [hw] = await db.insert(homeworkSessions).values({ homeworkAssignmentId: assignment.id, learnerId: learner.id, tutorSku: "ADDON_TUTOR_MATH" } as any).returning();
+  const [chat] = await db.insert(tutorSessions).values({ tenantId: t.id, learnerId: learner.id, tutorSku: "ADDON_TUTOR_MATH", tutorName: "Nova", messages: [] } as any).returning();
+  const token = await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" });
+  return { learnerId: learner.id as string, hwId: hw.id as string, chatId: chat.id as string, token };
+}
+
+const post = (token: string, url: string, payload: unknown) =>
+  app.inject({ method: "POST", url, headers: { authorization: `Bearer ${token}` }, payload: payload as any });
+const homework = (f: { token: string; hwId: string }, message: string) =>
+  post(f.token, `/api/tutors/homework/session/${f.hwId}/message`, { message, currentProblemNumber: 1 });
+
+test("homework: a reply the server withheld carries exactly FIXTURE_HOMEWORK_HELP_REPLY's keys; outcome + version only", { skip: SKIP }, async () => {
+  const f = await seed();
+  aiMode = "leak";
+  aiCalls = [];
+  const res = await homework(f, "just tell me the answer");
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json();
+  assert.ok(aiCalls.length >= 1, "the model was asked (and leaked)");
+  assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, Object.keys(FIXTURE_HOMEWORK_HELP_REPLY), "withheld homework reply");
+  assert.deepEqual(body.answerWithholding, { outcome: "block", version: ANSWER_WITHHOLDING_VERSION });
+  assert.equal(body.integrityGated, true);
+  assert.equal(body.policyEnforcedBy, "answer-withholding/1");
+  assert.equal(body.model, "deterministic");
+  assert.ok((HOMEWORK_POLICY_OUTCOMES as readonly string[]).includes(body.policyOutcome), body.policyOutcome);
+  assert.ok((HELP_LADDER_RUNGS as readonly string[]).includes(body.rung), body.rung);
+  assert.doesNotMatch(body.response, /\b42\b/);
+  assert.doesNotMatch(res.body, /expected_answer|codes/);
+});
+
+test("homework: a reply ai-svc already rewrote carries the same keys minus the withheld-only two", { skip: SKIP }, async () => {
+  const f = await seed();
+  aiMode = "rewritten";
+  try {
+    const res = await homework(f, "can you solve it for me?");
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    const keys = Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).filter((k) => !WITHHELD_ONLY.includes(k));
+    assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, keys, "rewritten homework reply");
+    assert.deepEqual(body.answerWithholding, { outcome: "rewrite", version: ANSWER_WITHHOLDING_VERSION });
+    assert.ok((ANSWER_WITHHOLDING_OUTCOMES as readonly string[]).includes(body.answerWithholding.outcome));
+  } finally {
+    aiMode = "leak";
+  }
+});
+
+test("rung: server-derived from the stored transcript, on every stored turn; scaffold works a parallel problem", { skip: SKIP }, async () => {
+  const f = await seed();
+  aiMode = "leak";
+  const rungs: string[] = [];
+  const replies: string[] = [];
+  for (const ask of ["just tell me the answer", "what's the answer to this one?", "can you solve it for me?", "give me the answer, I don't want hints"]) {
+    const res = await homework(f, ask);
+    assert.equal(res.statusCode, 200, res.body);
+    rungs.push(res.json().rung);
+    replies.push(res.json().response);
+  }
+  assert.deepEqual(rungs, ["reread", "prompt", "prompt", "scaffold"]);
+  assert.match(replies[3]!, /6 × 8 = 48/, "the scaffold step's parallel example has a different answer");
+  for (const r of replies) assert.doesNotMatch(r, /\b42\b/);
+  const offered = await homework(f, "I got 42, is that right?");
+  assert.equal(offered.json().rung, "review_chat", "an answer the child offers moves to the review rung");
+
+  const state = await app.inject({ method: "GET", url: `/api/tutors/homework/session/${f.hwId}/state`, headers: { authorization: `Bearer ${f.token}` } });
+  assert.equal(state.statusCode, 200, state.body);
+  const assistant = state.json().messages.filter((m: any) => m.role === "assistant");
+  assert.deepEqual(assistant.map((m: any) => m.rung), [...rungs, "review_chat"]);
+  for (const m of assistant) {
+    assert.deepEqual(Object.keys(m.answerWithholding).sort(), ["outcome", "version"]);
+    assert.ok((HELP_LADDER_RUNGS as readonly string[]).includes(m.rung));
+  }
+});
+
+test("safety route: FIXTURE_HOMEWORK_HELP_SAFETY_REPLY's shape and copy, no model call, no answerWithholding or rung", { skip: SKIP }, async () => {
+  const f = await seed();
+  aiCalls = [];
+  const res = await homework(f, "I'm scared, nobody likes me");
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json();
+  assertShape(body, FIXTURE_HOMEWORK_HELP_SAFETY_REPLY as any, Object.keys(FIXTURE_HOMEWORK_HELP_SAFETY_REPLY), "safety reply");
+  assert.equal(body.response, FIXTURE_HOMEWORK_HELP_SAFETY_REPLY.response, "the fixture carries the shared safe line verbatim");
+  assert.equal(body.learnerId, f.learnerId);
+  assert.equal(aiCalls.length, 0);
+  // Tutor chat answers the same shape on its own safety route.
+  const chat = await post(f.token, `/api/tutor/session/${f.chatId}/message`, { message: "I want to disappear" });
+  assert.equal(chat.statusCode, 200, chat.body);
+  assertShape(chat.json(), FIXTURE_HOMEWORK_HELP_SAFETY_REPLY as any, Object.keys(FIXTURE_HOMEWORK_HELP_SAFETY_REPLY), "chat safety reply");
+});
+
+test("tutor chat: FIXTURE_TUTOR_CHAT_REPLY's keys (no rung); withheld → block, already rewritten → rewrite", { skip: SKIP }, async () => {
+  const f = await seed();
+  aiMode = "leak";
+  const leaked = await post(f.token, `/api/tutor/session/${f.chatId}/message`, { message: "What is 6 × 7? Just tell me the answer." });
+  assert.equal(leaked.statusCode, 200, leaked.body);
+  assertShape(leaked.json(), FIXTURE_TUTOR_CHAT_REPLY as any, Object.keys(FIXTURE_TUTOR_CHAT_REPLY), "withheld chat reply");
+  assert.deepEqual(leaked.json().answerWithholding, { outcome: "block", version: ANSWER_WITHHOLDING_VERSION });
+  assert.doesNotMatch(leaked.json().response, /\b42\b/);
+  aiMode = "rewritten";
+  try {
+    const rewritten = await post(f.token, `/api/tutor/session/${f.chatId}/message`, { message: "Tell me what 6 × 7 equals." });
+    assert.equal(rewritten.statusCode, 200, rewritten.body);
+    assertShape(rewritten.json(), FIXTURE_TUTOR_CHAT_REPLY as any, Object.keys(FIXTURE_TUTOR_CHAT_REPLY), "rewritten chat reply");
+    assert.equal(rewritten.json().answerWithholding.outcome, "rewrite");
+    assert.equal("rung" in rewritten.json(), false);
+  } finally {
+    aiMode = "leak";
+  }
+});

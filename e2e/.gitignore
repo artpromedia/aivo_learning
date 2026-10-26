@@ -28,3 +28,6 @@ visual-journey-results.json
 # (tests/learning-loop.e2e.spec.ts) — per-run evidence, uploaded as a CI
 # artifact (e2e.yml learning-loop job), never committed.
 learning-loop/output/
+# IX03 journeys lane: stack.json (the running stack's URLs) + stack.log —
+# per-run evidence, uploaded as a CI artifact (e2e.yml ix03-journeys job).
+ix03/output/

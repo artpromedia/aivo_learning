@@ -1117,6 +1117,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // next term's preview, which may claim the class only when it is the
       // class's own published syllabus (contract §0.7). Every other run has
       // no verdict, so no class goal reaches the child.
+      // A break day is any resolver break block (one breakTargetFrom refuses,
+      // e.g. a summer bridge without the opt-in, is still not class work).
+      const breakDay =
+        !!curriculumContext?.breakTarget && typeof curriculumContext.breakTarget === "object";
       const breakTarget = breakTargetFrom(curriculumContext);
       const groundedObjective =
         curriculumSynced && groundingValid
@@ -1135,7 +1139,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                 objectiveText: groundedObjective.text,
                 unitTitle: activeUnit,
                 sourceType: provenance.curriculumSource,
-                classClaimAllowed: !breakTarget || breakTarget.nextTermSource === "teacher_syllabus",
+                classClaimAllowed: !breakDay || breakTarget?.nextTermSource === "teacher_syllabus",
               },
             }
           : curriculumProvenanceBlob;

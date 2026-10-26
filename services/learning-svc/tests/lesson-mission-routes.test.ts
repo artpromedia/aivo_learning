@@ -385,3 +385,73 @@ test("every prepare response states the language it served", { skip: SKIP }, asy
   assert.equal(gated.body.languageState.servedLocale, "en");
   assert.equal(gated.body.languageState.fallbackApplied, false);
 });
+
+test("copy rule: the start rung says 'your class' only when the decision's own session binds the class objective", { skip: SKIP }, async () => {
+  // The sequencer writes canonical-target-focus for ANY focus set, so the
+  // reason code alone is not the class's goal: the decision's lesson session
+  // (persisted provenance, tenant-scoped) must carry a class-claiming binding.
+  const { lessonSessions, adaptiveNextActionDecisions } = await import("@aivo/db");
+  const cases: Array<{ label: string; source: string; prov: Record<string, unknown>; whyKey: string; code: string }> = [
+    {
+      // BX08: a break-day skill-graph preview — the planner refused the class claim.
+      label: "break-day preview",
+      source: "teacher_uploaded_plan",
+      prov: {
+        unit: "Multi-digit addition",
+        breakTarget: { mode: "holiday_prep", previewBand: "4", nextTermSource: "skill_graph" },
+        breakPreview: { mode: "holiday_prep", previewBand: "4", classClaimAllowed: false },
+        objectiveBinding: { state: "bound", classClaimAllowed: false },
+      },
+      whyKey: "nextSkill",
+      code: "next_in_sequence",
+    },
+    {
+      // BX10: the state's next standard set the focus on the ZIP tier.
+      label: "state-standard focus",
+      source: "jurisdictional_curriculum",
+      prov: { stateStandard: { code: "3.NF.A.1", crosswalkCodes: ["3.NF.A.1"] }, objectiveBinding: { state: "bound", classClaimAllowed: true } },
+      whyKey: "nextSkill",
+      code: "next_in_sequence",
+    },
+    { label: "no binding", source: "teacher_uploaded_plan", prov: { unit: "Fractions" }, whyKey: "nextSkill", code: "next_in_sequence" },
+    {
+      label: "bound to the class objective",
+      source: "teacher_uploaded_plan",
+      prov: { unit: "Fractions", objectiveBinding: { state: "bound", classClaimAllowed: true } },
+      whyKey: "classGoal",
+      code: "class_goal_focus",
+    },
+  ];
+  for (const c of cases) {
+    const fam = await seedFamily();
+    const [session] = await db
+      .insert(lessonSessions)
+      .values({
+        tenantId: fam.tenantId,
+        learnerId: fam.learnerId,
+        tutorSku: "math-tutor",
+        subject: "math",
+        status: "COMPLETED",
+        curriculumSource: c.source,
+        curriculumProvenance: c.prov,
+        sessionData: { lessonShell: { tutorSlug: "nova" } },
+      } as any)
+      .returning();
+    await db.insert(adaptiveNextActionDecisions).values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      lessonSessionId: session.id,
+      subjectId: "math",
+      tutorKey: "nova",
+      sequencerVersion: "test",
+      plannerVersion: "test",
+      selectionReasonCodes: ["canonical-target-focus", "topological-order-first-eligible"],
+      deliveryLevel: "3",
+      gradeTarget: "3",
+    } as any);
+    const m = (await mission(fam)).body.mission;
+    assert.equal(m.kind, "start", c.label);
+    assert.equal(m.whyKey, c.whyKey, c.label);
+    assert.equal(m.recommendationReasonCode, c.code, c.label);
+  }
+});

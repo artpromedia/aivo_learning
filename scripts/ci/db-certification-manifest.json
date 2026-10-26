@@ -72,6 +72,9 @@
         ],
         "lx-e5-learner-voice": [
           "test/lx-e5-learner-voice.test.ts"
+        ],
+        "ix03-frozen-contracts-mappings-and-settings": [
+          "test/ix03-contract-mappings-and-settings.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -265,6 +268,10 @@
         {
           "file": "test/invite-rate-limit.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/ix03-contract-mappings-and-settings.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/language-legacy-migration.test.ts",
@@ -861,6 +868,9 @@
         ],
         "lx-content-reviews": [
           "tests/lx-content-reviews.integration.test.ts"
+        ],
+        "ix03-taught-vs-labelled-coverage": [
+          "tests/ix03-objective-coverage.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1160,6 +1170,10 @@
         {
           "file": "tests/ix02-mastery-carry-over.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "tests/ix03-objective-coverage.test.ts",
+          "minCases": 7
         },
         {
           "file": "tests/ix04-homework-producer-db.test.ts",

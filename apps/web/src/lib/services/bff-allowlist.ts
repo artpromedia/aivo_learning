@@ -243,6 +243,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/iep/:param/profile" },
     { method: "GET", pattern: "/api/family/iep/:param/progress" },
     { method: "POST", pattern: "/api/family/invite-guardian" },
+    // IX03: the family's teacherAlignment + holidayLearning settings (BX06/BX08, D-28).
+    { method: "GET", pattern: "/api/family/learner-settings/:param" },
+    { method: "PUT", pattern: "/api/family/learner-settings/:param" },
     { method: "GET", pattern: "/api/family/learner/capture-policy" },
     { method: "GET", pattern: "/api/family/learner/interests" },
     { method: "POST", pattern: "/api/family/learner/interests/:param/action" },
@@ -370,6 +373,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/archive" },
+    // IX03: the teacher's objective-mapping review screen (BX06).
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
+    { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/publish" },
     { method: "PUT", pattern: "/api/teacher/curriculum/versions/:param/units" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/validate-standards" },
@@ -677,6 +683,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/surfaces/:param" },
     { method: "GET", pattern: "/api/learning/task-support/learners/:param/evidence" },
     { method: "GET", pattern: "/api/learning/teacher/classes" },
+    // IX03: taught vs labelled — this week's class objective per class / student (FX06 item 3).
+    { method: "GET", pattern: "/api/learning/teacher/classes/:param/objective-coverage" },
     { method: "GET", pattern: "/api/learning/teacher/target-preview" },
   ],
   recommendations: [
@@ -714,12 +722,17 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/evidence" },
+    // IX03: tutor chat (BX07 answerWithholding on every reply).
+    { method: "POST", pattern: "/api/tutor/session/:param/message" },
+    { method: "POST", pattern: "/api/tutor/session/start" },
     { method: "GET", pattern: "/api/tutors/entitlements/:param" },
     { method: "GET", pattern: "/api/tutors/homework/learner/:param" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/complete" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/message" },
     { method: "POST", pattern: "/api/tutors/homework/session/start" },
     { method: "POST", pattern: "/api/tutors/homework/upload" },
+    // IX03: "asked for the answer n times; got guidance instead" — adult counts only (FX09 item 4).
+    { method: "GET", pattern: "/api/tutors/learners/:param/answer-requests" },
   ],
 };
 

@@ -869,12 +869,18 @@ async function whyLessonReaders(sessionId: string) {
   assert.equal(shell.statusCode, 200, shell.body.slice(0, 300));
   const sessions = await app.inject({ method: "GET", url: `/api/learning/sessions/${sessionId}`, headers });
   assert.equal(sessions.statusCode, 200, sessions.body.slice(0, 300));
+  // The session list returns the same learner copy for each row.
+  const list = await app.inject({ method: "GET", url: `/api/learning/sessions?learnerId=${ids.learnerId}`, headers });
+  assert.equal(list.statusCode, 200, list.body.slice(0, 300));
+  const listed = (list.json() as any[]).find((r) => r.id === sessionId);
+  assert.ok(listed, "the session is listed");
   return {
     shellGet: shell.json().whyLesson ?? null,
     sessionsGet: sessions.json().whyLesson ?? null,
     bodies: [
       ["Lesson Shell GET", shell.json()],
       ["sessions GET", sessions.json()],
+      ["sessions list", listed],
     ] as Array<[string, any]>,
   };
 }
@@ -918,6 +924,15 @@ function assertLearnerCopy(label: string, body: any, opts: { chip: "fallback" | 
     for (const field of ["previewBand", "deliveryLevel", "enrolledGrade"]) {
       assert.equal(field in block, false, `${label}: ${key}.${field} reaches the child`);
     }
+  }
+  // A break-day lesson is a preview at its own band: no enrolled grade for
+  // the chip's "This matches what {grade} graders learn".
+  for (const key of ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"]) {
+    assert.equal(key in prov, false, `${label}: ${key} reaches the child on a break day`);
+  }
+  // The binding travels in the prepare's learner shape only.
+  if (prov.objectiveBinding) {
+    assert.deepEqual(Object.keys(prov.objectiveBinding).sort(), ["classClaimAllowed", "state"], `${label}: binding internals reach the child`);
   }
   if (opts.chip === "fallback") {
     assert.equal("unit" in prov, false, `${label}: the next term's unit reaches the chip`);
@@ -1004,12 +1019,33 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
       assert.equal(card.goal.objectiveText, null, `${label}: no class objective`);
       assert.equal(card.contextKind, undefined, `${label}: no class heading`);
       assert.equal(card.degraded, undefined, label);
+      assert.equal(card.source, "holiday_plan", `${label}: "From your break plan", never "From your school's plan"`);
+      assert.equal(card.goal.gradeBand, null, `${label}: no class grade`);
       assert.doesNotMatch(JSON.stringify(card), /Multi-digit addition/);
     }
     for (const [label, body] of itemReaders.bodies) assertLearnerCopy(label, body, { chip: "fallback" });
   } finally {
     await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, hplan.id));
   }
+
+  // A ZIP/state-tier learner (jurisdictional_curriculum kept through the
+  // break) on a skill-graph preview: no card, and the chip's standards line
+  // ("This matches what 5 graders learn") would be false above a band-4
+  // preview — the learner copy carries no grade, so the chip says its plain line.
+  const base = breakContext();
+  const stateTier = await prepare({
+    ...base,
+    curriculumSource: "jurisdictional_curriculum",
+    curriculumSourceTier: "state",
+    provenance: { ...(base.provenance as Record<string, unknown>), curriculumSource: "jurisdictional_curriculum", sourceTier: "state" },
+  });
+  const { session: stateRow } = await persisted(stateTier.sessionId);
+  assert.equal(stateRow.curriculumSource, "jurisdictional_curriculum");
+  assert.equal(stateTier.whyLesson, null, "prepare");
+  const stateReaders = await whyLessonReaders(stateTier.sessionId);
+  assert.equal(stateReaders.shellGet, null, "Lesson Shell GET");
+  assert.equal(stateReaders.sessionsGet, null, "sessions GET");
+  for (const [label, body] of stateReaders.bodies) assertLearnerCopy(label, body, { chip: "fallback" });
 });
 
 test("10. /holiday-today reads the learner's local day — plan, its calendar, the learner's, then Chicago — never UTC", { skip: SKIP }, async (t) => {

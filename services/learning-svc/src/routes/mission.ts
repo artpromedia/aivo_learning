@@ -30,6 +30,8 @@ import {
 import { isResumable, type Lesson, type LessonShellState } from "@aivo/lesson-shell";
 import { TUTOR_SKU_TO_KEY, isTutorSku } from "@aivo/billing-entitlements";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { learnerMayNameClassGoal } from "../services/holiday-target.js";
+import { AUTHORITATIVE_CURRICULUM_SOURCES } from "../services/instructional-target.js";
 import { getLearnerMissionSchema } from "./schemas.js";
 
 /** Mission rungs (D2). Closed set; the client renders one card per rung. */
@@ -142,6 +144,30 @@ export interface MissionDecisionEvidence {
   selectionReasonCodes: string[];
   selectedSkillId: string | null;
   usedNearestBandFallback: boolean;
+  /**
+   * The copy rule, read from the decision's OWN lesson session: true only
+   * when that session's class-plan provenance carries a binding that binds
+   * or bridges the class objective with classClaimAllowed
+   * (`learnerMayNameClassGoal`). The sequencer emits canonical-target-focus
+   * for ANY focus set — a break-day preview, the BX10 state standard, a
+   * holiday item borrowing class codes — so the code alone never says
+   * "your class". Absent = false.
+   */
+  classGoalClaimed?: boolean;
+}
+
+/**
+ * Whether a decision's lesson session may tell the child its lesson is the
+ * class's goal: a class-plan source (teacher / school / district) and the
+ * copy rule over its persisted provenance.
+ */
+export function sessionClaimsClassGoal(
+  session: { curriculumSource?: unknown; curriculumProvenance?: unknown } | null | undefined,
+): boolean {
+  if (!session || typeof session.curriculumSource !== "string") return false;
+  if (!AUTHORITATIVE_CURRICULUM_SOURCES.has(session.curriculumSource)) return false;
+  const prov = session.curriculumProvenance;
+  return !!prov && typeof prov === "object" && learnerMayNameClassGoal(prov as Record<string, unknown>);
 }
 
 export interface MissionEvidence {
@@ -169,7 +195,9 @@ export function recommendationReasonCodeFrom(
   if (decision.actionKind === "review") return "review_practice";
 
   const codes = new Set(decision.selectionReasonCodes);
-  if (codes.has("canonical-target-focus")) return "class_goal_focus";
+  // "This is what your class is working on." only on the copy rule's
+  // verdict — a focus walk alone is not the class's goal.
+  if (codes.has("canonical-target-focus") && decision.classGoalClaimed === true) return "class_goal_focus";
   if (codes.has("nearest-band-fallback") || decision.usedNearestBandFallback) {
     return "nearest_band_match";
   }
@@ -182,6 +210,8 @@ export function recommendationReasonCodeFrom(
   ) {
     return "no_eligible_skill";
   }
+  // An unclaimed focus walk still chose the next skill in its sequence.
+  if (codes.has("canonical-target-focus")) return "next_in_sequence";
   return null;
 }
 
@@ -491,6 +521,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
     try {
       const [row] = await db
         .select({
+          lessonSessionId: adaptiveNextActionDecisions.lessonSessionId,
           actionKind: adaptiveNextActionDecisions.actionKind,
           selectionMethod: adaptiveNextActionDecisions.selectionMethod,
           selectionReasonCodes: adaptiveNextActionDecisions.selectionReasonCodes,
@@ -505,16 +536,32 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         .orderBy(desc(adaptiveNextActionDecisions.decidedAt))
         .limit(1);
       if (row) {
+        const selectionReasonCodes = Array.isArray(row.selectionReasonCodes)
+          ? (row.selectionReasonCodes as unknown[]).filter(
+              (c): c is string => typeof c === "string",
+            )
+          : [];
+        // The class-goal claim is the decision's own session's verdict
+        // (persisted provenance, tenant-scoped) — read only when it matters.
+        let classGoalClaimed = false;
+        if (selectionReasonCodes.includes("canonical-target-focus") && row.lessonSessionId) {
+          const [session] = await db
+            .select({
+              curriculumSource: lessonSessions.curriculumSource,
+              curriculumProvenance: lessonSessions.curriculumProvenance,
+            })
+            .from(lessonSessions)
+            .where(and(eq(lessonSessions.id, row.lessonSessionId), eq(lessonSessions.tenantId, tenantId)))
+            .limit(1);
+          classGoalClaimed = sessionClaimsClassGoal(session);
+        }
         decision = {
           actionKind: row.actionKind ?? null,
           selectionMethod: row.selectionMethod ?? null,
-          selectionReasonCodes: Array.isArray(row.selectionReasonCodes)
-            ? (row.selectionReasonCodes as unknown[]).filter(
-                (c): c is string => typeof c === "string",
-              )
-            : [],
+          selectionReasonCodes,
           selectedSkillId: row.selectedSkillId ?? null,
           usedNearestBandFallback: Boolean(row.usedNearestBandFallback),
+          classGoalClaimed,
         };
       }
     } catch (err) {
