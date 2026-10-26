@@ -1,3 +1,6 @@
+import type { ResolvedTaskAction } from "./task-actions";
+import type { RoleTask } from "@aivo/role-tasks";
+
 /**
  * Role Home Framework: the platform-neutral semantic contract
  * (design_handoff_home_experience docs 03/11/12/13).
@@ -142,6 +145,9 @@ export const HOME_INBOX_CAP = 3;
 export interface HomeTask {
   id: string;
   category: HomeTaskCategory;
+  taskKind?: string;
+  taskAction?: ResolvedTaskAction;
+  roleTask?: RoleTask;
   /** Emoji signifier (design boards use emoji as signifiers only). */
   icon?: string;
   title: string;
@@ -159,6 +165,8 @@ export interface HomeTask {
   href?: string;
   /** Native screen id (web uses `href`). */
   screen?: string;
+  disabled?: boolean;
+  disabledMessage?: string;
 }
 
 const CATEGORY_RANK: Record<HomeTaskCategory, number> = Object.fromEntries(

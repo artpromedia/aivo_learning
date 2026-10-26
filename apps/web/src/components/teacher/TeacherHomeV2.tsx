@@ -39,7 +39,9 @@ import {
   PriorityInbox,
   RoleHomeShell,
   RoleQuickActions,
+  presentTeacherPrimary,
   resolveTeacherPrimary,
+  resolveTaskAction,
   type HomeTask,
 } from "@/components/home";
 import { InviteParentModal } from "./InviteParentModal";
@@ -168,10 +170,31 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
      */
     classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
+  const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
   const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
+    if (primaryKind === "reviewQueue" && primaryPresentation.task) {
+      const href =
+        primaryPresentation.action?.status === "ok"
+          ? primaryPresentation.action.href
+          : undefined;
+      return (
+        <PrimaryActionCard
+          {...common}
+          icon="📋"
+          title={t(primaryPresentation.task.labelKey, {
+            ...(primaryPresentation.task.labelParams ?? {}),
+            learner: primaryPresentation.task.learnerName ?? tc("nameUnavailable"),
+          })}
+          why={primaryPresentation.task.learnerName ?? undefined}
+          ctaLabel={href ? t("inbox.open") : th("taskCannotOpenYet")}
+          href={href}
+          disabled={!href}
+        />
+      );
+    }
     if (primaryKind === "supportIntervention" && warnStudents[0]) {
       const s = warnStudents[0];
       return (
@@ -221,21 +244,24 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
      * previously carried only roster flags and unread messages because
      * nothing else was produced.
      */
-    ...(feed?.tasks ?? []).slice(0, 8).flatMap((task): HomeTask[] => {
-      const action =
-        task.actions.find((a: { primary?: boolean }) => a.primary) ?? task.actions[0];
-      if (!action) return [];
+    ...(feed?.tasks ?? []).flatMap((task): HomeTask[] => {
+      const action = resolveTaskAction(task);
       return [
         {
           id: task.id,
+          taskKind: task.kind,
+          taskAction: action,
           category: task.kind === "access_exception" ? "intervention" : "due",
           icon: task.kind === "access_exception" ? "🛡" : "📋",
           title: t(task.labelKey, {
             ...(task.labelParams ?? {}),
             learner: task.learnerName ?? tc("nameUnavailable"),
           }),
-          actionLabel: t("inbox.open"),
-          href: action.href,
+          actionLabel:
+            action.status === "ok" ? t("inbox.open") : th("taskCannotOpenYet"),
+          href: action.status === "ok" ? action.href : undefined,
+          disabled: action.status !== "ok",
+          disabledMessage: action.status !== "ok" ? th("taskCannotOpenYet") : undefined,
         },
       ];
     }),
@@ -245,6 +271,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
         const { tag, note } = flagText(t, s.flag!);
         return {
           id: `flag:${s.id}`,
+          taskKind: "support_intervention",
           category: "intervention",
           icon: s.flag!.tone === "warn" ? "⚠️" : "👀",
           title: `${s.name} · ${tag}`,
@@ -262,6 +289,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
       .map(
         (c): HomeTask => ({
           id: `msg:${c.id}`,
+          taskKind: "family_message",
           category: "communication",
           icon: "💬",
           title: t("inbox.message", { name: c.name }),
@@ -289,10 +317,10 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
         header={header}
         primary={primary}
         inbox={
-          <PriorityInbox
-            role="teacher"
-            tasks={inboxTasks}
-            allTasksHref="/teacher/students"
+        <PriorityInbox
+          role="teacher"
+          tasks={inboxTasks}
+          promotedTaskId={primaryPresentation.task?.id}
             degraded={
               // A home must not render "all caught up" over a failed read.
               tasksDegraded

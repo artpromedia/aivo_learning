@@ -25605,7 +25605,19 @@
       "loadingHome": "홈을 불러오는 중",
       "today": "오늘",
       "showingLearner": "{name}님의 홈을 보고 있어요",
-      "notMeasured": "미측정"
+      "notMeasured": "미측정",
+      "showAllReturnedTasks": "반환된 작업 {count}개 모두 보기",
+      "showFewerTasks": "작업 접기",
+      "tasksReturned": "작업 {count}개가 반환됨",
+      "filterTaskKind": "작업 유형으로 필터링",
+      "allTaskKinds": "모든 유형",
+      "previousPage": "이전",
+      "pageOf": "{count}페이지 중 {page}페이지",
+      "nextPage": "다음",
+      "taskCannotOpenYet": "이 작업은 아직 여기서 열 수 없습니다",
+      "openTask": "작업 열기",
+      "tasksAcrossAllLearners": "지원하는 모든 학습자의 작업",
+      "forLearner": "{name} 학습자"
     },
     "freshness": {
       "live": "실시간",

@@ -25625,7 +25625,19 @@
       "loadingHome": "Loading your home",
       "today": "Today",
       "showingLearner": "Showing {name}'s home",
-      "notMeasured": "Not measured"
+      "notMeasured": "Not measured",
+      "showAllReturnedTasks": "Show all {count} returned tasks",
+      "showFewerTasks": "Show fewer tasks",
+      "tasksReturned": "{count} tasks returned",
+      "filterTaskKind": "Filter by task type",
+      "allTaskKinds": "All types",
+      "previousPage": "Previous",
+      "pageOf": "Page {page} of {count}",
+      "nextPage": "Next",
+      "taskCannotOpenYet": "This task can't be opened here yet",
+      "openTask": "Open task",
+      "tasksAcrossAllLearners": "Tasks across all your learners",
+      "forLearner": "For {name}"
     },
     "freshness": {
       "live": "Live",

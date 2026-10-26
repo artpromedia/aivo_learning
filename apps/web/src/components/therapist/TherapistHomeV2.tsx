@@ -48,7 +48,9 @@ import {
   PriorityInbox,
   RoleHomeShell,
   RoleQuickActions,
+  presentTherapistPrimary,
   resolveTherapistPrimary,
+  resolveTaskAction,
   type HomeTask,
 } from "@/components/home";
 import { countOfKind, hasKind, hasUnreadableKinds, type RoleTaskKind } from "@aivo/role-tasks";
@@ -135,6 +137,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
     iepInputRequested: feed ? hasKind(feed, "iep_input_requested") : undefined,
     unreadFamilyMessages: unread.length > 0,
   });
+  const primaryPresentation = presentTherapistPrimary(primaryKind, feed);
   /**
    * True when a kind could not be read. A home must not render a reassuring
    * "all caught up" over a failed read — the specific failure the audit
@@ -142,19 +145,62 @@ export function TherapistHomeV2({ name }: { name: string }) {
    */
   const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
-  let primary: React.ReactNode;
-  if (primaryKind === "notesDue" && notesDueCount != null) {
-    primary = (
+  const taskPrimary = (
+    actionType: string,
+    icon: string,
+    task: NonNullable<typeof primaryPresentation.task>,
+    ctaLabel: string,
+  ) => {
+    const href =
+      primaryPresentation.action?.status === "ok"
+        ? primaryPresentation.action.href
+        : undefined;
+    return (
       <PrimaryActionCard
         role="therapist"
-        actionType="notesDue"
-        icon="📝"
-        title={t("primary.notes.title", { count: notesDueCount })}
-        why={t("primary.notes.why")}
-        ctaLabel={t("primary.notes.cta")}
-        href="/therapist/notes"
+        actionType={actionType}
+        icon={icon}
+        title={t(task.labelKey, {
+          ...(task.labelParams ?? {}),
+          learner: task.learnerName ?? tc("nameUnavailable"),
+        })}
+        why={task.learnerName ?? undefined}
+        ctaLabel={href ? ctaLabel : th("taskCannotOpenYet")}
+        href={href}
+        disabled={!href}
       />
     );
+  };
+
+  let primary: React.ReactNode;
+  if (primaryKind === "notesDue" && notesDueCount != null) {
+    primary = primaryPresentation.task
+      ? taskPrimary("notesDue", "📝", primaryPresentation.task, t("primary.notes.cta"))
+      : (
+          <PrimaryActionCard
+            role="therapist"
+            actionType="notesDue"
+            icon="📝"
+            title={t("primary.notes.title", { count: notesDueCount })}
+            why={t("primary.notes.why")}
+            ctaLabel={t("primary.notes.cta")}
+            href="/therapist/notes"
+          />
+        );
+  } else if (
+    (primaryKind === "accessException" ||
+      primaryKind === "nextSession" ||
+      primaryKind === "goalReview" ||
+      primaryKind === "iepInput") &&
+    primaryPresentation.task
+  ) {
+    const primaryCopy = {
+      accessException: { icon: "🛡", cta: t("inbox.open") },
+      nextSession: { icon: "⏰", cta: t("primary.nextSession.cta") },
+      goalReview: { icon: "🎯", cta: t("inbox.open") },
+      iepInput: { icon: "📋", cta: t("inbox.open") },
+    }[primaryKind];
+    primary = taskPrimary(primaryKind, primaryCopy.icon, primaryPresentation.task, primaryCopy.cta);
   } else if (primaryKind === "familyMessage" && unread[0]) {
     primary = (
       <PrimaryActionCard
@@ -243,22 +289,24 @@ export function TherapistHomeV2({ name }: { name: string }) {
     goal_review_due: "due",
     session_note_due: "due",
   };
-  for (const task of (feed?.tasks ?? []).slice(0, 8)) {
+  for (const task of (feed?.tasks ?? [])) {
     // notes-due already has its own aggregated inbox row above.
     if (task.kind === "session_note_due" && notesDueCount != null) continue;
-    const action =
-      task.actions.find((a: { primary?: boolean }) => a.primary) ?? task.actions[0];
-    if (!action) continue;
+    const action = resolveTaskAction(task);
     inboxTasks.push({
       id: task.id,
+      taskKind: task.kind,
+      taskAction: action,
       category: taskCategory[task.kind] ?? "due",
       icon: taskIcon[task.kind] ?? "•",
       title: t(task.labelKey.replace(/^tasks\./, "tasks."), {
         ...(task.labelParams ?? {}),
         learner: task.learnerName ?? tc("nameUnavailable"),
       }),
-      actionLabel: t("inbox.open"),
-      href: action.href,
+      actionLabel: action.status === "ok" ? t("inbox.open") : th("taskCannotOpenYet"),
+      href: action.status === "ok" ? action.href : undefined,
+      disabled: action.status !== "ok",
+      disabledMessage: action.status !== "ok" ? th("taskCannotOpenYet") : undefined,
     });
   }
   for (const c of unread.filter((c) => c.id !== promotedConvoId).slice(0, 3)) {
@@ -282,6 +330,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
         <PriorityInbox
           role="therapist"
           tasks={inboxTasks}
+          promotedTaskId={primaryPresentation.task?.id}
           degraded={
             notesDue.status === "error" || convos.status === "error" || tasksDegraded
               ? {
@@ -456,4 +505,3 @@ function ScheduleRow({ session, highlight }: { session: RosterStudent; highlight
     </li>
   );
 }
-

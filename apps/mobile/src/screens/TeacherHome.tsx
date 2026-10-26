@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { countOfKind, hasKind, unreadableFeed } from "@aivo/role-tasks";
+import { countOfKind, hasKind, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { RosterList } from "@mobile/components/RoleBits";
@@ -18,6 +18,9 @@ import {
   PriorityInbox,
 } from "@mobile/components/home/HomeKit";
 import { resolveTeacherPrimary, type HomeTask } from "@/components/home/contract";
+import { presentTeacherPrimary } from "@/components/home/presenters";
+import { resolveTaskAction } from "@/components/home/task-actions";
+import { navIntent } from "@mobile/routeParity";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 
 /** Teacher home / class roster — REAL: listStudentsForTeacher → LearnerDetail.
@@ -51,6 +54,19 @@ export function TeacherHome() {
     [],
     unreadableFeed("teacher", "not loaded yet"),
   );
+  const openTask = (task: RoleTask) => {
+    const action = resolveTaskAction(task);
+    if (action.status !== "ok") return;
+    navigate(action.native.screen, {
+      intent: navIntent({
+        canonicalPath: action.href,
+        role: "teacher",
+        screen: action.native.screen,
+        params: action.native.params,
+        query: action.native.query,
+      }),
+    });
+  };
   const rosterView = screen === "students";
   const sourceCounts = (roster.data ?? []).reduce<Record<string, number>>((acc, e) => {
     acc[e.source] = (acc[e.source] ?? 0) + 1;
@@ -129,6 +145,7 @@ export function TeacherHome() {
        */
       classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
     });
+    const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
 
     if (primaryKind === "rosterError") {
       // The roster is the page-critical read: an honest retry card, never
@@ -155,7 +172,23 @@ export function TeacherHome() {
     }
 
     let primary: React.ReactNode;
-    if (primaryKind === "supportIntervention" && warn[0]) {
+    if (primaryKind === "reviewQueue" && primaryPresentation.task) {
+      const action = primaryPresentation.action;
+      const label = th(primaryPresentation.task.labelKey, {
+        ...(primaryPresentation.task.labelParams ?? {}),
+        learner: primaryPresentation.task.learnerName ?? t("nameUnavailable"),
+      });
+      primary = (
+        <PrimaryActionCard
+          icon="📋"
+          title={label}
+          why={primaryPresentation.task.learnerName ?? undefined}
+          ctaLabel={action?.status === "ok" ? t("inboxOpen") : hc("taskCannotOpenYet")}
+          disabled={action?.status !== "ok"}
+          onAct={() => openTask(primaryPresentation.task!)}
+        />
+      );
+    } else if (primaryKind === "supportIntervention" && warn[0]) {
       const stu = warn[0];
       const { tag, note } = flagCopy(stu.flag!);
       primary = (
@@ -193,6 +226,24 @@ export function TeacherHome() {
     const promotedStudentId = primaryKind === "supportIntervention" ? warn[0]?.id : undefined;
     const promotedConvoId = primaryKind === "familyMessage" ? unread[0]?.id : undefined;
     const tasks: HomeTask[] = [
+      ...(feed?.tasks ?? []).map((task): HomeTask => {
+        const action = resolveTaskAction(task);
+        return {
+          id: task.id,
+          taskKind: task.kind,
+          taskAction: action,
+          roleTask: task,
+          category: task.kind === "access_exception" ? "intervention" : "due",
+          icon: task.kind === "access_exception" ? "🛡" : "📋",
+          title: th(task.labelKey, {
+            ...(task.labelParams ?? {}),
+            learner: task.learnerName ?? t("nameUnavailable"),
+          }),
+          actionLabel: action.status === "ok" ? t("inboxOpen") : hc("taskCannotOpenYet"),
+          disabled: action.status !== "ok",
+          disabledMessage: action.status !== "ok" ? hc("taskCannotOpenYet") : undefined,
+        };
+      }),
       ...flagged
         .filter((st) => st.id !== promotedStudentId && st.flag!.tone !== "ok")
         .map((st): HomeTask => {
@@ -230,8 +281,11 @@ export function TeacherHome() {
           <PriorityInbox
             tasks={tasks}
             visibleCount={2}
-            onOpenTask={(task) => { if (task.screen) navigate(task.screen); }}
-            onOpenAll={() => navigate("students")}
+            promotedTaskId={primaryPresentation.task?.id}
+            onOpenTask={(task) => {
+              if (task.roleTask) openTask(task.roleTask);
+              else if (task.screen) navigate(task.screen);
+            }}
           />
         </HomeMobileSection>
         {/* Class snapshot: one line of real counts from the roster read only

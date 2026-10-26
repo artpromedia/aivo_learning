@@ -34,7 +34,7 @@ import type {
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { hasKind, tasksOfKind } from "@aivo/role-tasks";
+import { hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
 import { weekdayNarrow } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
@@ -51,15 +51,19 @@ import {
   HomeSkeleton,
   PartialDataState,
   PrimaryActionCard,
+  PriorityInbox,
   RoleHomeShell,
   RoleQuickActions,
   dateTimeLabel,
   isOpenHomework,
   isToday,
   nextUpcomingSession,
+  presentCaregiverPrimary,
   resolveCaregiverPrimary,
+  resolveTaskAction,
   trackHomeEvent,
   type ContextOption,
+  type HomeTask,
 } from "@/components/home";
 import { useCaregiverScope } from "./CaregiverScope";
 import { CaregiverAccessBanner } from "./CaregiverAccessBanner";
@@ -348,54 +352,65 @@ function CaregiverHomeV2Content({
     observationRequested: taskFeed ? hasKind(taskFeed, "observation_requested") : undefined,
     // These two remain the locally-derived reads the grants already allow;
     // the feed carries the same facts with per-record destinations.
-    sharedAssignmentToday: canAssignments && activeHwToday.length > 0,
-    upcomingSession: canSchedule && Boolean(nextSession),
+    sharedAssignmentToday: canAssignments
+      ? (taskFeed ? hasKind(taskFeed, "shared_assignment_today") : activeHwToday.length > 0)
+      : false,
+    upcomingSession: canSchedule
+      ? (taskFeed ? hasKind(taskFeed, "upcoming_session") : Boolean(nextSession))
+      : false,
     unreadSharedUpdate: canProgress && Boolean(todaysUpdate),
   });
+  const primaryPresentation = presentCaregiverPrimary(primaryKind, taskFeed);
   const common = { role: "caregiver", actionType: primaryKind } as const;
 
-  // D05/B12: the top-priority rung is the professional's observation ask.
-  // The card opens the feed's EXACT advertised destination (the respond
-  // flow for that request), never a role landing page.
-  const firstObservationAsk = taskFeed
-    ? ((tasksOfKind(taskFeed, "observation_requested") ?? [])[0] ?? null)
-    : null;
-  const observationHref =
-    firstObservationAsk?.actions.find((a) => a.primary)?.href ??
-    firstObservationAsk?.actions[0]?.href ??
-    (firstObservationAsk?.subjectId
-      ? `/caregiver/observations/respond/${encodeURIComponent(firstObservationAsk.subjectId)}`
-      : null);
+  const primaryTask = primaryPresentation.task;
+  const primaryHref =
+    primaryPresentation.action?.status === "ok"
+      ? primaryPresentation.action.href
+      : undefined;
 
   const primary =
-    primaryKind === "observationRequested" && firstObservationAsk && observationHref ? (
+    primaryKind === "observationRequested" && primaryTask ? (
       <PrimaryActionCard
         {...common}
         icon="📝"
         title={t("primaryObservation.title", {
-          name: firstObservationAsk.learnerName ?? t("primaryObservation.aLearner"),
+          name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
         why={t("primaryObservation.why")}
-        ctaLabel={t("primaryObservation.cta")}
-        href={observationHref}
+        ctaLabel={primaryHref ? t("primaryObservation.cta") : th("taskCannotOpenYet")}
+        href={primaryHref}
+        disabled={!primaryHref}
       />
-    ) : primaryKind === "sharedAssignment" && activeHwToday[0] ? (
+    ) : primaryKind === "sharedAssignment" && primaryTask ? (
       <PrimaryActionCard
         {...common}
         icon="📚"
-        title={t("primaryAssignment.title", { name: learnerName })}
-        why={`${activeHwToday[0].subject} · ${t("primaryAssignment.count", { count: activeHwToday.length })}`}
-        ctaLabel={t("primaryAssignment.cta")}
-        href="/caregiver/assignments"
+        title={t("primaryAssignment.title", {
+          name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
+        })}
+        why={t(primaryTask.labelKey, {
+          ...(primaryTask.labelParams ?? {}),
+          learner: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
+        })}
+        ctaLabel={primaryHref ? t("primaryAssignment.cta") : th("taskCannotOpenYet")}
+        href={primaryHref}
+        disabled={!primaryHref}
       />
-    ) : primaryKind === "upcomingSession" && nextSession ? (
+    ) : primaryKind === "upcomingSession" && primaryTask ? (
       <PrimaryActionCard
         {...common}
         icon="🗣️"
-        title={nextSession.title}
-        why={dateTimeLabel(nextSession.startsAt, locale)}
-        ctaLabel={t("primarySession.cta")}
-        href="/caregiver/sessions"
+        title={t("primarySession.title", {
+          name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
+        })}
+        why={t(primaryTask.labelKey, {
+          ...(primaryTask.labelParams ?? {}),
+          learner: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
+        })}
+        ctaLabel={primaryHref ? t("primarySession.cta") : th("taskCannotOpenYet")}
+        href={primaryHref}
+        disabled={!primaryHref}
       />
     ) : primaryKind === "sharedUpdate" && todaysUpdate ? (
       <PrimaryActionCard
@@ -463,13 +478,50 @@ function CaregiverHomeV2Content({
     </>
   );
 
+  const caregiverTasks: HomeTask[] = (taskFeed?.tasks ?? []).map((task) => {
+    const action = resolveTaskAction(task);
+    const learner = task.learnerName ?? t("primaryObservation.aLearner");
+    const otherLearner = task.learnerId !== learnerId;
+    return {
+      id: task.id,
+      taskKind: task.kind,
+      taskAction: action,
+      category: "due",
+      icon: task.kind === "observation_requested" ? "📝" : task.kind === "upcoming_session" ? "🗣️" : "📚",
+      title: t(task.labelKey, {
+        ...(task.labelParams ?? {}),
+        learner,
+      }),
+      context: otherLearner ? th("forLearner", { name: learner }) : learner,
+      actionLabel: action.status === "ok" ? t("inbox.open") : th("taskCannotOpenYet"),
+      href: action.status === "ok" ? action.href : undefined,
+      disabled: action.status !== "ok",
+      disabledMessage: action.status !== "ok" ? th("taskCannotOpenYet") : undefined,
+    };
+  });
+
   return (
     <RoleHomeShell
       role="caregiver"
       header={header}
       primary={primary}
-      /* No PriorityInbox: the caregiver has no task inbox in the design —
-         the observation/task feed is G2d and not on the wire yet. */
+      inbox={
+        <section aria-label={t("tasksAcrossAllLearners")}>
+          <h2 className="mb-2 font-heading text-base font-bold text-ink">
+            {t("tasksAcrossAllLearners")}
+          </h2>
+          <PriorityInbox
+            role="caregiver"
+            tasks={caregiverTasks}
+            promotedTaskId={primaryTask?.id}
+            degraded={
+              tasks.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
+                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }
+                : undefined
+            }
+          />
+        </section>
+      }
       story={
         <>
           {canProgress && (

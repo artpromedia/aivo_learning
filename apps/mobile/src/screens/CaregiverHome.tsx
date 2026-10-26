@@ -6,7 +6,7 @@ import type { Learner, LearnerEngagement } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session } from "@/lib/contracts/types";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { hasKind, unreadableFeed } from "@aivo/role-tasks";
+import { hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
@@ -21,8 +21,12 @@ import {
   HomeSkeleton,
   PartialDataState,
   PrimaryActionCard,
+  PriorityInbox,
 } from "@mobile/components/home/HomeKit";
-import { isOpenHomework, resolveCaregiverPrimary } from "@/components/home/contract";
+import { isOpenHomework, resolveCaregiverPrimary, type HomeTask } from "@/components/home/contract";
+import { presentCaregiverPrimary } from "@/components/home/presenters";
+import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
+import { navIntent } from "@mobile/routeParity";
 
 /** Local calendar-day check for the "shared update today" ladder input (same
  *  client-side comparison web CaregiverHomeV2 performs). */
@@ -49,7 +53,21 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.caregiverHome");
   // Shared web catalog keys (caregiver.home.*) — e.g. the no-thread cheer copy.
   const tch = useTranslations("caregiver.home");
+  const hc = useTranslations("home.common");
   const { navigate, activeLearnerId, setActiveLearnerId } = useApp();
+  const openResolvedTask = (action: ResolvedTaskAction) => {
+    if (action.status !== "ok") return;
+    navigate(action.native.screen, {
+      intent: navIntent({
+        canonicalPath: action.href,
+        role: "caregiver",
+        screen: action.native.screen,
+        params: action.native.params,
+        query: action.native.query,
+      }),
+    });
+  };
+  const openTask = (task: RoleTask) => openResolvedTask(resolveTaskAction(task));
   const caregiverId = useSessionUserId();
   // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
   // the same resolver web's CaregiverScope uses — never from a parent-style
@@ -210,10 +228,17 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
      * `false` that said the same thing while hiding the gap.
      */
     observationRequested: taskFeed ? hasKind(taskFeed, "observation_requested") : undefined,
-    sharedAssignmentToday: canAssignments && hwList.length > 0,
-    upcomingSession: canSchedule && !!nextSession,
+    sharedAssignmentToday: canAssignments
+      ? (taskFeed ? hasKind(taskFeed, "shared_assignment_today") : hwList.length > 0)
+      : false,
+    upcomingSession: canSchedule
+      ? (taskFeed ? hasKind(taskFeed, "upcoming_session") : !!nextSession)
+      : false,
     unreadSharedUpdate: canProgress && !!todaysUpdate,
   });
+  const primaryPresentation = presentCaregiverPrimary(primaryKind, taskFeed);
+  const primaryTask = primaryPresentation.task;
+  const primaryAction = primaryPresentation.action;
 
   const primary =
     // R19: observation_requested HAS a producer now (role_task_requests) —
@@ -222,26 +247,35 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     primaryKind === "observationRequested" ? (
       <PrimaryActionCard
         icon="📝"
-        title={t("primaryObservationTitle")}
+        title={t("primaryObservationTitle", { name: primaryTask?.learnerName ?? name })}
         why={t("primaryObservationWhy")}
-        ctaLabel={t("primaryObservationCta")}
-        onAct={() => navigate("tasks")}
+        ctaLabel={primaryAction?.status === "ok" ? t("primaryObservationCta") : hc("taskCannotOpenYet")}
+        disabled={primaryAction?.status !== "ok"}
+        onAct={() => primaryTask && openTask(primaryTask)}
       />
-    ) : primaryKind === "sharedAssignment" && hwList[0] ? (
+    ) : primaryKind === "sharedAssignment" && primaryTask ? (
       <PrimaryActionCard
         icon="📚"
-        title={t("primaryAssignmentTitle", { name })}
-        why={`${hwList[0].subject} · ${t("primaryAssignmentWhy", { count: hwList.length })}`}
-        ctaLabel={t("primaryAssignmentCta")}
-        onAct={() => navigate("assignments")}
+        title={t("primaryAssignmentTitle", { name: primaryTask.learnerName ?? name })}
+        why={tch(primaryTask.labelKey, {
+          ...(primaryTask.labelParams ?? {}),
+          learner: primaryTask.learnerName ?? name,
+        })}
+        ctaLabel={primaryAction?.status === "ok" ? t("primaryAssignmentCta") : hc("taskCannotOpenYet")}
+        disabled={primaryAction?.status !== "ok"}
+        onAct={() => openTask(primaryTask)}
       />
-    ) : primaryKind === "upcomingSession" && nextSession ? (
+    ) : primaryKind === "upcomingSession" && primaryTask ? (
       <PrimaryActionCard
         icon="🗣️"
-        title={nextSession.title}
-        why={new Date(nextSession.startsAt).toLocaleString()}
-        ctaLabel={t("primarySessionCta")}
-        onAct={() => navigate("sessions")}
+        title={t("primarySessionTitle", { name: primaryTask.learnerName ?? name })}
+        why={tch(primaryTask.labelKey, {
+          ...(primaryTask.labelParams ?? {}),
+          learner: primaryTask.learnerName ?? name,
+        })}
+        ctaLabel={primaryAction?.status === "ok" ? t("primarySessionCta") : hc("taskCannotOpenYet")}
+        disabled={primaryAction?.status !== "ok"}
+        onAct={() => openTask(primaryTask)}
       />
     ) : primaryKind === "sharedUpdate" && todaysUpdate ? (
       <PrimaryActionCard
@@ -260,6 +294,24 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
         onAct={() => navigate("messages")}
       />
     );
+
+  const taskRows: HomeTask[] = (taskFeed?.tasks ?? []).map((task) => {
+    const action = resolveTaskAction(task);
+    const learnerName = task.learnerName ?? tc("aLearner");
+    return {
+      id: task.id,
+      taskKind: task.kind,
+      taskAction: action,
+      roleTask: task,
+      category: "due",
+      icon: task.kind === "observation_requested" ? "📝" : task.kind === "upcoming_session" ? "🗣️" : "📚",
+      title: tch(task.labelKey, { ...(task.labelParams ?? {}), learner: learnerName }),
+      context: task.learnerId !== learnerId ? hc("forLearner", { name: learnerName }) : learnerName,
+      actionLabel: action.status === "ok" ? hc("openTask") : hc("taskCannotOpenYet"),
+      disabled: action.status !== "ok",
+      disabledMessage: action.status !== "ok" ? hc("taskCannotOpenYet") : undefined,
+    };
+  });
 
   return (
     <View>
@@ -436,6 +488,22 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
           ) : null}
         </>
       ) : null}
+      <View style={{ marginTop: 16 }}>
+        <Text style={s.cardHead}>{tch("tasksAcrossAllLearners")}</Text>
+        <PriorityInbox
+          tasks={taskRows}
+          promotedTaskId={primaryTask?.id}
+          onOpenTask={(task) => {
+            if (task.roleTask) openTask(task.roleTask);
+            else if (task.screen) navigate(task.screen);
+          }}
+          degraded={
+            tasks.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
+              ? { message: t("tasksUnavailable"), onRetry: tasks.reload }
+              : undefined
+          }
+        />
+      </View>
       {/* The recomposed home is a short stack: reports, IEP goals and the
           notifications note live in their tabs / More — not here. The IEP
           advisory composer (observations + acknowledgement) lives on the
@@ -466,6 +534,7 @@ function LearnerChip({ learnerId, active, onPress }: { learnerId: string; active
       </Text>
     </Pressable>
   );
+
 }
 
 const s = StyleSheet.create({

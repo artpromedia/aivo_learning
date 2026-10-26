@@ -25605,7 +25605,19 @@
       "loadingHome": "ホームを読み込んでいます",
       "today": "今日",
       "showingLearner": "{name}さんのホームを表示しています",
-      "notMeasured": "未測定"
+      "notMeasured": "未測定",
+      "showAllReturnedTasks": "返された{count}件のタスクをすべて表示",
+      "showFewerTasks": "タスクを折りたたむ",
+      "tasksReturned": "{count}件のタスクが返されました",
+      "filterTaskKind": "タスクの種類で絞り込む",
+      "allTaskKinds": "すべての種類",
+      "previousPage": "前へ",
+      "pageOf": "{count}ページ中{page}ページ",
+      "nextPage": "次へ",
+      "taskCannotOpenYet": "このタスクはまだここでは開けません",
+      "openTask": "タスクを開く",
+      "tasksAcrossAllLearners": "支援しているすべての学習者のタスク",
+      "forLearner": "{name}さんのタスク"
     },
     "freshness": {
       "live": "リアルタイム",

@@ -25605,7 +25605,19 @@
       "loadingHome": "Chargement de votre accueil",
       "today": "Aujourd’hui",
       "showingLearner": "Accueil de {name} affiché",
-      "notMeasured": "Non mesuré"
+      "notMeasured": "Non mesuré",
+      "showAllReturnedTasks": "Afficher les {count} tâches retournées",
+      "showFewerTasks": "Afficher moins de tâches",
+      "tasksReturned": "{count} tâches retournées",
+      "filterTaskKind": "Filtrer par type de tâche",
+      "allTaskKinds": "Tous les types",
+      "previousPage": "Précédent",
+      "pageOf": "Page {page} sur {count}",
+      "nextPage": "Suivant",
+      "taskCannotOpenYet": "Cette tâche ne peut pas encore être ouverte ici",
+      "openTask": "Ouvrir la tâche",
+      "tasksAcrossAllLearners": "Tâches pour tous les apprenants que vous accompagnez",
+      "forLearner": "Pour {name}"
     },
     "freshness": {
       "live": "En direct",

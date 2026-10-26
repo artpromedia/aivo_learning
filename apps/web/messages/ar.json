@@ -25605,7 +25605,19 @@
       "loadingHome": "جارٍ تحميل صفحتك الرئيسية",
       "today": "اليوم",
       "showingLearner": "عرض الصفحة الرئيسية لـ {name}",
-      "notMeasured": "غير مُقاس"
+      "notMeasured": "غير مُقاس",
+      "showAllReturnedTasks": "عرض المهام الـ{count} المعادة كلها",
+      "showFewerTasks": "عرض مهام أقل",
+      "tasksReturned": "تم إرجاع {count} مهام",
+      "filterTaskKind": "تصفية حسب نوع المهمة",
+      "allTaskKinds": "كل الأنواع",
+      "previousPage": "السابق",
+      "pageOf": "الصفحة {page} من {count}",
+      "nextPage": "التالي",
+      "taskCannotOpenYet": "لا يمكن فتح هذه المهمة هنا بعد",
+      "openTask": "فتح المهمة",
+      "tasksAcrossAllLearners": "المهام لجميع المتعلمين الذين تدعمهم",
+      "forLearner": "لـ{name}"
     },
     "freshness": {
       "live": "مباشر",

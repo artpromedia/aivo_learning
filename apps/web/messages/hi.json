@@ -25605,7 +25605,19 @@
       "loadingHome": "आपका होम लोड हो रहा है",
       "today": "आज",
       "showingLearner": "{name} का होम दिखाया जा रहा है",
-      "notMeasured": "अमापित"
+      "notMeasured": "अमापित",
+      "showAllReturnedTasks": "लौटे हुए सभी {count} कार्य दिखाएँ",
+      "showFewerTasks": "कम कार्य दिखाएँ",
+      "tasksReturned": "{count} कार्य लौटाए गए",
+      "filterTaskKind": "कार्य के प्रकार से फ़िल्टर करें",
+      "allTaskKinds": "सभी प्रकार",
+      "previousPage": "पिछला",
+      "pageOf": "पृष्ठ {page} / {count}",
+      "nextPage": "अगला",
+      "taskCannotOpenYet": "यह कार्य अभी यहाँ नहीं खोला जा सकता",
+      "openTask": "कार्य खोलें",
+      "tasksAcrossAllLearners": "आपके सभी शिक्षार्थियों के कार्य",
+      "forLearner": "{name} के लिए"
     },
     "freshness": {
       "live": "लाइव",

@@ -25605,7 +25605,19 @@
       "loadingHome": "Ihre Startseite wird geladen",
       "today": "Heute",
       "showingLearner": "Startseite von {name}",
-      "notMeasured": "Nicht gemessen"
+      "notMeasured": "Nicht gemessen",
+      "showAllReturnedTasks": "Alle {count} gefundenen Aufgaben anzeigen",
+      "showFewerTasks": "Weniger Aufgaben anzeigen",
+      "tasksReturned": "{count} Aufgaben gefunden",
+      "filterTaskKind": "Nach Aufgabentyp filtern",
+      "allTaskKinds": "Alle Typen",
+      "previousPage": "Zurück",
+      "pageOf": "Seite {page} von {count}",
+      "nextPage": "Weiter",
+      "taskCannotOpenYet": "Diese Aufgabe kann hier noch nicht geöffnet werden",
+      "openTask": "Aufgabe öffnen",
+      "tasksAcrossAllLearners": "Aufgaben für alle Lernenden, die du unterstützt",
+      "forLearner": "Für {name}"
     },
     "freshness": {
       "live": "Live",

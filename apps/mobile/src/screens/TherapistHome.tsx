@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent } from "@mobile/shared";
 import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { countOfKind, hasKind, unreadableFeed } from "@aivo/role-tasks";
+import { countOfKind, hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { DataState } from "@mobile/components/StateKit";
 import { RosterList } from "@mobile/components/RoleBits";
 import { useTranslations } from "@mobile/i18n";
@@ -17,8 +17,12 @@ import {
   HomeSkeleton,
   PartialDataState,
   PrimaryActionCard,
+  PriorityInbox,
 } from "@mobile/components/home/HomeKit";
-import { resolveTherapistPrimary } from "@/components/home/contract";
+import { resolveTherapistPrimary, type HomeTask } from "@/components/home/contract";
+import { presentTherapistPrimary } from "@/components/home/presenters";
+import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
+import { navIntent } from "@mobile/routeParity";
 
 /**
  * Therapist home / caseload — REAL: listCaseload → LearnerDetail, plus the
@@ -36,6 +40,7 @@ export function TherapistHome() {
   const { screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.therapistHome");
   const th = useTranslations("therapist.home");
+  const hc = useTranslations("home.common");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
@@ -53,6 +58,19 @@ export function TherapistHome() {
     [],
     unreadableFeed("therapist", "not loaded yet"),
   );
+  const openResolvedTask = (action: ResolvedTaskAction) => {
+    if (action.status !== "ok") return;
+    navigate(action.native.screen, {
+      intent: navIntent({
+        canonicalPath: action.href,
+        role: "therapist",
+        screen: action.native.screen,
+        params: action.native.params,
+        query: action.native.query,
+      }),
+    });
+  };
+  const openTask = (task: RoleTask) => openResolvedTask(resolveTaskAction(task));
   // The Clients tab shows the caseload roster — the roster itself lives
   // there, not on the home.
   const rosterView = screen === "students" || screen === "clients";
@@ -95,12 +113,12 @@ export function TherapistHome() {
 
     const todayList = today.data ?? [];
     const unread = (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived);
-    // A failed count read never fabricates a number: the ladder input degrades
-    // to 0 (the rung stays dormant) and no count renders anywhere below.
+    // A failed count read is unknown, never an invented zero.
     const notesCountKnown = notesDue.status === "success" && !!notesDue.data;
-    const notesDueCount = notesCountKnown ? notesDue.data!.count : 0;
-
     const feed = tasks.data ?? null;
+    const notesDueCount = notesCountKnown
+      ? notesDue.data!.count
+      : feed ? countOfKind(feed, "session_note_due") : undefined;
     const primaryKind = resolveTherapistPrimary({
       /**
        * GL-F08: real facts from GET /api/family/tasks. All four of these were
@@ -117,9 +135,25 @@ export function TherapistHome() {
       iepInputRequested: feed ? hasKind(feed, "iep_input_requested") : undefined,
       unreadFamilyMessages: unread.length > 0,
     });
+    const primaryPresentation = presentTherapistPrimary(primaryKind, feed);
 
     let primary: React.ReactNode;
-    if (primaryKind === "notesDue" && notesCountKnown && notesDueCount > 0) {
+    if (primaryPresentation.task) {
+      const action = primaryPresentation.action;
+      primary = (
+        <PrimaryActionCard
+          icon={primaryKind === "accessException" ? "🛡" : primaryKind === "nextSession" ? "⏰" : primaryKind === "notesDue" ? "📝" : primaryKind === "goalReview" ? "🎯" : "📋"}
+          title={th(primaryPresentation.task.labelKey, {
+            ...(primaryPresentation.task.labelParams ?? {}),
+            learner: primaryPresentation.task.learnerName ?? t("thisLearner"),
+          })}
+          why={primaryPresentation.task.learnerName ?? undefined}
+          ctaLabel={action?.status === "ok" ? t("openTask") : hc("taskCannotOpenYet")}
+          disabled={action?.status !== "ok"}
+          onAct={() => openTask(primaryPresentation.task!)}
+        />
+      );
+    } else if (primaryKind === "notesDue" && notesDueCount != null && notesDueCount > 0) {
       primary = (
         <PrimaryActionCard
           icon="📝"
@@ -166,12 +200,43 @@ export function TherapistHome() {
     }
 
     const flaggedClients = (caseload.data ?? []).filter((c) => c.flag);
-
+    const taskRows: HomeTask[] = (feed?.tasks ?? []).map((task) => {
+      const action = resolveTaskAction(task);
+      return {
+        id: task.id,
+        taskKind: task.kind,
+        taskAction: action,
+        roleTask: task,
+        category: "due",
+        icon: task.kind === "access_exception" ? "🛡" : task.kind === "goal_review_due" ? "🎯" : "📝",
+        title: th(task.labelKey, {
+          ...(task.labelParams ?? {}),
+          learner: task.learnerName ?? t("thisLearner"),
+        }),
+        actionLabel: action.status === "ok" ? t("openTask") : hc("taskCannotOpenYet"),
+        disabled: action.status !== "ok",
+        disabledMessage: action.status !== "ok" ? hc("taskCannotOpenYet") : undefined,
+      };
+    });
     return (
       <View>
         {header}
         {primary}
-
+        <HomeMobileSection>
+          <PriorityInbox
+            tasks={taskRows}
+            promotedTaskId={primaryPresentation.task?.id}
+            onOpenTask={(task) => {
+              if (task.taskAction) openResolvedTask(task.taskAction);
+              else if (task.screen) navigate(task.screen);
+            }}
+            degraded={
+              tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false)
+                ? { message: t("tasksUnavailable"), onRetry: tasks.reload }
+                : undefined
+            }
+          />
+        </HomeMobileSection>
         {/* Notes-due row — only for a REAL server count not already promoted
             to L1; a failed count read renders nothing, never 0. */}
         {notesCountKnown && notesDueCount > 0 && primaryKind !== "notesDue" ? (

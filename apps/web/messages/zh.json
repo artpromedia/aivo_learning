@@ -25605,7 +25605,19 @@
       "loadingHome": "正在加载主页",
       "today": "今天",
       "showingLearner": "正在显示 {name} 的主页",
-      "notMeasured": "未测量"
+      "notMeasured": "未测量",
+      "showAllReturnedTasks": "显示返回的全部 {count} 项任务",
+      "showFewerTasks": "收起任务",
+      "tasksReturned": "已返回 {count} 项任务",
+      "filterTaskKind": "按任务类型筛选",
+      "allTaskKinds": "所有类型",
+      "previousPage": "上一页",
+      "pageOf": "第 {page} 页，共 {count} 页",
+      "nextPage": "下一页",
+      "taskCannotOpenYet": "此任务暂时无法在此处打开",
+      "openTask": "打开任务",
+      "tasksAcrossAllLearners": "你支持的所有学习者的任务",
+      "forLearner": "适用于 {name}"
     },
     "freshness": {
       "live": "实时",
