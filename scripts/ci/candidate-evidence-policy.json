@@ -388,7 +388,8 @@
                 "tests/bx07-show-me-exposure.test.ts": 4,
                 "tests/ix01-contract-lesson-shell.test.ts": 3,
                 "tests/ix02-mastery-carry-over.test.ts": 2,
-                "tests/placement-probe.integration.test.ts": 1
+                "tests/placement-probe.integration.test.ts": 1,
+                "tests/ix04-lms-lesson-event.test.ts": 10
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,
@@ -450,7 +451,8 @@
                 "test/p07-four-area-certification.test.ts": 8,
                 "test/speech-sel-profile.test.ts": 6,
                 "test/assessments-ownership.test.ts": 7,
-                "test/ix01-contract-placements.test.ts": 1
+                "test/ix01-contract-placements.test.ts": 1,
+                "test/ix04-lms-assessment-event.test.ts": 6
               }
             }
           }
