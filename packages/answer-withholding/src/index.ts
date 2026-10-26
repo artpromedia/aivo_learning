@@ -9,7 +9,9 @@
  *
  * Two layers:
  *  - Key layer: when the server knows the answer (held server-side, never sent
- *    to the client or the prompt) it is looked for ANYWHERE in the reply, with
+ *    to the client or the prompt — or derived from a single simple arithmetic
+ *    problem, or one per expression when the problem has two or more) it is
+ *    looked for ANYWHERE in the reply, with
  *    numeric equivalence (3/4 == 0.75 == ¾ == "three quarters"; units and
  *    currency ignored), `x = 4` forms, multiple-choice letters and option
  *    text, and text answers on word boundaries.
@@ -416,6 +418,20 @@ function deriveValue(problemText: string | null | undefined): Q | null {
   return qApply(exprs[0].a, exprs[0].op, exprs[0].b);
 }
 
+/** One key per simple expression of a problem that has two or more
+ *  ("What is 6 × 7 and 3 × 4?" → 42, 12), in order and without repeats;
+ *  [] for a problem with fewer. Used only when no key was provided and none
+ *  was derived. */
+function expressionKeys(problemExprs: readonly Expr[]): Q[] {
+  if (problemExprs.length < 2) return [];
+  const keys: Q[] = [];
+  for (const e of problemExprs) {
+    const value = qApply(e.a, e.op, e.b);
+    if (value && !keys.some((k) => qEq(k, value))) keys.push(value);
+  }
+  return keys;
+}
+
 // ── assertion context ────────────────────────────────────────────────────
 
 const ASSERT_BEFORE_RE = new RegExp(
@@ -518,17 +534,26 @@ function numericKeyHits(norm: string, key: Key, problemValues: Set<string>, prob
 
 /** True when the learner's own message already offers the answer as their
  *  ONE candidate ("I got 42", "42?", "is it B?"). Hedged fishing ("is it 41
- *  or 42?") offers two candidates and earns nothing. */
+ *  or 42?") offers two candidates and earns nothing.
+ *
+ *  A problem with two or more simple expressions and no provided key has one
+ *  key per expression: the child offers it only when their candidates are
+ *  exactly those keys ("I think 42 and 12" for "6 × 7 and 3 × 4"). */
 export function learnerOfferedKey(learnerText: string | null | undefined, input: Omit<CheckInput, "learnerText" | "rung"> = {}): boolean {
   if (!learnerText) return false;
+  const normProblem = normalizeText(input.problemText ?? "");
   let key = parseKey(input.expectedAnswer, input.choices);
+  let exprKeys = new Set<string>();
   if (!key) {
     const derived = deriveValue(input.problemText);
-    if (!derived) return false;
-    key = { kind: "numeric", value: derived };
+    if (derived) {
+      key = { kind: "numeric", value: derived };
+    } else {
+      exprKeys = new Set(expressionKeys(problemExpressions(normProblem)).map(qKey));
+      if (!exprKeys.size) return false;
+    }
   }
   const normL = normalizeText(learnerText);
-  const normProblem = normalizeText(input.problemText ?? "");
   // When the learner's message IS the problem context (tutor chat with no
   // structured problem), its numbers are not "problem numbers" to exclude —
   // only the operands of an expression the learner wrote are.
@@ -542,14 +567,13 @@ export function learnerOfferedKey(learnerText: string | null | undefined, input:
     operandStarts.add(m.index!);
     operandStarts.add(m.index! + m[0].length - m.groups!.b.length);
   }
-  if (key.kind === "numeric" && key.value) {
-    const candidates = new Set(
-      scanNumbers(normL)
-        .filter((t) => !problemValues.has(qKey(t.value)) && !operandStarts.has(t.start))
-        .map((t) => qKey(t.value)),
-    );
-    if (candidates.size === 1 && candidates.has(qKey(key.value))) return true;
-  }
+  const candidates = new Set(
+    scanNumbers(normL)
+      .filter((t) => !problemValues.has(qKey(t.value)) && !operandStarts.has(t.start))
+      .map((t) => qKey(t.value)),
+  );
+  if (!key) return candidates.size === exprKeys.size && [...exprKeys].every((k) => candidates.has(k));
+  if (key.kind === "numeric" && key.value && candidates.size === 1 && candidates.has(qKey(key.value))) return true;
   if (key.letter) {
     const letters = new Set([...learnerText.matchAll(STANDALONE_LETTER_RE)].map((m) => m[1].toUpperCase()));
     const short = learnerText.trim().split(/\s+/).length <= 6;
@@ -593,6 +617,11 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
   const problemTexts = new Set(problemToks.map((t) => t.text));
   const problemExprs = problemExpressions(normProblem);
 
+  // No provided or derived key, and two or more simple expressions ("What is
+  // 6 × 7 and 3 × 4?"): each expression's answer is a key of its own.
+  const exprKeys: Key[] = key ? [] : expressionKeys(problemExprs).map((value) => ({ kind: "numeric", value }));
+  if (exprKeys.length) keySource = "derived";
+
   let codes: WithholdingCode[] = [];
   const add = (code: WithholdingCode) => {
     if (!codes.includes(code)) codes.push(code);
@@ -629,9 +658,12 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
 
   if ([...norm.matchAll(ANSWER_LINE_RE)].length >= 3) add(CODE_ANSWERS_LIST);
 
-  if (key && key.kind === "numeric" && key.value) {
-    const value = key.value;
-    for (const tok of numericKeyHits(norm, key, problemValues, problemTexts)) {
+  // The strength rules of numericKeyHits: a key above 10 that is not among
+  // the problem's numbers counts anywhere; a weaker one only when asserted.
+  // A parallel example's equal answer is judged per key.
+  const scanNumericKey = (numericKey: Key) => {
+    const value = numericKey.value!;
+    for (const tok of numericKeyHits(norm, numericKey, problemValues, problemTexts)) {
       if (ownSpans.some(([s, e]) => s <= tok.start && tok.start < e)) continue;
       const inParallelEq = equations.some(
         (eq) =>
@@ -642,6 +674,12 @@ export function checkReply(reply: string, input: CheckInput = {}): WithholdingVe
       );
       add(inParallelEq && parallelOk ? CODE_PARALLEL_MATCH : CODE_EXPECTED_ANSWER);
     }
+  };
+
+  for (const exprKey of exprKeys) scanNumericKey(exprKey);
+  if (key && key.kind === "numeric" && key.value) {
+    const value = key.value;
+    scanNumericKey(key);
     if (key.variable) {
       const varRe = new RegExp(
         `(?<![a-z])${escapeRegExp(key.variable)}\\s*(?:=|is|equals|would\\s+be|must\\s+be|should\\s+be)\\s*(?<v>-?${SIMPLE_NUM})`,

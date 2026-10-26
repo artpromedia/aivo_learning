@@ -13,7 +13,8 @@ Two layers:
 * **Key layer** — when the server knows the answer (``expected_answer``: the
   solver's result or the item key, held server-side and never sent to the
   client or the prompt — or one derived here from a single simple arithmetic
-  problem), the reply is scanned for it ANYWHERE: numeric equivalence
+  problem, or one per expression when the problem has two or more), the
+  reply is scanned for it ANYWHERE: numeric equivalence
   (``3/4`` == ``0.75`` == ``¾`` == "three quarters"; units and currency
   ignored), algebraic ``x = 4`` forms, multiple-choice letters and the correct
   option's text, and text answers on word boundaries.
@@ -397,6 +398,21 @@ def derive_expected_answer(problem_text: str | None) -> Fraction | None:
     return _apply(e.a, e.op, e.b)
 
 
+def _expression_keys(problem_exprs: Sequence[_Expr]) -> list[Fraction]:
+    """One key per simple expression of a problem that has two or more
+    ("What is 6 × 7 and 3 × 4?" → 42, 12), in order and without repeats;
+    [] for a problem with fewer. It is used only when no key was provided
+    and none was derived."""
+    if len(problem_exprs) < 2:
+        return []
+    keys: list[Fraction] = []
+    for e in problem_exprs:
+        value = _apply(e.a, e.op, e.b)
+        if value is not None and value not in keys:
+            keys.append(value)
+    return keys
+
+
 # ── assertion context ────────────────────────────────────────────────────
 
 _ASSERT_BEFORE_RE = re.compile(
@@ -543,17 +559,25 @@ def learner_offered_key(
     """True when the learner's own message already offers the answer as their
     ONE candidate ("I got 42", "42?", "is it B?"). Confirming or checking an
     answer the child produced is tutoring, not a leak. Hedged fishing ("is it
-    41 or 42?") offers two candidates and earns nothing."""
+    41 or 42?") offers two candidates and earns nothing.
+
+    A problem with two or more simple expressions and no provided key has one
+    key per expression: the child offers it only when their candidates are
+    exactly those keys ("I think 42 and 12" for "6 × 7 and 3 × 4")."""
     if not learner_text:
         return False
+    norm_problem = normalize_text(problem_text or "")
     key = _parse_key(expected_answer, choices)
+    expression_keys: set[Fraction] = set()
     if key is None:
         derived = derive_expected_answer(problem_text)
-        if derived is None:
-            return False
-        key = _Key("numeric", value=derived)
+        if derived is not None:
+            key = _Key("numeric", value=derived)
+        else:
+            expression_keys = set(_expression_keys(_problem_expressions(norm_problem)))
+            if not expression_keys:
+                return False
     norm_l = normalize_text(learner_text)
-    norm_problem = normalize_text(problem_text or "")
     # When the learner's message IS the problem context (tutor chat with no
     # structured problem), its numbers are not "problem numbers" to exclude —
     # only the operands of an expression the learner wrote are.
@@ -563,14 +587,15 @@ def learner_offered_key(
     operand_starts: set[int] = set()
     for m in _EXPR_RE.finditer(norm_l):
         operand_starts.update((m.start("a"), m.start("b")))
-    if key.kind == "numeric" and key.value is not None:
-        candidates = {
-            t.value
-            for t in _scan_numbers(norm_l)
-            if t.value not in problem_values and t.start not in operand_starts
-        }
-        if candidates == {key.value}:
-            return True
+    candidates = {
+        t.value
+        for t in _scan_numbers(norm_l)
+        if t.value not in problem_values and t.start not in operand_starts
+    }
+    if key is None:
+        return candidates == expression_keys
+    if key.kind == "numeric" and key.value is not None and candidates == {key.value}:
+        return True
     if key.letter:
         letters = {m.group(1).upper() for m in _STANDALONE_LETTER_RE.finditer(learner_text)}
         short = len(learner_text.split()) <= 6
@@ -623,6 +648,14 @@ def check_reply(
     problem_texts = {t.text for t in problem_toks}
     problem_exprs = _problem_expressions(norm_problem)
 
+    # No provided or derived key, and two or more simple expressions ("What
+    # is 6 × 7 and 3 × 4?"): each expression's answer is a key of its own.
+    expression_keys: list[_Key] = []
+    if key is None:
+        expression_keys = [_Key("numeric", value=v) for v in _expression_keys(problem_exprs)]
+        if expression_keys:
+            key_source = "derived"
+
     codes: list[str] = []
 
     def add(code: str) -> None:
@@ -661,17 +694,25 @@ def check_reply(
         add(CODE_ANSWERS_LIST)
 
     # Key layer.
-    if key is not None and key.kind == "numeric" and key.value is not None:
-        for tok in _numeric_key_hits(norm, key, problem_values, problem_texts):
+    def scan_numeric_key(numeric_key: _Key) -> None:
+        # The strength rules of _numeric_key_hits: a key above 10 that is not
+        # among the problem's numbers counts anywhere; a weaker one only when
+        # asserted. A parallel example's equal answer is judged per key.
+        for tok in _numeric_key_hits(norm, numeric_key, problem_values, problem_texts):
             if any(s <= tok.start < e for s, e in own_spans):
                 continue  # already reported as the child's own problem
             in_parallel_eq = any(
-                c == key.value
+                c == numeric_key.value
                 and s <= tok.start < e
                 and not any(x.matches(a, op, b) for x in problem_exprs)
                 for a, op, b, c, s, e in equations
             )
             add(CODE_PARALLEL_MATCH if (in_parallel_eq and parallel_ok) else CODE_EXPECTED_ANSWER)
+
+    for expression_key in expression_keys:
+        scan_numeric_key(expression_key)
+    if key is not None and key.kind == "numeric" and key.value is not None:
+        scan_numeric_key(key)
         if key.variable:
             var_re = re.compile(
                 rf"(?<![a-z]){re.escape(key.variable)}\s*(?:=|is|equals|would\s+be|must\s+be|should\s+be)\s*(?P<v>-?{_SIMPLE_NUM})"
