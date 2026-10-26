@@ -28,7 +28,7 @@
  * A teacher's own decision (mapped_by set, or source 'teacher') is never
  * overwritten by a later automatic pass.
  */
-import { and, asc, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 import {
   classrooms,
   curriculumObjectiveStandards,
@@ -36,6 +36,7 @@ import {
   curriculumVersionUnits,
   learners,
   tenants,
+  weeklyPlans,
 } from "@aivo/db";
 import { SEED_GRAPHS, findByFrameworkCode, type Skill, type SkillGraph } from "@aivo/skill-graphs";
 import { skillCodeMatchesSkill } from "@aivo/pedagogy";
@@ -750,20 +751,7 @@ export async function mapWeeklyPlanObjectives(
       ...(o.syllabusObjectiveId ? { syllabusObjectiveId: o.syllabusObjectiveId } : {}),
     };
     const row = o.syllabusObjectiveId ? linked.get(o.syllabusObjectiveId) : null;
-    if (row) {
-      return {
-        ...base,
-        skillRefs: readSkillRefs(row.skillRefs),
-        standardCodes: linkedStandards
-          .filter((s: any) => s.objectiveId === row.id && s.validationStatus === "valid")
-          .map((s: any) => String(s.standardCode)),
-        mappingSource: (row.mappingSource ?? null) as MappingSource | null,
-        mappingStatus: (MAPPING_STATUSES as readonly string[]).includes(row.mappingStatus)
-          ? (row.mappingStatus as MappingStatus)
-          : "unmapped",
-        mappingConfidence: row.mappingConfidence ?? null,
-      };
-    }
+    if (row) return { ...base, ...planMappingFromSyllabusRow(row, linkedStandards) };
     const m = byId.get(`wp-${o.orderIndex}`)!;
     return {
       ...base,
@@ -775,6 +763,179 @@ export async function mapWeeklyPlanObjectives(
     };
   });
   return { objectives, model: outcome.model };
+}
+
+/**
+ * The mapping fields a plan objective linked to a syllabus objective carries:
+ * a verbatim copy of that row's CURRENT mapping (validated codes only).
+ */
+export function planMappingFromSyllabusRow(
+  row: any,
+  standards: ReadonlyArray<any>,
+): Pick<MappedPlanObjective, "skillRefs" | "standardCodes" | "mappingSource" | "mappingStatus" | "mappingConfidence"> {
+  return {
+    skillRefs: readSkillRefs(row.skillRefs),
+    standardCodes: standards
+      .filter((s: any) => s.objectiveId === row.id && s.validationStatus === "valid")
+      .map((s: any) => String(s.standardCode)),
+    mappingSource: (MAPPING_SOURCES as readonly string[]).includes(row.mappingSource)
+      ? (row.mappingSource as MappingSource)
+      : null,
+    mappingStatus: (MAPPING_STATUSES as readonly string[]).includes(row.mappingStatus)
+      ? (row.mappingStatus as MappingStatus)
+      : "unmapped",
+    mappingConfidence: row.mappingConfidence ?? null,
+  };
+}
+
+/** Weekly-plan states that are finished history (never rewritten). */
+const TERMINAL_PLAN_STATES = ["SUPERSEDED", "WITHDRAWN"] as const;
+
+/**
+ * BX06: a teacher's mapping decision on a syllabus objective reaches every
+ * live weekly plan that cites it. Plans copy the linked row's mapping at
+ * create/update time, and learning-svc steers from a plan's own copy when it
+ * is steering — so without this a confirmed copy would keep teaching the old
+ * skill after the teacher replaced it or said "no match".
+ *
+ * Runs INSIDE the caller's transaction, after the objective rows are written:
+ * the plans are row-locked, each changed plan gets its objectives rewritten,
+ * its revision bumped (a concurrent plan correction holding the old revision
+ * then 409s instead of writing the stale copy back) and an audit-trail entry
+ * on status_events. Terminal (superseded / withdrawn) plans stay as history.
+ */
+export async function syncLinkedWeeklyPlanMappings(
+  tx: any,
+  input: { versionId: string; objectiveIds: ReadonlyArray<string>; actorId: string; now?: Date },
+): Promise<{ plansUpdated: string[] }> {
+  if (input.objectiveIds.length === 0) return { plansUpdated: [] };
+  const plans = await tx
+    .select()
+    .from(weeklyPlans)
+    .where(
+      and(
+        eq(weeklyPlans.curriculumVersionId, input.versionId),
+        notInArray(weeklyPlans.state, [...TERMINAL_PLAN_STATES]),
+      ),
+    )
+    .for("update");
+  const decided = new Set(input.objectiveIds);
+  const affected = plans.filter(
+    (p: any) =>
+      Array.isArray(p.objectives) &&
+      p.objectives.some((o: any) => typeof o?.syllabusObjectiveId === "string" && decided.has(o.syllabusObjectiveId)),
+  );
+  if (affected.length === 0) return { plansUpdated: [] };
+  const ids = [...decided];
+  const rows = await tx.select().from(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.id, ids));
+  const standards = await tx
+    .select()
+    .from(curriculumObjectiveStandards)
+    .where(inArray(curriculumObjectiveStandards.objectiveId, ids));
+  const byId = new Map<string, any>(rows.map((r: any) => [String(r.id), r]));
+  const now = input.now ?? new Date();
+  const updated: string[] = [];
+  for (const plan of affected) {
+    let changed = false;
+    const next = (plan.objectives as any[]).map((o: any) => {
+      const row = typeof o?.syllabusObjectiveId === "string" && decided.has(o.syllabusObjectiveId)
+        ? byId.get(o.syllabusObjectiveId)
+        : null;
+      if (!row) return o;
+      const fresh = { ...o, ...planMappingFromSyllabusRow(row, standards) };
+      if (JSON.stringify(fresh) !== JSON.stringify(o)) changed = true;
+      return fresh;
+    });
+    if (!changed) continue;
+    const events = Array.isArray(plan.statusEvents) ? plan.statusEvents : [];
+    await tx
+      .update(weeklyPlans)
+      .set({
+        objectives: next,
+        revision: Number(plan.revision) + 1,
+        updatedAt: now,
+        statusEvents: [
+          ...events,
+          {
+            at: now.toISOString(),
+            from: plan.state,
+            to: plan.state,
+            actorId: input.actorId,
+            reason: "syllabus_mapping_decided",
+            fields: ["objectives"],
+          },
+        ],
+      })
+      .where(and(eq(weeklyPlans.id, plan.id), eq(weeklyPlans.revision, Number(plan.revision))));
+    updated.push(String(plan.id));
+  }
+  return { plansUpdated: updated };
+}
+
+/**
+ * BX06: carry teacher mapping decisions across a wholesale draft re-save
+ * (PUT …/units deletes and re-creates every objective with new ids).
+ *
+ * A decision follows its objective when the payload sends the stored
+ * objective's id AND the text is unchanged, or — with no id — when exactly one
+ * decided objective of the version has that (normalised) text. A decided
+ * objective whose text the teacher rewrote is NOT carried (the old skill may
+ * no longer fit); the save response reports it as dropped so the editor can
+ * say so, and publish re-maps it like any new objective.
+ */
+export interface CarriedMapping {
+  skillRefs: SkillRef[];
+  mappingSource: MappingSource | null;
+  mappingStatus: MappingStatus;
+  mappingConfidence: number | null;
+  mappedAt: Date | null;
+  mappedBy: string | null;
+}
+
+function normText(t: unknown): string {
+  return String(t ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function teacherDecisionCarrier(storedObjectives: ReadonlyArray<any>) {
+  const knownIds = new Set(storedObjectives.map((o) => String(o.id)));
+  const decided = storedObjectives.filter((o) => teacherDecided(o));
+  const byId = new Map<string, any>(decided.map((o) => [String(o.id), o]));
+  const byText = new Map<string, any[]>();
+  for (const o of decided) {
+    const k = normText(o.objectiveText);
+    byText.set(k, [...(byText.get(k) ?? []), o]);
+  }
+  const used = new Set<string>();
+  const toCarried = (o: any): CarriedMapping => ({
+    skillRefs: readSkillRefs(o.skillRefs),
+    mappingSource: (MAPPING_SOURCES as readonly string[]).includes(o.mappingSource) ? o.mappingSource : null,
+    mappingStatus: (MAPPING_STATUSES as readonly string[]).includes(o.mappingStatus) ? o.mappingStatus : "unmapped",
+    mappingConfidence: o.mappingConfidence ?? null,
+    mappedAt: o.mappedAt ?? null,
+    mappedBy: o.mappedBy ?? null,
+  });
+  return {
+    /** The decision to copy onto a re-created objective, or null. */
+    take(payloadId: unknown, text: string): CarriedMapping | null {
+      const k = normText(text);
+      if (typeof payloadId === "string" && byId.has(payloadId)) {
+        const o = byId.get(payloadId);
+        if (used.has(payloadId) || normText(o.objectiveText) !== k) return null;
+        used.add(payloadId);
+        return toCarried(o);
+      }
+      // A known, undecided objective keeps its own (automatic) state.
+      if (typeof payloadId === "string" && knownIds.has(payloadId)) return null;
+      const hits = (byText.get(k) ?? []).filter((o) => !used.has(String(o.id)));
+      if (hits.length !== 1 || (byText.get(k) ?? []).length !== 1) return null;
+      used.add(String(hits[0].id));
+      return toCarried(hits[0]);
+    },
+    /** Decided objectives no re-created objective took over. */
+    dropped(): string[] {
+      return decided.map((o) => String(o.id)).filter((id) => !used.has(id));
+    },
+  };
 }
 
 /** The enrolled grade of a weekly-plan scope (learner or classroom); null if unknown. */
