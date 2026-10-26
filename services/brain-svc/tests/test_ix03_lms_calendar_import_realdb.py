@@ -914,9 +914,9 @@ def test_after_a_yield_the_classroom_syllabus_is_laid_on_the_school_calendar(ids
         db.close()
 
 
-def _school_learner_elsewhere(db, ids, district_id: str) -> str:
-    """Another learner of the fixture's school, in another district and NOT in
-    the classroom (deleted with the tenant by the fixture)."""
+def _school_learner_elsewhere(db, ids, district_id: str, *, enrol: bool = False) -> str:
+    """Another learner of the fixture's school, in another district — NOT in
+    the classroom unless ``enrol`` (deleted with the tenant by the fixture)."""
     user_id, learner_id = str(uuid.uuid4()), str(uuid.uuid4())
     db.execute(
         text("""INSERT INTO users (id, tenant_id, email, name, role)
@@ -932,6 +932,13 @@ def _school_learner_elsewhere(db, ids, district_id: str) -> str:
         {"id": learner_id, "tid": ids["tenant"], "uid": user_id, "pid": ids["parent"],
          "sid": ids["school"], "did": district_id},
     )
+    if enrol:
+        db.execute(
+            text(
+                "INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"
+            ),
+            {"cid": ids["classroom"], "lid": learner_id},
+        )
     db.commit()
     return learner_id
 
@@ -962,6 +969,128 @@ def test_after_a_district_yield_the_classroom_syllabus_is_laid_on_the_classrooms
         assert record["calendarScope"] == {"type": "DISTRICT", "id": ids["district"]}
         assert record["calendarId"] == district["calendarId"]
         assert record["degradedReason"] is None
+    finally:
+        db.close()
+
+
+def test_a_classroom_spanning_districts_lays_its_syllabus_on_the_newest_district_with_terms(ids):
+    """A classroom whose live learners are in d1 AND d2 is governed by the
+    newest district calendar with terms among them (``select_wider_calendar``,
+    the rule the yield decision and family ``widerCalendarForClassroom``
+    use), never by district-id order: d2 publishing after d1 moves the
+    syllabus to d2, and a newer d1 calendar moves it back."""
+    from brain_svc.services.unit_pacing import compute_and_store_version_unit_pacing
+    from brain_svc.services.wider_calendar import classroom_district_ids, classroom_wider_calendar
+
+    db = SessionLocal()
+    try:
+        d2 = f"ix03-lea2-{ids['tenant'][:8]}"
+        _school_learner_elsewhere(db, ids, d2, enrol=True)
+        assert classroom_district_ids(db, ids["tenant"], ids["classroom"]) == sorted(
+            [ids["district"], d2]
+        )
+        _import(db, _body(ids))
+        d1_cal = _put(
+            db, "DISTRICT", ids["district"], _scope_calendar(ids["tenant"], title_prefix="D1")
+        )
+        assert d1_cal["lmsCalendarsYielded"] == 1
+        d2_cal = _put(db, "DISTRICT", d2, _scope_calendar(ids["tenant"], title_prefix="D2"))
+
+        record = compute_and_store_version_unit_pacing(db, ids["version"], tenant_id=ids["tenant"])
+        db.rollback()
+        assert record["calendarScope"] == {"type": "DISTRICT", "id": d2}
+        assert record["calendarId"] == d2_cal["calendarId"]
+        assert record["degradedReason"] is None
+        wider = classroom_wider_calendar(
+            db,
+            ids["tenant"],
+            ids["school"],
+            classroom_district_ids(db, ids["tenant"], ids["classroom"]),
+        )
+        assert wider is not None and str(wider["id"]) == d2_cal["calendarId"]
+
+        d1_newer = _put(
+            db, "DISTRICT", ids["district"], _scope_calendar(ids["tenant"], title_prefix="D1 v2")
+        )
+        record = compute_and_store_version_unit_pacing(db, ids["version"], tenant_id=ids["tenant"])
+        db.rollback()
+        assert record["calendarScope"] == {"type": "DISTRICT", "id": ids["district"]}
+        assert record["calendarId"] == d1_newer["calendarId"]
+    finally:
+        db.close()
+
+
+def test_a_termless_district_calendar_still_lends_its_breaks_to_a_classroom_syllabus(ids):
+    """No calendar anywhere has terms for this classroom (no CLASSROOM or
+    SCHOOL row; its one learner district publishes only a closure), so no
+    wider calendar governs by the import rule — yet that district row still
+    lends its breaks and timezone to the classroom's shared unit dates, the
+    same row a teacher publish (CLASSROOM + LEARNER rows) resolves through
+    the learner's own chain (``select_term_calendar``'s most-specific
+    fallback), so the two never lay one classroom's syllabus differently.
+    The school's learners span two districts and the tenant has two
+    district series, so neither "the school's one district" nor the tenant
+    tier can supply it."""
+    from brain_svc.services.unit_pacing import compute_and_store_version_unit_pacing
+
+    db = SessionLocal()
+    try:
+        d = _dates()
+        d2 = f"ix03-lea2-{ids['tenant'][:8]}"
+        _school_learner_elsewhere(db, ids, d2)
+        winter = {
+            "name": "District closure",
+            "kind": "break",
+            "start_date": d["winter"][0].isoformat(),
+            "end_date": d["winter"][1].isoformat(),
+        }
+        d1_cal = _put(
+            db,
+            "DISTRICT",
+            ids["district"],
+            _scope_calendar(ids["tenant"], title_prefix="D1", terms=False, breaks=[winter]),
+        )
+        # Another district's calendar with terms governs none of this classroom.
+        _put(db, "DISTRICT", d2, _scope_calendar(ids["tenant"], title_prefix="D2"))
+        # Two 6-week units starting three weeks before the closure cross it.
+        db.execute(
+            text(
+                "UPDATE curriculum_versions SET effective_from = :d WHERE id = CAST(:vid AS uuid)"
+            ),
+            {"d": d["winter"][0] - timedelta(weeks=3), "vid": ids["version"]},
+        )
+        db.commit()
+
+        record = compute_and_store_version_unit_pacing(db, ids["version"], tenant_id=ids["tenant"])
+        db.rollback()
+        assert record["calendarScope"] == {"type": "DISTRICT", "id": ids["district"]}
+        assert record["calendarId"] == d1_cal["calendarId"]
+        assert record["degradedReason"] is None
+        assert record["skippedBreakWeeks"] == 2
+
+        # The teacher-publish shape: the same version also assigned to the
+        # classroom's learner.
+        db.execute(
+            text("""INSERT INTO curriculum_assignments
+                        (id, curriculum_version_id, tenant_id, scope_type, scope_id, subject,
+                         effective_from, precedence, status, assigned_by)
+                    VALUES (:id, :vid, :tid, 'LEARNER', :lid, 'math', '2026-01-01', 0,
+                            'active', :actor)"""),
+            {
+                "id": str(uuid.uuid4()),
+                "vid": ids["version"],
+                "tid": ids["tenant"],
+                "lid": ids["learner"],
+                "actor": ids["teacher"],
+            },
+        )
+        db.commit()
+        published = compute_and_store_version_unit_pacing(
+            db, ids["version"], tenant_id=ids["tenant"]
+        )
+        db.rollback()
+        assert published["calendarId"] == record["calendarId"]
+        assert published["units"] == record["units"]
     finally:
         db.close()
 

@@ -358,7 +358,9 @@ def _scope_chain(
       learners span districts or rostered learners carry no ``school_id``.
       With no district calendar with terms, the classroom's one learner
       district (when unambiguous), so a term-less district row can still
-      lend its breaks and timezone.
+      lend its breaks and timezone — the row a teacher publish (CLASSROOM +
+      LEARNER rows) already reaches through the learner's own chain, so a
+      classroom-only version is laid on the same dates.
     * SCHOOL → the school → the one district every learner of the school
       shares (ambiguous → none).
     * DISTRICT → the district.
