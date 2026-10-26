@@ -935,7 +935,12 @@ def _bridge_to_loop(fetch: FetchUnits, loop: asyncio.AbstractEventLoop) -> Fetch
     thread blocks on the fetch, the loop keeps serving requests."""
 
     async def _fetch(subject: str, grade_band: str, **kwargs: Any) -> list[dict]:
-        fut = asyncio.run_coroutine_threadsafe(fetch(subject, grade_band, **kwargs), loop)
+        # run_coroutine_threadsafe takes a coroutine, and FetchUnits only
+        # promises an awaitable: wrap it so the loop gets a real coroutine.
+        async def _call() -> list[dict]:
+            return await fetch(subject, grade_band, **kwargs)
+
+        fut = asyncio.run_coroutine_threadsafe(_call(), loop)
         return await asyncio.wrap_future(fut)
 
     return _fetch

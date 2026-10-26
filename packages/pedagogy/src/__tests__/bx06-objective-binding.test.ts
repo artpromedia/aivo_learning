@@ -57,7 +57,7 @@ const PLAN: AccessPlan = {
   readingDemand: "4",
   visualSupport: "light",
   audioSupport: false,
-  responseMode: "any",
+  responseMode: "typing",
   choiceCount: 4,
   stepSize: "standard",
   examplesRequired: 1,
