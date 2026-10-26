@@ -369,8 +369,9 @@ export interface WiderClassroomCalendar {
 
 /**
  * IX03 — the SCHOOL/DISTRICT calendar whose terms govern a classroom, the
- * rule an LMS classroom calendar yields by (brain-svc `select_wider_calendar`
- * over `_wider_calendar_rows`): the classroom's school and its live learners'
+ * rule an LMS classroom calendar yields by (brain-svc
+ * `services/wider_calendar.py`: `select_wider_calendar` over
+ * `wider_calendar_rows` / `classroom_wider_calendar`): the classroom's school and its live learners'
  * districts; newest row per scope, SCHOOL before DISTRICT (newest district
  * first), and a scope governs only when that row has terms. Tenant-guarded
  * (district ids are not unique across tenants). Null when the classroom is

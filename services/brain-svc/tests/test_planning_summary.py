@@ -29,6 +29,9 @@ from brain_svc.routes.planning_summary import (
 )
 
 DB_URL = os.environ.get("AIVO_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
+# SQLAlchemy 2 refuses the libpq "postgres://" scheme CI's DATABASE_URL uses.
+if DB_URL.startswith("postgres://"):
+    DB_URL = "postgresql://" + DB_URL[len("postgres://") :]
 
 pytestmark_db = pytest.mark.skipif(not DB_URL, reason="no test database configured")
 
