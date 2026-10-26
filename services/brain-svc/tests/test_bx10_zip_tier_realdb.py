@@ -26,6 +26,9 @@ from types import SimpleNamespace
 import pytest
 
 DB_URL = os.environ.get("AIVO_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
+# SQLAlchemy 2 refuses the libpq "postgres://" scheme CI's DATABASE_URL uses.
+if DB_URL.startswith("postgres://"):
+    DB_URL = "postgresql://" + DB_URL[len("postgres://") :]
 
 pytestmark = pytest.mark.skipif(not DB_URL, reason="no test database configured")
 
