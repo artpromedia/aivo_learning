@@ -81,5 +81,8 @@ export * from "./test-helpers.js";
 
 
 export * from "./learner-calendar.js";
+// FX08 §5.1: the learner's effective calendar (moved from family-svc
+// lib/holiday-calendar.ts, which re-exports it) plus breakInEffect.
+export * from "./effective-calendar.js";
 
 export * from "./learner-lifecycle-inventory.js";

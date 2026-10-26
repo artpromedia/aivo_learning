@@ -85,7 +85,7 @@ import {
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
 
-const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
+export const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
 const PUBLISHABLE_STATUSES = ["NEEDS_REVIEW", "APPROVED"] as const;
 
 async function findOrCreateTeacherSource(
@@ -120,7 +120,7 @@ async function findOrCreateTeacherSource(
 }
 
 /** The teacher must own the version (its source authority is them). */
-async function loadOwnVersion(db: any, versionId: string, teacherId: string) {
+export async function loadOwnVersion(db: any, versionId: string, teacherId: string) {
   const [version] = await db
     .select()
     .from(curriculumVersions)
@@ -277,7 +277,7 @@ async function unauthorizedLearners(
  * decisions change what those learners are taught, so they are gated
  * exactly like publishing to them.
  */
-async function unauthorizedVersionScopes(
+export async function unauthorizedVersionScopes(
   db: any,
   claims: { sub: string; tenantId: string },
   versionId: string,
