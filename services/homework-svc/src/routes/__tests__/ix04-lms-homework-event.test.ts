@@ -11,8 +11,11 @@
  *     correct count — even though the session recorded correct answers — and
  *     none of the profile's functioning level, accommodations or sensory
  *     data, the problems' text, or the topic;
+ *   - a session completed with no work (start → /complete, no answer, the
+ *     step flow not walked) completes in AIVO but enqueues NO LMS row;
  *   - the homework drain routes integration-svc rows with tenant + service
- *     headers and fails closed in production without INTEGRATION_SVC_URL.
+ *     headers, retries any 5xx / 408 / 429 / network failure, dead-letters
+ *     other 4xx, and fails closed in production without INTEGRATION_SVC_URL.
  *
  * Hermetic: a fake drizzle handle with real transaction staging semantics.
  */
@@ -29,6 +32,7 @@ import {
   findForbiddenLmsField,
 } from "../../lib/lms-activity-event.js";
 import { deliverHomeworkOutboxRow, drainHomeworkOutboxOnce } from "../../lib/outbox-drain.js";
+import { homeworkSessionShowsWork } from "../../lib/session-store.js";
 
 const learnerId = "11111111-1111-4111-8111-111111111111";
 const parentId = "33333333-3333-4333-8333-333333333333";
@@ -244,6 +248,55 @@ describe("IX04 homework.session.completed (completion only)", () => {
     await app.close();
   });
 
+  it("start → /complete with no work completes the session but enqueues NO LMS row (also after one step)", async () => {
+    const { db, committed } = makeDb();
+    const app = await appFor(db);
+    for (const steps of [0, 1, 3]) {
+      const start = await app.inject({
+        method: "POST",
+        url: "/api/homework-sessions",
+        payload: { learnerId, subject: "math", topic: "t", tutorSlug: "nova", lmsAssignmentId },
+      });
+      expect(start.statusCode).toBe(201);
+      const sessionId = start.json().id as string;
+      for (let i = 0; i < steps; i++) {
+        expect((await app.inject({ method: "POST", url: `/api/homework-sessions/${sessionId}/step` })).statusCode).toBe(200);
+      }
+      const before = completionUpdates(committed).length;
+      const res = await app.inject({ method: "POST", url: `/api/homework-sessions/${sessionId}/complete` });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().stepState.currentStep).toBe("complete");
+      expect(completionUpdates(committed).length, `steps=${steps}: the session still completes`).toBe(before + 1);
+    }
+    expect(lmsWrites(committed), "no work → nothing posts to an LMS").toHaveLength(0);
+    await app.close();
+  });
+
+  it("walking every working step (no answers) counts as work: stepping into `complete` enqueues once", async () => {
+    const { db, committed } = makeDb();
+    const app = await appFor(db);
+    const start = await app.inject({
+      method: "POST",
+      url: "/api/homework-sessions",
+      payload: { learnerId, subject: "math", topic: "t", tutorSlug: "nova" },
+    });
+    const sessionId = start.json().id as string;
+    for (let i = 0; i < 4; i++) {
+      expect((await app.inject({ method: "POST", url: `/api/homework-sessions/${sessionId}/step` })).statusCode).toBe(200);
+    }
+    expect(lmsWrites(committed)).toHaveLength(1);
+    expectCompletionOnly(lmsWrites(committed)[0]!.values.payload);
+    await app.close();
+  });
+
+  it("homeworkSessionShowsWork: an answered problem, or all four working steps walked", () => {
+    const st = (history: any[], currentStep: any = "complete") => ({ currentStep, history });
+    expect(homeworkSessionShowsWork({ stepState: st([]), problems: [] })).toBe(false);
+    expect(homeworkSessionShowsWork({ stepState: st(["understand", "plan", "solve"]), problems: [{ id: "p", prompt: "", attempted: false }] })).toBe(false);
+    expect(homeworkSessionShowsWork({ stepState: st([]), problems: [{ id: "p", prompt: "", attempted: true }] })).toBe(true);
+    expect(homeworkSessionShowsWork({ stepState: st(["understand", "plan", "solve", "check"]), problems: [] })).toBe(true);
+  });
+
   it("the builder and emitter never carry a score for homework, whatever they are given", async () => {
     const p = buildLmsActivityEventPayload({
       ...(PROFILE as any),
@@ -301,6 +354,18 @@ describe("IX04 homework outbox drain", () => {
     expect(await deliverHomeworkOutboxRow(row(payload))).toMatchObject({ ok: false, retryable: true });
     globalThis.fetch = (async () => new Response("{}", { status: 422 })) as unknown as typeof fetch;
     expect(await deliverHomeworkOutboxRow(row(payload))).toMatchObject({ ok: false, retryable: false });
+    // Any intake 5xx (the shared client alone dead-letters 500/501/505), 408,
+    // 429 and network failures retry; other 4xx dead-letter.
+    for (const status of [500, 501, 505, 408, 429]) {
+      globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+      expect(await deliverHomeworkOutboxRow(row(payload)), `status ${status}`).toMatchObject({ ok: false, retryable: true });
+    }
+    for (const status of [400, 401, 404]) {
+      globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+      expect(await deliverHomeworkOutboxRow(row(payload)), `status ${status}`).toMatchObject({ ok: false, retryable: false });
+    }
+    globalThis.fetch = (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;
+    expect(await deliverHomeworkOutboxRow(row(payload))).toMatchObject({ ok: false, retryable: true });
     expect(await deliverHomeworkOutboxRow({ ...row(payload), audience: "brain-svc" })).toEqual({
       ok: false, error: "unroutable_audience:brain-svc", retryable: false,
     });

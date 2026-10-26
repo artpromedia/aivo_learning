@@ -8,6 +8,11 @@
  *   - the row is enqueued on the completion's own transaction (rollback
  *     leaves nothing) and is idempotent per session;
  *   - mastery = learner_skill_mastery.p_mastery read in-tx, tenant-scoped;
+ *     when no BKT row exists, the session's own post-completion fold
+ *     (`lms.sessionSkillMastery`, graph skills only) with basis
+ *     session_mastery_fold; BKT always wins when it has a row;
+ *   - any 5xx / 408 / 429 / network failure from the intake retries; other
+ *     4xx dead-letter;
  *   - the drain routes audience integration-svc to INTEGRATION_SVC_URL with
  *     the tenant header, and fails closed (dead-letter) in production when
  *     the URL is unset.
@@ -263,6 +268,58 @@ test("IX04 emitLessonCompletedEvent: no mastery row → no mastery fields (never
   assertClean(p);
 });
 
+test("IX04 emitLessonCompletedEvent: no BKT row → the session's own fold (graph skills only, 0..1) with basis session_mastery_fold", async () => {
+  const { tx, inserted } = fakeTx([]);
+  await emitLessonCompletedEvent({
+    db: tx as any,
+    payload: bx04Payload({ graphSkillIds: ["ccss-math.3.NF.A.1", "ccss-math.3.NF.A.2"] }),
+    lms: {
+      sessionSkillMastery: {
+        "ccss-math.3.NF.A.1": 0.7,
+        "ccss-math.3.NF.A.2": 0.5,
+        "display-code-not-a-session-skill": 0.99,
+        "ccss-math.3.NF.A.3": 0.1,
+      },
+    },
+  });
+  const p = inserted.find((r) => r.audience === "integration-svc")!.payload;
+  assert.deepEqual(p.skillMastery, { "ccss-math.3.NF.A.1": 0.7, "ccss-math.3.NF.A.2": 0.5 });
+  assert.equal(p.masteryScore, 0.6);
+  assert.equal(p.masteryBasis, "session_mastery_fold");
+  assertClean(p);
+
+  // Out-of-range / non-finite fold values are dropped, never clamped into a score.
+  const bad = fakeTx([]);
+  await emitLessonCompletedEvent({
+    db: bad.tx as any,
+    payload: bx04Payload(),
+    lms: { sessionSkillMastery: { "ccss-math.3.NF.A.1": 1.4 } },
+  });
+  const pb = bad.inserted.find((r) => r.audience === "integration-svc")!.payload;
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in pb, false, k);
+});
+
+test("IX04 emitLessonCompletedEvent: a BKT row wins over the session fold; homework ignores the fold entirely", async () => {
+  const { tx, inserted } = fakeTx([{ skillId: "ccss-math.3.NF.A.1", pMastery: 0.42 }]);
+  await emitLessonCompletedEvent({
+    db: tx as any,
+    payload: bx04Payload(),
+    lms: { sessionSkillMastery: { "ccss-math.3.NF.A.1": 0.9 } },
+  });
+  const p = inserted.find((r) => r.audience === "integration-svc")!.payload;
+  assert.deepEqual(p.skillMastery, { "ccss-math.3.NF.A.1": 0.42 });
+  assert.equal(p.masteryBasis, "bkt_p_mastery");
+
+  const hw = fakeTx([]);
+  await emitLessonCompletedEvent({
+    db: hw.tx as any,
+    payload: bx04Payload({ mode: "homework" }),
+    lms: { sessionSkillMastery: { "ccss-math.3.NF.A.1": 0.9 } },
+  });
+  const ph = hw.inserted.find((r) => r.audience === "integration-svc")!.payload;
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in ph, false, k);
+});
+
 test("IX04 emitLessonCompletedEvent: homework mode → homework.session.completed with NO mastery even when mastery rows exist", async () => {
   const { tx, inserted } = fakeTx([{ skillId: "ccss-math.3.NF.A.1", pMastery: 0.9 }]);
   await emitLessonCompletedEvent({
@@ -320,7 +377,7 @@ test("IX04 deliver: integration-svc rows POST the payload itself to INTEGRATION_
   assert.deepEqual(s.body, payload, "the body IS the allowlisted payload — no wrapper, nothing added");
 });
 
-test("IX04 deliver: 503 retries, 422 (forbidden_field) dead-letters, production without INTEGRATION_SVC_URL dead-letters unroutable", async () => {
+test("IX04 deliver: 5xx/408/429/network retry, 422 (forbidden_field) and other 4xx dead-letter, production without INTEGRATION_SVC_URL dead-letters unroutable", async () => {
   process.env.INTEGRATION_SVC_URL = "http://integration.test:3068";
   process.env.INTERNAL_SERVICE_TOKEN = "ix04-test-token";
   const payload = buildLmsActivityEventPayload({ eventType: "learning.lesson_completed", sourceEventId: SESSION, tenantId: TENANT, learnerId: LEARNER, occurredAt: new Date() })!;
@@ -332,6 +389,21 @@ test("IX04 deliver: 503 retries, 422 (forbidden_field) dead-letters, production 
   const r422 = await deliverLearningOutboxRow(lmsRow(payload as any));
   assert.equal(r422.ok, false);
   assert.equal((r422 as any).retryable, false);
+  // Any intake 5xx (the shared client alone dead-letters 500/501/505), 408,
+  // 429 and network failures retry; other 4xx dead-letter.
+  for (const status of [500, 501, 505, 408, 429]) {
+    globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+    const r = await deliverLearningOutboxRow(lmsRow(payload as any));
+    assert.equal(r.ok, false);
+    assert.equal((r as any).retryable, true, `status ${status} must retry`);
+  }
+  for (const status of [400, 401, 404]) {
+    globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+    const r = await deliverLearningOutboxRow(lmsRow(payload as any));
+    assert.equal((r as any).retryable, false, `status ${status} dead-letters`);
+  }
+  globalThis.fetch = (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;
+  assert.equal(((await deliverLearningOutboxRow(lmsRow(payload as any))) as any).retryable, true, "network failure retries");
 
   delete process.env.INTEGRATION_SVC_URL;
   process.env.NODE_ENV = "production";
