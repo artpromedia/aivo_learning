@@ -12,10 +12,9 @@
      re-publishes and re-lays the plan; fewer terms never replace more;
   3. a hand-entered classroom calendar is never overwritten, and another
      LMS course never takes over a classroom's calendar — unless it is a
-     past year's calendar from the same connection;
-     A reconnect's new connection takes over a classroom whose calendar
-     came from a connection that is no longer live (tenant-scoped lookup,
-     malformed owner ids safe);
+     past year's calendar from the same connection, or its connection is
+     no longer live (a reconnect's new connection takes over; the lookup is
+     tenant-scoped and safe for a malformed owner id);
   4. a SCHOOL or DISTRICT calendar with terms governs: the import is skipped,
      or — when the LMS calendar came first — handed back with a zero-term
      yield row (in the wider calendar's timezone); a later hand-entered
@@ -648,13 +647,15 @@ def test_a_dead_connection_never_lets_an_import_override_a_wider_or_hand_entered
     db = SessionLocal()
     try:
         _import(db, _body(ids))
-        school = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+        school_cal = _scope_calendar(ids["tenant"], title_prefix="School")
+        school = _put(db, "SCHOOL", ids["school"], school_cal)
         assert school["lmsCalendarsYielded"] == 1
         _connection(db, CONN, "disconnected")
         out = _import(db, _body(ids, connection=OTHER_CONN))
         assert out["outcome"] == "skipped" and out["reason"] == "wider_calendar_governs"
         assert out["governedBy"] == {"scopeType": "SCHOOL", "calendarId": school["calendarId"]}
-        manual = _put(db, "CLASSROOM", ids["classroom"], _scope_calendar(ids["tenant"], title_prefix="Room"))
+        room_cal = _scope_calendar(ids["tenant"], title_prefix="Room")
+        manual = _put(db, "CLASSROOM", ids["classroom"], room_cal)
         out = _import(db, _body(ids, connection=OTHER_CONN))
         assert out["outcome"] == "skipped" and out["reason"] == "manual_calendar_exists"
         assert out["calendarId"] == manual["calendarId"]
@@ -825,13 +826,14 @@ def test_a_yielded_lms_calendar_never_shields_the_child_from_the_school_calendar
     try:
         lms = _import(db, _body(ids))
         assert str(_active_plans(db, ids["learner"])[0]["calendar_id"]) == lms["calendarId"]
-        school = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+        school_cal = _scope_calendar(ids["tenant"], title_prefix="School")
+        school = _put(db, "SCHOOL", ids["school"], school_cal)
         assert school["lmsCalendarsYielded"] == 1
         assert school["pacingPlansFlagged"] == 1
         assert str(_active_plans(db, ids["learner"])[0]["calendar_id"]) == school["calendarId"]
         # A current classroom calendar with terms still shields the child.
         _put(db, "CLASSROOM", ids["classroom"], _scope_calendar(ids["tenant"], title_prefix="Room"))
-        again = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School 2"))
+        again = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="S2"))
         assert again["lmsCalendarsYielded"] == 0 and again["pacingPlansFlagged"] == 0
     finally:
         db.close()

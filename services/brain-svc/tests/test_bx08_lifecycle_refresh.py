@@ -16,11 +16,14 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
+from brain_svc.services.pacing_engine import build_pacing_weeks
 from brain_svc.services.pacing_refresh import (
     REFRESH_REASONS,
     SCOPE_SOURCE_JURISDICTION_CATALOGUE,
+    compute_relay,
     instruction_weeks_by_term,
     plan_start_for,
+    prior_term_unit_weeks,
     refresh_learner_pacing,
     repair_enabled,
     repair_interval_seconds,
@@ -101,6 +104,100 @@ def test_catalogue_scope_spreads_units_over_the_year_and_labels_terms():
     assert flat[0]["standards_addressed"] == ["4.NF.A.1"]
     # Units 1-2 start in term 1 (weeks 0, 9), units 3-4 in term 2 (18, 27).
     assert [(t["term_number"], len(t["units"])) for t in scope["terms"]] == [(1, 2), (2, 2)]
+
+
+TWO_TERM_SCOPE = {
+    "terms": [
+        {
+            "term_number": 1,
+            "units": [
+                {"title": "Place value", "duration_weeks": 3},
+                {"title": "Multiply and divide", "duration_weeks": 2},
+            ],
+        },
+        {"term_number": 2, "units": [{"title": "Fractions", "duration_weeks": 4}]},
+    ]
+}
+
+
+def test_a_plan_laid_at_term_twos_start_begins_with_term_twos_first_unit():
+    # IX03 journey (b): a plan laid during the winter break starts at Term
+    # 2's first day — on Term 2's first unit, never replaying Term 1's.
+    prior = prior_term_unit_weeks(TWO_TERM_SCOPE, TERMS, "2027-01-04")
+    assert prior == 5
+    weeks = build_pacing_weeks(TWO_TERM_SCOPE, BREAKS, "2027-01-04", skip_unit_weeks=prior)
+    first = weeks[0]
+    assert (first["week_start"], first["kind"], first["term_number"], first["unit_title"]) == (
+        "2027-01-04",
+        "instruction",
+        2,
+        "Fractions",
+    )
+    assert [w["unit_title"] for w in weeks if w["kind"] == "instruction"] == ["Fractions"] * 4
+
+
+def test_only_a_later_terms_first_day_skips_earlier_terms():
+    assert prior_term_unit_weeks(TWO_TERM_SCOPE, TERMS, "2026-08-17") == 0  # Term 1's start
+    assert prior_term_unit_weeks(TWO_TERM_SCOPE, TERMS, "2027-01-11") == 0  # starts no term
+    assert prior_term_unit_weeks(TWO_TERM_SCOPE, [], "2027-01-04") == 0
+    assert prior_term_unit_weeks(TWO_TERM_SCOPE, TERMS, None) == 0
+    unnumbered = [{**t, "term_number": None} for t in TERMS]
+    assert prior_term_unit_weeks(TWO_TERM_SCOPE, unnumbered, "2027-01-04") == 0
+    # A whole-year syllabus filed under term 1 does not describe these
+    # terms: it is laid whole, never skipped to nothing.
+    whole_year = {"terms": [{"term_number": 1, "units": [{"title": "All", "duration_weeks": 30}]}]}
+    assert prior_term_unit_weeks(whole_year, TERMS, "2027-01-04") == 0
+
+
+class _PreservedWeeksDB:
+    """compute_relay's one read: the plan's elapsed weeks."""
+
+    def __init__(self, preserved):
+        self.preserved = preserved
+
+    def execute(self, stmt, params=None):
+        return _Result(self.preserved)
+
+
+def test_a_relay_skips_earlier_terms_and_re_anchors_a_plan_with_no_elapsed_week():
+    # Laid during the break for a Term 2 that has since moved a week earlier.
+    plan = {"id": "p1", "plan_start": "2027-01-11"}
+    moved = [TERMS[0], {**TERMS[1], "start_date": "2027-01-04"}]
+    relay = compute_relay(
+        _PreservedWeeksDB([]),
+        plan=plan,
+        scope=TWO_TERM_SCOPE,
+        breaks=BREAKS,
+        on_date="2026-12-23",
+        terms=moved,
+        anchor_start="2027-01-04",
+    )
+    assert relay["reanchored"] is True and relay["planStart"] == "2027-01-04"
+    assert relay["priorUnitWeeks"] == 5
+    first = relay["newWeeks"][0]
+    assert (first["week_start"], first["term_number"], first["unit_title"]) == (
+        "2027-01-04",
+        2,
+        "Fractions",
+    )
+    # With elapsed weeks the plan keeps its start; the earlier-term skip
+    # still applies on top of what was consumed.
+    on_term_two = {"id": "p2", "plan_start": "2027-01-04"}
+    elapsed = [{"week_index": 0, "week_end": "2027-01-10", "kind": "instruction"}]
+    relay = compute_relay(
+        _PreservedWeeksDB(elapsed),
+        plan=on_term_two,
+        scope=TWO_TERM_SCOPE,
+        breaks=BREAKS,
+        on_date="2027-01-12",
+        terms=TERMS,
+        anchor_start="2027-01-04",
+    )
+    assert relay["reanchored"] is False and relay["planStart"] == "2027-01-04"
+    assert (relay["priorUnitWeeks"], relay["consumed"]) == (5, 1)
+    assert [w["unit_title"] for w in relay["newWeeks"] if w["kind"] == "instruction"] == [
+        "Fractions"
+    ] * 3
 
 
 def test_catalogue_scope_is_none_without_units():

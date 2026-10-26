@@ -271,7 +271,13 @@ def _own(term_count=2, fingerprint=FP, **ref):
 
 
 def _decide(
-    current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE, first_start=None, owner_live=True
+    current=None,
+    wider=None,
+    terms=2,
+    fingerprint=FP,
+    source=SOURCE,
+    first_start=None,
+    owner_live=True,
 ):
     return decide_lms_import(
         current=current,
@@ -411,14 +417,17 @@ def test_the_owner_lookup_runs_only_for_another_connections_lms_calendar():
     from brain_svc.routes.pacing import _lms_owner_live
 
     incoming = {"connectionId": CONN}
+
+    def live(current) -> bool:
+        return _lms_owner_live(_NeverDB(), TENANT, current, incoming)
+
     # Nothing to look up (the store is never touched).
-    assert _lms_owner_live(_NeverDB(), TENANT, None, incoming) is True
-    assert _lms_owner_live(_NeverDB(), TENANT, {"source": "manual", "source_ref": None}, incoming) is True
-    own = {"source": "lms", "source_ref": {"connectionId": CONN.upper()}}
-    assert _lms_owner_live(_NeverDB(), TENANT, own, incoming) is True
+    assert live(None) is True
+    assert live({"source": "manual", "source_ref": None}) is True
+    assert live({"source": "lms", "source_ref": {"connectionId": CONN.upper()}}) is True
     # A missing or malformed owner id names no connection: not live, no query.
     for ref in ({}, {"connectionId": "not-a-uuid"}, {"connectionId": None}, None):
-        assert _lms_owner_live(_NeverDB(), TENANT, {"source": "lms", "source_ref": ref}, incoming) is False
+        assert live({"source": "lms", "source_ref": ref}) is False
 
 
 def test_the_same_calendar_is_unchanged_and_a_changed_one_publishes():

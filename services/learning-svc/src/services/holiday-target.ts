@@ -308,17 +308,23 @@ export function bindingClaimsClassGoal(prov: Record<string, unknown> | null | un
   );
 }
 
+/** A break day on the PERSISTED provenance: any resolver break block, or the planner's preview record. */
+function isBreakDay(prov: Record<string, unknown> | null | undefined): boolean {
+  return !!prov && (isRecord(prov.breakTarget) || isRecord(prov.breakPreview));
+}
+
 /**
- * Child copy on a break day (contract §0.7): the "Why this lesson" card may
- * name a class goal ONLY when `bindingClaimsClassGoal`. On a break day the
- * resolver's content and its `unit` describe the NEXT term's preview, and
- * its `curriculumSource` is still the current tier — so without a
- * class-claiming binding no class goal may be named. Reads the PERSISTED
- * provenance blob.
+ * Child copy on a break day (contract §0.7, IX03 product decision): no
+ * class goal, whatever the binding. On a break day the resolver's content
+ * and its `unit` describe the NEXT term's preview while its
+ * `curriculumSource` is still the current tier, and the class is on break —
+ * so even a bound teacher-syllabus preview is not what the class is working
+ * on now. The child's claim is the goal line's own ("A head start on what's
+ * next"). Reads the PERSISTED provenance blob; the adult binding keeps the
+ * planner's verdict.
  */
 export function breakDayClassGoalWithheld(prov: Record<string, unknown> | null | undefined): boolean {
-  if (!prov || !isRecord(prov.breakTarget)) return false;
-  return !bindingClaimsClassGoal(prov);
+  return isBreakDay(prov);
 }
 
 /**
@@ -352,8 +358,9 @@ export function holidayClassGoalWithheld(
 
 /**
  * The one class-goal rule for child copy on a lesson that is not the class's
- * current objective by construction: a break day or a holiday-plan launch
- * names a class goal only when `bindingClaimsClassGoal`.
+ * current objective by construction: a break day names no class goal, and a
+ * holiday-plan launch names one only when `bindingClaimsClassGoal` binds one
+ * of the class's own objectives.
  *
  * Applied inside `assembleWhyLessonDescriptor` (why-lesson.ts), so every
  * reader of the card — the Lesson Shell's prepare and GET and the sessions
@@ -389,9 +396,9 @@ export function teacherVerdictWithholdsClassGoal(prov: Record<string, unknown> |
  * working on …" / "from your class" (the "Why this lesson" card, the legacy
  * chip, the learner home mission): only when the persisted binding binds or
  * bridges the class objective with `classClaimAllowed`
- * (`bindingClaimsClassGoal`), and nothing else withholds it — a break day
- * or holiday-plan launch (`classGoalWithheld`) or a negative BX06 verdict
- * (`teacherVerdictWithholdsClassGoal`). No binding at all names no class
+ * (`bindingClaimsClassGoal`), and nothing else withholds it — any break
+ * day or a holiday-plan launch (`classGoalWithheld`), or a negative BX06
+ * verdict (`teacherVerdictWithholdsClassGoal`). No binding at all names no class
  * goal: a legacy canonical, a code-only target the walk never matched, or
  * a session written without a verdict.
  */
@@ -417,42 +424,45 @@ const GRADE_FIELDS = ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"] as c
  * working on {unit}, this lesson helps you with it!" from `curriculumSource`
  * + `unit`, and it renders whenever the card is null — so whenever the
  * copy rule does not let the child see a class goal (`learnerMayNameClassGoal`:
- * no class-claiming binding, a break day or holiday-plan launch, a negative
- * BX06 verdict) `unit` and `objectiveText` are dropped and the chip falls
- * back to its plain line. On every break day the level fields of
- * `breakTarget` / `breakPreview` are dropped too, so the copy hands the
- * child's client no delivery-level-vs-enrolled-grade gap, and so are the
- * grade fields: the lesson is a preview at its own band, so the chip's
- * "This matches what {grade} graders learn" would be false. The objective
- * binding is always projected to the prepare's learner shape
- * ({state, classClaimAllowed}; skill ids and path distance stay on adult
- * surfaces), the teacher target to its steering verdict, and the BX10
- * state-standard focus (adult provenance) is dropped. Any other blob is
- * returned as is; the stored blob is never mutated.
+ * no class-claiming binding, any break day, a holiday-plan launch, a
+ * negative BX06 verdict) `unit` and `objectiveText` are dropped and the chip
+ * falls back to its plain line. The grade fields are dropped on EVERY day
+ * (IX03): the enrolled / upcoming / plan grade beside a lesson served at the
+ * child's own level is a readable grade gap, so the chip's standards line
+ * ("This matches what {grade} graders learn") falls back to its plain line
+ * too. The level fields of `breakTarget` / `breakPreview` are dropped, so
+ * the copy hands the child's client no delivery-level-vs-enrolled-grade
+ * gap, and the preview's `classClaimAllowed` is the copy rule's verdict
+ * (false on every break day), as is the objective binding's, which is
+ * projected to the prepare's learner shape ({state, classClaimAllowed};
+ * skill ids and path distance stay on adult surfaces). The teacher target
+ * is cut to its steering verdict and the BX10 state-standard focus (adult
+ * provenance) is dropped. Any other blob is returned as is; the stored blob
+ * is never mutated, so adult reads of the row keep every field.
  */
 export function learnerSessionProvenance(
   prov: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> | null {
   if (!prov) return null;
-  const breakDay = isRecord(prov.breakTarget);
   const dropGoal = !learnerMayNameClassGoal(prov);
-  const adultBlocks = isRecord(prov.objectiveBinding) || isRecord(prov.teacherTarget) || "stateStandard" in prov;
+  const adultBlocks =
+    isBreakDay(prov) || isRecord(prov.objectiveBinding) || isRecord(prov.teacherTarget) || "stateStandard" in prov;
   const hasGoal = "unit" in prov || "objectiveText" in prov;
-  if (!breakDay && !(dropGoal && hasGoal) && !adultBlocks) return prov;
+  const hasGrade = GRADE_FIELDS.some((field) => field in prov);
+  if (!(dropGoal && hasGoal) && !adultBlocks && !hasGrade) return prov;
   const out: Record<string, unknown> = { ...prov };
   if (dropGoal) {
     delete out.unit;
     delete out.objectiveText;
   }
-  if (breakDay) {
-    for (const field of GRADE_FIELDS) delete out[field];
-    for (const key of ["breakTarget", "breakPreview"]) {
-      const block = out[key];
-      if (!isRecord(block)) continue;
-      const copy = { ...block };
-      for (const field of BREAK_LEVEL_FIELDS) delete copy[field];
-      out[key] = copy;
-    }
+  for (const field of GRADE_FIELDS) delete out[field];
+  for (const key of ["breakTarget", "breakPreview"]) {
+    const block = out[key];
+    if (!isRecord(block)) continue;
+    const copy: Record<string, unknown> = { ...block };
+    for (const field of BREAK_LEVEL_FIELDS) delete copy[field];
+    if ("classClaimAllowed" in copy) copy.classClaimAllowed = !dropGoal;
+    out[key] = copy;
   }
   // `classClaimAllowed` here is the copy rule's verdict (a holiday item
   // bound only through the class's codes may not claim the class).

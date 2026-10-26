@@ -14,7 +14,10 @@ Against the migrated schema:
      days to the plan while the district's terms stay in force;
   5. homeschool learners and learners without a calendar are untouched;
   6. the nightly repair pass is idempotent (second pass writes nothing);
-  7. the summer bridge preview band is one step ahead of the CHILD's level.
+  7. the summer bridge preview band is one step ahead of the CHILD's level;
+  8. (IX03) a configured service logger never rolls a new plan back; a plan
+     laid during the break starts on Term 2's first unit and re-anchors when
+     the district moves Term 2's first day.
 
 Calendar dates are relative to today (term 1 began ten weeks ago) so the
 suite stays valid whenever it runs; the routes use the learner's "today".
@@ -426,6 +429,198 @@ def test_publishing_a_calendar_creates_plans_with_break_and_summer_weeks(ids):
         assert again["unchanged"] == ["math"]
         assert again["created"] == [] and again["relaid"] == []
         assert [w["id"] for w in _weeks(db, plan["id"])] == [w["id"] for w in weeks]
+    finally:
+        db.close()
+
+
+def test_a_configured_service_logger_never_rolls_the_new_plan_back(ids):
+    """``created`` is a reserved LogRecord attribute: once the service
+    logger is enabled (``create_json_logger("brain-svc")`` — every real
+    process), the refresh's ``extra={"created": ...}`` raised KeyError and
+    rolled every new plan back. The suite never configured the logger."""
+    import logging
+
+    from brain_svc._observability import create_json_logger
+
+    service = logging.getLogger("brain-svc")
+    level, handlers = service.level, list(service.handlers)
+    db = SessionLocal()
+    try:
+        create_json_logger("brain-svc")
+        assert logging.getLogger("brain-svc.pacing-refresh").isEnabledFor(logging.INFO)
+        out = _publish_calendar(db, ids)
+        assert out["pacingRefresh"]["created"] == 1
+        assert out["pacingRefresh"]["failed"] == 0
+        assert [p["subject"] for p in _plans(db, ids["l1"])] == ["math"]
+    finally:
+        db.close()
+        service.setLevel(level)
+        for handler in list(service.handlers):
+            if handler not in handlers:
+                service.removeHandler(handler)
+
+
+def _term_two_calendar(ids, *, earlier_days: int):
+    """The district calendar with Term 2 (and the end of the winter break)
+    moved ``earlier_days`` earlier."""
+    from brain_svc.routes.pacing import BreakInput, ScopeCalendarInput, TermInput
+
+    d = _dates()
+    early = timedelta(days=earlier_days)
+    return ScopeCalendarInput(
+        name="BX08 district 26-27 (corrected)",
+        academic_year="2026-27",
+        timezone=TZ,
+        tenant_id=ids["tenant"],
+        terms=[
+            TermInput(
+                term_number=1,
+                title="Fall",
+                start_date=d["t1"][0].isoformat(),
+                end_date=d["t1"][1].isoformat(),
+            ),
+            TermInput(
+                term_number=2,
+                title="Spring",
+                start_date=(d["t2"][0] - early).isoformat(),
+                end_date=d["t2"][1].isoformat(),
+            ),
+        ],
+        breaks=[
+            BreakInput(
+                kind="break",
+                name="Winter break",
+                start_date=d["winter"][0].isoformat(),
+                end_date=(d["winter"][1] - early).isoformat(),
+            ),
+            BreakInput(
+                kind="summer",
+                name="Summer",
+                start_date=d["summer"][0].isoformat(),
+                end_date=d["summer"][1].isoformat(),
+            ),
+        ],
+    )
+
+
+def test_a_plan_laid_during_the_break_starts_term_two_and_follows_its_corrected_start(ids):
+    """IX03 journey (b): a plan laid during the winter break starts at Term
+    2's first day on Term 2's first unit (never replaying Term 1), and when
+    the district then moves Term 2 a week earlier the plan — with no week
+    elapsed yet — re-anchors on the corrected first day."""
+    from brain_svc.routes.pacing import _insert_calendar
+    from brain_svc.services.pacing_refresh import refresh_learner_pacing
+
+    async def _no_units(*_a, **_k):
+        return []
+
+    db = SessionLocal()
+    try:
+        db.execute(
+            text(
+                "UPDATE curriculum_version_units SET term_number = 2 WHERE id = CAST(:id AS uuid)"
+            ),
+            {"id": ids["u3"]},
+        )
+        db.commit()
+        _publish_calendar(db, ids)  # lays today's (Term 1) plan; set it aside
+        db.execute(
+            text("""UPDATE learner_pacing_plans SET status = 'archived'
+                    WHERE learner_id = CAST(:lid AS uuid)"""),
+            {"lid": ids["l1"]},
+        )
+        db.commit()
+        d = _dates()
+        on = (d["winter"][0] + timedelta(days=2)).isoformat()  # a break day
+
+        out = asyncio.run(
+            refresh_learner_pacing(db, ids["l1"], reason="manual", on=on, fetch_units=_no_units)
+        )
+        db.commit()
+        assert out["created"] == ["math"]
+        plan = _plans(db, ids["l1"])[0]
+        assert plan["plan_start"] == d["t2"][0]
+        first = _weeks(db, plan["id"])[0]
+        assert (first["week_start"], first["kind"], first["unit_title"]) == (
+            d["t2"][0],
+            "instruction",
+            "Fractions",
+        )
+        tn = db.execute(
+            text("SELECT term_number FROM learner_pacing_weeks WHERE id = :id"), {"id": first["id"]}
+        ).scalar()
+        assert tn == 2
+
+        # The district corrects Term 2 to start a week earlier (written
+        # without the publish hook, whose refresh would run on today's date).
+        _insert_calendar(
+            db,
+            ids["tenant"],
+            None,
+            _term_two_calendar(ids, earlier_days=7),
+            scope_type="DISTRICT",
+            scope_id=ids["district"],
+        )
+        db.commit()
+        out = asyncio.run(
+            refresh_learner_pacing(db, ids["l1"], reason="manual", on=on, fetch_units=_no_units)
+        )
+        db.commit()
+        assert out["relaid"] == ["math"]
+        corrected = d["t2"][0] - timedelta(days=7)
+        relaid = _plans(db, ids["l1"])[0]
+        assert relaid["id"] == plan["id"] and relaid["plan_start"] == corrected
+        first = _weeks(db, plan["id"])[0]
+        assert (first["week_start"], first["kind"], first["unit_title"]) == (
+            corrected,
+            "instruction",
+            "Fractions",
+        )
+        # Idempotent: the re-anchored plan is unchanged on the next pass.
+        again = asyncio.run(
+            refresh_learner_pacing(db, ids["l1"], reason="manual", on=on, fetch_units=_no_units)
+        )
+        db.commit()
+        assert again["unchanged"] == ["math"]
+    finally:
+        db.close()
+
+
+def test_a_plan_generated_from_term_twos_first_day_starts_on_term_two(ids):
+    """The generate route lays the same way: a plan started on Term 2's
+    first day of the learner's calendar skips Term 1's units."""
+    from brain_svc.routes.pacing import GeneratePacingRequest, generate_pacing_plan
+
+    db = SessionLocal()
+    try:
+        _publish_calendar(db, ids)
+        d = _dates()
+        scope = {
+            "terms": [
+                {"term_number": 1, "units": [{"title": "Rocks", "duration_weeks": 4}]},
+                {"term_number": 2, "units": [{"title": "Weather", "duration_weeks": 3}]},
+            ]
+        }
+        out = asyncio.run(
+            generate_pacing_plan(
+                ids["l2"],
+                GeneratePacingRequest(
+                    subject="science",
+                    plan_start=d["t2"][0].isoformat(),
+                    source="uploaded_term_syllabus",
+                    term_scope_sequence=scope,
+                ),
+                db=db,
+                auth=_Auth("service"),
+            )
+        )
+        first = out["weeks"][0]
+        assert (first["week_start"], first["term_number"], first["unit_title"]) == (
+            d["t2"][0].isoformat(),
+            2,
+            "Weather",
+        )
+        assert out["instructionWeeks"] == 3
     finally:
         db.close()
 
