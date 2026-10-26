@@ -759,8 +759,12 @@ jobs:
     # billing-integration (CI 35904497320, job 107328878019), ~13 s per file,
     # so these 35 files are expected to take ~8 min; setup + install +
     # migrate took ~4 min in the family leg of that run. The runner kills the
-    # whole suite process tree at 25 min.
-    timeout-minutes: 40
+    # whole suite process tree at 25 min. CI 40388071842 (job 121801522185)
+    # then hit 40 min with ZERO suite failures: the ffmpeg/fonts toolchain
+    # install alone took 1642 s on a slow mirror (26 s for family's apt step
+    # in the same run), so certify started 32 min in and was cancelled on
+    # pace at 509 s. Budget for that measured worst case, not the happy path.
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine
