@@ -42,6 +42,10 @@ export const SERVICE_ENV: Record<string, string> = {
   // district Reports & exports console rides this; data-governance-svc owns
   // generation, policy enforcement and signed downloads.
   governance: "DATA_GOVERNANCE_SVC_URL",
+  // District tenant settings (FX-backend §29.7, FX11 item 1): the district's
+  // student-data basis at /api/lms/student-data-consent. TENANT_SVC_URL is
+  // already in aivo-svc-urls (infra/k8s/web/base/svc-urls-configmap.yaml).
+  tenant: "TENANT_SVC_URL",
   // Canonical IEP legal record + governed IEP Agent (district SPED
   // platform). NOT the same store as apps/web's own legacy Living IEP
   // tables (server/services/iep/*) — iep-svc is the sole writer of the

@@ -279,8 +279,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/learners/:param/holiday-plans" },
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans" },
     { method: "GET", pattern: "/api/family/learners/:param/holiday-plans/:param" },
+    // FX-backend §19 (FX08 item 2): edit a DRAFT plan and move one item. Today's PATCH replaces
+    // every item from the body's text, as POST create already does; FAM-HOL makes it keep the
+    // server-authored fields. Owner-only, audited, and 409 while AIVO_FEATURE_HOLIDAY_PLANS is off.
+    { method: "PATCH", pattern: "/api/family/learners/:param/holiday-plans/:param" },
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/:param/:param" },
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/:param/items/:param/mark" },
+    { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/:param/items/:param/move" },
     { method: "GET", pattern: "/api/family/learners/:param/holiday-plans/eligibility" },
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/preview" },
     { method: "POST", pattern: "/api/family/learners/:param/learning-periods" },
@@ -376,8 +381,16 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // IX03: the teacher's objective-mapping review screen (BX06).
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
+    // FX-backend §14 (FX06 items 1 + 4): suggestions now, the skill picker, read-again.
+    { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/mappings/run" },
+    // FX-backend §15 (FX06 item 2): the pacing calendar.
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/pacing" },
+    { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/pacing/acknowledge" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/publish" },
+    { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/reparse" },
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/skill-options" },
     { method: "PUT", pattern: "/api/teacher/curriculum/versions/:param/units" },
+    { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param/units/:param/pacing" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/validate-standards" },
     { method: "POST", pattern: "/api/teacher/enroll" },
     { method: "GET", pattern: "/api/teacher/learning-contexts" },
@@ -442,6 +455,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/district/curriculum/library/versions/:param/review" },
     { method: "GET", pattern: "/api/district/curriculum/location-preview" },
     { method: "PUT", pattern: "/api/district/curriculum/policy" },
+    // FX-backend §28 (FX10 item 4): ZIP vs roster — tenant-scoped aggregates only.
+    { method: "GET", pattern: "/api/district/curriculum/resolution-summary" },
     { method: "GET", pattern: "/api/district/curriculum/unmapped" },
     { method: "GET", pattern: "/api/district/families" },
     { method: "GET", pattern: "/api/district/interventions" },
@@ -525,6 +540,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/classroom-sync/teacher/items/:param" },
     { method: "GET", pattern: "/api/classroom-sync/teacher/items/:param/learners" },
     { method: "GET", pattern: "/api/integrations/connection/:param" },
+    // FX-backend §31 (FX11 item 3): per-student passback (teacher of record / active co-teacher only).
+    { method: "GET", pattern: "/api/lms/classrooms/:param/passback" },
     // IX04 contract §G3 (the FX11 activity picker and assignment pages). Each
     // route authenticates the caller itself: a learner reads only an enrolled
     // classroom's active assignments, edits need the creator or an admin, and
@@ -535,6 +552,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/lms/assignments/:param" },
     { method: "GET", pattern: "/api/lti/deeplinking/activities" },
     { method: "POST", pattern: "/api/lti/deeplinking/select" },
+    // FX-backend §29 (FX11 item 1): district LMS setup. Each route checks its own admin role.
+    // POST /api/lti/platforms and PUT|DELETE /api/lti/platforms/:param are NOT listed yet:
+    // today they admit SCHOOL_ADMIN and POST/PUT write no audit event. Package INT adds
+    // those three entries together with the SCHOOL_ADMIN refusal and the audits (§29.4–§29.6).
+    { method: "POST", pattern: "/api/lti/dynamic-registration/tokens" },
+    { method: "GET", pattern: "/api/lti/platforms" },
+    { method: "GET", pattern: "/api/lti/tool-configuration" },
   ],
   learning: [
     { method: "GET", pattern: "/api/learning/admin/adaptive/conformance" },
@@ -592,6 +616,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/learners/:param/adaptive/objective-pins" },
     { method: "GET", pattern: "/api/learning/learners/:param/adaptive/sessions/latest-summary" },
     { method: "GET", pattern: "/api/learning/learners/:param/assignments" },
+    // FX-backend §17 (FX07 item 2): the parent "this week in class" card (guardians only).
+    { method: "GET", pattern: "/api/learning/learners/:param/class-week" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check" },
     { method: "GET", pattern: "/api/learning/learners/:param/entry-check/:param" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check/:param/:param" },
@@ -713,6 +739,15 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/research/measurement/protocols" },
     { method: "GET", pattern: "/api/research/measurement/protocols/:param" },
     { method: "GET", pattern: "/api/research/measurement/protocols/:param/exports/:param" },
+  ],
+  // FX-backend §29.7 (FX11 item 1 / IX04 "Needs a human" 6): the district's
+  // student-data basis (tenant-svc src/routes/lms-consent.ts). The tenant comes
+  // from the JWT; PUT + revoke are district_admin only, GET admits school and
+  // platform admins too.
+  tenant: [
+    { method: "GET", pattern: "/api/lms/student-data-consent" },
+    { method: "PUT", pattern: "/api/lms/student-data-consent" },
+    { method: "POST", pattern: "/api/lms/student-data-consent/revoke" },
   ],
   tutor: [
     { method: "GET", pattern: "/api/tutor/agent/memories/:param" },
