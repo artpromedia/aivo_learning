@@ -25,7 +25,7 @@
  * Every transition goes through transitionHolidayPlan (contract matrix);
  * the flag (AIVO_FEATURE_HOLIDAY_PLANS) gates the whole job.
  */
-import { and, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
@@ -71,7 +71,10 @@ export const HOLIDAY_PROPOSER_POLICY_VERSION = "holiday-proposer/1";
 export const PROPOSAL_LEAD_DAYS = 7;
 /** A long weekend is not proposed. */
 export const MIN_PROPOSAL_WEEKDAYS = 3;
-/** Learners examined per propose pass (the rest wait for the next tick). */
+/**
+ * Keyset page sizes. Every pass pages through ALL of its candidates each
+ * tick (ordered by id); these bound one query's rows, never a tick's reach.
+ */
 const DEFAULT_LEARNER_LIMIT = 500;
 const DEFAULT_PLAN_LIMIT = 500;
 
@@ -85,7 +88,9 @@ export interface HolidayLifecycleOptions {
   fetchImpl?: typeof fetch;
   log?: Log;
   env?: Record<string, string | undefined>;
+  /** Learner keyset page size for the propose pass (every candidate is still visited). */
   learnerLimit?: number;
+  /** Plan keyset page size for the activate / end passes (every eligible plan is still visited). */
   planLimit?: number;
   /** Scope every pass to these learners (tests, an operator's "run now" for one family). */
   onlyLearnerIds?: string[];
@@ -165,10 +170,49 @@ function planClock(
 // ---------------------------------------------------------------------------
 // Pass 1 — propose
 // ---------------------------------------------------------------------------
-/** Learners governed by calendars that carry a break near `utcToday` (±1 day for timezones). */
-async function candidateLearnerIds(db: any, utcToday: string, limit: number): Promise<string[]> {
+/**
+ * SQL guard: this learner has no plan of ANY status for at least one of these
+ * breaks (by break id or by the same dates — the in-TS `plan_exists` rule).
+ * Pushing it into SQL is what keeps an already-decided learner from being
+ * re-read every tick and crowding out the learners who still need a plan.
+ */
+function lacksPlanForAnyOf(breaks: Array<{ breakId: string; startDate: string; endDate: string }>) {
+  return or(
+    ...breaks.map(
+      (b) => sql`not exists (select 1 from ${holidayLearningPlans}
+        where ${holidayLearningPlans.learnerId} = ${learners.id}
+          and (${holidayLearningPlans.breakId} = ${b.breakId}
+               or (${holidayLearningPlans.startDate} = ${b.startDate} and ${holidayLearningPlans.endDate} = ${b.endDate})))`,
+    ),
+  )!;
+}
+
+/** SQL narrowing: the learner did not explicitly set holidayLearning off (TS stays the authority). */
+const notLearnerOff = sql`not exists (select 1 from ${learnerSettings}
+  where ${learnerSettings.learnerId} = ${learners.id}
+    and ${learnerSettings.alignmentPreferences} ->> 'holidayLearning' = 'off')`;
+
+/**
+ * Learners governed by calendars that carry a break near `utcToday` (±1 day
+ * for timezones), in keyset pages of `pageSize` ordered by learner id. Every
+ * candidate is visited every tick — there is no per-tick cap that could
+ * starve the learners past it — and learners that already have a plan for
+ * every near break of their scope (or opted out) are left out in SQL, so a
+ * steady-state tick only reads the learners that still need deciding.
+ * Scopes are visited once per tick even when they carry several near breaks
+ * (`proposeForLearner` handles all of a learner's due breaks at once).
+ */
+async function* candidateLearnerPages(
+  db: any,
+  utcToday: string,
+  pageSize: number,
+  only: string[] | null,
+): AsyncGenerator<string[]> {
   const rows = await db
     .select({
+      breakId: schoolCalendarBreaks.id,
+      startDate: schoolCalendarBreaks.startDate,
+      endDate: schoolCalendarBreaks.endDate,
       tenantId: schoolCalendars.tenantId,
       scopeType: schoolCalendars.scopeType,
       scopeId: schoolCalendars.scopeId,
@@ -181,46 +225,79 @@ async function candidateLearnerIds(db: any, utcToday: string, limit: number): Pr
         lte(schoolCalendarBreaks.startDate, plusDaysIso(utcToday, PROPOSAL_LEAD_DAYS + 1)),
         gte(schoolCalendarBreaks.endDate, plusDaysIso(utcToday, -1)),
       ),
-    );
-  const ids = new Set<string>();
+    )
+    .orderBy(asc(schoolCalendarBreaks.startDate), asc(schoolCalendarBreaks.id));
+
+  type Scope = {
+    tenantId: string | null;
+    scope: string;
+    scopeId: string;
+    learnerId: string | null;
+    breaks: Array<{ breakId: string; startDate: string; endDate: string }>;
+  };
+  const scopes = new Map<string, Scope>();
   for (const r of rows) {
-    if (ids.size >= limit) break;
     const scope = String(r.scopeType ?? "LEARNER").toUpperCase();
     const scopeId = String(r.scopeId ?? "");
-    let found: Array<{ id: string }> = [];
-    if (scope === "LEARNER") {
-      if (r.learnerId) found = [{ id: String(r.learnerId) }];
-    } else if (scope === "CLASSROOM") {
-      if (!isUuid(scopeId)) continue;
-      found = await db
-        .select({ id: learners.id })
-        .from(classroomEnrollments)
-        .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+    const key = `${r.tenantId ?? ""}|${scope}|${scope === "LEARNER" ? String(r.learnerId ?? "") : scopeId}`;
+    let s = scopes.get(key);
+    if (!s) {
+      s = { tenantId: r.tenantId ?? null, scope, scopeId, learnerId: r.learnerId ? String(r.learnerId) : null, breaks: [] };
+      scopes.set(key, s);
+    }
+    s.breaks.push({ breakId: String(r.breakId), startDate: String(r.startDate), endDate: String(r.endDate) });
+  }
+
+  const onlyCond = only ? inArray(learners.id, only.length ? only : [NIL_UUID]) : undefined;
+  for (const s of scopes.values()) {
+    let scopeCond: any;
+    let viaClassroom = false;
+    if (s.scope === "LEARNER") {
+      if (!s.learnerId || !isUuid(s.learnerId)) continue;
+      scopeCond = eq(learners.id, s.learnerId);
+    } else if (s.scope === "CLASSROOM") {
+      if (!isUuid(s.scopeId)) continue;
+      viaClassroom = true;
+      scopeCond = and(eq(classroomEnrollments.classroomId, s.scopeId), isNull(classroomEnrollments.removedAt));
+    } else if (s.scope === "SCHOOL") {
+      if (!isUuid(s.scopeId)) continue;
+      scopeCond = eq(learners.schoolId, s.scopeId);
+    } else if (s.scope === "DISTRICT") {
+      scopeCond = eq(learners.districtId, s.scopeId);
+    } else {
+      continue;
+    }
+    // A shared calendar governs only its own tenant's learners (a tenant-less
+    // shared calendar governs no one); a LEARNER calendar names its learner.
+    if (s.scope !== "LEARNER" && !s.tenantId) continue;
+    const tenantCond = s.scope !== "LEARNER" ? eq(learners.tenantId, s.tenantId!) : undefined;
+    let cursor: string | null = null;
+    for (;;) {
+      const base = viaClassroom
+        ? db
+            .selectDistinct({ id: learners.id })
+            .from(classroomEnrollments)
+            .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+        : db.select({ id: learners.id }).from(learners);
+      const page: Array<{ id: string }> = await base
         .where(
           and(
-            eq(classroomEnrollments.classroomId, scopeId),
-            isNull(classroomEnrollments.removedAt),
-            eq(learners.tenantId, r.tenantId),
+            scopeCond,
+            tenantCond,
+            onlyCond,
+            lacksPlanForAnyOf(s.breaks),
+            notLearnerOff,
+            cursor ? gt(learners.id, cursor) : undefined,
           ),
-        );
-    } else if (scope === "SCHOOL") {
-      if (!isUuid(scopeId)) continue;
-      found = await db
-        .select({ id: learners.id })
-        .from(learners)
-        .where(and(eq(learners.schoolId, scopeId), eq(learners.tenantId, r.tenantId)));
-    } else if (scope === "DISTRICT") {
-      found = await db
-        .select({ id: learners.id })
-        .from(learners)
-        .where(and(eq(learners.districtId, scopeId), eq(learners.tenantId, r.tenantId)));
-    }
-    for (const f of found) {
-      if (ids.size >= limit) break;
-      ids.add(String(f.id));
+        )
+        .orderBy(asc(learners.id))
+        .limit(pageSize);
+      if (page.length === 0) break;
+      cursor = String(page[page.length - 1].id);
+      yield page.map((p) => String(p.id));
+      if (page.length < pageSize) break;
     }
   }
-  return [...ids];
 }
 
 /**
@@ -449,19 +526,31 @@ async function activatePass(
   ctx: { now: Date; log: Log; result: HolidayLifecycleResult; limit: number; only?: string[] },
 ): Promise<void> {
   const { now, log, result } = ctx;
-  const plans = await db
-    .select()
-    .from(holidayLearningPlans)
-    .where(
-      and(
-        inArray(holidayLearningPlans.status, ["DRAFT", "APPROVED"]),
-        sql`${holidayLearningPlans.sourceSnapshot} ->> 'proposedBy' = 'system'`,
-        lte(holidayLearningPlans.startDate, plusDaysIso(utcToday, 1)),
-        gte(holidayLearningPlans.endDate, plusDaysIso(utcToday, -1)),
-        ctx.only ? inArray(holidayLearningPlans.learnerId, ctx.only.length ? ctx.only : [NIL_UUID]) : undefined,
+  for await (const plans of planPages(db, ctx.limit, () =>
+    and(
+      // A DRAFT can only move when the effective setting is automatic; an
+      // APPROVED plan moves under automatic or ask_me. The SQL narrowing
+      // keeps waiting ask_me DRAFTs out of every tick's read.
+      or(
+        eq(holidayLearningPlans.status, "APPROVED"),
+        and(eq(holidayLearningPlans.status, "DRAFT"), sql`${effectiveSettingSql} = 'automatic'`),
       ),
-    )
-    .limit(ctx.limit);
+      sql`${holidayLearningPlans.sourceSnapshot} ->> 'proposedBy' = 'system'`,
+      lte(holidayLearningPlans.startDate, plusDaysIso(utcToday, 1)),
+      gte(holidayLearningPlans.endDate, plusDaysIso(utcToday, -1)),
+      ctx.only ? inArray(holidayLearningPlans.learnerId, ctx.only.length ? ctx.only : [NIL_UUID]) : undefined,
+    ),
+  )) {
+    await activatePage(db, plans, { now, log, result });
+  }
+}
+
+async function activatePage(
+  db: any,
+  plans: any[],
+  ctx: { now: Date; log: Log; result: HolidayLifecycleResult },
+): Promise<void> {
+  const { now, log, result } = ctx;
   for (const plan of plans) {
     const learner = await loadLearner(db, plan.learnerId);
     if (!learner) continue;
@@ -475,12 +564,15 @@ async function activatePass(
     if (!(String(plan.startDate) <= clock.today && clock.today < firstSchoolDay)) continue;
 
     const setting = await holidayLearningFor(db, plan.learnerId, learner.tenantId ?? null);
+    // A plan the parent approved carries their stamp; a system approval
+    // (automatic) never does — see the APPROVED step below.
+    const parentApproved = plan.status === "APPROVED" && isUuid(plan.parentApprovedBy);
     let steps: Array<"APPROVED" | "ACTIVE"> = [];
     let approvalBasis: "holiday_learning_automatic" | "parent_approved";
     if (setting.holidayLearning === "automatic") {
       steps = plan.status === "DRAFT" ? ["APPROVED", "ACTIVE"] : ["ACTIVE"];
-      approvalBasis = "holiday_learning_automatic";
-    } else if (setting.holidayLearning === "ask_me" && plan.status === "APPROVED") {
+      approvalBasis = parentApproved ? "parent_approved" : "holiday_learning_automatic";
+    } else if (setting.holidayLearning === "ask_me" && parentApproved) {
       steps = ["ACTIVE"];
       approvalBasis = "parent_approved";
     } else {
@@ -490,14 +582,32 @@ async function activatePass(
 
     let ok = true;
     for (const to of steps) {
-      const outcome = await transitionHolidayPlan(db, {
+      const input = {
         planId: plan.id,
         tenantId: learner.tenantId ?? null,
         to,
+        // The audit chain's user_id is the parent the plan belongs to (the
+        // contract's actor); actorRole/details say the system did it.
         actorId: String(learner.parentId),
         actorRole: "system",
         details: { approvalBasis, holidayLearningSource: setting.source, actor: "system" },
-      });
+      };
+      const outcome =
+        to === "APPROVED"
+          ? // System approval: transitionHolidayPlan stamps parent_approved_*
+            // for every APPROVED move; the parent never approved this one, so
+            // the stamp is cleared in the same transaction.
+            await db.transaction(async (tx: any) => {
+              const o = await transitionHolidayPlan(tx, input);
+              if (o.ok && !o.idempotent) {
+                await tx
+                  .update(holidayLearningPlans)
+                  .set({ parentApprovedBy: null, parentApprovedAt: null })
+                  .where(eq(holidayLearningPlans.id, plan.id));
+              }
+              return o;
+            })
+          : await transitionHolidayPlan(db, input);
       if (!outcome.ok) {
         ok = false;
         bump(result.skipped, `transition_refused:${outcome.code}`);
@@ -546,17 +656,23 @@ async function endPass(
   ctx: { now: Date; log: Log; result: HolidayLifecycleResult; limit: number; only?: string[] },
 ): Promise<void> {
   const { now, log, result } = ctx;
-  const plans = await db
-    .select()
-    .from(holidayLearningPlans)
-    .where(
-      and(
-        inArray(holidayLearningPlans.status, [...LIVE_PLAN_STATUSES]),
-        lte(holidayLearningPlans.endDate, plusDaysIso(utcToday, 1)),
-        ctx.only ? inArray(holidayLearningPlans.learnerId, ctx.only.length ? ctx.only : [NIL_UUID]) : undefined,
-      ),
-    )
-    .limit(ctx.limit);
+  for await (const plans of planPages(db, ctx.limit, () =>
+    and(
+      inArray(holidayLearningPlans.status, [...LIVE_PLAN_STATUSES]),
+      lte(holidayLearningPlans.endDate, plusDaysIso(utcToday, 1)),
+      ctx.only ? inArray(holidayLearningPlans.learnerId, ctx.only.length ? ctx.only : [NIL_UUID]) : undefined,
+    ),
+  )) {
+    await endPage(db, plans, { now, log, result });
+  }
+}
+
+async function endPage(
+  db: any,
+  plans: any[],
+  ctx: { now: Date; log: Log; result: HolidayLifecycleResult },
+): Promise<void> {
+  const { now, log, result } = ctx;
   for (const plan of plans) {
     const eff = await resolveEffectiveCalendar(db, plan.learnerId);
     const clock = planClock(eff, plan, now);
@@ -650,17 +766,21 @@ export async function runHolidayLifecycleOnce(
   const utcToday = now.toISOString().slice(0, 10);
   const planLimit = opts.planLimit ?? DEFAULT_PLAN_LIMIT;
 
-  const only = opts.onlyLearnerIds ? new Set(opts.onlyLearnerIds) : null;
-  const learnerIds = (
-    await candidateLearnerIds(db, utcToday, only ? Number.MAX_SAFE_INTEGER : (opts.learnerLimit ?? DEFAULT_LEARNER_LIMIT))
-  ).filter((id) => !only || only.has(id));
-  for (const learnerId of learnerIds) {
-    try {
-      await proposeForLearner(db, learnerId, { now, fetchImpl, log, result });
-    } catch (err: any) {
-      result.failures += 1;
-      log.warn({ err: err?.message, learnerId }, "holiday lifecycle: propose pass failed for learner");
+  const pageSize = Math.max(1, opts.learnerLimit ?? DEFAULT_LEARNER_LIMIT);
+  try {
+    for await (const page of candidateLearnerPages(db, utcToday, pageSize, opts.onlyLearnerIds ?? null)) {
+      for (const learnerId of page) {
+        try {
+          await proposeForLearner(db, learnerId, { now, fetchImpl, log, result });
+        } catch (err: any) {
+          result.failures += 1;
+          log.warn({ err: err?.message, learnerId }, "holiday lifecycle: propose pass failed for learner");
+        }
+      }
     }
+  } catch (err: any) {
+    result.failures += 1;
+    log.warn({ err: err?.message }, "holiday lifecycle: propose pass failed");
   }
   try {
     await activatePass(db, utcToday, { now, log, result, limit: planLimit, only: opts.onlyLearnerIds });

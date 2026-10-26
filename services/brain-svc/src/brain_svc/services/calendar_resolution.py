@@ -334,6 +334,25 @@ def break_kind_on_date(eff: dict | None, on: Any) -> str | None:
     return str(b.get("kind") or "break") if b else None
 
 
+def is_term_school_day(eff: dict | None, on: Any) -> bool:
+    """Pure: the effective calendar places ``on`` as a school day — the
+    calendar HAS terms, ``on`` is a weekday inside one of them, and no union
+    break covers it. False whenever the calendar cannot say (no calendar, no
+    terms, unparseable date): callers then fall back to the pacing week's
+    kind. Break detection is DAY-level, so a pacing week that only partly
+    overlaps a break never turns its in-term school days into break days."""
+    day = _parse(on)
+    if not eff or day is None or day.weekday() >= 5:
+        return False
+    in_term = False
+    for t in eff.get("terms") or []:
+        ts, te = _parse(t.get("start_date")), _parse(t.get("end_date"))
+        if ts is not None and te is not None and ts <= day <= te:
+            in_term = True
+            break
+    return in_term and break_covering(eff, day.isoformat()) is None
+
+
 def first_school_day_after(eff: dict | None, day: Any) -> str | None:
     """Pure: the first school day strictly after ``day`` — skips weekends,
     every union break, and (when terms exist) days outside any term by

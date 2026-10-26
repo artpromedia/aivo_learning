@@ -50,6 +50,7 @@ from brain_svc._observability import inc_counter, record_histogram
 from brain_svc.services.calendar_resolution import (
     break_covering,
     first_school_day_after,
+    is_term_school_day,
     resolve_effective_calendar,
     resolve_effective_calendar_row,
 )
@@ -64,6 +65,7 @@ from brain_svc.services.next_grade import (
 )
 from brain_svc.services.pacing_engine import (
     BREAK_WEEK_KINDS,
+    WEEK_KIND_INSTRUCTION,
     WEEK_KIND_SUMMER,
     build_holiday_prep,
     build_summer_bridge,
@@ -281,7 +283,10 @@ def calendar_state(current_week_kind: str | None, break_kind_on_date: str | None
     the date (``break_kind_on_date``, from the learner's effective calendar)
     places it even when no pacing week covers it (the trailing summer) or the
     pacing week predates the break (a family learning period added later).
-    A ``summer`` pacing week is summer regardless of the day's break kind.
+    A ``summer`` pacing week is summer regardless of the day's break kind —
+    but :func:`_pacing_state` never asks for an in-term school day the
+    effective calendar places (a partial break week's school days are
+    instruction), so the week kind only decides days no calendar can place.
     """
     week_is_break = current_week_kind in BREAK_WEEK_KINDS
     if week_is_break or break_kind_on_date:
@@ -919,6 +924,13 @@ def _pacing_state(
         .first()
     )
     week_kind = current_week["kind"] if current_week else None
+    if week_kind in BREAK_WEEK_KINDS and cover is None and is_term_school_day(eff, on):
+        # Day-level break detection: a pacing week that only PARTLY overlaps
+        # a break (summer starting on a Wednesday) is laid as a break/summer
+        # row, but the effective calendar says THIS day is an in-term school
+        # day no break covers — it is taught, never steered to a preview.
+        # The week kind decides only when no calendar can place the day.
+        return _school_day_in_break_week(db, state, plan, current_week)
     break_kind: str | None = None
     if cover:
         break_kind = str(cover.get("kind") or "break")
@@ -934,6 +946,45 @@ def _pacing_state(
     if week_kind in BREAK_WEEK_KINDS or cover:
         state["all_weeks"] = _load_all_weeks(db, plan["id"])
     state["cal_state"] = calendar_state(week_kind, break_kind)
+    return state
+
+
+def _school_day_in_break_week(db: Any, state: dict, plan: Any, break_week: Any) -> dict:
+    """An in-term school day inside a partial break/summer pacing week: the
+    class is still on the unit it was on before the week (the nearest
+    EARLIER instruction week; the next one when none precedes it), and the
+    calendar state is instruction. ``next_week`` is the instruction week
+    after that unit's week."""
+    rows = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND kind = 'instruction'
+                   ORDER BY week_index ASC"""
+            ),
+            {"pid": plan["id"]},
+        )
+        .mappings()
+        .all()
+    )
+    instruction = sorted(
+        (w for w in rows if w.get("kind") == WEEK_KIND_INSTRUCTION),
+        key=lambda w: int(w.get("week_index") or 0),
+    )
+    at = int(break_week.get("week_index") or 0)
+    before = [w for w in instruction if int(w.get("week_index") or 0) < at]
+    after = [w for w in instruction if int(w.get("week_index") or 0) > at]
+    unit_week = before[-1] if before else (after[0] if after else None)
+    following = (
+        [w for w in instruction if int(w.get("week_index") or 0) > int(unit_week.get("week_index") or 0)]
+        if unit_week is not None
+        else []
+    )
+    state["current_week"] = unit_week
+    state["next_week"] = following[0] if following else None
+    state["all_weeks"] = []
+    state["break"] = None
+    state["cal_state"] = CAL_INSTRUCTION
     return state
 
 
@@ -1457,6 +1508,34 @@ def build_break_target(
     }
 
 
+def next_instruction_unit_title(
+    current_week: Any, next_week: Any, all_weeks: list[dict] | None
+) -> str | None:
+    """Pure: the unit title of the first INSTRUCTION pacing week after the
+    break week the date sits in (or after ``next_week``'s slot when no week
+    covers the date), or None when the plan cannot say."""
+    if current_week is not None and current_week.get("week_index") is not None:
+        after = int(current_week["week_index"])
+    elif next_week is not None and next_week.get("week_index") is not None:
+        after = int(next_week["week_index"]) - 1
+    else:
+        return None
+    candidates = list(all_weeks or [])
+    if next_week is not None:
+        candidates.append(dict(next_week))
+    for w in sorted(
+        (w for w in candidates if w.get("week_index") is not None),
+        key=lambda w: int(w["week_index"]),
+    ):
+        if (
+            int(w["week_index"]) > after
+            and w.get("kind") == WEEK_KIND_INSTRUCTION
+            and str(w.get("unit_title") or "").strip()
+        ):
+            return str(w["unit_title"])
+    return None
+
+
 def _next_term_syllabus(
     db: Any,
     *,
@@ -1468,13 +1547,28 @@ def _next_term_syllabus(
     classroom_ids: list[str],
     accepted_teachers: set[str],
     learner_grade: Any,
+    is_summer: bool = False,
+    pacing_unit_title: str | None = None,
+    break_start: str | None = None,
 ) -> dict | None:
     """The teacher's published syllabus governing the first school day
     (contract B.1 rule 1): the same tier/eligibility pick as normal
     resolution, evaluated at ``eval_day`` (a SCHEDULED next-year version
     counts), its unit active on that day, and that unit's objectives. None
     when no published assignment governs the day or its unit has no
-    objectives. Store failures raise :class:`ResolverStoreError`."""
+    objectives. Store failures raise :class:`ResolverStoreError`.
+
+    The preview must be what comes NEXT, never a unit already taught:
+    * a mid-year break matches the next instruction pacing week's unit
+      (``pacing_unit_title``) when the syllabus windows do not cover the
+      first school day, and REJECTS ``first_unit_fallback`` (an undated
+      syllabus's unit 1 was taught in the fall) — the caller then previews
+      the skill graph at the preview band;
+    * any break rejects a ``syllabus_pacing_gap`` pick whose window ended
+      before the break began (the unit the class already finished);
+    * summer keeps ``first_unit_fallback``: the version governing the next
+      school year's first day is next year's syllabus, whose unit 1 IS
+      what comes next."""
     rows, _rejections = filter_eligible_assignment_rows(
         candidate_rows,
         learner_id=learner_id,
@@ -1496,9 +1590,17 @@ def _next_term_syllabus(
     if not pick or not pick.get("version_id"):
         return None
     units = _version_units(db, str(pick["version_id"]))
-    unit, selection = pick_active_unit_with_reason(units, eval_day, None)
+    unit, selection = pick_active_unit_with_reason(
+        units, eval_day, None if is_summer else pacing_unit_title
+    )
     if not unit or not unit.get("id"):
         return None
+    if selection == UNIT_PICK_FIRST_UNIT_FALLBACK and not is_summer:
+        return None
+    if selection == UNIT_PICK_SYLLABUS_GAP:
+        unit_end = _date_str(unit.get("pacing_end"))
+        if unit_end and break_start and unit_end < break_start:
+            return None
     obj_rows = _unit_objectives(db, str(unit["id"]))
     details = build_objective_details(
         obj_rows,
@@ -1614,10 +1716,17 @@ def build_zip_jurisdiction_block(
     subject: str,
     enrolled_grade: str | None,
     district_public: dict | None = None,
+    content_supplied: bool = True,
 ) -> dict:
     """Pure: the top-level ``zipJurisdiction`` block (contract B.2) from a
     :func:`fetch_zip_jurisdiction` result. ``adultNotice`` is curriculum-svc's
-    adult-facing provenance notice — ADULT surfaces only."""
+    adult-facing provenance notice — ADULT surfaces only.
+
+    ``content_supplied`` is False when the served content came from
+    somewhere else (a pacing week, a break-mode preview at the preview band):
+    ``contentSource`` is then null — provenance never claims a source the
+    server did not use. ``districtPublicCurriculum`` still names the
+    refinement that applies to the learner."""
     status = str(zj.get("status") or "unavailable")
     raw_district = zj.get("district")
     district: dict = raw_district if isinstance(raw_district, dict) else {}
@@ -1630,7 +1739,9 @@ def build_zip_jurisdiction_block(
         _state_framework_id(skills, prov) if provenance == "state_standards" else prov.get("framework")
     )
     resolved = status == ZIP_STATUS_RESOLVED
-    if district_public:
+    if not content_supplied:
+        content_source = None
+    elif district_public:
         content_source = "district_public_curriculum"
     elif resolved and zj.get("units"):
         content_source = "state_standards" if provenance == "state_standards" else "ccss_catalogue"
@@ -2096,6 +2207,10 @@ async def resolve_curriculum_context(
     # ----- target content (units/standards/objectives) ----------------------
     preview = next_delivery_band(alignment.get("delivery_levels"), subject, grade_level)
     content = _base_content(delivery_mode, degradation_reason, curriculum_source, curriculum_source_id)
+    # Whether the ZIP tier's own catalogue / jurisdiction_public version
+    # actually supplied the served content (zipJurisdiction.contentSource
+    # names a source only then — never a pacing week's or a break preview's).
+    zip_content_supplied = False
     if school_bound and current_week:
         content = await _week_content(
             learner=learner,
@@ -2118,6 +2233,7 @@ async def resolve_curriculum_context(
         )
     elif source_tier == TIER_ZIP_JURISDICTION and zj and not public_pick:
         content = _zip_catalogue_content(zj, content)
+        zip_content_supplied = bool(zj.get("units"))
     elif not school_bound and is_authoritative_source(curriculum_source) and not picked_assignment:
         # F12-5: a published home-mode plan is NOT backfilled from the
         # jurisdiction catalogue — the version's own units/objectives are the
@@ -2153,6 +2269,8 @@ async def resolve_curriculum_context(
             v_units, on, content.get("active_unit")
         )
         if active_unit:
+            if public_pick is not None and picked_assignment is public_pick:
+                zip_content_supplied = True
             active_unit_id = str(active_unit.get("id")) if active_unit.get("id") else None
             content["active_unit"] = active_unit.get("title") or content.get("active_unit")
             if active_unit.get("term_number") is not None:
@@ -2201,6 +2319,13 @@ async def resolve_curriculum_context(
                 # After summer the child is a grade up: next year's syllabus
                 # applies to the upcoming grade, not the closing one.
                 learner_grade=(upcoming_grade if is_summer and upcoming_grade else grade_level),
+                is_summer=is_summer,
+                pacing_unit_title=(
+                    None
+                    if is_summer
+                    else next_instruction_unit_title(current_week, next_week, all_weeks)
+                ),
+                break_start=_date_str((brk or {}).get("start_date")),
             )
         except ResolverStoreError as store_err:
             return _unavailable(store_err.op)
@@ -2323,6 +2448,7 @@ async def resolve_curriculum_context(
             subject=subject,
             enrolled_grade=enrolled_grade,
             district_public=district_public,
+            content_supplied=zip_content_supplied,
         )
         if zj is not None
         else None

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from typing import Any
 
 import httpx
@@ -335,6 +336,9 @@ async def fetch_grade_units(
     )
 
 
+_CANDIDATE_IN_MESSAGE = re.compile(r"(\d{7}) ([^()]+?) \((\d+(?:\.\d+)?)%\)")
+
+
 def _split_zip_candidates(detail: Any) -> list[dict] | None:
     """The ranked district candidates of a split-ZIP refusal, or None when
     the body is not a split-ZIP refusal. Accepts the authority resolver's
@@ -361,15 +365,28 @@ def _split_zip_candidates(detail: Any) -> list[dict] | None:
     ]
     if not rows:
         return None
-    return [
-        {
-            "leaid": str(e.get("scopeId") or e.get("districtId")),
-            "name": e.get("name"),
-            "weight": e.get("weight"),
-        }
-        for e in rows
-        if e.get("scopeId") or e.get("districtId")
-    ]
+    # The evidence rows carry only ids; the refusal's adult message names
+    # each candidate with its share of the ZIP ("5101260 Fairfax County
+    # Public Schools, VA (76.06%)"). Read those when present — never invented.
+    named: dict[str, tuple[str, float]] = {}
+    message = detail.get("message")
+    if isinstance(message, str):
+        for m in _CANDIDATE_IN_MESSAGE.finditer(message):
+            named[m.group(1)] = (m.group(2).strip(), round(float(m.group(3)) / 100.0, 4))
+    out = []
+    for e in rows:
+        leaid = str(e.get("scopeId") or e.get("districtId") or "")
+        if not leaid:
+            continue
+        name, weight = named.get(leaid, (None, None))
+        out.append(
+            {
+                "leaid": leaid,
+                "name": e.get("name") or name,
+                "weight": e.get("weight") if e.get("weight") is not None else weight,
+            }
+        )
+    return out
 
 
 #: Lookup refusals that mean "no district for this evidence": a bad or
