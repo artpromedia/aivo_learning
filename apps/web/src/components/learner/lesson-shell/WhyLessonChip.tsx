@@ -135,6 +135,17 @@ export function WhyLessonChip({
     };
   }, [sessionId, learnerId]);
 
+  // The popover is anchored at the chip; on a narrow phone a chip in the
+  // right half would push it off-screen, so shift it back inside the viewport.
+  const wrapRef = React.useRef<HTMLDivElement>(null);
+  const [shift, setShift] = React.useState(0);
+  React.useLayoutEffect(() => {
+    if (!open || !wrapRef.current) return;
+    const r = wrapRef.current.getBoundingClientRect();
+    const width = Math.min(288, window.innerWidth - 32);
+    setShift(Math.min(0, window.innerWidth - 16 - (r.left + width)));
+  }, [open]);
+
   // Wait for the real read; a chip that answered before knowing would guess.
   if (!loaded) return null;
   // Pre-Symbolic learners never see the chip.
@@ -151,7 +162,7 @@ export function WhyLessonChip({
         : t("fallback");
 
   return (
-    <div className="relative inline-block" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <div ref={wrapRef} className="relative inline-block" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button
         type="button"
         aria-expanded={open}
@@ -171,7 +182,8 @@ export function WhyLessonChip({
           // Machine-readable decision id is exposed in development/test builds
           // only (public-claims rule); learner UI never shows raw identifiers.
           data-claim-decision-id={process.env.NODE_ENV !== "production" ? explanation?.decisionId : undefined}
-          className="absolute left-0 top-[calc(100%+6px)] z-20 w-72 rounded-[14px] bg-teal-950 px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-teal-50 shadow-modal motion-safe:animate-pop-in"
+          style={{ left: shift, width: "min(18rem, calc(100vw - 2rem))" }}
+          className="absolute top-[calc(100%+6px)] z-20 rounded-[14px] bg-teal-950 px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-teal-50 shadow-modal motion-safe:animate-pop-in"
         >
           {explanation ? (
             <>
