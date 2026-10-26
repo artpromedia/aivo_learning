@@ -11,8 +11,9 @@ auth edges of ``POST /api/brain/pacing/internal/calendars/lms-import``:
   * fingerprint stability (provider listing order never changes it);
   * every ``decide_lms_import`` precedence branch (Google Classroom never
     publishes; a past year's calendar from the same connection gives way to
-    the new year's), and the wider-calendar pick (newest row per scope,
-    SCHOOL before DISTRICT);
+    the new year's; a connection that is no longer live gives way to a
+    reconnect's), and the wider-calendar pick (newest row per scope,
+    SCHOOL before DISTRICT), mirrored by unit pacing's group calendar;
   * the route refuses non-service callers and tenant mismatches before any
     store access, rejects any body key outside the contract (422), and
     answers 503 (rolled back) on a store error.
@@ -269,7 +270,9 @@ def _own(term_count=2, fingerprint=FP, **ref):
     }
 
 
-def _decide(current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE, first_start=None):
+def _decide(
+    current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE, first_start=None, owner_live=True
+):
     return decide_lms_import(
         current=current,
         wider=wider,
@@ -277,6 +280,7 @@ def _decide(current=None, wider=None, terms=2, fingerprint=FP, source=SOURCE, fi
         incoming_term_count=terms,
         fingerprint=fingerprint,
         incoming_first_term_start=first_start,
+        owner_live=owner_live,
     )
 
 
@@ -380,6 +384,43 @@ def test_a_re_mapped_course_waits_out_a_yield_row_then_takes_the_classroom():
     assert d.outcome == "published" and d.detail == {}
 
 
+def test_a_reconnect_takes_over_the_calendar_of_a_connection_that_is_no_longer_live():
+    reconnected = {**SOURCE, "connectionId": OTHER_CONN, "externalCourseId": "202"}
+    # The owning connection is live: refused, as ever.
+    d = _decide(current=_own(), source=reconnected)
+    assert (d.outcome, d.reason) == ("skipped", "other_lms_source_owns_calendar")
+    # It is not: the live connection takes the classroom over, and fewer
+    # terms never hold it to a calendar nothing feeds any more.
+    d = _decide(current=_own(term_count=4), source=reconnected, terms=2, owner_live=False)
+    assert d.outcome == "published" and d.detail == {"takeover": True}
+    yield_row = _own(term_count=0, yieldedTo={"scopeType": "SCHOOL", "calendarId": "cal-school"})
+    d = _decide(current=yield_row, source=reconnected, owner_live=False)
+    assert d.outcome == "published" and d.detail == {"takeover": True}
+    # A wider calendar with terms and a hand-entered calendar still win.
+    d = _decide(current=yield_row, wider=WIDER, source=reconnected, owner_live=False)
+    assert (d.outcome, d.reason) == ("skipped", "wider_calendar_governs")
+    manual = {"id": "cal-m", "source": "manual", "term_count": 2, "source_ref": None}
+    d = _decide(current=manual, source=reconnected, owner_live=False)
+    assert (d.outcome, d.reason) == ("skipped", "manual_calendar_exists")
+    # The same connection is never a takeover: its own rules still apply.
+    d = _decide(current=_own(term_count=4), terms=2, fingerprint="f" * 64, owner_live=False)
+    assert (d.outcome, d.reason) == ("skipped", "fewer_terms_than_current")
+
+
+def test_the_owner_lookup_runs_only_for_another_connections_lms_calendar():
+    from brain_svc.routes.pacing import _lms_owner_live
+
+    incoming = {"connectionId": CONN}
+    # Nothing to look up (the store is never touched).
+    assert _lms_owner_live(_NeverDB(), TENANT, None, incoming) is True
+    assert _lms_owner_live(_NeverDB(), TENANT, {"source": "manual", "source_ref": None}, incoming) is True
+    own = {"source": "lms", "source_ref": {"connectionId": CONN.upper()}}
+    assert _lms_owner_live(_NeverDB(), TENANT, own, incoming) is True
+    # A missing or malformed owner id names no connection: not live, no query.
+    for ref in ({}, {"connectionId": "not-a-uuid"}, {"connectionId": None}, None):
+        assert _lms_owner_live(_NeverDB(), TENANT, {"source": "lms", "source_ref": ref}, incoming) is False
+
+
 def test_the_same_calendar_is_unchanged_and_a_changed_one_publishes():
     d = _decide(current=_own())
     assert d.outcome == "unchanged" and d.detail == {"calendarId": "cal-own"}
@@ -404,6 +445,26 @@ def test_the_wider_pick_is_newest_row_per_scope_school_first():
     assert select_wider_calendar([]) is None
     other_district = {"id": "d2", "scope_type": "DISTRICT", "scope_id": "lea-2", "term_count": 1}
     assert select_wider_calendar([other_district, district])["id"] == "d2"
+
+
+def test_a_shared_syllabus_is_laid_on_the_school_calendar_after_a_yield(monkeypatch):
+    """unit_pacing's multi-learner path takes the calendar each learner's
+    classroom > school > district chain governs by — the newest row per
+    scope WITH terms, as calendar_resolution does: a classroom's zero-term
+    yield row hands it to the school, never back to the superseded LMS row."""
+    import brain_svc.services.unit_pacing as unit_pacing
+
+    rows = [  # newest first
+        {"id": "yield", "scope_type": "CLASSROOM", "scope_id": "room", "term_count": 0},
+        {"id": "school", "scope_type": "SCHOOL", "scope_id": "sch", "term_count": 2},
+        {"id": "old-lms", "scope_type": "CLASSROOM", "scope_id": "room", "term_count": 2},
+        {"id": "family", "scope_type": "LEARNER", "scope_id": "kid", "term_count": 1},
+    ]
+    monkeypatch.setattr(unit_pacing, "effective_calendar_candidates", lambda _db, _lid: rows)
+    assert unit_pacing._learner_group_calendar(None, "kid")["id"] == "school"
+    # Nothing with terms: the most specific group calendar still governs.
+    monkeypatch.setattr(unit_pacing, "effective_calendar_candidates", lambda _db, _lid: rows[:1])
+    assert unit_pacing._learner_group_calendar(None, "kid")["id"] == "yield"
 
 
 def test_public_source_ref_never_carries_the_connection():

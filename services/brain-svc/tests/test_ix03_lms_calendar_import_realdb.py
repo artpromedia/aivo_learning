@@ -13,11 +13,16 @@
   3. a hand-entered classroom calendar is never overwritten, and another
      LMS course never takes over a classroom's calendar — unless it is a
      past year's calendar from the same connection;
+     A reconnect's new connection takes over a classroom whose calendar
+     came from a connection that is no longer live (tenant-scoped lookup,
+     malformed owner ids safe);
   4. a SCHOOL or DISTRICT calendar with terms governs: the import is skipped,
      or — when the LMS calendar came first — handed back with a zero-term
      yield row (in the wider calendar's timezone); a later hand-entered
-     SCHOOL publish yields it automatically and the child's effective
-     calendar then has the school's terms;
+     SCHOOL publish yields it automatically, the child's effective calendar
+     then has the school's terms and the classroom's syllabus is laid on
+     them; the superseded LMS row shields no one (publish flagging, the
+     nightly repair's candidates);
   5. refusals (403 non-service / tenant mismatch, 404 another tenant's
      classroom), honest skips (no terms, invalid terms, Google Classroom,
      defaulted timezone);
@@ -172,6 +177,17 @@ def ids(audits, refreshes):
             text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"),
             {"cid": ids["classroom"], "lid": ids["learner"]},
         )
+        # Both LMS connections are live in this tenant unless a test says
+        # otherwise (an upsert: the ids are fixed across runs).
+        for conn in (CONN, OTHER_CONN):
+            db.execute(
+                text("""INSERT INTO integration_connections
+                            (id, tenant_id, connector_id, connector_name, connector_type, status)
+                        VALUES (:id, :tid, 'canvas_lms', 'Canvas', 'lms', 'active')
+                        ON CONFLICT (id) DO UPDATE
+                          SET tenant_id = EXCLUDED.tenant_id, status = EXCLUDED.status"""),
+                {"id": conn, "tid": ids["tenant"]},
+            )
         db.execute(
             text("""INSERT INTO curriculum_sources
                         (id, tenant_id, authority_type, authority_name, source_type, verification_status)
@@ -229,6 +245,8 @@ def ids(audits, refreshes):
             ("DELETE FROM classrooms WHERE id = :id", "other_classroom"),
             ("DELETE FROM learners WHERE tenant_id = :id", "tenant"),
             ("DELETE FROM users WHERE tenant_id = :id", "tenant"),
+            ("DELETE FROM integration_connections WHERE tenant_id = :id", "tenant"),
+            ("DELETE FROM integration_connections WHERE tenant_id = :id", "other_tenant"),
             ("DELETE FROM schools WHERE id = :id", "school"),
             ("DELETE FROM schools WHERE id = :id", "other_school"),
             ("DELETE FROM tenants WHERE id = :id", "tenant"),
@@ -580,6 +598,94 @@ def test_a_past_years_lms_calendar_gives_way_to_the_new_year(ids, audits):
         db.close()
 
 
+def _connection(db, conn: str, status: str, *, tenant_id: str | None = None) -> None:
+    db.execute(
+        text("""UPDATE integration_connections
+                SET status = CAST(:st AS connection_status),
+                    tenant_id = COALESCE(CAST(:tid AS uuid), tenant_id)
+                WHERE id = CAST(:id AS uuid)"""),
+        {"st": status, "tid": tenant_id, "id": conn},
+    )
+    db.commit()
+
+
+def test_after_a_reconnect_the_live_connection_takes_over_the_classroom_calendar(ids, audits):
+    """A disconnect then reconnect inserts a NEW connection row (integration-
+    svc); the old connection's calendar must not strand the classroom on
+    dates nothing feeds any more."""
+    db = SessionLocal()
+    try:
+        assert _import(db, _body(ids))["outcome"] == "published"
+        reconnect = _body(ids, connection=OTHER_CONN, course="202", terms=_terms(1))
+        for status in ("active", "authorized", "syncing"):
+            _connection(db, CONN, status)
+            refused = _import(db, reconnect)
+            assert refused["outcome"] == "skipped", status
+            assert refused["reason"] == "other_lms_source_owns_calendar"
+        _connection(db, CONN, "disconnected")
+        new = _import(db, reconnect)
+        # One term replaces the dead calendar's two: the fewer-terms rule
+        # never holds a classroom to a connection that is gone.
+        assert new["outcome"] == "published"
+        newest = _classroom_rows(db, ids["classroom"])[0]
+        assert str(newest["id"]) == new["calendarId"] and newest["term_count"] == 1
+        assert newest["source_ref"]["connectionId"] == OTHER_CONN
+        assert newest["source_ref"]["externalCourseId"] == "202"
+        details = next(a["details"] for a in audits if a["resource_id"] == new["calendarId"])
+        assert details["takeover"] is True and details["rolledOver"] is False
+        plans = _active_plans(db, ids["learner"])
+        assert str(plans[0]["calendar_id"]) == new["calendarId"]
+        # The new owner is live: the old connection, back or not, is refused.
+        _connection(db, CONN, "active")
+        back = _import(db, _body(ids))
+        assert back["outcome"] == "skipped" and back["reason"] == "other_lms_source_owns_calendar"
+        assert _import(db, reconnect)["outcome"] == "unchanged"
+    finally:
+        db.close()
+
+
+def test_a_dead_connection_never_lets_an_import_override_a_wider_or_hand_entered_calendar(ids):
+    db = SessionLocal()
+    try:
+        _import(db, _body(ids))
+        school = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+        assert school["lmsCalendarsYielded"] == 1
+        _connection(db, CONN, "disconnected")
+        out = _import(db, _body(ids, connection=OTHER_CONN))
+        assert out["outcome"] == "skipped" and out["reason"] == "wider_calendar_governs"
+        assert out["governedBy"] == {"scopeType": "SCHOOL", "calendarId": school["calendarId"]}
+        manual = _put(db, "CLASSROOM", ids["classroom"], _scope_calendar(ids["tenant"], title_prefix="Room"))
+        out = _import(db, _body(ids, connection=OTHER_CONN))
+        assert out["outcome"] == "skipped" and out["reason"] == "manual_calendar_exists"
+        assert out["calendarId"] == manual["calendarId"]
+    finally:
+        db.close()
+
+
+def test_the_owner_lookup_is_tenant_scoped_and_survives_a_malformed_connection_id(ids):
+    db = SessionLocal()
+    try:
+        _import(db, _body(ids))
+        # Live, but another tenant's: it never holds this tenant's classroom.
+        _connection(db, CONN, "active", tenant_id=ids["other_tenant"])
+        taken = _import(db, _body(ids, connection=OTHER_CONN))
+        assert taken["outcome"] == "published"
+        # A stored owner id that is no uuid names no connection: a takeover,
+        # never a 503.
+        db.execute(
+            text("""UPDATE school_calendars
+                    SET source_ref = jsonb_set(source_ref, '{connectionId}', '"not-a-uuid"')
+                    WHERE id = CAST(:id AS uuid)"""),
+            {"id": taken["calendarId"]},
+        )
+        db.commit()
+        again = _import(db, _body(ids))
+        assert again["outcome"] == "published"
+        assert _classroom_rows(db, ids["classroom"])[0]["source_ref"]["connectionId"] == CONN
+    finally:
+        db.close()
+
+
 # ---------------------------------------------------------------------------
 # 3. School and district calendars govern
 # ---------------------------------------------------------------------------
@@ -712,15 +818,61 @@ def test_when_the_wider_calendar_stops_governing_the_lms_calendar_returns(ids):
         db.close()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "IX03 brain-cal review, outside brain-cal's files: unit_pacing.resolve_version_calendar "
-        "takes the classroom's newest row even when it is a zero-term yield row, so a "
-        "CLASSROOM-assigned syllabus is never re-laid onto the governing school calendar. "
-        "Strict: this XPASSes (fails) once unit_pacing skips term-less rows; drop the marker then."
-    ),
-)
+def test_a_yielded_lms_calendar_never_shields_the_child_from_the_school_calendar(ids):
+    """Only a scope's NEWEST row shields a learner from a wider publish: the
+    LMS classroom calendar a yield row superseded no longer does."""
+    db = SessionLocal()
+    try:
+        lms = _import(db, _body(ids))
+        assert str(_active_plans(db, ids["learner"])[0]["calendar_id"]) == lms["calendarId"]
+        school = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School"))
+        assert school["lmsCalendarsYielded"] == 1
+        assert school["pacingPlansFlagged"] == 1
+        assert str(_active_plans(db, ids["learner"])[0]["calendar_id"]) == school["calendarId"]
+        # A current classroom calendar with terms still shields the child.
+        _put(db, "CLASSROOM", ids["classroom"], _scope_calendar(ids["tenant"], title_prefix="Room"))
+        again = _put(db, "SCHOOL", ids["school"], _scope_calendar(ids["tenant"], title_prefix="School 2"))
+        assert again["lmsCalendarsYielded"] == 0 and again["pacingPlansFlagged"] == 0
+    finally:
+        db.close()
+
+
+def test_the_nightly_repair_reads_only_each_scopes_newest_calendar(ids):
+    from brain_svc.services.pacing_refresh import _repair_candidates
+
+    db = SessionLocal()
+    try:
+        d = _dates()
+        old_lms = str(uuid.uuid4())
+        db.execute(
+            text("""INSERT INTO school_calendars (id, tenant_id, scope_type, scope_id, name, timezone,
+                                                  source, created_at, updated_at)
+                    VALUES (:id, :tid, 'CLASSROOM', :cid, 'Old LMS', :tz, 'lms',
+                            clock_timestamp() - interval '1 hour', clock_timestamp())"""),
+            {"id": old_lms, "tid": ids["tenant"], "cid": ids["classroom"], "tz": TZ},
+        )
+        db.execute(
+            text("""INSERT INTO school_calendar_terms (calendar_id, term_number, title, start_date, end_date)
+                    VALUES (:cid, 1, 'Year', :s, :e)"""),
+            {"cid": old_lms, "s": d["t1"][0], "e": d["t2"][1]},
+        )
+        db.commit()
+        assert ids["learner"] in _repair_candidates(db, None, 100_000)
+        # A newer zero-term row (a yield) supersedes it: no terms govern.
+        db.execute(
+            text("""INSERT INTO school_calendars (id, tenant_id, scope_type, scope_id, name, timezone,
+                                                  source, created_at, updated_at)
+                    VALUES (:id, :tid, 'CLASSROOM', :cid, 'Yielded', :tz, 'lms',
+                            clock_timestamp(), clock_timestamp())"""),
+            {"id": str(uuid.uuid4()), "tid": ids["tenant"], "cid": ids["classroom"], "tz": TZ},
+        )
+        db.commit()
+        assert ids["learner"] not in _repair_candidates(db, None, 100_000)
+    finally:
+        db.rollback()
+        db.close()
+
+
 def test_after_a_yield_the_classroom_syllabus_is_laid_on_the_school_calendar(ids):
     from brain_svc.services.unit_pacing import compute_and_store_version_unit_pacing
 

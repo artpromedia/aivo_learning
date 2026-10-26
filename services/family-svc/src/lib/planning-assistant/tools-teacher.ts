@@ -67,9 +67,9 @@ function requireVersion(ctx: PlanningToolContext): string {
  * its terms — an LMS calendar that yielded to a hand-entered SCHOOL/DISTRICT
  * calendar is a zero-term row carrying `sourceRef.yieldedTo` (brain-svc
  * `_yield_lms_classroom_calendars`), and the wider calendar's terms govern
- * (`select_term_calendar`). Exported for tests.
+ * (`select_term_calendar`).
  */
-export function classroomTermsComeFromWider(calendar: any): boolean {
+function classroomTermsComeFromWider(calendar: any): boolean {
   if (!calendar) return false;
   if (calendar.sourceRef?.yieldedTo) return true;
   return !Array.isArray(calendar.terms) || calendar.terms.length === 0;

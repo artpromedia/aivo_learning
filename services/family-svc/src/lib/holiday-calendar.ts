@@ -400,7 +400,9 @@ export async function widerCalendarForClassroom(
   const districtIds = districts
     .map((d: { districtId: string | null }) => d.districtId)
     .filter((d: string | null): d is string => Boolean(d));
-  const scopeConds = [and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(classroom.schoolId)))];
+  const scopeConds = [
+    and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(classroom.schoolId))),
+  ];
   if (districtIds.length > 0) {
     scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), inArray(schoolCalendars.scopeId, districtIds)));
   }
