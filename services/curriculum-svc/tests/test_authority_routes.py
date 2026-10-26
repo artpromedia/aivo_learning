@@ -183,6 +183,42 @@ def test_homeschool_selection_and_school_framework_choice():
     assert [o["tier"] for o in body["overridden"]] == ["district_catalogue"]
 
 
+def test_d30_homeschool_texas_zip_resolves_through_the_route_with_honest_proxy_provenance():
+    # D-30: a homeschooled child follows their state's standards from their
+    # ZIP — no selection needed; Texas is served CCSS labelled as a proxy.
+    r = client.get(
+        RESOLVE,
+        params={"postalCode": "77002", "schoolingMode": "homeschool", "subject": "math"},
+        headers=DEV,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["authority"]["authorityId"] == "us-ccss"
+    assert body["authority"]["evidence"] == "district_catalogue"
+    assert body["standardsProvenance"]["provenance"] == "ccss_proxy_for_tx"
+    assert body["standardsProvenance"]["adultNotice"]
+    assert any("D-30" in w for w in body["warnings"])
+    # A family selection of another framework does not override the ZIP.
+    r = client.get(
+        RESOLVE,
+        params={
+            "postalCode": "77002",
+            "schoolingMode": "homeschool",
+            "authorityId": "ibo",
+            "language": "en-US",
+        },
+        headers=DEV,
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["authority"]["authorityId"] == "us-ccss"
+    assert "parent_selection" in {o["tier"] for o in r.json()["overridden"]}
+    # A split ZIP still picks nothing for a homeschool learner (409, candidates).
+    r = client.get(
+        RESOLVE, params={"postalCode": "55117", "schoolingMode": "homeschool"}, headers=DEV
+    )
+    assert r.status_code == 409 and r.json()["reason"] == "selection_required"
+
+
 def test_conflicting_assignment_is_409():
     r = client.get(
         RESOLVE,

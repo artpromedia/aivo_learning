@@ -6,6 +6,9 @@
  *   review queue (NEEDS_REVIEW → APPROVED/REJECTED, two-person publish gate)
  *   → publish (DISTRICT/SCHOOL effective-dated assignments, supersede)
  *   → end/rollback (explicit re-publish, never auto-resurrect)
+ *   → jurisdiction-public (BX10 item 6: a district admin may let consumer
+ *     learners whose ZIP resolves to this district follow its published unit
+ *     order; default OFF, per assignment, audited)
  *   → coverage (per-school assigned/override/unmapped truth)
  *   → documents (tenant-scoped list + authenticated streaming download).
  *
@@ -56,6 +59,31 @@ const plusDaysIso = (days: number) =>
 
 const REVIEWABLE = ["NEEDS_REVIEW", "APPROVED"] as const;
 const LIVE_ASSIGNMENT = ["active", "scheduled"] as const;
+
+/**
+ * BX10 item 6 — `jurisdiction_public` district curricula (contract §F).
+ *
+ * Stored WITHOUT a migration on the assignment's version:
+ * `curriculum_versions.provenance.jurisdictionPublic` is an object keyed by
+ * assignment id — `{"<assignmentId>": {enabled, districtLeaid, setBy, setAt,
+ * reason}}`. Absent = OFF. It is per DISTRICT assignment, so a superseding
+ * publish (a new assignment) starts OFF until a district admin re-enables it.
+ * brain-svc reads it only inside its `zip_jurisdiction` tier, for consumer /
+ * not-in-school learners whose ZIP (or LEAID) resolves to this district —
+ * never for homeschool learners (D-30: they follow their state's standards).
+ */
+export const JURISDICTION_PUBLIC_KEY = "jurisdictionPublic";
+const LEAID_RE = /^\d{7}$/;
+/** Roles that may open a district's published order to its ZIP's public. */
+const JURISDICTION_PUBLIC_ROLES = new Set(["DISTRICT_ADMIN"]);
+
+export function jurisdictionPublicOf(provenance: unknown, assignmentId: string): boolean {
+  if (!provenance || typeof provenance !== "object") return false;
+  const map = (provenance as Record<string, unknown>)[JURISDICTION_PUBLIC_KEY];
+  if (!map || typeof map !== "object") return false;
+  const entry = (map as Record<string, unknown>)[assignmentId];
+  return Boolean(entry && typeof entry === "object" && (entry as { enabled?: unknown }).enabled === true);
+}
 
 function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
   if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
@@ -325,6 +353,7 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         status: curriculumAssignments.status,
         versionId: curriculumVersions.id,
         versionTitle: curriculumVersions.title,
+        versionProvenance: curriculumVersions.provenance,
       })
       .from(curriculumAssignments)
       .innerJoin(
@@ -374,7 +403,10 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         reviewQueue,
         expiringSoon: expiringRows.length,
       },
-      expiringAssignments: expiringRows,
+      expiringAssignments: expiringRows.map(({ versionProvenance, ...row }: any) => ({
+        ...row,
+        jurisdictionPublic: row.scopeType === "DISTRICT" && jurisdictionPublicOf(versionProvenance, row.id),
+      })),
       versions: {
         items: versionList.map(versionSummaryShape),
         total: Number(versionTotalRow?.n ?? 0),
@@ -460,6 +492,8 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
           endedBy: a.endedBy,
           endedReason: a.endedReason,
           createdAt: a.createdAt,
+          jurisdictionPublic:
+            a.scopeType === "DISTRICT" && jurisdictionPublicOf(version.provenance, a.id),
         })),
       };
     },
@@ -887,6 +921,125 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         assignmentId,
         previousVersionId,
         previousVersionHasLiveAssignment,
+      };
+    },
+  );
+
+  // --- 5b. JURISDICTION-PUBLIC (BX10 item 6) -------------------------------
+  // A district admin marks ONE live DISTRICT assignment as jurisdiction_public
+  // so consumer learners whose ZIP resolves to this district (LEAID) get its
+  // unit order too. Default off; idempotent; dual-audited. Only that key of
+  // the version's provenance is merged — other assignments' entries and the
+  // rest of the provenance blob are preserved by a single jsonb UPDATE.
+  app.post(
+    "/api/district/curriculum/library/assignments/:assignmentId/jurisdiction-public",
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!JURISDICTION_PUBLIC_ROLES.has(String(req.user?.role ?? ""))) {
+        return reply.status(403).send({
+          error: "Only a district administrator can open the district's curriculum to its ZIP area.",
+          code: "district_admin_required",
+        });
+      }
+      const { assignmentId } = req.params as { assignmentId: string };
+      if (!isUuid(assignmentId)) return reply.status(400).send({ error: "Invalid assignment id" });
+      const body = (req.body || {}) as { enabled?: unknown; reason?: unknown };
+      if (typeof body.enabled !== "boolean") {
+        return reply.status(400).send({ error: "enabled (boolean) is required", code: "invalid_body" });
+      }
+      if (body.reason != null && typeof body.reason !== "string") {
+        return reply.status(400).send({ error: "reason must be a string", code: "invalid_body" });
+      }
+      const enabled = body.enabled;
+      const reason =
+        typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 500) : null;
+      const tid = req.tenantId;
+
+      const [assignment] = await db
+        .select()
+        .from(curriculumAssignments)
+        .where(and(eq(curriculumAssignments.id, assignmentId), eq(curriculumAssignments.tenantId, tid)))
+        .limit(1);
+      if (!assignment) return reply.status(404).send({ error: "Assignment not found" });
+      if (assignment.scopeType !== "DISTRICT") {
+        return reply.status(409).send({
+          error: "Only a district-wide assignment can be opened to the district's ZIP area.",
+          code: "not_district_scope",
+        });
+      }
+      if (!(LIVE_ASSIGNMENT as readonly string[]).includes(assignment.status)) {
+        return reply.status(409).send({
+          error: `A ${assignment.status} assignment cannot be changed — publish the curriculum again first.`,
+          code: "assignment_not_live",
+        });
+      }
+      const districtLeaid = String(assignment.scopeId ?? "");
+      if (!LEAID_RE.test(districtLeaid)) {
+        return reply.status(409).send({
+          error:
+            "This assignment's district id is not an NCES district id, so no ZIP can resolve to it. Re-publish it to the district's NCES id first.",
+          code: "district_scope_not_leaid",
+        });
+      }
+      const version = await loadTenantVersion(assignment.curriculumVersionId, tid);
+      if (!version) return reply.status(404).send({ error: "Version not found" });
+
+      const [source] = await db
+        .select({ verificationStatus: curriculumSources.verificationStatus })
+        .from(curriculumSources)
+        .where(and(eq(curriculumSources.id, version.sourceId), eq(curriculumSources.tenantId, tid)))
+        .limit(1);
+      const sourceVerificationStatus: string | null = source?.verificationStatus ?? null;
+
+      // Idempotent: the requested state is already recorded → no write, no audit.
+      if (jurisdictionPublicOf(version.provenance, assignmentId) === enabled) {
+        return {
+          assignmentId,
+          versionId: version.id,
+          districtLeaid,
+          jurisdictionPublic: enabled,
+          changed: false,
+          sourceVerificationStatus,
+        };
+      }
+
+      const entry = {
+        enabled,
+        districtLeaid,
+        setBy: req.user.sub,
+        setAt: new Date().toISOString(),
+        reason,
+      };
+      await db
+        .update(curriculumVersions)
+        .set({
+          provenance: sql`jsonb_set(
+            coalesce(${curriculumVersions.provenance}, '{}'::jsonb),
+            '{jurisdictionPublic}',
+            coalesce(${curriculumVersions.provenance} -> 'jurisdictionPublic', '{}'::jsonb)
+              || jsonb_build_object(${assignmentId}::text, ${JSON.stringify(entry)}::jsonb),
+            true
+          )`,
+          updatedAt: new Date(),
+        } as any)
+        .where(and(eq(curriculumVersions.id, version.id), eq(curriculumVersions.tenantId, tid)));
+
+      await auditMutation(
+        db,
+        req,
+        "district.curriculum_jurisdiction_public_set",
+        "curriculum_assignment",
+        assignmentId,
+        { enabled, versionId: version.id, districtLeaid, reason },
+      );
+
+      return {
+        assignmentId,
+        versionId: version.id,
+        districtLeaid,
+        jurisdictionPublic: enabled,
+        changed: true,
+        sourceVerificationStatus,
       };
     },
   );

@@ -77,6 +77,7 @@ import {
   planItemHolidayContext,
   previewWindowFor,
   todayInTimezone,
+  DEFAULT_LEARNER_TIMEZONE,
   type BreakTarget,
   type HolidayLaunchLookup,
   type PreviewWindow,
@@ -528,7 +529,8 @@ export function buildResolvedTarget(args: {
     resolvedAt: new Date().toISOString(),
     // The learner's own date (the governing calendar's timezone), never UTC.
     effectiveDate: cols.effectiveDate ?? todayInTimezone(asStr(context?.timezone)),
-    timezone: asStr(context?.timezone) ?? "UTC",
+    // Same fallback as effectiveDate (contract §0.2), so the label matches the date.
+    timezone: asStr(context?.timezone) ?? DEFAULT_LEARNER_TIMEZONE,
     resolutionState,
     deliveryMode: cols.deliveryMode as ResolvedInstructionalTarget["deliveryMode"],
     schoolingMode: cols.schoolingMode as ResolvedInstructionalTarget["schoolingMode"],

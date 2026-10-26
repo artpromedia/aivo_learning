@@ -26,8 +26,9 @@
  * attempts post COMPLETION ONLY (a graded LMS assignment then reads
  * PendingManual — never a learner-asserted score). Zero-response attempts
  * enqueue nothing. `assessmentKey` counts only when it is a server-defined
- * skill check (`skill-check:<subject>`); otherwise the attempt type is the
- * activity id.
+ * skill check (`skill-check:<subject>`) AND the attempt was server-scored;
+ * a client-scored attempt claiming a skill check (by key or by type)
+ * enqueues nothing; otherwise the attempt type is the activity id.
  *
  * No model calls, no network I/O (delivery is the drain worker's job).
  */
@@ -399,7 +400,8 @@ export interface CompletedAttemptFacts {
  * catalogue offers (`skill-check:<subject>`, src/lti/activity-catalog.ts).
  * Anything else a caller stored as `assessmentKey` is ignored and the
  * attempt's type is used, so a hand-built key cannot target an arbitrary
- * LMS assignment's activity id.
+ * LMS assignment's activity id. A skill-check id is honoured ONLY for a
+ * server-scored attempt (see `lmsAssessmentActivityId`).
  */
 const SKILL_CHECK_KEY_RE = /^skill-check:[a-z][a-z0-9_-]{0,63}$/;
 export function isServerDefinedAssessmentKey(key: unknown): key is string {
@@ -407,9 +409,38 @@ export function isServerDefinedAssessmentKey(key: unknown): key is string {
 }
 
 /**
+ * The activity id an attempt may present to the LMS intake, or null when it
+ * may present none (→ no LMS event).
+ *
+ * A `skill-check:<subject>` id — from `assessmentKey` or from the attempt
+ * `type`, both chosen by the caller at start — names a SERVER-defined skill
+ * check, so it is honoured only when the attempt was scored server-side
+ * (`correctnessSource:'server'`), i.e. a path that served that check's items
+ * and graded them against server-held keys. A client-scored attempt that
+ * claims one gets null: its `correct` flags and its content are the
+ * caller's own, so it must not earn even completion credit on a district
+ * skill-check assignment (IX04 review). Today no server-scored skill-check
+ * path exists, so skill-check assignments receive nothing from
+ * assessment-svc until one does — the fail-closed side.
+ * Any other id is the attempt type (completion only for client scoring).
+ */
+export function lmsAssessmentActivityId(
+  attempt: Pick<CompletedAttemptFacts, "type" | "metadata" | "correctnessSource">,
+): string | null {
+  const serverScored = attempt.correctnessSource === "server";
+  const meta = attemptLmsMetadata(attempt.metadata);
+  if (isServerDefinedAssessmentKey(meta.assessmentKey)) return serverScored ? meta.assessmentKey : null;
+  if (typeof attempt.type === "string" && attempt.type.startsWith("skill-check:")) {
+    return serverScored && isServerDefinedAssessmentKey(attempt.type) ? attempt.type : null;
+  }
+  return typeof attempt.type === "string" && attempt.type.length > 0 ? attempt.type : null;
+}
+
+/**
  * Enqueue `assessment.completed` for a just-completed attempt on `tx`.
  * Zero-response attempts enqueue nothing (no work → nothing posts, not even
- * completion credit); client-scored attempts post completion only.
+ * completion credit); client-scored attempts post completion only and can
+ * never claim a server-defined skill check (`lmsAssessmentActivityId`).
  */
 export async function emitAssessmentCompletedLmsEvent(
   tx: LmsOutboxDbLike,
@@ -419,6 +450,8 @@ export async function emitAssessmentCompletedLmsEvent(
   if (!(Number.isFinite(attempt.responseCount) && attempt.responseCount >= 1)) {
     return { enqueued: false, payload: null };
   }
+  const assessmentId = lmsAssessmentActivityId(attempt);
+  if (!assessmentId) return { enqueued: false, payload: null };
   const meta = attemptLmsMetadata(attempt.metadata);
   const skillIds = meta.skillIds ?? [];
   const serverScored = attempt.correctnessSource === "server";
@@ -434,7 +467,7 @@ export async function emitAssessmentCompletedLmsEvent(
     learnerId: attempt.learnerId,
     occurredAt: attempt.completedAt ?? new Date(),
     activity: {
-      assessmentId: isServerDefinedAssessmentKey(meta.assessmentKey) ? meta.assessmentKey : attempt.type,
+      assessmentId,
       skillIds,
       lmsAssignmentId: meta.lmsAssignmentId,
     },

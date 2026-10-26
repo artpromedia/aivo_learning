@@ -12,7 +12,9 @@
  *     client-asserted correctness posts completion only (review fix), and a
  *     zero-response attempt enqueues nothing;
  *   - activity.assessmentId = metadata.assessmentKey when it is a
- *     server-defined `skill-check:<subject>`, else the attempt type;
+ *     server-defined `skill-check:<subject>` AND the attempt is
+ *     server-scored, else the attempt type; a client-scored attempt that
+ *     claims a skill check (by key or type) enqueues nothing;
  *   - any 5xx / 408 / 429 / network failure retries, other 4xx dead-letter;
  *   - the payload is allowlisted — attempt metadata carrying xp, chapter
  *     results, accommodations, names… never reaches it;
@@ -36,6 +38,7 @@ import {
   emitAssessmentCompletedLmsEvent,
   findForbiddenLmsField,
   isServerDefinedAssessmentKey,
+  lmsAssessmentActivityId,
 } from "../src/services/lms-activity-event.js";
 import { deliverAssessmentOutboxRow } from "../src/services/outbox-delivery.js";
 
@@ -184,18 +187,42 @@ test("IX04 assessment event: client-asserted correctness posts completion ONLY (
   for (const correctnessSource of [undefined, "client"] as const) {
     const { tx, inserted } = fakeTx();
     await emitAssessmentCompletedLmsEvent(tx as any, {
-      id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "anything",
+      id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "unit_quiz",
       domainScores: { "math.frac": { correct: 4, total: 4 } },
-      metadata: { assessmentKey: "skill-check:math", skillIds: ["math.frac"] },
+      metadata: { skillIds: ["math.frac"] },
       responseCount: 4,
       ...(correctnessSource ? { correctnessSource } : {}),
     });
     assert.equal(inserted.length, 1);
     const p = inserted[0]!.payload;
     for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in p, false, `${correctnessSource}:${k}`);
-    assert.equal(p.activity.assessmentId, "skill-check:math");
+    assert.equal(p.activity.assessmentId, "unit_quiz");
     assertClean(p);
   }
+});
+
+test("IX04 assessment event: a client-scored attempt claiming a server-defined skill check (by key or by type) enqueues NOTHING", async () => {
+  const claims = [
+    { type: "anything", metadata: { assessmentKey: "skill-check:math" } },
+    { type: "skill-check:math", metadata: {} },
+    { type: "skill-check:Not Valid", metadata: {} },
+  ];
+  for (const correctnessSource of [undefined, "client"] as const) {
+    for (const claim of claims) {
+      const { tx, inserted } = fakeTx();
+      const r = await emitAssessmentCompletedLmsEvent(tx as any, {
+        id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, ...claim,
+        domainScores: { general: { correct: 1, total: 1 } }, responseCount: 1,
+        ...(correctnessSource ? { correctnessSource } : {}),
+      });
+      assert.equal(r.enqueued, false, `${correctnessSource}:${JSON.stringify(claim)}`);
+      assert.equal(inserted.length, 0);
+    }
+  }
+  assert.equal(lmsAssessmentActivityId({ type: "skill-check:math", metadata: {}, correctnessSource: "server" }), "skill-check:math");
+  assert.equal(lmsAssessmentActivityId({ type: "x", metadata: { assessmentKey: "skill-check:math" }, correctnessSource: "server" }), "skill-check:math");
+  assert.equal(lmsAssessmentActivityId({ type: "skill-check:Bad Key", metadata: {}, correctnessSource: "server" }), null);
+  assert.equal(lmsAssessmentActivityId({ type: "baseline", metadata: { assessmentKey: "tutor:x" } }), "baseline");
 });
 
 test("IX04 assessment event: only a server-defined skill-check key is an activity id; anything else falls back to the attempt type", async () => {
@@ -383,7 +410,6 @@ test("IX04 DB: complete commits the attempt and its LMS row together; an outbox 
     learnerId: ids.learner,
     type: "skill_check",
     mode: "STANDARD",
-    assessmentKey: "skill-check:math",
     skillIds: ["math.frac"],
     lmsAssignmentId,
   });
@@ -416,7 +442,7 @@ test("IX04 DB: complete commits the attempt and its LMS row together; an outbox 
   const p = row.payload;
   assert.equal(p.eventType, "assessment.completed");
   assert.equal(p.sourceEventId, attemptId);
-  assert.deepEqual(p.activity, { skillIds: ["math.frac"], assessmentId: "skill-check:math", lmsAssignmentId });
+  assert.deepEqual(p.activity, { skillIds: ["math.frac"], assessmentId: "skill_check", lmsAssignmentId });
   // The responses route stores the caller's own `correct` flag, so the
   // event is completion ONLY — a learner-asserted 3/4 never becomes a score.
   for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in p, false, k);
@@ -439,6 +465,24 @@ test("IX04 DB: start → complete with no response completes the attempt but enq
   const [completed] = await rows(sql`SELECT status FROM assessment_attempts WHERE id = ${attemptId}`);
   assert.equal(completed.status, "COMPLETED");
   assert.equal((await lmsRowsFor(attemptId)).length, 0, "no work → nothing posts, not even completion credit");
+});
+
+test("IX04 DB: a client-scored attempt claiming a skill check (key or type) completes with responses but enqueues no LMS row", { skip: SKIP }, async () => {
+  for (const startBody of [
+    { type: "anything", assessmentKey: "skill-check:math" },
+    { type: "skill-check:math" },
+  ]) {
+    const start = await post(app, "/api/assessments", { learnerId: ids.learner, mode: "STANDARD", ...startBody });
+    assert.equal(start.statusCode, 201, start.body);
+    const attemptId = start.json().id as string;
+    const r = await post(app, `/api/assessments/${attemptId}/responses`, { questionId: "q-1", domain: "general", response: { answer: "x" }, correct: 1 });
+    assert.equal(r.statusCode, 200, r.body);
+    const done = await post(app, `/api/assessments/${attemptId}/complete`, {});
+    assert.equal(done.statusCode, 200, done.body);
+    const [completed] = await rows(sql`SELECT status FROM assessment_attempts WHERE id = ${attemptId}`);
+    assert.equal(completed.status, "COMPLETED");
+    assert.equal((await lmsRowsFor(attemptId)).length, 0, `hand-built skill-check claim posts nothing: ${JSON.stringify(startBody)}`);
+  }
 });
 
 test("IX04 DB: start metadata keeps ids only — free text / malformed LMS fields are not recorded", { skip: SKIP }, async () => {

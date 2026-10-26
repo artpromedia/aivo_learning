@@ -153,6 +153,165 @@
       }
     },
     {
+      "id": "us-homeschool-follows-zip-jurisdiction",
+      "input": {
+        "country": "US",
+        "postal_code": "77002",
+        "schooling_mode": "homeschool",
+        "authority_id": "ibo",
+        "grade_band": "4",
+        "subject": "math"
+      },
+      "pins": [],
+      "expect": {
+        "status": "resolved",
+        "evidence": "district_catalogue",
+        "authorityId": "us-ccss",
+        "districtId": "tx-houston-isd",
+        "jurisdictionDefaultAuthorityId": "us-tx-tea",
+        "overriddenIncludes": [
+          "parent_selection",
+          "jurisdiction_default"
+        ]
+      },
+      "response": {
+        "status": "resolved",
+        "evidence": "district_catalogue",
+        "authorityId": "us-ccss",
+        "coverageAuthorityId": "us-ccss",
+        "authorityDisplayName": "Common Core State Standards (NGA Center / CCSSO)",
+        "authorityType": "consortium",
+        "jurisdictionPath": [
+          "US"
+        ],
+        "frameworkFamilyId": "us-ccss",
+        "legacyFrameworkCode": "US-CCSS",
+        "authorityVersionId": "us-ccss:2010",
+        "edition": "2010",
+        "editionEffectiveFrom": "2010-06-02",
+        "editionEffectiveTo": null,
+        "editionSupersededByVersionId": null,
+        "editionEvidence": "vendored_source:packages/content-pack/data/sources/ccss (CC BY 3.0 US, © 2010 NGA Center/CCSSO)",
+        "language": "en-US",
+        "availableLanguages": [
+          "en-US"
+        ],
+        "gradeScheme": {
+          "schemeId": "US-K12",
+          "mapped": true
+        },
+        "gradePin": {
+          "requestedLabel": "4",
+          "nativeLabel": "Grade 4",
+          "normalizedBands": [
+            "4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9
+        },
+        "asOf": "2026-09-01",
+        "resolvedJurisdiction": {
+          "country": "US",
+          "subdivision": "US-TX",
+          "subdivisionName": "Texas",
+          "path": [
+            "US",
+            "US-TX"
+          ],
+          "jurisdictionDefaultAuthorityId": "us-tx-tea",
+          "districtId": "tx-houston-isd",
+          "districtName": "HOUSTON ISD"
+        },
+        "districtId": "tx-houston-isd",
+        "districtName": "HOUSTON ISD",
+        "coverage": {
+          "authorityId": "us-ccss",
+          "state": "content_grounded",
+          "contentServed": true,
+          "trainingEligible": false,
+          "certified": false,
+          "sourceDiscovered": true,
+          "totals": {
+            "referenceIngested": 49,
+            "crosswalked": 0,
+            "contentGrounded": 49,
+            "trainingEligible": 0,
+            "certified": 0
+          },
+          "cells": [
+            {
+              "authorityId": "us-ccss",
+              "authorityVersionId": "us-ccss:2010",
+              "versionAttribution": "sole_edition",
+              "subject": "math",
+              "gradeBand": "4",
+              "language": null,
+              "counts": {
+                "referenceIngested": 49,
+                "crosswalked": 0,
+                "contentGrounded": 49,
+                "trainingEligible": 0,
+                "certified": 0
+              },
+              "state": "content_grounded"
+            }
+          ],
+          "frameworksServedInJurisdiction": [
+            {
+              "frameworkFamilyId": "us-ccss",
+              "ownerAuthorityId": "us-ccss",
+              "skills": 29368,
+              "isOwnFramework": true
+            }
+          ],
+          "derivedFrom": {
+            "curriculumVersion": "cv-6a821685c72833b5",
+            "graphVersion": "cag-f75e67554498d8f4"
+          },
+          "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
+        },
+        "overridden": [
+          {
+            "tier": "parent_selection",
+            "authorityId": "ibo",
+            "why": "D-30: homeschool learners follow their ZIP code's state standards; a family framework selection does not override them"
+          },
+          {
+            "tier": "jurisdiction_default",
+            "authorityId": "us-tx-tea",
+            "why": "lower precedence than district_catalogue"
+          }
+        ],
+        "evidenceConsidered": [
+          {
+            "tier": "district_catalogue",
+            "districtId": "tx-houston-isd",
+            "frameworks": [
+              "us-ccss"
+            ],
+            "authorityId": "us-ccss"
+          },
+          {
+            "tier": "parent_selection",
+            "authorityId": "ibo"
+          },
+          {
+            "tier": "jurisdiction_default",
+            "path": [
+              "US",
+              "US-TX"
+            ],
+            "authorityId": "us-tx-tea"
+          }
+        ],
+        "warnings": [
+          "'US' is a legacy alias that collapsed several authorities: collapsed 51 state authorities (and the CCSS consortium) into one 'US' row; the legacy US-CCSS code named content served to districts, not any state's standards",
+          "D-30: a homeschool learner follows the standards their ZIP code's jurisdiction serves; a family selection applies only when the ZIP cannot decide"
+        ],
+        "graphVersion": "cag-f75e67554498d8f4"
+      }
+    },
+    {
       "id": "us-bare-country-is-selection-required",
       "input": {
         "country": "US"
@@ -5191,7 +5350,7 @@
             "coverageState": "registered"
           }
         ],
-        "message": "a homeschool learner needs an explicit framework selection; nothing is inherited from a school, district, ZIP code or country",
+        "message": "a homeschool learner's standards come from a US ZIP code that lies in one school district (D-30); without one, an explicit framework selection is needed — nothing is inherited from a school or district, and no country or region alone picks an authority",
         "availableLanguages": [],
         "resolvedJurisdiction": {
           "country": "AE",
@@ -5360,7 +5519,7 @@
           {
             "tier": "district_catalogue",
             "authorityId": "ae-moe",
-            "why": "homeschool learners never inherit school/district curriculum"
+            "why": "homeschool learners never inherit school/district curriculum; only a ZIP code that lies in this district decides their jurisdiction"
           }
         ],
         "evidenceConsidered": [
