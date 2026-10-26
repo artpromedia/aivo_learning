@@ -141,12 +141,17 @@ With `?learnerId=` (authed, learner-access checked) additionally:
   readiness: Record<tutorSlug, {
     readiness: "ready" | "practice_only" | "preparing" | "none",  // TUTOR_READINESS_STATES
     nextLessonTitle: string | null,
-    deliveryBand: string | null,
+    deliveryBand: string | null,   // null on the learner's own read (IX03)
   }> }
 ```
 (`FIXTURE_LESSON_SHELL_TUTORS`, `FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER`.)
 A projection for the hub — prepare remains the authority and may still answer
 its own typed states.
+
+On the learner's own read (the child's token, `relationship === "self"`),
+every `readiness[*].deliveryBand` is null. The band is the child's level, so
+the child never receives it. Parents and teachers still get it. The frozen
+shape already allows null, so the fixtures are unchanged.
 
 ## 6. Topic intake (FX04) — real since BX03
 
@@ -160,9 +165,16 @@ its own typed states.
     confidence: "high" | "medium", skillTitle, standardCode: string | null }
 | { state: "unresolved", reason, tutorSlug?, openTopicAvailable: boolean }
 | { state: "open_topic",
-    openTopic: { subjectText, tutorSlug, gradeTarget, deliveryLevel },
+    openTopic: { subjectText, tutorSlug, gradeTarget, deliveryLevel },   // last two null on the learner's own read
     prepareTutorSlug: string }
 ```
+On the learner's own read (`relationship === "self"`),
+`open_topic.openTopic.gradeTarget` and `openTopic.deliveryLevel` are null.
+Side by side they would show the child's grade gap. Prepare reads only
+`openTopic.subjectText`, so nothing changes for it. `resolved.gradeTarget` is
+kept: it is the band of the skill the child asked about, not the child's own
+level, and the contract marks it non-null. Parents and teachers get every
+value.
 **[deviation]** The prompt sketched `{state:"unresolved", suggestions:
 tutorSlug[]}` — reality carries the detector's single `tutorSlug` plus
 `openTopicAvailable`; with the open-topic switch on, unresolved text routes
@@ -291,7 +303,7 @@ timestamps, around these four keys. Only the four keys are frozen here. A PUT
 that omits a block keeps the stored one, so never send stale copies of the
 other blocks.
 
-## 9. Break-mode target provenance on the lesson payload (FX08) — real since BX08 (learner-copy wiring in flight)
+## 9. Break-mode target provenance on the lesson payload (FX08) — real since BX08 (learner-copy wiring landed)
 
 The learner copy is `curriculumProvenance` on `GET
 /api/learning/lesson-shell/:sessionId` and on the session reads (`GET
@@ -328,17 +340,23 @@ Render rules:
 - The child sees the goal line and, at most, "School break".
 - No level words: no "below grade", no "grade N level", no "behind".
 - The "Why this lesson" card names a class goal only when `objectiveBinding`
-  is `bound` or `bridge` with `classClaimAllowed`. Otherwise
-  `learnerSessionProvenance` drops `unit` and `objectiveText`.
+  is `bound` or `bridge` with `classClaimAllowed`, and never on a break day.
+  Otherwise `learnerSessionProvenance` drops `unit` and `objectiveText`. On a
+  break day the learner `breakPreview.classClaimAllowed` is always `false`.
+- The learner copy carries no grade field on any day: `gradeLevel`,
+  `upcomingGradeLevel` and `planGradeLevel` are dropped on school days too.
+  These routes give every caller the learner copy, so a parent's read has no
+  grade fields either. Only the stored row and the adult-only surfaces keep
+  them.
 
 **[deviation]** No adult route serves the level fields yet.
 `FIXTURE_BREAK_TARGET_PROVENANCE_ADULT` documents the stored record for the
 teacher and parent views a later prompt adds. Do not build UI against it
 until a route serves it.
-**[pending landing]** The learner-copy wiring in `sessions.ts` and
-`lesson-shell.ts` belongs to a concurrent workflow. This section is pinned by
-the pure functions (`learnerSessionProvenance`, `breakTargetProvenance`), so
-a landing that changes the copy fails the suite instead of drifting.
+The learner-copy wiring in `sessions.ts` and `lesson-shell.ts` has landed.
+This section is still pinned by the pure functions
+(`learnerSessionProvenance`, `breakTargetProvenance`), so a change to the
+copy fails the suite instead of drifting.
 
 ## 10. `answerWithholding` on tutor and homework replies (FX09) — real since BX07
 
@@ -372,6 +390,20 @@ Closed enums: `ANSWER_WITHHOLDING_OUTCOMES` (3), `HOMEWORK_POLICY_OUTCOMES`
 
 The keys `integrityGated` and `policyEnforcedBy` appear only on a reply the
 server withheld. A reply ai-svc had already rewritten carries every other key.
+
+What the server checks on tutor chat (IX03). Chat has no server-held problem
+row, so tutor-svc reads the open problems from the stored transcript, never
+from the client. It checks each reply against:
+- the transcript's current problem (sent to ai-svc as `current_problem`);
+- the child's latest message;
+- up to 3 other open problems.
+
+A problem the child has already solved is retired. From the extra checks
+only the problem-dependent codes count, so confirming the child's own answer
+("is it 42?" → "Yes, the answer is 42!") still passes. ai-svc checks the
+current problem and the child's latest message; tutor-svc also checks the
+other open problems. A problem with two or more simple expressions has one
+key per expression. None of this changes the payload shape or the version.
 
 Render rules:
 - `rewrite` or `block` shows FX09's fixed "let's work it out together" card.
@@ -592,7 +624,14 @@ B.13's:
   (write|put)` and `tell me what … (is|equals|makes)` are anchored to request
   forms;
 - `what's the final answer` and `just give me the number` are added, the
-  ways journey (c) asks.
+  ways journey (c) asks;
+- ten more common asks are counted (a trailing "please" or "thanks", "so I
+  can finish", "question 4", "the next one"), listed as the fixture's
+  `numberAsks`.
+
+The guidance count now runs the same checks as the chat route (section 10),
+so a `pass` counts as guidance only if it also passes against the child's
+own message and each other open problem.
 
 The version stays `answer-request/1` because the classifier has not
 shipped.
