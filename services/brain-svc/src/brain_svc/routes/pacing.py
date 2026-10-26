@@ -895,12 +895,29 @@ async def ingest_curriculum_event(
             "outcome": "replayed" if outcome.get("replayed") else "applied",
         },
     )
+    pacing_refresh = None
     if not outcome.get("replayed"):
         if outcome.get("plansFlagged"):
             inc_counter(
                 "brain_pacing_plans_flagged_total",
                 {"reason": "curriculum_event"},
                 value=float(outcome["plansFlagged"]),
+            )
+        # BX08 item 1: a publication (re)generates pacing for the learners it
+        # governs — a missing plan is built from the published version, a
+        # flagged one re-laid. After the event commit, best effort: the
+        # event itself is applied either way.
+        try:
+            refresh_ids, refresh_subject = pacing_refresh_targets(
+                db, event_type=envelope.eventType, payload=envelope.payload
+            )
+        except Exception as exc:
+            db.rollback()
+            logger.warning("pacing refresh fan-out failed: %s", type(exc).__name__)
+            refresh_ids, refresh_subject = [], None
+        if refresh_ids:
+            pacing_refresh = await _refresh_pacing_best_effort(
+                db, refresh_ids, reason="curriculum_published", subject=refresh_subject
             )
         await emit_brain_audit(
             event_type="PACING_CURRICULUM_EVENT_APPLIED",
@@ -916,9 +933,167 @@ async def ingest_curriculum_event(
                 "workerVersion": WORKER_VERSION,
                 "idempotencyKey": idem[:160],
                 **{k: v for k, v in outcome.items() if k != "replayed"},
+                **(
+                    {
+                        "pacingPlansCreated": pacing_refresh["created"],
+                        "pacingPlansRelaid": pacing_refresh["relaid"],
+                        "pacingRefreshFailed": pacing_refresh["failed"],
+                    }
+                    if pacing_refresh
+                    else {}
+                ),
             },
         )
+    if pacing_refresh is not None:
+        return {**outcome, "pacingRefresh": pacing_refresh}
     return outcome
+
+
+class PacingRefreshEnvelope(BaseModel):
+    eventType: str | None = None
+    payload: dict | None = None
+
+
+PACING_REFRESH_EVENT_TYPE = "pacing.refresh.requested"
+_PACING_REFRESH_SCOPES = frozenset({"CLASSROOM", "LEARNER"})
+
+
+def validate_pacing_refresh_event(event_type, payload) -> list[str]:
+    """Every reason a pacing-refresh delivery can NEVER succeed (→ 400 →
+    the producer dead-letters it). Pure."""
+    problems: list[str] = []
+    if event_type != PACING_REFRESH_EVENT_TYPE:
+        problems.append(f"unsupported eventType: {event_type}")
+        return problems
+    if not isinstance(payload, dict):
+        problems.append("payload must be an object")
+        return problems
+    if payload.get("reason") not in REFRESH_REASONS:
+        problems.append(f"payload.reason must be one of {list(REFRESH_REASONS)}")
+    tenant = payload.get("tenantId")
+    if tenant is not None:
+        try:
+            uuid_mod.UUID(str(tenant))
+        except ValueError:
+            problems.append("payload.tenantId must be a uuid")
+    learner_ids = payload.get("learnerIds")
+    if learner_ids is not None:
+        if not isinstance(learner_ids, list):
+            problems.append("payload.learnerIds must be a list")
+        else:
+            for lid in learner_ids:
+                try:
+                    uuid_mod.UUID(str(lid))
+                except ValueError:
+                    problems.append("payload.learnerIds must contain uuids")
+                    break
+    scope_type = payload.get("scopeType")
+    if scope_type is not None and str(scope_type) not in _PACING_REFRESH_SCOPES:
+        problems.append(f"payload.scopeType must be one of {sorted(_PACING_REFRESH_SCOPES)}")
+    if scope_type is not None and not str(payload.get("scopeId") or "").strip():
+        problems.append("payload.scopeId is required with scopeType")
+    if not learner_ids and scope_type is None:
+        problems.append("payload needs learnerIds or scopeType + scopeId")
+    subject = payload.get("subject")
+    if subject is not None and (not isinstance(subject, str) or len(subject) > 64):
+        problems.append("payload.subject must be a short string")
+    return problems
+
+
+@router.post("/internal/pacing-refresh")
+async def ingest_pacing_refresh(
+    envelope: PacingRefreshEnvelope,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+    x_idempotency_key: str | None = Header(default=None, alias="x-idempotency-key"),
+):
+    """BX08 item 1 — outbox consumer for ``pacing.refresh.requested``.
+
+    family-svc enqueues it (``enqueueAdaptiveEvent``, audience brain-svc) in
+    the same transaction as a classroom enrollment or a family learning
+    period; its drain loop delivers it here. Refresh is idempotent by
+    construction (a replay writes nothing new), so no event log is needed.
+    Contract: 200 = applied, 400 = can never succeed (dead-letter), 503 =
+    store trouble for some learner (the producer retries; already-refreshed
+    learners answer ``unchanged``)."""
+    if auth.role != "service":
+        raise HTTPException(status_code=403, detail="internal route: service callers only")
+    problems = validate_pacing_refresh_event(envelope.eventType, envelope.payload)
+    if problems:
+        inc_counter("brain_pacing_refresh_events_total", {"outcome": "rejected"})
+        raise HTTPException(
+            status_code=400,
+            detail={"error": "invalid pacing refresh event", "problems": problems},
+        )
+    assert envelope.payload is not None
+    payload = envelope.payload
+    reason = str(payload["reason"])
+    tenant_id = str(payload["tenantId"]) if payload.get("tenantId") else None
+    try:
+        learner_ids: list[str] = []
+        explicit = [str(x) for x in payload.get("learnerIds") or []]
+        if explicit:
+            rows = (
+                db.execute(
+                    text(
+                        """SELECT id FROM learners
+                           WHERE id = ANY(CAST(:lids AS uuid[]))
+                             AND (CAST(:tid AS uuid) IS NULL OR tenant_id = CAST(:tid AS uuid))"""
+                    ),
+                    {"lids": explicit, "tid": tenant_id},
+                )
+                .mappings()
+                .all()
+            )
+            learner_ids.extend(str(r["id"]) for r in rows)
+        if payload.get("scopeType"):
+            learner_ids.extend(
+                resolve_affected_learner_ids(
+                    db, str(payload["scopeType"]), str(payload["scopeId"]), tenant_id
+                )
+            )
+        db.commit()
+        result = await refresh_learners_pacing(
+            db,
+            list(dict.fromkeys(learner_ids)),
+            reason=reason,
+            subject=str(payload["subject"]) if payload.get("subject") else None,
+        )
+    except Exception as exc:
+        db.rollback()
+        logger.exception("pacing refresh event failed")
+        inc_counter("brain_pacing_refresh_events_total", {"outcome": "store_error"})
+        raise HTTPException(status_code=503, detail="pacing refresh failed; retry") from exc
+    if result["failed"]:
+        inc_counter("brain_pacing_refresh_events_total", {"outcome": "partial_failure"})
+        raise HTTPException(status_code=503, detail="pacing refresh partially failed; retry")
+    inc_counter("brain_pacing_refresh_events_total", {"outcome": "applied"})
+    if result["created"] or result["relaid"]:
+        await emit_brain_audit(
+            event_type="PACING_PLANS_REFRESHED",
+            tenant_id=tenant_id,
+            learner_id=learner_ids[0] if len(learner_ids) == 1 else None,
+            resource_id=str(payload.get("scopeId") or (learner_ids[0] if learner_ids else "")),
+            actor_user_id="outbox",
+            actor_role="service",
+            details={
+                "eventType": PACING_REFRESH_EVENT_TYPE,
+                "reason": reason,
+                "idempotencyKey": (x_idempotency_key or "")[:160] or None,
+                "learners": result["learners"],
+                "created": result["created"],
+                "relaid": result["relaid"],
+                "deferred": result["deferred"],
+            },
+        )
+    return {
+        "refreshed": result["refreshed"],
+        "created": result["created"],
+        "relaid": result["relaid"],
+        "skipped": result["skipped"],
+        "unchanged": result["unchanged"],
+        "deferred": result["deferred"],
+    }
 
 
 async def _resolve_scope(
@@ -1259,26 +1434,12 @@ def _curriculum_sync_block(plan) -> dict:
     }
 
 
-def _break_kind_on(db: Session, calendar_id, on_date: str) -> str | None:
-    """Kind of the calendar break containing ``on_date`` ('summer' wins
-    when several overlap), or None when the calendar has no break there."""
-    if not calendar_id:
-        return None
-    rows = (
-        db.execute(
-            text(
-                """SELECT kind FROM school_calendar_breaks
-               WHERE calendar_id = :cid AND start_date <= :on AND end_date >= :on"""
-            ),
-            {"cid": calendar_id, "on": on_date},
-        )
-        .mappings()
-        .all()
-    )
-    kinds = [r["kind"] for r in rows]
-    if "summer" in kinds:
-        return "summer"
-    return kinds[0] if kinds else None
+def _break_kind_on(eff: dict | None, on_date: str) -> str | None:
+    """Kind of the break covering ``on_date`` across the learner's UNION of
+    governing calendars ('summer' wins when several overlap) — the same rule
+    as the resolver (calendar_resolution.break_kind_on_date), so a family
+    learning period's break days count here too. None when no break."""
+    return break_kind_on_date(eff, on_date)
 
 
 @router.get("/{learner_id}/pacing/current")
@@ -1290,7 +1451,13 @@ async def get_current_pacing_week(
     auth: AuthClaims = Depends(require_auth),
 ):
     verify_learner_access(db, auth, learner_id)
-    on_date = _require_iso_date(on, "on") if on else date.today().isoformat()
+    eff = resolve_effective_calendar(db, learner_id)
+    # The learner's "today" is the governing term calendar's date, never UTC.
+    on_date = (
+        _require_iso_date(on, "on")
+        if on
+        else _today_in_timezone((eff or {}).get("timezone"))
+    )
 
     plan = _active_plan(db, learner_id, subject)
     if not plan:
@@ -1330,7 +1497,7 @@ async def get_current_pacing_week(
     # grade ceiling, unseeded jurisdiction, catalogue down) → holiday prep.
     holiday_prep = None
     summer_bridge = None
-    if current and current["kind"] in ("break", "holiday_prep"):
+    if current and current["kind"] in BREAK_WEEK_KINDS:
         all_weeks = (
             db.execute(
                 text(
@@ -1356,26 +1523,45 @@ async def get_current_pacing_week(
         ]
         holiday_prep = build_holiday_prep(ordered, current["week_index"])
 
-        if (
-            plan.get("opt_in_summer_bridge")
-            and _break_kind_on(db, plan.get("calendar_id"), on_date) == "summer"
-        ):
-            target_band = next_grade_band(plan.get("grade_level"))
+        learner_row = (
+            db.execute(
+                text(
+                    """SELECT zip_code, grade_level, curriculum_alignment
+                       FROM learners WHERE id = :lid"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .first()
+        )
+        alignment = safe_json_parse(learner_row.get("curriculum_alignment") if learner_row else None)
+        # One opt-in rule with the resolver: the plan's flag OR the
+        # learner-level default (learners.summer_bridge_preference stays unused).
+        bridge_opted_in = bool(plan.get("opt_in_summer_bridge")) or (
+            alignment.get("summer_bridge_opt_in") is True
+        )
+        if bridge_opted_in and _break_kind_on(eff, on_date) == "summer":
+            # BX08 item 2: the preview is one step ahead of the CHILD's own
+            # delivery level for this subject (capped at enrolled grade + 1),
+            # against the learner row's enrolled grade — never the plan's
+            # stored grade label.
+            band = next_delivery_band(
+                alignment.get("delivery_levels"),
+                subject,
+                (learner_row.get("grade_level") if learner_row else None)
+                or alignment.get("grade_band"),
+            )
+            target_band = band.get("previewBand")
             if target_band:
-                learner_row = (
-                    db.execute(
-                        text("SELECT zip_code FROM learners WHERE id = :lid"),
-                        {"lid": learner_id},
-                    )
-                    .mappings()
-                    .first()
-                )
                 units = await fetch_next_grade_units(
                     subject,
                     target_band,
                     zip_code=learner_row.get("zip_code") if learner_row else None,
                 )
                 summer_bridge = build_summer_bridge(ordered, current["week_index"], units)
+                if summer_bridge is not None:
+                    summer_bridge["preview_band"] = band
+
 
     return {
         "learnerId": learner_id,
@@ -1493,120 +1679,29 @@ async def rebase_pacing_plan(
     )
     calendar_id = stored_calendar["id"] if stored_calendar else None
 
-    preserved = (
-        db.execute(
-            text(
-                """SELECT week_index, week_end, kind FROM learner_pacing_weeks
-               WHERE pacing_plan_id = :pid AND week_end < :on
-               ORDER BY week_index ASC"""
-            ),
-            {"pid": plan["id"], "on": on_date},
-        )
-        .mappings()
-        .all()
-    )
-    consumed = sum(1 for w in preserved if w["kind"] == "instruction")
-    if preserved:
-        last_end = preserved[-1]["week_end"]
-        last_end_date = (
-            last_end if isinstance(last_end, date) else date.fromisoformat(str(last_end)[:10])
-        )
-        next_start = (last_end_date + timedelta(days=1)).isoformat()
-        next_index = max(int(w["week_index"]) for w in preserved) + 1
-    else:
-        plan_start = plan["plan_start"]
-        next_start = (
-            plan_start.isoformat() if hasattr(plan_start, "isoformat") else str(plan_start)[:10]
-        )
-        next_index = 0
-
-    scope = safe_json_parse(plan.get("source_scope_sequence"))
-    scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope or []}
-    total_unit_weeks = len(flatten_unit_weeks(scope_dict))
-    if total_unit_weeks == 0:
-        # A corrupt/NULL stored scope must never turn a rebase into a
-        # deletion of the remaining week map — refuse and point at
-        # regeneration, which rebuilds the scope itself.
-        raise HTTPException(
-            status_code=422,
-            detail="Plan has no stored scope to re-lay — regenerate the plan instead",
-        )
-    new_weeks = build_pacing_weeks(
-        scope_dict,
-        breaks,
-        next_start,
-        skip_unit_weeks=consumed,
-        start_week_index=next_index,
-    )
-
+    # BX08: the preserved-history re-lay is ONE shared function
+    # (pacing_refresh.relay_pacing_plan) — this explicit rebase and the
+    # automatic refresh (calendar/curriculum/classroom triggers + nightly
+    # repair) can never diverge.
     tenant_id = plan.get("tenant_id") or learner.get("tenant_id")
     try:
-        # Future weeks (the current partial week included — the corrected
-        # break schedule applies from today) are re-laid; elapsed rows are
-        # untouched.
-        db.execute(
-            text(
-                """DELETE FROM learner_pacing_weeks
-                   WHERE pacing_plan_id = :pid AND week_end >= :on"""
-            ),
-            {"pid": plan["id"], "on": on_date},
-        )
-        for w in new_weeks:
-            db.execute(
-                text(
-                    """INSERT INTO learner_pacing_weeks
-                           (pacing_plan_id, week_index, week_start, week_end, kind, term_number,
-                            unit_title, topics, standards, objectives, vocabulary, status)
-                       VALUES (:pid, :wi, :ws, :we, :kind, :tn, :unit,
-                               :topics, :standards, :objectives, :vocab, 'planned')"""
-                ),
-                {
-                    "pid": plan["id"],
-                    "wi": w["week_index"],
-                    "ws": w["week_start"],
-                    "we": w["week_end"],
-                    "kind": w["kind"],
-                    "tn": w["term_number"],
-                    "unit": w["unit_title"],
-                    "topics": json.dumps(w["topics"]),
-                    "standards": json.dumps(w["standards"]),
-                    "objectives": json.dumps(w["objectives"]),
-                    "vocab": json.dumps(w["vocabulary"]),
-                },
-            )
-
-        # Re-anchor the plan to the calendar it was just laid onto and clear
-        # the flag; the pin refresh below overrides the assignment columns
-        # when something published governs.
-        db.execute(
-            text(
-                """UPDATE learner_pacing_plans
-                   SET calendar_id = CAST(:cid AS uuid),
-                       curriculum_assignment_id = NULL,
-                       curriculum_version_id = NULL,
-                       curriculum_authority = NULL,
-                       curriculum_synced_at = NOW(),
-                       rebase_state = 'in_sync',
-                       updated_at = NOW()
-                   WHERE id = :pid"""
-            ),
-            {"cid": calendar_id, "pid": plan["id"]},
-        )
-
-        classroom_ids = _learner_classroom_ids(db, learner_id)
-        candidate_rows = _assignment_rows(db, learner_id, dict(learner), classroom_ids)
-        eligible_rows, _tier_rejections = filter_eligible_assignment_rows(
-            candidate_rows,
+        relaid = relay_pacing_plan(
+            db,
+            plan=dict(plan),
+            learner={**dict(learner), "tenant_id": tenant_id},
             learner_id=learner_id,
-            tenant_id=str(tenant_id) if tenant_id else None,
-            classroom_ids=classroom_ids,
-            school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
-            district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
-            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
-            learner_grade=learner.get("grade_level") or "3",
+            subject=request.subject,
+            on_date=on_date,
+            calendar_id=calendar_id,
+            breaks=breaks,
         )
-        governing = select_active_assignment(eligible_rows, request.subject, on_date)
-        pin_plan_to_live_assignment(db, plan_id=str(plan["id"]), assignment_row=governing)
+    except EmptyStoredScope as exc:
+        # A corrupt/NULL stored scope must never turn a rebase into a
+        # deletion of the remaining week map — refuse and point at
+        # regeneration, which rebuilds the scope itself. (Raised before
+        # any write.)
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ResolverStoreError as exc:
         # Atomic or nothing: a failed pin refresh must not leave a plan
         # claiming in_sync against an unknown assignment.
@@ -1620,6 +1715,8 @@ async def rebase_pacing_plan(
             status_code=503, detail="Curriculum store unavailable — rebase not applied"
         ) from exc
     db.commit()
+    governing = relaid["governing"]
+    new_weeks = relaid["weeks"]
 
     inc_counter(
         "brain_pacing_plans_rebased_total",
@@ -1635,9 +1732,9 @@ async def rebase_pacing_plan(
         details={
             "subject": request.subject,
             "boundary": on_date,
-            "preservedWeeks": len(preserved),
+            "preservedWeeks": relaid["preservedWeeks"],
             "relaidWeeks": len(new_weeks),
-            "consumedInstructionWeeks": consumed,
+            "consumedInstructionWeeks": relaid["consumedInstructionWeeks"],
             "calendarId": str(calendar_id) if calendar_id else None,
             "pinnedAssignmentId": str(governing.get("assignment_id") or governing.get("id"))
             if governing
@@ -1651,7 +1748,7 @@ async def rebase_pacing_plan(
         "rebased": True,
         "state": "in_sync",
         "boundary": on_date,
-        "preservedWeeks": len(preserved),
+        "preservedWeeks": relaid["preservedWeeks"],
         "relaidWeeks": len(new_weeks),
         "calendarId": str(calendar_id) if calendar_id else None,
         "weeks": new_weeks,
@@ -1815,15 +1912,24 @@ class HolidayPlanRecommendRequest(BaseModel):
     calendar_id: str | None = None
     break_id: str | None = None
     preferences: HolidayPlanPreferencesInput = Field(default_factory=HolidayPlanPreferencesInput)
+    # BX08 item 5 (brain half): the family-svc proposer asks for the
+    # resolver's break targets (next term at the child's level) to be planned
+    # in. Deterministic either way — no model call anywhere on this route.
+    include_break_targets: bool = False
 
 
 def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRequest):
     """Resolve the break the plan targets: an explicit break_id (guarded to
     calendars that actually govern this learner through the scope
-    hierarchy), else the next break (end_date >= today) on the
-    requested/effective calendar."""
+    hierarchy), else the next break (end_date >= the learner's today) on the
+    requested calendar, or — by default — across the UNION of governing
+    calendars (BX08 item 6: a family learning period's break counts beside
+    the district's). Dates and the plan timezone are the learner's: the
+    governing term calendar's timezone, never UTC."""
     candidates = effective_calendar_candidates(db, learner_id)
     candidate_ids = {str(c["id"]) for c in candidates}
+    eff = resolve_effective_calendar(db, learner_id) if candidates else None
+    learner_tz = (eff or {}).get("timezone")
     if req.break_id:
         row = (
             db.execute(
@@ -1841,7 +1947,7 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
         )
         if not row or str(row["calendar_id"]) not in candidate_ids:
             raise HTTPException(status_code=404, detail="Break not found on the learner's calendar")
-        return row
+        return {**dict(row), "timezone": learner_tz or row.get("timezone")}
     if req.calendar_id:
         if str(req.calendar_id) not in candidate_ids:
             raise HTTPException(status_code=404, detail="No school calendar for this learner")
@@ -1850,6 +1956,31 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
         cal = select_effective_calendar(candidates)
     if not cal:
         raise HTTPException(status_code=404, detail="No school calendar for this learner")
+    tz = learner_tz or cal["timezone"]
+    today = _today_in_timezone(tz)
+    if not req.calendar_id and eff:
+        upcoming = sorted(
+            (
+                b
+                for b in eff.get("breaks") or []
+                if str(_iso(b.get("end_date")) or "") >= today
+            ),
+            key=lambda b: (str(_iso(b.get("start_date")) or ""), str(b.get("id") or "")),
+        )
+        if not upcoming:
+            raise HTTPException(
+                status_code=404, detail="No upcoming break on the learner's calendar"
+            )
+        b = upcoming[0]
+        return {
+            "id": b.get("id"),
+            "calendar_id": b.get("calendar_id"),
+            "kind": b.get("kind"),
+            "name": b.get("name"),
+            "start_date": _iso(b.get("start_date")),
+            "end_date": _iso(b.get("end_date")),
+            "timezone": tz,
+        }
     row = (
         db.execute(
             text(
@@ -1858,14 +1989,14 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
                WHERE calendar_id = :cid AND end_date >= :today
                ORDER BY start_date ASC LIMIT 1"""
             ),
-            {"cid": cal["id"], "today": date.today().isoformat()},
+            {"cid": cal["id"], "today": today},
         )
         .mappings()
         .first()
     )
     if not row:
         raise HTTPException(status_code=404, detail="No upcoming break on the learner's calendar")
-    return {**dict(row), "timezone": cal["timezone"]}
+    return {**dict(row), "timezone": tz}
 
 
 def _holiday_curriculum_inputs(
@@ -2042,6 +2173,140 @@ def _holiday_lms_items(
     ]
 
 
+#: Subjects whose break targets are resolved when the learner has neither an
+#: active pacing plan nor an eligible published assignment.
+_BREAK_TARGET_DEFAULT_SUBJECTS = ("math", "reading")
+
+
+def _break_target_subjects(db: Session, learner_id: str, learner, notes: list[str]) -> list[str]:
+    """Active pacing-plan subjects plus eligible published-assignment subjects
+    (canonical, sorted); empty → math + reading."""
+    subjects: set[str] = set()
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT DISTINCT subject FROM learner_pacing_plans
+                       WHERE learner_id = :lid AND status = 'active'"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .all()
+        )
+        subjects |= {canonical_subject(r.get("subject")) for r in rows if r.get("subject")}
+    except Exception:
+        db.rollback()
+        notes.append("pacing_plans_unavailable")
+    try:
+        classroom_ids = _learner_classroom_ids(db, learner_id)
+        candidate_rows = _assignment_rows(db, learner_id, dict(learner), classroom_ids)
+        eligible, _rejections = filter_eligible_assignment_rows(
+            candidate_rows,
+            learner_id=learner_id,
+            tenant_id=str(learner["tenant_id"]) if learner.get("tenant_id") else None,
+            classroom_ids=classroom_ids,
+            school_id=str(learner["school_id"]) if learner.get("school_id") else None,
+            district_id=str(learner["district_id"]) if learner.get("district_id") else None,
+            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+            learner_grade=learner.get("grade_level"),
+        )
+        subjects |= {canonical_subject(r.get("subject")) for r in eligible if r.get("subject")}
+    except ResolverStoreError:
+        notes.append("curriculum_assignments_unavailable")
+    subjects.discard("")
+    return sorted(subjects) or list(_BREAK_TARGET_DEFAULT_SUBJECTS)
+
+
+async def _holiday_break_targets(
+    db: Session,
+    learner_id: str,
+    learner,
+    break_start: str,
+    prereqs: list[dict],
+    notes: list[str],
+    *,
+    include_holiday_prep: bool,
+) -> tuple[list[dict], list[dict], list[dict], list[dict], bool]:
+    """Per subject, the resolver's ``breakTarget`` on the break's first day.
+
+    Returns ``(next_grade_previews, extra_prereqs, break_targets,
+    used_break_targets, summer_bridge)``: summer_bridge targets become
+    next-grade previews (the resolver emits summer_bridge only for an
+    opted-in summer); holiday_prep targets (proposer path only) fill the
+    next-unit prerequisites of subjects the published path left empty.
+    Resolver trouble degrades to a provenance note, never a guessed target."""
+    previews: list[dict] = []
+    extra: list[dict] = []
+    targets: list[dict] = []
+    used: list[dict] = []
+    bridge = False
+    prereq_subjects = {canonical_subject(p.get("subject")) for p in prereqs}
+    for subject in _break_target_subjects(db, learner_id, learner, notes):
+        try:
+            ctx = await resolve_curriculum_context(db, learner_id, subject, on_date=break_start)
+        except Exception as exc:
+            logger.warning("break target resolution failed: %s", type(exc).__name__)
+            notes.append("break_target_unavailable")
+            continue
+        bt = ctx.get("breakTarget") if isinstance(ctx, dict) else None
+        if not isinstance(bt, dict):
+            continue
+        mode = bt.get("mode")
+        summary = {
+            "subject": subject,
+            "mode": mode,
+            "previewBand": bt.get("previewBand"),
+            "deliveryLevel": bt.get("deliveryLevel"),
+            "enrolledGrade": bt.get("enrolledGrade"),
+            "capped": bool(bt.get("capped")),
+            "basis": bt.get("basis"),
+            "nextTermSource": bt.get("nextTermSource"),
+        }
+        targets.append(summary)
+        objectives = [
+            o
+            for o in bt.get("objectives") or []
+            if isinstance(o, dict) and str(o.get("text") or "").strip()
+        ]
+        if mode == "summer_bridge" and objectives:
+            bridge = True
+            used.append(summary)
+            for o in objectives:
+                previews.append(
+                    {
+                        "subject": subject,
+                        "text": str(o["text"]).strip(),
+                        "objectiveId": o.get("id"),
+                        "unitId": bt.get("unitId"),
+                        "versionId": bt.get("curriculumVersionId"),
+                        "standardCodes": [str(c) for c in o.get("standardCodes") or []],
+                        "previewBand": bt.get("previewBand"),
+                        "deliveryLevel": bt.get("deliveryLevel"),
+                        "source": bt.get("nextTermSource"),
+                    }
+                )
+        elif (
+            mode == "holiday_prep"
+            and include_holiday_prep
+            and objectives
+            and subject not in prereq_subjects
+        ):
+            used.append(summary)
+            for o in objectives:
+                extra.append(
+                    {
+                        "objectiveId": o.get("id"),
+                        "text": str(o["text"]).strip(),
+                        "subject": subject,
+                        "unitId": bt.get("unitId"),
+                        "versionId": bt.get("curriculumVersionId"),
+                        "standardCodes": [str(c) for c in o.get("standardCodes") or []],
+                    }
+                )
+    return previews, extra, targets, used, bridge
+
+
 @router.post("/{learner_id}/holiday-plan/recommend")
 async def recommend_holiday_plan(
     learner_id: str,
@@ -2098,6 +2363,36 @@ async def recommend_holiday_plan(
         )
         bridge_opt_in = bool(plan_row.get("opted")) if plan_row else False
 
+    # BX08 items 2-3: next term at the CHILD's level. When the proposer asks
+    # (include_break_targets), or for an opted-in summer break, the
+    # resolver's break target per subject feeds the planner: summer_bridge
+    # objectives become next_grade_previews (one step ahead of the child's
+    # delivery level, teacher syllabus first, else the skill graph at the
+    # preview band); holiday_prep objectives fill a subject's next-unit
+    # prerequisites when the published path found none.
+    is_summer = str(break_row.get("kind")) == "summer"
+    next_grade_previews: list[dict] = []
+    break_targets: list[dict] = []
+    used_break_targets: list[dict] = []
+    resolver_bridge = False
+    if request.include_break_targets or (bridge_opt_in and is_summer):
+        (
+            next_grade_previews,
+            extra_prereqs,
+            break_targets,
+            used_break_targets,
+            resolver_bridge,
+        ) = await _holiday_break_targets(
+            db,
+            learner_id,
+            learner,
+            break_start,
+            prereqs,
+            notes,
+            include_holiday_prep=request.include_break_targets,
+        )
+        prereqs = prereqs + extra_prereqs
+
     prefs = request.preferences
     result = build_holiday_plan_days(
         {
@@ -2120,7 +2415,11 @@ async def recommend_holiday_plan(
             "upcoming_unit_prerequisites": prereqs,
             "approved_lms_items_due": lms_items,
             "grade_level": learner.get("grade_level"),
-            "summer_bridge_opt_in": bridge_opt_in and str(break_row.get("kind")) == "summer",
+            # The resolver returns summer_bridge only when summer + opted in
+            # (one opt-in rule), so a summer_bridge break target IS the opt-in.
+            "summer_bridge_opt_in": (bridge_opt_in and is_summer) or resolver_bridge,
+            "next_grade_previews": next_grade_previews,
+            "break_targets": used_break_targets,
             "frustration_tolerance": prefs.frustration_tolerance,
             "provenance_notes": notes,
         }
@@ -2147,6 +2446,7 @@ async def recommend_holiday_plan(
         "days": result["days"],
         "totals": result["totals"],
         "workloadWarning": result["workload_warning"],
+        "breakTargets": break_targets,
         "provenance": {
             "recommendationInputs": result["provenance_inputs"],
             "generatedAt": datetime.now(UTC).isoformat(),

@@ -47,12 +47,28 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import text
 
 from brain_svc._observability import inc_counter, record_histogram
-from brain_svc.services.calendar_resolution import resolve_effective_calendar_row
-from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
+from brain_svc.services.calendar_resolution import (
+    break_covering,
+    first_school_day_after,
+    resolve_effective_calendar,
+    resolve_effective_calendar_row,
+)
+from brain_svc.services.next_grade import (
+    ZIP_STATUS_RESOLVED,
+    catalogue_subject,
+    ccss_short_code,
+    crosswalk_code,
+    fetch_next_grade_units,
+    fetch_zip_jurisdiction,
+    is_state_skill,
+)
 from brain_svc.services.pacing_engine import (
+    BREAK_WEEK_KINDS,
+    WEEK_KIND_SUMMER,
     build_holiday_prep,
     build_summer_bridge,
     grade_transition,
+    next_delivery_band,
     next_grade_band,
     normalize_grade,
 )
@@ -148,6 +164,47 @@ SRC_DISTRICT = "district_curriculum"
 SRC_HOMESCHOOL_FRAMEWORK = "homeschool_framework"  # parent-selected framework
 SRC_JURISDICTION = "jurisdictional_curriculum"  # curriculum-svc by jurisdiction
 SRC_GRADE_FALLBACK = "grade_level_fallback"  # clearly-marked last resort
+
+# ---------------------------------------------------------------------------
+# BX10 phase 2 — internal source TIERS (contract B.2). The wire
+# ``curriculumSource`` vocabulary above is closed (CURRICULUM_TARGET_SOURCES);
+# the finer tier rides beside it as ``curriculumSourceTier`` /
+# ``provenance.sourceTier``. Both ``zip_jurisdiction`` and
+# ``jurisdiction_label`` serialize as ``jurisdictional_curriculum``.
+#
+# PRODUCT POLICY (D-30, 2026-10-25): every learner — homeschoolers included —
+# is taught to the standards of the state their ZIP resolves to. The
+# ``zip_jurisdiction`` tier sits below teacher / school / district
+# assignments and above the bare jurisdiction label and the grade fallback;
+# for home modes it sits ABOVE the parent-selected framework label (there is
+# no family framework override). The framework label still applies when the
+# ZIP cannot decide (no ZIP, a ZIP spanning districts, an unmapped ZIP).
+# ---------------------------------------------------------------------------
+TIER_TEACHER_PLAN = "teacher_plan"
+TIER_SCHOOL = "school"
+TIER_DISTRICT = "district"
+TIER_ZIP_JURISDICTION = "zip_jurisdiction"
+TIER_JURISDICTION_LABEL = "jurisdiction_label"
+TIER_HOMESCHOOL_FRAMEWORK = "homeschool_framework"
+TIER_GRADE_FALLBACK = "grade_fallback"
+SOURCE_TIERS = (
+    TIER_TEACHER_PLAN,
+    TIER_SCHOOL,
+    TIER_DISTRICT,
+    TIER_ZIP_JURISDICTION,
+    TIER_JURISDICTION_LABEL,
+    TIER_HOMESCHOOL_FRAMEWORK,
+    TIER_GRADE_FALLBACK,
+)
+_TIER_TO_SOURCE = {
+    TIER_TEACHER_PLAN: SRC_TEACHER_PLAN,
+    TIER_SCHOOL: SRC_SCHOOL,
+    TIER_DISTRICT: SRC_DISTRICT,
+    TIER_ZIP_JURISDICTION: SRC_JURISDICTION,
+    TIER_JURISDICTION_LABEL: SRC_JURISDICTION,
+    TIER_HOMESCHOOL_FRAMEWORK: SRC_HOMESCHOOL_FRAMEWORK,
+    TIER_GRADE_FALLBACK: SRC_GRADE_FALLBACK,
+}
 
 # Calendar states
 CAL_INSTRUCTION = "instruction"
@@ -317,6 +374,58 @@ def select_curriculum_source(
         if cid:
             return src, str(cid)
     return SRC_GRADE_FALLBACK, None
+
+
+def source_tier_precedence(schooling_mode: str | None, subject_source: str) -> list[str]:
+    """Ordered source TIERS (BX10 phase 2, contract B.2), strongest first.
+
+    School-bound (in_school, hybrid school subject): teacher plan → school →
+    district → zip_jurisdiction → jurisdiction label → grade fallback.
+    Home modes (homeschool, not_in_school, hybrid home subject): teacher plan
+    (LEARNER scope only) → zip_jurisdiction → homeschool framework →
+    jurisdiction label → grade fallback (D-30: the state's standards from
+    the ZIP outrank a parent-selected framework label). :func:`source_precedence`
+    is the same chain at the wire-source granularity without the ZIP tier."""
+    mode = normalize_schooling_mode(schooling_mode)
+    school_bound = mode == MODE_IN_SCHOOL or (mode == MODE_HYBRID and subject_source == "school")
+    if school_bound:
+        return [
+            TIER_TEACHER_PLAN,
+            TIER_SCHOOL,
+            TIER_DISTRICT,
+            TIER_ZIP_JURISDICTION,
+            TIER_JURISDICTION_LABEL,
+            TIER_GRADE_FALLBACK,
+        ]
+    return [
+        TIER_TEACHER_PLAN,
+        TIER_ZIP_JURISDICTION,
+        TIER_HOMESCHOOL_FRAMEWORK,
+        TIER_JURISDICTION_LABEL,
+        TIER_GRADE_FALLBACK,
+    ]
+
+
+def select_curriculum_source_tier(
+    candidates: dict[str, str | None],
+    schooling_mode: str | None,
+    subject_source: str = "school",
+) -> tuple[str, str | None]:
+    """Pick the strongest available TIER and its id (``candidates`` maps a
+    tier key to its id, absent/None = unavailable). Grade fallback is the
+    final, clearly-marked option (id None)."""
+    for tier in source_tier_precedence(schooling_mode, subject_source):
+        if tier == TIER_GRADE_FALLBACK:
+            return TIER_GRADE_FALLBACK, None
+        cid = candidates.get(tier)
+        if cid:
+            return tier, str(cid)
+    return TIER_GRADE_FALLBACK, None
+
+
+def source_for_tier(tier: str) -> str:
+    """The closed wire ``curriculumSource`` a tier serializes as."""
+    return _TIER_TO_SOURCE.get(tier, SRC_GRADE_FALLBACK)
 
 
 # Assignment/version statuses that may drive lessons (GEN-ED alignment).

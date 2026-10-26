@@ -6,11 +6,20 @@ jurisdiction-scoped ``/lookup`` — never from an LLM. Mirrors the transport
 discipline of ``curriculum_validator.py``: service-token header, short
 timeout, and every failure returns ``[]`` so the caller degrades to plain
 holiday prep instead of inventing a preview (ADR-0041).
+
+BX10 phase 2 adds the ZIP-jurisdiction tier's fetch
+(:func:`fetch_zip_jurisdiction`): the same ``/lookup``, read for its district
+(LEAID), its adult-readable standards provenance (``ccss`` /
+``ccss_proxy_for_<st>`` / ``state_standards``) and, for a state whose
+standards were ingested under recorded terms, the state's own codes in the
+state's order. Nothing here invents a code: every unit and standard is what
+curriculum-svc served.
 """
 from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
 import httpx
 
@@ -52,15 +61,20 @@ def _domain_of(skill_id: str, subject: str) -> str | None:
 
 
 def group_skills_into_units(
-    skills: list[dict], subject: str, grade_band: str
+    skills: list[dict],
+    subject: str,
+    grade_band: str,
+    *,
+    opening_domains: int | None = OPENING_DOMAINS,
 ) -> list[dict]:
     """Pure: catalogue skills (id-sorted) → the opening preview units.
 
     Skills are grouped by domain in first-appearance order; the first
-    ``OPENING_DOMAINS`` domains become units. A unit's title prefers the
-    domain's cluster-level statement (math cluster rows have a one-letter
-    tail); topics are the numbered standards' labels; standards are the
-    official source notations.
+    ``opening_domains`` domains become units (``None`` = every domain, the
+    whole-grade pacing scope). A unit's title prefers the domain's
+    cluster-level statement (math cluster rows have a one-letter tail);
+    topics are the numbered standards' labels; standards are the official
+    source notations.
     """
     domains: dict[str, list[dict]] = {}
     order: list[str] = []
@@ -74,7 +88,8 @@ def group_skills_into_units(
         domains[dom].append(s)
 
     units: list[dict] = []
-    for dom in order[:OPENING_DOMAINS]:
+    picked = order if opening_domains is None else order[: max(0, opening_domains)]
+    for dom in picked:
         rows = domains[dom]
         cluster_rows = [
             r for r in rows if str(r.get("id", "")).split(".")[-1].isalpha()
@@ -111,6 +126,148 @@ def group_skills_into_units(
     return units
 
 
+
+
+# ---------------------------------------------------------------------------
+# BX10 phase 2 — state-standard skills, CCSS short codes, the ZIP tier fetch
+# ---------------------------------------------------------------------------
+
+#: A state pack's units: this many consecutive standards (in the state's
+#: published order) per unit — the CCSS domain grouping does not apply.
+STATE_STANDARDS_PER_UNIT = 6
+
+
+def is_state_skill(skill: dict) -> bool:
+    """A state standard carries its own code and place in the state's order."""
+    return bool(skill.get("stateCode")) and skill.get("stateOrder") is not None
+
+
+def _state_order(skill: dict) -> int:
+    try:
+        return int(skill.get("stateOrder"))
+    except (TypeError, ValueError):
+        return 1 << 30
+
+
+def group_state_skills_into_units(
+    skills: list[dict], grade_band: str, *, opening_units: int | None = OPENING_DOMAINS
+) -> list[dict]:
+    """Pure: state-standard skills → units of ``STATE_STANDARDS_PER_UNIT``
+    consecutive standards in the STATE's order (``stateOrder``). Topics are
+    the standards' labels, standards are the state's own codes."""
+    rows = sorted((s for s in skills if is_state_skill(s)), key=_state_order)
+    units: list[dict] = []
+    for i in range(0, len(rows), STATE_STANDARDS_PER_UNIT):
+        chunk = rows[i : i + STATE_STANDARDS_PER_UNIT]
+        topics = [str(r.get("label") or "").strip() for r in chunk if str(r.get("label") or "").strip()]
+        if not topics:
+            continue
+        units.append(
+            {
+                "title": topics[0],
+                "grade_band": grade_band,
+                "topics": topics[:MAX_TOPICS_PER_UNIT],
+                "standards": [str(r.get("stateCode")) for r in chunk][:MAX_STANDARDS_PER_UNIT],
+                "vocabulary": [],
+            }
+        )
+    if opening_units is not None:
+        units = units[: max(0, opening_units)]
+    return units
+
+
+def units_from_skills(
+    skills: list[dict], subject: str, grade_band: str, *, opening_domains: int | None = OPENING_DOMAINS
+) -> list[dict]:
+    """Pure: a lookup's skills → units. A state pack (any skill with a state
+    code + order) groups in the state's order; the CCSS catalogue groups by
+    domain on the id-sorted skills."""
+    rows = [s for s in skills if isinstance(s, dict)]
+    if any(is_state_skill(s) for s in rows):
+        return group_state_skills_into_units(rows, grade_band, opening_units=opening_domains)
+    rows.sort(key=lambda s: str(s.get("id", "")))
+    return group_skills_into_units(rows, subject, grade_band, opening_domains=opening_domains)
+
+
+def ccss_short_code(code: str) -> str:
+    """The short CCSS notation the skill graph matches on.
+
+    ``"CCSS.Math.Content.4.NF.A.1"`` → ``"4.NF.A.1"``;
+    ``"CCSS.ELA-Literacy.RF.4.1"`` → ``"RF.4.1"``; anything that is not a
+    CCSS dotted notation is returned unchanged."""
+    raw = str(code or "").strip()
+    if not raw.lower().startswith("ccss."):
+        return raw
+    rest = raw[len("ccss.") :]
+    for prefix in ("math.content.", "ela-literacy.", "math."):
+        if rest.lower().startswith(prefix):
+            rest = rest[len(prefix) :]
+            break
+    return rest or raw
+
+
+def crosswalk_code(catalogue_skill_id: str) -> str | None:
+    """A CCSS-anchored catalogue skill id as its short CCSS code.
+
+    ``"ccss.math.1.oa.a.1"`` → ``"1.OA.A.1"``; ``"ccss.ela.rf.k.1"`` →
+    ``"RF.K.1"`` (alphabetic tokens upper-cased, tokens with digits kept, so
+    ``rf.4.3a`` → ``RF.4.3a``). Non-CCSS ids → None."""
+    parts = [p for p in str(catalogue_skill_id or "").strip().split(".") if p]
+    if len(parts) < 3 or parts[0].lower() != "ccss" or parts[1].lower() not in ("math", "ela"):
+        return None
+    tail = parts[2:]
+    return ".".join(p.upper() if p.isalpha() else p for p in tail)
+
+
+# Status vocabulary of :func:`fetch_zip_jurisdiction` (contract B.2/B.3).
+ZIP_STATUS_RESOLVED = "resolved"
+ZIP_STATUS_SELECTION_REQUIRED = "selection_required"
+ZIP_STATUS_NOT_MAPPED = "not_mapped"
+ZIP_STATUS_UNAVAILABLE = "unavailable"
+ZIP_STATUS_NO_ZIP = "no_zip"
+
+
+def _service_headers() -> dict[str, str]:
+    headers: dict[str, str] = {}
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN")
+    if token:
+        headers["X-Service-Token"] = token
+    return headers
+
+
+def _lookup_params(
+    subject: str, grade_band: str | None, zip_code: str | None, district_id: str | None
+) -> dict[str, str] | None:
+    params: dict[str, str] = {"subject": catalogue_subject(subject)}
+    if grade_band:
+        params["gradeBand"] = grade_band
+    if district_id:
+        params["districtId"] = str(district_id)
+    elif zip_code:
+        params["zipCode"] = str(zip_code)[:5]
+    else:
+        return None
+    return params
+
+
+async def _lookup(params: dict[str, str], timeout_seconds: float) -> tuple[int | None, Any]:
+    """GET /lookup → (status_code, parsed body). (None, None) on transport
+    failure; a non-JSON body parses as None."""
+    try:
+        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+            r = await client.get(
+                f"{_CURRICULUM_SVC_URL}/lookup", params=params, headers=_service_headers()
+            )
+    except httpx.HTTPError as exc:
+        logger.warning("curriculum lookup transport error: %s", exc)
+        return None, None
+    try:
+        body = r.json()
+    except ValueError:
+        body = None
+    return r.status_code, body
+
+
 async def fetch_next_grade_units(
     subject: str,
     grade_band: str,
@@ -122,35 +279,155 @@ async def fetch_next_grade_units(
     """Fetch the next grade band's opening units for the learner's
     jurisdiction. ``[]`` on ANY failure — the bridge then falls back to
     plain holiday prep rather than fabricating next-grade content."""
-    cat_subject = catalogue_subject(subject)
-    params: dict[str, str] = {"subject": cat_subject, "gradeBand": grade_band}
-    if district_id:
-        params["districtId"] = district_id
-    elif zip_code:
-        params["zipCode"] = str(zip_code)[:5]
-    else:
-        return []
+    return await fetch_grade_units(
+        subject,
+        grade_band,
+        zip_code=zip_code,
+        district_id=district_id,
+        opening_domains=OPENING_DOMAINS,
+        timeout_seconds=timeout_seconds,
+    )
 
-    headers: dict[str, str] = {}
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN")
-    if token:
-        headers["X-Service-Token"] = token
 
-    try:
-        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-            r = await client.get(
-                f"{_CURRICULUM_SVC_URL}/lookup", params=params, headers=headers
-            )
-    except httpx.HTTPError as exc:
-        logger.warning("next-grade lookup transport error: %s", exc)
+async def fetch_grade_units(
+    subject: str,
+    grade_band: str,
+    *,
+    zip_code: str | None = None,
+    district_id: str | None = None,
+    opening_domains: int | None = None,
+    timeout_seconds: float = 5.0,
+) -> list[dict]:
+    """A grade band's units from the learner's jurisdiction catalogue —
+    like :func:`fetch_next_grade_units`, but ``opening_domains=None`` returns
+    EVERY domain (the whole-grade pacing scope). ``[]`` on any failure."""
+    if not grade_band:
         return []
-    if r.status_code != 200:
-        logger.info("next-grade lookup non-200 status=%s", r.status_code)
+    params = _lookup_params(subject, grade_band, zip_code, district_id)
+    if params is None:
         return []
-    try:
-        data = r.json()
-    except ValueError:
+    status, data = await _lookup(params, timeout_seconds)
+    if status != 200 or not isinstance(data, dict):
+        if status is not None:
+            logger.info("grade-units lookup non-200 status=%s", status)
         return []
     skills = [s for s in (data.get("skills") or []) if isinstance(s, dict)]
-    skills.sort(key=lambda s: str(s.get("id", "")))
-    return group_skills_into_units(skills, cat_subject, grade_band)
+    return units_from_skills(
+        skills, catalogue_subject(subject), grade_band, opening_domains=opening_domains
+    )
+
+
+def _split_zip_candidates(detail: Any) -> list[dict] | None:
+    """The ranked district candidates of a split-ZIP refusal, or None when
+    the body is not a split-ZIP refusal. Accepts the authority resolver's
+    ``selection_required`` body (``postal_code_candidate`` evidence rows) and
+    the ``postal_code_spans_districts`` body (``candidates`` with weights)."""
+    if not isinstance(detail, dict):
+        return None
+    if detail.get("reason") == "postal_code_spans_districts":
+        out = []
+        for c in detail.get("candidates") or []:
+            if isinstance(c, dict) and (c.get("leaid") or c.get("districtId")):
+                out.append(
+                    {
+                        "leaid": str(c.get("leaid") or c.get("districtId")),
+                        "name": c.get("name"),
+                        "weight": c.get("weight"),
+                    }
+                )
+        return out
+    rows = [
+        e
+        for e in (detail.get("evidenceConsidered") or [])
+        if isinstance(e, dict) and e.get("tier") == "postal_code_candidate"
+    ]
+    if not rows:
+        return None
+    return [
+        {
+            "leaid": str(e.get("scopeId") or e.get("districtId")),
+            "name": e.get("name"),
+            "weight": e.get("weight"),
+        }
+        for e in rows
+        if e.get("scopeId") or e.get("districtId")
+    ]
+
+
+def _empty_jurisdiction(status: str) -> dict:
+    return {
+        "status": status,
+        "district": None,
+        "standardsProvenance": None,
+        "skills": [],
+        "units": [],
+        "candidates": [],
+    }
+
+
+async def fetch_zip_jurisdiction(
+    subject: str,
+    grade_band: str | None,
+    *,
+    zip_code: str | None = None,
+    district_id: str | None = None,
+    timeout_seconds: float = 5.0,
+) -> dict:
+    """The ZIP-jurisdiction tier's evidence from curriculum-svc ``/lookup``
+    (BX10 phase 2, contract B.3). NEVER raises.
+
+    ``districtId`` (the learner's LEAID) is preferred over ``zipCode``. Maps:
+    200 with a district → ``resolved`` (district, ``standardsProvenance``,
+    skills with ``stateCode``/``stateOrder``/``crosswalk``, units); a 409
+    split-ZIP refusal → ``selection_required`` with the ranked candidates and
+    NOTHING picked; any other 4xx (or a 200 naming no district) →
+    ``not_mapped``; transport/5xx → ``unavailable``; no ZIP and no district →
+    ``no_zip``. Returns ``{"status", "district", "standardsProvenance",
+    "skills", "units", "candidates"}``.
+    """
+    try:
+        params = _lookup_params(subject, grade_band, zip_code, district_id)
+        if params is None:
+            return _empty_jurisdiction(ZIP_STATUS_NO_ZIP)
+        status, data = await _lookup(params, timeout_seconds)
+        if status is None or status >= 500:
+            return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
+        if status != 200:
+            detail = data.get("detail") if isinstance(data, dict) else None
+            candidates = _split_zip_candidates(detail) if status == 409 else None
+            if candidates:
+                out = _empty_jurisdiction(ZIP_STATUS_SELECTION_REQUIRED)
+                out["candidates"] = candidates
+                return out
+            return _empty_jurisdiction(ZIP_STATUS_NOT_MAPPED)
+        if not isinstance(data, dict) or not isinstance(data.get("district"), dict):
+            return _empty_jurisdiction(ZIP_STATUS_NOT_MAPPED)
+        d = data["district"]
+        resolution = data.get("resolution") if isinstance(data.get("resolution"), dict) else {}
+        prov = resolution.get("standardsProvenance")
+        skills = [s for s in (data.get("skills") or []) if isinstance(s, dict)]
+        units = (
+            units_from_skills(skills, catalogue_subject(subject), grade_band)
+            if grade_band
+            else []
+        )
+        leaid = d.get("leaid")
+        if not leaid and district_id and str(district_id).isdigit() and len(str(district_id)) == 7:
+            leaid = str(district_id)
+        return {
+            "status": ZIP_STATUS_RESOLVED,
+            "district": {
+                "id": d.get("id"),
+                "leaid": str(leaid) if leaid else None,
+                "name": d.get("name"),
+                "state": d.get("state"),
+            },
+            "standardsProvenance": prov if isinstance(prov, dict) else None,
+            "skills": skills,
+            "units": units,
+            "candidates": [],
+            "contentPacks": [p for p in (data.get("contentPacks") or []) if isinstance(p, dict)],
+        }
+    except Exception as exc:  # never raises — the tier is simply unavailable
+        logger.warning("zip jurisdiction lookup failed: %s", exc)
+        return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
