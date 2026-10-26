@@ -27,6 +27,7 @@ import {
   LADDER_LINES,
   ladderStep,
   learnerOfferedKey,
+  normalizeText,
   RUNGS,
   VALIDATOR_VERSION,
   type Rung,
@@ -273,6 +274,9 @@ export interface ChatProblems {
 /** Most other open problems one reply is also checked against. */
 export const MAX_OTHER_OPEN_PROBLEMS = 3;
 
+/** Most problems the walk judges solved-or-open from each end of its chain (chatProblemsReader). */
+const MAX_RETIREMENT_CHECKS = 8;
+
 /** The parallel ladder line's fixed head and tail in every locale ("Here's one like it: " … ". Now try yours …"). */
 const PARALLEL_LADDER_PARTS = Object.values(LADDER_LINES).map((lines) => {
   const [head = "", tail = ""] = lines.parallel.split("{example}");
@@ -387,6 +391,16 @@ export function chatProblemsReader(messages: unknown): (index: number) => ChatPr
     }
     return posed.get(i) ?? null;
   };
+  // A derived key is a number, so only a child turn with a digit once
+  // normalised ("forty-two" → 42) can offer one: judged once per turn.
+  const numeric = new Map<number, boolean>();
+  const mayOfferKey = (k: number): boolean => {
+    if (!numeric.has(k)) {
+      const row = rows[k] as { role?: unknown; content?: unknown } | null;
+      numeric.set(k, row?.role === "user" && typeof row.content === "string" && /\d/.test(normalizeText(row.content)));
+    }
+    return numeric.get(k) === true;
+  };
   // Per posed problem: how far the turns after it were scanned for its key,
   // and the first child turn that offered it. Scans only ever extend, so
   // across every turn of a transcript (the answer-requests fold) each turn
@@ -401,7 +415,7 @@ export function chatProblemsReader(messages: unknown): (index: number) => ChatPr
     }
     while (s.solvedAt === null && s.scanned + 1 < before) {
       s.scanned += 1;
-      if (childOfferedKey(rows[s.scanned], text)) s.solvedAt = s.scanned;
+      if (mayOfferKey(s.scanned) && childOfferedKey(rows[s.scanned], text)) s.solvedAt = s.scanned;
     }
     return s.solvedAt !== null && s.solvedAt < before;
   };
@@ -416,21 +430,30 @@ export function chatProblemsReader(messages: unknown): (index: number) => ChatPr
       if (turn.stands) break;
     }
     const open = (turn: PosedTurn, text: string) => !solvedBefore(turn.at, text, index);
+    // Retirement is judged for at most MAX_RETIREMENT_CHECKS problems from
+    // each end of the chain, so a long chain (the child answering each hint
+    // after the next one was posed) costs O(turns), not O(turns²); past the
+    // budget the current problem is taken as open — withheld, never leaked.
     let current: string | null = null;
     let currentIn = -1;
+    let checks = 0;
     for (let c = chain.length - 1; c >= 0 && current === null; c -= 1) {
-      const text = chain[c]!.texts.find((t) => open(chain[c]!, t));
+      const turn = chain[c]!;
+      const text = turn.texts.find((t) => checks++ >= MAX_RETIREMENT_CHECKS || open(turn, t));
       if (text !== undefined) {
         current = text;
         currentIn = c;
       }
     }
     const others: string[] = [];
-    for (let c = 0; c <= currentIn && others.length < MAX_OTHER_OPEN_PROBLEMS; c += 1) {
+    checks = 0;
+    for (let c = 0; c <= currentIn && others.length < MAX_OTHER_OPEN_PROBLEMS && checks < MAX_RETIREMENT_CHECKS; c += 1) {
       const turn = chain[c]!;
-      for (let k = turn.texts.length - 1; k >= 0 && others.length < MAX_OTHER_OPEN_PROBLEMS; k -= 1) {
+      for (let k = turn.texts.length - 1; k >= 0 && others.length < MAX_OTHER_OPEN_PROBLEMS && checks < MAX_RETIREMENT_CHECKS; k -= 1) {
         const text = turn.texts[k]!;
-        if (text !== current && !others.includes(text) && open(turn, text)) others.push(text);
+        if (text === current || others.includes(text)) continue;
+        checks += 1;
+        if (open(turn, text)) others.push(text);
       }
     }
     return { current: current === null ? null : { text: current, expected_answer: null, choices: null }, others };

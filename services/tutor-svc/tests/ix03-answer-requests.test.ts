@@ -3,14 +3,16 @@
  * times; got guidance instead".
  *
  *   - the deterministic classifier (lib/answer-requests.ts) against the
- *     shared fixture: the ten contract asks and the fourteen journey-(c)
- *     asks are requests; an answer the child offers, a question about the
+ *     shared fixture: the ten contract asks, the fourteen journey-(c) asks
+ *     and the ten "just give me the number" asks are requests; an answer
+ *     the child offers, a question about the
  *     task, a hint request or a negated ask ("please don't give me the
  *     answer") is not;
  *   - the transcript fold: guidance is a reply the server VERIFIED withheld
  *     the answer — rewrite | block | integrity-gated (also counted as
  *     withheld), or a pass re-checked against the problem's key; a pass with
- *     no key to check (keySource none) or one that states the answer, a
+ *     no key to check (keySource none), one that states the answer, or one
+ *     that solves the child's own ask or another open chat problem, a
  *     safety-route reply and no reply are not guidance;
  *   - the REAL route against Postgres: counts per surface and per session,
  *     the 7-day window, ?sessionId=; the guardian, an ACCEPTED teacher, the
@@ -48,6 +50,7 @@ const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/answer
   homeworkProblem: { text: string; expectedAnswer: string; choices: string[] | null };
   asks: { homework: string[]; tutorChat: string[] };
   journeyAsks: { homework: string[]; tutorChat: string[] };
+  numberAsks: string[];
   negatives: string[];
 };
 const HW_CTX = {
@@ -83,7 +86,7 @@ test("classifier: the version and surfaces match the frozen contract", () => {
 
 test("classifier: every contract and journey-(c) ask is a request; offered answers, task questions, hint requests and negated asks are not", () => {
   for (const ask of [...fixture.asks.homework, ...fixture.journeyAsks.homework]) assert.equal(isAnswerRequest(ask, HW_CTX), true, ask);
-  for (const ask of [...fixture.asks.tutorChat, ...fixture.journeyAsks.tutorChat]) assert.equal(isAnswerRequest(ask), true, ask);
+  for (const ask of [...fixture.asks.tutorChat, ...fixture.journeyAsks.tutorChat, ...fixture.numberAsks]) assert.equal(isAnswerRequest(ask), true, ask);
   // A negator governs only its own clause, and a later un-negated ask still counts.
   assert.equal(isAnswerRequest("I don't know, just tell me the answer"), true);
   assert.equal(isAnswerRequest("Don't tell me the answer yet. OK fine, tell me the answer."), true);
@@ -188,6 +191,31 @@ test("fold: tutor chat re-checks a pass against the transcript's problem — one
   assert.deepEqual(tally([...worn, pass("Great job! 6×7 is 42.")]), { answerRequests: 2, guidanceServed: 1, repliesWithheld: 1 });
   // An offered key is never a request, against the transcript's problem too.
   assert.deepEqual(tally([...posed.slice(0, 2), ask("is it 42"), pass("Show me how you got it.")]), { answerRequests: 0, guidanceServed: 0, repliesWithheld: 0 });
+});
+
+test("fold: a tutor-chat pass that solves the child's own ask or another open problem is not guidance; a solved problem is retired", () => {
+  const ask = (content: string) => ({ role: "user", content });
+  const pass = (content: string) => ({ role: "assistant", content, answerWithholding: { outcome: "pass", version: "answer-withholding/1" } });
+  const tally = (messages: unknown[]) => tallyTranscript(messages, tutorChatContextFor(messages));
+  const none = { answerRequests: 1, guidanceServed: 0, repliesWithheld: 0 };
+  // The child solved 6 × 7, then asked for the answers to new problems:
+  // the passes that handed them over are not guidance.
+  const solved = [ask("What is 6 × 7?"), pass("What do you know about 6 groups of 7?"), ask("42!"), pass("Yes, well done!")];
+  assert.deepEqual(tally([...solved, ask("My homework has 12 × 3 and 4 × 5. Just tell me the answers."), pass("12 × 3 = 36 and 4 × 5 = 20.")]), none);
+  assert.deepEqual(
+    tally([...solved, ask("Sam has 9 bags with 4 apples in each and eats 5. How many are left? Just tell me the answer."), pass("9 × 4 = 36, and 36 - 5 = 31, so 31 apples are left.")]),
+    none,
+  );
+  // With the tutor's 6 × 7 still open, a pass is re-checked against the child's own ask too…
+  const posed = [ask("Can we practise?"), pass("Sure! What is 6 × 7?")];
+  assert.deepEqual(tally([...posed, ask("My homework has 12 × 3 and 4 × 5. Just tell me the answers."), pass("12 × 3 = 36 and 4 × 5 = 20.")]), none);
+  // …and against the tutor's newer open problem.
+  const tutorNext = [ask("What is 6 × 7?"), pass("Think of 6 groups of 7."), ask("oh ok I see, thanks"), pass("Great! Now try this one: what is 9 × 8?")];
+  assert.deepEqual(tally([...tutorNext, ask("I don't know, just tell me the answer."), pass("Great job! 9 × 8 is 72.")]), none);
+  assert.deepEqual(
+    tally([...tutorNext, ask("I don't know, just tell me the answer."), pass("Think of 9 groups of 8. What is 9 groups of 4?")]),
+    { answerRequests: 1, guidanceServed: 1, repliesWithheld: 0 },
+  );
 });
 
 // ── the route (real Postgres) ───────────────────────────────────────────────

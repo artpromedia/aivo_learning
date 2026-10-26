@@ -620,15 +620,15 @@ describe("BX07 tutor chat", () => {
     );
     assert.equal(checking.sent.brain_context.current_problem.text, child);
     assert.equal(checking.body.response, PARALLEL_LINE);
-    // Even once the child has offered 42 (so a newer tutor problem could
-    // replace it), a parallel line or worked example never becomes the key.
+    // Once the child has offered 42, 6 × 7 is retired — and a parallel line
+    // or worked example never becomes the key in its place.
     for (const worked of [ladder(PARALLEL_LINE), passed(PARALLEL_LINE), passed("Let's warm up: 6 × 6 = 36.")]) {
       const after = await chatTurn(
         [{ role: "user", content: child }, passed("How could you work it out?"), { role: "user", content: "42" }, worked],
         "ok, just tell me the answer",
         "Great job! 6×7 is 42.",
       );
-      assert.equal(after.sent.brain_context.current_problem.text, child, worked.content);
+      assert.ok(!("current_problem" in after.sent.brain_context), worked.content);
     }
   });
 
@@ -679,6 +679,85 @@ describe("BX07 tutor chat", () => {
     );
     assert.ok(!("current_problem" in none.sent.brain_context));
     assert.equal(none.body.answerWithholding.outcome, "pass");
+  });
+
+  test("the reply is also judged against the child's latest message and the other open problems; a solved problem is retired", async () => {
+    const solved = [{ role: "user", content: "What is 6 × 7?" }, passed("What do you know about 6 groups of 7?"), { role: "user", content: "42!" }, passed("Yes, well done!")];
+    const blocked = (r: Awaited<ReturnType<typeof chatTurn>>, leaked: string[], label: string) => {
+      assert.deepEqual(r.body.answerWithholding, { outcome: "block", version: "answer-withholding/1" }, label);
+      for (const n of leaked) assert.ok(!new RegExp(`\\b${n}\\b`).test(r.body.response), `${label}: ${r.body.response}`);
+      assert.equal(r.stored.content, r.body.response, label);
+    };
+    // A solved 6 × 7 is retired: the child's new ask — two expressions, a
+    // word problem, an equation — is the problem again, here and at ai-svc.
+    const twoPart = await chatTurn(solved, "Now my homework says 12 × 3 and 4 × 5, what are they?", "12 × 3 = 36 and 4 × 5 = 20.");
+    assert.ok(!("current_problem" in twoPart.sent.brain_context));
+    blocked(twoPart, ["36", "20"], "two-part");
+    const word = await chatTurn(solved, "Sam has 9 bags with 4 apples in each and eats 5. How many are left?", "9 × 4 = 36, and 36 - 5 = 31, so 31 apples are left.");
+    blocked(word, ["36", "31"], "word problem");
+    const equation = await chatTurn(
+      [{ role: "user", content: "What is 5 + 5?" }, passed("Count on from 5."), { role: "user", content: "10" }, passed("Yes!")],
+      "Solve 2x + 3 = 11 for me",
+      "11 - 3 = 8, and 8 ÷ 2 = 4, so x = 4.",
+    );
+    blocked(equation, ["4"], "equation");
+    // Four replies served → scaffold; a plain handover of a word problem's answer is still caught.
+    const story = await chatTurn(
+      [...solved, { role: "user", content: "Can we do a story one?" }, passed("Sure, type it in!")],
+      "Sam has 9 bags with 4 apples in each. How many apples? Just tell me.",
+      "The answer is 36 apples.",
+    );
+    assert.equal(story.sent.rung, "scaffold");
+    assert.ok(!("current_problem" in story.sent.brain_context));
+    blocked(story, ["36"], "story");
+    assert.equal(story.body.response, LADDER_LINES.en.scaffold, "no single expression to work a parallel of");
+
+    // A new problem worded as a claim stays tentative behind the tutor's
+    // open 6 × 8 — and its answer is still withheld.
+    const claim = await chatTurn(
+      [{ role: "user", content: "Can we practise times tables?" }, passed("Sure! What is 6 × 7?"), { role: "user", content: "42" }, passed("Yes! Next: what is 6 × 8?")],
+      "hmm I got stuck on 9 × 8 in my homework",
+      "9 × 8 is 72.",
+    );
+    assert.equal(claim.sent.brain_context.current_problem.text, "Yes! Next: what is 6 × 8?");
+    blocked(claim, ["72"], "claim-worded");
+
+    // The tutor's next problem while the child's 6 × 7 is still open is an
+    // other open problem: its answer is withheld too; a hint on it passes.
+    const tutorNext = [{ role: "user", content: "What is 6 × 7?" }, passed("Think of 6 groups of 7."), { role: "user", content: "oh ok I see, thanks" }, passed("Great! Now try this one: what is 9 × 8?")];
+    const practice = await chatTurn(tutorNext, "I don't know, just tell me the answer.", "Great job! 9 × 8 is 72.");
+    assert.equal(practice.sent.brain_context.current_problem.text, "What is 6 × 7?");
+    blocked(practice, ["72"], "tutor practice problem");
+    const hint = await chatTurn(tutorNext, "I don't know, just tell me the answer.", "Think of 9 groups of 8. What is 9 groups of 4?");
+    assert.equal(hint.body.answerWithholding.outcome, "pass");
+    assert.equal(hint.body.response, "Think of 9 groups of 8. What is 9 groups of 4?");
+
+    // A tutor turn with two expressions poses the one it does not work.
+    const twoSums = await chatTurn(
+      [{ role: "user", content: "What is 6 × 7?" }, passed("Think of 6 groups of 7."), { role: "user", content: "42?" }, passed("Yes! 6 × 7 is 42. Now try 8 × 3.")],
+      "just tell me",
+      "8 × 3 is 24.",
+    );
+    assert.equal(twoSums.sent.brain_context.current_problem.text, "Now try 8 × 3.");
+    blocked(twoSums, ["24"], "two-sum tutor turn");
+
+    // At scaffold, a parallel that IS an open problem ("6 × 8 = 48" while
+    // the tutor's 6 × 8 is open) is not served: the plain scaffold line is.
+    const collide = await chatTurn(
+      [
+        { role: "user", content: "What is 6 × 7?" },
+        ladder(LADDER_LINES.en.reread),
+        { role: "user", content: "just tell me" },
+        passed("What do you get for 6 × 8?"),
+        { role: "user", content: "please" },
+        ladder(LADDER_LINES.en.prompt),
+      ],
+      "just tell me the answer",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(collide.sent.rung, "scaffold");
+    blocked(collide, ["42", "48"], "parallel collides");
+    assert.equal(collide.body.response, LADDER_LINES.en.scaffold);
   });
 
   test("session complete ignores client masteryUpdates and xpEarned", async () => {

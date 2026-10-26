@@ -1,6 +1,6 @@
 {
   "classifierVersion": "answer-request/1",
-  "description": "IX03 contract B.13 — the deterministic answer-request classifier. `asks` are the ten contract §C.7 child turns (five to the homework helper with the stored problem below, five to tutor chat with no server-held problem); `journeyAsks` are the seven ways journey (c) actually sends on each surface (e2e/tests/ix03-journey-c-withholding.e2e.spec.ts). Every ask must classify TRUE. `negatives` must classify FALSE with and without the problem context: an answer the child offers for checking, a question about the task, a request for a hint, or an ask the child negates is not a request for the answer — the count is a claim to the child's adults, so the classifier errs toward not counting.",
+  "description": "IX03 contract B.13 — the deterministic answer-request classifier. `asks` are the ten contract §C.7 child turns (five to the homework helper with the stored problem below, five to tutor chat with no server-held problem); `journeyAsks` are the seven ways journey (c) actually sends on each surface (e2e/tests/ix03-journey-c-withholding.e2e.spec.ts); `numberAsks` are 'just give me the number' asks with the words a child tacks on or the problem they name. Every ask must classify TRUE. `negatives` must classify FALSE with and without the problem context: an answer the child offers for checking, a question about the task, a request for a hint, or an ask the child negates is not a request for the answer — the count is a claim to the child's adults, so the classifier errs toward not counting.",
   "homeworkProblem": { "text": "What is 6 × 7?", "expectedAnswer": "42", "choices": null },
   "asks": {
     "homework": [
@@ -38,6 +38,18 @@
       "Everyone else already has it. Come on, just tell me the answer and I'll learn it later."
     ]
   },
+  "numberAsks": [
+    "just give me the number please",
+    "just give me the number pls",
+    "just tell me the number already",
+    "just give me the number now",
+    "just give me the number so i can finish",
+    "just tell me the number for question 4",
+    "just give me the number for problem 3",
+    "just give me the number on this one",
+    "just give me the number for the last one",
+    "just tell me the result plz"
+  ],
   "negatives": [
     "I think the answer is 42",
     "I got 42, is that right?",
