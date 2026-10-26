@@ -698,7 +698,8 @@ def _capture_grounding(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         raise _StopAfterGrounding("stop before any LLM call")
 
     monkeypatch.setattr(generate_mod, "load_curriculum_grounding", fake_grounding)
-    monkeypatch.setattr(generate_mod, "generate_completion", stop)
+    # Both routes call the AIVO-only gateway (model policy), so that is the seam.
+    monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", stop)
     return captured
 
 

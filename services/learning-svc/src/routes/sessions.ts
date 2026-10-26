@@ -81,7 +81,9 @@ import {
   objectiveDetailsFrom,
   selectExternalFocusEntry,
   type ExternalFocusEntry,
+  type TeacherTargetProvenance,
 } from "../services/instructional-target.js";
+import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
 import { breakTargetFrom, learnerSessionProvenance } from "../services/holiday-target.js";
 import {
@@ -796,6 +798,20 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       "resolved curriculum context for lesson run",
     );
 
+    // BX08: a break day is any resolver break block (one breakTargetFrom
+    // refuses, e.g. a summer bridge without the opt-in, is still not class
+    // work). Unless the next term is the class's own published syllabus, the
+    // break content is a skill-graph preview from the standards catalogue,
+    // not the class's course: the class's course name (the resolver's
+    // `course` is still the current assignment's) and unit title never reach
+    // generation.
+    const rawBreakTarget =
+      curriculumContext?.breakTarget && typeof curriculumContext.breakTarget === "object"
+        ? (curriculumContext.breakTarget as Record<string, unknown>)
+        : null;
+    const breakDay = rawBreakTarget !== null;
+    const catalogueBreakPreview = breakDay && rawBreakTarget!.nextTermSource !== "teacher_syllabus";
+
     // GEN-ED Phase 7 — curriculum-grounded topic selection. The published
     // objective/unit drives the topic when an authoritative curriculum
     // resolved; the client topic only wins via the explicit `supplemental`
@@ -803,14 +819,29 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // follow. No authoritative curriculum → legacy behavior unchanged.
     const objectiveDetails = objectiveDetailsFrom(curriculumContext);
     const activeUnit =
-      typeof curriculumContext?.activeUnit === "string" && curriculumContext.activeUnit
+      !catalogueBreakPreview && typeof curriculumContext?.activeUnit === "string" && curriculumContext.activeUnit
         ? curriculumContext.activeUnit
         : null;
     const clientTopic = typeof topic === "string" && topic.trim() ? topic : null;
     const authoritative =
       provenance.curriculumSource !== null &&
       AUTHORITATIVE_CURRICULUM_SOURCES.has(provenance.curriculumSource);
-    const objectiveTopic = objectiveDetails.find((o) => o.text !== null)?.text ?? null;
+    const firstObjective = objectiveDetails.find((o) => o.text !== null) ?? null;
+    const objectiveTopic = firstObjective?.text ?? null;
+    // BX06 / D-28 (contract G): the learner's teacherAlignment switch, read by
+    // the reader the Lesson Shell prepare uses (an unreadable setting counts
+    // as off). Off, a teacher-published objective stays visible to adults
+    // (`teacherTarget`) but never steers this run: not the topic, not the
+    // prompt grounding, no objective pin and no binding verdict — so no class
+    // goal reaches the child and the objective-coverage view never counts the
+    // lesson as taught. Only a teacher source obeys it (a skill-graph break
+    // preview is catalogue content, never the teacher's).
+    const teacherSourced =
+      provenance.curriculumSource === "teacher_uploaded_plan" && !catalogueBreakPreview;
+    const alignmentPolicy = teacherSourced
+      ? await readTeacherAlignmentPolicy(db, { tenantId, learnerId })
+      : null;
+    const teacherAlignmentOff = alignmentPolicy?.teacherAlignment === "off";
     const resolvedTopic =
       objectiveTopic ?? activeUnit ?? clientTopic ?? `Introduction to ${subject}`;
     const supplementalRun =
@@ -834,7 +865,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
     const lessonTopic = externalFocusRun
       ? externalFocusEntry!.item!.title
-      : authoritative
+      : authoritative && !teacherAlignmentOff
         ? supplementalRun
           ? clientTopic!
           : resolvedTopic
@@ -851,6 +882,17 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         },
         "classroom-sync run: approved external classwork selected as the instructional focus",
       );
+    } else if (teacherAlignmentOff) {
+      request.log.info(
+        {
+          event: "curriculum_topic.teacher_alignment_off",
+          learnerId,
+          subject,
+          lessonTopic,
+          teacherAlignmentSource: alignmentPolicy!.teacherAlignmentSource,
+        },
+        "teacherAlignment off: the teacher's objective stays visible but does not steer this run",
+      );
     } else if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
       request.log.info(
         { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopic },
@@ -859,11 +901,31 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     }
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
     const asStrOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+    // BX06 / D-28: an alignment-off run keeps the teacher's objective visible
+    // to adults, never silently dropped; the learner copy projects it to its
+    // steering verdict ({steering: false}), which withholds the class goal.
+    const teacherTarget: TeacherTargetProvenance | null = teacherAlignmentOff
+      ? {
+          visible: true,
+          steering: false,
+          reason: "teacher_alignment_off",
+          source: "resolver",
+          objectiveId: firstObjective?.id ?? null,
+          objectiveText: firstObjective?.text ?? null,
+          mappingStatus: firstObjective?.mappingStatus ?? null,
+          skillRefs: [],
+          teacherAlignment: alignmentPolicy!.teacherAlignment,
+          teacherAlignmentSource: alignmentPolicy!.teacherAlignmentSource,
+        }
+      : null;
+    const resolverProvenance = teacherTarget
+      ? { ...provenance.curriculumProvenance, teacherTarget }
+      : provenance.curriculumProvenance;
     const curriculumProvenanceBlob = supplementalRun
-      ? { ...provenance.curriculumProvenance, supplementalTopic: true }
+      ? { ...resolverProvenance, supplementalTopic: true }
       : externalFocusRun
         ? {
-            ...provenance.curriculumProvenance,
+            ...resolverProvenance,
             externalFocus: {
               queueEntryId: externalFocusEntry!.id,
               sourceType: externalFocusEntry!.sourceType,
@@ -880,7 +942,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               reviewStatus: asStrOrNull(focusProv.reviewStatus),
             },
           }
-        : provenance.curriculumProvenance;
+        : resolverProvenance;
     // External-focus runs carry the ALIGNMENT's approved curriculum claims
     // (version/unit/objectives the teacher mapped the item to) instead of
     // the resolver's active-unit claims the topic no longer follows.
@@ -922,7 +984,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           : externalFocusRun
             ? asStrOrNull(focusProv.unitId)
             : provenance.curriculumUnitId,
-        curriculumObjectiveIds: supplementalRun
+        // BX06 / D-28: with teacherAlignment off the class objective is
+        // visible but did not steer, so no objective is pinned (the Lesson
+        // Shell row's rule) and the lesson never counts toward it.
+        curriculumObjectiveIds: supplementalRun || teacherAlignmentOff
           ? []
           : externalFocusRun
             ? focusObjectiveIds
@@ -957,11 +1022,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     );
 
     try {
-      // Curriculum grounding for the prompt builder. Withheld on supplemental
-      // AND external-focus runs — instructing the model to teach THE resolver
-      // objective while generating for a different topic would poison both.
+      // Curriculum grounding for the prompt builder. Withheld on supplemental,
+      // external-focus AND teacherAlignment-off runs — instructing the model to
+      // teach THE resolver objective while generating for a different topic
+      // would poison both (and, alignment off, steer to the teacher's).
+      // BX08: a skill-graph break preview names no class course or unit.
       const curriculumContextParam =
-        curriculumContext && !supplementalRun && !externalFocusRun
+        curriculumContext && !supplementalRun && !externalFocusRun && !teacherAlignmentOff
           ? {
               curriculumSource: provenance.curriculumSource,
               sourceStatus:
@@ -970,7 +1037,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                   : null,
               activeUnit,
               activeUnitId:
-                typeof curriculumContext.activeUnitId === "string"
+                !catalogueBreakPreview && typeof curriculumContext.activeUnitId === "string"
                   ? curriculumContext.activeUnitId
                   : null,
               curriculumVersionId: provenance.curriculumVersionId,
@@ -985,8 +1052,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                   )
                 : [],
               course:
+                !catalogueBreakPreview &&
                 typeof (curriculumContext.course as Record<string, unknown> | null)?.name ===
-                "string"
+                  "string"
                   ? ((curriculumContext.course as Record<string, unknown>).name as string)
                   : null,
               fallbackUsed: curriculumContext.fallbackUsed === true,
@@ -1086,8 +1154,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // shipping false provenance.
       // External-focus runs are validated by their teacher-approved alignment
       // (the review gate), not by the resolver-objective topic check below.
+      // An alignment-off run (BX06 / D-28) is not synced to the objective.
       const curriculumSynced =
-        authoritative && !supplementalRun && !externalFocusRun && objectiveDetails.some((o) => o.id !== null);
+        authoritative &&
+        !supplementalRun &&
+        !externalFocusRun &&
+        !teacherAlignmentOff &&
+        objectiveDetails.some((o) => o.id !== null);
       const groundingValid =
         !curriculumSynced ||
         (lessonTopic === resolvedTopic &&
@@ -1115,12 +1188,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // resolved class objective, so it records that verdict: bound, by
       // grounded generation. On a break day the resolver's objective is the
       // next term's preview, which may claim the class only when it is the
-      // class's own published syllabus (contract §0.7). Every other run has
-      // no verdict, so no class goal reaches the child.
-      // A break day is any resolver break block (one breakTargetFrom refuses,
-      // e.g. a summer bridge without the opt-in, is still not class work).
-      const breakDay =
-        !!curriculumContext?.breakTarget && typeof curriculumContext.breakTarget === "object";
+      // class's own published syllabus (contract §0.7); `breakDay` counts any
+      // resolver break block, so a refused one is still not class work. Every
+      // other run has no verdict (an alignment-off run never steered to the
+      // class objective), so no class goal reaches the child.
       const breakTarget = breakTargetFrom(curriculumContext);
       const groundedObjective =
         curriculumSynced && groundingValid

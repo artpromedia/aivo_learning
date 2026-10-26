@@ -986,11 +986,10 @@ async def generate_baseline(req: BaselineRequest):
         curriculum_grounding=curriculum_grounding,
     )
 
-    # Sprint 2 — JSON-mode hint. Providers that natively support
-    # response_format (Anthropic, OpenAI, Gemini via LiteLLM) will bias
-    # toward strictly-formatted output; others fall back to the
-    # schema-instructed prompt and are still caught by the pydantic
-    # validator below.
+    # Sprint 2 — JSON-mode hint. The self-hosted plane receives it as the
+    # request's `responseSchema`; the schema-instructed prompt and the
+    # pydantic validator below stay the backstop for any output that
+    # ignores it.
     response_format = {"type": "json_object"}
 
     def _parse_json(content: str) -> dict | None:
@@ -1029,14 +1028,20 @@ async def generate_baseline(req: BaselineRequest):
         response_validator=_baseline_validator,
     )
 
+    # Model policy (owner): the baseline runs only on AIVO's own models — the
+    # routed pools, then the boot-guarded, AIVO-only lesson-generation ladder
+    # (model_chain omitted → self_hosted_route.lesson_generation_model_chain()).
+    # There is no hosted cascade behind it: nothing self-hosted serving is
+    # the typed, retryable self_hosted_unavailable 503.
     async def _call(extra_user: str = "") -> dict:
-        return await generate_completion(
+        return await generate_completion_self_hosted(
             system_prompt=system_prompt,
             user_prompt=user_prompt + extra_user,
             max_tokens=8000,
             temperature=0.6,
             response_format=response_format,
             tenant_id=req.tenant_id,
+            prompt_version=prompt_version("baseline"),
             routing=routing,
         )
 
@@ -1044,6 +1049,8 @@ async def generate_baseline(req: BaselineRequest):
         result = await _call()
     except HighImpactReviewQueued as e:
         raise HTTPException(status_code=503, detail=e.envelope()) from e
+    except SelfHostedUnavailable as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {e!s}") from e
 
@@ -1268,8 +1275,10 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     # ADR 0024 / F12-4: this entry point used to pass no routing at all, so
     # its output was never validated. Discovery is practice content — the
     # routing flags gate serving exactly as they do for generate-baseline,
-    # and practice_generation is fallback-eligible, so the legacy chain
-    # still serves when the pools cannot.
+    # and practice_generation is fallback-eligible, so when the pools cannot
+    # serve, the AIVO-only lesson-generation ladder does. Model policy
+    # (owner): never a hosted vendor — nothing self-hosted serving is the
+    # typed, retryable self_hosted_unavailable 503.
     routing = routing_signals.for_discovery_chapter(
         functioning_level=normalize_functioning_level(req.functioning_level),
         grade_level=grade_for_grounding,
@@ -1280,14 +1289,17 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     )
 
     try:
-        result = await generate_completion(
+        result = await generate_completion_self_hosted(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=8000,
             temperature=0.7,
             tenant_id=req.tenant_id,
+            prompt_version=prompt_version("baseline"),
             routing=routing,
         )
+    except SelfHostedUnavailable as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         raise HTTPException(
             status_code=503, detail=f"LLM discovery generation failed: {e!s}"
