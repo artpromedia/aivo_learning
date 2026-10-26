@@ -2288,6 +2288,10 @@ async def resolve_curriculum_context(
     active_unit_id: str | None = None
     unit_selection: str | None = None
     objective_details: list[dict] = []
+    # The version's own objective codes: publish-validated (validation_status
+    # = valid, family-svc's POST …/validate-standards against curriculum-svc
+    # with the version's jurisdiction) and stored in the teacher's notation.
+    publish_validated: set[str] = set()
     version_id: str | None = str(picked_assignment["version_id"]) if picked_assignment else None
     if picked_assignment and version_id and not break_mode:
         try:
@@ -2325,6 +2329,7 @@ async def resolve_curriculum_context(
                 obj_standards = [c for o in objective_details for c in o["standardCodes"]]
                 if obj_standards:
                     content["standards"] = obj_standards
+                    publish_validated = set(obj_standards)
 
     # ----- BX08: the break target (holiday_prep / summer_bridge) -------------
     break_target: dict | None = None
@@ -2436,10 +2441,15 @@ async def resolve_curriculum_context(
     # catalogue for the learner's jurisdiction. If the catalogue can't be
     # consulted, standards are dropped (degraded) rather than trusted. Break
     # modes validated their preview codes above (at the preview band) or
-    # carry publish-validated syllabus codes.
-    if standards and not break_mode:
-        standards, val_reason = await _validate_keyed(
-            standards,
+    # carry publish-validated syllabus codes. A published version's objective
+    # codes are publish-validated too and are NOT re-validated (contract
+    # §B.1, the same rule as the break syllabus): they are stored in the
+    # teacher's notation ("4.NBT.B.5") while the lookup answers catalogue
+    # skill ids, so a re-check would drop every one of them silently.
+    to_check = [c for c in standards or [] if c not in publish_validated]
+    if to_check and not break_mode:
+        checked, val_reason = await _validate_keyed(
+            to_check,
             validation_keys,
             subject=catalogue_subject(subject),
             grade_band=enrolled_grade,
@@ -2449,6 +2459,8 @@ async def resolve_curriculum_context(
             district_id=learner.get("district_id"),
             validate_codes=validate_codes,
         )
+        keep = publish_validated | set(checked)
+        standards = [c for c in standards if c in keep]
         if val_reason:
             degradation_reason = degradation_reason or val_reason
 
@@ -2518,16 +2530,17 @@ async def resolve_curriculum_context(
     )
 
     # How the winning source is backed — the parent hub's honesty states hang
-    # off this: only "published" may render a connected claim, and only with
-    # its exact version + assignment pins (the target schema's published-pins
-    # rule). BX08: a skill-graph break preview keeps the current assignment
-    # but pins no version (it is catalogue content at the preview band, not a
-    # published unit), so it is "standards_catalogue" — the value
-    # learning-svc's buildResolvedTarget already maps that case to.
-    if picked_is_active and version_id is not None:
+    # off this: only "published" may render a connected claim.
+    # BX08: a skill-graph break preview keeps the current assignment but pins
+    # no version (catalogue content at the preview band, not a published
+    # unit). It stays "published" here ON PURPOSE for now: the family-svc
+    # hub's deriveState reads it as the live connection and would show
+    # FALLBACK all break otherwise. learning-svc's buildResolvedTarget turns
+    # this exact case into "standards_catalogue", so the TARGET never claims
+    # published without its version pin. Move it to "standards_catalogue"
+    # only together with the hub change (BX08.md, Needs a human).
+    if picked_is_active:
         source_status = "published"
-    elif picked_is_active:
-        source_status = "standards_catalogue"
     elif curriculum_source == SRC_TEACHER_PLAN:
         source_status = "legacy_active_upload"
     elif curriculum_source == SRC_JURISDICTION:

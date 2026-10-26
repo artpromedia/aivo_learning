@@ -269,6 +269,69 @@ class TestLookupPath:
         assert seen[0].url.params["gradeBand"] == "4"
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("code", ["4.NBT.B.5", "CCSS.Math.Content.4.NBT.B.5"])
+    async def test_a_published_versions_codes_are_kept_on_a_school_day(self, monkeypatch, code):
+        # The main in-school path: a published school curriculum whose
+        # objective code is publish-validated (validation_status = valid) and
+        # stored in the teacher's notation. The lookup answers catalogue
+        # skill ids ("ccss.math.4.nbt.b.5"), so re-checking the stored code
+        # against it dropped every one silently (resolved, no standards, no
+        # reason). Publish-validated codes are kept as stored, not re-checked.
+        from brain_svc.services.curriculum_resolver import resolve_curriculum_context
+        from tests.test_curriculum_assignment_tiers import (
+            FakeDB,
+            _assignment,
+            _learner,
+            _plan,
+            _week,
+        )
+
+        monkeypatch.setenv("CURRICULUM_SVC_URL", PROD_BASE)
+        seen: list[httpx.Request] = []
+        _patch_async_client(monkeypatch, _curriculum_svc(seen, ["ccss.math.4.nbt.b.5"]))
+        units = [
+            {
+                "id": "unit-1",
+                "term_number": 1,
+                "order_index": 0,
+                "title": "Multi-Digit Multiplication",
+                "duration_weeks": 3,
+                "topics": ["area models"],
+                "vocabulary": ["product"],
+                "pacing_start": "2025-09-22",
+                "pacing_end": "2025-10-12",
+            }
+        ]
+        objectives = [
+            {
+                "id": "obj-1",
+                "unit_id": "unit-1",
+                "order_index": 0,
+                "objective_text": "Multiply a four-digit number by a one-digit number",
+                "requirement": "required",
+                "standard_codes": [code],
+            }
+        ]
+        db = FakeDB(
+            learner=_learner(),
+            plan=_plan(),
+            current_week=_week(unit_title="Multi-Digit Multiplication"),
+            assignments=[_assignment()],
+            version_units=units,
+            unit_objectives=objectives,
+        )
+        ctx = await resolve_curriculum_context(
+            db, "L1", "math", on_date="2025-10-01", fetch_units=_no_units
+        )
+        assert ctx["sourceStatus"] == "published" and ctx["curriculumVersionId"] == "ver-1"
+        assert [o["standardCodes"] for o in ctx["objectiveDetails"]] == [[code]]
+        assert ctx["standards"] == [code]
+        assert ctx["degradationReason"] is None
+        assert ctx["resolutionState"] == "resolved"
+        # Nothing left to check: the stored verdict is the catalogue's.
+        assert seen == []
+
+    @pytest.mark.asyncio
     async def test_the_old_bare_path_answer_is_what_dropped_the_standards(self, monkeypatch):
         # What every production validation got before the fix: a 404 → the
         # catalogue counts as unavailable → nothing unvalidated is emitted.

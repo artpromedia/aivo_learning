@@ -11,9 +11,10 @@
  *    (supplemental runs claim no published provenance) the goal card is
  *    empty rather than false;
  *  - degraded states carry `degraded` and never claim a goal;
- *  - on a break day (BX08) there is no card unless the persisted objective
- *    binding binds or bridges the class objective — one rule for every
- *    reader (`breakDayClassClaimWithheld`);
+ *  - on a break day (BX08) no class goal is named unless the persisted
+ *    objective binding binds or bridges the class objective — one rule for
+ *    every reader (`breakDayClassGoalWithheld`): no card at all, or for a
+ *    parent-approved holiday item its holiday card alone;
  *  - every text field passes the learner-safe gate (no diagnostic labels,
  *    IEP text, model names, raw ids, filenames, addresses).
  */
@@ -25,7 +26,7 @@ import {
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { breakDayClassClaimWithheld } from "./holiday-target.js";
+import { breakDayClassGoalWithheld } from "./holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
 
 /** Sources whose goal card may claim "your class is working on". */
@@ -133,6 +134,26 @@ function asStr(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
+/** The break-plan label the Lesson Shell prepare puts on its holiday card. */
+const HOLIDAY_CARD_BREAK_NAME = "School break";
+
+/**
+ * The holiday card's leg rebuilt from the PERSISTED `holiday` provenance
+ * (`planDay` / `planLength`, written at prepare), so a later read of the
+ * session shows the same parent-approved break-plan card the prepare did.
+ * Null when the launch had no plan day (the prepare showed no card either).
+ */
+export function persistedHolidayContext(
+  prov: Record<string, unknown> | null | undefined,
+): WhyLessonDescriptor["holidayContext"] | null {
+  const holiday = prov?.holiday as { planDay?: unknown; planLength?: unknown } | null | undefined;
+  if (!holiday || typeof holiday !== "object") return null;
+  const { planDay, planLength } = holiday;
+  if (typeof planDay !== "number" || !Number.isInteger(planDay) || planDay < 1) return null;
+  if (typeof planLength !== "number" || !Number.isInteger(planLength) || planLength < 1) return null;
+  return { planDay, planLength, breakName: HOLIDAY_CARD_BREAK_NAME, approvedByParent: true };
+}
+
 /**
  * §H wording context — from the PERSISTED schooling mode + winning source.
  * Server-chosen, closed vocabulary; hybrid splits per subject by whether
@@ -176,12 +197,19 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   const source = asStr(row.curriculumSource);
   if (!source) return null;
   const prov = row.curriculumProvenance ?? {};
+  // The holiday leg: the prepare passes it; a later read rebuilds it from
+  // the persisted `holiday` provenance, so a resumed card matches.
+  const holidayContext = args.holidayContext ?? persistedHolidayContext(prov);
   // BX08: on a break day the persisted `unit` / objective describe the NEXT
   // term's preview under the current tier's source, so the card names a
   // class goal only when the objective binding binds or bridges (with
-  // classClaimAllowed). Decided HERE so every reader of the card agrees —
-  // no card at all, not a degraded ask-path card (the class plan exists).
-  if (!args.holidayContext && breakDayClassClaimWithheld(prov)) return null;
+  // classClaimAllowed). Decided HERE so every reader of the card agrees.
+  // Without a holiday leg there is no card at all — not a degraded
+  // ask-path card (the class plan exists). A parent-approved holiday item
+  // keeps its holiday card with NO goal: its own objective is not the
+  // class's, and every goal heading reads as the class's plan.
+  const breakDayGoalWithheld = breakDayClassGoalWithheld(prov);
+  if (breakDayGoalWithheld && !holidayContext) return null;
   const degradationReason = asStr(prov.degradationReason);
   // BX06: child-facing copy claims "your class is working on" ONLY when the
   // lesson teaches the class objective or bridges to it. A teacher target
@@ -194,6 +222,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   // authority (the holiday card) — the resolver's teacher verdict does not
   // speak for it.
   const classClaimWithheld =
+    !breakDayGoalWithheld &&
     !args.holidayContext &&
     ((teacherTarget && typeof teacherTarget === "object" && teacherTarget.steering === false) ||
       (binding && typeof binding === "object" && binding.classClaimAllowed === false));
@@ -204,13 +233,16 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   // §H: home-authority sources carry a real goal too — the learner-facing
   // card renders it under the context-adapted heading; only the generic
   // fallback (and explicit degradation) reaches the degraded card.
-  const contextKind = contextKindFor(row.schoolingMode, source);
+  // A withheld break-day goal names nothing: no unit, no objective, no
+  // degraded ask-path and no context heading — only the holiday card.
+  const contextKind = breakDayGoalWithheld ? undefined : contextKindFor(row.schoolingMode, source);
   const goalCapable =
-    authoritative ||
-    HOME_GOAL_SOURCES.has(source) ||
-    (source === "jurisdictional_curriculum" &&
-      contextKind !== undefined &&
-      PARENT_ASK_CONTEXTS.has(contextKind));
+    !breakDayGoalWithheld &&
+    (authoritative ||
+      HOME_GOAL_SOURCES.has(source) ||
+      (source === "jurisdictional_curriculum" &&
+        contextKind !== undefined &&
+        PARENT_ASK_CONTEXTS.has(contextKind)));
 
   const unitTitle = goalCapable ? learnerSafeUnitTitle(prov.unit) : null;
   const objectiveCandidate = goalCapable
@@ -226,7 +258,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
 
   const hasGoal = unitTitle !== null || objectiveText !== null;
   const degraded =
-    !hasGoal && (degradationReason || !goalCapable)
+    !breakDayGoalWithheld && !hasGoal && (degradationReason || !goalCapable)
       ? {
           reason: degradationReason ?? "no_authoritative_curriculum_source",
           // The ask-path adult follows the CONTEXT: a homeschool /
@@ -239,7 +271,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
               : "none") as "teacher" | "parent" | "none",
         }
       : undefined;
-  if (!hasGoal && !degraded) return null;
+  if (!hasGoal && !degraded && !breakDayGoalWithheld) return null;
 
   const adaptations = deriveAdaptationRows(args.accessPlan, { gradeTarget: gradeBand });
 
@@ -274,7 +306,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
     adaptations,
     goalUnchanged: true,
     ...(assignmentContext ? { assignmentContext } : {}),
-    ...(args.holidayContext ? { holidayContext: args.holidayContext } : {}),
+    ...(holidayContext ? { holidayContext } : {}),
     source,
     ...(contextKind ? { contextKind } : {}),
     ...(checkedAt ? { checkedAt } : {}),

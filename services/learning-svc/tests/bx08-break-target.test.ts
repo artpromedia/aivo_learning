@@ -11,7 +11,8 @@
  *      previewBand + deliveryLevel + enrolledGrade, child copy "a head start
  *      on what's next" with no grade words and no class claim;
  *   2. an ACTIVE approved holiday item still wins — implicitly (today's item
- *      in the plan's own timezone, no id sent) and explicitly;
+ *      in the plan's own timezone, no id sent) and explicitly — and its card
+ *      is the holiday card with no class goal;
  *   3. after the break the normal school target returns;
  *   4. a teacher_syllabus break target steers via the objective's skillRefs
  *      (bound, class claim allowed; a grade-5 next-unit objective bridges
@@ -31,7 +32,9 @@
  *      then the resolver's learner timezone — never UTC;
  *   9. the "Why this lesson" card withholds the class goal on a break day for
  *      EVERY reader (Lesson Shell prepare + GET, sessions GET) unless the
- *      objective binding binds or bridges with classClaimAllowed;
+ *      objective binding binds or bridges with classClaimAllowed — a
+ *      parent-approved holiday item on a teacher-syllabus break day keeps
+ *      only its holiday card on all three, never the next term's unit;
  *  10. `/holiday-today` reads the learner's local day in the same timezone
  *      order (plan → its calendar → the learner's → America/Chicago) around
  *      midnight UTC.
@@ -520,7 +523,11 @@ test("2. an ACTIVE approved holiday item still wins — implicitly (today in the
   assert.equal(imp.prov.holiday.itemId, mathItem.id);
   assert.equal(imp.prov.holiday.planId, hplan.id);
   assert.equal(imp.prov.breakPreview, undefined, "no preview window under an approved item");
-  assert.equal(implicit.whyLesson?.goal?.objectiveText, "Keep multiplication facts strong over break.");
+  // On a break day the approved item keeps its holiday card but names no
+  // class goal: its own objective is not the class's.
+  assert.deepEqual(implicit.whyLesson?.holidayContext, { planDay: 1, planLength: 1, breakName: "School break", approvedByParent: true });
+  assert.equal(implicit.whyLesson?.goal?.objectiveText, null);
+  assert.equal(implicit.whyLesson?.contextKind, undefined);
   const startEvents = await db
     .select()
     .from(d.holidayLearningProgressEvents)
@@ -900,6 +907,41 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
   assert.equal(readers.sessionsGet?.goal?.unitTitle, "Multi-digit addition", "sessions GET");
   for (const card of [bound.whyLesson, readers.shellGet, readers.sessionsGet]) {
     assert.doesNotMatch(JSON.stringify(card), /grade \d|below|the AI\b/i);
+  }
+
+  // A parent-approved holiday item on the same break day (today's open
+  // item wins the plain launch): the persisted `unit` is still the next
+  // term's, with no binding — every reader shows the holiday card alone,
+  // never "Your class is working on Multi-digit addition".
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const today = todayInTimezone(PLAN_TZ);
+  const [hplan] = await db
+    .insert(d.holidayLearningPlans)
+    .values({ tenantId: ids.tenantId, learnerId: ids.learnerId, planVersion: 1, status: "ACTIVE", startDate: today, endDate: today, timezone: PLAN_TZ, parentApprovedBy: ids.parentId, parentApprovedAt: new Date(), activatedAt: new Date() })
+    .returning();
+  await db
+    .insert(d.holidayLearningPlanItems)
+    .values({ planId: hplan.id, plannedDate: today, orderIndex: 0, subject: "math", activityType: "review", minutes: 10, adaptationPlan: { objectiveText: "Keep multiplication facts strong over break." }, status: "planned" });
+  try {
+    const item = await prepare(ctx());
+    const { prov: itemProv } = await persisted(item.sessionId);
+    assert.equal(itemProv.holiday?.planId, hplan.id, "today's item took the launch");
+    assert.equal(itemProv.unit, "Multi-digit addition");
+    assert.equal(itemProv.objectiveBinding ?? null, null);
+    const itemReaders = await whyLessonReaders(item.sessionId);
+    const holidayCard = { planDay: 1, planLength: 1, breakName: "School break", approvedByParent: true };
+    for (const [label, card] of [["prepare", item.whyLesson], ["Lesson Shell GET", itemReaders.shellGet], ["sessions GET", itemReaders.sessionsGet]] as const) {
+      assert.ok(card, `${label}: the holiday card renders`);
+      assert.deepEqual(card.holidayContext, holidayCard, label);
+      assert.equal(card.goal.unitTitle, null, `${label}: no class unit`);
+      assert.equal(card.goal.objectiveText, null, `${label}: no class objective`);
+      assert.equal(card.contextKind, undefined, `${label}: no class heading`);
+      assert.equal(card.degraded, undefined, label);
+      assert.doesNotMatch(JSON.stringify(card), /Multi-digit addition/);
+    }
+  } finally {
+    await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, hplan.id));
   }
 });
 

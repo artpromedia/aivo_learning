@@ -131,10 +131,22 @@ def normalize_grade_band(grade: str | int | None) -> str | None:
     return None
 
 
+def _normalize_provenance(raw: Any) -> dict | None:
+    """Compact view of the lookup's BX10 ``standardsProvenance``: what the
+    served standards ARE — ``ccss`` (evidenced adoption), ``state_standards``
+    (the state's own pack) or ``ccss_proxy_for_<st>`` (Common Core taught as a
+    stand-in for a state that never adopted, withdrew or is unverified) — and
+    the state code. ``None`` outside the US or when the server sent none."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("provenance"), str):
+        return None
+    return {"provenance": raw["provenance"], "stateCode": raw.get("stateCode")}
+
+
 def _normalize_resolution(raw: Any) -> dict | None:
     """Compact view of the lookup's CC-12 ``resolution`` block: the status,
-    the exact authority pins (id / version / language) and the graph version.
-    ``None`` when the response carried none. Never learner data."""
+    the exact authority pins (id / version / language), the graph version and
+    the standards provenance. ``None`` when the response carried none. Never
+    learner data."""
     if not isinstance(raw, dict) or not raw.get("status"):
         return None
     authority = raw.get("authority") if isinstance(raw.get("authority"), dict) else None
@@ -150,6 +162,7 @@ def _normalize_resolution(raw: Any) -> dict | None:
             else None
         ),
         "graphVersion": raw.get("graphVersion"),
+        "standardsProvenance": _normalize_provenance(raw.get("standardsProvenance")),
     }
 
 
@@ -478,8 +491,12 @@ async def load_curriculum_grounding(
             "status": "grounded" | "general" | "unavailable",
             # present once the jurisdiction resolved:
             "resolution": {"status", "authority": {"authorityId", "versionId",
-                           "language"} | None, "graphVersion"} | None,
+                           "language"} | None, "graphVersion",
+                           "standardsProvenance": {"provenance",
+                           "stateCode"} | None} | None,
             "curriculumVersion": str | None,
+            # per grounded subject, when the lookup said what its standards are:
+            "standardsProvenance": {"math": {"provenance", "stateCode"}, ...},
         }
 
     ``status`` is the honest provenance label (F12-4): ``grounded`` only
@@ -488,6 +505,12 @@ async def load_curriculum_grounding(
     kill switch, missing evidence, transport errors and explicit unresolved
     verdicts. Empty subjects keys are omitted so the prompt builder doesn't
     emit "no anchors" sections for every untaught subject.
+
+    ``standardsProvenance`` is kept per subject because curriculum-svc
+    answers it per subject (a state can have adopted the CCSS for one
+    subject only): a ``ccss_proxy_for_<st>`` subject's anchors are Common
+    Core taught as a stand-in, never the district's or state's approved
+    standards, and the prompt builder must not present them as such.
     """
     empty: dict = {"district": None, "gradeBand": None, "subjects": {}, "status": "unavailable"}
     if not curriculum_grounding_enabled():
@@ -509,6 +532,7 @@ async def load_curriculum_grounding(
         "status": "unavailable",
         "resolution": None,
         "curriculumVersion": None,
+        "standardsProvenance": {},
     }
 
     try:
@@ -558,6 +582,9 @@ async def load_curriculum_grounding(
                     }
                     for s in select_blueprint(skills, max_skills_per_subject)
                 ]
+                provenance = (resolution or {}).get("standardsProvenance")
+                if provenance is not None:
+                    out["standardsProvenance"][subject] = provenance
             if out["subjects"]:
                 out["status"] = "grounded"
             elif saw_unresolved:

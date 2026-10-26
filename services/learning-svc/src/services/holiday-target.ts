@@ -294,19 +294,19 @@ export function breakTargetProvenance(
  * persisted objective binding binds or bridges to the class's own published
  * syllabus objective. On a break day the resolver's content and its `unit`
  * describe the NEXT term's preview, and its `curriculumSource` is still the
- * current tier — so without a class-claiming binding the card is withheld
- * (the legacy chip renders). Reads the PERSISTED provenance blob. A parent-
- * approved holiday-plan launch (`holiday`) carries its own card authority.
+ * current tier — so without a class-claiming binding no class goal may be
+ * named. Reads the PERSISTED provenance blob. A parent-approved holiday-plan
+ * launch is NOT exempt: its own item is not the class's objective either.
  *
  * Applied inside `assembleWhyLessonDescriptor` (why-lesson.ts), so every
  * reader of the card — the Lesson Shell's prepare and GET and the sessions
- * GET — withholds it the same way; callers never gate on it themselves.
+ * GET — decides it the same way: no card, or (holiday-plan launch) the
+ * holiday card with no class goal.
  */
-export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null | undefined): boolean {
+export function breakDayClassGoalWithheld(prov: Record<string, unknown> | null | undefined): boolean {
   if (!prov) return false;
   const bt = prov.breakTarget;
   if (!bt || typeof bt !== "object") return false;
-  if (prov.holiday && typeof prov.holiday === "object") return false;
   const binding = prov.objectiveBinding as { state?: unknown; classClaimAllowed?: unknown } | null | undefined;
   const claims =
     !!binding &&
@@ -314,6 +314,54 @@ export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null 
     binding.classClaimAllowed === true &&
     (binding.state === "bound" || binding.state === "bridge");
   return !claims;
+}
+
+/**
+ * Whether the WHOLE card is withheld on a break day: `breakDayClassGoalWithheld`
+ * for a launch without a holiday-plan leg. A parent-approved holiday-plan
+ * launch (`holiday`) keeps its holiday card; the assembler drops only its
+ * class goal. The Lesson Shell's prepare and GET still pre-gate on this —
+ * redundant, since `assembleWhyLessonDescriptor` applies the same rule.
+ */
+export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null | undefined): boolean {
+  if (prov?.holiday && typeof prov.holiday === "object") return false;
+  return breakDayClassGoalWithheld(prov);
+}
+
+/** Adult-only level fields of the persisted break blocks. */
+const BREAK_LEVEL_FIELDS = ["previewBand", "deliveryLevel", "enrolledGrade", "capped", "basis"] as const;
+
+/**
+ * The learner client's copy of a session's PERSISTED provenance, for the
+ * learner-facing session reads (`GET /api/learning/sessions/:id`, the Lesson
+ * Shell GET) to return in place of the raw blob. The legacy "Why this
+ * lesson?" chip (web WhyLessonChip, mobile `pickWhyLessonSentence`) builds
+ * "Your class is working on {unit}" from `curriculumSource` + `unit`, and it
+ * renders whenever the card is null — so when the break-day class goal is
+ * withheld the next term's `unit` and `objectiveText` are dropped and the
+ * chip falls back to its plain line. On every break day the level fields of
+ * `breakTarget` / `breakPreview` are dropped too, so the copy hands the
+ * child's client no delivery-level-vs-enrolled-grade gap. Any other blob is
+ * returned as is.
+ */
+export function learnerSessionProvenance(
+  prov: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
+  if (!prov) return null;
+  if (!prov.breakTarget || typeof prov.breakTarget !== "object") return prov;
+  const out: Record<string, unknown> = { ...prov };
+  if (breakDayClassGoalWithheld(prov)) {
+    delete out.unit;
+    delete out.objectiveText;
+  }
+  for (const key of ["breakTarget", "breakPreview"]) {
+    const block = out[key];
+    if (!block || typeof block !== "object") continue;
+    const copy = { ...(block as Record<string, unknown>) };
+    for (const field of BREAK_LEVEL_FIELDS) delete copy[field];
+    out[key] = copy;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

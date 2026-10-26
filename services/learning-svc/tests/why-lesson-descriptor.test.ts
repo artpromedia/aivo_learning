@@ -20,6 +20,7 @@ import {
   selectExternalFocusEntry,
   type ExternalFocusEntry,
 } from "../src/services/instructional-target.js";
+import { learnerSessionProvenance } from "../src/services/holiday-target.js";
 
 const AUTHORITATIVE_ROW = {
   curriculumSource: "teacher_uploaded_plan",
@@ -481,20 +482,47 @@ test("BX08: a break-day card names the class goal only when the binding binds or
   assert.equal(home, null);
 });
 
-test("BX08: a parent-approved holiday item keeps its own card on a break day; a school day is unaffected", () => {
-  // The persisted holiday leg (prepare and every later GET).
-  const item = assembleWhyLessonDescriptor({
-    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday: { planId: "p", itemId: "i" } } },
-    objectiveText: "Keep multiplication facts strong over break.",
+test("BX08: a parent-approved holiday item on a break day keeps only its holiday card — never the next term's unit as the class goal", () => {
+  const ITEM = "Keep multiplication facts strong over break.";
+  const holiday = { planId: "p", itemId: "i", planDay: 2, planLength: 5 };
+  const card = { planDay: 2, planLength: 5, breakName: "School break", approvedByParent: true as const };
+  // The prepare path (holiday context + the item's objective) and every
+  // later read (the persisted holiday leg only) build the same card: the
+  // holiday leg, no goal, no context heading, no degraded ask-path.
+  const prepare = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday } },
+    objectiveText: ITEM,
+    holidayContext: card,
   });
-  assert.equal(item?.goal.objectiveText, "Keep multiplication facts strong over break.");
-  // The prepare path's holiday context.
-  const ctx = assembleWhyLessonDescriptor({
-    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: BREAK_PREVIEW_PROV },
-    objectiveText: "Keep multiplication facts strong over break.",
-    holidayContext: { planDay: 2, planLength: 5, breakName: "School break", approvedByParent: true },
+  const read = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday } },
   });
-  assert.equal(ctx?.holidayContext?.planDay, 2);
+  for (const [label, d] of [["prepare", prepare], ["read", read]] as const) {
+    assert.ok(d, `${label}: the holiday card renders`);
+    assert.deepEqual(d.holidayContext, card, label);
+    assert.equal(d.goal.unitTitle, null, `${label}: the next term's unit is not the class goal`);
+    assert.equal(d.goal.objectiveText, null, `${label}: the item's objective is not the class's`);
+    assert.equal(d.contextKind, undefined, `${label}: no "Your class is working on" heading`);
+    assert.equal(d.degraded, undefined, label);
+    assert.doesNotMatch(JSON.stringify(d), /Multi-digit addition|Fluently add/);
+  }
+  // A launch with no plan day showed no holiday card at prepare: nothing to show.
+  assert.equal(
+    assembleWhyLessonDescriptor({
+      row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday: { planId: "p", itemId: "i", planDay: null, planLength: 5 } } },
+      objectiveText: ITEM,
+    }),
+    null,
+  );
+  // A binding that binds the class objective may still name it beside the holiday card.
+  const bound = assembleWhyLessonDescriptor({
+    row: {
+      ...AUTHORITATIVE_ROW,
+      curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday, objectiveBinding: { state: "bound", classClaimAllowed: true } },
+    },
+  });
+  assert.equal(bound?.goal.unitTitle, "Multi-digit addition");
+  assert.deepEqual(bound?.holidayContext, card);
   // A school day (no breakTarget, or the resolver's explicit null) keeps the BX06 rules.
   for (const breakTarget of [undefined, null]) {
     const d = assembleWhyLessonDescriptor({
@@ -503,4 +531,42 @@ test("BX08: a parent-approved holiday item keeps its own card on a break day; a 
     });
     assert.equal(d?.goal.unitTitle, "Ratios & unit rates");
   }
+  // A school-day read of a holiday launch rebuilds the same holiday card the prepare showed.
+  const schoolDayRead = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...AUTHORITATIVE_ROW.curriculumProvenance, holiday: { planId: "p", itemId: "i", planDay: 1, planLength: 3 } } },
+  });
+  assert.equal(schoolDayRead?.goal.unitTitle, "Ratios & unit rates");
+  assert.deepEqual(schoolDayRead?.holidayContext, { planDay: 1, planLength: 3, breakName: "School break", approvedByParent: true });
+});
+
+test("BX08: the learner copy of a break-day provenance drops the next term's unit and every level field", () => {
+  const raw = {
+    ...BREAK_PREVIEW_PROV,
+    breakTarget: { mode: "holiday_prep", previewBand: "4", deliveryLevel: "3", enrolledGrade: "5", capped: false, basis: "delivery_level", nextTermSource: "teacher_syllabus" },
+    breakPreview: { mode: "holiday_prep", previewBand: "4", deliveryLevel: "3", enrolledGrade: "5", capped: false, basis: "delivery_level", nextTermSource: "teacher_syllabus", classClaimAllowed: false },
+  };
+  const LEVEL = ["previewBand", "deliveryLevel", "enrolledGrade", "capped", "basis"];
+  // Withheld class goal (no binding / a parent-approved holiday item): the
+  // legacy chip has no unit to name; the blocks keep only non-level fields.
+  for (const extra of [{}, { holiday: { planId: "p", itemId: "i", planDay: 1, planLength: 2 } }]) {
+    const prov = { ...raw, ...extra };
+    const out = learnerSessionProvenance(prov)!;
+    assert.equal("unit" in out, false);
+    assert.equal("objectiveText" in out, false);
+    assert.equal(out.gradeLevel, "5");
+    for (const key of ["breakTarget", "breakPreview"] as const) {
+      const block = out[key] as Record<string, unknown>;
+      assert.equal(block.mode, "holiday_prep");
+      for (const f of LEVEL) assert.equal(f in block, false, `${key}.${f}`);
+    }
+    assert.equal((prov.breakTarget as Record<string, unknown>).deliveryLevel, "3", "the stored blob is not mutated");
+  }
+  // A binding that binds the class objective may name the unit; the level fields still go.
+  const bound = learnerSessionProvenance({ ...raw, objectiveBinding: { state: "bridge", classClaimAllowed: true } })!;
+  assert.equal(bound.unit, "Multi-digit addition");
+  assert.equal("deliveryLevel" in (bound.breakTarget as Record<string, unknown>), false);
+  // A school day and an empty read pass through untouched.
+  const school = { unit: "Ratios & unit rates", gradeLevel: "6", breakTarget: null };
+  assert.equal(learnerSessionProvenance(school), school);
+  assert.equal(learnerSessionProvenance(null), null);
 });

@@ -274,6 +274,66 @@ class TestResolutionContract:
                 "language": "ar",
             },
             "graphVersion": "cag-2026.01",
+            "standardsProvenance": None,
+        }
+        # Non-US: curriculum-svc sends no standards provenance, none is invented.
+        assert out["standardsProvenance"] == {}
+
+    @pytest.mark.asyncio
+    async def test_standards_provenance_is_kept_per_grounded_subject(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """BX10: a never-adopted state's lookup says its anchors are Common
+        Core taught as a stand-in (``ccss_proxy_for_tx``). The grounding keeps
+        that per subject — the server answers it per subject — so the prompt
+        builder can never present stand-in anchors as district-approved. Only
+        the label and state code travel; the adult-only notice does not."""
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def _lookup(subject: str, provenance: str) -> dict[str, Any]:
+            return {
+                "skills": [{"id": f"ccss-{subject}.3.a.1", "label": "Anchor"}],
+                "resolution": {
+                    "status": "resolved",
+                    "authority": {"authorityId": "us-ccss", "authorityVersionId": "us-ccss-2010"},
+                    "graphVersion": "cag-2026.01",
+                    "standardsProvenance": {
+                        "framework": "us-ccss",
+                        "provenance": provenance,
+                        "stateCode": "TX",
+                        "ccssRelationship": "adopted" if provenance == "ccss" else "never_adopted",
+                        "adultNotice": "AIVO is teaching the Common Core State Standards here "
+                        "as a stand-in: Texas sets its own standards ...",
+                    },
+                },
+            }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    200, json={"district": {"id": "4823640", "name": "HOUSTON ISD", "state": "TX"}}
+                )
+            if request.url.path.endswith("/lookup"):
+                subject = request.url.params.get("subject")
+                if subject == "math":
+                    return httpx.Response(200, json=_lookup("math", "ccss_proxy_for_tx"))
+                if subject == "ela":
+                    return httpx.Response(200, json=_lookup("ela", "ccss"))
+                return httpx.Response(200, json={"skills": [], "contentPacks": []})
+            return httpx.Response(404)
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="77002", grade_level="3", subjects=("math", "ela", "science")
+        )
+        assert out["status"] == "grounded"
+        assert out["standardsProvenance"] == {
+            "math": {"provenance": "ccss_proxy_for_tx", "stateCode": "TX"},
+            "ela": {"provenance": "ccss", "stateCode": "TX"},
+        }
+        assert out["resolution"]["standardsProvenance"] == {
+            "provenance": "ccss_proxy_for_tx",
+            "stateCode": "TX",
         }
 
     @pytest.mark.asyncio

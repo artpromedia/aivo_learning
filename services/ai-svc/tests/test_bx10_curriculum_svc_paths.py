@@ -12,7 +12,8 @@ every learner's grounding degraded to ``unavailable``. Pinned here:
   * a trailing slash on the base never doubles the separator; the base is
     read at call time; the unset default keeps the dev port;
   * curriculum-svc's own sources still mount those routers under the prefix
-    and still declare those paths and every query param ai-svc sends.
+    and still declare those paths and every query param ai-svc sends, and
+    the lookup still sends the ``standardsProvenance`` keys ai-svc reads.
 
 Run with:  pytest services/ai-svc/tests/test_bx10_curriculum_svc_paths.py -v
 """
@@ -255,3 +256,33 @@ def test_curriculum_svc_declares_every_path_and_param_ai_svc_sends() -> None:
         "classId",
         *pins,
     } <= _route_params(lookup, "/lookup")
+
+
+def test_curriculum_svc_lookup_still_sends_the_provenance_keys_ai_svc_reads() -> None:
+    """``_normalize_provenance`` reads ``resolution.standardsProvenance``'s
+    ``provenance`` and ``stateCode``: the lookup's resolution model still
+    declares the field and ``standards_provenance`` still returns both keys."""
+    lookup = _parse("routes/lookup.py")
+    (resolution_model,) = [
+        node
+        for node in lookup.body
+        if isinstance(node, ast.ClassDef) and node.name == "LookupResolutionOut"
+    ]
+    assert "standardsProvenance" in {
+        stmt.target.id
+        for stmt in resolution_model.body
+        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name)
+    }
+    (provenance_fn,) = [
+        node
+        for node in _parse("state_standards.py").body
+        if isinstance(node, ast.FunctionDef) and node.name == "standards_provenance"
+    ]
+    returned_keys = {
+        key.value
+        for node in ast.walk(provenance_fn)
+        if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)
+        for key in node.value.keys
+        if isinstance(key, ast.Constant)
+    }
+    assert {"provenance", "stateCode"} <= returned_keys
