@@ -25,6 +25,16 @@ from typing import Any
 SCOPE_SOURCE_AI = "ai_scope_sequence"
 SCOPE_SOURCE_UPLOADED_TERM = "uploaded_term_syllabus"
 
+# BX08 (contract A.2): pacing-week kinds. A break week is ``summer`` when ANY
+# break overlapping it is a summer break (summer wins, same rule as the
+# day-level break kind), else ``break``. ``holiday_prep`` is a legacy row kind
+# some stored plans still carry; every consumer that asks "is this week a
+# break?" tests membership in BREAK_WEEK_KINDS, never equality with "break".
+WEEK_KIND_INSTRUCTION = "instruction"
+WEEK_KIND_BREAK = "break"
+WEEK_KIND_SUMMER = "summer"
+BREAK_WEEK_KINDS = frozenset({WEEK_KIND_BREAK, WEEK_KIND_SUMMER, "holiday_prep"})
+
 
 def _parse_date(v: Any) -> date | None:
     if isinstance(v, date):
@@ -73,7 +83,8 @@ def flatten_unit_weeks(scope_sequence: dict) -> list[dict]:
     return out
 
 
-def _overlapping_break(week_start: date, week_end: date, breaks: list[dict]) -> dict | None:
+def _overlapping_breaks(week_start: date, week_end: date, breaks: list[dict]) -> list[dict]:
+    out: list[dict] = []
     for b in breaks:
         bs = _parse_date(b.get("start_date"))
         be = _parse_date(b.get("end_date"))
@@ -81,8 +92,32 @@ def _overlapping_break(week_start: date, week_end: date, breaks: list[dict]) -> 
             continue
         # Inclusive overlap between [week_start, week_end] and [bs, be].
         if week_start <= be and bs <= week_end:
-            return b
-    return None
+            out.append(b)
+    return out
+
+
+def _overlapping_break(week_start: date, week_end: date, breaks: list[dict]) -> dict | None:
+    hits = _overlapping_breaks(week_start, week_end, breaks)
+    return hits[0] if hits else None
+
+
+def _break_week_row(week_index: int, ws: date, we: date, hits: list[dict]) -> dict:
+    """One break/summer pacing row. Summer wins: if any overlapping break is
+    a summer break the week is ``summer`` and carries that break's name."""
+    summer = next((b for b in hits if str(b.get("kind") or "") == "summer"), None)
+    named = summer or hits[0]
+    return {
+        "week_index": week_index,
+        "week_start": ws.isoformat(),
+        "week_end": we.isoformat(),
+        "kind": WEEK_KIND_SUMMER if summer is not None else WEEK_KIND_BREAK,
+        "term_number": None,
+        "unit_title": named.get("name"),
+        "topics": [],
+        "standards": [],
+        "objectives": [],
+        "vocabulary": [],
+    }
 
 
 def build_pacing_weeks(
@@ -93,19 +128,32 @@ def build_pacing_weeks(
     *,
     skip_unit_weeks: int = 0,
     start_week_index: int = 0,
+    trailing_breaks: bool = True,
+    trailing_horizon_days: int = 366,
 ) -> list[dict]:
     """Lay the scope-&-sequence onto a weekly calendar starting at ``plan_start``.
 
     Each calendar week (7 days) gets either the next instructional unit-week or,
-    if it overlaps a break, a ``kind="break"`` placeholder (instruction pauses).
-    The walk ends once every instructional unit-week is placed.
+    if it overlaps a break, a break placeholder (instruction pauses) whose kind
+    is ``summer`` when a summer break overlaps it, else ``break``.
+
+    BX08 (contract A.2) — trailing breaks: once every instructional unit-week
+    is placed the walk continues on the same 7-day grid and emits a
+    break/summer row for each later week that overlaps a break starting within
+    ``trailing_horizon_days`` of the last placed week's end — so the summer
+    after a short scope has weeks of kind ``summer`` and the resolver can place
+    a summer date. Weeks overlapping no break are NOT emitted (no invented
+    instruction); ``week_index`` stays contiguous while dates may skip. The pass
+    is bounded by the horizon and by ``max_weeks`` (which counts EVERY emitted
+    row).
 
     ``skip_unit_weeks`` / ``start_week_index`` support the explicit rebase
     action (WS9): a mid-plan re-lay skips the unit-weeks already taught and
     continues numbering after the preserved history, so elapsed weeks stay
     byte-identical while only the future is re-laid onto the new calendar.
     """
-    unit_weeks = flatten_unit_weeks(scope_sequence)[max(0, skip_unit_weeks):]
+    all_unit_weeks = flatten_unit_weeks(scope_sequence)
+    unit_weeks = all_unit_weeks[max(0, skip_unit_weeks):]
     breaks = breaks or []
     start = _parse_date(plan_start)
     if start is None:
@@ -118,22 +166,9 @@ def build_pacing_weeks(
     while placed < len(unit_weeks) and (week_index - start_week_index) < max_weeks:
         ws = cursor
         we = cursor + timedelta(days=6)
-        br = _overlapping_break(ws, we, breaks)
-        if br is not None:
-            weeks.append(
-                {
-                    "week_index": week_index,
-                    "week_start": ws.isoformat(),
-                    "week_end": we.isoformat(),
-                    "kind": "break",
-                    "term_number": None,
-                    "unit_title": br.get("name"),
-                    "topics": [],
-                    "standards": [],
-                    "objectives": [],
-                    "vocabulary": [],
-                }
-            )
+        hits = _overlapping_breaks(ws, we, breaks)
+        if hits:
+            weeks.append(_break_week_row(week_index, ws, we, hits))
         else:
             uw = unit_weeks[placed]
             placed += 1
@@ -153,6 +188,31 @@ def build_pacing_weeks(
             )
         week_index += 1
         cursor = we + timedelta(days=1)
+
+    # An empty scope is not a plan: no trailing rows are invented for it.
+    if trailing_breaks and all_unit_weeks and placed >= len(unit_weeks):
+        # Anchor the horizon on the last placed week (or the plan start when
+        # nothing was left to place, e.g. a rebase after the last unit).
+        anchor = (cursor - timedelta(days=1)) if weeks else start
+        horizon = anchor + timedelta(days=max(0, int(trailing_horizon_days)))
+        in_horizon: list[tuple[date, date, dict]] = []
+        for b in breaks:
+            bs = _parse_date(b.get("start_date"))
+            be = _parse_date(b.get("end_date"))
+            if bs is None or be is None or be < bs or bs > horizon:
+                continue
+            in_horizon.append((bs, be, b))
+        horizon_breaks = [b for _bs, _be, b in in_horizon]
+        while (week_index - start_week_index) < max_weeks:
+            if not any(be >= cursor for _bs, be, _b in in_horizon):
+                break
+            ws = cursor
+            we = cursor + timedelta(days=6)
+            hits = _overlapping_breaks(ws, we, horizon_breaks)
+            if hits:
+                weeks.append(_break_week_row(week_index, ws, we, hits))
+                week_index += 1
+            cursor = we + timedelta(days=1)
     return weeks
 
 
@@ -219,6 +279,170 @@ def next_grade_band(grade: str | None) -> str | None:
     if idx + 1 >= len(_GRADE_LADDER):
         return None
     return _GRADE_LADDER[idx + 1]
+
+
+# ---------------------------------------------------------------------------
+# BX08 (contract A.1) — per-subject delivery level → the preview band
+# ---------------------------------------------------------------------------
+
+#: Python twin of ``SUBJECT_KEY_ALIASES`` in packages/scoring/src/
+#: delivery-level.ts. ``curriculum_alignment.delivery_levels`` is keyed by the
+#: TS ``canonicalSubjectKey`` output, so this table must stay identical —
+#: tests/test_bx08_next_delivery_band.py parses the TS object and asserts
+#: every entry maps the same way.
+SUBJECT_KEY_ALIASES: dict[str, str] = {
+    "math": "math",
+    "mathematics": "math",
+    "reading": "reading",
+    "ela": "reading",
+    "english": "reading",
+    "english language arts": "reading",
+    "reading & writing": "reading",
+    "reading and writing": "reading",
+    "writing": "writing",
+    "science": "science",
+    "social": "social",
+    "sel": "social",
+    "social-emotional learning": "social",
+    "social emotional learning": "social",
+    "social emotional": "social",
+    "feelings & sel": "social",
+    "feelings and sel": "social",
+    "speech": "speech",
+    "speech & language therapy": "speech",
+    "speech and language therapy": "speech",
+    "executive function": "executive-function",
+    "life skills": "life-skills",
+    "life skills & executive function": "life-skills",
+    "life skills and executive function": "life-skills",
+    "executive function & life skills": "life-skills",
+    "executive function and life skills": "life-skills",
+    "social studies": "social-studies",
+    "history": "social-studies",
+    "history & social studies": "social-studies",
+    "history and social studies": "social-studies",
+    "coding": "coding",
+    "coding & computational thinking": "coding",
+    "coding and computational thinking": "coding",
+    "geography": "geography",
+    "geography & world cultures": "geography",
+    "geography and world cultures": "geography",
+    "music": "music",
+    "music & rhythm": "music",
+    "music and rhythm": "music",
+    "physical education": "physical-education",
+    "physical education & health": "physical-education",
+    "physical education and health": "physical-education",
+    "pe health": "physical-education",
+    "pe": "physical-education",
+    "world languages": "world-languages",
+    "engineering": "engineering",
+    "stem & engineering": "engineering",
+    "stem and engineering": "engineering",
+    "stem engineering": "engineering",
+    "art": "art",
+    "creative arts": "art",
+    "creative arts & expression": "art",
+    "creative arts and expression": "art",
+}
+
+
+def canonical_subject_key(raw: str | None) -> str | None:
+    """Python twin of ``canonicalSubjectKey`` (delivery-level.ts): lowercase,
+    ``_`` → space, alias lookup (also with ``-`` → space), else a stable slug
+    (``&`` → `` and ``, non-alphanumerics → ``-``, trimmed)."""
+    if raw is None:
+        return None
+    lowered = re.sub(r"_+", " ", str(raw).strip().lower())
+    if not lowered:
+        return None
+    direct = SUBJECT_KEY_ALIASES.get(lowered) or SUBJECT_KEY_ALIASES.get(re.sub(r"-+", " ", lowered))
+    if direct:
+        return direct
+    slug = re.sub(r"[^a-z0-9]+", "-", lowered.replace("&", " and ")).strip("-")
+    return slug or None
+
+
+#: Delivery ladder: PRE_K sits below K (a delivery level can be PRE_K; an
+#: enrolled grade never is — normalize_grade floors pre-k to K).
+_DELIVERY_LADDER = ["PRE_K", *_GRADE_LADDER]
+
+PREVIEW_BASIS_DELIVERY = "delivery_level"
+PREVIEW_BASIS_ENROLLED_ASSUMED = "enrolled_grade_assumed"
+PREVIEW_BASIS_TERMINAL = "terminal"
+PREVIEW_BASIS_UNRESOLVABLE = "unresolvable"
+
+
+def normalize_delivery_level(level: Any) -> str | None:
+    """A stored delivery level ("3", "K", "PRE_K", 3) as a ladder token, or
+    None when absent/unparseable (ADULT and out-of-range values are None)."""
+    if level is None or isinstance(level, bool):
+        return None
+    raw = str(level).strip().lower().replace("-", "_").replace(" ", "_")
+    if raw in ("pre_k", "prek", "pk", "pre_kindergarten", "prekindergarten"):
+        return "PRE_K"
+    if raw in ("k", "kindergarten", "0"):
+        return "K"
+    m = re.fullmatch(r"(?:grade_?)?(\d{1,2})", raw)
+    if not m:
+        return None
+    g = str(int(m.group(1)))
+    if g == "0":
+        return "K"
+    return g if g in _GRADE_LADDER else None
+
+
+def _delivery_level_for(delivery_levels: Any, subject_key: str | None) -> Any:
+    if not isinstance(delivery_levels, dict) or not subject_key:
+        return None
+    if subject_key in delivery_levels:
+        return delivery_levels[subject_key]
+    for k, v in delivery_levels.items():
+        if canonical_subject_key(str(k)) == subject_key:
+            return v
+    return None
+
+
+def next_delivery_band(
+    delivery_levels: dict | None, subject: str | None, enrolled_grade: str | None
+) -> dict:
+    """The band a break preview teaches: ONE step ahead of the child's own
+    level in this subject, never past the enrolled grade + 1.
+
+    ``preview = min(delivery_levels[subject] + 1, enrolled + 1)``. Without a
+    stored delivery level the child is assumed to be at the enrolled grade
+    (the platform's unplaced-learner assumption) — the ONLY path where
+    enrolled + 1 appears, and ``basis`` says so. An unparseable enrolled
+    grade never guesses (``unresolvable``); past grade 12 is ``terminal``.
+    Pure; contract A.1 vectors pin it.
+    """
+    subject_key = canonical_subject_key(subject)
+    enrolled = normalize_grade(enrolled_grade)
+    delivery = normalize_delivery_level(_delivery_level_for(delivery_levels, subject_key))
+    out: dict[str, Any] = {
+        "subjectKey": subject_key,
+        "previewBand": None,
+        "deliveryLevel": delivery,
+        "enrolledGrade": enrolled,
+        "capped": False,
+        "basis": PREVIEW_BASIS_UNRESOLVABLE,
+    }
+    if enrolled is None:
+        return out
+    e_idx = _DELIVERY_LADDER.index(enrolled)
+    if delivery is not None:
+        d_idx = _DELIVERY_LADDER.index(delivery)
+        out["capped"] = d_idx > e_idx
+        p_idx = min(d_idx + 1, e_idx + 1)
+        out["basis"] = PREVIEW_BASIS_DELIVERY
+    else:
+        p_idx = e_idx + 1
+        out["basis"] = PREVIEW_BASIS_ENROLLED_ASSUMED
+    if p_idx >= len(_DELIVERY_LADDER):
+        out["basis"] = PREVIEW_BASIS_TERMINAL
+        return out
+    out["previewBand"] = _DELIVERY_LADDER[p_idx]
+    return out
 
 
 def grade_transition(grade: str | None) -> dict:

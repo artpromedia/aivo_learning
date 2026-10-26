@@ -1,0 +1,506 @@
+/**
+ * IX04 — learning-svc producer of the LMS activity event (contract §D).
+ *
+ *   - the payload is built from an explicit allowlist: exactly the contract
+ *     keys, and none of the forbidden fields even when the source data (the
+ *     BX04 lesson-completed payload, a polluted activity object) carries them;
+ *   - homework-mode completions carry NO mastery field at all;
+ *   - the row is enqueued on the completion's own transaction (rollback
+ *     leaves nothing) and is idempotent per session;
+ *   - mastery = learner_skill_mastery.p_mastery read in-tx, tenant-scoped;
+ *   - the drain routes audience integration-svc to INTEGRATION_SVC_URL with
+ *     the tenant header, and fails closed (dead-letter) in production when
+ *     the URL is unset.
+ *
+ * Unit cases run anywhere; the DB cases need DATABASE_URL (dbSuiteSkip).
+ */
+import { test, before, after, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { signJWT } from "@aivo/security";
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  LMS_PAYLOAD_KEYS,
+  LMS_ACTIVITY_KEYS,
+  buildLmsActivityEventPayload,
+  emitLessonLmsActivityEvent,
+  findForbiddenLmsField,
+} from "../src/services/lms-activity-event.js";
+import {
+  deliverLearningOutboxRow,
+  emitLessonCompletedEvent,
+  type LessonCompletedEventPayload,
+} from "../src/services/mastery-signal-emitter.js";
+
+const SKIP = dbSuiteSkip();
+
+const TENANT = "11111111-1111-4111-8111-111111111111";
+const LEARNER = "22222222-2222-4222-8222-222222222222";
+const SESSION = "33333333-3333-4333-8333-333333333333";
+
+/** Every field the contract forbids, at the top level and nested. */
+const POLLUTION = {
+  accommodations: ["extended_time"],
+  functioningLevel: "EMERGING",
+  iepGoals: ["g1"],
+  iep_status: "active",
+  section504: true,
+  plan504: true,
+  disability: "x",
+  diagnoses: ["y"],
+  sensoryProfile: { noise: "low" },
+  deliveryBand: "2",
+  deliveryLevel: "2",
+  gradeBand: "4",
+  enrolledGrade: "4",
+  gradeLevel: "4",
+  name: "Maya Example",
+  firstName: "Maya",
+  lastName: "Example",
+  displayName: "Maya E.",
+  email: "maya@example.test",
+  notes: "free text",
+  comment: "free text",
+  reason: "free text",
+  prompt: "free text",
+  answer: "42",
+  transcript: "free text",
+  independentCorrect: 3,
+  supportedSteps: 2,
+  problemsCorrect: 4,
+  stars: 3,
+  xpEarned: 30,
+};
+
+const bx04Payload = (over: Partial<LessonCompletedEventPayload> = {}): LessonCompletedEventPayload => ({
+  sessionId: SESSION,
+  tenantId: TENANT,
+  learnerId: LEARNER,
+  tutorSlug: "nova",
+  subjectKey: "math",
+  mode: "lesson",
+  independentCorrect: 4,
+  supportedSteps: 1,
+  graphSkillIds: ["ccss-math.3.NF.A.1"],
+  firstTimeSkill: true,
+  servedRole: "target",
+  deliveryBand: "2",
+  gradeBand: "4",
+  stars: 3,
+  ...over,
+});
+
+/** Recording fake: insert chain + a select chain answering `rows`. */
+function fakeTx(masteryRows: Array<{ skillId: string; pMastery: number }> = []) {
+  const inserted: Array<Record<string, any>> = [];
+  const keys = new Set<string>();
+  const tx = {
+    insert: () => ({
+      values: (v: Record<string, any>) => ({
+        onConflictDoNothing: () => ({
+          returning: async () => {
+            if (keys.has(v.idempotencyKey)) return [];
+            keys.add(v.idempotencyKey);
+            inserted.push(v);
+            return [{ id: `row-${inserted.length}` }];
+          },
+        }),
+      }),
+    }),
+    select: () => ({ from: () => ({ where: async () => masteryRows }) }),
+    update: () => ({}),
+  };
+  return { tx, inserted };
+}
+
+function allKeys(value: unknown, out: string[] = [], path = ""): string[] {
+  if (!value || typeof value !== "object") return out;
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (path === "" && k === "skillMastery") continue; // skill ids are data
+    out.push(k);
+    allKeys(v, out, path ? `${path}.${k}` : k);
+  }
+  return out;
+}
+
+function assertClean(payload: unknown) {
+  assert.equal(findForbiddenLmsField(payload), null, `forbidden field in ${JSON.stringify(payload)}`);
+  const keys = allKeys(payload);
+  for (const forbidden of Object.keys(POLLUTION)) {
+    assert.ok(!keys.includes(forbidden), `${forbidden} leaked: ${JSON.stringify(payload)}`);
+  }
+  const top = Object.keys(payload as object);
+  for (const k of top) assert.ok((LMS_PAYLOAD_KEYS as readonly string[]).includes(k), `unexpected key ${k}`);
+  for (const k of Object.keys((payload as any).activity ?? {})) {
+    assert.ok((LMS_ACTIVITY_KEYS as readonly string[]).includes(k), `unexpected activity key ${k}`);
+  }
+}
+
+const originalFetch = globalThis.fetch;
+const originalEnv = { ...process.env };
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  for (const k of ["INTEGRATION_SVC_URL", "NODE_ENV", "INTERNAL_SERVICE_TOKEN"]) {
+    if (originalEnv[k] === undefined) delete process.env[k];
+    else process.env[k] = originalEnv[k];
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Builder (allowlist)
+// ---------------------------------------------------------------------------
+
+test("IX04 builder: exact contract keys; forbidden fields in the source never survive", () => {
+  const payload = buildLmsActivityEventPayload({
+    ...(POLLUTION as any),
+    eventType: "learning.lesson_completed",
+    sourceEventId: SESSION,
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    occurredAt: new Date("2026-10-25T12:00:00.000Z"),
+    activity: { tutorSlug: "nova", unitId: "unit-7", skillIds: ["ccss-math.3.NF.A.1"], ...(POLLUTION as any) },
+    masteryScore: 0.72,
+    skillMastery: { "ccss-math.3.NF.A.1": 0.72 },
+    masteryBasis: "bkt_p_mastery",
+  } as any)!;
+  assert.ok(payload);
+  assert.deepEqual(Object.keys(payload).sort(), [...LMS_PAYLOAD_KEYS].sort());
+  assert.deepEqual(payload.activity, { tutorSlug: "nova", unitId: "unit-7", skillIds: ["ccss-math.3.NF.A.1"] });
+  assert.equal(payload.schema, "aivo.lms-activity-event/1");
+  assert.equal(payload.completion, "completed");
+  assert.equal(payload.occurredAt, "2026-10-25T12:00:00.000Z");
+  assertClean(payload);
+});
+
+test("IX04 builder: homework events carry no masteryScore / skillMastery / masteryBasis even when given", () => {
+  const payload = buildLmsActivityEventPayload({
+    eventType: "homework.session.completed",
+    sourceEventId: SESSION,
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    occurredAt: new Date(),
+    activity: { tutorSlug: "nova", homeworkAssignmentId: randomUUID() },
+    masteryScore: 0.9,
+    skillMastery: { "ccss-math.3.NF.A.1": 0.9 },
+    masteryBasis: "bkt_p_mastery",
+  })!;
+  assert.ok(payload);
+  assert.equal("masteryScore" in payload, false);
+  assert.equal("skillMastery" in payload, false);
+  assert.equal("masteryBasis" in payload, false);
+  assertClean(payload);
+});
+
+test("IX04 builder: out-of-range mastery, free-text ids and malformed identities are dropped, never forwarded", () => {
+  const base = { eventType: "learning.lesson_completed" as const, sourceEventId: SESSION, tenantId: TENANT, learnerId: LEARNER, occurredAt: new Date() };
+  const p = buildLmsActivityEventPayload({
+    ...base,
+    activity: { tutorSlug: "has spaces <b>", skillIds: ["ok.skill", "bad skill!"], lmsAssignmentId: "not-a-uuid" },
+    masteryScore: 1.7,
+    skillMastery: { "ok.skill": Number.NaN, "other.skill": -0.2, "good.skill": 0.4 },
+    masteryBasis: "vibes" as any,
+  })!;
+  assert.deepEqual(p.activity, { skillIds: ["ok.skill"] });
+  assert.equal("masteryScore" in p, false);
+  assert.deepEqual(p.skillMastery, { "good.skill": 0.4 });
+  assert.equal("masteryBasis" in p, false, "an unknown basis is never forwarded");
+  assert.equal(buildLmsActivityEventPayload({ ...base, tenantId: "nope" }), null);
+  assert.equal(buildLmsActivityEventPayload({ ...base, learnerId: "nope" }), null);
+  assert.equal(buildLmsActivityEventPayload({ ...base, occurredAt: "not a date" }), null);
+});
+
+// ---------------------------------------------------------------------------
+// emitLessonCompletedEvent → second outbox row
+// ---------------------------------------------------------------------------
+
+test("IX04 emitLessonCompletedEvent: enqueues the LMS row beside the reward row, built from ids + in-tx mastery only", async () => {
+  const { tx, inserted } = fakeTx([{ skillId: "ccss-math.3.NF.A.1", pMastery: 0.81 }]);
+  const polluted = { ...bx04Payload(), ...(POLLUTION as any) } as LessonCompletedEventPayload;
+  await emitLessonCompletedEvent({
+    db: tx as any,
+    payload: polluted,
+    lms: { occurredAt: new Date("2026-10-25T12:00:00.000Z"), unitId: "unit-7" },
+  });
+  assert.deepEqual(inserted.map((r) => r.idempotencyKey), [
+    `lesson-completed:${SESSION}`,
+    `lms:learning.lesson_completed:${SESSION}`,
+  ]);
+  const lms = inserted[1]!;
+  assert.equal(lms.audience, "integration-svc");
+  assert.equal(lms.targetPath, "/internal/lms/events");
+  assert.equal(lms.eventType, "learning.lesson_completed");
+  assert.equal(lms.sourceService, "learning-svc");
+  assert.equal(lms.aggregateType, "lesson_session");
+  assert.equal(lms.aggregateId, SESSION);
+  assert.equal(lms.tenantId, TENANT);
+  assert.equal(lms.learnerId, LEARNER);
+  assert.deepEqual(lms.payload, {
+    schema: "aivo.lms-activity-event/1",
+    eventType: "learning.lesson_completed",
+    sourceEventId: SESSION,
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    occurredAt: "2026-10-25T12:00:00.000Z",
+    activity: { tutorSlug: "nova", unitId: "unit-7", skillIds: ["ccss-math.3.NF.A.1"] },
+    completion: "completed",
+    masteryScore: 0.81,
+    skillMastery: { "ccss-math.3.NF.A.1": 0.81 },
+    masteryBasis: "bkt_p_mastery",
+  });
+  assertClean(lms.payload);
+});
+
+test("IX04 emitLessonCompletedEvent: no mastery row → no mastery fields (never a fabricated score); replay is idempotent", async () => {
+  const { tx, inserted } = fakeTx([]);
+  await emitLessonCompletedEvent({ db: tx as any, payload: bx04Payload() });
+  await emitLessonCompletedEvent({ db: tx as any, payload: bx04Payload() });
+  const lmsRows = inserted.filter((r) => r.audience === "integration-svc");
+  assert.equal(lmsRows.length, 1, "one LMS row per session, however often completion replays");
+  const p = lmsRows[0]!.payload;
+  assert.equal("masteryScore" in p, false);
+  assert.equal("skillMastery" in p, false);
+  assert.equal("masteryBasis" in p, false);
+  assertClean(p);
+});
+
+test("IX04 emitLessonCompletedEvent: homework mode → homework.session.completed with NO mastery even when mastery rows exist", async () => {
+  const { tx, inserted } = fakeTx([{ skillId: "ccss-math.3.NF.A.1", pMastery: 0.9 }]);
+  await emitLessonCompletedEvent({
+    db: tx as any,
+    payload: bx04Payload({ mode: "homework" }),
+    lms: { lmsAssignmentId: "44444444-4444-4444-8444-444444444444" },
+  });
+  const lms = inserted.find((r) => r.audience === "integration-svc")!;
+  assert.equal(lms.idempotencyKey, `lms:homework.session.completed:${SESSION}`);
+  assert.equal(lms.eventType, "homework.session.completed");
+  assert.deepEqual(lms.payload.activity, { tutorSlug: "nova", lmsAssignmentId: "44444444-4444-4444-8444-444444444444" });
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in lms.payload, false, k);
+  assertClean(lms.payload);
+});
+
+// ---------------------------------------------------------------------------
+// Drain delivery
+// ---------------------------------------------------------------------------
+
+function lmsRow(payload: Record<string, unknown>) {
+  return {
+    id: "o-1",
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    eventType: "learning.lesson_completed",
+    payload,
+    audience: "integration-svc",
+    targetPath: "/internal/lms/events",
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: `lms:learning.lesson_completed:${SESSION}`,
+    attempts: 0,
+    maxAttempts: 8,
+  } as any;
+}
+
+test("IX04 deliver: integration-svc rows POST the payload itself to INTEGRATION_SVC_URL/internal/lms/events with tenant + service headers", async () => {
+  process.env.INTEGRATION_SVC_URL = "http://integration.test:3068/";
+  process.env.INTERNAL_SERVICE_TOKEN = "ix04-test-token";
+  const payload = buildLmsActivityEventPayload({ eventType: "learning.lesson_completed", sourceEventId: SESSION, tenantId: TENANT, learnerId: LEARNER, occurredAt: new Date() })!;
+  let seen: { url: string; headers: Record<string, string>; body: unknown } | null = null;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen = { url: String(url), headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) };
+    return new Response(JSON.stringify({ matched: 0, recorded: 0 }), { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  const result = await deliverLearningOutboxRow(lmsRow(payload as any));
+  assert.deepEqual(result, { ok: true });
+  assert.ok(seen);
+  const s = seen as unknown as { url: string; headers: Record<string, string>; body: unknown };
+  assert.equal(s.url, "http://integration.test:3068/internal/lms/events");
+  assert.equal(s.headers["x-tenant-id"], TENANT);
+  assert.equal(s.headers["x-aivo-audience"], "integration-svc");
+  assert.equal(s.headers["x-idempotency-key"], `lms:learning.lesson_completed:${SESSION}`);
+  assert.ok(s.headers["x-service-token"], "authenticated service call");
+  assert.deepEqual(s.body, payload, "the body IS the allowlisted payload — no wrapper, nothing added");
+});
+
+test("IX04 deliver: 503 retries, 422 (forbidden_field) dead-letters, production without INTEGRATION_SVC_URL dead-letters unroutable", async () => {
+  process.env.INTEGRATION_SVC_URL = "http://integration.test:3068";
+  process.env.INTERNAL_SERVICE_TOKEN = "ix04-test-token";
+  const payload = buildLmsActivityEventPayload({ eventType: "learning.lesson_completed", sourceEventId: SESSION, tenantId: TENANT, learnerId: LEARNER, occurredAt: new Date() })!;
+  globalThis.fetch = (async () => new Response("{}", { status: 503 })) as unknown as typeof fetch;
+  const r503 = await deliverLearningOutboxRow(lmsRow(payload as any));
+  assert.equal(r503.ok, false);
+  assert.equal((r503 as any).retryable, true);
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: "forbidden_field" }), { status: 422 })) as unknown as typeof fetch;
+  const r422 = await deliverLearningOutboxRow(lmsRow(payload as any));
+  assert.equal(r422.ok, false);
+  assert.equal((r422 as any).retryable, false);
+
+  delete process.env.INTEGRATION_SVC_URL;
+  process.env.NODE_ENV = "production";
+  let called = false;
+  globalThis.fetch = (async () => { called = true; return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
+  const unset = await deliverLearningOutboxRow(lmsRow(payload as any));
+  assert.deepEqual(unset, { ok: false, error: "unroutable_audience:integration-svc", retryable: false });
+  assert.equal(called, false, "no localhost default in production");
+});
+
+// ---------------------------------------------------------------------------
+// Real Postgres
+// ---------------------------------------------------------------------------
+
+let app: any;
+let db: any;
+let closeDb: any;
+
+before(async () => {
+  if (SKIP) return;
+  const { initKeys } = await import("@aivo/security");
+  await initKeys();
+  const dbmod = await import("@aivo/db");
+  closeDb = dbmod.closeDb;
+  db = dbmod.createDb(process.env.DATABASE_URL!);
+  const { buildApp } = await import("../src/index.js");
+  app = await buildApp();
+});
+after(async () => {
+  if (SKIP) return;
+  await app?.close?.();
+  if (db && closeDb) await closeDb(db);
+});
+
+async function seedLearner() {
+  const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const alignment = { grade_band: "3", delivery_level: "3", delivery_levels: { math: "3" }, delivery_levels_status: { math: "placed" } };
+  const [t] = await db.insert(tenants).values({ name: `ix04-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [other] = await db.insert(tenants).values({ name: `ix04-other-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db.insert(users).values({ tenantId: t.id, name: "IX04 Parent", email: `ix04-p-${stamp}@test.local`, role: "PARENT" } as any).returning();
+  const [child] = await db.insert(users).values({ tenantId: t.id, name: "IX04 Learner", email: `ix04-l-${stamp}@test.local`, role: "LEARNER" } as any).returning();
+  const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "IX04 Learner", gradeLevel: "3", curriculumAlignment: alignment } as any).returning();
+  await db.insert(brainStates).values({
+    tenantId: t.id, learnerId: learner.id, masteryLevels: {},
+    functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: ["extended_time"],
+    curriculumAlignment: alignment, approvalStatus: "approved", version: 1,
+  } as any);
+  await db.insert(learnerProfiles).values({ learnerId: learner.id, tenantId: t.id, thetaPlacement: 0, subjectThetas: { math: 0 } } as any);
+  await db.insert(subscriptions).values({ tenantId: t.id, userId: parent.id, plan: "premium", stripeStatus: "active", currentPeriodEnd: new Date(Date.now() + 30 * 864e5) } as any);
+  const token = await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" });
+  return { tenantId: t.id as string, otherTenantId: other.id as string, learner, token };
+}
+
+const OBJECTIVE = "ccss-math.3.NF.A.1";
+
+async function lmsRows(learnerId: string) {
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  return db
+    .select()
+    .from(adaptiveEventOutbox)
+    .where(and(eq(adaptiveEventOutbox.learnerId, learnerId), eq(adaptiveEventOutbox.audience, "integration-svc")));
+}
+
+test("IX04 DB: a real lesson-shell completion commits the LMS row with the session, carries in-tx BKT mastery, and a replay adds nothing", { skip: SKIP }, async () => {
+  const { tenantId, learner, token } = await seedLearner();
+  const headers = { authorization: `Bearer ${token}` };
+  const { learnerSkillMastery, lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db.insert(learnerSkillMastery).values({ learnerId: learner.id, tenantId, skillId: OBJECTIVE, subject: "math", pMastery: 0.64 } as any);
+
+  const prep = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers,
+    payload: { learnerId: learner.id, tutorSlug: "nova", mode: "lesson", startFresh: true, objectiveGraphSkillId: OBJECTIVE },
+  });
+  assert.equal(prep.statusCode, 200, prep.body);
+  const sessionId = prep.json().sessionId as string;
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  const shell = (row.sessionData as any).lessonShell;
+  assert.ok((shell.graphSkillIds ?? []).includes(OBJECTIVE), `served graph skills: ${JSON.stringify(shell.graphSkillIds)}`);
+  assert.equal((await lmsRows(learner.id)).length, 0, "nothing before completion");
+
+  const { correctAnswerFor } = await import("@aivo/lesson-shell");
+  for (const step of shell.lesson.steps) {
+    const r = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${sessionId}/answer`,
+      headers,
+      payload: { stepId: step.id, response: correctAnswerFor(step) as Record<string, unknown>, hintsUsed: 0, inputMode: "tap", clientEventId: `ix04-${sessionId}-${step.id}` },
+    });
+    assert.equal(r.statusCode, 200, `${step.id}: ${r.body}`);
+  }
+  const done = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/complete`, headers, payload: {} });
+  assert.equal(done.statusCode, 200, done.body);
+
+  const rows = await lmsRows(learner.id);
+  assert.equal(rows.length, 1);
+  const lms = rows[0];
+  assert.equal(lms.idempotencyKey, `lms:learning.lesson_completed:${sessionId}`);
+  assert.equal(lms.targetPath, "/internal/lms/events");
+  assert.equal(lms.sourceService, "learning-svc");
+  assert.equal(lms.tenantId, tenantId);
+  assert.equal(lms.status, "pending");
+  const p = lms.payload as any;
+  assert.equal(p.eventType, "learning.lesson_completed");
+  assert.equal(p.sourceEventId, sessionId);
+  assert.equal(p.tenantId, tenantId);
+  assert.equal(p.learnerId, learner.id);
+  assert.equal(p.activity.tutorSlug, "nova");
+  assert.ok(p.activity.skillIds.includes(OBJECTIVE));
+  assert.equal(p.skillMastery[OBJECTIVE], 0.64, "the learner's BKT p_mastery for the served skill");
+  assert.equal(p.masteryScore, 0.64);
+  assert.equal(p.masteryBasis, "bkt_p_mastery");
+  assertClean(p);
+
+  // Same commit as the claim: the LMS row's created_at is inside the
+  // completion's transaction (the session is COMPLETED and the reward row
+  // committed with it).
+  const [completed] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  assert.equal(completed.status, "COMPLETED");
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const [reward] = await db.select().from(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.idempotencyKey, `lesson-completed:${sessionId}`));
+  assert.ok(reward, "the BX04 reward row committed in the same transaction");
+
+  // Replay: a second complete is a no-op for the LMS row.
+  const again = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/complete`, headers, payload: {} });
+  assert.equal(again.statusCode, 200, again.body);
+  assert.equal((await lmsRows(learner.id)).length, 1, "idempotent per session");
+});
+
+test("IX04 DB: the LMS row rolls back with its transaction, mastery reads are tenant-scoped, homework carries no score", { skip: SKIP }, async () => {
+  const { tenantId, otherTenantId, learner } = await seedLearner();
+  const { learnerSkillMastery } = await import("@aivo/db");
+  await db.insert(learnerSkillMastery).values([
+    { learnerId: learner.id, tenantId, skillId: "ix04.own", subject: "math", pMastery: 0.5 },
+    { learnerId: learner.id, tenantId: otherTenantId, skillId: "ix04.foreign", subject: "math", pMastery: 0.99 },
+    { learnerId: learner.id, tenantId: null, skillId: "ix04.unstamped", subject: "math", pMastery: 0.7 },
+  ] as any);
+  const sessionA = randomUUID();
+  const facts = { sessionId: sessionA, tenantId, learnerId: learner.id, tutorSlug: "nova", mode: "lesson" as const, graphSkillIds: ["ix04.own", "ix04.foreign", "ix04.unstamped", "ix04.none"] };
+
+  // Rollback: a failure after the enqueue leaves no row.
+  await assert.rejects(
+    db.transaction(async (tx: any) => {
+      await emitLessonLmsActivityEvent(tx, facts);
+      throw new Error("completion failed after the enqueue");
+    }),
+    /completion failed/,
+  );
+  assert.equal((await lmsRows(learner.id)).length, 0, "the LMS row never outlives an aborted completion");
+
+  await db.transaction(async (tx: any) => {
+    const r = await emitLessonLmsActivityEvent(tx, facts);
+    assert.equal(r.enqueued, true);
+  });
+  const [row] = await lmsRows(learner.id);
+  assert.deepEqual(row.payload.skillMastery, { "ix04.own": 0.5, "ix04.unstamped": 0.7 }, "another tenant's row is never read");
+  assert.equal(row.payload.masteryScore, 0.6);
+  assertClean(row.payload);
+
+  const sessionH = randomUUID();
+  await db.transaction(async (tx: any) => {
+    await emitLessonLmsActivityEvent(tx, { ...facts, sessionId: sessionH, mode: "homework" });
+  });
+  const hw = (await lmsRows(learner.id)).find((r: any) => r.idempotencyKey === `lms:homework.session.completed:${sessionH}`);
+  assert.ok(hw);
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in hw.payload, false, k);
+  assertClean(hw.payload);
+});

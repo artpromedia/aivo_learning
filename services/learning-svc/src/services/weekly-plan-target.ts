@@ -194,13 +194,22 @@ export interface SelectedWeeklyObjective {
  * evidence for this learner; when every objective carries evidence, the
  * final objective continues as practice (calendar change does not force
  * mastery, and the plan never runs past its own content).
+ *
+ * BX06: `deferredIndexes` are objectives the learner was served only as
+ * UNBOUND practice (the objective could not steer for them: unmapped, or
+ * neither it nor a prerequisite is on their path). They are NOT completed —
+ * they stay selectable, so a mapping confirmed mid-week lets them steer —
+ * but objectives without any evidence go first, so one objective that cannot
+ * steer never pins the learner for the whole week.
  */
 export function selectWeeklyObjective(
   plan: ActiveWeeklyPlan,
   completedIndexes: ReadonlySet<number>,
+  deferredIndexes: ReadonlySet<number> = new Set(),
 ): SelectedWeeklyObjective {
   const ordered = [...plan.objectives].sort((a, b) => a.orderIndex - b.orderIndex);
-  const next = ordered.find((o) => !completedIndexes.has(o.orderIndex)) ?? null;
+  const open = ordered.filter((o) => !completedIndexes.has(o.orderIndex));
+  const next = open.find((o) => !deferredIndexes.has(o.orderIndex)) ?? open[0] ?? null;
   const chosen = next ?? ordered[ordered.length - 1]!;
   return {
     index: chosen.orderIndex,
@@ -215,21 +224,29 @@ export function selectWeeklyObjective(
 }
 
 /**
- * The learner's completion evidence for a plan: objective indexes taught by
- * COMPLETED sessions whose persisted provenance pins this exact plan.
- * Reads the same `curriculum_provenance.weeklyPlan` block the lesson shell
- * persists at launch — no evidence, no advancement.
+ * The learner's evidence for a plan, from COMPLETED sessions whose persisted
+ * provenance pins this exact plan (the `curriculum_provenance.weeklyPlan`
+ * block the lesson shell persists at launch — no evidence, no advancement).
+ *
+ * BX06: only a session that TAUGHT the objective completes it — its
+ * `objectiveBinding.state` is `bound`, or the binding is absent (rows written
+ * before BX06). A `bridge` session builds toward the objective and credits
+ * nothing, so the objective stays selected until the learner reaches it. An
+ * `unbound` session was practice that did not teach the objective: it only
+ * DEFERS the objective (see selectWeeklyObjective), never completes it.
  */
-export async function fetchCompletedWeeklyObjectiveIndexes(
+export async function fetchWeeklyObjectiveEvidence(
   db: any,
   learnerId: string,
   planId: string,
-): Promise<Set<number>> {
-  const out = new Set<number>();
-  if (!db) return out;
+): Promise<{ completed: Set<number>; deferred: Set<number> }> {
+  const completed = new Set<number>();
+  const deferred = new Set<number>();
+  if (!db) return { completed, deferred };
   const rows = await db
     .select({
       objectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
+      bindingState: sql<string>`coalesce(${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'state', 'bound')`,
     })
     .from(lessonSessions)
     .where(
@@ -241,9 +258,22 @@ export async function fetchCompletedWeeklyObjectiveIndexes(
     );
   for (const row of rows) {
     const idx = Number(row.objectiveIndex);
-    if (Number.isInteger(idx) && idx >= 0) out.add(idx);
+    if (!Number.isInteger(idx) || idx < 0) continue;
+    if (row.bindingState === "bound") completed.add(idx);
+    else if (row.bindingState === "unbound") deferred.add(idx);
+    // "bridge" (and any unknown state): no evidence either way.
   }
-  return out;
+  for (const idx of completed) deferred.delete(idx);
+  return { completed, deferred };
+}
+
+/** The objective indexes this learner COMPLETED (bound or legacy sessions). */
+export async function fetchCompletedWeeklyObjectiveIndexes(
+  db: any,
+  learnerId: string,
+  planId: string,
+): Promise<Set<number>> {
+  return (await fetchWeeklyObjectiveEvidence(db, learnerId, planId)).completed;
 }
 
 /**

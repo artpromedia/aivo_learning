@@ -336,12 +336,17 @@ function resolveDetachedTarget(
   // … except that it can never read as a validated class target.
   const remediation: CurriculumTargetRemediation =
     binding.reason === TEACHER_OBJECTIVE_UNBOUND ? "map_objective_to_graph_skill" : "objective_skill_not_on_learner_path";
-  const status: CurriculumTargetStatus = detached.targetStatus === "validated" ? "unresolved" : detached.targetStatus;
+  // Only a target that WOULD have been validated is re-labelled with the
+  // mapping remediation; a target already unresolved on its own (an
+  // unauthorized overshoot, an unresolvable band) keeps its own reason, so
+  // the conformance gate still refuses it.
+  const demoted = detached.targetStatus === "validated";
+  const status: CurriculumTargetStatus = demoted ? "unresolved" : detached.targetStatus;
   return {
     ...detached,
     targetStatus: status,
     creditsTargetGrade: false,
-    remediation: status === "unresolved" ? remediation : detached.remediation,
+    remediation: demoted ? remediation : detached.remediation,
     objectiveBinding: binding,
   };
 }

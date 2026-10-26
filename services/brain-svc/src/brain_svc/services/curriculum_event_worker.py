@@ -25,6 +25,12 @@ Semantics (all exactly-once via ``pacing_curriculum_event_log``):
     live published assignment backs the plan any more). Because the guard
     is the pin, arrival order against the published event does not matter.
 
+BX08 item 1: after an applied (not replayed) published/scheduled event
+commits, the route hands the same fan-out to ``pacing_refresh`` so a learner
+with no plan gets one built from the published version, and a flagged plan
+is re-laid (:func:`pacing_refresh_targets`). Best effort — a refresh
+failure never fails the event; the nightly repair converges.
+
 The worker never touches lesson targeting: instructional targets re-resolve
 live through the canonical curriculum resolver on every session. What it
 guarantees is that the *pacing* surface can never silently keep serving a
@@ -312,6 +318,32 @@ def apply_curriculum_event(
         },
     )
     return outcome
+
+
+#: BX08 item 1: events after which the affected learners' pacing plans are
+#: generated or refreshed (pacing_refresh), not merely flagged. Superseded /
+#: ended events need no refresh of their own: the replacement's published
+#: event refreshes, and an ended assignment detaches (detached plans are
+#: left alone).
+PACING_REFRESH_EVENT_TYPES = _PIN_EVENTS
+
+
+def pacing_refresh_targets(
+    db: Any, *, event_type: str, payload: dict
+) -> tuple[list[str], str | None]:
+    """``(learner_ids, subject)`` whose pacing the route refreshes after an
+    APPLIED (not replayed) event commits — ``([], None)`` for events that do
+    not create or re-lay plans. Same tenant-guarded scope fan-out as the
+    pin."""
+    if event_type not in PACING_REFRESH_EVENT_TYPES:
+        return [], None
+    raw_tenant = payload.get("tenantId")
+    tenant_id = str(raw_tenant).strip() or None if raw_tenant is not None else None
+    learner_ids = resolve_affected_learner_ids(
+        db, str(payload.get("scopeType") or ""), str(payload.get("scopeId") or ""), tenant_id
+    )
+    subject = str(payload.get("subject") or "").strip() or None
+    return learner_ids, subject
 
 
 def pin_plan_to_live_assignment(

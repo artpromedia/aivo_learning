@@ -11,6 +11,22 @@ import { registerClassRoutes } from "./routes/classes.js";
 import { registerRosterRoutes } from "./routes/rosters.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
+import { INTERNAL_ROSTER_PATHS, registerInternalRosterRoutes } from "./routes/internal-roster.js";
+import { INTERNAL_LMS_PATHS, registerInternalLmsRoutes } from "./routes/internal-lms.js";
+import { registerLmsConsentRoutes } from "./routes/lms-consent.js";
+
+/**
+ * Service-to-service paths that authenticate THEMSELVES (INTERNAL_SERVICE_TOKEN
+ * bearer, fail-closed 503 when unset) and therefore bypass the user-auth hook:
+ * the reporting read, and IX04's roster load (integration-svc HttpRosterWriter)
+ * + LMS course-link / enroll (integration-svc LTI launch). Exact paths only —
+ * the hook matches the path verbatim, so nothing else under /internal opens up.
+ */
+export const SELF_AUTHENTICATING_PATHS: readonly string[] = [
+  "/api/internal/reports/tenants",
+  ...INTERNAL_ROSTER_PATHS,
+  ...INTERNAL_LMS_PATHS,
+];
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
@@ -36,10 +52,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, {
       sourceService: "tenant-svc",
-      // The internal reporting read is service-to-service only: it enforces
-      // INTERNAL_SERVICE_TOKEN itself (fail-closed 503 when unset), same as
-      // identity-svc's internal-roster surface, so it bypasses user auth.
-      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/api/internal/reports/tenants"],
+      // The internal reporting read and the IX04 roster / LMS routes are
+      // service-to-service only: each enforces INTERNAL_SERVICE_TOKEN itself
+      // (fail-closed 503 when unset), same as identity-svc's internal-roster
+      // surface, so they bypass user auth (SELF_AUTHENTICATING_PATHS).
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, ...SELF_AUTHENTICATING_PATHS],
     });
   }
   const db =
@@ -69,5 +86,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerRosterRoutes(app, db);
   registerGovernanceRoutes(app, db);
   registerInternalReportsRoutes(app, db);
+  // IX04 (§C1–§C4). Deliberately OUTSIDE the districtEnterpriseMode kill
+  // switch (whose onRequest hook only covers /api/districts|schools|rosters):
+  // the SIS roster load and LTI launch provisioning are governed by
+  // integration-svc's sisSync / lti13 flags, and a family-only deployment
+  // simply never receives these calls. The consent API is behind the normal
+  // user-auth hook.
+  registerInternalRosterRoutes(app, db);
+  registerInternalLmsRoutes(app, db);
+  registerLmsConsentRoutes(app, db);
   return app;
 }

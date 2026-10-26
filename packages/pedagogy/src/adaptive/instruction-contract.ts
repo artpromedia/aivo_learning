@@ -623,6 +623,16 @@ function gradeNumber(band: string | null): number | null {
   return Number(m[2] ?? m[1]);
 }
 
+/**
+ * BX06: the remediations resolveCurriculumTarget sets ONLY when a class
+ * objective is unbound from the walk (see resolveDetachedTarget). These are
+ * the sole unresolved targets whose walked-skill serve is honest practice.
+ */
+const BX06_UNBOUND_REMEDIATIONS: ReadonlySet<CurriculumTargetRemediation> = new Set<CurriculumTargetRemediation>([
+  "map_objective_to_graph_skill",
+  "objective_skill_not_on_learner_path",
+]);
+
 export function checkLessonConformance(
   contract: LessonInstructionContract,
   served: ServedLessonFacts,
@@ -652,12 +662,19 @@ export function checkLessonConformance(
       checks.push({ check: "objective_binding", verdict: "pass", note: `served skill ${served.skillCode} is the bridge ${bridge.id} (${bridge.reason})` });
     } else if (
       contract.curriculum.targetStatus === "unresolved" &&
+      contract.curriculum.objectiveBinding?.state === "unbound" &&
+      contract.curriculum.remediation !== null &&
+      BX06_UNBOUND_REMEDIATIONS.has(contract.curriculum.remediation) &&
       (skillCodeMatchesSkill(served.skillCode, target) || graphSkillIdsMatchSkill(served.graphSkillIds, target))
     ) {
-      // BX06: the served content teaches the walked skill, but no validated
-      // objective is bound to it (e.g. a teacher objective with no steering
-      // skill). Not a mismatch — an UNRESOLVED binding: the serve is
-      // practice and claims nothing (servedRole stays unbound).
+      // BX06: the served content teaches the walked skill, and the ONLY
+      // reason no validated objective is bound is that the class objective
+      // did not steer (a teacher objective with no steering skill, or one
+      // whose skill is not on the learner's path). Not a mismatch — an
+      // UNRESOLVED binding: the serve is practice and claims nothing
+      // (servedRole stays unbound). Every other unresolved target (an
+      // unauthorized above-grade overshoot, an unresolvable grade band, …)
+      // keeps the `fail` verdict below, so the R02 enforce gate still refuses.
       checks.push({
         check: "objective_binding",
         verdict: "unresolved",

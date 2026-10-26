@@ -140,7 +140,9 @@ export interface SkillSequencerDecision {
   /**
    * BX06: how the canonical-target focus shaped the pick. Absent when no
    * focus was supplied.
-   *   focus_matched     — an eligible skill IS the objective's skill;
+   *   focus_matched     — an eligible skill IS the objective's skill (in
+   *                       the window, or below it when the learner can do
+   *                       it now — reason code canonical-target-below-window);
    *   prerequisite_path — the objective's skill is not yet reachable for
    *                       this learner, so the walk picked its NEAREST
    *                       eligible prerequisite (the bridge toward it);
@@ -319,14 +321,28 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   const matchesFocus = (s: Skill) =>
     focusIds.has(s.id) || (s.frameworkRefs ?? []).some((r) => focusCodes.has(r.code));
   const hasFocus = focusIds.size > 0 || focusCodes.size > 0;
-  const focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
+  const destinations = hasFocus ? ordered.filter(matchesFocus) : [];
+  let focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
+  // BX06: an objective BELOW the learner's window (a review week: a grade-4
+  // class revisiting a grade-3 skill) that the learner can do now —
+  // unmastered, prerequisites satisfied — is taught directly. Same rule as
+  // the nearest-band fallback: foundations below the window are always
+  // acceptable. It is the objective itself (focus_matched), never one of
+  // its prerequisites dressed up as a bridge toward it.
+  let focusBelowWindow = false;
+  if (hasFocus && focusCandidates.length === 0) {
+    focusCandidates = destinations.filter((s) => {
+      const idx = bandIndexOf(s.gradeBand);
+      return idx !== null && idx < floor && !input.masteredSkillIds.has(s.id) && prereqsSatisfied(s);
+    });
+    focusBelowWindow = focusCandidates.length > 0;
+  }
 
   // BX06: the objective's skill exists but is not yet eligible for THIS
   // learner (its prerequisites sit inside their window, unmastered). The
   // walk then picks the objective's NEAREST eligible prerequisite — the
   // bridge toward it on the child's own path — instead of an unrelated
   // generic next skill. Mastered destinations are not bridged toward.
-  const destinations = hasFocus ? ordered.filter(matchesFocus) : [];
   let pathPool: Skill[] = [];
   const pathDistance = new Map<string, { distance: number; destination: string }>();
   if (hasFocus && focusCandidates.length === 0) {
@@ -370,7 +386,7 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   const onPath = focusCandidates.length === 0 && pathPool.length > 0 ? pathDistance.get(pick.id) ?? null : null;
   const selectionReasonCodes = [
     ...(focusCandidates.length > 0
-      ? ["canonical-target-focus"]
+      ? ["canonical-target-focus", ...(focusBelowWindow ? ["canonical-target-below-window"] : [])]
       : onPath
         ? ["canonical-target-prerequisite-path"]
         : hasFocus

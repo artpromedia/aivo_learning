@@ -7,6 +7,7 @@ import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
+import { startHomeworkOutboxDrain } from "./lib/outbox-drain.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
 import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
@@ -75,5 +76,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
   }
   registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db);
+
+  // IX04: deliver this service's transactional-outbox rows (the
+  // completion-only LMS activity events) to integration-svc. Not in tests —
+  // suites drain explicitly with drainHomeworkOutboxOnce.
+  if (db && process.env.NODE_ENV !== "test") {
+    const stopDrain = startHomeworkOutboxDrain(db, {
+      info: (o, m) => logger.info(m ?? "homework-outbox-drain", o as Record<string, unknown>),
+      warn: (o, m) => logger.warn(m ?? "homework-outbox-drain", o as Record<string, unknown>),
+    });
+    app.addHook("onClose", async () => stopDrain());
+  }
   return app;
 }

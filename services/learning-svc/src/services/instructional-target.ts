@@ -42,7 +42,7 @@ import { eq } from "drizzle-orm";
 import { curriculumObjectiveStandards, curriculumUnitObjectives, curriculumVersionUnits } from "@aivo/db";
 import {
   fetchActiveWeeklyPlan,
-  fetchCompletedWeeklyObjectiveIndexes,
+  fetchWeeklyObjectiveEvidence,
   plannerTargetFromWeeklyPlan,
   selectWeeklyObjective,
 } from "./weekly-plan-target.js";
@@ -824,12 +824,15 @@ export async function resolveInstructionalTarget(
       // B08: per-learner progression from persisted completion evidence —
       // objectives[0] is never the permanent target, and absent evidence
       // (fresh learner, read failure) keeps the first objective honestly.
-      const completed = await fetchCompletedWeeklyObjectiveIndexes(
+      // BX06: only a session that taught the objective (binding bound, or a
+      // pre-BX06 row) completes it; a bridge session keeps it selected; an
+      // unbound practice session defers it behind objectives with no evidence.
+      const evidence = await fetchWeeklyObjectiveEvidence(
         opts.db,
         opts.learnerId,
         plan.id,
-      ).catch(() => new Set<number>());
-      const selected = selectWeeklyObjective(plan, completed);
+      ).catch(() => ({ completed: new Set<number>(), deferred: new Set<number>() }));
+      const selected = selectWeeklyObjective(plan, evidence.completed, evidence.deferred);
       weeklyPlanSummary = {
         id: plan.id,
         revision: plan.revision,

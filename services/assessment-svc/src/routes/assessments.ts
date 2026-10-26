@@ -4,6 +4,7 @@ import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import { emitAssessmentCompletedLmsEvent } from "../services/lms-activity-event.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -16,6 +17,31 @@ async function authenticate(req: any, reply: any) {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** IX04: an activity/skill id — slug-shaped, never free text. */
+const ACTIVITY_ID_RE = /^[A-Za-z0-9_.:\-/]{1,256}$/;
+
+/**
+ * IX04: the LMS provenance an attempt may be started with (the LMS
+ * activity page passes the assignment's AIVO activity). Stored on the
+ * attempt's metadata and read back, field by field, by the
+ * `assessment.completed` LMS event. Ids only; a learner-supplied hint, never
+ * an authority — the integration-svc intake still matches tenant, enrollment
+ * and activity before anything is posted.
+ */
+function lmsStartMetadata(body: any): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (typeof body?.assessmentKey === "string" && ACTIVITY_ID_RE.test(body.assessmentKey)) {
+    out.assessmentKey = body.assessmentKey;
+  }
+  if (Array.isArray(body?.skillIds)) {
+    const skillIds = [...new Set(body.skillIds.filter((x: unknown) => typeof x === "string" && ACTIVITY_ID_RE.test(x)))].slice(0, 50);
+    if (skillIds.length > 0) out.skillIds = skillIds;
+  }
+  if (typeof body?.lmsAssignmentId === "string" && UUID_RE.test(body.lmsAssignmentId)) {
+    out.lmsAssignmentId = body.lmsAssignmentId;
+  }
+  return out;
+}
 
 /** Every denial on these routes — unknown, unrelated, other tenant — is this one 404. */
 const NOT_FOUND = Object.freeze({ error: "not_found" });
@@ -88,6 +114,10 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
                 "OBSERVATIONAL",
               ],
             },
+            // IX04 — optional LMS provenance (see lmsStartMetadata).
+            assessmentKey: { type: "string", maxLength: 256 },
+            skillIds: { type: "array", maxItems: 50, items: { type: "string", maxLength: 256 } },
+            lmsAssignmentId: { type: "string", maxLength: 36 },
           },
         },
       },
@@ -113,6 +143,7 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
           mode: body.mode,
           status: "IN_PROGRESS",
           startedAt: new Date(),
+          metadata: lmsStartMetadata(body),
         })
         .returning();
 
@@ -221,15 +252,34 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
         if (r.correct === 1) domainScores[domain].correct++;
       }
 
-      const [attempt] = await db
-        .update(assessmentAttempts)
-        .set({
-          status: "COMPLETED",
-          completedAt: new Date(),
-          domainScores,
-        })
-        .where(eq(assessmentAttempts.id, id))
-        .returning();
+      // IX04: the COMPLETED flip and the `assessment.completed` LMS event
+      // (transactional outbox → integration-svc) commit together or not at
+      // all; the event is keyed on the attempt id, so a repeated complete
+      // never enqueues a second one.
+      const attempt = await db.transaction(async (tx: any) => {
+        const [completed] = await tx
+          .update(assessmentAttempts)
+          .set({
+            status: "COMPLETED",
+            completedAt: new Date(),
+            domainScores,
+          })
+          .where(eq(assessmentAttempts.id, authorized.attempt.id))
+          .returning();
+        if (completed) {
+          await emitAssessmentCompletedLmsEvent(tx, {
+            id: completed.id,
+            // Tenant and learner from the verified attempt row, never a body.
+            tenantId: authorized.attempt.tenantId,
+            learnerId: authorized.attempt.learnerId,
+            type: completed.type,
+            completedAt: completed.completedAt,
+            domainScores,
+            metadata: completed.metadata,
+          });
+        }
+        return completed;
+      });
 
       await emitAssessmentAudit({
         db,

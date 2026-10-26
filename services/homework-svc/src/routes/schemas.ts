@@ -27,6 +27,9 @@ export const createHomeworkSessionSchema = {
       subject: { type: "string", maxLength: 64 },
       topic: label,
       sourceItemId: id,
+      // IX04 — optional LMS provenance for the completion-only LMS event.
+      tutorSlug: { type: "string", maxLength: 64, pattern: "^[a-z0-9-]{1,64}$" },
+      lmsAssignmentId: { type: "string", maxLength: 36 },
       profile: {
         type: "object",
         maxProperties: 10,

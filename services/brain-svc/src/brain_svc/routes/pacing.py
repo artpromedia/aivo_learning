@@ -39,14 +39,16 @@ from brain_svc.services.calendar_import import (
     parse_calendar_import,
 )
 from brain_svc.services.calendar_resolution import (
+    break_kind_on_date,
     effective_calendar_candidates,
-    resolve_effective_calendar_row,
+    resolve_effective_calendar,
     select_effective_calendar,
 )
 from brain_svc.services.curriculum_engine import generate_scope_sequence
 from brain_svc.services.curriculum_event_worker import (
     WORKER_VERSION,
     apply_curriculum_event,
+    pacing_refresh_targets,
     pin_plan_to_live_assignment,
     resolve_affected_learner_ids,
     validate_curriculum_event,
@@ -56,11 +58,13 @@ from brain_svc.services.curriculum_resolver import (
     _assignment_rows,
     _learner_classroom_ids,
     _pick_active_unit,
+    _today_in_timezone,
     _unit_objectives,
     _version_units,
     canonical_subject,
     filter_eligible_assignment_rows,
     flatten_skill_refs,
+    resolve_curriculum_context,
     select_active_assignment,
 )
 from brain_svc.services.holiday_planner import (
@@ -69,15 +73,21 @@ from brain_svc.services.holiday_planner import (
 )
 from brain_svc.services.next_grade import fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
+    BREAK_WEEK_KINDS,
     SCOPE_SOURCE_AI,
     SCOPE_SOURCE_UPLOADED_TERM,
     build_holiday_prep,
     build_pacing_weeks,
     build_summer_bridge,
-    flatten_unit_weeks,
-    next_grade_band,
+    next_delivery_band,
     normalize_uploaded_scope,
     validate_calendar_payload,
+)
+from brain_svc.services.pacing_refresh import (
+    REFRESH_REASONS,
+    EmptyStoredScope,
+    refresh_learners_pacing,
+    relay_pacing_plan,
 )
 from brain_svc.services.unit_pacing import (
     VersionNotFound,
@@ -213,66 +223,81 @@ def _iso(v) -> str | None:
 
 
 def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
-    """The calendar that governs this learner, with terms + breaks.
+    """The effective calendar that governs this learner, with terms + breaks.
 
-    Since 0241 this walks the scope hierarchy (LEARNER > CLASSROOM >
-    SCHOOL > DISTRICT — most specific wins outright); the payload carries
-    the winning scope so surfaces can say WHOSE calendar is in effect.
+    BX08 item 6 (the resolver's union rule, calendar_resolution
+    ``resolve_effective_calendar``): terms, timezone and scope come from the
+    most specific governing calendar that HAS terms; breaks are the UNION
+    across the newest calendar of every governing scope — so a family
+    learning period (a term-less LEARNER calendar) adds break days and never
+    replaces the district's terms. The payload keeps its keys; ``scope`` is
+    the term calendar's, so surfaces can say WHOSE terms are in effect.
     """
-    cal = resolve_effective_calendar_row(db, learner_id)
-    if not cal:
+    eff = resolve_effective_calendar(db, learner_id)
+    if not eff:
         return None
-    terms = (
+    name_row = (
         db.execute(
-            text(
-                """SELECT term_number, title, start_date, end_date
-               FROM school_calendar_terms WHERE calendar_id = :cid
-               ORDER BY term_number ASC"""
-            ),
-            {"cid": cal["id"]},
+            text("SELECT name FROM school_calendars WHERE id = CAST(:cid AS uuid)"),
+            {"cid": str(eff["calendarId"])},
         )
         .mappings()
-        .all()
+        .first()
     )
-    breaks = (
-        db.execute(
-            text(
-                """SELECT kind, name, start_date, end_date
-               FROM school_calendar_breaks WHERE calendar_id = :cid
-               ORDER BY start_date ASC"""
-            ),
-            {"cid": cal["id"]},
-        )
-        .mappings()
-        .all()
-    )
+    scope = eff.get("scope") or {}
     return {
-        "id": str(cal["id"]),
-        "name": cal["name"],
-        "academicYear": cal["academic_year"],
-        "timezone": cal["timezone"],
+        "id": str(eff["calendarId"]),
+        "name": name_row.get("name") if name_row else None,
+        "academicYear": eff.get("academicYear"),
+        "timezone": eff.get("timezone"),
         "scope": {
-            "type": str(cal.get("scope_type") or "LEARNER"),
-            "id": str(cal.get("scope_id") or learner_id),
+            "type": str(scope.get("type") or "LEARNER"),
+            "id": str(scope.get("id") or learner_id),
         },
         "terms": [
             {
-                "termNumber": t["term_number"],
-                "title": t["title"],
-                "startDate": _iso(t["start_date"]),
-                "endDate": _iso(t["end_date"]),
+                "termNumber": t.get("term_number"),
+                "title": t.get("title"),
+                "startDate": _iso(t.get("start_date")),
+                "endDate": _iso(t.get("end_date")),
             }
-            for t in terms
+            for t in eff.get("terms") or []
         ],
         "breaks": [
             {
-                "kind": b["kind"],
-                "name": b["name"],
-                "startDate": _iso(b["start_date"]),
-                "endDate": _iso(b["end_date"]),
+                "kind": b.get("kind"),
+                "name": b.get("name"),
+                "startDate": _iso(b.get("start_date")),
+                "endDate": _iso(b.get("end_date")),
             }
-            for b in breaks
+            for b in eff.get("breaks") or []
         ],
+    }
+
+
+async def _refresh_pacing_best_effort(
+    db: Session, learner_ids: list[str], *, reason: str, subject: str | None = None
+) -> dict:
+    """BX08 item 1: generate/refresh the affected learners' pacing plans
+    AFTER the triggering write committed. Never raises — a refresh failure
+    is counted and logged, never un-publishes a calendar or fails an event;
+    the nightly repair converges whatever was missed."""
+    if not learner_ids:
+        return {"learners": 0, "refreshed": 0, "created": 0, "relaid": 0,
+                "skipped": 0, "failed": 0, "deferred": 0, "degraded": None}
+    try:
+        agg = await refresh_learners_pacing(db, learner_ids, reason=reason, subject=subject)
+    except Exception as exc:
+        db.rollback()
+        logger.warning("pacing refresh after %s failed: %s", reason, type(exc).__name__)
+        inc_counter("brain_pacing_refresh_total", {"reason": reason, "outcome": "hook_failed"})
+        return {"learners": len(learner_ids), "refreshed": 0, "created": 0, "relaid": 0,
+                "skipped": 0, "failed": len(learner_ids), "deferred": 0,
+                "degraded": "refresh_failed"}
+    return {
+        **{k: agg[k] for k in ("learners", "refreshed", "created", "relaid",
+                               "skipped", "failed", "deferred")},
+        "degraded": "partial_failure" if agg["failed"] else None,
     }
 
 
@@ -317,6 +342,10 @@ async def put_school_calendar(
         learner_id,
         str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
     )
+    # BX08 item 1: the saved calendar (re)generates the learner's pacing.
+    pacing_refresh = await _refresh_pacing_best_effort(
+        db, [learner_id], reason="calendar_saved"
+    )
     saved = _load_latest_calendar(db, learner_id)
     logger.info(
         "school calendar saved learner=%s terms=%d breaks=%d",
@@ -339,9 +368,16 @@ async def put_school_calendar(
             "breakKinds": sorted({b.kind for b in calendar.breaks}),
             "unitPacingVersionsRecomputed": len(unit_pacing["versionsRecomputed"]),
             "unitPacingVersionsFailed": len(unit_pacing["versionsFailed"]),
+            "pacingPlansCreated": pacing_refresh["created"],
+            "pacingPlansRelaid": pacing_refresh["relaid"],
         },
     )
-    return {"learnerId": learner_id, "calendar": saved, "unitPacing": unit_pacing}
+    return {
+        "learnerId": learner_id,
+        "calendar": saved,
+        "unitPacing": unit_pacing,
+        "pacingRefresh": pacing_refresh,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -536,9 +572,14 @@ async def _publish_scope_calendar(
                      AND p.learner_id = ANY(CAST(:lids AS uuid[]))
                      AND p.rebase_state <> 'rebase_required'
                      AND NOT EXISTS (
-                         -- a higher-precedence calendar shields this learner
+                         -- a higher-precedence calendar WITH TERMS shields
+                         -- this learner (BX08 item 6: a term-less family
+                         -- learning period only adds break days — it never
+                         -- shields a learner from the district's terms)
                          SELECT 1 FROM school_calendars c
                          WHERE c.tenant_id = CAST(:tid AS uuid)
+                           AND EXISTS (SELECT 1 FROM school_calendar_terms st
+                                       WHERE st.calendar_id = c.id)
                            AND (
                                  (c.scope_type = 'LEARNER' AND c.learner_id = p.learner_id)
                               OR (:stype IN ('SCHOOL', 'DISTRICT')
@@ -564,6 +605,15 @@ async def _publish_scope_calendar(
     # governs re-lays its unit dates. Best effort AFTER the calendar commit —
     # a pacing failure is counted/audited, never un-publishes the calendar.
     unit_pacing = _recompute_unit_pacing_best_effort(db, scope, scope_id, tenant_id)
+    # BX08 item 1: pacing plans EXIST — every learner the calendar reaches
+    # gets a plan generated (deterministic scope) or re-laid onto it, after
+    # the calendar commit, best effort (learners past the inline limit are
+    # left to the nightly repair).
+    pacing_refresh = await _refresh_pacing_best_effort(
+        db,
+        learner_ids,
+        reason="calendar_imported" if import_details else "calendar_published",
+    )
 
     inc_counter("brain_pacing_calendar_publishes_total", {"scope": scope})
     if flagged:
@@ -590,6 +640,10 @@ async def _publish_scope_calendar(
             "pacingPlansFlagged": flagged,
             "unitPacingVersionsRecomputed": len(unit_pacing["versionsRecomputed"]),
             "unitPacingVersionsFailed": len(unit_pacing["versionsFailed"]),
+            "pacingPlansCreated": pacing_refresh["created"],
+            "pacingPlansRelaid": pacing_refresh["relaid"],
+            "pacingRefreshFailed": pacing_refresh["failed"],
+            "pacingRefreshDeferred": pacing_refresh["deferred"],
             **(import_details or {}),
         },
     )
@@ -599,6 +653,7 @@ async def _publish_scope_calendar(
         "learnersInScope": len(learner_ids),
         "pacingPlansFlagged": flagged,
         "unitPacing": unit_pacing,
+        "pacingRefresh": pacing_refresh,
     }
 
 

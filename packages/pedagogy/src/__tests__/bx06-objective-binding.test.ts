@@ -183,6 +183,43 @@ describe("BX06 objective binding", () => {
     expect(r.hardFailure).toBe(false);
   });
 
+  it("only the BX06 unbound remediations relax objective_binding: an unauthorized overshoot still FAILS (R02 gate kept)", () => {
+    const NF_5 = {
+      id: "ccss-math.5.NF.A.1",
+      title: "Add fractions with unlike denominators",
+      gradeBand: "5",
+      prerequisites: [],
+      frameworkRefs: [{ framework: "CCSS-Math", code: "5.NF.A.1" }],
+    };
+    const served = { skillCode: "ccss-math.5.NF.A.1", locale: "en", contentSource: "authored" as const };
+    // No canonical objective: an above-grade walk is unresolved with the
+    // stretch remediation — serving it is a hard failure, as before BX06.
+    const overshoot = resolveCurriculumTarget({ subjectId: "math", enrolledGrade: "4", skill: NF_5 });
+    expect(overshoot.targetStatus).toBe("unresolved");
+    expect(overshoot.remediation).toBe("authorize_stretch_or_sequence_on_grade_skill");
+    const r1 = checkLessonConformance(contractFor(overshoot, NF_5), served);
+    expect(r1.checks.find((x) => x.check === "objective_binding")!.verdict).toBe("fail");
+    expect(r1.hardFailure).toBe(true);
+    // The same overshoot under an UNBOUND teacher objective keeps the
+    // stretch remediation and still fails: the binding does not excuse it.
+    const unboundOvershoot = resolveCurriculumTarget({
+      subjectId: "math",
+      enrolledGrade: "4",
+      skill: NF_5,
+      canonicalTarget: { ...TEACHER_OBJECTIVE, skillRefs: [], unboundReason: TEACHER_OBJECTIVE_UNBOUND },
+    });
+    expect(unboundOvershoot.objectiveBinding?.state).toBe("unbound");
+    expect(unboundOvershoot.remediation).toBe("authorize_stretch_or_sequence_on_grade_skill");
+    const r2 = checkLessonConformance(contractFor(unboundOvershoot, NF_5), served);
+    expect(r2.checks.find((x) => x.check === "objective_binding")!.verdict).toBe("fail");
+    expect(r2.hardFailure).toBe(true);
+    // An unresolvable grade band is not excused either.
+    const odd = { ...NF_5, gradeBand: "??" };
+    const unresolvable = resolveCurriculumTarget({ subjectId: "math", enrolledGrade: "4", skill: odd });
+    expect(unresolvable.remediation).toBe("unresolvable_objective_grade_band");
+    expect(checkLessonConformance(contractFor(unresolvable, odd), served).hardFailure).toBe(true);
+  });
+
   it("a below-grade walk under an unbound teacher objective stays the honest R02 bridge_only, never validated", () => {
     const t = resolveCurriculumTarget({
       subjectId: "math",

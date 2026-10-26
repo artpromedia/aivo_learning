@@ -111,6 +111,55 @@ test("sequencer: a mastered mapped skill is not bridged toward (unmatched → ge
   assert.notEqual(d.selected?.skillId, "ccss-math.2.NBT.A.1");
 });
 
+test("sequencer: a below-window objective the child can do now IS the pick (review week), with or without prerequisites", () => {
+  // Grade-4 class revisiting grade-3 skills for a child delivered at 4.
+  // 3.OA.A.1 has a prerequisite (2.OA.B.2, below the window → provisional);
+  // 3.NF.A.1 has none. Neither is bridged around — both are taught directly.
+  for (const focus of ["ccss-math.3.OA.A.1", "ccss-math.3.NF.A.1"]) {
+    const d = decideNextSkill({
+      subject: "Math",
+      deliveryLevel: "4",
+      gradeTarget: "4",
+      masteredSkillIds: new Set(),
+      focusSkillIds: new Set([focus]),
+    });
+    assert.equal(d.selected?.skillId, focus, focus);
+    assert.equal(d.canonicalFocus?.outcome, "focus_matched", focus);
+    assert.equal(d.canonicalFocus?.bridgeDestinationSkillId, null);
+    assert.ok(d.selectionReasonCodes.includes("canonical-target-focus"));
+    assert.ok(d.selectionReasonCodes.includes("canonical-target-below-window"));
+  }
+  // A mastered below-window objective is not re-taught (and not bridged).
+  const mastered = decideNextSkill({
+    subject: "Math",
+    deliveryLevel: "4",
+    gradeTarget: "4",
+    masteredSkillIds: new Set(["ccss-math.3.NF.A.1"]),
+    focusSkillIds: new Set(["ccss-math.3.NF.A.1"]),
+  });
+  assert.equal(mastered.canonicalFocus?.outcome, "unmatched");
+});
+
+test("planner: a below-band teacher objective is taught as the objective (bound), never as a bridge toward it", () => {
+  for (const [skillId, code] of [
+    ["ccss-math.3.OA.A.1", "3.OA.A.1"],
+    ["ccss-math.3.NF.A.1", "3.NF.A.1"],
+  ] as const) {
+    const plan = planAdaptiveLesson({
+      ...BASE,
+      learnerGradeLevel: "4",
+      alignment: { grade_band: "4", delivery_level: "4" },
+      canonicalCurriculumTarget: { ...NBT_OBJECTIVE, objectiveText: `Review ${code}`, standardCodes: [code], skillRefs: [skillId] },
+    })!;
+    assert.equal(plan.skill?.skillId, skillId);
+    assert.equal(plan.objectiveBinding?.state, "bound", skillId);
+    assert.equal(plan.objectiveBinding?.objectiveId, "obj-nbt");
+    assert.equal(plan.curriculumTarget?.targetStatus, "validated");
+    assert.equal(plan.curriculumTarget?.lessonObjective, `Review ${code}`);
+    assert.ok(!plan.curriculumTarget?.lessonObjective.startsWith("Building toward"));
+  }
+});
+
 test("sequencer: no focus → no canonicalFocus record (pre-BX06 decisions unchanged)", () => {
   const d = decideNextSkill({ subject: "Math", deliveryLevel: "4", gradeTarget: "4", masteredSkillIds: new Set() });
   assert.equal(d.canonicalFocus, undefined);

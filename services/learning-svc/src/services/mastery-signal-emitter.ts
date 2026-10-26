@@ -15,6 +15,7 @@ import {
   type ServiceCallResult,
 } from "@aivo/security";
 import { enqueueAdaptiveEvent, type OutboxDeliveryRow } from "@aivo/db";
+import { emitLessonLmsActivityEvent, type LessonLmsContext } from "./lms-activity-event.js";
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
@@ -24,6 +25,19 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 // BX04: engagement-svc consumes lesson.completed and owns the XP award.
 const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
 const SERVICE_NAME = "learning-svc";
+
+/**
+ * IX04: integration-svc's LMS activity intake. Read per delivery (not at
+ * module load) so a reconfigured pod routes without a restart. Production
+ * FAILS CLOSED when unset — the row dead-letters as unroutable (visible in
+ * the backlog), never silently posts to a localhost default; development
+ * falls back to the local port.
+ */
+export function integrationSvcBaseUrl(): string | null {
+  const configured = process.env.INTEGRATION_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3068";
+}
 
 /** Structural slice of the Drizzle handle used for outbox enqueue. */
 export interface OutboxDbLike {
@@ -238,6 +252,12 @@ export async function emitLessonCompletedEvent(input: {
   db: OutboxDbLike;
   payload: LessonCompletedEventPayload;
   correlationId?: string;
+  /**
+   * IX04 — optional LMS provenance the completion route knows (completion
+   * instant, curriculum unit, the LMS assignment the session started from).
+   * Absent → the LMS event still carries tutor + graph skills + mastery.
+   */
+  lms?: LessonLmsContext;
 }): Promise<void> {
   await enqueueAdaptiveEvent(input.db, {
     tenantId: input.payload.tenantId,
@@ -252,6 +272,23 @@ export async function emitLessonCompletedEvent(input: {
     correlationId: input.correlationId,
     idempotencyKey: `lesson-completed:${input.payload.sessionId}`,
   });
+  // IX04: the LMS activity event — a SECOND outbox row on the same handle
+  // (the completion transaction), built from an explicit allowlist: only
+  // the identity/activity fields of the payload above are read; its bands,
+  // counts and stars never reach an LMS. The integration-svc intake matches
+  // it to the teacher's assignment; unassigned work posts nothing.
+  await emitLessonLmsActivityEvent(
+    input.db,
+    {
+      sessionId: input.payload.sessionId,
+      tenantId: input.payload.tenantId,
+      learnerId: input.payload.learnerId,
+      tutorSlug: input.payload.tutorSlug,
+      mode: input.payload.mode,
+      graphSkillIds: input.payload.graphSkillIds,
+    },
+    { ...(input.lms ?? {}), correlationId: input.correlationId },
+  );
 }
 
 /**
@@ -338,7 +375,9 @@ export async function deliverLearningOutboxRow(
           ? BRAIN_SVC_URL
           : row.audience === "engagement-svc"
             ? ENGAGEMENT_SVC_URL
-            : null;
+            : row.audience === "integration-svc"
+              ? integrationSvcBaseUrl()
+              : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
