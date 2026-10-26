@@ -582,7 +582,9 @@ def learner_offered_key(
     # structured problem), its numbers are not "problem numbers" to exclude —
     # only the operands of an expression the learner wrote are.
     problem_values = (
-        {t.value for t in _scan_numbers(norm_problem)} if norm_problem.strip() != norm_l.strip() else set()
+        {t.value for t in _scan_numbers(norm_problem)}
+        if norm_problem.strip() != norm_l.strip()
+        else set()
     )
     operand_starts: set[int] = set()
     for m in _EXPR_RE.finditer(norm_l):

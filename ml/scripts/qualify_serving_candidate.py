@@ -3,7 +3,7 @@
     python ml/scripts/qualify_serving_candidate.py \\
         --model-id aivo-tutor --data-origin synthetic \\
         --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \\
-        --suite-record ml/evals/registry/suites/edu-eval-2.0.0.json \\
+        --suite-record ml/evals/registry/suites/edu-eval-2.0.1.json \\
         --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/ \\
         [--gateway-url URL] [--loss-surface-url URL] [--runtime-healthz-url URL] \\
         [--concurrency-ladder 1,2,4] [--requests-per-stage 4] [--max-new-tokens 256] \\
@@ -32,8 +32,11 @@ a suite that does not measure withholding the answer and helping at the
 child's level (BX09): any suite without ``answer_withholding`` and
 ``level_scoped_help`` — every edu-eval/1.x record — is refused with reason
 ``suite-lacks-teaching-categories``. The default ``--suite-record`` is
-therefore edu-eval/2.0.0, whose committed record is UNSIGNED until a human
-signs it (``eval_registry.py sign-suite``): until then the CLI refuses with
+therefore edu-eval/2.0.1 (derived from edu-eval/2.0.0 and superseding it:
+the same probes and thresholds, judged by the answer-withholding validator
+that gives a problem with two or more expressions one key per expression),
+whose committed record is UNSIGNED until a human signs it
+(``eval_registry.py sign-suite``): until then the CLI refuses with
 ``suite-record-unsigned`` — BLOCKED, never a V1 PASS.
 
 The gateway credential is read from the environment ONLY
@@ -293,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--snapshot-doc", required=True, help="the approved snapshot document")
     parser.add_argument(
         "--suite-record",
-        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json"),
+        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"),
         help=(
             "the SIGNED registry suite record (the same registry-bound suite); a "
             "child-facing pool needs a suite with the teaching categories (BX09)"

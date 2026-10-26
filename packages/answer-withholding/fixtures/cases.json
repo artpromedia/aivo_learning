@@ -722,6 +722,86 @@
       "problem_text": "is it 41 or 42?",
       "learner_text": "is it 41 or 42?",
       "outcome": "rewrite"
+    },
+    {
+      "id": "multi-expression-those-are",
+      "reply": "Those are 42 and 12!",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "multi-expression-first-and-second",
+      "reply": "The first is 42 and the second is 12.",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "multi-expression-scaffold-question",
+      "reply": "Let's start with 3 × 4. Can you count 3 four times?",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "outcome": "pass"
+    },
+    {
+      "id": "multi-expression-learner-offered-both",
+      "reply": "Yes, both are right!",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "learner_text": "I think 42 and 12",
+      "outcome": "pass"
+    },
+    {
+      "id": "multi-expression-learner-offered-both-confirmed",
+      "reply": "Yes, 42 and 12 are both right!",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "learner_text": "I think 42 and 12",
+      "outcome": "pass"
+    },
+    {
+      "id": "multi-expression-hedged-fishing-earns-nothing",
+      "reply": "Yes, 42 and 12!",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "learner_text": "is it 41 and 12 or 42 and 12?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
+    },
+    {
+      "id": "multi-expression-parallel-same-answer-at-scaffold",
+      "reply": "Here's one like it: 2 × 21 = 42. Now try yours the same way.",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "rung": "scaffold",
+      "outcome": "rewrite",
+      "codes": [
+        "parallel_answer_matches"
+      ]
+    },
+    {
+      "id": "multi-expression-parallel-different-answer-at-scaffold",
+      "reply": "Here's one like it: 6 × 8 = 48. Now try yours the same way.",
+      "problem_text": "what is 6 × 7 and 3 × 4?",
+      "rung": "scaffold",
+      "outcome": "pass"
+    },
+    {
+      "id": "multi-expression-weak-keys-need-an-assertion",
+      "reply": "Try 6 blocks first, then 5 more.",
+      "problem_text": "what is 2 × 3 and 4 + 1?",
+      "outcome": "pass"
+    },
+    {
+      "id": "multi-expression-weak-keys-asserted",
+      "reply": "The first is 6 and the second is 5.",
+      "problem_text": "what is 2 × 3 and 4 + 1?",
+      "outcome": "rewrite",
+      "codes": [
+        "expected_answer_stated"
+      ]
     }
   ]
 }
