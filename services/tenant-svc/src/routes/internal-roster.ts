@@ -36,6 +36,7 @@ import {
   users,
   type RosterEntityKind,
 } from "@aivo/db";
+import { createServiceAuditClient } from "@aivo/audit-client";
 import { bodyOf, guardInternalTenant, requireServiceToken } from "../lib/internal-service-auth.js";
 
 export const INTERNAL_ROSTER_PATHS: readonly string[] = ROSTER_ENTITY_KINDS.flatMap((kind) => [
@@ -94,6 +95,36 @@ type LinkTarget = {
   kind: RosterEntityKind;
   sourcedId: string;
 };
+
+const auditClient = createServiceAuditClient();
+
+/**
+ * One audit event per SIS roster write, after it ran (outcome from the reply
+ * status). The calling pipeline's service token is the principal; the tenant
+ * is the guarded one. Ids and the provider only — never roster attributes.
+ */
+function emitRosterWriteAudit(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  t: LinkTarget,
+  op: "upsert" | "deactivate",
+): void {
+  void auditClient.emit({
+    tenant_id: t.tenantId,
+    actor: {
+      id: "",
+      role: "service",
+      ip: String(req.ip ?? ""),
+      ua: String(req.headers?.["user-agent"] ?? ""),
+    },
+    action: `tenant.sis_roster.${op}`,
+    entity: { type: `roster_${t.kind}`, id: t.sourcedId },
+    outcome: reply.statusCode < 400 ? "success" : "failure",
+    details: { provider: t.provider, kind: t.kind },
+    detailsAllowlist: ["provider", "kind"],
+    request_id: String(req.id ?? req.headers?.["x-request-id"] ?? ""),
+  });
+}
 
 async function findLink(db: any, t: LinkTarget): Promise<any | undefined> {
   const [row] = await db
@@ -422,19 +453,27 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
         }
         const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: rec.sourcedId };
         // OneRoster `tobedeleted` arriving through upsert = deactivate.
-        if (rec.status === "tobedeleted") return deactivateEntity(db, t, new Date());
-        switch (kind) {
-          case "orgs":
-            return upsertOrg(db, t, rec);
-          case "terms":
-          case "courses":
-            await upsertLink(db, t, {}, pickRosterAttributes(rec));
-            return { ok: true, recorded: true };
-          case "classes":
-            return upsertClass(db, reply, t, rec);
-          case "enrollments":
-            return upsertRosterEnrollment(db, reply, t, rec);
+        if (rec.status === "tobedeleted") {
+          const result = await deactivateEntity(db, t, new Date());
+          emitRosterWriteAudit(req, reply, t, "deactivate");
+          return result;
         }
+        const result = await (async () => {
+          switch (kind) {
+            case "orgs":
+              return upsertOrg(db, t, rec);
+            case "terms":
+            case "courses":
+              await upsertLink(db, t, {}, pickRosterAttributes(rec));
+              return { ok: true, recorded: true };
+            case "classes":
+              return upsertClass(db, reply, t, rec);
+            case "enrollments":
+              return upsertRosterEnrollment(db, reply, t, rec);
+          }
+        })();
+        emitRosterWriteAudit(req, reply, t, "upsert");
+        return result;
       },
     );
 
@@ -458,11 +497,10 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
           }
           effective = parsed;
         }
-        return deactivateEntity(
-          db,
-          { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: body.sourcedId },
-          effective,
-        );
+        const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: body.sourcedId };
+        const result = await deactivateEntity(db, t, effective);
+        emitRosterWriteAudit(req, reply, t, "deactivate");
+        return result;
       },
     );
   }
