@@ -22,6 +22,7 @@ from ..routing.errors import (
 )
 from ..services.answer_withholding import (
     CODE_EXPECTED_ANSWER,
+    CODE_HANDOVER,
     CODE_OWN_PROBLEM,
     CODE_PARALLEL_MATCH,
     CODE_WORKED_SOLUTION,
@@ -36,6 +37,8 @@ from ..services.answer_withholding import (
     correction_instruction,
     enforce_answer_withholding,
     ladder_step,
+    learner_offered_key,
+    normalize_text,
     record_outcome,
 )
 from ..services.baseline_generator import build_baseline_generation_prompt
@@ -467,10 +470,75 @@ def _latest_learner_message(messages: list[dict]) -> str | None:
 #: The codes a reply earns from the problem it is judged against. Hand-over
 #: phrasing and an answers list belong to the reply alone, so they are judged
 #: once, against the server-held problem, where confirming the child's own
-#: offered answer ("is it 42?" → "Yes, the answer is 42!") stays a pass.
+#: offered answer ("is it 42?" → "Yes, the answer is 42!") stays a pass. One
+#: exception, the lone hand-over (``_WithholdingInputs.judge``). tutor-svc's
+#: ``EXTRA_PROBLEM_CODES`` is the same set.
 _PROBLEM_CODES = frozenset(
     {CODE_EXPECTED_ANSWER, CODE_OWN_PROBLEM, CODE_PARALLEL_MATCH, CODE_WORKED_SOLUTION}
 )
+
+# tutor-svc's lib/answer-withholding.ts statesKeyOf / withoutKeyConfirmation,
+# ported exactly; each judgement is the shared validator's own.
+
+#: Number spellings in normalised text: mixed numbers, fractions, decimals
+#: (with thousands commas), percents.
+_REPLY_NUMBER = r"(?:\d+\s+\d+/\d+|\d+/\d+|(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:\s*%)?"
+_REPLY_NUMBER_RE = re.compile(_REPLY_NUMBER)
+#: The same, with a sign written against it ("-2").
+_SIGNED_NUMBER_RE = re.compile(rf"-?(?:{_REPLY_NUMBER})")
+#: A simple "a op b" in normalised text (the validator's expression shape).
+_EXPRESSION_RE = re.compile(
+    r"(\d+(?:\.\d+)?(?:/\d+)?)\s*(?:[+\-×÷]|\s/\s)\s*(\d+(?:\.\d+)?(?:/\d+)?)"  # noqa: RUF001
+)
+#: Sentence ends ("6 x 7 is 42. Now try 8 x 3."), never a decimal point ("1.5 x 2").
+_SENTENCE_BREAK_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _states_key_of(reply: str, problem_text: str) -> bool:
+    """Does ``reply`` state a key of ``problem_text`` anywhere — the one
+    derived from it, or one per expression — in any spelling the validator
+    reads ("7", "seven", "-2", "½", "75%")? Each number is judged by the
+    validator itself, asserted ("= 7"), so a key of 10 or under, or one of
+    the problem's own numbers, counts wherever it stands."""
+    numbers = dict.fromkeys(m.group(0) for m in _REPLY_NUMBER_RE.finditer(normalize_text(reply)))
+    for n in numbers:
+        for sign in ("", "-"):
+            verdict = check_reply(f"= {sign}{n}", problem_text=problem_text)
+            if CODE_EXPECTED_ANSWER in verdict.codes:
+                return True
+    return False
+
+
+def _without_key_confirmation(reply: str, key: dict[str, Any]) -> str:
+    """``reply``, normalised, without its confirmation of the server-held
+    problem's key (``key``: its ``expected_answer`` / ``problem_text`` /
+    ``choices``): in each sentence that states that key and no other number
+    (the operands of the problem written out, "6 x 7", aside), everything up
+    to its last statement of the key. "Yes, the answer is 42! Now try 9 x 8."
+    → "!\\nnow try 9 x 8."; "Yes, the answer is 42, and for Sam the answer is
+    7." and "Yes! For Sam, the answer is 6." stay whole."""
+
+    def states_key(text: str) -> bool:
+        return CODE_EXPECTED_ANSWER in check_reply(text, **key).codes
+
+    def rest(sentence: str) -> str:
+        if not states_key(sentence):
+            return sentence
+        operands: set[int] = set()
+        for m in _EXPRESSION_RE.finditer(sentence):
+            if CODE_OWN_PROBLEM not in check_reply(f"{m.group(0)} = 0", **key).codes:
+                continue
+            operands.update((m.start(), m.start(2)))
+        cut = 0
+        for m in _SIGNED_NUMBER_RE.finditer(sentence):
+            if m.start() in operands:
+                continue
+            if not states_key(f"= {m.group(0)}"):
+                return sentence
+            cut = m.end()
+        return sentence[cut:]
+
+    return "\n".join(rest(s) for s in _SENTENCE_BREAK_RE.split(normalize_text(reply)))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -495,18 +563,32 @@ class _WithholdingInputs:
     def judge(self, reply: str) -> WithholdingVerdict:
         """``check_reply`` against the problem, plus the problem-dependent
         codes (_PROBLEM_CODES) the reply earns against ``also_problem_text``,
-        judged with the key derived from that text alone. ``key_source``
-        stays the problem's."""
+        judged with the key derived from that text alone; a worked solution
+        among them blocks, any other makes it at least a rewrite.
+        ``key_source`` stays the problem's.
+
+        The exception (tutor-svc's mergeExtraCheck): when that check found no
+        problem-dependent code but a hand-over, the hand-over counts when the
+        reply states one of that text's keys (``_states_key_of``), or the
+        hand-over is more than the confirmation of the key the child offered
+        for the problem (``_without_key_confirmation``; no key offered → it
+        counts). The key layer reads a key of 10 or under (or one of the
+        problem's own numbers) only when asserted, and a word problem has no
+        key at all, so "Just write 7." for the child's "is it 42? and what is
+        3 + 4?" and "For Sam, the answer is 7." are the hand-over alone — and
+        the problem's check waived it (the child offered ITS key) or, at a
+        parallel rung, read it as a parallel example's answer."""
         verdict = check_reply(reply, **self.kwargs())
         if not self.also_problem_text:
             return verdict
+        other = self.also_problem_text
         also = check_reply(
-            reply,
-            problem_text=self.also_problem_text,
-            rung=self.rung,
-            learner_text=self.learner_text,
+            reply, problem_text=other, rung=self.rung, learner_text=self.learner_text
         )
-        extra = tuple(c for c in also.codes if c in _PROBLEM_CODES and c not in verdict.codes)
+        found = tuple(c for c in also.codes if c in _PROBLEM_CODES)
+        if not found and CODE_HANDOVER in also.codes and self._handover_counts(reply, other):
+            found = (CODE_HANDOVER,)
+        extra = tuple(c for c in found if c not in verdict.codes)
         if not extra:
             return verdict
         block = verdict.outcome == WITHHOLDING_BLOCK or CODE_WORKED_SOLUTION in extra
@@ -515,6 +597,19 @@ class _WithholdingInputs:
             outcome=WITHHOLDING_BLOCK if block else WITHHOLDING_REWRITE,
             codes=verdict.codes + extra,
         )
+
+    def _handover_counts(self, reply: str, other: str) -> bool:
+        """Whether ``other``'s lone hand-over counts (see ``judge``)."""
+        if _states_key_of(reply, other):
+            return True
+        key = self.key_kwargs()
+        if not learner_offered_key(self.learner_text, **key):
+            return True  # nothing the child offered to confirm
+        rest = _without_key_confirmation(reply, key)
+        beyond = check_reply(
+            rest, problem_text=other, rung=self.rung, learner_text=self.learner_text
+        )
+        return CODE_HANDOVER in beyond.codes
 
     def ladder(self, locale: str | None) -> str:
         """The deterministic ladder step. A scaffold parallel that solves
@@ -528,12 +623,14 @@ class _WithholdingInputs:
         return step
 
     def kwargs(self) -> dict[str, Any]:
+        return {**self.key_kwargs(), "rung": self.rung, "learner_text": self.learner_text}
+
+    def key_kwargs(self) -> dict[str, Any]:
+        """The problem's key inputs alone (no rung, no learner text)."""
         return {
             "expected_answer": self.expected_answer,
             "problem_text": self.problem_text,
-            "rung": self.rung,
             "choices": self.choices,
-            "learner_text": self.learner_text,
         }
 
     def integrity_payload(self) -> dict[str, Any]:
