@@ -78,6 +78,15 @@ const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 const CLASS_CLAIM = /from your class|your class|class goal|class topic/i;
 /** Level fields that never reach a learner payload (copy rule, contract §0.2). */
 const LEVEL_KEYS = ["previewBand", "deliveryLevel", "enrolledGrade", "capped", "basis"];
+/**
+ * Grade names that may ride a learner payload only as null on a school day
+ * too (IX03): the provenance grade fields learnerSessionProvenance drops, the
+ * planner's / quality gate's names for the same window, and the learner
+ * whyLesson card's goal.gradeBand (kept as a key, always null).
+ */
+const GRADE_VALUE_KEYS = new Set(["gradeLevel", "upcomingGradeLevel", "planGradeLevel", "targetGradeLevel", "gradeTarget", "targetGrade", "gradeBand"]);
+/** A generated lesson's id names its cell: `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>`. */
+const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
 
 let stack: Ix03Stack;
 
@@ -112,10 +121,12 @@ function learnerVerdict(body: any): { state: string; classClaimAllowed: boolean 
 
 /**
  * The child-visible copy rule over one WHOLE learner body (the prepare READY
- * body, GET /lesson-shell/:id, GET /sessions/:id): no grade-gap language, no
- * "the AI", no level field anywhere in it, and a class claim only when the
- * server's verdict for THIS session (`verdict`, defaulting to the body's own)
- * is bound/bridge with classClaimAllowed.
+ * body, GET /lesson-shell/:id, GET /sessions/:id, the session list row): no
+ * grade-gap language, no "the AI", no level field anywhere in it, no grade
+ * value and no generated-lesson id (its `-g<band>-d<level>` cell is the
+ * level) at any depth, and a class claim only when the server's verdict for
+ * THIS session (`verdict`, defaulting to the body's own) is bound/bridge with
+ * classClaimAllowed.
  */
 function assertChildCopy(where: string, body: any, verdict = learnerVerdict(body)): void {
   const copy = JSON.stringify(body);
@@ -127,21 +138,31 @@ function assertChildCopy(where: string, body: any, verdict = learnerVerdict(body
   const own = learnerVerdict(body);
   if (own) expect(Object.keys(own).sort(), `${where}: learner binding keys`).toEqual(["classClaimAllowed", "state"]);
   const keys = new Set<string>();
-  const walk = (v: unknown) => {
-    if (Array.isArray(v)) v.forEach(walk);
+  const gradeHits: string[] = [];
+  const walk = (v: unknown, at: string) => {
+    if (typeof v === "string") {
+      if (GENERATED_CELL_ID.test(v)) gradeHits.push(`${at} = ${v}`);
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === "object") {
       for (const [k, x] of Object.entries(v)) {
         keys.add(k);
-        walk(x);
+        if (GRADE_VALUE_KEYS.has(k) && x !== null && x !== undefined) gradeHits.push(`${at}.${k} = ${JSON.stringify(x)}`);
+        walk(x, `${at}.${k}`);
       }
     }
   };
-  walk(body);
+  walk(body, "");
   for (const k of LEVEL_KEYS) expect(keys.has(k), `${where}: level field ${k} on the learner payload`).toBe(false);
+  expect(gradeHits, `${where}: a grade, or a generated lesson's level cell, on the learner payload`).toEqual([]);
 }
 
-/** The same rule over the two learner reads of a served session (what the child's client re-opens). */
-async function assertChildReads(sessionId: string, token: string, verdict: { state: string; classClaimAllowed: boolean } | null): Promise<void> {
+/** The same rule over the learner reads of a served session (what the child's client re-opens, and its session list). */
+async function assertChildReads(
+  sessionId: string,
+  learnerId: string,
+  token: string,
+  verdict: { state: string; classClaimAllowed: boolean } | null,
+): Promise<void> {
   for (const route of [`/api/learning/lesson-shell/${sessionId}`, `/api/learning/sessions/${sessionId}`]) {
     const got = await http("GET", `${stack.learningUrl}${route}`, { token });
     expect(got.status, `GET ${route} → ${JSON.stringify(got.json).slice(0, 400)}`).toBe(200);
@@ -149,6 +170,12 @@ async function assertChildReads(sessionId: string, token: string, verdict: { sta
     const own = learnerVerdict(got.json);
     if (own) expect(own, `GET ${route}: one verdict for the session`).toEqual(verdict);
   }
+  // The list row spreads the stored session columns and session_data.
+  const list = await http("GET", `${stack.learningUrl}/api/learning/sessions?learnerId=${learnerId}`, { token });
+  expect(list.status, `GET /sessions → ${JSON.stringify(list.json).slice(0, 400)}`).toBe(200);
+  const row = (list.json as any[]).find((s) => (s.id ?? s.sessionId) === sessionId);
+  expect(row, "the served session in the child's session list").toBeTruthy();
+  assertChildCopy("GET /sessions (list row)", row, verdict);
 }
 
 /**
@@ -342,7 +369,7 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(res.json.lessonGoal?.role).toBe("target");
     expect(res.json.lessonGoal?.kind).toBe("objective");
     assertChildCopy("prepare (at level)", res.json);
-    await assertChildReads(w.atLevelSessionId, w.atLevel.learnerToken, res.json.objectiveBinding);
+    await assertChildReads(w.atLevelSessionId, w.atLevel.learnerId, w.atLevel.learnerToken, res.json.objectiveBinding);
 
     const row = await persistedProvenance(w.atLevelSessionId);
     const binding = row.curriculum_provenance?.objectiveBinding;
@@ -363,7 +390,7 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(res.json.lessonGoal?.role).toBe("bridge");
     expect(res.json.lessonGoal?.warmUp, "a bridge always shows its warm-up trace").toBeTruthy();
     assertChildCopy("prepare (below the class level)", res.json);
-    await assertChildReads(w.belowSessionId, w.below.learnerToken, res.json.objectiveBinding);
+    await assertChildReads(w.belowSessionId, w.below.learnerId, w.below.learnerToken, res.json.objectiveBinding);
 
     const row = await persistedProvenance(w.belowSessionId);
     const binding = row.curriculum_provenance?.objectiveBinding;

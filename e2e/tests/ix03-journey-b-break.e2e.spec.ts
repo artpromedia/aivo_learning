@@ -120,13 +120,14 @@ const SYLLABUS = [
 const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 /** A claim that the lesson comes from the child's class. */
 const CLASS_CLAIM = /from your class|your class|class goal|class topic/i;
-/** The grade fields learnerSessionProvenance drops on every break day. */
+/** The grade fields learnerSessionProvenance drops from every learner read, break day or not. */
 const BREAK_GRADE_FIELDS = ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"];
 /**
- * Every name a break-day level travels under: the contract's (B.9 adult
- * keys + the grade fields above) and the planner's / quality gate's names
- * for the same grade window. None may carry a value at any depth of a
- * child's read on a break day.
+ * Every name a level travels under: the contract's (B.9 adult keys + the
+ * grade fields above), the planner's / quality gate's names for the same
+ * grade window and the learner whyLesson card's goal.gradeBand (kept as a
+ * key, always null). None may carry a value at any depth of a child's read,
+ * on a break day or a school day (IX03).
  */
 const LEARNER_LEVEL_KEYS = new Set<string>([
   ...BREAK_LEVEL_FIELDS,
@@ -135,6 +136,7 @@ const LEARNER_LEVEL_KEYS = new Set<string>([
   "gradeTarget",
   "targetGrade",
   "objectiveGradeBand",
+  "gradeBand",
 ]);
 /** A generated lesson's id names its cell: `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>`. */
 const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
@@ -335,12 +337,12 @@ function sameVerdict(x: any, verdict: any): boolean {
 }
 
 /**
- * A whole break-day read the child's client receives, at every depth: no
+ * A whole read the child's client receives, at every depth: no
  * value under any LEARNER_LEVEL_KEYS name, no generated-lesson id (its
  * `-g<band>-d<level>` cell IS the level, as servedBand() reads it), and no
  * objectiveBinding but the projected learner verdict (the stored shell's
- * own selection verdict must not ride next to it). Soft, and every hit is
- * listed, so one run reports the whole leak.
+ * own selection verdict must not ride next to it). Every hit is listed, so
+ * one failure reports the whole leak.
  */
 function assertNoLevelAnywhere(where: string, body: unknown, verdict: unknown): void {
   const hits: string[] = [];
@@ -359,7 +361,7 @@ function assertNoLevelAnywhere(where: string, body: unknown, verdict: unknown): 
     }
   };
   walk(body, "");
-  expect.soft(hits, `${where}: a level, or a second binding verdict, in the child's read`).toEqual([]);
+  expect(hits, `${where}: a level, or a second binding verdict, in the child's read`).toEqual([]);
 }
 
 /** The learner-copy break blocks (B.9 FIXTURE_LESSON_BREAK_PROVENANCE) on one read. */
@@ -397,18 +399,17 @@ const PRESENT_TENSE_CLASS_CONTEXTS = new Set<string | undefined>([undefined, "in
  * own claim is that the unit comes NEXT ("A head start on what's next").
  * A card that names next term's unit under "Your class is working on", or a
  * learner provenance whose `unit` feeds the legacy chip's "Your class is
- * working on {unit}" line, says something the server never said. Soft, so
- * the level scan on the same reads still reports.
+ * working on {unit}" line, says something the server never said.
  */
 function assertNoClassGoalOnBreakDay(where: string, whyLesson: any, prov: any): void {
   if (whyLesson && PRESENT_TENSE_CLASS_CONTEXTS.has(whyLesson.contextKind)) {
-    expect.soft(
+    expect(
       { unitTitle: whyLesson.goal?.unitTitle ?? null, objectiveText: whyLesson.goal?.objectiveText ?? null },
       `${where}: on a break day the card names next term's unit under "Your class is working on" — a class claim the server did not make`,
     ).toEqual({ unitTitle: null, objectiveText: null });
   }
   if (prov) {
-    expect.soft(
+    expect(
       { unit: prov.unit ?? null, objectiveText: prov.objectiveText ?? null },
       `${where}: on a break day the learner provenance names next term's unit (the legacy chip renders "Your class is working on {unit}")`,
     ).toEqual({ unit: null, objectiveText: null });
@@ -763,6 +764,23 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     expect(String(res.json.lessonGoal.goal)).toContain(OBJECTIVE_TEXT);
     expect(res.json.whyLesson?.contextKind).toBe("in_school");
     expect(res.json.whyLesson?.goal?.unitTitle).toBe(UNIT_TITLE);
+    // A school day carries no level to the child either: the prepare and
+    // every learner read of the session, the list row included.
+    assertNoLevelAnywhere("prepare (school day)", res.json, res.json.objectiveBinding);
+    const L = stack.learningUrl;
+    const token = w.child.learnerToken;
+    const list = await http("GET", `${L}/api/learning/sessions?learnerId=${w.child.learnerId}`, { token });
+    expect(list.status, JSON.stringify(list.json).slice(0, 600)).toBe(200);
+    for (const [where, read] of [
+      ["GET /lesson-shell/:id (school day)", await http("GET", `${L}/api/learning/lesson-shell/${sessionId}`, { token })],
+      ["GET /sessions/:id (school day)", await http("GET", `${L}/api/learning/sessions/${sessionId}`, { token })],
+    ] as const) {
+      expect(read.status, `${where}: ${JSON.stringify(read.json).slice(0, 600)}`).toBe(200);
+      assertNoLevelAnywhere(where, read.json, res.json.objectiveBinding);
+    }
+    const listed = (list.json as any[]).find((s) => (s.id ?? s.sessionId) === sessionId);
+    expect(listed, "the school-day session in the child's session list").toBeTruthy();
+    assertNoLevelAnywhere("GET /sessions (list row, school day)", listed, res.json.objectiveBinding);
 
     const row = await persisted(sessionId);
     expect(row.delivery_mode).toBe("school_sync");
