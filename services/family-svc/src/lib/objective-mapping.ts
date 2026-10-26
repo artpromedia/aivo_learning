@@ -313,9 +313,20 @@ export function standardCodesInText(text: string): string[] {
 }
 
 /**
- * Deterministic: the graph skills a standard code names. Exact framework
- * code first (findByFrameworkCode), then skillCodeMatchesSkill (id / id
- * suffix / standard code), then the CCSS cluster-letter equivalence.
+ * Deterministic: the graph skills a standard code names, GRADE-CORRECT.
+ *
+ *   - A code that carries its own grade ("3.NBT.A.1", "K.CC.A.1",
+ *     "HSA-SSE.A.1", "3-5-ETS1-1") matches only skills of THAT grade (or
+ *     range) — the code's grade wins over the class grade.
+ *   - A code with no grade of its own ("NBT.A.1", "Standard 1") matches only
+ *     when the class grade (`gradeBand`) is known, and only skills in that
+ *     grade; with no class grade it never matches (a wrong-grade suggestion
+ *     is worse than none).
+ *
+ * Within the allowed grades the strongest match wins and weaker passes run
+ * only when it found nothing: exact framework code (findByFrameworkCode) →
+ * exact id / standard code → id-suffix match (skillCodeMatchesSkill) → the
+ * CCSS cluster-letter short form. Only the given (subject) graphs are read.
  */
 export function skillsForStandardCode(
   code: string,
@@ -324,27 +335,43 @@ export function skillsForStandardCode(
 ): Array<{ graph: SkillGraph; skill: Skill }> {
   const normalized = normalizeStandardCode(code);
   if (!normalized) return [];
+  const own = standardCodeGrades(normalized);
+  const allowed = own ? new Set(own) : gradeBand ? new Set([gradeBand]) : null;
+  if (!allowed) return [];
+  const inGrade = (skill: Skill) => allowed.has(skill.gradeBand);
+  const lower = normalized.toLowerCase();
   const hits: Array<{ graph: SkillGraph; skill: Skill }> = [];
   const seen = new Set<string>();
   const push = (graph: SkillGraph, skill: Skill) => {
-    if (seen.has(skill.id)) return;
+    if (seen.has(skill.id) || !inGrade(skill)) return;
     seen.add(skill.id);
     hits.push({ graph, skill });
   };
+  // 1. Exact framework code.
   for (const graph of graphs) {
     const frameworks = new Set(graph.skills.flatMap((s) => s.frameworkRefs.map((r) => r.framework)));
     for (const fw of frameworks) {
       for (const skill of findByFrameworkCode(graph, fw, normalized)) push(graph, skill);
     }
   }
-  // Below: tolerant matches (id suffix, display codes, CCSS short form). A
-  // code fragment can name the same cluster in several grades ("NBT.A.1"),
-  // so a tolerant hit only counts at the objective's own grade when known.
-  const atGrade = (skill: Skill) => !gradeBand || skill.gradeBand === gradeBand;
+  // 2. Exact id or standard code, case-insensitive.
   if (hits.length === 0) {
     for (const graph of graphs) {
       for (const skill of graph.skills) {
-        if (!atGrade(skill)) continue;
+        if (
+          skill.id.toLowerCase() === lower ||
+          skill.frameworkRefs.some((r) => normalizeStandardCode(r.code).toLowerCase() === lower)
+        ) {
+          push(graph, skill);
+        }
+      }
+    }
+  }
+  // 3. Near match: id suffix / display code.
+  if (hits.length === 0) {
+    for (const graph of graphs) {
+      for (const skill of graph.skills) {
+        if (!inGrade(skill)) continue;
         const refs = skill.frameworkRefs.length > 0 ? skill.frameworkRefs : [{ code: "" }];
         const match = refs.some((r) =>
           skillCodeMatchesSkill(normalized, {
@@ -358,16 +385,17 @@ export function skillsForStandardCode(
       }
     }
   }
+  // 4. CCSS short form (cluster letter dropped).
   if (hits.length === 0) {
-    const short = clusterless(normalized) ?? normalized.toLowerCase();
+    // "4.NBT.4" is already the short form; "4.NBT.B.4" reduces to it.
+    const short = clusterless(normalized) ?? lower;
     for (const graph of graphs) {
       for (const skill of graph.skills) {
-        if (!atGrade(skill)) continue;
         if (skill.frameworkRefs.some((r) => (clusterless(r.code) ?? "") === short)) push(graph, skill);
       }
     }
   }
-  // Same-grade skills first when a code spans bands.
+  // A code spanning bands (HS, 3-5): the class grade's skills first.
   if (gradeBand) hits.sort((a, b) => Number(b.skill.gradeBand === gradeBand) - Number(a.skill.gradeBand === gradeBand));
   return hits;
 }
@@ -501,6 +529,32 @@ function refOf(hit: { graph: SkillGraph; skill: Skill }): SkillRef {
   return { graph: hit.graph.id, skillId: hit.skill.id };
 }
 
+/**
+ * The codes the deterministic step matches for one objective: its stored
+ * codes plus codes typed in its text (never catalogue-validated), deduped on
+ * the normalised code (a validated duplicate wins), with every grade-less
+ * fragment dropped when the objective also carries its grade-prefixed form
+ * ("NBT.A.1" next to "3.NBT.A.1" is the same standard, never a second match).
+ */
+export function objectiveStandardsForMatching(
+  objective: ObjectiveForMapping,
+): Array<{ code: string; framework?: string | null; validated: boolean }> {
+  const all = [
+    ...objective.standards,
+    ...standardCodesInText(objective.text).map((code) => ({ code, framework: null, validated: false })),
+  ];
+  const byKey = new Map<string, { code: string; framework?: string | null; validated: boolean }>();
+  for (const s of all) {
+    const key = normalizeStandardCode(s.code).toLowerCase();
+    if (!key) continue;
+    const prev = byKey.get(key);
+    if (!prev) byKey.set(key, { ...s });
+    else if (s.validated && !prev.validated) byKey.set(key, { ...s });
+  }
+  const list = [...byKey.values()];
+  return list.filter((s) => !list.some((o) => isFragmentOf(s.code, o.code)));
+}
+
 /** (a) deterministic standard-code step for one objective; null = no match. */
 export function deterministicMapping(
   objective: ObjectiveForMapping,
@@ -510,18 +564,15 @@ export function deterministicMapping(
   const band = graphGradeBand(ctx.grade);
   const subjectKnown = graphs.length > 0;
   if (!subjectKnown) graphs = [...SEED_GRAPHS];
-  const standards = [
-    ...objective.standards,
-    // Codes typed inside the objective text are never catalogue-validated.
-    ...standardCodesInText(objective.text)
-      .filter((c) => !objective.standards.some((s) => normalizeStandardCode(s.code) === c))
-      .map((code) => ({ code, framework: null, validated: false })),
-  ];
+  const standards = objectiveStandardsForMatching(objective);
   const validatedRefs: SkillRef[] = [];
   const validatedCodes: string[] = [];
   const pendingRefs: SkillRef[] = [];
   const pendingCodes: string[] = [];
   for (const std of standards) {
+    // Outside a known subject a code with no grade of its own names nothing
+    // (it would be matched against every subject's graphs).
+    if (!subjectKnown && standardCodeGrades(std.code) === null) continue;
     let hits = skillsForStandardCode(std.code, graphs, band);
     // Outside a known subject only an unambiguous match counts.
     if (!subjectKnown && new Set(hits.map((h) => h.graph.id)).size > 1) hits = [];

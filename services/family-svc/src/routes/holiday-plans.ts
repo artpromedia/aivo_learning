@@ -27,7 +27,7 @@
  * id, so no read confirms that a learner exists.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import {
   enqueueAdaptiveEvent,
   holidayLearningPlanItems,
@@ -900,8 +900,14 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           : null;
 
       // The learner's own LEARNER-scope calendar (newest), created on first
-      // use — governingCalendars ranks LEARNER first, so family periods win
-      // precedence over inherited school calendars by construction.
+      // use. BX08 item 6: a family period only ADDS break days — the
+      // effective-calendar rule (brain-svc calendar_resolution §A.3, twin in
+      // lib/holiday-calendar.ts) takes terms + timezone from the most
+      // specific calendar WITH terms and unions breaks across scopes, so this
+      // calendar never receives terms here and never replaces the district's
+      // terms. A newly created one inherits the learner's term-calendar
+      // timezone when the request names none (not the column default), so
+      // its break days are read in the same zone as the school's.
       let [calendar] = await db
         .select()
         .from(schoolCalendars)
@@ -909,6 +915,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .orderBy(desc(schoolCalendars.createdAt))
         .limit(1);
       if (!calendar) {
+        const inheritedTz = timezone ?? (await learnerTimezone(db, learnerId));
         [calendar] = await db
           .insert(schoolCalendars)
           .values({
@@ -917,7 +924,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             scopeId: learnerId,
             learnerId,
             name: "Family learning calendar",
-            ...(timezone ? { timezone } : {}),
+            timezone: inheritedTz,
           })
           .returning();
       }
@@ -958,8 +965,8 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const existing = sameDates;
       const brk =
         existing ??
-        (
-          await db
+        (await db.transaction(async (tx: any) => {
+          const [created] = await tx
             .insert(schoolCalendarBreaks)
             .values({
               calendarId: calendar.id,
@@ -968,8 +975,27 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
               startDate,
               endDate,
             })
-            .returning()
-        )[0];
+            .returning();
+          // BX08 item 1: the new break days re-lay the learner's pacing in
+          // brain-svc (outbox row in the SAME tx as the break insert).
+          await enqueueAdaptiveEvent(tx, {
+            tenantId: ctx.learner.tenantId ?? null,
+            learnerId,
+            eventType: "pacing.refresh.requested",
+            aggregateType: "school_calendar_break",
+            aggregateId: created.id,
+            payload: {
+              tenantId: ctx.learner.tenantId ?? null,
+              reason: "learning_period_created",
+              learnerIds: [learnerId],
+            },
+            sourceService: "family-svc",
+            audience: "brain-svc",
+            targetPath: "/api/brain/pacing/internal/pacing-refresh",
+            idempotencyKey: `pacing-refresh|learning_period|${created.id}`,
+          });
+          return created;
+        }));
 
       await emitFamilyAudit({
         db,
@@ -1747,54 +1773,73 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   );
 
   // ── Archive: any live status → ENDED ─────────────────────────────────────
+  // BX08: archiving a SYSTEM-proposed plan is the family's decline — the
+  // ENDED row (reason "declined") blocks re-proposal for that break (the
+  // proposer checks for a plan of ANY status) and is never auto-activated.
+  // `/decline` is an alias on the same code path.
+  async function archiveOrDecline(request: FastifyRequest, reply: FastifyReply) {
+    const ctx = await ownerContext(request, reply);
+    if (!ctx) return;
+    const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+    if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+    const plan = await loadPlan(learnerId, planId);
+    if (!plan) return reply.code(404).send({ error: "Plan not found" });
+    if (plan.status === "ENDED") {
+      return { planId, status: "ENDED", idempotent: true };
+    }
+    const declined = isSystemProposed(plan);
+    if (["ACTIVE", "PAUSED"].includes(plan.status)) {
+      // Contract lifecycle path (progress event + audit via the helper).
+      return transitionRoute(request, reply, "ENDED", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_ARCHIVED", declined ? { reason: "declined" } : undefined);
+    }
+    // DRAFT/APPROVED never activated, so ending them is a discard outside
+    // the contract matrix — recorded with the same event + audit rails.
+    const now = new Date();
+    await db.transaction(async (tx: any) => {
+      await tx
+        .update(holidayLearningPlans)
+        .set({ status: "ENDED", completedAt: now, updatedAt: now })
+        .where(eq(holidayLearningPlans.id, plan.id));
+      await writeProgressEvent(tx, {
+        plan,
+        eventType: "plan_ended",
+        idempotencyKey: `holiday-plan-archived|${plan.id}`,
+        payload: { actorId: ctx.claims.sub, from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+      });
+    });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "HOLIDAY_PLAN_ARCHIVED",
+      tenantId: ctx.learner.tenantId ?? null,
+      learnerId,
+      resourceId: plan.id,
+      details: { from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+      actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+    });
+    return {
+      planId,
+      status: "ENDED",
+      from: plan.status,
+      idempotent: false,
+      ...(declined ? { reason: "declined" } : {}),
+    };
+  }
+
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/archive",
     { schema: holidaySchema("archiveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/archive", { params: planParams, body: passthroughObject }) },
-    async (request, reply) => {
-      const ctx = await ownerContext(request, reply);
-      if (!ctx) return;
-      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
-      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
-      const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
-      if (plan.status === "ENDED") {
-        return { planId, status: "ENDED", idempotent: true };
-      }
-      if (["ACTIVE", "PAUSED"].includes(plan.status)) {
-        // Contract lifecycle path (progress event + audit via the helper).
-        return transitionRoute(request, reply, "ENDED", {
-          actorId: ctx.claims.sub,
-          actorRole: ctx.claims.role,
-          tenantId: ctx.learner.tenantId ?? null,
-        }, "HOLIDAY_PLAN_ARCHIVED");
-      }
-      // DRAFT/APPROVED never activated, so ending them is a discard outside
-      // the contract matrix — recorded with the same event + audit rails.
-      const now = new Date();
-      await db.transaction(async (tx: any) => {
-        await tx
-          .update(holidayLearningPlans)
-          .set({ status: "ENDED", completedAt: now, updatedAt: now })
-          .where(eq(holidayLearningPlans.id, plan.id));
-        await writeProgressEvent(tx, {
-          plan,
-          eventType: "plan_ended",
-          idempotencyKey: `holiday-plan-archived|${plan.id}`,
-          payload: { actorId: ctx.claims.sub, from: plan.status },
-        });
-      });
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "HOLIDAY_PLAN_ARCHIVED",
-        tenantId: ctx.learner.tenantId ?? null,
-        learnerId,
-        resourceId: plan.id,
-        details: { from: plan.status },
-        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
-      });
-      return { planId, status: "ENDED", from: plan.status, idempotent: false };
-    },
+    archiveOrDecline,
+  );
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/decline",
+    { schema: holidaySchema("declineHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/decline", { params: planParams, body: passthroughObject }) },
+    archiveOrDecline,
   );
 
   // ── Item mark (parent surface; learner marks ride the queue rails) ───────

@@ -26,6 +26,7 @@ import {
 import { extractSyllabusText } from "./syllabus-alignment.js";
 import { readCurriculumDocument } from "./curriculum-storage.js";
 import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
+import { dedupeStandardCodes, isFragmentOf } from "./objective-mapping.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
@@ -110,6 +111,21 @@ function codeAppearsIn(text: string, code: string): boolean {
  * pre-BX06 behaviour, so no code is ever dropped).
  */
 export function distributeUnitStandards(unit: ParsedTermUnit): Array<{ text: string; codes: string[] }> {
+  return distributeUnitStandardsRaw(unit).map((o) => ({ text: o.text, codes: dedupeStandardCodes(o.codes) }));
+}
+
+/**
+ * Unit-level codes, deduped (normalised), with every grade-less fragment
+ * dropped when the unit also lists its grade-prefixed form: the heuristic
+ * parser could emit "NBT.A.1" next to "3.NBT.A.1", and the fragment alone
+ * would otherwise land on the unit's first objective as a second,
+ * grade-less standard (BX06 coverage defect 1).
+ */
+function unitCodesOf(unit: ParsedTermUnit): string[] {
+  return dedupeStandardCodes(cleanCodes(unit.standards_addressed));
+}
+
+function distributeUnitStandardsRaw(unit: ParsedTermUnit): Array<{ text: string; codes: string[] }> {
   if (Array.isArray(unit.objectives) && unit.objectives.length > 0) {
     const structured = unit.objectives
       .filter((o) => o && typeof o.text === "string" && o.text.trim())
@@ -119,7 +135,9 @@ export function distributeUnitStandards(unit: ParsedTermUnit): Array<{ text: str
       }));
     if (structured.length > 0) {
       const attributed = new Set(structured.flatMap((o) => o.codes));
-      const rest = cleanCodes(unit.standards_addressed).filter((c) => !attributed.has(c));
+      const rest = unitCodesOf(unit).filter(
+        (c) => !attributed.has(c) && ![...attributed].some((a) => isFragmentOf(c, a)),
+      );
       if (rest.length > 0) structured[0]!.codes.push(...rest);
       return structured;
     }
@@ -131,11 +149,19 @@ export function distributeUnitStandards(unit: ParsedTermUnit): Array<{ text: str
     if (!o || !o.trim()) return;
     objectives.push({ text: o.trim(), codes: aligned ? cleanCodes(unit.objective_standards![i]) : [] });
   });
-  if (objectives.length === 0) return objectives;
-  const unitCodes = cleanCodes(unit.standards_addressed);
+  const unitCodes = unitCodesOf(unit);
+  if (objectives.length === 0) {
+    // A unit that lists standards but no objective sentence keeps its
+    // codes: one review-gated objective carrying the unit's own title (the
+    // teacher's words, never generated text). Without codes there is
+    // nothing to keep and no objective is made up.
+    const title = typeof unit.title === "string" ? unit.title.trim() : "";
+    if (unitCodes.length > 0 && title) return [{ text: title, codes: unitCodes }];
+    return objectives;
+  }
   const attributed = new Set(objectives.flatMap((o) => o.codes));
   for (const code of unitCodes) {
-    if (attributed.has(code)) continue;
+    if (attributed.has(code) || [...attributed].some((a) => isFragmentOf(code, a))) continue;
     const owners = objectives.filter((o) => codeAppearsIn(o.text, code));
     if (owners.length > 0) {
       for (const o of owners) o.codes.push(code);
