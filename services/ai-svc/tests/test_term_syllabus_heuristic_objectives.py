@@ -581,3 +581,30 @@ async def test_the_public_entry_point_carries_objective_standards() -> None:
     assert unit["learning_objectives"] == ["add fractions 4.NF.B.3"]
     assert unit["objective_standards"] == [["4.NF.B.3"]]
     assert unit["standards_addressed"] == ["4.NF.B.3"]
+
+
+def test_the_parse_term_route_keeps_objective_standards() -> None:
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import ai_svc.routes.term_syllabus as term_route
+
+    app = FastAPI()
+    app.include_router(term_route.router)
+    res = TestClient(app).post(
+        "/api/ai/curriculum/parse-term",
+        json={
+            "text": "Week 1: Place value\n"
+            "Objectives:\n- read multi-digit numbers 4.NBT.A.2\n- round multi-digit numbers 4.NBT.A.3\n",
+            "subject": "math",
+            "use_llm": False,
+        },
+        headers={"X-Internal-Auth": term_route._INTERNAL_TOKEN},
+    )
+    assert res.status_code == 200, res.text
+    (unit,) = res.json()["terms"][0]["units"]
+    assert unit["learning_objectives"] == [
+        "read multi-digit numbers 4.NBT.A.2",
+        "round multi-digit numbers 4.NBT.A.3",
+    ]
+    assert unit["objective_standards"] == [["4.NBT.A.2"], ["4.NBT.A.3"]]

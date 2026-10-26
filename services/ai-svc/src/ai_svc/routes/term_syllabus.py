@@ -57,6 +57,10 @@ class TermUnit(BaseModel):
     duration_weeks: int = 1
     topics: list[str] = []
     learning_objectives: list[str] = []
+    # Each learning_objectives entry's own codes, index-aligned (heuristic
+    # parser only; empty on the model path). family-svc's
+    # distributeUnitStandards reads it, so the response model must keep it.
+    objective_standards: list[list[str]] = []
     standards_addressed: list[str] = []
     key_vocabulary: list[str] = []
 

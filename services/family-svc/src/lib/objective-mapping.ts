@@ -611,15 +611,23 @@ export function objectiveStandardsForMatching(objective: ObjectiveForMapping): S
     // A code typed in the objective's own text is the objective's own code.
     ...standardCodesInText(objective.text).map((code) => ({ code, framework: null, validated: false })),
   ];
-  // Preference on a duplicate: validated first, then the objective's own
-  // code over a unit-level one.
-  const rank = (s: StandardForMapping) => (s.validated ? 2 : 0) + (s.unitLevel ? 0 : 1);
+  // A duplicate merges: the validated copy's verdict (and the grade it was
+  // checked at) wins, and the code is the objective's OWN unless every copy
+  // is a unit-level one.
   const byKey = new Map<string, StandardForMapping>();
   for (const s of all) {
     const key = normalizeStandardCode(s.code).toLowerCase();
     if (!key) continue;
     const prev = byKey.get(key);
-    if (!prev || rank(s) > rank(prev)) byKey.set(key, { ...s });
+    if (!prev) {
+      byKey.set(key, { ...s });
+      continue;
+    }
+    const base = s.validated && !prev.validated ? { ...s } : { ...prev };
+    const unitLevel = Boolean(prev.unitLevel && s.unitLevel);
+    if (unitLevel) base.unitLevel = true;
+    else delete base.unitLevel;
+    byKey.set(key, base);
   }
   const list = [...byKey.values()];
   return list.filter((s) => !list.some((o) => isFragmentOf(s.code, o.code)));

@@ -18,14 +18,20 @@
  *       2. the teacher's schools (classrooms they teach, live staff
  *          assignments) → state + ZIP;
  *       3. the tenant's DISTRICT-scope curriculum assignments → LEAID.
- *     Per field, the first tier that has a value decides; two different
- *     values in that tier are a conflict and the field is left out (never a
- *     pick). Nothing comes from the request body and no state is guessed.
+ *     The jurisdiction is ONE tier's, never a per-field mix: the strongest
+ *     tier with any locating pin (district, ZIP or state) supplies every pin;
+ *     two different values in that tier are a conflict and the field is left
+ *     out (never a pick). A weaker tier's district is added only when the
+ *     NCES rows confirm it is that tier's place (same state; the ZIP lies in
+ *     it) — otherwise it is left out and reported. Nothing comes from the
+ *     request body and no state is guessed.
  *
  *   validateVersionStandards — sends each code in the catalogue notations
  *     curriculum-svc matches EXACTLY ("4.NBT.B.5" is also sent as
- *     "ccss.math.4.nbt.b.5", the catalogue id), at the grade band the code
- *     names itself (the class grade only for a grade-less fragment), and
+ *     "ccss.math.4.nbt.b.5", the catalogue id), at EVERY grade band the code
+ *     names itself (a range / HS code is filed under one band of its range;
+ *     `invalid` only when every band answered resolved and none matched; a
+ *     grade-less fragment only at a K–8 class grade), and
  *     records a verdict ONLY from an answer whose authority resolution is
  *     `resolved`. 409 selection_required, 404, an `unresolved` resolution,
  *     network or 5xx → the code stays `pending` (its mapping stays at most
@@ -37,8 +43,10 @@ import {
   curriculumAssignments,
   curriculumObjectiveStandards,
   learners,
+  ncesDistricts,
   schools,
   staffAssignments,
+  zipNcesDistrict,
 } from "@aivo/db";
 import { graphGradeBand, isFragmentOf, normalizeStandardCode, standardCodeGrades } from "./objective-mapping.js";
 
@@ -57,8 +65,18 @@ export interface VersionJurisdiction {
   pins: JurisdictionPins;
   /** Which tier supplied each pin. */
   sources: Partial<Record<keyof JurisdictionPins, JurisdictionTier>>;
-  /** Fields left out because the deciding tier disagreed with itself. */
+  /**
+   * Fields left out because the evidence disagreed: the deciding tier with
+   * itself, or a weaker tier's district with the deciding tier's state/ZIP.
+   */
   conflicts: Array<keyof JurisdictionPins>;
+  /** Evidence deliberately NOT sent, and why (never silently mixed in). */
+  ignored: Array<{
+    field: keyof JurisdictionPins;
+    value: string | null;
+    tier: JurisdictionTier;
+    reason: "contradicts_region" | "contradicts_postal_code" | "contradicts_stronger_tier" | "weaker_tier_conflict" | "unverified";
+  }>;
   /** The class grade the version's own scope evidences (single value only). */
   scopeGrade: string | null;
 }
@@ -231,8 +249,14 @@ export async function resolveVersionJurisdiction(
     // tier's own state contradicts it — neither is picked over the other's
     // tier-mate by guesswork, so the district is left out (the state stays).
     const state = await ncesDistrictState(db, pins.districtId);
+    const zipOk = pins.postalCode ? await zipInDistrict(db, pins.postalCode, pins.districtId) : null;
     if (state && pins.region && state.toUpperCase() !== pins.region.toUpperCase()) {
       ignored.push({ field: "districtId", value: pins.districtId, tier: tier!, reason: "contradicts_region" });
+      conflicts.push("districtId");
+      delete pins.districtId;
+      delete sources.districtId;
+    } else if (zipOk === false) {
+      ignored.push({ field: "districtId", value: pins.districtId, tier: tier!, reason: "contradicts_postal_code" });
       conflicts.push("districtId");
       delete pins.districtId;
       delete sources.districtId;
@@ -258,13 +282,17 @@ export async function resolveVersionJurisdiction(
       }
       const state = await ncesDistrictState(db, d);
       const zipOk = pins.postalCode ? await zipInDistrict(db, pins.postalCode, d) : true;
-      const stateOk = pins.region ? state !== null && state.toUpperCase() === pins.region.toUpperCase() : state !== null;
-      if (state === null || zipOk === null) {
-        ignored.push({ field: "districtId", value: d, tier: weaker, reason: "unverified" });
-      } else if (!stateOk || !zipOk) {
+      const stateMismatch = Boolean(state && pins.region && state.toUpperCase() !== pins.region.toUpperCase());
+      if (stateMismatch || zipOk === false) {
+        // Known to be somewhere else: never sent.
         ignored.push({ field: "districtId", value: d, tier: weaker, reason: "contradicts_stronger_tier" });
         conflicts.push("districtId");
+      } else if (state === null || zipOk === null) {
+        // Not provably the stronger tier's place (no NCES row / ZIP rows): left out.
+        ignored.push({ field: "districtId", value: d, tier: weaker, reason: "unverified" });
       } else {
+        // Confirmed: added next to the stronger tier's own pins (its ZIP is
+        // kept — a ZIP is dropped for a district only within one tier).
         pins.districtId = d;
         sources.districtId = weaker;
       }
@@ -277,7 +305,38 @@ export async function resolveVersionJurisdiction(
       .map((e) => graphGradeBand(e.grade ?? null))
       .filter((g): g is string => Boolean(g)),
   );
-  return { pins, sources, conflicts, scopeGrade: grades.size === 1 ? [...grades][0]! : null };
+  return { pins, sources, conflicts, ignored, scopeGrade: grades.size === 1 ? [...grades][0]! : null };
+}
+
+/** The NCES state of a district LEAID; null when unknown or unreadable. */
+async function ncesDistrictState(db: any, districtId: string): Promise<string | null> {
+  try {
+    const [row] = await db
+      .select({ state: ncesDistricts.state })
+      .from(ncesDistricts)
+      .where(eq(ncesDistricts.ncesId, districtId))
+      .limit(1);
+    return typeof row?.state === "string" && row.state ? row.state : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether a ZIP overlaps a district per zip_nces_district: true / false, or
+ * null when the ZIP has no rows (unknown — never read as "not in it").
+ */
+async function zipInDistrict(db: any, zip: string, districtId: string): Promise<boolean | null> {
+  try {
+    const rows = await db
+      .select({ ncesId: zipNcesDistrict.ncesId })
+      .from(zipNcesDistrict)
+      .where(eq(zipNcesDistrict.zip, zip));
+    if (rows.length === 0) return null;
+    return rows.some((r: any) => r.ncesId === districtId);
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -376,6 +435,14 @@ export interface StandardRow {
   objectiveId: string;
   code: string;
   validationStatus?: string | null;
+  /** The row's stored evidence: its parse attribution survives a verdict. */
+  validationEvidence?: unknown;
+}
+
+/** Evidence keys a verdict must keep (the parser's unit-level marker). */
+function keptEvidence(raw: unknown): Record<string, unknown> {
+  const ev = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return ev.attribution === "unit" ? { attribution: "unit" } : {};
 }
 
 export type BandState = "resolved" | "unresolved" | "unavailable";
@@ -404,6 +471,7 @@ export interface StandardsValidationOutcome {
     pins: JurisdictionPins;
     sources: VersionJurisdiction["sources"];
     conflicts: VersionJurisdiction["conflicts"];
+    ignored: VersionJurisdiction["ignored"];
     bands: BandOutcome[];
   };
   verdicts: Array<{ id: string; code: string; status: "valid" | "invalid" | "pending"; reason?: string }>;
@@ -600,7 +668,7 @@ export async function validateVersionStandards(
     else invalid++;
     await db
       .update(curriculumObjectiveStandards)
-      .set({ validationStatus: v.status, validationEvidence: v.evidence ?? {} })
+      .set({ validationStatus: v.status, validationEvidence: { ...(v.evidence ?? {}), ...keptEvidence(s.validationEvidence) } })
       .where(eq(curriculumObjectiveStandards.id, s.id));
   }
 
@@ -619,6 +687,7 @@ export async function validateVersionStandards(
       pins: jur.pins,
       sources: jur.sources,
       conflicts: jur.conflicts,
+      ignored: jur.ignored,
       bands,
     },
     verdicts,

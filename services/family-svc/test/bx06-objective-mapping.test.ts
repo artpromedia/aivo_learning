@@ -109,16 +109,17 @@ test("helpers: code normalization, text codes, candidates bounded to subject+gra
 });
 
 test("parse: per-objective standards + parse mode", () => {
-  // Codes named inside an objective attach to THAT objective; the rest to
-  // the first (pre-BX06 fallback) — nothing is dropped.
+  // Codes named inside an objective attach to THAT objective; a code no
+  // objective names is never piled onto the first one — it is kept as a
+  // unit-level (proposal-only) code on every objective, so nothing is dropped.
   const dist = distributeUnitStandards({
     title: "U",
     learning_objectives: ["Multiply by one digit (4.NBT.B.5)", "Divide with remainders 4.NBT.B.6"],
     standards_addressed: ["4.NBT.B.5", "4.NBT.B.6", "4.OA.A.3"],
   });
   assert.deepEqual(dist, [
-    { text: "Multiply by one digit (4.NBT.B.5)", codes: ["4.NBT.B.5", "4.OA.A.3"] },
-    { text: "Divide with remainders 4.NBT.B.6", codes: ["4.NBT.B.6"] },
+    { text: "Multiply by one digit (4.NBT.B.5)", codes: ["4.NBT.B.5"], unitCodes: ["4.OA.A.3"] },
+    { text: "Divide with remainders 4.NBT.B.6", codes: ["4.NBT.B.6"], unitCodes: ["4.OA.A.3"] },
   ]);
   const aligned = distributeUnitStandards({
     title: "U",

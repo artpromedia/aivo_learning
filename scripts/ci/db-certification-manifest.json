@@ -123,6 +123,10 @@
           "minCases": 13
         },
         {
+          "file": "test/bx06-mapping-grade-validation.test.ts",
+          "minCases": 20
+        },
+        {
           "file": "test/bx08-holiday-lifecycle.test.ts",
           "minCases": 15
         },

@@ -37,8 +37,11 @@ const RETRY_BACKOFF_MS = [30_000, 5 * 60_000, 30 * 60_000];
  * BX06: per-objective standards when the parser can attribute them. Either
  * a structured `objectives` list, or `objective_standards` aligned by index
  * with `learning_objectives`. Absent both, codes found verbatim inside an
- * objective's text attach to that objective; only the remainder falls back
- * to the unit's first objective (the pre-BX06 behaviour).
+ * objective's text attach to that objective. A unit code no objective
+ * claims is never piled onto the first objective: with one objective it is
+ * that objective's; with several it is kept as a UNIT-LEVEL code on each
+ * (`attribution: 'unit'` evidence) — review-gated, it may only propose and
+ * is never the basis of a confirmed mapping.
  */
 interface ParsedTermObjective {
   text: string;
@@ -103,15 +106,44 @@ function codeAppearsIn(text: string, code: string): boolean {
   return new RegExp(`(^|[^A-Za-z0-9.])${escaped}($|[^A-Za-z0-9])`, "i").test(text);
 }
 
+export interface DistributedObjective {
+  text: string;
+  /** The objective's OWN codes (attributed to it by the parser or its text). */
+  codes: string[];
+  /**
+   * Unit codes the parser could not place on one of several objectives:
+   * stored on every objective of the unit as `attribution: 'unit'` (so no
+   * code is dropped), proposal-only. Present only when non-empty.
+   */
+  unitCodes?: string[];
+}
+
 /**
  * BX06 task 4: the objectives of a parsed unit, each with ITS OWN standard
  * codes. Structured per-objective info wins; then index-aligned
  * `objective_standards`; then codes that appear verbatim in an objective's
- * text; unattributed codes fall back to the first objective (unchanged
- * pre-BX06 behaviour, so no code is ever dropped).
+ * text. Unattributed codes go to the only objective when there is one, and
+ * otherwise become unit-level codes on every objective (never all onto the
+ * first objective — BX06 coverage parser gap 3), so no code is dropped.
  */
-export function distributeUnitStandards(unit: ParsedTermUnit): Array<{ text: string; codes: string[] }> {
-  return distributeUnitStandardsRaw(unit).map((o) => ({ text: o.text, codes: dedupeStandardCodes(o.codes) }));
+export function distributeUnitStandards(unit: ParsedTermUnit): DistributedObjective[] {
+  return distributeUnitStandardsRaw(unit).map((o) => {
+    const codes = dedupeStandardCodes(o.codes);
+    const unitCodes = dedupeStandardCodes(o.unitCodes ?? []).filter(
+      (c) => !codes.some((own) => own.toLowerCase() === c.toLowerCase() || isFragmentOf(c, own)),
+    );
+    return unitCodes.length > 0 ? { text: o.text, codes, unitCodes } : { text: o.text, codes };
+  });
+}
+
+/** Place unit codes no objective claimed (see distributeUnitStandards). */
+function placeUnclaimed(objectives: DistributedObjective[], rest: string[]): void {
+  if (rest.length === 0 || objectives.length === 0) return;
+  if (objectives.length === 1) {
+    objectives[0]!.codes.push(...rest);
+    return;
+  }
+  for (const o of objectives) o.unitCodes = [...(o.unitCodes ?? []), ...rest];
 }
 
 /**
@@ -125,9 +157,9 @@ function unitCodesOf(unit: ParsedTermUnit): string[] {
   return dedupeStandardCodes(cleanCodes(unit.standards_addressed));
 }
 
-function distributeUnitStandardsRaw(unit: ParsedTermUnit): Array<{ text: string; codes: string[] }> {
+function distributeUnitStandardsRaw(unit: ParsedTermUnit): DistributedObjective[] {
   if (Array.isArray(unit.objectives) && unit.objectives.length > 0) {
-    const structured = unit.objectives
+    const structured: DistributedObjective[] = unit.objectives
       .filter((o) => o && typeof o.text === "string" && o.text.trim())
       .map((o) => ({
         text: o.text.trim(),
@@ -135,16 +167,21 @@ function distributeUnitStandardsRaw(unit: ParsedTermUnit): Array<{ text: string;
       }));
     if (structured.length > 0) {
       const attributed = new Set(structured.flatMap((o) => o.codes));
-      const rest = unitCodesOf(unit).filter(
-        (c) => !attributed.has(c) && ![...attributed].some((a) => isFragmentOf(c, a)),
-      );
-      if (rest.length > 0) structured[0]!.codes.push(...rest);
+      const rest: string[] = [];
+      for (const c of unitCodesOf(unit)) {
+        if (attributed.has(c) || [...attributed].some((a) => isFragmentOf(c, a))) continue;
+        const owners = structured.filter((o) => codeAppearsIn(o.text, c));
+        if (owners.length > 0) for (const o of owners) o.codes.push(c);
+        else rest.push(c);
+        attributed.add(c);
+      }
+      placeUnclaimed(structured, rest);
       return structured;
     }
   }
   const raw = unit.learning_objectives ?? [];
   const aligned = Array.isArray(unit.objective_standards) && unit.objective_standards.length === raw.length;
-  const objectives: Array<{ text: string; codes: string[] }> = [];
+  const objectives: DistributedObjective[] = [];
   raw.forEach((o, i) => {
     if (!o || !o.trim()) return;
     objectives.push({ text: o.trim(), codes: aligned ? cleanCodes(unit.objective_standards![i]) : [] });
@@ -160,16 +197,18 @@ function distributeUnitStandardsRaw(unit: ParsedTermUnit): Array<{ text: string;
     return objectives;
   }
   const attributed = new Set(objectives.flatMap((o) => o.codes));
+  const rest: string[] = [];
   for (const code of unitCodes) {
     if (attributed.has(code) || [...attributed].some((a) => isFragmentOf(code, a))) continue;
     const owners = objectives.filter((o) => codeAppearsIn(o.text, code));
     if (owners.length > 0) {
       for (const o of owners) o.codes.push(code);
     } else {
-      objectives[0]!.codes.push(code);
+      rest.push(code);
     }
     attributed.add(code);
   }
+  placeUnclaimed(objectives, rest);
   return objectives;
 }
 
@@ -423,6 +462,16 @@ export async function runOneParseJob(
               objectiveId: obj.id,
               standardCode: code.slice(0, 64),
               validationStatus: "pending",
+            });
+          }
+          // Unit codes the parser could not place on one objective: kept
+          // (review-gated) but marked, so they only ever propose.
+          for (const code of objectives[i]!.unitCodes ?? []) {
+            await db.insert(curriculumObjectiveStandards).values({
+              objectiveId: obj.id,
+              standardCode: code.slice(0, 64),
+              validationStatus: "pending",
+              validationEvidence: { attribution: "unit" },
             });
           }
         }

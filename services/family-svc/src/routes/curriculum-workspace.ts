@@ -50,6 +50,7 @@ import {
 import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
 import {
   findGraphSkill,
+  graphGradeBand,
   graphsForSubject,
   mapCurriculumVersionObjectives,
   mappingSteers,
@@ -58,6 +59,7 @@ import {
   readSkillRefs,
   summarizeMappings,
   syncLinkedWeeklyPlanMappings,
+  standardCodeGrades,
   teacherDecisionCarrier,
   type VersionMappingOutcome,
 } from "../lib/objective-mapping.js";
@@ -131,6 +133,48 @@ async function loadOwnVersion(db: any, versionId: string, teacherId: string) {
   const owned =
     source?.authorityType === "classroom_teacher" && source?.authorityRef === teacherId;
   return { version, owned };
+}
+
+/** Identity of a unit-level code across a wholesale save: objective text + code. */
+function unitLevelKey(objectiveText: string, code: string): string {
+  return `${String(objectiveText ?? "").trim().replace(/\s+/g, " ").toLowerCase()}\u0000${String(code ?? "").trim().toLowerCase()}`;
+}
+
+/**
+ * BX06 review: re-open catalogue verdicts that no longer hold after the
+ * version's subject or grade changed — every row on a subject change, only
+ * grade-less fragments (their verdict was checked at the class grade) on a
+ * grade change. Re-opened rows are `pending` again (publish needs a fresh
+ * validation or the unverified acknowledgement; their mapping is at most
+ * proposed); the parser's unit-level marker is kept. Returns the count.
+ */
+async function reopenStandardVerdicts(db: any, versionId: string, which: "all" | "grade_less"): Promise<number> {
+  const units = await db
+    .select({ id: curriculumVersionUnits.id })
+    .from(curriculumVersionUnits)
+    .where(eq(curriculumVersionUnits.versionId, versionId));
+  if (units.length === 0) return 0;
+  const objectives = await db
+    .select({ id: curriculumUnitObjectives.id })
+    .from(curriculumUnitObjectives)
+    .where(inArray(curriculumUnitObjectives.unitId, units.map((u: any) => u.id)));
+  if (objectives.length === 0) return 0;
+  const rows = await db
+    .select()
+    .from(curriculumObjectiveStandards)
+    .where(inArray(curriculumObjectiveStandards.objectiveId, objectives.map((o: any) => o.id)));
+  let n = 0;
+  for (const r of rows) {
+    if (r.validationStatus === "pending") continue;
+    if (which === "grade_less" && standardCodeGrades(String(r.standardCode)) !== null) continue;
+    const unitLevel = (r.validationEvidence as any)?.attribution === "unit";
+    await db
+      .update(curriculumObjectiveStandards)
+      .set({ validationStatus: "pending", validationEvidence: unitLevel ? { attribution: "unit" } : {} })
+      .where(eq(curriculumObjectiveStandards.id, r.id));
+    n++;
+  }
+  return n;
 }
 
 async function versionDetail(db: any, versionId: string) {
@@ -675,6 +719,17 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (body.term !== undefined) update.term = body.term ? String(body.term).slice(0, 32) : null;
     if (body.courseName !== undefined) update.courseName = body.courseName ? String(body.courseName).slice(0, 255) : null;
     await db.update(curriculumVersions).set(update).where(eq(curriculumVersions.id, versionId));
+    // BX06 review: a catalogue verdict is bound to the subject (and, for a
+    // grade-less fragment, the class grade) it was checked at. Changing
+    // either re-opens those verdicts, so a fragment validated at grade 2 can
+    // never publish a confirmed grade-K mapping (nor a stale `invalid` block
+    // a now-correct code).
+    const subjectChanged = "subject" in update && update.subject !== version.subject;
+    const gradeChanged =
+      "gradeLevel" in update && graphGradeBand(update.gradeLevel as string | null) !== graphGradeBand(version.gradeLevel);
+    const reopened = subjectChanged || gradeChanged
+      ? await reopenStandardVerdicts(db, versionId, subjectChanged ? "all" : "grade_less")
+      : 0;
     await emitFamilyAudit({
       db,
       request,
@@ -682,10 +737,10 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       tenantId: version.tenantId,
       learnerId: "",
       resourceId: versionId,
-      details: { fields: Object.keys(update).filter((k) => k !== "updatedAt") },
+      details: { fields: Object.keys(update).filter((k) => k !== "updatedAt"), standardsReopened: reopened },
       actor: { userId: claims.sub, role: claims.role },
     });
-    return { ok: true };
+    return { ok: true, standardsReopened: reopened };
   });
 
   /**
@@ -720,11 +775,25 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         .from(curriculumVersionUnits)
         .where(eq(curriculumVersionUnits.versionId, versionId))
     ).map((u: any) => u.id);
-    const carrier = teacherDecisionCarrier(
-      priorUnitIds.length
-        ? await db.select().from(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.unitId, priorUnitIds))
-        : [],
-    );
+    const priorObjectives = priorUnitIds.length
+      ? await db.select().from(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.unitId, priorUnitIds))
+      : [];
+    const carrier = teacherDecisionCarrier(priorObjectives);
+    // BX06: a unit-level code (the parser could not place it on one
+    // objective) stays unit-level through a wholesale save of the same
+    // objective text — the editor round-trips plain codes only.
+    const priorUnitLevel = new Set<string>();
+    if (priorObjectives.length > 0) {
+      const textOf = new Map<string, string>(priorObjectives.map((o: any) => [String(o.id), String(o.objectiveText ?? "")]));
+      const priorStandards = await db
+        .select()
+        .from(curriculumObjectiveStandards)
+        .where(inArray(curriculumObjectiveStandards.objectiveId, [...textOf.keys()]));
+      for (const ps of priorStandards) {
+        if ((ps.validationEvidence as any)?.attribution !== "unit") continue;
+        priorUnitLevel.add(unitLevelKey(textOf.get(String(ps.objectiveId)) ?? "", String(ps.standardCode)));
+      }
+    }
     let carriedDecisions = 0;
 
     await db.delete(curriculumVersionUnits).where(eq(curriculumVersionUnits.versionId, versionId));
@@ -768,6 +837,11 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         for (const c of codes) {
           const code = String(typeof c === "string" ? c : c?.code || "").trim();
           if (!code) continue;
+          // A unit-level marker only ever DOWNGRADES a code (proposal-only),
+          // so the client may set it; it is also carried from the prior row.
+          const unitLevel =
+            (typeof c === "object" && c !== null && (c.attribution === "unit" || c.validationEvidence?.attribution === "unit")) ||
+            priorUnitLevel.has(unitLevelKey(storedText, code.slice(0, 64)));
           await db.insert(curriculumObjectiveStandards).values({
             objectiveId: objRow.id,
             standardCode: code.slice(0, 64),
@@ -775,6 +849,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
             // Every edit re-opens validation — codes are never carried over
             // as "valid" without a fresh catalogue check.
             validationStatus: "pending",
+            ...(unitLevel ? { validationEvidence: { attribution: "unit" } } : {}),
           });
         }
       }
@@ -839,6 +914,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           objectiveId: String(s.objectiveId),
           code: String(s.code),
           validationStatus: s.validationStatus ?? null,
+          validationEvidence: s.validationEvidence ?? null,
         })),
       }, { baseUrl: CURRICULUM_SVC_URL, token: INTERNAL_SERVICE_TOKEN });
 

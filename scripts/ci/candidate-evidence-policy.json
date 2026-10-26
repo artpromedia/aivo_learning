@@ -269,7 +269,9 @@
                 "test/lx-e5-learner-voice.test.ts": 7,
                 "test/next-stage-context.test.ts": 2,
                 "test/p08-family-stand-in-contract.test.ts": 8,
-                "test/pg-error-fields.test.ts": 5
+                "test/pg-error-fields.test.ts": 5,
+                "test/bx06-mapping-grade-validation.test.ts": 20,
+                "test/bx08-holiday-lifecycle.test.ts": 15
               },
               "iep-svc": {
                 "src/lib/apply-saga-runner.test.ts": 4,
@@ -389,7 +391,10 @@
                 "tests/ix01-contract-lesson-shell.test.ts": 3,
                 "tests/ix02-mastery-carry-over.test.ts": 2,
                 "tests/placement-probe.integration.test.ts": 1,
-                "tests/ix04-lms-lesson-event.test.ts": 10
+                "tests/ix04-lms-lesson-event.test.ts": 10,
+                "tests/bx08-break-target.test.ts": 6,
+                "tests/bx10-state-order-prepare.test.ts": 2,
+                "tests/ix04-homework-producer-db.test.ts": 3
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,
