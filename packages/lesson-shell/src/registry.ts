@@ -32,6 +32,11 @@ export type ShellArchetype =
 
 export interface TutorShellDefinition extends TutorShellIdentity {
   slug: TutorKey | "homework";
+  /**
+   * Learner-facing: the tutor preview speaks `${name}. ${promise} ${purpose}`
+   * and shows it as a tile body (web TutorPreviewClient, mobile TutorPreview).
+   * COPY RULE — no grade or level words.
+   */
   purpose: string;
   archetype: ShellArchetype;
   /** Step kinds this tutor's shell may render (composition never exceeds it). */
@@ -54,7 +59,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     slug: "nova", name: "Nova", emoji: "🔢", subject: "Math",
     color: "#7C3AED", tint: "#F5F3FF", border: "#DDD6FE",
     promise: "We take math one small step at a time.",
-    purpose: "Grade-level math adapted to the learner's pace, with visual-first scaffolds.",
+    purpose: "Math at your own pace, with pictures first.",
     shell: "Math workspace", shellName: "Math workspace", archetype: "math_workspace",
     allowedActivityTypes: CORE_ACTIVITIES,
     defaultLessonStages: SIX_STAGES,
@@ -65,7 +70,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     slug: "sage", name: "Sage", emoji: "📚", subject: "Reading & Writing",
     color: "#10B981", tint: "#ECFDF5", border: "#A7F3D0",
     promise: "Every word you learn is yours to keep.",
-    purpose: "Reading, vocabulary and comprehension with leveled passages.",
+    purpose: "Reading, vocabulary and comprehension with passages picked for you.",
     shell: "Reading room", shellName: "Reading room", archetype: "reading_room",
     allowedActivityTypes: CORE_ACTIVITIES,
     defaultLessonStages: SIX_STAGES,

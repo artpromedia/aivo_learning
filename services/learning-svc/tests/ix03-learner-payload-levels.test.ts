@@ -116,8 +116,14 @@ const INTERNAL_KEYS = new Set([
 ]);
 /** A generated lesson's id names its cell (lesson-script-generator.ts templateId). */
 const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
-/** A level spelled inside a string: the planner's evidence refs ("deliveryLevel=3") and adult copy ("grade-5", "Grade 5"). */
-const LEVEL_TEXT = /deliveryLevel=|enrolledGrade=|previewBand=|targetGrade=|readingDemand=|grade-\d|Grade \d/;
+/**
+ * A level spelled inside a string, in any case: the planner's evidence refs
+ * ("deliveryLevel=3"), adult copy ("grade-5", "Grade 5", "grade 3", "4th
+ * grade", "third-grade") and a scene's seed label ("Fractions · Grade 3",
+ * "Phonics · K").
+ */
+const LEVEL_TEXT =
+  /deliveryLevel=|enrolledGrade=|previewBand=|targetGrade=|readingDemand=|\bgrade[\s-]*\d|\d+(?:st|nd|rd|th)[\s-]*grade|\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*grade|·\s*K\b/i;
 const CLASS_CLAIM = /your class|from your class|class goal|class topic/i;
 /** A generated lesson's id for the break session's cell (grade target 4, delivery level 3). */
 const GEN_ID = "gen-nova-ccss-math-4-nbt-b-4-g4-d3";
@@ -478,6 +484,19 @@ test("pure scan: it finds a level at any depth, a generated cell id, and a card'
     ".lesson.already[0] = Reading Grade 3 sentences",
     ".lesson.steps[0].brainWhy = your Grade 3 path",
   ]);
+  // In any case and spelling: a lower-case grade in a served brainWhy is still a grade.
+  assert.deepEqual(levelHits({ brainWhy: "This is the exact skill on your grade 3 path this week." }), [
+    ".brainWhy = This is the exact skill on your grade 3 path this week.",
+  ]);
+  assert.deepEqual(levelHits({ a: "your third-grade path", b: "a 4th grade skill", c: "deliverylevel=3" }), [
+    ".a = your third-grade path",
+    ".b = a 4th grade skill",
+    ".c = deliverylevel=3",
+  ]);
+  // A scene's seed label names the grade the Stage would print to the child.
+  assert.deepEqual(levelHits({ scene: { skill: "Fractions · Grade 3" } }), [".scene.skill = Fractions · Grade 3"]);
+  assert.deepEqual(levelHits({ scene: { skill: "Phonics · K" } }), [".scene.skill = Phonics · K"]);
+  assert.deepEqual(levelHits({ scene: { skill: "Fractions" }, a: "Upgrade 3 blocks", b: "Kind or try again?", c: "Rhythm & meter · 8 counts" }), []);
 });
 
 test("a general-route lesson the quality gate refused: the child's 422 and list row carry no gate log; the parent's row keeps it", { skip: SKIP }, async () => {
@@ -754,4 +773,64 @@ test("the hub's readiness and an open-topic intake carry no band to the child; t
   });
   assert.equal(resolved.json().state, "resolved", resolved.body.slice(0, 300));
   assert.ok(String(resolved.json().graphSkillId).includes(`.${resolved.json().gradeTarget}.`), resolved.body.slice(0, 300));
+});
+
+test("a scene lesson: the Stage's skill label reaches the child as its topic only — on the prepare, every read and the list, and for a row stored with the seed's graded label", { skip: SKIP }, async () => {
+  // Steer band selection one lesson past the deep script (the 3-session
+  // recency window) so the grade-5, level-3 child is served a band-interface
+  // lesson whose content-pack seed labels its scene "Fractions · Grade 3" —
+  // the label the web Stage prints as "{pack} · {scene.skill}".
+  const d = (await import("@aivo/db")) as any;
+  await db.insert(d.lessonSessions).values({
+    tenantId: ids.tenantId,
+    learnerId: ids.learnerId,
+    tutorSku: "ADDON_TUTOR_MATH",
+    subject: "Math",
+    status: "COMPLETED",
+    contentType: "LESSON",
+    startedAt: new Date(Date.now() - 600_000),
+    completedAt: new Date(),
+    durationSeconds: 600,
+    sessionData: { lessonShell: { templateId: "nova.comparing-fractions.v1", lesson: { skillCode: "seed" }, state: {} } },
+  });
+  const p = await prepareAsLearner(schoolDayContext());
+  const row = await storedRow(p.sessionId);
+  const shell = (row.sessionData as any).lessonShell;
+  assert.equal(shell.templateId, "nova.fractions-number-line.v1", "the band-interface lesson was served");
+  const sceneIndex = (shell.lesson.steps as any[]).findIndex((s) => s.scene);
+  assert.ok(sceneIndex >= 0, "the served lesson has a scene step");
+  assert.equal(shell.lesson.steps[sceneIndex].scene.sceneId, "band-fracline");
+  assert.equal(p.lesson.steps[sceneIndex].scene.skill, "Fractions", "the Stage prints the topic, not the seed's grade");
+  assertNoLevels("prepare (scene lesson)", p);
+  const reads = await learnerReads(p.sessionId);
+  for (const [where, body] of reads) assertNoLevels(`${where} (scene lesson)`, body);
+  const listed = (reads[2]![1] as any[]).find((r) => r.id === p.sessionId);
+  assert.equal(listed.sessionData.lessonShell.lesson.steps[sceneIndex].scene.skill, "Fractions", "the list's lesson carries the topic");
+
+  // A row stored before the registry carried the learner label: the seed's own
+  // graded label is in the store, and every wire exit still serves the topic.
+  const { sql } = await import("drizzle-orm");
+  const path = `{lessonShell,lesson,steps,${sceneIndex},scene,skill}`;
+  await db.execute(sql`update lesson_sessions set session_data = jsonb_set(session_data, ${path}::text[], '"Fractions · Grade 3"'::jsonb) where id = ${p.sessionId}`);
+  const stale = await storedRow(p.sessionId);
+  assert.equal((stale.sessionData as any).lessonShell.lesson.steps[sceneIndex].scene.skill, "Fractions · Grade 3", "the stored row carries the seed label");
+  const staleReads = await learnerReads(p.sessionId);
+  for (const [where, body] of staleReads) assertNoLevels(`${where} (seed-labelled row)`, body);
+  assert.equal(staleReads[0]![1].lesson.steps[sceneIndex].scene.skill, "Fractions");
+  installBrainStub(() => schoolDayContext());
+  try {
+    const resumed = await inject("POST", "/api/learning/lesson-shell/prepare", ids.learnerToken, {
+      learnerId: ids.learnerId,
+      tutorSlug: "nova",
+      resumeSessionId: p.sessionId,
+    });
+    assert.equal(resumed.statusCode, 200, resumed.body.slice(0, 300));
+    assert.equal(resumed.json().status, "ready", JSON.stringify(resumed.json()).slice(0, 300));
+    assert.equal(resumed.json().lesson.steps[sceneIndex].scene.skill, "Fractions");
+    assertNoLevels("prepare (resumed seed-labelled row)", resumed.json());
+  } finally {
+    restoreFetch();
+  }
+  // The projection never rewrites the store.
+  assert.equal(((await storedRow(p.sessionId)).sessionData as any).lessonShell.lesson.steps[sceneIndex].scene.skill, "Fractions · Grade 3");
 });

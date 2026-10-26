@@ -30,6 +30,7 @@ import { MUSE_TEMPLATES } from "./muse.js";
 import { HOMEWORK_TEMPLATES } from "./homework.js";
 import { HANDOFF_TEMPLATES } from "./handoff.js";
 import { ALL_TUTORS_TEMPLATES } from "./all-tutors.js";
+import { learnerSceneSkill } from "../answer-key.js";
 
 /** The Learner Stage handoff lesson for one tutor (design-approved copy). */
 function handoffFor(slug: TutorKey): LessonTemplate[] {
@@ -41,7 +42,30 @@ function allTutorsFor(slug: TutorKey): LessonTemplate[] {
   return ALL_TUTORS_TEMPLATES.filter((t) => t.tutorSlug === slug);
 }
 
-const BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
+/**
+ * COPY RULE: a scene step's `skill` is printed to the child by the Stage, and
+ * the content-pack seeds name the grade the scene is pitched at there
+ * ("Fractions · Grade 3", "Phonics · K"). The served copy of every template
+ * carries the learner-safe topic label instead (`learnerSceneSkill`), so the
+ * stored lesson and its wire projection agree; the template's adult-facing
+ * `skillCode`, `gradeBand` and `graphSkillIds` keep the curriculum facts.
+ * Templates without a scene step are returned as the same object.
+ */
+function withLearnerSceneSkills(templates: LessonTemplate[]): LessonTemplate[] {
+  return templates.map((template) => {
+    const steps = template.lesson.steps;
+    if (!steps.some((step) => step.scene && learnerSceneSkill(step.scene) !== step.scene.skill)) return template;
+    return {
+      ...template,
+      lesson: {
+        ...template.lesson,
+        steps: steps.map((step) => (step.scene ? { ...step, scene: { ...step.scene, skill: learnerSceneSkill(step.scene) } } : step)),
+      },
+    };
+  });
+}
+
+const RAW_BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
   // NOVA_BAND_TEMPLATES sits directly after the curated deep script: these
   // are the lessons that make the flagship band interfaces (FractionLine,
   // AngleTool, BalanceAlgebra, CoordinatePlane, FunctionGrapher) reachable
@@ -62,16 +86,21 @@ const BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
   muse: [...MUSE_TEMPLATES, ...handoffFor("muse"), ...allTutorsFor("muse")],
 };
 
+const BY_TUTOR = Object.fromEntries(
+  Object.entries(RAW_BY_TUTOR).map(([slug, templates]) => [slug, withLearnerSceneSkills(templates)]),
+) as Record<TutorKey, LessonTemplate[]>;
+const SERVED_HOMEWORK_TEMPLATES = withLearnerSceneSkills(HOMEWORK_TEMPLATES);
+
 export function getTemplatesForTutor(tutorSlug: TutorKey): LessonTemplate[] {
   return BY_TUTOR[tutorSlug] ?? [];
 }
 
 export function getAllTemplates(): LessonTemplate[] {
-  return [...Object.values(BY_TUTOR).flat(), ...HOMEWORK_TEMPLATES];
+  return [...Object.values(BY_TUTOR).flat(), ...SERVED_HOMEWORK_TEMPLATES];
 }
 
 export function getTemplateById(id: string): LessonTemplate | null {
   return getAllTemplates().find((t) => t.id === id) ?? null;
 }
 
-export const HOMEWORK_TEMPLATE: LessonTemplate = HOMEWORK_TEMPLATES[0];
+export const HOMEWORK_TEMPLATE: LessonTemplate = SERVED_HOMEWORK_TEMPLATES[0];

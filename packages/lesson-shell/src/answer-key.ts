@@ -192,6 +192,48 @@ export function correctAnswerFor(step: Step): RawAnswer {
  */
 export type ClientProjectionOptions = SceneProjectionOptions;
 
+// COPY RULE: a scene's `skill` is adult-facing ("never shown raw to
+// learners" — content-pack scene-spec.ts) and the seeds name the grade the
+// scene is pitched at ("Fractions · Grade 3", "Phonics · K") or lead with a
+// standards code ("K.OA.A.2", "6.NS fractions"). The Stage prints this field
+// to the child ("{pack} · {scene.skill}"), so the learner wire carries only
+// the topic. The template registry applies the same label to the stored
+// copy, so wire and store agree for every lesson served today; the wire
+// projection applies it again for rows stored before that.
+const GRADE_SEGMENT =
+  /^(?:k|kindergarten|pre-?k|g\d+|(?:grade|year|level)[\s-]*\d+(?:\s*[-–]\s*\d+)?|\d+(?:st|nd|rd|th)[\s-]*grade|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*grade)$/i;
+const GRADE_PHRASE =
+  /\b(?:(?:grade|year|level)[\s-]*\d+(?:\s*[-–]\s*\d+)?|grade[\s-]*level|\d+(?:st|nd|rd|th)[\s-]*grade|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*grade)\b/gi;
+/** A standards-code token ("K.OA.A.2", "6.NS", "RI.6.1", "8.F", "A-CED") or the "/" between two. */
+const STANDARDS_CODE_TOKEN = /^(?:\/|[\w-]*\d[\w-]*(?:\.[\w-]+)+|[A-Z]+(?:\.[A-Za-z0-9-]+)+|[A-Z]+-[A-Z0-9]+(?:-[A-Z0-9]+)*)$/;
+
+function scrubGradeWords(label: string, leadingCode: boolean): string {
+  const segments = label
+    .split(/\s*·\s*/)
+    .filter((segment) => !GRADE_SEGMENT.test(segment.trim()))
+    .map((segment) => segment.replace(GRADE_PHRASE, " ").replace(/\s{2,}/g, " ").trim());
+  if (leadingCode && segments.length > 0) {
+    const tokens = segments[0]!.split(/\s+/);
+    while (tokens.length > 0 && STANDARDS_CODE_TOKEN.test(tokens[0]!)) tokens.shift();
+    segments[0] = tokens.join(" ");
+  }
+  return segments
+    .map((segment) => segment.replace(/^[\s—–-]+|[\s—–-]+$/g, ""))
+    .filter((segment) => segment.length > 0)
+    .join(" · ");
+}
+
+/**
+ * The learner-safe label for a scene's `skill`: the topic with every grade
+ * marker and a leading standards code removed ("Fractions · Grade 3" →
+ * "Fractions", "K.OA.A.2" → the scene title "Add within 5"); the scene's
+ * title (scrubbed the same way) when nothing else is left, "" when neither
+ * names anything. Idempotent.
+ */
+export function learnerSceneSkill(scene: Pick<SceneSpec, "skill" | "title">): string {
+  return scrubGradeWords(scene.skill, true) || scrubGradeWords(scene.title ?? "", false);
+}
+
 /** One step with every server-held key — and every server-served copy field — removed. */
 export function projectStepForClient(step: Step, opts: ClientProjectionOptions = {}): ClientStep {
   const {
@@ -213,7 +255,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   if (choices) projected.choices = choices.map(({ correct: _correct, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
-  if (scene) projected.scene = projectSceneForClient(scene, opts);
+  if (scene) projected.scene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
   return projected;
 }
 
