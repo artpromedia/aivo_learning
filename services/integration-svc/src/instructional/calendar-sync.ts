@@ -595,6 +595,16 @@ const PROVIDER_NAMES: Record<string, string> = {
   schoology: "Schoology",
 };
 
+const LIVE_CONNECTION_STATUSES = ["active", "authorized"];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** The importing source an LMS calendar row names (`source_ref`), or null. */
+function lmsOwner(sourceRef: unknown): { connectionId: string; externalCourseId: string } | null {
+  const ref = (sourceRef ?? null) as { connectionId?: unknown; externalCourseId?: unknown } | null;
+  if (!ref || typeof ref.connectionId !== "string" || typeof ref.externalCourseId !== "string") return null;
+  return { connectionId: ref.connectionId.toLowerCase(), externalCourseId: ref.externalCourseId };
+}
+
 /**
  * Per-mapped-classroom calendar truth for one connection: does every
  * classroom this connection feeds have a governing calendar WITH terms —
@@ -602,6 +612,13 @@ const PROVIDER_NAMES: Record<string, string> = {
  * hand-entered) > SCHOOL (the classroom's school) > DISTRICT (the district of
  * any learner live-enrolled in the classroom), all tenant-guarded? When not,
  * the first missing classroom's CALENDAR cursor says why.
+ *
+ * An LMS classroom calendar refreshes only from the course that imported it
+ * (brain-svc keys ownership on connectionId + externalCourseId). When that
+ * course no longer feeds the classroom — a reconnect minted a new
+ * connection, or the classroom was re-mapped to another course — every later
+ * import is `skipped/other_lms_source_owns_calendar` and the terms are
+ * frozen: the row says STALE, not READY.
  */
 export async function calendarReadiness(
   db: any,
@@ -659,15 +676,24 @@ export async function calendarReadiness(
       ? and(eq(schoolCalendars.scopeType, "DISTRICT"), inArray(schoolCalendars.scopeId, districtIds))
       : undefined,
   ].filter((c) => c !== undefined);
-  const calendarRows: Array<{ id: string; scopeType: string; scopeId: string; createdAt: Date; source: string | null; termCount: number }> =
+  const calendarRows: Array<{
+    id: string;
+    scopeType: string;
+    scopeId: string;
+    createdAt: Date;
+    source: string | null;
+    sourceRef: unknown;
+    termCount: number;
+  }> =
     await db
       .select({
         id: schoolCalendars.id,
         scopeType: schoolCalendars.scopeType,
         scopeId: schoolCalendars.scopeId,
         createdAt: schoolCalendars.createdAt,
-        // school_calendars.source (0350, IX03): 'manual' | 'lms'.
+        // school_calendars.source / source_ref (0350, IX03): 'manual' | 'lms' + the importing course.
         source: sql<string | null>`"school_calendars"."source"`,
+        sourceRef: sql<unknown>`"school_calendars"."source_ref"`,
         // Qualified by hand: drizzle renders a select-list column unqualified,
         // which inside this subquery would bind to the TERMS table's own id.
         termCount: sql<number>`(SELECT count(*) FROM school_calendar_terms t WHERE t.calendar_id = "school_calendars"."id")::int`,
@@ -685,18 +711,74 @@ export async function calendarReadiness(
   }
   const hasTerms = (key: string) => Number(newest.get(key)?.termCount ?? 0) > 0;
 
+  // Which LMS courses still feed which classroom: this connection's mapped
+  // pairs, plus — for a classroom whose LMS calendar names another source —
+  // that source's course when its connection is live and its mapping to the
+  // classroom still counts under that connection's review policy.
+  const connectionKey = String(connection.id).toLowerCase();
+  const feeding = new Set(pairs.map((p) => `${connectionKey}|${String(p.courseKey)}|${String(p.classroomId)}`));
+  const foreign = classroomIds
+    .map((classroomId) => {
+      const own = newest.get(`CLASSROOM:${classroomId}`);
+      const owner = own?.source === "lms" && hasTerms(`CLASSROOM:${classroomId}`) ? lmsOwner(own.sourceRef) : null;
+      return owner ? { classroomId, ...owner } : null;
+    })
+    .filter((o): o is { classroomId: string; connectionId: string; externalCourseId: string } => o !== null)
+    .filter((o) => !feeding.has(`${o.connectionId}|${o.externalCourseId}|${o.classroomId}`) && UUID_RE.test(o.connectionId));
+  if (foreign.length > 0) {
+    const otherFeeds: Array<{ connectionId: string; externalId: string; classroomId: string; mappingStatus: string; config: unknown }> =
+      await db
+        .select({
+          connectionId: externalCourses.connectionId,
+          externalId: externalCourses.externalId,
+          classroomId: externalCourseMappings.aivoClassId,
+          mappingStatus: externalCourseMappings.mappingStatus,
+          config: integrationConnections.config,
+        })
+        .from(externalCourses)
+        .innerJoin(externalCourseMappings, eq(externalCourseMappings.externalCourseId, externalCourses.id))
+        .innerJoin(integrationConnections, eq(integrationConnections.id, externalCourses.connectionId))
+        .where(
+          and(
+            eq(integrationConnections.tenantId, tenantId),
+            inArray(integrationConnections.status, LIVE_CONNECTION_STATUSES),
+            inArray(externalCourses.connectionId, [...new Set(foreign.map((o) => o.connectionId))]),
+            isNull(externalCourses.deletedAt),
+            inArray(externalCourseMappings.aivoClassId, [...new Set(foreign.map((o) => o.classroomId))]),
+            inArray(externalCourseMappings.mappingStatus, ["CONFIRMED", "AUTO_MATCHED"]),
+          ),
+        );
+    for (const row of otherFeeds) {
+      const authoritative = (row.config as any)?.reviewPolicy?.autoMatchedIsAuthoritative === true;
+      if (row.mappingStatus !== "CONFIRMED" && !authoritative) continue;
+      feeding.add(`${String(row.connectionId).toLowerCase()}|${String(row.externalId)}|${String(row.classroomId)}`);
+    }
+  }
+
   const governed: Record<GoverningSource, number> = { lms: 0, classroom: 0, school: 0, district: 0 };
   const missing: string[] = [];
+  const stale: string[] = [];
   for (const classroomId of classroomIds) {
     const own = newest.get(`CLASSROOM:${classroomId}`);
     const schoolId = schoolOf.get(classroomId);
-    if (own && hasTerms(`CLASSROOM:${classroomId}`)) governed[own.source === "lms" ? "lms" : "classroom"] += 1;
-    else if (schoolId && hasTerms(`SCHOOL:${schoolId}`)) governed.school += 1;
+    if (own && hasTerms(`CLASSROOM:${classroomId}`)) {
+      governed[own.source === "lms" ? "lms" : "classroom"] += 1;
+      const owner = own.source === "lms" ? lmsOwner(own.sourceRef) : null;
+      if (own.source === "lms" && !(owner && feeding.has(`${owner.connectionId}|${owner.externalCourseId}|${classroomId}`))) {
+        stale.push(classroomId);
+      }
+    } else if (schoolId && hasTerms(`SCHOOL:${schoolId}`)) governed.school += 1;
     else if ((districtsOf.get(classroomId) ?? []).some((d) => hasTerms(`DISTRICT:${d}`))) governed.district += 1;
     else missing.push(classroomId);
   }
 
   const n = classroomIds.length;
+  if (missing.length === 0 && stale.length > 0) {
+    return {
+      state: "STALE",
+      detail: `${stale.length} of ${n} mapped classroom(s) keep LMS term dates that can no longer refresh — the course that imported them no longer feeds the classroom (other_lms_source_owns_calendar: reconnected or re-mapped); see docs/runbooks/classroom-sync-tenant-enablement.md §8`,
+    };
+  }
   if (missing.length === 0) {
     return {
       state: "READY",
