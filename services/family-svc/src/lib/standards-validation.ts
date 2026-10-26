@@ -192,36 +192,84 @@ export async function resolveVersionJurisdiction(
   const pins: JurisdictionPins = { country: "US" };
   const sources: VersionJurisdiction["sources"] = {};
   const conflicts: VersionJurisdiction["conflicts"] = [];
-  const decide = (field: "country" | "region" | "postalCode" | "districtId") => {
-    for (const tier of TIERS) {
-      // Compared case-insensitively ("ca" ≡ "CA"); the first spelling is sent.
-      const values = new Map<string, string>();
-      for (const e of ev) {
-        const v = e.tier === tier ? e[field] : null;
-        if (typeof v !== "string" || !v) continue;
-        const key = v.toUpperCase();
-        if (!values.has(key)) values.set(key, v);
-      }
-      if (values.size === 0) continue;
-      if (values.size > 1) {
-        conflicts.push(field);
-        return;
-      }
-      const [value] = [...values.values()];
-      (pins as any)[field] = field === "country" ? value!.toUpperCase() : value;
-      sources[field] = tier;
-      return;
+  const ignored: VersionJurisdiction["ignored"] = [];
+  type Field = "country" | "region" | "postalCode" | "districtId";
+  /** One tier's value for a field: null = none, "conflict" = two different values. */
+  const tierValue = (tier: JurisdictionTier, field: Field): string | null | "conflict" => {
+    // Compared case-insensitively ("ca" ≡ "CA"); the first spelling is sent.
+    const values = new Map<string, string>();
+    for (const e of ev) {
+      const v = e.tier === tier ? e[field] : null;
+      if (typeof v !== "string" || !v) continue;
+      const key = v.toUpperCase();
+      if (!values.has(key)) values.set(key, v);
     }
+    if (values.size === 0) return null;
+    if (values.size > 1) return "conflict";
+    return [...values.values()][0]!;
   };
-  decide("country");
-  decide("districtId");
-  decide("region");
-  decide("postalCode");
+  const LOCATING: Field[] = ["districtId", "postalCode", "region"];
+  // The jurisdiction is ONE tier's, never a per-field mix: the strongest tier
+  // that has any locating evidence (district, ZIP or state) — even when that
+  // evidence conflicts with itself — supplies every pin.
+  const tier = TIERS.find((t) => LOCATING.some((f) => tierValue(t, f) !== null)) ?? null;
+  if (tier) {
+    for (const field of ["country", ...LOCATING] as Field[]) {
+      const v = tierValue(tier, field);
+      if (v === null) continue;
+      if (v === "conflict") {
+        conflicts.push(field);
+        continue;
+      }
+      (pins as any)[field] = field === "country" ? v.toUpperCase() : v;
+      sources[field] = tier;
+    }
+  }
   if (!pins.country) pins.country = "US";
-  // A district is the stronger pin; a ZIP next to it can only conflict.
-  if (pins.districtId && pins.postalCode) {
-    delete pins.postalCode;
-    delete sources.postalCode;
+  if (pins.districtId) {
+    // Same tier: a district the NCES rows place in another state than the
+    // tier's own state contradicts it — neither is picked over the other's
+    // tier-mate by guesswork, so the district is left out (the state stays).
+    const state = await ncesDistrictState(db, pins.districtId);
+    if (state && pins.region && state.toUpperCase() !== pins.region.toUpperCase()) {
+      ignored.push({ field: "districtId", value: pins.districtId, tier: tier!, reason: "contradicts_region" });
+      conflicts.push("districtId");
+      delete pins.districtId;
+      delete sources.districtId;
+    } else if (pins.postalCode) {
+      // Same tier: the district is the stronger pin of the two (curriculum-svc
+      // ignores a ZIP next to a district anyway).
+      delete pins.postalCode;
+      delete sources.postalCode;
+    }
+  }
+  // A weaker tier's district is never mixed in on its own say-so (the
+  // reviewer's case: a TX school + a CA LEAID resolved to the CA district).
+  // It is added only when the NCES rows CONFIRM it is the stronger tier's
+  // place: its state is that tier's state and, when that tier has a ZIP, the
+  // ZIP lies in that district. Anything else is left out and reported.
+  if (tier && !pins.districtId && !conflicts.includes("districtId") && (pins.region || pins.postalCode)) {
+    for (const weaker of TIERS.slice(TIERS.indexOf(tier) + 1)) {
+      const d = tierValue(weaker, "districtId");
+      if (d === null) continue;
+      if (d === "conflict") {
+        ignored.push({ field: "districtId", value: null, tier: weaker, reason: "weaker_tier_conflict" });
+        break;
+      }
+      const state = await ncesDistrictState(db, d);
+      const zipOk = pins.postalCode ? await zipInDistrict(db, pins.postalCode, d) : true;
+      const stateOk = pins.region ? state !== null && state.toUpperCase() === pins.region.toUpperCase() : state !== null;
+      if (state === null || zipOk === null) {
+        ignored.push({ field: "districtId", value: d, tier: weaker, reason: "unverified" });
+      } else if (!stateOk || !zipOk) {
+        ignored.push({ field: "districtId", value: d, tier: weaker, reason: "contradicts_stronger_tier" });
+        conflicts.push("districtId");
+      } else {
+        pins.districtId = d;
+        sources.districtId = weaker;
+      }
+      break;
+    }
   }
   const grades = new Set(
     ev
@@ -264,10 +312,19 @@ export function catalogueNotations(code: string): string[] {
   return [...out];
 }
 
-/** A grade-less fragment written at the class grade ("NBT.A.1" @3 → "3.NBT.A.1"). */
+/** High-school bands: their codes are not "<grade>.<domain>…" (HSx-, RL.9-10.x). */
+const HS_BANDS = new Set(["9", "10", "11", "12"]);
+
+/**
+ * A grade-less fragment written at the class grade ("NBT.A.1" @3 → "3.NBT.A.1",
+ * "RL.1" @3 → "RL.3.1"). Only K–8: a high-school class grade has no such
+ * spelling (HS math is "HSA-SSE.A.2", HS ELA is "RL.9-10.1"), so "SSE.A.2" @10
+ * would become the non-existent "10.SSE.A.2" — such a fragment stays
+ * uncheckable (pending), never invalid.
+ */
 function fragmentAtGrade(code: string, band: string): string | null {
   const c = normalizeStandardCode(code);
-  const g = band === "PRE_K" ? null : band;
+  const g = band === "PRE_K" || HS_BANDS.has(band) ? null : band;
   if (!c || !g) return null;
   const ela = new RegExp(`^(${ELA_STRANDS})\\.(\\d+[a-z]?)$`, "i").exec(c);
   if (ela) return `${ela[1]}.${g}.${ela[2]}`;
@@ -285,14 +342,19 @@ export interface CodeQuery {
 }
 
 /**
- * How one code is checked: at the grade(s) it names itself (narrowed to the
- * class grade when that is one of them); a grade-less fragment only at the
- * class grade, written in its full form — and not at all without one.
+ * How one code is checked: at EVERY grade band it names itself — never
+ * narrowed to the class grade, because the catalogue files a range / HS
+ * standard under ONE band (ccss.math.hsa.sse.a.2 sits at band 9, so a grade-10
+ * class asking only at 10 would get a real standard marked invalid). The
+ * verdict is `valid` when any band matches and `invalid` only when every band
+ * answered resolved and none matched. A grade-less fragment is checked only
+ * at a K–8 class grade, written in its full form — and not at all otherwise.
  */
 export function catalogueQuery(code: string, classBand: string | null): CodeQuery | null {
   const own = standardCodeGrades(code);
   if (own) {
-    const bands = classBand && own.includes(classBand) ? [classBand] : own;
+    // The class grade's band first (its evidence is the most relevant).
+    const bands = classBand && own.includes(classBand) ? [classBand, ...own.filter((b) => b !== classBand)] : own;
     return { bands, inputs: catalogueNotations(code) };
   }
   if (!classBand) return null;

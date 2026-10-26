@@ -18,7 +18,10 @@
  *       only `proposed`. source = 'standard'. GRADE-CORRECT (BX06 coverage
  *       fix): a code naming its own grade ("3.NBT.A.1") matches only that
  *       grade's skills; a grade-less fragment ("NBT.A.1") matches only at a
- *       known class grade, and is ignored next to its prefixed form.
+ *       known class grade, and is ignored next to its prefixed form. A
+ *       fragment's `valid` verdict is bound to the class grade it was checked
+ *       at (at another grade it only proposes); a unit-level code the parser
+ *       could not place on one objective only ever proposes.
  *   (b) otherwise ai-svc POST /api/ai/curriculum/map-objectives (self-hosted
  *       aivo-educore only, hosted_allowed=False on the ai-svc side) with a
  *       BOUNDED candidate list = that subject + grade's graph skills. Every
@@ -67,11 +70,74 @@ export type MappingReviewReason =
   | "no_candidates"
   | "teacher_no_match";
 
+/** One standard code of an objective, as the mapping ladder reads it. */
+export interface StandardForMapping {
+  code: string;
+  framework?: string | null;
+  /** `validated` = the curriculum-svc catalogue confirmed the code. */
+  validated: boolean;
+  /**
+   * For a grade-less fragment ("NBT.A.1"): the class grade band its verdict
+   * was checked at (validation evidence `resolvedAs` / `gradeBand`). A
+   * fragment's verdict holds only at THAT grade — at any other class grade it
+   * counts as unvalidated (at most `proposed`). Ignored for a code that names
+   * its own grade.
+   */
+  validatedGrade?: string | null;
+  /**
+   * True for a unit-level code the parser could not place on one objective
+   * (validation evidence `attribution: 'unit'`): it may only PROPOSE a skill,
+   * and only for an objective none of whose own codes matched — it is never
+   * the basis of a `confirmed` mapping.
+   */
+  unitLevel?: boolean;
+}
+
 export interface ObjectiveForMapping {
   id: string;
   text: string;
-  /** `validated` = the curriculum-svc catalogue confirmed the code. */
-  standards: Array<{ code: string; framework?: string | null; validated: boolean }>;
+  standards: StandardForMapping[];
+}
+
+/**
+ * The ladder's read of a stored curriculum_objective_standards row: the
+ * grade a fragment's verdict is bound to and the unit-level marker both live
+ * in validation_evidence.
+ */
+export function standardForMappingFromRow(row: {
+  standardCode: unknown;
+  framework?: unknown;
+  validationStatus?: unknown;
+  validationEvidence?: unknown;
+}): StandardForMapping {
+  const ev = (row.validationEvidence && typeof row.validationEvidence === "object" ? row.validationEvidence : {}) as Record<
+    string,
+    unknown
+  >;
+  const resolvedAs = typeof ev.resolvedAs === "string" ? ev.resolvedAs : null;
+  const band = typeof ev.gradeBand === "string" ? graphGradeBand(ev.gradeBand) : null;
+  const ownOfResolved = resolvedAs ? standardCodeGrades(resolvedAs) : null;
+  const validatedGrade = resolvedAs ? band ?? (ownOfResolved?.length === 1 ? ownOfResolved[0]! : null) : null;
+  return {
+    code: String(row.standardCode ?? ""),
+    framework: (row.framework as string | null | undefined) ?? null,
+    validated: row.validationStatus === "valid",
+    ...(validatedGrade ? { validatedGrade } : {}),
+    ...(ev.attribution === "unit" ? { unitLevel: true } : {}),
+  };
+}
+
+/**
+ * Whether a stored `validated` verdict still counts at this class grade: a
+ * code naming its own grade keeps it; a grade-less fragment only at the
+ * exact grade band it was checked at (BX06 review: a teacher who changes the
+ * version's grade after validating must not publish a confirmed mapping to a
+ * skill of a grade that was never checked). A unit-level code never counts.
+ */
+export function effectiveValidated(std: StandardForMapping, band: string | null): boolean {
+  if (!std.validated || std.unitLevel) return false;
+  if (standardCodeGrades(std.code) !== null) return true;
+  return Boolean(band && std.validatedGrade && graphGradeBand(std.validatedGrade) === band);
 }
 
 export interface MappingContext {
@@ -539,20 +605,21 @@ function refOf(hit: { graph: SkillGraph; skill: Skill }): SkillRef {
  * fragment dropped when the objective also carries its grade-prefixed form
  * ("NBT.A.1" next to "3.NBT.A.1" is the same standard, never a second match).
  */
-export function objectiveStandardsForMatching(
-  objective: ObjectiveForMapping,
-): Array<{ code: string; framework?: string | null; validated: boolean }> {
-  const all = [
+export function objectiveStandardsForMatching(objective: ObjectiveForMapping): StandardForMapping[] {
+  const all: StandardForMapping[] = [
     ...objective.standards,
+    // A code typed in the objective's own text is the objective's own code.
     ...standardCodesInText(objective.text).map((code) => ({ code, framework: null, validated: false })),
   ];
-  const byKey = new Map<string, { code: string; framework?: string | null; validated: boolean }>();
+  // Preference on a duplicate: validated first, then the objective's own
+  // code over a unit-level one.
+  const rank = (s: StandardForMapping) => (s.validated ? 2 : 0) + (s.unitLevel ? 0 : 1);
+  const byKey = new Map<string, StandardForMapping>();
   for (const s of all) {
     const key = normalizeStandardCode(s.code).toLowerCase();
     if (!key) continue;
     const prev = byKey.get(key);
-    if (!prev) byKey.set(key, { ...s });
-    else if (s.validated && !prev.validated) byKey.set(key, { ...s });
+    if (!prev || rank(s) > rank(prev)) byKey.set(key, { ...s });
   }
   const list = [...byKey.values()];
   return list.filter((s) => !list.some((o) => isFragmentOf(s.code, o.code)));
@@ -572,6 +639,8 @@ export function deterministicMapping(
   const validatedCodes: string[] = [];
   const pendingRefs: SkillRef[] = [];
   const pendingCodes: string[] = [];
+  const unitRefs: SkillRef[] = [];
+  const unitCodes: string[] = [];
   for (const std of standards) {
     // Outside a known subject a code with no grade of its own names nothing
     // (it would be matched against every subject's graphs).
@@ -580,11 +649,24 @@ export function deterministicMapping(
     // Outside a known subject only an unambiguous match counts.
     if (!subjectKnown && new Set(hits.map((h) => h.graph.id)).size > 1) hits = [];
     if (hits.length === 0) continue;
-    const bucket = std.validated ? validatedRefs : pendingRefs;
-    (std.validated ? validatedCodes : pendingCodes).push(std.code);
+    // A fragment validated at another class grade, or a unit-level code,
+    // is never the basis of a confirmed mapping.
+    const validated = effectiveValidated(std, band);
+    const [bucket, codes] = validated
+      ? [validatedRefs, validatedCodes]
+      : std.unitLevel
+        ? [unitRefs, unitCodes]
+        : [pendingRefs, pendingCodes];
+    codes.push(std.code);
     for (const h of hits) {
       if (!bucket.some((r) => r.skillId === h.skill.id)) bucket.push(refOf(h));
     }
+  }
+  // Unit-level codes (not placed on this objective by the parser) only
+  // propose, and only when none of the objective's own codes matched.
+  if (pendingRefs.length === 0 && unitRefs.length > 0) {
+    pendingRefs.push(...unitRefs);
+    pendingCodes.push(...unitCodes);
   }
   if (validatedRefs.length > 0) {
     return {
@@ -834,7 +916,7 @@ export async function mapCurriculumVersionObjectives(
       text: String(o.objectiveText ?? ""),
       standards: standards
         .filter((s: any) => s.objectiveId === o.id && s.validationStatus !== "invalid")
-        .map((s: any) => ({ code: String(s.standardCode), framework: s.framework, validated: s.validationStatus === "valid" })),
+        .map((s: any) => standardForMappingFromRow(s)),
     }));
   const outcome = await mapObjectives(toMap, input, opts);
   const now = opts.now ?? new Date();

@@ -83,10 +83,14 @@ class TestChainOrder:
             f"non-Anthropic model ahead of an Anthropic one: {g.MODEL_PRIORITY}"
         )
 
-    def test_plan_tier_uses_the_newest_opus(self):
+    def test_agent_tiers_are_self_hosted(self):
+        # BX08 item 7: the agent/planning tiers run only on AIVO's own
+        # models; the plan tier is the reasoner (no hosted Opus any more).
         from ai_svc.agent.tiering import MODEL_TIERS
 
-        assert MODEL_TIERS["plan"][0] == "anthropic/claude-opus-5"
+        assert MODEL_TIERS["plan"] == ["aivo-reasoner"]
+        for chain in MODEL_TIERS.values():
+            assert chain and all(m.startswith("aivo-") for m in chain), chain
 
 
 class TestEveryOpusIsRegistered:
@@ -113,7 +117,11 @@ class TestEveryOpusIsRegistered:
         for chain in MODEL_TIERS.values():
             chained.update(chain)
 
-        unpriced = sorted(m for m in chained if m not in g.COST_PER_1K_TOKENS)
+        # Self-hosted AIVO models bill nothing through the vendor ledger
+        # (the plane path records cost_cents=0), so only hosted ids need a rate.
+        unpriced = sorted(
+            m for m in chained if m not in g.COST_PER_1K_TOKENS and not m.startswith("aivo-")
+        )
         assert not unpriced, (
             f"model(s) in a chain with no COST_PER_1K_TOKENS entry: {unpriced}. "
             "These bill at the placeholder rate, so per-tenant budget caps "

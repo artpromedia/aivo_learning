@@ -198,9 +198,10 @@ def test_tier_routing_passes_the_right_model_chain(monkeypatch):
     _inject_fake_gateway(monkeypatch, fake_generate)
     _run(run_turn(_req(model_tier="plan")))
     assert seen["chain"] == MODEL_TIERS["plan"]
-    # Env override retiers without a deploy.
-    monkeypatch.setenv("AIVO_AGENT_MODELS_DECISION", "x/model-a, x/model-b")
-    assert tier_chain("decision") == ["x/model-a", "x/model-b"]
+    # Env override retiers without a deploy — AIVO-family ids only (BX08
+    # item 7): a hosted entry is dropped, never routed.
+    monkeypatch.setenv("AIVO_AGENT_MODELS_DECISION", "aivo-tutor, x/model-b, aivo-educore")
+    assert tier_chain("decision") == ["aivo-tutor", "aivo-educore"]
 
 
 def test_unsafe_say_text_is_gated_then_falls_back(monkeypatch):
