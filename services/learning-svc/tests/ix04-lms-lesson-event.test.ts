@@ -8,11 +8,14 @@
  *   - the row is enqueued on the completion's own transaction (rollback
  *     leaves nothing) and is idempotent per session;
  *   - mastery = learner_skill_mastery.p_mastery read in-tx, tenant-scoped;
- *     when no BKT row exists, the session's own post-completion fold
+ *     when no BKT row exists, the session's own number per graph skill
  *     (`lms.sessionSkillMastery`, graph skills only) with basis
- *     session_mastery_fold; BKT always wins when it has a row — and a real
- *     lesson-shell completion passes that fold (a practice_only template
- *     passes none, so its event carries no score);
+ *     session_mastery_fold; BKT always wins when it has a row. A real
+ *     lesson-shell completion passes the fold only for a skill that started
+ *     from a real prior (its own evidence, the brain's subject aggregate);
+ *     a first lesson (neutral prior) passes the skill's own accuracy, so
+ *     all-correct posts 1 and all-wrong posts 0, never 0.625 / 0.375 (a
+ *     practice_only template passes none, so its event carries no score);
  *   - any 5xx / 408 / 429 / network failure from the intake retries; other
  *     4xx dead-letter;
  *   - the drain routes audience integration-svc to INTEGRATION_SVC_URL with
@@ -440,7 +443,7 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
-async function seedLearner() {
+async function seedLearner(opts: { masteryLevels?: Record<string, number> } = {}) {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const alignment = { grade_band: "3", delivery_level: "3", delivery_levels: { math: "3" }, delivery_levels_status: { math: "placed" } };
@@ -450,7 +453,7 @@ async function seedLearner() {
   const [child] = await db.insert(users).values({ tenantId: t.id, name: "IX04 Learner", email: `ix04-l-${stamp}@test.local`, role: "LEARNER" } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "IX04 Learner", gradeLevel: "3", curriculumAlignment: alignment } as any).returning();
   await db.insert(brainStates).values({
-    tenantId: t.id, learnerId: learner.id, masteryLevels: {},
+    tenantId: t.id, learnerId: learner.id, masteryLevels: opts.masteryLevels ?? {},
     functioningLevelProfile: { level: "STANDARD" }, activeAccommodations: ["extended_time"],
     curriculumAlignment: alignment, approvalStatus: "approved", version: 1,
   } as any);
@@ -579,8 +582,20 @@ test("IX04 DB: the LMS row rolls back with its transaction, mastery reads are te
   assertClean(hw.payload);
 });
 
-/** Prepare → answer every step correctly → complete; the shell as stored before complete. */
-async function completeLesson(learnerId: string, token: string, opts: { practiceOnly?: boolean } = {}) {
+/** A response the stored step grades wrong (a choice it marks incorrect), or null for an ungraded step. */
+function wrongResponseFor(step: any): Record<string, unknown> | null {
+  const choices = (step.choices ?? []) as Array<{ correct?: boolean }>;
+  if (!choices.some((c) => c.correct)) return null;
+  const idx = choices.findIndex((c) => !c.correct);
+  return idx >= 0 ? { choiceIndex: idx } : null;
+}
+
+/**
+ * Prepare → answer every step (all correct, or every graded step wrong
+ * until the solve-together rung advances it, a failed check's reteach
+ * branch included) → complete. Returns the shell as stored before complete.
+ */
+async function completeLesson(learnerId: string, token: string, opts: { practiceOnly?: boolean; allWrong?: boolean } = {}) {
   const headers = { authorization: `Bearer ${token}` };
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
@@ -603,12 +618,19 @@ async function completeLesson(learnerId: string, token: string, opts: { practice
       .where(eq(lessonSessions.id, sessionId));
   }
   const { correctAnswerFor } = await import("@aivo/lesson-shell");
-  for (const step of (row.sessionData as any).lessonShell.lesson.steps) {
+  for (let turn = 0; ; turn++) {
+    assert.ok(turn < 200, "the lesson finished");
+    const [now] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    const shell = (now.sessionData as any).lessonShell;
+    // The last step's verdict stamps completedAt and leaves the cursor on it.
+    const step = shell.state.completedAt ? null : shell.lesson.steps[shell.state.stepIndex];
+    if (!step) break;
+    const response = (opts.allWrong ? wrongResponseFor(step) : null) ?? (correctAnswerFor(step) as Record<string, unknown>);
     const r = await app.inject({
       method: "POST",
       url: `/api/learning/lesson-shell/${sessionId}/answer`,
       headers,
-      payload: { stepId: step.id, response: correctAnswerFor(step) as Record<string, unknown>, hintsUsed: 0, inputMode: "tap", clientEventId: `ix04-fold-${sessionId}-${step.id}` },
+      payload: { stepId: step.id, response, hintsUsed: shell.state.hintLevel ?? 0, inputMode: "tap", clientEventId: `ix04-fold-${sessionId}-${turn}` },
     });
     assert.equal(r.statusCode, 200, `${step.id}: ${r.body}`);
   }
@@ -620,27 +642,74 @@ async function completeLesson(learnerId: string, token: string, opts: { practice
   return { sessionId, shell: (answered.sessionData as any).lessonShell, payload: lms.payload as any };
 }
 
-test("IX04 DB: a graded completion with no BKT row passes back the session's own fold; a BKT row wins; practice-only passes back nothing", { skip: SKIP }, async () => {
+/** The served skill's independent outcomes: [correct, answered]. */
+function independentTally(shell: any): [number, number] {
+  const graded = (shell.state.outcomes as Array<{ result: string; practice?: string }>).filter(
+    (o) => ["correct", "incorrect", "support"].includes(o.result) && o.practice !== "guided",
+  );
+  return [graded.filter((o) => o.result === "correct").length, graded.length];
+}
+
+test("IX04 DB: honest session mastery with no BKT row — a first lesson posts its own accuracy (1 / 0), a prior posts the fold, BKT wins, practice-only posts nothing", { skip: SKIP }, async () => {
   const { foldSubjectMastery } = await import("../src/services/completion-rollup.js");
   const { learnerSkillMastery } = await import("@aivo/db");
+  const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
 
-  // No BKT row (production's default): the session's own post-completion
-  // fold for the served graph skill, every answer correct (ratio 1).
-  const graded = await seedLearner();
-  const fold = await completeLesson(graded.learner.id, graded.token);
-  const before = fold.shell.adaptation?.masteryBySkill?.[OBJECTIVE] ?? fold.shell.state.masteryStart;
-  const expected = Math.round((foldSubjectMastery(before, 1) / 100) * 10_000) / 10_000;
-  assert.ok(expected > 0 && expected <= 1, `fold ${expected} is on the 0..1 scale`);
-  assert.equal(fold.payload.masteryBasis, "session_mastery_fold");
-  assert.equal(fold.payload.skillMastery[OBJECTIVE], expected, "the session's signalMovements[].after for the served skill");
-  for (const skill of Object.keys(fold.payload.skillMastery)) {
-    assert.ok(fold.payload.activity.skillIds.includes(skill), `${skill} is one of the session's graph skills`);
+  // A first lesson (no evidence, no subject aggregate): the start is the
+  // neutral 50, so the fold (0.625 all-correct) is not the child's number —
+  // the skill's own independent accuracy is. 1 → a full score under the
+  // intake's graded rule (score_maximum × 1, contract §E).
+  const first = await seedLearner();
+  const perfect = await completeLesson(first.learner.id, first.token);
+  assert.equal(perfect.shell.masteryStartBasis, "neutral_prior");
+  assert.equal(perfect.shell.state.masteryStart, 50);
+  const [right, answered] = independentTally(perfect.shell);
+  assert.ok(answered > 0 && right === answered, `every independent item correct (${right}/${answered})`);
+  assert.equal(perfect.payload.masteryBasis, "session_mastery_fold");
+  assert.deepEqual(perfect.payload.skillMastery, { [OBJECTIVE]: 1 }, "all correct posts 1, never the 0.625 fold from 50");
+  assert.equal(perfect.payload.masteryScore, 1);
+  assertClean(perfect.payload);
+
+  // An all-wrong first lesson posts 0 — never the 0.375 fold from 50.
+  const wrong = await seedLearner();
+  const miss = await completeLesson(wrong.learner.id, wrong.token, { allWrong: true });
+  assert.equal(miss.shell.masteryStartBasis, "neutral_prior");
+  const [missRight, missAnswered] = independentTally(miss.shell);
+  assert.ok(missAnswered > 0 && missRight === 0, `no independent item correct (${missRight}/${missAnswered})`);
+  assert.equal(miss.payload.masteryBasis, "session_mastery_fold");
+  assert.deepEqual(miss.payload.skillMastery, { [OBJECTIVE]: 0 }, "all wrong posts 0");
+  assert.equal(miss.payload.masteryScore, 0);
+  assertClean(miss.payload);
+
+  // The same learner's SECOND lesson starts from the skill's own evidence
+  // (the first lesson's masteryAfter): that is a real prior, so the fold
+  // posts — not the session's raw accuracy.
+  const second = await completeLesson(first.learner.id, first.token);
+  assert.equal(second.shell.masteryStartBasis, "skill_evidence");
+  assert.equal(second.shell.masteryStartSkill, OBJECTIVE);
+  const fromEvidence = round4(foldSubjectMastery(second.shell.state.masteryStart, 1) / 100);
+  assert.notEqual(fromEvidence, 1, "the fold differs from the accuracy, so the case discriminates");
+  assert.equal(second.payload.masteryBasis, "session_mastery_fold");
+  assert.deepEqual(second.payload.skillMastery, { [OBJECTIVE]: fromEvidence }, "the session's signalMovements[].after");
+
+  // The brain's subject aggregate is a prior too: the fold from it posts.
+  const aggregate = await seedLearner({ masteryLevels: { math: 0.4 } });
+  const fromAggregate = await completeLesson(aggregate.learner.id, aggregate.token);
+  assert.equal(fromAggregate.shell.masteryStartBasis, "subject_aggregate");
+  assert.notEqual(fromAggregate.shell.state.masteryStart, 50);
+  const aggregateFold = round4(foldSubjectMastery(fromAggregate.shell.state.masteryStart, 1) / 100);
+  assert.notEqual(aggregateFold, 1);
+  assert.deepEqual(fromAggregate.payload.skillMastery, { [OBJECTIVE]: aggregateFold });
+  for (const run of [second, fromAggregate]) {
+    const values = Object.values(run.payload.skillMastery) as number[];
+    assert.ok(Math.abs(run.payload.masteryScore - values.reduce((a, b) => a + b, 0) / values.length) < 1e-9);
+    for (const skill of Object.keys(run.payload.skillMastery)) {
+      assert.ok(run.payload.activity.skillIds.includes(skill), `${skill} is one of the session's graph skills`);
+    }
+    assertClean(run.payload);
   }
-  const values = Object.values(fold.payload.skillMastery) as number[];
-  assert.ok(Math.abs(fold.payload.masteryScore - values.reduce((a, b) => a + b, 0) / values.length) < 1e-9);
-  assertClean(fold.payload);
 
-  // A BKT row for the served skill wins over the fold the route now passes.
+  // A BKT row for the served skill wins over the session's number.
   const bkt = await seedLearner();
   await db.insert(learnerSkillMastery).values({ learnerId: bkt.learner.id, tenantId: bkt.tenantId, skillId: OBJECTIVE, subject: "math", pMastery: 0.37 } as any);
   const withBkt = await completeLesson(bkt.learner.id, bkt.token);
@@ -648,7 +717,7 @@ test("IX04 DB: a graded completion with no BKT row passes back the session's own
   assert.deepEqual(withBkt.payload.skillMastery, { [OBJECTIVE]: 0.37 });
   assert.equal(withBkt.payload.masteryScore, 0.37);
 
-  // practice_only: no graph skills, no fold, no score — even with a BKT row.
+  // practice_only: no graph skills, no session number, no score — even with a BKT row.
   const practice = await seedLearner();
   await db.insert(learnerSkillMastery).values({ learnerId: practice.learner.id, tenantId: practice.tenantId, skillId: OBJECTIVE, subject: "math", pMastery: 0.9 } as any);
   const practiceOnly = await completeLesson(practice.learner.id, practice.token, { practiceOnly: true });

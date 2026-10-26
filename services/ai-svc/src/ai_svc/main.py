@@ -196,15 +196,10 @@ assert_guardrail_flags_configured()
 # AIVO_AGENT_MODELS_* override refuses to boot (agent/tiering.py) in the guard's
 # own production-like env (AIVO_ENV/APP_ENV/ENVIRONMENT/NODE_ENV/DEPLOY_ENV =
 # production|prod) AND wherever the guardrail check above binds (NODE_ENV/ENV =
-# production|staging), so staging refuses what production refuses. The second
-# binding is handed to the guard as a production-like AIVO_ENV on a copy of the
-# env, for this boot judgement only: tier_chain's call-time rule is unchanged
-# (dev/test warn and drop the entry).
-assert_agent_tiers_self_hosted(
-    {**os.environ, "AIVO_ENV": "production"}
-    if {os.environ.get("NODE_ENV"), os.environ.get("ENV")} & {"production", "staging"}
-    else None
-)
+# production|staging), so staging refuses what production refuses. The guard
+# owns both bindings; tier_chain's call-time rule is unchanged (dev/test and
+# staging warn and drop the entry).
+assert_agent_tiers_self_hosted()
 # Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
 # enabled, the deploy must mount a sealed agent-eval scorecard whose
 # aiSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose per-tutor

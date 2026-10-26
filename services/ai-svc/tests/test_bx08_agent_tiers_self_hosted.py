@@ -100,6 +100,22 @@ def test_boot_guard():
     assert_agent_tiers_self_hosted({"AIVO_ENV": "production"})
 
 
+@pytest.mark.parametrize(
+    "boot_env",
+    [{"NODE_ENV": "staging"}, {"ENV": "staging"}, {"ENV": "production"}, {"NODE_ENV": " Staging "}],
+)
+def test_boot_guard_binds_wherever_the_guardrail_check_binds(boot_env):
+    """The guard itself owns the staging binding (main.py calls it plain):
+    NODE_ENV/ENV = production|staging refuses at boot, while tier_chain's
+    call-time rule stays production-like only (staging drops and warns)."""
+    env = {**boot_env, "AIVO_AGENT_MODELS_TEACH": "aivo-tutor, gemini/gemini-3.1-flash-lite"}
+    with pytest.raises(RuntimeError, match="ai-svc refused to boot: AIVO_AGENT_MODELS_"):
+        assert_agent_tiers_self_hosted(env)
+    assert_agent_tiers_self_hosted(boot_env)  # no override: boots
+    if "production" not in boot_env.values():
+        assert tier_chain("teach", env) == ["aivo-tutor"]
+
+
 def test_twins_match_the_gateway_originals():
     from ai_svc.services import self_hosted_route
 

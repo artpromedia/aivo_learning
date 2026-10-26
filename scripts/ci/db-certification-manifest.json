@@ -1147,7 +1147,7 @@
         },
         {
           "file": "tests/bx08-break-target.test.ts",
-          "minCases": 6
+          "minCases": 11
         },
         {
           "file": "tests/bx10-state-order-prepare.test.ts",
@@ -1167,7 +1167,7 @@
         },
         {
           "file": "tests/ix04-lms-lesson-event.test.ts",
-          "minCases": 12
+          "minCases": 13
         },
         {
           "file": "tests/placement-probe.integration.test.ts",

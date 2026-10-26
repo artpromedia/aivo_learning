@@ -23,7 +23,11 @@ own Qwen models through model-serving-svc: ``aivo-educore`` (decisions),
     (``refused_hosted_entry`` per entry) — a misconfigured pod fails closed,
     it never silently retiers to a vendor.
   - ``assert_agent_tiers_self_hosted`` is the boot-time twin of
-    ``assert_lesson_generation_chain_self_hosted`` (main.py).
+    ``assert_lesson_generation_chain_self_hosted`` (main.py). It refuses a
+    hosted override in that production-like env AND wherever main.py's IX03
+    guardrail check binds (``NODE_ENV``/``ENV`` = production|staging), so
+    staging refuses to boot on what production refuses; ``tier_chain``'s
+    call-time rule stays the production-like one (staging drops and warns).
 
 The callers keep the failure typed: the planning loop calls the AIVO-only
 gateway path (``generate_completion_self_hosted``) and maps
@@ -69,6 +73,11 @@ _TIER_ENV = {
 #: importable without the gateway's HTTP stack and can read an injected env).
 _PRODUCTION_ENV_KEYS = ("AIVO_ENV", "APP_ENV", "ENVIRONMENT", "NODE_ENV", "DEPLOY_ENV")
 
+#: Where main.assert_guardrail_flags_configured binds (``NODE_ENV``/``ENV`` =
+#: production|staging). The boot guard binds there too; tier_chain does not.
+_BOOT_ENV_KEYS = ("NODE_ENV", "ENV")
+_BOOT_ENV_VALUES = frozenset({"production", "staging"})
+
 #: Per-call max_tokens per tier — decisions are tiny by design.
 TIER_MAX_TOKENS = {"decision": 500, "teach": 1200, "plan": 2500}
 
@@ -86,6 +95,14 @@ def _production_like(env: Mapping[str, str]) -> bool:
     return any(
         (env.get(key) or "").strip().lower() in ("production", "prod")
         for key in _PRODUCTION_ENV_KEYS
+    )
+
+
+def _boot_guarded(env: Mapping[str, str]) -> bool:
+    """The boot guard's binding: the production-like env, or any env the
+    IX03 guardrail check binds (staging included)."""
+    return _production_like(env) or any(
+        (env.get(key) or "").strip().lower() in _BOOT_ENV_VALUES for key in _BOOT_ENV_KEYS
     )
 
 
@@ -110,12 +127,12 @@ def hosted_entries_in_tier_overrides(env: Mapping[str, str] | None = None) -> di
 
 
 def assert_agent_tiers_self_hosted(env: Mapping[str, str] | None = None) -> None:
-    """Boot guard: refuse a production-like pod whose agent tier overrides
-    name a hosted model. Dev/test only warns (``tier_chain`` drops the
-    entries there). No opt-out env, same posture as the BX03 guard."""
+    """Boot guard: refuse a production-like or staging pod whose agent tier
+    overrides name a hosted model. Dev/test only warns (``tier_chain`` drops
+    the entries there). No opt-out env, same posture as the BX03 guard."""
     e = env if env is not None else os.environ
     hosted = hosted_entries_in_tier_overrides(e)
-    if hosted and _production_like(e):
+    if hosted and _boot_guarded(e):
         raise RuntimeError(
             "ai-svc refused to boot: AIVO_AGENT_MODELS_* overrides name non-self-hosted "
             f"model id(s) {hosted!r}. Agent and planning tiers run only on AIVO's own "
