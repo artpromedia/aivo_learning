@@ -128,6 +128,7 @@ import {
   type RoleTaskFeed as RoleTaskFeedWire,
 } from "@aivo/role-tasks";
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
+import type { HomeworkRung } from "@/lib/contracts/types";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
@@ -980,6 +981,17 @@ export const startHomeworkSession = (learnerId: ID, assignmentId: ID) =>
  * `policyOutcome` carries only a recognized required-policy outcome;
  * `integrityGated` is true when a policy denial replaced the model reply.
  */
+const HOMEWORK_RUNGS: ReadonlySet<string> = new Set<HomeworkRung>(["reread", "prompt", "scaffold", "review_chat"]);
+type HomeworkPolicyOutcome = "pass" | "deny" | "unavailable" | "not_applicable";
+export interface HomeworkReply {
+  response: string;
+  integrityGated: boolean;
+  policyOutcome?: HomeworkPolicyOutcome;
+  /** BX07 `answerWithholding.outcome` was rewrite | block: the learner asked for the answer. */
+  answerWithheld?: true;
+  /** BX07 server-derived help-ladder rung (unknown values are dropped). */
+  rung?: HomeworkRung;
+}
 export const sendHomeworkMessage = (
   sessionId: ID, message: string, locale?: string, opts: { currentProblemNumber?: number | string } = {},
 ) =>
@@ -989,27 +1001,37 @@ export const sendHomeworkMessage = (
       model?: string;
       messageCount?: number;
       integrityGated?: boolean;
-      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+      policyOutcome?: HomeworkPolicyOutcome;
+      answerWithholding?: { outcome?: string; version?: string } | null;
+      rung?: string | null;
     },
-    {
-      response: string;
-      integrityGated: boolean;
-      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
-    }
+    HomeworkReply
   >(
     "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`,
     { method: "POST", body: { message, locale, ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}) } },
-    (w) => ({
-      response: w.response,
-      integrityGated: w.integrityGated === true,
-      ...(w.policyOutcome === "pass" ||
-      w.policyOutcome === "deny" ||
-      w.policyOutcome === "unavailable" ||
-      w.policyOutcome === "not_applicable"
-        ? { policyOutcome: w.policyOutcome }
-        : {}),
-    }),
-    () => unavailable<{ response: string; integrityGated: boolean; policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable" }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+    (w) => adaptHomeworkReply(w),
+    () => unavailable<HomeworkReply>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+export function adaptHomeworkReply(w: {
+  response: string;
+  integrityGated?: boolean;
+  policyOutcome?: string;
+  answerWithholding?: { outcome?: string } | null;
+  rung?: string | null;
+}): HomeworkReply {
+  const outcome = w.answerWithholding?.outcome;
+  return {
+    response: w.response,
+    integrityGated: w.integrityGated === true,
+    ...(w.policyOutcome === "pass" ||
+    w.policyOutcome === "deny" ||
+    w.policyOutcome === "unavailable" ||
+    w.policyOutcome === "not_applicable"
+      ? { policyOutcome: w.policyOutcome }
+      : {}),
+    ...(outcome === "rewrite" || outcome === "block" ? { answerWithheld: true as const } : {}),
+    ...(typeof w.rung === "string" && HOMEWORK_RUNGS.has(w.rung) ? { rung: w.rung as HomeworkRung } : {}),
+  };
+}
 /** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
 export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
   viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(

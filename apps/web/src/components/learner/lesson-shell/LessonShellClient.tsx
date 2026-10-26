@@ -1136,6 +1136,7 @@ export function LessonShellClient({
           <FeedbackBanner
             phase={view.phase}
             text={view.feedback}
+            workedTogether={view.workedTogether}
             responseInterpretation={responseInterpretation}
             onTryHint={() => void view.stuck()}
             supportNotice={supportOpen ? null : view.supportNotice}

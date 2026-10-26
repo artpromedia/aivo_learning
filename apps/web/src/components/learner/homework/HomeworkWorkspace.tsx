@@ -218,6 +218,8 @@ export function HomeworkWorkspace({
         problemNumber: requestQuestionNumber,
         ...(gated ? { integrityGated: true } : {}),
         ...(policyOutcome ? { policyOutcome } : {}),
+        ...(res.data!.answerWithheld ? { answerWithheld: true as const } : {}),
+        ...(res.data!.rung ? { rung: res.data!.rung } : {}),
       }]);
       if (opts.isCheck) setCheckSentFor(requestIndex);
       else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);

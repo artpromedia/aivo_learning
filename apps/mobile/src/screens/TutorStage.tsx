@@ -1012,6 +1012,7 @@ export function TutorStage() {
         <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
+          workedTogether={session.workedTogether}
           revealedHints={session.revealedHints}
           anotherWayText={session.anotherWayText}
           encouragement={session.encouragement}

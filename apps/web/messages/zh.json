@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "这道题是我们一起完成的",
       "requiredSupports": {
         "label": "这节课的小帮手",
         "title": "你的小帮手",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "再读一遍",
+        "prompt": "帮你思考的提示",
+        "scaffold": "类似的一题",
+        "review_chat": "一起检查你的思路"
+      },
+      "parallelLead": "这是类似的一题。它是另一道题，所以你的题还是由你来解：",
       "region": "帮助阶梯",
       "header": "帮助第 {n} 步，共 {total} 步",
       "next": "下一个帮助步骤",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "我们一起想办法",
+      "withheldBody": "我不会告诉你答案，但这里有一步可以试试。",
       "region": "与{name}的聊天",
       "regionGeneric": "辅导老师聊天",
       "about": "关于第 {n} 题",

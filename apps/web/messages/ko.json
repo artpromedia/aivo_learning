@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "이 문제는 함께 풀었어",
       "requiredSupports": {
         "label": "이 수업의 도우미",
         "title": "나의 도우미",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "다시 읽어 보자",
+        "prompt": "생각을 돕는 힌트",
+        "scaffold": "비슷한 문제",
+        "review_chat": "함께 생각을 점검해 보자"
+      },
+      "parallelLead": "비슷한 문제야. 다른 문제니까 네 문제는 네가 풀어 보자:",
       "region": "도움 사다리",
       "header": "도움 단계 {n} / {total}",
       "next": "다음 도움 단계",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "함께 풀어 보자",
+      "withheldBody": "답은 알려 주지 않지만, 해 볼 수 있는 단계가 있어.",
       "region": "{name} 채팅",
       "regionGeneric": "튜터 채팅",
       "about": "{n}번 문제에 대해",

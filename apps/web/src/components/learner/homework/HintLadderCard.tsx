@@ -81,6 +81,10 @@ export function HintLadderCard({
         <span className="text-[12.5px] font-extrabold" style={{ color: "#8A5A00" }} data-testid="homework-hint-kind">
           {t(`steps.${spec.key}.name`)}
         </span>
+        {/* FX09: what this rung DOES, in the learner's words. */}
+        <span className="text-[11.5px] font-bold" style={{ color: "#8A5A00" }} data-testid="homework-hint-does">
+          {t(`does.${spec.kind}`)}
+        </span>
       </div>
 
       <div className="mt-2.5">
@@ -127,7 +131,8 @@ export function HintLadderCard({
         {spec.kind === "scaffold" && (
           <div>
             <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
-              {t(`steps.${spec.key}.lead`)}
+              {/* A parallel problem, never this one: named as such (FX09). */}
+              <span data-testid="homework-hint-parallel">{t("parallelLead")}</span>
             </p>
             {/* The assignment's REAL scaffolding line, never invented here. */}
             <p className="mt-1 text-[13.5px] font-bold leading-[1.55]" style={{ color: "#713F12" }}>

@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "Diese haben wir zusammen gelöst",
       "requiredSupports": {
         "label": "Deine Hilfen für diese Lektion",
         "title": "Deine Hilfen",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Lies es noch einmal",
+        "prompt": "Ein Tipp zum Nachdenken",
+        "scaffold": "Ein ähnliches Beispiel",
+        "review_chat": "Prüfen wir dein Denken zusammen"
+      },
+      "parallelLead": "Hier ist ein ähnliches. Es ist eine andere Aufgabe, deine löst du also selbst:",
       "region": "Hilfeleiter",
       "header": "HILFESCHRITT {n} VON {total}",
       "next": "Nächster Hilfeschritt",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Lass es uns zusammen herausfinden",
+      "withheldBody": "Ich verrate die Antwort nicht, aber hier ist ein Schritt zum Ausprobieren.",
       "region": "Chat mit {name}",
       "regionGeneric": "Tutor-Chat",
       "about": "zu Frage {n}",

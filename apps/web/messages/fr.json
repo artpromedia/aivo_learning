@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "On a fait celui-ci ensemble",
       "requiredSupports": {
         "label": "Tes aides pour cette leçon",
         "title": "Tes aides",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Relis-le",
+        "prompt": "Un indice pour réfléchir",
+        "scaffold": "Un exemple semblable",
+        "review_chat": "Vérifions ton raisonnement ensemble"
+      },
+      "parallelLead": "En voici un semblable. C'est un autre problème, alors le tien reste à toi de le résoudre :",
       "region": "Échelle d’aide",
       "header": "ÉTAPE D’AIDE {n} SUR {total}",
       "next": "Étape d’aide suivante",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Trouvons ensemble",
+      "withheldBody": "Je ne te donne pas la réponse, mais voici une étape à essayer.",
       "region": "Chat avec {name}",
       "regionGeneric": "Chat avec le tuteur",
       "about": "à propos de la question {n}",

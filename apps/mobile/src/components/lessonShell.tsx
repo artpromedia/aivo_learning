@@ -1093,9 +1093,11 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
  */
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation }: {
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation, workedTogether = false }: {
   phase: StepPhase;
   feedback: string | null;
+  /** FX09: server credited this pass as guided practice (show-me / worked together). */
+  workedTogether?: boolean;
   revealedHints: string[];
   anotherWayText: string | null;
   encouragement: string | null;
@@ -1144,7 +1146,7 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
       <View style={[s.banner, s.bannerRight, s.bannerRow]} accessibilityLiveRegion="polite" testID="feedback-ok">
         <Text style={s.bannerEmoji} accessibilityElementsHidden>🌟</Text>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[s.bannerTitle, { color: C.successInkDeepest }]}>{t("feedbackOkTitle")}</Text>
+          <Text style={[s.bannerTitle, { color: C.successInkDeepest }]} testID={workedTogether ? "feedback-worked-together" : undefined}>{workedTogether ? t("workedTogether") : t("feedbackOkTitle")}</Text>
           <Text style={[s.bannerBody, { color: C.successInkDeepest }]}>{feedback}</Text>
         </View>
       </View>

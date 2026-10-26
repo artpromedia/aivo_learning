@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "Fizemos este juntos",
       "requiredSupports": {
         "label": "Suas ajudas para esta lição",
         "title": "Suas ajudas",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Leia de novo",
+        "prompt": "Uma dica para pensar",
+        "scaffold": "Um parecido",
+        "review_chat": "Vamos conferir seu raciocínio juntos"
+      },
+      "parallelLead": "Aqui está um parecido. É um problema diferente, então o seu continua sendo seu para resolver:",
       "region": "Escada de ajuda",
       "header": "PASSO DE AJUDA {n} DE {total}",
       "next": "Próximo passo de ajuda",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Vamos descobrir juntos",
+      "withheldBody": "Não vou dar a resposta, mas aqui está um passo para tentar.",
       "region": "Chat com {name}",
       "regionGeneric": "Chat com o tutor",
       "about": "sobre a questão {n}",

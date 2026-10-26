@@ -2272,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "これはいっしょにといたね",
       "requiredSupports": {
         "label": "このレッスンのおてつだい",
         "title": "おてつだい",
@@ -21603,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "もう一度読もう",
+        "prompt": "考えるためのヒント",
+        "scaffold": "にている問題",
+        "review_chat": "いっしょに考え方をたしかめよう"
+      },
+      "parallelLead": "にている問題だよ。べつの問題だから、きみの問題はきみがとこう：",
       "region": "お助けのはしご",
       "header": "お助けステップ {n} / {total}",
       "next": "次のお助けステップ",
@@ -21640,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "いっしょに考えよう",
+      "withheldBody": "答えは言わないけど、ためせるステップがあるよ。",
       "region": "{name}とのチャット",
       "regionGeneric": "チューターとのチャット",
       "about": "問題{n}について",

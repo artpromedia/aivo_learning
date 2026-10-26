@@ -278,6 +278,12 @@ export interface LessonSessionView {
   encouragement: string | null;
   /** Show-me rung text (the answer modelled; the learner still taps it). */
   showMeText: string | null;
+  /**
+   * FX09: the server credited this correct answer as guided practice
+   * (`practice: "guided"`, e.g. after show-me), so the card says it was
+   * worked together, never "on your own". Cleared on advance.
+   */
+  workedTogether: boolean;
   stars: number;
   masteryStart: number;
   masteryEst: number;
@@ -1245,6 +1251,7 @@ export function useLessonSession(options: {
   const [supportNotice, setSupportNotice] = React.useState<LessonSessionView["supportNotice"]>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
   const [showMeText, setShowMeText] = React.useState<string | null>(null);
+  const [workedTogether, setWorkedTogether] = React.useState(false);
   const [stars, setStars] = React.useState(0);
   const [masteryStart, setMasteryStart] = React.useState(50);
   const [masteryEst, setMasteryEst] = React.useState(50);
@@ -1715,6 +1722,7 @@ export function useLessonSession(options: {
     setAnotherWayText(null);
     setEncouragement(null);
     setShowMeText(null);
+    setWorkedTogether(false);
     setAwaitingNext(false);
     setFinishArmed(false);
     // P04: a re-prepare starts with no completion in play.
@@ -2169,6 +2177,7 @@ export function useLessonSession(options: {
     setAnotherWayText(null);
     setEncouragement(null);
     setShowMeText(null);
+    setWorkedTogether(false);
     setAwaitingNext(false);
     setFinishArmed(false);
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
@@ -2409,6 +2418,7 @@ export function useLessonSession(options: {
           setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
+        setWorkedTogether(verdict.result === "correct" && verdict.practice === "guided");
         // Server-authorized reveal: present only on a support verdict, and
         // absent from older verdicts, which a renderer treats as null.
         setReveal(verdict.reveal ?? null);
@@ -2994,6 +3004,7 @@ export function useLessonSession(options: {
     supportNotice,
     encouragement,
     showMeText,
+    workedTogether,
     stars,
     masteryStart,
     masteryEst,

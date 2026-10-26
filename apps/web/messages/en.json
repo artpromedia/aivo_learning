@@ -5693,6 +5693,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "We worked this one together",
       "requiredSupports": {
         "label": "Your helpers for this lesson",
         "title": "Your helpers",
@@ -7571,6 +7572,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Read it again",
+        "prompt": "A hint to think with",
+        "scaffold": "One like it",
+        "review_chat": "Check your thinking together"
+      },
+      "parallelLead": "Here's one like it. It's a different problem, so yours is still yours to solve:",
       "region": "Help ladder",
       "header": "HELP STEP {n} OF {total}",
       "next": "Next help step",
@@ -7608,6 +7616,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Let's work it out together",
+      "withheldBody": "I won't give the answer, but here's a step to try.",
       "region": "{name} chat",
       "regionGeneric": "Tutor chat",
       "about": "about Question {n}",
