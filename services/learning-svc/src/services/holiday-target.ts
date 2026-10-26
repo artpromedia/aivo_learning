@@ -178,9 +178,10 @@ export interface PreviewWindow {
   capped: boolean;
   basis: string | null;
   /**
-   * May child copy say "from your class"? Only when the preview objective is
-   * the class's own published syllabus (teacher_syllabus from an
-   * authoritative source) — a skill-graph preview is not class work.
+   * The planner's adult verdict: the preview objective is the class's own
+   * published syllabus (teacher_syllabus from an authoritative source) — a
+   * skill-graph preview is not class work. Child copy never names a class
+   * goal on a break day (IX03, `breakDayClassGoalWithheld`).
    */
   classClaim: boolean;
 }
@@ -438,7 +439,10 @@ const GRADE_FIELDS = ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"] as c
  * skill ids and path distance stay on adult surfaces). The teacher target
  * is cut to its steering verdict and the BX10 state-standard focus (adult
  * provenance) is dropped. Any other blob is returned as is; the stored blob
- * is never mutated, so adult reads of the row keep every field.
+ * is never mutated. These routes serve this copy to EVERY caller (BX08), a
+ * parent's read of the child's session included; the full blob stays on the
+ * row for the adult surfaces that read it (the teacher coverage view, the
+ * N5 data export).
  */
 export function learnerSessionProvenance(
   prov: Record<string, unknown> | null | undefined,

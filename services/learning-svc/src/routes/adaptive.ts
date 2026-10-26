@@ -66,7 +66,7 @@ import {
   type GradeBand,
 } from "@aivo/scoring";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { buildAdaptationExplanation } from "../services/adaptation-explanation.js";
+import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
 import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
@@ -225,6 +225,23 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     });
     if (!explanation) {
       return reply.code(404).send({ error: "no_decision_recorded" });
+    }
+    // IX03: the child's OWN read (the lesson's "Why this lesson?" panel and
+    // chip) gets the learner register only. The adult copy and evidence refs
+    // name the delivery level, enrolled grade and break preview band, and the
+    // plan's reading demand and readability ARE the child's level, so only
+    // the content's source, version and locale travel. Adults keep the record.
+    if (access.relationship === "self") {
+      return {
+        explanation: learnerAdaptationExplanation(explanation),
+        contentProvenance: plan
+          ? {
+              contentSource: plan.contentSource ?? null,
+              contentVersion: plan.contentVersion ?? null,
+              contentLocale: plan.contentLocale ?? null,
+            }
+          : null,
+      };
     }
     return {
       explanation,

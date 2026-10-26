@@ -9,24 +9,37 @@
  *     (fresh, the resume offer, and a resumed lesson)
  *   GET  /api/learning/sessions/:id                GET /api/learning/sessions?learnerId= (list)
  *   GET  /api/learning/learners/:id/mission        GET /api/learning/learners/:id/holiday-today
+ *   GET  /api/learning/learners/:id/sessions/:id/adaptation-explanation
+ *     (the lesson's "Why this lesson?" panel and chip, web and mobile)
+ *   POST /api/learning/lesson-shell/:id/complete   GET /api/learning/lesson-shell/:id/summary
+ *   GET  /api/learning/lesson-shell/summaries/:id  GET /api/learning/lesson-shell/tutors?learnerId=
+ *   POST /api/learning/lesson-shell/intake (open topic)
+ *   POST /api/learning/sessions refused by the quality gate (422)
  *
  * on a SCHOOL day (a bound class objective) and on a teacher-syllabus BREAK
  * day, beside a row in the general sessions route's shape (delivery_level,
- * brain_context_snapshot, quality_gate_result columns). A recursive scan of
- * each whole body finds:
+ * brain_context_snapshot, quality_gate_result columns) and a general-route
+ * row the quality gate refused (its gate log in session_data). A recursive
+ * scan of each whole body finds:
  *   - no value under a level or grade key (the break blocks' level fields,
  *     gradeLevel / upcomingGradeLevel / planGradeLevel, targetGradeLevel,
- *     gradeTarget, targetGrade, objectiveGradeBand) at any depth;
+ *     gradeTarget, targetGrade, target_grade, objectiveGradeBand, the
+ *     reading demand / readability band) at any depth;
  *   - no selection internal (templateId, adaptation, qualityGateResult,
- *     brainContextSnapshot, selectionRationale, graphSkillIds);
- *   - no generated-lesson cell id (`gen-…-g<band>-d<level>` IS the level),
- *     even after the shell's template id is rewritten to one;
+ *     qualityGateLog, brainContextSnapshot, selectionRationale,
+ *     graphSkillIds, the explanation's adult copy and evidence refs);
+ *   - no string that spells a level ("deliveryLevel=3", "grade-5",
+ *     "Grade 5"), and no generated-lesson cell id (`gen-…-g<band>-d<level>`
+ *     IS the level), even after the shell's template id is rewritten to one;
  *   - no `whyLesson.goal.gradeBand`;
  *   - on the break day, no class claim: the prepare's and every copy's
  *     binding verdict is classClaimAllowed false, no card, no `unit`, even
  *     though the planner bound the class's own next-term objective.
- * The parent's list read of the same rows keeps every level column (adult
- * surfaces keep them), and the stored rows are never rewritten.
+ * The parent's reads of the same rows keep every level column, the full
+ * explanation, the summary's template id and the hub's bands (adult
+ * surfaces keep them), and the stored rows are never rewritten. The
+ * session copy of the provenance is the learner copy for every caller
+ * (BX08), so its grade fields are on the stored row only.
  *
  * Skipped when DATABASE_URL is unset.
  */
@@ -72,6 +85,7 @@ const OBJECTIVE_SKILL = "ccss-math.4.NBT.B.4";
 /** Every name a level or grade travels under (contract B.9 + the planner's / quality gate's names). */
 const LEVEL_KEYS = new Set([
   "previewBand",
+  "deliveryBand",
   "deliveryLevel",
   "enrolledGrade",
   "capped",
@@ -82,29 +96,46 @@ const LEVEL_KEYS = new Set([
   "targetGradeLevel",
   "gradeTarget",
   "targetGrade",
+  "target_grade",
   "objectiveGradeBand",
+  "readingDemand",
+  "readabilityBand",
+  "servedReadability",
 ]);
 /** Selection internals that carry the level beside them (template cell, adaptation profile, gate window, brain snapshot). */
 const INTERNAL_KEYS = new Set([
   "templateId",
   "adaptation",
   "qualityGateResult",
+  "qualityGateLog",
   "brainContextSnapshot",
   "selectionRationale",
   "graphSkillIds",
+  "adultExplanation",
+  "evidenceRefs",
 ]);
 /** A generated lesson's id names its cell (lesson-script-generator.ts templateId). */
 const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
+/** A level spelled inside a string: the planner's evidence refs ("deliveryLevel=3") and adult copy ("grade-5", "Grade 5"). */
+const LEVEL_TEXT = /deliveryLevel=|enrolledGrade=|previewBand=|targetGrade=|readingDemand=|grade-\d|Grade \d/;
 const CLASS_CLAIM = /your class|from your class|class goal|class topic/i;
+/** A generated lesson's id for the break session's cell (grade target 4, delivery level 3). */
+const GEN_ID = "gen-nova-ccss-math-4-nbt-b-4-g4-d3";
 
-/** Every level / internal key with a value, and every generated cell id, anywhere in `body`. */
+/**
+ * Every level / internal key with a value, every generated cell id and every
+ * level spelled in a string, anywhere in `body`. The authored lesson script
+ * (a `lesson` with `steps`) is key-scanned but its prose is not text-scanned:
+ * that copy is packages/lesson-shell's templates (nova and spark still say
+ * "your Grade 3 path" in a `brainWhy`, a defect of that package).
+ */
 function levelHits(body: unknown): string[] {
   const hits: string[] = [];
-  const walk = (v: unknown, at: string): void => {
+  const walk = (v: unknown, at: string, script = false): void => {
     if (typeof v === "string") {
-      if (GENERATED_CELL_ID.test(v)) hits.push(`${at} = ${v}`);
+      if (GENERATED_CELL_ID.test(v) || (!script && LEVEL_TEXT.test(v))) hits.push(`${at} = ${v.slice(0, 160)}`);
     } else if (Array.isArray(v)) {
-      v.forEach((x, i) => walk(x, `${at}[${i}]`));
+      v.forEach((x, i) => walk(x, `${at}[${i}]`, script));
     } else if (v && typeof v === "object") {
       for (const [k, x] of Object.entries(v)) {
         const p = `${at}.${k}`;
@@ -114,7 +145,7 @@ function levelHits(body: unknown): string[] {
         if (k === "whyLesson" && x && typeof x === "object" && (x as any).goal?.gradeBand != null) {
           hits.push(`${p}.goal.gradeBand = ${JSON.stringify((x as any).goal.gradeBand)}`);
         }
-        walk(x, p);
+        walk(x, p, script || (k === "lesson" && Array.isArray((x as { steps?: unknown } | null)?.steps)));
       }
     }
   };
@@ -139,7 +170,16 @@ before(async () => {
   const [child] = await db.insert(users).values({ tenantId: tenant.id, name: "IX03 Learner", role: "LEARNER", email: `ix03-lv-l-${RUN}@test.local` }).returning();
   const [learner] = await db
     .insert(learners)
-    .values({ tenantId: tenant.id, userId: child.id, parentId: parent.id, name: "IX03 Learner", gradeLevel: "5", schoolingMode: "in_school" })
+    .values({
+      tenantId: tenant.id,
+      userId: child.id,
+      parentId: parent.id,
+      name: "IX03 Learner",
+      gradeLevel: "5",
+      schoolingMode: "in_school",
+      // The hub and topic intake read the learner row's alignment.
+      curriculumAlignment: { grade_band: "5", delivery_levels: { math: "3" } },
+    })
     .returning();
   await db.insert(brainStates).values({
     tenantId: tenant.id,
@@ -216,9 +256,10 @@ after(async () => {
   const sessions = await db.select({ id: d.lessonSessions.id }).from(d.lessonSessions).where(eq(d.lessonSessions.learnerId, ids.learnerId));
   const sessionIds = sessions.map((r: any) => r.id);
   if (sessionIds.length) {
-    for (const t of [d.adaptiveExplainabilityEvents, d.adaptiveLessonPlans, d.adaptiveNextActionDecisions]) {
+    for (const t of [d.adaptiveExplainabilityEvents, d.adaptiveLessonPlans, d.adaptiveNextActionDecisions, d.lessonSessionSummaries]) {
       await safe(() => db.delete(t).where(inArray(t.lessonSessionId, sessionIds)));
     }
+    await safe(() => db.delete(d.lessonContent).where(inArray(d.lessonContent.sessionId, sessionIds)));
   }
   await safe(() => db.delete(d.lessonSessions).where(eq(d.lessonSessions.learnerId, ids.learnerId)));
   const plans = await db.select({ id: d.holidayLearningPlans.id }).from(d.holidayLearningPlans).where(eq(d.holidayLearningPlans.learnerId, ids.learnerId));
@@ -377,12 +418,41 @@ async function learnerReads(sessionId: string) {
     ["GET /sessions (list)", `/api/learning/sessions?learnerId=${ids.learnerId}`],
     ["GET /learners/:id/mission", `/api/learning/learners/${ids.learnerId}/mission`],
     ["GET /learners/:id/holiday-today", `/api/learning/learners/${ids.learnerId}/holiday-today`],
+    [
+      "GET /learners/:id/sessions/:id/adaptation-explanation",
+      `/api/learning/learners/${ids.learnerId}/sessions/${sessionId}/adaptation-explanation`,
+    ],
   ] as const) {
     const res = await inject("GET", url, ids.learnerToken);
     assert.equal(res.statusCode, 200, `${where}: ${res.body.slice(0, 300)}`);
     reads.push([where, res.json()]);
   }
   return reads;
+}
+
+/** The panel's explanation read: the learner register for the child, the full record for the parent. */
+async function assertLearnerExplanation(sessionId: string, mine: any, expect: { adultGrade: string }) {
+  assert.deepEqual(Object.keys(mine.explanation).sort(), [
+    "confidence",
+    "createdAt",
+    "decisionId",
+    "decisionType",
+    "freshness",
+    "learnerId",
+    "learnerSafeExplanation",
+    "reasonCodes",
+    "sessionId",
+    "uncertainty",
+  ]);
+  assert.ok(mine.explanation.learnerSafeExplanation.length > 0, "the panel's sentence travels");
+  assert.deepEqual(Object.keys(mine.contentProvenance ?? {}).sort(), ["contentLocale", "contentSource", "contentVersion"]);
+  const theirs = await inject("GET", `/api/learning/learners/${ids.learnerId}/sessions/${sessionId}/adaptation-explanation`, ids.parentToken);
+  assert.equal(theirs.statusCode, 200, theirs.body.slice(0, 300));
+  const record = theirs.json();
+  assert.match(record.explanation.adultExplanation, new RegExp(expect.adultGrade), "the parent's copy keeps the grade");
+  assert.ok(record.explanation.evidenceRefs.some((r: string) => r.includes("deliveryLevel=3")), JSON.stringify(record.explanation.evidenceRefs));
+  assert.equal(record.contentProvenance.readingDemand, "3", "the parent's provenance keeps the reading demand");
+  assert.equal(record.explanation.decisionId, mine.explanation.decisionId);
 }
 
 async function storedRow(sessionId: string) {
@@ -398,6 +468,79 @@ test("pure scan: it finds a level at any depth, a generated cell id, and a card'
   assert.deepEqual(levelHits({ whyLesson: { goal: { gradeBand: "4" } } }), ['.whyLesson.goal.gradeBand = "4"']);
   assert.deepEqual(levelHits({ templateId: "nova.comparing-fractions.v1", gradeLevel: null }), ['.templateId = "nova.comparing-fractions.v1"']);
   assert.deepEqual(levelHits({ whyLesson: { goal: { gradeBand: null } }, lessonId: "nova.comparing-fractions.v1" }), []);
+  // A level inside a string value, as the planner's evidence refs and adult copy spell it.
+  assert.deepEqual(levelHits({ notes: ["system:breakTarget; previewBand=4; deliveryLevel=3"] }), [
+    ".notes[0] = system:breakTarget; previewBand=4; deliveryLevel=3",
+  ]);
+  assert.deepEqual(levelHits({ s: "Lessons keep grade-5 goals" }), [".s = Lessons keep grade-5 goals"]);
+  assert.deepEqual(levelHits({ s: "Target: Grade 5 standards." }), [".s = Target: Grade 5 standards."]);
+  assert.deepEqual(levelHits({ s: "Today we're working on: add within 1000." }), []);
+  // The authored script's prose is the template package's; its keys are still scanned.
+  assert.deepEqual(levelHits({ lesson: { steps: [{ brainWhy: "your Grade 3 path", gradeTarget: "5" }] } }), ['.lesson.steps[0].gradeTarget = "5"']);
+});
+
+test("a general-route lesson the quality gate refused: the child's 422 and list row carry no gate log; the parent's row keeps it", { skip: SKIP }, async () => {
+  // The readability gate's target grade is derived from the child's
+  // delivery level (ai-svc quality_gate._gate_readability).
+  const GATE_LOG = { passed: false, gates: [{ gate: "readability", passed: false, details: { target_grade: 3, measured_grade: 6.4 } }] };
+  const ungated = process.env.AIVO_ALLOW_UNGATED_TUTORS;
+  process.env.AIVO_ALLOW_UNGATED_TUTORS = "true";
+  globalThis.fetch = (async (input: any) => {
+    const url = typeof input === "string" ? input : (input?.url ?? String(input));
+    if (url.includes("/curriculum-context")) return jsonResponse(schoolDayContext());
+    if (url.includes("/api/brain/")) {
+      return jsonResponse({
+        approvalStatus: "approved",
+        functioningLevelProfile: { level: "STANDARD" },
+        curriculumAlignment: { grade_band: "5", delivery_levels: { math: "3" } },
+      });
+    }
+    if (url.includes("/api/ai/generate")) {
+      return jsonResponse({
+        content: "Let's add multi-digit numbers. Line up the places, then add each column.",
+        model: "aivo-educore",
+        prompt_tokens: 1,
+        completion_tokens: 1,
+        quality_score: 0.2,
+        quality_gate_passed: false,
+        quality_gate_log: GATE_LOG,
+      });
+    }
+    return jsonResponse({}, { status: 404 });
+  }) as FetchFn;
+  try {
+    const res = await inject("POST", "/api/learning/sessions", ids.learnerToken, {
+      learnerId: ids.learnerId,
+      tutorSku: "ADDON_TUTOR_MATH",
+      topic: "multi-digit addition",
+    });
+    assert.equal(res.statusCode, 422, res.body.slice(0, 400));
+    assert.equal(res.json().error, "Content failed quality gate");
+    assert.equal("qualityGateLog" in res.json(), false, "the child's refusal names no gate window");
+    assertNoLevels("POST /sessions (422)", res.json());
+  } finally {
+    restoreFetch();
+    if (ungated === undefined) delete process.env.AIVO_ALLOW_UNGATED_TUTORS;
+    else process.env.AIVO_ALLOW_UNGATED_TUTORS = ungated;
+  }
+  const d = (await import("@aivo/db")) as any;
+  const { and, eq } = await import("drizzle-orm");
+  const [refused] = await db
+    .select()
+    .from(d.lessonSessions)
+    .where(and(eq(d.lessonSessions.learnerId, ids.learnerId), eq(d.lessonSessions.status, "ABANDONED")));
+  assert.ok(refused, "the refused run is an ABANDONED row");
+  assert.deepEqual((refused.sessionData as any).qualityGateLog, GATE_LOG, "the row keeps the gate log");
+  ids.refusedSessionId = refused.id;
+
+  const mine = await inject("GET", `/api/learning/sessions?learnerId=${ids.learnerId}`, ids.learnerToken);
+  assert.equal(mine.statusCode, 200, mine.body.slice(0, 300));
+  assertNoLevels("GET /sessions (list, refused row)", mine.json());
+  const myRow = (mine.json() as any[]).find((r) => r.id === refused.id);
+  assert.deepEqual(myRow.sessionData, { error: "Content failed quality gate" });
+  const theirs = await inject("GET", `/api/learning/sessions?learnerId=${ids.learnerId}`, ids.parentToken);
+  const theirRow = (theirs.json() as any[]).find((r) => r.id === refused.id);
+  assert.deepEqual(theirRow.sessionData.qualityGateLog, GATE_LOG, "the parent's row keeps the gate log");
 });
 
 test("school day: the prepare and every read of the child's own session carry no level, grade or selection internal", { skip: SKIP }, async () => {
@@ -434,6 +577,7 @@ test("school day: the prepare and every read of the child's own session carry no
   }
   const holidayToday = reads[4]![1];
   assert.equal(holidayToday.today?.[0]?.subject, "reading", "holiday-today has a body to scan");
+  await assertLearnerExplanation(p.sessionId, reads[5]![1], { adultGrade: "Grade 5" });
 
   // The stored rows keep every adult field.
   const row = await storedRow(p.sessionId);
@@ -465,6 +609,7 @@ test("break day: no level, and no class claim even though the planner bound the 
 
   const reads = await learnerReads(p.sessionId);
   for (const [where, body] of reads) assertNoLevels(`${where} (break day)`, body);
+  await assertLearnerExplanation(p.sessionId, reads[5]![1], { adultGrade: "Grade 4" });
   const listed = (reads[2]![1] as any[]).find((r) => r.id === p.sessionId);
   assert.ok(listed, "the break session is in the child's list");
   for (const [where, body] of [["GET /lesson-shell/:id", reads[0]![1]], ["GET /sessions/:id", reads[1]![1]], ["GET /sessions (list)", listed]] as const) {
@@ -483,7 +628,6 @@ test("the child's list row drops the level columns and the shell's selection int
   // A generated lesson's template id names its cell: put one on the newest
   // shell, parked past its first step so the mission offers to resume it,
   // and neither the mission nor the list may carry it.
-  const GEN_ID = "gen-nova-ccss-math-4-nbt-b-4-g4-d3";
   const { sql } = await import("drizzle-orm");
   await db.execute(
     sql`update lesson_sessions set session_data = jsonb_set(jsonb_set(session_data, '{lessonShell,templateId}', ${JSON.stringify(GEN_ID)}::jsonb), '{lessonShell,state,stepIndex}', '1'::jsonb) where id = ${ids.breakSessionId}`,
@@ -540,4 +684,73 @@ test("the child's list row drops the level columns and the shell's selection int
   assert.ok(parentShell.adaptation, "the adult row keeps the adaptation profile");
   // Answer keys stay server-side for every caller (A06).
   assert.ok(Array.isArray(parentShell.lesson.steps));
+});
+
+test("completing the generated lesson: the child's completion and summary reads carry no template id; the parent's summary keeps it", { skip: SKIP }, async () => {
+  assert.ok(ids.breakSessionId, "runs after the list test rewrote the template id");
+  const done = await inject("POST", `/api/learning/lesson-shell/${ids.breakSessionId}/complete`, ids.learnerToken, {});
+  assert.equal(done.statusCode, 200, done.body.slice(0, 300));
+  assert.equal(done.json().status, "COMPLETED");
+  assert.ok(done.json().summary?.lesson, "the completion carries its summary");
+  assertNoLevels("POST /lesson-shell/:id/complete", done.json());
+  for (const [where, url] of [
+    ["GET /lesson-shell/:id/summary", `/api/learning/lesson-shell/${ids.breakSessionId}/summary`],
+    ["GET /lesson-shell/summaries/:id", `/api/learning/lesson-shell/summaries/${ids.learnerId}`],
+  ] as const) {
+    const mine = await inject("GET", url, ids.learnerToken);
+    assert.equal(mine.statusCode, 200, `${where}: ${mine.body.slice(0, 300)}`);
+    assertNoLevels(`${where} (self)`, mine.json());
+  }
+  // Adults keep the provenance row (the parent session review's "template").
+  const theirs = await inject("GET", `/api/learning/lesson-shell/${ids.breakSessionId}/summary`, ids.parentToken);
+  assert.equal(theirs.statusCode, 200, theirs.body.slice(0, 300));
+  assert.equal(theirs.json().summary.templateId, GEN_ID);
+  const list = await inject("GET", `/api/learning/lesson-shell/summaries/${ids.learnerId}`, ids.parentToken);
+  assert.equal((list.json() as any[]).find((r) => r.sessionId === ids.breakSessionId)?.summary?.templateId, GEN_ID);
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const [stored] = await db.select().from(d.lessonSessionSummaries).where(eq(d.lessonSessionSummaries.lessonSessionId, ids.breakSessionId));
+  assert.equal((stored.summary as any).templateId, GEN_ID, "the stored summary keeps its template id");
+});
+
+test("the hub's readiness and an open-topic intake carry no band to the child; the parent's keep the child's level", { skip: SKIP }, async () => {
+  const url = `/api/learning/lesson-shell/tutors?learnerId=${ids.learnerId}`;
+  const mine = await inject("GET", url, ids.learnerToken);
+  assert.equal(mine.statusCode, 200, mine.body.slice(0, 300));
+  assertNoLevels("GET /lesson-shell/tutors?learnerId (self)", mine.json());
+  const myReadiness = mine.json().readiness as Record<string, { readiness: string; deliveryBand: string | null }>;
+  assert.equal(Object.keys(myReadiness).length, 14, "the readiness map still travels");
+  for (const [slug, entry] of Object.entries(myReadiness)) assert.equal(entry.deliveryBand, null, slug);
+  const theirs = await inject("GET", url, ids.parentToken);
+  assert.equal(theirs.json().readiness.nova.deliveryBand, "3", "the parent's hub keeps the child's math level");
+  assert.equal(theirs.json().readiness.nova.readiness, myReadiness.nova!.readiness, "the same projection otherwise");
+
+  const open = process.env.AIVO_OPEN_TOPIC_LESSONS;
+  process.env.AIVO_OPEN_TOPIC_LESSONS = "true";
+  try {
+    const payload = { learnerId: ids.learnerId, text: "my cat" };
+    const myIntake = await inject("POST", "/api/learning/lesson-shell/intake", ids.learnerToken, payload);
+    assert.equal(myIntake.statusCode, 200, myIntake.body.slice(0, 300));
+    assert.equal(myIntake.json().state, "open_topic", myIntake.body.slice(0, 300));
+    assert.deepEqual(
+      { gradeTarget: myIntake.json().openTopic.gradeTarget, deliveryLevel: myIntake.json().openTopic.deliveryLevel },
+      { gradeTarget: null, deliveryLevel: null },
+    );
+    assertNoLevels("POST /lesson-shell/intake open_topic (self)", myIntake.json());
+    const theirIntake = await inject("POST", "/api/learning/lesson-shell/intake", ids.parentToken, payload);
+    assert.equal(theirIntake.json().openTopic.gradeTarget, "5", "the parent's reply keeps the enrolled grade");
+    assert.equal(typeof theirIntake.json().openTopic.deliveryLevel, "string");
+  } finally {
+    if (open === undefined) delete process.env.AIVO_OPEN_TOPIC_LESSONS;
+    else process.env.AIVO_OPEN_TOPIC_LESSONS = open;
+  }
+  // A resolved topic keeps `gradeTarget`: the SKILL's own band (frozen
+  // non-null; the graph skill id and standard code name it too), not the
+  // child's level — it is the topic the child asked for.
+  const resolved = await inject("POST", "/api/learning/lesson-shell/intake", ids.learnerToken, {
+    learnerId: ids.learnerId,
+    text: "fractions on a number line",
+  });
+  assert.equal(resolved.json().state, "resolved", resolved.body.slice(0, 300));
+  assert.ok(String(resolved.json().graphSkillId).includes(`.${resolved.json().gradeTarget}.`), resolved.body.slice(0, 300));
 });

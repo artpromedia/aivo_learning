@@ -1173,7 +1173,7 @@
         },
         {
           "file": "tests/ix03-learner-payload-levels.test.ts",
-          "minCases": 4
+          "minCases": 7
         },
         {
           "file": "tests/ix03-objective-coverage.test.ts",

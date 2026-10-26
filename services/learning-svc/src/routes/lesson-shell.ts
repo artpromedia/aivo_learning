@@ -646,6 +646,20 @@ export async function withLockedShell<T>(
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
 /**
+ * IX03: the session summary on the child's OWN read (the completion
+ * response and both summary reads, where the LEARNER role is the "family"
+ * audience) has no `templateId`: a generated lesson's id is
+ * `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>`, the child's grade
+ * target and delivery level. The stored summary and adult audiences keep it
+ * (the parent session review's provenance row). Never mutates `summary`.
+ */
+function summaryForReader<T>(summary: T, self: boolean): T {
+  if (!self || summary === null || typeof summary !== "object" || Array.isArray(summary)) return summary;
+  const { templateId: _templateId, ...rest } = summary as Record<string, unknown>;
+  return rest as T;
+}
+
+/**
  * Red-team G02: ONE bound for the learner's homework task text, applied at
  * intake persistence, confirmation AND stage resolution. The pre-fix chain
  * (persist 4000 → confirm 400 → stage 300) silently discarded an essential
@@ -693,6 +707,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     //   none           — nothing in band and generation is off.
     const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
     if (!access) return;
+    const self = access.relationship === "self";
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
@@ -764,14 +779,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             } as never),
           ) ?? null
         : null;
+      // IX03: the child's own read carries no band (the frozen field is
+      // nullable); the parent's hub keeps the child's delivery level.
+      const band = self ? null : deliveryBand;
       readinessByTutor[slug] =
         bound !== null
-          ? { readiness: "ready", nextLessonTitle: bound.lesson.title, deliveryBand }
+          ? { readiness: "ready", nextLessonTitle: bound.lesson.title, deliveryBand: band }
           : inBand.length > 0
-            ? { readiness: "practice_only", nextLessonTitle: inBand[0]!.lesson.title, deliveryBand }
+            ? { readiness: "practice_only", nextLessonTitle: inBand[0]!.lesson.title, deliveryBand: band }
             : scriptModeNow !== "authored_only"
-              ? { readiness: "preparing", nextLessonTitle: target?.title ?? null, deliveryBand }
-              : { readiness: "none", nextLessonTitle: null, deliveryBand };
+              ? { readiness: "preparing", nextLessonTitle: target?.title ?? null, deliveryBand: band }
+              : { readiness: "none", nextLessonTitle: null, deliveryBand: band };
     }
     return {
       ...base,
@@ -937,13 +955,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
       enrolledGrade;
     if (openTopicLessonsEnabled()) {
+      // IX03: the enrolled grade beside the delivery level is a readable
+      // grade gap, so the child's own read carries neither (both are
+      // nullable in the frozen shape, and prepare re-derives them from the
+      // learner row — it reads only `openTopic.subjectText`).
+      const self = access.relationship === "self";
       return {
         state: "open_topic",
         openTopic: {
           subjectText: cleanText.slice(0, 200),
           tutorSlug: detection.confidence === "fallback" ? "general" : detection.tutorSlug,
-          gradeTarget: enrolledGrade,
-          deliveryLevel,
+          gradeTarget: self ? null : enrolledGrade,
+          deliveryLevel: self ? null : deliveryLevel,
         },
         // "general" has no shell of its own; prepare takes the fallback tutor.
         prepareTutorSlug: detection.tutorSlug,
@@ -5839,9 +5862,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return {
       sessionId,
       status: "COMPLETED",
-      summary: completionQuarantine
-        ? { ...summary, masteryDerived: false }
-        : summary,
+      // The stored summary keeps its template id; the child's own read does not (IX03).
+      summary: summaryForReader(
+        completionQuarantine ? { ...summary, masteryDerived: false } : summary,
+        access.relationship === "self",
+      ),
       ...(completionQuarantine
         ? {
             quarantined: {
@@ -5952,7 +5977,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // request (never a query param): parent/caregiver full; teacher allowlist;
     // therapist gentle roll-up; district aggregate-safe (no learner name).
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
-    return { sessionId, summary: projectSummaryForAudience(row.summary, audience), createdAt: row.createdAt, audience };
+    const self = access.relationship === "self";
+    return { sessionId, summary: summaryForReader(projectSummaryForAudience(row.summary, audience), self), createdAt: row.createdAt, audience };
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {
@@ -5975,7 +6001,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Spec 4: the list read applies the SAME server-side audience trim as the
     // single-summary read — one shared pure projection, both routes.
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
-    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: projectSummaryForAudience(r.summary, audience), createdAt: r.createdAt }));
+    const self = access.relationship === "self";
+    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
   });
 
   // P04: the completion RECEIPT — a content-free, exactly-once projection of

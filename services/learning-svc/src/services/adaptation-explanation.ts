@@ -160,3 +160,42 @@ export function buildAdaptationExplanation(args: {
   }
   return explanation;
 }
+
+/** The fields of the record a learner's own read keeps: identity, closed vocabularies and the learner-safe sentence. */
+export type LearnerAdaptationExplanation = Pick<
+  AdaptationExplanation,
+  | "decisionId"
+  | "learnerId"
+  | "sessionId"
+  | "decisionType"
+  | "reasonCodes"
+  | "learnerSafeExplanation"
+  | "confidence"
+  | "uncertainty"
+  | "freshness"
+  | "createdAt"
+>;
+
+/**
+ * The learner register of the record (IX03): what the child's own lesson
+ * reads (web WhyLessonPanel / WhyLessonChip, mobile WhyLessonChip render
+ * `learnerSafeExplanation` alone). The adult copy and the evidence refs are
+ * built from the planner's explainability events, which name the delivery
+ * level, the enrolled grade, the break preview band and a grade-gap
+ * sentence; the curriculum target, mastery outcome and pins are adult
+ * provenance. None of them reaches the child.
+ */
+export function learnerAdaptationExplanation(explanation: AdaptationExplanation): LearnerAdaptationExplanation {
+  return {
+    decisionId: explanation.decisionId,
+    learnerId: explanation.learnerId,
+    sessionId: explanation.sessionId,
+    decisionType: explanation.decisionType,
+    reasonCodes: explanation.reasonCodes,
+    learnerSafeExplanation: explanation.learnerSafeExplanation,
+    confidence: explanation.confidence,
+    uncertainty: explanation.uncertainty,
+    freshness: explanation.freshness,
+    createdAt: explanation.createdAt,
+  };
+}

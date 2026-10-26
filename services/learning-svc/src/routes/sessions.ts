@@ -526,6 +526,16 @@ async function ensureBrainApprovedForTeaching(
  */
 const LEARNER_LIST_HIDDEN_COLUMNS = ["deliveryLevel", "qualityGateResult", "brainContextSnapshot"] as const;
 
+/** IX03: the session-data keys a child's OWN list row never carries — the quality gate's log (a failed general-route row keeps it there). */
+const LEARNER_LIST_HIDDEN_DATA = ["qualityGateLog"] as const;
+
+function learnerListSessionData(data: Record<string, unknown>): Record<string, unknown> {
+  if (!LEARNER_LIST_HIDDEN_DATA.some((key) => key in data)) return data;
+  const out = { ...data };
+  for (const key of LEARNER_LIST_HIDDEN_DATA) delete out[key];
+  return out;
+}
+
 /**
  * IX03: the Lesson Shell fields a child's own list row keeps — the Lesson
  * Shell GET's own field list (tutor, mode, the client projection of the
@@ -1171,10 +1181,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             },
           })
           .where(eq(lessonSessions.id, session.id));
+        // IX03: the gate log names the child's level (the readability gate's
+        // target grade is derived from the delivery level), so the child's
+        // own request gets the refusal without it; the row and adults keep it.
         return reply.code(422).send({
           error: "Content failed quality gate",
           qualityScore: generated.qualityScore,
-          qualityGateLog: generated.qualityGateLog,
+          ...(access.relationship === "self" ? {} : { qualityGateLog: generated.qualityGateLog }),
         });
       }
 
@@ -2122,8 +2135,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         ),
       };
       if (self) for (const column of LEARNER_LIST_HIDDEN_COLUMNS) delete row[column];
-      const data = (row.sessionData as Record<string, unknown> | null) ?? null;
-      if (!data) return row;
+      const storedData = (row.sessionData as Record<string, unknown> | null) ?? null;
+      if (!storedData) return row;
+      // A general-route row that failed the quality gate keeps the gate log
+      // in its session data too (the readability gate's target grade).
+      const data = self ? learnerListSessionData(storedData) : storedData;
       const shell = data.lessonShell as
         | (Record<string, unknown> & { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } })
         | undefined;
