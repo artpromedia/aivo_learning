@@ -22,7 +22,10 @@
  */
 import {
   checkReply,
+  CODE_EXPECTED_ANSWER,
   CODE_OWN_PROBLEM,
+  CODE_PARALLEL_MATCH,
+  CODE_WORKED_SOLUTION,
   deriveExpectedAnswer,
   LADDER_LINES,
   ladderStep,
@@ -81,8 +84,9 @@ export interface GuardInput {
    * Other problems the reply must not solve either (tutor chat: the child's
    * latest message and the transcript's other open problems). Each is
    * checked with the key derived from its own text, the same rung and the
-   * same learner text; a ladder step that solves one is served as the plain
-   * line instead.
+   * same learner text, and only its problem-dependent codes
+   * (EXTRA_PROBLEM_CODES) count; a ladder step that solves one is served as
+   * the plain line instead.
    */
   alsoProblemTexts?: readonly (string | null | undefined)[] | null;
 }
@@ -96,10 +100,41 @@ export interface GuardResult {
 }
 
 /**
+ * The codes a reply earns from the problem it is judged against — the ONLY
+ * codes taken from an `alsoProblemTexts` check (ai-svc's
+ * `_WithholdingInputs.judge` applies the same rule, `_PROBLEM_CODES`).
+ * Hand-over phrasing, a revealed choice and an answers list belong to the
+ * reply alone, so they are judged once, against `problemText`, where
+ * confirming the child's own offered answer ("is it 42?" → "Yes, the answer
+ * is 42!") stays a pass; judged again against the child's message (no key,
+ * so nothing they offered) the confirmation would read as a hand-over.
+ */
+const EXTRA_PROBLEM_CODES: ReadonlySet<string> = new Set([
+  CODE_EXPECTED_ANSWER,
+  CODE_OWN_PROBLEM,
+  CODE_PARALLEL_MATCH,
+  CODE_WORKED_SOLUTION,
+]);
+
+/**
+ * Fold one `alsoProblemTexts` check into the verdict: its problem-dependent
+ * codes (EXTRA_PROBLEM_CODES) not already present are added; a worked
+ * solution among them blocks, any other makes it at least a rewrite.
+ * `keySource` stays the problem's.
+ */
+function mergeExtraCheck(verdict: WithholdingVerdict, also: WithholdingVerdict): WithholdingVerdict {
+  const extra = also.codes.filter((c) => EXTRA_PROBLEM_CODES.has(c) && !verdict.codes.includes(c));
+  if (extra.length === 0) return verdict;
+  const block = verdict.outcome === "block" || extra.includes(CODE_WORKED_SOLUTION);
+  return { ...verdict, outcome: block ? "block" : "rewrite", codes: [...verdict.codes, ...extra] };
+}
+
+/**
  * Judge one child-facing reply with the shared validator, against the
- * problem and then each of `alsoProblemTexts`. A reply failing any check
- * (outcome rewrite OR block — tutor-svc never regenerates) is replaced by
- * the next deterministic ladder step for the rung. Never throws.
+ * problem and then each of `alsoProblemTexts` (only their problem-dependent
+ * codes count: mergeExtraCheck). A reply failing (outcome rewrite OR block
+ * — tutor-svc never regenerates) is replaced by the next deterministic
+ * ladder step for the rung. Never throws.
  */
 export function guardChildReply(reply: string, input: GuardInput): GuardResult {
   const text = typeof reply === "string" ? reply : String(reply ?? "");
@@ -122,9 +157,8 @@ export function guardChildReply(reply: string, input: GuardInput): GuardResult {
       learnerText: input.learnerText ?? null,
     });
     for (const other of others) {
-      if (verdict.outcome !== "pass") break;
       const also = checkReply(text, { problemText: other, rung, learnerText: input.learnerText ?? null });
-      if (also.outcome !== "pass") verdict = also;
+      verdict = mergeExtraCheck(verdict, also);
     }
   } catch {
     // The validator is specified never to throw; if it ever does, fail
