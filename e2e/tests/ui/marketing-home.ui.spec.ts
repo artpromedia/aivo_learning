@@ -166,7 +166,17 @@ test.describe("homepage — accessibility", () => {
   test("body scroll is locked while the drawer is open", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: /open menu/i }).click();
+    await dismissConsent(page);
+    // On a cold dev server a click can land before React hydrates the
+    // trigger, and then the drawer never opens (run 40362632791 saw body
+    // overflow stay "visible" for 15 s on both attempts). Open it the way the
+    // focus-trap test does, retrying the click until the dialog is really
+    // open; the scroll-lock assertion itself is unchanged.
+    const dialog = page.getByRole("dialog");
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await page.getByRole("button", { name: /open menu/i }).click();
+      await expect(dialog).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   });
 
