@@ -328,18 +328,18 @@ def test_rai_client_sends_the_integrity_payload_in_the_post_body(monkeypatch):
             policy_mode="block",
             integrity={
                 "expectedAnswer": "42",
-                "problemText": "6 × 7",
+                "problemText": "6 × 7",  # noqa: RUF001
                 "rung": "prompt",
                 "choices": None,
-            },  # noqa: RUF001
+            },
         )
     )
     assert seen["token"] == "unit-token"
     assert seen["body"]["integrity"] == {
         "expectedAnswer": "42",
-        "problemText": "6 × 7",
+        "problemText": "6 × 7",  # noqa: RUF001
         "rung": "prompt",
-    }  # noqa: RUF001
+    }
 
 
 def test_hint_count_does_not_feed_routing_repeated_failure(monkeypatch):

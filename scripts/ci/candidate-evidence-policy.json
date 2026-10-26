@@ -256,7 +256,19 @@
                 "test/tutor-entitlement-unlock.test.ts": 5,
                 "test/weekly-plan-parse-bridge.test.ts": 5,
                 "test/weekly-plans-hardening.test.ts": 8,
-                "test/weekly-plans.test.ts": 6
+                "test/weekly-plans.test.ts": 6,
+                "test/access-invitation-accept-atomicity.test.ts": 12,
+                "test/access-invitation-verification-and-seats.test.ts": 10,
+                "test/access-learners-ended.test.ts": 1,
+                "test/contribution-versions.test.ts": 4,
+                "test/e2e-learner-remove.test.ts": 1,
+                "test/f2-learner-continuity.test.ts": 7,
+                "test/fixture-lease-route.test.ts": 3,
+                "test/homework-capture-policy.test.ts": 7,
+                "test/lx-e5-learner-voice.test.ts": 7,
+                "test/next-stage-context.test.ts": 2,
+                "test/p08-family-stand-in-contract.test.ts": 8,
+                "test/pg-error-fields.test.ts": 5
               },
               "iep-svc": {
                 "src/lib/apply-saga-runner.test.ts": 4,
@@ -365,7 +377,16 @@
                 "tests/task-support-runtime.test.ts": 4,
                 "tests/teacher-target-preview.test.ts": 3,
                 "tests/usage-ledger.test.ts": 7,
-                "tests/weekly-plan-target.test.ts": 6
+                "tests/weekly-plan-target.test.ts": 6,
+                "tests/b13-safe-error-masking.test.ts": 2,
+                "tests/b23-honest-grade-serving.integration.test.ts": 5,
+                "tests/learner-access-relationship.test.ts": 9,
+                "tests/bx03-intake-open-topic.integration.test.ts": 4,
+                "tests/bx03-pregenerate-promote.test.ts": 4,
+                "tests/bx07-show-me-exposure.test.ts": 4,
+                "tests/ix01-contract-lesson-shell.test.ts": 3,
+                "tests/ix02-mastery-carry-over.test.ts": 2,
+                "tests/placement-probe.integration.test.ts": 1
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,
@@ -381,7 +402,8 @@
                 "src/__tests__/connection-credential-refresh-retry.test.ts": 6,
                 "src/__tests__/connection-disconnect-data-delete.test.ts": 6,
                 "src/__tests__/db-certification-gate.test.ts": 6,
-                "src/__tests__/lms-oauth-connect-routes.test.ts": 5
+                "src/__tests__/lms-oauth-connect-routes.test.ts": 5,
+                "src/__tests__/lti-platform-tenant-takeover.test.ts": 1
               },
               "assessment-svc": {
                 "test/n5-document-retention.test.ts": 4,
@@ -422,7 +444,9 @@
                 "test/official-evidence-materializer.test.ts": 5,
                 "test/onboarding-projection.test.ts": 5,
                 "test/p07-four-area-certification.test.ts": 8,
-                "test/speech-sel-profile.test.ts": 6
+                "test/speech-sel-profile.test.ts": 6,
+                "test/assessments-ownership.test.ts": 7,
+                "test/ix01-contract-placements.test.ts": 1
               }
             }
           }
