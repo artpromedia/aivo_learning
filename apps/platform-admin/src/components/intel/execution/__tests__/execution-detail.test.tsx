@@ -529,6 +529,7 @@ describe("secrets never reach the DOM", () => {
       stepUp: {
         run: async (_op, _label, fn) => {
           await fn("eyJhbGciOiJSUzI1NiJ9.grant.signature-like-value");
+          return { status: "succeeded" };
         },
       },
       post: async () => classifyExecutionResponse(200, { transitioned: true, campaignId: "00000000-0000-4000-8000-000000000001", status: "approved" }),

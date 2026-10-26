@@ -47,14 +47,15 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
 
   const endSession = (row: ImpersonationRow) =>
     setConfirm({
+      operationKey: `impersonation.end:${row.id}`,
       title: "End impersonation session?",
       body: `${row.actor} → ${row.subject}. The session is closed immediately and the action is audited with your reason; the subject's impersonation token stops working on its next check.`,
       tone: "danger",
       needReason: true,
       reasonPlaceholder: "e.g. SUP-1234 — operator session stuck active",
       confirmLabel: "End session",
-      onConfirm: async (reason) => {
-        await stepUp.run("impersonation.remote_end", `End impersonation session ${row.actor} → ${row.subject}`, async (stepUpToken) => {
+      onConfirm: async (reason) =>
+        stepUp.run("impersonation.remote_end", `End impersonation session ${row.actor} → ${row.subject}`, async (stepUpToken) => {
           const res = await endImpersonationSession(row.id, reason ?? "", stepUpToken);
           if (res.status === "success") {
             setReceipt({ tone: "ok", text: `Session ended — receipt ${res.data.sessionId}${res.data.alreadyEnded ? " (was already ended)" : ""}.` });
@@ -63,8 +64,7 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
             setReceipt({ tone: "error", text: `FAILED — end session on ${row.id}: ${res.error}. The session is unchanged.` });
           }
           return res;
-        });
-      },
+        }),
     });
 
   const columns: GridColumn<ImpersonationRow>[] = [

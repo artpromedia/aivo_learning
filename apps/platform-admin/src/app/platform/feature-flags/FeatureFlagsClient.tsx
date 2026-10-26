@@ -62,6 +62,7 @@ export function FeatureFlagsClient({
       label: r.enabled ? "Disable flag" : "Enable flag", manage: true, danger: r.enabled,
       onSelect: () =>
         setConfirm({
+          operationKey: `feature-flag.toggle:${r.key}`,
           title: `${r.enabled ? "Disable" : "Enable"} ${r.key}?`,
           confirmLabel: r.enabled ? "Disable" : "Enable",
           tone: r.enabled ? "danger" : "neutral", needReason: true,

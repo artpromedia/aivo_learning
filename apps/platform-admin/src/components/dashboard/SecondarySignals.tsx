@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { SignalRow } from "@/lib/dashboard/types";
 
 /**
@@ -7,6 +8,7 @@ import type { SignalRow } from "@/lib/dashboard/types";
  * Plain text rows, not cards: these are reference figures, not decisions.
  */
 export function SecondarySignals({ signals }: { signals: SignalRow[] }) {
+  const t = useTranslations("platformOverview");
   if (signals.length === 0) return null;
   return (
     <details className="rounded-panel border border-ws-border bg-white">
@@ -14,8 +16,8 @@ export function SecondarySignals({ signals }: { signals: SignalRow[] }) {
         <span aria-hidden className="text-[11px] text-slate-500 rtl:-scale-x-100 transition-transform [details[open]_&]:rotate-90 motion-reduce:transition-none">
           ▸
         </span>
-        <span className="font-heading text-[16px] font-semibold text-slate-800">All platform signals</span>
-        <span className="text-[12px] font-bold text-slate-500">background counts — demoted from the KPI grid</span>
+        <span className="font-heading text-[16px] font-semibold text-slate-800">{t("allPlatformSignals")}</span>
+        <span className="text-[12px] font-bold text-slate-500">{t("backgroundSignals")}</span>
       </summary>
       <div className="grid grid-cols-1 gap-x-6 px-5 pb-4 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
         {signals.map((s) => (

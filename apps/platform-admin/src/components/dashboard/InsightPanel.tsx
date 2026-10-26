@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { categoryPresentation, INVALID_SERIES_REASON } from "@aivo/admin-contracts";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
 import { isReadable } from "@/lib/dashboard/provenance";
@@ -12,13 +13,14 @@ import { DataProvenance } from "./DataProvenance";
  * explicit chrome — never an empty plot pretending to be zero.
  */
 function PanelBody({ panel }: { panel: PanelView }) {
+  const t = useTranslations("platformOverview");
   if (panel.reasonCode === INVALID_SERIES_REASON || !isReadable(panel.state)) {
     const label =
       panel.state === "permission_limited"
-        ? "Your role does not include access to this data."
+        ? t("dataPermissionLimited")
         : panel.state === "not_configured"
-          ? "This integration is not configured in this environment."
-          : "Couldn’t read this source — values are unavailable, not zero.";
+          ? t("integrationNotConfigured")
+          : t("sourceUnavailable");
     return (
       <div className="grid h-40 place-items-center rounded-card border border-dashed border-plane-300 bg-white px-4 text-center">
         <p className="text-[12.5px] font-semibold text-slate-600">{label}</p>
@@ -32,7 +34,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
   if (empty) {
     return (
       <div className="grid h-40 place-items-center rounded-card border border-dashed border-ws-border bg-white px-4 text-center">
-        <p className="text-[12.5px] font-semibold text-slate-600">No data in this window yet.</p>
+        <p className="text-[12.5px] font-semibold text-slate-600">{t("noDataInWindow")}</p>
       </div>
     );
   }
@@ -76,6 +78,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
 }
 
 export function InsightPanel({ panel }: { panel: PanelView }) {
+  const t = useTranslations("platformOverview");
   return (
     <div className="flex flex-col rounded-panel bg-ws-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -89,7 +92,7 @@ export function InsightPanel({ panel }: { panel: PanelView }) {
       </div>
       <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-ws-border pt-3">
         <p className="min-w-0 flex-1 basis-56 text-[12.5px] text-slate-600">
-          <span className="font-extrabold text-slate-700">Insight:</span> {panel.insight}
+          <span className="font-extrabold text-slate-700">{t("insightLabel")}</span> {panel.insight}
         </p>
         {panel.drill ? (
           <Link

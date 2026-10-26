@@ -1,10 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { EntityCell } from "@/components/ui/StatStrip";
-import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import {
+  ConfirmDialog,
+  outcomeFromResult,
+  type ConfirmConfig,
+  type ConfirmOutcome,
+} from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { TenantDrawer } from "./TenantDrawer";
@@ -66,42 +72,47 @@ function EditOrgDialog({
 }: {
   tenant: TenantRow;
   onCancel: () => void;
-  onSubmit: (name: string) => Promise<void>;
+  onSubmit: (name: string) => Promise<ConfirmOutcome>;
 }) {
+  const t = useTranslations("tenants");
   const [name, setName] = useState(tenant.name);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="Edit organization" className="w-[min(460px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={() => { if (!busy) onCancel(); }}>
+      <div role="dialog" aria-modal="true" aria-label={t("editOrganization")} aria-busy={busy} className="w-[min(460px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">Edit organization</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">Rename the organization. The change is audited.</p>
+        <h2 className="font-heading text-lg font-semibold text-ink">{t("editOrganization")}</h2>
+        <p className="mt-1.5 text-[13px] text-slate-500">{t("renameDescription")}</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
-          Organization name
+          {t("organizationName")}
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
         </label>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div role="alert" className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
           <Button
             disabled={busy}
             onClick={async () => {
               const trimmed = name.trim();
-              if (trimmed.length < 2) return setErr("Enter a name (min 2 characters).");
+              if (trimmed.length < 2) return setErr(t("nameMinLength"));
               if (trimmed === tenant.name) return onCancel();
               setBusy(true);
               setErr(null);
               try {
-                await onSubmit(trimmed);
+                const outcome = await onSubmit(trimmed);
+                if (outcome.status === "succeeded") onCancel();
+                else if (outcome.status === "failed") setErr(outcome.message);
+                else if (outcome.status === "step_up_cancelled") setErr(t("verificationCancelled"));
+                else setErr(outcome.message || t("pending"));
               } catch {
-                setErr("Save failed.");
+                setErr(t("saveFailed"));
               } finally {
                 setBusy(false);
               }
             }}
           >
-            {busy ? "Saving…" : "Save changes"}
+            {busy ? t("saving") : t("saveChanges")}
           </Button>
         </div>
       </div>
@@ -127,6 +138,8 @@ export function TenantsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const t = useTranslations("tenants");
+  const locale = useLocale();
   const [open, setOpen] = useState<TenantRow | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [editing, setEditing] = useState<TenantRow | null>(null);
@@ -148,40 +161,43 @@ export function TenantsClient({
   // Reactivate/rename are deliberately NOT step-up gated server-side
   // (reversible/low-risk — see admin-svc platform.ts); wrapping them in the
   // step-up runner claimed a protection the backend never enforced.
-  const doReload = async (fn: () => Promise<Result<unknown>>): Promise<void> => {
+  const doReload = async (fn: () => Promise<Result<unknown>>): Promise<ConfirmOutcome> => {
     const res = await fn();
     if (res.status === "success") setReload((n) => n + 1);
+    return outcomeFromResult(res, t("mutationFailed"));
   };
 
   const columns: GridColumn<TenantRow>[] = [
-    { key: "name", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={r.type} /> },
-    { key: "plan", label: "Plan", sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
-    { key: "seats", label: "Seats", align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{r.seats.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-    { key: "created", label: "Created", sortable: true, cell: (r) => <span className="text-slate-400">{r.created}</span> },
+    { key: "name", label: t("tenant"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={t(r.type)} /> },
+    { key: "plan", label: t("plan"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
+    { key: "seats", label: t("seats"), align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{new Intl.NumberFormat(locale).format(r.seats)}</span> },
+    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{t(r.status)}</Badge> },
+    { key: "created", label: t("created"), sortable: true, cell: (r) => <span className="text-slate-400">{r.created}</span> },
   ];
 
   const rowActions = (r: TenantRow): GridRowAction<TenantRow>[] => [
-    { label: "View tenant details", onSelect: () => setOpen(r) },
-    { label: "Edit organization", manage: true, onSelect: () => setEditing(r) },
+    { label: t("viewDetails"), onSelect: () => setOpen(r) },
+    { label: t("editOrganization"), manage: true, onSelect: () => setEditing(r) },
     r.status === "suspended"
       ? {
-          label: "Reactivate tenant", manage: true,
+          label: t("reactivateTenant"), manage: true,
           onSelect: () =>
             setConfirm({
-              title: `Reactivate ${r.name}?`, body: "Restores access for learners and staff.",
-              confirmLabel: "Reactivate", tone: "neutral", needReason: true,
+              operationKey: `tenant.reactivate:${r.id}`,
+              title: t("reactivateTitle", { name: r.name }), body: t("reactivateDescription"),
+              confirmLabel: t("reactivate"), tone: "neutral", needReason: true,
               onConfirm: (reason) => doReload(() => reactivateTenant(r.id, reason)),
             }),
         }
       : {
-          label: "Suspend tenant", manage: true, danger: true,
+          label: t("suspendTenant"), manage: true, danger: true,
           onSelect: () =>
             setConfirm({
-              title: `Suspend ${r.name}?`,
-              body: "Learners and staff lose access immediately. This is reversible.",
-              confirmLabel: "Suspend tenant", tone: "danger", needReason: true,
-              onConfirm: (reason) => runReload("tenant.suspend", `Suspend ${r.name}`, (stepUpToken) => suspendTenant(r.id, reason!, stepUpToken)),
+              operationKey: `tenant.suspend:${r.id}`,
+              title: t("suspendTitle", { name: r.name }),
+              body: t("suspendDescription"),
+              confirmLabel: t("suspendTenant"), tone: "danger", needReason: true,
+              onConfirm: (reason) => runReload("tenant.suspend", `${t("suspendTenant")} ${r.name}`, (stepUpToken) => suspendTenant(r.id, reason!, stepUpToken)),
             }),
         },
   ];
@@ -189,7 +205,7 @@ export function TenantsClient({
   return (
     <>
       <AdminDataGrid
-        heading="All tenants"
+        heading={t("allTenants")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.name}
@@ -198,12 +214,12 @@ export function TenantsClient({
         rowActions={rowActions}
         reloadKey={reload}
         tabs={[
-          { key: "Active", label: "Active" },
-          { key: "Trial", label: "Trial" },
-          { key: "Suspended", label: "Suspended" },
+          { key: "Active", label: t("active") },
+          { key: "Trial", label: t("trial") },
+          { key: "Suspended", label: t("suspended") },
         ]}
-        emptyTitle="No tenants yet"
-        emptyBody="Districts, schools and pilots appear here as they are provisioned."
+        emptyTitle={t("emptyTitle")}
+        emptyBody={t("emptyBody")}
       />
       <TenantDrawer
         tenant={open}
@@ -219,9 +235,9 @@ export function TenantsClient({
           tenant={editing}
           onCancel={() => setEditing(null)}
           onSubmit={async (name) => {
-            const t = editing;
-            setEditing(null);
-            await doReload(() => updateTenant(t.id, { name }));
+            const editingTenant = editing;
+            if (!editingTenant) return { status: "failed", message: t("saveFailed") };
+            return doReload(() => updateTenant(editingTenant.id, { name }));
           }}
         />
       ) : null}

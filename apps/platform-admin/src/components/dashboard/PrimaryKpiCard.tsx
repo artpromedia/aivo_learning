@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DataProvenance } from "./DataProvenance";
@@ -22,6 +23,7 @@ const STATUS_RING: Record<NonNullable<KpiView["status"]>, string> = {
 };
 
 export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
+  const t = useTranslations("platformOverview");
   const unreadable = kpi.value === null;
   const body = (
     <>
@@ -39,11 +41,11 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
             className="font-heading text-[17px] font-semibold leading-tight text-freshness-unavailable"
             title={
               kpi.state === "permission_limited"
-                ? "The backend refused this read for your role."
-                : "This figure could not be read. It is not zero."
+                ? t("kpiPermissionHint")
+                : t("kpiUnavailableHint")
             }
           >
-            {kpi.state === "permission_limited" ? "Not included in your role" : "Unavailable"}
+            {kpi.state === "permission_limited" ? t("kpiNotIncluded") : t("kpiUnavailable")}
           </div>
         ) : (
           <div className="font-heading text-[32px] font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
@@ -88,7 +90,11 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       <Link
         href={kpi.href}
         data-e2e="kpi-card"
-        aria-label={`${kpi.label}${kpi.value ? `, ${kpi.value}` : ", unavailable"} — open ${kpi.label.toLowerCase()} detail`}
+        aria-label={t("kpiLink", {
+          label: kpi.label,
+          value: kpi.value ?? t("kpiUnavailable"),
+          detail: kpi.label.toLowerCase(),
+        })}
         className={cn(
           cls,
           "group transition hover:border-ws-border hover:shadow-[0_4px_16px_rgba(27,26,34,0.08)] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",

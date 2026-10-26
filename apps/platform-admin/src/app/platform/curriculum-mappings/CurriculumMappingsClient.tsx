@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
-import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useTranslations } from "next-intl";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import {
   createCurriculumMapping,
@@ -195,6 +196,7 @@ function PreviewPanel() {
  * ?tab= deep links keep resolving.
  */
 export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) {
+  const t = useTranslations("confirmDialog");
   const router = useRouter();
   const [dialog, setDialog] = useState<{ mode: "new" } | { mode: "edit"; row: CurriculumMappingRow } | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
@@ -232,15 +234,19 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
       manage: true,
       onSelect: () =>
         setConfirm({
+          operationKey: `curriculum-mapping.delete:${r.id}`,
           title: `Delete mapping “${r.name}”?`,
           body: "Removes the jurisdiction from the curriculum catalogue and reloads the read model. Learners in this location fall back to country/region resolution.",
           confirmLabel: "Delete",
           tone: "danger",
           needReason: false,
           onConfirm: async () => {
-            await deleteCurriculumMapping(r.id);
-            setReload((n) => n + 1);
-            router.refresh();
+            const result = await deleteCurriculumMapping(r.id);
+            if (result.status === "success") {
+              setReload((n) => n + 1);
+              router.refresh();
+            }
+            return outcomeFromResult(result, t("failedFallback"));
           },
         }),
     },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { utcTime } from "@/lib/dashboard/provenance";
 import { PERIODS, type Period } from "@/lib/dashboard/types";
@@ -25,12 +26,14 @@ export function DashboardToolbar({
   vm: DashboardViewModel;
   team: string;
 }) {
+  const t = useTranslations("platformOverview");
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-      <span className="text-[13px] font-extrabold text-slate-700">{team} workspace</span>
+      <span className="text-[13px] font-extrabold text-slate-700">{t("workspace", { team })}</span>
 
       {vm.periodAware ? (
-        <nav aria-label="Period" className="inline-flex rounded-full bg-ws-surface p-1">
+        <nav aria-label={t("periodLabel")} className="inline-flex rounded-full bg-ws-surface p-1">
           {PERIODS.map((p: Period) => {
             const active = p === vm.period;
             return (
@@ -43,26 +46,29 @@ export function DashboardToolbar({
                   active ? "bg-ws-pill text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-ink",
                 )}
               >
-                {p}
+                {t(`period.${p}`)}
               </Link>
             );
           })}
         </nav>
       ) : (
         <span className="rounded-full bg-ws-surface px-3 py-1.5 text-[12px] font-extrabold text-slate-600">
-          Current snapshot
+          {t("currentSnapshot")}
         </span>
       )}
 
-      <span className="text-[12px] font-bold text-slate-500" title="All timestamps are UTC">
-        UTC
+      <span className="text-[12px] font-bold text-slate-500" title={t("timestampsUtc")}>
+        {t("utc")}
       </span>
 
-      <RefreshButton snapshotLabel={`${vm.snapshot.state}, ${vm.snapshot.reporting} of ${vm.snapshot.total} sources reporting`} />
+      <RefreshButton snapshotLabel={t("snapshotReporting", {
+        reporting: new Intl.NumberFormat(locale).format(vm.snapshot.reporting),
+        total: new Intl.NumberFormat(locale).format(vm.snapshot.total),
+      })} />
 
       <span className="ms-auto inline-flex flex-wrap items-center gap-2.5">
         <span data-e2e="read-at" className="text-[12.5px] font-bold text-slate-600 tabular-nums">
-          Read from source {utcTime(vm.snapshot.readAt)}
+          {t("readFromSource", { time: utcTime(vm.snapshot.readAt) })}
         </span>
         <SnapshotStatus snapshot={vm.snapshot} />
       </span>

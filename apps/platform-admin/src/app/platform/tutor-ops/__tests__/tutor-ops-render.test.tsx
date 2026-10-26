@@ -10,13 +10,23 @@
  * the typed DISABLE phrase + 8-char reason floor.
  */
 import { describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactElement } from "react";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import enMessages from "../../../../../messages/en.json";
 
 // The islands use the shared step-up flow (useStepUp → next/navigation's
 // useRouter); static rendering has no app router, so stub it.
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => undefined, push: () => undefined }),
 }));
+
+const renderToStaticMarkup = (element: ReactElement) =>
+  renderMarkup(
+    <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+      {element}
+    </NextIntlClientProvider>,
+  );
 
 import { TutorOpsClient } from "../TutorOpsClient";
 import { TutorControlConfirm } from "@/components/tutor-ops/TutorControlConfirm";

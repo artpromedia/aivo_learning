@@ -122,7 +122,7 @@ describe("Capability Matrix — defensive states", () => {
 
 describe("State Gallery — the complete doc-03 vocabulary", () => {
   it("renders every data, workflow and learner state plus the red internal-only mock tile", () => {
-    const html = renderToStaticMarkup(<StateGallery />);
+    const html = renderIntl(<StateGallery />);
     for (const entry of [...DATA_STATES, ...WORKFLOW_STATES, ...LEARNER_STATES]) {
       expect(html, entry.id).toContain(`data-gallery-state="${entry.id}"`);
     }
@@ -173,7 +173,7 @@ describe("Plan/Retention health — honest cross-plane unavailable", () => {
         },
       },
     ];
-    const html = renderToStaticMarkup(<PlanRetentionHealth planes={planes} />);
+    const html = renderIntl(<PlanRetentionHealth planes={planes} />);
     expect(html).toContain("Web-local plane telemetry not yet exported");
     expect(html).toContain("WEB_LOCAL_PLANE_NOT_EXPORTED");
     expect(html).toContain("web_adaptive_daily_plans");

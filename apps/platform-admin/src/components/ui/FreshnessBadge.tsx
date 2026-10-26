@@ -2,7 +2,7 @@
 // dashboard) render it with zero hydration; client islands may still import it.
 import { CircleDot, Clock3, CircleSlash, Sigma, TriangleAlert, RotateCw, Info } from "lucide-react";
 import type { AdminStateId } from "@aivo/state-contract";
-import { COPY } from "@/copy";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /**
@@ -48,17 +48,18 @@ export function FreshnessBadge({
   missing?: string;
   className?: string;
 }) {
+  const t = useTranslations("platformOverview");
   const { icon: Icon, fg, bg } = GLYPHS[freshness];
   const label =
-    freshness === "live" ? COPY.data.live
-    : freshness === "stale" ? COPY.data.stale(asOf ?? "earlier")
-    : freshness === "partial" ? COPY.data.partial(missing ?? "a source")
-    : freshness === "estimated" ? COPY.data.estimated
-    : COPY.data.unavailable;
+    freshness === "live" ? t("freshnessLive")
+    : freshness === "stale" ? t("freshnessStale", { time: asOf ?? t("earlier") })
+    : freshness === "partial" ? t("freshnessPartial", { source: missing ?? t("aSource") })
+    : freshness === "estimated" ? t("freshnessEstimated")
+    : t("freshnessUnavailable");
   return (
     <span
       data-state-id={STATE_ID[freshness]}
-      title={freshness === "unavailable" ? COPY.data.unavailableHint : undefined}
+      title={freshness === "unavailable" ? t("kpiUnavailableHint") : undefined}
       className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold", fg, bg, className)}
     >
       <Icon className="h-3 w-3 shrink-0" aria-hidden />
@@ -83,15 +84,16 @@ export function SourceLine({
   methodology?: string;
   className?: string;
 }) {
+  const t = useTranslations("platformOverview");
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-semibold text-slate-400", className)}>
-      <span>{COPY.data.source(source)}</span>
+      <span>{t("source", { source })}</span>
       <span aria-hidden>·</span>
-      <span>{COPY.data.updated(updated)}</span>
+      <span>{t("updated", { time: updated })}</span>
       {methodology ? (
         <span className="inline-flex items-center gap-0.5" title={methodology}>
           <Info className="h-3 w-3" aria-hidden />
-          <span className="underline decoration-dotted underline-offset-2">{COPY.data.methodology}</span>
+          <span className="underline decoration-dotted underline-offset-2">{t("methodology")}</span>
         </span>
       ) : null}
     </span>
@@ -103,10 +105,11 @@ export function SourceLine({
  * read failed. Explicit about not being zero, and always retryable.
  */
 export function UnavailableValue({ onRetry, className }: { onRetry?: () => void; className?: string }) {
+  const t = useTranslations("platformOverview");
   return (
     <span data-state-id={"data.unavailable" satisfies AdminStateId} className={cn("inline-flex items-center gap-2", className)}>
-      <span className="font-heading text-[15px] font-semibold leading-none text-freshness-unavailable" title={COPY.data.unavailableHint}>
-        {COPY.data.unavailable}
+      <span className="font-heading text-[15px] font-semibold leading-none text-freshness-unavailable" title={t("kpiUnavailableHint")}>
+        {t("kpiUnavailable")}
       </span>
       {onRetry ? (
         <button
@@ -115,7 +118,7 @@ export function UnavailableValue({ onRetry, className }: { onRetry?: () => void;
           className="inline-flex items-center gap-1 rounded-full border border-plane-200 px-2 py-0.5 text-[10.5px] font-extrabold text-slate-500 hover:bg-plane-50"
         >
           <RotateCw className="h-3 w-3" aria-hidden />
-          {COPY.data.retry}
+          {t("retry")}
         </button>
       ) : null}
     </span>

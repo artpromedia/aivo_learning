@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
-import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useTranslations } from "next-intl";
 import type { Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { resendEmail } from "@/lib/platform-api";
@@ -65,6 +66,7 @@ export function EmailsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const t = useTranslations("confirmDialog");
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [reload, setReload] = useState(0);
 
@@ -145,6 +147,7 @@ export function EmailsClient({
             manage: true,
             onSelect: () =>
               setConfirm({
+                operationKey: `email.resend:${r.id}`,
                 title: `Resend email to ${r.toEmail}?`,
                 body: "Re-queues this failed email for delivery; the comms outbox worker will re-attempt it.",
                 confirmLabel: "Resend",
@@ -154,6 +157,7 @@ export function EmailsClient({
                 onConfirm: async () => {
                   const res = await resendEmail(r.id);
                   if (res.status === "success") setReload((n) => n + 1);
+                  return outcomeFromResult(res, t("failedFallback"));
                 },
               }),
           },

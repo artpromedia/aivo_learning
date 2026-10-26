@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import enMessages from "../../../messages/en.json";
 import { categoryPresentation } from "@aivo/admin-contracts";
 import { CATEGORY_CASES, TREND_CASES } from "@aivo/admin-contracts/chart-cases";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
@@ -15,6 +18,12 @@ import type { AttentionItem, KpiView, PanelView } from "@/lib/dashboard/types";
  */
 
 const READ_AT = "2026-08-06T09:12:44.000Z";
+const renderToStaticMarkup = (element: ReactNode) =>
+  renderMarkup(
+    <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+      {element}
+    </NextIntlClientProvider>,
+  );
 
 describe("accessible chart contract", () => {
   it("names the trend chart via svg title/desc + aria-labelledby, shows axis values, and mirrors every value in the table", () => {
@@ -233,7 +242,7 @@ describe("KPI card truthful states", () => {
     const html = renderToStaticMarkup(<PrimaryKpiCard kpi={base} />);
     expect(html).toContain("admin-svc · jobs");
     expect(html).toContain("Live");
-    expect(html).toContain("read 09:12:44 UTC");
+    expect(html).toContain("Read from source 09:12:44 UTC");
   });
 });
 
@@ -256,7 +265,7 @@ describe("attention center", () => {
   it("collapses to one compact all-clear statement", () => {
     const html = renderToStaticMarkup(<AttentionCenter items={[]} allClear snapshot={snapshot} />);
     expect(html).toContain("All clear — 5 sources reporting");
-    expect(html).toContain("read 09:12:44 UTC");
+    expect(html).toContain("Read 09:12:44 UTC");
   });
 });
 

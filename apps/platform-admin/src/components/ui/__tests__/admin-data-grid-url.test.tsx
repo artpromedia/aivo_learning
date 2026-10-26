@@ -4,6 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import enMessages from "../../../../messages/en.json";
 import type { GridPage, GridQueryState } from "@aivo/admin-contracts/grid";
 import { AdminDataGrid } from "../AdminDataGrid";
 
@@ -38,13 +40,15 @@ const TABS = [
 async function render(fetcher: (q: GridQueryState) => Promise<GridPage<Row>>) {
   await act(async () => {
     root!.render(
-      <AdminDataGrid<Row>
-        heading="Emails"
-        columns={[{ key: "id", label: "ID", cell: (r) => r.id }]}
-        fetcher={fetcher}
-        rowName={(r) => r.id}
-        tabs={TABS}
-      />,
+      <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+        <AdminDataGrid<Row>
+          heading="Emails"
+          columns={[{ key: "id", label: "ID", cell: (r) => r.id }]}
+          fetcher={fetcher}
+          rowName={(r) => r.id}
+          tabs={TABS}
+        />
+      </NextIntlClientProvider>,
     );
   });
 }
