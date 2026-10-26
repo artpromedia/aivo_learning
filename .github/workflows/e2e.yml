@@ -48,7 +48,11 @@ jobs:
     # dominate well past 50m on a loaded runner (a single route was measured
     # compiling in 163s). Raise the ceiling to fit the added surface; every
     # sharded step still runs and asserts — nothing here is skipped or weakened.
-    timeout-minutes: 75
+    # 75 → 105: green main runs now take 56-73 min (40276806161 70m,
+    # 40046699739 73m) and the rest cancel at 75. Run 40295080582 attempt 2
+    # passed every step through UI shard 8/8 and was cut 2m18s into the
+    # district dashboard journeys at 75m. Same rule: fit the measured run.
+    timeout-minutes: 105
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both

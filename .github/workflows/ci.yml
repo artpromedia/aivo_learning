@@ -1664,7 +1664,10 @@ jobs:
     # main before the E1–E5 learning-svc suites landed and 50–55 min after
     # (main CI 39519003389 hit the old 55 at 55m01s), so 75 leaves headroom
     # instead of turning normal runner variance into a cancelled run.
-    timeout-minutes: 75
+    # 75 → 95: with the IX04 tenant-svc and BX06-IX03 learning/tutor suites
+    # the DB-backed step measured 63.1 min (run 40285848695) and 62.4 min
+    # (40295080754 attempt 3; job 68 min), and this branch adds more suites.
+    timeout-minutes: 95
     services:
       redis:
         image: redis:7-alpine
