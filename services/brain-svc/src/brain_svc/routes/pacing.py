@@ -89,7 +89,7 @@ from brain_svc.services.holiday_planner import (
 from brain_svc.services.lms_calendar_import import (
     CALENDAR_SOURCE_LMS,
     CALENDAR_SOURCE_MANUAL,
-    LIVE_CONNECTION_STATUSES,
+    DEAD_CONNECTION_STATUSES,
     LMS_SKIP_REASONS,
     MAX_LMS_EVENTS,
     MAX_LMS_TERMS,
@@ -115,7 +115,6 @@ from brain_svc.services.pacing_engine import (
 from brain_svc.services.pacing_refresh import (
     REFRESH_REASONS,
     EmptyStoredScope,
-    prior_term_unit_weeks,
     refresh_learners_pacing,
     relay_pacing_plan,
     schedule_background_refresh,
@@ -1555,7 +1554,10 @@ def _lms_owner_live(db: Session, tenant_id: str, current: dict | None, incoming:
 
     Asked only when ``current`` is another connection's LMS calendar (True
     otherwise — the decision never needs it). Tenant-scoped; a malformed or
-    missing connection id names no connection, so it is not live."""
+    missing connection id names no connection, so it is not live. Live
+    unless the row is gone or disconnected (``disconnected_at`` too: a sync
+    in flight at the disconnect can still flip it to ``error``) — a
+    transient ``pending``/``error`` connection keeps its classroom."""
     if current is None or str(current.get("source") or "") != CALENDAR_SOURCE_LMS:
         return True
     raw_ref = current.get("source_ref")
@@ -1566,14 +1568,22 @@ def _lms_owner_live(db: Session, tenant_id: str, current: dict | None, incoming:
         owner_id = str(uuid_mod.UUID(owner.strip()))
     except ValueError:
         return False
-    status = db.execute(
-        text(
-            """SELECT status FROM integration_connections
-               WHERE id = CAST(:cid AS uuid) AND tenant_id = CAST(:tid AS uuid)"""
-        ),
-        {"cid": owner_id, "tid": tenant_id},
-    ).scalar()
-    return status is not None and str(status) in LIVE_CONNECTION_STATUSES
+    row = (
+        db.execute(
+            text(
+                """SELECT status, disconnected_at FROM integration_connections
+                   WHERE id = CAST(:cid AS uuid) AND tenant_id = CAST(:tid AS uuid)"""
+            ),
+            {"cid": owner_id, "tid": tenant_id},
+        )
+        .mappings()
+        .first()
+    )
+    return (
+        row is not None
+        and str(row["status"]) not in DEAD_CONNECTION_STATUSES
+        and row["disconnected_at"] is None
+    )
 
 
 @router.post("/internal/calendars/lms-import")
@@ -1898,17 +1908,11 @@ def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest
     saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
     a parent sets dates once and every later plan stays break-aware.
 
-    Returns ``(calendar_id, breaks, terms)``; calendar_id is None when the
-    inline calendar has not been persisted yet (the caller inserts it later).
-    ``terms`` let a plan started on a later term's first day skip the
-    earlier terms' units (``pacing_refresh.prior_term_unit_weeks``).
+    Returns ``(calendar_id, breaks)``; calendar_id is None when the inline
+    calendar has not been persisted yet (the caller inserts it later).
     """
     if request.calendar is not None:
-        return (
-            None,
-            [b.model_dump() for b in request.calendar.breaks],
-            [t.model_dump() for t in request.calendar.terms],
-        )
+        return None, [b.model_dump() for b in request.calendar.breaks]
     stored = _load_latest_calendar(db, learner_id)
     if stored:
         breaks = [
@@ -1920,8 +1924,8 @@ def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest
             }
             for b in stored["breaks"]
         ]
-        return stored["id"], breaks, _walk_terms(stored)
-    return None, [], []
+        return stored["id"], breaks
+    return None, []
 
 
 @router.post("/{learner_id}/pacing-plan/generate")
@@ -1959,15 +1963,14 @@ async def generate_pacing_plan(
 
     scope = await _resolve_scope(db, auth, learner_id, request, framework, grade_level)
     tenant_id = learner.get("tenant_id")
-    calendar_id, breaks, terms = _resolve_breaks(db, learner_id, request)
+    calendar_id, breaks = _resolve_breaks(db, learner_id, request)
 
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope}
-    weeks = build_pacing_weeks(
-        scope_dict,
-        breaks,
-        plan_start,
-        skip_unit_weeks=prior_term_unit_weeks(scope_dict, terms, plan_start),
-    )
+    # Laid whole from ``plan_start``: an uploaded syllabus and an AI scope
+    # number their terms from 1 within the document, not the calendar's
+    # terms, so no earlier-term skip applies (IX03; the refresh's
+    # deterministic scopes are filed under calendar terms and do skip).
+    weeks = build_pacing_weeks(scope_dict, breaks, plan_start)
     if not weeks:
         raise HTTPException(
             status_code=422, detail="Scope and sequence produced no instructional weeks"

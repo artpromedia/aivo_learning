@@ -29,6 +29,7 @@ from brain_svc.services.pacing_refresh import (
     repair_interval_seconds,
     run_pacing_repair_loop,
     scope_from_catalogue_units,
+    unit_weeks_before_term,
 )
 
 TERMS = [
@@ -149,13 +150,48 @@ def test_only_a_later_terms_first_day_skips_earlier_terms():
     assert prior_term_unit_weeks(whole_year, TERMS, "2027-01-04") == 0
 
 
-class _PreservedWeeksDB:
-    """compute_relay's one read: the plan's elapsed weeks."""
+QUARTERS = [
+    {"term_number": 1, "start_date": "2026-08-17", "end_date": "2026-10-23"},
+    {"term_number": 2, "start_date": "2026-10-26", "end_date": "2026-12-18"},
+    {"term_number": 3, "start_date": "2027-01-04", "end_date": "2027-03-19"},
+    {"term_number": 4, "start_date": "2027-03-22", "end_date": "2027-05-28"},
+]
 
-    def __init__(self, preserved):
+
+def test_a_syllabus_that_ran_out_is_never_replayed_as_the_class_work():
+    # A fall syllabus (Q1 + Q2 units) on a four-quarter calendar: at Q3's
+    # start nothing of it is left — all skipped, so the plan reports no
+    # instruction weeks instead of serving Q1's unit as the class's.
+    fall = {
+        "terms": [
+            {"term_number": 1, "units": [{"title": "Q1 unit", "duration_weeks": 2}]},
+            {"term_number": 2, "units": [{"title": "Q2 unit", "duration_weeks": 2}]},
+        ]
+    }
+    assert prior_term_unit_weeks(fall, QUARTERS, "2026-10-26") == 2
+    assert prior_term_unit_weeks(fall, QUARTERS, "2027-01-04") == 4
+    weeks = build_pacing_weeks(fall, [], "2027-01-04", skip_unit_weeks=4)
+    assert not [w for w in weeks if w["kind"] == "instruction"]
+    # Filed under one later term only: that term ran out too.
+    spring = {"terms": [{"term_number": 2, "units": [{"title": "Q2 unit", "duration_weeks": 2}]}]}
+    assert unit_weeks_before_term(spring, 3) == 2
+    # Filed under term 1 alone (an unnumbered whole-year syllabus): whole.
+    whole_year = {"terms": [{"term_number": 1, "units": [{"title": "All", "duration_weeks": 30}]}]}
+    assert unit_weeks_before_term(whole_year, 3) == 0
+    assert unit_weeks_before_term(fall, None) == 0
+
+
+class _PreservedWeeksDB:
+    """compute_relay's reads: the plan's elapsed weeks, and its first
+    stored instruction week (``laid``, the term the plan was laid from)."""
+
+    def __init__(self, preserved, laid=None):
         self.preserved = preserved
+        self.laid = laid
 
     def execute(self, stmt, params=None):
+        if "kind = 'instruction'" in str(stmt):
+            return _Result([self.laid] if self.laid else [])
         return _Result(self.preserved)
 
 
@@ -185,7 +221,7 @@ def test_a_relay_skips_earlier_terms_and_re_anchors_a_plan_with_no_elapsed_week(
     on_term_two = {"id": "p2", "plan_start": "2027-01-04"}
     elapsed = [{"week_index": 0, "week_end": "2027-01-10", "kind": "instruction"}]
     relay = compute_relay(
-        _PreservedWeeksDB(elapsed),
+        _PreservedWeeksDB(elapsed, laid={"week_index": 0, "term_number": 2}),
         plan=on_term_two,
         scope=TWO_TERM_SCOPE,
         breaks=BREAKS,
@@ -198,6 +234,59 @@ def test_a_relay_skips_earlier_terms_and_re_anchors_a_plan_with_no_elapsed_week(
     assert [w["unit_title"] for w in relay["newWeeks"] if w["kind"] == "instruction"] == [
         "Fractions"
     ] * 3
+
+
+def test_a_relay_keeps_the_term_its_plan_was_laid_from_when_the_term_start_moves():
+    # Laid from Term 2 on an LMS calendar (Term 2 Mon Jan 4), one week of
+    # Fractions taught; the school calendar it then yields to starts Term 2
+    # on Tue Jan 5. The plan's own first week says Term 2: Term 1's units
+    # are never re-laid in the middle of Term 2.
+    plan = {"id": "p1", "plan_start": "2027-01-04"}
+    school_terms = [TERMS[0], {**TERMS[1], "start_date": "2027-01-05"}]
+    elapsed = [{"week_index": 0, "week_end": "2027-01-10", "kind": "instruction"}]
+    relay = compute_relay(
+        _PreservedWeeksDB(elapsed, laid={"week_index": 0, "term_number": 2}),
+        plan=plan,
+        scope=TWO_TERM_SCOPE,
+        breaks=BREAKS,
+        on_date="2027-01-12",
+        terms=school_terms,
+        anchor_start="2027-01-05",
+    )
+    assert (relay["priorUnitWeeks"], relay["consumed"], relay["reanchored"]) == (5, 1, False)
+    first = relay["newWeeks"][0]
+    assert (first["week_start"], first["term_number"], first["unit_title"]) == (
+        "2027-01-11",
+        2,
+        "Fractions",
+    )
+
+
+def test_a_relay_keeps_a_plan_that_was_laid_whole_whole():
+    # A generated plan (an uploaded syllabus numbered from 1 in the
+    # document) started on Term 2's first day was laid whole: its re-lay
+    # never drops the first units because the start is a term start.
+    plan = {"id": "p1", "plan_start": "2027-01-04"}
+    relay = compute_relay(
+        _PreservedWeeksDB([], laid={"week_index": 0, "term_number": 1}),
+        plan=plan,
+        scope=TWO_TERM_SCOPE,
+        breaks=BREAKS,
+        on_date="2026-12-23",
+        terms=TERMS,
+    )
+    assert relay["priorUnitWeeks"] == 0
+    assert relay["newWeeks"][0]["unit_title"] == "Place value"
+    # No stored instruction week to go by: the calendar's term decides.
+    relay = compute_relay(
+        _PreservedWeeksDB([]),
+        plan=plan,
+        scope=TWO_TERM_SCOPE,
+        breaks=BREAKS,
+        on_date="2026-12-23",
+        terms=TERMS,
+    )
+    assert relay["priorUnitWeeks"] == 5
 
 
 def test_catalogue_scope_is_none_without_units():

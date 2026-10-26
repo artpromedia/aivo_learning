@@ -20,12 +20,12 @@ import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import {
-  chatCurrentProblem,
+  chatProblems,
   clientAnswerWithholding,
   deriveRung,
   guardChildReply,
   learnerSubmittedAnswer,
-  type ChatCurrentProblem,
+  type ChatProblems,
   type ClientAnswerWithholding,
 } from "../lib/answer-withholding.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
@@ -244,24 +244,28 @@ async function fetchBrainContext(learnerId: string): Promise<Record<string, unkn
 }
 
 /**
- * BX07 — the tutor chat's server-known current problem, if any.
+ * BX07 — the tutor chat's server-known problems.
  *
  * A free-form tutor chat session (`/api/tutor/session/*`) stores no item or
- * key, so the problem comes from the stored transcript alone (with the
- * child's new turn already pushed): the newest turn, of either role, that
- * poses one simple expression the shared validator derives a key from —
- * never a safety line, a ladder line or a worked example, and never a
- * tutor's hint while an older problem is still open (chatCurrentProblem).
- * Without it a worn-down follow-up ("just tell me the answer") was judged
- * only against itself and "6×7 is 42" passed. The key
+ * key, so the problems come from the stored transcript alone (with the
+ * child's new turn already pushed): the open problems turns of either role
+ * posed, each one simple expression the shared validator derives a key
+ * from — never a safety line, a ladder line or a worked example, never a
+ * tutor's hint in place of an older open problem, and never one the child
+ * has since solved (chatProblems). `current` is sent to ai-svc and sets the
+ * rung and the ladder; the reply is ALSO judged against the child's latest
+ * message and the `others`, so an older problem never hides a leak of the
+ * child's actual ask. Without it a worn-down follow-up ("just tell me the
+ * answer") was judged only against itself and "6×7 is 42" passed. The key
  * itself is never stored or sent: `expected_answer` stays null and the
  * validator derives it from `text`. A `current_problem` never comes from the
  * client; one that rode in on a stored brain-context copy is dropped so only
- * server code can ever set one. Null (nothing posed yet) → the validator
- * falls back to the learner's latest message, the same rule ai-svc applies.
+ * server code can ever set one. No current problem (nothing open) → the
+ * validator falls back to the learner's latest message, the same rule
+ * ai-svc applies.
  */
-function serverCurrentProblem(messages: unknown[]): ChatCurrentProblem | null {
-  return chatCurrentProblem(messages);
+function serverChatProblems(messages: unknown[]): ChatProblems {
+  return chatProblems(messages);
 }
 
 /** BX07: assistant turns already served in this chat (stored transcript). */
@@ -546,9 +550,10 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       const liveBrainContext: Record<string, unknown> = {
         ...((session.brainContext as any) || {}),
       };
-      // BX07: only server code sets the current problem (see serverCurrentProblem).
+      // BX07: only server code sets the current problem (see serverChatProblems).
       delete liveBrainContext.current_problem;
-      const currentProblem = serverCurrentProblem(existingMessages);
+      const transcriptProblems = serverChatProblems(existingMessages);
+      const currentProblem = transcriptProblems.current;
       if (currentProblem) liveBrainContext.current_problem = currentProblem;
       // BX07 (d): scored interests for the prompt's optional themes block,
       // from the learner's own stored signals (absent when unreadable).
@@ -708,10 +713,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
 
         // BX07: defense-in-depth answer-withholding/1 on the final text —
         // regardless of flags and of what ai-svc reported — against the
-        // transcript's current problem (serverCurrentProblem); with none
-        // posed yet, the learner's latest message is the problem text. It is
-        // always the learner text. tutor-svc never regenerates: a failing
-        // reply becomes the deterministic ladder step.
+        // transcript's current problem (serverChatProblems; with none open,
+        // the learner's latest message), then the latest message and the
+        // other open problems too. The latest message is always the learner
+        // text. tutor-svc never regenerates: a failing reply becomes the
+        // deterministic ladder step.
         const guard = guardChildReply(String(data.response ?? ""), {
           surface: "tutor_chat",
           expectedAnswer: currentProblem?.expected_answer ?? null,
@@ -719,6 +725,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           rung,
           choices: currentProblem?.choices ?? null,
           learnerText: String(message),
+          alsoProblemTexts: [String(message), ...transcriptProblems.others],
           locale: typeof locale === "string" && locale ? locale : null,
         });
         if (guard.outcome === "block") {

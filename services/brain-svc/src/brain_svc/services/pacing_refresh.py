@@ -208,24 +208,27 @@ def _term_no(value: Any) -> int | None:
         return None
 
 
-def prior_term_unit_weeks(scope: Any, terms: list[dict] | None, plan_start: Any) -> int:
-    """Unit-weeks a plan anchored on ``plan_start`` skips (IX03): when
-    ``plan_start`` is the first day of calendar term ``n``, the scope's
-    leading unit-weeks of earlier terms (``term_number < n``) were taught
-    before the plan begins, so week 0 is term ``n``'s first unit — a plan
-    laid at Term 2's start never replays Term 1.
-
-    0 when ``plan_start`` starts no calendar term, that term has no usable
-    number, or the scope has no unit for term ``n`` or later (its term
-    labels do not describe this calendar, e.g. a whole-year syllabus filed
-    under term 1: it is laid whole, as before). ``terms`` are
-    ``{term_number, start_date}`` rows (the effective calendar's)."""
+def _term_starting(terms: list[dict] | None, plan_start: Any) -> int | None:
+    """The number of the calendar term whose first day is ``plan_start``."""
     start = _iso(plan_start)
-    n: int | None = None
+    if not start:
+        return None
     for t in terms or []:
-        if start and _iso(t.get("start_date")) == start:
-            n = _term_no(t.get("term_number"))
-            break
+        if _iso(t.get("start_date")) == start:
+            return _term_no(t.get("term_number"))
+    return None
+
+
+def unit_weeks_before_term(scope: Any, n: int | None) -> int:
+    """The scope's leading unit-weeks filed under a term before ``n`` (0 for
+    no ``n``): taught before a plan laid from term ``n`` begins.
+
+    When EVERY unit-week is filed under an earlier term: a scope filed
+    under term 1 alone is an unlabelled whole-year syllabus
+    (``scope_from_published_version`` files an unnumbered unit under term
+    1) and is laid whole, as before; a scope with later term labels has run
+    out — all of it is skipped, so the caller reports no instruction weeks
+    instead of replaying its first unit as what the class is on."""
     if n is None:
         return 0
     entries = flatten_unit_weeks(scope if isinstance(scope, dict) else {})
@@ -235,7 +238,26 @@ def prior_term_unit_weeks(scope: Any, terms: list[dict] | None, plan_start: Any)
         if tn is None or tn >= n:
             break
         prior += 1
-    return prior if prior < len(entries) else 0
+    if prior < len(entries):
+        return prior
+    labels = {_term_no(e.get("term_number")) for e in entries}
+    return 0 if labels <= {1} else len(entries)
+
+
+def prior_term_unit_weeks(scope: Any, terms: list[dict] | None, plan_start: Any) -> int:
+    """Unit-weeks a plan anchored on ``plan_start`` skips (IX03): when
+    ``plan_start`` is the first day of calendar term ``n``, the scope's
+    leading unit-weeks of earlier terms (``term_number < n``) were taught
+    before the plan begins, so week 0 is term ``n``'s first unit — a plan
+    laid at Term 2's start never replays Term 1.
+
+    0 when ``plan_start`` starts no calendar term or that term has no
+    usable number; see :func:`unit_weeks_before_term` for a scope with no
+    unit for term ``n`` or later. ``terms`` are ``{term_number,
+    start_date}`` rows (the effective calendar's). Only for a scope filed
+    under the calendar's terms (a published version, the catalogue) — an
+    uploaded or AI scope numbers its terms within the document."""
+    return unit_weeks_before_term(scope, _term_starting(terms, plan_start))
 
 
 def _overlaps_break(ws: date, we: date, breaks: list[dict]) -> bool:
@@ -499,6 +521,24 @@ def _lock_learner(db: Any, learner_id: str) -> None:
     )
 
 
+def _first_laid_week(db: Any, plan_id: Any) -> dict | None:
+    """The plan's first stored instruction week (its ``term_number`` is the
+    term the plan was laid from), or None when it has none."""
+    row = (
+        db.execute(
+            text(
+                """SELECT week_index, term_number FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND kind = 'instruction'
+                   ORDER BY week_index ASC LIMIT 1"""
+            ),
+            {"pid": plan_id},
+        )
+        .mappings()
+        .first()
+    )
+    return dict(row) if row else None
+
+
 # ---------------------------------------------------------------------------
 # The preserved-history re-lay (shared with POST /pacing/rebase)
 # ---------------------------------------------------------------------------
@@ -517,12 +557,16 @@ def compute_relay(
     re-laid future weeks. Raises :class:`EmptyStoredScope` when there is no
     stored scope to re-lay.
 
-    ``terms`` (the effective calendar's) give the plan the same earlier-term
-    skip it was created with (:func:`prior_term_unit_weeks`, from the plan's
-    start), on top of the consumed unit-weeks. ``anchor_start`` re-anchors a
-    plan with NO elapsed week: it is re-laid from that start (``planStart``,
+    The plan keeps the earlier-term skip it was laid with, on top of the
+    consumed unit-weeks: the unit-weeks filed before the term of its first
+    stored instruction week (:func:`unit_weeks_before_term`) — the plan's
+    own history, so a calendar that later moves a term's first day by a day
+    never turns the skip off. ``anchor_start`` re-anchors a plan with NO
+    elapsed week: it is re-laid from that start (``planStart``,
     ``reanchored``), so a plan laid during a break follows its term when the
-    calendar moves the term's first day."""
+    calendar moves the term's first day; a re-anchored plan, or one with no
+    stored instruction week, takes the skip from ``terms`` (the effective
+    calendar's, :func:`prior_term_unit_weeks`)."""
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope or []}
     if not flatten_unit_weeks(scope_dict):
         raise EmptyStoredScope("Plan has no stored scope to re-lay — regenerate the plan instead")
@@ -550,7 +594,12 @@ def compute_relay(
         plan_start = _iso(anchor_start) or stored_start or on_date
         next_start = plan_start
         next_index = 0
-    prior = prior_term_unit_weeks(scope_dict, terms, plan_start)
+    reanchored = not preserved and anchor_start is not None and plan_start != stored_start
+    laid = None if reanchored else _first_laid_week(db, plan["id"])
+    if laid is not None:
+        prior = unit_weeks_before_term(scope_dict, _term_no(laid["term_number"]))
+    else:
+        prior = prior_term_unit_weeks(scope_dict, terms, plan_start)
     new_weeks = build_pacing_weeks(
         scope_dict,
         breaks,
@@ -564,7 +613,7 @@ def compute_relay(
         "priorUnitWeeks": prior,
         "nextStart": next_start,
         "planStart": plan_start,
-        "reanchored": not preserved and anchor_start is not None and plan_start != stored_start,
+        "reanchored": reanchored,
         "newWeeks": new_weeks,
         "scope": scope_dict,
     }
@@ -593,8 +642,9 @@ def relay_pacing_plan(
       * future weeks (the current partial week included) are deleted and
         re-laid from the plan's stored scope (or ``scope_override``, which
         is then stored) onto ``breaks``, skipping consumed unit-weeks and,
-        for a plan anchored on a later term's start, the earlier terms'
-        unit-weeks (``terms``, :func:`compute_relay`);
+        for a plan laid from a later term, the earlier terms' unit-weeks
+        (:func:`compute_relay`; ``terms`` only when the plan's own weeks
+        cannot say);
       * a re-anchored plan (``relay["reanchored"]``) stores its new start;
       * the plan is anchored on ``calendar_id``, cleared to ``in_sync`` and
         re-pinned to the assignment governing (learner, subject) on
@@ -846,10 +896,15 @@ def _refresh_existing(
         if rebuilt and rebuilt != stored:
             scope_override = rebuilt
             scope = rebuilt
-    # A plan with no elapsed week re-anchors on the term the learner is in
-    # (or the next one): a correction that moves that term's first day moves
-    # the plan with it, instead of leaving the plan's old start uncovered.
-    anchor, _why = plan_start_for(eff.get("terms"), on_date)
+    # A plan this module anchored itself (a deterministic scope, laid from
+    # ``plan_start_for``) with no elapsed week re-anchors on the term the
+    # learner is in (or the next one): a correction that moves that term's
+    # first day moves the plan with it, instead of leaving the plan's old
+    # start uncovered. A generated plan's start was chosen by a person and
+    # never moves.
+    anchor: str | None = None
+    if isinstance(stored, dict) and stored.get("source") in _DETERMINISTIC_SCOPE_SOURCES:
+        anchor, _why = plan_start_for(eff.get("terms"), on_date)
     try:
         relay = compute_relay(
             db,
@@ -1360,4 +1415,5 @@ __all__ = [
     "scope_from_catalogue_units",
     "scope_from_published_version",
     "session_factory_for",
+    "unit_weeks_before_term",
 ]

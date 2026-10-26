@@ -17,7 +17,9 @@ Against the migrated schema:
   7. the summer bridge preview band is one step ahead of the CHILD's level;
   8. (IX03) a configured service logger never rolls a new plan back; a plan
      laid during the break starts on Term 2's first unit and re-anchors when
-     the district moves Term 2's first day.
+     the district moves Term 2's first day, keeps Term 2 once a week has
+     elapsed, and a generated plan keeps the start a person chose and is
+     laid whole.
 
 Calendar dates are relative to today (term 1 began ten weeks ago) so the
 suite stays valid whenever it runs; the routes use the learner's "today".
@@ -586,10 +588,127 @@ def test_a_plan_laid_during_the_break_starts_term_two_and_follows_its_corrected_
         db.close()
 
 
-def test_a_plan_generated_from_term_twos_first_day_starts_on_term_two(ids):
-    """The generate route lays the same way: a plan started on Term 2's
-    first day of the learner's calendar skips Term 1's units."""
+def test_a_term_two_plan_never_replays_term_one_when_term_two_moves_a_day(ids):
+    """Once a Term 2 plan has an elapsed week it is not re-anchored, so the
+    skip must come from the plan's own weeks: a republished calendar whose
+    Term 2 starts one day later (a yield, an LMS re-sync) never re-lays
+    Term 1's units in the middle of Term 2."""
+    from brain_svc.routes.pacing import _insert_calendar
+    from brain_svc.services.pacing_refresh import refresh_learner_pacing
+
+    async def _no_units(*_a, **_k):
+        return []
+
+    db = SessionLocal()
+    try:
+        db.execute(
+            text(
+                "UPDATE curriculum_version_units SET term_number = 2 WHERE id = CAST(:id AS uuid)"
+            ),
+            {"id": ids["u3"]},
+        )
+        db.commit()
+        _publish_calendar(db, ids)
+        db.execute(
+            text("""UPDATE learner_pacing_plans SET status = 'archived'
+                    WHERE learner_id = CAST(:lid AS uuid)"""),
+            {"lid": ids["l1"]},
+        )
+        db.commit()
+        d = _dates()
+        on = (d["winter"][0] + timedelta(days=2)).isoformat()
+        out = asyncio.run(
+            refresh_learner_pacing(db, ids["l1"], reason="manual", on=on, fetch_units=_no_units)
+        )
+        db.commit()
+        assert out["created"] == ["math"]
+        plan = _plans(db, ids["l1"])[0]
+        _insert_calendar(
+            db,
+            ids["tenant"],
+            None,
+            _term_two_calendar(ids, earlier_days=-1),  # one day LATER
+            scope_type="DISTRICT",
+            scope_id=ids["district"],
+        )
+        db.commit()
+        on = (d["t2"][0] + timedelta(days=8)).isoformat()  # Tuesday, Term 2 week 2
+        out = asyncio.run(
+            refresh_learner_pacing(db, ids["l1"], reason="manual", on=on, fetch_units=_no_units)
+        )
+        db.commit()
+        rows = db.execute(
+            text("""SELECT week_start, kind, term_number, unit_title FROM learner_pacing_weeks
+                    WHERE pacing_plan_id = :pid AND kind = 'instruction'
+                    ORDER BY week_index"""),
+            {"pid": plan["id"]},
+        ).all()
+        assert [(r.term_number, r.unit_title) for r in rows] == [(2, "Fractions")] * 4
+        assert rows[0].week_start == d["t2"][0]  # the elapsed week is untouched
+    finally:
+        db.close()
+
+
+def test_a_refresh_never_moves_the_start_a_person_chose_for_a_generated_plan(ids):
+    """Only a plan the refresh anchored itself re-anchors: a generated plan
+    started today, or next Monday, keeps that start and its Unit 1 there —
+    never moved back to the term's first day with the syllabus in the past."""
     from brain_svc.routes.pacing import GeneratePacingRequest, generate_pacing_plan
+    from brain_svc.services.pacing_refresh import refresh_learner_pacing
+
+    async def _no_units(*_a, **_k):
+        return []
+
+    db = SessionLocal()
+    try:
+        _publish_calendar(db, ids)
+        today = _dates()["today"]
+        scope = {
+            "terms": [
+                {
+                    "term_number": 1,
+                    "units": [{"title": f"Unit {i}", "duration_weeks": 1} for i in range(1, 9)],
+                }
+            ]
+        }
+        next_monday = today - timedelta(days=today.weekday()) + timedelta(weeks=1)
+        for chosen in (next_monday, today):
+            asyncio.run(
+                generate_pacing_plan(
+                    ids["l2"],
+                    GeneratePacingRequest(
+                        subject="science",
+                        plan_start=chosen.isoformat(),
+                        source="uploaded_term_syllabus",
+                        term_scope_sequence=scope,
+                    ),
+                    db=db,
+                    auth=_Auth("service"),
+                )
+            )
+            out = asyncio.run(
+                refresh_learner_pacing(db, ids["l2"], reason="manual", fetch_units=_no_units)
+            )
+            db.commit()
+            assert out["unchanged"] == ["science"], out
+            plan = next(p for p in _plans(db, ids["l2"]) if p["subject"] == "science")
+            assert plan["plan_start"] == chosen
+            first = _weeks(db, plan["id"])[0]
+            assert (first["week_start"], first["unit_title"]) == (chosen, "Unit 1")
+    finally:
+        db.close()
+
+
+def test_an_uploaded_syllabus_generated_from_term_twos_first_day_is_laid_whole(ids):
+    """An uploaded syllabus numbers its terms within the document (the
+    parser splits it into term 1..term_count), not the calendar's: started
+    on calendar Term 2's first day it is laid whole, and a refresh keeps it
+    whole (the plan's own weeks say it was laid from its term 1)."""
+    from brain_svc.routes.pacing import GeneratePacingRequest, generate_pacing_plan
+    from brain_svc.services.pacing_refresh import refresh_learner_pacing
+
+    async def _no_units(*_a, **_k):
+        return []
 
     db = SessionLocal()
     try:
@@ -617,10 +736,18 @@ def test_a_plan_generated_from_term_twos_first_day_starts_on_term_two(ids):
         first = out["weeks"][0]
         assert (first["week_start"], first["term_number"], first["unit_title"]) == (
             d["t2"][0].isoformat(),
-            2,
-            "Weather",
+            1,
+            "Rocks",
         )
-        assert out["instructionWeeks"] == 3
+        assert out["instructionWeeks"] == 7
+        refreshed = asyncio.run(
+            refresh_learner_pacing(db, ids["l2"], reason="manual", fetch_units=_no_units)
+        )
+        db.commit()
+        assert refreshed["unchanged"] == ["science"], refreshed
+        plan = next(p for p in _plans(db, ids["l2"]) if p["subject"] == "science")
+        titles = [w["unit_title"] for w in _weeks(db, plan["id"]) if w["kind"] == "instruction"]
+        assert titles == ["Rocks"] * 4 + ["Weather"] * 3
     finally:
         db.close()
 

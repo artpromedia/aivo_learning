@@ -430,6 +430,45 @@ def test_the_owner_lookup_runs_only_for_another_connections_lms_calendar():
         assert live({"source": "lms", "source_ref": ref}) is False
 
 
+class _ConnectionDB:
+    """The owner lookup's one read: the owning connection's row (or none)."""
+
+    def __init__(self, row):
+        self.row = row
+
+    def execute(self, *a, **k):
+        return self
+
+    def mappings(self):
+        return self
+
+    def first(self):
+        return self.row
+
+    def scalar(self):
+        return (self.row or {}).get("status")
+
+
+def test_only_a_gone_or_disconnected_owner_is_not_live():
+    from datetime import datetime
+
+    from brain_svc.routes.pacing import _lms_owner_live
+
+    current = {"source": "lms", "source_ref": {"connectionId": OTHER_CONN}}
+
+    def live(row) -> bool:
+        return _lms_owner_live(_ConnectionDB(row), TENANT, current, {"connectionId": CONN})
+
+    # integration-svc reuses the row through re-auth (pending) and a failed
+    # sync / queue outage / watchdog (error): transient, still the owner.
+    for status in ("active", "authorized", "syncing", "pending", "error"):
+        assert live({"status": status, "disconnected_at": None}) is True, status
+    assert live({"status": "disconnected", "disconnected_at": datetime(2026, 10, 1)}) is False
+    # A late sync failure after the disconnect flips the status back to error.
+    assert live({"status": "error", "disconnected_at": datetime(2026, 10, 1)}) is False
+    assert live(None) is False  # gone, or another tenant's
+
+
 def test_the_same_calendar_is_unchanged_and_a_changed_one_publishes():
     d = _decide(current=_own())
     assert d.outcome == "unchanged" and d.detail == {"calendarId": "cal-own"}

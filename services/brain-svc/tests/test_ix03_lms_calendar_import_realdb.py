@@ -184,7 +184,8 @@ def ids(audits, refreshes):
                             (id, tenant_id, connector_id, connector_name, connector_type, status)
                         VALUES (:id, :tid, 'canvas_lms', 'Canvas', 'lms', 'active')
                         ON CONFLICT (id) DO UPDATE
-                          SET tenant_id = EXCLUDED.tenant_id, status = EXCLUDED.status"""),
+                          SET tenant_id = EXCLUDED.tenant_id, status = EXCLUDED.status,
+                              disconnected_at = NULL"""),
                 {"id": conn, "tid": ids["tenant"]},
             )
         db.execute(
@@ -597,13 +598,16 @@ def test_a_past_years_lms_calendar_gives_way_to_the_new_year(ids, audits):
         db.close()
 
 
-def _connection(db, conn: str, status: str, *, tenant_id: str | None = None) -> None:
+def _connection(
+    db, conn: str, status: str, *, tenant_id: str | None = None, disconnected: bool = False
+) -> None:
     db.execute(
         text("""UPDATE integration_connections
                 SET status = CAST(:st AS connection_status),
-                    tenant_id = COALESCE(CAST(:tid AS uuid), tenant_id)
+                    tenant_id = COALESCE(CAST(:tid AS uuid), tenant_id),
+                    disconnected_at = CASE WHEN CAST(:gone AS boolean) THEN NOW() END
                 WHERE id = CAST(:id AS uuid)"""),
-        {"st": status, "tid": tenant_id, "id": conn},
+        {"st": status, "tid": tenant_id, "id": conn, "gone": disconnected},
     )
     db.commit()
 
@@ -616,7 +620,11 @@ def test_after_a_reconnect_the_live_connection_takes_over_the_classroom_calendar
     try:
         assert _import(db, _body(ids))["outcome"] == "published"
         reconnect = _body(ids, connection=OTHER_CONN, course="202", terms=_terms(1))
-        for status in ("active", "authorized", "syncing"):
+        # Live, and so refused: integration-svc reuses the SAME row for a
+        # re-auth (``pending``) and for a recovery from ``error`` (one failed
+        # sync, a queue outage, the stale-sync watchdog) — a transient status
+        # never hands the classroom to another connection for good.
+        for status in ("active", "authorized", "syncing", "pending", "error"):
             _connection(db, CONN, status)
             refused = _import(db, reconnect)
             assert refused["outcome"] == "skipped", status
@@ -639,6 +647,21 @@ def test_after_a_reconnect_the_live_connection_takes_over_the_classroom_calendar
         back = _import(db, _body(ids))
         assert back["outcome"] == "skipped" and back["reason"] == "other_lms_source_owns_calendar"
         assert _import(db, reconnect)["outcome"] == "unchanged"
+    finally:
+        db.close()
+
+
+def test_a_disconnected_connection_that_a_late_sync_flipped_to_error_is_still_gone(ids):
+    """A sync in flight at the disconnect can fail afterwards and set the
+    row to ``error``; its ``disconnected_at`` still says it is gone."""
+    db = SessionLocal()
+    try:
+        assert _import(db, _body(ids))["outcome"] == "published"
+        _connection(db, CONN, "error", disconnected=True)
+        taken = _import(db, _body(ids, connection=OTHER_CONN, course="202"))
+        assert taken["outcome"] == "published"
+        newest = _classroom_rows(db, ids["classroom"])[0]
+        assert newest["source_ref"]["connectionId"] == OTHER_CONN
     finally:
         db.close()
 

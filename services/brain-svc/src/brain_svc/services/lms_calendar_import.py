@@ -103,10 +103,12 @@ LMS_COURSE_EVENT_REASON = (
 #: import attributed to one never publishes, whatever rows it carries.
 PROVIDERS_WITHOUT_TERM_DATES = ("google_classroom",)
 
-#: ``integration_connections.status`` values of a connection that still
-#: feeds its classroom calendars. ``syncing`` is a live connection mid-run
-#: (integration-svc's sync sets it, then back to ``active``).
-LIVE_CONNECTION_STATUSES = ("active", "authorized", "syncing")
+#: ``integration_connections.status`` values of a connection that no
+#: longer feeds its classroom calendars. Only a disconnect ends one:
+#: integration-svc reuses the same row for a re-auth or a recovery from
+#: ``pending``/``error`` (a failed sync, a queue outage, the stale-sync
+#: watchdog), and inserts a new row only after ``disconnected``.
+DEAD_CONNECTION_STATUSES = ("disconnected",)
 
 
 @dataclass
@@ -331,8 +333,8 @@ def decide_lms_import(
     ``incoming_first_term_start`` — the incoming calendar's first term start
     (ISO date; None disables the year-rollover rule);
     ``owner_live`` — whether the connection that imported ``current`` (when
-    it is another connection's LMS calendar) is still live
-    (:data:`LIVE_CONNECTION_STATUSES`).
+    it is another connection's LMS calendar) is still live (it exists and
+    is not disconnected, :data:`DEAD_CONNECTION_STATUSES`).
 
     1. no incoming terms, or a provider that exposes no term dates (Google
        Classroom) → ``skipped/no_term_dates``;
@@ -356,12 +358,12 @@ def decide_lms_import(
     semesters. Another LIVE connection's calendar is never replaced.
 
     Takeover (IX03): another connection's calendar whose connection is no
-    longer live (``owner_live`` False — disconnected, errored, or gone; a
-    reconnect inserts a NEW connection row) is replaced the way a rollover
-    is — rule 2 and the fewer-terms rule 4 do not apply, and the publish
-    carries ``{"takeover": true}`` so the new ``source_ref`` names the live
-    connection. A hand-entered calendar and a wider calendar with terms
-    still win.
+    longer live (``owner_live`` False — disconnected or gone; a reconnect
+    after a disconnect inserts a NEW connection row) is replaced the way a
+    rollover is — rule 2 and the fewer-terms rule 4 do not apply, and the
+    publish carries ``{"takeover": true}`` so the new ``source_ref`` names
+    the live connection. A hand-entered calendar and a wider calendar with
+    terms still win.
 
     A yield row carries the fingerprint of the calendar it yielded, so it
     never answers ``unchanged``: once the wider calendar stops governing,

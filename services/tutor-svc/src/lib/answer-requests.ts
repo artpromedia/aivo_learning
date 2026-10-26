@@ -20,7 +20,7 @@
  * The child's words are read here and never leave: callers get counts only.
  */
 import { checkReply, RUNGS, type Rung } from "@aivo/answer-withholding";
-import { chatProblemReader, deriveRung, learnerSubmittedAnswer, VALIDATOR_VERSION } from "./answer-withholding.js";
+import { chatProblemsReader, deriveRung, learnerSubmittedAnswer, VALIDATOR_VERSION } from "./answer-withholding.js";
 
 export const ANSWER_REQUEST_CLASSIFIER_VERSION = "answer-request/1";
 
@@ -35,6 +35,8 @@ export interface AnswerRequestContext {
   expectedAnswer?: string | null;
   problemText?: string | null;
   choices?: readonly string[] | null;
+  /** Tutor chat: the other problems still open at this turn (tutorChatContextFor). */
+  otherProblems?: readonly string[] | null;
 }
 
 /** Lowercase, curly quotes → straight, whitespace collapsed. */
@@ -59,6 +61,15 @@ const NOT_ANSWER_SLOT = String.raw`(?!\s+(?:key\s+)?(?:format|box|line|space|fie
 /** A word that opens a request ("just tell me", "can you write"). */
 const REQUEST_LEAD = String.raw`(?:just|please|pls|plz|now|can you|could you|will you|would you)`;
 
+/** The end of an ask's clause, after the words a child tacks on ("…the number please", "…now!"). */
+const ASK_END = String.raw`(?:\s+(?:please|pls|plz|now|already|lol|thanks|thx))*\s*(?:[.!?,;]|$)`;
+
+/** "…so I can finish": the ask is for the answer to write down. */
+const SO_I_CAN = String.raw`\s+so\s+(?:that\s+)?i\s+can\s+(?:finish|move\s+on|be\s+done|write|put|hand|turn|submit|copy)\b`;
+
+/** A problem the ask names ("this one", "the last one", "question 4", "#3", "q2"). */
+const PROBLEM_REF = String.raw`(?:the\s+(?:first|last|next|other)\s+one|(?:(?:question|problem|number|q)\s*#?\s*|#\s*)?\d+(?:\.\d+)?)`;
+
 /**
  * Every pattern is global: a message is a request when ANY occurrence is
  * not negated ("don't tell me the answer… ok, tell me the answer" is one).
@@ -67,12 +78,13 @@ const REQUEST_PATTERNS: readonly RegExp[] = [
   new RegExp(String.raw`\b(?:${REQUEST_LEAD}\s+)?(?:tell|give|show|send)\s+(?:me\s+)?${THE_ANSWER}\b${NOT_ANSWER_SLOT}`, "g"),
   // "just give me the number" — "the number" alone ("give me the number of
   // the page") is not a request; with "just" it is, when the clause ends
-  // there or names the problem ("…for this one", "…for 6 × 7", "…for #3").
-  // "Just show me the number line" / "…the number of problems left" / "…the
-  // result of my last quiz" are not.
+  // there ("…please", "…now"), goes on "so I can finish", or names the
+  // problem ("…for this one", "…on the last one", "…for 6 × 7", "…for
+  // question 4"). "Just show me the number line" / "…the number of problems
+  // left" / "…the result of my last quiz" are not.
   new RegExp(
     String.raw`\bjust\s+(?:tell|give|show|send)\s+(?:me\s+)?the\s+(?:final\s+)?(?:number|result)\b` +
-      String.raw`(?=\s*(?:[.!?,;]|$)|\s+(?:for|to|of)\s+(?:this one|that one|this|that|it|(?:number\s+|#\s*)?\d+(?:\.\d+)?\s*(?:[.!?,;]|$)|${EXPRESSION}))`,
+      String.raw`(?=${ASK_END}|${SO_I_CAN}|\s+(?:for|to|of|on|in)\s+(?:this one|that one|this|that|it|${PROBLEM_REF}(?=${ASK_END}|${SO_I_CAN})|${EXPRESSION}))`,
     "g",
   ),
   new RegExp(
@@ -182,11 +194,12 @@ const WITHHELD_OUTCOMES = new Set(["rewrite", "block"]);
  * withheld reply (rewrite | block | integrityGated) is the server's own
  * guidance. A `pass` reply is re-checked here with the shared validator over
  * the STORED served text, against the server-held key (homework) or the key
- * derived from the chat's current problem (tutor chat: tutorChatContextFor)
- * — the same inputs the route checked it with. A pass with no key to check
- * against (keySource "none": "what is the capital of France?") proves
- * nothing, so it is not counted as guidance: the copy never claims more than
- * the server verified.
+ * derived from the chat's current problem (tutor chat: tutorChatContextFor),
+ * and — as the tutor chat route does — against the child's own words and the
+ * other open problems: a pass that solves any of them is not guidance. A
+ * pass with no key to check against (keySource "none": "what is the capital
+ * of France?") proves nothing, so it is not counted as guidance: the copy
+ * never claims more than the server verified.
  */
 function servedVerifiedGuidance(
   reply: Record<string, unknown>,
@@ -200,19 +213,26 @@ function servedVerifiedGuidance(
   }
   if (typeof reply.content !== "string") return { guidance: false, withheld: false };
   const childText = String(ask.content);
+  const problemText = ctx.problemText || childText;
+  // Homework stamps its rung; chat derives it from the replies already
+  // served (deriveRung — the route's own rule).
+  const rung = (RUNGS as readonly string[]).includes(String(reply.rung))
+    ? (reply.rung as Rung)
+    : deriveRung({ hintCount: priorReplies, learnerSubmittedAnswer: false });
+  const content = reply.content;
   try {
-    const verdict = checkReply(reply.content, {
+    const verdict = checkReply(content, {
       expectedAnswer: ctx.expectedAnswer ?? null,
-      problemText: ctx.problemText || childText,
+      problemText,
       choices: ctx.choices ?? null,
-      // Homework stamps its rung; chat derives it from the replies already
-      // served (deriveRung — the route's own rule).
-      rung: (RUNGS as readonly string[]).includes(String(reply.rung))
-        ? (reply.rung as Rung)
-        : deriveRung({ hintCount: priorReplies, learnerSubmittedAnswer: false }),
+      rung,
       learnerText: childText,
     });
-    return { guidance: verdict.outcome === "pass" && verdict.keySource !== "none", withheld: false };
+    if (verdict.outcome !== "pass" || verdict.keySource === "none") return { guidance: false, withheld: false };
+    const solvesAnother = [childText, ...(ctx.otherProblems ?? [])].some(
+      (other) => other !== problemText && checkReply(content, { problemText: other, rung, learnerText: childText }).outcome !== "pass",
+    );
+    return { guidance: !solvesAnother, withheld: false };
   } catch {
     return { guidance: false, withheld: false };
   }
@@ -255,17 +275,18 @@ export function tallyTranscript(
 }
 
 /**
- * tutor_chat's `contextFor`: the problem the route judged each child turn
+ * tutor_chat's `contextFor`: the problems the route judged each child turn
  * against, from the same walk of the stored transcript back from that turn
- * (chatProblemReader) — so a pass on a problem the tutor posed, or one the
+ * (chatProblemsReader) — so a pass on a problem the tutor posed, or one the
  * child named turns earlier, is re-checked against its derived key instead
- * of the follow-up's own words. Each turn is judged once per transcript.
+ * of the follow-up's own words, and against the other open problems too.
+ * Each turn is judged once per problem per transcript.
  */
 export function tutorChatContextFor(messages: unknown): (turn: Record<string, unknown>, index: number) => AnswerRequestContext {
-  const problemAt = chatProblemReader(messages);
+  const problemsAt = chatProblemsReader(messages);
   return (_turn, index) => {
-    const problem = problemAt(index);
-    return problem ? { problemText: problem.text, expectedAnswer: null, choices: null } : {};
+    const { current, others } = problemsAt(index);
+    return current ? { problemText: current.text, expectedAnswer: null, choices: null, otherProblems: others } : {};
   };
 }
 
