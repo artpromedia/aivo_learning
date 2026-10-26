@@ -658,6 +658,11 @@ function lineFromOffset(text, off) {
 // scanning.
 const AUTH_SIGNAL_PATTERNS = [
   /\bpreHandler\b/,
+  // A gate helper in a route-level preValidation / onRequest hook runs BEFORE
+  // body validation (the stricter order: unauthenticated callers never learn
+  // the schema). Only gate-named helpers count, so a body normaliser in
+  // preValidation is not mistaken for auth.
+  /\b(?:preValidation|onRequest)\s*:\s*\[?\s*(?:require|ensure|assert|enforce|authenticate)[A-Z]/,
   /\bbeforeRequest\b/,
   /\baddHook\s*\(\s*["']preHandler/,
   /\baddHook\s*\(\s*["']onRequest/,

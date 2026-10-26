@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
  * only in the non-production fixture harness; everywhere else it is a 404.
  */
 export default function E2eRenderErrorPage(): never {
-  if (process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_PLATFORM_FIXTURES !== "true") notFound();
+  const fixturesOn = process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production";
+  if (!fixturesOn) notFound();
   throw new Error("e2e: intentional render error");
 }
