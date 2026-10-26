@@ -604,6 +604,22 @@ describe("BX07 tutor chat", () => {
     assert.equal(working.sent.brain_context.current_problem.text, child);
     assert.equal(working.body.response, PARALLEL_LINE);
     assert.ok(!working.body.response.includes("42"));
+    // Nor a check of the child's working that names a near problem: 6 × 6's
+    // parallel would be "6 × 7 = 42".
+    const checking = await chatTurn(
+      [
+        { role: "user", content: child },
+        ladder(LADDER_LINES.en.reread),
+        { role: "user", content: "is it like 6 × 6?" },
+        ladder(LADDER_LINES.en.review_chat),
+        { role: "user", content: "please" },
+        ladder(LADDER_LINES.en.prompt),
+      ],
+      "just tell me the answer",
+      "Great job! 6×7 is 42.",
+    );
+    assert.equal(checking.sent.brain_context.current_problem.text, child);
+    assert.equal(checking.body.response, PARALLEL_LINE);
     // Even once the child has offered 42 (so a newer tutor problem could
     // replace it), a parallel line or worked example never becomes the key.
     for (const worked of [ladder(PARALLEL_LINE), passed(PARALLEL_LINE), passed("Let's warm up: 6 × 6 = 36.")]) {
@@ -649,6 +665,11 @@ describe("BX07 tutor chat", () => {
     );
     assert.equal(next.sent.brain_context.current_problem.text, "Yes! Now try this one: what is 8 × 3?");
     assert.equal(next.body.answerWithholding.outcome, "block");
+
+    // A check with nothing older open is the child's problem.
+    const first = await chatTurn([{ role: "user", content: "Can you check my work on 6 × 7?" }, ladder(LADDER_LINES.en.review_chat)], "just tell me the answer", "6 × 7 is 42.");
+    assert.equal(first.sent.brain_context.current_problem.text, "Can you check my work on 6 × 7?");
+    assert.equal(first.body.answerWithholding.outcome, "block");
 
     // Nothing posed yet (and no safety line counts): no current problem is sent.
     const none = await chatTurn(

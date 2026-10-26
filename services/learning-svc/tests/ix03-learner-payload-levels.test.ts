@@ -6,6 +6,7 @@
  * learner client reads for its lessons:
  *
  *   POST /api/learning/lesson-shell/prepare        GET /api/learning/lesson-shell/:id
+ *     (fresh, the resume offer, and a resumed lesson)
  *   GET  /api/learning/sessions/:id                GET /api/learning/sessions?learnerId= (list)
  *   GET  /api/learning/learners/:id/mission        GET /api/learning/learners/:id/holiday-today
  *
@@ -504,6 +505,27 @@ test("the child's list row drops the level columns and the shell's selection int
   assert.equal(mission.json().mission.kind, "continue");
   assert.equal(mission.json().mission.resumeSessionId, ids.breakSessionId);
   assert.equal(mission.json().mission.lessonId, null, "a generated lesson's id is never the mission's lesson id");
+
+  // The prepare's resume paths are learner reads of the same session too:
+  // the offer, and the resumed lesson itself.
+  installBrainStub(() => teacherSyllabusBreakContext());
+  try {
+    const offer = await inject("POST", "/api/learning/lesson-shell/prepare", ids.learnerToken, { learnerId: ids.learnerId, tutorSlug: "nova" });
+    assert.equal(offer.statusCode, 200, offer.body.slice(0, 300));
+    assert.equal(offer.json().status, "resume", JSON.stringify(offer.json()).slice(0, 300));
+    assertNoLevels("prepare (resume offer)", offer.json());
+    const resumed = await inject("POST", "/api/learning/lesson-shell/prepare", ids.learnerToken, {
+      learnerId: ids.learnerId,
+      tutorSlug: "nova",
+      resumeSessionId: ids.breakSessionId,
+    });
+    assert.equal(resumed.statusCode, 200, resumed.body.slice(0, 300));
+    assert.equal(resumed.json().status, "ready", JSON.stringify(resumed.json()).slice(0, 300));
+    assert.equal(resumed.json().sessionId, ids.breakSessionId);
+    assertNoLevels("prepare (resumed)", resumed.json());
+  } finally {
+    restoreFetch();
+  }
 
   // Adult surfaces keep them: the parent's list row carries the columns and the full shell.
   const theirs = await inject("GET", `/api/learning/sessions?learnerId=${ids.learnerId}`, ids.parentToken);

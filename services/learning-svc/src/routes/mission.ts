@@ -276,6 +276,18 @@ export function estimatedMinutesRemainingFor(_lesson: Lesson, _stepIndex: number
   return null;
 }
 
+/** A generated lesson's id names its cell: `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>` (lesson-script-generator.ts). */
+const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
+
+/**
+ * The lesson id the learner home may carry (IX03): an authored template's
+ * own id, never a generated lesson's — that id IS the child's grade target
+ * and delivery level. Null then, as with no template at all.
+ */
+export function learnerLessonId(templateId: string | null): string | null {
+  return templateId && !GENERATED_CELL_ID.test(templateId) ? templateId : null;
+}
+
 /** Assemble the mission from evidence. Pure: every branch is directly testable. */
 export function deriveMission(evidence: MissionEvidence, now: Date): MissionDTO {
   const due = evidence.due;
@@ -314,7 +326,7 @@ export function deriveMission(evidence: MissionEvidence, now: Date): MissionDTO 
     return {
       ...base,
       kind: "continue",
-      lessonId: r.templateId,
+      lessonId: learnerLessonId(r.templateId),
       tutorSlug: r.tutorSlug,
       title: r.title,
       currentStepIndex: r.currentStepIndex,

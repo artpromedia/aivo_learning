@@ -291,19 +291,26 @@ function solvedBetween(rows: unknown[], problemText: string, from: number, to: n
  * The tutor chat's current problem at each turn of one stored transcript —
  * `reader(i)` is the problem the route judges turn `i` against (the route
  * calls it after pushing the child's new turn). Walking newest to oldest,
- * the first posed problem (posedProblemText) is the key, with one rule for
- * the tutor's own turns: a problem the tutor writes while an older problem is
- * still open is a hint on that problem ("What do you already know about 6 ×
- * 6?" while the child is on 6 × 7), not a new one; it replaces the older
- * problem only once the child has offered the older key. A child's own new
- * problem always replaces the key. Each turn is judged at most once per
- * reader.
+ * the first posed problem (posedProblemText) is the key. A child's new
+ * problem stands at once ("Never mind. What is 8 × 3?"). Two kinds of turn
+ * are tentative: a problem the TUTOR writes, and a child turn that checks
+ * their working ("is it like 6 × 6?"). While an older problem is still open
+ * either is a step on that problem ("What do you already know about 6 × 6?"
+ * while the child is on 6 × 7), not a new one, so it replaces the older
+ * problem only once the child has offered the older key — else the key is
+ * 36 and the scaffold's parallel for 6 × 6 is "6 × 7 = 42". Each turn is
+ * judged at most once per reader.
  */
 export function chatProblemReader(messages: unknown): (index: number) => ChatCurrentProblem | null {
   const rows: unknown[] = Array.isArray(messages) ? messages : [];
-  const posed = new Map<number, string | null>();
-  const posedAt = (i: number): string | null => {
-    if (!posed.has(i)) posed.set(i, posedProblemText(rows[i]));
+  const posed = new Map<number, { text: string; stands: boolean } | null>();
+  const posedAt = (i: number): { text: string; stands: boolean } | null => {
+    if (!posed.has(i)) {
+      const text = posedProblemText(rows[i]);
+      const stands =
+        text !== null && (rows[i] as { role?: unknown }).role === "user" && !learnerSubmittedAnswer(text);
+      posed.set(i, text === null ? null : { text, stands });
+    }
     return posed.get(i) ?? null;
   };
   // The walk only ever compares consecutive posed turns, so across every
@@ -315,16 +322,17 @@ export function chatProblemReader(messages: unknown): (index: number) => ChatCur
     return solved.get(key) === true;
   };
   return (index) => {
-    let current = -1;
+    let current: { text: string; stands: boolean } | null = null;
+    let currentAt = -1;
     for (let i = Math.min(index, rows.length - 1); i >= 0; i -= 1) {
-      const text = posedAt(i);
-      if (text === null) continue;
-      if (current >= 0 && solvedAt(i, current, text)) break;
-      current = i;
-      if ((rows[i] as { role?: unknown }).role === "user") break;
+      const turn = posedAt(i);
+      if (turn === null) continue;
+      if (current && solvedAt(i, currentAt, turn.text)) break;
+      current = turn;
+      currentAt = i;
+      if (turn.stands) break;
     }
-    const text = current >= 0 ? posedAt(current) : null;
-    return text === null ? null : { text, expected_answer: null, choices: null };
+    return current ? { text: current.text, expected_answer: null, choices: null } : null;
   };
 }
 

@@ -234,7 +234,20 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
             learnerId: lessonSessions.learnerId,
             subject: lessonSessions.subject,
             status: lessonSessions.status,
-            deliveryLevel: lessonSessions.deliveryLevel,
+            // The Lesson Shell insert writes no delivery_level column; its
+            // band is on the session's newest adaptive plan (the instruction
+            // contract's curriculum.deliveryLevel). Teacher-only, and
+            // buildObjectiveCoverage shows it only on that child's own
+            // building_toward cell. The correlation is spelled out: drizzle
+            // renders a column here unqualified, which the subquery would
+            // read as its own.
+            deliveryLevel: sql<string | null>`coalesce(${lessonSessions.deliveryLevel}, (
+              select alp.instruction_contract -> 'curriculum' ->> 'deliveryLevel'
+              from adaptive_lesson_plans alp
+              where alp.lesson_session_id = lesson_sessions.id and alp.tenant_id = lesson_sessions.tenant_id
+              order by alp.created_at desc
+              limit 1
+            ))`,
             weeklyPlanId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'id'`,
             weeklyPlanObjectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
             bindingState: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'state'`,

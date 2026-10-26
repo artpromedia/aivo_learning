@@ -3596,9 +3596,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Server-assembled "Same goal, different path" descriptor from the
     // PERSISTED provenance just committed (clients render verbatim). Copy
     // rule: the card names a class goal only when the planner's binding
-    // binds/bridges the class objective with classClaimAllowed — on a
-    // holiday-plan launch, one of the class's own objectives (decided inside
-    // the assembler, the same rule every read applies).
+    // binds/bridges the class objective with classClaimAllowed — never on a
+    // break day; on a holiday-plan launch, one of the class's own objectives
+    // (decided inside the assembler, the same rule every read applies).
     const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: targetBundle.provenance.curriculumSource,
@@ -3638,9 +3638,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // BX06: learner-safe binding verdict for the "from your class" chip —
       // state + whether a class claim is allowed, nothing else (path
       // distance and skill ids stay on adult surfaces). The claim follows
-      // the copy rule the card applies: a class-plan source, and no break
-      // day or holiday-plan launch withholding it (a holiday item's binding
-      // is against the ITEM's objective).
+      // the copy rule the card applies: a class-plan source, never on a
+      // break day (IX03: a teacher-syllabus preview included — next term's
+      // unit is not what the class is working on now), and no holiday-plan
+      // launch withholding it (a holiday item's binding is against the
+      // ITEM's objective).
       objectiveBinding: adaptivePlan?.objectiveBinding
         ? {
             state: adaptivePlan.objectiveBinding.state,

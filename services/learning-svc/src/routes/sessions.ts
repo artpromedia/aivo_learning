@@ -519,6 +519,32 @@ async function ensureBrainApprovedForTeaching(
   };
 }
 
+/**
+ * IX03: the stored columns a child's OWN session-list row never carries —
+ * the delivery level, the quality gate's grade window and the brain-context
+ * snapshot (alignment and delivery levels). Adult rows keep them.
+ */
+const LEARNER_LIST_HIDDEN_COLUMNS = ["deliveryLevel", "qualityGateResult", "brainContextSnapshot"] as const;
+
+/**
+ * IX03: the Lesson Shell fields a child's own list row keeps — the Lesson
+ * Shell GET's own field list (tutor, mode, the client projection of the
+ * lesson, render profile, durable state, entry). Never the selection: the
+ * template id (a generated id names its `-g<band>-d<level>` cell), the
+ * adaptation profile (enrolled and target grade), the selection verdict and
+ * rationale, the placement probe's band or the graph skill ids.
+ */
+function learnerListShell(shell: Record<string, unknown>, lesson: unknown): Record<string, unknown> {
+  return {
+    tutorSlug: shell.tutorSlug ?? null,
+    mode: shell.mode ?? null,
+    lesson,
+    renderProfile: shell.renderProfile ?? null,
+    state: shell.state ?? null,
+    entry: shell.entry ?? null,
+  };
+}
+
 export function registerSessionRoutes(app: FastifyInstance, db: any) {
   /**
    * Fan-out a lesson-session row to every parent SSE subscriber on the
@@ -1196,9 +1222,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // grounded generation. On a break day the resolver's objective is the
       // next term's preview, which may claim the class only when it is the
       // class's own published syllabus (contract §0.7); `breakDay` counts any
-      // resolver break block, so a refused one is still not class work. Every
-      // other run has no verdict (an alignment-off run never steered to the
-      // class objective), so no class goal reaches the child.
+      // resolver break block, so a refused one is still not class work. That
+      // is the adult record: the learner copy names no class goal on any
+      // break day (IX03, `breakDayClassGoalWithheld`). Every other run has
+      // no verdict (an alignment-off run never steered to the class
+      // objective), so no class goal reaches the child.
       const breakTarget = breakTargetFrom(curriculumContext);
       const groundedObjective =
         curriculumSynced && groundingValid
@@ -2082,25 +2110,41 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // Stored stage plans (F05) and lesson-shell scripts (A06) carry
     // server-held answer keys: redact both from every wire read. The
     // provenance is the learner copy (BX08), as on the single-session read.
-    return sessions.map((stored: { sessionData: unknown; curriculumProvenance?: unknown }) => {
-      const row = {
+    // IX03: the child's OWN read (relationship "self") also loses the level
+    // columns and the shell's selection internals (schemas.ts sessionRow is
+    // additionalProperties: true, so whatever the row holds reaches the wire).
+    const self = access.relationship === "self";
+    return sessions.map((stored: Record<string, unknown> & { sessionData: unknown; curriculumProvenance?: unknown }) => {
+      const row: Record<string, unknown> = {
         ...stored,
         curriculumProvenance: learnerSessionProvenance(
           (stored.curriculumProvenance as Record<string, unknown> | null) ?? null,
         ),
       };
+      if (self) for (const column of LEARNER_LIST_HIDDEN_COLUMNS) delete row[column];
       const data = (row.sessionData as Record<string, unknown> | null) ?? null;
       if (!data) return row;
-      const shell = data.lessonShell as { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } } | undefined;
+      const shell = data.lessonShell as
+        | (Record<string, unknown> & { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } })
+        | undefined;
       const lesson = shell?.lesson;
+      const projected =
+        shell && lesson && Array.isArray(lesson.steps)
+          ? projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
+          : null;
+      const lessonShell = !shell
+        ? null
+        : self
+          ? learnerListShell(shell, projected)
+          : projected
+            ? { ...shell, lesson: projected }
+            : null;
       return {
         ...row,
         sessionData: {
           ...data,
           ...(data.stagePlan ? { stagePlan: redactStagePlanForClient(data.stagePlan) } : {}),
-          ...(shell && lesson && Array.isArray(lesson.steps)
-            ? { lessonShell: { ...shell, lesson: projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) }) } }
-            : {}),
+          ...(lessonShell ? { lessonShell } : {}),
         },
       };
     });
