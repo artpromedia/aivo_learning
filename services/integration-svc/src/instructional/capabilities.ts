@@ -24,6 +24,7 @@ import {
   type InstructionalSyncMode,
 } from "./contract.js";
 import { isFeatureEnabled } from "../lib/feature-gate.js";
+import type { TenantSyncFlags } from "../lib/tenant-feature-gate.js";
 
 /** Capabilities each sync mode permits (policy dimension #3). */
 const MODE_ALLOWS: Record<InstructionalSyncMode, ReadonlySet<InstructionalCapability>> = {
@@ -35,6 +36,7 @@ const MODE_ALLOWS: Record<InstructionalSyncMode, ReadonlySet<InstructionalCapabi
     "MATERIAL_READ",
     "CHANGE_NOTIFICATIONS",
     "SOURCE_LAUNCH_LINK",
+    "CALENDAR_READ",
   ]),
   classwork_submissions: new Set<InstructionalCapability>([
     "COURSE_DISCOVERY",
@@ -44,6 +46,7 @@ const MODE_ALLOWS: Record<InstructionalSyncMode, ReadonlySet<InstructionalCapabi
     "SUBMISSION_READ",
     "CHANGE_NOTIFICATIONS",
     "SOURCE_LAUNCH_LINK",
+    "CALENDAR_READ",
   ]),
 };
 
@@ -75,6 +78,12 @@ export interface ResolveCapabilitiesInput {
    * resolver then reports the grant/policy truth without the DEGRADED check.
    */
   probe: { ok: boolean; reason?: string } | null;
+  /**
+   * IX03 / D-29: the tenant's EFFECTIVE flags (kill > district override >
+   * env) from resolveTenantSyncFlags / the tenant gate. Absent → the env
+   * flags, exactly as before (unit suites and list views).
+   */
+  flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions" | "classroomSyncCalendars">;
 }
 
 /** Resolve every instructional capability to its truthful state. */
@@ -84,8 +93,9 @@ export function resolveCapabilities(input: ResolveCapabilitiesInput): Capability
   const scopes = grantedScopes(ctx.credentials);
   const mode = resolveSyncMode(ctx.config);
   const modeAllows = MODE_ALLOWS[mode];
-  const featureOn = isFeatureEnabled("classroomSync");
-  const submissionFeatureOn = isFeatureEnabled("classroomSyncSubmissions");
+  const featureOn = input.flags?.classroomSync ?? isFeatureEnabled("classroomSync");
+  const submissionFeatureOn = input.flags?.classroomSyncSubmissions ?? isFeatureEnabled("classroomSyncSubmissions");
+  const calendarFeatureOn = input.flags?.classroomSyncCalendars ?? isFeatureEnabled("classroomSyncCalendars");
   const connectionHealthy = connectionStatus === "active" || connectionStatus === "authorized" || connectionStatus === "syncing";
   const reauthNeeded = connectionStatus === "error" || connectionStatus === "disconnected";
 
@@ -102,6 +112,9 @@ export function resolveCapabilities(input: ResolveCapabilitiesInput): Capability
     }
     if (capability === "SUBMISSION_READ" && !submissionFeatureOn) {
       return { capability, status: "DISABLED_BY_POLICY", reason: "submission_read_flag_off" };
+    }
+    if (capability === "CALENDAR_READ" && !calendarFeatureOn) {
+      return { capability, status: "DISABLED_BY_POLICY", reason: "calendar_import_flag_off" };
     }
     if (!modeAllows.has(capability)) {
       return { capability, status: "DISABLED_BY_POLICY", reason: `mode_${mode}` };

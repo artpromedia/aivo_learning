@@ -25,7 +25,10 @@ export type InstructionalCapability =
   | "CHANGE_NOTIFICATIONS"
   | "SOURCE_LAUNCH_LINK"
   | "SUBMISSION_WRITE"
-  | "GRADE_WRITEBACK";
+  | "GRADE_WRITEBACK"
+  // IX03: term + break dates read from the course calendar (Canvas,
+  // Schoology). Appended last so existing catalog order never shifts.
+  | "CALENDAR_READ";
 
 export const INSTRUCTIONAL_CAPABILITIES: readonly InstructionalCapability[] = [
   "COURSE_DISCOVERY",
@@ -37,6 +40,7 @@ export const INSTRUCTIONAL_CAPABILITIES: readonly InstructionalCapability[] = [
   "SOURCE_LAUNCH_LINK",
   "SUBMISSION_WRITE",
   "GRADE_WRITEBACK",
+  "CALENDAR_READ",
 ] as const;
 
 /**
@@ -232,6 +236,53 @@ export interface NotificationRegistration {
 }
 
 /**
+ * IX03: what an LMS says a course's instructional calendar is. Adapters read
+ * ONLY the provider fields their module doc lists (grading periods / the
+ * enrollment term for terms, all-day course events for breaks) and never
+ * classify: deciding whether an event is a school closure is brain-svc's job
+ * (the same conservative classifier its ICS importer uses). Gaps between
+ * terms are not breaks — nothing is invented.
+ */
+export interface InstructionalCalendarTerm {
+  /** sanitizeText(…, 255); null when the provider gave no title. */
+  title: string | null;
+  /** YYYY-MM-DD, inclusive. */
+  startDate: string;
+  /** YYYY-MM-DD, inclusive. */
+  endDate: string;
+  /** Provider id (grading period id / term id). */
+  externalRef: string;
+}
+
+export interface InstructionalCalendarEvent {
+  /** sanitizeText(…, 500); rows without a title are dropped. */
+  title: string;
+  /** YYYY-MM-DD, inclusive. */
+  startDate: string;
+  /** YYYY-MM-DD, inclusive (== startDate for one day). */
+  endDate: string;
+  /** Provider event id(s); merged spans join the ids with ",". */
+  externalRef: string;
+}
+
+export interface InstructionalCalendar {
+  externalCourseId: string;
+  /** IANA zone the provider states for the course, or null. */
+  timezone: string | null;
+  termsFrom: "grading_periods" | "enrollment_term" | "none";
+  /** ≤ MAX_CALENDAR_TERMS, sorted by startDate. */
+  terms: InstructionalCalendarTerm[];
+  /** ≤ MAX_CALENDAR_EVENTS, sorted by startDate. */
+  events: InstructionalCalendarEvent[];
+  /** Machine-safe codes only (never a raw provider message). */
+  warnings: string[];
+}
+
+/** Bounds brain-svc's LMS import enforces; adapters truncate (with a warning) at the same caps. */
+export const MAX_CALENDAR_TERMS = 12;
+export const MAX_CALENDAR_EVENTS = 500;
+
+/**
  * Typed adapter failure so callers can distinguish re-auth, missing scopes,
  * rate limits, and provider outage without parsing message strings.
  */
@@ -288,6 +339,8 @@ export interface InstructionalConnector {
     ctx: ConnectorContext,
     registration: NotificationRegistration,
   ): Promise<void>;
+  /** IX03: term + break dates for one course (absent = CALENDAR_READ NOT_SUPPORTED). */
+  fetchCourseCalendar?(ctx: ConnectorContext, externalCourseId: string): Promise<InstructionalCalendar>;
 }
 
 // ── Shared helpers every adapter uses ──────────────────────────────────────
@@ -346,4 +399,147 @@ export async function classworkFingerprint(item: InstructionalClasswork): Promis
     })),
   });
   return createHash("sha256").update(basis).digest("hex");
+}
+
+// ── IX03 calendar helpers (Canvas + Schoology share them) ──────────────────
+
+const CALENDAR_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/;
+
+/**
+ * A provider calendar DATE ("YYYY-MM-DD", or the date part of
+ * "YYYY-MM-DD HH:MM:SS"/"YYYY-MM-DDT…") → "YYYY-MM-DD", or null when it is
+ * not a real calendar date. No timezone shifting: the provider already
+ * stated the day.
+ */
+export function calendarDate(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const m = CALENDAR_DATE_RE.exec(input.trim());
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const probe = new Date(Date.UTC(y, mo - 1, d));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return null;
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
+/** The IANA zone when the runtime recognizes it, else null (never a guess). */
+export function validTimezone(input: unknown): string | null {
+  if (typeof input !== "string" || input.trim() === "" || input.length > 64) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: input.trim() });
+    return input.trim();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A provider INSTANT (Canvas grading periods and enrollment terms are
+ * datetimes, e.g. "2026-12-19T05:59:59Z" = 23:59:59 on Dec 18 in Chicago) →
+ * the calendar day it falls on in the course's zone; UTC when the course
+ * states no zone. A bare "YYYY-MM-DD" passes through unchanged.
+ */
+export function instantToCalendarDate(input: unknown, timezone: string | null): string | null {
+  if (typeof input !== "string" || input.trim() === "") return null;
+  const raw = input.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return calendarDate(raw);
+  const at = new Date(raw);
+  if (Number.isNaN(at.getTime())) return null;
+  if (!timezone) return at.toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(at);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return calendarDate(`${get("year")}-${get("month")}-${get("day")}`);
+}
+
+function nextCalendarDay(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
+function eventTitleKey(title: string): string {
+  return title.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Merge all-day events that carry an identical normalized title (lowercase,
+ * whitespace-collapsed) and touch or overlap — strictly consecutive days
+ * only. A gap of even one day (a weekend between two "Winter Break" weeks)
+ * is never bridged: two spans stay two spans. Nothing is classified here.
+ */
+export function mergeAllDayEvents(rows: InstructionalCalendarEvent[]): InstructionalCalendarEvent[] {
+  const byTitle = new Map<string, InstructionalCalendarEvent[]>();
+  for (const row of rows) {
+    const key = eventTitleKey(row.title);
+    const list = byTitle.get(key) ?? [];
+    list.push(row);
+    byTitle.set(key, list);
+  }
+  const merged: InstructionalCalendarEvent[] = [];
+  for (const list of byTitle.values()) {
+    list.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate));
+    let open: InstructionalCalendarEvent | null = null;
+    let refs: string[] = [];
+    for (const row of list) {
+      if (open && row.startDate <= nextCalendarDay(open.endDate)) {
+        if (row.endDate > open.endDate) open.endDate = row.endDate;
+        if (!refs.includes(row.externalRef)) refs.push(row.externalRef);
+        continue;
+      }
+      if (open) merged.push({ ...open, externalRef: refs.join(",") });
+      open = { ...row };
+      refs = [row.externalRef];
+    }
+    if (open) merged.push({ ...open, externalRef: refs.join(",") });
+  }
+  return merged;
+}
+
+/**
+ * Final shape every adapter returns: rows with an inverted range dropped
+ * (warned), terms sorted and capped at MAX_CALENDAR_TERMS, events merged,
+ * sorted and capped at MAX_CALENDAR_EVENTS (warned when truncated).
+ */
+export function finalizeCalendar(input: {
+  externalCourseId: string;
+  timezone: string | null;
+  termsFrom: InstructionalCalendar["termsFrom"];
+  terms: InstructionalCalendarTerm[];
+  events: InstructionalCalendarEvent[];
+  warnings: string[];
+}): InstructionalCalendar {
+  const warnings = [...input.warnings];
+  const warn = (code: string) => {
+    if (!warnings.includes(code)) warnings.push(code);
+  };
+  const terms = input.terms.filter((t) => {
+    if (t.startDate <= t.endDate) return true;
+    warn("term_dates_invalid");
+    return false;
+  });
+  terms.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate));
+  if (terms.length > MAX_CALENDAR_TERMS) warn("terms_truncated");
+  const events = mergeAllDayEvents(
+    input.events.filter((e) => {
+      if (e.startDate <= e.endDate) return true;
+      warn("event_dates_invalid");
+      return false;
+    }),
+  );
+  events.sort(
+    (a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate) || a.title.localeCompare(b.title),
+  );
+  if (events.length > MAX_CALENDAR_EVENTS) warn("events_truncated");
+  const keptTerms = terms.slice(0, MAX_CALENDAR_TERMS);
+  return {
+    externalCourseId: input.externalCourseId,
+    timezone: input.timezone,
+    termsFrom: keptTerms.length === 0 ? "none" : input.termsFrom,
+    terms: keptTerms,
+    events: events.slice(0, MAX_CALENDAR_EVENTS),
+    warnings,
+  };
 }

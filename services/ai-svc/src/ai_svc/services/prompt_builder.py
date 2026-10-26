@@ -695,14 +695,32 @@ def _build_scaffolding_instructions(
     return "\n".join(parts)
 
 
+#: How the grounding block may name its source, keyed by the resolver's
+#: ``sourceStatus``. Only ``published`` is the published curriculum; a
+#: catalogue-backed target (a jurisdictional source, a BX08 break preview)
+#: is the standards catalogue. Any other or missing status names no source —
+#: the prompt never claims a provenance the server did not.
+_GROUNDING_SOURCE_LABELS = {
+    "published": "published curriculum",
+    "standards_catalogue": "standards catalogue",
+}
+
+
 def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
-    """GEN-ED Curriculum Alignment: render the resolved published-curriculum
-    grounding from learning-svc. Objective texts are quoted VERBATIM as the
-    lesson's target and the standard codes are the catalogue-validated set —
-    the model teaches THE objective and must never invent standards."""
+    """GEN-ED Curriculum Alignment: render the resolved curriculum grounding
+    from learning-svc. Objective texts are quoted VERBATIM as the lesson's
+    target and the standard codes are the catalogue-validated set — the
+    model teaches THE objective and must never invent standards. The source
+    is named only as ``sourceStatus`` states it (``_GROUNDING_SOURCE_LABELS``)."""
     if not curriculum_context or not isinstance(curriculum_context, dict):
         return ""
-    lines = ["\n## Curriculum Grounding (published curriculum — the lesson's target)"]
+    status = curriculum_context.get("sourceStatus")
+    label = _GROUNDING_SOURCE_LABELS.get(status) if isinstance(status, str) else None
+    lines = [
+        f"\n## Curriculum Grounding ({label} — the lesson's target)"
+        if label
+        else "\n## Curriculum Grounding (the lesson's target)"
+    ]
     course = curriculum_context.get("course")
     if course:
         lines.append(f"- Course: {course}")
@@ -711,7 +729,6 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
         lines.append(f"- Current unit: {unit}")
     source = curriculum_context.get("curriculumSource")
     if source:
-        status = curriculum_context.get("sourceStatus")
         lines.append(f"- Source: {source}" + (f" ({status})" if status else ""))
     objective_lines = []
     for obj in (curriculum_context.get("objectives") or [])[:8]:
@@ -721,10 +738,8 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
         suffix = f" [standards: {', '.join(codes[:6])}]" if codes else ""
         objective_lines.append(f'  - "{obj["text"]}"{suffix}')
     if objective_lines:
-        lines.append(
-            "- Target objectives (verbatim from the published curriculum — "
-            "this lesson exists to teach THESE):"
-        )
+        origin = f"verbatim from the {label}" if label else "quoted verbatim"
+        lines.append(f"- Target objectives ({origin} — this lesson exists to teach THESE):")
         lines.extend(objective_lines)
     standards = [str(c) for c in (curriculum_context.get("standards") or []) if c]
     if standards:

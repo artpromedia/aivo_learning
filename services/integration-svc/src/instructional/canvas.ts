@@ -10,7 +10,9 @@
  *
  * Implemented: course discovery, modules→topics, assignments+pages/files/
  * links→classwork, learner submissions (when the token's user may read
- * them), source launch links. NOT implemented — and therefore reported
+ * them), source launch links, and (IX03) the course calendar: terms from
+ * the course's grading periods, else its enrollment term, and all-day
+ * course calendar events as closure candidates. NOT implemented — and therefore reported
  * NOT_SUPPORTED, never faked: change notifications (Canvas Live Events
  * needs account-level SQS/webhook provisioning outside this credential
  * model), submission write, grade write-back.
@@ -19,11 +21,18 @@
  */
 import {
   InstructionalError,
+  calendarDate,
+  finalizeCalendar,
+  instantToCalendarDate,
   safeUrl,
   sanitizeText,
+  validTimezone,
   type ConnectorContext,
   type CoursePage,
   type InstructionalAttachment,
+  type InstructionalCalendar,
+  type InstructionalCalendarEvent,
+  type InstructionalCalendarTerm,
   type InstructionalCapability,
   type InstructionalClasswork,
   type InstructionalConnector,
@@ -248,6 +257,51 @@ export function mapCanvasSubmission(s: Record<string, any>): InstructionalSubmis
   };
 }
 
+/**
+ * IX03 — one Canvas grading period → a term, dates in the course's zone
+ * (Canvas stores period bounds as instants). Reads id, title, start_date,
+ * end_date only.
+ */
+export function mapCanvasGradingPeriod(
+  p: Record<string, any>,
+  timezone: string | null,
+): InstructionalCalendarTerm | null {
+  const startDate = instantToCalendarDate(p.start_date, timezone);
+  const endDate = instantToCalendarDate(p.end_date, timezone);
+  if (!startDate || !endDate || p.id == null) return null;
+  return { title: sanitizeText(p.title, 255) ?? null, startDate, endDate, externalRef: String(p.id) };
+}
+
+/**
+ * IX03 — the course's enrollment term → one term, only when BOTH bounds are
+ * set (Canvas's "Default Term" has null dates and is not a term at all).
+ * Reads id, name, start_at, end_at only.
+ */
+export function mapCanvasEnrollmentTerm(
+  term: Record<string, any> | null | undefined,
+  timezone: string | null,
+): InstructionalCalendarTerm | null {
+  if (!term || term.start_at == null || term.end_at == null || term.id == null) return null;
+  const startDate = instantToCalendarDate(term.start_at, timezone);
+  const endDate = instantToCalendarDate(term.end_at, timezone);
+  if (!startDate || !endDate) return null;
+  return { title: sanitizeText(term.name, 255) ?? null, startDate, endDate, externalRef: String(term.id) };
+}
+
+/**
+ * IX03 — one course calendar event → a single-day closure candidate. Only
+ * all-day, non-deleted, titled rows survive; timed events are class
+ * sessions, not closures, and are dropped without an inventory entry.
+ * Reads id, title, all_day, all_day_date, workflow_state only.
+ */
+export function mapCanvasCalendarEvent(e: Record<string, any>): InstructionalCalendarEvent | null {
+  if (e.all_day !== true || e.workflow_state === "deleted" || e.id == null) return null;
+  const title = sanitizeText(e.title, 500);
+  const date = calendarDate(e.all_day_date);
+  if (!title || !date) return null;
+  return { title, startDate: date, endDate: date, externalRef: String(e.id) };
+}
+
 export const canvasInstructional: InstructionalConnector = {
   provider: "canvas_lms",
 
@@ -261,6 +315,7 @@ export const canvasInstructional: InstructionalConnector = {
       "MATERIAL_READ",
       "SUBMISSION_READ",
       "SOURCE_LAUNCH_LINK",
+      "CALENDAR_READ",
     ];
   },
 
@@ -348,5 +403,56 @@ export const canvasInstructional: InstructionalConnector = {
     // unmappable and dropped rather than guessed.
     const usable = rows.filter((s) => s.assignment_id != null);
     return { submissions: usable.map(mapCanvasSubmission), nextCursor: page.next };
+  },
+
+  /**
+   * IX03 — the course's term + break dates. Three reads, all through the
+   * same-origin, outbound-guarded request helpers: the course (time_zone +
+   * its enrollment term), its grading periods (the preferred term source),
+   * and its all-day calendar events. A grading-periods 403/404 falls through
+   * to the enrollment term; an events 403 keeps the terms and says so.
+   */
+  async fetchCourseCalendar(ctx: ConnectorContext, externalCourseId: string): Promise<InstructionalCalendar> {
+    const course = encodeURIComponent(externalCourseId);
+    const warnings: string[] = [];
+    const detail = await canvasRequest(ctx, `/api/v1/courses/${course}?include[]=term`);
+    const courseBody = (detail.body ?? {}) as Record<string, any>;
+    const timezone = validTimezone(courseBody.time_zone);
+
+    let terms: InstructionalCalendarTerm[] = [];
+    let termsFrom: InstructionalCalendar["termsFrom"] = "none";
+    try {
+      // ≤ 12 terms are ever kept, so one 100-row page always covers them.
+      const periods = await canvasRequest(ctx, `/api/v1/courses/${course}/grading_periods?per_page=${PER_PAGE}`);
+      const rows: any[] = Array.isArray(periods.body?.grading_periods) ? periods.body.grading_periods : [];
+      terms = rows
+        .map((p) => mapCanvasGradingPeriod(p, timezone))
+        .filter((t): t is InstructionalCalendarTerm => t !== null);
+      if (terms.length > 0) termsFrom = "grading_periods";
+    } catch (err) {
+      if (!(err instanceof InstructionalError && (err.code === "SCOPE_MISSING" || err.code === "NOT_FOUND"))) throw err;
+      if (err.code === "SCOPE_MISSING") warnings.push("grading_periods_forbidden");
+    }
+    if (terms.length === 0) {
+      const term = mapCanvasEnrollmentTerm(courseBody.term, timezone);
+      if (term) {
+        terms = [term];
+        termsFrom = "enrollment_term";
+      }
+    }
+
+    let events: InstructionalCalendarEvent[] = [];
+    try {
+      const rows = await canvasPaged(
+        ctx,
+        `/api/v1/calendar_events?context_codes[]=course_${course}&type=event&all_events=1&per_page=${PER_PAGE}`,
+      );
+      events = rows.map(mapCanvasCalendarEvent).filter((e): e is InstructionalCalendarEvent => e !== null);
+    } catch (err) {
+      if (!(err instanceof InstructionalError && err.code === "SCOPE_MISSING")) throw err;
+      warnings.push("calendar_events_forbidden");
+    }
+
+    return finalizeCalendar({ externalCourseId, timezone, termsFrom, terms, events, warnings });
   },
 };

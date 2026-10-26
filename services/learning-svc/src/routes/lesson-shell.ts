@@ -369,9 +369,10 @@ export interface ShellSessionData {
     /**
      * IX04: where `state.masteryStart` came from — the served skill's own
      * durable evidence, the brain's subject aggregate, or the neutral prior
-     * (no evidence at all). The completion's LMS passback reads it: a fold
-     * from the neutral prior is not a number the child's work produced.
-     * Absent on sessions prepared before IX04 recorded it.
+     * (no evidence at all). The completion's LMS passback reads it: only a
+     * fold from the skill's own evidence is a number the child's work on
+     * that skill produced (a subject aggregate may be the brain template's
+     * seed). Absent on sessions prepared before IX04 recorded it.
      */
     masteryStartBasis?: MasteryStartBasis | null;
     /** IX04: skill_evidence only — the skill key whose own evidence it is
@@ -3198,7 +3199,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? null;
     const masteryStart = servedSkillPrior ?? subjectAggregate ?? 50;
     // IX04: which of the three the start is, persisted beside the state so
-    // the LMS passback never posts a fold from the neutral 50.
+    // the LMS passback posts a fold only from the skill's own evidence —
+    // never from the neutral 50 or a subject aggregate (for a new learner,
+    // the brain clone template's 0.0 seed).
     const masteryStartBasis: MasteryStartBasis =
       servedSkillPrior !== null ? "skill_evidence" : subjectAggregate !== null ? "subject_aggregate" : "neutral_prior";
     const shellState = initShellState({ now, mode, masteryStart });
@@ -5071,25 +5074,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       });
       const sessionSkills = new Set(perSkill.keys());
-      // IX04 (honest passback): the LMS score per graph skill. A skill whose
-      // start was a real prior (its own evidence, or the brain's subject
-      // aggregate) passes its fold above; a skill with no prior of its own —
-      // the neutral 50, or a start borrowed from another skill's evidence —
-      // passes its own server-scored independent accuracy instead, so an
-      // all-correct first lesson posts 1 and an all-wrong one 0 (the fold
-      // from 50 posted 0.625 / 0.375, numbers the child's work did not
-      // produce). A session prepared before the basis was recorded passes
-      // accuracy too. Zero independent items → nothing for that skill.
+      // IX04 (honest passback): the LMS score per graph skill. Only a skill
+      // whose fold started from its OWN durable evidence (skill_evidence,
+      // keyed to this skill) passes its fold above. Every other start is
+      // not this child's work on this skill: the neutral 50, a start
+      // borrowed from another skill's evidence, and the brain's subject
+      // aggregate (a new learner's is the clone template's seed, e.g. 0.0,
+      // and the fold from it posted a perfect first lesson as 0.25). Those
+      // skills pass their own server-scored solo accuracy instead: correct
+      // on the first try with no hint (the summary's `solo`; a wrong try
+      // auto-reveals a hint), over every independent item answered. So an
+      // all-correct first lesson posts 1, an all-wrong one 0, and right
+      // only after a miss earns nothing. A session prepared before the
+      // basis was recorded passes accuracy too. Zero independent items →
+      // nothing for that skill.
       const startBasis = shellData.masteryStartBasis ?? null;
-      const hasOwnPrior = (skill: string): boolean => {
-        if (savedMastery[skill] !== undefined) return true;
-        if (startBasis === "subject_aggregate") return true;
-        return startBasis === "skill_evidence" && shellData.masteryStartSkill === skill;
-      };
+      const hasOwnPrior = (skill: string): boolean =>
+        startBasis === "skill_evidence" &&
+        shellData.masteryStartSkill === skill &&
+        // The fold reads savedMastery first: a subject number there is not
+        // the skill's own evidence.
+        savedMastery[skill] === undefined;
+      const soloBySkill = new Map<string, number>();
+      for (const o of graded) {
+        if (o.practice === "guided" || o.result !== "correct" || o.hintsUsed !== 0 || (o.attempts ?? 1) > 1) continue;
+        const key = evidenceKeying.keyOf(o);
+        soloBySkill.set(key, (soloBySkill.get(key) ?? 0) + 1);
+      }
       const lmsSessionSkillMastery: Record<string, number> = Object.fromEntries(
         signalMovements.map((m) => {
           const s = perSkill.get(m.skillId)!;
-          return [m.skillId, hasOwnPrior(m.skillId) ? m.after : s.correct / s.n];
+          return [m.skillId, hasOwnPrior(m.skillId) ? m.after : (soloBySkill.get(m.skillId) ?? 0) / s.n];
         }),
       );
       const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
@@ -5661,8 +5676,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 ((row as { curriculumProvenance?: Record<string, unknown> | null }).curriculumProvenance
                   ?.lmsAssignmentId as string | undefined) ?? null,
               // The session's own number per graph skill (0..1, independent
-              // work only: the fold from a real prior, else the skill's own
-              // accuracy — see lmsSessionSkillMastery) — the score when no
+              // work only: the fold from the skill's own evidence, else its
+              // solo accuracy — see lmsSessionSkillMastery) — the score when no
               // BKT row exists (basis session_mastery_fold; BKT wins). A
               // practice_only template earns no graph evidence, so it passes none.
               sessionSkillMastery: evidenceKeying.practiceOnly ? null : lmsSessionSkillMastery,

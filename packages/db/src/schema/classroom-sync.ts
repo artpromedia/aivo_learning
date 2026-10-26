@@ -457,7 +457,7 @@ export const integrationSyncCursors = pgTable(
       .references(() => integrationConnections.id, { onDelete: "cascade" }),
     /** External course id, or '' for connection-scoped resources. */
     courseKey: varchar("course_key", { length: 255 }).notNull().default(""),
-    /** COURSES | TOPICS | COURSEWORK | MATERIALS | SUBMISSIONS */
+    /** COURSES | TOPICS | COURSEWORK | MATERIALS | SUBMISSIONS | CALENDAR (IX03 LMS term/break import) */
     resourceType: varchar("resource_type", { length: 32 }).notNull(),
     /** Provider marker: { pageToken?, updatedAfter?, etag? } — provider-shaped. */
     cursor: jsonb("cursor").notNull().default({}),

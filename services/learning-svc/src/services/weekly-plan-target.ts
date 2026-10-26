@@ -90,6 +90,9 @@ function normalize(row: Record<string, any>): ActiveWeeklyPlan {
   };
 }
 
+/** IX03 (B.12): the teacher coverage read folds plan rows exactly as delivery does. */
+export const normalizeWeeklyPlan = normalize;
+
 /**
  * BX06: a LEARNER-scope plan steers only while its author STILL holds a live
  * teacher relationship to the learner — the same canonical, tombstone-aware

@@ -83,7 +83,7 @@ import {
   type ExternalFocusEntry,
 } from "../services/instructional-target.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
-import { learnerSessionProvenance } from "../services/holiday-target.js";
+import { breakTargetFrom, learnerSessionProvenance } from "../services/holiday-target.js";
 import {
   createSessionSchema,
   completeSessionSchema,
@@ -1108,6 +1108,37 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           "generated lesson could not be verified against the resolved objective; dropping objective claim",
         );
       }
+      // Copy rule (BX06 / BX08): child copy names the class goal ("Your class
+      // is working on …") only on a persisted binding verdict, and this route
+      // runs no skill walk to compute one. A curriculum-synced run whose
+      // generated lesson passed the check above verifiably targets the
+      // resolved class objective, so it records that verdict: bound, by
+      // grounded generation. On a break day the resolver's objective is the
+      // next term's preview, which may claim the class only when it is the
+      // class's own published syllabus (contract §0.7). Every other run has
+      // no verdict, so no class goal reaches the child.
+      const breakTarget = breakTargetFrom(curriculumContext);
+      const groundedObjective =
+        curriculumSynced && groundingValid
+          ? (objectiveDetails.find((o) => o.text !== null && o.text === objectiveTopic) ?? null)
+          : null;
+      const persistedProvenanceBlob: Record<string, unknown> = !groundingValid
+        ? { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" }
+        : groundedObjective
+          ? {
+              ...curriculumProvenanceBlob,
+              objectiveBinding: {
+                state: "bound",
+                basis: "grounded_generation",
+                reason: null,
+                objectiveId: groundedObjective.id,
+                objectiveText: groundedObjective.text,
+                unitTitle: activeUnit,
+                sourceType: provenance.curriculumSource,
+                classClaimAllowed: !breakTarget || breakTarget.nextTermSource === "teacher_syllabus",
+              },
+            }
+          : curriculumProvenanceBlob;
 
       // Structure the generated content into the renderable beat sequence the
       // Tutor Stage runtime needs, and persist it under sessionData.stagePlan so
@@ -1149,14 +1180,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           status: "CONTENT_READY",
           sessionData: { stagePlan, ...(supplementalRun ? { supplemental: true } : {}) },
           ...(groundingValid
-            ? {}
-            : {
-                curriculumObjectiveIds: [],
-                curriculumProvenance: {
-                  ...curriculumProvenanceBlob,
-                  curriculumValidation: "validation_failed",
-                },
-              }),
+            ? groundedObjective
+              ? { curriculumProvenance: persistedProvenanceBlob }
+              : {}
+            : { curriculumObjectiveIds: [], curriculumProvenance: persistedProvenanceBlob }),
         })
         .where(eq(lessonSessions.id, session.id));
 
@@ -1220,11 +1247,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // fields); the row keeps the full blob.
         schoolingMode: provenance.schoolingMode,
         curriculumSource: provenance.curriculumSource,
-        curriculumProvenance: learnerSessionProvenance(
-          groundingValid
-            ? curriculumProvenanceBlob
-            : { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" },
-        ),
+        curriculumProvenance: learnerSessionProvenance(persistedProvenanceBlob),
         ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }

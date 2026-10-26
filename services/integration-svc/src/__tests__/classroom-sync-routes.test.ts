@@ -62,7 +62,8 @@ describe("GET /api/classroom-sync/providers — catalog truth", () => {
     expect(providers.map((p: any) => p.id).sort()).toEqual(["canvas_lms", "google_classroom", "schoology"]);
     for (const provider of providers) {
       expect(provider.instructional).toBe(true);
-      expect(provider.capabilities.length).toBe(9);
+      // 10 since IX03 added CALENDAR_READ (Canvas + Schoology implement it).
+      expect(provider.capabilities.length).toBe(10);
       const byCap = new Map(provider.capabilities.map((c: any) => [c.capability, c]));
       // The "no fake capability claims" regression: write-back is never
       // presented as anything but NOT_SUPPORTED.

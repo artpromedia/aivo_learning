@@ -176,6 +176,22 @@ def _classify_ics_event(summary: str, categories: str) -> str | None:
     return "break"
 
 
+def classify_closure(summary: str, categories: str = "") -> str | None:
+    """Public name of the ONE closure classifier (IX03): ICS events and LMS
+    course-calendar events (lms_calendar_import) share the same conservative
+    rule, so an LMS "Picture Day" is skipped exactly like an ICS one."""
+    return _classify_ics_event(summary, categories)
+
+
+#: The inventory reason every importer records for an event the classifier
+#: refuses — one string, so an admin reads the same explanation whichever
+#: path (ICS file or Classroom Sync) brought the event in.
+NOT_A_CLOSURE_REASON = (
+    "not recognized as a school closure (no explicit "
+    "break/holiday/no-school wording, or names a school event)"
+)
+
+
 def parse_ics_calendar(content: str) -> ParsedCalendar:
     """Parse an ICS stream into break rows (school ICS feeds carry closures,
     not term structure — terms come from CSV or the publish payload)."""
@@ -242,13 +258,7 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
             categories = props.get("CATEGORIES", ({}, ""))[1]
             kind = _classify_ics_event(summary, categories)
             if kind is None:
-                result.skipped.append(
-                    {
-                        "item": label,
-                        "reason": "not recognized as a school closure (no explicit "
-                        "break/holiday/no-school wording, or names a school event)",
-                    }
-                )
+                result.skipped.append({"item": label, "reason": NOT_A_CLOSURE_REASON})
                 continue
             result.breaks.append(
                 {

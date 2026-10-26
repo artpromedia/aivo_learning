@@ -41,6 +41,7 @@ import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
+import { registerTeacherObjectiveCoverageRoutes } from "./routes/teacher-objective-coverage.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
 import { registerEntryCheckRoutes } from "./routes/entry-check.js";
@@ -114,6 +115,8 @@ export async function buildApp() {
   registerLessonShellExplanationRoutes(app, db);
   registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
+  // IX03 (B.12): taught vs labelled — this week's class objective per class / student.
+  registerTeacherObjectiveCoverageRoutes(app, db);
   registerHolidayItemRoutes(app, db);
   registerAdaptiveRoutes(app, db);
   registerEntryCheckRoutes(app, db);

@@ -8,8 +8,13 @@
  * 10-state truth model is computed HERE from persisted conditions so no
  * client ever invents a "connected" claim:
  *
- *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (only)
- *   DISTRICT_CONNECTED   active published school/district assignment
+ *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (never
+ *                        the legacy upload) — or, on a break day (BX08), that
+ *                        same live assignment (provenance.assignmentId) while
+ *                        a skill-graph preview pins no version, so the row's
+ *                        source.status is standards_catalogue, not published
+ *   DISTRICT_CONNECTED   active published school/district assignment — or
+ *                        that live assignment on a break day, as above
  *   TEACHER_CURRICULUM   legacy teacher weekly focus (curriculum_uploads) —
  *                        real teacher signal, NOT a published connection
  *   LMS_CONNECTED        healthy canonical LMS connection + ≥1 CONFIRMED

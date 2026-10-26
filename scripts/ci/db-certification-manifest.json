@@ -1239,6 +1239,9 @@
         "ix04-district-lms-journeys": [
           "src/__tests__/ix04-journey-lti.test.ts",
           "src/__tests__/ix04-journey-google-classroom.test.ts"
+        ],
+        "ix03-lms-calendar-import": [
+          "src/__tests__/ix03-calendar-sync-step.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -1339,6 +1342,10 @@
         {
           "file": "src/__tests__/ix04-journey-google-classroom.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "src/__tests__/ix03-calendar-sync-step.test.ts",
+          "minCases": 10
         }
       ]
     },

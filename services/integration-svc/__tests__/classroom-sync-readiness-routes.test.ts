@@ -40,6 +40,7 @@ import {
   integrationSyncLogs,
   learners,
   schoolCalendars,
+  schoolCalendarTerms,
   schools,
   tenants,
   users,
@@ -347,7 +348,12 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
     const mappings = rowByKey(body, "course_mappings");
     expect(mappings.state).toBe("READY");
     expect(mappings.detail).toContain("1 confirmed");
-    expect(rowByKey(body, "calendar").state).toBe("CALENDAR_MISSING");
+    // Google Classroom exposes no term dates, so the row says what to do.
+    expect(rowByKey(body, "calendar")).toMatchObject({
+      state: "CALENDAR_MISSING",
+      detail:
+        "1 of 1 mapped classroom(s) have no term dates — Google Classroom exposes no term or break dates; publish a school or district calendar",
+    });
     expect(rowByKey(body, "curriculum_published").state).toBe("NO_AUTHORITATIVE_SOURCE");
     const freshness = rowByKey(body, "sync_freshness");
     expect(freshness.state).toBe("STALE");
@@ -398,8 +404,16 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
       .update(integrationSyncCursors)
       .set({ lastIncrementalSyncAt: new Date() })
       .where(eq(integrationSyncCursors.connectionId, connectionAId));
-    const [learner] = await db.select().from(learners).where(eq(learners.tenantId, tenantId)).limit(1);
-    await db.insert(schoolCalendars).values({ tenantId, learnerId: learner.id, scopeType: "LEARNER", scopeId: learner.id, name: "2026–27" } as any);
+    // IX03: row 4 is per mapped classroom now — a term-less LEARNER calendar
+    // no longer reads READY; the mapped classroom needs a governing calendar
+    // WITH terms (here a hand-entered CLASSROOM calendar).
+    const [calendar] = await db
+      .insert(schoolCalendars)
+      .values({ tenantId, scopeType: "CLASSROOM", scopeId: classroom1Id, name: "2026–27" })
+      .returning();
+    await db
+      .insert(schoolCalendarTerms)
+      .values({ calendarId: calendar.id, termNumber: 1, title: "Fall", startDate: "2026-08-17", endDate: "2026-12-18" });
     const [source] = await db
       .insert(curriculumSources)
       .values({ tenantId, authorityType: "school", authorityName: "WS6 School", sourceType: "authored", createdBy: adminId })
@@ -437,7 +451,10 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(rowByKey(body, "sync_freshness").state).toBe("READY");
-    expect(rowByKey(body, "calendar").state).toBe("READY");
+    expect(rowByKey(body, "calendar")).toMatchObject({
+      state: "READY",
+      detail: "1/1 mapped classroom(s) have term dates (0 LMS-imported · 1 classroom · 0 school · 0 district)",
+    });
     expect(rowByKey(body, "curriculum_published").state).toBe("READY_PUBLISHED_CURRICULUM");
     expect(rowByKey(body, "rollout").state).toBe("READY");
     expect(rowByKey(body, "kill_switch").state).toBe("READY");

@@ -322,10 +322,23 @@ export function breakDayClassGoalWithheld(prov: Record<string, unknown> | null |
 }
 
 /**
+ * Whether the persisted binding's objective is one of the CLASS's own
+ * current objectives (the resolver's `objectiveIds`). A holiday launch's
+ * binding is computed against the ITEM's objective (borrowing the class's
+ * standard codes), so a `bound` verdict there says the walk matched a class
+ * code — not that the lesson teaches the class objective.
+ */
+function bindingNamesClassObjective(prov: Record<string, unknown> | null | undefined): boolean {
+  const objectiveId = asStr((prov?.objectiveBinding as { objectiveId?: unknown } | null | undefined)?.objectiveId);
+  return objectiveId !== null && strList(prov?.objectiveIds).includes(objectiveId);
+}
+
+/**
  * A parent-approved holiday-plan launch — on a break day OR a school day —
  * teaches the ITEM's own objective, not the class's, while the persisted
- * `unit` and `curriculumSource` are still the class's. So it names no class
- * goal unless `bindingClaimsClassGoal` either. `holidayLaunch` is the
+ * `unit` and `curriculumSource` are still the class's. So it names a class
+ * goal only when `bindingClaimsClassGoal` AND the bound objective is one of
+ * the class's own (`bindingNamesClassObjective`). `holidayLaunch` is the
  * prepare's word before the row is read back; a later read sees the
  * persisted `holiday` leg.
  */
@@ -334,7 +347,7 @@ export function holidayClassGoalWithheld(
   opts: { holidayLaunch?: boolean } = {},
 ): boolean {
   const launch = opts.holidayLaunch === true || isRecord(prov?.holiday);
-  return launch && !bindingClaimsClassGoal(prov);
+  return launch && !(bindingClaimsClassGoal(prov) && bindingNamesClassObjective(prov));
 }
 
 /**
@@ -371,8 +384,29 @@ export function teacherVerdictWithholdsClassGoal(prov: Record<string, unknown> |
   );
 }
 
+/**
+ * THE copy rule for every child surface that would say "Your class is
+ * working on …" / "from your class" (the "Why this lesson" card, the legacy
+ * chip, the learner home mission): only when the persisted binding binds or
+ * bridges the class objective with `classClaimAllowed`
+ * (`bindingClaimsClassGoal`), and nothing else withholds it — a break day
+ * or holiday-plan launch (`classGoalWithheld`) or a negative BX06 verdict
+ * (`teacherVerdictWithholdsClassGoal`). No binding at all names no class
+ * goal: a legacy canonical, a code-only target the walk never matched, or
+ * a session written without a verdict.
+ */
+export function learnerMayNameClassGoal(
+  prov: Record<string, unknown> | null | undefined,
+  opts: { holidayLaunch?: boolean } = {},
+): boolean {
+  return bindingClaimsClassGoal(prov) && !classGoalWithheld(prov, opts) && !teacherVerdictWithholdsClassGoal(prov);
+}
+
 /** Adult-only level fields of the persisted break blocks. */
 const BREAK_LEVEL_FIELDS = ["previewBand", "deliveryLevel", "enrolledGrade", "capped", "basis"] as const;
+
+/** Grade fields of the resolver provenance (the enrolled / upcoming / plan grade). */
+const GRADE_FIELDS = ["gradeLevel", "upcomingGradeLevel", "planGradeLevel"] as const;
 
 /**
  * The learner client's copy of a session's PERSISTED provenance, which every
@@ -381,28 +415,37 @@ const BREAK_LEVEL_FIELDS = ["previewBand", "deliveryLevel", "enrolledGrade", "ca
  * GET) returns in place of the raw blob. The legacy "Why this lesson?" chip
  * (web WhyLessonChip, mobile `pickWhyLessonSentence`) builds "Your class is
  * working on {unit}, this lesson helps you with it!" from `curriculumSource`
- * + `unit`, and it renders whenever the card is null — so whenever the card
- * names no class goal (`classGoalWithheld`: a break day or a holiday-plan
- * launch without a class-claiming binding; `teacherVerdictWithholdsClassGoal`)
- * `unit` and `objectiveText` are dropped and the chip falls back to its
- * plain line. On every break day the level fields of `breakTarget` /
- * `breakPreview` are dropped too, so the copy hands the child's client no
- * delivery-level-vs-enrolled-grade gap. Any other blob is returned as is;
- * the stored blob is never mutated.
+ * + `unit`, and it renders whenever the card is null — so whenever the
+ * copy rule does not let the child see a class goal (`learnerMayNameClassGoal`:
+ * no class-claiming binding, a break day or holiday-plan launch, a negative
+ * BX06 verdict) `unit` and `objectiveText` are dropped and the chip falls
+ * back to its plain line. On every break day the level fields of
+ * `breakTarget` / `breakPreview` are dropped too, so the copy hands the
+ * child's client no delivery-level-vs-enrolled-grade gap, and so are the
+ * grade fields: the lesson is a preview at its own band, so the chip's
+ * "This matches what {grade} graders learn" would be false. The objective
+ * binding is always projected to the prepare's learner shape
+ * ({state, classClaimAllowed}; skill ids and path distance stay on adult
+ * surfaces), the teacher target to its steering verdict, and the BX10
+ * state-standard focus (adult provenance) is dropped. Any other blob is
+ * returned as is; the stored blob is never mutated.
  */
 export function learnerSessionProvenance(
   prov: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> | null {
   if (!prov) return null;
   const breakDay = isRecord(prov.breakTarget);
-  const dropGoal = classGoalWithheld(prov) || teacherVerdictWithholdsClassGoal(prov);
-  if (!breakDay && !dropGoal) return prov;
+  const dropGoal = !learnerMayNameClassGoal(prov);
+  const adultBlocks = isRecord(prov.objectiveBinding) || isRecord(prov.teacherTarget) || "stateStandard" in prov;
+  const hasGoal = "unit" in prov || "objectiveText" in prov;
+  if (!breakDay && !(dropGoal && hasGoal) && !adultBlocks) return prov;
   const out: Record<string, unknown> = { ...prov };
   if (dropGoal) {
     delete out.unit;
     delete out.objectiveText;
   }
   if (breakDay) {
+    for (const field of GRADE_FIELDS) delete out[field];
     for (const key of ["breakTarget", "breakPreview"]) {
       const block = out[key];
       if (!isRecord(block)) continue;
@@ -411,6 +454,11 @@ export function learnerSessionProvenance(
       out[key] = copy;
     }
   }
+  const binding = out.objectiveBinding;
+  if (isRecord(binding)) out.objectiveBinding = { state: binding.state ?? null, classClaimAllowed: binding.classClaimAllowed === true };
+  const teacherTarget = out.teacherTarget;
+  if (isRecord(teacherTarget)) out.teacherTarget = { steering: teacherTarget.steering === true };
+  delete out.stateStandard;
   return out;
 }
 

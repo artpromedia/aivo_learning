@@ -12,10 +12,12 @@
  *     (`lms.sessionSkillMastery`, graph skills only) with basis
  *     session_mastery_fold; BKT always wins when it has a row. A real
  *     lesson-shell completion passes the fold only for a skill that started
- *     from a real prior (its own evidence, the brain's subject aggregate);
- *     a first lesson (neutral prior) passes the skill's own accuracy, so
- *     all-correct posts 1 and all-wrong posts 0, never 0.625 / 0.375 (a
- *     practice_only template passes none, so its event carries no score);
+ *     from its OWN evidence; any other start (the neutral prior, the
+ *     brain's subject aggregate — the clone template's 0.0 for a new
+ *     learner) passes the skill's own solo accuracy (first try, no hint),
+ *     so all-correct posts 1 and all-wrong or right-only-after-a-miss
+ *     posts 0, never 0.625 / 0.375 / 0.25 (a practice_only template passes
+ *     none, so its event carries no score);
  *   - any 5xx / 408 / 429 / network failure from the intake retries; other
  *     4xx dead-letter;
  *   - the drain routes audience integration-svc to INTEGRATION_SVC_URL with
@@ -591,11 +593,17 @@ function wrongResponseFor(step: any): Record<string, unknown> | null {
 }
 
 /**
- * Prepare → answer every step (all correct, or every graded step wrong
- * until the solve-together rung advances it, a failed check's reteach
- * branch included) → complete. Returns the shell as stored before complete.
+ * Prepare → answer every step (all correct; every graded step wrong until
+ * the solve-together rung advances it, a failed check's reteach branch
+ * included; or `wrongFirst`: each graded step wrong once — which
+ * auto-reveals a hint — then right) → complete. Returns the shell as
+ * stored before complete.
  */
-async function completeLesson(learnerId: string, token: string, opts: { practiceOnly?: boolean; allWrong?: boolean } = {}) {
+async function completeLesson(
+  learnerId: string,
+  token: string,
+  opts: { practiceOnly?: boolean; allWrong?: boolean; wrongFirst?: boolean } = {},
+) {
   const headers = { authorization: `Bearer ${token}` };
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
@@ -625,7 +633,8 @@ async function completeLesson(learnerId: string, token: string, opts: { practice
     // The last step's verdict stamps completedAt and leaves the cursor on it.
     const step = shell.state.completedAt ? null : shell.lesson.steps[shell.state.stepIndex];
     if (!step) break;
-    const response = (opts.allWrong ? wrongResponseFor(step) : null) ?? (correctAnswerFor(step) as Record<string, unknown>);
+    const missNow = opts.allWrong || (opts.wrongFirst === true && (shell.state.attempts ?? 0) === 0);
+    const response = (missNow ? wrongResponseFor(step) : null) ?? (correctAnswerFor(step) as Record<string, unknown>);
     const r = await app.inject({
       method: "POST",
       url: `/api/learning/lesson-shell/${sessionId}/answer`,
@@ -642,15 +651,15 @@ async function completeLesson(learnerId: string, token: string, opts: { practice
   return { sessionId, shell: (answered.sessionData as any).lessonShell, payload: lms.payload as any };
 }
 
-/** The served skill's independent outcomes: [correct, answered]. */
+/** The served skill's independent outcomes: [solo correct (first try, no hint), answered]. */
 function independentTally(shell: any): [number, number] {
-  const graded = (shell.state.outcomes as Array<{ result: string; practice?: string }>).filter(
+  const graded = (shell.state.outcomes as Array<{ result: string; practice?: string; hintsUsed: number; attempts: number }>).filter(
     (o) => ["correct", "incorrect", "support"].includes(o.result) && o.practice !== "guided",
   );
-  return [graded.filter((o) => o.result === "correct").length, graded.length];
+  return [graded.filter((o) => o.result === "correct" && o.hintsUsed === 0 && o.attempts <= 1).length, graded.length];
 }
 
-test("IX04 DB: honest session mastery with no BKT row — a first lesson posts its own accuracy (1 / 0), a prior posts the fold, BKT wins, practice-only posts nothing", { skip: SKIP }, async () => {
+test("IX04 DB: honest session mastery with no BKT row — a first lesson posts its own solo accuracy (1 / 0), only the skill's own evidence posts the fold, BKT wins, practice-only posts nothing", { skip: SKIP }, async () => {
   const { foldSubjectMastery } = await import("../src/services/completion-rollup.js");
   const { learnerSkillMastery } = await import("@aivo/db");
   const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
@@ -692,15 +701,42 @@ test("IX04 DB: honest session mastery with no BKT row — a first lesson posts i
   assert.equal(second.payload.masteryBasis, "session_mastery_fold");
   assert.deepEqual(second.payload.skillMastery, { [OBJECTIVE]: fromEvidence }, "the session's signalMovements[].after");
 
-  // The brain's subject aggregate is a prior too: the fold from it posts.
-  const aggregate = await seedLearner({ masteryLevels: { math: 0.4 } });
-  const fromAggregate = await completeLesson(aggregate.learner.id, aggregate.token);
-  assert.equal(fromAggregate.shell.masteryStartBasis, "subject_aggregate");
-  assert.notEqual(fromAggregate.shell.state.masteryStart, 50);
-  const aggregateFold = round4(foldSubjectMastery(fromAggregate.shell.state.masteryStart, 1) / 100);
-  assert.notEqual(aggregateFold, 1);
-  assert.deepEqual(fromAggregate.payload.skillMastery, { [OBJECTIVE]: aggregateFold });
-  for (const run of [second, fromAggregate]) {
+  // Right only after a miss (each graded step wrong once, which auto-reveals
+  // a hint, then right): every outcome reads `correct`, but none is solo —
+  // the summary says 0 solo, so the LMS gets 0, never a full score.
+  const retry = await seedLearner();
+  const afterMiss = await completeLesson(retry.learner.id, retry.token, { wrongFirst: true });
+  assert.equal(afterMiss.shell.masteryStartBasis, "neutral_prior");
+  const retried = (afterMiss.shell.state.outcomes as Array<{ result: string; practice?: string; attempts: number; hintsUsed: number }>).filter(
+    (o) => o.result === "correct" && o.practice !== "guided" && o.attempts > 1 && o.hintsUsed > 0,
+  );
+  assert.ok(retried.length > 0, "the run discriminates: graded steps answered right on a second, hinted try");
+  const [retrySolo, retryAnswered] = independentTally(afterMiss.shell);
+  assert.ok(retryAnswered > 0 && retrySolo === 0, `no solo item (${retrySolo}/${retryAnswered})`);
+  assert.deepEqual(afterMiss.payload.skillMastery, { [OBJECTIVE]: 0 }, "right only after a miss posts 0");
+  assert.equal(afterMiss.payload.masteryScore, 0);
+  assertClean(afterMiss.payload);
+
+  // The brain's subject aggregate is NOT the skill's own prior. A new
+  // learner's brain carries the clone template's seed (brain-svc
+  // clone_pipeline: every domain without discovery results is 0.0, "Set to
+  // template default"), so the fold from it posted a perfect first lesson as
+  // 0.25. Any subject-aggregate start — the template's 0.0 or a real 0.4 —
+  // posts the skill's own solo accuracy.
+  const TEMPLATE_MASTERY = { math: 0.0, ela: 0.0, science: 0.0, history: 0.0, coding: 0.0 };
+  for (const masteryLevels of [TEMPLATE_MASTERY, { math: 0.4 }]) {
+    const aggregate = await seedLearner({ masteryLevels });
+    const fromAggregate = await completeLesson(aggregate.learner.id, aggregate.token);
+    assert.equal(fromAggregate.shell.masteryStartBasis, "subject_aggregate", JSON.stringify(masteryLevels));
+    assert.notEqual(fromAggregate.shell.state.masteryStart, 50);
+    const aggregateFold = round4(foldSubjectMastery(fromAggregate.shell.state.masteryStart, 1) / 100);
+    assert.notEqual(aggregateFold, 1, "the fold differs from the accuracy, so the case discriminates");
+    assert.equal(fromAggregate.payload.masteryBasis, "session_mastery_fold");
+    assert.deepEqual(fromAggregate.payload.skillMastery, { [OBJECTIVE]: 1 }, `${JSON.stringify(masteryLevels)}: a perfect lesson posts 1, never the fold from the aggregate`);
+    assert.equal(fromAggregate.payload.masteryScore, 1);
+    assertClean(fromAggregate.payload);
+  }
+  for (const run of [second]) {
     const values = Object.values(run.payload.skillMastery) as number[];
     assert.ok(Math.abs(run.payload.masteryScore - values.reduce((a, b) => a + b, 0) / values.length) < 1e-9);
     for (const skill of Object.keys(run.payload.skillMastery)) {

@@ -54,12 +54,21 @@ spec:
         - name: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS
           valueFrom:
             configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, optional: true}
         - name: IDENTITY_SVC_URL
           valueFrom:
             configMapKeyRef: {name: aivo-svc-urls, key: IDENTITY_SVC_URL, optional: true}
         - name: TENANT_SVC_URL
           valueFrom:
             configMapKeyRef: {name: aivo-svc-urls, key: TENANT_SVC_URL, optional: true}
+        # IX03: the classroom-sync calendar step posts LMS term/break dates to
+        # brain-svc's service-only import route (boot-env: optional — without
+        # it the step reports brain_unconfigured instead of refusing boot).
+        - name: BRAIN_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: BRAIN_SVC_URL, optional: true}
           # No HTTP probes — liveness is a lightweight self-check the worker
           # writes; readiness is not applicable to a queue consumer.
         resources:

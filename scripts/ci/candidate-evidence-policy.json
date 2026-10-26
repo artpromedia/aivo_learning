@@ -415,7 +415,8 @@
                 "src/__tests__/lti-platform-tenant-takeover.test.ts": 1,
                 "src/__tests__/passback-journey.test.ts": 16,
                 "src/__tests__/ix04-journey-lti.test.ts": 11,
-                "src/__tests__/ix04-journey-google-classroom.test.ts": 7
+                "src/__tests__/ix04-journey-google-classroom.test.ts": 7,
+                "src/__tests__/ix03-calendar-sync-step.test.ts": 10
               },
               "assessment-svc": {
                 "test/n5-document-retention.test.ts": 4,

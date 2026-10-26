@@ -7,7 +7,9 @@
  * model this adapter truthfully implements: course discovery (sections),
  * classwork read (assignments), material read (documents via assignments'
  * attachments metadata), and source launch links (canonical
- * app.schoology.com URLs). NOT implemented — reported NOT_SUPPORTED, never
+ * app.schoology.com URLs), and (IX03) the section calendar: terms from the
+ * section's grading periods, all-day section events as closure candidates.
+ * NOT implemented — reported NOT_SUPPORTED, never
  * faked: topic sync (folders need per-item traversal we don't do yet),
  * submission read (revision/grade item semantics differ per deployment),
  * change notifications, and all write-back. A connection whose district
@@ -17,10 +19,16 @@
  */
 import {
   InstructionalError,
+  MAX_CALENDAR_TERMS,
+  calendarDate,
+  finalizeCalendar,
   safeUrl,
   sanitizeText,
   type ConnectorContext,
   type CoursePage,
+  type InstructionalCalendar,
+  type InstructionalCalendarEvent,
+  type InstructionalCalendarTerm,
   type InstructionalCapability,
   type InstructionalClasswork,
   type InstructionalConnector,
@@ -254,6 +262,42 @@ async function listSectionAssignmentIds(ctx: ConnectorContext, sectionId: string
   return ids;
 }
 
+/**
+ * IX03 — one Schoology grading period (GET /gradingperiods/{id}) → a term.
+ * `start`/`end` are plain YYYY-MM-DD days. Reads id, title, start, end only.
+ */
+export function mapSchoologyGradingPeriod(p: Record<string, any>): InstructionalCalendarTerm | null {
+  const startDate = calendarDate(p.start);
+  const endDate = calendarDate(p.end);
+  if (!startDate || !endDate || p.id == null) return null;
+  return { title: sanitizeText(p.title, 255) ?? null, startDate, endDate, externalRef: String(p.id) };
+}
+
+/**
+ * IX03 — one section event → a closure candidate. Only all-day ("1") titled
+ * events survive; the span ends on `end`'s day when `has_end` is "1", else
+ * it is one day. Reads id, title, start, has_end, end, all_day only.
+ */
+export function mapSchoologyEvent(e: Record<string, any>): InstructionalCalendarEvent | null {
+  if (String(e.all_day) !== "1" || e.id == null) return null;
+  const title = sanitizeText(e.title, 500);
+  const startDate = calendarDate(e.start);
+  if (!title || !startDate) return null;
+  const endDate = String(e.has_end) === "1" ? calendarDate(e.end) : startDate;
+  if (!endDate) return null;
+  return { title, startDate, endDate, externalRef: String(e.id) };
+}
+
+/** Section `grading_periods`: an id array (string or number ids). */
+function gradingPeriodIds(section: Record<string, any>): string[] {
+  const raw = section?.grading_periods;
+  const ids = Array.isArray(raw) ? raw : [];
+  return [...new Set(ids.map((id) => String(id ?? "").trim()).filter((id) => id !== ""))];
+}
+
+/** Hard cap on start-paged event reads so a pathological section terminates. */
+const EVENT_MAX_PAGES = 25;
+
 export const schoologyInstructional: InstructionalConnector = {
   provider: "schoology",
 
@@ -270,6 +314,7 @@ export const schoologyInstructional: InstructionalConnector = {
       "MATERIAL_READ",
       "SUBMISSION_READ",
       "SOURCE_LAUNCH_LINK",
+      "CALENDAR_READ",
     ];
   },
 
@@ -412,5 +457,65 @@ export const schoologyInstructional: InstructionalConnector = {
       submissions: readable ? reduceSchoologyRevisions(revisions, gradeItemId) : [],
       nextCursor,
     };
+  },
+
+  /**
+   * IX03 — the section's term + break dates: its grading periods (one read
+   * per id; an unreadable period is skipped and warned) and its all-day
+   * events (start-paged like the assignment listing). Schoology states no
+   * zone on these resources, so `timezone` is null and brain-svc applies its
+   * default. An events 403 keeps the terms and says so.
+   */
+  async fetchCourseCalendar(ctx: ConnectorContext, externalCourseId: string): Promise<InstructionalCalendar> {
+    const section = encodeURIComponent(externalCourseId);
+    const warnings: string[] = [];
+    const sectionBody = (await sgyRequest(ctx, `/sections/${section}`)) ?? {};
+
+    // Read at most twice the kept cap: enough to sort and keep the first 12.
+    const ids = gradingPeriodIds(sectionBody);
+    if (ids.length > MAX_CALENDAR_TERMS * 2) warnings.push("terms_truncated");
+    const terms: InstructionalCalendarTerm[] = [];
+    for (const id of ids.slice(0, MAX_CALENDAR_TERMS * 2)) {
+      try {
+        const period = await sgyRequest(ctx, `/gradingperiods/${encodeURIComponent(id)}`);
+        const term = mapSchoologyGradingPeriod(period ?? {});
+        if (term) terms.push(term);
+      } catch (err) {
+        if (!(err instanceof InstructionalError && (err.code === "SCOPE_MISSING" || err.code === "NOT_FOUND"))) throw err;
+        if (!warnings.includes("grading_period_unreadable")) warnings.push("grading_period_unreadable");
+      }
+    }
+
+    const events: InstructionalCalendarEvent[] = [];
+    try {
+      let start = 0;
+      for (let page = 0; ; page += 1) {
+        if (page >= EVENT_MAX_PAGES) {
+          warnings.push("events_truncated");
+          break;
+        }
+        const body = await sgyRequest(ctx, `/sections/${section}/events?limit=${PAGE_LIMIT}&start=${start}`);
+        const rows: any[] = Array.isArray(body?.event) ? body.event : [];
+        for (const row of rows) {
+          const mapped = mapSchoologyEvent(row);
+          if (mapped) events.push(mapped);
+        }
+        if (rows.length < PAGE_LIMIT) break;
+        start += PAGE_LIMIT;
+      }
+    } catch (err) {
+      if (!(err instanceof InstructionalError && err.code === "SCOPE_MISSING")) throw err;
+      events.length = 0;
+      warnings.push("calendar_events_forbidden");
+    }
+
+    return finalizeCalendar({
+      externalCourseId,
+      timezone: null,
+      termsFrom: terms.length > 0 ? "grading_periods" : "none",
+      terms,
+      events,
+      warnings,
+    });
   },
 };
