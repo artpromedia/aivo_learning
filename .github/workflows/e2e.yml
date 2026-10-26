@@ -466,9 +466,10 @@ jobs:
   # HTTP from IMS Dynamic Registration through a teacher's deep-link
   # assignment, the consent-gated student launch, the lesson completion
   # (learning-svc's real producer + outbox deliverer), a 503 retry, and the
-  # 8/10 score at the stub's line item; the Google Classroom leg ends at
-  # studentSubmissions.patch; a privacy audit checks every request the stub
-  # LMS received. The runner FAILS (never skips) on missing prerequisites and
+  # 8/10 score at the stub's line item; the Google Classroom leg proves its
+  # own 503 retry and ends at studentSubmissions.patch; a privacy audit
+  # checks every request the stub LMS received. The runner FAILS (never
+  # skips) on missing prerequisites and
   # enforces a ran-count floor (LMS_PASSBACK_MIN_PASSED=11). Pinned by name
   # in scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
   lms-passback:

@@ -71,7 +71,7 @@ export interface LmsStack {
   sql<T = Record<string, unknown>>(sqlText: string, params?: unknown[]): Promise<T[]>;
   signJwt(payload: Record<string, unknown>, expiresIn?: string): Promise<string>;
   stubState(): Promise<StubLmsState>;
-  stubConfig(cfg: { failNextScores?: number; failNextPatches?: number; toolJwksUrl?: string | null; gcStudents?: Record<string, string[]> }): Promise<void>;
+  stubConfig(cfg: { failNextScores?: number; failNextPatches?: number; gcStudents?: Record<string, string[]> }): Promise<void>;
   signLaunch(nonce: string, input: Record<string, unknown>): Promise<string>;
   acceptDeepLink(jwt: string): Promise<{ status: number; json: any }>;
   privacyAudit(sentinels: string[]): Promise<{ inspected: number; offenders: Array<Record<string, string>> }>;

@@ -19,7 +19,21 @@
  *      but keeps the preview window);
  *   5. summer_bridge (opted in) teaches next-band standards and the wire
  *      target validates against the contract schema; summer_bridge without
- *      the opt-in is refused; the holidayPlans flag off keeps today's path.
+ *      the opt-in is refused; the holidayPlans flag off keeps today's path —
+ *      and never reads the resolver's break-mode (preview) content as the
+ *      current class objective;
+ *   6. only a PLAIN lesson launch takes today's item implicitly — an intake
+ *      objective, an LMS-assignment, a supplemental or a homework launch on
+ *      a plan day writes no holiday start and no holiday provenance;
+ *   7. a skill-graph preview whose code matches no graph node never shows a
+ *      "your class is working on" card (prepare and GET);
+ *   8. "today" for a plan without its own timezone is its calendar's date,
+ *      then the resolver's learner timezone — never UTC.
+ *
+ * Fixtures follow brain-svc's real break-mode wire (curriculum_resolver.py
+ * break block): a skill-graph preview carries NO top-level version / unit /
+ * objective ids; a teacher_syllabus preview carries the syllabus version,
+ * its next unit and objective ids (top level + provenance).
  *
  * Skipped when DATABASE_URL is unset.
  */
@@ -62,6 +76,8 @@ let app: any;
 const ids: Record<string, string> = {};
 
 const FRACTIONS = "Build fractions from unit fractions.";
+/** The district's CURRENT published version (a school day's pin). */
+const DISTRICT_VERSION = "33333333-3333-4333-8333-333333333333";
 const NEXT_UNIT = "Fluently add and subtract multi-digit whole numbers.";
 const GRADE5_OBJECTIVE = "Add and subtract fractions with unlike denominators.";
 
@@ -195,9 +211,9 @@ function breakContext(over: { breakTarget?: Record<string, unknown>; root?: Reco
     deliveryMode: breakTarget.mode,
     curriculumSource: "district_curriculum",
     curriculumSourceTier: "district",
-    // The district's CURRENT published version governs today (its pins ride
-    // the wire); the preview's own ids live in breakTarget.
-    curriculumVersionId: "33333333-3333-4333-8333-333333333333",
+    // brain-svc's break wire: a skill-graph preview is not a published unit,
+    // so no version id rides the top level (version_id = None).
+    curriculumVersionId: null,
     sourceStatus: "published",
     gradeLevel: "5",
     calendarState: breakTarget.mode === "summer_bridge" ? "summer" : "holiday",
@@ -241,12 +257,67 @@ function breakContext(over: { breakTarget?: Record<string, unknown>; root?: Reco
   };
 }
 
+/**
+ * brain-svc's context on a break day whose next term comes from the
+ * teacher's published syllabus (contract B.1 next-term source 1): the top
+ * level and provenance pin the PREVIEW's version, unit and objectives.
+ */
+function teacherSyllabusBreakContext(
+  objectives: Array<Record<string, any>>,
+  skillRefs: string[],
+  pins: { versionId: string; unitId: string; assignmentId?: string },
+): Record<string, unknown> {
+  const unitTitle = "Multi-digit addition";
+  const assignmentId = pins.assignmentId ?? randomUUID();
+  const base = breakContext({
+    breakTarget: {
+      nextTermSource: "teacher_syllabus",
+      curriculumVersionId: pins.versionId,
+      assignmentId,
+      unitId: pins.unitId,
+      unitTitle,
+      objectives,
+      standards: [...new Set(objectives.flatMap((o) => o.standardCodes as string[]))],
+      focusStandardCodes: [...new Set(objectives.flatMap((o) => o.focusStandardCodes as string[]))],
+      skillRefs,
+    },
+  });
+  const prov = base.provenance as Record<string, any>;
+  return {
+    ...base,
+    curriculumSource: "teacher_uploaded_plan",
+    curriculumSourceTier: "teacher_plan",
+    curriculumVersionId: pins.versionId,
+    activeUnit: unitTitle,
+    activeUnitId: pins.unitId,
+    objectives: objectives.map((o) => o.text),
+    standards: [...new Set(objectives.flatMap((o) => o.standardCodes as string[]))],
+    objectiveDetails: objectives
+      .filter((o) => o.id)
+      .map((o) => ({ id: o.id, text: o.text, standardCodes: o.standardCodes, skillRefs: o.skillRefs, mappingStatus: o.mappingStatus, requirement: "required" })),
+    provenance: {
+      ...prov,
+      curriculumSource: "teacher_uploaded_plan",
+      sourceTier: "teacher_plan",
+      // The PREVIEW's assignment (brain: active_assignment = syllabus's).
+      assignmentId,
+      unit: unitTitle,
+      unitId: pins.unitId,
+      objectiveIds: objectives.filter((o) => o.id).map((o) => o.id),
+      curriculumVersionId: pins.versionId,
+      breakTarget: { ...prov.breakTarget, nextTermSource: "teacher_syllabus" },
+    },
+  };
+}
+
 /** brain-svc's context on an ordinary school day after the break (no breakTarget). */
 function schoolDayContext(): Record<string, unknown> {
   const ctx = breakContext();
   delete ctx.breakTarget;
   return {
     ...ctx,
+    // A school day pins the district's current published version.
+    curriculumVersionId: DISTRICT_VERSION,
     deliveryMode: "school_sync",
     calendarState: "instruction",
     standards: [],
@@ -300,10 +371,10 @@ function plan(canonical: any, previewWindow: any, deliveryLevel = "3") {
   })!;
 }
 
-async function resolveWith(context: Record<string, unknown>) {
+async function resolveWith(context: Record<string, unknown>, extra: Record<string, unknown> = {}) {
   installBrainStub(() => context);
   try {
-    return await resolveInstructionalTarget({ learnerId: ids.learnerId, subject: "math", tenantId: ids.tenantId, db });
+    return await resolveInstructionalTarget({ learnerId: ids.learnerId, subject: "math", tenantId: ids.tenantId, db, ...extra });
   } finally {
     restoreFetch();
   }
@@ -328,7 +399,14 @@ test("1. a break-day launch with no plan item teaches the preview target: grade-
   assert.equal(prov.breakPreview.previewBand, "4");
   assert.equal(prov.breakPreview.deliveryLevel, "3");
   assert.equal(prov.breakPreview.classClaimAllowed, false);
-  assert.equal((planRow.instructionContract as any).curriculum.plannerTargetSource, "break_target");
+  const pins = (planRow.instructionContract as any).curriculum;
+  assert.equal(pins.plannerTargetSource, "break_target");
+  // A skill-graph preview is not a published unit: no tenant version, unit
+  // or objective is pinned (never the district's current version).
+  assert.notEqual(pins.curriculumVersionId, DISTRICT_VERSION);
+  assert.equal(session.curriculumVersionId, null);
+  assert.equal(pins.unitId, null);
+  assert.equal(pins.objectiveId, null);
   // Child copy: what the lesson is, no grade words, no class claim.
   assert.match(String(body.lessonGoal?.goal ?? ""), /^A head start on what's next/);
   assert.doesNotMatch(JSON.stringify(body.lessonGoal ?? {}), /grade|the AI\b|below/i);
@@ -356,6 +434,10 @@ test("1b. the resolver bundle on a break day: break_target, wire holiday leg + c
   assert.equal(bundle.target.pacing.breakKind, "break");
   assert.equal(bundle.canonicalForPlanner?.sourceType, "jurisdictional_curriculum", "a skill-graph preview never claims the class plan");
   assert.equal(bundle.canonicalForPlanner?.gradeTarget, "4");
+  // brain-svc sends no version pin for a skill-graph preview: the wire never
+  // claims `published` without one (contract refinement).
+  assert.equal(bundle.target.curriculum.curriculumVersionId, null);
+  assert.equal(bundle.target.curriculum.sourceStatus, "standards_catalogue");
   const parsed = resolvedInstructionalTargetSchema.safeParse(bundle.target);
   assert.ok(parsed.success, JSON.stringify(parsed.success ? null : parsed.error.issues).slice(0, 400));
 });
@@ -406,14 +488,25 @@ test("2. an ACTIVE approved holiday item still wins — implicitly (today in the
   assert.equal(found?.timezone, PLAN_TZ);
   assert.equal(await findTodaysHolidayItem(db, ids.learnerId, "math", { on: isoDay(30) }), null);
 
+  // Callers that do not ask for the implicit lookup (teacher preview, a
+  // non-plain launch) never pick the item up.
+  const noLookup = await resolveWith(breakContext());
+  assert.equal(noLookup.holidayLaunch, null);
+  assert.equal(noLookup.plannerTargetSource, "break_target");
+
   // Implicit: no holidayPlanItemId sent, the break target is served — the item wins.
-  const bundle = await resolveWith(breakContext());
+  const bundle = await resolveWith(breakContext(), { implicitHolidayItem: true });
   assert.equal(bundle.holidayLaunch?.ok, true);
   assert.equal(bundle.plannerTargetSource === "break_target", false, "an approved item outranks the break-mode target");
   assert.equal(bundle.previewWindow, null);
   assert.equal(bundle.target.holiday?.mode, "plan_item");
   assert.equal(bundle.target.holiday?.holidayPlanItemId, mathItem.id);
   assert.equal(bundle.target.holiday?.holidayPlanId, hplan.id);
+  // The resolver still names the break on the wire (pacing identity only).
+  assert.equal(bundle.target.pacing.breakId, "11111111-1111-4111-8111-111111111111");
+  assert.equal(bundle.target.pacing.breakKind, "break");
+  // The break-mode (preview) content is never read as the item's class objective.
+  assert.equal(bundle.canonicalForPlanner, null);
 
   const implicit = await prepare(breakContext());
   const imp = await persisted(implicit.sessionId);
@@ -458,21 +551,9 @@ test("3. after the break the normal school target returns", { skip: SKIP }, asyn
 
 test("4. a teacher_syllabus break target steers via the objective's skillRefs; alignment off keeps only the window", { skip: SKIP }, async () => {
   const objectiveId = randomUUID();
-  const teacherBreak = (objectives: unknown[], skillRefs: string[]) =>
-    breakContext({
-      breakTarget: {
-        nextTermSource: "teacher_syllabus",
-        curriculumVersionId: randomUUID(),
-        assignmentId: randomUUID(),
-        unitId: randomUUID(),
-        unitTitle: "Multi-digit addition",
-        objectives,
-        standards: ["4.NBT.B.4"],
-        focusStandardCodes: ["4.NBT.B.4"],
-        skillRefs,
-      },
-      root: { curriculumSource: "teacher_uploaded_plan", curriculumSourceTier: "teacher_plan" },
-    });
+  const previewPins = { versionId: randomUUID(), unitId: randomUUID() };
+  const teacherBreak = (objectives: Array<Record<string, any>>, skillRefs: string[]) =>
+    teacherSyllabusBreakContext(objectives, skillRefs, previewPins);
   const bound = await resolveWith(
     teacherBreak(
       [{ id: objectiveId, text: NEXT_UNIT, standardCodes: ["4.NBT.B.4"], focusStandardCodes: ["4.NBT.B.4"], skillRefs: ["ccss-math.4.NBT.B.4"], mappingStatus: "confirmed" }],
@@ -484,6 +565,13 @@ test("4. a teacher_syllabus break target steers via the objective's skillRefs; a
   assert.equal(bound.canonicalForPlanner?.sourceType, "teacher_uploaded_plan");
   assert.equal(bound.teacherTarget?.source, "break_target");
   assert.equal(bound.teacherTarget?.steering, true);
+  // A teacher_syllabus preview IS a published unit: exact preview pins.
+  assert.equal(bound.target.curriculum.sourceStatus, "published");
+  assert.equal(bound.target.curriculum.curriculumVersionId, previewPins.versionId);
+  assert.equal(bound.target.curriculum.unitId, previewPins.unitId);
+  assert.deepEqual(bound.target.curriculum.activeObjectiveIds, [objectiveId]);
+  const boundParsed = resolvedInstructionalTargetSchema.safeParse(bound.target);
+  assert.ok(boundParsed.success, JSON.stringify(boundParsed.success ? null : boundParsed.error.issues).slice(0, 400));
   const p = plan(bound.canonicalForPlanner, bound.previewWindow);
   assert.equal(p.skill?.skillId, "ccss-math.4.NBT.B.4");
   assert.equal(p.objectiveBinding?.state, "bound");
@@ -491,6 +579,25 @@ test("4. a teacher_syllabus break target steers via the objective's skillRefs; a
   assert.equal(p.objectiveBinding?.classClaimAllowed, true, "the class's own published next unit may say so");
   assert.equal(p.curriculumTarget?.lessonObjective, `A head start on what's next: ${NEXT_UNIT}`);
   assert.equal(p.breakPreview?.nextTermSource, "teacher_syllabus");
+
+  // Through the Lesson Shell: the instruction contract pins the PREVIEW's
+  // unit and objective (the teacher's next unit), never the current one.
+  const boundCtx = teacherBreak(
+    [{ id: objectiveId, text: NEXT_UNIT, standardCodes: ["4.NBT.B.4"], focusStandardCodes: ["4.NBT.B.4"], skillRefs: ["ccss-math.4.NBT.B.4"], mappingStatus: "confirmed" }],
+    ["ccss-math.4.NBT.B.4"],
+  );
+  const shell = await prepare(boundCtx);
+  const shellRow = await persisted(shell.sessionId);
+  const ic = (shellRow.planRow.instructionContract as any).curriculum;
+  assert.equal(ic.plannerTargetSource, "break_target");
+  assert.equal(ic.curriculumVersionId, previewPins.versionId);
+  assert.equal(ic.unitId, previewPins.unitId);
+  assert.equal(ic.objectiveId, objectiveId);
+  assert.equal(shellRow.decision.selectedSkillId, "ccss-math.4.NBT.B.4");
+  assert.equal(shell.objectiveBinding?.state, "bound");
+  assert.equal(shell.objectiveBinding?.classClaimAllowed, true);
+  // A bound teacher_syllabus preview may name the class's next objective.
+  assert.equal(shell.whyLesson?.goal?.objectiveText, NEXT_UNIT);
 
   // A grade-5 next-unit objective (mapped to 5.NF.A.1) with preview band 4:
   // the walk takes its grade-4 prerequisite on the child's path (bridge).
@@ -575,7 +682,165 @@ test("5. summer_bridge (opted in) teaches next-band standards; without the opt-i
     assert.notEqual(dark.plannerTargetSource, "break_target");
     assert.equal(dark.previewWindow, null);
     assert.equal(dark.target.holiday, null);
+
+    // brain-svc serves break mode whatever the flag. A teacher_syllabus
+    // preview in its real shape (top-level version, next unit, objective
+    // details) must not be consumed as the class's CURRENT objective.
+    const objectiveId = randomUUID();
+    const previewPins = { versionId: randomUUID(), unitId: randomUUID() };
+    const ctx = teacherSyllabusBreakContext(
+      [{ id: objectiveId, text: NEXT_UNIT, standardCodes: ["4.NBT.B.4"], focusStandardCodes: ["4.NBT.B.4"], skillRefs: ["ccss-math.4.NBT.B.4"], mappingStatus: "confirmed" }],
+      ["ccss-math.4.NBT.B.4"],
+      previewPins,
+    );
+    const darkTeacher = await resolveWith(ctx);
+    assert.equal(darkTeacher.plannerTargetSource, "none");
+    assert.equal(darkTeacher.canonicalForPlanner, null, "no canonical built from break-mode content");
+    assert.equal(darkTeacher.previewWindow, null);
+    assert.equal(darkTeacher.teacherTarget, null);
+    const body = await prepare(ctx);
+    const { planRow, decision } = await persisted(body.sessionId);
+    assert.equal(decision.gradeTarget, "5", "the child's own window [delivery 3 .. enrolled 5]");
+    assert.equal(decision.deliveryLevel, "3");
+    assert.notEqual((planRow.targetStandard as any).lessonObjective, NEXT_UNIT);
+    assert.doesNotMatch(String(body.lessonGoal?.goal ?? ""), new RegExp(NEXT_UNIT));
+    assert.equal((planRow.instructionContract as any).curriculum.plannerTargetSource, "none");
+    assert.equal(body.whyLesson, null, "no 'your class is working on <next term>' card");
   } finally {
     process.env.AIVO_FEATURE_HOLIDAY_PLANS = prior;
+  }
+});
+
+async function activePlanForToday(objectiveText: string) {
+  const d = (await import("@aivo/db")) as any;
+  const today = todayInTimezone(PLAN_TZ);
+  const [hplan] = await db
+    .insert(d.holidayLearningPlans)
+    .values({
+      tenantId: ids.tenantId,
+      learnerId: ids.learnerId,
+      planVersion: 1,
+      status: "ACTIVE",
+      startDate: today,
+      endDate: today,
+      timezone: PLAN_TZ,
+      parentApprovedBy: ids.parentId,
+      parentApprovedAt: new Date(),
+      activatedAt: new Date(),
+    })
+    .returning();
+  const [item] = await db
+    .insert(d.holidayLearningPlanItems)
+    .values({ planId: hplan.id, plannedDate: today, orderIndex: 0, subject: "math", activityType: "review", minutes: 15, adaptationPlan: { objectiveText }, status: "planned" })
+    .returning();
+  return { plan: hplan, item };
+}
+
+async function holidayStarts(planId: string, itemId: string) {
+  const d = (await import("@aivo/db")) as any;
+  const { eq, and } = await import("drizzle-orm");
+  return db
+    .select()
+    .from(d.holidayLearningProgressEvents)
+    .where(and(eq(d.holidayLearningProgressEvents.planId, planId), eq(d.holidayLearningProgressEvents.idempotencyKey, `holiday-start|${itemId}`)));
+}
+
+test("6. only a plain lesson launch takes today's item — intake, LMS, supplemental and homework launches never hijack it", { skip: SKIP }, async () => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const ITEM = "Keep multiplication facts strong over break.";
+  const { plan: hplan, item } = await activePlanForToday(ITEM);
+  try {
+    const launches: Array<[string, Record<string, unknown>]> = [
+      ["intake objective", { objectiveGraphSkillId: "ccss-math.3.NF.A.1" }],
+      ["LMS assignment", { lmsAssignmentId: "55555555-5555-4555-8555-555555555555" }],
+      ["supplemental", { supplemental: true }],
+      ["homework", { mode: "homework" }],
+    ];
+    for (const [label, payload] of launches) {
+      const body = await prepare(breakContext(), payload);
+      const { prov, planRow } = await persisted(body.sessionId);
+      assert.equal(prov.holiday, undefined, `${label}: no holiday provenance`);
+      assert.doesNotMatch(String(body.lessonGoal?.goal ?? ""), new RegExp(ITEM), `${label}: the item's goal is not draped`);
+      if (label === "intake objective") {
+        assert.equal((planRow.targetStandard as any).targetSkillId, "ccss-math.3.NF.A.1", "the child's own ask is taught");
+      }
+      assert.equal((await holidayStarts(hplan.id, item.id)).length, 0, `${label}: no holiday start written`);
+    }
+    const [still] = await db.select().from(d.holidayLearningPlanItems).where(eq(d.holidayLearningPlanItems.id, item.id));
+    assert.equal(still.status, "planned", "the parent-approved item is untouched");
+
+    // A plain launch still takes it (precedence 1).
+    const plain = await prepare(breakContext());
+    const { prov } = await persisted(plain.sessionId);
+    assert.equal(prov.holiday?.itemId, item.id);
+    assert.equal((await holidayStarts(hplan.id, item.id)).length, 1);
+  } finally {
+    await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, hplan.id));
+  }
+});
+
+test("7. a skill-graph preview whose code matches no graph node never claims the class goal (prepare and GET)", { skip: SKIP }, async () => {
+  const TXT = "Interpret a multiplication equation as a comparison.";
+  const ctx = breakContext({
+    breakTarget: {
+      objectives: [{ id: null, text: TXT, standardCodes: ["CCSS.Math.Content.4.OA.A.1"], focusStandardCodes: ["4.OA.A.1"], skillRefs: [], mappingStatus: null }],
+      standards: ["CCSS.Math.Content.4.OA.A.1"],
+      focusStandardCodes: ["4.OA.A.1"],
+    },
+    root: { objectives: [TXT], standards: ["CCSS.Math.Content.4.OA.A.1"] },
+  });
+  const body = await prepare(ctx);
+  const { decision, prov } = await persisted(body.sessionId);
+  assert.equal(decision.gradeTarget, "4", "still a grade-4 preview");
+  assert.equal(prov.objectiveBinding ?? null, null, "the unmatched code-only canonical is dropped (no binding)");
+  assert.equal(body.whyLesson, null, "no 'your class is working on' card");
+  assert.doesNotMatch(JSON.stringify(body.whyLesson ?? {}), new RegExp(TXT));
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/learning/lesson-shell/${body.sessionId}`,
+    headers: { authorization: `Bearer ${ids.parentToken}` },
+  });
+  assert.equal(res.statusCode, 200, res.body.slice(0, 300));
+  assert.equal(res.json().whyLesson ?? null, null, "the persisted read agrees");
+});
+
+test("8. 'today' for a plan without its own timezone is its calendar's date, then the learner's — never UTC", { skip: SKIP }, async () => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  // 12:00 UTC on 2027-01-04 is already 2027-01-05 in Kiritimati (UTC+14)
+  // but still 2027-01-04 in Chicago.
+  const now = new Date("2027-01-04T12:00:00Z");
+  const FAR = "Pacific/Kiritimati";
+  const [calendar] = await db
+    .insert(d.schoolCalendars)
+    .values({ tenantId: ids.tenantId, learnerId: ids.learnerId, scopeType: "LEARNER", scopeId: ids.learnerId, name: "far cal", timezone: FAR })
+    .returning();
+  const mk = async (calendarId: string | null) => {
+    const [p] = await db
+      .insert(d.holidayLearningPlans)
+      .values({ tenantId: ids.tenantId, learnerId: ids.learnerId, calendarId, planVersion: 1, status: "ACTIVE", startDate: "2027-01-05", endDate: "2027-01-05", timezone: null, parentApprovedBy: ids.parentId, parentApprovedAt: new Date(), activatedAt: new Date() })
+      .returning();
+    const [i] = await db
+      .insert(d.holidayLearningPlanItems)
+      .values({ planId: p.id, plannedDate: "2027-01-05", orderIndex: 0, subject: "math", activityType: "review", minutes: 10, adaptationPlan: {}, status: "planned" })
+      .returning();
+    return { p, i };
+  };
+  const withCal = await mk(calendar.id);
+  try {
+    const found = await findTodaysHolidayItem(db, ids.learnerId, "math", { now });
+    assert.equal(found?.itemId, withCal.i.id, "the plan's calendar timezone decides the date");
+    assert.equal(found?.timezone, FAR);
+  } finally {
+    await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, withCal.p.id));
+  }
+  const noCal = await mk(null);
+  try {
+    assert.equal(await findTodaysHolidayItem(db, ids.learnerId, "math", { now }), null, "the Chicago fallback is still the 4th");
+    const found = await findTodaysHolidayItem(db, ids.learnerId, "math", { now, timezone: FAR });
+    assert.equal(found?.itemId, noCal.i.id, "the resolver's learner timezone comes before the Chicago fallback");
+  } finally {
+    await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, noCal.p.id));
   }
 });

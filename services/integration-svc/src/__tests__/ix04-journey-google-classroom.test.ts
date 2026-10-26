@@ -27,7 +27,9 @@ import type { FastifyInstance } from "fastify";
 import * as jose from "jose";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import {
+  holdPassbackDrainLock,
   installFakeInternet,
+  settleStaleAttempts,
   startStubDirectory,
   startStubGoogleClassroom,
   type FakeInternet,
@@ -64,6 +66,7 @@ const TEACHER_EMAIL = `morgan.teacher.${r}@district.test`;
 let S: any;
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
+let releaseDrainLock: (() => Promise<void>) | null = null;
 let app: FastifyInstance;
 let net: FakeInternet;
 let classroom: StubGoogleClassroom;
@@ -104,6 +107,20 @@ async function createAssignment(payload: Record<string, unknown>) {
   });
 }
 
+/**
+ * One drain pass of this journey. It claims Classroom-family rows only, so it
+ * never claims (or posts) the LTI journey's rows when the files share a
+ * database. The default `limit` (50) could starve this row behind older rows
+ * of other suites, so the pass takes the maximum.
+ */
+async function drain(now?: Date) {
+  return drainLmsPassbackOnce(db, {
+    ...(now ? { now } : {}),
+    limit: 500,
+    isEnabled: (f) => f === "classroomSync" || f === "classroomSyncSubmissions",
+  });
+}
+
 const patchesTo = (cw: string) =>
   classroom.requests.filter((q) => q.method === "PATCH" && q.url.includes(`/courseWork/${cw}/studentSubmissions/`));
 
@@ -125,13 +142,11 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
     const provisioned = await S.provisionTestDatabase();
     db = provisioned.db;
     teardown = provisioned.teardown;
+    // Serialize with the other passback-draining DB suites (see the helper).
+    releaseDrainLock = await holdPassbackDrainLock(db);
     ({ drainLmsPassbackOnce } = await import("../passback/worker.js"));
     ({ findForbiddenField } = await import("../passback/event.js"));
-    const { inArray } = await import("drizzle-orm");
-    await db
-      .update(S.lmsPassbackAttempts)
-      .set({ status: "dead", lastError: "test_reset" })
-      .where(inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]));
+    await settleStaleAttempts(db, S);
 
     // ── the district as the SIS + classroom-sync left it ────────────────────
     await db.insert(S.tenants).values({ id: tenantId, name: `IX04 GC District ${r}`, type: "B2B_DISTRICT" });
@@ -197,6 +212,7 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
     await classroom?.close();
     await directory?.close();
     net?.restore();
+    await releaseDrainLock?.();
     await teardown?.();
     for (const k of ENV_KEYS) {
       if (savedEnv[k] === undefined) delete process.env[k];
@@ -279,14 +295,14 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
     expect(res.json()).toEqual({ matched: 1, recorded: 1 });
 
     classroom.failNextPatches = 1;
-    await drainLmsPassbackOnce(db);
+    await drain();
     const { eq } = await import("drizzle-orm");
     const [failed] = await db.select().from(S.lmsPassbackAttempts).where(eq(S.lmsPassbackAttempts.assignmentId, assignmentId));
     expect(failed).toMatchObject({ status: "failed", attempts: 1, lastStatusCode: 503, lastError: "http_503", scoreGiven: 8, scoreMaximum: 10 });
     const sub = classroom.courseWork.get(courseWorkId)!.submissions.get(GOOGLE_STUDENT)!;
     expect(sub.assignedGrade).toBeUndefined();
 
-    await drainLmsPassbackOnce(db, { now: future(10 * 60_000) });
+    await drain(future(10 * 60_000));
     expect(sub.patches).toEqual([{ assignedGrade: 8, draftGrade: 8 }]);
     expect(sub.assignedGrade).toBe(8);
     expect(sub.draftGrade).toBe(8);
@@ -306,7 +322,7 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
 
   it("4. a second delivery of the same event patches nothing", async () => {
     expect((await postEvent(lessonEvent!)).json()).toEqual({ matched: 1, recorded: 0 });
-    await drainLmsPassbackOnce(db, { now: future(24 * 3600_000) });
+    await drain(future(24 * 3600_000));
     expect(patchesTo(courseWorkId)).toHaveLength(2);
   });
 
@@ -333,7 +349,7 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
       completion: "completed",
     });
     expect(hw.json()).toEqual({ matched: 1, recorded: 1 });
-    await drainLmsPassbackOnce(db, { now: future(25 * 3600_000) });
+    await drain(future(25 * 3600_000));
     const { eq } = await import("drizzle-orm");
     const [row] = await db.select().from(S.lmsPassbackAttempts).where(eq(S.lmsPassbackAttempts.assignmentId, homeworkAssignmentId));
     expect(row).toMatchObject({ scoreBasis: "completion_only", scoreGiven: null, status: "skipped", lastError: "completion_unsupported_by_provider" });
@@ -344,7 +360,7 @@ describe.skipIf(SKIP)("IX04 journey — Google Classroom: assign through the API
     const before = classroom.requests.length;
     const res = await postEvent({ ...lessonEvent!, sourceEventId: `lesson-session-${randomUUID()}`, activity: { tutorSlug: "sage" } });
     expect(res.json()).toEqual({ matched: 0, recorded: 0 });
-    await drainLmsPassbackOnce(db, { now: future(26 * 3600_000) });
+    await drain(future(26 * 3600_000));
     expect(classroom.requests.length).toBe(before);
   });
 

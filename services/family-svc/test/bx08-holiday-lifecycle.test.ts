@@ -176,6 +176,24 @@ test("parent copy names the break and the choices, never 'the AI'", () => {
     breakName: "Winter break", startDate: "2026-12-21", endDate: "2027-01-01", holidayLearning: "ask_me",
   });
   assert.match(ask.body, /only start if you approve/);
+
+  // "School is back" only when the server knows the break was a school
+  // break with school terms after it; a family period / term-less calendar
+  // (or an unknown origin) gets neutral copy.
+  const base = {
+    kind: "ended" as const, planId: "p", learnerId: "l", parentId: "x", tenantId: null,
+    learnerFirstName: "Maya", startDate: "2027-02-08", endDate: "2027-02-12",
+  };
+  const school = holidayNotificationCopy({ ...base, breakName: "Winter break", schoolBreak: true });
+  assert.match(school.body, /^School is back/);
+  for (const c of [
+    holidayNotificationCopy({ ...base, breakName: "Grandma visit", schoolBreak: false }),
+    holidayNotificationCopy({ ...base, breakName: "Grandma visit" }),
+    holidayNotificationCopy({ ...base, breakName: null, schoolBreak: false }),
+  ]) {
+    assert.doesNotMatch(`${c.title} ${c.body}`, /school/i);
+    assert.match(c.body, /plan \(February 8 – February 12\) has ended\.$/);
+  }
 });
 
 // ───────────────────────────── real Postgres ─────────────────────────────
@@ -515,7 +533,9 @@ test("automatic: activates on day 1 in Los Angeles time and ends break_over on t
   assert.equal(r.activated, 1);
   [plan] = await plansFor(db, w.learner.id);
   assert.equal(plan.status, "ACTIVE");
-  assert.equal(plan.parentApprovedBy, w.parent.id);
+  // A system approval is not the parent's: no parent_approved_* stamp.
+  assert.equal(plan.parentApprovedBy, null);
+  assert.equal(plan.parentApprovedAt, null);
   assert.ok(plan.activatedAt);
   const { holidayLearningProgressEvents } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
@@ -550,6 +570,8 @@ test("automatic: activates on day 1 in Los Angeles time and ends break_over on t
     notes.map((n: any) => n.type).sort(),
     ["holiday_plan_activated", "holiday_plan_ended", "holiday_plan_proposed"],
   );
+  // A district break with school terms after it: the server decided school is back.
+  assert.match(notes.find((n: any) => n.type === "holiday_plan_ended").body, /^School is back/);
   // The ended plan never comes back.
   await runAt(db, "2027-01-04T10:00:00Z", [w.learner.id]);
   assert.equal((await plansFor(db, w.learner.id)).length, 1);
@@ -759,4 +781,202 @@ test("holidayLearning round-trips through the learner-settings route (closed key
   const other = await setupWorld(db);
   const denied = await app.inject({ method: "PUT", url, headers: other.headers, payload: { alignmentPreferences: { holidayLearning: "automatic" } } });
   assert.equal(denied.statusCode, 403);
+});
+
+// ─────────────────────── review fixes (paging, approval, copy, tz) ───────────────────────
+
+/** Another child (own parent) in `w`'s district, governed by the same district calendar. */
+async function addDistrictLearner(db: any, w: Awaited<ReturnType<typeof setupWorld>>, holidayLearning?: string) {
+  const { users, learners, learnerSettings } = await import("@aivo/db");
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: w.tenant.id, name: "Other Parent", role: "PARENT", email: `${uniq("op")}@test.local`, emailVerified: true } as any)
+    .returning();
+  const [kid] = await db
+    .insert(users)
+    .values({ tenantId: w.tenant.id, name: "Kid", role: "LEARNER", email: `${uniq("ok")}@test.local` } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({
+      tenantId: w.tenant.id,
+      userId: kid.id,
+      parentId: parent.id,
+      name: "Sam Lee",
+      gradeLevel: "5",
+      schoolingMode: "in_school",
+      districtId: w.districtId,
+    } as any)
+    .returning();
+  myLearners.push(learner.id);
+  if (holidayLearning) {
+    await db.insert(learnerSettings).values({ learnerId: learner.id, alignmentPreferences: { holidayLearning } } as any);
+  }
+  breakWindows.set(`${learner.id}|${w.winter.id}`, { breakId: w.winter.id, start: WINTER.startDate, end: WINTER.endDate });
+  breakWindows.set(`${learner.id}|${w.summer.id}`, { breakId: w.summer.id, start: SUMMER.startDate, end: SUMMER.endDate });
+  const headers = {
+    authorization: `Bearer ${await tokenFor({ sub: parent.id, tenantId: w.tenant.id, role: "PARENT", email: parent.email })}`,
+    "content-type": "application/json",
+  };
+  return { parent, learner, headers };
+}
+
+test("a district larger than one page: every learner gets a plan in one tick, every approved plan activates and ends", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  installRecommendStub();
+  const { runHolidayLifecycleOnce } = await import("../src/lib/holiday-proposer.js");
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  const others = [];
+  for (let i = 0; i < 4; i++) others.push(await addDistrictLearner(db, w, "ask_me"));
+  const offKid = await addDistrictLearner(db, w, "off");
+  const ids = [w.learner.id, ...others.map((o) => o.learner.id), offKid.learner.id];
+  const run = (iso: string) =>
+    runHolidayLifecycleOnce(db, { now: new Date(iso), env: FLAG_ON, onlyLearnerIds: ids, learnerLimit: 2, planLimit: 1 });
+
+  // Page size 2, five learners who need a plan: one tick reaches all of them.
+  const r1 = await run("2026-12-14T20:00:00Z");
+  assert.equal(r1.proposed, 5);
+  for (const id of ids.slice(0, 5)) assert.equal((await plansFor(db, id)).length, 1, `learner ${id} has a plan`);
+  assert.equal((await plansFor(db, offKid.learner.id)).length, 0);
+  // The next tick re-reads none of them (already decided learners are left out in SQL).
+  const before = recommendCalls.length;
+  const r2 = await run("2026-12-15T20:00:00Z");
+  assert.equal(r2.proposed, 0);
+  assert.equal(r2.skipped.plan_exists ?? 0, 0, "planned learners are not even candidates");
+  assert.equal(recommendCalls.length, before);
+
+  // The first learner's DRAFT waits (ask_me); the four others are approved by
+  // their parents. Plan page size 1 must not let the waiting DRAFT crowd them out.
+  for (const o of others) {
+    const [plan] = await plansFor(db, o.learner.id);
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/family/learners/${o.learner.id}/holiday-plans/${plan.id}/approve`,
+      headers: o.headers,
+      payload: { reminderPreference: "none" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+  }
+  const r3 = await run("2026-12-21T20:00:00Z");
+  assert.equal(r3.activated, 4);
+  for (const o of others) assert.equal((await plansFor(db, o.learner.id))[0].status, "ACTIVE");
+  assert.equal((await plansFor(db, w.learner.id))[0].status, "DRAFT");
+
+  // First school day: every live plan ends in one tick, page size 1.
+  const r4 = await run("2027-01-04T20:00:00Z");
+  assert.equal(r4.ended, 5);
+  for (const id of ids.slice(0, 5)) assert.equal((await plansFor(db, id))[0].status, "ENDED");
+});
+
+test("automatic + a plan the parent approved: activation is recorded as the parent's approval", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "automatic" });
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  let [plan] = await plansFor(db, w.learner.id);
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${w.learner.id}/holiday-plans/${plan.id}/approve`,
+    headers: w.headers,
+    payload: { reminderPreference: "none" },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  await runAt(db, "2026-12-21T20:00:00Z", [w.learner.id]);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ACTIVE");
+  assert.equal(plan.parentApprovedBy, w.parent.id, "the parent's own approval stamp stays");
+  const { holidayLearningProgressEvents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const evs = await db.select().from(holidayLearningProgressEvents).where(eq(holidayLearningProgressEvents.planId, plan.id));
+  const act = evs.find((e: any) => e.eventType === "plan_activated");
+  assert.equal((act.payload as any).approvalBasis, "parent_approved");
+  const detail = await app.inject({ method: "GET", url: `/api/family/learners/${w.learner.id}/holiday-plans/${plan.id}`, headers: w.headers });
+  assert.equal(detail.json().approval.approvedBy, w.parent.id);
+});
+
+test("a family learning period plan ends with neutral copy (no 'school is back')", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${w.learner.id}/learning-periods`,
+    headers: w.headers,
+    payload: { periodType: "family_break", name: "Grandma visit", startDate: "2027-02-08", endDate: "2027-02-12" },
+  });
+  assert.equal(res.statusCode, 201, res.body);
+  const period = res.json();
+  // The parent's own plan for their period, running (seeded state — the
+  // wizard's create/approve/activate routes are covered in holiday-plans.test.ts).
+  const { holidayLearningPlans } = await import("@aivo/db");
+  const [plan] = await db
+    .insert(holidayLearningPlans)
+    .values({
+      tenantId: w.tenant.id,
+      learnerId: w.learner.id,
+      calendarId: period.calendarId,
+      breakId: period.breakId,
+      status: "ACTIVE",
+      startDate: "2027-02-08",
+      endDate: "2027-02-12",
+      timezone: "America/Los_Angeles",
+      parentApprovedBy: w.parent.id,
+      parentApprovedAt: new Date("2027-02-01T00:00:00Z"),
+      activatedAt: new Date("2027-02-08T16:00:00Z"),
+      sourceSnapshot: {},
+    } as any)
+    .returning();
+  const r = await runAt(db, "2027-02-15T20:00:00Z", [w.learner.id]);
+  assert.equal(r.ended, 1);
+  const note = (await notificationsFor(db, w.learner.id)).find((n: any) => n.type === "holiday_plan_ended");
+  assert.ok(note, "the parent hears the plan ended");
+  assert.doesNotMatch(`${note.title} ${note.body}`, /school/i);
+  assert.equal(note.body, "The Grandma visit plan (February 8 – February 12) has ended.");
+  assert.equal((await plansFor(db, w.learner.id)).find((p: any) => p.id === plan.id).status, "ENDED");
+});
+
+test("learning periods and eligibility read today in the learner's timezone, not UTC", { skip: SKIP }, async (t) => {
+  const { app, db } = await bootstrap();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  const { schoolCalendars, schoolCalendarBreaks } = await import("@aivo/db");
+  // An older family calendar on the column default timezone, with a period
+  // that comes before the district's winter break.
+  const [fam] = await db
+    .insert(schoolCalendars)
+    .values({ tenantId: w.tenant.id, scopeType: "LEARNER", scopeId: w.learner.id, learnerId: w.learner.id, name: "Family learning calendar", timezone: "America/Chicago" } as any)
+    .returning();
+  await db.insert(schoolCalendarBreaks).values({ calendarId: fam.id, kind: "break", name: "Cousins", startDate: "2026-12-01", endDate: "2026-12-04" } as any);
+
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-25T20:00:00Z") });
+  try {
+    // Tokens are signed on the mocked clock, so each "now" signs its own.
+    const headersNow = async () => ({
+      authorization: `Bearer ${await tokenFor({ sub: w.parent.id, tenantId: w.tenant.id, role: "PARENT", email: w.parent.email })}`,
+      "content-type": "application/json",
+    });
+    const elig = await app.inject({ method: "GET", url: `/api/family/learners/${w.learner.id}/holiday-plans/eligibility`, headers: await headersNow() });
+    assert.equal(elig.statusCode, 200, elig.body);
+    assert.equal(elig.json().upcomingBreak.name, "Cousins");
+    assert.equal(elig.json().upcomingBreak.timezone, "America/Los_Angeles", "the learner's effective timezone, not the family calendar's default");
+
+    // 2027-02-13 05:00Z is still Feb 12 (21:00) in Los Angeles: a period
+    // ending Feb 12 is not over yet.
+    t.mock.timers.setTime(new Date("2027-02-13T05:00:00Z").getTime());
+    const url = `/api/family/learners/${w.learner.id}/learning-periods`;
+    const evening = await app.inject({
+      method: "POST", url, headers: await headersNow(),
+      payload: { periodType: "family_break", name: "Ski trip", startDate: "2027-02-10", endDate: "2027-02-12" },
+    });
+    assert.equal(evening.statusCode, 201, evening.body);
+
+    // Feb 13 09:00Z = Feb 13 01:00 in LA: now it is over.
+    t.mock.timers.setTime(new Date("2027-02-13T09:00:00Z").getTime());
+    const late = await app.inject({
+      method: "POST", url, headers: await headersNow(),
+      payload: { periodType: "travel_period", name: "Road trip", startDate: "2027-02-11", endDate: "2027-02-12" },
+    });
+    assert.equal(late.statusCode, 400, late.body);
+    assert.equal(late.json().code, "period_already_over");
+  } finally {
+    t.mock.timers.reset();
+  }
 });

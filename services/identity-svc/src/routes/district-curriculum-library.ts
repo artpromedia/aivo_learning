@@ -16,7 +16,9 @@
  * (hooks/require-district-admin.ts): req.tenantId + req.user are injected and
  * RBAC-checked before any handler runs. EVERY query below is additionally
  * tenant-scoped (eq(table.tenantId, req.tenantId)) so cross-tenant reads and
- * writes are impossible even if the hook ever regressed.
+ * writes are impossible even if the hook ever regressed. One documented
+ * exception: the jurisdiction-public toggle checks, existence-only, that no
+ * OTHER tenant is already public for the same LEAID (nothing is returned).
  *
  * A separate PLATFORM-only ops feed (/api/platform/curriculum-ops) lives at
  * the bottom: cross-tenant ingestion/coverage aggregates (counts only, no
@@ -25,6 +27,7 @@
  */
 import { FastifyInstance } from "fastify";
 import {
+  tenants,
   learners,
   schools,
   classroomEnrollments,
@@ -76,6 +79,16 @@ export const JURISDICTION_PUBLIC_KEY = "jurisdictionPublic";
 const LEAID_RE = /^\d{7}$/;
 /** Roles that may open a district's published order to its ZIP's public. */
 const JURISDICTION_PUBLIC_ROLES = new Set(["DISTRICT_ADMIN"]);
+/**
+ * The tenant ↔ LEAID binding. Publishing only proves a LEAID is "carried by
+ * this tenant's learners" (an explicit affiliation may set any LEAID), which
+ * is not ownership of the district. Because brain-svc reads
+ * jurisdiction_public rows ACROSS tenants by LEAID alone, the toggle requires
+ * the caller's tenant to BE that district: a `B2B_DISTRICT` tenant whose
+ * `tenants.settings.ncesLeaid` (recorded by the platform operator at
+ * district onboarding) canonicalizes to the assignment's LEAID.
+ */
+export const TENANT_LEAID_SETTING = "ncesLeaid";
 
 export function jurisdictionPublicOf(provenance: unknown, assignmentId: string): boolean {
   if (!provenance || typeof provenance !== "object") return false;
@@ -981,8 +994,59 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
           code: "district_scope_not_leaid",
         });
       }
+      // The caller's tenant must BE that district (see TENANT_LEAID_SETTING).
+      // Checked for enable AND disable: only the owning district changes it.
+      const [tenant] = await db
+        .select({ type: tenants.type, settings: tenants.settings })
+        .from(tenants)
+        .where(eq(tenants.id, tid))
+        .limit(1);
+      const rawBound = (tenant?.settings as Record<string, unknown> | null)?.[TENANT_LEAID_SETTING];
+      const boundLeaid =
+        typeof rawBound === "string" && rawBound.trim()
+          ? ((await canonicalizeDistrictId(rawBound, db))?.canonicalNcesId ?? null)
+          : null;
+      if (tenant?.type !== "B2B_DISTRICT" || boundLeaid !== districtLeaid) {
+        return reply.status(409).send({
+          error:
+            "Only the district that owns this NCES district id can open its curriculum to the district's ZIP area. Ask AIVO support to record your district's NCES id on your account first.",
+          code: "district_not_bound_to_leaid",
+        });
+      }
+
       const version = await loadTenantVersion(assignment.curriculumVersionId, tid);
       if (!version) return reply.status(404).send({ error: "Version not found" });
+
+      // One public owner per LEAID. A deliberate, existence-only cross-tenant
+      // read (no other tenant's ids or content are returned): brain-svc picks
+      // the public order by LEAID alone, so two tenants must never both be
+      // public for one district.
+      if (enabled) {
+        const [elsewhere] = await db
+          .select({ id: curriculumAssignments.id })
+          .from(curriculumAssignments)
+          .innerJoin(
+            curriculumVersions,
+            eq(curriculumVersions.id, curriculumAssignments.curriculumVersionId),
+          )
+          .where(
+            and(
+              eq(curriculumAssignments.scopeType, "DISTRICT"),
+              eq(curriculumAssignments.scopeId, districtLeaid),
+              inArray(curriculumAssignments.status, [...LIVE_ASSIGNMENT]),
+              sql`${curriculumAssignments.tenantId} <> ${tid}`,
+              sql`(${curriculumVersions.provenance} -> 'jurisdictionPublic' -> (${curriculumAssignments.id}::text) ->> 'enabled') = 'true'`,
+            ),
+          )
+          .limit(1);
+        if (elsewhere) {
+          return reply.status(409).send({
+            error:
+              "Another account already shares a curriculum for this NCES district id with its ZIP area. Contact AIVO support to resolve which account owns the district.",
+            code: "jurisdiction_public_owned_elsewhere",
+          });
+        }
+      }
 
       const [source] = await db
         .select({ verificationStatus: curriculumSources.verificationStatus })

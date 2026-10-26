@@ -12,11 +12,10 @@ import {
 import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
 import { validateLtiLaunch, type LtiLaunchPayload } from "../services/lti13-launch-validator.js";
 import { getRemoteJwks } from "../lti/jwks-cache.js";
-import { listPublicSigningJwks } from "../lti/signing-keys.js";
+import { getToolPublicJwks } from "../lti/tool-jwks.js";
 import { mapLisRolesToAivoRole, type AivoRole } from "../lti/role-mapping.js";
 import {
   getCurrentLtiSigningKey,
-  getLtiPublicJwks,
   ltiToolIssuer,
   filterSupportedScopes,
   mintLtiAccessToken,
@@ -300,7 +299,8 @@ async function requirePlatformAdmin(
  *     JWKS, state + nonce single-use replay protection, role mapping,
  *     context / resource-link / roster persistence, then a redirect into the
  *     web app's session-exchange route with a short-lived aivo_lti_session.
- *   - GET /.well-known/jwks.json (+ /api/lti/jwks) — AIVO's public keys.
+ *   - GET /api/lti/jwks (the registered jwks_uri) + /.well-known/jwks.json —
+ *     AIVO's public tool keys (src/lti/tool-jwks.ts).
  *   - POST /api/lti/deeplinking/select — signed DeepLinkingResponse (current key).
  *   - POST /api/lti/token      — OAuth2 client-credentials with private_key_jwt
  *     client assertion; issues the scoped bearers that protect AGS + NRPS.
@@ -600,8 +600,7 @@ export function registerLtiOidcRoutes(
   // nonce that /api/lti/launch consumes. (A second, DB-backed leg used to
   // live in registerLtiRoutes; server.ts registers that registrar first, so
   // it owned the route in production and minted a state nothing could
-  // consume — every genuine launch failed. BX11 removed it.) The JWKS
-  // endpoints below stay collision-guarded against registerLtiRoutes.
+  // consume — every genuine launch failed. BX11 removed it.)
   if (!app.hasRoute({ method: "GET", url: "/api/lti/login" })) {
   app.get("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
   app.post(
@@ -628,20 +627,29 @@ export function registerLtiOidcRoutes(
   }
 
   /**
-   * AIVO's public JWKS — platforms verify our deep-linking responses and
-   * access tokens against these keys. Serves the CURRENT signing key and,
-   * during a rotation overlap, the PREVIOUS one (see src/lti/keys.ts for the
-   * operator rotation runbook: promote current→previous, install a new
-   * current, drop previous once platform caches refresh). Gated on the lti13
-   * flag: a disabled feature does not advertise keys.
+   * AIVO's public tool JWKS — platforms verify our deep-linking responses,
+   * AGS client assertions and access tokens against these keys.
+   * /api/lti/jwks is the jwks_uri both registration paths advertise. This
+   * registrar is the ONLY owner of both paths (IX04: registerLtiRoutes used
+   * to claim /api/lti/jwks first in buildApp and served only the
+   * oidc_signing_keys set, so a dynamically registered LMS could verify
+   * nothing AIVO signed). Serves the CURRENT LTI key and, during a rotation
+   * overlap, the PREVIOUS one (see src/lti/keys.ts for the operator rotation
+   * runbook), unioned with any DB keys — public members only. Cacheable:
+   * platforms poll it around rotations; a set missing the DB keys (read
+   * failed) is served uncached. Gated on the lti13 flag: a disabled feature
+   * does not advertise keys.
    */
-  const jwksHandler = async () => getLtiPublicJwks();
-  if (!app.hasRoute({ method: "GET", url: "/.well-known/jwks.json" })) {
-    app.get("/.well-known/jwks.json", { preHandler: requireFeature("lti13") }, jwksHandler);
-  }
-  if (!app.hasRoute({ method: "GET", url: "/api/lti/jwks" })) {
-    app.get("/api/lti/jwks", { preHandler: requireFeature("lti13") }, jwksHandler);
-  }
+  const jwksHandler = async (request: FastifyRequest, reply: FastifyReply) => {
+    const { keys, complete } = await getToolPublicJwks(db);
+    if (!complete) {
+      request.log?.warn({ event: "lti.jwks.db_keys_unavailable" }, "LTI JWKS served without the oidc_signing_keys set");
+    }
+    reply.header("cache-control", complete ? "public, max-age=300" : "no-store");
+    return { keys };
+  };
+  app.get("/.well-known/jwks.json", { preHandler: requireFeature("lti13") }, jwksHandler);
+  app.get("/api/lti/jwks", { preHandler: requireFeature("lti13") }, jwksHandler);
 
   /**
    * POST /api/lti/token — OAuth2 token endpoint (client_credentials +
@@ -848,24 +856,9 @@ export function registerLtiRoutes(
     );
   }
 
-  /**
-   * GET /api/lti/jwks — AIVO's public tool key set.
-   *
-   * Platforms fetch this to verify messages AIVO signs (deep-linking
-   * responses, AGS client assertions). Served from the oidc_signing_keys
-   * store: every ACTIVE key plus rotated keys inside the grace window, so a
-   * rotation never invalidates in-flight messages. Public by protocol;
-   * cacheable — platforms poll it around rotations.
-   */
-  if (!app.hasRoute({ method: "GET", url: "/api/lti/jwks" }))
-  app.get("/api/lti/jwks", { preHandler: requireFeature("lti13") }, async (_request, reply) => {
-    if (!db) {
-      return reply.code(503).send({ error: "LTI key set not available (no database)" });
-    }
-    const keys = await listPublicSigningJwks(db);
-    reply.header("cache-control", "public, max-age=300");
-    return { keys };
-  });
+  // GET /api/lti/jwks (AIVO's public tool key set) is registered by
+  // registerLtiOidcRoutes only — it serves the LTI keys AIVO signs with
+  // unioned with the oidc_signing_keys set (src/lti/tool-jwks.ts).
 
   /**
    * GET /api/lti/platforms — list the caller tenant's registered LTI platforms.

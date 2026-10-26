@@ -7,6 +7,9 @@
  *                                  an `lms_assignments` row. Gated on
  *                                  classroomSync AND classroomSyncSubmissions
  *                                  (409 feature_disabled while either is off).
+ *                                  A skill-check assessment is refused (400,
+ *                                  reason skill_check_not_server_scored):
+ *                                  nothing could post a grade to it yet.
  * GET   /api/lms/assignments?classroomId=
  * GET   /api/lms/assignments/:id
  * PATCH /api/lms/assignments/:id   {gradingMode?, status?} — creator teacher
@@ -66,6 +69,7 @@ import {
 } from "../passback/payloads.js";
 import { requestCourseLink } from "../passback/course-link-client.js";
 import { isUuid } from "../passback/event.js";
+import { unassignableActivityReason } from "../lti/activity-catalog.js";
 
 const CREATOR_ROLES = ["TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN"];
 const ADMIN_ROLES = ["SCHOOL_ADMIN", "DISTRICT_ADMIN"];
@@ -153,12 +157,18 @@ interface CreateBody {
   dueAt?: Date;
 }
 
-function parseCreateBody(body: any): { ok: true; value: CreateBody } | { ok: false; field: string } {
+function parseCreateBody(
+  body: any,
+): { ok: true; value: CreateBody } | { ok: false; field: string; reason?: string } {
   if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, field: "body" };
   if (!isUuid(body.connectionId)) return { ok: false, field: "connectionId" };
   if (!boundedString(body.externalCourseId, 255)) return { ok: false, field: "externalCourseId" };
   if (!(LMS_ACTIVITY_TYPES as readonly unknown[]).includes(body.activityType)) return { ok: false, field: "activityType" };
   if (!boundedString(body.activityId, 256)) return { ok: false, field: "activityId" };
+  // An activity that could never post a grade (lti/activity-catalog.ts
+  // SKILL_CHECKS_ASSIGNABLE) is refused before any provider call.
+  const reason = unassignableActivityReason(body.activityType, body.activityId);
+  if (reason) return { ok: false, field: "activityId", reason };
   if (!boundedString(body.title, 500)) return { ok: false, field: "title" };
   if (!(LMS_GRADING_MODES as readonly unknown[]).includes(body.gradingMode)) return { ok: false, field: "gradingMode" };
   let scoreMaximum = 100;
@@ -252,7 +262,10 @@ export function registerLmsAssignmentRoutes(
     if (!user) return reply;
     if (!db) return reply.code(503).send({ error: "database_unavailable" });
     const parsed = parseCreateBody(req.body);
-    if (!parsed.ok) return reply.code(400).send({ error: "invalid_request", field: parsed.field });
+    if (!parsed.ok) {
+      const { ok: _ok, ...refusal } = parsed;
+      return reply.code(400).send({ error: "invalid_request", ...refusal });
+    }
     const input = parsed.value;
     const tenantId = String(user.tenantId);
 

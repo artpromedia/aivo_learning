@@ -35,7 +35,9 @@ import { dbSuiteSkip } from "./helpers/db-gate.js";
 import {
   LIS_INSTRUCTOR,
   LIS_LEARNER,
+  holdPassbackDrainLock,
   installFakeInternet,
+  settleStaleAttempts,
   startStubDirectory,
   startStubLtiPlatform,
   type FakeInternet,
@@ -70,6 +72,7 @@ const STUDENT = { sub: `lms-student-${r}`, email: `sam.sentinel.${r}@district.te
 let S: any;
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
+let releaseDrainLock: (() => Promise<void>) | null = null;
 let app: FastifyInstance;
 let net: FakeInternet;
 let platform: StubLtiPlatform;
@@ -134,8 +137,14 @@ async function postEvent(body: Record<string, unknown>) {
   });
 }
 
+/**
+ * One drain pass of this journey. It claims LTI rows only, so it never claims
+ * (or posts) the Google Classroom journey's rows when the files share a
+ * database, and it takes the maximum `limit` so older rows of other suites
+ * cannot starve this journey's row.
+ */
 async function drain(now?: Date) {
-  return drainLmsPassbackOnce(db, now ? { now } : {});
+  return drainLmsPassbackOnce(db, { ...(now ? { now } : {}), limit: 500, isEnabled: (f) => f === "lti13" });
 }
 
 async function rows(table: any, where: any) {
@@ -158,15 +167,14 @@ describe.skipIf(SKIP)("IX04 journey — LTI 1.3: register once, assign by deep l
     const provisioned = await S.provisionTestDatabase();
     db = provisioned.db;
     teardown = provisioned.teardown;
+    // Serialize with the other passback-draining DB suites (see the helper).
+    releaseDrainLock = await holdPassbackDrainLock(db);
     ({ drainLmsPassbackOnce } = await import("../passback/worker.js"));
     ({ findForbiddenField } = await import("../passback/event.js"));
-    const { inArray } = await import("drizzle-orm");
-    // Rows left pending by earlier suites on this database must not ride
-    // along in this journey's drains.
-    await db
-      .update(S.lmsPassbackAttempts)
-      .set({ status: "dead", lastError: "test_reset" })
-      .where(inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]));
+    // Rows left pending by earlier, finished runs on this database must not
+    // ride along in this journey's future-clock drains. Only stale rows: a
+    // concurrently running suite's rows are left alone.
+    await settleStaleAttempts(db, S);
 
     // The district: one tenant, one school (course-link resolves it).
     await db.insert(S.tenants).values({ id: tenantId, name: `IX04 Journey District ${r}`, type: "B2B_DISTRICT" });
@@ -192,6 +200,7 @@ describe.skipIf(SKIP)("IX04 journey — LTI 1.3: register once, assign by deep l
     await platform?.close();
     await directory?.close();
     net?.restore();
+    await releaseDrainLock?.();
     await teardown?.();
     for (const k of ENV_KEYS) {
       if (savedEnv[k] === undefined) delete process.env[k];
@@ -287,30 +296,27 @@ describe.skipIf(SKIP)("IX04 journey — LTI 1.3: register once, assign by deep l
     expect(directory.calls.every((c) => c.authorized)).toBe(true);
   });
 
-  // KNOWN DEFECT — reported in docs/launch-redteam-2026-10-27/changes/IX04.md
-  // ("Needs a human"). Registration advertises jwks_uri = <base>/api/lti/jwks,
-  // but in buildApp the SECURED registrar claims that path first and serves
-  // the identity-svc oidc_signing_keys set (empty here), while deep-linking
-  // responses and AGS client assertions are signed with LTI_PRIVATE_KEY,
-  // whose public half only /.well-known/jwks.json serves. A real LMS that
-  // registered dynamically can verify neither, so nothing is assigned and no
-  // score posts. `it.fails` keeps the suite green while the defect stands
-  // and turns RED the moment it is fixed — then make this a plain `it` and
-  // delete the toolJwksUrl override in step 3.
-  it.fails("2b. KNOWN DEFECT: the jwks_uri AIVO registers serves the key AIVO signs LTI messages with", async () => {
+  // Registration advertises jwks_uri = <base>/api/lti/jwks. It must serve
+  // the key AIVO signs deep-linking responses and AGS client assertions with
+  // (LTI_PRIVATE_KEY), or a dynamically registered LMS verifies neither:
+  // nothing is assigned and no score posts. (IX04 defect: the secured
+  // registrar used to claim the path and serve only oidc_signing_keys —
+  // empty here.) Steps 3 and 6 then verify against this URL, never another.
+  it("2b. the jwks_uri AIVO registers serves the key AIVO signs LTI messages with", async () => {
     const registered = platform.registeredJwksUri();
     expect(registered).toBe(`${process.env.INTEGRATION_PUBLIC_URL}/api/lti/jwks`);
-    const advertised = (await (await net.realFetch(registered!)).json()) as { keys: Array<{ kid?: string }> };
-    const signing = (await app.inject({ method: "GET", url: "/.well-known/jwks.json" })).json() as { keys: Array<{ kid?: string }> };
-    expect(signing.keys.length).toBeGreaterThan(0);
-    expect(advertised.keys.map((k) => k.kid)).toEqual(expect.arrayContaining(signing.keys.map((k) => k.kid)));
+    const res = await net.realFetch(registered!);
+    expect(res.status).toBe(200);
+    const advertised = (await res.json()) as { keys: Array<Record<string, unknown>> };
+    expect(advertised.keys.map((k) => k.kid)).toEqual(expect.arrayContaining(["aivo-lti-key-1"]));
+    for (const key of advertised.keys) {
+      for (const m of ["d", "p", "q", "dp", "dq", "qi"]) expect(key[m]).toBeUndefined();
+    }
+    const wellKnown = (await app.inject({ method: "GET", url: "/.well-known/jwks.json" })).json() as { keys: unknown[] };
+    expect(wellKnown).toEqual(advertised);
   });
 
   it("3. the teacher assigns AIVO work: graded tutor unit (10 points) + homework help", async () => {
-    // Step past the 2b defect: the platform reads AIVO's keys from the URL
-    // that serves LTI_PRIVATE_KEY's public half. Everything else — the
-    // signature check itself, issuer/audience, deployment — is unchanged.
-    platform.toolJwksUrl = `${process.env.INTEGRATION_PUBLIC_URL}/.well-known/jwks.json`;
     const teacherToken = await signJWT({ sub: teacherUserId, role: "TEACHER", tenantId });
     const catalog = await app.inject({
       method: "GET",

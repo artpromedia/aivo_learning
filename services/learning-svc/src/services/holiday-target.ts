@@ -17,7 +17,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { ResolvedHolidayContext } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
-import { holidayLearningPlanItems, holidayLearningPlans } from "@aivo/db";
+import { holidayLearningPlanItems, holidayLearningPlans, schoolCalendars } from "@aivo/db";
 import { canonicalSubjectKey, normalizeGradeBand, umbrellaSubjectKeys } from "@aivo/scoring";
 import { flattenSkillRefs, normalizeMappingStatus, type MappingStatus } from "./objective-skill-mapping.js";
 
@@ -286,6 +286,31 @@ export function breakTargetProvenance(
   };
 }
 
+/**
+ * Child copy on a break day (contract §0.7): the "Why this lesson" card may
+ * name a class goal ("Your class is working on …") ONLY when the planner's
+ * persisted objective binding binds or bridges to the class's own published
+ * syllabus objective. On a break day the resolver's content and its `unit`
+ * describe the NEXT term's preview, and its `curriculumSource` is still the
+ * current tier — so without a class-claiming binding the card is withheld
+ * (the legacy chip renders). Reads the PERSISTED provenance blob, so the
+ * prepare response and every later GET of the session agree. A parent-
+ * approved holiday-plan launch (`holiday`) carries its own card authority.
+ */
+export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null | undefined): boolean {
+  if (!prov) return false;
+  const bt = prov.breakTarget;
+  if (!bt || typeof bt !== "object") return false;
+  if (prov.holiday && typeof prov.holiday === "object") return false;
+  const binding = prov.objectiveBinding as { state?: unknown; classClaimAllowed?: unknown } | null | undefined;
+  const claims =
+    !!binding &&
+    typeof binding === "object" &&
+    binding.classClaimAllowed === true &&
+    (binding.state === "bound" || binding.state === "bridge");
+  return !claims;
+}
+
 // ---------------------------------------------------------------------------
 // Holiday-plan item lookups (precedence 1)
 // ---------------------------------------------------------------------------
@@ -301,17 +326,23 @@ export interface TodaysHolidayItem {
 }
 
 /**
- * The learner's ACTIVE plan whose date range covers today — in the plan's
- * own timezone, never UTC — and its first open item for that date whose
+ * The learner's ACTIVE plan whose date range covers today — in the learner's
+ * timezone, never UTC — and its first open item for that date whose
  * canonical subject matches the launch subject, by `orderIndex`. Null when
  * there is none. `on` pins the date (tests / an explicit effective date).
+ *
+ * The timezone follows family-svc's twin (routes/holiday-plans.ts): the
+ * plan's own timezone, else its governing calendar's (`schoolCalendars`
+ * via `plan.calendarId`), else the resolver's learner timezone
+ * (`opts.timezone`, the governing calendar per contract §0.2), else
+ * America/Chicago — so "today" is the date the family surfaces show.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function findTodaysHolidayItem(
   db: any,
   learnerId: string,
   subject: string,
-  opts: { now?: Date; on?: string | null } = {},
+  opts: { now?: Date; on?: string | null; timezone?: string | null } = {},
 ): Promise<TodaysHolidayItem | null> {
   const plans = await db
     .select({
@@ -319,6 +350,7 @@ export async function findTodaysHolidayItem(
       startDate: holidayLearningPlans.startDate,
       endDate: holidayLearningPlans.endDate,
       timezone: holidayLearningPlans.timezone,
+      calendarId: holidayLearningPlans.calendarId,
     })
     .from(holidayLearningPlans)
     .where(and(eq(holidayLearningPlans.learnerId, learnerId), eq(holidayLearningPlans.status, "ACTIVE")));
@@ -327,7 +359,16 @@ export async function findTodaysHolidayItem(
   const subjectKey = canonicalSubjectKey(subject);
   if (subjectKey) subjectKeys.add(subjectKey);
   for (const plan of plans) {
-    const timezone = asStr(plan.timezone) ?? DEFAULT_LEARNER_TIMEZONE;
+    let timezone = asStr(plan.timezone);
+    if (!timezone && plan.calendarId) {
+      const [cal] = await db
+        .select({ timezone: schoolCalendars.timezone })
+        .from(schoolCalendars)
+        .where(eq(schoolCalendars.id, plan.calendarId))
+        .limit(1);
+      timezone = asStr(cal?.timezone);
+    }
+    timezone = timezone ?? asStr(opts.timezone) ?? DEFAULT_LEARNER_TIMEZONE;
     const today = opts.on ?? todayInTimezone(timezone, opts.now ?? new Date());
     const start = plan.startDate ? String(plan.startDate) : null;
     const end = plan.endDate ? String(plan.endDate) : null;

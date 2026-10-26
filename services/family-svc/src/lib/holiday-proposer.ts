@@ -17,10 +17,16 @@
  *      school day: `automatic` moves DRAFT → APPROVED → ACTIVE;
  *      `ask_me` only moves a plan the parent APPROVED to ACTIVE; `off`
  *      and a still-DRAFT ask_me plan stay put. A declined plan is ENDED and
- *      never reaches this pass.
+ *      never reaches this pass. A system approval never stamps
+ *      parent_approved_by/at (the parent did not approve it); the audit
+ *      row's user_id is still the plan's parent, actorRole "system".
  *   3. End — every live plan (any origin) on/after the first school day:
  *      ACTIVE/PAUSED → ENDED via transitionHolidayPlan (reason break_over);
  *      DRAFT/APPROVED → the archive route's discard path.
+ *
+ * Each pass pages through ALL of its candidates every tick (keyset by id),
+ * and the propose pass leaves already-decided learners out in SQL, so no
+ * learner or plan past a page boundary is ever starved.
  *
  * Every transition goes through transitionHolidayPlan (contract matrix);
  * the flag (AIVO_FEATURE_HOLIDAY_PLANS) gates the whole job.
@@ -43,7 +49,12 @@ import {
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { isUuid } from "../auth.js";
-import { effectiveHolidayLearning, type HolidayLearning } from "../routes/parent-dashboard.js";
+import {
+  effectiveHolidayLearning,
+  HOLIDAY_LEARNING_VALUES,
+  PLATFORM_HOLIDAY_LEARNING_DEFAULT,
+  type HolidayLearning,
+} from "../routes/parent-dashboard.js";
 import {
   brainRecommendUrl,
   internalServiceToken,
@@ -148,6 +159,48 @@ async function holidayLearningFor(
     tenantSettings = t?.settings ?? {};
   }
   return effectiveHolidayLearning(settings?.prefs ?? {}, tenantSettings);
+}
+
+/**
+ * SQL twin of `effectiveHolidayLearning` (learner → tenant default →
+ * platform default, closed values), correlated to the plan's learner. Used
+ * only to NARROW the activate pass's read; every row it returns is decided
+ * again in TS by `holidayLearningFor`, which stays the authority.
+ */
+const closedHolidayValues = sql.join(
+  HOLIDAY_LEARNING_VALUES.map((v) => sql`${v}`),
+  sql`, `,
+);
+const effectiveSettingSql = sql`coalesce(
+  (select case when ${learnerSettings.alignmentPreferences} ->> 'holidayLearning' in (${closedHolidayValues})
+               then ${learnerSettings.alignmentPreferences} ->> 'holidayLearning' end
+     from ${learnerSettings} where ${learnerSettings.learnerId} = ${holidayLearningPlans.learnerId}),
+  (select case when ${tenants.settings} ->> 'holidayLearningDefault' in (${closedHolidayValues})
+               then ${tenants.settings} ->> 'holidayLearningDefault' end
+     from ${learners} inner join ${tenants} on ${tenants.id} = ${learners.tenantId}
+    where ${learners.id} = ${holidayLearningPlans.learnerId}),
+  ${PLATFORM_HOLIDAY_LEARNING_DEFAULT}::text)`;
+
+/**
+ * Keyset pages (ordered by plan id) of every plan matching `where`. A pass
+ * visits all of them each tick: a row it skips can never crowd out the rows
+ * after it, whatever the page size.
+ */
+async function* planPages(db: any, pageSize: number, where: () => any): AsyncGenerator<any[]> {
+  const size = Math.max(1, pageSize);
+  let cursor: string | null = null;
+  for (;;) {
+    const page: any[] = await db
+      .select()
+      .from(holidayLearningPlans)
+      .where(and(where(), cursor ? gt(holidayLearningPlans.id, cursor) : undefined))
+      .orderBy(asc(holidayLearningPlans.id))
+      .limit(size);
+    if (page.length === 0) return;
+    cursor = String(page[page.length - 1].id);
+    yield page;
+    if (page.length < size) return;
+  }
 }
 
 function firstName(name: unknown): string | null {
@@ -642,6 +695,33 @@ async function breakName(db: any, breakId: string | null): Promise<string | null
   return row?.name ?? null;
 }
 
+/**
+ * Did this plan's break come from a SCHOOL calendar, with school terms the
+ * learner returns to? Only then may the "ended" notice say school is back —
+ * a family learning period (term-less LEARNER calendar) or a learner whose
+ * effective calendar has no terms gets neutral copy instead.
+ */
+async function endedBreakInfo(
+  db: any,
+  breakId: string | null,
+  eff: EffectiveCalendar | null,
+  firstSchoolDay: string | null,
+): Promise<{ name: string | null; schoolBreak: boolean }> {
+  if (!breakId) return { name: null, schoolBreak: false };
+  const [row] = await db
+    .select({ name: schoolCalendarBreaks.name, calendarId: schoolCalendarBreaks.calendarId, scopeType: schoolCalendars.scopeType })
+    .from(schoolCalendarBreaks)
+    .innerJoin(schoolCalendars, eq(schoolCalendars.id, schoolCalendarBreaks.calendarId))
+    .where(eq(schoolCalendarBreaks.id, breakId))
+    .limit(1);
+  if (!row) return { name: null, schoolBreak: false };
+  const fromSchoolCalendar =
+    String(row.scopeType ?? "LEARNER").toUpperCase() !== "LEARNER" ||
+    (eff?.termCountByCalendar[String(row.calendarId)] ?? 0) > 0;
+  const schoolBreak = Boolean(eff && eff.terms.length > 0 && firstSchoolDay && fromSchoolCalendar);
+  return { name: row.name ?? null, schoolBreak };
+}
+
 // ---------------------------------------------------------------------------
 // Pass 3 — end on the first school day (any origin)
 // ---------------------------------------------------------------------------
@@ -700,6 +780,7 @@ async function endPage(
       }
       if (outcome.idempotent) continue;
       result.ended += 1;
+      const info = await endedBreakInfo(db, plan.breakId ?? null, eff, clock.firstSchoolDay);
       await notifyHolidayPlan(db, log, {
         kind: "ended",
         planId: plan.id,
@@ -707,9 +788,10 @@ async function endPage(
         parentId: learner.parentId,
         tenantId: learner.tenantId ?? null,
         learnerFirstName: firstName(learner.name),
-        breakName: await breakName(db, plan.breakId),
+        breakName: info.name,
         startDate: String(plan.startDate),
         endDate: String(plan.endDate),
+        schoolBreak: info.schoolBreak,
       });
       continue;
     }

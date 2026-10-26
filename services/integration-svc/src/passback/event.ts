@@ -22,7 +22,16 @@ import { LMS_SOURCE_EVENT_TYPES, type LmsSourceEventType } from "@aivo/db";
 
 export const LMS_ACTIVITY_EVENT_SCHEMA = "aivo.lms-activity-event/1";
 
-export const MASTERY_BASES = ["bkt_p_mastery", "assessment_fraction_correct"] as const;
+/**
+ * Where a lesson/assessment mastery value came from (contract §D). Every
+ * basis is computed server-side by its producer, never asserted by a client,
+ * and all are scored alike — the score rule reads the number, not the basis:
+ *   - bkt_p_mastery                learner_skill_mastery.p_mastery per graph skill;
+ *   - session_mastery_fold         learning-svc's fallback when no BKT row exists:
+ *                                  the lesson's own post-completion fold per graph skill;
+ *   - assessment_fraction_correct  correct / responses of a server-scored attempt.
+ */
+export const MASTERY_BASES = ["bkt_p_mastery", "assessment_fraction_correct", "session_mastery_fold"] as const;
 export type MasteryBasis = (typeof MASTERY_BASES)[number];
 
 /** The allowlisted activity reference (contract §D). */

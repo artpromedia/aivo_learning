@@ -14,13 +14,16 @@
  * Combination policy (deterministic, in order):
  *  1. An approved ACTIVE holiday-plan item is the immediate target when one
  *     exists for today (parent approval is the authority during breaks) —
- *     the explicit `holidayPlanItemId` launch, or (BX08) today's first open
- *     item for the subject found in the plan's own timezone.
+ *     the explicit `holidayPlanItemId` launch, or (BX08, plain lesson
+ *     launches only) today's first open item for the subject found in the
+ *     learner's timezone (plan → its calendar → resolver; never UTC).
  *  1b. BX08 item 4: on a break day (the resolver serves `breakTarget`), the
  *     resolver's break-mode target — holiday_prep / summer_bridge, a preview
  *     one step ahead of the child's own delivery level — even when the child
  *     opened a tutor normally. The weekly-plan and LMS overlays do not apply
- *     in break mode. Gated by the holidayPlans flag (off by default).
+ *     in break mode. Gated by the holidayPlans flag (off by default); when
+ *     the break path does not run, the resolver's break-mode (preview)
+ *     content is never read as the current class objective.
  *  2. The published curriculum objective is the target.
  *  3. An APPROVED/EDITED external classwork alignment may PRIORITIZE the
  *     immediate practice target (never replace the published objective)
@@ -356,6 +359,15 @@ export interface ResolveTargetOptions {
    * pre-loads it (the Lesson Shell still owns the refusal semantics).
    */
   holidayPlanItemId?: string | null;
+  /**
+   * BX08: run the implicit today's-item lookup. The Lesson Shell sets this
+   * ONLY for a plain lesson launch (lesson mode, no concept / intake
+   * objective / open topic / LMS or teacher-assigned / homework entry, not
+   * supplemental): a child who asked for something specific is never
+   * silently re-routed onto — and credited for — a parent-approved item.
+   * Default false (previews and other callers never mark items).
+   */
+  implicitHolidayItem?: boolean;
   /** Clock for the implicit today's-item lookup (tests). */
   now?: Date;
   /**
@@ -521,6 +533,20 @@ export function buildResolvedTarget(args: {
     ? ((asStr(context.resolutionState) as ResolvedInstructionalTarget["resolutionState"] | null) ??
       (degradationReason || context.fallbackUsed === true ? "degraded" : "resolved"))
     : "unavailable";
+  // BX08: on a break day brain-svc's content is the next term's preview. A
+  // skill-graph preview is standards-catalogue content, not a published
+  // unit — the resolver sends no version pin for it — so the wire never
+  // claims `published` without the exact version pin (contract refinement).
+  const rawBreak = context?.breakTarget as Record<string, unknown> | null | undefined;
+  const resolverStatus = asStr(context?.sourceStatus);
+  const sourceStatus =
+    rawBreak &&
+    typeof rawBreak === "object" &&
+    asStr(rawBreak.nextTermSource) !== "teacher_syllabus" &&
+    resolverStatus === "published" &&
+    cols.curriculumVersionId === null
+      ? "standards_catalogue"
+      : resolverStatus;
   const target: ResolvedInstructionalTarget = {
     schemaVersion: RESOLVED_TARGET_SCHEMA_VERSION,
     tenantId: args.tenantId ?? asStr(context?.tenantId) ?? "",
@@ -538,7 +564,7 @@ export function buildResolvedTarget(args: {
       sourceType: (cols.curriculumSource ??
         "grade_level_fallback") as ResolvedInstructionalTarget["curriculum"]["sourceType"],
       sourceId: asStr(context?.curriculumSourceId),
-      sourceStatus: (asStr(context?.sourceStatus) ??
+      sourceStatus: (sourceStatus ??
         "fallback") as ResolvedInstructionalTarget["curriculum"]["sourceStatus"],
       authorityType: null,
       authorityName: asStr(context?.sourceAuthority),
@@ -816,10 +842,18 @@ export async function resolveInstructionalTarget(
       subject: opts.subject,
       origin: "explicit",
     }).catch(() => null);
-  } else if (!explicitItemId && opts.db && holidayPlansOn && opts.supplementalRequested !== true) {
+  } else if (
+    !explicitItemId &&
+    opts.db &&
+    holidayPlansOn &&
+    opts.implicitHolidayItem === true &&
+    opts.supplementalRequested !== true
+  ) {
     const today = await findTodaysHolidayItem(opts.db, opts.learnerId, opts.subject, {
       now: opts.now,
       on: opts.on ?? null,
+      // The plan's (or its calendar's) timezone first; then the learner's.
+      timezone: asStr(context?.timezone),
     }).catch(() => null);
     if (today) {
       const lookup = await loadHolidayLaunch(opts.db, {
@@ -842,6 +876,17 @@ export async function resolveInstructionalTarget(
   if (holidayPlansOn && !itemWins && opts.supplementalRequested !== true && parsedBreak) {
     return resolveBreakModeTarget(opts, context, parsedBreak, holidayLaunch);
   }
+  // brain-svc computes break mode whatever the flag: on a break day its
+  // content/objectiveDetails/activeUnit (and, for a teacher_syllabus
+  // preview, its top-level curriculumVersionId) describe the NEXT term's
+  // preview, not the class's current objective. When the break path did not
+  // run (holidayPlans off, an item won, or supplemental practice), that
+  // content must never be read as the current class objective — there is
+  // no canonical resolver target, so the default walk runs at the child's
+  // own level with no class claim. The weekly-plan and LMS overlays (real
+  // teacher/class authority) keep their normal semantics.
+  const breakContentServed =
+    !!context && !!context.breakTarget && typeof context.breakTarget === "object";
 
   let externalFocusEntry: ExternalFocusEntry | null = null;
   let focusEnabled = false;
@@ -860,10 +905,15 @@ export async function resolveInstructionalTarget(
     externalFocusEntry,
     supplementalRequested: opts.supplementalRequested === true,
     holiday: itemHoliday,
+    // Pacing identity only (contract E.1: pacing.breakId/breakKind come
+    // from context.calendar + breakTarget) — never the precedence.
+    breakTarget: parsedBreak,
   });
-  let planner = canonicalTargetForPlanner(context, externalFocusEntry, {
-    supplementalRequested: opts.supplementalRequested,
-  });
+  let planner: { target: CanonicalCurriculumTargetLike | null; source: PlannerTargetSource } = breakContentServed
+    ? { target: null, source: "none" }
+    : canonicalTargetForPlanner(context, externalFocusEntry, {
+        supplementalRequested: opts.supplementalRequested,
+      });
   // BX06: the tenant mapping policy (contract B) + the learner's
   // teacherAlignment switch (contract G), read once per resolution.
   const policy = await readTeacherAlignmentPolicy(opts.db, {

@@ -12,6 +12,10 @@
  *     every change in BOTH the district feed and the hash-chained admin log;
  *   * only a DISTRICT_ADMIN of that tenant, only a live DISTRICT assignment
  *     whose scope is a 7-digit LEAID — everything else is refused;
+ *   * the tenant must BE that district: a B2B_DISTRICT tenant whose
+ *     `settings.ncesLeaid` is the assignment's LEAID (a tenant that merely
+ *     has learners carrying the LEAID cannot steer the ZIP's public order),
+ *     and no other tenant may already be public for the same LEAID;
  *   * a superseding publish creates a new assignment that starts OFF.
  *
  * DB tests skip when DATABASE_URL is unset; the DB-free auth invariant runs
@@ -90,7 +94,12 @@ async function bootstrap() {
   const stamp = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   const [tenantA] = await db
     .insert(tenants)
-    .values({ name: `JP Tenant A ${stamp}`, type: "B2B_DISTRICT" } as any)
+    // The platform operator recorded this district tenant's own NCES id.
+    .values({
+      name: `JP Tenant A ${stamp}`,
+      type: "B2B_DISTRICT",
+      settings: { ncesLeaid: LEAID },
+    } as any)
     .returning();
   const [tenantB] = await db
     .insert(tenants)
@@ -202,6 +211,9 @@ async function bootstrap() {
     app,
     db,
     db_,
+    stamp,
+    tenantA,
+    mkUser,
     adminA,
     nonprofitA,
     adminB,
@@ -474,6 +486,142 @@ test(
         .from(curriculumVersions)
         .where(eq(curriculumVersions.id, v1.id));
       assert.equal((stored.provenance as any)?.jurisdictionPublic, undefined);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "the tenant must own the LEAID: unbound or non-district tenants are refused, and a second public owner is refused",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, db_, stamp, tenantA, mkUser, adminA, mkVersion, publish } = ctx;
+    const { tenants, curriculumSources, curriculumVersions, curriculumAssignments } = db_;
+    const { eq } = await import("drizzle-orm");
+    try {
+      const version = await mkVersion("JP bind");
+      const assignmentId = await publish(version.id, "DISTRICT", LEAID);
+      const toggle = (enabled: boolean, headers = adminA.headers) =>
+        app.inject({
+          method: "POST",
+          url: route(assignmentId),
+          headers,
+          payload: JSON.stringify({ enabled }),
+        });
+
+      // 1. Tenant has learners carrying the LEAID but no recorded binding.
+      await db.update(tenants).set({ settings: {} } as any).where(eq(tenants.id, tenantA.id));
+      const unbound = await toggle(true);
+      assert.equal(unbound.statusCode, 409, unbound.body);
+      assert.equal(JSON.parse(unbound.body).code, "district_not_bound_to_leaid");
+
+      // 2. Bound to a DIFFERENT LEAID.
+      await db
+        .update(tenants)
+        .set({ settings: { ncesLeaid: "4800001" } } as any)
+        .where(eq(tenants.id, tenantA.id));
+      const other = await toggle(true);
+      assert.equal(other.statusCode, 409, other.body);
+      assert.equal(JSON.parse(other.body).code, "district_not_bound_to_leaid");
+
+      // 3. Bound to the LEAID but not a district tenant.
+      await db
+        .update(tenants)
+        .set({ type: "B2B_SCHOOL", settings: { ncesLeaid: LEAID } } as any)
+        .where(eq(tenants.id, tenantA.id));
+      const school = await toggle(true);
+      assert.equal(school.statusCode, 409, school.body);
+      assert.equal(JSON.parse(school.body).code, "district_not_bound_to_leaid");
+
+      // 4. A DIFFERENT tenant is already public for the same LEAID → refused,
+      //    with nothing about that tenant leaked.
+      await db
+        .update(tenants)
+        .set({ type: "B2B_DISTRICT", settings: { ncesLeaid: LEAID } } as any)
+        .where(eq(tenants.id, tenantA.id));
+      const [tenantC] = await db
+        .insert(tenants)
+        .values({
+          name: `JP Tenant C ${stamp}`,
+          type: "B2B_DISTRICT",
+          settings: { ncesLeaid: LEAID },
+        } as any)
+        .returning();
+      const adminC = await mkUser(tenantC.id, "admin-c", "DISTRICT_ADMIN");
+      const [sourceC] = await db
+        .insert(curriculumSources)
+        .values({
+          tenantId: tenantC.id,
+          authorityType: "district",
+          authorityName: `JP Source C ${stamp}`,
+          sourceType: "official_publication",
+          createdBy: adminC.user.id,
+        } as any)
+        .returning();
+      const [versionC] = await db
+        .insert(curriculumVersions)
+        .values({
+          sourceId: sourceC.id,
+          tenantId: tenantC.id,
+          title: "JP C math",
+          subject: "math",
+          gradeLevel: "4",
+          status: "PUBLISHED",
+          createdBy: adminC.user.id,
+        } as any)
+        .returning();
+      const [assignmentC] = await db
+        .insert(curriculumAssignments)
+        .values({
+          curriculumVersionId: versionC.id,
+          tenantId: tenantC.id,
+          scopeType: "DISTRICT",
+          scopeId: LEAID,
+          subject: "math",
+          gradeLevel: "4",
+          effectiveFrom: today(),
+          status: "active",
+          assignedBy: adminC.user.id,
+        } as any)
+        .returning();
+      await db
+        .update(curriculumVersions)
+        .set({
+          provenance: {
+            jurisdictionPublic: { [assignmentC.id]: { enabled: true, districtLeaid: LEAID } },
+          },
+        } as any)
+        .where(eq(curriculumVersions.id, versionC.id));
+
+      const conflict = await toggle(true);
+      assert.equal(conflict.statusCode, 409, conflict.body);
+      const conflictBody = JSON.parse(conflict.body);
+      assert.equal(conflictBody.code, "jurisdiction_public_owned_elsewhere");
+      assert.ok(!conflict.body.includes(tenantC.id), "no foreign tenant id leaks");
+      assert.ok(!conflict.body.includes(assignmentC.id), "no foreign assignment id leaks");
+
+      // Turning it OFF is never blocked by another owner (idempotent no-op here).
+      const off = await toggle(false);
+      assert.equal(off.statusCode, 200, off.body);
+      assert.equal(JSON.parse(off.body).changed, false);
+
+      // Once the other tenant is no longer public, the owning district may enable.
+      await db
+        .update(curriculumVersions)
+        .set({ provenance: {} } as any)
+        .where(eq(curriculumVersions.id, versionC.id));
+      const ok = await toggle(true);
+      assert.equal(ok.statusCode, 200, ok.body);
+      assert.equal(JSON.parse(ok.body).jurisdictionPublic, true);
+
+      // Nothing refused above wrote the key before the final enable.
+      const [stored] = await db
+        .select({ provenance: curriculumVersions.provenance })
+        .from(curriculumVersions)
+        .where(eq(curriculumVersions.id, version.id));
+      assert.deepEqual(Object.keys((stored.provenance as any).jurisdictionPublic), [assignmentId]);
     } finally {
       await teardown(app, db);
     }

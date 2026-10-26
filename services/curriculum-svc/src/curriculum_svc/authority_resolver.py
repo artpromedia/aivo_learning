@@ -44,8 +44,14 @@ or a ``learner_homeschool`` pin) is kept as evidence — chosen when it names
 the ZIP's own authority (so a pinned edition survives), reported in
 ``overridden`` when it names another — and applies on its own only when the
 ZIP cannot decide (no ZIP, a ZIP spanning districts, an unmapped ZIP, a
-district serving two framework families, outside the US). A selection is
-never required when the ZIP decides. A ``district_id`` counts as ZIP evidence
+district serving two framework families, outside the US). A district
+serving two framework families is "the ZIP cannot decide", never "the state
+default decides": without a selection it fails closed with
+``district_multiple_frameworks``, as for an in-school learner. A selection is
+never required when the ZIP decides, and an unusable one (an unknown or
+non-selectable ``authority_id``, conflicting ``learner_homeschool`` pins) is
+then reported in ``overridden`` and ``warnings`` instead of failing the
+resolution; it fails closed only when the ZIP cannot decide. A ``district_id`` counts as ZIP evidence
 only together with the ZIP it was picked from (one of that ZIP's
 candidates). A homeschool learner still never inherits a school's or
 district's own PIN (their local curriculum choice) — those are reported in
@@ -422,8 +428,12 @@ class AuthorityResolver:
         only when the ZIP cannot decide (no ZIP, a ZIP spanning districts, an
         unmapped ZIP, a district serving two framework families, non-US).
         A selection naming the ZIP's own authority is kept as the evidence
-        (it may pin the learner's edition); a different one is reported in
-        ``overridden`` — there is no family framework override. School and
+        (it may pin the learner's edition); a different one — or an unusable
+        one (unknown / non-selectable authority, conflicting learner pins) —
+        is reported in ``overridden`` — there is no family framework override.
+        A district serving two framework families means the ZIP cannot
+        decide (the selection applies, else ``district_multiple_frameworks``
+        is returned). School and
         district PINS (a school's or district's own curriculum choice) are
         never inherited and are reported, never fail the resolution.
         """
@@ -437,11 +447,20 @@ class AuthorityResolver:
             zip_error, district = district, None
         district_pin = self._district_pin_evidence(req, district, as_of, considered)
         catalogue = self._district_catalogue_evidence(district, j, considered)
+        # A ZIP whose district serves two framework families cannot decide
+        # (the in-school path fails closed with district_multiple_frameworks
+        # for the same input): the family's selection applies, or that body
+        # is returned. The state default never silently papers over it.
+        zip_ambiguous = False
         if isinstance(catalogue, dict):
-            zip_error, catalogue = catalogue, None
+            zip_error, catalogue, zip_ambiguous = catalogue, None, True
+        # An unusable family selection (unknown / non-selectable authority,
+        # conflicting learner pins) fails the resolution only when the ZIP
+        # cannot decide; when it does, the problem is reported, not fatal.
         selection = self._selection_evidence(req, as_of, considered)
+        selection_error: dict[str, Any] | None = None
         if isinstance(selection, dict):
-            return selection
+            selection_error, selection = selection, None
         default = self._default_evidence(j, considered)
 
         for e in (school, district_pin):
@@ -456,7 +475,11 @@ class AuthorityResolver:
                 )
 
         zip_tiers: list[_Evidence] = []
-        if district is not None and self._zip_decides_district(req, district):
+        if (
+            district is not None
+            and not zip_ambiguous
+            and self._zip_decides_district(req, district)
+        ):
             zip_tiers = [e for e in (catalogue, default) if e is not None]
             if zip_tiers:
                 j.warnings.append(
@@ -475,6 +498,8 @@ class AuthorityResolver:
             )
 
         if not zip_tiers:
+            if selection_error is not None:
+                return selection_error
             if selection is None and zip_error is not None:
                 return zip_error
             if selection is not None and zip_error is not None:
@@ -484,6 +509,20 @@ class AuthorityResolver:
                 )
             return ([selection] if selection is not None else []), overridden
 
+        if selection_error is not None:
+            overridden.append(
+                {
+                    "tier": "parent_selection" if req.authority_id else "learner_pin",
+                    "authorityId": req.authority_id,
+                    "why": "D-30: the family's framework selection could not be used "
+                    f"({selection_error.get('reason')}: {selection_error.get('message')}); "
+                    "the ZIP code decides a homeschool learner's standards",
+                }
+            )
+            j.warnings.append(
+                "the family's framework selection could not be used "
+                f"({selection_error.get('reason')}); the ZIP code's jurisdiction applies"
+            )
         if selection is None:
             return zip_tiers, overridden
         if selection.authority.authority_id == zip_tiers[0].authority.authority_id:

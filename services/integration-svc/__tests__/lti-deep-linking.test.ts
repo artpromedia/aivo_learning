@@ -150,6 +150,14 @@ describe("GET /api/lti/deeplinking/activities", () => {
     expect((all.json() as { activities: unknown[] }).activities.length).toBeLessThanOrEqual(200);
   });
 
+  it("offers no skill-check assessment: nothing could post a grade to one yet", async () => {
+    const res = await tool.inject({ method: "GET", url: url("&activityType=assessment"), headers: { authorization: await teacherBearer() } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ activities: [], total: 0 });
+    const search = await tool.inject({ method: "GET", url: url("&q=skill-check"), headers: { authorization: await teacherBearer() } });
+    expect(search.json()).toMatchObject({ activities: [], total: 0 });
+  });
+
   it("requires the session's AIVO teacher in the session's tenant", async () => {
     const none = await tool.inject({ method: "GET", url: url() });
     expect(none.statusCode).toBe(401);
@@ -183,6 +191,7 @@ describe("POST /api/lti/deeplinking/select with AIVO selections", () => {
       [[{ activityType: "quiz", activityId: "nova" }], "activityType"],
       [[{ activityType: "tutor_unit", activityId: "not-a-tutor" }], "activityId"],
       [[{ activityType: "skill_practice", activityId: "made.up" }], "activityId"],
+      [[{ activityType: "assessment", activityId: "skill-check:math" }], "activityId"],
       [[{ activityType: "tutor_unit", activityId: "nova", gradingMode: "pass_fail" }], "gradingMode"],
       [[{ activityType: "tutor_unit", activityId: "nova", scoreMaximum: 0 }], "scoreMaximum"],
       [[{ activityType: "tutor_unit", activityId: "nova", scoreMaximum: 1e9 }], "scoreMaximum"],
@@ -194,6 +203,15 @@ describe("POST /api/lti/deeplinking/select with AIVO selections", () => {
       expect(res.statusCode, JSON.stringify(selections).slice(0, 80)).toBe(400);
       expect((res.json() as { field?: string }).field).toBe(field);
     }
+    // A skill check is refused with its typed reason, even next to a valid pick.
+    const skillCheck = await select({
+      selections: [
+        { activityType: "tutor_unit", activityId: "nova" },
+        { activityType: "assessment", activityId: "skill-check:math", gradingMode: "graded" },
+      ],
+    });
+    expect(skillCheck.statusCode).toBe(400);
+    expect(skillCheck.json()).toEqual({ error: "invalid_selection", index: 1, field: "activityId", reason: "skill_check_not_server_scored" });
     const both = await select({ selections: [{ activityType: "tutor_unit", activityId: "nova" }], content_items: [] });
     expect(both.statusCode).toBe(400);
     expect(both.json()).toMatchObject({ error: "ambiguous_selection" });

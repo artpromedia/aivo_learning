@@ -257,17 +257,20 @@ describe("AIVO JWKS publish + key rotation", () => {
     expect(return_url).toBe("https://lms.example/deep_link_return");
 
     // The published JWKS must verify what we sign — addressed to the
-    // platform the SESSION names, with the opaque data echoed back.
-    const jwksRes = await tool.inject({ method: "GET", url: "/.well-known/jwks.json" });
-    const keySet = jose.createLocalJWKSet(jwksRes.json());
-    const { payload } = await jose.jwtVerify(jwt, keySet, {
-      issuer: fixture.audience,
-      audience: fixture.issuer,
-    });
-    expect(payload["https://purl.imsglobal.org/spec/lti/claim/message_type"]).toBe(
-      "LtiDeepLinkingResponse",
-    );
-    expect(payload["https://purl.imsglobal.org/spec/lti-dl/claim/data"]).toBe("opaque-dl-data-1");
+    // platform the SESSION names, with the opaque data echoed back. Both
+    // paths: /api/lti/jwks is the jwks_uri registration advertises.
+    for (const url of ["/api/lti/jwks", "/.well-known/jwks.json"]) {
+      const jwksRes = await tool.inject({ method: "GET", url });
+      const keySet = jose.createLocalJWKSet(jwksRes.json());
+      const { payload } = await jose.jwtVerify(jwt, keySet, {
+        issuer: fixture.audience,
+        audience: fixture.issuer,
+      });
+      expect(payload["https://purl.imsglobal.org/spec/lti/claim/message_type"]).toBe(
+        "LtiDeepLinkingResponse",
+      );
+      expect(payload["https://purl.imsglobal.org/spec/lti-dl/claim/data"]).toBe("opaque-dl-data-1");
+    }
   });
 
   it("deep-linking selection without a verified launch session is refused", async () => {

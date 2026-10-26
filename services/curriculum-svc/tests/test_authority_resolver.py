@@ -444,6 +444,93 @@ def test_d30_district_id_without_its_zip_is_not_zip_evidence():
     assert "district_catalogue" in {c["tier"] for c in out["evidenceConsidered"]}
 
 
+def _houston_two_families_catalogue():
+    raw = json.loads(
+        (_SERVICE / "src" / "curriculum_svc" / "data" / "skill_graphs.json").read_text("utf-8")
+    )
+    raw["contentPacks"].append(
+        {
+            "id": "tx-houston-uk-import",
+            "title": "imported",
+            "subject": "math",
+            "gradeBand": "Year-1",
+            "districtIds": ["tx-houston-isd"],
+            "skillIds": ["ccss.math.k.cc.a.1"],
+            "frameworkCode": "UK-NC",
+            "scope": "district",
+        }
+    )
+    return load_catalogue_from_dict(raw)
+
+
+def test_d30_a_two_framework_zip_district_cannot_decide_for_a_homeschool_learner():
+    cat = _houston_two_families_catalogue()
+    # Same input fails closed for an in-school learner …
+    school = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="in_school")
+    )
+    assert school["status"] == "unresolved"
+    assert school["reason"] == "district_multiple_frameworks"
+    # … and for a homeschool learner the state default never papers over it.
+    hs = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool")
+    )
+    assert hs["status"] == "unresolved" and hs["reason"] == "district_multiple_frameworks"
+    assert {c["authorityId"] for c in hs["candidates"]} == {"gb-eng-dfe", "us-ccss"}
+    # The ZIP cannot decide, so the family's selection applies — with the
+    # ambiguity named.
+    picked = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", authority_id="us-ccss")
+    )
+    assert picked["status"] == "resolved" and picked["evidence"] == "parent_selection"
+    assert picked["authorityId"] == "us-ccss"
+    assert any(
+        "could not decide" in w and "district_multiple_frameworks" in w
+        for w in picked["warnings"]
+    )
+
+
+def test_d30_an_unusable_selection_never_fails_a_deciding_zip():
+    plain = _resolver().resolve(ResolveRequest(postal_code="77002", schooling_mode="homeschool"))
+    assert plain["status"] == "resolved"
+    for authority_id, reason in (
+        ("nope", "authority_unknown"),
+        ("us-ed", "authority_not_selectable"),
+    ):
+        req = ResolveRequest(
+            postal_code="77002", schooling_mode="homeschool", authority_id=authority_id
+        )
+        out = _resolver().resolve(req)
+        assert out["status"] == "resolved", out
+        assert out["authorityId"] == plain["authorityId"]
+        assert out["evidence"] == "district_catalogue"
+        bad = [o for o in out["overridden"] if o["tier"] == "parent_selection"]
+        assert bad and bad[0]["authorityId"] == authority_id and reason in bad[0]["why"]
+        assert any("could not be used" in w and reason in w for w in out["warnings"])
+    # Conflicting learner_homeschool pins: reported, not fatal, when the ZIP decides …
+    pins = [
+        _pin("learner_homeschool", "L9", "us-ccss"),
+        _pin("learner_homeschool", "L9", "ibo"),
+    ]
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", learner_id="L9")
+    )
+    assert out["status"] == "resolved" and out["authorityId"] == plain["authorityId"]
+    assert any(
+        o["tier"] == "learner_pin" and "conflicting_assignment" in o["why"]
+        for o in out["overridden"]
+    )
+    # … and still fail closed when the ZIP cannot decide.
+    out = _resolver().resolve(
+        ResolveRequest(postal_code="55117", schooling_mode="homeschool", authority_id="nope")
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "authority_unknown"
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="55003", schooling_mode="homeschool", learner_id="L9")
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "conflicting_assignment"
+
+
 def test_d30_is_recorded_in_the_module_header():
     import curriculum_svc.authority_resolver as mod
 

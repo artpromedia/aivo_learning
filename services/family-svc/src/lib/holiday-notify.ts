@@ -34,6 +34,13 @@ export interface HolidayNotifyArgs {
   endDate: string;
   /** For "proposed": automatic | ask_me — decides what the copy promises. */
   holidayLearning?: "automatic" | "ask_me" | null;
+  /**
+   * For "ended": true only when the break came from a school calendar and the
+   * learner returns to school terms — the only case where the server decided
+   * "school is back". A family learning period or a term-less calendar gets
+   * neutral copy.
+   */
+  schoolBreak?: boolean;
 }
 
 export interface HolidayNotifyResult {
@@ -75,9 +82,16 @@ export function holidayNotificationCopy(args: HolidayNotifyArgs): { title: strin
       body: `The ${brk} plan (${range}) is now active. You can pause it, change it, or end it at any time.`,
     };
   }
+  if (args.schoolBreak === true) {
+    return {
+      title: `${child}'s ${brk} learning plan has ended`,
+      body: `School is back, so the ${brk} plan (${range}) has ended and ${child}'s lessons follow the school schedule again.`,
+    };
+  }
+  const period = (args.breakName ?? "").trim() || "learning period";
   return {
-    title: `${child}'s ${brk} learning plan has ended`,
-    body: `School is back, so the ${brk} plan (${range}) has ended and ${child}'s lessons follow the school schedule again.`,
+    title: `${child}'s ${period} learning plan has ended`,
+    body: `The ${period} plan (${range}) has ended.`,
   };
 }
 

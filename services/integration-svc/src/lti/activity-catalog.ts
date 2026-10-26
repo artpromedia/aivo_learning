@@ -6,6 +6,7 @@
  *   - tutor_unit      a tutor's lessons: `<tutorSlug>` or `<tutorSlug>:<unitId>`
  *   - skill_practice  practice on one skill-graph skill: `<skillId>`
  *   - assessment      a per-subject skill check: `skill-check:<subject>`
+ *                     (NOT offered yet — see SKILL_CHECKS_ASSIGNABLE)
  *   - homework        homework help with a tutor: `tutor:<tutorSlug>`
  *                     (posts completion only — never a correctness score)
  *
@@ -24,6 +25,41 @@ import type { LmsActivityType } from "@aivo/db";
 import { CATALOG_SKILLS, CATALOG_TUTORS } from "./activity-catalog.data.js";
 
 export const DEFAULT_SCORE_MAXIMUM = 100;
+
+/**
+ * Skill checks (`assessment` / `skill-check:<subject>`) wait on a
+ * server-scored skill check. assessment-svc sends an LMS event for a skill
+ * check only when the attempt was scored server-side (its
+ * lmsAssessmentActivityId), and AIVO has no server-scored skill-check path
+ * yet, so an assignment for one would leave the teacher's gradebook silently
+ * empty. While this is false the catalogue neither lists nor resolves them:
+ * the deep-link picker never offers one, POST /api/lti/deeplinking/select and
+ * POST /api/lms/assignments refuse one with SKILL_CHECK_UNASSIGNABLE, and a
+ * launch naming one in its custom params upserts nothing. Flip it once the
+ * server-scored skill check ships; the code paths below are kept for it.
+ */
+export const SKILL_CHECKS_ASSIGNABLE: boolean = false;
+
+/** Why an activity cannot be assigned: it could never post a grade. */
+export const SKILL_CHECK_UNASSIGNABLE = "skill_check_not_server_scored";
+export const SKILL_CHECK_PREFIX = "skill-check:";
+
+/**
+ * The typed reason an (activityType, activityId) pair may not be assigned,
+ * or null when nothing rules it out. Checked before the catalogue (POST
+ * /api/lms/assignments takes ids the catalogue does not list).
+ */
+export function unassignableActivityReason(activityType: unknown, activityId: unknown): string | null {
+  if (
+    !SKILL_CHECKS_ASSIGNABLE &&
+    activityType === "assessment" &&
+    typeof activityId === "string" &&
+    activityId.trim().startsWith(SKILL_CHECK_PREFIX)
+  ) {
+    return SKILL_CHECK_UNASSIGNABLE;
+  }
+  return null;
+}
 /** Hard page bound for GET /api/lti/deeplinking/activities. */
 export const CATALOG_MAX_PAGE = 200;
 
@@ -71,10 +107,10 @@ function buildActivities(): CatalogActivity[] {
       gradeBand: s.gradeBand,
     });
   }
-  for (const subject of SUBJECTS) {
+  for (const subject of SKILL_CHECKS_ASSIGNABLE ? SUBJECTS : []) {
     out.push({
       activityType: "assessment",
-      activityId: `skill-check:${subject}`,
+      activityId: `${SKILL_CHECK_PREFIX}${subject}`,
       title: `${humanizeSubject(subject)} skill check`,
       defaultScoreMaximum: DEFAULT_SCORE_MAXIMUM,
       subject,
@@ -170,8 +206,8 @@ export function resolveCatalogActivity(
         : null;
     }
     case "assessment": {
-      if (!activityId.startsWith("skill-check:")) return null;
-      const subject = activityId.slice("skill-check:".length);
+      if (!SKILL_CHECKS_ASSIGNABLE || !activityId.startsWith(SKILL_CHECK_PREFIX)) return null;
+      const subject = activityId.slice(SKILL_CHECK_PREFIX.length);
       return SUBJECTS.includes(subject)
         ? {
             activityType: "assessment",

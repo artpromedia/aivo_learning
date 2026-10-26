@@ -112,10 +112,12 @@ describe("lti13 gating", () => {
       payload: { payload: { iss: "x" } },
     });
     expect(validate.statusCode).toBe(200);
-    // No db handle in this boot → 503 from the db-backed handlers, proving
-    // the gate passed and the handler ran.
+    // No db handle in this boot: the tool JWKS answers from the
+    // LTI_PRIVATE_KEY keys alone (IX04 — it used to 503 without the
+    // oidc_signing_keys table), proving the gate passed and the handler ran.
     const jwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
-    expect(jwks.statusCode).toBe(503);
+    expect(jwks.statusCode).toBe(200);
+    expect(Array.isArray(jwks.json().keys)).toBe(true);
     // The login leg is store-backed (BX11 removed the DB-only duplicate), so
     // with no db it runs on the memory store: an unregistered issuer is a
     // 403 from the handler — again proving the gate passed.

@@ -29,6 +29,7 @@
  *     (§B1/§C2/§C3) names into the shared database.
  *
  * Contains no DB-marked code of its own (the db handle is passed in).
+ * settleStaleAttempts is the in-process journeys' shared-database hygiene.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createRequire, syncBuiltinESMExports } from "node:module";
@@ -36,6 +37,62 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import * as jose from "jose";
 
 const require = createRequire(import.meta.url);
+
+// ─── shared-database hygiene ────────────────────────────────────────────────
+
+/** Rows older than this cannot belong to a suite that is running now. */
+export const STALE_ATTEMPT_MS = 30 * 60_000;
+
+/**
+ * Retire passback rows that earlier, finished runs left pending/failed on
+ * this database, so a journey's future-clock drains never post them.
+ *
+ * It touches ONLY rows created more than STALE_ATTEMPT_MS ago: a suite
+ * running at the same time (another journey, passback-journey.test.ts) has
+ * no row that old, so this never kills or settles a concurrent file's row
+ * between its 503 and its retry. Each journey uses a fresh tenant, so it
+ * needs no reset of its own rows.
+ */
+export async function settleStaleAttempts(db: any, S: any, now: Date = new Date()): Promise<void> {
+  const { and, inArray, lt } = await import("drizzle-orm");
+  await db
+    .update(S.lmsPassbackAttempts)
+    .set({ status: "dead", lastError: "test_reset" })
+    .where(
+      and(
+        inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]),
+        lt(S.lmsPassbackAttempts.createdAt, new Date(now.getTime() - STALE_ATTEMPT_MS)),
+      ),
+    );
+}
+
+/**
+ * The passback worker's drain claims due rows of EVERY tenant (by design:
+ * it is one worker for all districts), and the journeys drain with clocks
+ * set hours ahead. Two DB suites that drain the same database at the same
+ * time can therefore claim each other's rows. Suites that drain
+ * (ix04-journey-lti, ix04-journey-google-classroom, and
+ * passback-journey.test.ts once it takes this lock too) hold this
+ * session-level Postgres advisory lock for their whole run, so they
+ * serialize even under vitest's default parallel file run. Advisory locks
+ * are per-connection, so it is held on a reserved connection of the pool.
+ */
+export const PASSBACK_DRAIN_LOCK_KEY = 761_204_404;
+
+export async function holdPassbackDrainLock(db: any): Promise<() => Promise<void>> {
+  const reserved = await db.$client.reserve();
+  await reserved`SELECT pg_advisory_lock(${PASSBACK_DRAIN_LOCK_KEY})`;
+  let released = false;
+  return async () => {
+    if (released) return;
+    released = true;
+    try {
+      await reserved`SELECT pg_advisory_unlock(${PASSBACK_DRAIN_LOCK_KEY})`;
+    } finally {
+      reserved.release();
+    }
+  };
+}
 
 // ─── network seam ───────────────────────────────────────────────────────────
 
@@ -227,13 +284,7 @@ export interface StubLtiPlatform {
   failNextScores: number;
   /** Token-endpoint outcomes (assertion verification). */
   tokenGrants: Array<{ ok: boolean; reason?: string; scope?: string }>;
-  /**
-   * Where the platform reads AIVO's public keys from. null (default) = the
-   * `jwks_uri` AIVO sent in its registration, as a real LMS does. A journey
-   * may point it elsewhere ONLY to step past a reported defect.
-   */
-  toolJwksUrl: string | null;
-  /** The jwks_uri AIVO registered (null before registration). */
+  /** The jwks_uri AIVO registered (null before registration) — the ONLY place the platform reads AIVO's keys. */
   registeredJwksUri(): string | null;
   /** Sign an id_token for a launch, carrying the OIDC nonce. */
   signLaunch(nonce: string, input: LaunchInput): Promise<string>;
@@ -265,7 +316,6 @@ export async function startStubLtiPlatform(opts: {
 
   const state = {
     failNextScores: 0,
-    toolJwksUrl: null as string | null,
   };
 
   function registeredJwksUri(): string | null {
@@ -273,9 +323,9 @@ export async function startStubLtiPlatform(opts: {
     return typeof reg?.body?.jwks_uri === "string" ? reg.body.jwks_uri : null;
   }
 
-  /** The tool key set — by default fetched from the jwks_uri AIVO REGISTERED, as a platform does. */
+  /** The tool key set — fetched from the jwks_uri AIVO REGISTERED, as a platform does. */
   async function toolKeySet() {
-    const jwksUri = state.toolJwksUrl ?? registeredJwksUri();
+    const jwksUri = registeredJwksUri();
     if (typeof jwksUri !== "string") throw new Error("tool not registered");
     const res = await opts.fakeInternet.realFetch(jwksUri);
     if (!res.ok) throw new Error(`tool jwks_uri answered ${res.status}`);
@@ -466,12 +516,6 @@ export async function startStubLtiPlatform(opts: {
     },
     set failNextScores(n: number) {
       state.failNextScores = n;
-    },
-    get toolJwksUrl() {
-      return state.toolJwksUrl;
-    },
-    set toolJwksUrl(u: string | null) {
-      state.toolJwksUrl = u;
     },
     registeredJwksUri,
     signLaunch: async (nonce: string, input: LaunchInput) => {

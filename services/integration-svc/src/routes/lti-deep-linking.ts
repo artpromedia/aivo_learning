@@ -27,6 +27,7 @@ import { isUuid } from "../lti/jit.js";
 import {
   listCatalogActivities,
   resolveCatalogActivity,
+  unassignableActivityReason,
   DEFAULT_SCORE_MAXIMUM,
 } from "../lti/activity-catalog.js";
 import {
@@ -188,7 +189,7 @@ export function registerLtiDeepLinkingRoutes(
 
 export type SelectionValidation =
   | { ok: true; selections: DeepLinkAssignmentInput[] }
-  | { ok: false; error: string; index?: number; field?: string };
+  | { ok: false; error: string; index?: number; field?: string; reason?: string };
 
 /** Validate `selections` against the catalogue and vocabularies. */
 export function validateSelections(raw: unknown): SelectionValidation {
@@ -204,6 +205,10 @@ export function validateSelections(raw: unknown): SelectionValidation {
     if (!isActivityType(s.activityType)) {
       return { ok: false, error: "invalid_selection", index, field: "activityType" };
     }
+    // An activity that could never post a grade (activity-catalog.ts
+    // SKILL_CHECKS_ASSIGNABLE) is refused with its reason, not just "unknown".
+    const reason = unassignableActivityReason(s.activityType, s.activityId);
+    if (reason) return { ok: false, error: "invalid_selection", index, field: "activityId", reason };
     const activity = resolveCatalogActivity(s.activityType, String(s.activityId ?? ""));
     if (typeof s.activityId !== "string" || !activity) {
       return { ok: false, error: "invalid_selection", index, field: "activityId" };

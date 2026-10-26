@@ -12,6 +12,7 @@
  *     dead at max attempts; AGS token rejection is dead;
  *   - homework → completion only (no scoreGiven/scoreMaximum); graded vs
  *     completion assignments; skill_practice uses the ASSIGNED skill's mastery;
+ *     a session_mastery_fold value (no BKT row) scores like a BKT one;
  *   - work outside an assignment / not enrolled / other tenant / created-after
  *     → nothing recorded; lmsAssignmentId narrows; unlinked learner → skipped;
  *   - provider flag off → rows untouched until it is on;
@@ -24,12 +25,17 @@
  *     unknown sentinel field and every learner name/email never appear in
  *     ANY outbound request (URL or body) across the whole suite.
  *
+ * Shared-database hygiene: the drains claim every tenant's due rows, so the
+ * file holds the passback drain lock (ix04-journey-stubs.ts) throughout and
+ * resets only rows its own run created, plus stale rows of finished runs.
+ *
  * Skips without DATABASE_URL; fails closed under AIVO_REQUIRE_DB_CERTIFICATION=1.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { holdPassbackDrainLock, settleStaleAttempts } from "./ix04-journey-stubs.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -78,6 +84,9 @@ const stubFetch: typeof fetch = (async (input: any, init: any = {}) => {
 
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
+let release: (() => Promise<void>) | null = null;
+/** Every tenant this run seeded: the only tenants whose rows it may reset. */
+const runTenants: string[] = [];
 let app: FastifyInstance;
 let S: any; // @aivo/db exports
 let drainLmsPassbackOnce: typeof import("../passback/worker.js").drainLmsPassbackOnce;
@@ -101,6 +110,7 @@ interface World {
 async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
   const r = randomUUID().slice(0, 8);
   const tenantId = randomUUID();
+  runTenants.push(tenantId);
   await db.insert(S.tenants).values({ id: tenantId, name: `IX04 District ${r}`, type: "B2B_DISTRICT" });
   const mkUser = async (role: string, name: string, email: string) => {
     const [u] = await db.insert(S.users).values({ tenantId, name, role, email, emailVerified: true }).returning();
@@ -229,6 +239,19 @@ async function attemptsFor(learnerId: string) {
   return db.select().from(S.lmsPassbackAttempts).where(eq(S.lmsPassbackAttempts.learnerId, learnerId));
 }
 
+/**
+ * Retire pending/failed rows of `tenantIds` — only ever tenants this run
+ * seeded (runTenants), never another suite's.
+ */
+async function resetRunAttempts(tenantIds: string[]) {
+  if (tenantIds.length === 0) return;
+  const { and, inArray } = await import("drizzle-orm");
+  await db
+    .update(S.lmsPassbackAttempts)
+    .set({ status: "dead", lastError: "test_reset" })
+    .where(and(inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]), inArray(S.lmsPassbackAttempts.tenantId, tenantIds)));
+}
+
 const scoreCalls = (w: World) => calls.filter((c) => c.url.startsWith(`https://${w.host}/`) && c.url.includes("/scores"));
 const future = (ms: number) => new Date(Date.now() + ms);
 
@@ -246,6 +269,9 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     const provisioned = await S.provisionTestDatabase();
     db = provisioned.db;
     teardown = provisioned.teardown;
+    // This file drains every tenant's due rows: serialize with the other
+    // passback-draining DB suites (ix04-journey-stubs.ts holdPassbackDrainLock).
+    release = await holdPassbackDrainLock(db);
     ({ drainLmsPassbackOnce } = await import("../passback/worker.js"));
     const Fastify = (await import("fastify")).default;
     const { registerLmsEventRoutes } = await import("../routes/lms-events.js");
@@ -259,34 +285,40 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       appUrl: "https://app.example.test",
     });
     await app.ready();
-    // Settle every pending/failed row left by earlier runs on this database so
-    // the drains below only see this run's rows.
-    await db.update(S.lmsPassbackAttempts).set({ status: "dead", lastError: "test_reset" }).where(
-      (await import("drizzle-orm")).inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]),
-    );
+    // Rows earlier, finished runs left pending/failed on this database must
+    // not ride along in the drains below. Only stale rows: a concurrently
+    // running suite's rows are never touched.
+    await settleStaleAttempts(db, S);
   }, 120_000);
 
   afterAll(async () => {
-    // Privacy, suite-wide: nothing about the learner and no field outside the
-    // allowlist ever left in ANY outbound request.
-    if (calls.length > 0) {
-      const { findForbiddenField } = await import("../passback/event.js");
-      for (const call of calls) {
-        const serialized = `${call.url} ${typeof call.body === "string" ? call.body : JSON.stringify(call.body ?? null)}`;
-        for (const s of sentinels) expect(serialized).not.toContain(s);
-        expect(serialized).not.toContain("SENTINEL-UNKNOWN-FIELD");
-        if (call.body && typeof call.body === "object" && !call.url.startsWith("http://tenant-svc.test")) {
-          const field = findForbiddenField(call.body);
-          // Canvas's assignment.name is the assignment TITLE the API requires.
-          expect(field === null || field === "assignment.name").toBe(true);
+    try {
+      // Privacy, suite-wide: nothing about the learner and no field outside the
+      // allowlist ever left in ANY outbound request.
+      if (calls.length > 0) {
+        const { findForbiddenField } = await import("../passback/event.js");
+        for (const call of calls) {
+          const serialized = `${call.url} ${typeof call.body === "string" ? call.body : JSON.stringify(call.body ?? null)}`;
+          for (const s of sentinels) expect(serialized).not.toContain(s);
+          expect(serialized).not.toContain("SENTINEL-UNKNOWN-FIELD");
+          if (call.body && typeof call.body === "object" && !call.url.startsWith("http://tenant-svc.test")) {
+            const field = findForbiddenField(call.body);
+            // Canvas's assignment.name is the assignment TITLE the API requires.
+            expect(field === null || field === "assignment.name").toBe(true);
+          }
         }
       }
-    }
-    await app?.close();
-    await teardown?.();
-    for (const k of ["LTI_PRIVATE_KEY", "INTERNAL_SERVICE_TOKEN", "AIVO_FEATURE_CLASSROOM_SYNC", "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS"]) {
-      if (savedEnv[k] === undefined) delete process.env[k];
-      else process.env[k] = savedEnv[k];
+    } finally {
+      // Retire what this run leaves pending/failed (the flag-off Canvas rows
+      // below), so a later suite's drain never claims them.
+      if (db && runTenants.length > 0) await resetRunAttempts(runTenants);
+      await app?.close();
+      await release?.();
+      await teardown?.();
+      for (const k of ["LTI_PRIVATE_KEY", "INTERNAL_SERVICE_TOKEN", "AIVO_FEATURE_CLASSROOM_SYNC", "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS"]) {
+        if (savedEnv[k] === undefined) delete process.env[k];
+        else process.env[k] = savedEnv[k];
+      }
     }
   });
 
@@ -447,6 +479,54 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     expect(byPath.get("/api/lti/li/graded/scores")).toMatchObject({ scoreGiven: 80, scoreMaximum: 100 });
     expect(byPath.get("/api/lti/li/completion/scores")).toMatchObject({ scoreGiven: 10, scoreMaximum: 10 });
     expect(byPath.get("/api/lti/li/skill/scores")).toMatchObject({ scoreGiven: 30, scoreMaximum: 100 });
+  });
+
+  it("session_mastery_fold (no BKT row) scores like BKT: 0.8 → 8/10; completion and homework unchanged; outside 0..1 → 400", async () => {
+    const w = await seedWorld();
+    const graded = await ltiAssignment(w, { scoreMaximum: 10, lineitemUrl: `${w.issuer}/api/lti/li/fold-graded` });
+    const completion = await ltiAssignment(w, { gradingMode: "completion", scoreMaximum: 10, lineitemUrl: `${w.issuer}/api/lti/li/fold-completion` });
+    const homework = await ltiAssignment(w, { activityType: "homework", activityId: "tutor:fractions", scoreMaximum: 10, lineitemUrl: `${w.issuer}/api/lti/li/fold-homework` });
+    // learning-svc's fallback when learner_skill_mastery has no row for the
+    // session's graph skills: the lesson's own post-completion fold.
+    const fold = { masteryBasis: "session_mastery_fold", masteryScore: 0.8, skillMastery: { "math.frac.add": 0.8 } };
+    const hwEvent = {
+      schema: "aivo.lms-activity-event/1",
+      eventType: "homework.session.completed",
+      sourceEventId: `hw-${randomUUID()}`,
+      tenantId: w.tenantId,
+      learnerId: w.learnerId,
+      occurredAt: new Date().toISOString(),
+      activity: { tutorSlug: "fractions" },
+      completion: "completed",
+    };
+
+    // The 0..1 bound holds for this basis too, and homework carries no basis
+    // at all; every refusal records nothing.
+    for (const [over, field] of [
+      [{ masteryScore: 1.2 }, "masteryScore"],
+      [{ skillMastery: { "math.frac.add": -0.1 } }, "skillMastery"],
+    ] as const) {
+      const res = await postEvent(lessonEvent(w, { ...fold, ...over }));
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toEqual({ error: "invalid_event", field });
+    }
+    const scoredHomework = await postEvent({ ...hwEvent, masteryBasis: "session_mastery_fold" });
+    expect(scoredHomework.statusCode).toBe(400);
+    expect(scoredHomework.json()).toEqual({ error: "invalid_event", field: "masteryBasis" });
+    expect(await attemptsFor(w.learnerId)).toHaveLength(0);
+
+    expect((await postEvent(lessonEvent(w, fold))).json()).toEqual({ matched: 2, recorded: 2 });
+    expect((await postEvent(hwEvent)).json()).toEqual({ matched: 1, recorded: 1 });
+    const byAssignment = new Map((await attemptsFor(w.learnerId)).map((r: any) => [r.assignmentId, r]));
+    expect(byAssignment.get(graded.id)).toMatchObject({ scoreBasis: "mastery", scoreGiven: 8, scoreMaximum: 10, basisReason: null, gradingProgress: "FullyGraded" });
+    expect(byAssignment.get(completion.id)).toMatchObject({ scoreBasis: "completion_credit", scoreGiven: 10, scoreMaximum: 10, basisReason: null });
+    expect(byAssignment.get(homework.id)).toMatchObject({ scoreBasis: "completion_only", scoreGiven: null, basisReason: "homework_completion_only", gradingProgress: "PendingManual" });
+
+    await drain();
+    const byPath = new Map(scoreCalls(w).map((c) => [new URL(c.url).pathname, c.body]));
+    expect(byPath.get("/api/lti/li/fold-graded/scores")).toMatchObject({ userId: w.platformSub, scoreGiven: 8, scoreMaximum: 10, gradingProgress: "FullyGraded" });
+    expect(byPath.get("/api/lti/li/fold-completion/scores")).toMatchObject({ scoreGiven: 10, scoreMaximum: 10 });
+    expect(Object.keys(byPath.get("/api/lti/li/fold-homework/scores")).sort()).toEqual(["activityProgress", "gradingProgress", "timestamp", "userId"]);
   });
 
   it("work outside an assignment records nothing (no assignment, not enrolled, archived, created after, other tenant)", async () => {
@@ -752,6 +832,28 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       expect((await post(learnerToken, `linked-${r}`)).statusCode).toBe(403);
     });
 
+    it("teacher assignment creation refuses a skill-check assessment (it could never post) before any provider call", async () => {
+      const w = await seedWorld();
+      const r = randomUUID().slice(0, 8);
+      const conn = await connection(w, "google_classroom", {}, { accessToken: "t" });
+      // A course this teacher may assign on — only the activity is refused.
+      await db.insert(S.lmsCourseLinks).values({ tenantId: w.tenantId, provider: "google_classroom", issuer: "https://classroom.googleapis.com", externalCourseId: `sc-${r}`, classroomId: w.classroomId, title: "Course" });
+      const { signJWT } = await import("@aivo/security");
+      const teacherToken = await signJWT({ sub: w.teacherId, role: "TEACHER", tenantId: w.tenantId });
+      const before = calls.length;
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/lms/assignments",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { connectionId: conn.id, externalCourseId: `sc-${r}`, activityType: "assessment", activityId: "skill-check:math", title: "Math skill check", gradingMode: "graded" },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toEqual({ error: "invalid_request", field: "activityId", reason: "skill_check_not_server_scored" });
+      expect(calls.length).toBe(before);
+      const { eq } = await import("drizzle-orm");
+      expect(await db.select().from(S.lmsAssignments).where(eq(S.lmsAssignments.tenantId, w.tenantId))).toHaveLength(0);
+    });
+
     it("assignment reads are tenant-scoped; a learner reads only an enrolled classroom's assignment", async () => {
       const w = await seedWorld();
       const a = await ltiAssignment(w);
@@ -818,7 +920,7 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     });
 
     it("ineligible rows never starve eligible ones; archived assignments settle as skipped", async () => {
-      const { eq, and, inArray, ne } = await import("drizzle-orm");
+      const { eq } = await import("drizzle-orm");
       const w = await seedWorld();
       const r = randomUUID().slice(0, 8);
       const canvasOrigin = `https://canvas-hol-${r}.example.test`;
@@ -851,10 +953,10 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       await db.insert(S.lmsPassbackAttempts).values(Array.from({ length: LIMIT + 3 }, (_, i) => row(ca.id, `c${i}`, new Date(old.getTime() + 100 + i))));
       await db.update(S.lmsAssignments).set({ status: "archived" }).where(eq(S.lmsAssignments.id, archived.id));
       const [fresh] = await db.insert(S.lmsPassbackAttempts).values({ ...row(live.id, "fresh", new Date()), nextAttemptAt: new Date() }).returning();
-      // Only this test's rows are due.
-      await db.update(S.lmsPassbackAttempts).set({ status: "dead", lastError: "test_reset" }).where(
-        and(inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]), ne(S.lmsPassbackAttempts.tenantId, w.tenantId)),
-      );
+      // Only this test's rows are due: retire what this run's earlier tests
+      // left pending/failed (stale rows of finished runs were settled in
+      // beforeAll; the drain lock keeps the other draining suites out).
+      await resetRunAttempts(runTenants.filter((t) => t !== w.tenantId));
 
       const result = await drain({ limit: LIMIT, isEnabled: (f: string) => f === "lti13" });
       expect(result).toMatchObject({ sent: 1, walked: 1, settled: LIMIT + 3 });

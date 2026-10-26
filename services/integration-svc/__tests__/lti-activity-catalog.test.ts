@@ -20,8 +20,17 @@ import { TUTOR_CATALOG, ALL_TUTOR_KEYS } from "../../../packages/billing-entitle
 import {
   listCatalogActivities,
   resolveCatalogActivity,
+  unassignableActivityReason,
   CATALOG_MAX_PAGE,
+  SKILL_CHECKS_ASSIGNABLE,
+  SKILL_CHECK_UNASSIGNABLE,
 } from "../src/lti/activity-catalog.js";
+import {
+  AGS_ENDPOINT_CLAIM,
+  CUSTOM_CLAIM,
+  parseLaunchAssignmentClaims,
+  planLaunchAssignment,
+} from "../src/lti/assignment-binding.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = resolve(__dirname, "../src/lti/activity-catalog.data.ts");
@@ -83,8 +92,8 @@ describe("LTI activity catalogue snapshot", () => {
     expect(readFileSync(DATA_FILE, "utf8")).toBe(expected);
   });
 
-  it("offers tutor units, skill practice, per-subject assessments and homework help", () => {
-    for (const activityType of ["tutor_unit", "skill_practice", "assessment", "homework"] as const) {
+  it("offers tutor units, skill practice and homework help", () => {
+    for (const activityType of ["tutor_unit", "skill_practice", "homework"] as const) {
       const page = listCatalogActivities({ activityType, limit: CATALOG_MAX_PAGE });
       expect(page.total, activityType).toBeGreaterThan(0);
       for (const a of page.activities) {
@@ -122,8 +131,41 @@ describe("LTI activity catalogue snapshot", () => {
     const anySkill = listCatalogActivities({ activityType: "skill_practice", limit: 1 }).activities[0];
     expect(resolveCatalogActivity("skill_practice", anySkill.activityId)).not.toBeNull();
     expect(resolveCatalogActivity("skill_practice", "made.up.skill")).toBeNull();
-    expect(resolveCatalogActivity("assessment", "skill-check:math")).not.toBeNull();
     expect(resolveCatalogActivity("assessment", "skill-check:astrology")).toBeNull();
     expect(resolveCatalogActivity("bogus" as never, "nova")).toBeNull();
+  });
+
+  // Skill checks wait on a server-scored skill check: assessment-svc posts
+  // nothing for a client-scored one, so an assignment would never get a grade.
+  it("never offers or resolves a skill check while SKILL_CHECKS_ASSIGNABLE is off", () => {
+    expect(SKILL_CHECKS_ASSIGNABLE).toBe(false);
+    expect(listCatalogActivities({ activityType: "assessment" })).toEqual({ activities: [], total: 0 });
+    const everything = listCatalogActivities({ limit: CATALOG_MAX_PAGE });
+    const offered = [...everything.activities];
+    for (let offset = CATALOG_MAX_PAGE; offset < everything.total; offset += CATALOG_MAX_PAGE) {
+      offered.push(...listCatalogActivities({ limit: CATALOG_MAX_PAGE, offset }).activities);
+    }
+    expect(offered).toHaveLength(everything.total);
+    expect(offered.filter((a) => a.activityType === "assessment" || a.activityId.startsWith("skill-check:"))).toEqual([]);
+    expect(listCatalogActivities({ q: "skill check" }).total).toBe(0);
+    expect(resolveCatalogActivity("assessment", "skill-check:math")).toBeNull();
+
+    // The typed reason the picker, select and POST /api/lms/assignments give.
+    expect(SKILL_CHECK_UNASSIGNABLE).toBe("skill_check_not_server_scored");
+    expect(unassignableActivityReason("assessment", "skill-check:math")).toBe(SKILL_CHECK_UNASSIGNABLE);
+    expect(unassignableActivityReason("assessment", " skill-check:math")).toBe(SKILL_CHECK_UNASSIGNABLE);
+    expect(unassignableActivityReason("assessment", "skill-check:astrology")).toBe(SKILL_CHECK_UNASSIGNABLE);
+    expect(unassignableActivityReason("assessment", "baseline")).toBeNull();
+    expect(unassignableActivityReason("tutor_unit", "nova")).toBeNull();
+    expect(unassignableActivityReason("homework", "tutor:sage")).toBeNull();
+
+    // A hand-configured LMS link naming one in its custom params creates no
+    // assignment at launch either.
+    const parsed = parseLaunchAssignmentClaims({
+      [AGS_ENDPOINT_CLAIM]: { lineitem: "https://lms.example/api/lti/courses/1/line_items/7" },
+      [CUSTOM_CLAIM]: { aivo_activity_type: "assessment", aivo_activity_id: "skill-check:math" },
+    });
+    expect(parsed.activity).toBeNull();
+    expect(planLaunchAssignment(parsed, { lineitemAllowed: true })).toEqual({ kind: "none" });
   });
 });

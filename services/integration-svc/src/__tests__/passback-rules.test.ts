@@ -113,6 +113,30 @@ describe("parseLmsActivityEvent — validation and allowlist", () => {
     expect(clean.ok).toBe(true);
   });
 
+  it("accepts session_mastery_fold (learning-svc's no-BKT fallback) under the same 0..1 bound", () => {
+    const fold = parseLmsActivityEvent(
+      lessonEvent({ masteryBasis: "session_mastery_fold", masteryScore: 0.8, skillMastery: { "math.frac.add": 0.8 } }),
+    );
+    expect(fold).toMatchObject({
+      ok: true,
+      event: { masteryBasis: "session_mastery_fold", masteryScore: 0.8, skillMastery: { "math.frac.add": 0.8 } },
+    });
+    for (const masteryScore of [1.01, -0.2, Number.POSITIVE_INFINITY]) {
+      expect(parseLmsActivityEvent(lessonEvent({ masteryBasis: "session_mastery_fold", masteryScore }))).toMatchObject({
+        ok: false,
+        status: 400,
+        error: "invalid_event",
+        field: "masteryScore",
+      });
+    }
+    expect(
+      parseLmsActivityEvent(lessonEvent({ masteryBasis: "session_mastery_fold", skillMastery: { "math.frac.add": 1.5 } })),
+    ).toMatchObject({ ok: false, status: 400, field: "skillMastery" });
+    // Homework carries no basis at all, this one included.
+    const hw = { ...lessonEvent(), eventType: "homework.session.completed", activity: { tutorSlug: "fractions" }, masteryScore: undefined, skillMastery: undefined };
+    expect(parseLmsActivityEvent({ ...hw, masteryBasis: "session_mastery_fold" })).toMatchObject({ ok: false, status: 400, field: "masteryBasis" });
+  });
+
   it.each([
     ["schema", { schema: "aivo.lms-activity-event/2" }],
     ["eventType", { eventType: "lesson.done" }],
@@ -174,6 +198,30 @@ describe("computeAttemptScore", () => {
 
   it("graded without a mastery value → completion only, no_mastery_value", () => {
     expect(computeAttemptScore(graded, { eventType: "learning.lesson_completed" }).scoreBasis).toBe("completion_only");
+  });
+
+  it("a session_mastery_fold value scores exactly like a BKT value; completion and homework rules unchanged", () => {
+    const parsed = (masteryBasis: string) => {
+      const r = parseLmsActivityEvent(lessonEvent({ masteryBasis, masteryScore: 0.8 }));
+      if (!r.ok) throw new Error(`refused: ${r.field}`);
+      return r.event;
+    };
+    const tenPoints = { ...graded, scoreMaximum: 10 };
+    const fold = parsed("session_mastery_fold");
+    expect(computeAttemptScore(tenPoints, fold)).toEqual({ scoreBasis: "mastery", scoreGiven: 8, basisReason: null, gradingProgress: "FullyGraded" });
+    expect(computeAttemptScore(tenPoints, fold)).toEqual(computeAttemptScore(tenPoints, parsed("bkt_p_mastery")));
+    expect(computeAttemptScore({ ...tenPoints, gradingMode: "completion" }, fold)).toEqual({
+      scoreBasis: "completion_credit",
+      scoreGiven: 10,
+      basisReason: null,
+      gradingProgress: "FullyGraded",
+    });
+    expect(computeAttemptScore({ ...tenPoints, activityType: "homework" }, { ...fold, eventType: "homework.session.completed" })).toEqual({
+      scoreBasis: "completion_only",
+      scoreGiven: null,
+      basisReason: "homework_completion_only",
+      gradingProgress: "PendingManual",
+    });
   });
 });
 

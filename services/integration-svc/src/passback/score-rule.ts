@@ -10,7 +10,8 @@
  *    skill_practice reads `skillMastery[activity_id]` (the ASSIGNED skill's
  *    mastery, at the child's own level — the payload carries the number only);
  *    everything else reads `masteryScore`. No mastery value → completion only
- *    (`no_mastery_value`) — a score is never fabricated.
+ *    (`no_mastery_value`) — a score is never fabricated. Every MASTERY_BASES
+ *    value (event.ts) is server-computed and scored the same way.
  */
 import type {
   AgsGradingProgress,

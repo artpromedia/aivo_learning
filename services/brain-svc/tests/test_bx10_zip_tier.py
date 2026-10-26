@@ -503,13 +503,15 @@ def test_fetch_resolved_maps_district_provenance_skills_and_state_units(lookup):
 
 
 def test_fetch_split_zip_is_selection_required_with_candidates(lookup):
-    lookup["handler"] = lambda r: httpx.Response(409, json={"detail": {
+    # curriculum-svc's error-envelope handler sends the refusal AS the body
+    # (no FastAPI "detail" wrapper) — the shape the service really returns.
+    lookup["handler"] = lambda r: httpx.Response(409, json={
         "status": "unresolved", "reason": "selection_required", "selectionRequired": True,
         "candidates": [],
         "evidenceConsidered": [
             {"tier": "postal_code_candidate", "scopeId": "4823640", "districtId": "tx-houston-isd"},
             {"tier": "postal_code_candidate", "scopeId": "4816110", "districtId": "4816110"},
-        ]}})
+        ]})
     out = _run(fetch_zip_jurisdiction("reading", "4", zip_code="77003"))
     assert out["status"] == "selection_required"
     assert [c["leaid"] for c in out["candidates"]] == ["4823640", "4816110"]
@@ -518,12 +520,19 @@ def test_fetch_split_zip_is_selection_required_with_candidates(lookup):
 
 
 def test_fetch_spans_districts_body_and_other_statuses(lookup):
+    lookup["handler"] = lambda r: httpx.Response(409, json={
+        "reason": "postal_code_spans_districts",
+        "candidates": [{"leaid": "4823640", "name": "Houston ISD", "weight": 0.61}]})
+    out = _run(fetch_zip_jurisdiction("math", "4", zip_code="77003"))
+    assert out["candidates"] == [{"leaid": "4823640", "name": "Houston ISD", "weight": 0.61}]
+    # A FastAPI-default {"detail": {...}} wrapper is still read (fallback).
     lookup["handler"] = lambda r: httpx.Response(409, json={"detail": {
         "reason": "postal_code_spans_districts",
         "candidates": [{"leaid": "4823640", "name": "Houston ISD", "weight": 0.61}]}})
-    out = _run(fetch_zip_jurisdiction("math", "4", zip_code="77003"))
-    assert out["candidates"] == [{"leaid": "4823640", "name": "Houston ISD", "weight": 0.61}]
-    lookup["handler"] = lambda r: httpx.Response(409, json={"detail": {"reason": "postal_code_not_mapped"}})
+    assert _run(fetch_zip_jurisdiction("math", "4", zip_code="77003"))["status"] == (
+        "selection_required"
+    )
+    lookup["handler"] = lambda r: httpx.Response(409, json={"reason": "postal_code_not_mapped"})
     assert _run(fetch_zip_jurisdiction("math", "4", zip_code="00001"))["status"] == "not_mapped"
     lookup["handler"] = lambda r: httpx.Response(404, json={"detail": "nope"})
     assert _run(fetch_zip_jurisdiction("math", "4", zip_code="00001"))["status"] == "not_mapped"

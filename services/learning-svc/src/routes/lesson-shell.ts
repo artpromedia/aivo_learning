@@ -253,7 +253,7 @@ import {
   servingCellFor,
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
-import { loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
+import { breakDayClassClaimWithheld, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import {
   adaptiveContextFor,
@@ -1736,6 +1736,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ctx: { learnerId, correlationId: (request as any).id },
       // BX08: an explicit holiday-item launch outranks the break target.
       holidayPlanItemId: typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null,
+      // BX08: today's approved item is found implicitly ONLY on a plain
+      // lesson launch — a concept / intake objective / open topic / LMS or
+      // teacher-assigned / homework / supplemental launch is the child's (or
+      // teacher's) own ask and is never re-routed onto (or credited to) it.
+      implicitHolidayItem:
+        mode === "lesson" &&
+        body.supplemental !== true &&
+        !conceptTarget &&
+        !intakeObjectiveSkillId &&
+        !openTopicText &&
+        !assignmentEntry &&
+        !(typeof body.lmsAssignmentId === "string" && body.lmsAssignmentId),
     });
     // Holiday-plan item launch (WS3 rule F): a parent-approved ACTIVE plan
     // item is the IMMEDIATE target. Verified server-side (plan is this
@@ -3544,8 +3556,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     // Server-assembled "Same goal, different path" descriptor from the
-    // PERSISTED provenance just committed (clients render verbatim).
-    const whyLesson = assembleWhyLessonDescriptor({
+    // PERSISTED provenance just committed (clients render verbatim). BX08:
+    // on a break day the card names a class goal only when the planner's
+    // binding binds/bridges the class's own syllabus objective.
+    const whyLesson = breakDayClassClaimWithheld(curriculumProvenanceBlob) ? null : assembleWhyLessonDescriptor({
       row: {
         curriculumSource: targetBundle.provenance.curriculumSource,
         curriculumProvenance: curriculumProvenanceBlob,
@@ -5783,7 +5797,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     } catch {
       /* plan unreadable → descriptor without adaptation rows */
     }
-    const whyLesson = assembleWhyLessonDescriptor({
+    // BX08: same break-day class-claim rule as prepare (persisted provenance).
+    const whyLesson = breakDayClassClaimWithheld((row as any).curriculumProvenance ?? null) ? null : assembleWhyLessonDescriptor({
       row: {
         curriculumSource: (row as any).curriculumSource ?? null,
         curriculumProvenance:

@@ -32,7 +32,7 @@
  *   POST /sql                  parameterised SQL (seeding + assertions)
  *   POST /sign-jwt             identity tokens, verified by every service
  *   GET  /stub-lms/state       what the stub LMS received / holds
- *   POST /stub-lms/config      failNextScores / failNextPatches / toolJwksUrl / gcStudents
+ *   POST /stub-lms/config      failNextScores / failNextPatches / gcStudents
  *   POST /stub-lms/sign-launch the platform signs an id_token for {nonce, input}
  *   POST /stub-lms/accept-deep-link   the platform verifies AIVO's response, creates links
  *   POST /stub-lms/privacy-audit      offenders among every request the stub LMS received
@@ -197,7 +197,6 @@ async function main() {
         if (req.method === "POST" && req.url === "/stub-lms/config") {
           if (typeof body.failNextScores === "number") platform.failNextScores = body.failNextScores;
           if (typeof body.failNextPatches === "number") classroom.failNextPatches = body.failNextPatches;
-          if (body.toolJwksUrl !== undefined) platform.toolJwksUrl = body.toolJwksUrl;
           for (const [courseId, ids] of Object.entries((body.gcStudents ?? {}) as Record<string, string[]>)) {
             classroom.students.set(courseId, new Set(ids));
           }

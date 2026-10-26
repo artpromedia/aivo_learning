@@ -366,12 +366,29 @@ test.describe("IX04 — district connects once, any teacher assigns, work lands 
       "INSERT INTO learner_skill_mastery (learner_id, tenant_id, skill_id, subject, p_mastery) VALUES ($1, $2, 'science.matter.states', 'science', 0.8)",
       [j.learnerId, j.tenantId],
     );
-    await stack.completeLesson({ sessionId: `lesson-session-${randomUUID()}`, tenantId: j.tenantId, learnerId: j.learnerId, tutorSlug: "spark", graphSkillIds: ["science.matter.states"], mode: "lesson" });
+    const gcSessionId = `lesson-session-${randomUUID()}`;
+    await stack.completeLesson({ sessionId: gcSessionId, tenantId: j.tenantId, learnerId: j.learnerId, tutorSlug: "spark", graphSkillIds: ["science.matter.states"], mode: "lesson" });
     await stack.drainLearningOutbox();
+    const attemptRow = async () =>
+      stack.sql("SELECT status, last_error, attempts FROM lms_passback_attempts WHERE assignment_id = $1 AND learner_id = $2 AND source_event_id = $3", [
+        assignmentId,
+        j.learnerId,
+        gcSessionId,
+      ]);
     await stack.stubConfig({ failNextPatches: 1 });
     await stack.drainPassback(26 * 3600_000);
+    // The injected 503 really happened: the first patch was refused and the
+    // row waits for its retry.
+    expect(await attemptRow()).toEqual([{ status: "failed", last_error: "http_503", attempts: 1 }]);
     await stack.drainPassback(27 * 3600_000);
+    expect(await attemptRow()).toEqual([{ status: "posted", last_error: null, attempts: 2 }]);
     const state = await stack.stubState();
+    // Exactly two patches reached Classroom for this coursework: the 503 and
+    // the accepted retry.
+    const gcPatches = state.googleClassroom.requests.filter(
+      (q) => q.method === "PATCH" && q.url.includes(`/courseWork/${encodeURIComponent(externalAssignmentId)}/studentSubmissions/`),
+    );
+    expect(gcPatches).toHaveLength(2);
     const cw = state.googleClassroom.courseWork.find((c) => c.id === externalAssignmentId)!;
     expect(cw.body).toMatchObject({ title: "Spark — states of matter", workType: "ASSIGNMENT", maxPoints: 10 });
     const sub = cw.submissions.find((s) => s.userId === googleStudent)!;

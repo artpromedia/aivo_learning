@@ -1,13 +1,15 @@
 /**
- * The public tool key set (/api/lti/jwks) served by registerLtiRoutes —
- * ONLY public JWKs for active + grace-window keys, with cache headers — and
- * the BX11 login-ownership pin: registerLtiRoutes registers no
- * /api/lti/login (the store-backed OIDC leg is the only login leg).
+ * The oidc_signing_keys half of the public tool key set (/api/lti/jwks,
+ * served by registerLtiOidcRoutes — ONLY public JWKs for active +
+ * grace-window keys, with cache headers; the LTI_PRIVATE_KEY half and the
+ * union are pinned in lti-tool-jwks.test.ts) — and the BX11 login-ownership
+ * pin: registerLtiRoutes registers no /api/lti/login (the store-backed OIDC
+ * leg is the only login leg).
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
 import { idempotencyKeys, ltiPlatforms, oidcSigningKeys } from "@aivo/db";
-import { registerLtiRoutes } from "../routes/lti.js";
+import { registerLtiOidcRoutes, registerLtiRoutes } from "../routes/lti.js";
 import { listPublicSigningJwks, ROTATION_GRACE_MS } from "../lti/signing-keys.js";
 
 const PLATFORM_ROW = {
@@ -66,6 +68,13 @@ async function buildLtiApp(db: unknown): Promise<FastifyInstance> {
   return app;
 }
 
+async function buildOidcApp(db: unknown): Promise<FastifyInstance> {
+  app = Fastify({ logger: false });
+  registerLtiOidcRoutes(app, db as never);
+  await app.ready();
+  return app;
+}
+
 describe("/api/lti/login ownership (BX11)", () => {
   it("registerLtiRoutes no longer registers a login leg — the store-backed OIDC leg is the only one", async () => {
     const a = await buildLtiApp(fakeDb());
@@ -82,6 +91,15 @@ describe("/api/lti/login ownership (BX11)", () => {
 });
 
 describe("GET /api/lti/jwks", () => {
+  // No LTI_PRIVATE_KEY here: the served set is the DB half alone.
+  const savedPem = process.env.LTI_PRIVATE_KEY;
+  beforeEach(() => {
+    delete process.env.LTI_PRIVATE_KEY;
+  });
+  afterEach(() => {
+    if (savedPem !== undefined) process.env.LTI_PRIVATE_KEY = savedPem;
+  });
+
   const NOW = Date.now();
   const KEYS = [
     {
@@ -108,7 +126,7 @@ describe("GET /api/lti/jwks", () => {
   ];
 
   it("serves active + grace-window public keys only, with cache headers", async () => {
-    const a = await buildLtiApp(fakeDb({ signingKeys: KEYS }));
+    const a = await buildOidcApp(fakeDb({ signingKeys: KEYS }));
     const res = await a.inject({ method: "GET", url: "/api/lti/jwks" });
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toBe("public, max-age=300");
