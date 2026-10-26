@@ -435,3 +435,72 @@ test("§H review fix: a degraded home-context lesson asks the PARENT, never a te
   assert.ok(ind?.degraded);
   assert.equal(ind.degraded.askPath, "parent");
 });
+
+// ── BX08: break days (one rule inside the assembler, every reader) ────────
+
+const BREAK_PREVIEW_PROV = {
+  // The resolver's persisted provenance on a break day: the NEXT term's
+  // unit under the current tier's source.
+  unit: "Multi-digit addition",
+  objectiveText: "Fluently add and subtract multi-digit whole numbers.",
+  gradeLevel: "5",
+  breakTarget: { mode: "holiday_prep", previewBand: "4", nextTermSource: "teacher_syllabus" },
+};
+
+test("BX08: a break-day card names the class goal only when the binding binds or bridges with classClaimAllowed", () => {
+  const row = { ...AUTHORITATIVE_ROW, curriculumProvenance: BREAK_PREVIEW_PROV };
+  // No binding (holidayPlans off, teacherAlignment off, no canonical target)
+  // and a binding that does not claim the class: no card at all — not a
+  // degraded "ask my teacher" card either (the class plan exists).
+  for (const objectiveBinding of [
+    undefined,
+    null,
+    { state: "unbound", classClaimAllowed: false },
+    { state: "bound", classClaimAllowed: false },
+    { state: "bridge", classClaimAllowed: false },
+    { state: "unbound", classClaimAllowed: true },
+  ]) {
+    const d = assembleWhyLessonDescriptor({
+      row: { ...row, curriculumProvenance: { ...BREAK_PREVIEW_PROV, objectiveBinding } },
+    });
+    assert.equal(d, null, `withheld for binding ${JSON.stringify(objectiveBinding)}`);
+  }
+  for (const state of ["bound", "bridge"]) {
+    const d = assembleWhyLessonDescriptor({
+      row: { ...row, curriculumProvenance: { ...BREAK_PREVIEW_PROV, objectiveBinding: { state, classClaimAllowed: true } } },
+    });
+    assert.ok(d, `${state}: the class's own next objective may be named`);
+    assert.equal(d.goal.unitTitle, "Multi-digit addition");
+    assert.equal(d.goal.objectiveText, BREAK_PREVIEW_PROV.objectiveText);
+    assert.equal(d.degraded, undefined);
+  }
+  // Every source: a jurisdictional (home-context) break preview is withheld too.
+  const home = assembleWhyLessonDescriptor({
+    row: { schoolingMode: "homeschool", curriculumSource: "jurisdictional_curriculum", curriculumProvenance: BREAK_PREVIEW_PROV },
+  });
+  assert.equal(home, null);
+});
+
+test("BX08: a parent-approved holiday item keeps its own card on a break day; a school day is unaffected", () => {
+  // The persisted holiday leg (prepare and every later GET).
+  const item = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...BREAK_PREVIEW_PROV, holiday: { planId: "p", itemId: "i" } } },
+    objectiveText: "Keep multiplication facts strong over break.",
+  });
+  assert.equal(item?.goal.objectiveText, "Keep multiplication facts strong over break.");
+  // The prepare path's holiday context.
+  const ctx = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: BREAK_PREVIEW_PROV },
+    objectiveText: "Keep multiplication facts strong over break.",
+    holidayContext: { planDay: 2, planLength: 5, breakName: "School break", approvedByParent: true },
+  });
+  assert.equal(ctx?.holidayContext?.planDay, 2);
+  // A school day (no breakTarget, or the resolver's explicit null) keeps the BX06 rules.
+  for (const breakTarget of [undefined, null]) {
+    const d = assembleWhyLessonDescriptor({
+      row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...AUTHORITATIVE_ROW.curriculumProvenance, breakTarget } },
+      objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+    });
+    assert.equal(d?.goal.unitTitle, "Ratios & unit rates");
+  }
+});

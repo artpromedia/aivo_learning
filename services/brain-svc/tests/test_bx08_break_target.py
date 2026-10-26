@@ -478,6 +478,49 @@ def test_no_syllabus_for_the_next_term_falls_back_to_the_skill_graph():
     assert ctx["provenance"]["curriculumVersionId"] is None
 
 
+def _published_pins_hold(ctx):
+    """Python mirror of resolvedInstructionalTargetSchema's published-pins
+    rule (packages/aivo-intelligence-contracts/src/schema.ts): a published
+    claim requires exact curriculumVersionId + assignmentId pins."""
+    return ctx["sourceStatus"] != "published" or (
+        bool(ctx["curriculumVersionId"]) and bool(ctx["provenance"]["assignmentId"]))
+
+
+def test_skill_graph_break_preview_is_standards_catalogue_not_an_unpinned_published():
+    # Winter break: this year's teacher syllabus governs (asg-now is live)
+    # but its next unit has no objectives → the skill-graph preview. The
+    # current assignment is still recorded; no version is pinned, so the
+    # status is the closed-vocabulary standards_catalogue, never published.
+    units = [dict(NOW_UNITS[0], pacing_start=date(2026, 8, 17), pacing_end=date(2026, 12, 18)),
+             dict(NOW_UNITS[1], pacing_start=date(2027, 1, 4), pacing_end=date(2027, 2, 26))]
+    ctx, _cat = _resolve(_syllabus_db(version_units={"ver-now": units}, unit_objectives={}),
+                         "2026-12-22")
+    assert ctx["deliveryMode"] == DM_HOLIDAY_PREP
+    assert ctx["breakTarget"]["nextTermSource"] == "skill_graph"
+    assert ctx["curriculumSource"] == "teacher_uploaded_plan"
+    assert ctx["provenance"]["assignmentId"] == "asg-now"
+    assert ctx["curriculumVersionId"] is None
+    assert ctx["provenance"]["curriculumVersionId"] is None
+    assert ctx["sourceStatus"] == "standards_catalogue"
+    assert _published_pins_hold(ctx)
+
+    # The teacher_syllabus preview IS the published next unit: published,
+    # with the preview's exact pins.
+    ctx, _cat = _resolve(_syllabus_db(), "2027-07-06")
+    assert ctx["breakTarget"]["nextTermSource"] == "teacher_syllabus"
+    assert ctx["sourceStatus"] == "published"
+    assert ctx["curriculumVersionId"] == "ver-next"
+    assert ctx["provenance"]["assignmentId"] == "asg-next"
+    assert _published_pins_hold(ctx)
+
+    # The same school day (no break) keeps the published current version.
+    ctx, _cat = _resolve(_syllabus_db(version_units={"ver-now": units}, unit_objectives={}),
+                         "2026-10-07")
+    assert ctx.get("breakTarget") is None
+    assert ctx["sourceStatus"] == "published" and ctx["curriculumVersionId"] == "ver-now"
+    assert _published_pins_hold(ctx)
+
+
 # ---------------------------------------------------------------------------
 # Home modes unchanged; family learning periods add break days
 # ---------------------------------------------------------------------------

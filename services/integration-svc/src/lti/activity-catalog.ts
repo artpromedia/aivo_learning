@@ -26,6 +26,9 @@ import { CATALOG_SKILLS, CATALOG_TUTORS } from "./activity-catalog.data.js";
 
 export const DEFAULT_SCORE_MAXIMUM = 100;
 
+/** Hard page bound for GET /api/lti/deeplinking/activities. */
+export const CATALOG_MAX_PAGE = 200;
+
 /**
  * Skill checks (`assessment` / `skill-check:<subject>`) wait on a
  * server-scored skill check. assessment-svc sends an LMS event for a skill
@@ -33,10 +36,12 @@ export const DEFAULT_SCORE_MAXIMUM = 100;
  * lmsAssessmentActivityId), and AIVO has no server-scored skill-check path
  * yet, so an assignment for one would leave the teacher's gradebook silently
  * empty. While this is false the catalogue neither lists nor resolves them:
- * the deep-link picker never offers one, POST /api/lti/deeplinking/select and
- * POST /api/lms/assignments refuse one with SKILL_CHECK_UNASSIGNABLE, and a
- * launch naming one in its custom params upserts nothing. Flip it once the
- * server-scored skill check ships; the code paths below are kept for it.
+ * the deep-link picker never offers one, the `selections` leg of POST
+ * /api/lti/deeplinking/select and POST /api/lms/assignments refuse one with
+ * SKILL_CHECK_UNASSIGNABLE, and a launch naming one in its custom params
+ * upserts nothing. The pre-IX04 `content_items` leg (routes/lti.ts) does not
+ * call this gate yet. Flip it once the server-scored skill check ships; the
+ * code paths below are kept for it.
  */
 export const SKILL_CHECKS_ASSIGNABLE: boolean = false;
 
@@ -60,8 +65,6 @@ export function unassignableActivityReason(activityType: unknown, activityId: un
   }
   return null;
 }
-/** Hard page bound for GET /api/lti/deeplinking/activities. */
-export const CATALOG_MAX_PAGE = 200;
 
 export interface CatalogActivity {
   activityType: LmsActivityType;

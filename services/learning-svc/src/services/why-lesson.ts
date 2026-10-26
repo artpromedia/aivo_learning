@@ -11,6 +11,9 @@
  *    (supplemental runs claim no published provenance) the goal card is
  *    empty rather than false;
  *  - degraded states carry `degraded` and never claim a goal;
+ *  - on a break day (BX08) there is no card unless the persisted objective
+ *    binding binds or bridges the class objective — one rule for every
+ *    reader (`breakDayClassClaimWithheld`);
  *  - every text field passes the learner-safe gate (no diagnostic labels,
  *    IEP text, model names, raw ids, filenames, addresses).
  */
@@ -22,6 +25,7 @@ import {
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { breakDayClassClaimWithheld } from "./holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
 
 /** Sources whose goal card may claim "your class is working on". */
@@ -172,6 +176,12 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   const source = asStr(row.curriculumSource);
   if (!source) return null;
   const prov = row.curriculumProvenance ?? {};
+  // BX08: on a break day the persisted `unit` / objective describe the NEXT
+  // term's preview under the current tier's source, so the card names a
+  // class goal only when the objective binding binds or bridges (with
+  // classClaimAllowed). Decided HERE so every reader of the card agrees —
+  // no card at all, not a degraded ask-path card (the class plan exists).
+  if (!args.holidayContext && breakDayClassClaimWithheld(prov)) return null;
   const degradationReason = asStr(prov.degradationReason);
   // BX06: child-facing copy claims "your class is working on" ONLY when the
   // lesson teaches the class objective or bridges to it. A teacher target

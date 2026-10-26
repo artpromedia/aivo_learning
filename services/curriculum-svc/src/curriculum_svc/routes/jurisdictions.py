@@ -361,10 +361,22 @@ def resolve_jurisdiction(
     ``postal_code_candidate`` evidence row, nothing picked) > ``authorityId``
     (parent / homeschool selection) > jurisdiction default (``country`` +
     ``subdivision``/``region``). A ``schoolingMode=homeschool`` learner
-    never inherits school/district evidence. ``authorityVersionId`` pins an
-    exact historical edition; ``asOf`` selects the edition effective on a
-    date. Without sufficient evidence the response is an explicit
-    ``unresolved`` body with candidates (409) — never a guess.
+    follows their ZIP's jurisdiction (D-30) — an ``authorityId`` selection
+    applies on its own only when the ZIP cannot decide — and never inherits
+    a school's or district's own pin. ``authorityVersionId`` pins an exact
+    historical edition; ``asOf`` selects the edition effective on a date.
+    Without sufficient evidence the response is an explicit ``unresolved``
+    body with candidates (409) — never a guess.
+
+    ``standardsProvenance`` says what a US learner is actually taught. A
+    state's own standards load only under that state's RECORDED terms of use
+    (D-30): a state whose terms are not recorded (Texas today) is refused by
+    the terms gate and never loaded — the snapshot compiler refuses to build
+    a catalogue carrying its packs and the bundled-snapshot loader refuses a
+    state pack without the clearance stamp — so its learners keep the CCSS
+    content, labelled ``ccss_proxy_for_<st>`` (``ccss`` only where adoption
+    is evidenced). ``state_standards`` appears only once a gate-cleared state
+    pack serves the district.
     """
     result = resolve_or_http(
         ResolveRequest(

@@ -28,7 +28,13 @@
  *   7. a skill-graph preview whose code matches no graph node never shows a
  *      "your class is working on" card (prepare and GET);
  *   8. "today" for a plan without its own timezone is its calendar's date,
- *      then the resolver's learner timezone — never UTC.
+ *      then the resolver's learner timezone — never UTC;
+ *   9. the "Why this lesson" card withholds the class goal on a break day for
+ *      EVERY reader (Lesson Shell prepare + GET, sessions GET) unless the
+ *      objective binding binds or bridges with classClaimAllowed;
+ *  10. `/holiday-today` reads the learner's local day in the same timezone
+ *      order (plan → its calendar → the learner's → America/Chicago) around
+ *      midnight UTC.
  *
  * Fixtures follow brain-svc's real break-mode wire (curriculum_resolver.py
  * break block): a skill-graph preview carries NO top-level version / unit /
@@ -147,6 +153,7 @@ after(async () => {
   }
   await safe(() => db.delete(d.lessonSessions).where(eq(d.lessonSessions.learnerId, ids.learnerId)));
   await safe(() => db.delete(d.learnerSettings).where(eq(d.learnerSettings.learnerId, ids.learnerId)));
+  await safe(() => db.delete(d.holidayLearningPreferences).where(eq(d.holidayLearningPreferences.learnerId, ids.learnerId)));
   const plans = await db.select({ id: d.holidayLearningPlans.id }).from(d.holidayLearningPlans).where(eq(d.holidayLearningPlans.learnerId, ids.learnerId));
   const planIds = plans.map((r: any) => r.id);
   if (planIds.length) {
@@ -842,5 +849,109 @@ test("8. 'today' for a plan without its own timezone is its calendar's date, the
     assert.equal(found?.itemId, noCal.i.id, "the resolver's learner timezone comes before the Chicago fallback");
   } finally {
     await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, noCal.p.id));
+  }
+});
+
+/** Every reader of the session's "Why this lesson" card after prepare. */
+async function whyLessonReaders(sessionId: string) {
+  const headers = { authorization: `Bearer ${ids.parentToken}` };
+  const shell = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers });
+  assert.equal(shell.statusCode, 200, shell.body.slice(0, 300));
+  const sessions = await app.inject({ method: "GET", url: `/api/learning/sessions/${sessionId}`, headers });
+  assert.equal(sessions.statusCode, 200, sessions.body.slice(0, 300));
+  return { shellGet: shell.json().whyLesson ?? null, sessionsGet: sessions.json().whyLesson ?? null };
+}
+
+test("9. the Why-this-lesson card withholds the class goal on a break day for every reader unless the binding binds or bridges", { skip: SKIP }, async () => {
+  const objectiveId = randomUUID();
+  const previewPins = { versionId: randomUUID(), unitId: randomUUID() };
+  const objective = { id: objectiveId, text: NEXT_UNIT, standardCodes: ["4.NBT.B.4"], focusStandardCodes: ["4.NBT.B.4"], skillRefs: ["ccss-math.4.NBT.B.4"], mappingStatus: "confirmed" };
+  const ctx = () => teacherSyllabusBreakContext([objective], ["ccss-math.4.NBT.B.4"], previewPins);
+
+  // holidayPlans off: the persisted provenance still names the NEXT term's
+  // unit under the class's source, with no objective binding — the
+  // sessions GET used to render "Your class is working on Multi-digit
+  // addition" from it. Withheld on every reader now (no degraded card).
+  const prior = process.env.AIVO_FEATURE_HOLIDAY_PLANS;
+  process.env.AIVO_FEATURE_HOLIDAY_PLANS = "false";
+  try {
+    const dark = await prepare(ctx());
+    const { prov } = await persisted(dark.sessionId);
+    assert.equal(prov.unit, "Multi-digit addition", "the next term's unit is on the persisted provenance");
+    assert.ok(prov.breakTarget, "the break day is on the persisted provenance");
+    assert.equal(prov.objectiveBinding ?? null, null);
+    assert.equal(dark.whyLesson, null, "prepare");
+    const readers = await whyLessonReaders(dark.sessionId);
+    assert.equal(readers.shellGet, null, "Lesson Shell GET");
+    assert.equal(readers.sessionsGet, null, "sessions GET");
+  } finally {
+    process.env.AIVO_FEATURE_HOLIDAY_PLANS = prior;
+  }
+
+  // A bound teacher_syllabus preview (classClaimAllowed): every reader may
+  // name the class's own next unit.
+  const bound = await prepare(ctx());
+  const { prov } = await persisted(bound.sessionId);
+  assert.equal(prov.objectiveBinding?.state, "bound");
+  assert.equal(prov.objectiveBinding?.classClaimAllowed, true);
+  assert.equal(bound.whyLesson?.goal?.objectiveText, NEXT_UNIT, "prepare");
+  const readers = await whyLessonReaders(bound.sessionId);
+  assert.equal(readers.shellGet?.goal?.unitTitle, "Multi-digit addition", "Lesson Shell GET");
+  assert.equal(readers.sessionsGet?.goal?.unitTitle, "Multi-digit addition", "sessions GET");
+  for (const card of [bound.whyLesson, readers.shellGet, readers.sessionsGet]) {
+    assert.doesNotMatch(JSON.stringify(card), /grade \d|below|the AI\b/i);
+  }
+});
+
+test("10. /holiday-today reads the learner's local day — plan, its calendar, the learner's, then Chicago — never UTC", { skip: SKIP }, async (t) => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const LA = "America/Los_Angeles";
+  const [calendar] = await db
+    .insert(d.schoolCalendars)
+    .values({ tenantId: ids.tenantId, learnerId: ids.learnerId, scopeType: "LEARNER", scopeId: ids.learnerId, name: "LA cal", timezone: LA })
+    .returning();
+  // A plan over the last three break days; Dec 21 is the last one.
+  const [hplan] = await db
+    .insert(d.holidayLearningPlans)
+    .values({ tenantId: ids.tenantId, learnerId: ids.learnerId, planVersion: 1, status: "ACTIVE", startDate: "2026-12-19", endDate: "2026-12-21", timezone: LA, parentApprovedBy: ids.parentId, parentApprovedAt: new Date(), activatedAt: new Date() })
+    .returning();
+  const itemOn: Record<string, string> = {};
+  for (const [i, day] of ["2026-12-19", "2026-12-20", "2026-12-21"].entries()) {
+    const [item] = await db
+      .insert(d.holidayLearningPlanItems)
+      .values({ planId: hplan.id, plannedDate: day, orderIndex: 0, subject: "math", activityType: "review", minutes: 10, adaptationPlan: { objectiveText: `Day ${i + 1} practice.` }, status: "planned" })
+      .returning();
+    itemOn[day] = item.id;
+  }
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-21T05:00:00Z") });
+  try {
+    // Tokens are signed on the mocked clock, so each "now" signs its own.
+    const card = async () => {
+      const token = await signJWT({ sub: ids.parentId, tenantId: ids.tenantId, role: "PARENT" });
+      const res = await app.inject({ method: "GET", url: `/api/learning/learners/${ids.learnerId}/holiday-today`, headers: { authorization: `Bearer ${token}` } });
+      assert.equal(res.statusCode, 200, res.body.slice(0, 300));
+      const body = res.json();
+      assert.equal(body.plan?.id, hplan.id);
+      return { planDay: body.plan.planDay as number | null, today: (body.today as Array<{ id: string }>).map((i) => i.id) };
+    };
+    // 05:00Z is 21:00 on Dec 20 in Los Angeles; UTC is already Dec 21.
+    assert.deepEqual(await card(), { planDay: 2, today: [itemOn["2026-12-20"]] }, "the plan's own timezone");
+    // 09:00Z is 01:00 on Dec 21 in Los Angeles.
+    t.mock.timers.setTime(new Date("2026-12-21T09:00:00Z").getTime());
+    assert.deepEqual(await card(), { planDay: 3, today: [itemOn["2026-12-21"]] });
+
+    // 07:00Z is 23:00 on Dec 20 in Los Angeles but 01:00 on Dec 21 in Chicago.
+    t.mock.timers.setTime(new Date("2026-12-21T07:00:00Z").getTime());
+    await db.update(d.holidayLearningPlans).set({ timezone: null, calendarId: calendar.id }).where(eq(d.holidayLearningPlans.id, hplan.id));
+    assert.deepEqual(await card(), { planDay: 2, today: [itemOn["2026-12-20"]] }, "no plan timezone: its calendar's");
+    await db.update(d.holidayLearningPlans).set({ calendarId: null }).where(eq(d.holidayLearningPlans.id, hplan.id));
+    assert.deepEqual(await card(), { planDay: 3, today: [itemOn["2026-12-21"]] }, "nothing named: the America/Chicago fallback");
+    await db.insert(d.holidayLearningPreferences).values({ tenantId: ids.tenantId, learnerId: ids.learnerId, parentId: ids.parentId, timezone: LA });
+    assert.deepEqual(await card(), { planDay: 2, today: [itemOn["2026-12-20"]] }, "the learner's planning timezone comes before Chicago");
+  } finally {
+    t.mock.timers.reset();
+    await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, hplan.id));
+    await db.delete(d.holidayLearningPreferences).where(eq(d.holidayLearningPreferences.learnerId, ids.learnerId));
   }
 });

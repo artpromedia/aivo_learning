@@ -10,7 +10,9 @@
  *   - mastery = learner_skill_mastery.p_mastery read in-tx, tenant-scoped;
  *     when no BKT row exists, the session's own post-completion fold
  *     (`lms.sessionSkillMastery`, graph skills only) with basis
- *     session_mastery_fold; BKT always wins when it has a row;
+ *     session_mastery_fold; BKT always wins when it has a row — and a real
+ *     lesson-shell completion passes that fold (a practice_only template
+ *     passes none, so its event carries no score);
  *   - any 5xx / 408 / 429 / network failure from the intake retries; other
  *     4xx dead-letter;
  *   - the drain routes audience integration-svc to INTEGRATION_SVC_URL with
@@ -575,4 +577,83 @@ test("IX04 DB: the LMS row rolls back with its transaction, mastery reads are te
   assert.ok(hw);
   for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in hw.payload, false, k);
   assertClean(hw.payload);
+});
+
+/** Prepare → answer every step correctly → complete; the shell as stored before complete. */
+async function completeLesson(learnerId: string, token: string, opts: { practiceOnly?: boolean } = {}) {
+  const headers = { authorization: `Bearer ${token}` };
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const prep = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers,
+    payload: { learnerId, tutorSlug: "nova", mode: "lesson", startFresh: true, objectiveGraphSkillId: OBJECTIVE },
+  });
+  assert.equal(prep.statusCode, 200, prep.body);
+  const sessionId = prep.json().sessionId as string;
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  if (opts.practiceOnly) {
+    // A practice_only template (homework frames) served as a lesson: the
+    // session earns no graph-skill evidence.
+    const data = row.sessionData as any;
+    await db
+      .update(lessonSessions)
+      .set({ sessionData: { ...data, lessonShell: { ...data.lessonShell, evidenceRole: "practice_only" } } } as any)
+      .where(eq(lessonSessions.id, sessionId));
+  }
+  const { correctAnswerFor } = await import("@aivo/lesson-shell");
+  for (const step of (row.sessionData as any).lessonShell.lesson.steps) {
+    const r = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${sessionId}/answer`,
+      headers,
+      payload: { stepId: step.id, response: correctAnswerFor(step) as Record<string, unknown>, hintsUsed: 0, inputMode: "tap", clientEventId: `ix04-fold-${sessionId}-${step.id}` },
+    });
+    assert.equal(r.statusCode, 200, `${step.id}: ${r.body}`);
+  }
+  const [answered] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  const done = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/complete`, headers, payload: {} });
+  assert.equal(done.statusCode, 200, done.body);
+  const lms = (await lmsRows(learnerId)).find((r: any) => r.idempotencyKey === `lms:learning.lesson_completed:${sessionId}`);
+  assert.ok(lms, "the completion enqueued its LMS row");
+  return { sessionId, shell: (answered.sessionData as any).lessonShell, payload: lms.payload as any };
+}
+
+test("IX04 DB: a graded completion with no BKT row passes back the session's own fold; a BKT row wins; practice-only passes back nothing", { skip: SKIP }, async () => {
+  const { foldSubjectMastery } = await import("../src/services/completion-rollup.js");
+  const { learnerSkillMastery } = await import("@aivo/db");
+
+  // No BKT row (production's default): the session's own post-completion
+  // fold for the served graph skill, every answer correct (ratio 1).
+  const graded = await seedLearner();
+  const fold = await completeLesson(graded.learner.id, graded.token);
+  const before = fold.shell.adaptation?.masteryBySkill?.[OBJECTIVE] ?? fold.shell.state.masteryStart;
+  const expected = Math.round((foldSubjectMastery(before, 1) / 100) * 10_000) / 10_000;
+  assert.ok(expected > 0 && expected <= 1, `fold ${expected} is on the 0..1 scale`);
+  assert.equal(fold.payload.masteryBasis, "session_mastery_fold");
+  assert.equal(fold.payload.skillMastery[OBJECTIVE], expected, "the session's signalMovements[].after for the served skill");
+  for (const skill of Object.keys(fold.payload.skillMastery)) {
+    assert.ok(fold.payload.activity.skillIds.includes(skill), `${skill} is one of the session's graph skills`);
+  }
+  const values = Object.values(fold.payload.skillMastery) as number[];
+  assert.ok(Math.abs(fold.payload.masteryScore - values.reduce((a, b) => a + b, 0) / values.length) < 1e-9);
+  assertClean(fold.payload);
+
+  // A BKT row for the served skill wins over the fold the route now passes.
+  const bkt = await seedLearner();
+  await db.insert(learnerSkillMastery).values({ learnerId: bkt.learner.id, tenantId: bkt.tenantId, skillId: OBJECTIVE, subject: "math", pMastery: 0.37 } as any);
+  const withBkt = await completeLesson(bkt.learner.id, bkt.token);
+  assert.equal(withBkt.payload.masteryBasis, "bkt_p_mastery");
+  assert.deepEqual(withBkt.payload.skillMastery, { [OBJECTIVE]: 0.37 });
+  assert.equal(withBkt.payload.masteryScore, 0.37);
+
+  // practice_only: no graph skills, no fold, no score — even with a BKT row.
+  const practice = await seedLearner();
+  await db.insert(learnerSkillMastery).values({ learnerId: practice.learner.id, tenantId: practice.tenantId, skillId: OBJECTIVE, subject: "math", pMastery: 0.9 } as any);
+  const practiceOnly = await completeLesson(practice.learner.id, practice.token, { practiceOnly: true });
+  assert.equal(practiceOnly.payload.eventType, "learning.lesson_completed");
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in practiceOnly.payload, false, k);
+  assert.equal("skillIds" in practiceOnly.payload.activity, false, "a practice_only session names no graph skill");
+  assertClean(practiceOnly.payload);
 });

@@ -12,12 +12,14 @@
  *   3. the normal school target.
  *
  * Everything here is deterministic and model-free. The parse helpers are
- * pure; the two lookups read `holiday_learning_plans` / `_items` only.
+ * pure; the lookups read `holiday_learning_plans` / `_items`, the plan's
+ * `school_calendars` row and the learner's `holiday_learning_preferences`
+ * (timezone only).
  */
 import { and, asc, eq } from "drizzle-orm";
 import type { ResolvedHolidayContext } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
-import { holidayLearningPlanItems, holidayLearningPlans, schoolCalendars } from "@aivo/db";
+import { holidayLearningPlanItems, holidayLearningPlans, holidayLearningPreferences, schoolCalendars } from "@aivo/db";
 import { canonicalSubjectKey, normalizeGradeBand, umbrellaSubjectKeys } from "@aivo/scoring";
 import { flattenSkillRefs, normalizeMappingStatus, type MappingStatus } from "./objective-skill-mapping.js";
 
@@ -293,9 +295,12 @@ export function breakTargetProvenance(
  * syllabus objective. On a break day the resolver's content and its `unit`
  * describe the NEXT term's preview, and its `curriculumSource` is still the
  * current tier — so without a class-claiming binding the card is withheld
- * (the legacy chip renders). Reads the PERSISTED provenance blob, so the
- * prepare response and every later GET of the session agree. A parent-
+ * (the legacy chip renders). Reads the PERSISTED provenance blob. A parent-
  * approved holiday-plan launch (`holiday`) carries its own card authority.
+ *
+ * Applied inside `assembleWhyLessonDescriptor` (why-lesson.ts), so every
+ * reader of the card — the Lesson Shell's prepare and GET and the sessions
+ * GET — withholds it the same way; callers never gate on it themselves.
  */
 export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null | undefined): boolean {
   if (!prov) return false;
@@ -326,16 +331,59 @@ export interface TodaysHolidayItem {
 }
 
 /**
+ * The timezone a holiday plan's "today" is read in — the one order every
+ * learner-runtime reader uses, following family-svc's twin
+ * (routes/holiday-plans.ts): the plan's own timezone, else its governing
+ * calendar's (`schoolCalendars` via `plan.calendarId`), else the learner's
+ * (`learnerTimezone`: a value, or a lazy read so a plan that names its own
+ * zone costs no query), else America/Chicago. Never UTC, never the server's.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function holidayPlanTimezone(
+  db: any,
+  plan: { timezone?: unknown; calendarId?: unknown },
+  learnerTimezone?: string | null | (() => Promise<string | null>),
+): Promise<string> {
+  const own = asStr(plan.timezone);
+  if (own) return own;
+  const calendarId = asStr(plan.calendarId);
+  if (calendarId) {
+    const [cal] = await db
+      .select({ timezone: schoolCalendars.timezone })
+      .from(schoolCalendars)
+      .where(eq(schoolCalendars.id, calendarId))
+      .limit(1);
+    const fromCalendar = asStr(cal?.timezone);
+    if (fromCalendar) return fromCalendar;
+  }
+  const learner = typeof learnerTimezone === "function" ? await learnerTimezone() : learnerTimezone;
+  return asStr(learner) ?? DEFAULT_LEARNER_TIMEZONE;
+}
+
+/**
+ * The learner's planning timezone without a resolver round trip: the zone
+ * family-svc stored on the learner's holiday preferences (taken from the
+ * effective calendar when the parent saved them). Null when none is saved.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function learnerPlanningTimezone(db: any, learnerId: string): Promise<string | null> {
+  const [prefs] = await db
+    .select({ timezone: holidayLearningPreferences.timezone })
+    .from(holidayLearningPreferences)
+    .where(eq(holidayLearningPreferences.learnerId, learnerId))
+    .limit(1);
+  return asStr(prefs?.timezone);
+}
+
+/**
  * The learner's ACTIVE plan whose date range covers today — in the learner's
  * timezone, never UTC — and its first open item for that date whose
  * canonical subject matches the launch subject, by `orderIndex`. Null when
  * there is none. `on` pins the date (tests / an explicit effective date).
  *
- * The timezone follows family-svc's twin (routes/holiday-plans.ts): the
- * plan's own timezone, else its governing calendar's (`schoolCalendars`
- * via `plan.calendarId`), else the resolver's learner timezone
- * (`opts.timezone`, the governing calendar per contract §0.2), else
- * America/Chicago — so "today" is the date the family surfaces show.
+ * The timezone is `holidayPlanTimezone`'s order with the resolver's learner
+ * timezone (`opts.timezone`, the governing calendar per contract §0.2) as
+ * the learner leg — so "today" is the date the family surfaces show.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function findTodaysHolidayItem(
@@ -359,16 +407,7 @@ export async function findTodaysHolidayItem(
   const subjectKey = canonicalSubjectKey(subject);
   if (subjectKey) subjectKeys.add(subjectKey);
   for (const plan of plans) {
-    let timezone = asStr(plan.timezone);
-    if (!timezone && plan.calendarId) {
-      const [cal] = await db
-        .select({ timezone: schoolCalendars.timezone })
-        .from(schoolCalendars)
-        .where(eq(schoolCalendars.id, plan.calendarId))
-        .limit(1);
-      timezone = asStr(cal?.timezone);
-    }
-    timezone = timezone ?? asStr(opts.timezone) ?? DEFAULT_LEARNER_TIMEZONE;
+    const timezone = await holidayPlanTimezone(db, plan, opts.timezone);
     const today = opts.on ?? todayInTimezone(timezone, opts.now ?? new Date());
     const start = plan.startDate ? String(plan.startDate) : null;
     const end = plan.endDate ? String(plan.endDate) : null;

@@ -26,20 +26,23 @@ import httpx
 
 logger = logging.getLogger("brain-svc.next-grade")
 
-_CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
+_DEFAULT_CURRICULUM_SVC_URL = "http://localhost:3013"
 
 #: curriculum-svc mounts its routers under ``/api/curriculum`` (main.py);
 #: ``CURRICULUM_SVC_URL`` is the service ROOT (svc-urls-configmap:
 #: ``http://curriculum-svc:3000``), exactly as identity-svc / learning-svc
-#: use it. Every lookup brain-svc makes goes through this one path.
+#: use it. Every lookup brain-svc makes (this module and
+#: ``curriculum_validator``) goes through this one path.
 CURRICULUM_API_PREFIX = "/api/curriculum"
 CURRICULUM_LOOKUP_PATH = f"{CURRICULUM_API_PREFIX}/lookup"
 
 
 def curriculum_lookup_url() -> str:
-    """The absolute ``GET /api/curriculum/lookup`` URL (read at call time so
-    a test or a late env override sees the current base)."""
-    return f"{_CURRICULUM_SVC_URL.rstrip('/')}{CURRICULUM_LOOKUP_PATH}"
+    """The absolute ``GET /api/curriculum/lookup`` URL. ``CURRICULUM_SVC_URL``
+    is read at call time, so a test or a late env override sees the
+    current base."""
+    base = os.environ.get("CURRICULUM_SVC_URL") or _DEFAULT_CURRICULUM_SVC_URL
+    return f"{base.rstrip('/')}{CURRICULUM_LOOKUP_PATH}"
 
 # Pacing subjects → catalogue subjects. The web app paces "reading"; the
 # CCSS catalogue names the strand "ela". Sage's umbrella tutor domain

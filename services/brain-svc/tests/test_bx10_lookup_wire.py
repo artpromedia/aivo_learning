@@ -120,7 +120,7 @@ def wire(monkeypatch):
         return real_client(transport=httpx.MockTransport(handler), timeout=kwargs.get("timeout"))
 
     monkeypatch.setattr(next_grade.httpx, "AsyncClient", _factory)
-    monkeypatch.setattr(next_grade, "_CURRICULUM_SVC_URL", "http://curriculum-svc:3000")
+    monkeypatch.setenv("CURRICULUM_SVC_URL", "http://curriculum-svc:3000")
     return state
 
 
@@ -140,7 +140,7 @@ def _routed(status: int, body: dict):
 
 def test_lookup_url_is_the_api_curriculum_prefix_under_the_service_root(monkeypatch):
     assert CURRICULUM_LOOKUP_PATH == "/api/curriculum/lookup"
-    monkeypatch.setattr(next_grade, "_CURRICULUM_SVC_URL", "http://curriculum-svc:3000/")
+    monkeypatch.setenv("CURRICULUM_SVC_URL", "http://curriculum-svc:3000/")
     assert curriculum_lookup_url() == "http://curriculum-svc:3000/api/curriculum/lookup"
 
 

@@ -7,6 +7,7 @@ code that is absent from the curriculum-svc catalogue. A hallucinated code
 
 Run with:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/test_curriculum_validator.py -v
 """
+
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ import json
 import httpx
 import pytest
 
-from brain_svc.services import curriculum_engine, curriculum_validator
+from brain_svc.services import curriculum_engine, curriculum_validator, next_grade
 
 # ── Pure validation ───────────────────────────────────────────────────
 
@@ -95,6 +96,187 @@ class TestFetchValidCodes:
     async def test_refuses_unscoped_lookup(self):
         # Without subject/gradeBand there is nothing to scope by.
         assert await curriculum_validator.fetch_valid_codes() is None
+
+
+PROD_BASE = "http://curriculum-svc:3000"  # infra/k8s/web/base/svc-urls-configmap.yaml
+
+
+def _curriculum_svc(requests: list[httpx.Request], skill_ids: list[str]):
+    """Answer like curriculum-svc: its routers live ONLY under /api/curriculum
+    (curriculum_svc/main.py), so the bare root ``/lookup`` is a 404."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.url.path != "/api/curriculum/lookup":
+            return httpx.Response(404, json={"detail": "Not Found"})
+        return httpx.Response(200, json={"skills": [{"id": s} for s in skill_ids]})
+
+    return httpx.MockTransport(handler)
+
+
+class _Rows:
+    def __init__(self, rows):
+        self._rows = list(rows)
+
+    def mappings(self):
+        return self
+
+    def first(self):
+        return self._rows[0] if self._rows else None
+
+    def all(self):
+        return list(self._rows)
+
+
+class _LearnerOnlyDB:
+    """The house SQL-substring fake: the learner row, nothing else (no
+    calendar, no assignments, no pacing plan) — unknown SQL returns []."""
+
+    def __init__(self, learner):
+        self.learner = learner
+
+    def execute(self, stmt, params=None):
+        if "FROM learners WHERE id" in str(stmt):
+            return _Rows([self.learner])
+        return _Rows([])
+
+
+GRADE4_SKILLS = [
+    {
+        "id": "ccss.math.4.nf.a.1",
+        "label": "Equivalent fractions",
+        "gradeBand": "4",
+        "source": "CCSS.Math.Content.4.NF.A.1",
+    },
+    {
+        "id": "ccss.math.4.nf.a.2",
+        "label": "Compare fractions",
+        "gradeBand": "4",
+        "source": "CCSS.Math.Content.4.NF.A.2",
+    },
+]
+
+
+async def _zip_77002(subject, grade_band, **_kw):
+    return {
+        "status": "resolved",
+        "district": {
+            "id": "tx-houston-isd",
+            "leaid": "4823640",
+            "name": "HOUSTON ISD",
+            "state": "TX",
+        },
+        "standardsProvenance": {
+            "framework": "us-ccss",
+            "provenance": "ccss_proxy_for_tx",
+            "stateCode": "TX",
+            "stateStandardsIngested": False,
+        },
+        "skills": GRADE4_SKILLS,
+        "units": next_grade.units_from_skills(GRADE4_SKILLS, "math", "4"),
+        "candidates": [],
+    }
+
+
+async def _no_units(*_a, **_k):
+    return []
+
+
+class TestLookupPath:
+    """Production 404 regression: the validator used ``{base}/lookup`` while
+    curriculum-svc serves ``{base}/api/curriculum/lookup`` and production's
+    base is the service ROOT, so every validation 404'd and the standards
+    were dropped (``catalogue_unavailable_standards_dropped``)."""
+
+    @pytest.mark.asyncio
+    async def test_validator_requests_exactly_the_api_curriculum_lookup(self, monkeypatch):
+        monkeypatch.setenv("CURRICULUM_SVC_URL", PROD_BASE)
+        seen: list[httpx.Request] = []
+        _patch_async_client(monkeypatch, _curriculum_svc(seen, ["ccss.math.4.nf.a.1"]))
+        codes = await curriculum_validator.fetch_valid_codes(
+            subject="math", grade_band="4", district_id="4823640"
+        )
+        assert codes == {"ccss.math.4.nf.a.1"}
+        assert len(seen) == 1
+        assert str(seen[0].url.copy_with(query=None)) == f"{PROD_BASE}/api/curriculum/lookup"
+        assert dict(seen[0].url.params) == {
+            "subject": "math",
+            "gradeBand": "4",
+            "districtId": "4823640",
+        }
+
+    @pytest.mark.asyncio
+    async def test_the_base_is_read_at_call_time_never_cached_at_import(self, monkeypatch):
+        seen: list[httpx.Request] = []
+        _patch_async_client(monkeypatch, _curriculum_svc(seen, ["x.1"]))
+        monkeypatch.setenv("CURRICULUM_SVC_URL", "http://curriculum-a:3000/")
+        await curriculum_validator.fetch_valid_codes(subject="math", grade_band="4")
+        monkeypatch.setenv("CURRICULUM_SVC_URL", "http://curriculum-b:3000")
+        await curriculum_validator.fetch_valid_codes(subject="math", grade_band="4")
+        monkeypatch.delenv("CURRICULUM_SVC_URL")
+        assert next_grade.curriculum_lookup_url() == "http://localhost:3013/api/curriculum/lookup"
+        assert [str(r.url.copy_with(query=None)) for r in seen] == [
+            "http://curriculum-a:3000/api/curriculum/lookup",
+            "http://curriculum-b:3000/api/curriculum/lookup",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_a_200_keeps_the_standards_with_no_degradation_reason(self, monkeypatch):
+        # The resolver's DEFAULT validator (validate_codes=None) end to end:
+        # the ZIP tier serves grade-4 catalogue units, the real
+        # validate_against_catalogue asks curriculum-svc, the 200 keeps them.
+        from brain_svc.services.curriculum_resolver import resolve_curriculum_context
+
+        monkeypatch.setenv("CURRICULUM_SVC_URL", PROD_BASE)
+        seen: list[httpx.Request] = []
+        _patch_async_client(
+            monkeypatch, _curriculum_svc(seen, ["ccss.math.4.nf.a.1", "ccss.math.4.nf.a.2"])
+        )
+        learner = {
+            "tenant_id": "33333333-3333-3333-3333-333333333333",
+            "grade_level": "4",
+            "upcoming_grade": None,
+            "academic_year": "2026-2027",
+            "curriculum_framework": None,
+            "curriculum_alignment": {},
+            "schooling_mode": "homeschool",
+            "subject_source_policies": {},
+            "summer_bridge_preference": None,
+            "jurisdiction": None,
+            "district_id": None,
+            "district_name": None,
+            "school_id": None,
+            "zip_code": "77002",
+            "country": "US",
+            "region": "TX",
+            "affiliation_status": None,
+        }
+        ctx = await resolve_curriculum_context(
+            _LearnerOnlyDB(learner),
+            "L1",
+            "math",
+            on_date="2026-10-07",
+            fetch_units=_no_units,
+            fetch_jurisdiction=_zip_77002,
+        )
+        assert ctx["curriculumSourceTier"] == "zip_jurisdiction"
+        assert ctx["standards"] == ["CCSS.Math.Content.4.NF.A.1", "CCSS.Math.Content.4.NF.A.2"]
+        assert ctx["degradationReason"] is None
+        assert ctx["provenance"]["degradationReason"] is None
+        assert [str(r.url.copy_with(query=None)) for r in seen] == [
+            f"{PROD_BASE}/api/curriculum/lookup"
+        ]
+        assert seen[0].url.params["gradeBand"] == "4"
+
+    @pytest.mark.asyncio
+    async def test_the_old_bare_path_answer_is_what_dropped_the_standards(self, monkeypatch):
+        # What every production validation got before the fix: a 404 → the
+        # catalogue counts as unavailable → nothing unvalidated is emitted.
+        _patch_async_client(monkeypatch, httpx.MockTransport(lambda r: httpx.Response(404)))
+        result = await curriculum_validator.validate_against_catalogue(
+            [{"code": "ccss.math.4.nf.a.1"}], subject="math", grade_band="4"
+        )
+        assert result.catalogue_available is False and result.accepted == []
 
 
 class TestValidateAgainstCatalogue:

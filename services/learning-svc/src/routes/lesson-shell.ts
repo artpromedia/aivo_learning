@@ -5612,6 +5612,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               lmsAssignmentId:
                 ((row as { curriculumProvenance?: Record<string, unknown> | null }).curriculumProvenance
                   ?.lmsAssignmentId as string | undefined) ?? null,
+              // The session's own post-completion fold per graph skill (0..1,
+              // independent work only) — the score when no BKT row exists
+              // (basis session_mastery_fold; BKT wins). A practice_only
+              // template earns no graph evidence, so it passes none.
+              sessionSkillMastery: evidenceKeying.practiceOnly
+                ? null
+                : Object.fromEntries(signalMovements.map((m) => [m.skillId, m.after])),
             },
           });
         }

@@ -8,7 +8,9 @@
      when the flag is false, and never for a homeschooler (D-30);
   2. teacher syllabus beats district beats ZIP on real assignment rows;
   3. a homeschooled learner with the us-zz fixture ZIP gets the fixture
-     state's standards with zip_jurisdiction provenance.
+     state's standards with zip_jurisdiction provenance;
+  4. two tenants marking the same NCES district public → neither is picked
+     (no cross-tenant curriculum); the learner gets the state's order.
 
 The ZIP tier's curriculum-svc lookup is injected (``fetch_jurisdiction``);
 everything else reads the real schema. Skips without a database.
@@ -286,5 +288,90 @@ def test_teacher_syllabus_beats_district_beats_zip_on_real_rows(rows):
     finally:
         db.rollback()
         db.execute(text("DELETE FROM learner_teachers WHERE learner_id = :l"), {"l": ids["kid"]})
+        db.commit()
+        db.close()
+
+
+def test_two_tenants_marking_one_district_public_select_nothing(rows, caplog):
+    """Contract F defence in depth: identity-svc lets one tenant hold an LEAID
+    public, but if a second tenant's live public assignment for the same
+    NCES district exists anyway, the reader refuses both — no cross-tenant
+    curriculum, a warning with ids only — and the ZIP tier serves the
+    state's own order."""
+    ids = rows
+    rival = {k: str(uuid.uuid4()) for k in (
+        "tenant_c", "admin_c", "src_c", "ver_c", "asg_c", "unit_c", "obj_c")}
+    db = SessionLocal()
+    try:
+        db.execute(text("INSERT INTO tenants (id, name, settings) VALUES (:id, 'bx10-tenant_c', '{}'::jsonb)"),
+                   {"id": rival["tenant_c"]})
+        db.execute(
+            text("""INSERT INTO users (id, tenant_id, email, name, role)
+                    VALUES (:id, :tid, :email, 'BX10', 'DISTRICT_ADMIN')"""),
+            {"id": rival["admin_c"], "tid": rival["tenant_c"],
+             "email": f"bx10-{rival['admin_c']}@test.local"},
+        )
+        db.execute(
+            text("""INSERT INTO curriculum_sources
+                        (id, tenant_id, authority_type, authority_name, source_type, verification_status)
+                    VALUES (:id, :tid, 'district', 'Rival District', 'upload', 'verified')"""),
+            {"id": rival["src_c"], "tid": rival["tenant_c"]},
+        )
+        _insert_version(
+            db, tenant=rival["tenant_c"], source=rival["src_c"], version=rival["ver_c"],
+            assignment=rival["asg_c"], actor=rival["admin_c"], scope_type="DISTRICT",
+            scope_id=LEAID, unit=rival["unit_c"], objective=rival["obj_c"],
+            title="Rival public order",
+            provenance={"jurisdictionPublic": {rival["asg_c"]: {
+                "enabled": True, "districtLeaid": LEAID, "setBy": rival["admin_c"],
+                "setAt": "2026-10-26T00:00:00Z", "reason": None}}},
+        )
+        db.commit()
+
+        with caplog.at_level("WARNING"):
+            ctx = _resolve(db, ids["kid"])
+        assert ctx["curriculumSource"] == "jurisdictional_curriculum"
+        assert ctx["curriculumSourceTier"] == "zip_jurisdiction"
+        assert ctx["sourceStatus"] == "standards_catalogue"
+        assert ctx["curriculumVersionId"] is None and ctx["course"] is None
+        assert ctx["provenance"]["assignmentId"] is None
+        assert ctx["activeUnitId"] is None and ctx["objectiveDetails"] == []
+        for title in ("District public order", "Rival public order"):
+            assert f"{title} objective" not in ctx["objectives"]
+            assert ctx["activeUnit"] != f"{title} unit 1"
+        assert ctx["standards"] == ["ZZ.M.1.1", "ZZ.M.1.2", "ZZ.M.1.3"]
+        zj = ctx["zipJurisdiction"]
+        assert zj["districtPublicCurriculum"] is None
+        assert zj["contentSource"] == "state_standards"
+        assert zj["stateOrder"]["standards"][0]["code"] == "ZZ.M.1.1"
+        rec = next(r for r in caplog.records
+                   if r.getMessage() == "curriculum_resolver_jurisdiction_public_multiple_tenants")
+        assert rec.leaid == LEAID
+        assert rec.tenantIds == sorted([ids["tenant_a"], rival["tenant_c"]])
+        assert rec.assignmentIds == sorted([ids["asg_a"], rival["asg_c"]])
+        assert "Rival" not in repr(rec.__dict__) and "District public order" not in repr(rec.__dict__)
+
+        # The rival switches its flag off → one owner again → its order applies.
+        db.execute(
+            text("""UPDATE curriculum_versions
+                    SET provenance = jsonb_set(provenance, ARRAY['jurisdictionPublic', :aid, 'enabled'],
+                                               'false'::jsonb)
+                    WHERE id = :vid"""),
+            {"aid": rival["asg_c"], "vid": rival["ver_c"]},
+        )
+        db.commit()
+        back = _resolve(db, ids["kid"])
+        assert back["curriculumVersionId"] == ids["ver_a"]
+        assert back["zipJurisdiction"]["contentSource"] == "district_public_curriculum"
+    finally:
+        db.rollback()
+        for sql in (
+            "DELETE FROM curriculum_assignments WHERE tenant_id = :id",
+            "DELETE FROM curriculum_versions WHERE tenant_id = :id",
+            "DELETE FROM curriculum_sources WHERE tenant_id = :id",
+            "DELETE FROM users WHERE tenant_id = :id",
+            "DELETE FROM tenants WHERE id = :id",
+        ):
+            db.execute(text(sql), {"id": rival["tenant_c"]})
         db.commit()
         db.close()

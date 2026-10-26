@@ -14,6 +14,7 @@ import * as jose from "jose";
 import { and, eq } from "drizzle-orm";
 import { ltiPlatforms, ltiDeployments, ltiContexts, ltiResourceLinks } from "@aivo/db";
 import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
+import { currentLtiKid } from "./keys.js";
 
 export const AGS_SCORE_SCOPE = "https://purl.imsglobal.org/spec/lti-ags/scope/score";
 
@@ -155,7 +156,7 @@ export async function mintAgsAccessToken(
   const fetchImpl = opts.fetchImpl ?? fetch;
   const key = await jose.importPKCS8(pem, "RS256");
   const assertion = await new jose.SignJWT({})
-    .setProtectedHeader({ alg: "RS256", kid: opts.kid ?? process.env.LTI_KID ?? "aivo-lti-key-1" })
+    .setProtectedHeader({ alg: "RS256", kid: opts.kid ?? currentLtiKid() })
     .setIssuer(target.clientId)
     .setSubject(target.clientId)
     .setAudience(target.authTokenUrl)

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
+from .agent.tiering import assert_agent_tiers_self_hosted
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
@@ -191,6 +192,10 @@ assert_llm_keys_configured()
 assert_no_mock_provider_in_production()
 assert_lesson_generation_chain_self_hosted()
 assert_guardrail_flags_configured()
+# BX08 item 7: agent and planning tiers run only on AIVO's own models. A hosted
+# AIVO_AGENT_MODELS_* override refuses to boot in a production-like env
+# (agent/tiering.py); dev/test only warn, and tier_chain drops the entry.
+assert_agent_tiers_self_hosted()
 # Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
 # enabled, the deploy must mount a sealed agent-eval scorecard whose
 # aiSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose per-tutor

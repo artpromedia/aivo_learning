@@ -1792,13 +1792,40 @@ def select_jurisdiction_public_assignment(
     """Pure: the district's published, verified, jurisdiction_public
     assignment for (subject, date). DELIBERATE tenant-isolation exception —
     the district opted this published order into public use — so only the
-    scope/flag/source/grade/window conditions apply, never tenant match."""
+    scope/flag/source/grade/window conditions apply, never tenant match.
+
+    Defence in depth (contract F): an LEAID names ONE real district, and
+    identity-svc lets only one tenant hold it public. If the public rows for
+    the LEAID still come from more than one tenant (assignment, version or
+    source), nothing is picked — the reader never chooses between two
+    owners; the ZIP tier then serves the state / catalogue order."""
+    claims = [
+        r
+        for r in rows
+        if str(r.get("scope_type") or "") == "DISTRICT"
+        and str(r.get("scope_id") or "") == leaid
+        and jurisdiction_public_enabled(r)
+    ]
+    owners = {
+        str(r.get(key))
+        for r in claims
+        for key in ("tenant_id", "version_tenant_id", "source_tenant_id")
+        if r.get(key) not in (None, "")
+    }
+    if len(owners) > 1:
+        # Ids only — no names, titles or curriculum content in the log.
+        logger.warning(
+            "curriculum_resolver_jurisdiction_public_multiple_tenants",
+            extra={
+                "leaid": leaid,
+                "tenantIds": sorted(owners),
+                "assignmentIds": sorted(str(r.get("assignment_id") or "") for r in claims),
+            },
+        )
+        inc_counter("brain_curriculum_jurisdiction_public_conflicts_total")
+        return None
     eligible = []
-    for r in rows:
-        if str(r.get("scope_type") or "") != "DISTRICT" or str(r.get("scope_id") or "") != leaid:
-            continue
-        if not jurisdiction_public_enabled(r):
-            continue
+    for r in claims:
         if source_eligibility(r) is not None or str(r.get("authority_type") or "") != "district":
             continue
         if not grade_applicable(r.get("grade_level"), learner_grade):
@@ -1823,6 +1850,8 @@ def _jurisdiction_public_rows(db: Any, leaid: str) -> list[dict]:
                               v.effective_from AS version_effective_from,
                               v.effective_to AS version_effective_to,
                               v.provenance AS version_provenance,
+                              v.tenant_id AS version_tenant_id,
+                              s.tenant_id AS source_tenant_id,
                               s.authority_type, s.authority_name, s.verification_status
                        FROM curriculum_assignments a
                        JOIN curriculum_versions v ON v.id = a.curriculum_version_id
@@ -2489,9 +2518,16 @@ async def resolve_curriculum_context(
     )
 
     # How the winning source is backed — the parent hub's honesty states hang
-    # off this: only "published" may render a connected claim.
-    if picked_is_active:
+    # off this: only "published" may render a connected claim, and only with
+    # its exact version + assignment pins (the target schema's published-pins
+    # rule). BX08: a skill-graph break preview keeps the current assignment
+    # but pins no version (it is catalogue content at the preview band, not a
+    # published unit), so it is "standards_catalogue" — the value
+    # learning-svc's buildResolvedTarget already maps that case to.
+    if picked_is_active and version_id is not None:
         source_status = "published"
+    elif picked_is_active:
+        source_status = "standards_catalogue"
     elif curriculum_source == SRC_TEACHER_PLAN:
         source_status = "legacy_active_upload"
     elif curriculum_source == SRC_JURISDICTION:

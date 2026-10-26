@@ -9,7 +9,9 @@
      summer_bridge target whose next-band standards survive validation;
   3. a family learning period (term-less LEARNER calendar) adds break days
      without hiding the district's terms or timezone;
-  4. a homeschool learner with no calendar is unchanged.
+  4. a homeschool learner with no calendar is unchanged;
+  5. a skill-graph break preview over a published district curriculum is
+     ``standards_catalogue`` (no version pin), never ``published``.
 
 Skips without a database (AIVO_TEST_DATABASE_URL / DATABASE_URL), like the
 other DB-gated brain-svc suites. Creates its own tenant fixture rows and
@@ -256,6 +258,71 @@ def test_break_day_with_no_pacing_plan_still_resolves_the_break(rows):
         assert school_day["deliveryMode"] == "degraded_fallback"
         assert school_day["degradationReason"] == "no_school_pacing_plan"
     finally:
+        db.close()
+
+
+def test_skill_graph_break_preview_over_a_published_district_curriculum_is_not_published(rows):
+    """A published district curriculum governs, but its next unit has no
+    objectives, so the break previews the skill graph. The district
+    assignment stays recorded; no version is pinned, so the status is
+    standards_catalogue — never "published" without the exact version pin
+    (the target schema's published-pins rule)."""
+    ids = rows
+    cur = {k: str(uuid.uuid4()) for k in ("src", "ver", "asg", "unit")}
+    db = SessionLocal()
+    try:
+        db.execute(
+            text("""INSERT INTO curriculum_sources
+                        (id, tenant_id, authority_type, authority_ref, authority_name, source_type,
+                         verification_status)
+                    VALUES (:id, :tid, 'district', :leaid, 'BX08 District', 'upload', 'verified')"""),
+            {"id": cur["src"], "tid": ids["tenant"], "leaid": LEAID},
+        )
+        db.execute(
+            text("""INSERT INTO curriculum_versions
+                        (id, tenant_id, source_id, title, subject, grade_level, term_count, status,
+                         version_number, effective_from, provenance, created_by)
+                    VALUES (:id, :tid, :src, 'Grade 5 Math', 'math', '5', 1, 'PUBLISHED', 1,
+                            '2026-08-01', '{}'::jsonb, :actor)"""),
+            {"id": cur["ver"], "tid": ids["tenant"], "src": cur["src"], "actor": ids["parent"]},
+        )
+        db.execute(
+            text("""INSERT INTO curriculum_assignments
+                        (id, curriculum_version_id, tenant_id, scope_type, scope_id, subject,
+                         effective_from, precedence, status, assigned_by)
+                    VALUES (:id, :vid, :tid, 'DISTRICT', :leaid, 'math', '2026-08-01', 0, 'active',
+                            :actor)"""),
+            {"id": cur["asg"], "vid": cur["ver"], "tid": ids["tenant"], "leaid": LEAID,
+             "actor": ids["parent"]},
+        )
+        db.execute(
+            text("""INSERT INTO curriculum_version_units
+                        (id, version_id, term_number, order_index, title, duration_weeks)
+                    VALUES (:id, :vid, 1, 0, 'Fractions', 4)"""),
+            {"id": cur["unit"], "vid": cur["ver"]},
+        )
+        db.commit()
+
+        ctx, _cat = _resolve(db, ids["kid"], "2026-12-22")
+        assert ctx["deliveryMode"] == "holiday_prep"
+        assert ctx["breakTarget"]["nextTermSource"] == "skill_graph"
+        assert ctx["curriculumSource"] == "district_curriculum"
+        assert ctx["provenance"]["assignmentId"] == cur["asg"]
+        assert ctx["curriculumVersionId"] is None
+        assert ctx["sourceStatus"] == "standards_catalogue"
+
+        school_day, _cat = _resolve(db, ids["kid"], "2026-10-07")
+        assert school_day["breakTarget"] is None
+        assert school_day["sourceStatus"] == "published"
+        assert school_day["curriculumVersionId"] == cur["ver"]
+        assert school_day["provenance"]["assignmentId"] == cur["asg"]
+    finally:
+        db.rollback()
+        db.execute(text("DELETE FROM curriculum_assignments WHERE id = :id"), {"id": cur["asg"]})
+        db.execute(text("DELETE FROM curriculum_version_units WHERE id = :id"), {"id": cur["unit"]})
+        db.execute(text("DELETE FROM curriculum_versions WHERE id = :id"), {"id": cur["ver"]})
+        db.execute(text("DELETE FROM curriculum_sources WHERE id = :id"), {"id": cur["src"]})
+        db.commit()
         db.close()
 
 

@@ -394,7 +394,8 @@ class TestUnresolvedFailsClosed:
             country="AE", region="Dubai", grade_level="Grade-1", district_id="ae-dubai"
         )
         assert out == EMPTY
-        assert rec.paths() == ["/jurisdictions/resolve"]
+        # curriculum-svc mounts its routers under /api/curriculum (BX10 follow-up).
+        assert rec.paths() == ["/api/curriculum/jurisdictions/resolve"]
         # Never the US/ZIP path for a non-US learner.
         assert not any(p.endswith("/districts/resolve") for p in rec.paths())
 

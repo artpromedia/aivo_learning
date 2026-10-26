@@ -453,6 +453,66 @@ def test_public_flag_source_and_scope_rules():
             [bad], subject="math", on="2026-10-07", leaid="9900001", learner_grade="1") is None
 
 
+def test_public_rows_from_two_tenants_pick_nothing_and_log_ids_only(caplog):
+    rival = _public_row(
+        assignment_id="asg-x", version_id="ver-x", tenant_id="rival-tenant",
+        version_tenant_id="rival-tenant", source_tenant_id="rival-tenant",
+        authority_name="Rival District Name", version_title="Rival Title",
+        version_provenance={"jurisdictionPublic": {"asg-x": {"enabled": True}}})
+    with caplog.at_level("WARNING", logger="brain-svc.curriculum_resolver"):
+        pick = select_jurisdiction_public_assignment(
+            [_public_row(), rival], subject="math", on="2026-10-07", leaid="9900001",
+            learner_grade="1")
+    assert pick is None
+    rec = next(r for r in caplog.records
+               if r.getMessage() == "curriculum_resolver_jurisdiction_public_multiple_tenants")
+    assert rec.leaid == "9900001"
+    assert rec.tenantIds == ["other-tenant", "rival-tenant"]
+    assert rec.assignmentIds == ["asg-d", "asg-x"]
+    logged = repr(rec.__dict__)
+    assert "Rival District Name" not in logged and "Rival Title" not in logged
+    # A row whose version or source sits in another tenant is a second owner too.
+    split = _public_row(version_tenant_id="rival-tenant")
+    assert select_jurisdiction_public_assignment(
+        [split], subject="math", on="2026-10-07", leaid="9900001", learner_grade="1") is None
+    # One tenant with several public rows still picks (no false conflict);
+    # a rival's row for ANOTHER district never counts against this one.
+    same = _public_row(assignment_id="asg-d2", subject="ela",
+                       version_provenance={"jurisdictionPublic": {"asg-d2": {"enabled": True}}})
+    elsewhere = dict(rival, scope_id="1234567")
+    pick = select_jurisdiction_public_assignment(
+        [_public_row(), same, elsewhere], subject="math", on="2026-10-07", leaid="9900001",
+        learner_grade="1")
+    assert pick and pick["assignment_id"] == "asg-d"
+
+
+def test_two_tenants_marking_one_district_public_degrade_to_the_state_order():
+    rival = _public_row(
+        assignment_id="asg-x", version_id="ver-x", tenant_id="rival-tenant",
+        version_tenant_id="rival-tenant", source_tenant_id="rival-tenant",
+        version_provenance={"jurisdictionPublic": {"asg-x": {"enabled": True}}})
+    units = dict(PUBLIC_UNITS, **{"ver-x": [dict(PUBLIC_UNITS["ver-d"][0], id="u-x1",
+                                                 title="Rival unit")]})
+    db = FakeDB(_in_school(), public=[_public_row(), rival], units=units,
+                objectives=PUBLIC_OBJECTIVES)
+    ctx, _u = _resolve(db, _zz_jurisdiction())
+    assert db.public_queries == 1
+    assert ctx["curriculumSourceTier"] == TIER_ZIP_JURISDICTION
+    # No cross-tenant curriculum: no version, assignment, unit or objective
+    # from either district version — the state's own order instead.
+    assert ctx["sourceStatus"] == "standards_catalogue"
+    assert ctx["curriculumVersionId"] is None and ctx["course"] is None
+    assert ctx["provenance"]["assignmentId"] is None
+    assert ctx["activeUnitId"] is None
+    assert ctx["activeUnit"] not in ("District unit: counting", "Rival unit")
+    assert "Count to 120" not in ctx["objectives"]
+    assert ctx["standards"] == ["ZZ.M.1.1", "ZZ.M.1.2", "ZZ.M.1.3"]
+    zj = ctx["zipJurisdiction"]
+    assert zj["districtPublicCurriculum"] is None
+    assert zj["contentSource"] == "state_standards"
+    assert zj["stateOrder"]["standards"][0]["code"] == "ZZ.M.1.1"
+
+
 def test_zip_block_shape_for_unavailable_and_no_zip():
     block = build_zip_jurisdiction_block({"status": "no_zip"}, zip_code=None, subject="math",
                                          enrolled_grade="3")

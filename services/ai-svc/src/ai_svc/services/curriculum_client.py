@@ -38,7 +38,23 @@ from ..log_redaction import content_digest
 logger = logging.getLogger("ai-svc.curriculum_client")
 
 
-_CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
+#: curriculum-svc mounts every router under ``/api/curriculum``
+#: (curriculum_svc/main.py); ``CURRICULUM_SVC_URL`` is the service ROOT
+#: (svc-urls-configmap: ``http://curriculum-svc:3000``), exactly as
+#: identity-svc, learning-svc and brain-svc use it. Every call this client
+#: makes goes through :func:`_curriculum_url` — a bare ``{base}/lookup`` is a
+#: 404 in production.
+CURRICULUM_API_PREFIX = "/api/curriculum"
+_DEFAULT_CURRICULUM_SVC_URL = "http://localhost:3013"
+
+
+def _curriculum_url(path: str) -> str:
+    """The absolute curriculum-svc URL for a route ``path`` (``"/lookup"`` →
+    ``{CURRICULUM_SVC_URL}/api/curriculum/lookup``). The base is read at call
+    time so a test or a late env override sees the current value."""
+    base = os.environ.get("CURRICULUM_SVC_URL") or _DEFAULT_CURRICULUM_SVC_URL
+    return f"{base.rstrip('/')}{CURRICULUM_API_PREFIX}{path}"
+
 
 # curriculum-svc requires auth (service token or verified JWT). We send the
 # internal service token; in dev both services share the documented fallback.
@@ -152,7 +168,7 @@ async def _fetch_subject(
     """
     try:
         r = await client.get(
-            f"{_CURRICULUM_SVC_URL}/lookup",
+            _curriculum_url("/lookup"),
             params={**location_params, "subject": subject, "gradeBand": grade_band},
             headers=_service_headers(),
         )
@@ -309,7 +325,7 @@ async def _resolve_jurisdiction(
     """
     try:
         jr = await client.get(
-            f"{_CURRICULUM_SVC_URL}/jurisdictions/resolve",
+            _curriculum_url("/jurisdictions/resolve"),
             params=params,
             headers=_service_headers(),
         )
@@ -374,7 +390,7 @@ async def _resolve_location(
             resolve_params["districtId"] = pins["districtId"]
         try:
             dr = await client.get(
-                f"{_CURRICULUM_SVC_URL}/districts/resolve",
+                _curriculum_url("/districts/resolve"),
                 params=resolve_params,
                 headers=_service_headers(),
             )

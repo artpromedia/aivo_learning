@@ -305,6 +305,28 @@ describe("every key AIVO signs with is in the advertised set", () => {
     });
   }
 
+  for (const blank of ["", "   "]) {
+    it(`a blank LTI_KID (${JSON.stringify(blank)}) counts as unset — every signing kid is served, never kid ""`, async () => {
+      process.env.LTI_KID = blank;
+      process.env.LTI_PRIVATE_KEY_PREVIOUS = previous.pem;
+      process.env.LTI_KID_PREVIOUS = blank;
+      const set = await advertised();
+      expect(set.keys.map((k) => k.kid)).toEqual(["aivo-lti-key-1", "aivo-lti-key-0"]);
+      const signing = (await getCurrentLtiSigningKey())!;
+      const bearer = await mintLtiAccessToken({ clientId: "aivo-client", scopes: ["s"], platformId: "p-1" });
+      const assertion = await agsClientAssertion();
+      for (const kid of [signing.kid, jose.decodeProtectedHeader(bearer).kid, jose.decodeProtectedHeader(assertion).kid]) {
+        expect(kid).toBe("aivo-lti-key-1");
+      }
+      await expect(
+        jose.jwtVerify(assertion, jose.createLocalJWKSet(set), { issuer: "aivo-client", audience: "https://lms.example/token" }),
+      ).resolves.toBeTruthy();
+      await expect(
+        jose.jwtVerify(bearer, jose.createLocalJWKSet(set), { issuer: ltiToolIssuer(), audience: ltiToolIssuer() }),
+      ).resolves.toBeTruthy();
+    });
+  }
+
   it("deep-linking response key (getCurrentLtiSigningKey) and minted access tokens — kid served, signature verifies", async () => {
     process.env.LTI_KID = "aivo-lti-key-2";
     process.env.LTI_PRIVATE_KEY_PREVIOUS = previous.pem;
