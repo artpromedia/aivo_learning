@@ -11,6 +11,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell";
 import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
+import { classAlignmentOf, goalObjectiveRole } from "./WhyLessonChip";
 
 const SUPPORT_ICON: Record<LessonGoal["supports"][number], string> = {
   read_aloud: "🔊",
@@ -18,7 +19,18 @@ const SUPPORT_ICON: Record<LessonGoal["supports"][number], string> = {
   small_steps: "🪜",
 };
 
-export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null | undefined; tutor: TutorShellIdentity; largeText?: boolean }) {
+export function GoalCard({
+  goal,
+  tutor,
+  largeText,
+  curriculumSource,
+}: {
+  goal: LessonGoal | null | undefined;
+  tutor: TutorShellIdentity;
+  largeText?: boolean;
+  /** FX07: the serve's persisted curriculum source (class claims need a class plan). */
+  curriculumSource?: string | null;
+}) {
   const t = useTranslations("learner.lesson.goal");
   if (!goal) return null;
   // B23/C1: a practice serve shows the SERVED lesson's own goal with a
@@ -27,6 +39,9 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
   const practice = goal.kind === "practice";
   // BX02: this session is the subject's placement probe. No objective claim.
   const probe = (goal as { kind?: string }).kind === "probe";
+  // FX07: "from your class" only when the server bound this serve to the
+  // class objective (target) or a bridge to it, never from provenance alone.
+  const aligned = classAlignmentOf(curriculumSource, goalObjectiveRole(goal));
   return (
     <section
       aria-label={t("label")}
@@ -35,6 +50,11 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
       style={{ background: tutor.tint, borderColor: tutor.border }}
     >
       <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-ink/60">{t("label")}</div>
+      {aligned ? (
+        <p data-testid="lesson-goal-class" data-alignment={aligned} className="mt-0.5 text-[12px] font-bold text-ink/75">
+          {t(aligned === "target" ? "fromClass" : "towardClass")}
+        </p>
+      ) : null}
       <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`} data-testid={probe ? "lesson-goal-probe" : practice ? "lesson-goal-practice" : undefined}>
         {probe ? t("probe", { tutor: tutor.name }) : practice ? t("practice", { title: goal.goal }) : goal.goal}
       </p>

@@ -32,6 +32,25 @@ const CLASS_PLAN_SOURCES: ReadonlySet<string> = new Set([
   "district_curriculum",
 ]);
 
+/** Served-lesson relation to the bound objective (server `lessonGoal.role`). */
+export type ObjectiveRole = "target" | "bridge" | "unbound" | "open_topic" | null | undefined;
+
+/**
+ * FX07: a class claim needs BOTH a class-plan source and the server binding
+ * the served lesson to that objective (target) or to a bridge toward it.
+ * Provenance alone never claims class alignment.
+ */
+export function classAlignmentOf(source: string | null | undefined, role: ObjectiveRole): "target" | "bridge" | null {
+  if (!source || !CLASS_PLAN_SOURCES.has(source)) return null;
+  return role === "target" || role === "bridge" ? role : null;
+}
+
+/** The objective role a goal card actually claims: practice/probe serves claim none. */
+export function goalObjectiveRole(goal: { kind?: string | null; role?: string | null } | null | undefined): ObjectiveRole {
+  if (!goal || goal.kind === "practice" || goal.kind === "probe") return null;
+  return goal.role === "target" || goal.role === "bridge" ? goal.role : null;
+}
+
 /** Unit titles must read as learning content — never a file name or address. */
 function learnerSafeUnit(unit: unknown): string | null {
   if (typeof unit !== "string") return null;
@@ -43,19 +62,21 @@ function learnerSafeUnit(unit: unknown): string | null {
 }
 
 type Sentence =
-  | { kind: "classPlan"; unit: string }
+  | { kind: "classTarget"; unit: string }
+  | { kind: "classBridge"; unit: string }
   | { kind: "standards"; grade: string }
   | { kind: "fallback" };
 
 export function pickWhyLessonSentence(session: {
   curriculumSource?: string | null;
   curriculumProvenance?: Record<string, unknown> | null;
-}): Sentence {
+}, objectiveRole?: ObjectiveRole): Sentence {
   const source = session.curriculumSource ?? null;
   const prov = session.curriculumProvenance ?? null;
   const unit = learnerSafeUnit(prov?.unit);
-  if (source && CLASS_PLAN_SOURCES.has(source) && unit) {
-    return { kind: "classPlan", unit };
+  const aligned = classAlignmentOf(source, objectiveRole);
+  if (aligned && unit) {
+    return { kind: aligned === "target" ? "classTarget" : "classBridge", unit };
   }
   const grade = typeof prov?.gradeLevel === "string" && prov.gradeLevel.trim() ? prov.gradeLevel.trim() : null;
   if (source === "jurisdictional_curriculum" && grade) {
@@ -72,7 +93,16 @@ export function pickWhyLessonSentence(session: {
  * chip never says less than it did before. Absence of a decision row renders
  * the provenance-only chip — an honest fallback, never a guess.
  */
-export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; learnerId?: string }) {
+export function WhyLessonChip({
+  sessionId,
+  learnerId,
+  objectiveRole,
+}: {
+  sessionId: string;
+  learnerId?: string;
+  /** FX07: the served goal's objective role; absent = no class claim. */
+  objectiveRole?: ObjectiveRole;
+}) {
   const t = useTranslations("learner.whyLesson");
   const [open, setOpen] = React.useState(false);
   const [explanation, setExplanation] = React.useState<AdaptationExplanation | null>(null);
@@ -110,11 +140,13 @@ export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; lea
   // Pre-Symbolic learners never see the chip.
   if (/pre[_-]?symbolic/i.test(session?.functioningLevel ?? "")) return null;
 
-  const sentence = pickWhyLessonSentence(session ?? {});
+  const sentence = pickWhyLessonSentence(session ?? {}, objectiveRole);
   const text =
-    sentence.kind === "classPlan"
-      ? t("classPlan", { unit: sentence.unit })
-      : sentence.kind === "standards"
+    sentence.kind === "classTarget"
+      ? t("classTarget", { unit: sentence.unit })
+      : sentence.kind === "classBridge"
+        ? t("classBridge", { unit: sentence.unit })
+        : sentence.kind === "standards"
         ? t("standards", { grade: sentence.grade })
         : t("fallback");
 

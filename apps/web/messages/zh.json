@@ -3058,6 +3058,8 @@
       "goal": {
         "probe": "和 {tutor} 一起找到你的级别",
         "probeNote": "这里没有成绩。试几次就能帮 {tutor} 选好起点。",
+        "fromClass": "本周课堂内容",
+        "towardClass": "为课堂主题做准备",
         "probeDone": "{tutor} 让你从 {level} 开始",
         "label": "今天的目标",
         "warmUp": "先来个快速热身：{skill}",
@@ -3174,7 +3176,8 @@
     },
     "whyLesson": {
       "chip": "为什么学这一课？",
-      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯",
+      "classTarget": "本周课堂内容：{unit}。这节课就教这个！🎯",
+      "classBridge": "为课堂主题做准备：{unit}。这节课一步步带你走到那里。🧱",
       "standards": "这正是{grade}年级同学学的内容——你可以的！🌟",
       "fallback": "这正适合你现在的水平——继续加油！🚀",
       "close": "关闭",

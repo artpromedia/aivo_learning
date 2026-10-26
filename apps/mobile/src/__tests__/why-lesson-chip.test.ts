@@ -32,12 +32,21 @@ const en = JSON.parse(read("apps/web/messages/en.json"));
 
 test("(a) class-plan sentence needs BOTH a plan source and a learner-safe unit", () => {
   assert.deepEqual(
-    pickWhyLessonSentence({ curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { unit: "Fractions" } }),
-    { kind: "classPlan", unit: "Fractions" },
+    pickWhyLessonSentence({ curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { unit: "Fractions" } }, "target"),
+    { kind: "classTarget", unit: "Fractions" },
   );
   assert.deepEqual(
-    pickWhyLessonSentence({ curriculumSource: "school_curriculum", curriculumProvenance: { unit: "Weather systems" } }),
-    { kind: "classPlan", unit: "Weather systems" },
+    pickWhyLessonSentence({ curriculumSource: "school_curriculum", curriculumProvenance: { unit: "Weather systems" } }, "bridge"),
+    { kind: "classBridge", unit: "Weather systems" },
+  );
+  // FX07: a class-plan source with an unbound (or absent) serve makes no class claim.
+  assert.deepEqual(
+    pickWhyLessonSentence({ curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { unit: "Fractions" } }, "unbound"),
+    { kind: "fallback" },
+  );
+  assert.deepEqual(
+    pickWhyLessonSentence({ curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { unit: "Fractions" } }),
+    { kind: "fallback" },
   );
   // Plan source without a usable unit → fallback, never a guessed unit.
   assert.deepEqual(
@@ -122,11 +131,11 @@ test("(d) the native chip reads the real session + decision and hides itself hon
   assert.match(nativeChipSrc, /learnerSafeExplanation/);
   // Copy comes from the SAME learner.whyLesson catalog namespace as web.
   assert.match(nativeChipSrc, /useTranslations\("learner\.whyLesson"\)/);
-  for (const key of ["chip", "classPlan", "standards", "fallback"]) {
+  for (const key of ["chip", "classTarget", "classBridge", "standards", "fallback"]) {
     assert.equal(typeof en.learner.whyLesson[key], "string", `learner.whyLesson.${key}`);
   }
 });
 
 test("(d) TutorStage mounts the chip only with a real session id + authenticated learner", () => {
-  assert.match(stageSrc, /session\.sessionId && learnerId \? \(\s*<WhyLessonChip sessionId=\{session\.sessionId\} learnerId=\{learnerId\} \/>/);
+  assert.match(stageSrc, /session\.sessionId && learnerId \? \(\s*<WhyLessonChip sessionId=\{session\.sessionId\} learnerId=\{learnerId\} objectiveRole=\{goalObjectiveRole\(session\.lessonGoal\)\} \/>/);
 });

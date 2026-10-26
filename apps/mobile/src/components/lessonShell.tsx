@@ -31,6 +31,7 @@ import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { useTranslations } from "@mobile/i18n";
+import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -111,6 +112,8 @@ export interface StepActivityProps {
   explainerSlot?: React.ReactNode;
   /** WS8 E: the server's learner-safe goal + warm-up chip (null = no plan). */
   lessonGoal?: LessonGoal | null;
+  /** FX07: the serve's persisted curriculum source (class claims need a class plan). */
+  curriculumSource?: string | null;
   /**
    * W2 §4.4: when the shell renders the step's prompt in the PromptCard
    * above this activity, pass false so the card doesn't repeat it. Workbench
@@ -268,7 +271,7 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
   return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
 }
 
-function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal, tutor }: StepActivityProps) {
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal, curriculumSource, tutor }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const tg = useTranslations("learner.lesson.goal");
   const tb = useTranslations("bridge");
@@ -285,6 +288,15 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
       {lessonGoal ? (
         <View style={s.goalCard} testID="lesson-goal-card" accessibilityLabel={tg("label")}>
           <Text style={s.goalLabel}>{tg("label")}</Text>
+          {/* FX07: class claim only for a server-bound target/bridge serve (web parity). */}
+          {(() => {
+            const aligned = classAlignmentOf(curriculumSource, goalObjectiveRole(lessonGoal));
+            return aligned ? (
+              <Text style={s.goalSupports} testID="lesson-goal-class">
+                {tg(aligned === "target" ? "fromClass" : "towardClass")}
+              </Text>
+            ) : null;
+          })()}
           {/* B23/C1: a practice serve names the SERVED lesson's own goal with
               a Practice label; the planner objective never renders above a
               lesson that teaches something else (web parity). */}

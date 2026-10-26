@@ -3058,6 +3058,8 @@
       "goal": {
         "probe": "Vamos encontrar seu nível com {tutor}",
         "probeNote": "Sem notas aqui. Algumas tentativas ajudam {tutor} a escolher onde começar.",
+        "fromClass": "Da sua turma esta semana",
+        "towardClass": "Preparando você para o tema da sua turma",
         "probeDone": "{tutor} faz você começar no {level}",
         "label": "Meta de hoje",
         "warmUp": "Primeiro um aquecimento rápido: {skill}",
@@ -3174,7 +3176,8 @@
     },
     "whyLesson": {
       "chip": "Por que esta lição?",
-      "classPlan": "Sua turma está trabalhando em {unit} — esta lição ajuda você nisso! 🎯",
+      "classTarget": "Da sua turma esta semana: {unit}. Esta lição ensina isso! 🎯",
+      "classBridge": "Preparando você para o tema da sua turma: {unit}. Esta lição te leva até lá. 🧱",
       "standards": "Isso combina com o que os alunos da série {grade} aprendem — você consegue! 🌟",
       "fallback": "Isso é perfeito para o ponto em que você está — continue assim! 🚀",
       "close": "Fechar",

@@ -44,6 +44,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
@@ -579,7 +580,7 @@ export function TutorStage() {
           recorded. Renders nothing until the read answers, and never for
           Pre-Symbolic functioning, the chip gates itself (web parity). */}
       {session.sessionId && learnerId ? (
-        <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
+        <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
@@ -969,6 +970,7 @@ export function TutorStage() {
         onStuck={session.stuck}
         explainerSlot={explainerSlot}
         lessonGoal={session.lessonGoal}
+        curriculumSource={session.curriculumContext?.source ?? null}
         promptInCard={!promptCard}
         online={!offline}
         hostVerdict={session.lastAnswer}

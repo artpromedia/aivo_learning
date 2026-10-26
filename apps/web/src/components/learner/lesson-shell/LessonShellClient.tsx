@@ -69,6 +69,7 @@ import { ClassroomLearnerBanner } from "@/components/learning-experience/Classro
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
+import { goalObjectiveRole } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
@@ -944,7 +945,12 @@ export function LessonShellClient({
             whyLessonPanel on → full descriptor panel; off/no descriptor →
             the legacy chip renders verbatim inside WhyLessonPanel. */}
         {view.sessionId && (
-          <WhyLessonPanel sessionId={view.sessionId} learnerId={learnerId} enabled={whyLessonPanel} />
+          <WhyLessonPanel
+            sessionId={view.sessionId}
+            learnerId={learnerId}
+            enabled={whyLessonPanel}
+            objectiveRole={goalObjectiveRole(view.lessonGoal)}
+          />
         )}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
@@ -966,6 +972,7 @@ export function LessonShellClient({
         goal={view.lessonGoal}
         tutor={tutor}
         largeText={largeText}
+        curriculumSource={view.curriculumContext?.source ?? null}
       />
       {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
         <div

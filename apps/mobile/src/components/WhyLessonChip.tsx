@@ -4,7 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
 import { useTranslations } from "@mobile/i18n";
-import { isPreSymbolic, pickWhyLessonSentence } from "@mobile/lib/whyLessonChip";
+import { isPreSymbolic, pickWhyLessonSentence, type ObjectiveRole } from "@mobile/lib/whyLessonChip";
 
 /**
  * Structural mirror of @aivo/aivo-intelligence-contracts WhyLessonDescriptor
@@ -44,7 +44,16 @@ interface WhyLessonDescriptorMirror {
  * an honest fallback, never a guess. Hidden entirely for Pre-Symbolic
  * functioning, exactly as on web.
  */
-export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; learnerId: string }) {
+export function WhyLessonChip({
+  sessionId,
+  learnerId,
+  objectiveRole,
+}: {
+  sessionId: string;
+  learnerId: string;
+  /** FX07: the served goal's objective role; absent = no class claim. */
+  objectiveRole?: ObjectiveRole;
+}) {
   const t = useTranslations("learner.whyLesson");
   const [open, setOpen] = React.useState(false);
   const [explanation, setExplanation] = React.useState<AdaptationExplanation | null>(null);
@@ -80,11 +89,13 @@ export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; lea
   // Pre-Symbolic learners never see the chip.
   if (isPreSymbolic(session.functioningLevel)) return null;
 
-  const sentence = pickWhyLessonSentence(session);
+  const sentence = pickWhyLessonSentence(session, objectiveRole);
   const text =
-    sentence.kind === "classPlan"
-      ? t("classPlan", { unit: sentence.unit })
-      : sentence.kind === "standards"
+    sentence.kind === "classTarget"
+      ? t("classTarget", { unit: sentence.unit })
+      : sentence.kind === "classBridge"
+        ? t("classBridge", { unit: sentence.unit })
+        : sentence.kind === "standards"
         ? t("standards", { grade: sentence.grade })
         : t("fallback");
 
