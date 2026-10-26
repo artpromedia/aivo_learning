@@ -3,8 +3,9 @@
  * learning periods add to the district calendar.
  *
  * Pure vectors (always run): firstSchoolDayAfter (the four §A.3 vectors
- * shared with brain-svc), todayInTimezone around midnight UTC, the proposal
- * window, the end rule, effectiveHolidayLearning, the closed-key patch.
+ * shared with brain-svc), selectTermCalendar (brain-svc twin + the IX03 LMS
+ * yield), todayInTimezone around midnight UTC, the proposal window, the end
+ * rule, effectiveHolidayLearning, the closed-key patch.
  *
  * Real Postgres (skipped without DATABASE_URL, fails closed under
  * AIVO_REQUIRE_DB_CERTIFICATION=1): a district calendar in
@@ -27,7 +28,10 @@ import { dbSuiteSkip } from "./helpers/db-gate.js";
 import {
   breakCovering,
   firstSchoolDayAfter,
+  newestPerScope,
   plusDaysIso,
+  selectEffectiveCalendar,
+  selectTermCalendar,
   todayInTimezone,
   weekdayCount,
 } from "../src/lib/holiday-calendar.js";
@@ -87,6 +91,57 @@ test("firstSchoolDayAfter: the four §A.3 vectors (brain-svc twin)", () => {
     ),
     "2027-03-29",
   );
+});
+
+/** Candidate rows, newest first (createdAt descends with list order, as the SQL reads them). */
+function newestFirst(rows: Array<{ id: string; scopeType: string; scopeId: string; termCount: number }>) {
+  return rows.map((r, i) => ({
+    ...r,
+    timezone: "America/Chicago",
+    createdAt: new Date(Date.UTC(2026, 9, 26) - i * 86_400_000),
+  }));
+}
+
+test("selectTermCalendar: the brain-svc twin vectors, and an LMS yield never revives the old LMS row", () => {
+  // brain-svc tests/test_bx08_effective_calendar.py (select_term_calendar).
+  const district = { id: "cal-d", scopeType: "DISTRICT", scopeId: "4823640", termCount: 2 };
+  const family = { id: "cal-l", scopeType: "LEARNER", scopeId: "L1", termCount: 0 };
+  const famFirst = newestFirst([family, district]);
+  assert.equal(selectEffectiveCalendar(famFirst)?.id, "cal-l");
+  assert.equal(selectTermCalendar(famFirst)?.id, "cal-d");
+  const own = { id: "cal-own", scopeType: "LEARNER", scopeId: "L1", termCount: 3 };
+  assert.equal(selectTermCalendar(newestFirst([own, district]))?.id, "cal-own");
+  const termless = newestFirst([
+    { id: "a", scopeType: "LEARNER", scopeId: "L1", termCount: 0 },
+    { id: "b", scopeType: "DISTRICT", scopeId: "district-1", termCount: 0 },
+  ]);
+  assert.equal(selectTermCalendar(termless)?.id, "a");
+  assert.equal(selectTermCalendar([]), null);
+  const perScope = newestFirst([
+    { id: "room-a", scopeType: "CLASSROOM", scopeId: "A", termCount: 0 },
+    district,
+    { id: "room-b", scopeType: "CLASSROOM", scopeId: "B", termCount: 0 },
+    { id: "cal-d-old", scopeType: "DISTRICT", scopeId: "4823640", termCount: 2 },
+  ]);
+  assert.deepEqual(newestPerScope(perScope).map((r) => r.id).sort(), ["cal-d", "room-a", "room-b"]);
+
+  // IX03: a hand-entered school calendar made the classroom's LMS calendar
+  // yield (a newer zero-term row). The newest row per scope counts first, so
+  // the superseded LMS row (which still has terms) never governs again.
+  const afterYield = newestFirst([
+    { id: "cal-yield", scopeType: "CLASSROOM", scopeId: "room-1", termCount: 0 },
+    { id: "cal-school", scopeType: "SCHOOL", scopeId: "school-1", termCount: 2 },
+    { id: "cal-lms-old", scopeType: "CLASSROOM", scopeId: "room-1", termCount: 2 },
+  ]);
+  assert.equal(selectTermCalendar(afterYield)?.id, "cal-school");
+  // A second classroom whose own calendar still has terms keeps CLASSROOM precedence.
+  const twoRooms = newestFirst([
+    { id: "cal-yield", scopeType: "CLASSROOM", scopeId: "room-1", termCount: 0 },
+    { id: "cal-room-2", scopeType: "CLASSROOM", scopeId: "room-2", termCount: 3 },
+    { id: "cal-school", scopeType: "SCHOOL", scopeId: "school-1", termCount: 2 },
+    { id: "cal-lms-old", scopeType: "CLASSROOM", scopeId: "room-1", termCount: 2 },
+  ]);
+  assert.equal(selectTermCalendar(twoRooms)?.id, "cal-room-2");
 });
 
 test("todayInTimezone: the learner's date, not UTC's", () => {
@@ -746,6 +801,75 @@ test("a family learning period adds break days and never replaces the district's
   installRecommendStub();
   await runAt(db, "2027-02-03T20:00:00Z", [w.learner.id]);
   assert.equal((await plansFor(db, w.learner.id)).filter((p: any) => p.breakId === body.breakId).length, 0);
+});
+
+test("after an LMS yield the school calendar's terms govern, never the superseded LMS row", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  const w = await setupWorld(db);
+  const { schools, classrooms, classroomEnrollments, learners, schoolCalendars, schoolCalendarTerms, schoolCalendarBreaks } =
+    await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [school] = await db.insert(schools).values({ tenantId: w.tenant.id, name: uniq("ix03-school") } as any).returning();
+  const [room] = await db
+    .insert(classrooms)
+    .values({ tenantId: w.tenant.id, schoolId: school.id, name: "Room 5" } as any)
+    .returning();
+  await db.insert(classroomEnrollments).values({ classroomId: room.id, learnerId: w.learner.id } as any);
+  await db.update(learners).set({ schoolId: school.id } as any).where(eq(learners.id, w.learner.id));
+
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000);
+  // 1. Classroom Sync imported the LMS course calendar (terms + a break).
+  const [lms] = await db
+    .insert(schoolCalendars)
+    .values({
+      tenantId: w.tenant.id, scopeType: "CLASSROOM", scopeId: room.id, name: "Canvas course",
+      academicYear: "2026-27", timezone: "America/Denver", source: "lms",
+      sourceRef: { provider: "canvas_lms", externalCourseId: "101" }, createdAt: at(30),
+    } as any)
+    .returning();
+  for (const t of TERMS) await db.insert(schoolCalendarTerms).values({ calendarId: lms.id, ...t } as any);
+  await db.insert(schoolCalendarBreaks).values({
+    calendarId: lms.id, kind: "break", name: "LMS fall break", startDate: "2026-10-12", endDate: "2026-10-16",
+  } as any);
+  // 2. The school's admin published a hand-entered calendar with terms ...
+  const [schoolCal] = await db
+    .insert(schoolCalendars)
+    .values({
+      tenantId: w.tenant.id, scopeType: "SCHOOL", scopeId: school.id, name: "School 2026-27",
+      academicYear: "2026-27", timezone: "America/New_York", createdAt: at(20),
+    } as any)
+    .returning();
+  await db.insert(schoolCalendarTerms).values([
+    { calendarId: schoolCal.id, termNumber: 1, title: "S1", startDate: "2026-08-24", endDate: "2027-01-15" },
+    { calendarId: schoolCal.id, termNumber: 2, title: "S2", startDate: "2027-01-19", endDate: "2027-06-04" },
+  ] as any);
+  await db.insert(schoolCalendarBreaks).values({
+    calendarId: schoolCal.id, kind: "holiday", name: "Thanksgiving", startDate: "2026-11-25", endDate: "2026-11-27",
+  } as any);
+  // 3. ... so brain-svc wrote the classroom's zero-term yield row.
+  await db.insert(schoolCalendars).values({
+    tenantId: w.tenant.id, scopeType: "CLASSROOM", scopeId: room.id, name: "Canvas course",
+    academicYear: "2026-27", timezone: "America/New_York", source: "lms",
+    sourceRef: { provider: "canvas_lms", externalCourseId: "101", yieldedTo: { scopeType: "SCHOOL", calendarId: schoolCal.id } },
+    createdAt: at(10),
+  } as any);
+
+  const { resolveEffectiveCalendar, learnerTimezone } = await import("../src/lib/holiday-calendar.js");
+  const eff = (await resolveEffectiveCalendar(db, w.learner.id))!;
+  assert.equal(eff.calendarId, schoolCal.id, "the school's terms govern after the yield");
+  assert.equal(eff.scope.type, "SCHOOL");
+  assert.equal(eff.timezone, "America/New_York");
+  assert.deepEqual(eff.terms.map((t) => t.startDate), ["2026-08-24", "2027-01-19"]);
+  // Breaks: newest row per scope only — the superseded LMS row adds none.
+  assert.deepEqual(
+    eff.breaks.map((b) => [b.name, b.scopeType]),
+    [
+      ["Thanksgiving", "SCHOOL"],
+      ["Winter break", "DISTRICT"],
+      ["Summer", "DISTRICT"],
+    ],
+  );
+  assert.equal(await learnerTimezone(db, w.learner.id), "America/New_York");
 });
 
 test("holidayLearning round-trips through the learner-settings route (closed keys)", { skip: SKIP }, async () => {

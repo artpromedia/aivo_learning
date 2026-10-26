@@ -23,7 +23,9 @@ pure half of that route:
     overwrites a hand-entered ('manual') classroom calendar or another LMS
     course's, yields to any SCHOOL/DISTRICT calendar with terms, and never
     replaces terms with fewer terms — except that a past year's calendar
-    from the same connection gives way to the new year's. Google Classroom
+    from the same connection gives way to the new year's, and a calendar
+    whose connection is no longer live (a reconnect inserts a new
+    connection row) gives way to the live one. Google Classroom
     exposes no term dates, so its imports always end ``no_term_dates``
     (enforced here; integration-svc normally never calls for it at all).
 
@@ -100,6 +102,11 @@ LMS_COURSE_EVENT_REASON = (
 #: Providers whose course API exposes no term dates (contract A.1): an
 #: import attributed to one never publishes, whatever rows it carries.
 PROVIDERS_WITHOUT_TERM_DATES = ("google_classroom",)
+
+#: ``integration_connections.status`` values of a connection that still
+#: feeds its classroom calendars. ``syncing`` is a live connection mid-run
+#: (integration-svc's sync sets it, then back to ``active``).
+LIVE_CONNECTION_STATUSES = ("active", "authorized", "syncing")
 
 
 @dataclass
@@ -312,6 +319,7 @@ def decide_lms_import(
     incoming_term_count: int,
     fingerprint: str,
     incoming_first_term_start: str | None = None,
+    owner_live: bool = True,
 ) -> LmsImportDecision:
     """Pure precedence for one incoming LMS calendar (route rules 5-8).
 
@@ -321,7 +329,10 @@ def decide_lms_import(
     ``{id, scope_type}`` or None (:func:`select_wider_calendar`);
     ``incoming_source`` — ``{provider, connectionId, externalCourseId, ...}``;
     ``incoming_first_term_start`` — the incoming calendar's first term start
-    (ISO date; None disables the year-rollover rule).
+    (ISO date; None disables the year-rollover rule);
+    ``owner_live`` — whether the connection that imported ``current`` (when
+    it is another connection's LMS calendar) is still live
+    (:data:`LIVE_CONNECTION_STATUSES`).
 
     1. no incoming terms, or a provider that exposes no term dates (Google
        Classroom) → ``skipped/no_term_dates``;
@@ -342,7 +353,15 @@ def decide_lms_import(
     every term it holds ended before the incoming first term starts, a
     re-mapped course may replace it (rule 2) and fewer terms may replace
     more (rule 4) — e.g. last year's four quarters, this year's two
-    semesters. Another connection's calendar is never replaced.
+    semesters. Another LIVE connection's calendar is never replaced.
+
+    Takeover (IX03): another connection's calendar whose connection is no
+    longer live (``owner_live`` False — disconnected, errored, or gone; a
+    reconnect inserts a NEW connection row) is replaced the way a rollover
+    is — rule 2 and the fewer-terms rule 4 do not apply, and the publish
+    carries ``{"takeover": true}`` so the new ``source_ref`` names the live
+    connection. A hand-entered calendar and a wider calendar with terms
+    still win.
 
     A yield row carries the fingerprint of the calendar it yielded, so it
     never answers ``unchanged``: once the wider calendar stops governing,
@@ -354,6 +373,7 @@ def decide_lms_import(
         return LmsImportDecision("skipped", "no_term_dates")
     own = False
     rolled_over = False
+    takeover = False
     current_id: str | None = None
     source_ref: dict = {}
     if current is not None:
@@ -362,10 +382,10 @@ def decide_lms_import(
             return LmsImportDecision("skipped", "manual_calendar_exists", {"calendarId": current_id})
         raw_ref = current.get("source_ref")
         source_ref = raw_ref if isinstance(raw_ref, dict) else {}
-        rolled_over = _same_connection(source_ref, incoming_source) and _rolled_over(
-            current, incoming_first_term_start
-        )
-        if not _same_source(source_ref, incoming_source) and not rolled_over:
+        same_connection = _same_connection(source_ref, incoming_source)
+        rolled_over = same_connection and _rolled_over(current, incoming_first_term_start)
+        takeover = not same_connection and not owner_live
+        if not _same_source(source_ref, incoming_source) and not rolled_over and not takeover:
             return LmsImportDecision(
                 "skipped", "other_lms_source_owns_calendar", {"calendarId": current_id}
             )
@@ -378,7 +398,7 @@ def decide_lms_import(
         if own and _term_count(current) > 0:
             return LmsImportDecision("yielded", None, {"governedBy": governed_by})
         return LmsImportDecision("skipped", "wider_calendar_governs", {"governedBy": governed_by})
-    if own and not rolled_over and _term_count(current) > incoming_term_count:
+    if own and not rolled_over and not takeover and _term_count(current) > incoming_term_count:
         return LmsImportDecision(
             "skipped",
             "fewer_terms_than_current",
@@ -393,6 +413,8 @@ def decide_lms_import(
         return LmsImportDecision("unchanged", None, {"calendarId": current_id})
     if rolled_over and (_term_count(current) > 0 or not _same_source(source_ref, incoming_source)):
         return LmsImportDecision("published", None, {"rolledOver": True})
+    if takeover:
+        return LmsImportDecision("published", None, {"takeover": True})
     return LmsImportDecision("published")
 
 

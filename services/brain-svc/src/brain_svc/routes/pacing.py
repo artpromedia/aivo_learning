@@ -89,6 +89,7 @@ from brain_svc.services.holiday_planner import (
 from brain_svc.services.lms_calendar_import import (
     CALENDAR_SOURCE_LMS,
     CALENDAR_SOURCE_MANUAL,
+    LIVE_CONNECTION_STATUSES,
     LMS_SKIP_REASONS,
     MAX_LMS_EVENTS,
     MAX_LMS_TERMS,
@@ -114,6 +115,7 @@ from brain_svc.services.pacing_engine import (
 from brain_svc.services.pacing_refresh import (
     REFRESH_REASONS,
     EmptyStoredScope,
+    prior_term_unit_weeks,
     refresh_learners_pacing,
     relay_pacing_plan,
     schedule_background_refresh,
@@ -704,11 +706,19 @@ async def _publish_scope_calendar(
                          -- a higher-precedence calendar WITH TERMS shields
                          -- this learner (BX08 item 6: a term-less family
                          -- learning period only adds break days — it never
-                         -- shields a learner from the district's terms)
+                         -- shields a learner from the district's terms).
+                         -- Only the NEWEST row of its scope counts: an LMS
+                         -- classroom calendar a zero-term yield row
+                         -- superseded shields no one.
                          SELECT 1 FROM school_calendars c
                          WHERE c.tenant_id = CAST(:tid AS uuid)
                            AND EXISTS (SELECT 1 FROM school_calendar_terms st
                                        WHERE st.calendar_id = c.id)
+                           AND NOT EXISTS (SELECT 1 FROM school_calendars newer
+                                           WHERE newer.tenant_id = c.tenant_id
+                                             AND newer.scope_type = c.scope_type
+                                             AND newer.scope_id = c.scope_id
+                                             AND newer.created_at > c.created_at)
                            AND (
                                  (c.scope_type = 'LEARNER' AND c.learner_id = p.learner_id)
                               OR (:stype IN ('SCHOOL', 'DISTRICT')
@@ -1540,6 +1550,32 @@ def _wider_calendar_rows(
     return [dict(r) for r in rows]
 
 
+def _lms_owner_live(db: Session, tenant_id: str, current: dict | None, incoming: dict) -> bool:
+    """Whether the connection that imported ``current`` still feeds it.
+
+    Asked only when ``current`` is another connection's LMS calendar (True
+    otherwise — the decision never needs it). Tenant-scoped; a malformed or
+    missing connection id names no connection, so it is not live."""
+    if current is None or str(current.get("source") or "") != CALENDAR_SOURCE_LMS:
+        return True
+    raw_ref = current.get("source_ref")
+    owner = str((raw_ref if isinstance(raw_ref, dict) else {}).get("connectionId") or "")
+    if _same_uuid(owner, str(incoming.get("connectionId") or "")):
+        return True
+    try:
+        owner_id = str(uuid_mod.UUID(owner.strip()))
+    except ValueError:
+        return False
+    status = db.execute(
+        text(
+            """SELECT status FROM integration_connections
+               WHERE id = CAST(:cid AS uuid) AND tenant_id = CAST(:tid AS uuid)"""
+        ),
+        {"cid": owner_id, "tid": tenant_id},
+    ).scalar()
+    return status is not None and str(status) in LIVE_CONNECTION_STATUSES
+
+
 @router.post("/internal/calendars/lms-import")
 async def import_lms_calendar(
     body: LmsCalendarImportInput,
@@ -1557,9 +1593,11 @@ async def import_lms_calendar(
     ``classroomSyncCalendars``). One transaction under the classroom's
     advisory lock decides, by ``lms_calendar_import.decide_lms_import``:
     an LMS calendar never overwrites a hand-entered or another course's
-    classroom calendar, yields to any SCHOOL/DISTRICT calendar with terms,
-    never replaces terms with fewer, and a replay of the same calendar is
-    ``unchanged`` (nothing written, no refresh). A publish goes through
+    classroom calendar (unless that course's connection is no longer live —
+    a reconnect's new connection takes it over), yields to any
+    SCHOOL/DISTRICT calendar with terms, never replaces terms with fewer,
+    and a replay of the same calendar is ``unchanged`` (nothing written, no
+    refresh). A publish goes through
     ``_publish_scope_calendar`` — plan flagging, audit, counters and BX08's
     pacing refresh (``reason=calendar_imported``) are a hand-entered
     calendar's. Always 200 for a decided outcome; 403 non-service / tenant
@@ -1646,6 +1684,7 @@ async def import_lms_calendar(
             incoming_term_count=len(normalized.terms),
             fingerprint=fingerprint,
             incoming_first_term_start=normalized.terms[0]["start_date"],
+            owner_live=_lms_owner_live(db, tenant_id, current, incoming_source),
         )
         if decision.outcome == "skipped":
             return _skipped(str(decision.reason), fingerprint, **decision.detail)
@@ -1670,6 +1709,7 @@ async def import_lms_calendar(
             "idempotencyKey": (x_idempotency_key or "").strip()[:160] or None,
             "correlationId": (x_correlation_id or "").strip()[:160] or None,
             "rolledOver": bool(decision.detail.get("rolledOver")),
+            "takeover": bool(decision.detail.get("takeover")),
         }
         if decision.outcome == "yielded":
             # decide_lms_import yields only its own calendar, to a wider one
@@ -1843,17 +1883,32 @@ async def _resolve_scope(
     return scope
 
 
+def _walk_terms(calendar: dict | None) -> list[dict]:
+    """A ``_load_latest_calendar`` payload's terms in the pacing walk's
+    ``{term_number, start_date}`` shape."""
+    return [
+        {"term_number": t.get("termNumber"), "start_date": t.get("startDate")}
+        for t in (calendar or {}).get("terms") or []
+    ]
+
+
 def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest):
     """Calendar resolution (Wave B): an inline calendar wins (and is persisted
     as the new current calendar); otherwise the learner's STORED calendar —
     saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
     a parent sets dates once and every later plan stays break-aware.
 
-    Returns ``(calendar_id, breaks)``; calendar_id is None when the inline
-    calendar has not been persisted yet (the caller inserts it later).
+    Returns ``(calendar_id, breaks, terms)``; calendar_id is None when the
+    inline calendar has not been persisted yet (the caller inserts it later).
+    ``terms`` let a plan started on a later term's first day skip the
+    earlier terms' units (``pacing_refresh.prior_term_unit_weeks``).
     """
     if request.calendar is not None:
-        return None, [b.model_dump() for b in request.calendar.breaks]
+        return (
+            None,
+            [b.model_dump() for b in request.calendar.breaks],
+            [t.model_dump() for t in request.calendar.terms],
+        )
     stored = _load_latest_calendar(db, learner_id)
     if stored:
         breaks = [
@@ -1865,8 +1920,8 @@ def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest
             }
             for b in stored["breaks"]
         ]
-        return stored["id"], breaks
-    return None, []
+        return stored["id"], breaks, _walk_terms(stored)
+    return None, [], []
 
 
 @router.post("/{learner_id}/pacing-plan/generate")
@@ -1904,10 +1959,15 @@ async def generate_pacing_plan(
 
     scope = await _resolve_scope(db, auth, learner_id, request, framework, grade_level)
     tenant_id = learner.get("tenant_id")
-    calendar_id, breaks = _resolve_breaks(db, learner_id, request)
+    calendar_id, breaks, terms = _resolve_breaks(db, learner_id, request)
 
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope}
-    weeks = build_pacing_weeks(scope_dict, breaks, plan_start)
+    weeks = build_pacing_weeks(
+        scope_dict,
+        breaks,
+        plan_start,
+        skip_unit_weeks=prior_term_unit_weeks(scope_dict, terms, plan_start),
+    )
     if not weeks:
         raise HTTPException(
             status_code=422, detail="Scope and sequence produced no instructional weeks"
@@ -2357,6 +2417,7 @@ async def rebase_pacing_plan(
             on_date=on_date,
             calendar_id=calendar_id,
             breaks=breaks,
+            terms=_walk_terms(stored_calendar),
         )
     except EmptyStoredScope as exc:
         # A corrupt/NULL stored scope must never turn a rebase into a

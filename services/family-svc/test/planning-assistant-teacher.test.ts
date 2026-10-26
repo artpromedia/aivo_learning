@@ -415,3 +415,145 @@ test("teacher apply: proposal lands via the ReviewEditor route; a manual edit in
     globalThis.fetch = realFetch;
   }
 });
+
+test("IX03: a yielded (zero-term) classroom calendar shows the governing school or district calendar", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { executeTool } = await import("../src/lib/planning-assistant/tool-registry.js");
+  await import("../src/lib/planning-assistant/tools-teacher.js");
+  const {
+    tenants,
+    users,
+    schools,
+    classrooms,
+    classroomEnrollments,
+    learners,
+    schoolCalendars,
+    schoolCalendarTerms,
+    schoolCalendarBreaks,
+  } = await import("@aivo/db");
+  const world = await teacherWorld(db);
+  const session = await makeSession(app, world.headers);
+  const t = world.tenant.id;
+  const [school] = await db.insert(schools).values({ tenantId: t, name: uniq("ix03-school") } as any).returning();
+  const [room] = await db
+    .insert(classrooms)
+    .values({ tenantId: t, schoolId: school.id, name: "Room 12", teacherId: world.teacher.id } as any)
+    .returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: t, name: "P", role: "PARENT", email: `${uniq("ixp")}@test.local` } as any)
+    .returning();
+  const [kid] = await db
+    .insert(users)
+    .values({ tenantId: t, name: "K", role: "LEARNER", email: `${uniq("ixk")}@test.local` } as any)
+    .returning();
+  // District ids are not unique across tenants: another tenant shares this one.
+  const districtId = uniq("lea");
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: t, userId: kid.id, parentId: parent.id, name: "Kid", schoolId: school.id, districtId } as any)
+    .returning();
+  await db.insert(classroomEnrollments).values({ classroomId: room.id, learnerId: learner.id } as any);
+
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000);
+  async function calendar(
+    tenantId: string,
+    scopeType: string,
+    scopeId: string,
+    minutesAgo: number,
+    terms: number,
+    breakName?: string,
+  ) {
+    const [cal] = await db
+      .insert(schoolCalendars)
+      .values({
+        tenantId, scopeType, scopeId, name: `${scopeType} ${terms}`, academicYear: "2026-27",
+        timezone: "America/New_York", createdAt: at(minutesAgo),
+      } as any)
+      .returning();
+    for (let n = 1; n <= terms; n += 1) {
+      await db.insert(schoolCalendarTerms).values({
+        calendarId: cal.id, termNumber: n, title: `T${n}`,
+        startDate: `2026-0${n}-01`, endDate: `2026-0${n}-20`,
+      } as any);
+    }
+    if (breakName) {
+      await db.insert(schoolCalendarBreaks).values({
+        calendarId: cal.id, kind: "holiday", name: breakName, startDate: "2026-11-25", endDate: "2026-11-27",
+      } as any);
+    }
+    return cal;
+  }
+
+  // brain-svc's GET /calendars/CLASSROOM/:id answer (the classroom's newest row).
+  let classroomRow: any = null;
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : (input?.url ?? input));
+    if (url.includes("/api/brain/pacing/calendars/CLASSROOM/")) {
+      return new Response(JSON.stringify({ scope: { type: "CLASSROOM", id: room.id }, calendar: classroomRow }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  const read = async () => {
+    const ctx = toolCtx(app, db, world, session, { classroomId: room.id });
+    const out = await executeTool(ctx as any, "get_effective_school_calendar", {}, null);
+    assert.equal(out.ok, true, JSON.stringify(out.result));
+    return { result: out.result as any, patch: ctx.snapshotPatch };
+  };
+
+  try {
+    // 1. The LMS calendar yielded to the hand-entered school calendar.
+    const schoolCal = await calendar(t, "SCHOOL", school.id, 50, 2, "Thanksgiving");
+    classroomRow = {
+      id: "cal-yield", name: "Canvas course", academicYear: "2026-27", timezone: "America/New_York",
+      source: "lms", terms: [], breaks: [],
+      sourceRef: { provider: "canvas_lms", yieldedTo: { scopeType: "SCHOOL", calendarId: schoolCal.id } },
+    };
+    let { result, patch } = await read();
+    assert.equal(result.calendar.id, schoolCal.id, "the school calendar governs the yielded classroom");
+    assert.equal(result.calendar.terms.length, 2);
+    assert.equal(result.calendar.sourceRef, null);
+    assert.deepEqual(result.governedBy, { scopeType: "SCHOOL", scopeId: school.id, classroomCalendarId: "cal-yield" });
+    assert.equal(patch.calendarAvailable, true);
+    assert.deepEqual((patch.calendarBreaks as any[]).map((b) => b.name), ["Thanksgiving"]);
+
+    // 2. The school's newest calendar is term-less, so the district governs —
+    //    this tenant's, never another tenant's newer row for the same id. A
+    //    zero-term classroom row (no yieldedTo) keeps its own breaks.
+    await calendar(t, "SCHOOL", school.id, 40, 0);
+    const districtCal = await calendar(t, "DISTRICT", districtId, 30, 1, "District day");
+    const [other] = await db.insert(tenants).values({ name: uniq("ix03-other"), type: "B2B_DISTRICT" } as any).returning();
+    await calendar(other.id, "DISTRICT", districtId, 1, 3, "Other tenant");
+    classroomRow = {
+      id: "cal-room-breaks", name: "Room 12", academicYear: "2026-27", timezone: "America/Chicago",
+      source: "manual", sourceRef: null, terms: [],
+      breaks: [{ kind: "break", name: "Field trip", startDate: "2026-10-02", endDate: "2026-10-02" }],
+    };
+    ({ result, patch } = await read());
+    assert.equal(result.calendar.id, districtCal.id);
+    assert.equal(result.governedBy.scopeType, "DISTRICT");
+    assert.deepEqual(result.calendar.breaks.map((b: any) => b.name), ["Field trip", "District day"]);
+
+    // 3. A classroom calendar with its own terms is shown as-is.
+    classroomRow = {
+      id: "cal-room-own", name: "Room 12", academicYear: "2026-27", timezone: "America/Chicago",
+      source: "manual", sourceRef: null,
+      terms: [{ termNumber: 1, title: "Fall", startDate: "2026-08-17", endDate: "2026-12-18" }], breaks: [],
+    };
+    ({ result } = await read());
+    assert.equal(result.calendar.id, "cal-room-own");
+    assert.equal(result.governedBy, undefined);
+
+    // 4. Nothing wider has terms any more: the classroom row is shown unchanged.
+    await calendar(t, "DISTRICT", districtId, 0, 0);
+    classroomRow = { ...classroomRow, id: "cal-yield-2", terms: [], sourceRef: { yieldedTo: { scopeType: "SCHOOL" } } };
+    ({ result } = await read());
+    assert.equal(result.calendar.id, "cal-yield-2");
+    assert.equal(result.governedBy, undefined);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

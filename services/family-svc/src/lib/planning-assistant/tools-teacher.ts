@@ -29,6 +29,7 @@ import {
 } from "./tool-registry.js";
 import { checkCompleteness, blockingFacts } from "./completeness.js";
 import { sanitizeSourceExcerpt } from "./source-sanitizer.js";
+import { widerCalendarForClassroom } from "../holiday-calendar.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL || "http://localhost:3068";
@@ -59,6 +60,32 @@ function requireVersion(ctx: PlanningToolContext): string {
   const id = ctx.session.curriculumVersionId;
   if (!id) throw new Error("session has no curriculum version yet");
   return id;
+}
+
+/**
+ * IX03: a classroom's newest calendar that holds no terms does not govern
+ * its terms — an LMS calendar that yielded to a hand-entered SCHOOL/DISTRICT
+ * calendar is a zero-term row carrying `sourceRef.yieldedTo` (brain-svc
+ * `_yield_lms_classroom_calendars`), and the wider calendar's terms govern
+ * (`select_term_calendar`). Exported for tests.
+ */
+export function classroomTermsComeFromWider(calendar: any): boolean {
+  if (!calendar) return false;
+  if (calendar.sourceRef?.yieldedTo) return true;
+  return !Array.isArray(calendar.terms) || calendar.terms.length === 0;
+}
+
+/** Wider breaks plus the classroom row's own (a zero-term manual row may still add some), de-duplicated, by start. */
+function unionCalendarBreaks(wider: readonly any[], own: unknown): any[] {
+  const seen = new Set<string>();
+  const out: any[] = [];
+  for (const b of [...wider, ...(Array.isArray(own) ? own : [])]) {
+    const key = `${b.startDate}|${b.endDate}|${b.kind}|${b.name ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(b);
+  }
+  return out.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
 }
 
 async function versionUnitsDetail(ctx: PlanningToolContext, versionId: string) {
@@ -302,7 +329,7 @@ registerTool({
   allowedStates: OPEN_STATES,
   allowedRoles: TEACHER_ROLES,
   description:
-    "The effective published school calendar for this session's classroom scope (server-verified; never overridable by chat).",
+    "The effective published school calendar for this session's classroom scope (server-verified; never overridable by chat). When the classroom's own calendar holds no terms (e.g. its LMS calendar yielded), the governing school or district calendar is returned with `governedBy`.",
   parameters: { type: "object", properties: {}, additionalProperties: false },
   timeoutMs: 8_000,
   idempotent: false,
@@ -325,11 +352,35 @@ registerTool({
       );
       if (!res.ok) throw new Error(`calendar responded ${res.status}`);
       const body: any = await res.json();
-      ctx.snapshotPatch.calendarAvailable = Boolean(body?.calendar);
-      if (body?.calendar?.breaks) {
-        ctx.snapshotPatch.calendarBreaks = body.calendar.breaks;
+      let calendar = body?.calendar ?? null;
+      let governedBy: { scopeType: string; scopeId: string; classroomCalendarId: string } | null = null;
+      if (calendar && classroomTermsComeFromWider(calendar) && ctx.session.tenantId) {
+        const wider = await widerCalendarForClassroom(ctx.db, ctx.session.tenantId, classroomId);
+        if (wider) {
+          governedBy = {
+            scopeType: String(wider.calendar.scopeType),
+            scopeId: String(wider.calendar.scopeId),
+            classroomCalendarId: String(calendar.id),
+          };
+          calendar = {
+            id: String(wider.calendar.id),
+            name: wider.calendar.name ?? null,
+            academicYear: wider.calendar.academicYear ?? null,
+            timezone: wider.calendar.timezone,
+            source: wider.calendar.source ?? "manual",
+            // LMS imports write CLASSROOM rows only; a wider row's
+            // source_ref is never projected here (no connection ids).
+            sourceRef: null,
+            terms: wider.terms,
+            breaks: unionCalendarBreaks(wider.breaks, calendar.breaks),
+          };
+        }
       }
-      return { calendar: body?.calendar ?? null };
+      ctx.snapshotPatch.calendarAvailable = Boolean(calendar);
+      if (calendar?.breaks) {
+        ctx.snapshotPatch.calendarBreaks = calendar.breaks;
+      }
+      return governedBy ? { calendar, governedBy } : { calendar };
     } catch {
       ctx.snapshotPatch.calendarAvailable = false;
       return { error: "calendar_unavailable", calendar: null };

@@ -20,6 +20,7 @@
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   classroomEnrollments,
+  classrooms,
   learners,
   schoolCalendarBreaks,
   schoolCalendars,
@@ -102,10 +103,15 @@ export function selectEffectiveCalendar<T extends CalendarCandidate>(rows: reado
   return best;
 }
 
-/** Most specific scope with ≥1 term (newest within scope); else the most specific overall. */
+/**
+ * The most specific scope whose CURRENT (newest-per-scope) calendar has ≥1
+ * term; else the most specific overall. Newest per scope comes first: an
+ * IX03 LMS yield row (zero terms) supersedes the classroom's older LMS row,
+ * so that row never governs again and the school/district terms do.
+ */
 export function selectTermCalendar<T extends CalendarCandidate>(rows: readonly T[]): T | null {
-  const withTerms = rows.filter((r) => Number(r.termCount ?? 0) > 0);
-  return selectEffectiveCalendar(withTerms) ?? selectEffectiveCalendar(rows);
+  const currentWithTerms = newestPerScope(rows).filter((r) => Number(r.termCount ?? 0) > 0);
+  return selectEffectiveCalendar(currentWithTerms) ?? selectEffectiveCalendar(rows);
 }
 
 /** Newest row per (scope_type, scope_id). */
@@ -352,6 +358,100 @@ export async function resolveEffectiveCalendar(db: any, learnerId: string): Prom
     ),
     breakCalendarIds: breakCals.map((c) => c.id),
     termCountByCalendar: Object.fromEntries(candidates.map((c) => [c.id, Number(c.termCount ?? 0)])),
+  };
+}
+
+export interface WiderClassroomCalendar {
+  calendar: typeof schoolCalendars.$inferSelect;
+  terms: EffectiveTerm[];
+  breaks: Array<{ kind: string; name: string | null; startDate: string; endDate: string }>;
+}
+
+/**
+ * IX03 — the SCHOOL/DISTRICT calendar whose terms govern a classroom, the
+ * rule an LMS classroom calendar yields by (brain-svc `select_wider_calendar`
+ * over `_wider_calendar_rows`): the classroom's school and its live learners'
+ * districts; newest row per scope, SCHOOL before DISTRICT (newest district
+ * first), and a scope governs only when that row has terms. Tenant-guarded
+ * (district ids are not unique across tenants). Null when the classroom is
+ * not the tenant's or nothing wider has terms.
+ */
+export async function widerCalendarForClassroom(
+  db: any,
+  tenantId: string,
+  classroomId: string,
+): Promise<WiderClassroomCalendar | null> {
+  const [classroom] = await db
+    .select({ schoolId: classrooms.schoolId })
+    .from(classrooms)
+    .where(and(eq(classrooms.id, classroomId), eq(classrooms.tenantId, tenantId)));
+  if (!classroom) return null;
+  const districts = await db
+    .selectDistinct({ districtId: learners.districtId })
+    .from(classroomEnrollments)
+    .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+    .where(
+      and(
+        eq(classroomEnrollments.classroomId, classroomId),
+        isNull(classroomEnrollments.removedAt),
+        eq(learners.tenantId, tenantId),
+      ),
+    );
+  const districtIds = districts
+    .map((d: { districtId: string | null }) => d.districtId)
+    .filter((d: string | null): d is string => Boolean(d));
+  const scopeConds = [and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(classroom.schoolId)))];
+  if (districtIds.length > 0) {
+    scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), inArray(schoolCalendars.scopeId, districtIds)));
+  }
+  const rows = await db
+    .select()
+    .from(schoolCalendars)
+    .where(and(eq(schoolCalendars.tenantId, tenantId), or(...scopeConds)))
+    .orderBy(desc(schoolCalendars.createdAt));
+  if (rows.length === 0) return null;
+  const counts = await termCounts(
+    db,
+    rows.map((c: { id: string }) => String(c.id)),
+  );
+  const governing = newestPerScope(
+    rows.map((c: typeof schoolCalendars.$inferSelect) => ({
+      id: String(c.id),
+      scopeType: String(c.scopeType),
+      scopeId: String(c.scopeId),
+      timezone: c.timezone ?? null,
+      createdAt: c.createdAt,
+      termCount: counts.get(String(c.id)) ?? 0,
+    })),
+  ).find((c) => Number(c.termCount ?? 0) > 0);
+  if (!governing) return null;
+  const calendar = rows.find((c: { id: string }) => String(c.id) === governing.id);
+  const termRows = await db
+    .select()
+    .from(schoolCalendarTerms)
+    .where(eq(schoolCalendarTerms.calendarId, governing.id));
+  const breakRows = await db
+    .select()
+    .from(schoolCalendarBreaks)
+    .where(eq(schoolCalendarBreaks.calendarId, governing.id));
+  return {
+    calendar,
+    terms: termRows
+      .map((t: any) => ({
+        termNumber: Number(t.termNumber),
+        title: t.title ?? null,
+        startDate: String(t.startDate),
+        endDate: String(t.endDate),
+      }))
+      .sort((a: EffectiveTerm, b: EffectiveTerm) => a.termNumber - b.termNumber),
+    breaks: breakRows
+      .map((b: any) => ({
+        kind: String(b.kind ?? "break"),
+        name: b.name ?? null,
+        startDate: String(b.startDate),
+        endDate: String(b.endDate),
+      }))
+      .sort((a: { startDate: string }, b: { startDate: string }) => a.startDate.localeCompare(b.startDate)),
   };
 }
 

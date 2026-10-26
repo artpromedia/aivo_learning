@@ -43,7 +43,7 @@ from brain_svc._observability import inc_counter
 from brain_svc.services.calendar_resolution import (
     effective_calendar_candidates,
     resolve_effective_calendar_row,
-    select_effective_calendar,
+    select_term_calendar,
 )
 from brain_svc.services.curriculum_event_worker import resolve_affected_learner_ids
 
@@ -257,14 +257,18 @@ def _safe_json(value: Any) -> Any:
 
 
 def _latest_scope_calendar(db: Any, tenant_id: str, scope_type: str, scope_id: str) -> dict | None:
+    """The scope's current (newest) calendar row, with its ``term_count``."""
     row = (
         db.execute(
             text(
-                """SELECT id, scope_type, scope_id, timezone, academic_year, created_at
-                   FROM school_calendars
-                   WHERE tenant_id = CAST(:tid AS uuid)
-                     AND scope_type = :stype AND scope_id = :sid
-                   ORDER BY created_at DESC LIMIT 1"""
+                """SELECT c.id, c.scope_type, c.scope_id, c.timezone, c.academic_year,
+                          c.created_at,
+                          (SELECT count(*) FROM school_calendar_terms t
+                            WHERE t.calendar_id = c.id) AS term_count
+                   FROM school_calendars c
+                   WHERE c.tenant_id = CAST(:tid AS uuid)
+                     AND c.scope_type = :stype AND c.scope_id = :sid
+                   ORDER BY c.created_at DESC LIMIT 1"""
             ),
             {"tid": tenant_id, "stype": scope_type, "sid": scope_id},
         )
@@ -359,17 +363,27 @@ def _scope_chain(db: Any, tenant_id: str, scope_type: str, scope_id: str) -> lis
 _SHARED_SCOPE_RANK = {"CLASSROOM": 0, "SCHOOL": 1, "DISTRICT": 2}
 
 
+def _term_count(row: dict | None) -> int:
+    try:
+        return int((row or {}).get("term_count") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def _learner_group_calendar(db: Any, learner_id: str) -> dict | None:
     """The learner's effective calendar IGNORING their personal (LEARNER-
-    scoped) calendar: classroom > school > district, newest within scope.
-    A family's personal dates (a trip, a home schedule) are theirs alone and
-    must never move a syllabus other learners share."""
+    scoped) calendar: classroom > school > district, the most specific
+    scope whose newest row HAS terms (``select_term_calendar``; a zero-term
+    LMS yield row hands its classroom to the school), else the most
+    specific scope overall. A family's personal dates (a trip, a home
+    schedule) are theirs alone and must never move a syllabus other
+    learners share."""
     candidates = [
         r
         for r in effective_calendar_candidates(db, learner_id)
         if str(r.get("scope_type") or "LEARNER").upper() != "LEARNER"
     ]
-    return select_effective_calendar(candidates)
+    return select_term_calendar(candidates)
 
 
 def resolve_version_calendar(db: Any, version: dict, assignments: list[dict]) -> dict | None:
@@ -381,7 +395,12 @@ def resolve_version_calendar(db: Any, version: dict, assignments: list[dict]) ->
        assignment id as a deterministic final tiebreak. A teacher publish
        inserts LEARNER + CLASSROOM rows with identical precedence and
        timestamps, so without this the governing calendar was whichever row
-       Postgres returned first — usually one learner's.
+       Postgres returned first — usually one learner's. A scope whose
+       newest row has NO terms (an LMS classroom calendar's zero-term yield
+       row, a closures-only calendar) is passed over for the next scope
+       with terms, as ``calendar_resolution.select_term_calendar`` does;
+       when no scope of any group chain has terms, the first row found
+       still governs (its breaks and timezone).
     2. Then LEARNER assignments. A version reaching exactly ONE learner (and
        no group scope) is that learner's own, so their full effective
        calendar applies, personal calendar included. A multi-learner version
@@ -407,14 +426,20 @@ def resolve_version_calendar(db: Any, version: dict, assignments: list[dict]) ->
             group.append(a)
     # Stable sort: scope rank first, the SQL order preserved within a rank.
     group.sort(key=lambda a: _SHARED_SCOPE_RANK.get(str(a.get("scope_type") or "").upper(), 99))
+    termless: dict | None = None
     for a in group:
         st = str(a.get("scope_type") or "").upper()
         sid = str(a.get("scope_id") or "")
         for chain_type, chain_id in _scope_chain(db, tenant_id, st, sid):
             row = _latest_scope_calendar(db, tenant_id, chain_type, chain_id)
-            if row:
-                row["resolved_via"] = chain_type
+            if not row:
+                continue
+            row["resolved_via"] = chain_type
+            if _term_count(row) > 0:
                 return row
+            termless = termless or row
+    if termless:
+        return termless
 
     if len(learner_ids) == 1 and not group:
         row = resolve_effective_calendar_row(db, learner_ids[0])

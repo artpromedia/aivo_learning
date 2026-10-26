@@ -199,6 +199,45 @@ def plan_start_for(terms: list[dict] | None, on: str) -> tuple[str | None, str |
     return None, "calendar_ended"
 
 
+def _term_no(value: Any) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def prior_term_unit_weeks(scope: Any, terms: list[dict] | None, plan_start: Any) -> int:
+    """Unit-weeks a plan anchored on ``plan_start`` skips (IX03): when
+    ``plan_start`` is the first day of calendar term ``n``, the scope's
+    leading unit-weeks of earlier terms (``term_number < n``) were taught
+    before the plan begins, so week 0 is term ``n``'s first unit — a plan
+    laid at Term 2's start never replays Term 1.
+
+    0 when ``plan_start`` starts no calendar term, that term has no usable
+    number, or the scope has no unit for term ``n`` or later (its term
+    labels do not describe this calendar, e.g. a whole-year syllabus filed
+    under term 1: it is laid whole, as before). ``terms`` are
+    ``{term_number, start_date}`` rows (the effective calendar's)."""
+    start = _iso(plan_start)
+    n: int | None = None
+    for t in terms or []:
+        if start and _iso(t.get("start_date")) == start:
+            n = _term_no(t.get("term_number"))
+            break
+    if n is None:
+        return 0
+    entries = flatten_unit_weeks(scope if isinstance(scope, dict) else {})
+    prior = 0
+    for entry in entries:
+        tn = _term_no(entry.get("term_number"))
+        if tn is None or tn >= n:
+            break
+        prior += 1
+    return prior if prior < len(entries) else 0
+
+
 def _overlaps_break(ws: date, we: date, breaks: list[dict]) -> bool:
     for b in breaks:
         bs, be = _parse(b.get("start_date")), _parse(b.get("end_date"))
@@ -463,11 +502,27 @@ def _lock_learner(db: Any, learner_id: str) -> None:
 # ---------------------------------------------------------------------------
 # The preserved-history re-lay (shared with POST /pacing/rebase)
 # ---------------------------------------------------------------------------
-def compute_relay(db: Any, *, plan: dict, scope: Any, breaks: list[dict], on_date: str) -> dict:
+def compute_relay(
+    db: Any,
+    *,
+    plan: dict,
+    scope: Any,
+    breaks: list[dict],
+    on_date: str,
+    terms: list[dict] | None = None,
+    anchor_start: str | None = None,
+) -> dict:
     """Plan the re-lay without writing: which weeks are preserved (fully
     elapsed: ``week_end < on``), how many unit-weeks they consumed, and the
     re-laid future weeks. Raises :class:`EmptyStoredScope` when there is no
-    stored scope to re-lay."""
+    stored scope to re-lay.
+
+    ``terms`` (the effective calendar's) give the plan the same earlier-term
+    skip it was created with (:func:`prior_term_unit_weeks`, from the plan's
+    start), on top of the consumed unit-weeks. ``anchor_start`` re-anchors a
+    plan with NO elapsed week: it is re-laid from that start (``planStart``,
+    ``reanchored``), so a plan laid during a break follows its term when the
+    calendar moves the term's first day."""
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope or []}
     if not flatten_unit_weeks(scope_dict):
         raise EmptyStoredScope("Plan has no stored scope to re-lay — regenerate the plan instead")
@@ -484,25 +539,32 @@ def compute_relay(db: Any, *, plan: dict, scope: Any, breaks: list[dict], on_dat
         .all()
     )
     consumed = sum(1 for w in preserved if w["kind"] == "instruction")
+    stored_start = _iso(plan.get("plan_start"))
     if preserved:
         last_end = _parse(preserved[-1]["week_end"])
         assert last_end is not None
         next_start = (last_end + timedelta(days=1)).isoformat()
         next_index = max(int(w["week_index"]) for w in preserved) + 1
+        plan_start = stored_start
     else:
-        next_start = _iso(plan["plan_start"]) or on_date
+        plan_start = _iso(anchor_start) or stored_start or on_date
+        next_start = plan_start
         next_index = 0
+    prior = prior_term_unit_weeks(scope_dict, terms, plan_start)
     new_weeks = build_pacing_weeks(
         scope_dict,
         breaks,
         next_start,
-        skip_unit_weeks=consumed,
+        skip_unit_weeks=prior + consumed,
         start_week_index=next_index,
     )
     return {
         "preserved": len(preserved),
         "consumed": consumed,
+        "priorUnitWeeks": prior,
         "nextStart": next_start,
+        "planStart": plan_start,
+        "reanchored": not preserved and anchor_start is not None and plan_start != stored_start,
         "newWeeks": new_weeks,
         "scope": scope_dict,
     }
@@ -521,6 +583,7 @@ def relay_pacing_plan(
     scope_override: dict | None = None,
     relay: dict | None = None,
     eligible_rows: list[dict] | None = None,
+    terms: list[dict] | None = None,
 ) -> dict:
     """Re-lay a plan's future weeks onto the current effective calendar and
     re-pin it — THE algorithm behind both the explicit rebase route and the
@@ -529,7 +592,10 @@ def relay_pacing_plan(
       * weeks that already elapsed are untouched (byte-identical);
       * future weeks (the current partial week included) are deleted and
         re-laid from the plan's stored scope (or ``scope_override``, which
-        is then stored) onto ``breaks``, skipping consumed unit-weeks;
+        is then stored) onto ``breaks``, skipping consumed unit-weeks and,
+        for a plan anchored on a later term's start, the earlier terms'
+        unit-weeks (``terms``, :func:`compute_relay`);
+      * a re-anchored plan (``relay["reanchored"]``) stores its new start;
       * the plan is anchored on ``calendar_id``, cleared to ``in_sync`` and
         re-pinned to the assignment governing (learner, subject) on
         ``on_date`` — or left explicitly unpinned.
@@ -547,6 +613,7 @@ def relay_pacing_plan(
             else _safe_json(plan.get("source_scope_sequence")),
             breaks=breaks,
             on_date=on_date,
+            terms=terms,
         )
     new_weeks = relay["newWeeks"]
     db.execute(
@@ -580,6 +647,15 @@ def relay_pacing_plan(
             ),
             {"scope": json.dumps(scope_override), "pid": plan["id"]},
         )
+    if relay.get("reanchored"):
+        db.execute(
+            text(
+                """UPDATE learner_pacing_plans
+                   SET plan_start = CAST(:ps AS date)
+                   WHERE id = :pid"""
+            ),
+            {"ps": relay["planStart"], "pid": plan["id"]},
+        )
     rows = (
         eligible_rows
         if eligible_rows is not None
@@ -591,6 +667,7 @@ def relay_pacing_plan(
         "preservedWeeks": relay["preserved"],
         "relaidWeeks": len(new_weeks),
         "consumedInstructionWeeks": relay["consumed"],
+        "planStart": relay.get("planStart"),
         "weeks": new_weeks,
         "calendarId": str(calendar_id) if calendar_id else None,
         "governing": governing,
@@ -724,13 +801,16 @@ async def refresh_learner_pacing(
         else:
             result["skipped"].append({"subject": subject, "reason": outcome})
     if result["created"] or result["relaid"]:
+        # ``created`` is a reserved LogRecord attribute: an ``extra`` key of
+        # that name raises KeyError once the service logger is enabled
+        # (create_json_logger, every real process) and rolls the plan back.
         logger.info(
             "pacing refreshed",
             extra={
                 "learner_id": learner_id,
                 "reason": reason,
-                "created": result["created"],
-                "relaid": result["relaid"],
+                "subjects_created": result["created"],
+                "subjects_relaid": result["relaid"],
                 "policy_version": REFRESH_POLICY_VERSION,
             },
         )
@@ -766,8 +846,20 @@ def _refresh_existing(
         if rebuilt and rebuilt != stored:
             scope_override = rebuilt
             scope = rebuilt
+    # A plan with no elapsed week re-anchors on the term the learner is in
+    # (or the next one): a correction that moves that term's first day moves
+    # the plan with it, instead of leaving the plan's old start uncovered.
+    anchor, _why = plan_start_for(eff.get("terms"), on_date)
     try:
-        relay = compute_relay(db, plan=plan, scope=scope, breaks=breaks, on_date=on_date)
+        relay = compute_relay(
+            db,
+            plan=plan,
+            scope=scope,
+            breaks=breaks,
+            on_date=on_date,
+            terms=eff.get("terms"),
+            anchor_start=anchor,
+        )
     except EmptyStoredScope:
         return "no_stored_scope"
     stale_calendar = str(plan.get("calendar_id") or "") != str(eff.get("calendarId") or "")
@@ -785,6 +877,7 @@ def _refresh_existing(
         and not stale_calendar
         and not stale_pin
         and not weeks_differ
+        and not relay["reanchored"]
         and scope_override is None
     ):
         return "unchanged"
@@ -800,6 +893,7 @@ def _refresh_existing(
         scope_override=scope_override,
         relay=relay,
         eligible_rows=rows,
+        terms=eff.get("terms"),
     )
     return "relaid"
 
@@ -847,7 +941,14 @@ async def _create_plan(
         if scope is None:
             return "no_deterministic_scope"
         rationale = "Paced from the grade-level standards catalogue on the school calendar."
-    weeks = build_pacing_weeks(scope, breaks, plan_start)
+    # Laid from the term the learner is in (or the next): the scope's
+    # earlier terms were taught before ``plan_start``.
+    weeks = build_pacing_weeks(
+        scope,
+        breaks,
+        plan_start,
+        skip_unit_weeks=prior_term_unit_weeks(scope, eff.get("terms"), plan_start),
+    )
     if not any(w.get("kind") == "instruction" for w in weeks):
         return "no_instruction_weeks"
 
@@ -1085,7 +1186,10 @@ def schedule_background_refresh(
 def _repair_candidates(db: Any, after_id: str | None, limit: int) -> list[str]:
     """School-bound learners with a governing calendar that HAS terms,
     keyset-paginated by id. The refresh itself decides what (if anything)
-    to write, so the prefilter only has to be a superset."""
+    to write, so the prefilter only has to be a superset. Only the NEWEST
+    row of a scope counts (calendar_resolution's rule): an older row's terms
+    (an LMS classroom calendar a zero-term yield row superseded) govern no
+    one."""
     rows = (
         db.execute(
             text(
@@ -1099,6 +1203,11 @@ def _repair_candidates(db: Any, after_id: str | None, limit: int) -> list[str]:
                          WHERE c.tenant_id = l.tenant_id
                            AND EXISTS (SELECT 1 FROM school_calendar_terms t
                                        WHERE t.calendar_id = c.id)
+                           AND NOT EXISTS (SELECT 1 FROM school_calendars newer
+                                           WHERE newer.tenant_id = c.tenant_id
+                                             AND newer.scope_type = c.scope_type
+                                             AND newer.scope_id = c.scope_id
+                                             AND newer.created_at > c.created_at)
                            AND (
                                  (c.scope_type = 'LEARNER' AND c.learner_id = l.id)
                               OR (c.scope_type = 'CLASSROOM' AND c.scope_id IN (
@@ -1241,6 +1350,7 @@ __all__ = [
     "ResolverStoreError",
     "compute_relay",
     "plan_start_for",
+    "prior_term_unit_weeks",
     "refresh_learner_pacing",
     "refresh_learners_pacing",
     "relay_pacing_plan",
