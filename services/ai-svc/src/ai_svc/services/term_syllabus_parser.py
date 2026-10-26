@@ -55,20 +55,87 @@ _HEADING_RE = re.compile(
     r"(?im)^[ \t]*(?:week|unit|module|lesson)\s*#?\s*(\d+)\s*[:.\-\u2013)]*\s*(.*)$"
 )
 
-# Standard-code shapes we recognise without inventing any: CCSS-like
-# (3.NF.A.1 / K.CC.A.1), dotted framework codes (CCSS.MATH.3.OA.A.1),
-# and hyphenated intl codes (NG-NERDC.x, UK-NC.x, UAE-MOE.x).
-_STANDARD_RES = (
-    re.compile(r"\b[A-Z]{2,}(?:-[A-Z]{2,})?\.[A-Za-z0-9.\-]+\b"),
-    re.compile(r"\b[A-Za-z]{0,3}\d{1,2}\.[A-Z]{1,3}\.[A-Z]\.\d+\b"),
+# Standard-code shapes we recognise without inventing any: dotted framework
+# codes (CCSS.MATH.CONTENT.3.OA.A.1, RL.3.1, hyphenated intl codes such as
+# NG-NERDC.x / UK-NC.x / UAE-MOE.x), grade-prefixed CCSS-like codes
+# (3.NF.A.1, K.CC.A.1, 4.NBT.5, 4.NF.B.3a), single-letter ELA strands
+# (W.3.1, L.4.2) and NGSS performance expectations (4-PS3-2, MS-LS1-1).
+#
+# A code is only matched from its own left edge: the look-behind refuses a
+# start inside a longer code, so '3.NBT.A.1' never also yields the grade-less
+# fragment 'NBT.A.1' (which, with no class grade, maps to a skill of ANOTHER
+# grade downstream — BX06 coverage defect 1).
+_CODE_RE = re.compile(
+    r"(?<![A-Za-z0-9.\-])("
+    r"[A-Z]{2,}(?:-[A-Z]{2,})?(?:\.[A-Za-z0-9\-]+)+"
+    r"|[A-Za-z]{0,3}(?:K|\d{1,2})\.[A-Z]{1,4}\.(?:[A-Z]\.)?\d{1,2}[a-z]?"
+    r"|[WL]\.(?:K|\d{1,2})\.\d{1,2}[a-z]?"
+    r"|(?:K|\d{1,2}|MS|HS)-[A-Z]{2,4}\d?-\d{1,2}"
+    r")(?![A-Za-z0-9\-]|\.[A-Za-z0-9])"
+)
+_CCSS_PREFIX_RE = re.compile(
+    r"^CCSS[.\-\s]?(?:MATH|ELA[-‐]?LITERACY|ELA)[.\-\s]?(?:CONTENT[.\s])?", re.IGNORECASE
 )
 
 _VOCAB_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:vocabulary|key terms?|vocab)\s*[:\-]\s*(.+)$")
-_STANDARDS_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:standards?|aligned to)\s*[:\-]\s*(.+)$")
-_OBJECTIVE_RE = re.compile(
-    r"(?im)^[ \t]*(?:[-*•]\s*)?(?:objective[s]?\s*[:\-]\s*)?(students? will[^\n]+)$"
-)
+_STANDARDS_LABEL_RE = re.compile(r"(?i)^[ \t]*(?:standards?|aligned to)\s*[:\-]\s*(.+)$")
 _BULLET_RE = re.compile(r"(?m)^[ \t]*[-*•]\s*(.+)$")
+
+# ── objective extraction (heuristic path) ────────────────────────────────
+# A list item: '-', '*', '•' (and other bullet glyphs), '1.', '1)', 'a)'.
+_LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*•‣◦▪]|\(?\d{1,2}[.)]|\(?[a-z][.)])[ \t]+(.+)$")
+_BULLET_PREFIX_RE = re.compile(r"^[ \t]*(?:[-*•‣◦▪]|\(?\d{1,2}[.)]|\(?[a-z][.)])[ \t]+")
+# An objectives label. Bare 'Goal(s)' / 'Target(s)' are not enough (they
+# are as often a score or a date); 'Objective(s)' is.
+_OBJ_LABEL = (
+    r"(?:(?:learning|lesson|unit|daily|weekly|essential)\s+)?objectives?"
+    r"|(?:learning|lesson|unit)\s+(?:goals?|targets?)"
+)
+# A line that is ONLY an objectives heading; the lines under it are the
+# objectives ('Students will be able to:' / 'SWBAT:' / 'I can statements:'
+# headings included).
+_OBJ_HEADING_RE = re.compile(
+    r"(?i)^[ \t]*(?:[-*•][ \t]*)?(?:"
+    + _OBJ_LABEL
+    + r"|students?\s+will\s+be\s+able\s+to|swbat|i\s+can(?:\s+statements?)?)"
+    r"[ \t]*(?:[:\-–—]|\.\.\.|…)?[ \t]*$"
+)
+# Lead-ins that start an objective inside a line.
+_LEAD_RE = re.compile(
+    r"(?i)(?P<label>\b(?:" + _OBJ_LABEL + r")\s*(?::|\s[-–—]\s))"
+    r"|(?P<students>\b(?:the\s+)?students?\s+will\b)"
+    r"|(?P<swbat>\bSWBAT\b)"
+    r"|(?P<ican>\bI\s+can\b)"
+)
+# Lines that are something else (topics / vocabulary / materials /
+# assessment ...): never a source of objectives, whatever they contain.
+_NON_OBJECTIVE_LINE_RE = re.compile(
+    r"(?i)^[ \t]*(?:[-*•][ \t]*)?(?:vocabulary|vocab|key\s+terms?|materials?|resources?|"
+    r"supplies|topics?|standards?|aligned\s+to|assessments?|homework|notes?|"
+    r"teacher\s+notes?|warm[- ]?up|exit\s+ticket)\s*[:\-]"
+)
+# Any 'Label:' line — ends a list that an objectives heading opened.
+_ANY_LABEL_LINE_RE = re.compile(r"^[ \t]*[A-Za-z][A-Za-z /&()'\-]{0,40}:(?:\s|$)")
+# Inline labels that end an objective's text on the same line.
+_INLINE_STOP_RE = re.compile(
+    r"(?i)\b(?:standards?|aligned\s+to|vocabulary|vocab|key\s+terms?|materials?|"
+    r"resources?|assessments?|homework)\s*:"
+)
+# Sentence end: ASCII terminator followed by whitespace and a character that
+# does not continue the sentence (not a lowercase letter or digit), or a
+# CJK full stop. Language-agnostic otherwise: an objective written in any
+# script runs to the end of its line.
+_SENTENCE_END_RE = re.compile(r"[.!?](?=\s+[^\sa-z0-9])|[。！？]")
+# Characters after which a label / SWBAT / 'I can' may start mid-line.
+_LEAD_BOUNDARY_CHARS = ".!?;:|)—–-"
+
+_STOPWORDS = frozenset(
+    "the and for with will students student able using use from can their they this that "
+    "into onto about over under each when what which how why are was were has have had "
+    "been being its our your his her them then than these those also such more most "
+    "standard standards aligned unit week lesson objective objectives learn learning "
+    "understand know".split()
+)
 
 _DEFAULT_MAX_CHARS = 12000
 
@@ -123,15 +190,6 @@ def _split_terms_for_text(t: str) -> list[str]:
     return [s.strip() for s in re.split(r"[;,]|\band\b", t) if s.strip()]
 
 
-def _find_standards(block: str) -> list[str]:
-    found: list[str] = []
-    for m in _STANDARDS_LABEL_RE.finditer(block):
-        found.extend(_split_terms_for_text(m.group(1)))
-    for rx in _STANDARD_RES:
-        found.extend(rx.findall(block))
-    return _dedupe(found)
-
-
 def _find_vocabulary(block: str) -> list[str]:
     out: list[str] = []
     for m in _VOCAB_LABEL_RE.finditer(block):
@@ -139,8 +197,340 @@ def _find_vocabulary(block: str) -> list[str]:
     return _dedupe(out)
 
 
-def _find_objectives(block: str) -> list[str]:
-    return _dedupe(m.group(1).strip() for m in _OBJECTIVE_RE.finditer(block))
+# ── standard codes ───────────────────────────────────────────────────────
+
+
+def _clean_code(raw: str) -> str:
+    """One code, normalised for emission: no inner whitespace, no trailing
+    punctuation, at most 64 characters (family-svc's column width)."""
+    c = re.sub(r"\s+", "", raw or "")
+    c = c.rstrip(".,;:)]}").lstrip("([{")
+    return c[:64]
+
+
+def _code_key(code: str) -> str:
+    """Identity of a code for de-duplication: the CCSS framework prefix is
+    dropped ('CCSS.MATH.CONTENT.3.OA.A.1' is '3.OA.A.1') and case ignored —
+    the same normalisation family-svc's ``normalizeStandardCode`` applies."""
+    c = _CCSS_PREFIX_RE.sub("", code)
+    c = re.sub(r"^CCSS[.\-\s]+", "", c, flags=re.IGNORECASE)
+    return c.casefold()
+
+
+def _is_fragment_of(fragment_key: str, full_key: str) -> bool:
+    return full_key != fragment_key and full_key.endswith("." + fragment_key)
+
+
+def _label_raw_codes(item: str) -> str | None:
+    """A ``Standards:`` list item with no recognised code shape is still kept
+    when it looks like a code (a state code such as 'TEKS 3.4A'): it carries
+    a digit and is short. Prose ('see the district guide') is not a code."""
+    s = item.strip().rstrip(".")
+    if not s or len(s) > 40 or len(s.split()) > 4 or not re.search(r"\d", s):
+        return None
+    return s
+
+
+class _Objective:
+    __slots__ = ("codes", "line", "start", "end", "text")
+
+    def __init__(self, text: str, line: int, start: int, end: int) -> None:
+        self.text = text
+        self.line = line
+        self.start = start
+        self.end = end
+        self.codes: list[str] = []
+
+
+def _content_words(text: str) -> set[str]:
+    """Skill words of a text (lower-cased, crude stem, no stopwords/codes)."""
+    out: set[str] = set()
+    for w in re.findall(r"[^\W\d_]{3,}", _CODE_RE.sub(" ", text).casefold()):
+        if w in _STOPWORDS:
+            continue
+        for suf in ("ing", "es", "ed", "s"):
+            if len(w) > 4 and w.endswith(suf):
+                w = w[: -len(suf)]
+                break
+        out.add(w)
+    return out
+
+
+def _has_substance(text: str) -> bool:
+    """True when ``text`` says something besides codes and a lead-in."""
+    rest = _CODE_RE.sub(" ", text)
+    rest = re.sub(r"(?i)\b(?:the\s+)?students?\s+will\b|\bSWBAT\b|\bI\s+can\b", " ", rest)
+    return len(re.findall(r"[^\W_]", rest)) >= 2
+
+
+def _lead_allowed(line: str, m: re.Match[str]) -> bool:
+    """Where a lead-in may start: 'Students will' anywhere (it is a sentence
+    of its own); a label or 'SWBAT' at the line start, after a bullet, or
+    after a sentence/clause boundary; 'I can' only at the line start."""
+    if m.group("students"):
+        return True
+    before = _BULLET_PREFIX_RE.sub("", line[: m.start()], count=1).rstrip()
+    if m.group("ican"):
+        return before == ""
+    return before == "" or before[-1] in _LEAD_BOUNDARY_CHARS
+
+
+def _inline_objectives(line: str, line_no: int) -> list[_Objective]:
+    """Objectives written inside one line: each lead-in starts one, which
+    runs to the next lead-in, the sentence end or an inline 'Standards:' /
+    'Vocabulary:' style label. A label's content may hold several
+    objectives separated by ';'."""
+    leads = [m for m in _LEAD_RE.finditer(line) if _lead_allowed(line, m)]
+    out: list[_Objective] = []
+    for i, m in enumerate(leads):
+        is_label = bool(m.group("label"))
+        start = m.end() if is_label else m.start()
+        limit = leads[i + 1].start() if i + 1 < len(leads) else len(line)
+        stop = _INLINE_STOP_RE.search(line, start, limit)
+        if stop:
+            limit = stop.start()
+        end_m = _SENTENCE_END_RE.search(line, start, limit)
+        end = end_m.end() if end_m else limit
+        pieces: list[tuple[int, int]] = [(start, end)]
+        if is_label:
+            pieces = []
+            pos = start
+            for semi in re.finditer(r";\s*", line[start:end]):
+                pieces.append((pos, start + semi.start()))
+                pos = start + semi.end()
+            pieces.append((pos, end))
+        for s, e in pieces:
+            raw = line[s:e]
+            text = raw.strip()
+            if not text or not _has_substance(text):
+                continue
+            lead_ws = len(raw) - len(raw.lstrip())
+            out.append(_Objective(text, line_no, s + lead_ws, s + lead_ws + len(text)))
+    return out
+
+
+def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[str]]:
+    """The unit's objectives, each objective's own codes (index-aligned),
+    and every code of the unit (unit level, so a unit with codes but no
+    objectives keeps them).
+
+    Attachment: a code written on an objective's own line belongs to that
+    objective (the one whose text holds it, else the nearest preceding one
+    on the line). A code on another line (a unit 'Standards:' line, loose
+    notes) goes to the objective sharing the most skill words with the
+    code's own description; failing that, codes listed one-per-objective are
+    paired in order; failing that, to the nearest preceding objective (the
+    first objective when the codes come before every objective)."""
+    lines = block.split("\n")
+    objectives: list[_Objective] = []
+    # (code, line_no, context text) for codes not on an objective's line.
+    loose: list[tuple[str, int, str]] = []
+    # Every code in document order (for the unit-level list).
+    all_codes: list[str] = []
+
+    in_list = False
+    list_items = 0
+    for line_no, line in enumerate(lines):
+        if not line.strip():
+            if in_list and list_items:
+                in_list = False
+            continue
+        line_objs: list[_Objective] = []
+        is_non_obj = bool(_NON_OBJECTIVE_LINE_RE.match(line))
+        if _OBJ_HEADING_RE.match(line):
+            in_list, list_items = True, 0
+        elif in_list and not is_non_obj and (
+            _LIST_ITEM_RE.match(line) or not _ANY_LABEL_LINE_RE.match(line)
+        ):
+            item = _BULLET_PREFIX_RE.sub("", line, count=1).strip()
+            if _has_substance(item):
+                start = line.find(item)
+                line_objs.append(_Objective(item, line_no, start, start + len(item)))
+                list_items += 1
+        else:
+            in_list = False
+            if not is_non_obj:
+                line_objs = _inline_objectives(line, line_no)
+        objectives.extend(line_objs)
+
+        # Codes on this line.
+        label = None if line_objs else _STANDARDS_LABEL_RE.match(line)
+        for cm in _CODE_RE.finditer(line):
+            code = _clean_code(cm.group(1))
+            if not code:
+                continue
+            all_codes.append(code)
+            if line_objs:
+                pos = cm.start()
+                owner = next((o for o in line_objs if o.start <= pos < o.end), None)
+                if owner is None:
+                    preceding = [o for o in line_objs if o.start <= pos]
+                    owner = preceding[-1] if preceding else line_objs[0]
+                owner.codes.append(code)
+            else:
+                loose.append((code, line_no, _code_context(line, cm.start(), label)))
+        if label:
+            for item in _split_terms_for_text(label.group(1)):
+                if _CODE_RE.search(item):
+                    continue
+                raw = _label_raw_codes(item)
+                if raw:
+                    code = _clean_code(raw) if " " not in raw else raw[:64]
+                    all_codes.append(code)
+                    loose.append((code, line_no, item))
+
+    _attach_loose_codes(objectives, loose)
+    return _finalise(objectives, all_codes)
+
+
+def _code_context(line: str, pos: int, label: re.Match[str] | None) -> str:
+    """The words describing one code on a non-objective line: its own list
+    item on a 'Standards:' line, else the whole line."""
+    if not label:
+        return line
+    seg_start = label.start(1)
+    body = line[seg_start:]
+    rel = pos - seg_start
+    for m in re.finditer(r"[^;,]+", body):
+        if m.start() <= rel < m.end():
+            return m.group(0)
+    return body
+
+
+def _attach_loose_codes(objectives: list[_Objective], loose: list[tuple[str, int, str]]) -> None:
+    if not objectives:
+        return
+    owned = {_code_key(c) for o in objectives for c in o.codes}
+    pending: list[tuple[str, int, str]] = []
+    seen: set[str] = set()
+    for code, line_no, ctx in loose:
+        key = _code_key(code)
+        if key in owned or key in seen:
+            continue
+        seen.add(key)
+        pending.append((code, line_no, ctx))
+    if not pending:
+        return
+
+    obj_words = [_content_words(o.text) for o in objectives]
+    unresolved: list[tuple[str, int]] = []
+    for code, line_no, ctx in pending:
+        words = _content_words(ctx)
+        best, best_score, tie = None, 0, False
+        if words:
+            for o, ow in zip(objectives, obj_words, strict=True):
+                score = len(words & ow)
+                if score > best_score:
+                    best, best_score, tie = o, score, False
+                elif score == best_score and score > 0:
+                    tie = True
+        if best is not None and not tie:
+            best.codes.append(code)
+        else:
+            unresolved.append((code, line_no))
+
+    code_lines = sorted({ln for _c, ln, _x in loose})
+    by_line: dict[int, list[str]] = {}
+    for code, line_no in unresolved:
+        by_line.setdefault(line_no, []).append(code)
+    for line_no, codes in by_line.items():
+        prev_code_line = max((ln for ln in code_lines if ln < line_no), default=-1)
+        next_code_line = min((ln for ln in code_lines if ln > line_no), default=10**9)
+        group = [o for o in objectives if prev_code_line < o.line < line_no]
+        if not group:
+            group = [o for o in objectives if line_no < o.line < next_code_line]
+        if len(codes) > 1 and len(codes) == len(group):
+            for o, code in zip(group, codes, strict=True):
+                o.codes.append(code)
+            continue
+        preceding = [o for o in objectives if o.line <= line_no]
+        owner = preceding[-1] if preceding else objectives[0]
+        owner.codes.extend(codes)
+
+
+def _finalise(
+    objectives: list[_Objective], all_codes: list[str]
+) -> tuple[list[str], list[list[str]], list[str]]:
+    """De-duplicate codes (once each, grade-less fragments dropped when the
+    grade-prefixed form is present) and objectives (same text merged)."""
+    keys = {_code_key(c) for c in all_codes}
+
+    def keep(code: str) -> bool:
+        k = _code_key(code)
+        return not any(_is_fragment_of(k, other) for other in keys)
+
+    def unique(codes: list[str]) -> list[str]:
+        out: list[str] = []
+        seen: set[str] = set()
+        for c in codes:
+            k = _code_key(c)
+            if k in seen or not keep(c):
+                continue
+            seen.add(k)
+            out.append(c)
+        return out
+
+    texts: list[str] = []
+    per_obj: dict[str, list[str]] = {}
+    for o in objectives:
+        if o.text not in per_obj:
+            texts.append(o.text)
+            per_obj[o.text] = []
+        per_obj[o.text].extend(o.codes)
+    texts = texts[:12]
+    return texts, [unique(per_obj[t]) for t in texts], unique(all_codes)[:24]
+
+
+def _resolve_fragments(units: list[dict]) -> None:
+    """A grade-less code ('NBT.A.1') that the document states in full exactly
+    once elsewhere ('3.NBT.A.1') is that code; an ambiguous one is left as
+    written (never guessed)."""
+    full = {
+        _code_key(c): c
+        for u in units
+        for c in u["standards_addressed"]
+        if re.match(r"^(?:k|\d{1,2})\.", _code_key(c))
+    }
+
+    def resolve(code: str) -> str:
+        k = _code_key(code)
+        if k in full:
+            return code
+        hits = {fk for fk in full if _is_fragment_of(k, fk)}
+        return full[hits.pop()] if len(hits) == 1 else code
+
+    for u in units:
+        u["standards_addressed"] = _dedupe_codes(resolve(c) for c in u["standards_addressed"])
+        u["objective_standards"] = [
+            _dedupe_codes(resolve(c) for c in codes) for codes in u["objective_standards"]
+        ]
+
+
+def _dedupe_codes(codes) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for c in codes:
+        k = _code_key(c)
+        if k not in seen:
+            seen.add(k)
+            out.append(c)
+    return out
+
+
+def _title_from_heading(remainder: str) -> str:
+    """The heading remainder up to an inline objective lead-in or
+    'Standards:' label ('Fractions (2 weeks). Objectives: ...' →
+    'Fractions (2 weeks)')."""
+    cut = len(remainder)
+    for m in _LEAD_RE.finditer(remainder):
+        if _lead_allowed(remainder, m) and m.start() > 0:
+            cut = m.start()
+            break
+    stop = _INLINE_STOP_RE.search(remainder)
+    if stop and 0 < stop.start() < cut:
+        cut = stop.start()
+    title = remainder[:cut].rstrip(" \t;:,|-–—")
+    return title if title.strip() else remainder
 
 
 def _find_topics(block: str, heading_remainder: str) -> list[str]:
@@ -186,10 +576,29 @@ def parse_term_syllabus_heuristic(
 ) -> dict:
     """Deterministic, LLM-free term parse. Splits the document into
     week/unit blocks and extracts topics/objectives/standards/vocabulary
-    per block. Handles arbitrarily large input (no truncation)."""
+    per block. Handles arbitrarily large input (no truncation).
+
+    Each unit also carries ``objective_standards``: the codes of each
+    ``learning_objectives`` entry, index-aligned (family-svc's
+    ``distributeUnitStandards`` reads it), while ``standards_addressed``
+    keeps every code of the unit — including a unit with codes but no
+    objectives. Each code is emitted once; a grade-less fragment is never
+    emitted beside its grade-prefixed form."""
     text = _normalize(text)
     headings = _heading_positions(text)
     units: list[dict] = []
+
+    def unit(title: str, duration: int, topics: list[str], block: str) -> dict:
+        objectives, objective_codes, codes = _extract_unit_fields(block)
+        return {
+            "title": title,
+            "duration_weeks": duration,
+            "topics": topics,
+            "learning_objectives": objectives,
+            "objective_standards": objective_codes,
+            "standards_addressed": codes,
+            "key_vocabulary": _find_vocabulary(block)[:24],
+        }
 
     if headings:
         for i, (start, _num, remainder) in enumerate(headings):
@@ -197,30 +606,21 @@ def parse_term_syllabus_heuristic(
             block = text[start:end]
             first_line_end = block.find("\n")
             body = block[first_line_end + 1 :] if first_line_end != -1 else ""
+            title = _title_from_heading(remainder)
             units.append(
-                {
-                    "title": (remainder or f"Week {_num}").strip()[:200],
-                    "duration_weeks": _duration_weeks(block),
-                    "topics": _find_topics(body, remainder)[:12],
-                    "learning_objectives": _find_objectives(block)[:12],
-                    "standards_addressed": _find_standards(block)[:24],
-                    "key_vocabulary": _find_vocabulary(block)[:24],
-                }
+                unit(
+                    (title or f"Week {_num}").strip()[:200],
+                    _duration_weeks(block),
+                    _find_topics(body, title)[:12],
+                    block,
+                )
             )
     elif text.strip():
         # No week markers — treat the whole document as one unit so the
         # caller still gets a usable (if coarse) scope rather than nothing.
-        units.append(
-            {
-                "title": "Term overview",
-                "duration_weeks": 1,
-                "topics": _find_topics(text, "")[:12],
-                "learning_objectives": _find_objectives(text)[:12],
-                "standards_addressed": _find_standards(text)[:24],
-                "key_vocabulary": _find_vocabulary(text)[:24],
-            }
-        )
+        units.append(unit("Term overview", 1, _find_topics(text, "")[:12], text))
 
+    _resolve_fragments(units)
     return _assemble_scope(units, subject=subject, term_count=term_count)
 
 

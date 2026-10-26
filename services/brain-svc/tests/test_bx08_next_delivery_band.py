@@ -98,8 +98,8 @@ def _ts_alias_table() -> dict[str, str]:
     )
     assert m, "SUBJECT_KEY_ALIASES not found in delivery-level.ts"
     table: dict[str, str] = {}
-    for line in m.group(1).splitlines():
-        line = line.split("//", 1)[0].strip()
+    for raw_line in m.group(1).splitlines():
+        line = raw_line.split("//", 1)[0].strip()
         if not line:
             continue
         entry = re.fullmatch(r'(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\s*:\s*"([^"]+)",?', line)

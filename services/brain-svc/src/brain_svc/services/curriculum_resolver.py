@@ -1033,6 +1033,7 @@ async def _apply_summer_bridge(
         content, learner=learner, subject=subject, preview_band=preview_band,
         fetch_units=fetch_units,
     )
+    _remember_keys(content, units)
     summer_bridge = build_summer_bridge(weeks, break_week_index, units)
     if summer_bridge is not None:
         summer_bridge["next_grade_band"] = preview_band
@@ -1150,6 +1151,7 @@ async def _catalogue_content(
         district_id=learner.get("district_id"),
     )
     if units:
+        _remember_keys(content, units)
         content["active_unit"] = units[0].get("title")
         content["objectives"] = list(units[0].get("topics") or [])
         content["standards"] = [s for u in units for s in (u.get("standards") or [])]
@@ -1733,6 +1735,40 @@ def _jurisdiction_public_rows(db: Any, leaid: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def catalogue_validation_keys(units: list[dict] | None) -> dict[str, str]:
+    """Pure: standard code → the catalogue skill id behind it, from units the
+    catalogue served (``skillIds`` parallel to ``standards``). The catalogue
+    validator matches SKILL IDS; a code served by the catalogue is validated
+    through its id and kept under its code."""
+    keys: dict[str, str] = {}
+    for u in units or []:
+        codes = list(u.get("standards") or [])
+        sids = list(u.get("skillIds") or [])
+        for code, sid in zip(codes, sids, strict=False):
+            if code and sid and code not in keys:
+                keys[str(code)] = str(sid)
+    return keys
+
+
+def _remember_keys(content: dict, units: list[dict] | None) -> None:
+    keys = content.setdefault("_validation_keys", {})
+    for code, sid in catalogue_validation_keys(units).items():
+        keys.setdefault(code, sid)
+
+
+async def _validate_keyed(
+    codes: list[str], keys: dict[str, str] | None, **kw: Any
+) -> tuple[list[str], str | None]:
+    """:func:`_validate_standards` over ``codes``, validating each
+    catalogue-served code through its skill id (``keys``) and returning the
+    accepted CODES in their original order."""
+    keys = keys or {}
+    proposed = [keys.get(c, c) for c in codes]
+    accepted, reason = await _validate_standards(proposed, **kw)
+    ok = set(accepted)
+    return [c for c, k in zip(codes, proposed, strict=True) if k in ok], reason
+
+
 def _uniq_codes(codes: Any) -> list[str]:
     out: list[str] = []
     for c in codes:
@@ -1748,6 +1784,7 @@ def _zip_catalogue_content(zj: dict, content: dict) -> dict:
     fallback with ``no_catalogue_units_for_grade``."""
     units = [u for u in (zj.get("units") or []) if isinstance(u, dict)]
     if units:
+        _remember_keys(content, units)
         content["active_unit"] = units[0].get("title")
         content["objectives"] = list(units[0].get("topics") or [])
         content["standards"] = [s for u in units for s in (u.get("standards") or [])]
@@ -2183,8 +2220,9 @@ async def resolve_curriculum_context(
             proposed = _uniq_codes(c for o in bt_objectives for c in o["standardCodes"])
             if proposed:
                 # Validated against the PREVIEW band — never the current grade.
-                accepted, val_reason = await _validate_standards(
+                accepted, val_reason = await _validate_keyed(
                     proposed,
+                    catalogue_validation_keys(units),
                     subject=catalogue_subject(subject),
                     grade_band=preview["previewBand"],
                     country=learner.get("country"),
@@ -2229,6 +2267,7 @@ async def resolve_curriculum_context(
             objective_details = []
             version_id = None
     content.pop("_preview_units", None)
+    validation_keys = content.pop("_validation_keys", None) or {}
 
     delivery_mode = content["delivery_mode"]
     degradation_reason = content["degradation_reason"]
@@ -2245,8 +2284,9 @@ async def resolve_curriculum_context(
     # modes validated their preview codes above (at the preview band) or
     # carry publish-validated syllabus codes.
     if standards and not break_mode:
-        standards, val_reason = await _validate_standards(
+        standards, val_reason = await _validate_keyed(
             standards,
+            validation_keys,
             subject=catalogue_subject(subject),
             grade_band=enrolled_grade,
             country=learner.get("country"),

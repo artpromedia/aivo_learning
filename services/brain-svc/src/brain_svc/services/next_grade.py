@@ -107,8 +107,8 @@ def group_skills_into_units(
             for r in (numbered_rows or rows)
             if str(r.get("label") or "").strip()
         ][:MAX_TOPICS_PER_UNIT]
-        standards = [
-            str(r.get("source") or "").strip()
+        coded = [
+            (str(r.get("source") or "").strip(), str(r.get("id") or ""))
             for r in (numbered_rows or rows)
             if str(r.get("source") or "").strip()
         ][:MAX_STANDARDS_PER_UNIT]
@@ -119,7 +119,10 @@ def group_skills_into_units(
                 "title": title,
                 "grade_band": grade_band,
                 "topics": topics,
-                "standards": standards,
+                "standards": [code for code, _sid in coded],
+                # The catalogue skill id behind each standard (same order):
+                # the catalogue validator matches skill ids, not notations.
+                "skillIds": [sid for _code, sid in coded],
                 "vocabulary": [],
             }
         )
@@ -169,6 +172,7 @@ def group_state_skills_into_units(
                 "grade_band": grade_band,
                 "topics": topics[:MAX_TOPICS_PER_UNIT],
                 "standards": [str(r.get("stateCode")) for r in chunk][:MAX_STANDARDS_PER_UNIT],
+                "skillIds": [str(r.get("id") or "") for r in chunk][:MAX_STANDARDS_PER_UNIT],
                 "vocabulary": [],
             }
         )

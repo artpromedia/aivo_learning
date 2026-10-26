@@ -34,6 +34,10 @@ import {
 import { buildApp } from "../server.js";
 
 const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+// AIVO_REQUIRE_REAL_DB=1 (the CI DB-backed job) turns the skip into a failure.
+if (process.env.AIVO_REQUIRE_REAL_DB === "1" && !URL) {
+  throw new Error("IX04 tenant-svc DB suite requires real Postgres (AIVO_TEST_DATABASE_URL / DATABASE_URL)");
+}
 const describeIf = URL ? describe : describe.skip;
 const TOKEN = "ix04-tenant-lms-db-token";
 const AUTH = { authorization: `Bearer ${TOKEN}` };

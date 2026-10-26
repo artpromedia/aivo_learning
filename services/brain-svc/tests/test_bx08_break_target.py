@@ -199,12 +199,12 @@ def _resolve(db, on, *, subject="math", cat=None):
 
 
 def _calendar_db(**over):
-    kw = dict(
-        learner=_learner(),
-        calendars=[DISTRICT_CAL],
-        terms={"cal-d": TERMS},
-        breaks=[WINTER, SUMMER],
-    )
+    kw = {
+        "learner": _learner(),
+        "calendars": [DISTRICT_CAL],
+        "terms": {"cal-d": TERMS},
+        "breaks": [WINTER, SUMMER],
+    }
     kw.update(over)
     return FakeDB(**kw)
 
@@ -405,22 +405,22 @@ NEXT_OBJECTIVES = [
 
 
 def _syllabus_db(**over):
-    kw = dict(
-        learner=_learner(curriculum_alignment={"delivery_levels": {"math": "5"},
-                                               "summer_bridge_opt_in": True}),
-        enrollments=["room-5"],
-        teachers=[{"teacher_user_id": "teach-1", "status": "ACCEPTED"}],
-        assignments=[
+    kw = {
+        "learner": _learner(curriculum_alignment={"delivery_levels": {"math": "5"},
+                                                  "summer_bridge_opt_in": True}),
+        "enrollments": ["room-5"],
+        "teachers": [{"teacher_user_id": "teach-1", "status": "ACCEPTED"}],
+        "assignments": [
             _assignment(),
             _assignment(assignment_id="asg-next", version_id="ver-next", grade_level="6",
                         effective_from="2027-08-16", effective_to=None,
                         assignment_status="scheduled", version_status="SCHEDULED",
                         version_title="Grade 6 Math"),
         ],
-        version_units={"ver-now": NOW_UNITS, "ver-next": NEXT_UNITS},
-        unit_objectives={"u-next-1": NEXT_OBJECTIVES, "u-now-1": [
+        "version_units": {"ver-now": NOW_UNITS, "ver-next": NEXT_UNITS},
+        "unit_objectives": {"u-next-1": NEXT_OBJECTIVES, "u-now-1": [
             {**_obj("now-1", "Read multi-digit numbers"), "unit_id": "u-now-1"}]},
-    )
+    }
     kw.update(over)
     return _calendar_db(**kw)
 
@@ -589,3 +589,29 @@ def test_school_day_with_published_curriculum_unchanged(subject):
     assert ctx["activeUnitId"] == "u-now-1"
     assert ctx["breakTarget"] is None
     assert ctx["curriculumSourceTier"] == "teacher_plan"
+
+
+def test_preview_codes_validate_through_catalogue_skill_ids_at_the_preview_band():
+    def with_ids(subject, band):
+        units = _units_by_band(subject, band)
+        units[0]["skillIds"] = [f"ccss.math.{band}.nf.a.{i}" for i in (1, 2, 3)]
+        return units
+
+    seen: list[tuple[str, list[str]]] = []
+
+    async def ids_only(proposed, **kw):
+        band = kw.get("grade_band")
+        seen.append((band, [n["code"] for n in proposed]))
+        ok = [n for n in proposed if n["code"].startswith(f"ccss.math.{band}.")]
+        return SimpleNamespace(accepted=ok, rejected=[n for n in proposed if n not in ok],
+                               catalogue_available=True)
+
+    cat = Catalogue(units=with_ids)
+    ctx = asyncio.run(resolve_curriculum_context(
+        _calendar_db(), "L1", "math", on_date="2026-12-22", fetch_units=cat.fetch_units,
+        validate_codes=ids_only, fetch_jurisdiction=_no_zip,
+    ))
+    assert seen == [("4", ["ccss.math.4.nf.a.1", "ccss.math.4.nf.a.2"])]
+    assert ctx["breakTarget"]["standards"] == ["CCSS.Math.Content.4.NF.A.1",
+                                               "CCSS.Math.Content.4.NF.A.2"]
+    assert ctx["breakTarget"]["objectives"][0]["focusStandardCodes"] == ["4.NF.A.1"]

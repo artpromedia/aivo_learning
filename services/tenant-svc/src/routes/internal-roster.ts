@@ -202,10 +202,25 @@ async function upsertOrg(db: any, t: LinkTarget, record: Record<string, unknown>
     if (!schoolId) {
       // Adopt a school the district already created by hand when exactly one
       // same-tenant school carries this name; otherwise create it.
+      // Only a HAND-MADE school is adoptable: one already mapped to an orgs
+      // roster link (any provider / sourcedId, active or not — a school the
+      // SIS itself created for another org) is never adopted, so two distinct
+      // SIS orgs that share a name can't collapse into one school.
       const sameName: Array<{ id: string }> = await tx
         .select({ id: schools.id })
         .from(schools)
-        .where(and(eq(schools.tenantId, t.tenantId), sql`lower(${schools.name}) = ${name.toLowerCase()}`))
+        .where(
+          and(
+            eq(schools.tenantId, t.tenantId),
+            sql`lower(${schools.name}) = ${name.toLowerCase()}`,
+            sql`not exists (
+              select 1 from ${rosterEntityLinks}
+              where ${rosterEntityLinks.tenantId} = ${t.tenantId}
+                and ${rosterEntityLinks.entityKind} = 'orgs'
+                and ${rosterEntityLinks.schoolId} = ${schools.id}
+            )`,
+          ),
+        )
         .limit(2);
       if (sameName.length === 1) {
         schoolId = sameName[0].id;
@@ -228,7 +243,10 @@ async function upsertClass(db: any, reply: FastifyReply, t: LinkTarget, record: 
   const orgLink = schoolSourcedId
     ? await findLink(db, { ...t, kind: "orgs", sourcedId: schoolSourcedId })
     : undefined;
-  if (!orgLink?.schoolId) return reply.status(422).send({ error: "school_unresolved" });
+  // A deactivated / tobedeleted org is not a home for classes.
+  if (!orgLink?.schoolId || orgLink.status !== "active") {
+    return reply.status(422).send({ error: "school_unresolved" });
+  }
   const schoolId: string = orgLink.schoolId;
   const values = {
     name: clip(str(record.title) ?? t.sourcedId, 255),
@@ -302,6 +320,9 @@ async function upsertRosterEnrollment(
     ? await findLink(db, { ...t, kind: "classes", sourcedId: classSourcedId })
     : undefined;
   if (!classLink?.classroomId) return reply.status(422).send({ error: "class_unresolved" });
+  // The SIS removed this class: never (re-)enrol anyone into it (that would
+  // clear removed_at). A 200 skip, so one stale row can't abort the run.
+  if (classLink.status !== "active") return { ok: true, skipped: "class_inactive" };
   const classroomId: string = classLink.classroomId;
   const role = String(record.role ?? "").toLowerCase();
   const userSourcedId = str(record.userSourcedId);

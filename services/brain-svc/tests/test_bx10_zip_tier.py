@@ -572,3 +572,23 @@ def test_state_units_chunk_in_state_order():
     assert [len(u["standards"]) for u in units] == [6, 6, 1]
     assert units[0]["standards"][0] == "ZZ.12"
     assert len(group_state_skills_into_units(skills, "1")) == 2
+
+
+def test_state_codes_validate_through_their_catalogue_skill_ids():
+    # The catalogue validator matches SKILL IDS (curriculum_validator), never
+    # notations: a served state code survives because its id is checked.
+    seen: list[list[str]] = []
+
+    async def ids_only(proposed, **_kw):
+        codes = [n["code"] for n in proposed]
+        seen.append(codes)
+        ok = [n for n in proposed if n["code"].startswith("us-zz-fixture.")]
+        return SimpleNamespace(accepted=ok, rejected=[n for n in proposed if n not in ok],
+                               catalogue_available=True)
+
+    ctx = asyncio.run(resolve_curriculum_context(
+        FakeDB(_learner()), "L1", "math", on_date="2026-10-07", fetch_units=Units(),
+        validate_codes=ids_only, fetch_jurisdiction=_zz_jurisdiction("1"),
+    ))
+    assert seen == [["us-zz-fixture.math.1.1", "us-zz-fixture.math.1.2", "us-zz-fixture.math.1.3"]]
+    assert ctx["standards"] == ["ZZ.M.1.1", "ZZ.M.1.2", "ZZ.M.1.3"]

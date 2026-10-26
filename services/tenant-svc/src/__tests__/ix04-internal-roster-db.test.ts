@@ -32,6 +32,10 @@ import { buildApp } from "../server.js";
 import { HttpRosterWriter } from "../../../integration-svc/src/pipeline/load.js";
 
 const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+// AIVO_REQUIRE_REAL_DB=1 (the CI DB-backed job) turns the skip into a failure.
+if (process.env.AIVO_REQUIRE_REAL_DB === "1" && !URL) {
+  throw new Error("IX04 tenant-svc DB suite requires real Postgres (AIVO_TEST_DATABASE_URL / DATABASE_URL)");
+}
 const describeIf = URL ? describe : describe.skip;
 const TOKEN = "ix04-tenant-roster-db-token";
 
@@ -273,5 +277,74 @@ describeIf("IX04 tenant-svc internal roster (real tables)", () => {
     await writer.upsert("orgs", { sourcedId: "clever-maple", name: "maple middle", type: "school", status: "active" } as any);
     expect(last().body).toEqual({ ok: true, schoolId: manual.id, created: false });
     expect((await db.select().from(schools).where(eq(schools.tenantId, tenant.id))).length).toBe(1);
+  });
+
+  it("a school the SIS created for one org is never adopted by a different same-name org", async () => {
+    const tenant = await newTenant();
+    const { writer, last } = writerFor(tenant.id);
+    const s = randomUUID().slice(0, 8);
+    await writer.upsert("orgs", { sourcedId: `west-${s}`, name: "Central High", type: "school", status: "active" } as any);
+    const first = last().body;
+    expect(first.created).toBe(true);
+    await writer.upsert("orgs", { sourcedId: `east-${s}`, name: "central high", type: "school", status: "active" } as any);
+    const second = last().body;
+    expect(second.ok).toBe(true);
+    expect(second.created).toBe(true);
+    expect(second.schoolId).not.toBe(first.schoolId);
+    expect((await db.select().from(schools).where(eq(schools.tenantId, tenant.id))).length).toBe(2);
+
+    // Even once the first org is deactivated its school stays its own.
+    await writer.softDelete("orgs", { sourcedId: `west-${s}` }, new Date().toISOString());
+    const other = writerFor(tenant.id, "clever");
+    await other.writer.upsert("orgs", { sourcedId: `c-${s}`, name: "Central High", type: "school", status: "active" } as any);
+    const third = other.last().body;
+    expect(third.created).toBe(true);
+    expect([first.schoolId, second.schoolId]).not.toContain(third.schoolId);
+  });
+
+  it("an inactive class or org is never a parent: no re-enrolment into a removed class", async () => {
+    const tenant = await newTenant();
+    const { writer, last, responses } = writerFor(tenant.id);
+    const s = randomUUID().slice(0, 8);
+    await writer.upsert("orgs", { sourcedId: `school-${s}`, name: `Birch ${s}`, type: "school", status: "active" } as any);
+    await writer.upsert("classes", { sourcedId: `class-${s}`, title: "Music", schoolSourcedId: `school-${s}`, termSourcedIds: [], status: "active" } as any);
+    const classroomId = last().body.classroomId;
+    const kid = await seedLearner(tenant.id, `stu-${s}`);
+    const enrolment = { sourcedId: `enr-${s}`, classSourcedId: `class-${s}`, userSourcedId: `stu-${s}`, role: "student", status: "active" };
+    await writer.upsert("enrollments", enrolment as any);
+    const enrollmentId = last().body.enrollmentId;
+    await writer.softDelete("enrollments", { sourcedId: `enr-${s}` }, new Date().toISOString());
+
+    // The SIS removes the class; a stale enrolment row then arrives.
+    await writer.softDelete("classes", { sourcedId: `class-${s}` }, new Date().toISOString());
+    await writer.upsert("enrollments", enrolment as any);
+    expect(last().status).toBe(200);
+    expect(last().body).toEqual({ ok: true, skipped: "class_inactive" });
+    const [row] = await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.id, enrollmentId));
+    expect(row.removedAt).toBeTruthy();
+    // A brand-new enrolment into the removed class is skipped too (teacher as well).
+    await writer.upsert("enrollments", { ...enrolment, sourcedId: `enr2-${s}` } as any);
+    expect(last().body).toEqual({ ok: true, skipped: "class_inactive" });
+    await writer.upsert("enrollments", { sourcedId: `enr-t-${s}`, classSourcedId: `class-${s}`, userSourcedId: `t-${s}`, role: "teacher", status: "active" } as any);
+    expect(last().body).toEqual({ ok: true, skipped: "class_inactive" });
+    expect(
+      (await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.classroomId, classroomId))).filter(
+        (e: any) => e.learnerId === kid.learnerId && !e.removedAt,
+      ),
+    ).toHaveLength(0);
+    expect(responses.every((r) => r.status === 200)).toBe(true);
+
+    // The class re-asserted active by the SIS resolves again.
+    await writer.upsert("classes", { sourcedId: `class-${s}`, title: "Music", schoolSourcedId: `school-${s}`, termSourcedIds: [], status: "active" } as any);
+    await writer.upsert("enrollments", enrolment as any);
+    expect(last().body.enrollmentId).toBe(enrollmentId);
+
+    // A deactivated org is not a home for (new or updated) classes.
+    await writer.softDelete("orgs", { sourcedId: `school-${s}` }, new Date().toISOString());
+    await expect(
+      writer.upsert("classes", { sourcedId: `class3-${s}`, title: "Drama", schoolSourcedId: `school-${s}`, termSourcedIds: [], status: "active" } as any),
+    ).rejects.toThrow(/422/);
+    expect(last().body).toEqual({ error: "school_unresolved" });
+    expect(await link(tenant.id, "classes", `class3-${s}`)).toBeUndefined();
   });
 });
