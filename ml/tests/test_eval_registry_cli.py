@@ -46,10 +46,16 @@ def test_validate_passes_on_the_committed_registry():
 
 
 def test_suite_record_check_is_in_sync_for_both_suites():
-    # Exactly the CI commands (CC-22 gate): with no --version, edu-eval checks
-    # its LATEST code suite (edu-eval/2.0.0 since BX09) — plus the frozen
-    # edu-eval/1.0.0 record, whose evaluator code BX09 must not move.
-    for args in (("edu-eval",), ("edu-eval", "--version", "edu-eval/1.0.0"), ("aivo-ali",)):
+    # Exactly the CI commands (CC-22 gate): edu-eval checks its newest
+    # registered version — edu-eval/2.0.1, derived from the latest code suite
+    # edu-eval/2.0.0 when the serving answer-withholding validator moved —
+    # plus the frozen edu-eval/1.0.0 record, whose evaluator code BX09 must
+    # not move.
+    for args in (
+        ("edu-eval", "--version", "edu-eval/2.0.1", "--supersedes", "edu-eval/2.0.0"),
+        ("edu-eval", "--version", "edu-eval/1.0.0"),
+        ("aivo-ali",),
+    ):
         code, payload, _ = run("suite-record", *args, "--check")
         assert code == 0 and payload["outcome"] == "in-sync", payload
         assert payload["drift"] == [] and payload["blockers"] == [], payload

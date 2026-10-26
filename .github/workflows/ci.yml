@@ -1465,7 +1465,10 @@ jobs:
       - name: Evaluation registry gate — frozen suite versions, keyed indexes, no eval content in Git (CC-22)
         run: |
           python ml/scripts/eval_registry.py validate
-          python ml/scripts/eval_registry.py suite-record edu-eval --check
+          # edu-eval/2.0.1 is the evaluator-only version derived from code suite
+          # edu-eval/2.0.0 (the serving answer-withholding validator moved); the
+          # frozen 2.0.0 record is superseded and is never re-checked or edited.
+          python ml/scripts/eval_registry.py suite-record edu-eval --version edu-eval/2.0.1 --supersedes edu-eval/2.0.0 --check
           python ml/scripts/eval_registry.py suite-record aivo-ali --check
           python ml/scripts/eval_registry.py scan-markers ml/evals docs ml/artifacts ml/datasets
 
