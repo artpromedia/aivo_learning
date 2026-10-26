@@ -2570,6 +2570,13 @@
                     ],
                     "maxLength": 255
                   },
+                  "postalCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20
+                  },
                   "schoolId": {
                     "type": [
                       "string",
@@ -2632,6 +2639,77 @@
                   },
                   "dispute": {
                     "type": "boolean"
+                  },
+                  "curriculumFramework": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 100
+                  },
+                  "jurisdiction": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120
+                  },
+                  "scheduleRhythm": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 24
+                  },
+                  "effectiveFrom": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "sourceRef": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "subjectPrograms": {
+                    "type": "array",
+                    "maxItems": 24,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "subject",
+                        "providerKind",
+                        "curriculumAuthority"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "subject": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "providerKind": {
+                          "type": "string",
+                          "maxLength": 24
+                        },
+                        "providerName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 255
+                        },
+                        "curriculumAuthority": {
+                          "type": "string",
+                          "maxLength": 32
+                        },
+                        "authorityRole": {
+                          "type": "string",
+                          "maxLength": 16
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -2792,6 +2870,25 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/curriculum/internal/learners/{learnerId}/affiliation": {
+      "post": {
         "parameters": [
           {
             "schema": {
@@ -6473,6 +6570,25 @@
         }
       }
     },
+    "/api/district/curriculum/library/assignments/{assignmentId}/jurisdiction-public": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "assignmentId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/district/curriculum/library/coverage": {
       "get": {
         "responses": {
@@ -7178,6 +7294,44 @@
         }
       }
     },
+    "/api/school/teachers/invites/{id}/resend": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/teachers/invites/{id}/link": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/school/teachers/invites/{id}": {
       "delete": {
         "parameters": [
@@ -7243,6 +7397,41 @@
     },
     "/api/school/assignments": {
       "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/views": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/views/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response"
@@ -9022,6 +9211,15 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/internal/lms/link-user": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
