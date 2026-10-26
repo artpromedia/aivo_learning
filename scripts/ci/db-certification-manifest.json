@@ -1142,6 +1142,14 @@
           "minCases": 4
         },
         {
+          "file": "tests/bx08-break-target.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/bx10-state-order-prepare.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },
