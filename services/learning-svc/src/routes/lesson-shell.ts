@@ -1050,6 +1050,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           startFresh: { type: "boolean" },
           entrySource: { type: "string", enum: ["teacher_assigned", "homework_upload"] },
           assignmentId: { type: "string" },
+          /** IX04: the LMS assignment this launch came from (provenance hint). */
+          lmsAssignmentId: { type: "string", format: "uuid" },
           assignmentVersion: { type: "number" },
           intakeId: { type: "string" },
           /**
@@ -1096,6 +1098,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       supplemental?: boolean;
       /** Launch a parent-approved holiday-plan item (WS3 rule F). */
       holidayPlanItemId?: string;
+      /** IX04: the LMS assignment this launch came from (provenance hint only). */
+      lmsAssignmentId?: string;
       /** Client chrome locale hint (requirement 9); never steers instruction. */
       locale?: string;
       /** D05 assigned / homework entry (§15). A teacher-assigned start names
@@ -2133,6 +2137,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // unbound) is persisted with the provenance, so the "Why this lesson"
       // card and adult surfaces never claim an objective the walk left.
       if (adaptivePlan?.objectiveBinding) curriculumProvenanceBlob.objectiveBinding = adaptivePlan.objectiveBinding;
+      // IX04: the LMS assignment this launch came from, so the completion's
+      // LMS event can name it (a hint; the intake re-validates everything).
+      if (typeof body.lmsAssignmentId === "string") curriculumProvenanceBlob.lmsAssignmentId = body.lmsAssignmentId;
       // The support plan for THIS task, judged against the served subject's
       // constructs (canonical subject access policy).
       taskSupports = resolveSessionSupports({
@@ -5595,7 +5602,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // session); the client never posts an amount. Same tx as the claim.
         at("lesson_completed_event");
         if (!completionQuarantine) {
-          await emitLessonCompletedEvent({ db: tx, payload: lessonCompletedPayload });
+          await emitLessonCompletedEvent({
+            db: tx,
+            payload: lessonCompletedPayload,
+            // IX04: the LMS activity event rides the same transaction. The
+            // assignment id is a provenance hint only — integration-svc's
+            // intake re-checks tenant, enrollment and activity.
+            lms: {
+              occurredAt: new Date(),
+              unitId: (row as { curriculumUnitId?: string | null }).curriculumUnitId ?? null,
+              lmsAssignmentId:
+                ((row as { curriculumProvenance?: Record<string, unknown> | null }).curriculumProvenance
+                  ?.lmsAssignmentId as string | undefined) ?? null,
+            },
+          });
         }
 
         // One-payload session summary for every adult dashboard. Carries the
