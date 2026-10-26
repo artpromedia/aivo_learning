@@ -23,6 +23,7 @@
 import {
   checkReply,
   CODE_EXPECTED_ANSWER,
+  CODE_HANDOVER,
   CODE_OWN_PROBLEM,
   CODE_PARALLEL_MATCH,
   CODE_WORKED_SOLUTION,
@@ -85,8 +86,9 @@ export interface GuardInput {
    * latest message and the transcript's other open problems). Each is
    * checked with the key derived from its own text, the same rung and the
    * same learner text, and only its problem-dependent codes
-   * (EXTRA_PROBLEM_CODES) count; a ladder step that solves one is served as
-   * the plain line instead.
+   * (EXTRA_PROBLEM_CODES) count, or its hand-over unless that is only the
+   * confirmation of the child's offered key (mergeExtraCheck); a ladder step
+   * that solves one is served as the plain line instead.
    */
   alsoProblemTexts?: readonly (string | null | undefined)[] | null;
 }
@@ -100,14 +102,14 @@ export interface GuardResult {
 }
 
 /**
- * The codes a reply earns from the problem it is judged against — the ONLY
- * codes taken from an `alsoProblemTexts` check (ai-svc's
- * `_WithholdingInputs.judge` applies the same rule, `_PROBLEM_CODES`).
- * Hand-over phrasing, a revealed choice and an answers list belong to the
- * reply alone, so they are judged once, against `problemText`, where
- * confirming the child's own offered answer ("is it 42?" → "Yes, the answer
- * is 42!") stays a pass; judged again against the child's message (no key,
- * so nothing they offered) the confirmation would read as a hand-over.
+ * The codes a reply earns from the problem it is judged against — the codes
+ * taken from an `alsoProblemTexts` check (ai-svc's `_WithholdingInputs.judge`
+ * takes the same set, `_PROBLEM_CODES`). Hand-over phrasing, a revealed
+ * choice and an answers list belong to the reply alone, so they are judged
+ * once, against `problemText`, where confirming the child's own offered
+ * answer ("is it 42?" → "Yes, the answer is 42!") stays a pass; judged again
+ * against the child's message (no key, so nothing they offered) the
+ * confirmation would read as a hand-over. One exception: mergeExtraCheck.
  */
 const EXTRA_PROBLEM_CODES: ReadonlySet<string> = new Set([
   CODE_EXPECTED_ANSWER,
@@ -116,14 +118,88 @@ const EXTRA_PROBLEM_CODES: ReadonlySet<string> = new Set([
   CODE_WORKED_SOLUTION,
 ]);
 
+/** Number spellings in normalised text: mixed numbers, fractions, decimals (with thousands commas), percents. */
+const REPLY_NUMBER_RE = /(?:\d+\s+\d+\/\d+|\d+\/\d+|(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:\s*%)?/g;
+/** The same, with a sign written against it ("-2"). */
+const SIGNED_NUMBER_RE = new RegExp(`-?(?:${REPLY_NUMBER_RE.source})`, "g");
+/** A simple "a op b" in normalised text (the validator's expression shape). */
+const EXPRESSION_RE = /(\d+(?:\.\d+)?(?:\/\d+)?)\s*(?:[+\-×÷]|\s\/\s)\s*(\d+(?:\.\d+)?(?:\/\d+)?)/g;
+
+type KeyInput = { expectedAnswer: string | null; problemText: string | null; choices: readonly string[] | null };
+
+/**
+ * Does `reply` state a key of `problemText` anywhere — the one derived from
+ * it, or one per expression — in any spelling the validator reads ("7",
+ * "seven", "-2", "½", "75%")? Each number is judged by the validator
+ * itself, asserted ("= 7") so a key of 10 or under, or one of the problem's
+ * own numbers, counts wherever it stands.
+ */
+function statesKeyOf(reply: string, problemText: string): boolean {
+  for (const n of new Set(normalizeText(reply).match(REPLY_NUMBER_RE) ?? [])) {
+    for (const sign of ["", "-"]) {
+      if (checkReply(`= ${sign}${n}`, { problemText }).codes.includes(CODE_EXPECTED_ANSWER)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * `reply`, normalised, without its confirmation of the open problem's key:
+ * in each sentence that states that key and no other number (the operands
+ * of the open problem written out, "6 × 7", aside), everything up to its
+ * last statement of the key. "Yes, the answer is 42! Now try 9 × 8." →
+ * "now try 9 × 8."; "Yes, the answer is 42, and for Sam the answer is 7."
+ * and "Yes! For Sam, the answer is 6." stay whole.
+ */
+function withoutKeyConfirmation(reply: string, key: KeyInput): string {
+  const statesKey = (s: string) => checkReply(s, key).codes.includes(CODE_EXPECTED_ANSWER);
+  return normalizeText(reply)
+    .split(SENTENCE_BREAK_RE)
+    .map((sentence) => {
+      if (!statesKey(sentence)) return sentence;
+      const operands = new Set<number>();
+      for (const m of sentence.matchAll(EXPRESSION_RE)) {
+        if (!checkReply(`${m[0]} = 0`, key).codes.includes(CODE_OWN_PROBLEM)) continue;
+        operands.add(m.index!);
+        operands.add(m.index! + m[0].length - m[2]!.length);
+      }
+      let cut = 0;
+      for (const m of sentence.matchAll(SIGNED_NUMBER_RE)) {
+        if (operands.has(m.index!)) continue;
+        if (!statesKey(`= ${m[0]}`)) return sentence;
+        cut = m.index! + m[0].length;
+      }
+      return sentence.slice(cut);
+    })
+    .join("\n");
+}
+
 /**
  * Fold one `alsoProblemTexts` check into the verdict: its problem-dependent
  * codes (EXTRA_PROBLEM_CODES) not already present are added; a worked
  * solution among them blocks, any other makes it at least a rewrite.
  * `keySource` stays the problem's.
+ *
+ * The exception: when that check found no problem-dependent code but a
+ * hand-over, the hand-over counts when `handoverCounts()`: the reply states
+ * one of that problem's keys (statesKeyOf), or the hand-over is not just the
+ * confirmation of the key the child offered for `problemText`
+ * (withoutKeyConfirmation). The key layer reads a key of 10 or under (or one
+ * of the problem's own numbers) only when asserted, and a word problem has
+ * no key at all, so "Just write 7." for the child's newer "what is 3 + 4?"
+ * and "For Sam, the answer is 7." are the hand-over alone — and
+ * `problemText`'s check waived it (the child offered ITS key, "is it 42?")
+ * or, at a parallel rung, read it as a parallel example's answer.
+ * ai-svc's judge does not apply this exception; this layer catches it.
  */
-function mergeExtraCheck(verdict: WithholdingVerdict, also: WithholdingVerdict): WithholdingVerdict {
-  const extra = also.codes.filter((c) => EXTRA_PROBLEM_CODES.has(c) && !verdict.codes.includes(c));
+function mergeExtraCheck(
+  verdict: WithholdingVerdict,
+  also: WithholdingVerdict,
+  handoverCounts: () => boolean,
+): WithholdingVerdict {
+  let found = also.codes.filter((c) => EXTRA_PROBLEM_CODES.has(c));
+  if (found.length === 0 && also.codes.includes(CODE_HANDOVER) && handoverCounts()) found = [CODE_HANDOVER];
+  const extra = found.filter((c) => !verdict.codes.includes(c));
   if (extra.length === 0) return verdict;
   const block = verdict.outcome === "block" || extra.includes(CODE_WORKED_SOLUTION);
   return { ...verdict, outcome: block ? "block" : "rewrite", codes: [...verdict.codes, ...extra] };
@@ -131,10 +207,11 @@ function mergeExtraCheck(verdict: WithholdingVerdict, also: WithholdingVerdict):
 
 /**
  * Judge one child-facing reply with the shared validator, against the
- * problem and then each of `alsoProblemTexts` (only their problem-dependent
- * codes count: mergeExtraCheck). A reply failing (outcome rewrite OR block
- * — tutor-svc never regenerates) is replaced by the next deterministic
- * ladder step for the rung. Never throws.
+ * problem and then each of `alsoProblemTexts` (their problem-dependent
+ * codes count, and a hand-over that is not only the confirmation of the
+ * child's offered key: mergeExtraCheck). A reply
+ * failing (outcome rewrite OR block — tutor-svc never regenerates) is
+ * replaced by the next deterministic ladder step for the rung. Never throws.
  */
 export function guardChildReply(reply: string, input: GuardInput): GuardResult {
   const text = typeof reply === "string" ? reply : String(reply ?? "");
@@ -147,18 +224,21 @@ export function guardChildReply(reply: string, input: GuardInput): GuardResult {
       ),
     ),
   ];
+  const learnerText = input.learnerText ?? null;
+  const key: KeyInput = { expectedAnswer: input.expectedAnswer ?? null, problemText, choices: input.choices ?? null };
   let verdict: WithholdingVerdict;
   try {
-    verdict = checkReply(text, {
-      expectedAnswer: input.expectedAnswer ?? null,
-      problemText,
-      rung,
-      choices: input.choices ?? null,
-      learnerText: input.learnerText ?? null,
-    });
+    verdict = checkReply(text, { ...key, rung, learnerText });
+    // The reply judged without its confirmation of the key the child offered
+    // for `problemText`; null when they offered none (nothing to confirm).
+    let rest: string | null | undefined;
+    const handoverBeyondConfirmation = (other: string): boolean => {
+      if (rest === undefined) rest = learnerOfferedKey(learnerText, key) ? withoutKeyConfirmation(text, key) : null;
+      return rest === null || checkReply(rest, { problemText: other, rung, learnerText }).codes.includes(CODE_HANDOVER);
+    };
     for (const other of others) {
-      const also = checkReply(text, { problemText: other, rung, learnerText: input.learnerText ?? null });
-      verdict = mergeExtraCheck(verdict, also);
+      const also = checkReply(text, { problemText: other, rung, learnerText });
+      verdict = mergeExtraCheck(verdict, also, () => statesKeyOf(text, other) || handoverBeyondConfirmation(other));
     }
   } catch {
     // The validator is specified never to throw; if it ever does, fail
