@@ -4,6 +4,17 @@ Generates a dated, week-by-week pacing plan for a learner from the AI
 scope-&-sequence (curriculum_engine) laid onto a school calendar, persists it to
 the shared Postgres pacing tables, and serves "this week's plan" so the tutor
 can teach the right topics each week.
+
+BX08: pacing plans also EXIST without anyone pressing "generate" — a calendar
+publish/import/save, a curriculum publication, a classroom join or a family
+learning period (``POST /internal/pacing-refresh``) generates or re-lays them
+deterministically through ``services/pacing_refresh.py`` (never the AI scope
+generator), and a nightly repair converges whatever was missed. Calendars are
+read with the resolver's union rule (terms from the most specific calendar
+with terms, breaks unioned across every governing scope). The holiday
+recommend route plans the resolver's break targets — previews one step ahead
+of the child's own level — when asked (``include_break_targets``) or for an
+opted-in summer.
 """
 
 import json
@@ -283,7 +294,7 @@ async def _refresh_pacing_best_effort(
     is counted and logged, never un-publishes a calendar or fails an event;
     the nightly repair converges whatever was missed."""
     if not learner_ids:
-        return {"learners": 0, "refreshed": 0, "created": 0, "relaid": 0,
+        return {"learners": 0, "refreshed": 0, "created": 0, "relaid": 0, "unchanged": 0,
                 "skipped": 0, "failed": 0, "deferred": 0, "degraded": None}
     try:
         agg = await refresh_learners_pacing(db, learner_ids, reason=reason, subject=subject)
@@ -292,10 +303,10 @@ async def _refresh_pacing_best_effort(
         logger.warning("pacing refresh after %s failed: %s", reason, type(exc).__name__)
         inc_counter("brain_pacing_refresh_total", {"reason": reason, "outcome": "hook_failed"})
         return {"learners": len(learner_ids), "refreshed": 0, "created": 0, "relaid": 0,
-                "skipped": 0, "failed": len(learner_ids), "deferred": 0,
+                "unchanged": 0, "skipped": 0, "failed": len(learner_ids), "deferred": 0,
                 "degraded": "refresh_failed"}
     return {
-        **{k: agg[k] for k in ("learners", "refreshed", "created", "relaid",
+        **{k: agg[k] for k in ("learners", "refreshed", "created", "relaid", "unchanged",
                                "skipped", "failed", "deferred")},
         "degraded": "partial_failure" if agg["failed"] else None,
     }
@@ -501,11 +512,14 @@ async def put_scope_calendar(
 
     Every learner in the scope inherits it through the fixed precedence
     LEARNER > CLASSROOM > SCHOOL > DISTRICT — a family's own calendar
-    always shields them from a wider publish. Active pacing plans of
-    learners the new calendar actually governs are flagged
-    ``rebase_required`` in the SAME transaction: their week maps were laid
-    onto the previous break schedule, and that divergence must be visible,
-    never silent.
+    always shields them from a wider publish (BX08: only a calendar WITH
+    terms shields; a term-less family learning period adds break days).
+    Active pacing plans of learners the new calendar actually governs are
+    flagged ``rebase_required`` in the SAME transaction: their week maps were
+    laid onto the previous break schedule, and that divergence must be
+    visible, never silent. After the commit (BX08 item 1) every learner in
+    scope has its plan generated or re-laid deterministically
+    (``pacing_refresh``), best effort.
     """
     scope = _require_scope_calendar_access(scope_type, auth)
     return await _publish_scope_calendar(db, auth, scope, scope_id, calendar)

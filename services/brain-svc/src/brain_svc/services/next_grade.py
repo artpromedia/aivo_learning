@@ -143,8 +143,9 @@ def is_state_skill(skill: dict) -> bool:
 
 
 def _state_order(skill: dict) -> int:
+    raw: Any = skill.get("stateOrder")
     try:
-        return int(skill.get("stateOrder"))
+        return int(raw)
     except (TypeError, ValueError):
         return 1 << 30
 
@@ -403,7 +404,8 @@ async def fetch_zip_jurisdiction(
         if not isinstance(data, dict) or not isinstance(data.get("district"), dict):
             return _empty_jurisdiction(ZIP_STATUS_NOT_MAPPED)
         d = data["district"]
-        resolution = data.get("resolution") if isinstance(data.get("resolution"), dict) else {}
+        raw_resolution = data.get("resolution")
+        resolution: dict = raw_resolution if isinstance(raw_resolution, dict) else {}
         prov = resolution.get("standardsProvenance")
         skills = [s for s in (data.get("skills") or []) if isinstance(s, dict)]
         units = (

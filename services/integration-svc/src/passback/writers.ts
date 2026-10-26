@@ -21,6 +21,7 @@ import {
   agsScoresUrl,
   isAllowedAgsLineitemUrl,
   mintAgsAccessToken,
+  type FetchLike,
   type PlatformScoreTarget,
 } from "../lti/ags-token.js";
 import { buildCtx } from "../instructional/sync-runner.js";
@@ -97,6 +98,16 @@ export function classifyTokenMintError(err: unknown): WriteOutcome {
   return { kind: "retry", code: "ags_token_unavailable" };
 }
 
+/**
+ * A fetch that refuses redirects whatever the caller asked for. Wraps the
+ * fetch handed to mintAgsAccessToken (whose own request follows redirects by
+ * default) so the pre-checked token URL is the only address ever contacted.
+ */
+export function noRedirectFetch(fetchImpl?: typeof fetch): FetchLike {
+  const base = fetchImpl ?? fetch;
+  return (url: string, init?: RequestInit) => base(url, { ...(init ?? {}), redirect: "error" });
+}
+
 async function loadPlatform(db: any, assignment: PassbackAssignmentRow): Promise<PlatformScoreTarget | null> {
   if (!assignment.platformId) return null;
   const [row] = await db
@@ -132,7 +143,10 @@ export async function writeAgsScore(deps: WriterDeps, input: WriterInput): Promi
   }
   let bearer: string;
   try {
-    bearer = await mintAgsAccessToken(platform, { fetchImpl: deps.fetchImpl });
+    // The token URL was checked above; refuse redirects so a 30x from the
+    // platform can never carry the client-credentials POST to an address the
+    // check never saw (mintAgsAccessToken's own fetch follows by default).
+    bearer = await mintAgsAccessToken(platform, { fetchImpl: noRedirectFetch(deps.fetchImpl) });
   } catch (err) {
     return classifyTokenMintError(err);
   }

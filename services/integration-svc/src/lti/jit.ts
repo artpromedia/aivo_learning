@@ -11,7 +11,9 @@
  *
  * (IX04 contract §B1 / §C2 / §C3 / §G2.) The tenant ALWAYS comes from the
  * verified platform registration, never from a request body. Any failure
- * fails the launch closed: no partial session is ever minted.
+ * fails the launch closed: no partial session is ever minted — except the one
+ * typed course-link refusal `school_unresolved`, which mints the session with
+ * no classroom and the CLASSROOM_UNRESOLVED warning (see below).
  *
  * Transport is plain fetch with `Authorization: Bearer INTERNAL_SERVICE_TOKEN`
  * — the identity/tenant internal routes authenticate the bearer, like the SIS
@@ -222,9 +224,34 @@ export interface LaunchJitInput {
   classroomSchoolId: (classroomId: string) => Promise<string | null>;
 }
 
+/**
+ * Typed launch warning: the LMS course could not be mapped to an AIVO
+ * classroom because tenant-svc could not choose a school (§C2 409
+ * school_unresolved — a multi-school district whose launching teacher has no
+ * rostered users.school_id and no course link exists yet). The user is still
+ * linked and the session minted, with `classroomId: null`: nothing in that
+ * course is assignable (deep-link selections answer 409 classroom_unresolved)
+ * and nothing posts until the course is linked (a rostered teacher's launch,
+ * an SIS class sync, or a registration-level default school).
+ */
+export const CLASSROOM_UNRESOLVED = "classroom_unresolved";
+export const SCHOOL_UNRESOLVED = "school_unresolved";
+export type LaunchJitWarning = typeof CLASSROOM_UNRESOLVED;
+
 export type LaunchJitOutcome =
-  | { ok: true; userId: string; learnerId: string | null; classroomId: string | null }
+  | {
+      ok: true;
+      userId: string;
+      learnerId: string | null;
+      classroomId: string | null;
+      warnings: LaunchJitWarning[];
+    }
   | { ok: false; status: 403 | 409 | 503; error: string };
+
+/** The one course-link refusal a launch survives (see CLASSROOM_UNRESOLVED). */
+function isSchoolUnresolved(r: JitResult<unknown>): boolean {
+  return !r.ok && r.status === 409 && r.error === SCHOOL_UNRESOLVED;
+}
 
 const MAX_CLAIM_TEXT = 255;
 
@@ -251,6 +278,7 @@ export async function runLaunchJit(input: LaunchJitInput): Promise<LaunchJitOutc
   const rosterSourcedId = bounded(input.rosterSourcedId);
   const externalCourseId = bounded(input.context?.id);
   const courseTitle = bounded(input.context?.title) ?? externalCourseId ?? "";
+  const warnings: LaunchJitWarning[] = [];
 
   if (input.role === "TEACHER") {
     const link = await input.provisioner.linkUser({
@@ -271,10 +299,11 @@ export async function runLaunchJit(input: LaunchJitInput): Promise<LaunchJitOutc
         teacherUserId: link.data.userId,
         ...(input.contextDbId ? { ltiContextId: input.contextDbId } : {}),
       });
-      if (!course.ok) return course;
-      classroomId = course.data.classroomId;
+      if (course.ok) classroomId = course.data.classroomId;
+      else if (isSchoolUnresolved(course)) warnings.push(CLASSROOM_UNRESOLVED);
+      else return course;
     }
-    return { ok: true, userId: link.data.userId, learnerId: null, classroomId };
+    return { ok: true, userId: link.data.userId, learnerId: null, classroomId, warnings };
   }
 
   // LEARNER
@@ -287,12 +316,17 @@ export async function runLaunchJit(input: LaunchJitInput): Promise<LaunchJitOutc
       title: courseTitle,
       ...(input.contextDbId ? { ltiContextId: input.contextDbId } : {}),
     });
-    if (!course.ok) return course;
-    classroomId = course.data.classroomId;
-    try {
-      schoolId = await input.classroomSchoolId(classroomId);
-    } catch {
-      return unavailable();
+    if (course.ok) {
+      classroomId = course.data.classroomId;
+      try {
+        schoolId = await input.classroomSchoolId(classroomId);
+      } catch {
+        return unavailable();
+      }
+    } else if (isSchoolUnresolved(course)) {
+      warnings.push(CLASSROOM_UNRESOLVED);
+    } else {
+      return course;
     }
   }
   const link = await input.provisioner.linkUser({
@@ -314,5 +348,5 @@ export async function runLaunchJit(input: LaunchJitInput): Promise<LaunchJitOutc
     });
     if (!enrolled.ok) return enrolled;
   }
-  return { ok: true, userId: link.data.userId, learnerId: link.data.learnerId, classroomId };
+  return { ok: true, userId: link.data.userId, learnerId: link.data.learnerId, classroomId, warnings };
 }

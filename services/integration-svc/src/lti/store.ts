@@ -44,6 +44,7 @@ import {
   type DeepLinkAssignmentInput,
   type DeepLinkAssignmentScope,
   type LaunchAssignmentPlan,
+  type LaunchUpsertPlan,
   type LaunchAssignmentScope,
 } from "./assignment-binding.js";
 import type { LmsActivityType, LmsAssignmentStatus, LmsGradingMode } from "@aivo/db";
@@ -346,21 +347,36 @@ export class MemoryLtiStore implements LtiRuntimeStore {
   ): Promise<AppliedAssignment | null> {
     if (plan.kind === "none") return null;
     if (plan.kind === "bind") {
-      const row = this.assignments.get(plan.assignmentId);
-      if (!row || row.tenantId !== scope.tenantId || row.platformId !== scope.platformId) return null;
-      if (row.externalCourseId !== scope.contextId) return null;
-      if (row.resourceLinkId && row.resourceLinkId !== scope.resourceLinkRowId) return null;
-      const owner = [...this.assignments.values()].find(
-        (a) => a.id !== row.id && a.tenantId === scope.tenantId && a.resourceLinkId === scope.resourceLinkRowId,
-      );
-      if (owner) return null;
-      const lineitemUrl = plan.lineitemUrl ?? row.lineitemUrl;
-      row.resourceLinkId = row.resourceLinkId ?? scope.resourceLinkRowId;
-      row.lineitemUrl = lineitemUrl;
-      row.classroomId = row.classroomId ?? scope.classroomId;
-      if (row.status !== "archived" && lineitemUrl) row.status = "active";
-      return { assignmentId: row.id, status: row.status };
+      // Mirrors the Postgres plan: a refused bind runs the fallback upsert
+      // for this resource link; the named row is never re-targeted.
+      const bound = this.bindLaunchAssignment(scope, plan);
+      if (bound || !plan.fallback) return bound;
+      return this.upsertLaunchAssignment(scope, plan.fallback);
     }
+    return this.upsertLaunchAssignment(scope, plan);
+  }
+
+  private bindLaunchAssignment(
+    scope: LaunchAssignmentScope,
+    plan: { assignmentId: string; lineitemUrl: string | null },
+  ): AppliedAssignment | null {
+    const row = this.assignments.get(plan.assignmentId);
+    if (!row || row.tenantId !== scope.tenantId || row.platformId !== scope.platformId) return null;
+    if (row.externalCourseId !== scope.contextId) return null;
+    if (row.resourceLinkId && row.resourceLinkId !== scope.resourceLinkRowId) return null;
+    const owner = [...this.assignments.values()].find(
+      (a) => a.id !== row.id && a.tenantId === scope.tenantId && a.resourceLinkId === scope.resourceLinkRowId,
+    );
+    if (owner) return null;
+    const lineitemUrl = plan.lineitemUrl ?? row.lineitemUrl;
+    row.resourceLinkId = row.resourceLinkId ?? scope.resourceLinkRowId;
+    row.lineitemUrl = lineitemUrl;
+    row.classroomId = row.classroomId ?? scope.classroomId;
+    if (row.status !== "archived" && lineitemUrl) row.status = "active";
+    return { assignmentId: row.id, status: row.status };
+  }
+
+  private upsertLaunchAssignment(scope: LaunchAssignmentScope, plan: LaunchUpsertPlan): AppliedAssignment {
     const existing = [...this.assignments.values()].find(
       (a) => a.tenantId === scope.tenantId && a.provider === "lti" && a.resourceLinkId === scope.resourceLinkRowId,
     );

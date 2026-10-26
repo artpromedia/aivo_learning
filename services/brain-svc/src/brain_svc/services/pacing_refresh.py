@@ -611,7 +611,7 @@ async def refresh_learner_pacing(
     reason: str,
     on: str | None = None,
     subjects: list[str] | None = None,
-    fetch_units: FetchUnits = fetch_grade_units,
+    fetch_units: FetchUnits | None = None,
 ) -> dict:
     """Create or refresh one learner's pacing plans (see module docstring).
 
@@ -619,6 +619,9 @@ async def refresh_learner_pacing(
     propagate so the caller can roll back the whole learner)."""
     if reason not in REFRESH_REASONS:
         raise ValueError(f"unknown pacing refresh reason: {reason}")
+    # Late-bound default (``fetch_grade_units``) so the catalogue seam stays
+    # injectable for tests and the batch memoizer.
+    fetch_units = fetch_units or fetch_grade_units
     result: dict[str, Any] = {
         "learnerId": learner_id,
         "reason": reason,
@@ -890,7 +893,7 @@ async def refresh_learners_pacing(
     on: str | None = None,
     subject: str | None = None,
     limit: int = 2000,
-    fetch_units: FetchUnits = fetch_grade_units,
+    fetch_units: FetchUnits | None = None,
 ) -> dict:
     """Refresh many learners, one transaction each (commit per learner;
     a failing learner is rolled back, counted in ``failed`` and never stops
@@ -904,7 +907,7 @@ async def refresh_learners_pacing(
     agg["deferred"] = max(0, len(ids) - limit)
     ids = ids[: max(0, limit)]
     agg["learners"] = len(ids)
-    fetch = _memoized(fetch_units)
+    fetch = _memoized(fetch_units or fetch_grade_units)
     for lid in ids:
         try:
             out = await refresh_learner_pacing(
@@ -985,7 +988,7 @@ async def run_pacing_repair_once(
     *,
     on: str | None = None,
     limit: int = 500,
-    fetch_units: FetchUnits = fetch_grade_units,
+    fetch_units: FetchUnits | None = None,
 ) -> dict:
     """One fleet-safe repair pass: elect via ``pg_try_advisory_lock``, then
     walk every candidate learner in pages of ``limit`` (commit per learner).
@@ -1001,7 +1004,7 @@ async def run_pacing_repair_once(
         totals["lockAcquired"] = True
         try:
             after: str | None = None
-            fetch = _memoized(fetch_units)
+            fetch = _memoized(fetch_units or fetch_grade_units)
             while True:
                 ids = _repair_candidates(db, after, limit)
                 db.commit()

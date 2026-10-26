@@ -98,18 +98,32 @@ export function parseLaunchAssignmentClaims(claims: Record<string, unknown>): La
   };
 }
 
+export interface LaunchUpsertPlan {
+  kind: "upsert";
+  activityType: LmsActivityType;
+  activityId: string;
+  title: string;
+  gradingMode: LmsGradingMode;
+  scoreMaximum: number;
+  lineitemUrl: string;
+}
+
 export type LaunchAssignmentPlan =
   | { kind: "none" }
-  | { kind: "bind"; assignmentId: string; lineitemUrl: string | null }
   | {
-      kind: "upsert";
-      activityType: LmsActivityType;
-      activityId: string;
-      title: string;
-      gradingMode: LmsGradingMode;
-      scoreMaximum: number;
-      lineitemUrl: string;
-    };
+      kind: "bind";
+      assignmentId: string;
+      lineitemUrl: string | null;
+      /**
+       * When the launch ALSO carries catalogue custom params + an allowed
+       * line item: the upsert for THIS resource link that runs if binding is
+       * refused (course copy at term rollover, a duplicated link — the id
+       * names an assignment of another course or another link). The original
+       * row is never re-targeted (§G4 "else ignore the id").
+       */
+      fallback?: LaunchUpsertPlan;
+    }
+  | LaunchUpsertPlan;
 
 /**
  * Decide what a launch does to lms_assignments. `lineitemAllowed` is the
@@ -121,21 +135,27 @@ export function planLaunchAssignment(
   opts: { lineitemAllowed: boolean; resourceLinkTitle?: string | null },
 ): LaunchAssignmentPlan {
   const lineitemUrl = parsed.lineitem && opts.lineitemAllowed ? parsed.lineitem : null;
+  const upsert: LaunchUpsertPlan | null =
+    lineitemUrl && parsed.activity
+      ? {
+          kind: "upsert",
+          activityType: parsed.activity.activityType,
+          activityId: parsed.activity.activityId,
+          title: boundedTitle(opts.resourceLinkTitle, parsed.activity.activityId),
+          gradingMode: parsed.gradingMode,
+          scoreMaximum: parsed.scoreMaximum,
+          lineitemUrl,
+        }
+      : null;
   if (parsed.assignmentId) {
-    return { kind: "bind", assignmentId: parsed.assignmentId, lineitemUrl };
-  }
-  if (lineitemUrl && parsed.activity) {
     return {
-      kind: "upsert",
-      activityType: parsed.activity.activityType,
-      activityId: parsed.activity.activityId,
-      title: boundedTitle(opts.resourceLinkTitle, parsed.activity.activityId),
-      gradingMode: parsed.gradingMode,
-      scoreMaximum: parsed.scoreMaximum,
+      kind: "bind",
+      assignmentId: parsed.assignmentId,
       lineitemUrl,
+      ...(upsert ? { fallback: upsert } : {}),
     };
   }
-  return { kind: "none" };
+  return upsert ?? { kind: "none" };
 }
 
 /** The verified launch scope a plan executes in. */
@@ -176,7 +196,11 @@ function isUniqueViolation(err: unknown): boolean {
   return e?.code === "23505" || e?.cause?.code === "23505";
 }
 
-/** Execute a launch plan against Postgres. Returns the bound/upserted row, or null. */
+/**
+ * Execute a launch plan against Postgres. Returns the bound/upserted row, or
+ * null. A refused bind runs the plan's fallback upsert for this resource link
+ * (when the launch carried one); the named row is left untouched.
+ */
 export async function applyLaunchAssignment(
   db: LtiDb,
   scope: LaunchAssignmentScope,
@@ -184,52 +208,70 @@ export async function applyLaunchAssignment(
 ): Promise<AppliedAssignment | null> {
   if (plan.kind === "none") return null;
   if (plan.kind === "bind") {
-    const [row] = await db
-      .select({
-        id: lmsAssignments.id,
-        status: lmsAssignments.status,
-        resourceLinkId: lmsAssignments.resourceLinkId,
-        lineitemUrl: lmsAssignments.lineitemUrl,
-        classroomId: lmsAssignments.classroomId,
-        externalCourseId: lmsAssignments.externalCourseId,
-      })
-      .from(lmsAssignments)
-      .where(
-        and(
-          eq(lmsAssignments.id, plan.assignmentId),
-          eq(lmsAssignments.tenantId, scope.tenantId),
-          eq(lmsAssignments.provider, "lti"),
-          eq(lmsAssignments.platformId, scope.platformId),
-        ),
-      )
-      .limit(1);
-    if (!row) return null;
-    // A copied link (another course, or already bound to a different link)
-    // never re-targets an assignment.
-    if (row.externalCourseId !== scope.contextId) return null;
-    if (row.resourceLinkId && row.resourceLinkId !== scope.resourceLinkRowId) return null;
-    const lineitemUrl = plan.lineitemUrl ?? row.lineitemUrl;
-    const status: LmsAssignmentStatus =
-      row.status === "archived" ? "archived" : lineitemUrl ? "active" : row.status;
-    try {
-      const [updated] = await db
-        .update(lmsAssignments)
-        .set({
-          resourceLinkId: row.resourceLinkId ?? scope.resourceLinkRowId,
-          lineitemUrl,
-          classroomId: row.classroomId ?? scope.classroomId,
-          status,
-          updatedAt: new Date(),
-        })
-        .where(and(eq(lmsAssignments.id, row.id), eq(lmsAssignments.tenantId, scope.tenantId)))
-        .returning({ id: lmsAssignments.id, status: lmsAssignments.status });
-      return updated ? { assignmentId: updated.id, status: updated.status } : null;
-    } catch (err) {
-      // Another assignment already owns this resource link.
-      if (isUniqueViolation(err)) return null;
-      throw err;
-    }
+    const bound = await bindLaunchAssignment(db, scope, plan);
+    if (bound || !plan.fallback) return bound;
+    return upsertLaunchAssignment(db, scope, plan.fallback);
   }
+  return upsertLaunchAssignment(db, scope, plan);
+}
+
+async function bindLaunchAssignment(
+  db: LtiDb,
+  scope: LaunchAssignmentScope,
+  plan: { assignmentId: string; lineitemUrl: string | null },
+): Promise<AppliedAssignment | null> {
+  const [row] = await db
+    .select({
+      id: lmsAssignments.id,
+      status: lmsAssignments.status,
+      resourceLinkId: lmsAssignments.resourceLinkId,
+      lineitemUrl: lmsAssignments.lineitemUrl,
+      classroomId: lmsAssignments.classroomId,
+      externalCourseId: lmsAssignments.externalCourseId,
+    })
+    .from(lmsAssignments)
+    .where(
+      and(
+        eq(lmsAssignments.id, plan.assignmentId),
+        eq(lmsAssignments.tenantId, scope.tenantId),
+        eq(lmsAssignments.provider, "lti"),
+        eq(lmsAssignments.platformId, scope.platformId),
+      ),
+    )
+    .limit(1);
+  if (!row) return null;
+  // A copied link (another course, or already bound to a different link)
+  // never re-targets an assignment.
+  if (row.externalCourseId !== scope.contextId) return null;
+  if (row.resourceLinkId && row.resourceLinkId !== scope.resourceLinkRowId) return null;
+  const lineitemUrl = plan.lineitemUrl ?? row.lineitemUrl;
+  const status: LmsAssignmentStatus =
+    row.status === "archived" ? "archived" : lineitemUrl ? "active" : row.status;
+  try {
+    const [updated] = await db
+      .update(lmsAssignments)
+      .set({
+        resourceLinkId: row.resourceLinkId ?? scope.resourceLinkRowId,
+        lineitemUrl,
+        classroomId: row.classroomId ?? scope.classroomId,
+        status,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(lmsAssignments.id, row.id), eq(lmsAssignments.tenantId, scope.tenantId)))
+      .returning({ id: lmsAssignments.id, status: lmsAssignments.status });
+    return updated ? { assignmentId: updated.id, status: updated.status } : null;
+  } catch (err) {
+    // Another assignment already owns this resource link.
+    if (isUniqueViolation(err)) return null;
+    throw err;
+  }
+}
+
+async function upsertLaunchAssignment(
+  db: LtiDb,
+  scope: LaunchAssignmentScope,
+  plan: LaunchUpsertPlan,
+): Promise<AppliedAssignment | null> {
   const [row] = await db
     .insert(lmsAssignments)
     .values({

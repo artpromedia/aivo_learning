@@ -1,0 +1,466 @@
+"""BX08 item 1/3/5 (brain-lifecycle) — offline tests.
+
+Pure pacing-refresh policy (plan start, deterministic catalogue scope),
+the internal ``pacing.refresh.requested`` route's gates, the repair kill
+switch, and the holiday recommend route's break-target previews (the
+resolver is monkeypatched with the contract §B.1 ``breakTarget`` shape, so
+these pin the ROUTE's behaviour independent of the resolver build).
+
+Run: ``cd services/brain-svc && python3 -m pytest tests/test_bx08_lifecycle_refresh.py -q``
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+from fastapi import HTTPException
+
+from brain_svc.services.pacing_refresh import (
+    REFRESH_REASONS,
+    SCOPE_SOURCE_JURISDICTION_CATALOGUE,
+    instruction_weeks_by_term,
+    plan_start_for,
+    refresh_learner_pacing,
+    repair_enabled,
+    repair_interval_seconds,
+    run_pacing_repair_loop,
+    scope_from_catalogue_units,
+)
+
+TERMS = [
+    {"term_number": 1, "title": "Fall", "start_date": "2026-08-17", "end_date": "2026-12-18"},
+    {"term_number": 2, "title": "Spring", "start_date": "2027-01-04", "end_date": "2027-05-28"},
+]
+BREAKS = [
+    {"kind": "break", "name": "Winter break", "start_date": "2026-12-21", "end_date": "2027-01-01"},
+    {"kind": "summer", "name": "Summer", "start_date": "2027-06-01", "end_date": "2027-08-14"},
+]
+
+
+# ---------------------------------------------------------------------------
+# Pure policy
+# ---------------------------------------------------------------------------
+def test_reasons_are_the_contract_vocabulary():
+    assert REFRESH_REASONS == (
+        "calendar_published",
+        "calendar_imported",
+        "calendar_saved",
+        "curriculum_published",
+        "classroom_joined",
+        "learning_period_created",
+        "repair",
+        "manual",
+    )
+
+
+def test_plan_start_is_the_term_containing_today():
+    assert plan_start_for(TERMS, "2026-10-26") == ("2026-08-17", None)
+    assert plan_start_for(TERMS, "2027-03-01") == ("2027-01-04", None)
+
+
+def test_plan_start_between_terms_is_the_next_term():
+    # Winter break: the next term starts the plan (never a guessed date).
+    assert plan_start_for(TERMS, "2026-12-28") == ("2027-01-04", None)
+    # Before the year starts: the first term.
+    assert plan_start_for(TERMS, "2026-07-01") == ("2026-08-17", None)
+
+
+def test_plan_start_refuses_an_ended_calendar_and_a_termless_one():
+    assert plan_start_for(TERMS, "2027-07-01") == (None, "calendar_ended")
+    assert plan_start_for([], "2026-10-26") == (None, "no_calendar_terms")
+
+
+def test_instruction_weeks_skip_break_weeks():
+    per_term = instruction_weeks_by_term("2026-08-17", TERMS, BREAKS)
+    # Aug 17 – Dec 18 is 18 weeks; the Dec 21 week is the winter break.
+    assert per_term[0] == (1, 18)
+    # Jan 4 – May 28 is 21 weeks (Jan 4 Monday … May 24 week ends May 30).
+    assert per_term[1][0] == 2 and per_term[1][1] == 21
+
+
+def test_catalogue_scope_spreads_units_over_the_year_and_labels_terms():
+    units = [
+        {"title": f"Unit {i}", "topics": [f"topic {i}"], "standards": [f"4.NF.A.{i}"]}
+        for i in range(1, 5)
+    ]
+    scope = scope_from_catalogue_units(
+        units,
+        subject="math",
+        grade_band="4",
+        plan_start="2026-08-17",
+        terms=TERMS,
+        breaks=BREAKS,
+    )
+    assert scope is not None
+    assert scope["source"] == SCOPE_SOURCE_JURISDICTION_CATALOGUE
+    flat = [u for t in scope["terms"] for u in t["units"]]
+    # 39 instruction weeks // 4 units = 9 weeks each.
+    assert {u["duration_weeks"] for u in flat} == {9}
+    assert flat[0]["learning_objectives"] == ["topic 1"]
+    assert flat[0]["standards_addressed"] == ["4.NF.A.1"]
+    # Units 1-2 start in term 1 (weeks 0, 9), units 3-4 in term 2 (18, 27).
+    assert [(t["term_number"], len(t["units"])) for t in scope["terms"]] == [(1, 2), (2, 2)]
+
+
+def test_catalogue_scope_is_none_without_units():
+    assert (
+        scope_from_catalogue_units(
+            [], subject="math", grade_band="4", plan_start="2026-08-17", terms=TERMS, breaks=[]
+        )
+        is None
+    )
+
+
+# ---------------------------------------------------------------------------
+# Refresh guards (fake store — must write NOTHING for these learners)
+# ---------------------------------------------------------------------------
+class _Result:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def mappings(self):
+        return self
+
+    def first(self):
+        return self._rows[0] if self._rows else None
+
+    def all(self):
+        return list(self._rows)
+
+    def scalar(self):
+        return None
+
+
+class _GuardDB:
+    def __init__(self, learner):
+        self.learner = learner
+        self.sql: list[str] = []
+
+    def execute(self, stmt, params=None):
+        sql = str(stmt)
+        self.sql.append(sql)
+        if "FROM learners WHERE id" in sql:
+            return _Result([self.learner] if self.learner else [])
+        return _Result([])
+
+
+def _writes(db: _GuardDB) -> list[str]:
+    return [s for s in db.sql if s.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE"))]
+
+
+def test_homeschool_learner_is_never_touched():
+    db = _GuardDB({"id": "L1", "tenant_id": "t1", "schooling_mode": "homeschool"})
+    out = asyncio.run(refresh_learner_pacing(db, "L1", reason="repair"))
+    assert out["skipped"] == [{"subject": None, "reason": "not_school_bound"}]
+    assert out["created"] == [] and out["relaid"] == []
+    assert _writes(db) == []
+
+
+def test_school_learner_without_calendar_terms_is_skipped():
+    db = _GuardDB({"id": "L1", "tenant_id": "t1", "schooling_mode": "in_school"})
+    out = asyncio.run(refresh_learner_pacing(db, "L1", reason="calendar_published"))
+    assert out["skipped"] == [{"subject": None, "reason": "no_calendar_terms"}]
+    assert _writes(db) == []
+
+
+def test_unknown_reason_is_a_programming_error():
+    with pytest.raises(ValueError):
+        asyncio.run(refresh_learner_pacing(_GuardDB(None), "L1", reason="whenever"))
+
+
+def test_repair_kill_switch_and_interval(monkeypatch):
+    assert repair_enabled({}) is True
+    assert repair_enabled({"BRAIN_PACING_REPAIR_ENABLED": "false"}) is False
+    assert repair_interval_seconds({}) == 86400
+    assert repair_interval_seconds({"BRAIN_PACING_REPAIR_INTERVAL_SECONDS": "3600"}) == 3600
+    assert repair_interval_seconds({"BRAIN_PACING_REPAIR_INTERVAL_SECONDS": "x"}) == 86400
+
+    monkeypatch.setenv("BRAIN_PACING_REPAIR_ENABLED", "false")
+
+    def _never():  # pragma: no cover - reaching this is the bug
+        raise AssertionError("disabled loop must not open a session")
+
+    # Returns immediately (no sleep, no session) when switched off.
+    asyncio.run(asyncio.wait_for(run_pacing_repair_loop(_never), timeout=2))
+
+
+# ---------------------------------------------------------------------------
+# Internal pacing-refresh route gates
+# ---------------------------------------------------------------------------
+class _Auth:
+    def __init__(self, role: str):
+        self.role = role
+        self.sub = "u1"
+        self.tenant_id = None
+
+
+class _NeverDB:
+    def execute(self, *a, **k):  # pragma: no cover - reaching this is the bug
+        raise AssertionError("store must not be touched")
+
+    def rollback(self):
+        return None
+
+
+LID = "00000000-0000-4000-8000-000000000001"
+
+
+def _refresh(role: str, event_type, payload):
+    from brain_svc.routes.pacing import PacingRefreshEnvelope, ingest_pacing_refresh
+
+    return asyncio.run(
+        ingest_pacing_refresh(
+            PacingRefreshEnvelope(eventType=event_type, payload=payload),
+            db=_NeverDB(),
+            auth=_Auth(role),
+            x_idempotency_key="k1",
+        )
+    )
+
+
+def test_pacing_refresh_route_is_service_only():
+    for role in ("PARENT", "TEACHER", "DISTRICT_ADMIN", "PLATFORM_ADMIN", "admin"):
+        with pytest.raises(HTTPException) as exc:
+            _refresh(role, "pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": [LID]})
+        assert exc.value.status_code == 403
+
+
+def test_pacing_refresh_route_dead_letters_what_can_never_succeed():
+    from brain_svc.routes.pacing import validate_pacing_refresh_event
+
+    bad = [
+        ("pacing.something.else", {"reason": "classroom_joined", "learnerIds": [LID]}),
+        ("pacing.refresh.requested", {"reason": "because", "learnerIds": [LID]}),
+        ("pacing.refresh.requested", {"reason": "classroom_joined"}),
+        ("pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": ["nope"]}),
+        ("pacing.refresh.requested", {"reason": "classroom_joined", "scopeType": "CLASSROOM"}),
+        ("pacing.refresh.requested", {"reason": "classroom_joined", "scopeType": "DISTRICT", "scopeId": "x"}),
+        ("pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": [LID], "tenantId": "t"}),
+    ]
+    for event_type, payload in bad:
+        assert validate_pacing_refresh_event(event_type, payload), (event_type, payload)
+        with pytest.raises(HTTPException) as exc:
+            _refresh("service", event_type, payload)
+        assert exc.value.status_code == 400
+    assert validate_pacing_refresh_event(
+        "pacing.refresh.requested",
+        {"reason": "classroom_joined", "learnerIds": [LID], "scopeType": "CLASSROOM", "scopeId": "c1"},
+    ) == []
+    assert validate_pacing_refresh_event(
+        "pacing.refresh.requested",
+        {"reason": "learning_period_created", "scopeType": "LEARNER", "scopeId": LID},
+    ) == []
+
+
+# ---------------------------------------------------------------------------
+# Holiday recommend: previews from the resolver's break target
+# ---------------------------------------------------------------------------
+class _RecommendDB:
+    def __init__(self, *, learner, break_row):
+        self.learner = learner
+        self.break_row = break_row
+
+    def execute(self, stmt, params=None):
+        sql = str(stmt)
+        if "FROM learners WHERE id" in sql:
+            return _Result([self.learner])
+        if "FROM school_calendars c" in sql:
+            return _Result([
+                {
+                    "id": self.break_row["calendar_id"],
+                    "scope_type": "DISTRICT",
+                    "scope_id": "4823640",
+                    "learner_id": None,
+                    "name": "District",
+                    "academic_year": "2026-27",
+                    "timezone": "America/Chicago",
+                    "created_at": "2026-08-01",
+                    "term_count": 2,
+                }
+            ])
+        if "FROM school_calendar_breaks b" in sql:
+            return _Result([self.break_row])
+        if "FROM school_calendar_breaks" in sql:
+            return _Result([{**self.break_row}])
+        if "bool_or(opt_in_summer_bridge)" in sql:
+            return _Result([{"opted": False}])
+        if "FROM external_learner_assignments" in sql:
+            raise RuntimeError("external tables absent on this tenant")
+        return _Result([])
+
+    def rollback(self):
+        return None
+
+
+def _learner(**alignment):
+    return {
+        "tenant_id": "t1",
+        "grade_level": "5",
+        "school_id": None,
+        "district_id": "4823640",
+        "affiliation_status": "confirmed",
+        "curriculum_alignment": {"delivery_levels": {"math": "3"}, **alignment},
+    }
+
+
+SUMMER = {
+    "id": "brk-summer",
+    "calendar_id": "cal-1",
+    "kind": "summer",
+    "name": "Summer",
+    "start_date": "2027-06-01",
+    "end_date": "2027-06-07",
+    "timezone": "America/Chicago",
+}
+WINTER = {
+    "id": "brk-winter",
+    "calendar_id": "cal-1",
+    "kind": "break",
+    "name": "Winter break",
+    "start_date": "2026-12-21",
+    "end_date": "2026-12-27",
+    "timezone": "America/Chicago",
+}
+
+
+def _break_target(mode: str, *, source: str, objectives: list[dict], unit_id=None, version_id=None):
+    return {
+        "mode": mode,
+        "subject": "math",
+        "breakId": "brk",
+        "breakName": "Break",
+        "breakKind": "summer" if mode == "summer_bridge" else "break",
+        "breakStart": "2027-06-01",
+        "breakEnd": "2027-06-07",
+        "firstSchoolDay": None,
+        "calendarId": "cal-1",
+        "timezone": "America/Chicago",
+        "previewBand": "4",
+        "deliveryLevel": "3",
+        "enrolledGrade": "5",
+        "capped": False,
+        "basis": "delivery_level",
+        "nextTermSource": source,
+        "curriculumVersionId": version_id,
+        "assignmentId": None,
+        "unitId": unit_id,
+        "unitTitle": None,
+        "objectives": objectives,
+        "standards": [c for o in objectives for c in o.get("standardCodes", [])],
+        "focusStandardCodes": [],
+        "skillRefs": [],
+        "reviewTopics": [],
+        "reviewStandards": [],
+        "summerBridgeOptIn": mode == "summer_bridge",
+    }
+
+
+@pytest.fixture()
+def fake_resolver(monkeypatch):
+    import brain_svc.routes.pacing as pacing_routes
+
+    calls: list[tuple[str, str | None]] = []
+    targets: dict[str, dict | None] = {}
+
+    async def _resolve(db, learner_id, subject, *, on_date=None, **_kw):
+        calls.append((subject, on_date))
+        return {"breakTarget": targets.get(subject)}
+
+    monkeypatch.setattr(pacing_routes, "resolve_curriculum_context", _resolve)
+    return calls, targets
+
+
+def _recommend(db, **body):
+    from brain_svc.auth import AuthClaims
+    from brain_svc.routes.pacing import HolidayPlanRecommendRequest, recommend_holiday_plan
+
+    return asyncio.run(
+        recommend_holiday_plan(
+            "L1",
+            HolidayPlanRecommendRequest(**body),
+            db=db,
+            auth=AuthClaims(sub="service", email="", role="service"),
+        )
+    )
+
+
+def _acts(out):
+    return [a for d in out["days"] for a in d["activities"]]
+
+
+def test_opted_in_summer_previews_sit_at_the_childs_band(fake_resolver):
+    calls, targets = fake_resolver
+    targets["math"] = _break_target(
+        "summer_bridge",
+        source="skill_graph",
+        objectives=[
+            {"id": None, "text": "Fractions as numbers", "standardCodes": ["4.NF.A.1"],
+             "focusStandardCodes": ["4.NF.A.1"], "skillRefs": [], "mappingStatus": None},
+        ],
+    )
+    db = _RecommendDB(learner=_learner(summer_bridge_opt_in=True), break_row=SUMMER)
+    out = _recommend(db, break_id="brk-summer")
+    # Resolved on the break's first day, for the default subjects.
+    assert ("math", "2027-06-01") in calls
+    previews = [a for a in _acts(out) if a["standardCodes"] == ["4.NF.A.1"]]
+    assert previews, "the grade-4 preview must be planned for a grade-5 child at math delivery 3"
+    assert all("what comes next" in a["whySelected"] for a in previews)
+    assert all("next year" not in a["whySelected"] for a in previews)
+    bt = out["breakTargets"][0]
+    assert (bt["previewBand"], bt["deliveryLevel"], bt["enrolledGrade"]) == ("4", "3", "5")
+    assert bt["basis"] == "delivery_level" and bt["capped"] is False
+    inputs = out["provenance"]["recommendationInputs"]
+    assert "summer_bridge_opt_in" in inputs
+    assert "next_grade_previews" in inputs
+    assert "break_targets" in inputs
+
+
+def test_summer_without_opt_in_never_previews(fake_resolver):
+    calls, targets = fake_resolver
+    db = _RecommendDB(learner=_learner(), break_row=SUMMER)
+    out = _recommend(db, break_id="brk-summer")
+    # Not opted in and not asked: the resolver is not consulted at all.
+    assert calls == []
+    assert out["breakTargets"] == []
+    assert not any(a["activityType"] == "preview" for a in _acts(out))
+
+    # The proposer asks, but the resolver (one opt-in rule) gives no summer
+    # bridge for a learner who did not opt in → still no preview.
+    out = _recommend(db, break_id="brk-summer", include_break_targets=True)
+    assert calls  # consulted this time
+    assert not any(a["activityType"] == "preview" for a in _acts(out))
+    assert "next_grade_previews" not in out["provenance"]["recommendationInputs"]
+
+
+def test_break_target_holiday_prep_fills_next_unit_preview_from_the_syllabus(fake_resolver):
+    calls, targets = fake_resolver
+    targets["math"] = _break_target(
+        "holiday_prep",
+        source="teacher_syllabus",
+        unit_id="unit-next",
+        version_id="ver-1",
+        objectives=[
+            {"id": "obj-next", "text": "Add fractions with like denominators",
+             "standardCodes": ["4.NF.B.3"], "focusStandardCodes": ["4.NF.B.3"],
+             "skillRefs": ["ccss-math.4.NF.B.3"], "mappingStatus": "confirmed"},
+        ],
+    )
+    db = _RecommendDB(learner=_learner(), break_row=WINTER)
+    out = _recommend(db, break_id="brk-winter", include_break_targets=True)
+    upcoming = [a for a in _acts(out) if a["objectiveId"] == "obj-next"]
+    assert upcoming and upcoming[0]["unitId"] == "unit-next"
+    assert upcoming[0]["versionId"] == "ver-1"
+    assert upcoming[0]["sourceRef"]["kind"] == "upcoming_unit"
+    assert out["breakTargets"][0]["nextTermSource"] == "teacher_syllabus"
+    assert "break_targets" in out["provenance"]["recommendationInputs"]
+    assert "summer_bridge_opt_in" not in out["provenance"]["recommendationInputs"]
+
+
+def test_without_the_flag_a_winter_recommendation_is_unchanged(fake_resolver):
+    calls, _targets = fake_resolver
+    db = _RecommendDB(learner=_learner(), break_row=WINTER)
+    out = _recommend(db, break_id="brk-winter")
+    assert calls == []
+    assert out["breakTargets"] == []
+    assert "break_targets" not in out["provenance"]["recommendationInputs"]
