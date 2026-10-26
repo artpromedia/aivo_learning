@@ -259,6 +259,30 @@ describe("POST /api/lti/deeplinking/select with AIVO selections", () => {
     expect(notALink.statusCode).toBe(400);
   });
 
+  // The pre-IX04 content_items leg (routes/lti.ts) also refuses a skill check:
+  // signed WITH a lineItem it would reach the LMS, which creates a graded
+  // column nothing can post to (a launch of it upserts no assignment).
+  it("the raw content_items leg refuses a skill-check item", async () => {
+    const res = await tool.inject({
+      method: "POST",
+      url: "/api/lti/deeplinking/select",
+      payload: {
+        deep_link_session: deepLink,
+        content_items: [
+          {
+            type: "ltiResourceLink",
+            title: "Math skill check",
+            url: "https://app.aivo.example/lti/activities/x",
+            lineItem: { scoreMaximum: 100, label: "Math skill check" },
+            custom: { aivo_activity_type: "assessment", aivo_activity_id: "skill-check:math", aivo_grading_mode: "graded" },
+          },
+        ],
+      },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: "invalid_content_item", reason: "skill_check_not_server_scored" });
+  });
+
   it("assign → link → student launch: the assignment becomes active on the platform's line item", async () => {
     const res = await select({
       selections: [

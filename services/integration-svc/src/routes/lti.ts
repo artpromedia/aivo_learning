@@ -24,6 +24,7 @@ import {
   AGS_SCORE_SCOPE,
 } from "../lti/keys.js";
 import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
+import { unassignableActivityReason } from "../lti/activity-catalog.js";
 import { requireFeature } from "../lib/feature-gate.js";
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
@@ -1556,6 +1557,17 @@ export function registerLtiRoutes(
           if (resolved === null) {
             return reply.code(400).send({ error: "invalid_content_item", detail: "content item url is not an AIVO activity" });
           }
+        }
+        // IX04: an item naming an activity that could never post a grade (a
+        // skill check, until a server-scored one ships) is not signed either:
+        // with a lineItem the LMS would create a column that stays empty.
+        const custom =
+          item.custom && typeof item.custom === "object" ? (item.custom as Record<string, unknown>) : null;
+        const unassignable = custom
+          ? unassignableActivityReason(custom.aivo_activity_type, custom.aivo_activity_id)
+          : null;
+        if (unassignable) {
+          return reply.code(400).send({ error: "invalid_content_item", detail: "content item names an activity that cannot be assigned", reason: unassignable });
         }
       }
       contentItems = raw as Array<Record<string, unknown>>;
