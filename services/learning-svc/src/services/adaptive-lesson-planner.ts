@@ -459,11 +459,13 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
 
   // BX08: a preview never drapes an objective the walk did not reach — a
   // code-only canonical whose focus went unmatched carries no binding
-  // evidence (legacy draping), so it is dropped for the preview.
+  // evidence (legacy draping), so it is dropped for the preview. A teacher
+  // objective stamped unbound keeps BX06's explicit `unbound` verdict.
   const previewDropsCanonical =
     preview !== null &&
     canonical !== null &&
     (canonical.skillRefs ?? []).length === 0 &&
+    !canonical.unboundReason &&
     (!skillDecision.canonicalFocus || skillDecision.canonicalFocus.outcome === "unmatched");
   const plannedCanonical = previewDropsCanonical ? null : canonical;
   let curriculumTarget = skill
