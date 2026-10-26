@@ -507,3 +507,106 @@ test("SIS student upsert: skipped without basis; create/update/deactivate with o
   const [staffRow] = await db.select().from(dbm.users).where(drizzle.eq(dbm.users.externalId, staffSourced));
   assert.equal(staffRow.role, "TEACHER");
 });
+
+test("staff records / SCIM never re-role, re-email or deactivate a child's account they collide with", { skip: SKIP }, async () => {
+  const { db, dbm, drizzle } = ctx;
+  const { applyUserUpsert } = await import("../src/services/roster-core");
+  const tenant = await newTenant({ consent: true });
+  const shared = `S-${randomUUID()}`;
+  const childEmail = `kid-${randomUUID().slice(0, 8)}@d.test`;
+  const student = await rosterUpsert(tenant.id, {
+    sourcedId: shared,
+    enabled: true,
+    givenName: "Kid",
+    familyName: "One",
+    email: childEmail,
+    primaryRole: "student",
+  });
+  assert.equal(student.statusCode, 200, student.body);
+  const { userId, learnerId } = student.json();
+  const readChild = async () =>
+    (await db.select().from(dbm.users).where(drizzle.eq(dbm.users.id, userId)))[0];
+
+  // 1. A staff record (another provider) sharing the student's sourcedId.
+  const bySourced = await rosterUpsert(
+    tenant.id,
+    { sourcedId: shared, enabled: true, givenName: "T", familyName: "X", email: "t@x.test", primaryRole: "teacher" },
+    "csv",
+  );
+  assert.equal(bySourced.statusCode, 409, bySourced.body);
+  assert.deepEqual(bySourced.json(), { error: "role_conflict" });
+
+  // 2. A staff record with a fresh sourcedId but the child's email.
+  const byEmail = await rosterUpsert(tenant.id, {
+    sourcedId: `T-${randomUUID()}`,
+    enabled: true,
+    givenName: "T",
+    familyName: "Y",
+    email: childEmail,
+    primaryRole: "administrator",
+  });
+  assert.equal(byEmail.statusCode, 409, byEmail.body);
+  assert.deepEqual(byEmail.json(), { error: "role_conflict" });
+
+  // 3. A staff record's enabled:false never switches the child off.
+  const staffOff = await rosterUpsert(tenant.id, {
+    sourcedId: shared,
+    enabled: false,
+    email: "t@x.test",
+    primaryRole: "teacher",
+  });
+  assert.equal(staffOff.statusCode, 409, staffOff.body);
+  assert.deepEqual(staffOff.json(), { error: "role_conflict" });
+
+  // 4. The SCIM POST write path (role defaults to TEACHER) colliding on externalId.
+  const scim = await applyUserUpsert(db, {
+    tenantId: tenant.id,
+    email: "idp-push@x.test",
+    name: "IdP Push",
+    role: "TEACHER",
+    externalId: shared,
+    provisionedBy: "scim",
+  });
+  assert.equal(scim.ok, false);
+  assert.equal((scim as any).error.status, 409);
+  assert.equal((scim as any).error.code, "role_conflict");
+
+  // 5. The placeholder PARENT is protected the same way (email match).
+  const [learnerRow] = await db.select().from(dbm.learners).where(drizzle.eq(dbm.learners.id, learnerId));
+  const parentEmail = `fam-${randomUUID().slice(0, 8)}@d.test`;
+  await db.update(dbm.users).set({ email: parentEmail }).where(drizzle.eq(dbm.users.id, learnerRow.parentId));
+  const parentClash = await applyUserUpsert(db, {
+    tenantId: tenant.id,
+    email: parentEmail,
+    name: "Staff",
+    role: "TEACHER",
+    provisionedBy: "sis",
+  });
+  assert.equal(parentClash.ok, false);
+  assert.equal((parentClash as any).error.code, "role_conflict");
+  const [parentAfter] = await db.select().from(dbm.users).where(drizzle.eq(dbm.users.id, learnerRow.parentId));
+  assert.equal(parentAfter.role, "PARENT");
+
+  const child = await readChild();
+  assert.equal(child.role, "LEARNER", "never re-roled");
+  assert.equal(child.email, childEmail, "never re-emailed");
+  assert.equal(child.name, "Kid One", "never renamed");
+  assert.equal(child.deactivatedAt, null, "never deactivated by a staff record");
+
+  // 6. A later LTI TEACHER launch carrying that sourcedId cannot adopt it.
+  const teacherLaunch = await linkUser({
+    tenantId: tenant.id,
+    provider: "lti",
+    issuer: ISSUER,
+    externalUserId: `sub-${randomUUID()}`,
+    role: "TEACHER",
+    rosterSourcedId: shared,
+  });
+  assert.equal(teacherLaunch.statusCode, 409, teacherLaunch.body);
+  assert.deepEqual(teacherLaunch.json(), { error: "role_conflict" });
+  assert.equal(
+    (await linksFor(tenant.id)).filter((l: any) => l.aivoUserId === userId).length,
+    0,
+    "no LMS identity linked to the child's account",
+  );
+});

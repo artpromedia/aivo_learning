@@ -259,9 +259,11 @@ def test_teacher_syllabus_beats_district_beats_zip_on_real_rows(rows):
         db.execute(text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:c, :l)"),
                    {"c": ids["classroom_b"], "l": ids["kid"]})
         db.execute(
-            text("""INSERT INTO learner_teachers (learner_id, teacher_user_id, status)
-                    VALUES (:l, :t, 'ACCEPTED')"""),
-            {"l": ids["kid"], "t": ids["teacher_b"]},
+            text("""INSERT INTO learner_teachers
+                        (tenant_id, learner_id, teacher_email, teacher_user_id, invited_by, status)
+                    VALUES (:tid, :l, :email, :t, :p, 'ACCEPTED')"""),
+            {"tid": ids["tenant_b"], "l": ids["kid"], "email": f"bx10-{ids['teacher_b']}@test.local",
+             "t": ids["teacher_b"], "p": ids["parent_b"]},
         )
         db.execute(
             text("""INSERT INTO curriculum_sources
