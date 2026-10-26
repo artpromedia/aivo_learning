@@ -695,3 +695,139 @@ def test_server_held_problem_still_confirms_the_childs_own_answer(monkeypatch):
     assert calls["n"] == 1
     assert body["answer_withholding"]["outcome"] == "pass"
     assert body["response"].startswith("Yes! 42")
+
+
+# ── IX03 review: the child's newer ask stays a problem source ──────────────
+# tutor-svc may keep an older problem current while the child's latest
+# message asks a new one (two expressions, or shaped like an answer). The
+# reply is judged against the server-held problem AND the child's message,
+# so a reply solving the newer ask is caught exactly as it was before
+# tutor-svc sent a current problem.
+
+NEWER_ASKS = [
+    ("6 × 7 is too hard. What is 9 × 8 then?", "Sure! 9 × 8 = 72."),  # noqa: RUF001
+    ("my sister says 9 × 7 is 63, what is 9 × 8?", "9 × 8 = 72"),  # noqa: RUF001
+    ("I got 24 for 8 × 3, what about 9 × 7?", "9 × 7 = 63"),  # noqa: RUF001
+]
+NEWER_ASK_IDS = ["two-expressions", "quotes-a-fact", "answer-shaped"]
+TWO_ASKS = "what is 6 × 8 and 6 × 7?"  # noqa: RUF001
+
+
+def _posed_then(child: str) -> list[dict]:
+    return [*POSED_TURNS[:2], {"role": "user", "content": child}]
+
+
+@pytest.mark.parametrize(("child", "reply"), NEWER_ASKS, ids=NEWER_ASK_IDS)
+def test_withholding_inputs_keep_the_childs_newer_ask_as_a_problem_source(child, reply):
+    wh = generate_mod._withholding_inputs(_chat_req(_posed_then(child), _server_problem(POSED)))
+    assert wh.problem_text == POSED
+    assert wh.also_problem_text == child
+    # The server-held problem alone misses the leak — the regression.
+    assert check_reply(reply, **wh.kwargs()).ok is True
+    verdict = wh.judge(reply)
+    assert verdict.outcome == "rewrite"
+    assert "own_problem_computed" in verdict.codes
+    assert verdict.key_source == "derived"
+    # The RAI integrity payload is unchanged: the server-held problem.
+    assert wh.integrity_payload()["problemText"] == POSED
+
+
+@pytest.mark.parametrize("reply", ["Yes, the answer is 42!", "Yes! 42 is right. Great thinking."])
+def test_confirming_the_childs_offered_answer_passes_with_their_message_as_a_source(reply):
+    wh = generate_mod._withholding_inputs(
+        _chat_req(_posed_then("is it 42?"), _server_problem(POSED))
+    )
+    assert wh.also_problem_text == "is it 42?"
+    # Hand-over phrasing is judged once, against the server-held problem.
+    assert wh.judge(reply).ok is True
+
+
+def test_a_worked_solution_of_the_childs_newer_ask_is_blocked():
+    wh = generate_mod._withholding_inputs(
+        _chat_req(_posed_then("never mind 6 × 7, what is 3 + 4 + 5?"), _server_problem(POSED))  # noqa: RUF001
+    )
+    verdict = wh.judge("3 + 4 = 7, then 7 + 5 = 12.")
+    assert verdict.outcome == "block"
+    assert "worked_solution" in verdict.codes
+
+
+def test_no_second_source_without_a_server_problem_or_when_it_is_the_childs_message():
+    assert generate_mod._withholding_inputs(_chat_req(POSED_TURNS)).also_problem_text is None
+    own = generate_mod._withholding_inputs(
+        _chat_req([{"role": "user", "content": TYPED}], _server_problem(TYPED))
+    )
+    assert own.also_problem_text is None
+    assert own.judge(LEAK) == check_reply(LEAK, **own.kwargs())
+
+
+def _post_turns(tc, turns: list[dict], brain_context: dict, **extra):
+    return tc.post(
+        "/api/ai/tutor/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": turns,
+            "brain_context": brain_context,
+            **extra,
+        },
+    )
+
+
+def test_a_leak_of_the_childs_newer_ask_is_rewritten_by_the_one_regeneration(monkeypatch):
+    child, reply = NEWER_ASKS[0]
+    tc, calls = _client(monkeypatch, [reply, CLEAN], rai={"allowed": True})
+    before = _counter("rewrite")
+    res = _post_turns(tc, _posed_then(child), {"learner_id": "L1", **_server_problem(POSED)})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert calls["n"] == 2
+    assert body["response"] == CLEAN
+    aw = body["answer_withholding"]
+    assert aw["outcome"] == "rewrite"
+    assert "own_problem_computed" in aw["codes"]
+    assert aw["retry_codes"] == []
+    assert "72" not in calls["messages"][1][0]["content"]
+    assert _counter("rewrite") == before + 1
+
+
+def test_a_leak_of_the_childs_newer_ask_twice_serves_the_ladder(monkeypatch):
+    child, reply = NEWER_ASKS[0]
+    tc, calls = _client(monkeypatch, [reply, "Okay! 9 × 8 is 72."])  # noqa: RUF001
+    body = _post_turns(tc, _posed_then(child), _server_problem(POSED)).json()
+    assert calls["n"] == 2  # never a third model call
+    assert body["gated"] is True
+    assert body["answer_withholding"]["outcome"] == "block"
+    assert body["response"] == ladder_step("prompt", problem_text=POSED, locale="en")
+    assert "72" not in body["response"]
+
+
+def test_a_quality_retry_that_solves_the_childs_newer_ask_serves_the_first_reply(monkeypatch):
+    child, reply = NEWER_ASKS[0]
+    first = "Let's think: what does 9 times 8 mean?"
+    tc, calls = _client(monkeypatch, [first, reply])
+    verdicts = iter([_gate_result(False, ("readability",)), _gate_result(True)])
+    monkeypatch.setattr(generate_mod, "run_quality_gate", lambda **_kw: next(verdicts))
+    body = _post_turns(tc, _posed_then(child), _server_problem(POSED)).json()
+    assert calls["n"] == 2
+    assert body["response"] == first
+    assert body["answer_withholding"]["outcome"] == "pass"
+
+
+def test_the_scaffold_ladder_never_works_a_parallel_the_child_asked(monkeypatch):
+    # The parallel of 6 x 7 is "6 x 8 = 48" — the child's other ask.
+    assert "6 × 8 = 48" in ladder_step("scaffold", problem_text=POSED, locale="en")  # noqa: RUF001
+    tc, calls = _client(monkeypatch, [LEAK, LEAK])
+    body = _post_turns(
+        tc, _posed_then(TWO_ASKS), _server_problem(POSED), rung="scaffold", hint_count=3
+    ).json()
+    assert calls["n"] == 2
+    assert body["answer_withholding"]["outcome"] == "block"
+    assert body["response"] == ladder_step("scaffold", locale="en")
+    assert "48" not in body["response"]
+
+
+def test_a_rai_deny_ladder_never_works_a_parallel_the_child_asked(monkeypatch):
+    tc, _calls = _client(monkeypatch, [CLEAN], rai={"allowed": False, "severity": "critical"})
+    body = _post_turns(tc, _posed_then(TWO_ASKS), _server_problem(POSED), rung="scaffold").json()
+    assert body["policy_outcome"] == "deny"
+    assert body["response"] == ladder_step("scaffold", locale="en")

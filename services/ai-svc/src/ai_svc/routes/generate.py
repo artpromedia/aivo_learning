@@ -481,7 +481,7 @@ class _WithholdingInputs:
 
     ``also_problem_text`` is the learner's latest message while a server-held
     problem is open: the child may have moved on to a problem tutor-svc did
-    not take as current ("6 × 7 is too hard. What is 9 × 8 then?"), and a
+    not take as current ("6 x 7 is too hard. What is 9 x 8 then?"), and a
     reply must not solve that one either."""
 
     problem_text: str | None
@@ -518,8 +518,8 @@ class _WithholdingInputs:
 
     def ladder(self, locale: str | None) -> str:
         """The deterministic ladder step. A scaffold parallel that solves
-        ``also_problem_text`` ("6 × 8 = 48" while the child also asked about
-        6 × 8) is served as the plain line instead."""
+        ``also_problem_text`` ("6 x 8 = 48" while the child also asked about
+        6 x 8) is served as the plain line instead."""
         step = ladder_step(self.rung, problem_text=self.problem_text, locale=locale)
         if self.also_problem_text:
             also = check_reply(step, problem_text=self.also_problem_text, rung=self.rung)
