@@ -2530,17 +2530,18 @@ async def resolve_curriculum_context(
     )
 
     # How the winning source is backed — the parent hub's honesty states hang
-    # off this: only "published" may render a connected claim.
-    # BX08: a skill-graph break preview keeps the current assignment but pins
-    # no version (catalogue content at the preview band, not a published
-    # unit). It stays "published" here ON PURPOSE for now: the family-svc
-    # hub's deriveState reads it as the live connection and would show
-    # FALLBACK all break otherwise. learning-svc's buildResolvedTarget turns
-    # this exact case into "standards_catalogue", so the TARGET never claims
-    # published without its version pin. Move it to "standards_catalogue"
-    # only together with the hub change (BX08.md, Needs a human).
-    if picked_is_active:
+    # off this: only "published" may render a connected claim, and only with
+    # its exact version + assignment pins (the target schema's published-pins
+    # rule). BX08: a skill-graph break preview keeps the current assignment
+    # but pins no version (it is catalogue content at the preview band, not a
+    # published unit), so it is "standards_catalogue" — the value
+    # learning-svc's buildResolvedTarget already maps that case to. The
+    # family-svc hub keeps the connected label through the break from
+    # breakTarget + provenance.assignmentId, not from this status.
+    if picked_is_active and version_id is not None:
         source_status = "published"
+    elif picked_is_active:
+        source_status = "standards_catalogue"
     elif curriculum_source == SRC_TEACHER_PLAN:
         source_status = "legacy_active_upload"
     elif curriculum_source == SRC_JURISDICTION:

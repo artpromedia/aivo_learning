@@ -128,6 +128,63 @@ test("an open request labels the row only while nothing published resolves", () 
   );
 });
 
+// BX08: brain-svc's context on a break day whose preview comes from the skill
+// graph — the class's assignment still governs, but no version is pinned, so
+// the status is standards_catalogue and there is no unit or objective.
+const skillGraphBreak = (curriculumSource: string, assignmentId: string | null = "asg-1") => ({
+  curriculumSource,
+  sourceStatus: "standards_catalogue",
+  curriculumVersionId: null,
+  activeUnit: null,
+  objectiveDetails: [],
+  framework: "CCSS",
+  fallbackUsed: false,
+  breakTarget: { mode: "summer_bridge", nextTermSource: "skill_graph" },
+  provenance: { assignmentId, curriculumVersionId: null },
+});
+
+test("a skill-graph break preview keeps the class's connected state, also with an open request", () => {
+  for (const request of [null, { status: "SENT" }, { status: "DELIVERED" }, { status: "ACCEPTED" }]) {
+    assert.equal(derive({ context: skillGraphBreak("district_curriculum"), request }), "DISTRICT_CONNECTED");
+    assert.equal(derive({ context: skillGraphBreak("school_curriculum"), request }), "DISTRICT_CONNECTED");
+    assert.equal(derive({ context: skillGraphBreak("teacher_uploaded_plan"), request }), "CLASSROOM_CONNECTED");
+  }
+  // The request lifecycle states the teacher is acting on still outrank it,
+  // and so does LMS subject work.
+  assert.equal(
+    derive({ context: skillGraphBreak("district_curriculum"), request: { status: "IN_PROGRESS" } }),
+    "TEACHER_WORKING",
+  );
+  assert.equal(
+    derive({
+      context: skillGraphBreak("district_curriculum"),
+      lms: lmsStatus("LMS_SYNC_STALE"),
+      lmsHasSubjectWork: true,
+    }),
+    "LMS_SYNC_STALE",
+  );
+});
+
+test("a break day without a live assignment never claims a connection", () => {
+  // No assignment in provenance (a legacy weekly upload over the break).
+  assert.equal(
+    derive({ context: { ...skillGraphBreak("teacher_uploaded_plan", null), sourceStatus: "legacy_active_upload" } }),
+    "TEACHER_CURRICULUM",
+  );
+  assert.equal(
+    derive({ context: skillGraphBreak("district_curriculum", null), request: { status: "SENT" } }),
+    "TEACHER_REQUESTED",
+  );
+  // A standards-only source stays standards-only through the break.
+  assert.equal(derive({ context: skillGraphBreak("jurisdictional_curriculum") }), "STANDARDS_ALIGNED");
+  // The same unpinned context on a school day (no breakTarget) is not a
+  // published connection either.
+  assert.equal(
+    derive({ context: { ...skillGraphBreak("district_curriculum"), breakTarget: null }, request: { status: "SENT" } }),
+    "TEACHER_REQUESTED",
+  );
+});
+
 test("scheduled / expired-only assignment windows derive SCHEDULED / STALE_OR_EXPIRED", () => {
   assert.equal(derive({ scheduled: true }), "SCHEDULED");
   assert.equal(derive({ expiredOnly: true }), "STALE_OR_EXPIRED");

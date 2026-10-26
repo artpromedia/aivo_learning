@@ -253,7 +253,7 @@ import {
   servingCellFor,
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
-import { breakDayClassClaimWithheld, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
+import { learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import {
   adaptiveContextFor,
@@ -339,6 +339,9 @@ import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
+/** IX04: the source of a session's mastery start (see `masteryStartBasis`). */
+export type MasteryStartBasis = "skill_evidence" | "subject_aggregate" | "neutral_prior";
+
 export interface ShellSessionData {
   lessonShell: {
     lesson: Lesson;
@@ -363,6 +366,17 @@ export interface ShellSessionData {
     graphSkillIds?: string[] | null;
     /** BX01: "practice_only" = no graph-skill evidence from this session. */
     evidenceRole?: "graph" | "practice_only" | null;
+    /**
+     * IX04: where `state.masteryStart` came from — the served skill's own
+     * durable evidence, the brain's subject aggregate, or the neutral prior
+     * (no evidence at all). The completion's LMS passback reads it: a fold
+     * from the neutral prior is not a number the child's work produced.
+     * Absent on sessions prepared before IX04 recorded it.
+     */
+    masteryStartBasis?: MasteryStartBasis | null;
+    /** IX04: skill_evidence only — the skill key whose own evidence it is
+     * (every other skill keyed this session borrowed that start). */
+    masteryStartSkill?: string | null;
     /** BX02 item 5: this session IS the subject's placement probe — the
      * completion derives the subject's starting band from it. */
     placementProbe?: {
@@ -1792,6 +1806,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
+    // The item's own objective rides the holiday leg, so every later read of
+    // the "Why this lesson" card builds the same card the prepare did.
     const holidayProv = holidayLaunch
       ? {
           holiday: {
@@ -1799,6 +1815,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             itemId: holidayLaunch.itemId,
             planDay: holidayLaunch.planDay,
             planLength: holidayLaunch.planLength,
+            objectiveText: holidayLaunch.objectiveText,
           },
         }
       : {};
@@ -3167,16 +3184,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Evidence is keyed by the served template's PRIMARY graph id
     // (graph-evidence.ts masteryAfterKeys); a practice_only or legacy
     // template keys its own skillCode, hence the second lookup.
+    const servedPriorKey =
+      mode !== "lesson"
+        ? null
+        : servedSkillEvidence?.get(servedGraphSkillIds[0] ?? "") !== undefined
+          ? (servedGraphSkillIds[0] ?? null)
+          : servedSkillEvidence?.get(effectiveSkillCode) !== undefined
+            ? effectiveSkillCode
+            : null;
     const servedSkillPrior =
-      mode === "lesson"
-        ? servedSkillEvidence?.get(servedGraphSkillIds[0] ?? "")?.latestScore ??
-          servedSkillEvidence?.get(effectiveSkillCode)?.latestScore ??
-          null
-        : null;
-    const masteryStart =
-      servedSkillPrior ??
-      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ??
-      50;
+      servedPriorKey !== null ? servedSkillEvidence?.get(servedPriorKey)?.latestScore ?? null : null;
+    const subjectAggregate =
+      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? null;
+    const masteryStart = servedSkillPrior ?? subjectAggregate ?? 50;
+    // IX04: which of the three the start is, persisted beside the state so
+    // the LMS passback never posts a fold from the neutral 50.
+    const masteryStartBasis: MasteryStartBasis =
+      servedSkillPrior !== null ? "skill_evidence" : subjectAggregate !== null ? "subject_aggregate" : "neutral_prior";
     const shellState = initShellState({ now, mode, masteryStart });
 
     const sessionData: ShellSessionData = {
@@ -3196,6 +3220,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
         graphSkillIds: servedGraphSkillIds,
         evidenceRole: servedEvidenceRole,
+        masteryStartBasis,
+        masteryStartSkill: masteryStartBasis === "skill_evidence" ? servedPriorKey : null,
         placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
         openTopic: openTopicServe
           ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
@@ -3557,9 +3583,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Server-assembled "Same goal, different path" descriptor from the
     // PERSISTED provenance just committed (clients render verbatim). BX08:
-    // on a break day the card names a class goal only when the planner's
-    // binding binds/bridges the class's own syllabus objective.
-    const whyLesson = breakDayClassClaimWithheld(curriculumProvenanceBlob) ? null : assembleWhyLessonDescriptor({
+    // on a break day or a holiday-plan launch the card names a class goal
+    // only when the planner's binding binds/bridges the class objective
+    // (decided inside the assembler, the same rule every read applies).
+    const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: targetBundle.provenance.curriculumSource,
         curriculumProvenance: curriculumProvenanceBlob,
@@ -3570,7 +3597,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         startedAt: session.startedAt ?? new Date(),
       },
       accessPlan: adaptivePlan?.accessPlan ?? null,
-      objectiveText: holidayLaunch?.objectiveText ?? targetBundle.canonicalForPlanner?.objectiveText ?? null,
+      objectiveText: holidayLaunch ? holidayLaunch.objectiveText : (targetBundle.canonicalForPlanner?.objectiveText ?? null),
       holidayContext:
         holidayLaunch && holidayLaunch.planDay !== null
           ? {
@@ -5044,6 +5071,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       });
       const sessionSkills = new Set(perSkill.keys());
+      // IX04 (honest passback): the LMS score per graph skill. A skill whose
+      // start was a real prior (its own evidence, or the brain's subject
+      // aggregate) passes its fold above; a skill with no prior of its own —
+      // the neutral 50, or a start borrowed from another skill's evidence —
+      // passes its own server-scored independent accuracy instead, so an
+      // all-correct first lesson posts 1 and an all-wrong one 0 (the fold
+      // from 50 posted 0.625 / 0.375, numbers the child's work did not
+      // produce). A session prepared before the basis was recorded passes
+      // accuracy too. Zero independent items → nothing for that skill.
+      const startBasis = shellData.masteryStartBasis ?? null;
+      const hasOwnPrior = (skill: string): boolean => {
+        if (savedMastery[skill] !== undefined) return true;
+        if (startBasis === "subject_aggregate") return true;
+        return startBasis === "skill_evidence" && shellData.masteryStartSkill === skill;
+      };
+      const lmsSessionSkillMastery: Record<string, number> = Object.fromEntries(
+        signalMovements.map((m) => {
+          const s = perSkill.get(m.skillId)!;
+          return [m.skillId, hasOwnPrior(m.skillId) ? m.after : s.correct / s.n];
+        }),
+      );
       const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
         ([skillCode, s]) => ({
           skillCode,
@@ -5612,13 +5660,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               lmsAssignmentId:
                 ((row as { curriculumProvenance?: Record<string, unknown> | null }).curriculumProvenance
                   ?.lmsAssignmentId as string | undefined) ?? null,
-              // The session's own post-completion fold per graph skill (0..1,
-              // independent work only) — the score when no BKT row exists
-              // (basis session_mastery_fold; BKT wins). A practice_only
-              // template earns no graph evidence, so it passes none.
-              sessionSkillMastery: evidenceKeying.practiceOnly
-                ? null
-                : Object.fromEntries(signalMovements.map((m) => [m.skillId, m.after])),
+              // The session's own number per graph skill (0..1, independent
+              // work only: the fold from a real prior, else the skill's own
+              // accuracy — see lmsSessionSkillMastery) — the score when no
+              // BKT row exists (basis session_mastery_fold; BKT wins). A
+              // practice_only template earns no graph evidence, so it passes none.
+              sessionSkillMastery: evidenceKeying.practiceOnly ? null : lmsSessionSkillMastery,
             },
           });
         }
@@ -5804,8 +5851,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     } catch {
       /* plan unreadable → descriptor without adaptation rows */
     }
-    // BX08: same break-day class-claim rule as prepare (persisted provenance).
-    const whyLesson = breakDayClassClaimWithheld((row as any).curriculumProvenance ?? null) ? null : assembleWhyLessonDescriptor({
+    // BX08: the assembler applies the same class-goal rule as prepare
+    // (persisted provenance, holiday card rebuilt from its `holiday` leg).
+    const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: (row as any).curriculumSource ?? null,
         curriculumProvenance:
@@ -5832,8 +5880,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       schoolingMode: (row as any).schoolingMode ?? null,
       deliveryMode: (row as any).deliveryMode ?? null,
       curriculumSource: (row as any).curriculumSource ?? null,
-      curriculumProvenance:
+      // The learner copy (BX08): no class unit the card withheld, no level
+      // fields — the legacy chip reads this when `whyLesson` is null.
+      curriculumProvenance: learnerSessionProvenance(
         ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+      ),
       whyLesson,
       entry: shellData.entry ?? null,
       progress: progressFor(shellData),

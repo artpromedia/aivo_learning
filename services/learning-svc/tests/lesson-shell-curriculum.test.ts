@@ -387,11 +387,15 @@ test("holiday-plan item launches through the canonical shell and completes on se
     });
     const body = res.json();
     assert.equal(body.status, "ready", JSON.stringify(body).slice(0, 300));
-    // The plan item's objective IS the immediate target (WS3 rule F).
-    assert.equal(body.whyLesson.goal.objectiveText, "Keep unit rates strong over break.");
-    assert.ok(body.whyLesson.holidayContext);
-    assert.equal(body.whyLesson.holidayContext.planDay, 1);
-    assert.equal(body.whyLesson.holidayContext.approvedByParent, true);
+    // The plan item's objective IS the immediate target (WS3 rule F), but it
+    // is the parent's plan, not the class's. Copy rule (changed from the WS3
+    // pin that showed it under "Your class is working on"): with no
+    // objective binding that binds or bridges the class objective, the card
+    // is the holiday card alone — no unit, no objective, no class heading.
+    assert.deepEqual(body.whyLesson.holidayContext, { planDay: 1, planLength: 1, breakName: "School break", approvedByParent: true });
+    assert.deepEqual(body.whyLesson.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: "6" });
+    assert.equal(body.whyLesson.contextKind, undefined);
+    assert.equal(body.whyLesson.degraded, undefined);
 
     // Launch marked the item started (idempotent progress event).
     const [afterStart] = await db
@@ -406,6 +410,22 @@ test("holiday-plan item launches through the canonical shell and completes on se
     const prov = row.curriculumProvenance as Record<string, any>;
     assert.equal(prov.holiday.itemId, item.id);
     assert.equal(prov.holiday.planId, plan.id);
+    assert.equal(prov.holiday.objectiveText, "Keep unit rates strong over break.", "the item's objective rides the holiday leg");
+    assert.equal(prov.objectiveBinding ?? null, null);
+    // Both session reads build the same holiday card from the persisted leg,
+    // and their provenance gives the legacy chip no class unit to name.
+    for (const url of [`/api/learning/lesson-shell/${body.sessionId}`, `/api/learning/sessions/${body.sessionId}`]) {
+      const read = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${fam.parentToken}` } });
+      assert.equal(read.statusCode, 200, read.body.slice(0, 300));
+      const readBody = read.json();
+      // (Adaptation rows are the Lesson Shell's own read of the plan; the
+      // sessions GET carries none — the goal and holiday legs are the card.)
+      for (const key of ["goal", "holidayContext", "contextKind", "degraded", "source"]) {
+        assert.deepEqual(readBody.whyLesson[key], body.whyLesson[key], `${url}: the prepare's ${key}`);
+      }
+      assert.equal(readBody.curriculumProvenance.unit, undefined, `${url}: no class unit for the chip`);
+      assert.equal(readBody.curriculumProvenance.holiday.itemId, item.id);
+    }
 
     // Completing the session commits the item completion BEFORE responding.
     const complete = await app.inject({

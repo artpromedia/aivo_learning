@@ -25,9 +25,11 @@
  * read INSIDE the completion transaction — the BKT estimate at the child's
  * own delivery level (`masteryBasis:'bkt_p_mastery'`). When NO skill has a
  * BKT row (production's default: the mastery model is off), the session's
- * own post-completion fold per graph skill — which the completion route
- * computed in the same transaction and passes as `sessionSkillMastery` —
- * is used instead (`masteryBasis:'session_mastery_fold'`). The payload
+ * own server-scored number per graph skill — which the completion route
+ * computed in the same transaction and passes as `sessionSkillMastery`:
+ * the post-completion fold for a skill that started from a real prior, the
+ * skill's own independent accuracy for one that started from the neutral
+ * prior — is used instead (`masteryBasis:'session_mastery_fold'`). The payload
  * carries the number only, never the level. `masteryScore` is the mean of
  * the values; all three fields are omitted when neither source has a value
  * (the intake then records a completion with no fabricated score).
@@ -50,14 +52,16 @@ export const LMS_ACTIVITY_EVENT_TYPES = [
 export type LmsActivityEventType = (typeof LMS_ACTIVITY_EVENT_TYPES)[number];
 
 /**
- * `session_mastery_fold` (IX04 review, contract change escalated to the
- * coordinator): the lesson's own post-completion per-graph-skill fold
- * (lesson-shell's `signalMovements[].after`), used only when no BKT row
- * exists for any of the session's skills — production runs with
- * AIVO_MASTERY_MODEL_ENABLED unset, so learner_skill_mastery holds no
- * graph-skill rows there. The integration-svc intake must list it in its
- * MASTERY_BASES before lesson-shell passes `sessionSkillMastery`; until
- * then the fallback is dormant (no input → no fold).
+ * `session_mastery_fold` (IX04, contract §D): the lesson's own server-scored
+ * number per graph skill, used only when no BKT row exists for any of the
+ * session's skills — production runs with AIVO_MASTERY_MODEL_ENABLED unset,
+ * so learner_skill_mastery holds no graph-skill rows there. Per skill it is
+ * the post-completion fold (lesson-shell's `signalMovements[].after`) when
+ * the skill started from a real prior (its own evidence or the brain's
+ * subject aggregate), else its independent accuracy this session (correct /
+ * answered, 0..1) — a fold from the neutral prior is a number the child's
+ * work did not produce. A skill with no independent item has no value. The
+ * integration-svc intake lists it in MASTERY_BASES.
  */
 export const LMS_MASTERY_BASES = ["bkt_p_mastery", "assessment_fraction_correct", "session_mastery_fold"] as const;
 export type LmsMasteryBasis = (typeof LMS_MASTERY_BASES)[number];
@@ -377,10 +381,10 @@ export interface LessonLmsContext {
   /** The LMS assignment the session was started from (provenance only). */
   lmsAssignmentId?: string | null;
   /**
-   * The session's post-completion mastery fold per graph skill (0..1;
-   * lesson-shell's `signalMovements[].after`, independent work only). Used
-   * ONLY when no BKT row exists for any session skill; keys that are not
-   * the session's graph skills are dropped.
+   * The session's own number per graph skill (0..1, independent work only;
+   * see `session_mastery_fold`: the fold from a real prior, else the skill's
+   * accuracy). Used ONLY when no BKT row exists for any session skill; keys
+   * that are not the session's graph skills are dropped.
    */
   sessionSkillMastery?: Record<string, number> | null;
 }
@@ -454,7 +458,7 @@ export async function emitLessonLmsActivityEvent(
   });
 }
 
-/** The session fold restricted to the session's graph skills, 0..1 only. */
+/** The session's numbers restricted to the session's graph skills, 0..1 only. */
 export function sessionFoldMastery(
   fold: Record<string, number> | null | undefined,
   skillIds: string[],

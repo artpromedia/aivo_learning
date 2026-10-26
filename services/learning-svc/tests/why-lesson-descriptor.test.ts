@@ -531,12 +531,50 @@ test("BX08: a parent-approved holiday item on a break day keeps only its holiday
     });
     assert.equal(d?.goal.unitTitle, "Ratios & unit rates");
   }
-  // A school-day read of a holiday launch rebuilds the same holiday card the prepare showed.
-  const schoolDayRead = assembleWhyLessonDescriptor({
-    row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...AUTHORITATIVE_ROW.curriculumProvenance, holiday: { planId: "p", itemId: "i", planDay: 1, planLength: 3 } } },
-  });
-  assert.equal(schoolDayRead?.goal.unitTitle, "Ratios & unit rates");
-  assert.deepEqual(schoolDayRead?.holidayContext, { planDay: 1, planLength: 3, breakName: "School break", approvedByParent: true });
+});
+
+test("copy rule: a holiday item on a SCHOOL day shows its holiday card only unless a binding binds or bridges the class objective", () => {
+  // Changed from the WS3 rule F pin, which showed the item's objective under
+  // "Your class is working on": the item is the parent's plan, not the
+  // class's, and the persisted unit is the class's current one.
+  const ITEM = "Keep unit rates strong over break.";
+  const holiday = { planId: "p", itemId: "i", planDay: 1, planLength: 3, objectiveText: ITEM };
+  const card = { planDay: 1, planLength: 3, breakName: "School break", approvedByParent: true as const };
+  const schoolProv = { ...AUTHORITATIVE_ROW.curriculumProvenance, holiday };
+  for (const objectiveBinding of [undefined, null, { state: "unbound", classClaimAllowed: false }, { state: "bound", classClaimAllowed: false }]) {
+    const prov = { ...schoolProv, objectiveBinding };
+    const prepare = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov }, objectiveText: ITEM, holidayContext: card });
+    const read = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov } });
+    for (const [label, d] of [["prepare", prepare], ["read", read]] as const) {
+      assert.ok(d, `${label}: the holiday card renders`);
+      assert.deepEqual(d.holidayContext, card, label);
+      assert.deepEqual(d.goal, { unitTitle: null, objectiveText: null, classLabel: null, gradeBand: "6" }, `${label} ${JSON.stringify(objectiveBinding)}`);
+      assert.equal(d.contextKind, undefined, `${label}: no "Your class is working on" heading`);
+      assert.equal(d.degraded, undefined, label);
+    }
+  }
+  // With no plan day there is no holiday card, and no class goal: no card.
+  assert.equal(
+    assembleWhyLessonDescriptor({
+      row: { ...AUTHORITATIVE_ROW, curriculumProvenance: { ...schoolProv, holiday: { ...holiday, planDay: null } } },
+      objectiveText: ITEM,
+    }),
+    null,
+  );
+  // A class-claiming binding names the class unit with the ITEM's own
+  // objective — the prepare's argument and the persisted holiday leg agree,
+  // so every read shows what the prepare did.
+  for (const state of ["bound", "bridge"]) {
+    const prov = { ...schoolProv, objectiveText: "The class's objective.", objectiveBinding: { state, classClaimAllowed: true } };
+    const prepare = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov }, objectiveText: ITEM, holidayContext: card });
+    const read = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov } });
+    assert.deepEqual(read, prepare, `${state}: the read rebuilds the prepare's card`);
+    assert.equal(read?.goal.unitTitle, "Ratios & unit rates");
+    assert.equal(read?.goal.objectiveText, ITEM);
+    assert.equal(read?.contextKind, "in_school");
+  }
+  // A school-day lesson with no holiday leg keeps the BX06 rules (no binding = the class goal).
+  assert.equal(assembleWhyLessonDescriptor({ row: AUTHORITATIVE_ROW })?.goal.unitTitle, "Ratios & unit rates");
 });
 
 test("BX08: the learner copy of a break-day provenance drops the next term's unit and every level field", () => {
@@ -569,4 +607,32 @@ test("BX08: the learner copy of a break-day provenance drops the next term's uni
   const school = { unit: "Ratios & unit rates", gradeLevel: "6", breakTarget: null };
   assert.equal(learnerSessionProvenance(school), school);
   assert.equal(learnerSessionProvenance(null), null);
+});
+
+test("copy rule: the learner copy names no class unit whenever the card withholds the class goal — school-day holiday item, BX06 verdict", () => {
+  const school = { unit: "Ratios & unit rates", objectiveText: "Use ratio reasoning.", gradeLevel: "6" };
+  const holiday = { planId: "p", itemId: "i", planDay: 1, planLength: 3, objectiveText: "Keep unit rates strong over break." };
+  // A holiday item without a class-claiming binding, a teacher target that
+  // did not steer, a binding whose class claim was refused: the legacy chip
+  // ("Your class is working on {unit}, this lesson helps you with it!")
+  // gets no unit, so it falls back to its plain line.
+  for (const extra of [
+    { holiday },
+    { holiday, objectiveBinding: { state: "unbound", classClaimAllowed: false } },
+    { teacherTarget: { steering: false } },
+    { objectiveBinding: { state: "unbound", classClaimAllowed: false } },
+  ]) {
+    const prov = { ...school, ...extra };
+    const out = learnerSessionProvenance(prov)!;
+    assert.equal("unit" in out, false, JSON.stringify(extra));
+    assert.equal("objectiveText" in out, false, JSON.stringify(extra));
+    assert.equal(out.gradeLevel, "6");
+    assert.equal(prov.unit, "Ratios & unit rates", "the stored blob is not mutated");
+    // ...and the card agrees: no class goal on it either.
+    const d = assembleWhyLessonDescriptor({ row: { ...AUTHORITATIVE_ROW, curriculumProvenance: prov } });
+    assert.ok(d === null || (d.goal.unitTitle === null && d.goal.objectiveText === null), JSON.stringify(d));
+  }
+  // A holiday item whose binding binds the class objective keeps the unit.
+  const bound = learnerSessionProvenance({ ...school, holiday, objectiveBinding: { state: "bound", classClaimAllowed: true } })!;
+  assert.equal(bound.unit, "Ratios & unit rates");
 });

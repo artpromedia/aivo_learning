@@ -491,23 +491,32 @@ def _target_source_status(ctx):
     return ctx["sourceStatus"]
 
 
-def _target_published_pins_hold(ctx):
-    """Python mirror of resolvedInstructionalTargetSchema's published-pins
-    rule (packages/aivo-intelligence-contracts/src/schema.ts) on the target
-    learning-svc builds: a published claim requires exact
-    curriculumVersionId + assignmentId pins."""
-    return _target_source_status(ctx) != "published" or (
+def _pins_hold(status, ctx):
+    return status != "published" or (
         bool(ctx["curriculumVersionId"]) and bool(ctx["provenance"]["assignmentId"]))
+
+
+def _published_pins_hold(ctx):
+    """Python mirror of resolvedInstructionalTargetSchema's published-pins
+    rule (packages/aivo-intelligence-contracts/src/schema.ts) on brain-svc's
+    own context, which assessment-svc grounding and tutor-svc read
+    directly: a published claim requires exact curriculumVersionId +
+    assignmentId pins."""
+    return _pins_hold(ctx["sourceStatus"], ctx)
+
+
+def _target_published_pins_hold(ctx):
+    """The same rule on the target learning-svc builds from the context."""
+    return _pins_hold(_target_source_status(ctx), ctx)
 
 
 def test_skill_graph_break_preview_keeps_the_connection_and_the_target_never_claims_published():
     # Winter break: this year's teacher syllabus governs (asg-now is live)
     # but its next unit has no objectives → the skill-graph preview. The
-    # current assignment is still recorded and no version is pinned. The
-    # context keeps "published" (the family-svc hub reads it as the live
-    # connection — held until the hub change lands, BX08.md); the target
-    # learning-svc builds from it is standards_catalogue, never an unpinned
-    # published claim.
+    # current assignment is still recorded (the family-svc hub keeps the
+    # connected label from it) and no version is pinned, so the status is
+    # the closed-vocabulary standards_catalogue, never an unpinned
+    # published, on the context and on the target learning-svc builds.
     units = [dict(NOW_UNITS[0], pacing_start=date(2026, 8, 17), pacing_end=date(2026, 12, 18)),
              dict(NOW_UNITS[1], pacing_start=date(2027, 1, 4), pacing_end=date(2027, 2, 26))]
     ctx, _cat = _resolve(_syllabus_db(version_units={"ver-now": units}, unit_objectives={}),
@@ -518,9 +527,9 @@ def test_skill_graph_break_preview_keeps_the_connection_and_the_target_never_cla
     assert ctx["provenance"]["assignmentId"] == "asg-now"
     assert ctx["curriculumVersionId"] is None
     assert ctx["provenance"]["curriculumVersionId"] is None
-    assert ctx["sourceStatus"] == "published"
+    assert ctx["sourceStatus"] == "standards_catalogue"
     assert _target_source_status(ctx) == "standards_catalogue"
-    assert _target_published_pins_hold(ctx)
+    assert _published_pins_hold(ctx) and _target_published_pins_hold(ctx)
 
     # The teacher_syllabus preview IS the published next unit: published,
     # with the preview's exact pins, on the context and the target.
@@ -530,14 +539,14 @@ def test_skill_graph_break_preview_keeps_the_connection_and_the_target_never_cla
     assert _target_source_status(ctx) == "published"
     assert ctx["curriculumVersionId"] == "ver-next"
     assert ctx["provenance"]["assignmentId"] == "asg-next"
-    assert _target_published_pins_hold(ctx)
+    assert _published_pins_hold(ctx) and _target_published_pins_hold(ctx)
 
     # The same school day (no break) keeps the published current version.
     ctx, _cat = _resolve(_syllabus_db(version_units={"ver-now": units}, unit_objectives={}),
                          "2026-10-07")
     assert ctx.get("breakTarget") is None
     assert ctx["sourceStatus"] == "published" and ctx["curriculumVersionId"] == "ver-now"
-    assert _target_published_pins_hold(ctx)
+    assert _published_pins_hold(ctx) and _target_published_pins_hold(ctx)
 
 
 # ---------------------------------------------------------------------------

@@ -34,7 +34,10 @@
  *      EVERY reader (Lesson Shell prepare + GET, sessions GET) unless the
  *      objective binding binds or bridges with classClaimAllowed — a
  *      parent-approved holiday item on a teacher-syllabus break day keeps
- *      only its holiday card on all three, never the next term's unit;
+ *      only its holiday card on all three, never the next term's unit; and
+ *      the provenance both GETs return is the learner copy: the legacy
+ *      chip (ported from the clients) falls back to its plain line, and no
+ *      previewBand / deliveryLevel / enrolledGrade reaches the child;
  *  10. `/holiday-today` reads the learner's local day in the same timezone
  *      order (plan → its calendar → the learner's → America/Chicago) around
  *      midnight UTC.
@@ -866,7 +869,63 @@ async function whyLessonReaders(sessionId: string) {
   assert.equal(shell.statusCode, 200, shell.body.slice(0, 300));
   const sessions = await app.inject({ method: "GET", url: `/api/learning/sessions/${sessionId}`, headers });
   assert.equal(sessions.statusCode, 200, sessions.body.slice(0, 300));
-  return { shellGet: shell.json().whyLesson ?? null, sessionsGet: sessions.json().whyLesson ?? null };
+  return {
+    shellGet: shell.json().whyLesson ?? null,
+    sessionsGet: sessions.json().whyLesson ?? null,
+    bodies: [
+      ["Lesson Shell GET", shell.json()],
+      ["sessions GET", sessions.json()],
+    ] as Array<[string, any]>,
+  };
+}
+
+/**
+ * Port of the clients' legacy "Why this lesson?" chip sentence
+ * (apps/mobile/src/lib/whyLessonChip.ts `pickWhyLessonSentence`, the
+ * verbatim twin of apps/web WhyLessonChip.tsx) — what the child reads when
+ * the card is null: classPlan = "Your class is working on {unit}, this
+ * lesson helps you with it!".
+ */
+const CHIP_CLASS_PLAN_SOURCES: ReadonlySet<string> = new Set(["teacher_uploaded_plan", "school_curriculum", "district_curriculum"]);
+function chipLearnerSafeUnit(unit: unknown): string | null {
+  if (typeof unit !== "string") return null;
+  const s = unit.trim();
+  if (!s || s.length > 80) return null;
+  if (s.includes("@")) return null;
+  if (/\.(pdf|docx?|xlsx?|pptx?|csv|txt|png|jpe?g)$/i.test(s)) return null;
+  return s;
+}
+function pickWhyLessonSentence(session: {
+  curriculumSource?: string | null;
+  curriculumProvenance?: Record<string, unknown> | null;
+}): { kind: "classPlan"; unit: string } | { kind: "standards"; grade: string } | { kind: "fallback" } {
+  const source = session.curriculumSource ?? null;
+  const prov = session.curriculumProvenance ?? null;
+  const unit = chipLearnerSafeUnit(prov?.unit);
+  if (source && CHIP_CLASS_PLAN_SOURCES.has(source) && unit) return { kind: "classPlan", unit };
+  const grade = typeof prov?.gradeLevel === "string" && prov.gradeLevel.trim() ? prov.gradeLevel.trim() : null;
+  if (source === "jurisdictional_curriculum" && grade) return { kind: "standards", grade };
+  return { kind: "fallback" };
+}
+
+/** A learner GET body hands the child no class unit and no level gap. */
+function assertLearnerCopy(label: string, body: any, opts: { chip: "fallback" | "classPlan" }) {
+  const prov = body.curriculumProvenance as Record<string, any>;
+  assert.ok(prov, `${label}: provenance present`);
+  for (const key of ["breakTarget", "breakPreview"]) {
+    const block = prov[key];
+    if (!block) continue;
+    for (const field of ["previewBand", "deliveryLevel", "enrolledGrade"]) {
+      assert.equal(field in block, false, `${label}: ${key}.${field} reaches the child`);
+    }
+  }
+  if (opts.chip === "fallback") {
+    assert.equal("unit" in prov, false, `${label}: the next term's unit reaches the chip`);
+    assert.deepEqual(pickWhyLessonSentence(body), { kind: "fallback" }, `${label}: the chip's plain line`);
+  } else {
+    assert.equal(pickWhyLessonSentence(body).kind, "classPlan", label);
+  }
+  assert.doesNotMatch(JSON.stringify(body.whyLesson ?? null), /grade \d|below|the AI\b/i, label);
 }
 
 test("9. the Why-this-lesson card withholds the class goal on a break day for every reader unless the binding binds or bridges", { skip: SKIP }, async () => {
@@ -891,6 +950,11 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
     const readers = await whyLessonReaders(dark.sessionId);
     assert.equal(readers.shellGet, null, "Lesson Shell GET");
     assert.equal(readers.sessionsGet, null, "sessions GET");
+    // With no card the clients render the legacy chip from the returned
+    // provenance: it must not say "Your class is working on Multi-digit
+    // addition", and no delivery-level-vs-grade field rides along.
+    assert.equal(prov.breakTarget.deliveryLevel, "3", "the stored row keeps the adult fields");
+    for (const [label, body] of readers.bodies) assertLearnerCopy(label, body, { chip: "fallback" });
   } finally {
     process.env.AIVO_FEATURE_HOLIDAY_PLANS = prior;
   }
@@ -908,6 +972,8 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
   for (const card of [bound.whyLesson, readers.shellGet, readers.sessionsGet]) {
     assert.doesNotMatch(JSON.stringify(card), /grade \d|below|the AI\b/i);
   }
+  // Bound: the chip may name the class's own next unit; the level fields still go.
+  for (const [label, body] of readers.bodies) assertLearnerCopy(label, body, { chip: "classPlan" });
 
   // A parent-approved holiday item on the same break day (today's open
   // item wins the plain launch): the persisted `unit` is still the next
@@ -940,6 +1006,7 @@ test("9. the Why-this-lesson card withholds the class goal on a break day for ev
       assert.equal(card.degraded, undefined, label);
       assert.doesNotMatch(JSON.stringify(card), /Multi-digit addition/);
     }
+    for (const [label, body] of itemReaders.bodies) assertLearnerCopy(label, body, { chip: "fallback" });
   } finally {
     await db.update(d.holidayLearningPlans).set({ status: "ENDED" }).where(eq(d.holidayLearningPlans.id, hplan.id));
   }

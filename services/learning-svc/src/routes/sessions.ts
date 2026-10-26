@@ -83,6 +83,7 @@ import {
   type ExternalFocusEntry,
 } from "../services/instructional-target.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
+import { learnerSessionProvenance } from "../services/holiday-target.js";
 import {
   createSessionSchema,
   completeSessionSchema,
@@ -1213,14 +1214,17 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         curriculumVersionId: (session as { curriculumVersionId?: string | null }).curriculumVersionId ?? null,
         qualityScore: generated.qualityScore,
         // GEN-ED Curriculum Alignment: echo the provenance persisted on this
-        // run (exactly what the row records — grounding-failure marker
-        // included) so clients can answer "why this lesson?" without a
-        // second read.
+        // run (grounding-failure marker included) so clients can answer
+        // "why this lesson?" without a second read — as the learner copy
+        // (BX08: no class unit the card would withhold, no break-day level
+        // fields); the row keeps the full blob.
         schoolingMode: provenance.schoolingMode,
         curriculumSource: provenance.curriculumSource,
-        curriculumProvenance: groundingValid
-          ? curriculumProvenanceBlob
-          : { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" },
+        curriculumProvenance: learnerSessionProvenance(
+          groundingValid
+            ? curriculumProvenanceBlob
+            : { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" },
+        ),
         ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
@@ -1971,8 +1975,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       .orderBy(desc(lessonSessions.startedAt))
       .limit(20);
     // Stored stage plans (F05) and lesson-shell scripts (A06) carry
-    // server-held answer keys: redact both from every wire read.
-    return sessions.map((row: { sessionData: unknown }) => {
+    // server-held answer keys: redact both from every wire read. The
+    // provenance is the learner copy (BX08), as on the single-session read.
+    return sessions.map((stored: { sessionData: unknown; curriculumProvenance?: unknown }) => {
+      const row = {
+        ...stored,
+        curriculumProvenance: learnerSessionProvenance(
+          (stored.curriculumProvenance as Record<string, unknown> | null) ?? null,
+        ),
+      };
       const data = (row.sessionData as Record<string, unknown> | null) ?? null;
       if (!data) return row;
       const shell = data.lessonShell as { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } } | undefined;
@@ -2032,8 +2043,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // nothing is ever synthesized here.
         schoolingMode: row.schoolingMode ?? null,
         curriculumSource: row.curriculumSource ?? null,
-        curriculumProvenance:
+        // BX08: the LEARNER copy of it — the chip names no class unit the
+        // card withholds and sees no break-day level fields.
+        curriculumProvenance: learnerSessionProvenance(
           (row.curriculumProvenance as Record<string, unknown> | null) ?? null,
+        ),
         // Server-assembled "Same goal, different path" descriptor (WS3) —
         // built strictly from the persisted columns above; null → the chip
         // renders its legacy single sentence, never a guess.

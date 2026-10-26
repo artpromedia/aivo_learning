@@ -11,9 +11,9 @@
      without hiding the district's terms or timezone;
   4. a homeschool learner with no calendar is unchanged;
   5. a skill-graph break preview over a published district curriculum pins
-     no version, keeps the district connection, and the target learning-svc
-     builds from it is ``standards_catalogue``, never an unpinned
-     ``published``.
+     no version and keeps the district assignment; the context and the
+     target learning-svc builds from it are ``standards_catalogue``, never
+     an unpinned ``published``.
 
 Skips without a database (AIVO_TEST_DATABASE_URL / DATABASE_URL), like the
 other DB-gated brain-svc suites. Creates its own tenant fixture rows and
@@ -266,12 +266,15 @@ def test_break_day_with_no_pacing_plan_still_resolves_the_break(rows):
 def test_skill_graph_break_preview_over_a_published_district_curriculum_is_not_published(rows):
     """A published district curriculum governs, but its next unit has no
     objectives, so the break previews the skill graph. The district
-    assignment stays recorded and no version is pinned. The context keeps
-    "published" (the parent hub's live-connection signal — held until the
-    family-svc hub change lands, BX08.md); the target learning-svc builds is
-    standards_catalogue — never "published" without the exact version pin
-    (the target schema's published-pins rule)."""
-    from tests.test_bx08_break_target import _target_published_pins_hold, _target_source_status
+    assignment stays recorded (the parent hub keeps the district connection
+    from it) and no version is pinned, so the context and the target
+    learning-svc builds are standards_catalogue — never "published" without
+    the exact version pin (the target schema's published-pins rule)."""
+    from tests.test_bx08_break_target import (
+        _published_pins_hold,
+        _target_published_pins_hold,
+        _target_source_status,
+    )
 
     ids = rows
     cur = {k: str(uuid.uuid4()) for k in ("src", "ver", "asg", "unit")}
@@ -315,9 +318,9 @@ def test_skill_graph_break_preview_over_a_published_district_curriculum_is_not_p
         assert ctx["curriculumSource"] == "district_curriculum"
         assert ctx["provenance"]["assignmentId"] == cur["asg"]
         assert ctx["curriculumVersionId"] is None
-        assert ctx["sourceStatus"] == "published"
+        assert ctx["sourceStatus"] == "standards_catalogue"
         assert _target_source_status(ctx) == "standards_catalogue"
-        assert _target_published_pins_hold(ctx)
+        assert _published_pins_hold(ctx) and _target_published_pins_hold(ctx)
 
         school_day, _cat = _resolve(db, ids["kid"], "2026-10-07")
         assert school_day["breakTarget"] is None

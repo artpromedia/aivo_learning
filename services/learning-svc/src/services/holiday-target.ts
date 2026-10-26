@@ -36,6 +36,10 @@ function asStr(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === "object";
+}
+
 function strList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0) : [];
 }
@@ -289,77 +293,123 @@ export function breakTargetProvenance(
 }
 
 /**
+ * Whether the PERSISTED objective binding lets child copy name the class's
+ * goal ("Your class is working on …", "from your class"): the planner bound
+ * the lesson to the class objective or bridged to it, with
+ * `classClaimAllowed` (BX06). Nothing else — no binding, `unbound`, or a
+ * binding whose class claim was refused — names a class goal.
+ */
+export function bindingClaimsClassGoal(prov: Record<string, unknown> | null | undefined): boolean {
+  const binding = prov?.objectiveBinding as { state?: unknown; classClaimAllowed?: unknown } | null | undefined;
+  return (
+    isRecord(binding) &&
+    binding.classClaimAllowed === true &&
+    (binding.state === "bound" || binding.state === "bridge")
+  );
+}
+
+/**
  * Child copy on a break day (contract §0.7): the "Why this lesson" card may
- * name a class goal ("Your class is working on …") ONLY when the planner's
- * persisted objective binding binds or bridges to the class's own published
- * syllabus objective. On a break day the resolver's content and its `unit`
- * describe the NEXT term's preview, and its `curriculumSource` is still the
- * current tier — so without a class-claiming binding no class goal may be
- * named. Reads the PERSISTED provenance blob. A parent-approved holiday-plan
- * launch is NOT exempt: its own item is not the class's objective either.
+ * name a class goal ONLY when `bindingClaimsClassGoal`. On a break day the
+ * resolver's content and its `unit` describe the NEXT term's preview, and
+ * its `curriculumSource` is still the current tier — so without a
+ * class-claiming binding no class goal may be named. Reads the PERSISTED
+ * provenance blob.
+ */
+export function breakDayClassGoalWithheld(prov: Record<string, unknown> | null | undefined): boolean {
+  if (!prov || !isRecord(prov.breakTarget)) return false;
+  return !bindingClaimsClassGoal(prov);
+}
+
+/**
+ * A parent-approved holiday-plan launch — on a break day OR a school day —
+ * teaches the ITEM's own objective, not the class's, while the persisted
+ * `unit` and `curriculumSource` are still the class's. So it names no class
+ * goal unless `bindingClaimsClassGoal` either. `holidayLaunch` is the
+ * prepare's word before the row is read back; a later read sees the
+ * persisted `holiday` leg.
+ */
+export function holidayClassGoalWithheld(
+  prov: Record<string, unknown> | null | undefined,
+  opts: { holidayLaunch?: boolean } = {},
+): boolean {
+  const launch = opts.holidayLaunch === true || isRecord(prov?.holiday);
+  return launch && !bindingClaimsClassGoal(prov);
+}
+
+/**
+ * The one class-goal rule for child copy on a lesson that is not the class's
+ * current objective by construction: a break day or a holiday-plan launch
+ * names a class goal only when `bindingClaimsClassGoal`.
  *
  * Applied inside `assembleWhyLessonDescriptor` (why-lesson.ts), so every
  * reader of the card — the Lesson Shell's prepare and GET and the sessions
  * GET — decides it the same way: no card, or (holiday-plan launch) the
- * holiday card with no class goal.
+ * holiday card with no class goal; and by `learnerSessionProvenance` for
+ * the legacy chip.
  */
-export function breakDayClassGoalWithheld(prov: Record<string, unknown> | null | undefined): boolean {
-  if (!prov) return false;
-  const bt = prov.breakTarget;
-  if (!bt || typeof bt !== "object") return false;
-  const binding = prov.objectiveBinding as { state?: unknown; classClaimAllowed?: unknown } | null | undefined;
-  const claims =
-    !!binding &&
-    typeof binding === "object" &&
-    binding.classClaimAllowed === true &&
-    (binding.state === "bound" || binding.state === "bridge");
-  return !claims;
+export function classGoalWithheld(
+  prov: Record<string, unknown> | null | undefined,
+  opts: { holidayLaunch?: boolean } = {},
+): boolean {
+  return breakDayClassGoalWithheld(prov) || holidayClassGoalWithheld(prov, opts);
 }
 
 /**
- * Whether the WHOLE card is withheld on a break day: `breakDayClassGoalWithheld`
- * for a launch without a holiday-plan leg. A parent-approved holiday-plan
- * launch (`holiday`) keeps its holiday card; the assembler drops only its
- * class goal. The Lesson Shell's prepare and GET still pre-gate on this —
- * redundant, since `assembleWhyLessonDescriptor` applies the same rule.
+ * BX06's school-day verdict on the persisted provenance: a teacher target
+ * that did not steer (teacherAlignment off, or an objective with no steering
+ * skill), or a planner binding whose class claim was refused, keeps the
+ * class goal off child copy — the lesson is practice. The same test
+ * `assembleWhyLessonDescriptor` applies before it names a class goal.
  */
-export function breakDayClassClaimWithheld(prov: Record<string, unknown> | null | undefined): boolean {
-  if (prov?.holiday && typeof prov.holiday === "object") return false;
-  return breakDayClassGoalWithheld(prov);
+export function teacherVerdictWithholdsClassGoal(prov: Record<string, unknown> | null | undefined): boolean {
+  const teacherTarget = prov?.teacherTarget as { steering?: unknown } | null | undefined;
+  const binding = prov?.objectiveBinding as { classClaimAllowed?: unknown } | null | undefined;
+  return (
+    (isRecord(teacherTarget) && teacherTarget.steering === false) ||
+    (isRecord(binding) && binding.classClaimAllowed === false)
+  );
 }
 
 /** Adult-only level fields of the persisted break blocks. */
 const BREAK_LEVEL_FIELDS = ["previewBand", "deliveryLevel", "enrolledGrade", "capped", "basis"] as const;
 
 /**
- * The learner client's copy of a session's PERSISTED provenance, for the
- * learner-facing session reads (`GET /api/learning/sessions/:id`, the Lesson
- * Shell GET) to return in place of the raw blob. The legacy "Why this
- * lesson?" chip (web WhyLessonChip, mobile `pickWhyLessonSentence`) builds
- * "Your class is working on {unit}" from `curriculumSource` + `unit`, and it
- * renders whenever the card is null — so when the break-day class goal is
- * withheld the next term's `unit` and `objectiveText` are dropped and the
- * chip falls back to its plain line. On every break day the level fields of
- * `breakTarget` / `breakPreview` are dropped too, so the copy hands the
- * child's client no delivery-level-vs-enrolled-grade gap. Any other blob is
- * returned as is.
+ * The learner client's copy of a session's PERSISTED provenance, which every
+ * learner-reachable session read (`GET /api/learning/sessions/:id` and the
+ * session list and create responses in routes/sessions.ts, the Lesson Shell
+ * GET) returns in place of the raw blob. The legacy "Why this lesson?" chip
+ * (web WhyLessonChip, mobile `pickWhyLessonSentence`) builds "Your class is
+ * working on {unit}, this lesson helps you with it!" from `curriculumSource`
+ * + `unit`, and it renders whenever the card is null — so whenever the card
+ * names no class goal (`classGoalWithheld`: a break day or a holiday-plan
+ * launch without a class-claiming binding; `teacherVerdictWithholdsClassGoal`)
+ * `unit` and `objectiveText` are dropped and the chip falls back to its
+ * plain line. On every break day the level fields of `breakTarget` /
+ * `breakPreview` are dropped too, so the copy hands the child's client no
+ * delivery-level-vs-enrolled-grade gap. Any other blob is returned as is;
+ * the stored blob is never mutated.
  */
 export function learnerSessionProvenance(
   prov: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> | null {
   if (!prov) return null;
-  if (!prov.breakTarget || typeof prov.breakTarget !== "object") return prov;
+  const breakDay = isRecord(prov.breakTarget);
+  const dropGoal = classGoalWithheld(prov) || teacherVerdictWithholdsClassGoal(prov);
+  if (!breakDay && !dropGoal) return prov;
   const out: Record<string, unknown> = { ...prov };
-  if (breakDayClassGoalWithheld(prov)) {
+  if (dropGoal) {
     delete out.unit;
     delete out.objectiveText;
   }
-  for (const key of ["breakTarget", "breakPreview"]) {
-    const block = out[key];
-    if (!block || typeof block !== "object") continue;
-    const copy = { ...(block as Record<string, unknown>) };
-    for (const field of BREAK_LEVEL_FIELDS) delete copy[field];
-    out[key] = copy;
+  if (breakDay) {
+    for (const key of ["breakTarget", "breakPreview"]) {
+      const block = out[key];
+      if (!isRecord(block)) continue;
+      const copy = { ...block };
+      for (const field of BREAK_LEVEL_FIELDS) delete copy[field];
+      out[key] = copy;
+    }
   }
   return out;
 }
