@@ -169,14 +169,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         // prepare payload, so the key was on the device whatever the client
         // posted; the durable web-local ledger only upgrades the reason. Only
         // keyed choice steps are ever read against the script. Never re-scored.
+        // BX07: an item whose answer show-me (or another support) already
+        // modelled is guided practice too (`answer_exposed_by_support`), read
+        // from the durable ledger exactly as learning-svc does — so the verdict
+        // says "guided" and the client never shows it as solo work.
         const practice =
-          mayBeNarratedItem(step) && current.explainer
+          (mayBeNarratedItem(step) && current.explainer
             ? classifyPracticeEvidence({
                 step,
                 narrated: narratedWorkedExample({ script: current.explainer.script }, lesson),
                 playback: current.explainer.ledger,
               })
-            : null;
+            : null) ??
+          (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null);
 
         const applied = applyAnswer({
           state: prior,

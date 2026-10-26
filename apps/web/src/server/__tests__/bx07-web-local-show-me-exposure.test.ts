@@ -125,6 +125,9 @@ describe("BX07 (web-local): a correct tap after show-me is supported credit, nev
     const right = (await json(await postAnswer(sessionId, { stepId: step.id, response: correctAnswerFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: "bx07w-show-right" }))).data!;
     expect(right.result).toBe("correct");
     expect(right.masteryDelta, `¼ of ${full}, not ½ and not full`).toBe(Math.round(full * 0.25));
+    // The verdict says so on the wire (what FX09's "We worked this one
+    // together" reads), matching learning-svc.
+    expect(right.practice, "the verdict classifies the shown item as guided").toBe("guided");
     await abandon(sessionId);
   });
 
@@ -136,6 +139,7 @@ describe("BX07 (web-local): a correct tap after show-me is supported credit, nev
     const right = (await json(await postAnswer(sessionId, { stepId: step.id, response: correctAnswerFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: "bx07w-hint-right" }))).data!;
     expect(right.result).toBe("correct");
     expect(right.masteryDelta).toBe(Math.round(full * 0.5));
+    expect(right.practice ?? null, "a hint alone never makes the pass guided").toBeNull();
     expect(exposedIds((await storedShell(sessionId)).state)).toEqual([]);
     await abandon(sessionId);
   });
