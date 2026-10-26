@@ -56,6 +56,7 @@ from brain_svc.services.calendar_resolution import (
     DEFAULT_CALENDAR_TZ,
     break_kind_on_date,
     effective_calendar_candidates,
+    newest_per_scope,
     resolve_effective_calendar,
     select_effective_calendar,
 )
@@ -98,7 +99,6 @@ from brain_svc.services.lms_calendar_import import (
     lms_calendar_fingerprint,
     normalize_lms_calendar,
     public_source_ref,
-    select_wider_calendar,
 )
 from brain_svc.services.next_grade import fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
@@ -124,6 +124,10 @@ from brain_svc.services.unit_pacing import (
     VersionNotFound,
     compute_and_store_version_unit_pacing,
     recompute_unit_pacing_for_calendar_scope,
+)
+from brain_svc.services.wider_calendar import (
+    classroom_district_ids,
+    classroom_wider_calendar,
 )
 
 logger = logging.getLogger("brain-svc.pacing")
@@ -1457,29 +1461,6 @@ def _count_lms_import(provider: str, outcome: str, reason: str | None = None) ->
     inc_counter("brain_pacing_calendar_lms_imports_total", labels)
 
 
-def _classroom_district_ids(db: Session, tenant_id: str, classroom_id: str) -> list[str]:
-    """District ids of the classroom's live learners (the membership rule
-    ``effective_calendar_candidates`` uses for DISTRICT calendars)."""
-    rows = (
-        db.execute(
-            text(
-                """SELECT DISTINCT l.district_id
-                   FROM classroom_enrollments e
-                   JOIN learners l ON l.id = e.learner_id
-                   WHERE e.classroom_id = CAST(:cid AS uuid)
-                     AND e.removed_at IS NULL
-                     AND l.tenant_id = CAST(:tid AS uuid)
-                     AND l.district_id IS NOT NULL
-                   ORDER BY l.district_id"""
-            ),
-            {"cid": classroom_id, "tid": tenant_id},
-        )
-        .mappings()
-        .all()
-    )
-    return [str(r["district_id"]) for r in rows]
-
-
 def _share_lms_scope_locks(
     db: Session, tenant_id: str, school_id: str | None, district_ids: list[str]
 ) -> None:
@@ -1518,35 +1499,6 @@ def _newest_classroom_calendar(db: Session, tenant_id: str, classroom_id: str) -
         .first()
     )
     return dict(row) if row else None
-
-
-def _wider_calendar_rows(
-    db: Session, tenant_id: str, school_id: str, district_ids: list[str]
-) -> list[dict]:
-    """Every SCHOOL (the classroom's school) and DISTRICT (its live
-    learners' districts) calendar row, newest first, with ``term_count`` —
-    ``select_wider_calendar`` applies the newest-per-scope rule."""
-    rows = (
-        db.execute(
-            text(
-                """SELECT c.id, c.scope_type, c.scope_id, c.timezone, c.created_at,
-                          (SELECT count(*) FROM school_calendar_terms t
-                            WHERE t.calendar_id = c.id) AS term_count
-                   FROM school_calendars c
-                   WHERE c.tenant_id = CAST(:tid AS uuid)
-                     AND (
-                           (c.scope_type = 'SCHOOL' AND c.scope_id = :school_id)
-                        OR (c.scope_type = 'DISTRICT'
-                            AND c.scope_id = ANY(CAST(:dids AS text[])))
-                     )
-                   ORDER BY c.created_at DESC"""
-            ),
-            {"tid": tenant_id, "school_id": school_id, "dids": district_ids},
-        )
-        .mappings()
-        .all()
-    )
-    return [dict(r) for r in rows]
 
 
 def _lms_owner_live(db: Session, tenant_id: str, current: dict | None, incoming: dict) -> bool:
@@ -1672,7 +1624,7 @@ async def import_lms_calendar(
         # publish's yield takes them in (``_yield_lms_classroom_calendars``),
         # so the two can never wait on each other in a cycle.
         school_id = str(classroom["school_id"])
-        district_ids = _classroom_district_ids(db, tenant_id, classroom_id)
+        district_ids = classroom_district_ids(db, tenant_id, classroom_id)
         _share_lms_scope_locks(db, tenant_id, school_id, district_ids)
         _lock_lms_classroom(db, classroom_id)
         # A learner of a new district enrolled between the read and the
@@ -1680,13 +1632,13 @@ async def import_lms_calendar(
         # simultaneous district publish may deadlock with this import —
         # Postgres aborts one; this one answers 503 and the caller retries).
         late = [
-            d for d in _classroom_district_ids(db, tenant_id, classroom_id) if d not in district_ids
+            d for d in classroom_district_ids(db, tenant_id, classroom_id) if d not in district_ids
         ]
         if late:
             _share_lms_scope_locks(db, tenant_id, None, late)
             district_ids = sorted([*district_ids, *late])
         current = _newest_classroom_calendar(db, tenant_id, classroom_id)
-        wider = select_wider_calendar(_wider_calendar_rows(db, tenant_id, school_id, district_ids))
+        wider = classroom_wider_calendar(db, tenant_id, school_id, district_ids)
         decision = decide_lms_import(
             current=current,
             wider=wider,
@@ -2652,9 +2604,16 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
     requested calendar, or — by default — across the UNION of governing
     calendars (BX08 item 6: a family learning period's break counts beside
     the district's). Dates and the plan timezone are the learner's: the
-    governing term calendar's timezone, never UTC."""
+    governing term calendar's timezone, never UTC.
+
+    Only the NEWEST calendar of each governing scope counts (the rows
+    ``resolve_effective_calendar`` unions breaks over): a superseded row —
+    an LMS classroom calendar a zero-term yield row replaced, last year's
+    district calendar — governs no one, so its break_id or calendar_id is
+    a 404, as family-svc refuses it on preview and create."""
     candidates = effective_calendar_candidates(db, learner_id)
-    candidate_ids = {str(c["id"]) for c in candidates}
+    current = newest_per_scope(candidates)
+    candidate_ids = {str(c["id"]) for c in current}
     eff = resolve_effective_calendar(db, learner_id) if candidates else None
     learner_tz = (eff or {}).get("timezone")
     if req.break_id:
@@ -2678,7 +2637,7 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
     if req.calendar_id:
         if str(req.calendar_id) not in candidate_ids:
             raise HTTPException(status_code=404, detail="No school calendar for this learner")
-        cal: dict | None = next(c for c in candidates if str(c["id"]) == str(req.calendar_id))
+        cal: dict | None = next(c for c in current if str(c["id"]) == str(req.calendar_id))
     else:
         cal = select_effective_calendar(candidates)
     if not cal:

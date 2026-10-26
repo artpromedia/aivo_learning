@@ -914,6 +914,111 @@ def test_after_a_yield_the_classroom_syllabus_is_laid_on_the_school_calendar(ids
         db.close()
 
 
+def _school_learner_elsewhere(db, ids, district_id: str) -> str:
+    """Another learner of the fixture's school, in another district and NOT in
+    the classroom (deleted with the tenant by the fixture)."""
+    user_id, learner_id = str(uuid.uuid4()), str(uuid.uuid4())
+    db.execute(
+        text("""INSERT INTO users (id, tenant_id, email, name, role)
+                VALUES (:id, :tid, :email, 'IX03 other', 'LEARNER')"""),
+        {"id": user_id, "tid": ids["tenant"], "email": f"ix03-{user_id}@test.local"},
+    )
+    db.execute(
+        text("""INSERT INTO learners
+                    (id, tenant_id, user_id, parent_id, name, grade_level, school_id, district_id,
+                     affiliation_status, schooling_mode)
+                VALUES (:id, :tid, :uid, :pid, 'IX03 other kid', '5', :sid, :did, 'confirmed',
+                        'in_school')"""),
+        {"id": learner_id, "tid": ids["tenant"], "uid": user_id, "pid": ids["parent"],
+         "sid": ids["school"], "did": district_id},
+    )
+    db.commit()
+    return learner_id
+
+
+def test_after_a_district_yield_the_classroom_syllabus_is_laid_on_the_classrooms_district(ids):
+    """The district a classroom's syllabus falls back to is the one the yield
+    decision used — the classroom's live learners' districts
+    (``select_wider_calendar``), not "the one district every learner of the
+    school shares": this school's learners span two districts, so that rule
+    found none and laid the syllabus on the zero-term yield row."""
+    from brain_svc.services.unit_pacing import compute_and_store_version_unit_pacing
+
+    db = SessionLocal()
+    try:
+        d2 = f"ix03-lea2-{ids['tenant'][:8]}"
+        _school_learner_elsewhere(db, ids, d2)
+        _import(db, _body(ids))
+        district = _put(db, "DISTRICT", ids["district"], _scope_calendar(ids["tenant"], title_prefix="District"))
+        assert district["lmsCalendarsYielded"] == 1
+        newest = _classroom_rows(db, ids["classroom"])[0]
+        assert newest["term_count"] == 0
+        assert newest["source_ref"]["yieldedTo"] == {"scopeType": "DISTRICT", "calendarId": district["calendarId"]}
+        # Another district's calendar with terms does not govern this classroom.
+        _put(db, "DISTRICT", d2, _scope_calendar(ids["tenant"], title_prefix="Other district"))
+
+        record = compute_and_store_version_unit_pacing(db, ids["version"], tenant_id=ids["tenant"])
+        db.rollback()
+        assert record["calendarScope"] == {"type": "DISTRICT", "id": ids["district"]}
+        assert record["calendarId"] == district["calendarId"]
+        assert record["degradedReason"] is None
+    finally:
+        db.close()
+
+
+def test_after_a_yield_the_superseded_lms_break_is_no_longer_the_learners(ids):
+    """A holiday plan targets only a break of each governing scope's NEWEST
+    calendar: once the school calendar made the LMS classroom calendar yield,
+    the LMS row's Winter Break (and the row itself) is refused, as family-svc
+    refuses it on preview and create."""
+    from fastapi import HTTPException
+
+    from brain_svc.routes.pacing import HolidayPlanRecommendRequest, recommend_holiday_plan
+
+    db = SessionLocal()
+    try:
+        lms = _import(db, _body(ids))
+        old_break = str(
+            db.execute(
+                text("SELECT id FROM school_calendar_breaks WHERE calendar_id = CAST(:cid AS uuid)"),
+                {"cid": lms["calendarId"]},
+            ).scalar_one()
+        )
+        before = asyncio.run(recommend_holiday_plan(
+            ids["learner"], HolidayPlanRecommendRequest(break_id=old_break), db=db, auth=_Auth()))
+        assert before["breakRef"]["breakId"] == old_break
+
+        winter = {"name": "School winter break", "kind": "break",
+                  "start_date": _dates()["winter"][0].isoformat(),
+                  "end_date": _dates()["winter"][1].isoformat()}
+        school = _put(db, "SCHOOL", ids["school"],
+                      _scope_calendar(ids["tenant"], title_prefix="School", breaks=[winter]))
+        assert school["lmsCalendarsYielded"] == 1
+
+        with pytest.raises(HTTPException) as exc:
+            asyncio.run(recommend_holiday_plan(
+                ids["learner"], HolidayPlanRecommendRequest(break_id=old_break), db=db, auth=_Auth()))
+        assert exc.value.status_code == 404
+        with pytest.raises(HTTPException) as exc:
+            asyncio.run(recommend_holiday_plan(
+                ids["learner"], HolidayPlanRecommendRequest(calendar_id=lms["calendarId"]),
+                db=db, auth=_Auth()))
+        assert exc.value.status_code == 404
+        # The governing school calendar's break is still the learner's.
+        school_break = str(
+            db.execute(
+                text("SELECT id FROM school_calendar_breaks WHERE calendar_id = CAST(:cid AS uuid)"),
+                {"cid": school["calendarId"]},
+            ).scalar_one()
+        )
+        after = asyncio.run(recommend_holiday_plan(
+            ids["learner"], HolidayPlanRecommendRequest(break_id=school_break), db=db, auth=_Auth()))
+        assert after["breakRef"]["calendarId"] == school["calendarId"]
+        assert after["breakRef"]["breakId"] == school_break
+    finally:
+        db.close()
+
+
 # ---------------------------------------------------------------------------
 # 4. Refusals and honest skips
 # ---------------------------------------------------------------------------

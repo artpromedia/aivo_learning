@@ -161,7 +161,7 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           anotherWay: "Would you rather have 1/2 of a cookie or 1/3 of the same cookie? The half is more — so 1/3 < 1/2.",
           feedbackRight: "Yes! Halves are bigger pieces than thirds.",
           masteryDelta: 10,
-          brainWhy: "This is the exact skill on your Grade 3 path this week.",
+          brainWhy: "This is the exact skill on your path this week.",
         },
         {
           id: "n7", stage: "practice", kind: "mcq",
@@ -195,7 +195,7 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           anotherWay: "6 pieces, and you shade 3 — that's half of them. Different cuts, same amount. Equal!",
           feedbackRight: "Whoa — you spotted an equal pair. Different pieces, same amount!",
           masteryDelta: 12,
-          brainWhy: "You were ready for a challenge — this one usually appears in Grade 4.",
+          brainWhy: "You were ready for a challenge — this one is a stretch.",
           difficultyTier: "challenge",
         },
         {

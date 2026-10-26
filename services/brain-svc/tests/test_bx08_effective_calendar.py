@@ -54,6 +54,21 @@ def test_newest_per_scope_keeps_one_row_per_scope_id():
     assert ids == ["room-a", "cal-d", "room-b"]
 
 
+def test_ix03_yield_hands_the_classroom_to_the_school_terms():
+    """IX03 (twin of family test/bx08-holiday-lifecycle.test.ts): a
+    hand-entered school calendar made the classroom's LMS calendar yield (a
+    newer zero-term row). The newest row per scope counts first, so the
+    superseded LMS row, which still has terms, never governs again."""
+    yield_row = _cal("CLASSROOM", "cal-yield", scope_id="room-1")
+    school = _cal("SCHOOL", "cal-school", terms=2, scope_id="school-1")
+    old_lms = _cal("CLASSROOM", "cal-lms-old", terms=2, scope_id="room-1")
+    assert select_term_calendar([yield_row, school, old_lms])["id"] == "cal-school"
+    # A second classroom whose own calendar still has terms keeps CLASSROOM
+    # precedence.
+    room_2 = _cal("CLASSROOM", "cal-room-2", terms=3, scope_id="room-2")
+    assert select_term_calendar([yield_row, room_2, school, old_lms])["id"] == "cal-room-2"
+
+
 WINTER = {"id": "b-w", "calendar_id": "cal-d", "scope_type": "DISTRICT", "kind": "break",
           "name": "Winter break", "start_date": "2026-12-21", "end_date": "2027-01-01"}
 SUMMER = {"id": "b-s", "calendar_id": "cal-d", "scope_type": "DISTRICT", "kind": "summer",

@@ -124,18 +124,16 @@ const GEN_ID = "gen-nova-ccss-math-4-nbt-b-4-g4-d3";
 
 /**
  * Every level / internal key with a value, every generated cell id and every
- * level spelled in a string, anywhere in `body`. The authored lesson script
- * (a `lesson` with `steps`) is key-scanned but its prose is not text-scanned:
- * that copy is packages/lesson-shell's templates (nova and spark still say
- * "your Grade 3 path" in a `brainWhy`, a defect of that package).
+ * level spelled in a string, anywhere in `body` — the authored lesson script's
+ * prose (its `brainWhy`, `already`, prompts) included.
  */
 function levelHits(body: unknown): string[] {
   const hits: string[] = [];
-  const walk = (v: unknown, at: string, script = false): void => {
+  const walk = (v: unknown, at: string): void => {
     if (typeof v === "string") {
-      if (GENERATED_CELL_ID.test(v) || (!script && LEVEL_TEXT.test(v))) hits.push(`${at} = ${v.slice(0, 160)}`);
+      if (GENERATED_CELL_ID.test(v) || LEVEL_TEXT.test(v)) hits.push(`${at} = ${v.slice(0, 160)}`);
     } else if (Array.isArray(v)) {
-      v.forEach((x, i) => walk(x, `${at}[${i}]`, script));
+      v.forEach((x, i) => walk(x, `${at}[${i}]`));
     } else if (v && typeof v === "object") {
       for (const [k, x] of Object.entries(v)) {
         const p = `${at}.${k}`;
@@ -145,7 +143,7 @@ function levelHits(body: unknown): string[] {
         if (k === "whyLesson" && x && typeof x === "object" && (x as any).goal?.gradeBand != null) {
           hits.push(`${p}.goal.gradeBand = ${JSON.stringify((x as any).goal.gradeBand)}`);
         }
-        walk(x, p, script || (k === "lesson" && Array.isArray((x as { steps?: unknown } | null)?.steps)));
+        walk(x, p);
       }
     }
   };
@@ -475,8 +473,11 @@ test("pure scan: it finds a level at any depth, a generated cell id, and a card'
   assert.deepEqual(levelHits({ s: "Lessons keep grade-5 goals" }), [".s = Lessons keep grade-5 goals"]);
   assert.deepEqual(levelHits({ s: "Target: Grade 5 standards." }), [".s = Target: Grade 5 standards."]);
   assert.deepEqual(levelHits({ s: "Today we're working on: add within 1000." }), []);
-  // The authored script's prose is the template package's; its keys are still scanned.
-  assert.deepEqual(levelHits({ lesson: { steps: [{ brainWhy: "your Grade 3 path", gradeTarget: "5" }] } }), ['.lesson.steps[0].gradeTarget = "5"']);
+  // The authored lesson script's prose is text-scanned like every other string.
+  assert.deepEqual(levelHits({ lesson: { already: ["Reading Grade 3 sentences"], steps: [{ brainWhy: "your Grade 3 path" }] } }), [
+    ".lesson.already[0] = Reading Grade 3 sentences",
+    ".lesson.steps[0].brainWhy = your Grade 3 path",
+  ]);
 });
 
 test("a general-route lesson the quality gate refused: the child's 422 and list row carry no gate log; the parent's row keeps it", { skip: SKIP }, async () => {

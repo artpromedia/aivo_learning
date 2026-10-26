@@ -122,7 +122,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
           anotherWay: "Plants need air just like you. A sealed jar is like holding your breath — you can’t do it for long!",
           feedbackRight: "Prediction logged, and it’s a strong one — air is on the plant’s need list!",
           masteryDelta: 10,
-          brainWhy: "This is the exact skill on your Grade 3 science path this week.",
+          brainWhy: "This is the exact skill on your science path this week.",
         },
         {
           id: "sp7", stage: "practice", kind: "order",

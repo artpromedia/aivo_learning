@@ -10,9 +10,10 @@ resolution lives here:
   * the calendar is resolved for the VERSION's scope (its live assignments):
     LEARNER → the learner's effective calendar (LEARNER > CLASSROOM >
     SCHOOL > DISTRICT, ``calendar_resolution``); CLASSROOM → classroom →
-    its school → the school's district; SCHOOL → school → district;
-    DISTRICT → district; then the tenant's single district calendar series
-    as the last step. Tenant-guarded throughout.
+    its school → the district the IX03 import rule picks for its live
+    learners (``wider_calendar``); SCHOOL → school → the school's one
+    district; DISTRICT → district; then the tenant's single district
+    calendar series as the last step. Tenant-guarded throughout.
   * the walk starts at the version's ``effective_from`` (else the
     calendar's first term start), honours ``duration_weeks`` and lays each
     unit onto INSTRUCTION weeks only: a week with no school day (every
@@ -34,6 +35,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -46,6 +48,7 @@ from brain_svc.services.calendar_resolution import (
     select_term_calendar,
 )
 from brain_svc.services.curriculum_event_worker import resolve_affected_learner_ids
+from brain_svc.services.wider_calendar import classroom_district_ids, classroom_wider_calendar
 
 logger = logging.getLogger("brain-svc.unit-pacing")
 
@@ -280,7 +283,9 @@ def _latest_scope_calendar(db: Any, tenant_id: str, scope_type: str, scope_id: s
 
 def _single_district_of_school(db: Any, tenant_id: str, school_id: str) -> str | None:
     """Schools carry no district column; the district is the one every
-    learner of the school shares. Ambiguous (several) → None."""
+    learner of the school shares. Ambiguous (several) → None. SCHOOL-scoped
+    assignments only: a classroom's district comes from its own learners
+    (:func:`_scope_chain`)."""
     rows = (
         db.execute(
             text(
@@ -337,22 +342,46 @@ def _tenant_district_calendar(db: Any, tenant_id: str) -> dict | None:
     return row
 
 
-def _scope_chain(db: Any, tenant_id: str, scope_type: str, scope_id: str) -> list[tuple[str, str]]:
-    chain: list[tuple[str, str]] = []
-    school_id: str | None = None
+def _scope_chain(
+    db: Any, tenant_id: str, scope_type: str, scope_id: str
+) -> Iterator[tuple[str, str]]:
+    """The scopes a GROUP assignment's calendar is looked up in, most
+    specific first. Lazy: the caller stops at the first scope whose newest
+    row has terms, so the DISTRICT lookup runs only when no nearer scope
+    governed.
+
+    * CLASSROOM → the classroom → its school → the district the IX03 import
+      rule picks for the classroom (``wider_calendar.classroom_wider_calendar``
+      over its LIVE learners' districts: the newest district calendar with
+      terms) — the district an LMS calendar yielded to and the one the
+      teacher's calendar tool shows as governing, even when the school's
+      learners span districts or rostered learners carry no ``school_id``.
+      With no district calendar with terms, the classroom's one learner
+      district (when unambiguous), so a term-less district row can still
+      lend its breaks and timezone.
+    * SCHOOL → the school → the one district every learner of the school
+      shares (ambiguous → none).
+    * DISTRICT → the district.
+    """
     if scope_type == "CLASSROOM":
-        chain.append(("CLASSROOM", scope_id))
+        yield ("CLASSROOM", scope_id)
         school_id = _classroom_school(db, tenant_id, scope_id)
+        if not school_id:
+            return
+        yield ("SCHOOL", school_id)
+        district_ids = classroom_district_ids(db, tenant_id, scope_id)
+        wider = classroom_wider_calendar(db, tenant_id, school_id, district_ids)
+        if wider and str(wider.get("scope_type") or "").upper() == "DISTRICT":
+            yield ("DISTRICT", str(wider["scope_id"]))
+        elif len(district_ids) == 1:
+            yield ("DISTRICT", district_ids[0])
     elif scope_type == "SCHOOL":
-        school_id = scope_id
-    if school_id:
-        chain.append(("SCHOOL", school_id))
-        district = _single_district_of_school(db, tenant_id, school_id)
+        yield ("SCHOOL", scope_id)
+        district = _single_district_of_school(db, tenant_id, scope_id)
         if district:
-            chain.append(("DISTRICT", district))
-    if scope_type == "DISTRICT":
-        chain.append(("DISTRICT", scope_id))
-    return chain
+            yield ("DISTRICT", district)
+    elif scope_type == "DISTRICT":
+        yield ("DISTRICT", scope_id)
 
 
 #: Shared-date scope order for a version's assignments. A version's unit
