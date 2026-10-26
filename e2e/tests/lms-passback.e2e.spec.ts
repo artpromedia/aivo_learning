@@ -180,23 +180,25 @@ test.describe("IX04 — district connects once, any teacher assigns, work lands 
     expect(classroom).toEqual({ school_id: j.schoolId, teacher_id: j.teacherUserId });
   });
 
-  // KNOWN DEFECT (docs/launch-redteam-2026-10-27/changes/IX04.md, "Needs a
-  // human"): the jwks_uri AIVO registers (/api/lti/jwks) does not serve the
-  // key AIVO signs deep-linking responses and AGS client assertions with.
-  // test.fail() keeps the lane honest: it passes while the defect stands and
-  // goes RED once fixed — then drop test.fail() and the toolJwksUrl override.
-  test("2b. KNOWN DEFECT: the platform verifies AIVO's messages with the jwks_uri AIVO registered", async () => {
-    test.fail();
+  // The jwks_uri AIVO registers (/api/lti/jwks) serves the key AIVO signs
+  // deep-linking responses and AGS client assertions with — the platform
+  // verifies steps 3 and 6 against that URL only. (IX04 defect, fixed: the
+  // path used to serve only the oidc_signing_keys set, empty here.)
+  test("2b. the jwks_uri AIVO registered serves the key AIVO signs its LTI messages with", async () => {
     const state = await stack.stubState();
-    const advertised = (await (await fetch(state.registeredJwksUri!)).json()) as { keys: Array<{ kid?: string }> };
-    const signing = (await (await fetch(`${stack.integrationUrl}/.well-known/jwks.json`)).json()) as { keys: Array<{ kid?: string }> };
-    expect(signing.keys.length).toBeGreaterThan(0);
-    expect(advertised.keys.map((k) => k.kid)).toEqual(expect.arrayContaining(signing.keys.map((k) => k.kid)));
+    expect(state.registeredJwksUri).toBe(`${stack.integrationUrl}/api/lti/jwks`);
+    const res = await fetch(state.registeredJwksUri!);
+    expect(res.status).toBe(200);
+    const advertised = (await res.json()) as { keys: Array<Record<string, unknown>> };
+    expect(advertised.keys.map((k) => k.kid)).toEqual(expect.arrayContaining(["aivo-lti-key-1"]));
+    for (const key of advertised.keys) {
+      for (const m of ["d", "p", "q", "dp", "dq", "qi"]) expect(key[m]).toBeUndefined();
+    }
+    const wellKnown = await (await fetch(`${stack.integrationUrl}/.well-known/jwks.json`)).json();
+    expect(wellKnown).toEqual(advertised);
   });
 
   test("3. the teacher assigns a graded 10-point tutor unit and homework help; the platform creates the links", async () => {
-    // Step past 2b: read AIVO's keys where LTI_PRIVATE_KEY's public half is served.
-    await stack.stubConfig({ toolJwksUrl: `${stack.integrationUrl}/.well-known/jwks.json` });
     const teacher = await stack.signJwt({ sub: j.teacherUserId, role: "TEACHER", tenantId: j.tenantId });
     const catalog = await api(
       "GET",

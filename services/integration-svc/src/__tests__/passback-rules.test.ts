@@ -286,7 +286,7 @@ describe("outbound payload builders — exact allowlists", () => {
     const bodies = [
       buildAgsScoreBody({ platformUserId: "s", scoreBasis: "mastery", scoreGiven: 1, scoreMaximum: 2, activityProgress: "Completed", gradingProgress: "FullyGraded", occurredAt }),
       buildClassroomGradePatch(1),
-      buildCanvasGradeBody({ scoreBasis: "mastery", scoreGiven: 1 }),
+      buildCanvasGradeBody({ gradingType: "points", scoreGiven: 1 }),
       buildSchoologyGradeBody({ assignmentId: "a", enrollmentId: "e", scoreGiven: 1 }),
     ];
     for (const body of bodies) expect(findForbiddenField(body)).toBeNull();
