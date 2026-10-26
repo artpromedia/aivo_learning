@@ -96,12 +96,16 @@ describe("the launch-scope rules still bite", () => {
 
   test("the constrained homeschool FAQ: 'whatever curriculum you lead' is a universal claim, 'the curriculum you lead' is not", () => {
     const before = "No. Aivo provides adaptive practice and progress evidence alongside whatever curriculum you lead. You decide what is taught; Aivo helps it stick.";
-    const afterCopy = "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick.";
+    const constrained = "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick.";
     assert.ok(scanPublicLine(before).some((f) => f.rule === "universal-coverage"));
-    assert.deepEqual(scanPublicLine(afterCopy).filter((f) => f.severity === "P0"), []);
+    assert.deepEqual(scanPublicLine(constrained).filter((f) => f.severity === "P0"), []);
+    // F04 (D-03 fallback) then withdrew curriculum-you-lead: the committed answer no longer carries the phrase at all.
+    const matrix = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    assert.equal(matrix.advertisedClaims.find((c) => c.id === "curriculum-you-lead").state, "withdrawn");
     const en = JSON.parse(readFileSync(join(ROOT, "apps/web/messages/en.json"), "utf8"));
-    const faq = en.marketing.gtm.homeschool.faq.items.map((i) => i.a).find((a) => /curriculum you lead/.test(a));
-    assert.equal(faq, afterCopy);
+    const faq = en.marketing.gtm.homeschool.faq.items.find((i) => i.q === "Does Aivo replace my curriculum?").a;
+    assert.equal(faq, "No. Bring your own lesson plans: Aivo adds adaptive practice and progress evidence alongside them, and you decide what is taught. More curriculum sources are coming.");
+    assert.deepEqual(scanPublicLine(faq).filter((f) => f.severity === "P0"), []);
   });
 });
 
@@ -257,8 +261,9 @@ describe("the real public-claims gate refuses planted overclaims", () => {
 
   test("a claim whose slices qualify statically is not a release finding (the rule is about qualification, not about registering)", () => {
     const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
-    // Only the functioning-levels claim stays advertised; point its slice at in-scope cleared rights + a supported baseline cell.
-    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id === "functioning-levels");
+    // Only the functioning-levels claim stays, re-advertised here (F04 withdrew it in the committed matrix);
+    // point its slice at in-scope cleared rights + a supported baseline cell.
+    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id === "functioning-levels").map((c) => ({ ...c, state: "advertised" }));
     const s = m.slices.find((x) => x.id === "functioning-levels-math-k-2-en-web");
     const root = fixtureRoot({ matrix: m });
     const serving = JSON.parse(readFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), "utf8"));
@@ -291,8 +296,9 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   test("a WITHDRAWN claim whose phrase is still in public copy FAILS (withdrawing means the copy no longer carries it)", () => {
     const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
     m.advertisedClaims.find((c) => c.id === "curriculum-you-lead").state = "withdrawn";
-    // The committed homeschool FAQ still says "the curriculum you lead".
-    const r = runGate(fixtureRoot({ matrix: m, plant: { "apps/web/messages/en.json": readFileSync(join(ROOT, "apps/web/messages/en.json"), "utf8") } }));
+    // The homeschool FAQ as it read before F04 narrowed it, still saying "the curriculum you lead".
+    const faq = { items: [{ q: "Does Aivo replace my curriculum?", a: "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick." }] };
+    const r = runGate(fixtureRoot({ matrix: m, plant: { "apps/web/messages/en.json": messages({ gtm: { homeschool: { faq } } }) } }));
     assert.equal(r.code, 1);
     assert.ok(r.report.findings.some((f) => f.severity === "P1" && f.file === "apps/web/messages/en.json" && /claim curriculum-you-lead is withdrawn .* "curriculum you lead" is still in public copy/.test(f.message)), JSON.stringify(r.report.findings.slice(0, 5)));
     // Without the copy, the withdrawn claim is clean.
