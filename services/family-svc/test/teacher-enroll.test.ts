@@ -103,6 +103,26 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     assert.equal(school.tenantId, t.id);
     assert.notEqual(school.id, foreignSchool.id);
 
+    // 1b. BX08 item 1: joining the classroom enqueued brain-svc's pacing
+    //     refresh in the same transaction (outbox → /internal/pacing-refresh).
+    const { adaptiveEventOutbox } = await import("@aivo/db");
+    const [refresh] = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(
+        eq(
+          adaptiveEventOutbox.idempotencyKey,
+          `pacing-refresh|classroom_joined|${body.learner.id}|${classroom.id}`,
+        ),
+      );
+    assert.ok(refresh, "classroom join enqueues pacing.refresh.requested");
+    assert.equal(refresh.eventType, "pacing.refresh.requested");
+    assert.equal(refresh.audience, "brain-svc");
+    assert.equal(refresh.targetPath, "/api/brain/pacing/internal/pacing-refresh");
+    assert.deepEqual((refresh.payload as any).learnerIds, [body.learner.id]);
+    assert.equal((refresh.payload as any).reason, "classroom_joined");
+    await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.id, refresh.id));
+
     // 2. A PENDING parent user was materialised with that email.
     const [parentUser] = await db.select().from(users).where(eq(users.email, parentEmail));
     assert.ok(parentUser, "pending parent user created");

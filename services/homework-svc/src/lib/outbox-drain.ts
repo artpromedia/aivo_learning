@@ -9,8 +9,8 @@
  *   - `deliverHomeworkOutboxRow` — the canonical internal service client
  *     (`callInternalService`: x-service-token, audience, x-tenant-id — which
  *     the intake requires to equal payload.tenantId — and the row's
- *     idempotency key); the body IS the allowlisted payload. 5xx/429/network
- *     → retry with the outbox's bounded backoff; any other 4xx (e.g. 422
+ *     idempotency key); the body IS the allowlisted payload. Any 5xx, 408,
+ *     429 or network failure → retry with the outbox's bounded backoff; any other 4xx (e.g. 422
  *     forbidden_field) → dead-letter, visibly. An unknown audience is a
  *     producer bug → dead-letter. Production without INTEGRATION_SVC_URL
  *     fails closed (dead-letter as unroutable), never a localhost default.
@@ -66,7 +66,20 @@ export async function deliverHomeworkOutboxRow(row: OutboxDeliveryRow): Promise<
     idempotencyKey: row.idempotencyKey,
     body: row.payload,
   });
-  return result.ok ? { ok: true } : { ok: false, error: result.error, retryable: result.retryable };
+  return result.ok ? { ok: true } : { ok: false, error: result.error, retryable: lmsIntakeRetryable(result) };
+}
+
+/**
+ * Retry class for a failed delivery to integration-svc's LMS intake. The
+ * shared client only flags 429/502/503/504; a gradebook event must also
+ * survive an intake 500/501/505… (a DB blip inside the intake) and a 408.
+ * Network failure (no status) retries. Every other 4xx (400 invalid_event,
+ * 401, 422 forbidden_field) dead-letters, visibly. The outbox's bounded
+ * backoff (maxAttempts) caps the retries.
+ */
+export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+  if (result.status === null) return true;
+  return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }
 
 type DrainLog = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };

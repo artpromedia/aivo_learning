@@ -1,7 +1,7 @@
 import type { FastifyRequest } from "fastify";
 import { homeworkAssignments, homeworkSessions } from "@aivo/db";
 import { desc, eq } from "drizzle-orm";
-import type { HomeworkStepState } from "../services/homework-step-engine.js";
+import { STEP_ORDER, type HomeworkStepState } from "../services/homework-step-engine.js";
 import { emitHomeworkCompletedLmsEvent } from "./lms-activity-event.js";
 import type {
   HomeworkProfile,
@@ -233,7 +233,8 @@ export async function persistHomeworkSessionState(
 }
 
 /**
- * IX04: persist a session that has just reached `complete` AND enqueue its
+ * IX04: persist a session that has just reached `complete` AND — when the
+ * session shows work (`homeworkSessionShowsWork`) — enqueue its
  * `homework.session.completed` LMS activity event (completion only — no
  * score, no correctness, no problem text) in ONE transaction: the session
  * never reads completed without its event, and an aborted write leaves
@@ -250,6 +251,10 @@ export async function persistCompletedHomeworkSession(
   if (!db) return persistHomeworkSessionState(db, session);
   await db.transaction(async (tx: any) => {
     await persistHomeworkSessionState(tx, session);
+    // A session completed with no work (start → /complete, no answer
+    // recorded, the step flow not walked) still completes in AIVO, but
+    // posts nothing to an LMS — completion credit is for work done.
+    if (!homeworkSessionShowsWork(session)) return;
     await emitHomeworkCompletedLmsEvent(tx, {
       sessionId: session.id,
       tenantId: owner.tenantId,
@@ -260,6 +265,20 @@ export async function persistCompletedHomeworkSession(
       occurredAt: new Date(),
     });
   });
+}
+
+const WORKING_STEPS = STEP_ORDER.filter((s) => s !== "complete");
+
+/**
+ * IX04 — the server-side completion criterion for the LMS event: at least
+ * one problem answered (`/answer` recorded an outcome), or every working
+ * step (understand → plan → solve → check) walked before `complete`.
+ * Reads only the session's own step/problem state.
+ */
+export function homeworkSessionShowsWork(session: Pick<HomeworkSessionRecord, "stepState" | "problems">): boolean {
+  if ((session.problems ?? []).some((p) => p?.attempted === true)) return true;
+  const walked = new Set(session.stepState?.history ?? []);
+  return WORKING_STEPS.every((step) => walked.has(step));
 }
 
 export async function loadHomeworkSessionState(

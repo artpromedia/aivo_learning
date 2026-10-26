@@ -23,9 +23,14 @@
  * Mastery (contract §D): for a lesson, `skillMastery[s]` is the learner's
  * `learner_skill_mastery.p_mastery` for each of the session's graph skills,
  * read INSIDE the completion transaction — the BKT estimate at the child's
- * own delivery level. The payload carries the number only, never the level.
- * `masteryScore` is the mean of those values; both are omitted when no skill
- * has a row (the intake then records a completion with no fabricated score).
+ * own delivery level (`masteryBasis:'bkt_p_mastery'`). When NO skill has a
+ * BKT row (production's default: the mastery model is off), the session's
+ * own post-completion fold per graph skill — which the completion route
+ * computed in the same transaction and passes as `sessionSkillMastery` —
+ * is used instead (`masteryBasis:'session_mastery_fold'`). The payload
+ * carries the number only, never the level. `masteryScore` is the mean of
+ * the values; all three fields are omitted when neither source has a value
+ * (the intake then records a completion with no fabricated score).
  * Homework-help sessions carry NO mastery field at all — completion only.
  *
  * No model calls, no network I/O (delivery is the drain worker's job).
@@ -44,7 +49,17 @@ export const LMS_ACTIVITY_EVENT_TYPES = [
 ] as const;
 export type LmsActivityEventType = (typeof LMS_ACTIVITY_EVENT_TYPES)[number];
 
-export const LMS_MASTERY_BASES = ["bkt_p_mastery", "assessment_fraction_correct"] as const;
+/**
+ * `session_mastery_fold` (IX04 review, contract change escalated to the
+ * coordinator): the lesson's own post-completion per-graph-skill fold
+ * (lesson-shell's `signalMovements[].after`), used only when no BKT row
+ * exists for any of the session's skills — production runs with
+ * AIVO_MASTERY_MODEL_ENABLED unset, so learner_skill_mastery holds no
+ * graph-skill rows there. The integration-svc intake must list it in its
+ * MASTERY_BASES before lesson-shell passes `sessionSkillMastery`; until
+ * then the fallback is dormant (no input → no fold).
+ */
+export const LMS_MASTERY_BASES = ["bkt_p_mastery", "assessment_fraction_correct", "session_mastery_fold"] as const;
 export type LmsMasteryBasis = (typeof LMS_MASTERY_BASES)[number];
 
 /** The ONLY keys the payload may carry (contract §D, exactly these). */
@@ -361,6 +376,13 @@ export interface LessonLmsContext {
   unitId?: string | null;
   /** The LMS assignment the session was started from (provenance only). */
   lmsAssignmentId?: string | null;
+  /**
+   * The session's post-completion mastery fold per graph skill (0..1;
+   * lesson-shell's `signalMovements[].after`, independent work only). Used
+   * ONLY when no BKT row exists for any session skill; keys that are not
+   * the session's graph skills are dropped.
+   */
+  sessionSkillMastery?: Record<string, number> | null;
 }
 
 /** The slice of the BX04 lesson-completed payload this event reads. */
@@ -404,11 +426,17 @@ export async function emitLessonLmsActivityEvent(
     });
   }
   const skillIds = facts.graphSkillIds ?? [];
-  const skillMastery = await readSkillMasteryInTx(tx, {
+  const bkt = await readSkillMasteryInTx(tx, {
     tenantId: facts.tenantId,
     learnerId: facts.learnerId,
     skillIds,
   });
+  let skillMastery = bkt;
+  let masteryBasis: LmsMasteryBasis = "bkt_p_mastery";
+  if (Object.keys(bkt).length === 0) {
+    skillMastery = sessionFoldMastery(context.sessionSkillMastery, skillIds);
+    masteryBasis = "session_mastery_fold";
+  }
   const values = Object.values(skillMastery);
   const masteryScore = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : undefined;
   return emitLmsActivityEvent(tx, {
@@ -422,6 +450,22 @@ export async function emitLessonLmsActivityEvent(
     },
     masteryScore,
     skillMastery: values.length > 0 ? skillMastery : undefined,
-    masteryBasis: values.length > 0 ? "bkt_p_mastery" : undefined,
+    masteryBasis: values.length > 0 ? masteryBasis : undefined,
   });
+}
+
+/** The session fold restricted to the session's graph skills, 0..1 only. */
+export function sessionFoldMastery(
+  fold: Record<string, number> | null | undefined,
+  skillIds: string[],
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!fold || typeof fold !== "object") return out;
+  const allowed = new Set(skillIds);
+  for (const [skill, value] of Object.entries(fold)) {
+    if (!allowed.has(skill) || !ID_RE.test(skill)) continue;
+    const v = unitInterval(value);
+    if (v !== undefined) out[skill] = v;
+  }
+  return out;
 }

@@ -8,7 +8,12 @@
  *     row; a repeated complete adds no second row;
  *   - masteryScore = correct / responses across domainScores, basis
  *     assessment_fraction_correct; skillMastery for scoped skills that are
- *     scored domains; activity.assessmentId = metadata.assessmentKey ?? type;
+ *     scored domains — ONLY for server-scored attempts; the generic route's
+ *     client-asserted correctness posts completion only (review fix), and a
+ *     zero-response attempt enqueues nothing;
+ *   - activity.assessmentId = metadata.assessmentKey when it is a
+ *     server-defined `skill-check:<subject>`, else the attempt type;
+ *   - any 5xx / 408 / 429 / network failure retries, other 4xx dead-letter;
  *   - the payload is allowlisted — attempt metadata carrying xp, chapter
  *     results, accommodations, names… never reaches it;
  *   - the drain routes integration-svc with the tenant header and fails
@@ -30,6 +35,7 @@ import {
   buildLmsActivityEventPayload,
   emitAssessmentCompletedLmsEvent,
   findForbiddenLmsField,
+  isServerDefinedAssessmentKey,
 } from "../src/services/lms-activity-event.js";
 import { deliverAssessmentOutboxRow } from "../src/services/outbox-delivery.js";
 
@@ -119,7 +125,7 @@ afterEach(() => {
 // Unit
 // ---------------------------------------------------------------------------
 
-test("IX04 assessment event: scaled score + per-skill mastery from domainScores; polluted metadata never survives", async () => {
+test("IX04 assessment event (server-scored attempt): scaled score + per-skill mastery from domainScores; polluted metadata never survives", async () => {
   const { tx, inserted } = fakeTx();
   await emitAssessmentCompletedLmsEvent(tx as any, {
     id: ATTEMPT,
@@ -129,6 +135,8 @@ test("IX04 assessment event: scaled score + per-skill mastery from domainScores;
     completedAt: new Date("2026-10-25T12:00:00.000Z"),
     domainScores: { "math.frac": { correct: 3, total: 4 }, general: { correct: 1, total: 4 } },
     metadata: { ...POLLUTION, assessmentKey: "skill-check:math", skillIds: ["math.frac", "math.none"], lmsAssignmentId: "44444444-4444-4444-8444-444444444444" },
+    responseCount: 8,
+    correctnessSource: "server",
   });
   assert.equal(inserted.length, 1);
   const row = inserted[0]!;
@@ -158,15 +166,51 @@ test("IX04 assessment event: scaled score + per-skill mastery from domainScores;
   assertClean(row.payload);
 });
 
-test("IX04 assessment event: no responses → no score fields; assessmentId falls back to the attempt type", async () => {
+test("IX04 assessment event: zero-response attempts enqueue nothing — not even completion credit", async () => {
   const { tx, inserted } = fakeTx();
-  await emitAssessmentCompletedLmsEvent(tx as any, { id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "baseline", domainScores: {}, metadata: {} });
-  const p = inserted[0]!.payload;
-  assert.deepEqual(p.activity, { assessmentId: "baseline" });
-  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in p, false, k);
+  for (const responseCount of [0, Number.NaN, undefined as unknown as number]) {
+    const r = await emitAssessmentCompletedLmsEvent(tx as any, {
+      id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "skill-check:math",
+      domainScores: {}, metadata: { assessmentKey: "skill-check:math" }, responseCount, correctnessSource: "server",
+    });
+    assert.equal(r.enqueued, false);
+  }
+  assert.equal(inserted.length, 0);
   assert.equal(attemptFractionCorrect({ a: { correct: 5, total: 2 } }), 1, "correct is capped at total");
   assert.equal(attemptFractionCorrect(null), undefined);
-  assertClean(p);
+});
+
+test("IX04 assessment event: client-asserted correctness posts completion ONLY (default and explicit), even at 100% correct", async () => {
+  for (const correctnessSource of [undefined, "client"] as const) {
+    const { tx, inserted } = fakeTx();
+    await emitAssessmentCompletedLmsEvent(tx as any, {
+      id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "anything",
+      domainScores: { "math.frac": { correct: 4, total: 4 } },
+      metadata: { assessmentKey: "skill-check:math", skillIds: ["math.frac"] },
+      responseCount: 4,
+      ...(correctnessSource ? { correctnessSource } : {}),
+    });
+    assert.equal(inserted.length, 1);
+    const p = inserted[0]!.payload;
+    for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in p, false, `${correctnessSource}:${k}`);
+    assert.equal(p.activity.assessmentId, "skill-check:math");
+    assertClean(p);
+  }
+});
+
+test("IX04 assessment event: only a server-defined skill-check key is an activity id; anything else falls back to the attempt type", async () => {
+  assert.equal(isServerDefinedAssessmentKey("skill-check:math"), true);
+  assert.equal(isServerDefinedAssessmentKey("skill-check:physical-education"), true);
+  for (const bad of ["tutor:math-tutor", "math.frac", "skill-check:", "skill-check:Math Club", "skill-check:../x", 7, null]) {
+    assert.equal(isServerDefinedAssessmentKey(bad), false, String(bad));
+  }
+  const { tx, inserted } = fakeTx();
+  await emitAssessmentCompletedLmsEvent(tx as any, {
+    id: ATTEMPT, tenantId: TENANT, learnerId: LEARNER, type: "baseline",
+    domainScores: { general: { correct: 1, total: 1 } }, metadata: { assessmentKey: "tutor:math-tutor" }, responseCount: 1,
+  });
+  assert.deepEqual(inserted[0]!.payload.activity, { assessmentId: "baseline" });
+  assertClean(inserted[0]!.payload);
 });
 
 test("IX04 builder: homework type strips mastery fields; forbidden top-level input never survives", () => {
@@ -218,6 +262,22 @@ test("IX04 deliver: integration-svc rows POST the bare payload with tenant + ser
   const r422 = await deliverAssessmentOutboxRow(lmsRow(payload));
   assert.equal(r422.ok, false);
   assert.equal((r422 as any).retryable, false);
+  // Any intake 5xx (the shared client alone dead-letters 500/501/505), 408
+  // and network failures retry; other 4xx dead-letter.
+  for (const status of [500, 501, 505, 408, 429]) {
+    globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+    const r = await deliverAssessmentOutboxRow(lmsRow(payload));
+    assert.equal(r.ok, false);
+    assert.equal((r as any).retryable, true, `status ${status} must retry`);
+  }
+  for (const status of [400, 401, 404]) {
+    globalThis.fetch = (async () => new Response("{}", { status })) as unknown as typeof fetch;
+    const r = await deliverAssessmentOutboxRow(lmsRow(payload));
+    assert.equal((r as any).retryable, false, `status ${status} dead-letters`);
+  }
+  globalThis.fetch = (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;
+  const rNet = await deliverAssessmentOutboxRow(lmsRow(payload));
+  assert.equal((rNet as any).retryable, true, "network failure retries");
 
   delete process.env.INTEGRATION_SVC_URL;
   process.env.NODE_ENV = "production";
@@ -357,14 +417,28 @@ test("IX04 DB: complete commits the attempt and its LMS row together; an outbox 
   assert.equal(p.eventType, "assessment.completed");
   assert.equal(p.sourceEventId, attemptId);
   assert.deepEqual(p.activity, { skillIds: ["math.frac"], assessmentId: "skill-check:math", lmsAssignmentId });
-  assert.equal(p.masteryScore, 0.75, "3 correct of 4 responses");
-  assert.deepEqual(p.skillMastery, { "math.frac": 0.6667 });
-  assert.equal(p.masteryBasis, "assessment_fraction_correct");
+  // The responses route stores the caller's own `correct` flag, so the
+  // event is completion ONLY — a learner-asserted 3/4 never becomes a score.
+  for (const k of ["masteryScore", "skillMastery", "masteryBasis"]) assert.equal(k in p, false, k);
+  assert.deepEqual(Object.keys(p).sort(), ["activity", "completion", "eventType", "learnerId", "occurredAt", "schema", "sourceEventId", "tenantId"]);
   assertClean(p);
 
   const again = await post(app, `/api/assessments/${attemptId}/complete`, {});
   assert.equal(again.statusCode, 200, again.body);
   assert.equal((await lmsRowsFor(attemptId)).length, 1, "idempotent per attempt");
+});
+
+test("IX04 DB: start → complete with no response completes the attempt but enqueues no LMS row", { skip: SKIP }, async () => {
+  const start = await post(app, "/api/assessments", {
+    learnerId: ids.learner, type: "anything", mode: "STANDARD", assessmentKey: "skill-check:math",
+  });
+  assert.equal(start.statusCode, 201, start.body);
+  const attemptId = start.json().id as string;
+  const done = await post(app, `/api/assessments/${attemptId}/complete`, {});
+  assert.equal(done.statusCode, 200, done.body);
+  const [completed] = await rows(sql`SELECT status FROM assessment_attempts WHERE id = ${attemptId}`);
+  assert.equal(completed.status, "COMPLETED");
+  assert.equal((await lmsRowsFor(attemptId)).length, 0, "no work → nothing posts, not even completion credit");
 });
 
 test("IX04 DB: start metadata keeps ids only — free text / malformed LMS fields are not recorded", { skip: SKIP }, async () => {

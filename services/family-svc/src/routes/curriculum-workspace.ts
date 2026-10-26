@@ -62,6 +62,7 @@ import {
   type VersionMappingOutcome,
 } from "../lib/objective-mapping.js";
 import { pacingFromProvenance, recordPacing, requestUnitPacing, type PacingRecord } from "../lib/unit-pacing.js";
+import { validateVersionStandards } from "../lib/standards-validation.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
@@ -821,78 +822,36 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         return { validated: 0, valid: 0, invalid: 0, catalogueAvailable: true };
       }
 
-      let wire: any = null;
-      let catalogueAvailable = true;
-      try {
-        const res = await fetch(`${CURRICULUM_SVC_URL}/api/curriculum/validate`, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-service-token": INTERNAL_SERVICE_TOKEN,
-          },
-          body: JSON.stringify({
-            country: "US",
-            subject: version.subject,
-            gradeBand: version.gradeLevel || "3",
-            standards: [...new Set(allStandards.map((s: any) => s.code))],
-            topics: [],
-          }),
-          signal: AbortSignal.timeout(8000),
-        });
-        if (res.ok) wire = await res.json();
-        else catalogueAvailable = false;
-      } catch {
-        catalogueAvailable = false;
-      }
+      // BX06: jurisdiction-aware — the pins come from the version's own
+      // assignment scope / the teacher's school / the tenant's district rows
+      // (never from this request, never a guessed state). Only a RESOLVED
+      // catalogue answer records a verdict; selection_required, 404, an
+      // unresolved resolution or an outage leave every code pending — the
+      // chips render "couldn't verify" and mappings stay at most proposed.
+      const outcome = await validateVersionStandards(db, {
+        versionId,
+        teacherId: claims.sub,
+        tenantId: version.tenantId ?? null,
+        subject: version.subject,
+        gradeLevel: version.gradeLevel ?? null,
+        standards: allStandards.map((s: any) => ({
+          id: String(s.id),
+          objectiveId: String(s.objectiveId),
+          code: String(s.code),
+          validationStatus: s.validationStatus ?? null,
+        })),
+      }, { baseUrl: CURRICULUM_SVC_URL, token: INTERNAL_SERVICE_TOKEN });
 
-      if (!catalogueAvailable || !wire) {
-        // Honest degraded state: nothing gets marked valid, nothing gets
-        // marked invalid — the chips render "couldn't verify".
-        return {
-          validated: 0,
-          valid: 0,
-          invalid: 0,
-          catalogueAvailable: false,
-        };
-      }
-
-      const matched = new Set(
-        (wire.matched ?? []).filter((m: any) => m.kind === "standard").map((m: any) => String(m.input)),
-      );
-      const unmatchedReason = new Map(
-        (wire.unmatched ?? [])
-          .filter((m: any) => m.kind === "standard")
-          .map((m: any) => [String(m.input), String(m.reason || "off_curriculum")]),
-      );
-      let valid = 0;
-      let invalid = 0;
-      for (const s of allStandards) {
-        if (matched.has(s.code)) {
-          valid++;
-          await db
-            .update(curriculumObjectiveStandards)
-            .set({
-              validationStatus: "valid",
-              validationEvidence: { checkedAt: new Date().toISOString(), source: "curriculum_svc" },
-            })
-            .where(eq(curriculumObjectiveStandards.id, s.id));
-        } else {
-          invalid++;
-          await db
-            .update(curriculumObjectiveStandards)
-            .set({
-              validationStatus: "invalid",
-              validationEvidence: {
-                checkedAt: new Date().toISOString(),
-                source: "curriculum_svc",
-                reason: unmatchedReason.get(s.code) ?? "off_curriculum",
-                suggestions:
-                  (wire.suggestions ?? []).find((sg: any) => sg.input === s.code)?.candidates ?? [],
-              },
-            })
-            .where(eq(curriculumObjectiveStandards.id, s.id));
-        }
-      }
+      const body = {
+        validated: outcome.validated,
+        valid: outcome.valid,
+        invalid: outcome.invalid,
+        pending: outcome.pending,
+        catalogueAvailable: outcome.catalogueAvailable,
+        jurisdiction: outcome.jurisdiction,
+        verdicts: outcome.verdicts,
+      };
+      if (!outcome.catalogueAvailable) return body;
       await emitFamilyAudit({
         db,
         request,
@@ -900,10 +859,16 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         tenantId: version.tenantId,
         learnerId: "",
         resourceId: versionId,
-        details: { validated: allStandards.length, valid, invalid },
+        details: {
+          validated: outcome.validated,
+          valid: outcome.valid,
+          invalid: outcome.invalid,
+          pending: outcome.pending,
+          jurisdiction: { status: outcome.jurisdiction.status, pins: outcome.jurisdiction.pins },
+        },
         actor: { userId: claims.sub, role: claims.role },
       });
-      return { validated: allStandards.length, valid, invalid, catalogueAvailable: true };
+      return body;
     },
   );
 

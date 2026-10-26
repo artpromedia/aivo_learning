@@ -215,6 +215,39 @@ async function start() {
     app.addHook("onClose", async () => outboxHandle.stop());
   }
 
+  // BX08 item 5 — holiday-plan lifecycle (propose 7 days before a school
+  // break, activate per the family's holidayLearning setting, end on the
+  // first school day; all in the learner's timezone). Fleet-safe via the
+  // shared advisory-lock scheduler; started regardless of ASSESSMENT_SVC_URL
+  // and a cheap no-op while AIVO_FEATURE_HOLIDAY_PLANS is off. Deterministic:
+  // brain-svc's recommend route, never a model. Wired before listen() for
+  // the same onClose reason as the outbox drain above.
+  if (process.env.NODE_ENV !== "test") {
+    const { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron } = await import(
+      "@aivo/scheduling"
+    );
+    const { runHolidayLifecycleOnce } = await import("./lib/holiday-proposer.js");
+    const db = (app as any).db;
+    const periodMs = Number.parseInt(process.env.HOLIDAY_LIFECYCLE_PERIOD_MS || "", 10);
+    const holidayHandle = startSafeCron({
+      jobName: "holiday-plan-lifecycle",
+      periodMs: Number.isFinite(periodMs) && periodMs >= 60_000 ? periodMs : 60 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(db),
+      ledger: createDrizzleLedger(db),
+      log: app.log as never,
+      run: async () => {
+        const r = await runHolidayLifecycleOnce(db, { log: app.log as never });
+        return {
+          status: r.failures > 0 ? ("partial" as const) : ("ok" as const),
+          sent: r.proposed + r.activated + r.ended,
+          failed: r.failures,
+        };
+      },
+    });
+    app.addHook("onClose", async () => holidayHandle.stop());
+  }
+
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Family service listening on port ${PORT}`);
 

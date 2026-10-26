@@ -412,9 +412,28 @@ export async function deliverLearningOutboxRow(
     idempotencyKey: row.idempotencyKey,
     body: row.payload,
   });
-  return result.ok
-    ? { ok: true }
-    : { ok: false, error: result.error, retryable: result.retryable };
+  if (result.ok) return { ok: true };
+  return {
+    ok: false,
+    error: result.error,
+    // IX04: a gradebook event must survive ANY transient intake failure —
+    // callInternalService only flags 429/502/503/504, so an intake 500 (a
+    // DB blip inside recordLmsActivityEvent) would otherwise dead-letter the
+    // grade permanently on its first attempt. The outbox's bounded backoff
+    // (maxAttempts) still caps the retries; other 4xx stay dead letters.
+    retryable: row.audience === "integration-svc" ? lmsIntakeRetryable(result) : result.retryable,
+  };
+}
+
+/**
+ * IX04 — retry class for a failed delivery to integration-svc's LMS intake:
+ * network failure (no status), any 5xx, 408 and 429 retry; every other 4xx
+ * (400 invalid_event, 401, 422 forbidden_field) is a producer/config fault
+ * and dead-letters, visibly.
+ */
+export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+  if (result.status === null) return true;
+  return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }
 
 /** One graded shell step — the item-level signal BKT is designed to consume. */

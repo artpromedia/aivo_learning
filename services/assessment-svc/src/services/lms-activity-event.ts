@@ -18,9 +18,16 @@
  * event.ts); a shared package would be the right home once one owns it.
  *
  * Score (contract §D): `masteryScore` = total correct / total responses
- * across the attempt's domainScores (omitted with zero responses), basis
- * `assessment_fraction_correct`; `skillMastery[s]` for each skill the
- * attempt was scoped to that also has a scored domain of that id.
+ * across the attempt's domainScores, basis `assessment_fraction_correct`;
+ * `skillMastery[s]` for each skill the attempt was scoped to that also has
+ * a scored domain of that id — but ONLY for attempts whose correctness was
+ * decided server-side (`correctnessSource:'server'`). The generic
+ * /api/assessments route stores the caller's own `correct` flag, so its
+ * attempts post COMPLETION ONLY (a graded LMS assignment then reads
+ * PendingManual — never a learner-asserted score). Zero-response attempts
+ * enqueue nothing. `assessmentKey` counts only when it is a server-defined
+ * skill check (`skill-check:<subject>`); otherwise the attempt type is the
+ * activity id.
  *
  * No model calls, no network I/O (delivery is the drain worker's job).
  */
@@ -373,18 +380,50 @@ export interface CompletedAttemptFacts {
   completedAt?: Date | string | null;
   domainScores?: DomainScores | null;
   metadata?: unknown;
+  /** Responses recorded on the attempt. Fewer than one → no LMS event. */
+  responseCount: number;
+  /**
+   * Who decided each response's correctness. `client` (the generic
+   * /api/assessments responses route stores the caller's `correct` flag)
+   * → the event carries completion ONLY: a learner-asserted correctness
+   * must never become a district gradebook score. `server` (a path that
+   * scores responses against server-held keys) → masteryScore/skillMastery
+   * from domainScores. Default is the safe one.
+   */
+  correctnessSource?: "client" | "server";
 }
 
-/** Enqueue `assessment.completed` for a just-completed attempt on `tx`. */
+/**
+ * The assessment keys an attempt may claim for LMS matching: the
+ * server-defined per-subject skill checks integration-svc's deep-link
+ * catalogue offers (`skill-check:<subject>`, src/lti/activity-catalog.ts).
+ * Anything else a caller stored as `assessmentKey` is ignored and the
+ * attempt's type is used, so a hand-built key cannot target an arbitrary
+ * LMS assignment's activity id.
+ */
+const SKILL_CHECK_KEY_RE = /^skill-check:[a-z][a-z0-9_-]{0,63}$/;
+export function isServerDefinedAssessmentKey(key: unknown): key is string {
+  return typeof key === "string" && SKILL_CHECK_KEY_RE.test(key);
+}
+
+/**
+ * Enqueue `assessment.completed` for a just-completed attempt on `tx`.
+ * Zero-response attempts enqueue nothing (no work → nothing posts, not even
+ * completion credit); client-scored attempts post completion only.
+ */
 export async function emitAssessmentCompletedLmsEvent(
   tx: LmsOutboxDbLike,
   attempt: CompletedAttemptFacts,
   options: { correlationId?: string } = {},
 ): Promise<{ enqueued: boolean; payload: LmsActivityEventPayload | null }> {
+  if (!(Number.isFinite(attempt.responseCount) && attempt.responseCount >= 1)) {
+    return { enqueued: false, payload: null };
+  }
   const meta = attemptLmsMetadata(attempt.metadata);
   const skillIds = meta.skillIds ?? [];
-  const masteryScore = attemptFractionCorrect(attempt.domainScores);
-  const skillMastery = attemptSkillMastery(attempt.domainScores, skillIds);
+  const serverScored = attempt.correctnessSource === "server";
+  const masteryScore = serverScored ? attemptFractionCorrect(attempt.domainScores) : undefined;
+  const skillMastery = serverScored ? attemptSkillMastery(attempt.domainScores, skillIds) : {};
   const scored = masteryScore !== undefined || Object.keys(skillMastery).length > 0;
   return emitLmsActivityEvent(tx, {
     sourceService: "assessment-svc",
@@ -395,7 +434,7 @@ export async function emitAssessmentCompletedLmsEvent(
     learnerId: attempt.learnerId,
     occurredAt: attempt.completedAt ?? new Date(),
     activity: {
-      assessmentId: meta.assessmentKey ?? attempt.type,
+      assessmentId: isServerDefinedAssessmentKey(meta.assessmentKey) ? meta.assessmentKey : attempt.type,
       skillIds,
       lmsAssignmentId: meta.lmsAssignmentId,
     },

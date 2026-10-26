@@ -276,6 +276,10 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
             completedAt: completed.completedAt,
             domainScores,
             metadata: completed.metadata,
+            responseCount: responses.length,
+            // This route stores the caller's own `correct` flag per response
+            // — client-asserted, so the LMS event is completion only.
+            correctnessSource: "client",
           });
         }
         return completed;
