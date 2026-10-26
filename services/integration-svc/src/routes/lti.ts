@@ -44,6 +44,7 @@ import {
   verifyDeepLinkSession,
 } from "./lti-deep-linking.js";
 import {
+  assertPlatformUrl,
   registerLtiDynamicRegistrationAdminRoutes,
   registerLtiDynamicRegistrationPublicRoutes,
 } from "./lti-dynamic-registration.js";
@@ -364,14 +365,25 @@ const LAUNCH_ACCEPTED_ALGS = ["RS256", "ES256"];
 async function verifyLaunchJwt(
   idToken: string,
   platform: { issuer: string; clientId: string; jwksUrl: string },
+  lookup?: OutboundLookup,
 ): Promise<LaunchClaims> {
-  const jwks = await getRemoteJwks(platform.jwksUrl);
+  const jwks = await guardedRemoteJwks(platform.jwksUrl, lookup);
   const { payload } = await jose.jwtVerify(idToken, jwks, {
     issuer: platform.issuer,
     audience: platform.clientId,
     algorithms: LAUNCH_ACCEPTED_ALGS,
   });
   return payload as LaunchClaims;
+}
+
+/**
+ * IX04: the registered JWKS URL is fetched only after the platform URL guard
+ * (https + public address via assertSafeOutboundUrl; loopback stubs off
+ * production only) — the same posture as the AGS token path.
+ */
+async function guardedRemoteJwks(jwksUrl: string, lookup?: OutboundLookup) {
+  await assertPlatformUrl(jwksUrl, lookup);
+  return getRemoteJwks(jwksUrl);
 }
 
 /**
@@ -689,7 +701,7 @@ export function registerLtiOidcRoutes(
     }
 
     try {
-      const jwks = await getRemoteJwks(platform.jwksUrl);
+      const jwks = await guardedRemoteJwks(platform.jwksUrl, opts.outboundLookup);
       const { payload } = await jose.jwtVerify(b.client_assertion, jwks, { issuer: clientId });
       const aud = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
       const accepted = new Set<string>([ltiToolIssuer()]);
@@ -1132,7 +1144,7 @@ export function registerLtiRoutes(
     // ── verify the signature against the REGISTRATION's JWKS only ──────────
     let claims: LaunchClaims;
     try {
-      claims = await verifyLaunchJwt(id_token, platform);
+      claims = await verifyLaunchJwt(id_token, platform, opts.outboundLookup);
     } catch (err: any) {
       request.log?.warn({ err: err.message, issuer: platform.issuer }, "LTI launch JWT verify failed");
       return reply.code(401).send({ error: "invalid_id_token" });

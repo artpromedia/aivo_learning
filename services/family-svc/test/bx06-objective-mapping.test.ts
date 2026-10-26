@@ -527,7 +527,7 @@ test("PATCH mappings: confirm / replace / no-match round trip + refusals", { ski
   assert.equal(still.mappingStatus, "confirmed");
 });
 
-test("teacher decisions survive a later automatic pass (republish of an edited draft keeps them)", { skip: SKIP }, async () => {
+test("a teacher decision on a draft is not re-mapped by the automatic pass at publish", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const w = await world(db);
   const { version, objectiveIds } = await draftVersion(db, w, [{ text: "Count to 100" }]);
@@ -556,6 +556,203 @@ test("teacher decisions survive a later automatic pass (republish of an edited d
   const [o] = await db.select().from(s.curriculumUnitObjectives).where(eq(s.curriculumUnitObjectives.id, objectiveIds[0]!));
   assert.deepEqual(o.skillRefs, [{ graph: "ccss-math-1-8", skillId: "ccss-math.4.NBT.B.4" }]);
   assert.equal(o.mappingSource, "teacher");
+});
+
+test("teacher decisions survive a draft re-save (PATCH → PUT /units → publish)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const { version, objectiveIds } = await draftVersion(db, w, [
+    { text: "Count to 100" },
+    { text: "Skip-count by fives" },
+    { text: "Round numbers to the nearest ten" },
+  ]);
+  const teacherH = await auth(w.teacher, w.tenant.id, "TEACHER");
+  const url = `/api/teacher/curriculum/versions/${version.id}/mappings`;
+  const pre = await app.inject({
+    method: "PATCH",
+    url,
+    headers: teacherH,
+    payload: {
+      decisions: [
+        { objectiveId: objectiveIds[0], action: "replace", skillId: "ccss-math.4.NBT.B.4" },
+        { objectiveId: objectiveIds[1], action: "no_match" },
+        { objectiveId: objectiveIds[2], action: "replace", skillId: "ccss-math.4.OA.A.3" },
+      ],
+    },
+  });
+  assert.equal(pre.statusCode, 200, pre.body);
+
+  // The review editor saves wholesale: objective 0 sent back with its id and
+  // unchanged text; objective 1 with no id but the same text; objective 2
+  // with its id but reworded (its decision no longer applies); one new one.
+  const put = await app.inject({
+    method: "PUT",
+    url: `/api/teacher/curriculum/versions/${version.id}/units`,
+    headers: teacherH,
+    payload: {
+      units: [
+        {
+          title: "Place value & operations",
+          durationWeeks: 3,
+          objectives: [
+            { id: objectiveIds[0], text: "Count to 100" },
+            { text: "  skip-count   by fives " },
+            { id: objectiveIds[2], text: "Add fractions that share a denominator" },
+            { text: "Multiply by one digit" },
+          ],
+        },
+      ],
+    },
+  });
+  assert.equal(put.statusCode, 200, put.body);
+  assert.equal(put.json().mappingDecisions.carried, 2);
+  assert.deepEqual(put.json().mappingDecisions.droppedObjectiveIds, [objectiveIds[2]]);
+  const saved = put.json().units[0].objectives;
+  assert.notEqual(saved[0].id, objectiveIds[0], "PUT /units re-creates rows");
+  assert.equal(saved[0].mappingSource, "teacher");
+  assert.equal(saved[0].mappingStatus, "confirmed");
+  assert.equal(saved[1].mappingSource, "teacher");
+  assert.equal(saved[1].mappingStatus, "unmapped");
+  assert.equal(saved[2].mappingStatus, "unmapped");
+  assert.equal(saved[2].mappingSource, null);
+
+  const calls: string[] = [];
+  const offered: string[] = [];
+  stub({
+    calls,
+    map: (body) => {
+      for (const o of body.objectives) offered.push(o.text);
+      return proposing("ccss-math.4.NF.B.3")(body);
+    },
+  });
+  const pub = await app.inject({
+    method: "POST",
+    url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+    headers: teacherH,
+    payload: { learnerIds: [w.learner.id] },
+  });
+  assert.equal(pub.statusCode, 200, pub.body);
+  // Only the reworded + the new objective reach the automatic pass.
+  assert.deepEqual(offered.sort(), ["Add fractions that share a denominator", "Multiply by one digit"]);
+
+  const s = await import("@aivo/db");
+  const { eq, asc } = await import("drizzle-orm");
+  const [unit] = await db.select().from(s.curriculumVersionUnits).where(eq(s.curriculumVersionUnits.versionId, version.id));
+  const rows = await db
+    .select()
+    .from(s.curriculumUnitObjectives)
+    .where(eq(s.curriculumUnitObjectives.unitId, unit.id))
+    .orderBy(asc(s.curriculumUnitObjectives.orderIndex));
+  assert.deepEqual(rows[0].skillRefs, [{ graph: "ccss-math-1-8", skillId: "ccss-math.4.NBT.B.4" }]);
+  assert.equal(rows[0].mappingStatus, "confirmed");
+  assert.equal(rows[0].mappingSource, "teacher");
+  assert.equal(rows[0].mappedBy, w.teacher.id);
+  assert.ok(rows[0].mappedAt instanceof Date);
+  assert.deepEqual(rows[1].skillRefs, []);
+  assert.equal(rows[1].mappingStatus, "unmapped");
+  assert.equal(rows[1].mappingSource, "teacher");
+  assert.equal(rows[1].mappedBy, w.teacher.id);
+  assert.equal(rows[2].mappingSource, "model");
+  assert.equal(rows[2].mappingStatus, "proposed");
+  assert.equal(rows[3].mappingSource, "model");
+});
+
+test("a syllabus mapping decision reaches every live weekly plan that copied it", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const teacherH = await auth(w.teacher, w.tenant.id, "TEACHER");
+  const { version, objectiveIds } = await draftVersion(db, w, [
+    { text: "Fluently add multi-digit numbers", codes: [["4.NBT.B.4", "valid"]] },
+    { text: "Multiply by one digit", codes: [["4.NBT.B.5", "valid"]] },
+  ]);
+  stub({});
+  const pub = await app.inject({
+    method: "POST",
+    url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+    headers: teacherH,
+    payload: { learnerIds: [w.learner.id] },
+  });
+  assert.equal(pub.statusCode, 200, pub.body);
+  const mkPlan = async (weeksAhead: number) => {
+    const r = await app.inject({
+      method: "POST",
+      url: "/api/teacher/weekly-plans",
+      headers: teacherH,
+      payload: {
+        contextType: "LEARNER",
+        contextId: w.learner.id,
+        subject: "math",
+        weekOf: new Date(Date.now() + weeksAhead * 7 * 24 * 3600_000).toISOString().slice(0, 10),
+        curriculumVersionId: version.id,
+        objectives: [
+          { text: "Add multi-digit numbers", syllabusObjectiveId: objectiveIds[0] },
+          { text: "Multiply by one digit", syllabusObjectiveId: objectiveIds[1] },
+          { text: "Count by tens" },
+        ],
+      },
+    });
+    assert.equal(r.statusCode, 201, r.body);
+    return r.json().plan;
+  };
+  const live = await mkPlan(3);
+  const withdrawn = await mkPlan(5);
+  assert.equal(live.objectives[0].mappingStatus, "confirmed");
+  assert.deepEqual(live.objectives[0].skillRefs, [{ graph: "ccss-math-1-8", skillId: "ccss-math.4.NBT.B.4" }]);
+  const s = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db.update(s.weeklyPlans).set({ state: "WITHDRAWN" } as any).where(eq(s.weeklyPlans.id, withdrawn.id));
+  const [liveBefore] = await db.select().from(s.weeklyPlans).where(eq(s.weeklyPlans.id, live.id));
+
+  const decide = await app.inject({
+    method: "PATCH",
+    url: `/api/teacher/curriculum/versions/${version.id}/mappings`,
+    headers: teacherH,
+    payload: {
+      decisions: [
+        { objectiveId: objectiveIds[0], action: "no_match" },
+        { objectiveId: objectiveIds[1], action: "replace", skillId: "ccss-math.4.OA.A.3" },
+      ],
+    },
+  });
+  assert.equal(decide.statusCode, 200, decide.body);
+  assert.deepEqual(decide.json().weeklyPlansUpdated, [live.id]);
+
+  const [liveAfter] = await db.select().from(s.weeklyPlans).where(eq(s.weeklyPlans.id, live.id));
+  const [o0, o1, o2] = liveAfter.objectives as any[];
+  // no-match: the plan copy no longer steers (learning-svc: confirmed/proposed + refs).
+  assert.equal(o0.mappingStatus, "unmapped");
+  assert.equal(o0.mappingSource, "teacher");
+  assert.deepEqual(o0.skillRefs, []);
+  assert.equal(mappingSteers(o0.mappingStatus, true) && o0.skillRefs.length > 0, false);
+  assert.equal(o0.syllabusObjectiveId, objectiveIds[0]);
+  assert.deepEqual(o0.standardCodes, ["4.NBT.B.4"]);
+  // replace: the plan now teaches the teacher's chosen skill.
+  assert.equal(o1.mappingStatus, "confirmed");
+  assert.equal(o1.mappingSource, "teacher");
+  assert.deepEqual(o1.skillRefs, [{ graph: "ccss-math-1-8", skillId: "ccss-math.4.OA.A.3" }]);
+  // An unlinked plan objective keeps its own mapping.
+  assert.deepEqual(o2, (liveBefore.objectives as any[])[2]);
+  assert.equal(liveAfter.revision, Number(liveBefore.revision) + 1);
+  const lastEvent = (liveAfter.statusEvents as any[]).at(-1);
+  assert.equal(lastEvent.reason, "syllabus_mapping_decided");
+  assert.equal(lastEvent.actorId, w.teacher.id);
+
+  // Finished history is not rewritten.
+  const [wAfter] = await db.select().from(s.weeklyPlans).where(eq(s.weeklyPlans.id, withdrawn.id));
+  assert.equal((wAfter.objectives as any[])[0].mappingStatus, "confirmed");
+
+  // A later plan correction that leaves the objectives alone keeps the
+  // synced copy (it builds on the bumped revision, not the stale one).
+  const later = await app.inject({
+    method: "PATCH",
+    url: `/api/teacher/weekly-plans/${live.id}`,
+    headers: teacherH,
+    payload: { resourceLinks: [] },
+  });
+  assert.equal(later.statusCode, 200, later.body);
+  const [final] = await db.select().from(s.weeklyPlans).where(eq(s.weeklyPlans.id, live.id));
+  assert.equal((final.objectives as any[])[0].mappingStatus, "unmapped");
+  assert.equal(final.revision, Number(liveBefore.revision) + 2);
 });
 
 test("weekly plans map their objectives on create and on update", { skip: SKIP }, async () => {

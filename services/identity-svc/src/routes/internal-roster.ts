@@ -8,14 +8,23 @@
  * converge on one set of provisioning semantics.
  *
  * Auth: service-to-service only — the static INTERNAL_SERVICE_TOKEN as
- * the bearer. Students are refused explicitly (learners are rostered via
- * enrollments, not user accounts).
+ * the bearer.
+ *
+ * Students (IX04 §B2): `primaryRole: "student"` creates/updates a LEARNER
+ * (placeholder parent + learner user + learners row, keyed by the SIS
+ * sourcedId) — but ONLY under the district's live student-data consent
+ * basis. Without one the record is skipped with a 200 (a 4xx would make
+ * HttpRosterWriter abort the whole run and block staff sync) and audited.
  */
+import { timingSafeEqual } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { auditEvents, appendAudit } from "@aivo/db";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { auditEvents, appendAudit, rosterEntityLinks, users } from "@aivo/db";
 import {
   applyUserUpsert,
   applyUserDeactivate,
+  applyLearnerUpsert,
+  hasLiveStudentDataConsent,
   ONEROSTER_ROLE_MAP,
 } from "../services/roster-core.js";
 import {
@@ -31,18 +40,153 @@ interface CanonicalUserRecord {
   email?: string;
   username?: string;
   primaryRole?: string;
+  grades?: string[];
+  orgSourcedIds?: string[];
 }
 
-async function requireServiceToken(req: any, reply: any) {
+function bearerMatches(presented: string, expected: string): boolean {
+  const a = Buffer.from(presented);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Service-token gate shared by every identity-svc `/internal/*` roster/LMS
+ * route: 503 when INTERNAL_SERVICE_TOKEN is not configured (fail closed —
+ * no dev fallback is accepted on this surface), 401 on a missing or
+ * mismatched bearer (constant-time compare).
+ */
+export async function requireServiceToken(req: any, reply: any) {
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
   if (!expected) {
     // Fail closed: without a configured token nothing may use this surface.
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (typeof auth !== "string" || !auth.startsWith("Bearer ") || !bearerMatches(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
+}
+
+function requestIp(req: any): string | null {
+  return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+}
+
+/**
+ * The AIVO school a SIS student belongs to: the first of the record's org
+ * sourcedIds that tenant-svc's roster load already mapped to a school
+ * (roster_entity_links kind 'orgs', same tenant + provider). Null when none.
+ */
+async function resolveRosterSchoolId(
+  db: any,
+  tenantId: string,
+  provider: string | undefined,
+  orgSourcedIds: unknown,
+): Promise<string | null> {
+  if (!provider || !Array.isArray(orgSourcedIds)) return null;
+  const ids = orgSourcedIds.filter((v): v is string => typeof v === "string" && v.length > 0 && v.length <= 255);
+  if (ids.length === 0) return null;
+  const rows: Array<{ sourcedId: string; schoolId: string | null }> = await db
+    .select({ sourcedId: rosterEntityLinks.sourcedId, schoolId: rosterEntityLinks.schoolId })
+    .from(rosterEntityLinks)
+    .where(
+      and(
+        eq(rosterEntityLinks.tenantId, tenantId),
+        eq(rosterEntityLinks.provider, provider),
+        eq(rosterEntityLinks.entityKind, "orgs"),
+        inArray(rosterEntityLinks.sourcedId, ids),
+        isNotNull(rosterEntityLinks.schoolId),
+      ),
+    );
+  for (const id of ids) {
+    const hit = rows.find((r) => r.sourcedId === id && r.schoolId);
+    if (hit) return hit.schoolId;
+  }
+  return null;
+}
+
+/** IX04 §B2 — one SIS student record. */
+async function upsertStudentRecord(
+  db: any,
+  req: any,
+  reply: any,
+  tenantId: string,
+  provider: string | undefined,
+  record: CanonicalUserRecord,
+) {
+  // OneRoster `enabled:false` = deactivate. Removing access never needs a
+  // consent basis (it matters MOST once a basis is revoked), so this runs
+  // before the gate. Only a LEARNER account is ever deactivated from a
+  // student record; an unknown student (e.g. one skipped for missing
+  // consent) is a 200 skip, not a run-aborting 404.
+  if (record.enabled === false) {
+    const [row] = await db
+      .select({ id: users.id, role: users.role })
+      .from(users)
+      .where(and(eq(users.tenantId, tenantId), eq(users.externalId, record.sourcedId)))
+      .limit(1);
+    if (!row) return { ok: true, skipped: "learner_unresolved" };
+    if (row.role !== "LEARNER") return reply.status(409).send({ error: "role_conflict" });
+    const result = await applyUserDeactivate(db, { tenantId, userId: row.id });
+    if (!result.ok) {
+      return reply.status(result.error.status).send({ error: result.error.message });
+    }
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId,
+      userId: result.user.id,
+      eventType: "ROSTER_USER_DEACTIVATED",
+      resourceType: "user",
+      resourceId: result.user.id,
+      details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert", role: "LEARNER" },
+      ipAddress: requestIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+    return { ok: true, userId: result.user.id, deactivated: true };
+  }
+
+  if (!(await hasLiveStudentDataConsent(db, tenantId))) {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId,
+      userId: null,
+      eventType: "ROSTER_STUDENT_SKIPPED_NO_CONSENT",
+      resourceType: "user",
+      resourceId: null,
+      details: { provider: provider ?? null },
+      ipAddress: requestIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+    return { ok: true, skipped: "consent_basis_missing" };
+  }
+
+  const name = [record.givenName, record.familyName].filter(Boolean).join(" ").trim() || "Student";
+  const firstGrade = Array.isArray(record.grades)
+    ? record.grades.find((g) => typeof g === "string" && g.trim().length > 0 && g.length <= 20)
+    : undefined;
+  const email = typeof record.email === "string" && record.email.includes("@") ? record.email : null;
+  const schoolId = await resolveRosterSchoolId(db, tenantId, provider, record.orgSourcedIds);
+  const result = await applyLearnerUpsert(db, {
+    tenantId,
+    externalId: record.sourcedId,
+    name,
+    email,
+    gradeLevel: firstGrade ?? null,
+    schoolId,
+    provisionedBy: provider === "csv" ? "csv" : "sis",
+  });
+  if (!result.ok) {
+    return reply.status(result.error.status).send({ error: result.error.code });
+  }
+  await appendAudit(db, "audit_events", auditEvents, {
+    tenantId,
+    userId: result.user.id,
+    eventType: result.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
+    resourceType: "user",
+    resourceId: result.user.id,
+    details: { externalId: record.sourcedId, role: "LEARNER", provider: provider ?? null },
+    ipAddress: requestIp(req),
+    userAgent: (req.headers["user-agent"] as string) || null,
+  });
+  return { ok: true, userId: result.user.id, learnerId: result.learner.id, created: result.created };
 }
 
 export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
@@ -60,11 +204,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
       }
       const primaryRole = String(record.primaryRole ?? "").toLowerCase();
       if (primaryRole === "student") {
-        return reply.status(422).send({
-          error:
-            "Students are not provisioned as users — learners roster via enrollments. Skip this record upstream.",
-          code: "studentsNotUsers",
-        });
+        return upsertStudentRecord(db, req, reply, tenantId, provider, record);
       }
       const role = ONEROSTER_ROLE_MAP[primaryRole];
       if (!role) {

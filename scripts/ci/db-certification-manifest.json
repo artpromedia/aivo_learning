@@ -120,7 +120,7 @@
         },
         {
           "file": "test/bx06-objective-mapping.test.ts",
-          "minCases": 11
+          "minCases": 13
         },
         {
           "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",

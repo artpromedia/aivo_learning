@@ -176,7 +176,10 @@ test("internal roster endpoints: service-token gate + canonical apply + student 
     assert.equal(row.role, "TEACHER");
     assert.equal(row.provisionedBy, "sis");
 
-    // Students are explicitly refused (learners roster via enrollments).
+    // IX04 §B2: a student without the district's student-data consent
+    // basis is SKIPPED with a 200 (a 4xx would abort the whole SIS run) and
+    // nothing is written. The consented path is pinned in
+    // ix04-lms-link-user.test.ts.
     const student = await app.inject({
       method: "POST",
       url: "/internal/roster/users/upsert",
@@ -187,8 +190,10 @@ test("internal roster endpoints: service-token gate + canonical apply + student 
         record: { ...record, sourcedId: `${sourcedId}-s`, primaryRole: "student" },
       },
     });
-    assert.equal(student.statusCode, 422);
-    assert.match(student.body, /studentsNotUsers/);
+    assert.equal(student.statusCode, 200, student.body);
+    assert.equal((student.json() as any).skipped, "consent_basis_missing");
+    const studentRows = await db.select().from(users).where(eq(users.externalId, `${sourcedId}-s`));
+    assert.equal(studentRows.length, 0, "no student account without a consent basis");
 
     // Soft-deactivate via the writer's deactivate path; reactivation via
     // a fresh upsert (IdP/SIS re-asserting the user).

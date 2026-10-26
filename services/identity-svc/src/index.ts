@@ -60,6 +60,7 @@ import { registerOidcRpRoutes } from "./routes/oidc-rp.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
+import { registerInternalLmsRoutes } from "./routes/internal-lms.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalIepCutoverRoutes } from "./routes/internal-iep-cutover.js";
 import { registerAccountLinkRoutes } from "./routes/account-links.js";
@@ -513,6 +514,8 @@ export async function buildApp() {
   await registerFeatureFlagRoutes(app);
   await registerScimRoutes(app);
   registerInternalRosterRoutes(app, db);
+  // IX04 §B1: LMS identity → AIVO teacher/learner (service-token gated).
+  registerInternalLmsRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   registerInternalIepCutoverRoutes(app, db);
   await registerOidcProviderRoutes(app);

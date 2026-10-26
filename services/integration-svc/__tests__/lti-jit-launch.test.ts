@@ -373,3 +373,27 @@ describe("HTTP JIT provisioner (identity-svc / tenant-svc wire)", () => {
     expect(f.seen).toEqual([]);
   });
 });
+
+describe("registered JWKS URL guard", () => {
+  it("a registration whose JWKS URL is not a public https address never verifies a launch", async () => {
+    const store = createMemoryLtiStore();
+    store.registerPlatform({
+      issuer: platform.issuer,
+      clientId: "guarded-client",
+      jwksUrl: "https://169.254.169.254/latest/meta-data/jwks",
+      authTokenUrl: `${platform.base}/token`,
+      authLoginUrl: `${platform.base}/auth`,
+      tenantId: TENANT,
+    });
+    const jit = createMemoryJitProvisioner();
+    const tool = Fastify();
+    registerLtiOidcRoutes(tool, undefined, { store });
+    registerLtiRoutes(tool, undefined, { store, jit, outboundLookup: PUBLIC_LOOKUP });
+    await tool.ready();
+    const res = await launch(tool, platform, "guarded-client", teacher());
+    expect(res.statusCode).toBe(401);
+    expect(res.json()).toEqual({ error: "invalid_id_token" });
+    expect(jit.calls).toEqual([]);
+    await tool.close();
+  });
+});

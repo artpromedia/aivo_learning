@@ -57,6 +57,8 @@ import {
   proposedMappingsSteer,
   readSkillRefs,
   summarizeMappings,
+  syncLinkedWeeklyPlanMappings,
+  teacherDecisionCarrier,
   type VersionMappingOutcome,
 } from "../lib/objective-mapping.js";
 import { pacingFromProvenance, recordPacing, requestUnitPacing, type PacingRecord } from "../lib/unit-pacing.js";
@@ -707,6 +709,23 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     }
     if (body.units.length > 100) return reply.code(400).send({ error: "Too many units" });
 
+    // BX06: the save re-creates every objective (new ids); a teacher's
+    // mapping decision follows its objective (same id + same text, or a
+    // unique same-text match) instead of resetting to 'unmapped' and being
+    // re-mapped automatically on publish.
+    const priorUnitIds = (
+      await db
+        .select({ id: curriculumVersionUnits.id })
+        .from(curriculumVersionUnits)
+        .where(eq(curriculumVersionUnits.versionId, versionId))
+    ).map((u: any) => u.id);
+    const carrier = teacherDecisionCarrier(
+      priorUnitIds.length
+        ? await db.select().from(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.unitId, priorUnitIds))
+        : [],
+    );
+    let carriedDecisions = 0;
+
     await db.delete(curriculumVersionUnits).where(eq(curriculumVersionUnits.versionId, versionId));
     let order = 0;
     for (const unit of body.units) {
@@ -730,14 +749,18 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         const obj = objectives[i];
         const text = String(obj?.text || "").trim();
         if (!text) continue;
+        const storedText = text.slice(0, 4000);
+        const carried = carrier.take(obj?.id, storedText);
+        if (carried) carriedDecisions++;
         const [objRow] = await db
           .insert(curriculumUnitObjectives)
           .values({
             unitId: unitRow.id,
             orderIndex: i,
-            objectiveText: text.slice(0, 4000),
+            objectiveText: storedText,
             requirement: obj?.requirement === "optional" ? "optional" : "required",
             cognitiveLevel: obj?.cognitiveLevel ? String(obj.cognitiveLevel).slice(0, 32) : null,
+            ...(carried ?? {}),
           })
           .returning({ id: curriculumUnitObjectives.id });
         const codes = Array.isArray(obj?.standards) ? obj.standards.slice(0, 25) : [];
@@ -766,10 +789,16 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       tenantId: version.tenantId,
       learnerId: "",
       resourceId: versionId,
-      details: { unitCount: body.units.length },
+      details: { unitCount: body.units.length, mappingDecisionsCarried: carriedDecisions, mappingDecisionsDropped: carrier.dropped().length },
       actor: { userId: claims.sub, role: claims.role },
     });
-    return { ok: true, units: await versionDetail(db, versionId) };
+    return {
+      ok: true,
+      units: await versionDetail(db, versionId),
+      // BX06: decisions whose objective was reworded or removed — the
+      // editor tells the teacher those need deciding again.
+      mappingDecisions: { carried: carriedDecisions, droppedObjectiveIds: carrier.dropped() },
+    };
   });
 
   /** Validate every standard code against the curriculum-svc catalogue. */
@@ -1393,10 +1422,19 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           });
         }
       }
-      await db.transaction(async (tx: any) => {
+      // The decisions and every live weekly plan that copied the decided
+      // objectives' mapping commit together — a plan never keeps steering
+      // a skill the teacher just replaced or rejected.
+      const synced = await db.transaction(async (tx: any) => {
         for (const w of writes) {
           await tx.update(curriculumUnitObjectives).set(w.set).where(eq(curriculumUnitObjectives.id, w.id));
         }
+        return syncLinkedWeeklyPlanMappings(tx, {
+          versionId,
+          objectiveIds: writes.map((w) => w.id),
+          actorId: claims.sub,
+          now,
+        });
       });
       await emitFamilyAudit({
         db,
@@ -1411,10 +1449,11 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
             action: d.action,
             skillId: d.action === "replace" ? d.skillId : undefined,
           })),
+          weeklyPlansUpdated: synced.plansUpdated,
         },
         actor: { userId: claims.sub, role: claims.role },
       });
-      return mappingReview(db, { ...version });
+      return { ...(await mappingReview(db, { ...version })), weeklyPlansUpdated: synced.plansUpdated };
     },
   );
 
