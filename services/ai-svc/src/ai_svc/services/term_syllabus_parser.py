@@ -100,22 +100,78 @@ _OBJ_HEADING_RE = re.compile(
     + r"|students?\s+will\s+be\s+able\s+to|swbat|i\s+can(?:\s+statements?)?)"
     r"[ \t]*(?:[:\-\u2013\u2014]|\.\.\.|\u2026)?[ \t]*$"
 )
+# 'I can' that is not a learner's can-do statement: "I can't", "I can not",
+# "I can be reached at ...", "I can meet on ...", "I can help with ...".
+_ICAN_NOT_OBJECTIVE = (
+    r"be|meet|help|assist|offer|provide|arrange|accept|schedule|email|e-mail|call|"
+    r"text|reply|respond|also|only|always|usually|sometimes|still|not"
+)
 # Lead-ins that start an objective inside a line.
 _LEAD_RE = re.compile(
     r"(?i)(?P<label>\b(?:" + _OBJ_LABEL + r")\s*(?::|\s[-\u2013\u2014]\s))"
     r"|(?P<students>\b(?:the\s+)?students?\s+will\b)"
     r"|(?P<swbat>\bSWBAT\b)"
-    r"|(?P<ican>\bI\s+can\b)"
+    r"|(?P<ican>\bI\s+can(?!['\u2019]t)(?!\s+(?:" + _ICAN_NOT_OBJECTIVE + r")\b)(?=\s+[^\W\d_]))"
 )
-# Lines that are something else (topics / vocabulary / materials /
-# assessment ...): never a source of objectives, whatever they contain.
+# Section names that are something other than objectives (topics /
+# vocabulary / materials / assessment ...) ...
+_OTHER_SECTION = (
+    r"vocabulary|vocab|key\s+vocabulary|academic\s+vocabulary|key\s+terms?|terms|word\s+bank|"
+    r"materials?|resources?|supplies|supply\s+list|topics?|key\s+topics|"
+    r"(?:content\s+|state\s+|common\s+core\s+)?standards?(?:\s+addressed)?|aligned\s+to|"
+    r"(?:formative\s+|summative\s+)?assessments?|homework|notes?|teacher\s+notes?|"
+    r"warm[- ]?ups?|exit\s+tickets?|activities|procedures?|agenda|schedule|extensions?|"
+    r"differentiation|accommodations|essential\s+questions?|texts?|readings?|pacing"
+)
+# ... and classroom-policy / logistics sections (grading, late work,
+# contact ...).
+_POLICY_SECTION = (
+    r"grading|grades|grading\s+policy|late\s+work|make[- ]?up\s+work|behaviou?r|"
+    r"(?:classroom\s+|course\s+|class\s+|homework\s+)?polic(?:y|ies)|"
+    r"classroom\s+(?:rules|expectations|procedures|management)|rules|technology|devices?|"
+    r"contact(?:\s+info(?:rmation)?)?|office\s+hours|attendance|absences?|"
+    r"(?:parent\s+)?communication|about\s+(?:me|the\s+teacher)"
+)
+_LINE_BULLET = "(?:[-*•‣◦▪][ \\t]*)?"
+# Lines that are something else: never a source of objectives, whatever
+# they contain. The label is followed by ':' or a dash / em-dash, or is the
+# whole line (a colonless heading such as 'Materials').
 _NON_OBJECTIVE_LINE_RE = re.compile(
-    r"(?i)^[ \t]*(?:[-*•][ \t]*)?(?:vocabulary|vocab|key\s+terms?|materials?|resources?|"
-    r"supplies|topics?|standards?|aligned\s+to|assessments?|homework|notes?|"
-    r"teacher\s+notes?|warm[- ]?up|exit\s+ticket)\s*[:\-]"
+    r"(?i)^[ \t]*" + _LINE_BULLET + r"(?:" + _OTHER_SECTION + r"|" + _POLICY_SECTION + r")"
+    r"[ \t]*(?::|[-\u2013\u2014](?:\s|$)|$)"
+)
+# A classroom-policy / logistics heading on its own line: no objectives are
+# read from the lines under it (until a blank line or the next heading).
+_POLICY_HEADING_RE = re.compile(r"(?i)^[ \t]*(?:" + _POLICY_SECTION + r")[ \t]*:?[ \t]*$")
+# A known section name as a whole line, with or without a colon.
+_SECTION_NAME_LINE_RE = re.compile(
+    r"(?i)^[ \t]*" + _LINE_BULLET + r"(?:" + _OTHER_SECTION + r"|" + _POLICY_SECTION + r")"
+    r"[ \t]*:?[ \t]*$"
 )
 # Any 'Label:' line — ends a list that an objectives heading opened.
 _ANY_LABEL_LINE_RE = re.compile(r"^[ \t]*[A-Za-z][A-Za-z /&()'\-]{0,40}:(?:\s|$)")
+# A line's own 'Label:' / 'Label —' prefix (letters only: 'Week 1:' and
+# 'Day 2:' carry a digit and are not labels here).
+_LINE_LABEL_RE = re.compile(
+    r"^[ \t]*" + _LINE_BULLET + r"(?P<label>[A-Za-z][A-Za-z /&()'\-]{0,40}?)[ \t]*"
+    r"(?::|[\u2013\u2014]|[ \t]-[ \t])"
+)
+# Line labels after which a 'Students will' / 'SWBAT' sentence is still an
+# objective ('Objective: Students will ...', 'Monday: students will ...').
+# After any other label ('Late work: students will lose ...', 'Exit ticket
+# — students will write ...') it is not.
+_LEAD_OK_LABEL_RE = re.compile(
+    r"(?i)(?:" + _OBJ_LABEL + r"|students?\s+will\s+be\s+able\s+to|swbat|i\s+can(?:\s+statements?)?"
+    r"|goals?|targets?|aims?|focus|purpose|(?:learning\s+)?outcomes?|success\s+criteria"
+    r"|big\s+ideas?|essential\s+understandings?|overview|description|summary"
+    r"|(?:unit|course|week|lesson|term)\s+(?:overview|description|summary|focus|goals?)"
+    r"|today|tomorrow|this\s+(?:week|unit|term|lesson)|in\s+this\s+(?:week|unit|lesson)"
+    r"|(?:mon|tues|wednes|thurs|fri|satur|sun)day|mon|tue|tues|wed|thu|thur|thurs|fri)"
+)
+# Words that may stay lower-case inside a Title-Case heading.
+_MINOR_WORDS = frozenset(
+    {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
+)
 # Inline labels that end an objective's text on the same line.
 _INLINE_STOP_RE = re.compile(
     r"(?i)\b(?:standards?|aligned\s+to|vocabulary|vocab|key\s+terms?|materials?|"
@@ -224,12 +280,25 @@ def _is_fragment_of(fragment_key: str, full_key: str) -> bool:
     return full_key != fragment_key and full_key.endswith("." + fragment_key)
 
 
+# A token that looks like a code number: '3.4A', '4.2', 'NSO1', '7b'. A bare
+# number ('Unit 2', '2024') is not one.
+_CODEISH_TOKEN_RE = re.compile(
+    r"[A-Za-z]*\d+(?:[.\-][A-Za-z0-9]+)+|[A-Za-z]+\d+[A-Za-z0-9]*|\d+[A-Za-z]+"
+)
+
+
 def _label_raw_codes(item: str) -> str | None:
     """A ``Standards:`` list item with no recognised code shape is still kept
-    when it looks like a code (a state code such as 'TEKS 3.4A'): it carries
-    a digit and is short. Prose ('see the district guide') is not a code."""
+    when it looks like a code (a state code such as 'TEKS 3.4A'): it is
+    short, does not open with a lower-case word, and one of its tokens is a
+    code number. Prose ('see the district guide', 'see Unit 2 guide',
+    'district map 2024') is not a code."""
     s = item.strip().rstrip(".")
-    if not s or len(s) > 40 or len(s.split()) > 4 or not re.search(r"\d", s):
+    if not s or len(s) > 40 or len(s.split()) > 4:
+        return None
+    if re.match(r"[a-z]", s):
+        return None
+    if not any(_CODEISH_TOKEN_RE.fullmatch(tok.strip("()[],;")) for tok in s.split()):
         return None
     return s
 
@@ -267,10 +336,25 @@ def _has_substance(text: str) -> bool:
     return len(re.findall(r"[^\W_]", rest)) >= 2
 
 
-def _lead_allowed(line: str, m: re.Match[str]) -> bool:
-    """Where a lead-in may start: 'Students will' anywhere (it is a sentence
-    of its own); a label or 'SWBAT' at the line start, after a bullet, or
-    after a sentence/clause boundary; 'I can' only at the line start."""
+def _lead_allowed(line: str, m: re.Match[str], *, heading: bool = False) -> bool:
+    """Where a lead-in may start: 'Students will' anywhere in the line (it
+    is a sentence of its own); a label or 'SWBAT' at the line start, after a
+    bullet, or after a sentence/clause boundary; 'I can' only at the line
+    start.
+
+    A line with a 'Label:' / 'Label —' prefix of its own ('Late work:
+    students will lose 10% per day', 'Exit ticket — students will write one
+    sentence') is not an objective after that label unless the label is an
+    objectives / goal / day label (``_LEAD_OK_LABEL_RE``). A unit heading's
+    remainder (``heading=True``) is never so restricted."""
+    if not heading:
+        lab = _LINE_LABEL_RE.match(line)
+        if (
+            lab
+            and m.start() >= lab.end()
+            and not _LEAD_OK_LABEL_RE.fullmatch(lab.group("label").strip())
+        ):
+            return False
     if m.group("students"):
         return True
     before = _BULLET_PREFIX_RE.sub("", line[: m.start()], count=1).rstrip()
@@ -279,12 +363,12 @@ def _lead_allowed(line: str, m: re.Match[str]) -> bool:
     return before == "" or before[-1] in _LEAD_BOUNDARY_CHARS
 
 
-def _inline_objectives(line: str, line_no: int) -> list[_Objective]:
+def _inline_objectives(line: str, line_no: int, *, heading: bool = False) -> list[_Objective]:
     """Objectives written inside one line: each lead-in starts one, which
     runs to the next lead-in, the sentence end or an inline 'Standards:' /
     'Vocabulary:' style label. A label's content may hold several
     objectives separated by ';'."""
-    leads = [m for m in _LEAD_RE.finditer(line) if _lead_allowed(line, m)]
+    leads = [m for m in _LEAD_RE.finditer(line) if _lead_allowed(line, m, heading=heading)]
     out: list[_Objective] = []
     for i, m in enumerate(leads):
         is_label = bool(m.group("label"))
@@ -313,18 +397,52 @@ def _inline_objectives(line: str, line_no: int) -> list[_Objective]:
     return out
 
 
+def _is_section_heading(line: str) -> bool:
+    """A line that is a heading on its own, with or without a colon: a known
+    section name ('Materials', 'Key Vocabulary', 'Standards', 'Grading') or
+    a short Title-Case line with no list marker ('Word Work', 'Exit Slip').
+    A line in a script without letter case is never a Title-Case heading,
+    so non-Latin syllabi read as before."""
+    if _SECTION_NAME_LINE_RE.match(line):
+        return True
+    if _LIST_ITEM_RE.match(line):
+        return False
+    s = line.strip()
+    if s.endswith(":"):
+        s = s[:-1].rstrip()
+    if not s or len(s) > 60 or s[-1] in ".!?,;" or _CODE_RE.search(s):
+        return False
+    words = s.split()
+    if len(words) > 6 or not s[0].isupper():
+        return False
+    alpha = [w.strip("()[]'\"&/-") for w in words]
+    alpha = [w for w in alpha if w and w[0].isalpha()]
+    if not alpha:
+        return False
+    return all(w[0].isupper() or w.casefold() in _MINOR_WORDS for w in alpha)
+
+
 def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[str]]:
     """The unit's objectives, each objective's own codes (index-aligned),
     and every code of the unit (unit level, so a unit with codes but no
     objectives keeps them).
 
+    Objectives: an objectives heading ('Learning objectives', 'SWBAT:',
+    'I can statements') opens a list whose items are objectives; the list
+    ends at a blank line, at another heading (with or without a colon), at a
+    'Label:' line, or when its item form changes (bulleted items, then a
+    plain prose line). Outside a list, an objective starts at a lead-in
+    (``_inline_objectives``). Lines of another kind (topics / vocabulary /
+    materials / standards / policy labels) and the lines under a policy
+    heading ('Classroom policies', 'Contact') are never objectives.
+
     Attachment: a code written on an objective's own line belongs to that
     objective (the one whose text holds it, else the nearest preceding one
     on the line). A code on another line (a unit 'Standards:' line, loose
     notes) goes to the objective sharing the most skill words with the
-    code's own description; failing that, codes listed one-per-objective are
-    paired in order; failing that, to the nearest preceding objective (the
-    first objective when the codes come before every objective)."""
+    code's own description; failing that, to every objective of the group
+    the code line sits under (the objectives since the previous code line,
+    else the ones it introduces) — never a guessed one-to-one pairing."""
     lines = block.split("\n")
     objectives: list[_Objective] = []
     # (code, line_no, context text) for codes not on an objective's line.
@@ -334,27 +452,46 @@ def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[s
 
     in_list = False
     list_items = 0
+    list_form: str | None = None
+    in_policy = False
     for line_no, line in enumerate(lines):
         if not line.strip():
             if in_list and list_items:
                 in_list = False
+            in_policy = False
             continue
         line_objs: list[_Objective] = []
         is_non_obj = bool(_NON_OBJECTIVE_LINE_RE.match(line))
+        is_item = bool(_LIST_ITEM_RE.match(line))
+        handled = False
         if _OBJ_HEADING_RE.match(line):
-            in_list, list_items = True, 0
-        elif in_list and not is_non_obj and (
-            _LIST_ITEM_RE.match(line) or not _ANY_LABEL_LINE_RE.match(line)
-        ):
-            item = _BULLET_PREFIX_RE.sub("", line, count=1).strip()
-            if _has_substance(item):
-                start = line.find(item)
-                line_objs.append(_Objective(item, line_no, start, start + len(item)))
-                list_items += 1
-        else:
-            in_list = False
-            if not is_non_obj:
-                line_objs = _inline_objectives(line, line_no)
+            in_list, list_items, list_form, in_policy = True, 0, None, False
+            handled = True
+        elif in_list:
+            form = "bullet" if is_item else "plain"
+            ends_list = (
+                is_non_obj
+                or (list_form is not None and form != list_form)
+                or (not is_item and (_ANY_LABEL_LINE_RE.match(line) or _is_section_heading(line)))
+            )
+            if ends_list:
+                in_list = False
+            else:
+                handled = True
+                list_form = list_form or form
+                item = _BULLET_PREFIX_RE.sub("", line, count=1).strip()
+                if _has_substance(item):
+                    start = line.find(item)
+                    line_objs.append(_Objective(item, line_no, start, start + len(item)))
+                    list_items += 1
+        if not handled:
+            if _POLICY_HEADING_RE.match(line):
+                in_policy = True
+            elif in_policy and _is_section_heading(line):
+                in_policy = False
+            if not is_non_obj and not in_policy:
+                is_heading = line_no == 0 and bool(_HEADING_RE.match(line))
+                line_objs = _inline_objectives(line, line_no, heading=is_heading)
         objectives.extend(line_objs)
 
         # Codes on this line.
@@ -388,16 +525,18 @@ def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[s
 
 
 def _code_context(line: str, pos: int, label: re.Match[str] | None) -> str:
-    """The words describing one code on a non-objective line: its own list
-    item on a 'Standards:' line, else the whole line."""
-    if not label:
-        return line
-    seg_start = label.start(1)
+    """The words describing one code on a non-objective line: its own
+    ';' / ','-separated item ('4.NBT.B.6 (divide dividends)'). On a
+    'Standards:' line an item that is only a code has no description; on
+    any other line such an item falls back to the whole line."""
+    seg_start = label.start(1) if label else 0
     body = line[seg_start:]
     rel = pos - seg_start
     for m in re.finditer(r"[^;,]+", body):
         if m.start() <= rel < m.end():
-            return m.group(0)
+            if label or _content_words(m.group(0)):
+                return m.group(0)
+            break
     return body
 
 
@@ -432,24 +571,37 @@ def _attach_loose_codes(objectives: list[_Objective], loose: list[tuple[str, int
             best.codes.append(code)
         else:
             unresolved.append((code, line_no))
+    if not unresolved:
+        return
 
-    code_lines = sorted({ln for _c, ln, _x in loose})
-    by_line: dict[int, list[str]] = {}
+    # Code lines with no objective between them form one run (a 'Standards:'
+    # line and an 'Aligned to:' line under it are one statement).
+    obj_lines = sorted({o.line for o in objectives})
+    runs: list[list[int]] = []
+    for ln in sorted({ln for _c, ln, _x in loose}):
+        if runs and not any(runs[-1][-1] < ol < ln for ol in obj_lines):
+            runs[-1].append(ln)
+        else:
+            runs.append([ln])
+    run_of = {ln: i for i, run in enumerate(runs) for ln in run}
     for code, line_no in unresolved:
-        by_line.setdefault(line_no, []).append(code)
-    for line_no, codes in by_line.items():
-        prev_code_line = max((ln for ln in code_lines if ln < line_no), default=-1)
-        next_code_line = min((ln for ln in code_lines if ln > line_no), default=10**9)
-        group = [o for o in objectives if prev_code_line < o.line < line_no]
+        i = run_of[line_no]
+        first, last = runs[i][0], runs[i][-1]
+        prev_end = runs[i - 1][-1] if i > 0 else -1
+        next_start = runs[i + 1][0] if i + 1 < len(runs) else 10**9
+        # The objectives this code line closes (since the previous code
+        # line), else the ones it introduces (up to the next code line).
+        group = [o for o in objectives if prev_end < o.line < first]
         if not group:
-            group = [o for o in objectives if line_no < o.line < next_code_line]
-        if len(codes) > 1 and len(codes) == len(group):
-            for o, code in zip(group, codes, strict=True):
-                o.codes.append(code)
-            continue
-        preceding = [o for o in objectives if o.line <= line_no]
-        owner = preceding[-1] if preceding else objectives[0]
-        owner.codes.extend(codes)
+            group = [o for o in objectives if last < o.line < next_start]
+        if not group:
+            preceding = [o for o in objectives if o.line < first]
+            group = [preceding[-1] if preceding else objectives[0]]
+        # No evidence picks one objective of the group: the code is the
+        # group's, so each objective in it carries it (the review sees it as
+        # shared, not as a confident one-to-one match).
+        for o in group:
+            o.codes.append(code)
 
 
 def _finalise(
@@ -527,7 +679,7 @@ def _title_from_heading(remainder: str) -> str:
     'Fractions (2 weeks)')."""
     cut = len(remainder)
     for m in _LEAD_RE.finditer(remainder):
-        if _lead_allowed(remainder, m) and m.start() > 0:
+        if _lead_allowed(remainder, m, heading=True) and m.start() > 0:
             cut = m.start()
             break
     stop = _INLINE_STOP_RE.search(remainder)

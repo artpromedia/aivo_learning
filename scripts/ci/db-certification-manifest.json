@@ -123,6 +123,10 @@
           "minCases": 13
         },
         {
+          "file": "test/bx08-holiday-lifecycle.test.ts",
+          "minCases": 15
+        },
+        {
           "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",
           "minCases": 5
         },
@@ -1146,8 +1150,12 @@
           "minCases": 2
         },
         {
+          "file": "tests/ix04-homework-producer-db.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/ix04-lms-lesson-event.test.ts",
-          "minCases": 10
+          "minCases": 12
         },
         {
           "file": "tests/placement-probe.integration.test.ts",
@@ -1543,7 +1551,7 @@
         },
         {
           "file": "test/ix04-lms-assessment-event.test.ts",
-          "minCases": 6
+          "minCases": 9
         }
       ]
     }

@@ -15,7 +15,10 @@
  *       skillCodeMatchesSkill for display-shaped codes). A match on a code the
  *       curriculum-svc catalogue VALIDATED is `confirmed`; a match on an
  *       unvalidated code (pending, or a code typed into a weekly plan) is
- *       only `proposed`. source = 'standard'.
+ *       only `proposed`. source = 'standard'. GRADE-CORRECT (BX06 coverage
+ *       fix): a code naming its own grade ("3.NBT.A.1") matches only that
+ *       grade's skills; a grade-less fragment ("NBT.A.1") matches only at a
+ *       known class grade, and is ignored next to its prefixed form.
  *   (b) otherwise ai-svc POST /api/ai/curriculum/map-objectives (self-hosted
  *       aivo-educore only, hosted_allowed=False on the ai-svc side) with a
  *       BOUNDED candidate list = that subject + grade's graph skills. Every

@@ -13,7 +13,14 @@
  *
  * Combination policy (deterministic, in order):
  *  1. An approved ACTIVE holiday-plan item is the immediate target when one
- *     exists for today (parent approval is the authority during breaks).
+ *     exists for today (parent approval is the authority during breaks) —
+ *     the explicit `holidayPlanItemId` launch, or (BX08) today's first open
+ *     item for the subject found in the plan's own timezone.
+ *  1b. BX08 item 4: on a break day (the resolver serves `breakTarget`), the
+ *     resolver's break-mode target — holiday_prep / summer_bridge, a preview
+ *     one step ahead of the child's own delivery level — even when the child
+ *     opened a tutor normally. The weekly-plan and LMS overlays do not apply
+ *     in break mode. Gated by the holidayPlans flag (off by default).
  *  2. The published curriculum objective is the target.
  *  3. An APPROVED/EDITED external classwork alignment may PRIORITIZE the
  *     immediate practice target (never replace the published objective)
@@ -26,11 +33,13 @@
 import { createHash } from "node:crypto";
 import type {
   ResolvedExternalFocus,
+  ResolvedHolidayContext,
   ResolvedInstructionalTarget,
   TargetDegradationCode,
 } from "@aivo/aivo-intelligence-contracts";
 import {
   isRetryableDegradation,
+  CALENDAR_SCOPES,
   TARGET_DEGRADATION_CODES,
   canonicalTargetIdentity,
   RESOLVED_TARGET_SCHEMA_VERSION,
@@ -58,6 +67,21 @@ import {
   reportDownstreamFailure,
   type DowntreamCallContext,
 } from "../lib/downstream.js";
+import {
+  breakHolidayContext,
+  breakTargetForPlanner,
+  breakTargetFrom,
+  breakTargetProvenance,
+  findTodaysHolidayItem,
+  loadHolidayLaunch,
+  planItemHolidayContext,
+  previewWindowFor,
+  todayInTimezone,
+  type BreakTarget,
+  type HolidayLaunchLookup,
+  type PreviewWindow,
+} from "./holiday-target.js";
+import { stateOrderFromContext, type StateOrder } from "./state-order-focus.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL ?? "http://localhost:3068";
@@ -326,6 +350,14 @@ export interface ResolveTargetOptions {
   /** Skip the external-focus overlay entirely (e.g. holiday items). */
   skipExternalFocus?: boolean;
   /**
+   * BX08: the client's explicit holiday-plan item launch. It outranks the
+   * break-mode target and the implicit today's-item lookup; the resolver
+   * pre-loads it (the Lesson Shell still owns the refusal semantics).
+   */
+  holidayPlanItemId?: string | null;
+  /** Clock for the implicit today's-item lookup (tests). */
+  now?: Date;
+  /**
    * CC-14: a db handle enables the direct weekly-plan overlay (the no-LMS
    * operating mode). Callers without one simply resolve without it — the
    * syllabus sequence continues, never a blocked state.
@@ -382,6 +414,25 @@ export interface ResolvedTargetBundle {
    * `provenance.curriculumProvenance.teacherTarget`.
    */
   teacherTarget: TeacherTargetProvenance | null;
+  /**
+   * BX08 (contract E.1): the resolver's break-mode block when it STEERS this
+   * resolution (holidayPlans flag on, no holiday item won). null otherwise.
+   */
+  breakTarget: BreakTarget | null;
+  /** The planner's preview window for the break target (null = review at level). */
+  previewWindow: PreviewWindow | null;
+  /**
+   * BX08 precedence 1: the holiday-plan item launch in play — explicit
+   * (pre-loaded; may be a typed refusal the Lesson Shell maps) or implicit
+   * (today's item; only ever a valid ACTIVE launch). null = none.
+   */
+  holidayLaunch: HolidayLaunchLookup | null;
+  /**
+   * BX10 phase 2 (contract E.3): the state's standards order for the child's
+   * grade — handed to the planner ONLY when the ZIP-jurisdiction tier won and
+   * no teacher/school/district/weekly-plan/LMS target shaped the lesson.
+   */
+  stateOrder: StateOrder | null;
 }
 
 export interface TeacherTargetProvenance {
@@ -390,7 +441,7 @@ export interface TeacherTargetProvenance {
   steering: boolean;
   reason: "teacher_alignment_off" | typeof TEACHER_OBJECTIVE_UNBOUND | null;
   /** Which authority carried the teacher target. */
-  source: "resolver" | "external_alignment" | "weekly_plan";
+  source: "resolver" | "external_alignment" | "weekly_plan" | "break_target";
   objectiveId: string | null;
   objectiveText: string | null;
   mappingStatus: string | null;
@@ -450,8 +501,14 @@ export function buildResolvedTarget(args: {
   subject: string;
   externalFocusEntry: ExternalFocusEntry | null;
   supplementalRequested: boolean;
+  /** BX08: the holiday leg (plan item or break-mode target); null = none. */
+  holiday?: ResolvedHolidayContext | null;
+  /** BX08: the break-mode block (fills pacing.breakId/breakKind). */
+  breakTarget?: BreakTarget | null;
 }): ResolvedInstructionalTarget {
   const { context } = args;
+  const calendar = (context?.calendar as Record<string, unknown> | null | undefined) ?? null;
+  const calendarScope = asStr(calendar?.scopeType);
   const provenance = (context?.provenance as Record<string, unknown> | undefined) ?? {};
   const cols = curriculumProvenanceValues(context);
   const details = objectiveDetailsFrom(context);
@@ -469,7 +526,8 @@ export function buildResolvedTarget(args: {
     learnerId: args.learnerId,
     subject: args.subject,
     resolvedAt: new Date().toISOString(),
-    effectiveDate: cols.effectiveDate ?? new Date().toISOString().slice(0, 10),
+    // The learner's own date (the governing calendar's timezone), never UTC.
+    effectiveDate: cols.effectiveDate ?? todayInTimezone(asStr(context?.timezone)),
     timezone: asStr(context?.timezone) ?? "UTC",
     resolutionState,
     deliveryMode: cols.deliveryMode as ResolvedInstructionalTarget["deliveryMode"],
@@ -508,8 +566,11 @@ export function buildResolvedTarget(args: {
       effectiveTo: null,
     },
     pacing: {
-      calendarId: null,
-      calendarScope: null,
+      calendarId: asStr(calendar?.calendarId) ?? args.breakTarget?.calendarId ?? null,
+      calendarScope:
+        calendarScope && (CALENDAR_SCOPES as readonly string[]).includes(calendarScope)
+          ? (calendarScope as ResolvedInstructionalTarget["pacing"]["calendarScope"])
+          : null,
       pacingPlanId: cols.pacingPlanId,
       pacingWeekId: cols.pacingWeekId,
       calendarState: (asStr(context?.calendarState) === "not_applicable"
@@ -517,11 +578,11 @@ export function buildResolvedTarget(args: {
         : ((asStr(context?.calendarState) ?? "none") as ResolvedInstructionalTarget["pacing"]["calendarState"])),
       weekStart: null,
       weekEnd: null,
-      breakId: null,
-      breakKind: null,
+      breakId: args.breakTarget?.breakId ?? null,
+      breakKind: args.breakTarget?.breakKind ?? null,
     },
     externalFocus: externalFocusContract(args.externalFocusEntry, args.supplementalRequested),
-    holiday: null,
+    holiday: args.holiday ?? null,
     degradation: code
       ? {
           code,
@@ -601,8 +662,9 @@ export async function fetchObjectiveDetail(
   };
 }
 
-/** Which authority shaped the planner's immediate objective. */
-export type PlannerTargetSource = "resolver" | "external_alignment" | "weekly_plan" | "none";
+/** Which authority shaped the planner's immediate objective. BX08:
+ *  `break_target` = the resolver's break-mode preview/review target. */
+export type PlannerTargetSource = "resolver" | "external_alignment" | "weekly_plan" | "break_target" | "none";
 
 /**
  * Planner input preserving the published objective (WS3 rule A/D).
@@ -725,6 +787,10 @@ export async function resolveInstructionalTarget(
       plannerTargetSource: "none",
       weeklyPlan: null,
       teacherTarget: null,
+      breakTarget: null,
+      previewWindow: null,
+      holidayLaunch: null,
+      stateOrder: null,
     };
   }
   const context = await fetchCurriculumContext(
@@ -733,6 +799,48 @@ export async function resolveInstructionalTarget(
     opts.ctx ?? {},
     opts.on ?? null,
   );
+
+  // BX08 precedence 1 — a holiday-plan item launch. The explicit launch is
+  // pre-loaded (its refusal stays typed for the Lesson Shell); without one,
+  // today's open item for this subject in an ACTIVE plan (plan timezone,
+  // never UTC) takes the same launch path. Read failures never invent one.
+  const holidayPlansOn = resolveEnterpriseFlags(process.env).holidayPlans === true;
+  const explicitItemId = asStr(opts.holidayPlanItemId);
+  let holidayLaunch: HolidayLaunchLookup | null = null;
+  if (explicitItemId && opts.db) {
+    holidayLaunch = await loadHolidayLaunch(opts.db, {
+      learnerId: opts.learnerId,
+      itemId: explicitItemId,
+      subject: opts.subject,
+      origin: "explicit",
+    }).catch(() => null);
+  } else if (!explicitItemId && opts.db && holidayPlansOn && opts.supplementalRequested !== true) {
+    const today = await findTodaysHolidayItem(opts.db, opts.learnerId, opts.subject, {
+      now: opts.now,
+      on: opts.on ?? null,
+    }).catch(() => null);
+    if (today) {
+      const lookup = await loadHolidayLaunch(opts.db, {
+        learnerId: opts.learnerId,
+        itemId: today.itemId,
+        subject: opts.subject,
+        origin: "implicit",
+      }).catch(() => null);
+      if (lookup?.ok) holidayLaunch = lookup;
+    }
+  }
+  const itemWins = explicitItemId !== null || holidayLaunch?.ok === true;
+  const parsedBreak = breakTargetFrom(context);
+  const itemHoliday =
+    holidayLaunch?.ok === true
+      ? planItemHolidayContext(holidayLaunch.launch, parsedBreak?.summerBridgeOptIn === true)
+      : null;
+
+  // BX08 precedence 2 — the resolver's break-mode target, with no item.
+  if (holidayPlansOn && !itemWins && opts.supplementalRequested !== true && parsedBreak) {
+    return resolveBreakModeTarget(opts, context, parsedBreak, holidayLaunch);
+  }
+
   let externalFocusEntry: ExternalFocusEntry | null = null;
   let focusEnabled = false;
   if (!opts.skipExternalFocus) {
@@ -749,6 +857,7 @@ export async function resolveInstructionalTarget(
     subject: opts.subject,
     externalFocusEntry,
     supplementalRequested: opts.supplementalRequested === true,
+    holiday: itemHoliday,
   });
   let planner = canonicalTargetForPlanner(context, externalFocusEntry, {
     supplementalRequested: opts.supplementalRequested,
@@ -917,6 +1026,14 @@ export async function resolveInstructionalTarget(
   if (teacherTarget) {
     provenance.curriculumProvenance = { ...provenance.curriculumProvenance, teacherTarget };
   }
+  // BX10 phase 2 (contract E.3): teacher syllabus > school/district > ZIP.
+  // The state's order reaches the planner only when no published, weekly-
+  // plan or LMS target shaped the lesson (and no holiday item won).
+  const publishedShaped =
+    plannerSource === "weekly_plan" ||
+    plannerSource === "external_alignment" ||
+    (plannerTarget !== null && AUTHORITATIVE_CURRICULUM_SOURCES.has(String(plannerTarget.sourceType ?? "")));
+  const stateOrder = !publishedShaped && !itemWins ? stateOrderFromContext(context) : null;
   return {
     context,
     target,
@@ -927,5 +1044,84 @@ export async function resolveInstructionalTarget(
     plannerTargetSource: plannerSource,
     weeklyPlan: weeklyPlanSummary,
     teacherTarget,
+    breakTarget: null,
+    previewWindow: null,
+    holidayLaunch,
+    stateOrder,
+  };
+}
+
+/**
+ * BX08 precedence 2 (contract E.1.2): the resolver's break-mode target. The
+ * planner receives `breakTargetForPlanner` (teacher binding applied; a
+ * teacher-sourced preview obeys the learner's teacherAlignment switch
+ * exactly as BX06) and the preview window; the weekly-plan and LMS
+ * overlays do not apply on a break day. The wire target carries the
+ * holiday leg, the calendar and the break identity; provenance carries the
+ * resolver's breakTarget record (previewBand + deliveryLevel + enrolledGrade).
+ */
+async function resolveBreakModeTarget(
+  opts: ResolveTargetOptions,
+  context: Record<string, unknown> | null,
+  bt: BreakTarget,
+  holidayLaunch: HolidayLaunchLookup | null,
+): Promise<ResolvedTargetBundle> {
+  const target = buildResolvedTarget({
+    context,
+    learnerId: opts.learnerId,
+    tenantId: opts.tenantId,
+    subject: opts.subject,
+    externalFocusEntry: null,
+    supplementalRequested: false,
+    holiday: breakHolidayContext(bt),
+    breakTarget: bt,
+  });
+  const policy = await readTeacherAlignmentPolicy(opts.db, {
+    tenantId: opts.tenantId ?? asStr(context?.tenantId),
+    learnerId: opts.learnerId,
+  });
+  const raw = breakTargetForPlanner(context, bt);
+  let plannerTarget: CanonicalCurriculumTargetLike | null = raw ? withTeacherObjectiveBinding(raw) : null;
+  let teacherTarget: TeacherTargetProvenance | null = null;
+  if (plannerTarget && plannerTarget.sourceType === "teacher_uploaded_plan") {
+    const off = policy.teacherAlignment === "off";
+    const refs = [...(plannerTarget.skillRefs ?? [])];
+    teacherTarget = {
+      visible: true,
+      steering: !off && refs.length > 0,
+      reason: off ? "teacher_alignment_off" : refs.length === 0 ? TEACHER_OBJECTIVE_UNBOUND : null,
+      source: "break_target",
+      objectiveId: plannerTarget.objectiveId ?? null,
+      objectiveText: plannerTarget.objectiveText ?? null,
+      mappingStatus: plannerTarget.mappingStatus ?? null,
+      skillRefs: off ? [] : refs,
+      teacherAlignment: policy.teacherAlignment,
+      teacherAlignmentSource: policy.teacherAlignmentSource,
+    };
+    // Off: the teacher's preview objective does not steer; the preview
+    // window still applies (the break comes from the calendar, not the
+    // teacher), so the default walk runs one step ahead of the child.
+    if (off) plannerTarget = null;
+  }
+  const provenance = curriculumProvenanceValues(context);
+  provenance.curriculumProvenance = {
+    ...provenance.curriculumProvenance,
+    breakTarget: breakTargetProvenance(context, bt),
+    ...(teacherTarget ? { teacherTarget } : {}),
+  };
+  return {
+    context,
+    target,
+    provenance,
+    externalFocusEntry: null,
+    focusEnabled: false,
+    canonicalForPlanner: plannerTarget,
+    plannerTargetSource: "break_target",
+    weeklyPlan: null,
+    teacherTarget,
+    breakTarget: bt,
+    previewWindow: previewWindowFor(bt, context),
+    holidayLaunch,
+    stateOrder: null,
   };
 }

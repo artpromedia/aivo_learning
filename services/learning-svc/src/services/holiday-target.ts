@@ -1,0 +1,421 @@
+/**
+ * BX08 item 4 — the break-time half of the instructional-target plane.
+ *
+ * Precedence on a learner's lesson launch (contract E.1):
+ *   1. an ACTIVE, parent-approved holiday-plan item — the explicit
+ *      `holidayPlanItemId` launch, or (no id) today's first planned item for
+ *      this subject found by `findTodaysHolidayItem`, with "today" taken in
+ *      the PLAN's timezone, never UTC;
+ *   2. the brain-svc resolver's break-mode target (`context.breakTarget`:
+ *      holiday_prep / summer_bridge, a preview one step ahead of the child's
+ *      own delivery level) — even when the child opened a tutor normally;
+ *   3. the normal school target.
+ *
+ * Everything here is deterministic and model-free. The parse helpers are
+ * pure; the two lookups read `holiday_learning_plans` / `_items` only.
+ */
+import { and, asc, eq } from "drizzle-orm";
+import type { ResolvedHolidayContext } from "@aivo/aivo-intelligence-contracts";
+import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
+import { holidayLearningPlanItems, holidayLearningPlans } from "@aivo/db";
+import { canonicalSubjectKey, normalizeGradeBand, umbrellaSubjectKeys } from "@aivo/scoring";
+import { flattenSkillRefs, normalizeMappingStatus, type MappingStatus } from "./objective-skill-mapping.js";
+
+/** Contract §0.2 fallback when no calendar names a timezone. */
+export const DEFAULT_LEARNER_TIMEZONE = "America/Chicago";
+
+/** Sources that carry an authoritative published (teacher/school/district) plan. */
+const AUTHORITATIVE_SOURCES = new Set(["teacher_uploaded_plan", "school_curriculum", "district_curriculum"]);
+
+const BREAK_MODES = new Set(["holiday_prep", "summer_bridge"]);
+const BREAK_KINDS = new Set(["holiday", "break", "summer"]);
+
+function asStr(v: unknown): string | null {
+  return typeof v === "string" && v ? v : null;
+}
+
+function strList(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0) : [];
+}
+
+/** YYYY-MM-DD for `now` in `timezone` (en-CA formats ISO dates). A bad
+ *  timezone falls back to the platform default, never to UTC. */
+export function todayInTimezone(timezone: string | null | undefined, now: Date = new Date()): string {
+  const fmt = (tz: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  try {
+    return fmt(timezone || DEFAULT_LEARNER_TIMEZONE);
+  } catch {
+    return fmt(DEFAULT_LEARNER_TIMEZONE);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The resolver's break-mode block (contract B.1) — parsed defensively
+// ---------------------------------------------------------------------------
+
+export interface BreakTargetObjective {
+  id: string | null;
+  text: string | null;
+  standardCodes: string[];
+  focusStandardCodes: string[];
+  /** The objective's STEERING skill refs (BX06 rule B, as brain-svc serves them). */
+  skillRefs: string[];
+  mappingStatus: MappingStatus | null;
+}
+
+export interface BreakTarget {
+  mode: "holiday_prep" | "summer_bridge";
+  subject: string | null;
+  breakId: string | null;
+  breakName: string | null;
+  breakKind: "holiday" | "break" | "summer" | null;
+  breakStart: string | null;
+  breakEnd: string | null;
+  firstSchoolDay: string | null;
+  calendarId: string | null;
+  timezone: string | null;
+  /** next_delivery_band(...) verbatim: the child's delivery level + 1, capped at enrolled + 1. */
+  previewBand: string | null;
+  deliveryLevel: string | null;
+  enrolledGrade: string | null;
+  capped: boolean;
+  basis: string | null;
+  nextTermSource: "teacher_syllabus" | "skill_graph" | null;
+  curriculumVersionId: string | null;
+  assignmentId: string | null;
+  unitId: string | null;
+  unitTitle: string | null;
+  objectives: BreakTargetObjective[];
+  standards: string[];
+  focusStandardCodes: string[];
+  skillRefs: string[];
+  reviewTopics: string[];
+  reviewStandards: string[];
+  summerBridgeOptIn: boolean;
+}
+
+/**
+ * The resolver's `breakTarget`, or null when absent/malformed. A
+ * summer_bridge block without the parent opt-in is refused (the wire
+ * contract forbids it — next-grade work is never inferred).
+ */
+export function breakTargetFrom(context: Record<string, unknown> | null): BreakTarget | null {
+  const raw = context?.breakTarget;
+  if (!raw || typeof raw !== "object") return null;
+  const bt = raw as Record<string, unknown>;
+  const mode = asStr(bt.mode);
+  if (!mode || !BREAK_MODES.has(mode)) return null;
+  const summerBridgeOptIn = bt.summerBridgeOptIn === true;
+  if (mode === "summer_bridge" && !summerBridgeOptIn) return null;
+  const kind = asStr(bt.breakKind);
+  const source = asStr(bt.nextTermSource);
+  const objectives: BreakTargetObjective[] = (Array.isArray(bt.objectives) ? bt.objectives : [])
+    .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
+    .map((o) => {
+      const skillRefs = flattenSkillRefs(o.skillRefs);
+      return {
+        id: asStr(o.id),
+        text: asStr(o.text),
+        standardCodes: strList(o.standardCodes),
+        focusStandardCodes: strList(o.focusStandardCodes),
+        skillRefs,
+        mappingStatus:
+          o.mappingStatus === undefined || o.mappingStatus === null
+            ? null
+            : normalizeMappingStatus(o.mappingStatus, skillRefs),
+      };
+    });
+  return {
+    mode: mode as BreakTarget["mode"],
+    subject: asStr(bt.subject),
+    breakId: asStr(bt.breakId),
+    breakName: asStr(bt.breakName),
+    breakKind: kind && BREAK_KINDS.has(kind) ? (kind as BreakTarget["breakKind"]) : null,
+    breakStart: asStr(bt.breakStart),
+    breakEnd: asStr(bt.breakEnd),
+    firstSchoolDay: asStr(bt.firstSchoolDay),
+    calendarId: asStr(bt.calendarId),
+    timezone: asStr(bt.timezone),
+    previewBand: asStr(bt.previewBand),
+    deliveryLevel: asStr(bt.deliveryLevel),
+    enrolledGrade: asStr(bt.enrolledGrade),
+    capped: bt.capped === true,
+    basis: asStr(bt.basis),
+    nextTermSource: source === "teacher_syllabus" || source === "skill_graph" ? source : null,
+    curriculumVersionId: asStr(bt.curriculumVersionId),
+    assignmentId: asStr(bt.assignmentId),
+    unitId: asStr(bt.unitId),
+    unitTitle: asStr(bt.unitTitle),
+    objectives,
+    standards: strList(bt.standards),
+    focusStandardCodes: strList(bt.focusStandardCodes),
+    skillRefs: flattenSkillRefs(bt.skillRefs),
+    reviewTopics: strList(bt.reviewTopics),
+    reviewStandards: strList(bt.reviewStandards),
+    summerBridgeOptIn,
+  };
+}
+
+/**
+ * The planner's preview window for a break target (contract E.1): the walk
+ * runs at exactly the preview band. Null when the resolver could not name a
+ * band (terminal / unresolvable) — the break lesson is then review at the
+ * child's own level.
+ */
+export interface PreviewWindow {
+  band: string;
+  mode: BreakTarget["mode"];
+  nextTermSource: BreakTarget["nextTermSource"];
+  deliveryLevel: string | null;
+  enrolledGrade: string | null;
+  capped: boolean;
+  basis: string | null;
+  /**
+   * May child copy say "from your class"? Only when the preview objective is
+   * the class's own published syllabus (teacher_syllabus from an
+   * authoritative source) — a skill-graph preview is not class work.
+   */
+  classClaim: boolean;
+}
+
+export function previewWindowFor(
+  bt: BreakTarget | null,
+  context: Record<string, unknown> | null,
+): PreviewWindow | null {
+  if (!bt) return null;
+  const band = normalizeGradeBand(bt.previewBand);
+  if (!band) return null;
+  return {
+    band,
+    mode: bt.mode,
+    nextTermSource: bt.nextTermSource,
+    deliveryLevel: bt.deliveryLevel,
+    enrolledGrade: bt.enrolledGrade,
+    capped: bt.capped,
+    basis: bt.basis,
+    classClaim: bt.nextTermSource === "teacher_syllabus" && AUTHORITATIVE_SOURCES.has(asStr(context?.curriculumSource) ?? ""),
+  };
+}
+
+/**
+ * Break target → the planner's canonical input (contract E.1.2). The FIRST
+ * objective is the target, carrying its OWN steering refs and focus codes
+ * (falling back to the block's union only when it has none) so the binding
+ * verdict can never pair one objective's text with another's skill.
+ *
+ * The source type is the resolver's published source ONLY for a
+ * teacher_syllabus preview; a skill-graph preview is standards-catalogue
+ * content (`jurisdictional_curriculum`) and never claims the class plan.
+ * Teacher binding (`withTeacherObjectiveBinding`) is applied by the caller.
+ */
+export function breakTargetForPlanner(
+  context: Record<string, unknown> | null,
+  bt: BreakTarget | null,
+): CanonicalCurriculumTargetLike | null {
+  if (!bt) return null;
+  const first = bt.objectives.find((o) => o.text !== null) ?? null;
+  if (!first && !bt.unitTitle) return null;
+  const resolverSource = asStr(context?.curriculumSource);
+  const teacherSyllabus = bt.nextTermSource === "teacher_syllabus" && resolverSource !== null && AUTHORITATIVE_SOURCES.has(resolverSource);
+  const focusCodes = first?.focusStandardCodes.length
+    ? first.focusStandardCodes
+    : first?.standardCodes.length
+      ? first.standardCodes
+      : bt.focusStandardCodes;
+  return {
+    curriculumVersionId: teacherSyllabus ? bt.curriculumVersionId : null,
+    unitId: teacherSyllabus ? bt.unitId : null,
+    unitTitle: bt.unitTitle,
+    objectiveId: first?.id ?? null,
+    objectiveText: first?.text ?? null,
+    standardCodes: focusCodes,
+    framework: asStr(context?.framework),
+    gradeTarget: normalizeGradeBand(bt.previewBand),
+    sourceType: teacherSyllabus ? resolverSource : "jurisdictional_curriculum",
+    skillRefs: first ? first.skillRefs : bt.skillRefs,
+    mappingStatus: first?.mappingStatus ?? null,
+  };
+}
+
+/** The wire `holiday` leg for a break target (contract E.1). */
+export function breakHolidayContext(bt: BreakTarget): ResolvedHolidayContext {
+  return {
+    holidayPlanId: null,
+    holidayPlanItemId: null,
+    mode: bt.mode,
+    priorUnitReview: true,
+    upcomingUnitPreview: bt.objectives.length > 0,
+    summerBridgeOptIn: bt.summerBridgeOptIn,
+  };
+}
+
+/** The wire `holiday` leg for a parent-approved plan item. */
+export function planItemHolidayContext(
+  launch: { planId: string; itemId: string },
+  summerBridgeOptIn = false,
+): ResolvedHolidayContext {
+  return {
+    holidayPlanId: launch.planId,
+    holidayPlanItemId: launch.itemId,
+    mode: "plan_item",
+    priorUnitReview: false,
+    upcomingUnitPreview: false,
+    summerBridgeOptIn,
+  };
+}
+
+/** The adult provenance record of a break-mode target (resolver's, or rebuilt). */
+export function breakTargetProvenance(
+  context: Record<string, unknown> | null,
+  bt: BreakTarget,
+): Record<string, unknown> {
+  const prov = (context?.provenance as Record<string, unknown> | undefined) ?? {};
+  const fromResolver = prov.breakTarget;
+  if (fromResolver && typeof fromResolver === "object") return fromResolver as Record<string, unknown>;
+  return {
+    mode: bt.mode,
+    previewBand: bt.previewBand,
+    deliveryLevel: bt.deliveryLevel,
+    enrolledGrade: bt.enrolledGrade,
+    capped: bt.capped,
+    basis: bt.basis,
+    nextTermSource: bt.nextTermSource,
+    breakId: bt.breakId,
+    firstSchoolDay: bt.firstSchoolDay,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Holiday-plan item lookups (precedence 1)
+// ---------------------------------------------------------------------------
+
+/** Item statuses still to be done today ("moved" = moved TO its plannedDate). */
+const OPEN_ITEM_STATUSES = new Set(["planned", "moved"]);
+
+export interface TodaysHolidayItem {
+  itemId: string;
+  planId: string;
+  plannedDate: string;
+  timezone: string;
+}
+
+/**
+ * The learner's ACTIVE plan whose date range covers today — in the plan's
+ * own timezone, never UTC — and its first open item for that date whose
+ * canonical subject matches the launch subject, by `orderIndex`. Null when
+ * there is none. `on` pins the date (tests / an explicit effective date).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function findTodaysHolidayItem(
+  db: any,
+  learnerId: string,
+  subject: string,
+  opts: { now?: Date; on?: string | null } = {},
+): Promise<TodaysHolidayItem | null> {
+  const plans = await db
+    .select({
+      id: holidayLearningPlans.id,
+      startDate: holidayLearningPlans.startDate,
+      endDate: holidayLearningPlans.endDate,
+      timezone: holidayLearningPlans.timezone,
+    })
+    .from(holidayLearningPlans)
+    .where(and(eq(holidayLearningPlans.learnerId, learnerId), eq(holidayLearningPlans.status, "ACTIVE")));
+  if (!plans.length) return null;
+  const subjectKeys = new Set(umbrellaSubjectKeys(subject));
+  const subjectKey = canonicalSubjectKey(subject);
+  if (subjectKey) subjectKeys.add(subjectKey);
+  for (const plan of plans) {
+    const timezone = asStr(plan.timezone) ?? DEFAULT_LEARNER_TIMEZONE;
+    const today = opts.on ?? todayInTimezone(timezone, opts.now ?? new Date());
+    const start = plan.startDate ? String(plan.startDate) : null;
+    const end = plan.endDate ? String(plan.endDate) : null;
+    if ((start && today < start) || (end && today > end)) continue;
+    const items = await db
+      .select({
+        id: holidayLearningPlanItems.id,
+        subject: holidayLearningPlanItems.subject,
+        status: holidayLearningPlanItems.status,
+        plannedDate: holidayLearningPlanItems.plannedDate,
+      })
+      .from(holidayLearningPlanItems)
+      .where(and(eq(holidayLearningPlanItems.planId, plan.id), eq(holidayLearningPlanItems.plannedDate, today)))
+      .orderBy(asc(holidayLearningPlanItems.orderIndex));
+    const hit = items.find((i: { subject: unknown; status: unknown }) => {
+      if (!OPEN_ITEM_STATUSES.has(String(i.status))) return false;
+      const key = canonicalSubjectKey(String(i.subject ?? ""));
+      return key !== null && subjectKeys.has(key);
+    });
+    if (hit) return { itemId: String(hit.id), planId: String(plan.id), plannedDate: today, timezone };
+  }
+  return null;
+}
+
+/** What a validated holiday-item launch pins (rule F). */
+export interface HolidayLaunch {
+  planId: string;
+  itemId: string;
+  tenantId: string | null;
+  planDay: number | null;
+  planLength: number;
+  objectiveText: string | null;
+  objectiveIds: string[];
+  versionId: string | null;
+  unitId: string | null;
+  subject: string;
+  /** explicit = the client sent holidayPlanItemId; implicit = today's item. */
+  origin: "explicit" | "implicit";
+}
+
+export type HolidayLaunchLookup =
+  | { ok: true; launch: HolidayLaunch }
+  | { ok: false; code: "holiday_item_not_found" }
+  | { ok: false; code: "holiday_plan_not_active"; planStatus: string };
+
+/**
+ * Load + verify a holiday-plan item launch server-side: the item exists, its
+ * plan is THIS learner's and ACTIVE. Moved verbatim from the Lesson Shell's
+ * launch block so the explicit and the implicit (today's item) launch share
+ * one path. The caller marks the item started.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function loadHolidayLaunch(
+  db: any,
+  args: { learnerId: string; itemId: string; subject: string; origin: HolidayLaunch["origin"] },
+): Promise<HolidayLaunchLookup> {
+  const [item] = await db.select().from(holidayLearningPlanItems).where(eq(holidayLearningPlanItems.id, args.itemId));
+  const [plan] = item
+    ? await db.select().from(holidayLearningPlans).where(eq(holidayLearningPlans.id, item.planId))
+    : [null];
+  if (!item || !plan || plan.learnerId !== args.learnerId) return { ok: false, code: "holiday_item_not_found" };
+  if (plan.status !== "ACTIVE") return { ok: false, code: "holiday_plan_not_active", planStatus: String(plan.status) };
+  const allItems = await db
+    .select({ plannedDate: holidayLearningPlanItems.plannedDate })
+    .from(holidayLearningPlanItems)
+    .where(eq(holidayLearningPlanItems.planId, plan.id));
+  const dates = [...new Set(allItems.map((r: { plannedDate: unknown }) => String(r.plannedDate)))].sort();
+  const dayIndex = dates.indexOf(String(item.plannedDate));
+  const adaptationPlan = (item.adaptationPlan ?? {}) as Record<string, unknown>;
+  return {
+    ok: true,
+    launch: {
+      planId: String(plan.id),
+      itemId: String(item.id),
+      tenantId: (plan.tenantId as string | null) ?? null,
+      planDay: dayIndex >= 0 ? dayIndex + 1 : null,
+      planLength: dates.length,
+      objectiveText:
+        typeof adaptationPlan.objectiveText === "string" && adaptationPlan.objectiveText
+          ? String(adaptationPlan.objectiveText)
+          : null,
+      objectiveIds: Array.isArray(item.objectiveIds)
+        ? (item.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string")
+        : [],
+      versionId: (item.curriculumVersionId as string | null) ?? null,
+      unitId: (item.unitId as string | null) ?? null,
+      subject: String(item.subject ?? args.subject),
+      origin: args.origin,
+    },
+  };
+}

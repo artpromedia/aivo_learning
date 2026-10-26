@@ -1,0 +1,762 @@
+/**
+ * BX08 items 5 + 6 — the system proposes, the family decides once; family
+ * learning periods add to the district calendar.
+ *
+ * Pure vectors (always run): firstSchoolDayAfter (the four §A.3 vectors
+ * shared with brain-svc), todayInTimezone around midnight UTC, the proposal
+ * window, the end rule, effectiveHolidayLearning, the closed-key patch.
+ *
+ * Real Postgres (skipped without DATABASE_URL, fails closed under
+ * AIVO_REQUIRE_DB_CERTIFICATION=1): a district calendar in
+ * America/Los_Angeles with a 2-week winter break → a PROPOSED plan exactly
+ * once 7 days before; `automatic` activates on day 1 in LA time (not at UTC
+ * midnight) and ends `break_over` on the first school day; a declined
+ * proposal never activates nor comes back; `ask_me` needs the parent's
+ * approval; `off` proposes nothing; a homeschooler with no calendar is
+ * untouched; a family learning period keeps the district's terms; the
+ * holidayLearning setting round-trips through the learner-settings route.
+ *
+ * brain-svc's deterministic recommend route is stubbed at the fetch
+ * boundary (the §C response shape) — DB behavior is never mocked. Every
+ * lifecycle run is scoped to this file's learners (`onlyLearnerIds`) so the
+ * shared test database's other suites are never touched.
+ */
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+import {
+  breakCovering,
+  firstSchoolDayAfter,
+  plusDaysIso,
+  todayInTimezone,
+  weekdayCount,
+} from "../src/lib/holiday-calendar.js";
+import { breakIsOver, inProposalWindow } from "../src/lib/holiday-proposer.js";
+import {
+  effectiveHolidayLearning,
+  validateAlignmentPreferencesPatch,
+} from "../src/routes/parent-dashboard.js";
+import { holidayNotificationCopy } from "../src/lib/holiday-notify.js";
+
+const SKIP = dbSuiteSkip();
+const FLAG_ON = { AIVO_FEATURE_HOLIDAY_PLANS: "true" } as Record<string, string | undefined>;
+// The routes read the flag from process.env (tests set it explicitly).
+process.env.AIVO_FEATURE_HOLIDAY_PLANS = "true";
+
+// ───────────────────────────── pure vectors ─────────────────────────────
+test("firstSchoolDayAfter: the four §A.3 vectors (brain-svc twin)", () => {
+  // Winter break Dec 21 – Jan 1, term from Jan 4 → Mon Jan 4.
+  assert.equal(
+    firstSchoolDayAfter(
+      "2027-01-01",
+      [{ startDate: "2026-12-21", endDate: "2027-01-01" }],
+      [
+        { startDate: "2026-08-17", endDate: "2026-12-18" },
+        { startDate: "2027-01-04", endDate: "2027-05-28" },
+      ],
+    ),
+    "2027-01-04",
+  );
+  // Break ending Fri Nov 27, Mon Nov 30 inside a term → Nov 30.
+  assert.equal(
+    firstSchoolDayAfter(
+      "2026-11-27",
+      [{ startDate: "2026-11-23", endDate: "2026-11-27" }],
+      [{ startDate: "2026-08-17", endDate: "2026-12-18" }],
+    ),
+    "2026-11-30",
+  );
+  // Summer Jun 1 – Aug 15 (Sun), no later term → Mon Aug 16.
+  assert.equal(
+    firstSchoolDayAfter(
+      "2027-08-15",
+      [{ startDate: "2027-06-01", endDate: "2027-08-15" }],
+      [{ startDate: "2027-01-04", endDate: "2027-05-28" }],
+    ),
+    "2027-08-16",
+  );
+  // Break A ends Fri Mar 19, break B Mar 22–26 → Mon Mar 29.
+  assert.equal(
+    firstSchoolDayAfter(
+      "2027-03-19",
+      [
+        { startDate: "2027-03-15", endDate: "2027-03-19" },
+        { startDate: "2027-03-22", endDate: "2027-03-26" },
+      ],
+      [],
+    ),
+    "2027-03-29",
+  );
+});
+
+test("todayInTimezone: the learner's date, not UTC's", () => {
+  // 05:00Z on Dec 21 is still Dec 20 in Los Angeles; 09:00Z is Dec 21.
+  assert.equal(todayInTimezone("America/Los_Angeles", new Date("2026-12-21T05:00:00Z")), "2026-12-20");
+  assert.equal(todayInTimezone("America/Los_Angeles", new Date("2026-12-21T09:00:00Z")), "2026-12-21");
+  assert.equal(todayInTimezone("Not/AZone", new Date("2026-12-21T09:00:00Z")), "2026-12-21");
+});
+
+test("proposal window, weekday floor and end rule", () => {
+  const winter = { startDate: "2026-12-21", endDate: "2027-01-01" };
+  assert.equal(weekdayCount(winter.startDate, winter.endDate), 10);
+  assert.equal(inProposalWindow(winter, "2026-12-13"), false, "8 days before: too early");
+  assert.equal(inProposalWindow(winter, "2026-12-14"), true, "7 days before: propose");
+  assert.equal(inProposalWindow(winter, "2026-12-31"), true);
+  assert.equal(inProposalWindow(winter, "2027-01-01"), false, "last day: too late");
+  // A long weekend (Fri + Mon) is not proposed.
+  assert.equal(inProposalWindow({ startDate: "2027-02-12", endDate: "2027-02-15" }, "2027-02-10"), false);
+  assert.equal(breakIsOver("2027-01-03", "2027-01-01", "2027-01-04"), false);
+  assert.equal(breakIsOver("2027-01-04", "2027-01-01", "2027-01-04"), true);
+  assert.equal(breakIsOver("2027-01-02", "2027-01-01", null), true, "unknown first school day → day after end");
+  assert.equal(
+    breakCovering(
+      [
+        { kind: "break", startDate: "2027-06-01", endDate: "2027-06-04" },
+        { kind: "summer", startDate: "2027-06-01", endDate: "2027-08-15" },
+      ],
+      "2027-06-02",
+    )?.kind,
+    "summer",
+  );
+});
+
+test("holidayLearning: closed values, learner → tenant → platform ask_me (D-28)", () => {
+  assert.deepEqual(effectiveHolidayLearning({}, {}), { holidayLearning: "ask_me", source: "platform_default" });
+  assert.deepEqual(effectiveHolidayLearning({}, { holidayLearningDefault: "automatic" }), {
+    holidayLearning: "automatic",
+    source: "tenant_default",
+  });
+  assert.deepEqual(effectiveHolidayLearning({ holidayLearning: "off" }, { holidayLearningDefault: "automatic" }), {
+    holidayLearning: "off",
+    source: "learner",
+  });
+  assert.deepEqual(effectiveHolidayLearning({ holidayLearning: "sometimes" }, { holidayLearningDefault: "nope" }), {
+    holidayLearning: "ask_me",
+    source: "platform_default",
+  });
+  const ok = validateAlignmentPreferencesPatch({ holidayLearning: "automatic", teacherAlignment: null });
+  assert.ok(ok.ok);
+  if (ok.ok) {
+    assert.deepEqual(ok.set, { holidayLearning: "automatic" });
+    assert.deepEqual(ok.clear, ["teacherAlignment"]);
+  }
+  const bad = validateAlignmentPreferencesPatch({ holidayLearning: "yes" });
+  assert.equal(bad.ok, false);
+  if (!bad.ok) assert.equal(bad.field, "holidayLearning");
+  const unknown = validateAlignmentPreferencesPatch({ summerMode: "on" });
+  assert.equal(unknown.ok, false);
+});
+
+test("parent copy names the break and the choices, never 'the AI'", () => {
+  for (const kind of ["proposed", "activated", "ended"] as const) {
+    for (const mode of ["automatic", "ask_me"] as const) {
+      const c = holidayNotificationCopy({
+        kind,
+        planId: "p",
+        learnerId: "l",
+        parentId: "x",
+        tenantId: null,
+        learnerFirstName: "Maya",
+        breakName: "Winter break",
+        startDate: "2026-12-21",
+        endDate: "2027-01-01",
+        holidayLearning: mode,
+      });
+      assert.match(c.title, /Winter break/);
+      assert.doesNotMatch(`${c.title} ${c.body}`, /\bthe AI\b|\bAI\b|below grade|grade level/i);
+    }
+  }
+  const auto = holidayNotificationCopy({
+    kind: "proposed", planId: "p", learnerId: "l", parentId: "x", tenantId: null,
+    breakName: "Winter break", startDate: "2026-12-21", endDate: "2027-01-01", holidayLearning: "automatic",
+  });
+  assert.match(auto.body, /unless you decline/);
+  const ask = holidayNotificationCopy({
+    kind: "proposed", planId: "p", learnerId: "l", parentId: "x", tenantId: null,
+    breakName: "Winter break", startDate: "2026-12-21", endDate: "2027-01-01", holidayLearning: "ask_me",
+  });
+  assert.match(ask.body, /only start if you approve/);
+});
+
+// ───────────────────────────── real Postgres ─────────────────────────────
+let _shared: { app: any; db: any } | null = null;
+let _teardown: (() => Promise<void>) | null = null;
+const realFetch = globalThis.fetch;
+const myLearners: string[] = [];
+const recommendCalls: Array<{ learnerId: string; body: any }> = [];
+let recommendDown = false;
+
+async function bootstrap() {
+  if (_shared) return _shared;
+  const Fastify = (await import("fastify")).default;
+  const { provisionTestDatabase } = await import("@aivo/db");
+  const { initKeys } = await import("@aivo/security");
+  const { registerHolidayPlanRoutes } = await import("../src/routes/holiday-plans.js");
+  const { registerParentDashboardRoutes } = await import("../src/routes/parent-dashboard.js");
+  await initKeys();
+  const { db, teardown } = await provisionTestDatabase();
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerHolidayPlanRoutes(app);
+  await registerParentDashboardRoutes(app);
+  await app.ready();
+  _teardown = async () => {
+    await app.close();
+    await teardown();
+    globalThis.fetch = realFetch;
+  };
+  _shared = { app, db };
+  return _shared;
+}
+
+after(async () => {
+  if (_teardown) await _teardown();
+  _shared = null;
+});
+
+let counter = 0;
+function uniq(p: string) {
+  counter += 1;
+  return `${p}-${Date.now()}-${counter}`;
+}
+
+async function tokenFor(claims: Record<string, unknown>) {
+  const { signJWT } = await import("@aivo/security");
+  return signJWT(claims, "10m");
+}
+
+/** The §C recommend response for a break window: one 15-minute activity per weekday. */
+function recommendBody(breakId: string, start: string, end: string) {
+  const days: any[] = [];
+  for (let d = start; d <= end; d = plusDaysIso(d, 1)) {
+    const wd = new Date(`${d}T00:00:00Z`).getUTCDay();
+    if (wd === 0 || wd === 6) {
+      days.push({ date: d, kind: "rest", activities: [] });
+      continue;
+    }
+    days.push({
+      date: d,
+      kind: "activity",
+      activities: [
+        {
+          id: `upcoming_unit|${d}|0`,
+          subject: "math",
+          activityType: "preview",
+          minutes: 15,
+          objectiveId: null,
+          objectiveText: "Compare fractions with unlike denominators.",
+          unitId: null,
+          versionId: null,
+          standardCodes: ["4.NF.A.2"],
+          sourceItemId: null,
+          whySelected: "A head start on what's next.",
+          adaptationExpected: "AIVO adjusts how each activity is presented as your child works.",
+          optional: false,
+          status: "planned",
+          priority: 200,
+          sourceRef: { kind: "upcoming_unit", label: "Fractions" },
+        },
+      ],
+    });
+  }
+  return {
+    learnerId: "",
+    breakRef: { breakId, startDate: start, endDate: end },
+    days,
+    totals: { plannedMinutes: 0, activeDays: 0, restDays: 0 },
+    workloadWarning: null,
+    breakTargets: [
+      {
+        subject: "math",
+        mode: "holiday_prep",
+        previewBand: "4",
+        deliveryLevel: "3",
+        enrolledGrade: "5",
+        capped: false,
+        basis: "delivery_level",
+        nextTermSource: "skill_graph",
+      },
+    ],
+    provenance: { recommendationInputs: ["break_targets", "workload_policy"], generatedAt: "2026-12-14T00:00:00Z" },
+    generationPolicyVersion: "holiday-planner/1",
+  };
+}
+
+const breakWindows = new Map<string, { breakId: string; start: string; end: string }>();
+
+function installRecommendStub() {
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : (input?.url ?? input));
+    const m = url.match(/\/api\/brain\/pacing\/([^/]+)\/holiday-plan\/recommend/);
+    if (m) {
+      const learnerId = decodeURIComponent(m[1]);
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      recommendCalls.push({ learnerId, body });
+      const w = breakWindows.get(`${learnerId}|${body.break_id}`);
+      if (recommendDown || !w) {
+        return new Response(JSON.stringify({ error: "down" }), { status: 503 });
+      }
+      return new Response(JSON.stringify(recommendBody(w.breakId, w.start, w.end)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+}
+
+const TERMS = [
+  { termNumber: 1, title: "Fall", startDate: "2026-08-17", endDate: "2026-12-18" },
+  { termNumber: 2, title: "Spring", startDate: "2027-01-04", endDate: "2027-05-28" },
+];
+const WINTER = { kind: "break", name: "Winter break", startDate: "2026-12-21", endDate: "2027-01-01" };
+const SUMMER = { kind: "summer", name: "Summer", startDate: "2027-06-01", endDate: "2027-08-14" };
+
+/** District-calendar world: LA timezone, two terms, winter + summer breaks, grade-5 in-school child. */
+async function setupWorld(
+  db: any,
+  opts: {
+    holidayLearning?: "automatic" | "ask_me" | "off";
+    tenantDefault?: string;
+    schoolingMode?: string;
+    withCalendar?: boolean;
+  } = {},
+) {
+  const { tenants, users, learners, learnerSettings, schoolCalendars, schoolCalendarTerms, schoolCalendarBreaks } =
+    await import("@aivo/db");
+  const [tenant] = await db
+    .insert(tenants)
+    .values({
+      name: uniq("bx08"),
+      type: "B2B_DISTRICT",
+      settings: opts.tenantDefault ? { holidayLearningDefault: opts.tenantDefault } : {},
+    } as any)
+    .returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "Break Parent", role: "PARENT", email: `${uniq("bp")}@test.local`, emailVerified: true } as any)
+    .returning();
+  const [kidUser] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "Maya", role: "LEARNER", email: `${uniq("bk")}@test.local` } as any)
+    .returning();
+  const districtId = uniq("d");
+  const [learner] = await db
+    .insert(learners)
+    .values({
+      tenantId: tenant.id,
+      userId: kidUser.id,
+      parentId: parent.id,
+      name: "Maya Lopez",
+      gradeLevel: "5",
+      schoolingMode: opts.schoolingMode ?? "in_school",
+      districtId: opts.withCalendar === false ? null : districtId,
+    } as any)
+    .returning();
+  myLearners.push(learner.id);
+  if (opts.holidayLearning) {
+    await db.insert(learnerSettings).values({
+      learnerId: learner.id,
+      alignmentPreferences: { holidayLearning: opts.holidayLearning },
+    } as any);
+  }
+  let calendar: any = null;
+  let winter: any = null;
+  let summer: any = null;
+  if (opts.withCalendar !== false) {
+    [calendar] = await db
+      .insert(schoolCalendars)
+      .values({
+        tenantId: tenant.id,
+        scopeType: "DISTRICT",
+        scopeId: districtId,
+        name: "District 2026-27",
+        academicYear: "2026-27",
+        timezone: "America/Los_Angeles",
+      } as any)
+      .returning();
+    for (const t of TERMS) {
+      await db.insert(schoolCalendarTerms).values({ calendarId: calendar.id, ...t } as any);
+    }
+    [winter] = await db.insert(schoolCalendarBreaks).values({ calendarId: calendar.id, ...WINTER } as any).returning();
+    [summer] = await db.insert(schoolCalendarBreaks).values({ calendarId: calendar.id, ...SUMMER } as any).returning();
+    breakWindows.set(`${learner.id}|${winter.id}`, { breakId: winter.id, start: WINTER.startDate, end: WINTER.endDate });
+    breakWindows.set(`${learner.id}|${summer.id}`, { breakId: summer.id, start: SUMMER.startDate, end: SUMMER.endDate });
+  }
+  const headers = {
+    authorization: `Bearer ${await tokenFor({ sub: parent.id, tenantId: tenant.id, role: "PARENT", email: parent.email })}`,
+    "content-type": "application/json",
+  };
+  return { tenant, parent, learner, calendar, winter, summer, headers, districtId };
+}
+
+async function runAt(db: any, iso: string, learnerIds: string[]) {
+  const { runHolidayLifecycleOnce } = await import("../src/lib/holiday-proposer.js");
+  return runHolidayLifecycleOnce(db, {
+    now: new Date(iso),
+    env: FLAG_ON,
+    onlyLearnerIds: learnerIds,
+  });
+}
+
+async function plansFor(db: any, learnerId: string) {
+  const { holidayLearningPlans } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  return db.select().from(holidayLearningPlans).where(eq(holidayLearningPlans.learnerId, learnerId));
+}
+
+async function notificationsFor(db: any, learnerId: string) {
+  const { parentNotifications } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  return db.select().from(parentNotifications).where(eq(parentNotifications.learnerId, learnerId));
+}
+
+test("proposed plan is created exactly once, 7 days before the break, in the learner's timezone", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+
+  // Dec 13 in LA (8 days before): nothing.
+  await runAt(db, "2026-12-13T20:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).length, 0);
+  // Dec 14 03:00Z is still Dec 13 in LA: nothing yet.
+  await runAt(db, "2026-12-14T03:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).length, 0);
+
+  // Dec 14 in LA: one PROPOSED plan (DRAFT + proposedBy system).
+  const r1 = await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  assert.equal(r1.enabled, true);
+  assert.equal(r1.proposed, 1);
+  const plans = await plansFor(db, w.learner.id);
+  assert.equal(plans.length, 1);
+  const plan = plans[0];
+  assert.equal(plan.status, "DRAFT");
+  assert.equal(plan.breakId, w.winter.id);
+  assert.equal(plan.timezone, "America/Los_Angeles");
+  assert.equal((plan.sourceSnapshot as any).proposedBy, "system");
+  assert.equal((plan.sourceSnapshot as any).proposal.holidayLearning, "ask_me");
+  assert.equal((plan.sourceSnapshot as any).proposal.policyVersion, "holiday-proposer/1");
+  assert.equal((plan.sourceSnapshot as any).proposal.breakTargets[0].previewBand, "4");
+  assert.equal((plan.sourceSnapshot as any).proposal.breakTargets[0].deliveryLevel, "3");
+  assert.equal(plan.generationPolicyVersion, "holiday-planner/1");
+  // brain-svc was asked for the resolver's break targets.
+  const call = recommendCalls.filter((c) => c.learnerId === w.learner.id).at(-1)!;
+  assert.equal(call.body.include_break_targets, true);
+  assert.equal(call.body.break_id, w.winter.id);
+
+  const { holidayLearningPlanItems, holidayLearningProgressEvents, emailOutbox } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const items = await db.select().from(holidayLearningPlanItems).where(eq(holidayLearningPlanItems.planId, plan.id));
+  assert.equal(items.length, 10, "one activity per weekday of the 2-week break");
+  const events = await db
+    .select()
+    .from(holidayLearningProgressEvents)
+    .where(eq(holidayLearningProgressEvents.idempotencyKey, `holiday-plan-proposed|${w.learner.id}|${w.winter.id}`));
+  assert.equal(events.length, 1);
+  assert.equal(events[0].eventType, "plan_drafted");
+
+  const notes = await notificationsFor(db, w.learner.id);
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].type, "holiday_plan_proposed");
+  assert.equal(notes[0].actionUrl, `/parent/learners/${w.learner.id}/holiday`);
+  const mails = await db.select().from(emailOutbox).where(eq(emailOutbox.dedupeKey, `holiday-plan|proposed|${plan.id}`));
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].templateAlias, "holiday_plan_update");
+
+  // Replays (next tick, next day) never propose again or re-notify.
+  const r2 = await runAt(db, "2026-12-14T21:00:00Z", [w.learner.id]);
+  assert.equal(r2.proposed, 0);
+  await runAt(db, "2026-12-15T20:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).length, 1);
+  assert.equal((await notificationsFor(db, w.learner.id)).length, 1);
+
+  // The family's read surfaces say it was proposed.
+  const { app } = await bootstrap();
+  const list = await app.inject({ method: "GET", url: `/api/family/learners/${w.learner.id}/holiday-plans`, headers: w.headers });
+  assert.equal(list.statusCode, 200);
+  assert.equal(list.json().plans[0].proposed, true);
+  const detail = await app.inject({ method: "GET", url: `/api/family/learners/${w.learner.id}/holiday-plans/${plan.id}`, headers: w.headers });
+  assert.equal(detail.json().proposed, true);
+  assert.equal(detail.json().proposal.holidayLearning, "ask_me");
+});
+
+test("recommendation outage persists nothing; the next tick proposes", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  recommendDown = true;
+  try {
+    const r = await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+    assert.ok(r.failures >= 1);
+    assert.equal((await plansFor(db, w.learner.id)).length, 0);
+    assert.equal((await notificationsFor(db, w.learner.id)).length, 0);
+  } finally {
+    recommendDown = false;
+  }
+  await runAt(db, "2026-12-14T21:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).length, 1);
+});
+
+test("automatic: activates on day 1 in Los Angeles time and ends break_over on the first school day", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "automatic" });
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  let [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "DRAFT");
+
+  // 05:00Z Dec 21 = Dec 20 in LA → nothing activates yet.
+  await runAt(db, "2026-12-21T05:00:00Z", [w.learner.id]);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "DRAFT");
+
+  // 09:00Z Dec 21 = Dec 21 01:00 in LA → ACTIVE (DRAFT → APPROVED → ACTIVE).
+  const r = await runAt(db, "2026-12-21T09:00:00Z", [w.learner.id]);
+  assert.equal(r.activated, 1);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ACTIVE");
+  assert.equal(plan.parentApprovedBy, w.parent.id);
+  assert.ok(plan.activatedAt);
+  const { holidayLearningProgressEvents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const evs = await db.select().from(holidayLearningProgressEvents).where(eq(holidayLearningProgressEvents.planId, plan.id));
+  const approved = evs.find((e: any) => e.eventType === "plan_approved");
+  assert.equal((approved.payload as any).approvalBasis, "holiday_learning_automatic");
+  assert.equal((approved.payload as any).actor, "system");
+  assert.ok(evs.some((e: any) => e.eventType === "plan_activated"));
+  assert.ok((await notificationsFor(db, w.learner.id)).some((n: any) => n.type === "holiday_plan_activated"));
+
+  // A replay mid-break changes nothing.
+  const again = await runAt(db, "2026-12-28T18:00:00Z", [w.learner.id]);
+  assert.equal(again.activated, 0);
+
+  // Jan 4 07:00Z = Jan 3 23:00 in LA (Sunday) → still ACTIVE.
+  await runAt(db, "2027-01-04T07:00:00Z", [w.learner.id]);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ACTIVE");
+
+  // Jan 4 09:00Z = Jan 4 01:00 in LA, the first school day → ENDED break_over.
+  const end = await runAt(db, "2027-01-04T09:00:00Z", [w.learner.id]);
+  assert.equal(end.ended, 1);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ENDED");
+  assert.ok(plan.completedAt);
+  const endEvs = await db.select().from(holidayLearningProgressEvents).where(eq(holidayLearningProgressEvents.planId, plan.id));
+  const endedEv = endEvs.find((e: any) => e.eventType === "plan_ended" && (e.payload as any).reason === "break_over");
+  assert.ok(endedEv, "plan_ended carries reason break_over");
+  assert.equal((endedEv.payload as any).firstSchoolDay, "2027-01-04");
+  const notes = await notificationsFor(db, w.learner.id);
+  assert.deepEqual(
+    notes.map((n: any) => n.type).sort(),
+    ["holiday_plan_activated", "holiday_plan_ended", "holiday_plan_proposed"],
+  );
+  // The ended plan never comes back.
+  await runAt(db, "2027-01-04T10:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).length, 1);
+});
+
+test("declined proposal never activates and is never re-proposed", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "automatic" });
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  const [plan] = await plansFor(db, w.learner.id);
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${w.learner.id}/holiday-plans/${plan.id}/decline`,
+    headers: w.headers,
+    payload: {},
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().status, "ENDED");
+  assert.equal(res.json().reason, "declined");
+
+  await runAt(db, "2026-12-16T20:00:00Z", [w.learner.id]);
+  await runAt(db, "2026-12-21T20:00:00Z", [w.learner.id]);
+  const plans = await plansFor(db, w.learner.id);
+  assert.equal(plans.length, 1, "no re-proposal after a decline");
+  assert.equal(plans[0].status, "ENDED");
+  const { holidayLearningProgressEvents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const evs = await db.select().from(holidayLearningProgressEvents).where(eq(holidayLearningProgressEvents.planId, plan.id));
+  assert.ok(evs.some((e: any) => e.eventType === "plan_ended" && (e.payload as any).reason === "declined"));
+  assert.ok(!evs.some((e: any) => e.eventType === "plan_activated"));
+});
+
+test("ask_me keeps the approve step: DRAFT waits, the parent's approval activates on day 1", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  installRecommendStub();
+  // No learner setting: the tenant/platform default (ask_me, D-28) applies.
+  const w = await setupWorld(db);
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  let [plan] = await plansFor(db, w.learner.id);
+  assert.equal((plan.sourceSnapshot as any).proposal.holidayLearningSource, "platform_default");
+  await runAt(db, "2026-12-21T20:00:00Z", [w.learner.id]);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "DRAFT", "ask_me never activates without the parent");
+
+  const approve = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${w.learner.id}/holiday-plans/${plan.id}/approve`,
+    headers: w.headers,
+    payload: { reminderPreference: "none" },
+  });
+  assert.equal(approve.statusCode, 200, approve.body);
+  await runAt(db, "2026-12-22T20:00:00Z", [w.learner.id]);
+  [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ACTIVE");
+  const { holidayLearningProgressEvents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const evs = await db.select().from(holidayLearningProgressEvents).where(eq(holidayLearningProgressEvents.planId, plan.id));
+  const act = evs.find((e: any) => e.eventType === "plan_activated");
+  assert.equal((act.payload as any).approvalBasis, "parent_approved");
+});
+
+test("a tenant default of automatic activates without a learner setting", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { tenantDefault: "automatic" });
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  await runAt(db, "2026-12-21T20:00:00Z", [w.learner.id]);
+  const [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ACTIVE");
+  assert.equal((plan.sourceSnapshot as any).proposal.holidayLearningSource, "tenant_default");
+});
+
+test("an unapproved proposal is discarded break_over on the first school day", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  await runAt(db, "2026-12-14T20:00:00Z", [w.learner.id]);
+  await runAt(db, "2027-01-04T20:00:00Z", [w.learner.id]);
+  const [plan] = await plansFor(db, w.learner.id);
+  assert.equal(plan.status, "ENDED");
+  const { holidayLearningProgressEvents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [ev] = await db
+    .select()
+    .from(holidayLearningProgressEvents)
+    .where(eq(holidayLearningProgressEvents.idempotencyKey, `holiday-plan-ended|break_over|${plan.id}`));
+  assert.ok(ev);
+  assert.deepEqual(ev.payload, { reason: "break_over", actorId: "system", from: "DRAFT" });
+  // Never "ended" to the parent: it never ran.
+  assert.ok(!(await notificationsFor(db, w.learner.id)).some((n: any) => n.type === "holiday_plan_ended"));
+});
+
+test("off proposes nothing; a homeschooler with no calendar is unchanged; the flag gates everything", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  installRecommendStub();
+  const off = await setupWorld(db, { holidayLearning: "off" });
+  const home = await setupWorld(db, { schoolingMode: "homeschool", withCalendar: false, holidayLearning: "automatic" });
+  const before = recommendCalls.length;
+  await runAt(db, "2026-12-14T20:00:00Z", [off.learner.id, home.learner.id]);
+  await runAt(db, "2026-12-21T20:00:00Z", [off.learner.id, home.learner.id]);
+  assert.equal((await plansFor(db, off.learner.id)).length, 0);
+  assert.equal((await plansFor(db, home.learner.id)).length, 0);
+  assert.equal(recommendCalls.length, before, "brain-svc is never asked for an off / calendar-less learner");
+
+  const on = await setupWorld(db, { holidayLearning: "automatic" });
+  const { runHolidayLifecycleOnce } = await import("../src/lib/holiday-proposer.js");
+  const r = await runHolidayLifecycleOnce(db, {
+    now: new Date("2026-12-14T20:00:00Z"),
+    env: { AIVO_FEATURE_HOLIDAY_PLANS: "false" },
+    onlyLearnerIds: [on.learner.id],
+  });
+  assert.equal(r.enabled, false);
+  assert.equal((await plansFor(db, on.learner.id)).length, 0);
+});
+
+test("a family learning period adds break days and never replaces the district's terms", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${w.learner.id}/learning-periods`,
+    headers: w.headers,
+    payload: { periodType: "family_break", name: "Grandma visit", startDate: "2027-02-08", endDate: "2027-02-12" },
+  });
+  assert.equal(res.statusCode, 201, res.body);
+  const body = res.json();
+  // The new term-less LEARNER calendar inherits the district's timezone.
+  assert.equal(body.timezone, "America/Los_Angeles");
+
+  const { schoolCalendarTerms, adaptiveEventOutbox } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const famTerms = await db.select().from(schoolCalendarTerms).where(eq(schoolCalendarTerms.calendarId, body.calendarId));
+  assert.equal(famTerms.length, 0, "the family calendar never receives terms");
+  const distTerms = await db.select().from(schoolCalendarTerms).where(eq(schoolCalendarTerms.calendarId, w.calendar.id));
+  assert.equal(distTerms.length, 2, "district terms untouched");
+
+  // brain-shaped effective calendar: district terms + tz, union of breaks.
+  const { resolveEffectiveCalendar, firstSchoolDayAfter } = await import("../src/lib/holiday-calendar.js");
+  const eff = (await resolveEffectiveCalendar(db, w.learner.id))!;
+  assert.equal(eff.calendarId, w.calendar.id, "terms come from the district calendar");
+  assert.equal(eff.scope.type, "DISTRICT");
+  assert.equal(eff.timezone, "America/Los_Angeles");
+  assert.deepEqual(
+    eff.terms.map((t) => [t.startDate, t.endDate]),
+    [
+      ["2026-08-17", "2026-12-18"],
+      ["2027-01-04", "2027-05-28"],
+    ],
+  );
+  assert.deepEqual(
+    eff.breaks.map((b) => [b.name, b.startDate, b.scopeType]),
+    [
+      ["Winter break", "2026-12-21", "DISTRICT"],
+      ["Grandma visit", "2027-02-08", "LEARNER"],
+      ["Summer", "2027-06-01", "DISTRICT"],
+    ],
+  );
+  assert.equal(firstSchoolDayAfter("2027-02-12", eff.breaks, eff.terms), "2027-02-15");
+
+  // brain-svc re-lays pacing for the new break days (outbox, same tx).
+  const [row] = await db
+    .select()
+    .from(adaptiveEventOutbox)
+    .where(eq(adaptiveEventOutbox.idempotencyKey, `pacing-refresh|learning_period|${body.breakId}`));
+  assert.ok(row, "learning period enqueues pacing.refresh.requested");
+  assert.equal(row.audience, "brain-svc");
+  assert.equal(row.targetPath, "/api/brain/pacing/internal/pacing-refresh");
+  assert.deepEqual(row.payload, { tenantId: w.tenant.id, reason: "learning_period_created", learnerIds: [w.learner.id] });
+
+  // The system never proposes over the family's own period (it plans that one itself).
+  installRecommendStub();
+  await runAt(db, "2027-02-03T20:00:00Z", [w.learner.id]);
+  assert.equal((await plansFor(db, w.learner.id)).filter((p: any) => p.breakId === body.breakId).length, 0);
+});
+
+test("holidayLearning round-trips through the learner-settings route (closed keys)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await setupWorld(db, { tenantDefault: "off" });
+  const url = `/api/family/learner-settings/${w.learner.id}`;
+
+  const initial = await app.inject({ method: "GET", url, headers: w.headers });
+  assert.equal(initial.statusCode, 200);
+  assert.deepEqual(initial.json().holidayLearningEffective, { holidayLearning: "off", source: "tenant_default" });
+
+  const put = await app.inject({ method: "PUT", url, headers: w.headers, payload: { alignmentPreferences: { holidayLearning: "automatic" } } });
+  assert.equal(put.statusCode, 200, put.body);
+  assert.equal(put.json().alignmentPreferences.holidayLearning, "automatic");
+  assert.deepEqual(put.json().holidayLearningEffective, { holidayLearning: "automatic", source: "learner" });
+  assert.ok(put.json().alignmentEffective, "BX06's teacherAlignment answer is still there");
+
+  const get = await app.inject({ method: "GET", url, headers: w.headers });
+  assert.equal(get.json().alignmentPreferences.holidayLearning, "automatic");
+  assert.deepEqual(get.json().holidayLearningEffective, { holidayLearning: "automatic", source: "learner" });
+
+  const bad = await app.inject({ method: "PUT", url, headers: w.headers, payload: { alignmentPreferences: { holidayLearning: "weekends" } } });
+  assert.equal(bad.statusCode, 400);
+  assert.equal(bad.json().code, "invalid_alignment_preferences");
+  assert.equal(bad.json().field, "holidayLearning");
+
+  const cleared = await app.inject({ method: "PUT", url, headers: w.headers, payload: { alignmentPreferences: { holidayLearning: null } } });
+  assert.equal(cleared.statusCode, 200);
+  assert.equal(cleared.json().alignmentPreferences.holidayLearning, undefined);
+  assert.deepEqual(cleared.json().holidayLearningEffective, { holidayLearning: "off", source: "tenant_default" });
+
+  // A stranger parent cannot write it.
+  const other = await setupWorld(db);
+  const denied = await app.inject({ method: "PUT", url, headers: other.headers, payload: { alignmentPreferences: { holidayLearning: "automatic" } } });
+  assert.equal(denied.statusCode, 403);
+});

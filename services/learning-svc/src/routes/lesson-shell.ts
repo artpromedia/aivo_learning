@@ -249,9 +249,11 @@ import {
   loadEntryCheckPrerequisiteEvidence,
   loadPriorWalk,
   persistPrerequisiteFrontier,
+  servedCurriculumFromContext,
   servingCellFor,
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
+import { loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import {
   adaptiveContextFor,
@@ -1732,73 +1734,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // CC-14: enables the direct weekly-plan overlay (no-LMS mode).
       db,
       ctx: { learnerId, correlationId: (request as any).id },
+      // BX08: an explicit holiday-item launch outranks the break target.
+      holidayPlanItemId: typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null,
     });
     // Holiday-plan item launch (WS3 rule F): a parent-approved ACTIVE plan
     // item is the IMMEDIATE target. Verified server-side (plan is this
     // learner's and ACTIVE); an invalid launch is a typed refusal, never a
-    // silently different lesson.
-    let holidayLaunch: {
-      planId: string;
-      itemId: string;
-      planDay: number | null;
-      planLength: number;
-      objectiveText: string | null;
-      objectiveIds: string[];
-      versionId: string | null;
-      unitId: string | null;
-      subject: string;
-    } | null = null;
-    if (typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId) {
-      const { holidayLearningPlanItems, holidayLearningPlans, markHolidayPlanItem } = await import("@aivo/db");
-      const [item] = await db
-        .select()
-        .from(holidayLearningPlanItems)
-        .where(eq(holidayLearningPlanItems.id, body.holidayPlanItemId));
-      const [plan] = item
-        ? await db.select().from(holidayLearningPlans).where(eq(holidayLearningPlans.id, item.planId))
-        : [null];
-      if (!item || !plan || plan.learnerId !== learnerId) {
+    // silently different lesson. BX08: without an explicit id, today's open
+    // item (plan timezone) found by the resolver takes this same path.
+    let holidayLaunch: HolidayLaunch | null = null;
+    const explicitHolidayItemId =
+      typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null;
+    const holidayLookup =
+      targetBundle.holidayLaunch ??
+      (explicitHolidayItemId
+        ? await loadHolidayLaunch(db, { learnerId, itemId: explicitHolidayItemId, subject: identity.subject, origin: "explicit" })
+        : null);
+    if (holidayLookup) {
+      if (!holidayLookup.ok && holidayLookup.code === "holiday_item_not_found") {
         return reply.code(404).send({ error: "Holiday plan item not found", code: "holiday_item_not_found" });
       }
-      if (plan.status !== "ACTIVE") {
+      if (!holidayLookup.ok) {
         return reply.code(409).send({
-          error: `The holiday plan is ${String(plan.status).toLowerCase()}, ask your parent to resume it`,
+          error: `The holiday plan is ${holidayLookup.code === "holiday_plan_not_active" ? holidayLookup.planStatus.toLowerCase() : "unavailable"}, ask your parent to resume it`,
           code: "holiday_plan_not_active",
         });
       }
-      const allItems = await db
-        .select({ plannedDate: holidayLearningPlanItems.plannedDate })
-        .from(holidayLearningPlanItems)
-        .where(eq(holidayLearningPlanItems.planId, plan.id));
-      const dates = [...new Set(allItems.map((r: { plannedDate: unknown }) => String(r.plannedDate)))].sort();
-      const dayIndex = dates.indexOf(String(item.plannedDate));
-      const adaptationPlan = (item.adaptationPlan ?? {}) as Record<string, unknown>;
-      holidayLaunch = {
-        planId: plan.id,
-        itemId: item.id,
-        planDay: dayIndex >= 0 ? dayIndex + 1 : null,
-        planLength: dates.length,
-        objectiveText:
-          typeof adaptationPlan.objectiveText === "string" && adaptationPlan.objectiveText
-            ? String(adaptationPlan.objectiveText)
-            : null,
-        objectiveIds: Array.isArray(item.objectiveIds)
-          ? (item.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string")
-          : [],
-        versionId: (item.curriculumVersionId as string | null) ?? null,
-        unitId: (item.unitId as string | null) ?? null,
-        subject: String(item.subject ?? identity.subject),
-      };
+      holidayLaunch = holidayLookup.launch;
+      const { markHolidayPlanItem } = await import("@aivo/db");
       // The launch itself is the durable "started" progress mark (idempotent
       // per item — a relaunch does not duplicate).
       await markHolidayPlanItem(db, {
-        itemId: item.id,
-        planId: plan.id,
+        itemId: holidayLaunch.itemId,
+        planId: holidayLaunch.planId,
         learnerId,
-        tenantId: plan.tenantId ?? null,
+        tenantId: holidayLaunch.tenantId,
         action: "start",
         movedToDate: null,
-        idempotencyKey: `holiday-start|${item.id}`,
+        idempotencyKey: `holiday-start|${holidayLaunch.itemId}`,
         actorKind: "learner",
       });
     }
@@ -2034,6 +2007,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 skillRefs: [],
               }
             : targetBundle.canonicalForPlanner,
+          // BX08: a break-mode target walks its preview band (one step ahead
+          // of the child's own level); BX10: the state's order sets the focus
+          // when the ZIP tier won and nothing published shaped the target.
+          previewWindow: holidayLaunch ? null : targetBundle.previewWindow,
+          stateOrder: holidayLaunch ? null : targetBundle.stateOrder,
           schoolingMode:
             (targetBundle.provenance.schoolingMode as
               | "in_school"
@@ -2137,6 +2115,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // unbound) is persisted with the provenance, so the "Why this lesson"
       // card and adult surfaces never claim an objective the walk left.
       if (adaptivePlan?.objectiveBinding) curriculumProvenanceBlob.objectiveBinding = adaptivePlan.objectiveBinding;
+      // BX08 / BX10: the break preview the walk ran, and the state standard
+      // that set its focus (adult provenance).
+      if (adaptivePlan?.breakPreview) curriculumProvenanceBlob.breakPreview = adaptivePlan.breakPreview;
+      if (adaptivePlan?.stateStandard) curriculumProvenanceBlob.stateStandard = adaptivePlan.stateStandard;
       // IX04: the LMS assignment this launch came from, so the completion's
       // LMS event can name it (a hint; the intake re-validates everything).
       if (typeof body.lmsAssignmentId === "string") curriculumProvenanceBlob.lmsAssignmentId = body.lmsAssignmentId;
@@ -2192,6 +2174,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           targetGrade: adaptivePlan.targets.gradeTarget,
           servedLocale,
           curriculumFramework: approvedRevision?.curriculumFramework ?? null,
+          // BX10: the ZIP tier's served framework (state pack / CCSS proxy).
+          servedCurriculum: servedCurriculumFromContext(targetBundle.context),
         });
         // A concept request or homework is not the published classroom
         // objective: no curriculum ids are pinned for either.

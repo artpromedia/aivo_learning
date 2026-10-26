@@ -238,12 +238,65 @@ const DEFAULT_FRAMEWORK_BY_JURISDICTION: Readonly<Record<string, string>> = {
 /** The platform operates US tenants only today (tenant rows carry no jurisdiction column). */
 export const DEFAULT_TENANT_JURISDICTION = "US";
 
-/** Curriculum framework id → coverage-matrix jurisdiction/curriculum, when known. */
+/** brain-svc's CCSS-proxy provenance: a state with no ingested standards is
+ *  SERVED the CCSS catalogue (`ccss_proxy_for_<state>`, BX10). */
+const CCSS_PROXY_PROVENANCE = /^ccss_proxy_for_[a-z]{2}$/;
+
+/**
+ * Curriculum framework id → coverage-matrix jurisdiction/curriculum, when known.
+ *
+ * BX10 phase 2 (contract E.4) widens it THROUGH this one table, by the
+ * resolver's provenance for the content actually served:
+ *  - `ccss_proxy_for_<st>` → `{US, us-ccss}`: the content served IS CCSS;
+ *  - `state_standards` + a framework id + a state code →
+ *    `{US-<ST>, <framework>}`: a real (jurisdiction, curriculum) pair that no
+ *    committed matrix cell names yet, so `coverageCellFor` yields the typed
+ *    `unsupported` default until a serving evaluation adds a cell (the
+ *    matrix is never extended without evidence);
+ *  - anything else → the table, else `{null, null}` (typed unsupported).
+ */
 export function matrixCurriculumOf(
   framework: string | null | undefined,
+  opts: { provenance?: string | null; stateCode?: string | null } = {},
 ): { jurisdiction: string | null; curriculum: string | null } {
   const f = (framework ?? "").trim().toLowerCase();
+  const provenance = (opts.provenance ?? "").trim().toLowerCase();
+  if (provenance === "state_standards") {
+    const state = (opts.stateCode ?? "").trim().toUpperCase();
+    return f && /^[A-Z]{2}$/.test(state)
+      ? { jurisdiction: `US-${state}`, curriculum: f }
+      : { jurisdiction: null, curriculum: null };
+  }
+  if (CCSS_PROXY_PROVENANCE.test(provenance)) {
+    return MATRIX_CURRICULUM_BY_FRAMEWORK["us-ccss"]!;
+  }
   return MATRIX_CURRICULUM_BY_FRAMEWORK[f] ?? { jurisdiction: null, curriculum: null };
+}
+
+/** The framework the resolver actually SERVED (BX10 contract E.4). */
+export interface ServedCurriculum {
+  framework: string | null;
+  provenance: string | null;
+  stateCode: string | null;
+}
+
+/**
+ * The served framework when brain-svc's ZIP-jurisdiction tier won — the
+ * coverage cell is judged under the content served (a state pack, or the
+ * CCSS proxy), not the learner's label. Null for every other tier (the
+ * governing revision / tenant default then decide, unchanged).
+ */
+export function servedCurriculumFromContext(context: Record<string, unknown> | null): ServedCurriculum | null {
+  if (!context || context.curriculumSourceTier !== "zip_jurisdiction") return null;
+  const zj = context.zipJurisdiction as Record<string, unknown> | null | undefined;
+  if (!zj || typeof zj !== "object" || zj.status !== "resolved") return null;
+  const framework = typeof zj.framework === "string" && zj.framework ? zj.framework : null;
+  if (!framework) return null;
+  return {
+    framework,
+    provenance: typeof zj.provenance === "string" ? zj.provenance : null,
+    stateCode: typeof zj.state === "string" ? zj.state : null,
+  };
 }
 
 /**
@@ -273,9 +326,15 @@ export function servingCellFor(args: {
   curriculumFramework: string | null | undefined;
   /** Tenant jurisdiction for the no-revision default; US when not supplied. */
   tenantJurisdiction?: string | null;
+  /** BX10: the resolver's served framework (ZIP tier) — wins over the label. */
+  servedCurriculum?: ServedCurriculum | null;
 }): CoverageCellDecision {
-  const framework = effectiveCurriculumFramework(args);
-  const { jurisdiction, curriculum } = matrixCurriculumOf(framework);
+  const served = args.servedCurriculum?.framework ? args.servedCurriculum : null;
+  const framework = served ? served.framework : effectiveCurriculumFramework(args);
+  const { jurisdiction, curriculum } = matrixCurriculumOf(
+    framework,
+    served ? { provenance: served.provenance, stateCode: served.stateCode } : {},
+  );
   return coverageCellFor({
     pool: "aivo-tutor",
     subjectKey: canonicalSubjectKey(args.subject),
