@@ -245,9 +245,8 @@ test("every other Speech spelling, and any other non-exact subject, is refused (
   for (const subject of ["ela", "Math", "Reading", "social studies", "Social Emotional Learning", "", null, undefined, 7]) {
     const problems = unimportableItemProblems({ items: [{ ...reading, itemKey: "aliased", subject }] });
     assert.equal(problems.length, 1, `${JSON.stringify(subject)}: ${problems.join(" | ")}`);
-    // BX02 item 2: the importable set grew to every academic placement subject
-    // (the nine formerly empty ones included) — the refusal names them all.
-    assert.match(problems[0], /^aliased: subject .* is not one of math, reading, writing, science, social_studies, sel, speech, geography, coding, world_languages, stem_engineering, executive_function, life_skills, creative_arts, music, physical_education \(spelled exactly;/);
+    // The refusal names the importable list itself, so the expectation is built from it.
+    assert.match(problems[0], new RegExp(`^aliased: subject .* is not one of ${IMPORTABLE_SUBJECTS.join(", ")} \\(spelled exactly;`));
   }
   for (const subject of IMPORTABLE_SUBJECTS.filter((s) => s !== "speech")) {
     assert.deepEqual(unimportableItemProblems({ items: [{ ...reading, subject }] }), [], subject);

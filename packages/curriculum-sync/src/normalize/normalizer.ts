@@ -127,6 +127,11 @@ export function normalizeParsedDocument(
         nativeGradeBands: [...st.nativeGradeBands],
         normalizedGradeBands: normalizedBands,
         sourceAnchor: st.sourceAnchor,
+        // BX10: state code / published order / crosswalk ride through
+        // unchanged when the source carries them (state standards only).
+        ...(st.stateCode !== undefined ? { stateCode: st.stateCode } : {}),
+        ...(st.stateOrder !== undefined ? { stateOrder: st.stateOrder } : {}),
+        ...(st.crosswalk !== undefined ? { crosswalk: [...st.crosswalk] } : {}),
       });
     }
 

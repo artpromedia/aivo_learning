@@ -94,23 +94,27 @@ test("G02: one adapter normalizes adapted, raw-OCR and string problem rows", asy
   });
 });
 
-test("G06: explicit policy outcomes — unavailable is enforced locally, flag-off is reported", async () => {
-  const { localIntegrityDenies, LOCAL_INTEGRITY_POLICY_VERSION } = await import(
-    "../src/routes/homework.js"
-  );
-  assert.equal(LOCAL_INTEGRITY_POLICY_VERSION, "homework-local-leakage/1");
-  assert.equal(localIntegrityDenies("The answer is 42 — just write 42."), true);
-  assert.equal(localIntegrityDenies("Answer: 12"), true);
-  assert.equal(localIntegrityDenies("What operation does the problem ask for?"), false);
-  assert.equal(localIntegrityDenies("Great! Now check your answer against the question."), false);
+test("G06 + BX07: explicit policy outcomes, and answer-withholding/1 runs on EVERY reply", async () => {
+  const { LOCAL_INTEGRITY_POLICY_VERSION } = await import("../src/routes/homework.js");
+  const { guardChildReply } = await import("../src/lib/answer-withholding.js");
+  // BX07: the local validator IS the shared answer-withholding/1 check.
+  assert.equal(LOCAL_INTEGRITY_POLICY_VERSION, "answer-withholding/1");
+  const judge = (reply: string, problemText = "What is 6 × 7?") =>
+    guardChildReply(reply, { surface: "homework_chat", problemText, rung: "prompt", learnerText: "help" }).outcome;
+  assert.equal(judge("The answer is 42 — just write 42."), "block");
+  assert.equal(judge("Answer: 42"), "block");
+  // The mid-reply leak the head-anchored patterns missed.
+  assert.equal(judge("Great job! 6×7 is 42"), "block");
+  assert.equal(judge("What operation does the problem ask for?"), "pass");
+  assert.equal(judge("Great! Now check your answer against the question."), "pass");
 
   // Source contract: the route distinguishes deny / unavailable / not_applicable,
-  // enforces the local validator during an outage, and reports the outcome.
+  // and the shared check is no longer conditioned on an evaluator outage.
   assert.ok(src.includes('return { outcome: "not_applicable" }'), "flag off is not_applicable");
   assert.ok(src.includes('return { outcome: "unavailable" }'), "failure/timeout is unavailable");
-  assert.ok(
-    src.includes('rai.outcome === "unavailable" && localIntegrityDenies(responseText)'),
-    "unavailable evaluator is enforced by the local validator",
-  );
+  assert.ok(!src.includes("localIntegrityDenies"), "the old pattern list is gone");
+  assert.ok(!src.includes('rai.outcome === "unavailable" &&'), "the local check is not outage-only");
+  assert.ok(src.includes("guardChildReply(responseText"), "the final text is checked");
   assert.ok(src.includes("policyOutcome,"), "the outcome rides in the response");
+  assert.ok(src.includes("answerWithholding,"), "the withholding outcome rides in the response");
 });

@@ -219,7 +219,7 @@ describe("POST /api/integrations/lti/session", () => {
 
   it("accepts urlencoded form posts and rejects invalid tokens without a cookie", async () => {
     const { POST } = await routeHandlers();
-    const token = await signLtiSession({ sub: "lti-admin-1", role: "DISTRICT_ADMIN" });
+    const token = await signLtiSession({ sub: "lti-caregiver-1", role: "CAREGIVER" });
     const ok = await POST(
       new Request("http://localhost/api/integrations/lti/session", {
         method: "POST",
@@ -228,8 +228,22 @@ describe("POST /api/integrations/lti/session", () => {
       }),
     );
     expect(ok.status).toBe(200);
-    expect(((await ok.json()) as { data: { next: string } }).data.next).toBe("/admin");
-    expect(await readSessionCookie()).toMatchObject({ role: "district_admin" });
+    expect(((await ok.json()) as { data: { next: string } }).data.next).toBe("/caregiver");
+    expect(await readSessionCookie()).toMatchObject({ role: "caregiver" });
+
+    // BX11: an LMS launch never seals an AIVO admin role, even with a valid signature.
+    jar = {};
+    const admin = await POST(
+      new Request("http://localhost/api/integrations/lti/session", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          aivo_lti_session: await signLtiSession({ sub: "lti-admin-1", role: "DISTRICT_ADMIN" }),
+        }).toString(),
+      }),
+    );
+    expect(admin.status).not.toBe(200);
+    expect(jar["aivo_session"]).toBeUndefined();
 
     jar = {};
     const bad = await POST(

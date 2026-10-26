@@ -26,6 +26,7 @@ from __future__ import annotations
 import copy
 import os
 import threading
+from functools import lru_cache
 from importlib import resources
 from typing import Protocol
 
@@ -291,6 +292,36 @@ class InMemoryCatalogueStore(_BaseStore):
             self._invalidate()
 
 
+@lru_cache(maxsize=1)
+def _bundled_bx10_index() -> tuple[dict[str, str], dict[str, tuple[str, str | None]]]:
+    raw = _bundled_raw()
+    leaid_by_id = {d["id"]: d["leaid"] for d in raw.get("districts", []) if d.get("leaid")}
+    role_by_id = {
+        p["id"]: (p["standardsRole"], p.get("stateCode"))
+        for p in raw.get("contentPacks", [])
+        if p.get("standardsRole")
+    }
+    return leaid_by_id, role_by_id
+
+
+def _carry_bx10_fields_from_snapshot(districts: list[dict], packs: list[dict]) -> None:
+    """BX10 bridge: the ``curriculum_jurisdictions`` / ``curriculum_content_packs``
+    tables have no ``leaid`` / ``standards_role`` columns yet, so a row seeded
+    from the bundled snapshot gets them back from the snapshot by id (an
+    authored row with no snapshot twin keeps none — it then binds its own
+    ZIPs, exactly as before BX10). Never overrides a value the row carries."""
+    leaid_by_id, role_by_id = _bundled_bx10_index()
+    for d in districts:
+        if not d.get("leaid") and d["id"] in leaid_by_id:
+            d["leaid"] = leaid_by_id[d["id"]]
+    for p in packs:
+        if not p.get("standardsRole") and p["id"] in role_by_id:
+            role, state = role_by_id[p["id"]]
+            p["standardsRole"] = role
+            if state:
+                p["stateCode"] = state
+
+
 class PostgresCatalogueStore(_BaseStore):
     """Durable store backed by the ``curriculum_*`` tables. Writes go to
     Postgres; the read model is rebuilt from the DB on :meth:`reload` and
@@ -448,6 +479,7 @@ class PostgresCatalogueStore(_BaseStore):
             )
             crosswalks = [dict(r[0]) for r in cur.fetchall()]
 
+            _carry_bx10_fields_from_snapshot(districts, packs)
             self._raw = {
                 "districts": districts,
                 "skills": skills,

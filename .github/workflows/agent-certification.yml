@@ -277,6 +277,7 @@ jobs:
           docker run -d --name cert-ai-svc --network "${CERT_NETWORK}" \
             -p 127.0.0.1:18080:3000 \
             -e NODE_ENV=production \
+            -e AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=true \
             -e ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
             -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
             -e GEMINI_API_KEY="${GEMINI_API_KEY}" \
@@ -301,9 +302,13 @@ jobs:
           # INTERNAL_SERVICE_TOKEN / INTERNAL_AI_TOKEN, and the *_SVC_URL set
           # its modules require at import time (peers point inside the
           # isolated network; none are dialed during boot/health).
+          # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: production mounts it from
+          # aivo-enterprise-flags; ai-svc and tutor-svc refuse to boot in
+          # production without it (IX03), so certification passes it too.
           docker run -d --name cert-tutor-svc --network "${CERT_NETWORK}" \
             -p 127.0.0.1:18081:3000 \
             -e NODE_ENV=production \
+            -e AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=true \
             -e DATABASE_URL="postgresql://certify:certify@cert-postgres:5432/certify" \
             -e NATS_URL="nats://cert-nats:4222" \
             -e INTERNAL_SERVICE_TOKEN="${INTERNAL_SERVICE_TOKEN}" \

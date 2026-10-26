@@ -45,6 +45,7 @@ import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -578,8 +579,16 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
           .status(400)
           .send({ error: 'scopeType must be "DISTRICT" or "SCHOOL"' });
       }
-      const scopeId = typeof body.scopeId === "string" ? body.scopeId.trim() : "";
-      if (!scopeId) return reply.status(400).send({ error: "scopeId is required" });
+      const rawScopeId = typeof body.scopeId === "string" ? body.scopeId.trim() : "";
+      if (!rawScopeId) return reply.status(400).send({ error: "scopeId is required" });
+      // BX10 one district id: a DISTRICT scope is stored as its canonical NCES
+      // LEAID (an admin may still type a legacy id or catalogue slug), the
+      // same id learners.district_id now carries — brain-svc matches the two
+      // verbatim.
+      const scopeId =
+        scopeType === "DISTRICT"
+          ? ((await canonicalizeDistrictId(rawScopeId, db))?.canonicalNcesId ?? rawScopeId)
+          : rawScopeId;
 
       // Scope must belong to THIS tenant: a school row in the tenant, or a
       // district id actually carried by the tenant's learners.

@@ -26,7 +26,8 @@
       "region": "AL",
       "zipCodes": [
         "36618"
-      ]
+      ],
+      "leaid": "0102370"
     },
     {
       "id": "az-mesa-unified-district-4235",
@@ -36,7 +37,8 @@
       "region": "AZ",
       "zipCodes": [
         "85201"
-      ]
+      ],
+      "leaid": "0404970"
     },
     {
       "id": "ca-corona-norco-unified",
@@ -46,7 +48,8 @@
       "region": "CA",
       "zipCodes": [
         "92860"
-      ]
+      ],
+      "leaid": "0609850"
     },
     {
       "id": "ca-elk-grove-unified",
@@ -56,7 +59,8 @@
       "region": "CA",
       "zipCodes": [
         "95624"
-      ]
+      ],
+      "leaid": "0612330"
     },
     {
       "id": "ca-fresno-unified",
@@ -66,7 +70,8 @@
       "region": "CA",
       "zipCodes": [
         "93721"
-      ]
+      ],
+      "leaid": "0614550"
     },
     {
       "id": "ca-long-beach-unified",
@@ -76,7 +81,8 @@
       "region": "CA",
       "zipCodes": [
         "90810"
-      ]
+      ],
+      "leaid": "0622500"
     },
     {
       "id": "ca-los-angeles-unified",
@@ -86,7 +92,8 @@
       "region": "CA",
       "zipCodes": [
         "90017"
-      ]
+      ],
+      "leaid": "0622710"
     },
     {
       "id": "ca-san-diego-unified",
@@ -96,7 +103,8 @@
       "region": "CA",
       "zipCodes": [
         "92103"
-      ]
+      ],
+      "leaid": "0634320"
     },
     {
       "id": "ca-san-francisco-unified",
@@ -106,7 +114,8 @@
       "region": "CA",
       "zipCodes": [
         "94102"
-      ]
+      ],
+      "leaid": "0634410"
     },
     {
       "id": "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
@@ -116,7 +125,8 @@
       "region": "CO",
       "zipCodes": [
         "80111"
-      ]
+      ],
+      "leaid": "0802910"
     },
     {
       "id": "co-douglas-county-school-district-no-re-1",
@@ -126,7 +136,8 @@
       "region": "CO",
       "zipCodes": [
         "80104"
-      ]
+      ],
+      "leaid": "0803450"
     },
     {
       "id": "co-jefferson-county-school-district-no-r-1",
@@ -136,7 +147,8 @@
       "region": "CO",
       "zipCodes": [
         "80401"
-      ]
+      ],
+      "leaid": "0804800"
     },
     {
       "id": "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
@@ -146,7 +158,8 @@
       "region": "CO",
       "zipCodes": [
         "80203"
-      ]
+      ],
+      "leaid": "0803360"
     },
     {
       "id": "dc-district-of-columbia-public-schools",
@@ -156,7 +169,8 @@
       "region": "DC",
       "zipCodes": [
         "20002"
-      ]
+      ],
+      "leaid": "1100030"
     },
     {
       "id": "fl-brevard",
@@ -166,7 +180,8 @@
       "region": "FL",
       "zipCodes": [
         "32940"
-      ]
+      ],
+      "leaid": "1200150"
     },
     {
       "id": "fl-broward",
@@ -176,7 +191,8 @@
       "region": "FL",
       "zipCodes": [
         "33301"
-      ]
+      ],
+      "leaid": "1200180"
     },
     {
       "id": "fl-collier",
@@ -186,7 +202,8 @@
       "region": "FL",
       "zipCodes": [
         "34109"
-      ]
+      ],
+      "leaid": "1200330"
     },
     {
       "id": "fl-duval",
@@ -196,7 +213,8 @@
       "region": "FL",
       "zipCodes": [
         "32207"
-      ]
+      ],
+      "leaid": "1200480"
     },
     {
       "id": "fl-hillsborough",
@@ -206,7 +224,8 @@
       "region": "FL",
       "zipCodes": [
         "33602"
-      ]
+      ],
+      "leaid": "1200870"
     },
     {
       "id": "fl-lake",
@@ -216,7 +235,8 @@
       "region": "FL",
       "zipCodes": [
         "32778"
-      ]
+      ],
+      "leaid": "1201050"
     },
     {
       "id": "fl-lee",
@@ -226,7 +246,8 @@
       "region": "FL",
       "zipCodes": [
         "33966"
-      ]
+      ],
+      "leaid": "1201080"
     },
     {
       "id": "fl-manatee",
@@ -236,7 +257,8 @@
       "region": "FL",
       "zipCodes": [
         "34205"
-      ]
+      ],
+      "leaid": "1201230"
     },
     {
       "id": "fl-miami-dade",
@@ -246,7 +268,8 @@
       "region": "FL",
       "zipCodes": [
         "33132"
-      ]
+      ],
+      "leaid": "1200390"
     },
     {
       "id": "fl-orange",
@@ -256,7 +279,8 @@
       "region": "FL",
       "zipCodes": [
         "32801"
-      ]
+      ],
+      "leaid": "1201440"
     },
     {
       "id": "fl-osceola",
@@ -266,7 +290,8 @@
       "region": "FL",
       "zipCodes": [
         "34744"
-      ]
+      ],
+      "leaid": "1201470"
     },
     {
       "id": "fl-palm-beach",
@@ -276,7 +301,8 @@
       "region": "FL",
       "zipCodes": [
         "33406"
-      ]
+      ],
+      "leaid": "1201500"
     },
     {
       "id": "fl-pasco",
@@ -286,7 +312,8 @@
       "region": "FL",
       "zipCodes": [
         "34638"
-      ]
+      ],
+      "leaid": "1201530"
     },
     {
       "id": "fl-pinellas",
@@ -296,7 +323,8 @@
       "region": "FL",
       "zipCodes": [
         "33770"
-      ]
+      ],
+      "leaid": "1201560"
     },
     {
       "id": "fl-polk",
@@ -306,7 +334,8 @@
       "region": "FL",
       "zipCodes": [
         "33830"
-      ]
+      ],
+      "leaid": "1201590"
     },
     {
       "id": "fl-seminole",
@@ -316,7 +345,8 @@
       "region": "FL",
       "zipCodes": [
         "32773"
-      ]
+      ],
+      "leaid": "1201710"
     },
     {
       "id": "fl-st-johns",
@@ -326,7 +356,8 @@
       "region": "FL",
       "zipCodes": [
         "32084"
-      ]
+      ],
+      "leaid": "1201740"
     },
     {
       "id": "fl-volusia",
@@ -336,7 +367,8 @@
       "region": "FL",
       "zipCodes": [
         "32720"
-      ]
+      ],
+      "leaid": "1201920"
     },
     {
       "id": "ga-atlanta-public-schools",
@@ -346,7 +378,8 @@
       "region": "GA",
       "zipCodes": [
         "30335"
-      ]
+      ],
+      "leaid": "1300120"
     },
     {
       "id": "ga-clayton-county",
@@ -356,7 +389,8 @@
       "region": "GA",
       "zipCodes": [
         "30236"
-      ]
+      ],
+      "leaid": "1301230"
     },
     {
       "id": "ga-cobb-county",
@@ -366,7 +400,8 @@
       "region": "GA",
       "zipCodes": [
         "30061"
-      ]
+      ],
+      "leaid": "1301290"
     },
     {
       "id": "ga-dekalb-county",
@@ -376,7 +411,8 @@
       "region": "GA",
       "zipCodes": [
         "30083"
-      ]
+      ],
+      "leaid": "1301740"
     },
     {
       "id": "ga-forsyth-county",
@@ -386,7 +422,8 @@
       "region": "GA",
       "zipCodes": [
         "30040"
-      ]
+      ],
+      "leaid": "1302220"
     },
     {
       "id": "ga-fulton-county",
@@ -396,7 +433,8 @@
       "region": "GA",
       "zipCodes": [
         "30339"
-      ]
+      ],
+      "leaid": "1302280"
     },
     {
       "id": "ga-gwinnett-county",
@@ -406,7 +444,8 @@
       "region": "GA",
       "zipCodes": [
         "30045"
-      ]
+      ],
+      "leaid": "1302550"
     },
     {
       "id": "gb-england",
@@ -424,7 +463,8 @@
       "region": "HI",
       "zipCodes": [
         "96813"
-      ]
+      ],
+      "leaid": "1500030"
     },
     {
       "id": "il-city-of-chicago-sd-299",
@@ -434,7 +474,8 @@
       "region": "IL",
       "zipCodes": [
         "60602"
-      ]
+      ],
+      "leaid": "1709930"
     },
     {
       "id": "ky-jefferson-county",
@@ -444,7 +485,8 @@
       "region": "KY",
       "zipCodes": [
         "40218"
-      ]
+      ],
+      "leaid": "2102990"
     },
     {
       "id": "la-jefferson-parish",
@@ -454,7 +496,8 @@
       "region": "LA",
       "zipCodes": [
         "70058"
-      ]
+      ],
+      "leaid": "2200840"
     },
     {
       "id": "md-anne-arundel-county-public-schools",
@@ -464,7 +507,8 @@
       "region": "MD",
       "zipCodes": [
         "21401"
-      ]
+      ],
+      "leaid": "2400060"
     },
     {
       "id": "md-baltimore-city-public-schools",
@@ -474,7 +518,8 @@
       "region": "MD",
       "zipCodes": [
         "21202"
-      ]
+      ],
+      "leaid": "2400090"
     },
     {
       "id": "md-baltimore-county-public-schools",
@@ -484,7 +529,8 @@
       "region": "MD",
       "zipCodes": [
         "21204"
-      ]
+      ],
+      "leaid": "2400120"
     },
     {
       "id": "md-howard-county-public-schools",
@@ -494,7 +540,8 @@
       "region": "MD",
       "zipCodes": [
         "21042"
-      ]
+      ],
+      "leaid": "2400420"
     },
     {
       "id": "md-montgomery-county-public-schools",
@@ -504,7 +551,8 @@
       "region": "MD",
       "zipCodes": [
         "20850"
-      ]
+      ],
+      "leaid": "2400480"
     },
     {
       "id": "md-prince-george-s-county-public-schools",
@@ -514,7 +562,8 @@
       "region": "MD",
       "zipCodes": [
         "20772"
-      ]
+      ],
+      "leaid": "2400510"
     },
     {
       "id": "mi-detroit-public-schools-community-district",
@@ -524,7 +573,8 @@
       "region": "MI",
       "zipCodes": [
         "48202"
-      ]
+      ],
+      "leaid": "2601103"
     },
     {
       "id": "mn-stpaul-public-schools",
@@ -546,7 +596,8 @@
         "55117",
         "55119",
         "55130"
-      ]
+      ],
+      "leaid": "2733840"
     },
     {
       "id": "nc-charlotte-mecklenburg-schools",
@@ -556,7 +607,8 @@
       "region": "NC",
       "zipCodes": [
         "28208"
-      ]
+      ],
+      "leaid": "3702970"
     },
     {
       "id": "nc-cumberland-county-schools",
@@ -566,7 +618,8 @@
       "region": "NC",
       "zipCodes": [
         "28306"
-      ]
+      ],
+      "leaid": "3700011"
     },
     {
       "id": "nc-guilford-county-schools",
@@ -576,7 +629,8 @@
       "region": "NC",
       "zipCodes": [
         "27401"
-      ]
+      ],
+      "leaid": "3701920"
     },
     {
       "id": "nc-wake-county-schools",
@@ -586,7 +640,8 @@
       "region": "NC",
       "zipCodes": [
         "27518"
-      ]
+      ],
+      "leaid": "3704720"
     },
     {
       "id": "nc-winston-salem-forsyth-county-schools",
@@ -596,7 +651,8 @@
       "region": "NC",
       "zipCodes": [
         "27105"
-      ]
+      ],
+      "leaid": "3701500"
     },
     {
       "id": "ne-omaha-public-schools",
@@ -606,7 +662,8 @@
       "region": "NE",
       "zipCodes": [
         "68131"
-      ]
+      ],
+      "leaid": "3174820"
     },
     {
       "id": "ng-lagos-state",
@@ -624,7 +681,8 @@
       "region": "NM",
       "zipCodes": [
         "87110"
-      ]
+      ],
+      "leaid": "3500060"
     },
     {
       "id": "nv-clark-county-school-district",
@@ -634,7 +692,8 @@
       "region": "NV",
       "zipCodes": [
         "89146"
-      ]
+      ],
+      "leaid": "3200060"
     },
     {
       "id": "nv-washoe-county-school-district",
@@ -644,7 +703,8 @@
       "region": "NV",
       "zipCodes": [
         "89520"
-      ]
+      ],
+      "leaid": "3200480"
     },
     {
       "id": "pa-philadelphia-city-sd",
@@ -654,7 +714,8 @@
       "region": "PA",
       "zipCodes": [
         "19130"
-      ]
+      ],
+      "leaid": "4218990"
     },
     {
       "id": "sc-charleston-01",
@@ -664,7 +725,8 @@
       "region": "SC",
       "zipCodes": [
         "29401"
-      ]
+      ],
+      "leaid": "4501440"
     },
     {
       "id": "sc-greenville-01",
@@ -674,7 +736,8 @@
       "region": "SC",
       "zipCodes": [
         "29601"
-      ]
+      ],
+      "leaid": "4502310"
     },
     {
       "id": "sc-horry-01",
@@ -684,7 +747,8 @@
       "region": "SC",
       "zipCodes": [
         "29526"
-      ]
+      ],
+      "leaid": "4502490"
     },
     {
       "id": "tn-davidson-county",
@@ -694,7 +758,8 @@
       "region": "TN",
       "zipCodes": [
         "37204"
-      ]
+      ],
+      "leaid": "4703180"
     },
     {
       "id": "tn-knox-county",
@@ -704,7 +769,8 @@
       "region": "TN",
       "zipCodes": [
         "37902"
-      ]
+      ],
+      "leaid": "4702220"
     },
     {
       "id": "tn-memphis-shelby-county-schools",
@@ -714,7 +780,8 @@
       "region": "TN",
       "zipCodes": [
         "38112"
-      ]
+      ],
+      "leaid": "4700148"
     },
     {
       "id": "tn-rutherford-county",
@@ -724,7 +791,8 @@
       "region": "TN",
       "zipCodes": [
         "37128"
-      ]
+      ],
+      "leaid": "4703690"
     },
     {
       "id": "tx-aldine-isd",
@@ -734,7 +802,8 @@
       "region": "TX",
       "zipCodes": [
         "77073"
-      ]
+      ],
+      "leaid": "4807710"
     },
     {
       "id": "tx-arlington-isd",
@@ -744,7 +813,8 @@
       "region": "TX",
       "zipCodes": [
         "76011"
-      ]
+      ],
+      "leaid": "4808700"
     },
     {
       "id": "tx-austin-isd",
@@ -754,7 +824,8 @@
       "region": "TX",
       "zipCodes": [
         "78704"
-      ]
+      ],
+      "leaid": "4808940"
     },
     {
       "id": "tx-conroe-isd",
@@ -764,7 +835,8 @@
       "region": "TX",
       "zipCodes": [
         "77304"
-      ]
+      ],
+      "leaid": "4815000"
     },
     {
       "id": "tx-cypress-fairbanks-isd",
@@ -774,7 +846,8 @@
       "region": "TX",
       "zipCodes": [
         "77065"
-      ]
+      ],
+      "leaid": "4816110"
     },
     {
       "id": "tx-dallas-isd",
@@ -784,7 +857,8 @@
       "region": "TX",
       "zipCodes": [
         "75231"
-      ]
+      ],
+      "leaid": "4816230"
     },
     {
       "id": "tx-el-paso-isd",
@@ -794,7 +868,8 @@
       "region": "TX",
       "zipCodes": [
         "79902"
-      ]
+      ],
+      "leaid": "4818300"
     },
     {
       "id": "tx-fort-bend-isd",
@@ -804,7 +879,8 @@
       "region": "TX",
       "zipCodes": [
         "77479"
-      ]
+      ],
+      "leaid": "4819650"
     },
     {
       "id": "tx-fort-worth-isd",
@@ -814,7 +890,8 @@
       "region": "TX",
       "zipCodes": [
         "76107"
-      ]
+      ],
+      "leaid": "4819700"
     },
     {
       "id": "tx-frisco-isd",
@@ -824,7 +901,8 @@
       "region": "TX",
       "zipCodes": [
         "75035"
-      ]
+      ],
+      "leaid": "4820010"
     },
     {
       "id": "tx-garland-isd",
@@ -834,7 +912,8 @@
       "region": "TX",
       "zipCodes": [
         "75042"
-      ]
+      ],
+      "leaid": "4820340"
     },
     {
       "id": "tx-houston-isd",
@@ -844,7 +923,8 @@
       "region": "TX",
       "zipCodes": [
         "77092"
-      ]
+      ],
+      "leaid": "4823640"
     },
     {
       "id": "tx-humble-isd",
@@ -854,7 +934,8 @@
       "region": "TX",
       "zipCodes": [
         "77338"
-      ]
+      ],
+      "leaid": "4823910"
     },
     {
       "id": "tx-katy-isd",
@@ -864,7 +945,8 @@
       "region": "TX",
       "zipCodes": [
         "77494"
-      ]
+      ],
+      "leaid": "4825170"
     },
     {
       "id": "tx-klein-isd",
@@ -874,7 +956,8 @@
       "region": "TX",
       "zipCodes": [
         "77379"
-      ]
+      ],
+      "leaid": "4825740"
     },
     {
       "id": "tx-lewisville-isd",
@@ -884,7 +967,8 @@
       "region": "TX",
       "zipCodes": [
         "75067"
-      ]
+      ],
+      "leaid": "4827300"
     },
     {
       "id": "tx-north-east-isd",
@@ -894,7 +978,8 @@
       "region": "TX",
       "zipCodes": [
         "78217"
-      ]
+      ],
+      "leaid": "4832940"
     },
     {
       "id": "tx-northside-isd",
@@ -904,7 +989,8 @@
       "region": "TX",
       "zipCodes": [
         "78253"
-      ]
+      ],
+      "leaid": "4833120"
     },
     {
       "id": "tx-pasadena-isd",
@@ -914,7 +1000,8 @@
       "region": "TX",
       "zipCodes": [
         "77502"
-      ]
+      ],
+      "leaid": "4834320"
     },
     {
       "id": "tx-plano-isd",
@@ -924,7 +1011,8 @@
       "region": "TX",
       "zipCodes": [
         "75075"
-      ]
+      ],
+      "leaid": "4835100"
     },
     {
       "id": "tx-socorro-isd",
@@ -934,7 +1022,8 @@
       "region": "TX",
       "zipCodes": [
         "79928"
-      ]
+      ],
+      "leaid": "4840710"
     },
     {
       "id": "ut-alpine-district",
@@ -944,7 +1033,8 @@
       "region": "UT",
       "zipCodes": [
         "84003"
-      ]
+      ],
+      "leaid": "4900030"
     },
     {
       "id": "ut-davis-district",
@@ -954,7 +1044,8 @@
       "region": "UT",
       "zipCodes": [
         "84025"
-      ]
+      ],
+      "leaid": "4900210"
     },
     {
       "id": "ut-granite-district",
@@ -964,7 +1055,8 @@
       "region": "UT",
       "zipCodes": [
         "84115"
-      ]
+      ],
+      "leaid": "4900360"
     },
     {
       "id": "ut-jordan-district",
@@ -974,7 +1066,8 @@
       "region": "UT",
       "zipCodes": [
         "84084"
-      ]
+      ],
+      "leaid": "4900420"
     },
     {
       "id": "va-chesterfield-county-public-schools",
@@ -984,7 +1077,8 @@
       "region": "VA",
       "zipCodes": [
         "23832"
-      ]
+      ],
+      "leaid": "5100840"
     },
     {
       "id": "va-fairfax-county-public-schools",
@@ -994,7 +1088,8 @@
       "region": "VA",
       "zipCodes": [
         "22042"
-      ]
+      ],
+      "leaid": "5101260"
     },
     {
       "id": "va-henrico-county-public-schools",
@@ -1004,7 +1099,8 @@
       "region": "VA",
       "zipCodes": [
         "23223"
-      ]
+      ],
+      "leaid": "5101890"
     },
     {
       "id": "va-loudoun-county-public-schools",
@@ -1014,7 +1110,8 @@
       "region": "VA",
       "zipCodes": [
         "20148"
-      ]
+      ],
+      "leaid": "5102250"
     },
     {
       "id": "va-prince-william-county-public-schools",
@@ -1024,7 +1121,8 @@
       "region": "VA",
       "zipCodes": [
         "20112"
-      ]
+      ],
+      "leaid": "5103130"
     },
     {
       "id": "va-virginia-beach-city-public-schools",
@@ -1034,7 +1132,8 @@
       "region": "VA",
       "zipCodes": [
         "23456"
-      ]
+      ],
+      "leaid": "5103840"
     },
     {
       "id": "wa-seattle-school-district-no-1",
@@ -1044,7 +1143,8 @@
       "region": "WA",
       "zipCodes": [
         "98134"
-      ]
+      ],
+      "leaid": "5307710"
     },
     {
       "id": "wa-tacoma-public-schools",
@@ -1066,7 +1166,8 @@
         "98422",
         "98444",
         "98445"
-      ]
+      ],
+      "leaid": "5308700"
     },
     {
       "id": "wi-milwaukee-school-district",
@@ -1076,7 +1177,8 @@
       "region": "WI",
       "zipCodes": [
         "53208"
-      ]
+      ],
+      "leaid": "5509600"
     }
   ],
   "skills": [
@@ -23020,8 +23122,6 @@
       ],
       "scope": "district",
       "districtIds": [
-        "al-mobile-county",
-        "az-mesa-unified-district-4235",
         "ca-corona-norco-unified",
         "ca-elk-grove-unified",
         "ca-fresno-unified",
@@ -23034,6 +23134,1647 @@
         "co-jefferson-county-school-district-no-r-1",
         "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
         "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.1.1",
+        "ccss.ela.l.1.1a",
+        "ccss.ela.l.1.1b",
+        "ccss.ela.l.1.1c",
+        "ccss.ela.l.1.1d",
+        "ccss.ela.l.1.1e",
+        "ccss.ela.l.1.1f",
+        "ccss.ela.l.1.1g",
+        "ccss.ela.l.1.1h",
+        "ccss.ela.l.1.1i",
+        "ccss.ela.l.1.1j",
+        "ccss.ela.l.1.2",
+        "ccss.ela.l.1.2a",
+        "ccss.ela.l.1.2b",
+        "ccss.ela.l.1.2c",
+        "ccss.ela.l.1.2d",
+        "ccss.ela.l.1.2e",
+        "ccss.ela.l.1.4",
+        "ccss.ela.l.1.4a",
+        "ccss.ela.l.1.4b",
+        "ccss.ela.l.1.4c",
+        "ccss.ela.l.1.5",
+        "ccss.ela.l.1.5a",
+        "ccss.ela.l.1.5b",
+        "ccss.ela.l.1.5c",
+        "ccss.ela.l.1.5d",
+        "ccss.ela.l.1.6",
+        "ccss.ela.rf.1.1",
+        "ccss.ela.rf.1.1a",
+        "ccss.ela.rf.1.2",
+        "ccss.ela.rf.1.2a",
+        "ccss.ela.rf.1.2b",
+        "ccss.ela.rf.1.2c",
+        "ccss.ela.rf.1.2d",
+        "ccss.ela.rf.1.3",
+        "ccss.ela.rf.1.3a",
+        "ccss.ela.rf.1.3b",
+        "ccss.ela.rf.1.3c",
+        "ccss.ela.rf.1.3d",
+        "ccss.ela.rf.1.3e",
+        "ccss.ela.rf.1.3f",
+        "ccss.ela.rf.1.3g",
+        "ccss.ela.rf.1.4",
+        "ccss.ela.rf.1.4a",
+        "ccss.ela.rf.1.4b",
+        "ccss.ela.rf.1.4c",
+        "ccss.ela.ri.1.1",
+        "ccss.ela.ri.1.10",
+        "ccss.ela.ri.1.2",
+        "ccss.ela.ri.1.3",
+        "ccss.ela.ri.1.4",
+        "ccss.ela.ri.1.5",
+        "ccss.ela.ri.1.6",
+        "ccss.ela.ri.1.7",
+        "ccss.ela.ri.1.8",
+        "ccss.ela.ri.1.9",
+        "ccss.ela.rl.1.1",
+        "ccss.ela.rl.1.10",
+        "ccss.ela.rl.1.2",
+        "ccss.ela.rl.1.3",
+        "ccss.ela.rl.1.4",
+        "ccss.ela.rl.1.5",
+        "ccss.ela.rl.1.6",
+        "ccss.ela.rl.1.7",
+        "ccss.ela.rl.1.9",
+        "ccss.ela.sl.1.1",
+        "ccss.ela.sl.1.1a",
+        "ccss.ela.sl.1.1b",
+        "ccss.ela.sl.1.1c",
+        "ccss.ela.sl.1.2",
+        "ccss.ela.sl.1.3",
+        "ccss.ela.sl.1.4",
+        "ccss.ela.sl.1.5",
+        "ccss.ela.sl.1.6",
+        "ccss.ela.w.1.1",
+        "ccss.ela.w.1.2",
+        "ccss.ela.w.1.3",
+        "ccss.ela.w.1.5",
+        "ccss.ela.w.1.6",
+        "ccss.ela.w.1.7",
+        "ccss.ela.w.1.8"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-2",
+      "title": "CCSS ELA Grade 2 (official import)",
+      "subject": "ela",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.2.1",
+        "ccss.ela.l.2.1a",
+        "ccss.ela.l.2.1b",
+        "ccss.ela.l.2.1c",
+        "ccss.ela.l.2.1d",
+        "ccss.ela.l.2.1e",
+        "ccss.ela.l.2.1f",
+        "ccss.ela.l.2.2",
+        "ccss.ela.l.2.2a",
+        "ccss.ela.l.2.2b",
+        "ccss.ela.l.2.2c",
+        "ccss.ela.l.2.2d",
+        "ccss.ela.l.2.2e",
+        "ccss.ela.l.2.3",
+        "ccss.ela.l.2.3a",
+        "ccss.ela.l.2.4",
+        "ccss.ela.l.2.4a",
+        "ccss.ela.l.2.4b",
+        "ccss.ela.l.2.4c",
+        "ccss.ela.l.2.4d",
+        "ccss.ela.l.2.4e",
+        "ccss.ela.l.2.5",
+        "ccss.ela.l.2.5a",
+        "ccss.ela.l.2.5b",
+        "ccss.ela.l.2.6",
+        "ccss.ela.rf.2.3",
+        "ccss.ela.rf.2.3a",
+        "ccss.ela.rf.2.3b",
+        "ccss.ela.rf.2.3c",
+        "ccss.ela.rf.2.3d",
+        "ccss.ela.rf.2.3e",
+        "ccss.ela.rf.2.3f",
+        "ccss.ela.rf.2.4",
+        "ccss.ela.rf.2.4a",
+        "ccss.ela.rf.2.4b",
+        "ccss.ela.rf.2.4c",
+        "ccss.ela.ri.2.1",
+        "ccss.ela.ri.2.10",
+        "ccss.ela.ri.2.2",
+        "ccss.ela.ri.2.3",
+        "ccss.ela.ri.2.4",
+        "ccss.ela.ri.2.5",
+        "ccss.ela.ri.2.6",
+        "ccss.ela.ri.2.7",
+        "ccss.ela.ri.2.8",
+        "ccss.ela.ri.2.9",
+        "ccss.ela.rl.2.1",
+        "ccss.ela.rl.2.10",
+        "ccss.ela.rl.2.2",
+        "ccss.ela.rl.2.3",
+        "ccss.ela.rl.2.4",
+        "ccss.ela.rl.2.5",
+        "ccss.ela.rl.2.6",
+        "ccss.ela.rl.2.7",
+        "ccss.ela.rl.2.9",
+        "ccss.ela.sl.2.1",
+        "ccss.ela.sl.2.1a",
+        "ccss.ela.sl.2.1b",
+        "ccss.ela.sl.2.1c",
+        "ccss.ela.sl.2.2",
+        "ccss.ela.sl.2.3",
+        "ccss.ela.sl.2.4",
+        "ccss.ela.sl.2.5",
+        "ccss.ela.sl.2.6",
+        "ccss.ela.w.2.1",
+        "ccss.ela.w.2.2",
+        "ccss.ela.w.2.3",
+        "ccss.ela.w.2.5",
+        "ccss.ela.w.2.6",
+        "ccss.ela.w.2.7",
+        "ccss.ela.w.2.8"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-3",
+      "title": "CCSS ELA Grade 3 (official import)",
+      "subject": "ela",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.3.1",
+        "ccss.ela.l.3.1a",
+        "ccss.ela.l.3.1b",
+        "ccss.ela.l.3.1c",
+        "ccss.ela.l.3.1d",
+        "ccss.ela.l.3.1e",
+        "ccss.ela.l.3.1f",
+        "ccss.ela.l.3.1g",
+        "ccss.ela.l.3.1h",
+        "ccss.ela.l.3.1i",
+        "ccss.ela.l.3.2",
+        "ccss.ela.l.3.2a",
+        "ccss.ela.l.3.2b",
+        "ccss.ela.l.3.2c",
+        "ccss.ela.l.3.2d",
+        "ccss.ela.l.3.2e",
+        "ccss.ela.l.3.2f",
+        "ccss.ela.l.3.2g",
+        "ccss.ela.l.3.3",
+        "ccss.ela.l.3.3a",
+        "ccss.ela.l.3.3b",
+        "ccss.ela.l.3.4",
+        "ccss.ela.l.3.4a",
+        "ccss.ela.l.3.4b",
+        "ccss.ela.l.3.4c",
+        "ccss.ela.l.3.4d",
+        "ccss.ela.l.3.5",
+        "ccss.ela.l.3.5a",
+        "ccss.ela.l.3.5b",
+        "ccss.ela.l.3.5c",
+        "ccss.ela.l.3.6",
+        "ccss.ela.rf.3.3",
+        "ccss.ela.rf.3.3a",
+        "ccss.ela.rf.3.3b",
+        "ccss.ela.rf.3.3c",
+        "ccss.ela.rf.3.3d",
+        "ccss.ela.rf.3.4",
+        "ccss.ela.rf.3.4a",
+        "ccss.ela.rf.3.4b",
+        "ccss.ela.rf.3.4c",
+        "ccss.ela.ri.3.1",
+        "ccss.ela.ri.3.10",
+        "ccss.ela.ri.3.2",
+        "ccss.ela.ri.3.3",
+        "ccss.ela.ri.3.4",
+        "ccss.ela.ri.3.5",
+        "ccss.ela.ri.3.6",
+        "ccss.ela.ri.3.7",
+        "ccss.ela.ri.3.8",
+        "ccss.ela.ri.3.9",
+        "ccss.ela.rl.3.1",
+        "ccss.ela.rl.3.10",
+        "ccss.ela.rl.3.2",
+        "ccss.ela.rl.3.3",
+        "ccss.ela.rl.3.4",
+        "ccss.ela.rl.3.5",
+        "ccss.ela.rl.3.6",
+        "ccss.ela.rl.3.7",
+        "ccss.ela.rl.3.9",
+        "ccss.ela.sl.3.1",
+        "ccss.ela.sl.3.1a",
+        "ccss.ela.sl.3.1b",
+        "ccss.ela.sl.3.1c",
+        "ccss.ela.sl.3.1d",
+        "ccss.ela.sl.3.2",
+        "ccss.ela.sl.3.3",
+        "ccss.ela.sl.3.4",
+        "ccss.ela.sl.3.5",
+        "ccss.ela.sl.3.6",
+        "ccss.ela.w.3.1",
+        "ccss.ela.w.3.10",
+        "ccss.ela.w.3.1a",
+        "ccss.ela.w.3.1b",
+        "ccss.ela.w.3.1c",
+        "ccss.ela.w.3.1d",
+        "ccss.ela.w.3.2",
+        "ccss.ela.w.3.2a",
+        "ccss.ela.w.3.2b",
+        "ccss.ela.w.3.2c",
+        "ccss.ela.w.3.2d",
+        "ccss.ela.w.3.3",
+        "ccss.ela.w.3.3a",
+        "ccss.ela.w.3.3b",
+        "ccss.ela.w.3.3c",
+        "ccss.ela.w.3.3d",
+        "ccss.ela.w.3.4",
+        "ccss.ela.w.3.5",
+        "ccss.ela.w.3.6",
+        "ccss.ela.w.3.7",
+        "ccss.ela.w.3.8"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-4",
+      "title": "CCSS ELA Grade 4 (official import)",
+      "subject": "ela",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.4.1",
+        "ccss.ela.l.4.1a",
+        "ccss.ela.l.4.1b",
+        "ccss.ela.l.4.1c",
+        "ccss.ela.l.4.1d",
+        "ccss.ela.l.4.1e",
+        "ccss.ela.l.4.1f",
+        "ccss.ela.l.4.1g",
+        "ccss.ela.l.4.2",
+        "ccss.ela.l.4.2a",
+        "ccss.ela.l.4.2b",
+        "ccss.ela.l.4.2c",
+        "ccss.ela.l.4.2d",
+        "ccss.ela.l.4.3",
+        "ccss.ela.l.4.3a",
+        "ccss.ela.l.4.3b",
+        "ccss.ela.l.4.3c",
+        "ccss.ela.l.4.4",
+        "ccss.ela.l.4.4a",
+        "ccss.ela.l.4.4b",
+        "ccss.ela.l.4.4c",
+        "ccss.ela.l.4.5",
+        "ccss.ela.l.4.5a",
+        "ccss.ela.l.4.5b",
+        "ccss.ela.l.4.5c",
+        "ccss.ela.l.4.6",
+        "ccss.ela.rf.4.3",
+        "ccss.ela.rf.4.3a",
+        "ccss.ela.rf.4.4",
+        "ccss.ela.rf.4.4a",
+        "ccss.ela.rf.4.4b",
+        "ccss.ela.rf.4.4c",
+        "ccss.ela.ri.4.1",
+        "ccss.ela.ri.4.10",
+        "ccss.ela.ri.4.2",
+        "ccss.ela.ri.4.3",
+        "ccss.ela.ri.4.4",
+        "ccss.ela.ri.4.5",
+        "ccss.ela.ri.4.6",
+        "ccss.ela.ri.4.7",
+        "ccss.ela.ri.4.8",
+        "ccss.ela.ri.4.9",
+        "ccss.ela.rl.4.1",
+        "ccss.ela.rl.4.10",
+        "ccss.ela.rl.4.2",
+        "ccss.ela.rl.4.3",
+        "ccss.ela.rl.4.4",
+        "ccss.ela.rl.4.5",
+        "ccss.ela.rl.4.6",
+        "ccss.ela.rl.4.7",
+        "ccss.ela.rl.4.9",
+        "ccss.ela.sl.4.1",
+        "ccss.ela.sl.4.1a",
+        "ccss.ela.sl.4.1b",
+        "ccss.ela.sl.4.1c",
+        "ccss.ela.sl.4.1d",
+        "ccss.ela.sl.4.2",
+        "ccss.ela.sl.4.3",
+        "ccss.ela.sl.4.4",
+        "ccss.ela.sl.4.5",
+        "ccss.ela.sl.4.6",
+        "ccss.ela.w.4.1",
+        "ccss.ela.w.4.10",
+        "ccss.ela.w.4.1a",
+        "ccss.ela.w.4.1b",
+        "ccss.ela.w.4.1c",
+        "ccss.ela.w.4.1d",
+        "ccss.ela.w.4.2",
+        "ccss.ela.w.4.2a",
+        "ccss.ela.w.4.2b",
+        "ccss.ela.w.4.2c",
+        "ccss.ela.w.4.2d",
+        "ccss.ela.w.4.2e",
+        "ccss.ela.w.4.3",
+        "ccss.ela.w.4.3a",
+        "ccss.ela.w.4.3b",
+        "ccss.ela.w.4.3c",
+        "ccss.ela.w.4.3d",
+        "ccss.ela.w.4.3e",
+        "ccss.ela.w.4.4",
+        "ccss.ela.w.4.5",
+        "ccss.ela.w.4.6",
+        "ccss.ela.w.4.7",
+        "ccss.ela.w.4.8",
+        "ccss.ela.w.4.9",
+        "ccss.ela.w.4.9a",
+        "ccss.ela.w.4.9b"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-5",
+      "title": "CCSS ELA Grade 5 (official import)",
+      "subject": "ela",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.5.1",
+        "ccss.ela.l.5.1a",
+        "ccss.ela.l.5.1b",
+        "ccss.ela.l.5.1c",
+        "ccss.ela.l.5.1d",
+        "ccss.ela.l.5.1e",
+        "ccss.ela.l.5.2",
+        "ccss.ela.l.5.2a",
+        "ccss.ela.l.5.2b",
+        "ccss.ela.l.5.2c",
+        "ccss.ela.l.5.2d",
+        "ccss.ela.l.5.2e",
+        "ccss.ela.l.5.3",
+        "ccss.ela.l.5.3a",
+        "ccss.ela.l.5.3b",
+        "ccss.ela.l.5.4",
+        "ccss.ela.l.5.4a",
+        "ccss.ela.l.5.4b",
+        "ccss.ela.l.5.4c",
+        "ccss.ela.l.5.5",
+        "ccss.ela.l.5.5a",
+        "ccss.ela.l.5.5b",
+        "ccss.ela.l.5.5c",
+        "ccss.ela.l.5.6",
+        "ccss.ela.rf.5.3",
+        "ccss.ela.rf.5.3a",
+        "ccss.ela.rf.5.4",
+        "ccss.ela.rf.5.4a",
+        "ccss.ela.rf.5.4b",
+        "ccss.ela.rf.5.4c",
+        "ccss.ela.ri.5.1",
+        "ccss.ela.ri.5.10",
+        "ccss.ela.ri.5.2",
+        "ccss.ela.ri.5.3",
+        "ccss.ela.ri.5.4",
+        "ccss.ela.ri.5.5",
+        "ccss.ela.ri.5.6",
+        "ccss.ela.ri.5.7",
+        "ccss.ela.ri.5.8",
+        "ccss.ela.ri.5.9",
+        "ccss.ela.rl.5.1",
+        "ccss.ela.rl.5.10",
+        "ccss.ela.rl.5.2",
+        "ccss.ela.rl.5.3",
+        "ccss.ela.rl.5.4",
+        "ccss.ela.rl.5.5",
+        "ccss.ela.rl.5.6",
+        "ccss.ela.rl.5.7",
+        "ccss.ela.rl.5.9",
+        "ccss.ela.sl.5.1",
+        "ccss.ela.sl.5.1a",
+        "ccss.ela.sl.5.1b",
+        "ccss.ela.sl.5.1c",
+        "ccss.ela.sl.5.1d",
+        "ccss.ela.sl.5.2",
+        "ccss.ela.sl.5.3",
+        "ccss.ela.sl.5.4",
+        "ccss.ela.sl.5.5",
+        "ccss.ela.sl.5.6",
+        "ccss.ela.w.5.1",
+        "ccss.ela.w.5.10",
+        "ccss.ela.w.5.1a",
+        "ccss.ela.w.5.1b",
+        "ccss.ela.w.5.1c",
+        "ccss.ela.w.5.1d",
+        "ccss.ela.w.5.2",
+        "ccss.ela.w.5.2a",
+        "ccss.ela.w.5.2b",
+        "ccss.ela.w.5.2c",
+        "ccss.ela.w.5.2d",
+        "ccss.ela.w.5.2e",
+        "ccss.ela.w.5.3",
+        "ccss.ela.w.5.3a",
+        "ccss.ela.w.5.3b",
+        "ccss.ela.w.5.3c",
+        "ccss.ela.w.5.3d",
+        "ccss.ela.w.5.3e",
+        "ccss.ela.w.5.4",
+        "ccss.ela.w.5.5",
+        "ccss.ela.w.5.6",
+        "ccss.ela.w.5.7",
+        "ccss.ela.w.5.8",
+        "ccss.ela.w.5.9",
+        "ccss.ela.w.5.9a",
+        "ccss.ela.w.5.9b"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-6",
+      "title": "CCSS ELA Grade 6 (official import)",
+      "subject": "ela",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.6.1",
+        "ccss.ela.l.6.1a",
+        "ccss.ela.l.6.1b",
+        "ccss.ela.l.6.1c",
+        "ccss.ela.l.6.1d",
+        "ccss.ela.l.6.1e",
+        "ccss.ela.l.6.2",
+        "ccss.ela.l.6.2a",
+        "ccss.ela.l.6.2b",
+        "ccss.ela.l.6.3",
+        "ccss.ela.l.6.3a",
+        "ccss.ela.l.6.3b",
+        "ccss.ela.l.6.4",
+        "ccss.ela.l.6.4a",
+        "ccss.ela.l.6.4b",
+        "ccss.ela.l.6.4c",
+        "ccss.ela.l.6.4d",
+        "ccss.ela.l.6.5",
+        "ccss.ela.l.6.5a",
+        "ccss.ela.l.6.5b",
+        "ccss.ela.l.6.5c",
+        "ccss.ela.l.6.6",
+        "ccss.ela.ri.6.1",
+        "ccss.ela.ri.6.10",
+        "ccss.ela.ri.6.2",
+        "ccss.ela.ri.6.3",
+        "ccss.ela.ri.6.4",
+        "ccss.ela.ri.6.5",
+        "ccss.ela.ri.6.6",
+        "ccss.ela.ri.6.7",
+        "ccss.ela.ri.6.8",
+        "ccss.ela.ri.6.9",
+        "ccss.ela.rl.6.1",
+        "ccss.ela.rl.6.10",
+        "ccss.ela.rl.6.2",
+        "ccss.ela.rl.6.3",
+        "ccss.ela.rl.6.4",
+        "ccss.ela.rl.6.5",
+        "ccss.ela.rl.6.6",
+        "ccss.ela.rl.6.7",
+        "ccss.ela.rl.6.9",
+        "ccss.ela.sl.6.1",
+        "ccss.ela.sl.6.1a",
+        "ccss.ela.sl.6.1b",
+        "ccss.ela.sl.6.1c",
+        "ccss.ela.sl.6.1d",
+        "ccss.ela.sl.6.2",
+        "ccss.ela.sl.6.3",
+        "ccss.ela.sl.6.4",
+        "ccss.ela.sl.6.5",
+        "ccss.ela.sl.6.6",
+        "ccss.ela.w.6.1",
+        "ccss.ela.w.6.10",
+        "ccss.ela.w.6.1a",
+        "ccss.ela.w.6.1b",
+        "ccss.ela.w.6.1c",
+        "ccss.ela.w.6.1d",
+        "ccss.ela.w.6.1e",
+        "ccss.ela.w.6.2",
+        "ccss.ela.w.6.2a",
+        "ccss.ela.w.6.2b",
+        "ccss.ela.w.6.2c",
+        "ccss.ela.w.6.2d",
+        "ccss.ela.w.6.2e",
+        "ccss.ela.w.6.2f",
+        "ccss.ela.w.6.3",
+        "ccss.ela.w.6.3a",
+        "ccss.ela.w.6.3b",
+        "ccss.ela.w.6.3c",
+        "ccss.ela.w.6.3d",
+        "ccss.ela.w.6.3e",
+        "ccss.ela.w.6.4",
+        "ccss.ela.w.6.5",
+        "ccss.ela.w.6.6",
+        "ccss.ela.w.6.7",
+        "ccss.ela.w.6.8",
+        "ccss.ela.w.6.9",
+        "ccss.ela.w.6.9a",
+        "ccss.ela.w.6.9b"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-7",
+      "title": "CCSS ELA Grade 7 (official import)",
+      "subject": "ela",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.7.1",
+        "ccss.ela.l.7.1a",
+        "ccss.ela.l.7.1b",
+        "ccss.ela.l.7.1c",
+        "ccss.ela.l.7.2",
+        "ccss.ela.l.7.2a",
+        "ccss.ela.l.7.2b",
+        "ccss.ela.l.7.3",
+        "ccss.ela.l.7.3a",
+        "ccss.ela.l.7.4",
+        "ccss.ela.l.7.4a",
+        "ccss.ela.l.7.4b",
+        "ccss.ela.l.7.4c",
+        "ccss.ela.l.7.4d",
+        "ccss.ela.l.7.5",
+        "ccss.ela.l.7.5a",
+        "ccss.ela.l.7.5b",
+        "ccss.ela.l.7.5c",
+        "ccss.ela.l.7.6",
+        "ccss.ela.ri.7.1",
+        "ccss.ela.ri.7.10",
+        "ccss.ela.ri.7.2",
+        "ccss.ela.ri.7.3",
+        "ccss.ela.ri.7.4",
+        "ccss.ela.ri.7.5",
+        "ccss.ela.ri.7.6",
+        "ccss.ela.ri.7.7",
+        "ccss.ela.ri.7.8",
+        "ccss.ela.ri.7.9",
+        "ccss.ela.rl.7.1",
+        "ccss.ela.rl.7.10",
+        "ccss.ela.rl.7.2",
+        "ccss.ela.rl.7.3",
+        "ccss.ela.rl.7.4",
+        "ccss.ela.rl.7.5",
+        "ccss.ela.rl.7.6",
+        "ccss.ela.rl.7.7",
+        "ccss.ela.rl.7.9",
+        "ccss.ela.sl.7.1",
+        "ccss.ela.sl.7.1a",
+        "ccss.ela.sl.7.1b",
+        "ccss.ela.sl.7.1c",
+        "ccss.ela.sl.7.1d",
+        "ccss.ela.sl.7.2",
+        "ccss.ela.sl.7.3",
+        "ccss.ela.sl.7.4",
+        "ccss.ela.sl.7.5",
+        "ccss.ela.sl.7.6",
+        "ccss.ela.w.7.1",
+        "ccss.ela.w.7.10",
+        "ccss.ela.w.7.1a",
+        "ccss.ela.w.7.1b",
+        "ccss.ela.w.7.1c",
+        "ccss.ela.w.7.1d",
+        "ccss.ela.w.7.1e",
+        "ccss.ela.w.7.2",
+        "ccss.ela.w.7.2a",
+        "ccss.ela.w.7.2b",
+        "ccss.ela.w.7.2c",
+        "ccss.ela.w.7.2d",
+        "ccss.ela.w.7.2e",
+        "ccss.ela.w.7.2f",
+        "ccss.ela.w.7.3",
+        "ccss.ela.w.7.3a",
+        "ccss.ela.w.7.3b",
+        "ccss.ela.w.7.3c",
+        "ccss.ela.w.7.3d",
+        "ccss.ela.w.7.3e",
+        "ccss.ela.w.7.4",
+        "ccss.ela.w.7.5",
+        "ccss.ela.w.7.6",
+        "ccss.ela.w.7.7",
+        "ccss.ela.w.7.8",
+        "ccss.ela.w.7.9",
+        "ccss.ela.w.7.9a",
+        "ccss.ela.w.7.9b"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-8",
+      "title": "CCSS ELA Grade 8 (official import)",
+      "subject": "ela",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.8.1",
+        "ccss.ela.l.8.1a",
+        "ccss.ela.l.8.1b",
+        "ccss.ela.l.8.1c",
+        "ccss.ela.l.8.1d",
+        "ccss.ela.l.8.2",
+        "ccss.ela.l.8.2a",
+        "ccss.ela.l.8.2b",
+        "ccss.ela.l.8.2c",
+        "ccss.ela.l.8.3",
+        "ccss.ela.l.8.3a",
+        "ccss.ela.l.8.4",
+        "ccss.ela.l.8.4a",
+        "ccss.ela.l.8.4b",
+        "ccss.ela.l.8.4c",
+        "ccss.ela.l.8.4d",
+        "ccss.ela.l.8.5",
+        "ccss.ela.l.8.5a",
+        "ccss.ela.l.8.5b",
+        "ccss.ela.l.8.5c",
+        "ccss.ela.l.8.6",
+        "ccss.ela.ri.8.1",
+        "ccss.ela.ri.8.10",
+        "ccss.ela.ri.8.2",
+        "ccss.ela.ri.8.3",
+        "ccss.ela.ri.8.4",
+        "ccss.ela.ri.8.5",
+        "ccss.ela.ri.8.6",
+        "ccss.ela.ri.8.7",
+        "ccss.ela.ri.8.8",
+        "ccss.ela.ri.8.9",
+        "ccss.ela.rl.8.1",
+        "ccss.ela.rl.8.10",
+        "ccss.ela.rl.8.2",
+        "ccss.ela.rl.8.3",
+        "ccss.ela.rl.8.4",
+        "ccss.ela.rl.8.5",
+        "ccss.ela.rl.8.6",
+        "ccss.ela.rl.8.7",
+        "ccss.ela.rl.8.9",
+        "ccss.ela.sl.8.1",
+        "ccss.ela.sl.8.1a",
+        "ccss.ela.sl.8.1b",
+        "ccss.ela.sl.8.1c",
+        "ccss.ela.sl.8.1d",
+        "ccss.ela.sl.8.2",
+        "ccss.ela.sl.8.3",
+        "ccss.ela.sl.8.4",
+        "ccss.ela.sl.8.5",
+        "ccss.ela.sl.8.6",
+        "ccss.ela.w.8.1",
+        "ccss.ela.w.8.10",
+        "ccss.ela.w.8.1a",
+        "ccss.ela.w.8.1b",
+        "ccss.ela.w.8.1c",
+        "ccss.ela.w.8.1d",
+        "ccss.ela.w.8.1e",
+        "ccss.ela.w.8.2",
+        "ccss.ela.w.8.2a",
+        "ccss.ela.w.8.2b",
+        "ccss.ela.w.8.2c",
+        "ccss.ela.w.8.2d",
+        "ccss.ela.w.8.2e",
+        "ccss.ela.w.8.2f",
+        "ccss.ela.w.8.3",
+        "ccss.ela.w.8.3a",
+        "ccss.ela.w.8.3b",
+        "ccss.ela.w.8.3c",
+        "ccss.ela.w.8.3d",
+        "ccss.ela.w.8.3e",
+        "ccss.ela.w.8.4",
+        "ccss.ela.w.8.5",
+        "ccss.ela.w.8.6",
+        "ccss.ela.w.8.7",
+        "ccss.ela.w.8.8",
+        "ccss.ela.w.8.9",
+        "ccss.ela.w.8.9a",
+        "ccss.ela.w.8.9b"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-ela-k",
+      "title": "CCSS ELA Grade K (official import)",
+      "subject": "ela",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.ela.l.k.1",
+        "ccss.ela.l.k.1a",
+        "ccss.ela.l.k.1b",
+        "ccss.ela.l.k.1c",
+        "ccss.ela.l.k.1d",
+        "ccss.ela.l.k.1e",
+        "ccss.ela.l.k.1f",
+        "ccss.ela.l.k.2",
+        "ccss.ela.l.k.2a",
+        "ccss.ela.l.k.2b",
+        "ccss.ela.l.k.2c",
+        "ccss.ela.l.k.2d",
+        "ccss.ela.l.k.4",
+        "ccss.ela.l.k.4a",
+        "ccss.ela.l.k.4b",
+        "ccss.ela.l.k.5",
+        "ccss.ela.l.k.5a",
+        "ccss.ela.l.k.5b",
+        "ccss.ela.l.k.5c",
+        "ccss.ela.l.k.5d",
+        "ccss.ela.l.k.6",
+        "ccss.ela.rf.k.1",
+        "ccss.ela.rf.k.1a",
+        "ccss.ela.rf.k.1b",
+        "ccss.ela.rf.k.1c",
+        "ccss.ela.rf.k.1d",
+        "ccss.ela.rf.k.2",
+        "ccss.ela.rf.k.2a",
+        "ccss.ela.rf.k.2b",
+        "ccss.ela.rf.k.2c",
+        "ccss.ela.rf.k.2d",
+        "ccss.ela.rf.k.2e",
+        "ccss.ela.rf.k.3",
+        "ccss.ela.rf.k.3a",
+        "ccss.ela.rf.k.3b",
+        "ccss.ela.rf.k.3c",
+        "ccss.ela.rf.k.3d",
+        "ccss.ela.rf.k.4",
+        "ccss.ela.ri.k.1",
+        "ccss.ela.ri.k.10",
+        "ccss.ela.ri.k.2",
+        "ccss.ela.ri.k.3",
+        "ccss.ela.ri.k.4",
+        "ccss.ela.ri.k.5",
+        "ccss.ela.ri.k.6",
+        "ccss.ela.ri.k.7",
+        "ccss.ela.ri.k.8",
+        "ccss.ela.ri.k.9",
+        "ccss.ela.rl.k.1",
+        "ccss.ela.rl.k.10",
+        "ccss.ela.rl.k.2",
+        "ccss.ela.rl.k.3",
+        "ccss.ela.rl.k.4",
+        "ccss.ela.rl.k.5",
+        "ccss.ela.rl.k.6",
+        "ccss.ela.rl.k.7",
+        "ccss.ela.rl.k.9",
+        "ccss.ela.sl.k.1",
+        "ccss.ela.sl.k.1a",
+        "ccss.ela.sl.k.1b",
+        "ccss.ela.sl.k.2",
+        "ccss.ela.sl.k.3",
+        "ccss.ela.sl.k.4",
+        "ccss.ela.sl.k.5",
+        "ccss.ela.sl.k.6",
+        "ccss.ela.w.k.1",
+        "ccss.ela.w.k.2",
+        "ccss.ela.w.k.3",
+        "ccss.ela.w.k.5",
+        "ccss.ela.w.k.6",
+        "ccss.ela.w.k.7",
+        "ccss.ela.w.k.8"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-1",
+      "title": "CCSS MATH Grade 1 (official import)",
+      "subject": "math",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.1.g.a",
+        "ccss.math.1.g.a.1",
+        "ccss.math.1.g.a.2",
+        "ccss.math.1.g.a.3",
+        "ccss.math.1.md.a",
+        "ccss.math.1.md.a.1",
+        "ccss.math.1.md.a.2",
+        "ccss.math.1.md.b",
+        "ccss.math.1.md.b.3",
+        "ccss.math.1.md.c",
+        "ccss.math.1.md.c.4",
+        "ccss.math.1.nbt.a",
+        "ccss.math.1.nbt.a.1",
+        "ccss.math.1.nbt.b",
+        "ccss.math.1.nbt.b.2",
+        "ccss.math.1.nbt.b.2a",
+        "ccss.math.1.nbt.b.2b",
+        "ccss.math.1.nbt.b.2c",
+        "ccss.math.1.nbt.b.3",
+        "ccss.math.1.nbt.c",
+        "ccss.math.1.nbt.c.4",
+        "ccss.math.1.nbt.c.5",
+        "ccss.math.1.nbt.c.6",
+        "ccss.math.1.oa.a",
+        "ccss.math.1.oa.a.1",
+        "ccss.math.1.oa.a.2",
+        "ccss.math.1.oa.b",
+        "ccss.math.1.oa.b.3",
+        "ccss.math.1.oa.b.4",
+        "ccss.math.1.oa.c",
+        "ccss.math.1.oa.c.5",
+        "ccss.math.1.oa.c.6",
+        "ccss.math.1.oa.d",
+        "ccss.math.1.oa.d.7",
+        "ccss.math.1.oa.d.8"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-2",
+      "title": "CCSS MATH Grade 2 (official import)",
+      "subject": "math",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.2.g.a",
+        "ccss.math.2.g.a.1",
+        "ccss.math.2.g.a.2",
+        "ccss.math.2.g.a.3",
+        "ccss.math.2.md.a",
+        "ccss.math.2.md.a.1",
+        "ccss.math.2.md.a.2",
+        "ccss.math.2.md.a.3",
+        "ccss.math.2.md.a.4",
+        "ccss.math.2.md.b",
+        "ccss.math.2.md.b.5",
+        "ccss.math.2.md.b.6",
+        "ccss.math.2.md.c",
+        "ccss.math.2.md.c.7",
+        "ccss.math.2.md.c.8",
+        "ccss.math.2.md.d",
+        "ccss.math.2.md.d.10",
+        "ccss.math.2.md.d.9",
+        "ccss.math.2.nbt.a",
+        "ccss.math.2.nbt.a.1",
+        "ccss.math.2.nbt.a.1a",
+        "ccss.math.2.nbt.a.1b",
+        "ccss.math.2.nbt.a.2",
+        "ccss.math.2.nbt.a.3",
+        "ccss.math.2.nbt.a.4",
+        "ccss.math.2.nbt.b",
+        "ccss.math.2.nbt.b.5",
+        "ccss.math.2.nbt.b.6",
+        "ccss.math.2.nbt.b.7",
+        "ccss.math.2.nbt.b.8",
+        "ccss.math.2.nbt.b.9",
+        "ccss.math.2.oa.a",
+        "ccss.math.2.oa.a.1",
+        "ccss.math.2.oa.b",
+        "ccss.math.2.oa.b.2",
+        "ccss.math.2.oa.c",
+        "ccss.math.2.oa.c.3",
+        "ccss.math.2.oa.c.4"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-3",
+      "title": "CCSS MATH Grade 3 (official import)",
+      "subject": "math",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.3.g.a",
+        "ccss.math.3.g.a.1",
+        "ccss.math.3.g.a.2",
+        "ccss.math.3.md.a",
+        "ccss.math.3.md.a.1",
+        "ccss.math.3.md.a.2",
+        "ccss.math.3.md.b",
+        "ccss.math.3.md.b.3",
+        "ccss.math.3.md.b.4",
+        "ccss.math.3.md.c",
+        "ccss.math.3.md.c.5",
+        "ccss.math.3.md.c.5a",
+        "ccss.math.3.md.c.5b",
+        "ccss.math.3.md.c.6",
+        "ccss.math.3.md.c.7",
+        "ccss.math.3.md.c.7a",
+        "ccss.math.3.md.c.7b",
+        "ccss.math.3.md.c.7c",
+        "ccss.math.3.md.c.7d",
+        "ccss.math.3.md.d",
+        "ccss.math.3.md.d.8",
+        "ccss.math.3.nbt.a",
+        "ccss.math.3.nbt.a.1",
+        "ccss.math.3.nbt.a.2",
+        "ccss.math.3.nbt.a.3",
+        "ccss.math.3.nf.a",
+        "ccss.math.3.nf.a.1",
+        "ccss.math.3.nf.a.2",
+        "ccss.math.3.nf.a.2a",
+        "ccss.math.3.nf.a.2b",
+        "ccss.math.3.nf.a.3",
+        "ccss.math.3.nf.a.3a",
+        "ccss.math.3.nf.a.3b",
+        "ccss.math.3.nf.a.3c",
+        "ccss.math.3.nf.a.3d",
+        "ccss.math.3.oa.a",
+        "ccss.math.3.oa.a.1",
+        "ccss.math.3.oa.a.2",
+        "ccss.math.3.oa.a.3",
+        "ccss.math.3.oa.a.4",
+        "ccss.math.3.oa.b",
+        "ccss.math.3.oa.b.5",
+        "ccss.math.3.oa.b.6",
+        "ccss.math.3.oa.c",
+        "ccss.math.3.oa.c.7",
+        "ccss.math.3.oa.d",
+        "ccss.math.3.oa.d.8",
+        "ccss.math.3.oa.d.9"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-4",
+      "title": "CCSS MATH Grade 4 (official import)",
+      "subject": "math",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.4.g.a",
+        "ccss.math.4.g.a.1",
+        "ccss.math.4.g.a.2",
+        "ccss.math.4.g.a.3",
+        "ccss.math.4.md.a",
+        "ccss.math.4.md.a.1",
+        "ccss.math.4.md.a.2",
+        "ccss.math.4.md.a.3",
+        "ccss.math.4.md.b",
+        "ccss.math.4.md.b.4",
+        "ccss.math.4.md.c",
+        "ccss.math.4.md.c.5",
+        "ccss.math.4.md.c.5a",
+        "ccss.math.4.md.c.5b",
+        "ccss.math.4.md.c.6",
+        "ccss.math.4.md.c.7",
+        "ccss.math.4.nbt.a",
+        "ccss.math.4.nbt.a.1",
+        "ccss.math.4.nbt.a.2",
+        "ccss.math.4.nbt.a.3",
+        "ccss.math.4.nbt.b",
+        "ccss.math.4.nbt.b.4",
+        "ccss.math.4.nbt.b.5",
+        "ccss.math.4.nbt.b.6",
+        "ccss.math.4.nf.a",
+        "ccss.math.4.nf.a.1",
+        "ccss.math.4.nf.a.2",
+        "ccss.math.4.nf.b",
+        "ccss.math.4.nf.b.3",
+        "ccss.math.4.nf.b.3a",
+        "ccss.math.4.nf.b.3b",
+        "ccss.math.4.nf.b.3c",
+        "ccss.math.4.nf.b.3d",
+        "ccss.math.4.nf.b.4",
+        "ccss.math.4.nf.b.4a",
+        "ccss.math.4.nf.b.4b",
+        "ccss.math.4.nf.b.4c",
+        "ccss.math.4.nf.c",
+        "ccss.math.4.nf.c.5",
+        "ccss.math.4.nf.c.6",
+        "ccss.math.4.nf.c.7",
+        "ccss.math.4.oa.a",
+        "ccss.math.4.oa.a.1",
+        "ccss.math.4.oa.a.2",
+        "ccss.math.4.oa.a.3",
+        "ccss.math.4.oa.b",
+        "ccss.math.4.oa.b.4",
+        "ccss.math.4.oa.c",
+        "ccss.math.4.oa.c.5"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-5",
+      "title": "CCSS MATH Grade 5 (official import)",
+      "subject": "math",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.5.g.a",
+        "ccss.math.5.g.a.1",
+        "ccss.math.5.g.a.2",
+        "ccss.math.5.g.b",
+        "ccss.math.5.g.b.3",
+        "ccss.math.5.g.b.4",
+        "ccss.math.5.md.a",
+        "ccss.math.5.md.a.1",
+        "ccss.math.5.md.b",
+        "ccss.math.5.md.b.2",
+        "ccss.math.5.md.c",
+        "ccss.math.5.md.c.3",
+        "ccss.math.5.md.c.3a",
+        "ccss.math.5.md.c.3b",
+        "ccss.math.5.md.c.4",
+        "ccss.math.5.md.c.5",
+        "ccss.math.5.md.c.5a",
+        "ccss.math.5.md.c.5b",
+        "ccss.math.5.md.c.5c",
+        "ccss.math.5.nbt.a",
+        "ccss.math.5.nbt.a.1",
+        "ccss.math.5.nbt.a.2",
+        "ccss.math.5.nbt.a.3",
+        "ccss.math.5.nbt.a.3a",
+        "ccss.math.5.nbt.a.3b",
+        "ccss.math.5.nbt.a.4",
+        "ccss.math.5.nbt.b",
+        "ccss.math.5.nbt.b.5",
+        "ccss.math.5.nbt.b.6",
+        "ccss.math.5.nbt.b.7",
+        "ccss.math.5.nf.a",
+        "ccss.math.5.nf.a.1",
+        "ccss.math.5.nf.a.2",
+        "ccss.math.5.nf.b",
+        "ccss.math.5.nf.b.3",
+        "ccss.math.5.nf.b.4",
+        "ccss.math.5.nf.b.4a",
+        "ccss.math.5.nf.b.4b",
+        "ccss.math.5.nf.b.5",
+        "ccss.math.5.nf.b.5a",
+        "ccss.math.5.nf.b.5b",
+        "ccss.math.5.nf.b.6",
+        "ccss.math.5.nf.b.7",
+        "ccss.math.5.nf.b.7a",
+        "ccss.math.5.nf.b.7b",
+        "ccss.math.5.nf.b.7c",
+        "ccss.math.5.oa.a",
+        "ccss.math.5.oa.a.1",
+        "ccss.math.5.oa.a.2",
+        "ccss.math.5.oa.b",
+        "ccss.math.5.oa.b.3"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-6",
+      "title": "CCSS MATH Grade 6 (official import)",
+      "subject": "math",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.6.ee.a",
+        "ccss.math.6.ee.a.1",
+        "ccss.math.6.ee.a.2",
+        "ccss.math.6.ee.a.2a",
+        "ccss.math.6.ee.a.2b",
+        "ccss.math.6.ee.a.2c",
+        "ccss.math.6.ee.a.3",
+        "ccss.math.6.ee.a.4",
+        "ccss.math.6.ee.b",
+        "ccss.math.6.ee.b.5",
+        "ccss.math.6.ee.b.6",
+        "ccss.math.6.ee.b.7",
+        "ccss.math.6.ee.b.8",
+        "ccss.math.6.ee.c",
+        "ccss.math.6.ee.c.9",
+        "ccss.math.6.g.a",
+        "ccss.math.6.g.a.1",
+        "ccss.math.6.g.a.2",
+        "ccss.math.6.g.a.3",
+        "ccss.math.6.g.a.4",
+        "ccss.math.6.ns.a",
+        "ccss.math.6.ns.a.1",
+        "ccss.math.6.ns.b",
+        "ccss.math.6.ns.b.2",
+        "ccss.math.6.ns.b.3",
+        "ccss.math.6.ns.b.4",
+        "ccss.math.6.ns.c",
+        "ccss.math.6.ns.c.5",
+        "ccss.math.6.ns.c.6",
+        "ccss.math.6.ns.c.6a",
+        "ccss.math.6.ns.c.6b",
+        "ccss.math.6.ns.c.6c",
+        "ccss.math.6.ns.c.7",
+        "ccss.math.6.ns.c.7a",
+        "ccss.math.6.ns.c.7b",
+        "ccss.math.6.ns.c.7c",
+        "ccss.math.6.ns.c.7d",
+        "ccss.math.6.ns.c.8",
+        "ccss.math.6.rp.a",
+        "ccss.math.6.rp.a.1",
+        "ccss.math.6.rp.a.2",
+        "ccss.math.6.rp.a.3",
+        "ccss.math.6.rp.a.3a",
+        "ccss.math.6.rp.a.3b",
+        "ccss.math.6.rp.a.3c",
+        "ccss.math.6.rp.a.3d",
+        "ccss.math.6.sp.a",
+        "ccss.math.6.sp.a.1",
+        "ccss.math.6.sp.a.2",
+        "ccss.math.6.sp.a.3",
+        "ccss.math.6.sp.b",
+        "ccss.math.6.sp.b.4",
+        "ccss.math.6.sp.b.5",
+        "ccss.math.6.sp.b.5a",
+        "ccss.math.6.sp.b.5b",
+        "ccss.math.6.sp.b.5c",
+        "ccss.math.6.sp.b.5d"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-7",
+      "title": "CCSS MATH Grade 7 (official import)",
+      "subject": "math",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.7.ee.a",
+        "ccss.math.7.ee.a.1",
+        "ccss.math.7.ee.a.2",
+        "ccss.math.7.ee.b",
+        "ccss.math.7.ee.b.3",
+        "ccss.math.7.ee.b.4",
+        "ccss.math.7.ee.b.4a",
+        "ccss.math.7.ee.b.4b",
+        "ccss.math.7.g.a",
+        "ccss.math.7.g.a.1",
+        "ccss.math.7.g.a.2",
+        "ccss.math.7.g.a.3",
+        "ccss.math.7.g.b",
+        "ccss.math.7.g.b.4",
+        "ccss.math.7.g.b.5",
+        "ccss.math.7.g.b.6",
+        "ccss.math.7.ns.a",
+        "ccss.math.7.ns.a.1",
+        "ccss.math.7.ns.a.1a",
+        "ccss.math.7.ns.a.1b",
+        "ccss.math.7.ns.a.1c",
+        "ccss.math.7.ns.a.1d",
+        "ccss.math.7.ns.a.2",
+        "ccss.math.7.ns.a.2a",
+        "ccss.math.7.ns.a.2b",
+        "ccss.math.7.ns.a.2c",
+        "ccss.math.7.ns.a.2d",
+        "ccss.math.7.ns.a.3",
+        "ccss.math.7.rp.a",
+        "ccss.math.7.rp.a.1",
+        "ccss.math.7.rp.a.2",
+        "ccss.math.7.rp.a.2a",
+        "ccss.math.7.rp.a.2b",
+        "ccss.math.7.rp.a.2c",
+        "ccss.math.7.rp.a.2d",
+        "ccss.math.7.rp.a.3",
+        "ccss.math.7.sp.a",
+        "ccss.math.7.sp.a.1",
+        "ccss.math.7.sp.a.2",
+        "ccss.math.7.sp.b",
+        "ccss.math.7.sp.b.3",
+        "ccss.math.7.sp.b.4",
+        "ccss.math.7.sp.c",
+        "ccss.math.7.sp.c.5",
+        "ccss.math.7.sp.c.6",
+        "ccss.math.7.sp.c.7",
+        "ccss.math.7.sp.c.7a",
+        "ccss.math.7.sp.c.7b",
+        "ccss.math.7.sp.c.8",
+        "ccss.math.7.sp.c.8a",
+        "ccss.math.7.sp.c.8b",
+        "ccss.math.7.sp.c.8c"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-8",
+      "title": "CCSS MATH Grade 8 (official import)",
+      "subject": "math",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.8.ee.a",
+        "ccss.math.8.ee.a.1",
+        "ccss.math.8.ee.a.2",
+        "ccss.math.8.ee.a.3",
+        "ccss.math.8.ee.a.4",
+        "ccss.math.8.ee.b",
+        "ccss.math.8.ee.b.5",
+        "ccss.math.8.ee.b.6",
+        "ccss.math.8.ee.c",
+        "ccss.math.8.ee.c.7",
+        "ccss.math.8.ee.c.7a",
+        "ccss.math.8.ee.c.7b",
+        "ccss.math.8.ee.c.8",
+        "ccss.math.8.ee.c.8a",
+        "ccss.math.8.ee.c.8b",
+        "ccss.math.8.ee.c.8c",
+        "ccss.math.8.f.a",
+        "ccss.math.8.f.a.1",
+        "ccss.math.8.f.a.2",
+        "ccss.math.8.f.a.3",
+        "ccss.math.8.f.b",
+        "ccss.math.8.f.b.4",
+        "ccss.math.8.f.b.5",
+        "ccss.math.8.g.a",
+        "ccss.math.8.g.a.1",
+        "ccss.math.8.g.a.1a",
+        "ccss.math.8.g.a.1b",
+        "ccss.math.8.g.a.1c",
+        "ccss.math.8.g.a.2",
+        "ccss.math.8.g.a.3",
+        "ccss.math.8.g.a.4",
+        "ccss.math.8.g.a.5",
+        "ccss.math.8.g.b",
+        "ccss.math.8.g.b.6",
+        "ccss.math.8.g.b.7",
+        "ccss.math.8.g.b.8",
+        "ccss.math.8.g.c",
+        "ccss.math.8.g.c.9",
+        "ccss.math.8.ns.a",
+        "ccss.math.8.ns.a.1",
+        "ccss.math.8.ns.a.2",
+        "ccss.math.8.sp.a",
+        "ccss.math.8.sp.a.1",
+        "ccss.math.8.sp.a.2",
+        "ccss.math.8.sp.a.3",
+        "ccss.math.8.sp.a.4"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-import-math-k",
+      "title": "CCSS MATH Grade K (official import)",
+      "subject": "math",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "ca-corona-norco-unified",
+        "ca-elk-grove-unified",
+        "ca-fresno-unified",
+        "ca-long-beach-unified",
+        "ca-los-angeles-unified",
+        "ca-san-diego-unified",
+        "ca-san-francisco-unified",
+        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+        "co-douglas-county-school-district-no-re-1",
+        "co-jefferson-county-school-district-no-r-1",
+        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+        "dc-district-of-columbia-public-schools",
+        "hi-hawaii-department-of-education"
+      ],
+      "skillIds": [
+        "ccss.math.k.cc.a",
+        "ccss.math.k.cc.a.1",
+        "ccss.math.k.cc.a.2",
+        "ccss.math.k.cc.a.3",
+        "ccss.math.k.cc.b",
+        "ccss.math.k.cc.b.4",
+        "ccss.math.k.cc.b.4a",
+        "ccss.math.k.cc.b.4b",
+        "ccss.math.k.cc.b.4c",
+        "ccss.math.k.cc.b.5",
+        "ccss.math.k.cc.c",
+        "ccss.math.k.cc.c.6",
+        "ccss.math.k.cc.c.7",
+        "ccss.math.k.g.a",
+        "ccss.math.k.g.a.1",
+        "ccss.math.k.g.a.2",
+        "ccss.math.k.g.a.3",
+        "ccss.math.k.g.b",
+        "ccss.math.k.g.b.4",
+        "ccss.math.k.g.b.5",
+        "ccss.math.k.g.b.6",
+        "ccss.math.k.md.a",
+        "ccss.math.k.md.a.1",
+        "ccss.math.k.md.a.2",
+        "ccss.math.k.md.b",
+        "ccss.math.k.md.b.3",
+        "ccss.math.k.nbt.a",
+        "ccss.math.k.nbt.a.1",
+        "ccss.math.k.oa.a",
+        "ccss.math.k.oa.a.1",
+        "ccss.math.k.oa.a.2",
+        "ccss.math.k.oa.a.3",
+        "ccss.math.k.oa.a.4",
+        "ccss.math.k.oa.a.5"
+      ],
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss"
+    },
+    {
+      "id": "us-ccss-proxy-ela-1",
+      "title": "CCSS ELA Grade 1 (official CCSS text, a stand-in for state standards not yet ingested)",
+      "subject": "ela",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "scope": "district",
+      "districtIds": [
+        "al-mobile-county",
+        "az-mesa-unified-district-4235",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -23059,7 +24800,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -23206,11 +24946,12 @@
         "ccss.ela.w.1.7",
         "ccss.ela.w.1.8"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-2",
-      "title": "CCSS ELA Grade 2 (official import)",
+      "id": "us-ccss-proxy-ela-2",
+      "title": "CCSS ELA Grade 2 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "2",
       "normalizedGradeBands": [
@@ -23220,18 +24961,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -23257,7 +24986,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -23394,11 +25122,12 @@
         "ccss.ela.w.2.7",
         "ccss.ela.w.2.8"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-3",
-      "title": "CCSS ELA Grade 3 (official import)",
+      "id": "us-ccss-proxy-ela-3",
+      "title": "CCSS ELA Grade 3 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "3",
       "normalizedGradeBands": [
@@ -23408,18 +25137,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -23445,7 +25162,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -23601,11 +25317,12 @@
         "ccss.ela.w.3.7",
         "ccss.ela.w.3.8"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-4",
-      "title": "CCSS ELA Grade 4 (official import)",
+      "id": "us-ccss-proxy-ela-4",
+      "title": "CCSS ELA Grade 4 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "4",
       "normalizedGradeBands": [
@@ -23615,18 +25332,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -23652,7 +25357,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -23805,11 +25509,12 @@
         "ccss.ela.w.4.9a",
         "ccss.ela.w.4.9b"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-5",
-      "title": "CCSS ELA Grade 5 (official import)",
+      "id": "us-ccss-proxy-ela-5",
+      "title": "CCSS ELA Grade 5 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "5",
       "normalizedGradeBands": [
@@ -23819,18 +25524,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -23856,7 +25549,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24007,11 +25699,12 @@
         "ccss.ela.w.5.9a",
         "ccss.ela.w.5.9b"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-6",
-      "title": "CCSS ELA Grade 6 (official import)",
+      "id": "us-ccss-proxy-ela-6",
+      "title": "CCSS ELA Grade 6 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "6",
       "normalizedGradeBands": [
@@ -24021,18 +25714,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24058,7 +25739,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24203,11 +25883,12 @@
         "ccss.ela.w.6.9a",
         "ccss.ela.w.6.9b"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-7",
-      "title": "CCSS ELA Grade 7 (official import)",
+      "id": "us-ccss-proxy-ela-7",
+      "title": "CCSS ELA Grade 7 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "7",
       "normalizedGradeBands": [
@@ -24217,18 +25898,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24254,7 +25923,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24396,11 +26064,12 @@
         "ccss.ela.w.7.9a",
         "ccss.ela.w.7.9b"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-8",
-      "title": "CCSS ELA Grade 8 (official import)",
+      "id": "us-ccss-proxy-ela-8",
+      "title": "CCSS ELA Grade 8 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "8",
       "normalizedGradeBands": [
@@ -24410,18 +26079,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24447,7 +26104,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24591,11 +26247,12 @@
         "ccss.ela.w.8.9a",
         "ccss.ela.w.8.9b"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-ela-k",
-      "title": "CCSS ELA Grade K (official import)",
+      "id": "us-ccss-proxy-ela-k",
+      "title": "CCSS ELA Grade K (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "ela",
       "gradeBand": "K",
       "normalizedGradeBands": [
@@ -24605,18 +26262,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24642,7 +26287,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24780,11 +26424,12 @@
         "ccss.ela.w.k.7",
         "ccss.ela.w.k.8"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-1",
-      "title": "CCSS MATH Grade 1 (official import)",
+      "id": "us-ccss-proxy-math-1",
+      "title": "CCSS MATH Grade 1 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "1",
       "normalizedGradeBands": [
@@ -24794,18 +26439,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24831,7 +26464,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -24932,11 +26564,12 @@
         "ccss.math.1.oa.d.7",
         "ccss.math.1.oa.d.8"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-2",
-      "title": "CCSS MATH Grade 2 (official import)",
+      "id": "us-ccss-proxy-math-2",
+      "title": "CCSS MATH Grade 2 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "2",
       "normalizedGradeBands": [
@@ -24946,18 +26579,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -24983,7 +26604,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25087,11 +26707,12 @@
         "ccss.math.2.oa.c.3",
         "ccss.math.2.oa.c.4"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-3",
-      "title": "CCSS MATH Grade 3 (official import)",
+      "id": "us-ccss-proxy-math-3",
+      "title": "CCSS MATH Grade 3 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "3",
       "normalizedGradeBands": [
@@ -25101,18 +26722,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25138,7 +26747,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25252,11 +26860,12 @@
         "ccss.math.3.oa.d.8",
         "ccss.math.3.oa.d.9"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-4",
-      "title": "CCSS MATH Grade 4 (official import)",
+      "id": "us-ccss-proxy-math-4",
+      "title": "CCSS MATH Grade 4 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "4",
       "normalizedGradeBands": [
@@ -25266,18 +26875,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25303,7 +26900,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25418,11 +27014,12 @@
         "ccss.math.4.oa.c",
         "ccss.math.4.oa.c.5"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-5",
-      "title": "CCSS MATH Grade 5 (official import)",
+      "id": "us-ccss-proxy-math-5",
+      "title": "CCSS MATH Grade 5 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "5",
       "normalizedGradeBands": [
@@ -25432,18 +27029,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25469,7 +27054,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25586,11 +27170,12 @@
         "ccss.math.5.oa.b",
         "ccss.math.5.oa.b.3"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-6",
-      "title": "CCSS MATH Grade 6 (official import)",
+      "id": "us-ccss-proxy-math-6",
+      "title": "CCSS MATH Grade 6 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "6",
       "normalizedGradeBands": [
@@ -25600,18 +27185,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25637,7 +27210,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25760,11 +27332,12 @@
         "ccss.math.6.sp.b.5c",
         "ccss.math.6.sp.b.5d"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-7",
-      "title": "CCSS MATH Grade 7 (official import)",
+      "id": "us-ccss-proxy-math-7",
+      "title": "CCSS MATH Grade 7 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "7",
       "normalizedGradeBands": [
@@ -25774,18 +27347,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25811,7 +27372,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -25929,11 +27489,12 @@
         "ccss.math.7.sp.c.8b",
         "ccss.math.7.sp.c.8c"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-8",
-      "title": "CCSS MATH Grade 8 (official import)",
+      "id": "us-ccss-proxy-math-8",
+      "title": "CCSS MATH Grade 8 (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "8",
       "normalizedGradeBands": [
@@ -25943,18 +27504,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -25980,7 +27529,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -26092,11 +27640,12 @@
         "ccss.math.8.sp.a.3",
         "ccss.math.8.sp.a.4"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
-      "id": "us-ccss-import-math-k",
-      "title": "CCSS MATH Grade K (official import)",
+      "id": "us-ccss-proxy-math-k",
+      "title": "CCSS MATH Grade K (official CCSS text, a stand-in for state standards not yet ingested)",
       "subject": "math",
       "gradeBand": "K",
       "normalizedGradeBands": [
@@ -26106,18 +27655,6 @@
       "districtIds": [
         "al-mobile-county",
         "az-mesa-unified-district-4235",
-        "ca-corona-norco-unified",
-        "ca-elk-grove-unified",
-        "ca-fresno-unified",
-        "ca-long-beach-unified",
-        "ca-los-angeles-unified",
-        "ca-san-diego-unified",
-        "ca-san-francisco-unified",
-        "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
-        "co-douglas-county-school-district-no-re-1",
-        "co-jefferson-county-school-district-no-r-1",
-        "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
-        "dc-district-of-columbia-public-schools",
         "fl-brevard",
         "fl-broward",
         "fl-collier",
@@ -26143,7 +27680,6 @@
         "ga-forsyth-county",
         "ga-fulton-county",
         "ga-gwinnett-county",
-        "hi-hawaii-department-of-education",
         "il-city-of-chicago-sd-299",
         "ky-jefferson-county",
         "la-jefferson-parish",
@@ -26243,7 +27779,8 @@
         "ccss.math.k.oa.a.4",
         "ccss.math.k.oa.a.5"
       ],
-      "frameworkCode": "US-CCSS"
+      "frameworkCode": "US-CCSS",
+      "standardsRole": "ccss_proxy"
     },
     {
       "id": "wa-tacoma-k-ela-fall-2026",
@@ -26284,5 +27821,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-263f9e88052a2d69"
+  "curriculumVersion": "cv-6a821685c72833b5"
 }

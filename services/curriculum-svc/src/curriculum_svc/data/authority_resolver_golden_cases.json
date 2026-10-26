@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "today": "2026-09-01",
   "graphVersion": "cag-f75e67554498d8f4",
-  "curriculumVersion": "cv-263f9e88052a2d69",
+  "curriculumVersion": "cv-6a821685c72833b5",
   "cases": [
     {
       "id": "us-zip-maps-to-district-served-framework",
@@ -116,7 +116,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -998,7 +998,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -1109,7 +1109,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -1592,7 +1592,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2000,7 +2000,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2328,7 +2328,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2497,7 +2497,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -2655,7 +2655,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3021,7 +3021,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3333,7 +3333,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3499,7 +3499,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3770,7 +3770,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -3874,7 +3874,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -4219,7 +4219,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -4661,7 +4661,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5089,7 +5089,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5351,7 +5351,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5461,7 +5461,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5645,7 +5645,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5736,7 +5736,7 @@
           "cells": [],
           "frameworksServedInJurisdiction": [],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5865,7 +5865,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -5995,7 +5995,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6136,7 +6136,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -6300,7 +6300,7 @@
             }
           ],
           "derivedFrom": {
-            "curriculumVersion": "cv-263f9e88052a2d69",
+            "curriculumVersion": "cv-6a821685c72833b5",
             "graphVersion": "cag-f75e67554498d8f4"
           },
           "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12402,7 +12402,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12431,7 +12431,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12453,7 +12453,7 @@
       "cells": [],
       "frameworksServedInJurisdiction": [],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12771,7 +12771,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -12800,7 +12800,7 @@
         }
       ],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."
@@ -16071,7 +16071,7 @@
       ],
       "frameworksServedInJurisdiction": [],
       "derivedFrom": {
-        "curriculumVersion": "cv-263f9e88052a2d69",
+        "curriculumVersion": "cv-6a821685c72833b5",
         "graphVersion": "cag-f75e67554498d8f4"
       },
       "note": "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more; a framework served in this jurisdiction that is not the authority's own is listed separately and is not its coverage."

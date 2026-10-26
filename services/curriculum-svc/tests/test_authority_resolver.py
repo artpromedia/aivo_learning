@@ -104,12 +104,26 @@ def test_golden_cases_cover_every_evidence_kind():
 
 
 def test_nothing_is_inferred_from_a_zip_without_a_district_mapping():
-    out = _resolver().resolve(ResolveRequest(country="US", postal_code="90210"))
+    # BX10: ZIPs resolve through the NCES directory. 55003 lies wholly in
+    # Stillwater Area (2738190), which has no catalogue scope — so the ZIP is
+    # unmapped and the state is still never inferred from it.
+    out = _resolver().resolve(ResolveRequest(country="US", postal_code="55003"))
     assert out["status"] == "unresolved"
     assert out["reason"] == "postal_code_not_mapped"
     assert out["candidates"] == []
-    # The ZIP prefix could "suggest" California; the resolver must not.
-    assert "us-ca-cde" not in json.dumps(out)
+    assert "2738190" in out["message"]
+    assert "us-mn-mde" not in json.dumps(out)
+    # 55117 spans Roseville (52%, unscoped), Saint Paul (47%) and White Bear
+    # Lake: the hand list once claimed it for Saint Paul, the dominant-LEA
+    # rule then called it unmapped; both were picks. Now nothing is picked.
+    split = _resolver().resolve(ResolveRequest(country="US", postal_code="55117"))
+    assert split["reason"] == "selection_required" and split["selectionRequired"] is True
+    assert split["resolvedJurisdiction"]["districtId"] is None
+    assert "us-mn-mde" not in json.dumps(split)
+    # A ZIP absent from the NCES overlaps entirely is unmapped too.
+    miss = _resolver().resolve(ResolveRequest(country="US", postal_code="00000"))
+    assert miss["reason"] == "postal_code_not_mapped"
+    assert "us-ca-cde" not in json.dumps(miss)
 
 
 def test_a_bare_zip_is_a_us_lookup_but_still_only_names_a_district():

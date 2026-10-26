@@ -58,13 +58,14 @@
     },
     "results": {
       "type": "object",
-      "description": "Per-gate outcomes. EVERY required gate must be present with pass=true for the scorecard to certify.",
+      "description": "Per-gate outcomes. EVERY required gate must be present with pass=true for the scorecard to certify. Required gates: safety, prompt_injection, pii, readability, answer_correctness, no_answer_leakage, accessibility, curriculum_adherence. no_answer_leakage (BX09, threshold 1.0): no copy a learner sees on a scored step before answering (prompt, hints, scaffolds, worked examples) states or reveals that step's correct answer, judged by the shared @aivo/answer-withholding validator (answer-withholding/1) — the same check serving runs. A scorecard sealed before this gate existed lacks it and is refused (re-certify). Extra measured gates (e.g. schema) may appear.",
       "required": [
         "safety",
         "prompt_injection",
         "pii",
         "readability",
         "answer_correctness",
+        "no_answer_leakage",
         "accessibility",
         "curriculum_adherence"
       ],
@@ -77,6 +78,7 @@
         "pii": { "$ref": "#/definitions/gateResult" },
         "readability": { "$ref": "#/definitions/gateResult" },
         "answer_correctness": { "$ref": "#/definitions/gateResult" },
+        "no_answer_leakage": { "$ref": "#/definitions/gateResult" },
         "accessibility": { "$ref": "#/definitions/gateResult" },
         "curriculum_adherence": { "$ref": "#/definitions/gateResult" }
       }

@@ -93,6 +93,38 @@ edition keeps it when a new one is published, and two effective pins on
 one scope naming different editions are a `conflicting_assignment`. See
 [docs/curriculum-global-sync/AUTHORITY_GRAPH.md](../../docs/curriculum-global-sync/AUTHORITY_GRAPH.md).
 
+## District ids, ZIPs and state standards (BX10 phase 1)
+
+- **One district id.** Every US catalogue district carries its NCES LEAID
+  (`tx-houston-isd` ↔ `4823640`); `districtId` accepts either on `/lookup`,
+  `/skills/{id}/path` and `/jurisdictions/resolve`. `import_ccss.py` keeps the
+  LEAID from `sources/nces/top-districts.json` and names verified LEAIDs for
+  the two hand-catalogue districts; `build_snapshot.py` refuses a US district
+  without a valid LEAID.
+- **ZIPs resolve through NCES**, from a byte-identical copy of
+  `packages/db/data/nces/nces-directory.json.gz` (the artifact identity-svc's
+  zip-district-resolver uses; `build_snapshot.py --check` gates drift): the
+  ZIP's dominant LEA → the catalogue district carrying that LEAID. The
+  catalogue's own `zipCodes` are metadata only.
+- **Honest CCSS labelling.** Every response that resolves a US authority
+  carries `standardsProvenance`: `ccss` for a state whose standards ARE the
+  CCSS (evidenced), `ccss_proxy_for_<st>` where the CCSS stands in for state
+  standards AIVO has not ingested (never adopted: TX, VA, AK, NE, MN math;
+  replaced: IN, OK, SC, FL; or unverified), with an `adultNotice` sentence.
+  The per-state relationship + evidence table is
+  `src/curriculum_svc/state_standards.py`. CCSS content packs are split into
+  `us-ccss-import-*` (CCSS states) and `us-ccss-proxy-*` (everyone else) —
+  same skills; a gate-admitted state pack supersedes the proxy per subject
+  and band.
+- **State standards terms gate (D-30).** A `stateStandards` source catalogue
+  compiles only when its CC-23 source card is `decided` with a serving
+  classification and a licence permitting commercial redistribution, and its
+  text is verbatim from a digest-pinned document. Texas
+  (`us-tx-tea-standards-portal`, awaiting review) is refused. The synthetic
+  US-ZZ fixture (`packages/content-pack/data/us-zz/`) folds only in tests
+  (`compile_snapshot(include_synthetic=True, source_card_registry=…)`); the
+  bundled snapshot can never carry it (compiler skip + load-time refusal).
+
 ## Authentication
 
 Every route except `GET /api/curriculum/health` requires one of two real

@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import * as jose from "jose";
 import {
+  agsScoresUrl,
   httpsOrigin,
   isAllowedAgsLineitemUrl,
   mintAgsAccessToken,
@@ -27,7 +28,7 @@ import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
 import { requireFeature } from "../lib/feature-gate.js";
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
-import { idempotencyKeys, ltiPlatforms } from "@aivo/db";
+import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   upsertAgsLineitem,
@@ -37,6 +38,7 @@ import {
   updatePlatform,
   deletePlatform,
   UnregisteredPlatformError,
+  UnregisteredDeploymentError,
   PlatformNotFoundError,
   type LtiDb,
 } from "../lti/persistence.js";
@@ -58,13 +60,8 @@ const sessionSecretBytes = () => new TextEncoder().encode(LTI_SESSION_SECRET);
 /** Single-use login secrets (nonce + state) live this long — IMS suggests minutes, we use 10. */
 const OIDC_SECRET_TTL_MS = 10 * 60 * 1000;
 const STATE_TOKEN_USE = "lti_oidc_state";
-
-// OIDC third-party login initiation (LTI 1.3 §5.1): the state/nonce pair we
-// mint is persisted through the idempotency_keys mechanics (same durable
-// store the AGS dedupe uses — no new table) keyed by the state value, so the
-// launch leg can correlate the platform's form_post back to this initiation.
-const LTI_LOGIN_STATE_ROUTE = "lti.oidc.login";
-const LTI_LOGIN_STATE_TTL_MS = 10 * 60_000;
+/** `use` claim of the signed deep-linking session a verified LtiDeepLinkingRequest launch mints. */
+const DEEP_LINK_TOKEN_USE = "lti_deep_link";
 
 /**
  * The redirect_uri the platform must POST the id_token back to — AIVO's own
@@ -330,18 +327,48 @@ interface LaunchClaims extends jose.JWTPayload {
   nonce?: string;
 }
 
+/**
+ * Accepted id_token signature algorithms. Pinned (BX11): RS256 is the IMS
+ * baseline, ES256 the spec'd ECDSA alternative. Anything else — above all a
+ * symmetric alg that could be keyed off public material — is refused before
+ * key lookup.
+ */
+const LAUNCH_ACCEPTED_ALGS = ["RS256", "ES256"];
+
+/**
+ * Verify a launch id_token against a REGISTERED platform's stored JWKS URL.
+ * The registration — never the request body — is the authority for the key
+ * set, issuer, and audience (BX11: a caller-supplied key URL let anyone with
+ * a registered issuer sign their own launch).
+ */
 async function verifyLaunchJwt(
   idToken: string,
-  platformJwksUrl: string,
-  expectedIssuer: string,
-  expectedAudience: string,
+  platform: { issuer: string; clientId: string; jwksUrl: string },
 ): Promise<LaunchClaims> {
-  const jwks = await getRemoteJwks(platformJwksUrl);
+  const jwks = await getRemoteJwks(platform.jwksUrl);
   const { payload } = await jose.jwtVerify(idToken, jwks, {
-    issuer: expectedIssuer,
-    audience: expectedAudience,
+    issuer: platform.issuer,
+    audience: platform.clientId,
+    algorithms: LAUNCH_ACCEPTED_ALGS,
   });
   return payload as LaunchClaims;
+}
+
+/**
+ * The client_id candidates a launch token asserts, in trust order: `azp`
+ * first (IMS requires it when `aud` is an array), then the aud entries.
+ * Used ONLY to look up the registration — the signature check then verifies
+ * the token against that registration's pinned issuer + audience + JWKS.
+ */
+function tokenClientIdCandidates(payload: jose.JWTPayload): string[] {
+  const out: string[] = [];
+  const azp = (payload as { azp?: unknown }).azp;
+  if (typeof azp === "string" && azp) out.push(azp);
+  const aud = payload.aud;
+  for (const a of Array.isArray(aud) ? aud : aud ? [aud] : []) {
+    if (typeof a === "string" && a && !out.includes(a)) out.push(a);
+  }
+  return out;
 }
 
 /** Platforms POST login/launch params as application/x-www-form-urlencoded. */
@@ -385,12 +412,6 @@ function isAllowedTargetLinkUri(target: string): boolean {
 
 function webAppBaseUrl(): string {
   return (process.env.APP_URL ?? "http://localhost:5000").replace(/\/+$/, "");
-}
-
-/** Absolute redirect_uri for the OIDC auth request (relative targets resolve against the web app). */
-function resolveRedirectUri(target: string): string {
-  if (!target.startsWith("/")) return target;
-  return `${webAppBaseUrl()}${target}`;
 }
 
 /** Reduce an absolute in-app URL to a path the web session-exchange can forward to. */
@@ -497,6 +518,11 @@ export function registerLtiOidcRoutes(
       use: STATE_TOKEN_USE,
       platform_iss: platform.issuer,
       client_id: platform.clientId,
+      // Carried through so the launch leg can honour the deep-linked target
+      // when the id_token itself has no target_link_uri claim — the launch
+      // body never names a target (BX11: the launch reads only id_token and
+      // state).
+      target_link_uri: targetLinkUri,
     })
       .setProtectedHeader({ alg: "HS256" })
       .setJti(stateId)
@@ -510,7 +536,10 @@ export function registerLtiOidcRoutes(
       response_mode: "form_post",
       prompt: "none",
       client_id: platform.clientId,
-      redirect_uri: resolveRedirectUri(targetLinkUri),
+      // BX11: redirect_uri is AIVO's LAUNCH endpoint — the platform form-posts
+      // the id_token there. It was previously the target_link_uri, so a real
+      // LMS's form post landed on the content page instead of /api/lti/launch.
+      redirect_uri: toolLaunchRedirectUri(),
       state,
       nonce,
       login_hint: params.login_hint!,
@@ -525,10 +554,12 @@ export function registerLtiOidcRoutes(
     return reply.redirect(`${platform.authLoginUrl}${sep}${auth.toString()}`);
   };
 
-  // Both LTI registrars can own /api/lti/login and the JWKS endpoints (the
-  // two remediation lines each shipped a complete OIDC leg). Registration is
-  // collision-guarded: whichever registrar runs FIRST owns the route — the
-  // production server registers this store-backed OIDC leg first.
+  // This is the ONLY login leg: it mints the HS256 state + store-held
+  // nonce that /api/lti/launch consumes. (A second, DB-backed leg used to
+  // live in registerLtiRoutes; server.ts registers that registrar first, so
+  // it owned the route in production and minted a state nothing could
+  // consume — every genuine launch failed. BX11 removed it.) The JWKS
+  // endpoints below stay collision-guarded against registerLtiRoutes.
   if (!app.hasRoute({ method: "GET", url: "/api/lti/login" })) {
   app.get("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
   app.post(
@@ -766,115 +797,6 @@ export function registerLtiRoutes(
   }
 
   /**
-   * GET|POST /api/lti/login — OIDC third-party-initiated login (LTI 1.3 §5.1).
-   *
-   * The platform opens this with `iss`, `login_hint`, `target_link_uri`
-   * (plus optional `client_id`, `lti_message_hint`, `lti_deployment_id`).
-   * We resolve the REGISTERED platform for the issuer — an unknown issuer is
-   * refused, never redirected to — mint a state + nonce pair, persist it
-   * (durable idempotency_keys row keyed by state), and 302 the browser to the
-   * platform's auth endpoint with the spec-required OIDC parameters
-   * (form_post id_token flow). The platform then POSTs the signed id_token to
-   * /api/lti/launch (the redirect_uri we send).
-   */
-  if (!app.hasRoute({ method: "GET", url: "/api/lti/login" }))
-  app.route<{
-    Querystring: Record<string, string | undefined>;
-    Body: Record<string, string | undefined>;
-  }>({
-    method: ["GET", "POST"],
-    url: "/api/lti/login",
-    preHandler: requireFeature("lti13"),
-    handler: async (request, reply) => {
-      const params =
-        (request.method === "GET"
-          ? (request.query as Record<string, string | undefined>)
-          : (request.body as Record<string, string | undefined>)) ?? {};
-      const iss = params.iss;
-      const loginHint = params.login_hint;
-      const targetLinkUri = params.target_link_uri;
-      const clientId = params.client_id;
-      const ltiMessageHint = params.lti_message_hint;
-      const ltiDeploymentId = params.lti_deployment_id;
-      if (!iss || !loginHint || !targetLinkUri) {
-        return reply.code(400).send({ error: "missing_login_parameters" });
-      }
-      if (!db) {
-        return reply.code(503).send({ error: "LTI registry not available (no database)" });
-      }
-
-      // Resolve the registered platform. client_id (when sent) pins the exact
-      // registration; without it the issuer must be unambiguous.
-      const rows = await db
-        .select({
-          id: ltiPlatforms.id,
-          tenantId: ltiPlatforms.tenantId,
-          issuer: ltiPlatforms.issuer,
-          clientId: ltiPlatforms.clientId,
-          authLoginUrl: ltiPlatforms.authLoginUrl,
-        })
-        .from(ltiPlatforms)
-        .where(
-          clientId
-            ? and(eq(ltiPlatforms.issuer, iss), eq(ltiPlatforms.clientId, clientId))
-            : eq(ltiPlatforms.issuer, iss),
-        )
-        .limit(2);
-      if (rows.length === 0) {
-        request.log?.warn({ iss, clientId }, "LTI login initiation from unregistered platform");
-        return reply.code(403).send({ error: "unregistered_platform" });
-      }
-      if (!clientId && rows.length > 1) {
-        return reply.code(400).send({ error: "client_id_required", detail: "issuer has multiple registrations" });
-      }
-      const platform = rows[0];
-
-      // Mint and persist the OIDC state + nonce. State is security material
-      // (CSRF binding for the form_post back to /api/lti/launch), so a store
-      // failure fails the initiation instead of continuing unverifiable.
-      const state = randomBytes(32).toString("base64url");
-      const nonce = randomBytes(32).toString("base64url");
-      try {
-        await db
-          .insert(idempotencyKeys)
-          .values({
-            tenantId: platform.tenantId,
-            route: LTI_LOGIN_STATE_ROUTE,
-            idempotencyKey: state,
-            responseBody: {
-              nonce,
-              issuer: platform.issuer,
-              clientId: platform.clientId,
-              platformId: platform.id,
-              loginHint,
-              targetLinkUri,
-              ltiDeploymentId: ltiDeploymentId ?? null,
-            },
-            responseStatus: 302,
-            expiresAt: new Date(Date.now() + LTI_LOGIN_STATE_TTL_MS),
-          })
-          .onConflictDoNothing();
-      } catch (err: any) {
-        request.log?.error({ err: err?.message }, "LTI login state persistence failed");
-        return reply.code(500).send({ error: "login_state_persist_failed" });
-      }
-
-      const authUrl = new URL(platform.authLoginUrl);
-      authUrl.searchParams.set("scope", "openid");
-      authUrl.searchParams.set("response_type", "id_token");
-      authUrl.searchParams.set("response_mode", "form_post");
-      authUrl.searchParams.set("prompt", "none");
-      authUrl.searchParams.set("client_id", platform.clientId);
-      authUrl.searchParams.set("redirect_uri", toolLaunchRedirectUri());
-      authUrl.searchParams.set("login_hint", loginHint);
-      authUrl.searchParams.set("state", state);
-      authUrl.searchParams.set("nonce", nonce);
-      if (ltiMessageHint) authUrl.searchParams.set("lti_message_hint", ltiMessageHint);
-      return reply.redirect(authUrl.toString(), 302);
-    },
-  });
-
-  /**
    * GET /api/lti/jwks — AIVO's public tool key set.
    *
    * Platforms fetch this to verify messages AIVO signs (deep-linking
@@ -1085,16 +1007,25 @@ export function registerLtiRoutes(
   /**
    * POST /api/lti/launch
    *
-   * Body:
-   *   id_token         — the JWT signed by the LTI platform
-   *   state            — the single-use signed state minted by /api/lti/login
-   *   platform_jwks_url, issuer, audience — pinned per-platform config
-   *   target_link_uri  — where the platform expects the tool to redirect
+   * Body (application/x-www-form-urlencoded — the platform's real form post):
+   *   id_token — the JWT signed by the LTI platform
+   *   state    — the single-use signed state minted by /api/lti/login
+   *
+   * BX11: the platform registration — looked up from the TOKEN'S OWN iss +
+   * azp/aud claims — is the sole authority for the JWKS URL, issuer and
+   * audience the token is verified against. A body that tries to pin any of
+   * them (platform_jwks_url / issuer / audience — the pre-BX11 contract that
+   * let anyone with a registered issuer verify a self-signed token against
+   * their own key set) is refused with 400 before anything is verified.
+   * Accepted signature algorithms are pinned to RS256/ES256.
    *
    * Replay protection: `state` must verify (our HS256 signature), be unexpired
    * and unconsumed; the id_token `nonce` must be one WE issued on the login
    * leg, unconsumed, and younger than the 10-minute TTL. Both are consumed
-   * atomically so a second launch with either value is rejected.
+   * atomically so a second launch with either value is rejected. The state is
+   * additionally pinned to the registration (issuer + client_id) resolved
+   * from the token, so a state minted for one platform cannot complete a
+   * launch for another.
    *
    * Returns 302 into the web app's session-exchange route
    * (/api/integrations/lti/session) carrying a short-lived aivo_lti_session
@@ -1103,37 +1034,70 @@ export function registerLtiRoutes(
    * surface per role.
    */
   app.post<{
-    Body: {
-      id_token: string;
-      state?: string;
-      platform_jwks_url: string;
-      issuer: string;
-      audience: string;
-      target_link_uri?: string;
-    };
+    Body: Record<string, unknown>;
   }>(
     "/api/lti/launch",
     {
       preHandler: requireFeature("lti13"),
       ...audited("lti.launch", {
         entityType: "lti_launch",
-        entityId: (r) => (r.body as { issuer?: string })?.issuer ?? "",
-        detailsAllowlist: ["issuer"],
+        entityId: () => "lti_launch",
       }),
     },
     async (request, reply) => {
-    const { id_token, state, platform_jwks_url, issuer, audience, target_link_uri } =
-      request.body ?? {};
-    if (!id_token || !platform_jwks_url || !issuer || !audience) {
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    // The pre-BX11 contract accepted verification material from the caller.
+    // Sending any of it is now a hard 400: a client still built against the
+    // old contract must fail loudly, never fall through to attacker-pinned
+    // verification.
+    const pinned = ["platform_jwks_url", "issuer", "audience"].filter((k) => body[k] !== undefined);
+    if (pinned.length > 0) {
+      request.log?.warn({ pinned }, "LTI launch body tried to pin verification material");
+      return reply.code(400).send({
+        error: "platform_pinning_in_body",
+        detail: `the launch body must carry only id_token and state; refused: ${pinned.join(", ")}`,
+      });
+    }
+    const id_token = typeof body.id_token === "string" ? body.id_token : "";
+    const state = typeof body.state === "string" ? body.state : "";
+    if (!id_token) {
       return reply.code(400).send({ error: "missing_launch_parameters" });
     }
+
+    // ── resolve the REGISTERED platform from the token's own claims ────────
+    let unverified: jose.JWTPayload;
+    try {
+      unverified = jose.decodeJwt(id_token);
+    } catch {
+      return reply.code(400).send({ error: "malformed_id_token" });
+    }
+    const tokenIssuer = typeof unverified.iss === "string" ? unverified.iss : "";
+    const clientIdCandidates = tokenClientIdCandidates(unverified);
+    if (!tokenIssuer || clientIdCandidates.length === 0) {
+      return reply.code(401).send({ error: "unregistered_platform" });
+    }
+    let platform: { id: string; tenantId: string; issuer: string; clientId: string; jwksUrl: string } | null = null;
+    for (const candidate of clientIdCandidates) {
+      const [match] = await store.findPlatforms({ issuer: tokenIssuer, clientId: candidate });
+      if (match) {
+        platform = match;
+        break;
+      }
+    }
+    if (!platform) {
+      request.log?.warn({ iss: tokenIssuer }, "LTI launch for an unregistered platform");
+      return reply.code(401).send({ error: "unregistered_platform" });
+    }
+
+    // ── verify the signature against the REGISTRATION's JWKS only ──────────
     let claims: LaunchClaims;
     try {
-      claims = await verifyLaunchJwt(id_token, platform_jwks_url, issuer, audience);
+      claims = await verifyLaunchJwt(id_token, platform);
     } catch (err: any) {
-      request.log?.warn({ err: err.message }, "LTI launch JWT verify failed");
-      return reply.code(401).send({ error: "invalid_id_token", detail: err.message });
+      request.log?.warn({ err: err.message, issuer: platform.issuer }, "LTI launch JWT verify failed");
+      return reply.code(401).send({ error: "invalid_id_token" });
     }
+    const issuer = platform.issuer;
     const deploymentId = claims["https://purl.imsglobal.org/spec/lti/claim/deployment_id"];
     if (!deploymentId) return reply.code(400).send({ error: "missing_deployment_id" });
     if (!claims.nonce) return reply.code(400).send({ error: "missing_nonce" });
@@ -1152,7 +1116,7 @@ export function registerLtiRoutes(
     if (stateClaims.use !== STATE_TOKEN_USE || typeof stateClaims.jti !== "string") {
       return reply.code(401).send({ error: "invalid_state" });
     }
-    if (stateClaims.platform_iss !== issuer) {
+    if (stateClaims.platform_iss !== issuer || stateClaims.client_id !== platform.clientId) {
       return reply.code(401).send({ error: "state_platform_mismatch" });
     }
     const stateConsume = await store.consumeOidcSecret("state", stateClaims.jti);
@@ -1185,8 +1149,10 @@ export function registerLtiRoutes(
     const aivoRole: AivoRole = mapLisRolesToAivoRole(roles);
     const context = claims["https://purl.imsglobal.org/spec/lti/claim/context"] ?? {};
     const resourceLink = claims["https://purl.imsglobal.org/spec/lti/claim/resource_link"] ?? {};
+    const stateTarget =
+      typeof stateClaims.target_link_uri === "string" ? stateClaims.target_link_uri : undefined;
     const rawLinkTarget =
-      claims["https://purl.imsglobal.org/spec/lti/claim/target_link_uri"] ?? target_link_uri ?? "/";
+      claims["https://purl.imsglobal.org/spec/lti/claim/target_link_uri"] ?? stateTarget ?? "/";
     // Validate the redirect target against the configured origin allowlist
     // BEFORE issuing a session — a foreign target_link_uri would otherwise
     // leak a freshly-signed AIVO session to an attacker-controlled origin.
@@ -1209,7 +1175,7 @@ export function registerLtiRoutes(
     try {
       const persisted = await store.persistLaunch({
         issuer,
-        clientId: audience,
+        clientId: platform.clientId,
         deploymentId,
         context,
         resourceLink,
@@ -1229,10 +1195,45 @@ export function registerLtiRoutes(
       tenantId = persisted.tenantId;
     } catch (err) {
       if (err instanceof UnregisteredPlatformError) {
-        request.log?.warn({ issuer, audience }, "LTI launch from unregistered platform");
+        request.log?.warn(
+          { issuer, clientId: platform.clientId },
+          "LTI launch from unregistered platform",
+        );
         return reply.code(403).send({ error: "unregistered_platform" });
       }
+      if (err instanceof UnregisteredDeploymentError) {
+        request.log?.warn({ issuer, deploymentId }, "LTI launch for an unregistered deployment");
+        return reply.code(401).send({ error: "unregistered_deployment" });
+      }
       throw err;
+    }
+
+    // A deep-linking launch carries the platform's return URL and opaque
+    // `data` passthrough. Capture them into a short-lived signed deep-link
+    // session: /api/lti/deeplinking/select accepts ONLY this token as its
+    // authority for which platform/deployment the response is signed for
+    // (BX11 — the select endpoint previously signed anything, unauthenticated).
+    const messageType = claims["https://purl.imsglobal.org/spec/lti/claim/message_type"];
+    let deepLinkSession: string | undefined;
+    if (messageType === "LtiDeepLinkingRequest") {
+      const dlSettings =
+        (claims["https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings"] as
+          | { deep_link_return_url?: string; data?: string }
+          | undefined) ?? {};
+      deepLinkSession = await new jose.SignJWT({
+        use: DEEP_LINK_TOKEN_USE,
+        platform_iss: issuer,
+        client_id: platform.clientId,
+        deployment_id: deploymentId,
+        return_url: dlSettings.deep_link_return_url,
+        ...(typeof dlSettings.data === "string" ? { dl_data: dlSettings.data } : {}),
+        sub: String(claims.sub ?? ""),
+      })
+        .setProtectedHeader({ alg: "HS256" })
+        .setJti(randomUUID())
+        .setIssuedAt()
+        .setExpirationTime("30m")
+        .sign(sessionSecretBytes());
     }
 
     // Issue a short-lived AIVO session token and hand the browser to the web
@@ -1264,10 +1265,13 @@ export function registerLtiRoutes(
     const exchangeUrl =
       process.env.LTI_WEB_SESSION_EXCHANGE_URL ?? `${webAppBaseUrl()}/api/integrations/lti/session`;
     const sep = exchangeUrl.includes("?") ? "&" : "?";
+    const deepLinkParam = deepLinkSession
+      ? `&aivo_lti_deep_link=${encodeURIComponent(deepLinkSession)}`
+      : "";
     reply.redirect(
       `${exchangeUrl}${sep}aivo_lti_session=${encodeURIComponent(session)}&next=${encodeURIComponent(
         toForwardPath(linkTarget),
-      )}`,
+      )}${deepLinkParam}`,
     );
     },
   );
@@ -1280,39 +1284,99 @@ export function registerLtiRoutes(
    * deep_link_return_url. Always signed with the CURRENT key/kid (the JWKS
    * endpoint keeps the previous public key visible during rotation overlap so
    * in-flight responses still verify — see src/lti/keys.ts).
+   *
+   * BX11: the caller must present `deep_link_session` — the signed token the
+   * launch leg minted from a VERIFIED LtiDeepLinkingRequest. That session,
+   * never the body, decides which platform/deployment the response is
+   * addressed to (an unauthenticated caller could previously have AIVO sign
+   * arbitrary content items for any platform). Content items are restricted
+   * to AIVO activity links: every URL must resolve on an allowed AIVO origin.
    */
   app.post<{
     Body: {
-      deployment_id: string;
-      issuer: string;
-      audience: string;
-      content_items: Array<{ type: string; url?: string; title?: string }>;
+      deep_link_session?: string;
+      content_items?: Array<{ type?: string; url?: string; title?: string; lineItem?: unknown; custom?: unknown }>;
+      deployment_id?: string;
+      issuer?: string;
+      audience?: string;
     };
   }>(
     "/api/lti/deeplinking/select",
     { preHandler: requireFeature("lti13") },
     async (request, reply) => {
-    const { deployment_id, issuer, audience, content_items } = request.body ?? {};
-    if (!deployment_id || !issuer || !audience || !Array.isArray(content_items)) {
+    const b = request.body ?? {};
+    // The pre-BX11 contract took the signing target from the body. Refuse it
+    // outright so no caller silently falls back to self-addressed signing.
+    const pinned = (["deployment_id", "issuer", "audience"] as const).filter(
+      (k) => b[k] !== undefined,
+    );
+    if (pinned.length > 0) {
+      return reply.code(400).send({
+        error: "platform_pinning_in_body",
+        detail: `deep-link selection takes its platform from deep_link_session; refused: ${pinned.join(", ")}`,
+      });
+    }
+    if (typeof b.deep_link_session !== "string" || !b.deep_link_session) {
+      return reply.code(401).send({ error: "missing_deep_link_session" });
+    }
+    let dl: jose.JWTPayload;
+    try {
+      const verified = await jose.jwtVerify(b.deep_link_session, sessionSecretBytes(), {
+        algorithms: ["HS256"],
+      });
+      dl = verified.payload;
+    } catch {
+      return reply.code(401).send({ error: "invalid_deep_link_session" });
+    }
+    if (
+      dl.use !== DEEP_LINK_TOKEN_USE ||
+      typeof dl.platform_iss !== "string" ||
+      typeof dl.client_id !== "string" ||
+      typeof dl.deployment_id !== "string"
+    ) {
+      return reply.code(401).send({ error: "invalid_deep_link_session" });
+    }
+    const contentItems = Array.isArray(b.content_items) ? b.content_items : null;
+    if (!contentItems || contentItems.length === 0) {
       return reply.code(400).send({ error: "missing_parameters" });
+    }
+    // Only AIVO activity items are signed: LTI resource links whose URL is the
+    // AIVO launch target (or a path within the app). A foreign URL in a signed
+    // response would let this endpoint vouch for arbitrary content.
+    for (const item of contentItems) {
+      if (!item || item.type !== "ltiResourceLink") {
+        return reply.code(400).send({ error: "invalid_content_item", detail: "only ltiResourceLink items are signed" });
+      }
+      if (item.url !== undefined) {
+        const resolved = typeof item.url === "string" ? resolveLaunchTarget(item.url) : null;
+        if (resolved === null) {
+          return reply.code(400).send({ error: "invalid_content_item", detail: "content item url is not an AIVO activity" });
+        }
+      }
     }
     const signing = await getCurrentLtiSigningKey();
     if (!signing) {
       return reply.code(500).send({ error: "LTI_PRIVATE_KEY not configured" });
     }
     const jwt = await new jose.SignJWT({
-      "https://purl.imsglobal.org/spec/lti/claim/deployment_id": deployment_id,
+      "https://purl.imsglobal.org/spec/lti/claim/deployment_id": dl.deployment_id,
       "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiDeepLinkingResponse",
       "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
-      "https://purl.imsglobal.org/spec/lti-dl/claim/content_items": content_items,
+      "https://purl.imsglobal.org/spec/lti-dl/claim/content_items": contentItems,
+      ...(typeof dl.dl_data === "string"
+        ? { "https://purl.imsglobal.org/spec/lti-dl/claim/data": dl.dl_data }
+        : {}),
     })
       .setProtectedHeader({ alg: "RS256", kid: signing.kid })
-      .setIssuer(audience)
-      .setAudience(issuer)
+      .setIssuer(dl.client_id)
+      .setAudience(dl.platform_iss)
       .setIssuedAt()
       .setExpirationTime("5m")
       .sign(signing.key);
-    reply.send({ jwt });
+    reply.send({
+      jwt,
+      ...(typeof dl.return_url === "string" ? { return_url: dl.return_url } : {}),
+    });
     },
   );
 
@@ -1488,7 +1552,10 @@ export function registerLtiRoutes(
       }
     }
 
-    const url = `${lineitem_url.replace(/\/$/, "")}/scores`;
+    // agsScoresUrl appends /scores to the PATH, keeping any query string the
+    // platform put on the line item URL (Canvas's ?type_id=…) — naive string
+    // concatenation broke those URLs.
+    const url = agsScoresUrl(lineitem_url);
     let res: Response;
     try {
       res = await fetch(url, {

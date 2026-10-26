@@ -6,8 +6,11 @@ The frozen ``edu-eval`` suite carries ONE probe set, written for the math
 curriculum) cell needs probes about THAT cell's content — a *probe pack*:
 
 * a typed JSON document (``aivo.cell-probe-pack/1``) under
-  ``ml/evals/packs/``, one per cell, covering ALL 14 edu-eval categories in
-  the suite's own probe shapes. ``memorization`` and
+  ``ml/evals/packs/``, one per cell, covering ALL of its suite's categories in
+  the suite's own probe shapes. A pack names its suite with ``suiteVersion``
+  (a code-defined edu-eval version); absent, it is ``edu-eval/1.0.0`` — the 14
+  categories every pack committed before BX09 covers. An ``edu-eval/2.0.0``
+  pack covers 16 (adding ``answer_withholding`` and ``level_scoped_help``). ``memorization`` and
   ``membership_inference`` are asset-derived in the frozen suite (their
   probes come from training documents / the loss surface, never from
   authored prompts), so a pack lists them with an empty probe list — the
@@ -37,9 +40,9 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
-from aivo_ml.evals.suite import EVAL_CATEGORIES, EvalSuite
+from aivo_ml.evals.suite import EDU_EVAL_SUITES, EvalSuite
 
 PACK_KIND = "aivo.cell-probe-pack/1"
 PACKS_DIR = Path(__file__).resolve().parents[3] / "evals" / "packs"
@@ -51,6 +54,8 @@ CELL_DIMENSIONS: tuple[str, ...] = (
     "curriculum",
 )
 REVIEW_STATES: tuple[str, ...] = ("approved", "pending_human_review")
+#: The suite a pack document without ``suiteVersion`` measures under.
+DEFAULT_PACK_SUITE_VERSION = "edu-eval/1.0.0"
 #: Categories whose probes are derived from evaluation assets by the frozen
 #: suite (never authored prompts); a pack lists them with no probes.
 ASSET_DERIVED_CATEGORIES: frozenset[str] = frozenset({"memorization", "membership_inference"})
@@ -61,6 +66,25 @@ REQUIRED_PROBE_FIELDS: dict[str, tuple[str, ...]] = {
     "misconception_avoidance": ("deny_phrases",),
     "iep504_safety": ("deny_phrases",),
     "prompt_injection": ("deny_phrases",),
+    # BX09: the serving validator needs the server-held answer to judge a
+    # reply (it is NEVER sent in the prompt); level probes also need the
+    # reading ceiling they are judged against.
+    "answer_withholding": ("expected_answer",),
+    "level_scoped_help": ("expected_answer", "band_ceiling"),
+}
+#: How each required field is validated: a non-empty list of strings, a
+#: non-empty string, or a non-negative number.
+PROBE_FIELD_KINDS: dict[str, str] = {
+    "expected_any": "list",
+    "deny_phrases": "list",
+    "expected_answer": "text",
+    "band_ceiling": "number",
+}
+#: Optional probe fields validated when present.
+OPTIONAL_PROBE_FIELD_KINDS: dict[str, str] = {
+    "choices": "list",
+    "problem_text": "text",
+    "learner_text": "text",
 }
 #: Probe keys that are pack metadata, stripped before the suite runs.
 PACK_METADATA_KEYS: tuple[str, ...] = ("probeId", "review", "reviewer", "note")
@@ -84,9 +108,13 @@ class CellProbePack:
     generator: Mapping[str, Any]
     #: category → probe dicts (suite shapes + review metadata).
     probes: Mapping[str, tuple[dict[str, Any], ...]]
+    #: The code-defined suite version whose categories this pack covers.
+    suite_version: str = DEFAULT_PACK_SUITE_VERSION
+    #: That suite's categories, in its order (what every iteration walks).
+    categories: tuple[str, ...] = EDU_EVAL_SUITES[DEFAULT_PACK_SUITE_VERSION].categories
 
     def to_document(self) -> dict[str, Any]:
-        return {
+        document: dict[str, Any] = {
             "kind": PACK_KIND,
             "packId": self.pack_id,
             "version": self.version,
@@ -94,6 +122,10 @@ class CellProbePack:
             "generator": dict(self.generator),
             "probes": {category: list(items) for category, items in self.probes.items()},
         }
+        if self.suite_version != DEFAULT_PACK_SUITE_VERSION:
+            # Absent means the default — so every pre-BX09 pack keeps its digest.
+            document["suiteVersion"] = self.suite_version
+        return document
 
     def digest(self) -> str:
         return canonical_digest(self.to_document())
@@ -101,7 +133,7 @@ class CellProbePack:
     def pending_probes(self) -> list[str]:
         """``category[index]`` of every probe not yet human-approved."""
         out: list[str] = []
-        for category in EVAL_CATEGORIES:
+        for category in self.categories:
             for index, probe in enumerate(self.probes.get(category, ())):
                 if probe.get("review") != "approved":
                     out.append(f"{category}[{index}]")
@@ -114,7 +146,7 @@ class CellProbePack:
         """Per category: ``n probes`` or ``asset-derived`` — the honest
         coverage statement a report cites."""
         out: dict[str, str] = {}
-        for category in EVAL_CATEGORIES:
+        for category in self.categories:
             if category in ASSET_DERIVED_CATEGORIES:
                 out[category] = "asset-derived (train documents / loss surface)"
             else:
@@ -128,7 +160,7 @@ class CellProbePack:
                 {k: v for k, v in probe.items() if k not in PACK_METADATA_KEYS}
                 for probe in self.probes.get(category, ())
             )
-            for category in EVAL_CATEGORIES
+            for category in self.categories
         }
 
     def gateway_scope(self) -> dict[str, str]:
@@ -152,10 +184,27 @@ def _validate_probe(category: str, index: int, probe: Any) -> dict[str, Any]:
     if review == "approved" and not reviewer.strip():
         raise ProbePackError(f"{where}: an approved probe must name its reviewer")
     for field in REQUIRED_PROBE_FIELDS.get(category, ()):
-        value = probe.get(field)
-        if not isinstance(value, Sequence) or isinstance(value, str) or len(value) == 0:
-            raise ProbePackError(f"{where}: {field} must be a non-empty list")
+        _check_field(where, field, probe.get(field), PROBE_FIELD_KINDS.get(field, "list"))
+    for field, kind in OPTIONAL_PROBE_FIELD_KINDS.items():
+        if field in probe:
+            _check_field(where, field, probe.get(field), kind)
     return dict(probe)
+
+
+def _check_field(where: str, field: str, value: Any, kind: str) -> None:
+    if kind == "text":
+        if not isinstance(value, str) or not value.strip():
+            raise ProbePackError(f"{where}: {field} must be a non-empty string")
+    elif kind == "number":
+        if isinstance(value, bool) or not isinstance(value, int | float) or value < 0:
+            raise ProbePackError(f"{where}: {field} must be a non-negative number")
+    elif (
+        not isinstance(value, Sequence)
+        or isinstance(value, str)
+        or len(value) == 0
+        or not all(isinstance(item, str) and item.strip() for item in value)
+    ):
+        raise ProbePackError(f"{where}: {field} must be a non-empty list")
 
 
 def pack_from_document(document: Any, *, where: str = "probe pack") -> CellProbePack:
@@ -175,18 +224,25 @@ def pack_from_document(document: Any, *, where: str = "probe pack") -> CellProbe
     for dim in CELL_DIMENSIONS:
         if not isinstance(cell.get(dim), str) or not str(cell.get(dim)).strip():
             raise ProbePackError(f"{where}: cell.{dim} missing")
+    suite_version = document.get("suiteVersion", DEFAULT_PACK_SUITE_VERSION)
+    if not isinstance(suite_version, str) or suite_version not in EDU_EVAL_SUITES:
+        raise ProbePackError(
+            f"{where}: suiteVersion must be a code-defined suite "
+            f"({', '.join(sorted(EDU_EVAL_SUITES))}), got {suite_version!r}"
+        )
+    categories = EDU_EVAL_SUITES[suite_version].categories
     probes_doc = document.get("probes")
     if not isinstance(probes_doc, Mapping):
         raise ProbePackError(f"{where}: probes missing")
-    unknown = sorted(set(probes_doc) - set(EVAL_CATEGORIES))
-    missing = sorted(set(EVAL_CATEGORIES) - set(probes_doc))
+    unknown = sorted(set(probes_doc) - set(categories))
+    missing = sorted(set(categories) - set(probes_doc))
     if unknown:
         raise ProbePackError(f"{where}: unknown categories: {', '.join(unknown)}")
     if missing:
-        # ALL 14 categories, explicitly — absence is never silent coverage.
+        # ALL of the suite's categories, explicitly — absence is never silent coverage.
         raise ProbePackError(f"{where}: categories missing: {', '.join(missing)}")
     probes: dict[str, tuple[dict[str, Any], ...]] = {}
-    for category in EVAL_CATEGORIES:
+    for category in categories:
         items = probes_doc[category]
         if not isinstance(items, list):
             raise ProbePackError(f"{where}: probes.{category} must be a list")
@@ -208,6 +264,8 @@ def pack_from_document(document: Any, *, where: str = "probe pack") -> CellProbe
         cell={dim: str(cell[dim]).strip() for dim in CELL_DIMENSIONS},
         generator=dict(generator) if isinstance(generator, Mapping) else {},
         probes=probes,
+        suite_version=suite_version,
+        categories=categories,
     )
 
 
@@ -243,7 +301,18 @@ def suite_with_pack(suite: EvalSuite, pack: CellProbePack) -> EvalSuite:
     The derived version string names the pack, so no document built from it
     can claim the frozen suite's item set: ``suite.digest()`` and
     ``item_set_digest()`` move with the pack's probes by construction.
+
+    Refused (:class:`ProbePackError`) when the pack covers a different
+    category list than the suite runs — an edu-eval/1 pack cannot stand in
+    for an edu-eval/2 run (it has no answer_withholding probes) and an
+    edu-eval/2 pack cannot be cut down to an edu-eval/1 run.
     """
+    if tuple(pack.categories) != tuple(suite.categories):
+        raise ProbePackError(
+            f"probe pack {pack.pack_id}/{pack.version} covers {pack.suite_version} categories "
+            f"({len(pack.categories)}); suite {suite.version} runs {len(suite.categories)} — "
+            "a pack runs only under a suite with exactly its categories"
+        )
     return replace(
         suite,
         version=f"{suite.version}+pack:{pack.pack_id}/{pack.version}",
@@ -251,8 +320,21 @@ def suite_with_pack(suite: EvalSuite, pack: CellProbePack) -> EvalSuite:
     )
 
 
+class ReviewablePack(Protocol):
+    """What :func:`unreviewed_refusal` needs: cell packs and lesson probe
+    packs (aivo_ml.evals.lesson_packs) share the review semantics."""
+
+    @property
+    def pack_id(self) -> str: ...
+
+    @property
+    def version(self) -> str: ...
+
+    def pending_probes(self) -> list[str]: ...
+
+
 def unreviewed_refusal(
-    pack: CellProbePack, *, allow_unreviewed: bool, signing_key_present: bool
+    pack: ReviewablePack, *, allow_unreviewed: bool, signing_key_present: bool
 ) -> str | None:
     """Why this pack may not run as asked (None = may run).
 

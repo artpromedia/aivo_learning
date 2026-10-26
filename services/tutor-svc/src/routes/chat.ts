@@ -19,6 +19,14 @@ import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../servi
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
+import {
+  clientAnswerWithholding,
+  deriveRung,
+  guardChildReply,
+  learnerSubmittedAnswer,
+  type ClientAnswerWithholding,
+} from "../lib/answer-withholding.js";
+import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import { fetchBrainContext as fetchBrainState, brainIdentityFrom } from "../lib/brain.js";
 import { governedRefusal, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
 import { screenLearnerMessage, type SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
@@ -177,7 +185,13 @@ async function evaluateResponsibleAiChat(input: {
   try {
     const res = await fetch(`${RESPONSIBLE_AI_SVC_URL}/api/responsible-ai/evaluate`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // BX07: /evaluate requires x-service-token (responsible-ai-svc
+      // require-service-token.ts). The bare content-type call 401'd on every
+      // request, so the "enforced" verdict below never actually arrived.
+      headers: internalServiceHeaders({
+        serviceName: "tutor-svc",
+        audience: "responsible-ai-svc",
+      }),
       body: JSON.stringify({
         learnerId: input.learnerId,
         contextType: "chat",
@@ -226,17 +240,31 @@ async function fetchBrainContext(learnerId: string): Promise<Record<string, unkn
   return fetchBrainState(learnerId);
 }
 
-function computeMasteryDelta(
-  before: Record<string, number>,
-  after: Record<string, number>,
-): number {
-  const keys = Object.keys(after);
-  if (keys.length === 0) return 0;
-  let total = 0;
-  for (const k of keys) {
-    total += (Number(after[k]) || 0) - (Number(before[k]) || 0);
+/**
+ * BX07 — the tutor chat's server-known current problem, if any.
+ *
+ * A free-form tutor chat session (`/api/tutor/session/*`) tracks NO active
+ * problem server-side: nothing in tutor_sessions records which item the
+ * learner is on or its key. A `current_problem` therefore never comes from
+ * the client and is never inferred here; the validator falls back to the
+ * learner's latest message as both problem text and learner text (the same
+ * rule ai-svc applies). Any `current_problem` that rode in on a stored
+ * brain-context copy is dropped so only server code can ever set one.
+ */
+function serverCurrentProblem(
+  _session: Record<string, unknown>,
+): { text: string; expected_answer: string | null; choices: string[] | null } | null {
+  return null;
+}
+
+/** BX07: assistant turns already served in this chat (stored transcript). */
+function chatHintCount(messages: unknown[]): number {
+  let n = 0;
+  for (const m of messages) {
+    const row = m as { role?: unknown; safetyRoute?: unknown } | null;
+    if (row?.role === "assistant" && row.safetyRoute !== true) n += 1;
   }
-  return total / keys.length;
+  return n;
 }
 
 export function registerChatRoutes(app: FastifyInstance, db: any) {
@@ -509,6 +537,24 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       const liveBrainContext: Record<string, unknown> = {
         ...((session.brainContext as any) || {}),
       };
+      // BX07: only server code sets the current problem (see serverCurrentProblem).
+      delete liveBrainContext.current_problem;
+      const currentProblem = serverCurrentProblem(session);
+      if (currentProblem) liveBrainContext.current_problem = currentProblem;
+      // BX07 (d): scored interests for the prompt's optional themes block,
+      // from the learner's own stored signals (absent when unreadable).
+      const interestProfile = await loadInterestProfileWire(db, session.learnerId);
+      if (interestProfile) liveBrainContext.interest_profile = interestProfile;
+      // Server-tracked ladder state for ai-svc's withholding loop.
+      const hintCount = chatHintCount(existingMessages);
+      const rung = deriveRung({
+        hintCount,
+        learnerSubmittedAnswer: learnerSubmittedAnswer(String(message), {
+          expectedAnswer: currentProblem?.expected_answer ?? null,
+          problemText: currentProblem?.text ?? null,
+          choices: currentProblem?.choices ?? null,
+        }),
+      });
       const liveSubject = TUTOR_SKU_TO_SUBJECT[session.tutorSku as string];
       if (liveSubject) {
         // GEN-ED Phase 7: resolver-first refresh; legacy upload read only
@@ -607,6 +653,9 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
             instructional_context: instructionalContext,
             messages: chatMessages,
             locale: typeof locale === "string" && locale ? locale : undefined,
+            // BX07 contract item 3.
+            rung,
+            hint_count: hintCount,
           }),
         });
 
@@ -645,10 +694,38 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           });
         }
 
+        // BX07: defense-in-depth answer-withholding/1 on the final text —
+        // regardless of flags and of what ai-svc reported. No server-known
+        // problem → the learner's latest message is the problem text AND the
+        // learner text. tutor-svc never regenerates: a failing reply becomes
+        // the deterministic ladder step.
+        const guard = guardChildReply(String(data.response ?? ""), {
+          surface: "tutor_chat",
+          expectedAnswer: currentProblem?.expected_answer ?? null,
+          problemText: currentProblem?.text ?? String(message),
+          rung,
+          choices: currentProblem?.choices ?? null,
+          learnerText: String(message),
+          locale: typeof locale === "string" && locale ? locale : null,
+        });
+        if (guard.outcome === "block") {
+          logger.warn("answer-withholding replaced the tutor chat reply with the ladder step", {
+            sessionId,
+            codes: guard.verdict.codes,
+            rung,
+          });
+          data.response = guard.text;
+        }
+        const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
+          data.answer_withholding,
+          guard,
+        );
+
         existingMessages.push({
           role: "assistant",
           content: data.response,
           timestamp: new Date().toISOString(),
+          answerWithholding,
         });
 
         await db
@@ -670,6 +747,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
             model: data.model,
             ...(raiBlocked ? { raiBlocked: true } : {}),
             ...(data.gated === true ? { aiSvcGated: true } : {}),
+            answerWithholding: answerWithholding.outcome,
           },
         });
 
@@ -698,8 +776,10 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
 
         return {
           response: data.response,
-          model: data.model,
+          model: guard.outcome === "block" ? "deterministic" : data.model,
           messageCount: existingMessages.length,
+          // BX07 contract item 6 (camelCase, like the rest of this response).
+          answerWithholding,
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
@@ -714,7 +794,18 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { sessionId } = request.params as any;
       const body = (request.body as any) || {};
-      const { masteryUpdates, xpEarned } = body;
+      // BX07 / mirror of homework HW-04: client `masteryUpdates` and
+      // `xpEarned` are NOT authority. They were persisted verbatim (and the
+      // client XP overrode the computed XP), so a client could write any
+      // mastery it liked. Mastery comes only from server-graded attempts
+      // through the canonical evidence paths (learning-svc lesson shell /
+      // mastery-svc observations); a free tutor chat records none, so the
+      // stored blob stays the backward-compatible empty object and the
+      // mastery signal into XP is 0. Readers of tutor_sessions.mastery_updates
+      // (GET /api/tutor/sessions*, learning-svc export fields) only
+      // serialize it, so `{}` keeps their shape.
+      const clientMasteryIgnored =
+        body.masteryUpdates !== undefined || body.xpEarned !== undefined;
 
       const [session] = await db
         .select()
@@ -728,11 +819,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       const messages = (session.messages as any[]) || [];
       const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
 
-      const masteryBefore = ((session.brainContext as any)?.mastery_levels || {}) as Record<
-        string,
-        number
-      >;
-      const masteryDelta = computeMasteryDelta(masteryBefore, masteryUpdates || {});
+      const masteryUpdates: Record<string, number> = {};
+      const masteryDelta = 0;
 
       const signals: TutorSignals = {
         durationSeconds,
@@ -748,12 +836,12 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       };
       const computedXp = computeTutorXp(signals);
       const completionQuality = computeTutorQuality(signals);
-      const finalXp = typeof xpEarned === "number" ? xpEarned : computedXp;
+      const finalXp = computedXp;
 
       await db
         .update(tutorSessions)
         .set({
-          masteryUpdates: masteryUpdates || {},
+          masteryUpdates,
           xpEarned: finalXp,
           durationSeconds,
           completedAt: new Date(),
@@ -839,6 +927,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           xpEarned: finalXp,
           completionQuality,
           masteryDelta,
+          ...(clientMasteryIgnored ? { clientMasteryIgnored: true } : {}),
         },
       });
 

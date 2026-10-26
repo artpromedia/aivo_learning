@@ -1500,7 +1500,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   // unreachable, or the content on hand not matching the class goal, each
   // say exactly that — never a generic retry loop, never a swapped lesson.
   const reason = typeof context?.reason === "string" ? context.reason : null;
-  const copy =
+  const copy: { title: string; sub: string; retry?: boolean; cta?: string } =
     state === "tutor_unavailable" && reason === "learning_service_unavailable"
       ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
       : state === "empty_curriculum" && reason === "objective_unverified"
@@ -1513,7 +1513,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
               ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta", retry: false }
               : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta", retry: false }
           : STATE_COPY[state];
-  const backCta = (copy as { cta?: string }).cta ?? "states.inactiveCta";
+  const backCta = copy.cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (
     <View style={s.card}>

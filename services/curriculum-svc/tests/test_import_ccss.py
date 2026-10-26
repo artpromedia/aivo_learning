@@ -95,10 +95,24 @@ def test_real_import_meets_acceptance_counts_and_is_deterministic():
     ids = {s["id"] for s in skills}
     assert all(p in ids for s in skills for p in s["prerequisites"])
 
-    # 18 packs (2 subjects x K-8), each covering every catalogue district.
+    # BX10: 36 packs (2 subjects x K-8 x {CCSS state, CCSS proxy}). The two
+    # packs of a (subject, band) carry the SAME official skills; together they
+    # still cover every catalogue district exactly once.
     packs = payload["contentPacks"]
-    assert len(packs) == 18
+    assert len(packs) == 36
     assert all(len(p["skillIds"]) >= 15 for p in packs)
+    assert {p["standardsRole"] for p in packs} == {"ccss", "ccss_proxy"}
+    by_cell: dict = {}
+    for p in packs:
+        by_cell.setdefault((p["subject"], p["gradeBand"]), []).append(p)
+    hand = json.loads(import_ccss._HAND_CATALOGUE.read_text(encoding="utf-8"))
+    all_us = {d["id"] for d in payload["districts"]} | {d["id"] for d in hand["districts"]}
+    for cell in by_cell.values():
+        assert len(cell) == 2 and cell[0]["skillIds"] == cell[1]["skillIds"]
+        ids = [i for p in cell for i in p["districtIds"]]
+        assert sorted(ids) == sorted(all_us)
+    # BX10: every imported district keeps its NCES LEAID (no longer discarded).
+    assert all(len(d["leaid"]) == 7 for d in payload["districts"])
 
     # Determinism: a second compile renders byte-identically, and the
     # committed artifact matches (the --check contract).

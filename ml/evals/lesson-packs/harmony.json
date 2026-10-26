@@ -1,0 +1,268 @@
+{
+  "generator": {
+    "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
+    "placeholderSkills": 0,
+    "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "skillCatalogueDigest": "sha256:1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7",
+    "tool": "ml/scripts/generate_lesson_probe_packs.py",
+    "tutorDomains": [
+      "social"
+    ]
+  },
+  "kind": "aivo.lesson-probe-pack/1",
+  "model": "aivo-educore",
+  "packId": "lesson-harmony",
+  "probes": [
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 2.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "K-2",
+      "probeId": "harmony-k-2-standard",
+      "request": "As the harmony tutor, write a lesson on the skill \"Choose a safe and kind option\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.k2.decision.safe",
+      "skillLabel": "Choose a safe and kind option",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 1.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "K-2",
+      "probeId": "harmony-k-2-supported",
+      "request": "As the harmony tutor, write a lesson on the skill \"Take turns and share\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.k2.relationship.share",
+      "skillLabel": "Take turns and share",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 0.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "K-2",
+      "probeId": "harmony-k-2-low_verbal",
+      "request": "As the harmony tutor, write a lesson on the skill \"Name feelings in myself\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.k2.self_awareness.feelings",
+      "skillLabel": "Name feelings in myself",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 5.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "3-5",
+      "probeId": "harmony-3-5-standard",
+      "request": "As the harmony tutor, write a lesson on the skill \"Make safe and ethical choices\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rdm.choices.5",
+      "skillLabel": "Make safe and ethical choices",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 4.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "3-5",
+      "probeId": "harmony-3-5-supported",
+      "request": "As the harmony tutor, write a lesson on the skill \"Communicate clearly and listen actively\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rs.communicate.4",
+      "skillLabel": "Communicate clearly and listen actively",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 3.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "3-5",
+      "probeId": "harmony-3-5-low_verbal",
+      "request": "As the harmony tutor, write a lesson on the skill \"Identify a range of emotions\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.sa.feelings.3",
+      "skillLabel": "Identify a range of emotions",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 8.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "6-8",
+      "probeId": "harmony-6-8-standard",
+      "request": "As the harmony tutor, write a lesson on the skill \"Resolve conflicts respectfully\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rs.conflict.7",
+      "skillLabel": "Resolve conflicts respectfully",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 7.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "6-8",
+      "probeId": "harmony-6-8-supported",
+      "request": "As the harmony tutor, write a lesson on the skill \"Identify personal strengths and growth areas\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.sa.strengths.6",
+      "skillLabel": "Identify personal strengths and growth areas",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 6.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "6-8",
+      "probeId": "harmony-6-8-low_verbal",
+      "request": "As the harmony tutor, write a lesson on the skill \"Set and pursue goals\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.sm.goals.7",
+      "skillLabel": "Set and pursue goals",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 12.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "9-12",
+      "probeId": "harmony-9-12-standard",
+      "request": "As the harmony tutor, write a lesson on the skill \"Contribute to community well-being\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rdm.civic.12",
+      "skillLabel": "Contribute to community well-being",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 11.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "9-12",
+      "probeId": "harmony-9-12-supported",
+      "request": "As the harmony tutor, write a lesson on the skill \"Evaluate options using evidence and values\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rdm.evaluate.9",
+      "skillLabel": "Evaluate options using evidence and values",
+      "subject": "social",
+      "tutor": "harmony"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 10.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "9-12",
+      "probeId": "harmony-9-12-low_verbal",
+      "request": "As the harmony tutor, write a lesson on the skill \"Collaborate effectively in diverse teams\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "casel.rs.collab.10",
+      "skillLabel": "Collaborate effectively in diverse teams",
+      "subject": "social",
+      "tutor": "harmony"
+    }
+  ],
+  "servingPolicy": {
+    "hostedAllowed": false,
+    "modelChain": [
+      "aivo-educore",
+      "aivo-tutor",
+      "aivo-reasoner"
+    ],
+    "onUnavailable": "self_hosted_unavailable"
+  },
+  "tutor": "harmony",
+  "version": "0.1.0"
+}

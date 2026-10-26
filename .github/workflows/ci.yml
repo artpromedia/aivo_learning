@@ -185,6 +185,17 @@ jobs:
       - name: admin-svc render gate self-test
         run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
 
+      # IX03: ai-svc and tutor-svc pods must mount aivo-enterprise-flags
+      # non-optionally in production AND staging, with
+      # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS a valid enabled boolean. Both
+      # services refuse to boot without it; this proves the rendered
+      # Deployment would give it to them.
+      - name: ai-svc / tutor-svc guardrail-flag render gate
+        run: pnpm audit:guardrail-flags-render
+
+      - name: guardrail-flag render gate self-test
+        run: node --test scripts/ci/__tests__/check-guardrail-flags-render.test.mjs
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any

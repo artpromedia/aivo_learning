@@ -16,10 +16,20 @@ slice (``packages/content-pack/data/sources/nces/top-districts.json``) into
     predecessor in the same cluster (3.NF.A.2 ← 3.NF.A.1), and the first
     standard of a cluster requires the last standard of the previous
     cluster in the same domain (3.NF.B ← 3.NF.A),
-  - one **content pack** per (subject x grade band) assigned to every US
-    district in the catalogue, so jurisdiction validation accepts the
-    official codes everywhere,
-  - the NCES **districts** (top-N by enrollment) with their primary ZIP.
+  - per (subject x grade band) TWO content packs carrying the same official
+    skills (BX10): ``us-ccss-import-*`` for districts in states whose own
+    standards ARE the CCSS (``standardsRole: "ccss"``), and
+    ``us-ccss-proxy-*`` for every other US district — states that never
+    adopted the CCSS, replaced them, or whose relationship is unverified
+    (``standardsRole: "ccss_proxy"``; the per-state relationship and its
+    evidence live in ``curriculum_svc.state_standards``). Every US district
+    is still served the same CCSS content — the split is honest labelling,
+    and the proxy pack is what a gate-admitted state pack supersedes,
+  - the NCES **districts** (top-N by enrollment) with their primary ZIP and
+    their NCES ``leaid`` (BX10: the canonical district id — it used to be
+    discarded into a prose ``source`` string), plus ``districtLeaids`` for
+    the hand-catalogue districts, each verified against the bundled NCES
+    directory (name + state) on every run.
 
 The OUTPUT file is the committed artifact; ``build_snapshot.py`` folds
 ``catalogue.imported.json`` files into the bundled snapshot exactly like
@@ -46,11 +56,23 @@ import sys
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 _SOURCES = _REPO_ROOT / "packages" / "content-pack" / "data" / "sources"
 _CCSS_DIR = _SOURCES / "ccss"
 _NCES_FILE = _SOURCES / "nces" / "top-districts.json"
 _HAND_CATALOGUE = _REPO_ROOT / "packages" / "content-pack" / "data" / "us-ccss" / "catalogue.json"
 _OUT_PATH = _REPO_ROOT / "packages" / "content-pack" / "data" / "us-ccss" / "catalogue.imported.json"
+_NCES_DIRECTORY = _REPO_ROOT / "packages" / "db" / "data" / "nces" / "nces-directory.json.gz"
+
+#: BX10 — hand-catalogue districts (packages/content-pack/data/us-ccss/
+#: catalogue.json carries no LEAID) → their NCES LEAID. Each row names the
+#: bundled NCES CCD 2023-24 directory entry it was matched to; the import
+#: re-verifies name + state on every run and fails on any mismatch.
+HAND_DISTRICT_LEAIDS: dict[str, tuple[str, str, str]] = {
+    # slug: (leaid, NCES directory name, state)
+    "mn-stpaul-public-schools": ("2733840", "Saint Paul Public Schools", "MN"),
+    "wa-tacoma-public-schools": ("5308700", "Tacoma School District", "WA"),
+}
 
 GRADE_BANDS = ["k", "1", "2", "3", "4", "5", "6", "7", "8"]
 SUBJECTS = ["math", "ela"]
@@ -218,36 +240,89 @@ def import_skills() -> list[dict]:
     return skills
 
 
+def _nces_directory() -> dict:
+    import gzip
+
+    if not _NCES_DIRECTORY.exists():
+        raise ImportError_(f"missing NCES directory: {_NCES_DIRECTORY}")
+    return json.loads(gzip.decompress(_NCES_DIRECTORY.read_bytes()).decode("utf-8"))["districts"]
+
+
 def import_districts() -> list[dict]:
     if not _NCES_FILE.exists():
         return []
     data = json.loads(_NCES_FILE.read_text(encoding="utf-8"))
+    directory = _nces_directory()
     out = []
     for d in data.get("districts", []):
+        leaid = str(d.get("leaid") or "")
+        row = directory.get(leaid)
+        if row is None or (row.get("s") or "").upper() != d["state"]:
+            raise ImportError_(
+                f"{d['id']}: LEAID {leaid!r} is not an NCES CCD 2023-24 district in {d['state']}"
+            )
         out.append(
             {
                 "id": d["id"],
                 "name": d["name"],
                 "state": d["state"],
                 "region": d["state"],
+                "leaid": leaid,
                 "zipCodes": [str(z) for z in d.get("zipCodes", [])],
-                "source": f"NCES CCD {data.get('year', '')} LEAID {d.get('leaid', '')}".strip(),
+                "source": f"NCES CCD {data.get('year', '')} LEAID {leaid}".strip(),
             }
         )
     out.sort(key=lambda d: d["id"])
     return out
 
 
-def build_packs(skills: list[dict], imported_districts: list[dict]) -> list[dict]:
-    """One pack per (subject x band), assigned to EVERY US district in the
-    catalogue (hand-seeded + imported) — CCSS is the common framework."""
+def hand_district_leaids() -> dict[str, str]:
+    """Verified slug → LEAID for the hand-catalogue districts."""
     hand = json.loads(_HAND_CATALOGUE.read_text(encoding="utf-8"))
-    district_ids = sorted(
-        {d["id"] for d in hand.get("districts", [])}
-        | {d["id"] for d in imported_districts}
+    hand_ids = {d["id"]: d for d in hand.get("districts", [])}
+    directory = _nces_directory()
+    out: dict[str, str] = {}
+    for slug, (leaid, name, state) in sorted(HAND_DISTRICT_LEAIDS.items()):
+        if slug not in hand_ids:
+            raise ImportError_(f"HAND_DISTRICT_LEAIDS names unknown hand district '{slug}'")
+        row = directory.get(leaid)
+        if row is None or row.get("n") != name or (row.get("s") or "").upper() != state:
+            raise ImportError_(
+                f"{slug}: NCES directory row for {leaid} is {row!r}, expected {name!r} in {state}"
+            )
+        if hand_ids[slug].get("state") != state:
+            raise ImportError_(f"{slug}: hand catalogue state differs from NCES state {state}")
+        out[slug] = leaid
+    missing = sorted(
+        d["id"]
+        for d in hand.get("districts", [])
+        if (d.get("country") or "US").upper() == "US" and d["id"] not in out and not d.get("leaid")
     )
+    if missing:
+        raise ImportError_(f"hand-catalogue US districts without an LEAID: {missing}")
+    return out
+
+
+def _is_ccss_state(state: str, subject: str) -> bool:
+    from curriculum_svc.state_standards import ccss_relationship
+
+    return ccss_relationship(state, subject).relationship == "adopted"
+
+
+def build_packs(skills: list[dict], imported_districts: list[dict]) -> list[dict]:
+    """Per (subject x band): a CCSS pack for districts in CCSS states and a
+    CCSS PROXY pack for every other US district (hand-seeded + imported).
+    Same official skills in both — what differs is what they are FOR."""
+    hand = json.loads(_HAND_CATALOGUE.read_text(encoding="utf-8"))
+    state_by_district = {
+        d["id"]: d["state"]
+        for d in [*hand.get("districts", []), *imported_districts]
+        if (d.get("country") or "US").upper() == "US"
+    }
     packs: list[dict] = []
     for subject in SUBJECTS:
+        ccss_ids = sorted(i for i, st in state_by_district.items() if _is_ccss_state(st, subject))
+        proxy_ids = sorted(i for i in state_by_district if i not in set(ccss_ids))
         for band in GRADE_BANDS:
             band_label = "K" if band == "k" else band
             skill_ids = [
@@ -255,17 +330,35 @@ def build_packs(skills: list[dict], imported_districts: list[dict]) -> list[dict
             ]
             if not skill_ids:
                 raise ImportError_(f"no skills imported for {subject} grade {band_label}")
-            packs.append(
-                {
-                    "id": f"us-ccss-import-{subject}-{band}",
-                    "title": f"CCSS {subject.upper()} Grade {band_label} (official import)",
-                    "subject": subject,
-                    "gradeBand": band_label,
-                    "districtIds": district_ids,
-                    "skillIds": skill_ids,
-                    "frameworkCode": "US-CCSS",
-                }
-            )
+            for role, pack_id, title, district_ids in (
+                (
+                    "ccss",
+                    f"us-ccss-import-{subject}-{band}",
+                    f"CCSS {subject.upper()} Grade {band_label} (official import)",
+                    ccss_ids,
+                ),
+                (
+                    "ccss_proxy",
+                    f"us-ccss-proxy-{subject}-{band}",
+                    f"CCSS {subject.upper()} Grade {band_label} (official CCSS text, a stand-in "
+                    "for state standards not yet ingested)",
+                    proxy_ids,
+                ),
+            ):
+                if not district_ids:
+                    continue
+                packs.append(
+                    {
+                        "id": pack_id,
+                        "title": title,
+                        "subject": subject,
+                        "gradeBand": band_label,
+                        "districtIds": district_ids,
+                        "skillIds": skill_ids,
+                        "frameworkCode": "US-CCSS",
+                        "standardsRole": role,
+                    }
+                )
     packs.sort(key=lambda p: p["id"])
     return packs
 
@@ -284,6 +377,7 @@ def compile_imported() -> dict:
             "services/curriculum-svc/scripts/import_ccss.py — do not hand-edit."
         ),
         "districts": districts,
+        "districtLeaids": hand_district_leaids(),
         "skills": skills,
         "contentPacks": packs,
     }

@@ -48,6 +48,20 @@ const platformScoreColumns = {
   agsEndpoints: ltiPlatforms.agsEndpoints,
 };
 
+/**
+ * The AGS scores URL for a line item. Per IMS AGS §3.3 the scores container
+ * lives at the line item URL with "/scores" appended to the PATH — a line
+ * item URL that carries a query string (Canvas appends ?type_id=…) must keep
+ * it after the path suffix, not have "/scores" glued onto the query. Naive
+ * string concatenation produced ".../lineitems/7?type_id=x/scores", which the
+ * platform 404s.
+ */
+export function agsScoresUrl(lineitemUrl: string): string {
+  const url = new URL(lineitemUrl);
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}/scores`;
+  return url.toString();
+}
+
 /** `https:` origin of `value`, or null. */
 export function httpsOrigin(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;

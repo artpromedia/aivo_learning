@@ -1,0 +1,269 @@
+{
+  "generator": {
+    "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
+    "placeholderSkills": 0,
+    "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "skillCatalogueDigest": "sha256:1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7",
+    "tool": "ml/scripts/generate_lesson_probe_packs.py",
+    "tutorDomains": [
+      "executive-function",
+      "life"
+    ]
+  },
+  "kind": "aivo.lesson-probe-pack/1",
+  "model": "aivo-educore",
+  "packId": "lesson-compass",
+  "probes": [
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 2.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "K-2",
+      "probeId": "compass-k-2-standard",
+      "request": "As the compass tutor, write a lesson on the skill \"Put materials away\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.1.organize",
+      "skillLabel": "Put materials away",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 1.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "K-2",
+      "probeId": "compass-k-2-supported",
+      "request": "As the compass tutor, write a lesson on the skill \"Plan before starting\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.2.plan",
+      "skillLabel": "Plan before starting",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 0.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "K-2",
+      "probeId": "compass-k-2-low_verbal",
+      "request": "As the compass tutor, write a lesson on the skill \"Follow a short sequence\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.k.sequence",
+      "skillLabel": "Follow a short sequence",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 5.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "3-5",
+      "probeId": "compass-3-5-standard",
+      "request": "As the compass tutor, write a lesson on the skill \"Start a manageable step\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.3.initiate",
+      "skillLabel": "Start a manageable step",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 4.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "3-5",
+      "probeId": "compass-3-5-supported",
+      "request": "As the compass tutor, write a lesson on the skill \"Track multi-step directions\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.4.working-memory",
+      "skillLabel": "Track multi-step directions",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 3.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "3-5",
+      "probeId": "compass-3-5-low_verbal",
+      "request": "As the compass tutor, write a lesson on the skill \"Check progress\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "executive.function.5.monitor",
+      "skillLabel": "Check progress",
+      "subject": "executive-function",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 8.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "6-8",
+      "probeId": "compass-6-8-standard",
+      "request": "As the compass tutor, write a lesson on the skill \"Use a self-advocacy script\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.6.advocacy.request",
+      "skillLabel": "Use a self-advocacy script",
+      "subject": "life",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 7.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "6-8",
+      "probeId": "compass-6-8-supported",
+      "request": "As the compass tutor, write a lesson on the skill \"Navigate a community setting\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.6.community.navigate",
+      "skillLabel": "Navigate a community setting",
+      "subject": "life",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 6.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "6-8",
+      "probeId": "compass-6-8-low_verbal",
+      "request": "As the compass tutor, write a lesson on the skill \"Follow a daily living routine\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.6.daily.routine",
+      "skillLabel": "Follow a daily living routine",
+      "subject": "life",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 12.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "9-12",
+      "probeId": "compass-9-12-standard",
+      "request": "As the compass tutor, write a lesson on the skill \"Participate in civic life\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.cp.civic.12",
+      "skillLabel": "Participate in civic life",
+      "subject": "life",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 11.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "9-12",
+      "probeId": "compass-9-12-supported",
+      "request": "As the compass tutor, write a lesson on the skill \"Use public or accessible transportation\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.cp.transport.11",
+      "skillLabel": "Use public or accessible transportation",
+      "subject": "life",
+      "tutor": "compass"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 10.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "9-12",
+      "probeId": "compass-9-12-low_verbal",
+      "request": "As the compass tutor, write a lesson on the skill \"Explore career interests and aptitudes\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "cec.ls.emp.explore.9",
+      "skillLabel": "Explore career interests and aptitudes",
+      "subject": "life",
+      "tutor": "compass"
+    }
+  ],
+  "servingPolicy": {
+    "hostedAllowed": false,
+    "modelChain": [
+      "aivo-educore",
+      "aivo-tutor",
+      "aivo-reasoner"
+    ],
+    "onUnavailable": "self_hosted_unavailable"
+  },
+  "tutor": "compass",
+  "version": "0.1.0"
+}

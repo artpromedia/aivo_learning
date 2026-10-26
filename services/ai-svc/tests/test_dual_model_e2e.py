@@ -198,7 +198,10 @@ def test_baseline_fails_safely_into_review_instead_of_a_lesser_model(monkeypatch
     assert plane[0][1]["runtimeOptions"] == {"thinking": "thinking"}
 
 
-def test_kill_switch_returns_every_route_to_the_legacy_chain(monkeypatch):
+def test_kill_switch_never_sends_tutor_chat_to_a_hosted_vendor(monkeypatch):
+    # Model policy (owner, 2026-10-25): with the routed pools killed, tutor
+    # chat falls to the AIVO-only plane ladder — never the hosted cascade.
+    # Nothing self-hosted serving is the typed, retryable 503.
     monkeypatch.setenv(flags.KILL_ENV, "1")
     plane = _stub_plane(monkeypatch, {"aivo-tutor": [TUTOR_OK]})
     hosted = _stub_hosted(monkeypatch)
@@ -213,5 +216,7 @@ def test_kill_switch_returns_every_route_to_the_legacy_chain(monkeypatch):
         },
         headers=HEADERS,
     )
-    assert res.status_code == 200 and res.json()["response"] == "hosted answer"
-    assert plane == [] and hosted == [llm_gateway.MODEL_PRIORITY[0]]
+    assert res.status_code == 503, res.text
+    error = res.json()["detail"]["error"]
+    assert error["code"] == "self_hosted_unavailable" and error["retryable"] is True
+    assert plane == [] and hosted == []

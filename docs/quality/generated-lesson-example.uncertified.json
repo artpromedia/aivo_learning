@@ -13,6 +13,7 @@
     "pii": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
     "readability": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
     "answer_correctness": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "no_answer_leakage": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
     "accessibility": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
     "curriculum_adherence": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" }
   },

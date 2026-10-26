@@ -46,9 +46,39 @@ def test_validate_passes_on_the_committed_registry():
 
 
 def test_suite_record_check_is_in_sync_for_both_suites():
-    for suite in ("edu-eval", "aivo-ali"):
-        code, payload, _ = run("suite-record", suite, "--check")
+    # Exactly the CI commands (CC-22 gate): with no --version, edu-eval checks
+    # its LATEST code suite (edu-eval/2.0.0 since BX09) — plus the frozen
+    # edu-eval/1.0.0 record, whose evaluator code BX09 must not move.
+    for args in (("edu-eval",), ("edu-eval", "--version", "edu-eval/1.0.0"), ("aivo-ali",)):
+        code, payload, _ = run("suite-record", *args, "--check")
         assert code == 0 and payload["outcome"] == "in-sync", payload
+        assert payload["drift"] == [] and payload["blockers"] == [], payload
+
+
+def test_edu_eval_2_record_is_committed_unsigned_and_pins_the_teaching_judge():
+    """BX09: the edu-eval/2.0.0 record is committed so CI's
+    ``suite-record edu-eval --check`` is in sync — UNSIGNED: nothing here
+    signs it; a human runs ``sign-suite`` with the suite key. It pins the
+    teaching evaluator code, the serving validator included."""
+    from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
+
+    _code, payload, _ = run("suite-record", "edu-eval", "--check")
+    # Interpreter-independent half: the record EXISTS (never "missing") and
+    # its probe / threshold digests match the code. The AST-normalised
+    # evaluator digest is Python-version specific; its in-sync outcome is
+    # pinned above on CI's interpreter (Python 3.11), like every record's.
+    assert payload["outcome"] != "missing", payload
+    assert not {"suiteDigest", "itemSetDigest", "rubricDigest"} & set(payload["drift"]), payload
+    assert payload["version"] == "edu-eval/2.0.0"
+    assert payload["file"].endswith("edu-eval-2.0.0.json")
+    record = json.loads(Path(payload["file"]).read_text(encoding="utf-8"))
+    assert record["signature"] is None
+    assert record["signingStatus"].startswith("unsigned:BLOCKED_REAL_ENV")
+    assert set(record["evaluatorFiles"]) == {*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES}
+    assert "services/ai-svc/src/ai_svc/services/answer_withholding.py" in record["evaluatorFiles"]
+    assert {"answer_withholding", "level_scoped_help"} <= set(record["categories"])
+    assert record["supersedes"] is None and record["derivedFromCodeSuite"] is None
+    assert content_field_leaks(record) == []
 
 
 def test_fingerprint_refuses_item_files_inside_the_repository(tmp_path):
@@ -278,6 +308,10 @@ def test_suite_record_registers_a_derived_version_without_code_changes(tmp_path)
         "edu-eval/1.0.1",
         "--supersedes",
         "edu-eval/1.0.0",
+        # BX09: edu-eval/2.0.0 is now the latest code suite; a 1.0.x
+        # derivation names its base explicitly.
+        "--from",
+        "edu-eval/1.0.0",
         "--registry",
         str(registry),
         "--registered-at",
@@ -296,6 +330,10 @@ def test_suite_record_registers_a_derived_version_without_code_changes(tmp_path)
         "--version",
         "edu-eval/1.0.1",
         "--supersedes",
+        "edu-eval/1.0.0",
+        # BX09: edu-eval/2.0.0 is now the latest code suite; a 1.0.x
+        # derivation names its base explicitly.
+        "--from",
         "edu-eval/1.0.0",
         "--registry",
         str(registry),

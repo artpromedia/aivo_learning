@@ -46,8 +46,10 @@ function ltiSessionSecret(): Uint8Array | null {
   return new TextEncoder().encode(LTI_SESSION_DEV_SECRET);
 }
 
-/** Roles integration-svc mints into aivo_lti_session (lti/role-mapping.ts). */
-const LTI_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "LEARNER"]);
+/** Roles integration-svc mints into aivo_lti_session (lti/role-mapping.ts).
+ * BX11: an LMS-asserted role is never an AIVO admin role — TEACHER is the
+ * ceiling, so a DISTRICT_ADMIN claim in a launch session is refused here too. */
+const LTI_ROLES = new Set(["TEACHER", "CAREGIVER", "LEARNER"]);
 
 interface LtiSessionClaims extends jose.JWTPayload {
   role?: string;

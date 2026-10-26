@@ -2416,6 +2416,41 @@
       "when": 1792526401442,
       "tag": "0344_engagement_award_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 345,
+      "version": "7",
+      "when": 1792526401443,
+      "tag": "0345_lti_deployments_registered",
+      "breakpoints": true
+    },
+    {
+      "idx": 346,
+      "version": "7",
+      "when": 1792526401444,
+      "tag": "0346_bx06_objective_skill_mapping",
+      "breakpoints": true
+    },
+    {
+      "idx": 347,
+      "version": "7",
+      "when": 1792526401445,
+      "tag": "0347_ix04_lms_assignments_passback",
+      "breakpoints": true
+    },
+    {
+      "idx": 348,
+      "version": "7",
+      "when": 1792526401446,
+      "tag": "0348_ix04_lms_user_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 349,
+      "version": "7",
+      "when": 1792526401447,
+      "tag": "0349_bx10_district_id_aliases",
+      "breakpoints": true
     }
   ]
 }

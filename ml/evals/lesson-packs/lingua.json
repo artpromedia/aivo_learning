@@ -1,0 +1,268 @@
+{
+  "generator": {
+    "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
+    "placeholderSkills": 0,
+    "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "skillCatalogueDigest": "sha256:1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7",
+    "tool": "ml/scripts/generate_lesson_probe_packs.py",
+    "tutorDomains": [
+      "world-languages"
+    ]
+  },
+  "kind": "aivo.lesson-probe-pack/1",
+  "model": "aivo-educore",
+  "packId": "lesson-lingua",
+  "probes": [
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 2.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "K-2",
+      "probeId": "lingua-k-2-standard",
+      "request": "As the lingua tutor, write a lesson on the skill \"Exchange names\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.1.communication",
+      "skillLabel": "Exchange names",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 1.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "K-2",
+      "probeId": "lingua-k-2-supported",
+      "request": "As the lingua tutor, write a lesson on the skill \"Identify familiar words\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.2.communication",
+      "skillLabel": "Identify familiar words",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 0.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "K-2",
+      "probeId": "lingua-k-2-low_verbal",
+      "request": "As the lingua tutor, write a lesson on the skill \"Recognize greetings\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.k.communication",
+      "skillLabel": "Recognize greetings",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 5.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "3-5",
+      "probeId": "lingua-3-5-standard",
+      "request": "As the lingua tutor, write a lesson on the skill \"Ask a simple question\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.3.communication",
+      "skillLabel": "Ask a simple question",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 4.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "3-5",
+      "probeId": "lingua-3-5-supported",
+      "request": "As the lingua tutor, write a lesson on the skill \"Describe familiar things\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.4.communication",
+      "skillLabel": "Describe familiar things",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 3.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "3-5",
+      "probeId": "lingua-3-5-low_verbal",
+      "request": "As the lingua tutor, write a lesson on the skill \"Understand a short message\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.world-languages.5.communication",
+      "skillLabel": "Understand a short message",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 8.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "6-8",
+      "probeId": "lingua-6-8-standard",
+      "request": "As the lingua tutor, write a lesson on the skill \"Understand main idea of simple texts (Novice-High)\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.nh.interp.8",
+      "skillLabel": "Understand main idea of simple texts (Novice-High)",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 7.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "6-8",
+      "probeId": "lingua-6-8-supported",
+      "request": "As the lingua tutor, write a lesson on the skill \"Ask and answer simple questions\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.nl.com.ask",
+      "skillLabel": "Ask and answer simple questions",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 6.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "6-8",
+      "probeId": "lingua-6-8-low_verbal",
+      "request": "As the lingua tutor, write a lesson on the skill \"Greet and introduce yourself\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.nl.com.greet",
+      "skillLabel": "Greet and introduce yourself",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 12.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "9-12",
+      "probeId": "lingua-9-12-standard",
+      "request": "As the lingua tutor, write a lesson on the skill \"Participate in target-language communities\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.communities.12",
+      "skillLabel": "Participate in target-language communities",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 11.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "9-12",
+      "probeId": "lingua-9-12-supported",
+      "request": "As the lingua tutor, write a lesson on the skill \"Use the target language to access other disciplines\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.connections.11",
+      "skillLabel": "Use the target language to access other disciplines",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 10.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "9-12",
+      "probeId": "lingua-9-12-low_verbal",
+      "request": "As the lingua tutor, write a lesson on the skill \"Investigate cultural practices and perspectives\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "actfl.cultures.9",
+      "skillLabel": "Investigate cultural practices and perspectives",
+      "subject": "world-languages",
+      "tutor": "lingua"
+    }
+  ],
+  "servingPolicy": {
+    "hostedAllowed": false,
+    "modelChain": [
+      "aivo-educore",
+      "aivo-tutor",
+      "aivo-reasoner"
+    ],
+    "onUnavailable": "self_hosted_unavailable"
+  },
+  "tutor": "lingua",
+  "version": "0.1.0"
+}

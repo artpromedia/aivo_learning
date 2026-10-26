@@ -55,7 +55,8 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # the pins alongside the data, exactly like the snapshot check).
     assert summary["authorities"] == 135
     assert summary["countries"] == 21
-    assert summary["contentPacks"] == 44
+    # BX10: +18 CCSS proxy packs (same skills, honest standards role).
+    assert summary["contentPacks"] == 62
     assert summary["uniqueSkills"] == 1538
 
     # Nothing may claim production_qualified: no task-quality evidence exists.

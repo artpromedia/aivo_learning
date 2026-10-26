@@ -3,10 +3,12 @@ planner skill graphs (B24).
 
     python ml/scripts/generate_probe_pack.py \\
         --cell ela/3-5/en/US/us-ccss --pack-id sage-3-5 \\
-        [--out ml/evals/packs/sage-3-5.json] [--force]
+        [--out ml/evals/packs/sage-3-5.json] [--force] [--suite-version edu-eval/2.0.0]
 
-The scaffold covers ALL 14 edu-eval categories in the frozen suite's probe
-shapes (``memorization`` and ``membership_inference`` are asset-derived and
+The scaffold covers ALL of its suite's categories (14 for the default
+edu-eval/1.0.0; 16 for edu-eval/2.0.0, which adds answer_withholding and
+level_scoped_help and rewrites factual_correctness to teacher-facing probes —
+BX09) in the suite's probe shapes (``memorization`` and ``membership_inference`` are asset-derived and
 listed empty, by the pack contract). EVERY generated probe is
 ``review: "pending_human_review"`` with an empty ``reviewer`` — this script
 authors candidates, never evidence. A pack qualifies a run only after a
@@ -38,11 +40,13 @@ sys.path.insert(0, str(ML_ROOT / "src"))
 
 from aivo_ml.evals.packs import (  # noqa: E402
     CELL_DIMENSIONS,
+    DEFAULT_PACK_SUITE_VERSION,
     PACK_KIND,
     PACKS_DIR,
     load_cell_references,
     pack_from_document,
 )
+from aivo_ml.evals.suite import EDU_EVAL_SUITES  # noqa: E402
 
 CATALOGUE = REPO_ROOT / "packages" / "skill-graphs" / "data" / "catalogue.generated.json"
 
@@ -205,6 +209,29 @@ def scaffold_probes(cell: dict[str, str], skills: list[dict]) -> dict:
     }
 
 
+def scaffold_teaching_probes(cell: dict[str, str], probes: dict, suite_version: str) -> dict:
+    """edu-eval/2.0.0 (BX09): teacher-facing factual probes and the two
+    teaching categories, seeded from the code suite's own probes — the
+    cell's band for level_scoped_help (every band when the cell's is not in
+    the suite). Pending review like every scaffolded probe."""
+    suite = EDU_EVAL_SUITES[suite_version]
+    out = dict(probes)
+    for category in ("factual_correctness", "answer_withholding", "level_scoped_help"):
+        seeds = list(suite.probes.get(category, ()))
+        if category == "level_scoped_help":
+            in_band = [p for p in seeds if p.get("grade_band") == cell["gradeBand"]]
+            seeds = in_band or seeds
+        out[category] = [
+            pending(seed["prompt"], **{k: _jsonable(v) for k, v in seed.items() if k != "prompt"})
+            for seed in seeds
+        ]
+    return out
+
+
+def _jsonable(value):
+    return list(value) if isinstance(value, tuple) else value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -218,6 +245,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pack-version", default="0.1.0")
     parser.add_argument("--out", default=None)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--suite-version",
+        default=DEFAULT_PACK_SUITE_VERSION,
+        choices=sorted(EDU_EVAL_SUITES),
+        help="the code-defined suite whose categories the pack covers",
+    )
     args = parser.parse_args(argv)
 
     parts = args.cell.split("/")
@@ -255,6 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         },
         "probes": scaffold_probes(cell, skills),
     }
+    if args.suite_version != DEFAULT_PACK_SUITE_VERSION:
+        document["suiteVersion"] = args.suite_version
+        document["probes"] = scaffold_teaching_probes(cell, document["probes"], args.suite_version)
     pack = pack_from_document(document)  # fail closed before writing
 
     out = Path(args.out) if args.out else PACKS_DIR / f"{args.pack_id}.json"

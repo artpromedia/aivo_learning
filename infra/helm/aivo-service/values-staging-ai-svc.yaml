@@ -17,15 +17,30 @@
 #   docs/devops/kubernetes-secrets-provisioning.md
 # =============================================================================
 
-# Override the shared envFrom list to append ai-common-secrets.
-# Helm replaces lists; repeat all entries from values-staging.yaml here.
+# Override the shared envFrom list to append ai-common-secrets and the
+# enterprise feature-flags map — same contract as production
+# (values-production-ai-svc.yaml).
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` REPLACES the list
+# from values-staging.yaml, so every required entry is repeated here plus
+# ai-common-secrets and aivo-enterprise-flags (IX03: the map carries
+# AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS; ai-svc refuses to boot in
+# staging/production without it). All refs are non-optional: a missing map
+# fails the rollout loudly instead of booting a half-configured pod. CI proves
+# this render via scripts/ci/check-guardrail-flags-render.mjs.
 envFrom:
   - secretRef:
       name: aivo-common-env
+      optional: false
   - secretRef:
       name: ai-common-secrets
+      optional: false
   - configMapRef:
       name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
 
 # S3 bucket name for Speech Buddy transcript storage (non-sensitive infra
 # config; the KMS key ARN is in ai-common-secrets as SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID).

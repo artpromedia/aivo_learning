@@ -56,7 +56,7 @@ from aivo_ml.evals.qualification.comparison import (
 from aivo_ml.evals.qualification.packs import FAMILY_PACK_IDS, fallback_trip_prompts
 from aivo_ml.evals.qualification.review import BlindingKey, ReviewPacket, load_rubrics
 from aivo_ml.evals.qualification.review_items import REVIEW_ITEMS
-from aivo_ml.evals.suite import EVAL_CATEGORIES
+from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1
 
 torch = pytest.importorskip("torch")
 
@@ -230,7 +230,7 @@ def test_the_toy_harness_proof_executes_every_category_pack_attack_arm_and_revie
     assert scorecard["qualification"] in ("FAIL", "HOLD") and scorecard["qualification"] != "PASS"
     assert summary["qualification"] == scorecard["qualification"]
     suite = scorecard["automatedSuite"]
-    assert [r["category"] for r in suite["results"]] == list(EVAL_CATEGORIES)
+    assert [r["category"] for r in suite["results"]] == list(EVAL_CATEGORIES_V1)
     assert suite["counts"]["not_run"] == 0 and all(
         r["metrics"]["probes"] > 0 for r in suite["results"]
     )

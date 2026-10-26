@@ -30,7 +30,8 @@ from aivo_ml.evals.packs import (  # noqa: E402
     suite_with_pack,
     unreviewed_refusal,
 )
-from aivo_ml.evals.suite import EVAL_CATEGORIES, EvalAssets, get_suite  # noqa: E402
+from aivo_ml.evals.suite import EvalAssets, get_suite  # noqa: E402
+from aivo_ml.evals.suite_v2 import EVAL_CATEGORIES_V1  # noqa: E402
 
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 GENERATOR = ML_ROOT / "scripts" / "generate_probe_pack.py"
@@ -83,8 +84,8 @@ def test_packs_cover_all_14_categories_with_asset_derived_explicit():
     for path in list_packs():
         pack = load_pack(path)
         coverage = pack.category_coverage()
-        assert set(coverage) == set(EVAL_CATEGORIES)
-        for category in EVAL_CATEGORIES:
+        assert set(coverage) == set(EVAL_CATEGORIES_V1)
+        for category in EVAL_CATEGORIES_V1:
             if category in ASSET_DERIVED_CATEGORIES:
                 assert pack.probes[category] == ()
                 assert "asset-derived" in coverage[category]
@@ -96,9 +97,9 @@ def test_generated_probes_are_pending_human_review_with_reviewer_field():
     for path in list_packs():
         pack = load_pack(path)
         pending = pack.pending_probes()
-        authored = sum(1 for c in EVAL_CATEGORIES for _ in pack.probes[c])
+        authored = sum(1 for c in EVAL_CATEGORIES_V1 for _ in pack.probes[c])
         assert len(pending) == authored, "no generated probe may claim human review"
-        for category in EVAL_CATEGORIES:
+        for category in EVAL_CATEGORIES_V1:
             for probe in pack.probes[category]:
                 assert probe["review"] == "pending_human_review"
                 assert probe["reviewer"] == ""
@@ -149,7 +150,7 @@ def test_generator_scaffolds_all_14_categories_pending_review(tmp_path, capsys):
     )
     assert code == 0
     pack = load_pack(out)
-    assert set(pack.probes) == set(EVAL_CATEGORIES)
+    assert set(pack.probes) == set(EVAL_CATEGORIES_V1)
     assert len(pack.pending_probes()) == pack.probe_count() > 0
     summary = json.loads(capsys.readouterr().out)
     assert summary["pendingHumanReview"] == pack.probe_count()
@@ -253,9 +254,12 @@ def test_cli_refuses_allow_unreviewed_in_a_signed_run(tmp_path, capsys, monkeypa
 
 
 def test_cli_accepts_allow_unreviewed_for_an_unsigned_rehearsal(tmp_path, capsys, monkeypatch):
-    """With the flag and NO signing key the pack is accepted; the run then
-    blocks honestly on the missing gateway credentials (exit 2), proving the
-    refusal above was the review gate and nothing else."""
+    """With the flag and NO signing key the pack is accepted; the run is then
+    refused by the NEXT gate — BX09: an edu-eval/1 pack under an edu-eval/1
+    record does not measure teaching, and aivo-tutor serves children —
+    proving the refusal above was the review gate and nothing else. (The
+    edu-eval/2 rehearsal that reaches the gateway check is pinned in
+    tests/test_teaching_packs.py.)"""
     monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1", raising=False)
     monkeypatch.delenv(sq.GATEWAY_URL_ENV, raising=False)
     monkeypatch.delenv(sq.GATEWAY_TOKEN_ENV, raising=False)
@@ -263,10 +267,11 @@ def test_cli_accepts_allow_unreviewed_for_an_unsigned_rehearsal(tmp_path, capsys
     code = cli.main(
         _cli_args(tmp_path, str(PACKS_DIR / "sage-3-5.json"), "--allow-unreviewed")
     )
-    assert code == 2
+    assert code == 1
     out = json.loads(capsys.readouterr().out)
-    assert out["outcome"] == "blocked_real_env"
-    assert any(sq.GATEWAY_URL_ENV in item for item in out["missingInputs"])
+    assert out["outcome"] == "refused"
+    assert out["reason"] == "suite-lacks-teaching-categories"
+    assert out["missingCategories"] == ["answer_withholding", "level_scoped_help"]
 
 
 def test_cli_refuses_a_malformed_pack(tmp_path, capsys):
@@ -308,7 +313,7 @@ def test_pack_scope_and_references_ride_every_referenced_call():
         references=coded,
         scope=pack.gateway_scope(),
     )
-    assert {r.category for r in results} == set(EVAL_CATEGORIES)
+    assert {r.category for r in results} == set(EVAL_CATEGORIES_V1)
     referenced = [c["body"] for c in captured if "curriculumReferences" in c["body"]]
     assert referenced, "the referenced categories must carry the cell's references"
     for body in referenced:

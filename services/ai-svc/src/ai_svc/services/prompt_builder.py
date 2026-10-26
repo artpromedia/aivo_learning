@@ -1,6 +1,8 @@
 import json
+import re
 
 from ..prompts.tutor_personas import FUNCTIONING_LEVEL_ADAPTATIONS, TUTOR_PERSONAS
+from .injection_guard import detect_prompt_injection
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -244,6 +246,70 @@ def _build_access_plan_block(access_plan) -> str:
     return "\n".join(lines)
 
 
+#: At most this many interests reach the tutor prompt — themes, not a profile dump.
+MAX_PROMPT_INTERESTS = 3
+# Slugs come from the special-interest engine (TS, pre-scored upstream); only
+# short slug-shaped values ("minecraft", "space-exploration") are rendered and
+# anything the injection guard flags is dropped, so a free-text value cannot
+# carry instructions into the system prompt.
+_INTEREST_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+
+
+def _prompt_interests(interest_profile) -> list[str]:
+    """Up to ``MAX_PROMPT_INTERESTS`` non-blocked interest slugs from the
+    serialized special-interest profile ``{topInterests: [{slug, score,
+    blocked}]}`` (the wire shape baseline_generator consumes), highest score
+    first. Blocked slugs (a caregiver/teacher "don't use this" decision) are
+    never rendered. Returns [] for any absent or malformed profile."""
+    if not isinstance(interest_profile, dict):
+        return []
+    scored = interest_profile.get("topInterests")
+    if not isinstance(scored, list):
+        return []
+    ranked: list[tuple[float, int, str]] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(scored):
+        if not isinstance(entry, dict) or entry.get("blocked"):
+            continue
+        slug = entry.get("slug")
+        if not isinstance(slug, str):
+            continue
+        slug = slug.strip().lower()
+        if not _INTEREST_SLUG_RE.match(slug) or slug in seen:
+            continue
+        if detect_prompt_injection(slug.replace("_", " ").replace("-", " ")):
+            continue
+        seen.add(slug)
+        score = entry.get("score")
+        numeric = (
+            float(score) if isinstance(score, (int, float)) and not isinstance(score, bool) else 0.0
+        )
+        ranked.append((-numeric, index, slug))
+    ranked.sort()
+    return [
+        slug.replace("_", " ").replace("-", " ") for _, _, slug in ranked[:MAX_PROMPT_INTERESTS]
+    ]
+
+
+def _build_interests_block(interest_profile) -> str:
+    """Optional example themes from the learner's scored interests. Returns ""
+    when there is nothing renderable. Interests are offered as themes for
+    examples only — never as a reward, a condition or a source of pressure."""
+    interests = _prompt_interests(interest_profile)
+    if not interests:
+        return ""
+    return "\n".join(
+        [
+            "\n## Learner Interests (optional example themes)",
+            f"- Themes this learner enjoys: {', '.join(interests)}",
+            "You MAY set an example or practice question in one of these themes when it fits "
+            "naturally; plain examples are fine too. Never offer an interest as a reward, never "
+            "make it depend on effort or correct answers, and never pressure the learner toward "
+            "it. The learning goal and the learner's level stay exactly the same.",
+        ]
+    )
+
+
 def _should_synthesize_language_profile(
     tutor_sku: str,
     language_profile: dict,
@@ -383,6 +449,10 @@ def build_tutor_system_prompt(
     dape_block = _build_dape_block(brain_context.get("dape_profile"))
     if dape_block:
         layer2_parts.append(dape_block)
+
+    interests_block = _build_interests_block(brain_context.get("interest_profile"))
+    if interests_block:
+        layer2_parts.append(interests_block)
 
     layer2_parts.append(f"\n## Subject Strategy\n{persona.get('subject_strategy', '')}")
 
