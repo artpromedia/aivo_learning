@@ -689,5 +689,10 @@
       ],
       "where": "purged_at IS NOT NULL"
     }
+  ],
+  "0351_care_support_evidence": [
+    {
+      "table": "care_support_evidence"
+    }
   ]
 }

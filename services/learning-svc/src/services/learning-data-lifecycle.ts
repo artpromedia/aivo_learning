@@ -2,9 +2,12 @@
 import { LEARNING_EXPORT_FIELDS } from "./learning-export-fields.js";
 import { assertLearnerLifecycleCoverage } from "./learner-lifecycle-coverage.js";
 import * as s from "@aivo/db";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 
 export const LEARNING_DATA = [
+  // Family writes supports-only contributions; this shared-DB lifecycle
+  // subscriber exports/erases them without feeding any learning writer.
+  ["care_support_evidence", s.careSupportEvidence],
   // Complete Learning Experience E1–E5 (0325–0329), children before parents.
   // Project media bytes are physically disposed through
   // learner_media_deletion_tasks (queued in the erase transaction below).
@@ -134,6 +137,8 @@ export async function learningData(
     ];
     const tenantId = subject.tenantId ?? rows[0]?.tenantId;
     if (!tenantId) throw new Error("learning_subject_tenant_required");
+    // RLS-protected owner tables must see the resolved, authorized tenant.
+    await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenantId}, true)`);
     const covered = new Set<string>(
       [...LEARNING_DATA, ...LEARNING_PARENTS].map(([name]) => name),
     );
@@ -264,3 +269,4 @@ export async function learningData(
     return { counts, bundle };
   });
 }
+

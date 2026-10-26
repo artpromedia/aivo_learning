@@ -1,3 +1,4 @@
+import { RoleTaskInputError } from "../lib/role-task-page.js";
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
 import { learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
@@ -27,7 +28,7 @@ import { pageRoster, resolvePageSize, ROSTER_SCAN_LIMIT } from "../lib/teacher-r
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { buildRoleTaskFeed } from "../lib/role-tasks.js";
 import { createLogger } from "@aivo/observability";
-import type { RoleTaskRole } from "@aivo/role-tasks";
+import type { RoleTaskRole, RoleTaskKind } from "@aivo/role-tasks";
 import {
   listSessionNotes,
   saveSessionNote,
@@ -935,6 +936,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   app.get("/api/family/tasks", { schema: getRoleTasksSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    reply.header("cache-control", "private, no-store");
+    if (!isUuid(claims.sub) || !isUuid(claims.tenantId)) return reply.code(403).send({ error: "task_principal_forbidden" });
     const requested = (request.query as { role?: string } | undefined)?.role;
     // The role comes from the VERIFIED claims; a query hint may only narrow
     // to a role the caller actually holds.
@@ -963,13 +966,16 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     // then a validated ?tz hint, then UTC. Resolved here because only the
     // request can see it.
     const day = await viewerDay(request, claims.sub);
-    return buildRoleTaskFeed({
-      db,
-      role,
-      viewerUserId: claims.sub,
-      tenantId: claims.tenantId,
-      day,
-    });
+    const query = request.query as { learnerId?: string; kind?: RoleTaskKind; limit?: number; cursor?: string };
+    try {
+      return await buildRoleTaskFeed({
+        db, role, viewerUserId: claims.sub, tenantId: claims.tenantId, day,
+        learnerId: query.learnerId, kind: query.kind, limit: query.limit, cursor: query.cursor,
+      });
+    } catch (err) {
+      if (err instanceof RoleTaskInputError) return reply.code(err.statusCode).send({ error: err.code });
+      throw err;
+    }
   });
 
   // Therapist reports across the caseload → frontend Report[] (listTherapistReports).

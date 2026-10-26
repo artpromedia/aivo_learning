@@ -146,6 +146,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "billingDiscountReservations",
+    "billing_discount_reservations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "billingPriceSnapshots",
     "billing_price_snapshots",
     ["learner_id"],
@@ -221,6 +227,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["brainStates", "brain_states", ["learner_id"], "review_required"],
   ["breakActivities", "break_activities", ["learner_id"], "review_required"],
+  ["careSupportEvidence", "care_support_evidence", ["learner_id"], "learning-svc/export+erase"],
   [
     "caregiverObservations",
     "caregiver_observations",
@@ -798,6 +805,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "lesson_support_decisions",
     ["learner_id"],
     "learning-svc/export+erase",
+  ],
+  [
+    "lmsPassbackAttempts",
+    "lms_passback_attempts",
+    ["learner_id"],
+    "review_required",
   ],
   [
     "mainBrainFindings",

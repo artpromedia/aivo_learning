@@ -338,6 +338,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions" },
     { method: "DELETE", pattern: "/api/family/teacher/quizzes/:param/questions/:param" },
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/results" },
+    // Dashboard task exact-submission review; upstream reauthorizes author, tenant and learner.
+    { method: "GET", pattern: "/api/family/teacher/quizzes/:param/submissions/:param" },
+    { method: "POST", pattern: "/api/family/teacher/quizzes/:param/submissions/:param/review" },
     { method: "GET", pattern: "/api/family/teacher/report-kpis" },
     { method: "GET", pattern: "/api/family/teacher/reports" },
     { method: "GET", pattern: "/api/family/teacher/reports/:param/data" },
@@ -1022,3 +1025,4 @@ export function normalizedPathForLog(segments: readonly string[]): string {
     .map((s) => (s.length > 40 || s.includes("@") || (/\d/.test(s) && s.length >= 6) ? ":param" : s))
     .join("/")}`;
 }
+

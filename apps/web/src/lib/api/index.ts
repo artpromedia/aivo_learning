@@ -81,6 +81,7 @@ export type {
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
+export * from "./quiz-review";
 export type {
   MeasurementDenominators,
   MeasurementExport,
@@ -3180,10 +3181,23 @@ export type {
   RoleTaskRole,
 } from "@aivo/role-tasks";
 
-export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
-  viaService<RoleTaskFeedWire, RoleTaskFeedWire>(
+export interface RoleTaskQuery {
+  learnerId?: string;
+  kind?: import("@aivo/role-tasks").RoleTaskKind;
+  limit?: number;
+  cursor?: string;
+}
+
+/** Native and web share the same current-authorization, per-kind continuation. */
+export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver", query: RoleTaskQuery = {}) => {
+  const params = new URLSearchParams({ role });
+  if (query.learnerId) params.set("learnerId", query.learnerId);
+  if (query.kind) params.set("kind", query.kind);
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  if (query.cursor) params.set("cursor", query.cursor);
+  return viaService<RoleTaskFeedWire, RoleTaskFeedWire>(
     "family",
-    `/api/family/tasks?role=${encodeURIComponent(role)}`,
+    `/api/family/tasks?${params.toString()}`,
     (w) => w,
     // A degraded read resolves to a feed whose every kind is UNAVAILABLE —
     // never an empty `available` feed, which would render "all caught up"
@@ -3193,6 +3207,7 @@ export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
       return resolve<RoleTaskFeedWire>(degraded, degraded);
     },
   );
+};
 
 /**
  * Complete a durable task request (R19: role_task_requests) as its

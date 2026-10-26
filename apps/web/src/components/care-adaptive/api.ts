@@ -4,11 +4,11 @@
  * Mirrors lib/api/adaptive-plan.ts: routes answer the house `Result`
  * transport whose `data` is an adaptive SourceEnvelope; transport failures
  * and missing endpoints map to typed `unavailable`/`degraded` here — never
- * mock success. The evidence mutation is typed `MutationResult` and, until a
- * durable care-evidence store exists, always resolves to the honest
- * `unavailable` state the server answers (503 SERVICE_UNCONFIGURED).
+ * mock success. Care evidence persists through the family-owned support
+ * context store and succeeds only with its durable receipt.
  */
 import type { MutationResult, SourceEnvelope } from "@aivo/adaptive-states";
+import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import type { CareAdaptiveOverviewVM, CareEvidenceContribution } from "./contract";
 
 const BASE = "/api/care/adaptive/learners/";
@@ -31,8 +31,8 @@ export async function fetchCareOverview(
   learnerId: string,
 ): Promise<SourceEnvelope<CareAdaptiveOverviewVM>> {
   try {
-    const res = await fetch(BASE + encodeURIComponent(learnerId) + "/overview", {
-      headers: { accept: "application/json" },
+    const res = await fetch(apiUrl(BASE + encodeURIComponent(learnerId) + "/overview"), {
+      headers: { accept: "application/json", ...authHeaders() },
     });
     if (res.status === 404 || res.status === 501) {
       return { state: "unavailable", data: null, reason: "endpoint-missing" };
@@ -41,7 +41,7 @@ export async function fetchCareOverview(
       return { state: "unavailable", data: null, reason: "not-authorized" };
     }
     const wire = (await res.json()) as WireResult<SourceEnvelope<CareAdaptiveOverviewVM>>;
-    if (wire.status === "error" || !wire.data) {
+    if (!res.ok || wire.status === "error" || !wire.data) {
       const code = wire.error?.code ?? "http-" + res.status;
       return UNAVAILABLE_CODES.has(code)
         ? { state: "unavailable", data: null, reason: code }
@@ -59,20 +59,25 @@ export async function fetchCareOverview(
 }
 
 /**
- * Submit a structured care contribution. Typed honest mutation: the server
- * currently answers 503 SERVICE_UNCONFIGURED (no care-evidence store), which
- * lands here as `{ ok:false, state:"unavailable" }` — the designed
- * "recording care observations isn't available yet" state. No fake success.
+ * Keep options.clientRequestId for retries of an uncertain submit, changing
+ * it only for a new logical contribution. Legacy callers still work with a
+ * once-per-call fallback key, but a later legacy call is NOT an idempotent
+ * retry. This adapter never automatically retries a write.
  */
 export async function submitCareEvidence(
   learnerId: string,
   contribution: CareEvidenceContribution,
+  options: { clientRequestId?: string } = {},
 ): Promise<MutationResult> {
+  const clientRequestId = options.clientRequestId ?? (
+    globalThis.crypto?.randomUUID?.() ??
+    `care-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  );
   try {
-    const res = await fetch(BASE + encodeURIComponent(learnerId) + "/evidence", {
+    const res = await fetch(apiUrl(BASE + encodeURIComponent(learnerId) + "/evidence"), {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(contribution),
+      headers: { "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ ...contribution, clientRequestId }),
     });
     if (res.status === 404 || res.status === 501) {
       return { ok: false, state: "unavailable", reason: "endpoint-missing" };
@@ -81,10 +86,14 @@ export async function submitCareEvidence(
     const wire = (await res.json().catch(() => null)) as WireResult<{
       receipt?: { id: string; kind: string; actor: string; at: string };
     }> | null;
-    if (wire?.status === "success" && wire.data?.receipt) {
-      return { ok: true, receipt: wire.data.receipt };
+    const receipt = wire?.data?.receipt;
+    const validReceipt = receipt && typeof receipt.id === "string" && receipt.id.trim().length > 0 &&
+      receipt.kind === "care_evidence_recorded" && typeof receipt.actor === "string" && receipt.actor.trim().length > 0 &&
+      typeof receipt.at === "string" && Number.isFinite(Date.parse(receipt.at));
+    if (res.ok && wire?.status === "success" && validReceipt) {
+      return { ok: true, receipt };
     }
-    const code = wire?.error?.code ?? "http-" + res.status;
+    const code = res.ok && wire?.status === "success" ? "INVALID_RECEIPT" : wire?.error?.code ?? "http-" + res.status;
     return UNAVAILABLE_CODES.has(code) || res.status === 503
       ? { ok: false, state: "unavailable", reason: code }
       : { ok: false, state: "degraded", reason: code };
@@ -92,3 +101,4 @@ export async function submitCareEvidence(
     return { ok: false, state: "unavailable", reason: "network" };
   }
 }
+

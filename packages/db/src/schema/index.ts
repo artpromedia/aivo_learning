@@ -150,3 +150,5 @@ export * from "./shared-capacity.js";
 export * from "./learning-experience.js";
 export * from "./learner-voice.js";
 export * from "./lms-integration.js";
+
+export * from "./care-support-evidence.js";

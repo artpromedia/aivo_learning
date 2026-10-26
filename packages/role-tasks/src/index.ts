@@ -59,9 +59,9 @@ export type RoleTaskKind =
   | "upcoming_session"
   /** A class starting soon. NO PRODUCER: no schedule source carries times. */
   | "class_starting_soon"
-  /** A caregiver observation a professional asked for. NO PRODUCER yet. */
+  /** A durable caregiver observation request from a professional. */
   | "observation_requested"
-  /** IEP input a case manager asked this practitioner for. NO PRODUCER yet. */
+  /** A durable IEP-input request addressed to this practitioner. */
   | "iep_input_requested";
 
 export type RoleTaskCoverageVerdict = "available" | "unavailable" | "no_producer";
@@ -75,6 +75,13 @@ export interface RoleTaskCoverage {
    * reason — never a raw error or a stack.
    */
   reason?: string;
+  /** True only when this page exhausted the current source candidates. */
+  complete?: boolean;
+  returnedCount?: number;
+  /** Exact only for a complete first page; null means no exact total was counted. */
+  totalCount?: number | null;
+  /** Continue this kind with the same role, learner scope and limit. */
+  nextCursor?: string | null;
 }
 
 /** What the viewer may do about a task, and where. */
@@ -125,6 +132,9 @@ export interface RoleTaskFeed {
   generatedAt: string;
   tasks: RoleTask[];
   coverage: RoleTaskCoverage[];
+  contractVersion?: "role-tasks/2";
+  scope?: { learnerId: string | null };
+  pagination?: { consistency: "live-keyset"; pageSize: number };
 }
 
 /** Every kind a role's resolver can consume. */
@@ -173,13 +183,19 @@ export function tasksOfKind(feed: RoleTaskFeed, kind: RoleTaskKind): RoleTask[] 
  * distinction the hardcoded `false`/`0` destroyed.
  */
 export function countOfKind(feed: RoleTaskFeed, kind: RoleTaskKind): number | undefined {
-  return tasksOfKind(feed, kind)?.length;
+  const coverage = feed.coverage.find((c) => c.kind === kind);
+  if (!coverage || coverage.verdict !== "available") return undefined;
+  if (coverage.totalCount === null || coverage.complete === false) return undefined;
+  return coverage.totalCount ?? tasksOfKind(feed, kind)?.length;
 }
 
 /** True / false / undefined (unknown) for a kind's presence. */
 export function hasKind(feed: RoleTaskFeed, kind: RoleTaskKind): boolean | undefined {
-  const count = countOfKind(feed, kind);
-  return count === undefined ? undefined : count > 0;
+  const tasks = tasksOfKind(feed, kind);
+  if (tasks === undefined) return undefined;
+  if (tasks.length > 0) return true;
+  const coverage = feed.coverage.find((c) => c.kind === kind);
+  return coverage?.complete === false || coverage?.totalCount === null ? undefined : false;
 }
 
 /**
@@ -189,7 +205,7 @@ export function hasKind(feed: RoleTaskFeed, kind: RoleTaskKind): boolean | undef
  * failed read — the specific failure the audit called out.
  */
 export function hasUnreadableKinds(feed: RoleTaskFeed): boolean {
-  return feed.coverage.some((c) => c.verdict === "unavailable");
+  return feed.coverage.some((c) => c.verdict === "unavailable" || c.complete === false || c.totalCount === null);
 }
 
 /**
@@ -216,3 +232,6 @@ export function unreadableFeed(
     })),
   };
 }
+
+export { createRoleTaskAction, taskActionDestination, ROLE_TASK_ACTION_DESTINATIONS } from "./actions.js";
+export type { RoleTaskActionInput, RoleTaskNativeScreen, TaskActionDestinationContract, TaskDestinationReadiness } from "./actions.js";
