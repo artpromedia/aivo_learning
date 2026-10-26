@@ -3245,8 +3245,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
           curriculumUnitId:
             body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+          // BX06: with teacherAlignment off the class objective is visible but
+          // did not steer, so this lesson is never counted toward it.
           curriculumObjectiveIds:
-            body.supplemental === true ? [] : targetBundle.provenance.curriculumObjectiveIds,
+            body.supplemental === true || targetBundle.teacherTarget?.reason === "teacher_alignment_off"
+              ? []
+              : targetBundle.provenance.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----

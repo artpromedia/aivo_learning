@@ -349,6 +349,40 @@ test("1. prepare for the child: the planner's target skill IS the mapped graph s
   assert.equal(prov.teacherTarget.steering, true);
   assert.equal(prov.teacherTarget.objectiveId, ids.nbtObjectiveId);
   assert.deepEqual(session.curriculumObjectiveIds[0], ids.nbtObjectiveId);
+  // The planner's binding verdict is persisted with the provenance, and the
+  // learner wire carries only the learner-safe subset (no path distance or
+  // skill ids — those stay on adult surfaces).
+  assert.equal(prov.objectiveBinding.state, "bound");
+  assert.equal(prov.objectiveBinding.objectiveId, ids.nbtObjectiveId);
+  assert.deepEqual(body.objectiveBinding, { state: "bound", classClaimAllowed: true });
+});
+
+test("1b. prepare with an unmappable objective: the learner wire and the persisted provenance say unbound, no class claim", { skip: SKIP }, async () => {
+  const ctx = await brainContext(ids.unmappedObjectiveId);
+  installBrainStub(() => ctx);
+  let body: any;
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: { authorization: `Bearer ${ids.parentToken}` },
+      payload: { learnerId: ids.learnerId, tutorSlug: "nova" },
+    });
+    assert.equal(res.statusCode, 200, res.body.slice(0, 400));
+    body = res.json();
+    assert.equal(body.status, "ready", JSON.stringify(body).slice(0, 400));
+  } finally {
+    restoreFetch();
+  }
+  assert.deepEqual(body.objectiveBinding, { state: "unbound", classClaimAllowed: false });
+  assert.equal(body.whyLesson, null, "no 'your class is working on' card for a lesson that is not the class objective");
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const [session] = await db.select().from(d.lessonSessions).where(eq(d.lessonSessions.id, body.sessionId));
+  const prov = session.curriculumProvenance as Record<string, any>;
+  assert.equal(prov.objectiveBinding.state, "unbound");
+  assert.equal(prov.objectiveBinding.classClaimAllowed, false);
+  assert.equal(prov.objectiveBinding.objectiveId, ids.unmappedObjectiveId, "the teacher objective stays named for adults");
 });
 
 test("2. the same objective at delivery level 2 → a bridge skill below it, servedRole bridge, teacher objective as destination", { skip: SKIP }, async () => {
@@ -496,6 +530,31 @@ test("5. teacherAlignment off → teacher targets do not steer; provenance recor
     assert.equal(p.objectiveBinding, null);
     assert.equal(p.skillDecision.canonicalFocus, undefined);
 
+    // Through the real prepare route: the teacher's objective is visible,
+    // not steering, so its ids are not pinned to the lesson.
+    const ctx = await brainContext(ids.nbtObjectiveId);
+    installBrainStub(() => ctx);
+    let prepared: any;
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/learning/lesson-shell/prepare",
+        headers: { authorization: `Bearer ${ids.parentToken}` },
+        payload: { learnerId: ids.learnerId, tutorSlug: "nova" },
+      });
+      assert.equal(res.statusCode, 200, res.body.slice(0, 400));
+      prepared = res.json();
+      assert.equal(prepared.status, "ready", JSON.stringify(prepared).slice(0, 400));
+    } finally {
+      restoreFetch();
+    }
+    const [offSession] = await db.select().from(d.lessonSessions).where(eq(d.lessonSessions.id, prepared.sessionId));
+    assert.equal((offSession.curriculumProvenance as any).teacherTarget.reason, "teacher_alignment_off");
+    assert.ok(
+      !offSession.curriculumObjectiveIds || !offSession.curriculumObjectiveIds.includes(ids.nbtObjectiveId),
+      "alignment off: the teacher objective is not pinned to this lesson",
+    );
+
     // Tenant default off, no learner choice → off; a learner 'on' wins.
     await setAlignment(null, "off");
     const tenantOff = await resolve(ids.nbtObjectiveId);
@@ -523,4 +582,77 @@ test("6. contract B on rows learning-svc reads: a PROPOSED mapping steers only u
   assert.deepEqual(confirmed?.standardCodes, ["4.NBT.B.4"]);
   const unmapped = await fetchObjectiveDetail(db, ids.unmappedObjectiveId, ids.versionId, { proposedMappingsSteer: true });
   assert.deepEqual(unmapped?.skillRefs, []);
+});
+
+test("7. weekly progression: a BRIDGE session never completes the class objective; unbound practice only defers it", { skip: SKIP }, async () => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  await setAlignment(null, null);
+  const [weekly] = await db
+    .insert(d.weeklyPlans)
+    .values({
+      tenantId: ids.tenantId,
+      createdBy: ids.teacherId,
+      scopeType: "LEARNER",
+      scopeId: ids.learnerId,
+      subject: "math",
+      weekStart: isoDay(-2),
+      weekEnd: isoDay(4),
+      objectives: [
+        { orderIndex: 0, text: "Add multi-digit numbers with regrouping", skillRefs: ["ccss-math.4.NBT.B.4"], standardCodes: ["4.NBT.B.4"], mappingStatus: "confirmed" },
+        { orderIndex: 1, text: "Second objective of the week", skillRefs: ["ccss-math.2.NBT.B.5"], mappingStatus: "confirmed" },
+      ],
+      state: "READY",
+    })
+    .returning();
+  const sessionIds: string[] = [];
+  const complete = async (objectiveIndex: number, bindingState: string | null) => {
+    const [row] = await db
+      .insert(d.lessonSessions)
+      .values({
+        tenantId: ids.tenantId,
+        learnerId: ids.learnerId,
+        tutorSku: "math-tutor",
+        subject: "math",
+        status: "COMPLETED",
+        curriculumProvenance: {
+          weeklyPlan: { id: weekly.id, objectiveIndex },
+          ...(bindingState ? { objectiveBinding: { state: bindingState } } : {}),
+        },
+      })
+      .returning();
+    sessionIds.push(row.id);
+  };
+  try {
+    const fresh = await resolve(ids.nbtObjectiveId);
+    assert.equal(fresh.weeklyPlan?.selectedObjective.index, 0);
+
+    // A delivery-level-2 child completes a BRIDGE lesson toward objective 0:
+    // the class objective is still the one selected next time.
+    await complete(0, "bridge");
+    const afterBridge = await resolve(ids.nbtObjectiveId);
+    assert.equal(afterBridge.weeklyPlan?.selectedObjective.index, 0, "a bridge session credits nothing");
+    assert.equal(afterBridge.weeklyPlan?.selectedObjective.allCompleted, false);
+    assert.deepEqual(afterBridge.canonicalForPlanner?.skillRefs, ["ccss-math.4.NBT.B.4"]);
+
+    // Unbound practice on objective 0 does not complete it — it defers it
+    // behind objective 1 (no evidence), and it comes back once 1 is done.
+    await complete(0, "unbound");
+    const afterUnbound = await resolve(ids.nbtObjectiveId);
+    assert.equal(afterUnbound.weeklyPlan?.selectedObjective.index, 1);
+    assert.equal(afterUnbound.weeklyPlan?.selectedObjective.allCompleted, false);
+    await complete(1, "bound");
+    const back = await resolve(ids.nbtObjectiveId);
+    assert.equal(back.weeklyPlan?.selectedObjective.index, 0, "the deferred objective is still open");
+    assert.equal(back.weeklyPlan?.selectedObjective.allCompleted, false);
+
+    // Only a session that TAUGHT it (bound — or a pre-BX06 row with no
+    // binding) completes it.
+    await complete(0, null);
+    const done = await resolve(ids.nbtObjectiveId);
+    assert.equal(done.weeklyPlan?.selectedObjective.allCompleted, true);
+  } finally {
+    for (const id of sessionIds) await db.delete(d.lessonSessions).where(eq(d.lessonSessions.id, id));
+    await db.delete(d.weeklyPlans).where(eq(d.weeklyPlans.id, weekly.id));
+  }
 });

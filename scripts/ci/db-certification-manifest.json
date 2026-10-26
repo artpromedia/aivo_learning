@@ -1131,7 +1131,7 @@
         },
         {
           "file": "tests/bx06-syllabus-steering.test.ts",
-          "minCases": 6
+          "minCases": 8
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
@@ -1144,6 +1144,10 @@
         {
           "file": "tests/ix02-mastery-carry-over.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "tests/ix04-lms-lesson-event.test.ts",
+          "minCases": 10
         },
         {
           "file": "tests/placement-probe.integration.test.ts",
@@ -1536,6 +1540,10 @@
         {
           "file": "test/ix01-contract-placements.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/ix04-lms-assessment-event.test.ts",
+          "minCases": 6
         }
       ]
     }
