@@ -10,6 +10,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
+import { signJWT } from "@aivo/security";
 import { registerLtiOidcRoutes, registerLtiRoutes } from "../src/routes/lti.js";
 import { createMemoryLtiStore, type MemoryLtiStore } from "../src/lti/store.js";
 import { createMemoryJitProvisioner, type MemoryJitProvisioner } from "../src/lti/jit-memory.js";
@@ -298,6 +299,203 @@ describe("IX04 assignment upsert at launch (§G4)", () => {
     // becomes an assignment; a foreign-origin line item is not even tracked.
     expect(store.trackedLineitems.map((l) => l.lineitemUrl)).toEqual([LINEITEM]);
     expect(launchTokens(String(foreign.headers.location)).session.lti.assignmentId).toBeUndefined();
+  });
+});
+
+describe("IX04 §G4 — a copied course or a duplicated link gets its own assignment", () => {
+  let tool: FastifyInstance;
+  let store: MemoryLtiStore;
+  const LINEITEM = "https://lms.stub.example/api/lti/courses/1/line_items/7";
+  const COPY_LINEITEM = "https://lms.stub.example/api/lti/courses/2/line_items/9";
+  const DUP_LINEITEM = "https://lms.stub.example/api/lti/courses/1/line_items/8";
+
+  beforeEach(async () => {
+    ({ tool, store } = await buildTool(createMemoryJitProvisioner()));
+    store.setStudentDataConsent(TENANT);
+  });
+
+  /** The custom params every AIVO deep-link content item carries (§G5). */
+  const aivoItem = (assignmentId: string, over: Record<string, string> = {}) => ({
+    aivo_assignment_id: assignmentId,
+    aivo_activity_type: "skill_practice",
+    aivo_activity_id: "actfl.communities.12",
+    aivo_grading_mode: "completion",
+    aivo_score_maximum: "40",
+    ...over,
+  });
+  const withAgs = (custom: Record<string, string>, lineitem: string | null) => ({
+    ...(lineitem ? { [AGS]: { scope: ["https://purl.imsglobal.org/spec/lti-ags/scope/score"], lineitem } } : {}),
+    [CUSTOM]: custom,
+  });
+
+  async function original() {
+    const first = await launch(tool, platform, CLIENT, teacher({
+      extra: withAgs({ aivo_activity_type: "skill_practice", aivo_activity_id: "actfl.communities.12", aivo_grading_mode: "graded", aivo_score_maximum: "50" }, LINEITEM),
+    }));
+    expect(first.statusCode).toBe(302);
+    const [row] = store.debugAssignments();
+    expect(row).toMatchObject({ externalCourseId: "course-1", lineitemUrl: LINEITEM, status: "active" });
+    return { ...row };
+  }
+
+  it("course copy (term rollover): the new course's link gets its own active row; the original is untouched", async () => {
+    const orig = await original();
+    const res = await launch(tool, platform, CLIENT, learner({
+      context: { id: "course-2", title: "Grade 4 Math (Spring)" },
+      resourceLink: { id: "rl-copy", title: "Fractions" },
+      extra: withAgs(aivoItem(orig.id), COPY_LINEITEM),
+    }));
+    expect(res.statusCode).toBe(302);
+    const { session } = launchTokens(String(res.headers.location));
+    const rows = store.debugAssignments();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.id === orig.id)).toEqual(orig);
+    const copy = rows.find((r) => r.id !== orig.id)!;
+    expect(copy).toMatchObject({
+      tenantId: TENANT,
+      externalCourseId: "course-2",
+      resourceLinkId: session.lti.resourceLinkDbId,
+      lineitemUrl: COPY_LINEITEM,
+      classroomId: session.lti.classroomId,
+      activityType: "skill_practice",
+      activityId: "actfl.communities.12",
+      gradingMode: "completion",
+      scoreMaximum: 40,
+      status: "active",
+    });
+    expect(copy.classroomId).not.toBe(orig.classroomId);
+    expect(session.lti.assignmentId).toBe(copy.id);
+  });
+
+  it("a duplicated link in the same course gets its own row; homework stays completion-only", async () => {
+    const orig = await original();
+    const res = await launch(tool, platform, CLIENT, teacher({
+      resourceLink: { id: "rl-dup", title: "Fractions (copy)" },
+      extra: withAgs(aivoItem(orig.id, { aivo_activity_type: "homework", aivo_activity_id: "tutor:sage", aivo_grading_mode: "graded" }), DUP_LINEITEM),
+    }));
+    const { session } = launchTokens(String(res.headers.location));
+    const rows = store.debugAssignments();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.id === orig.id)).toEqual(orig);
+    const dup = rows.find((r) => r.id !== orig.id)!;
+    expect(dup).toMatchObject({
+      externalCourseId: "course-1",
+      resourceLinkId: session.lti.resourceLinkDbId,
+      lineitemUrl: DUP_LINEITEM,
+      activityType: "homework",
+      gradingMode: "completion",
+      status: "active",
+    });
+    expect(dup.resourceLinkId).not.toBe(orig.resourceLinkId);
+    expect(session.lti.assignmentId).toBe(dup.id);
+
+    // Relaunching the duplicate reuses its row (keyed by resource link).
+    const again = await launch(tool, platform, CLIENT, learner({
+      resourceLink: { id: "rl-dup", title: "Fractions (copy)" },
+      extra: withAgs(aivoItem(orig.id), DUP_LINEITEM),
+    }));
+    expect(launchTokens(String(again.headers.location)).session.lti.assignmentId).toBe(dup.id);
+    expect(store.debugAssignments()).toHaveLength(2);
+  });
+
+  it("no fallback without a usable line item or catalogue activity", async () => {
+    const orig = await original();
+    await launch(tool, platform, CLIENT, teacher({
+      context: { id: "course-3" },
+      resourceLink: { id: "rl-no-li" },
+      extra: withAgs(aivoItem(orig.id), null),
+    }));
+    await launch(tool, platform, CLIENT, teacher({
+      context: { id: "course-3" },
+      resourceLink: { id: "rl-foreign" },
+      extra: withAgs(aivoItem(orig.id), "https://attacker.example/lineitems/1"),
+    }));
+    await launch(tool, platform, CLIENT, teacher({
+      context: { id: "course-3" },
+      resourceLink: { id: "rl-bad-activity" },
+      extra: withAgs(aivoItem(orig.id, { aivo_activity_id: "not-in-catalogue" }), COPY_LINEITEM),
+    }));
+    expect(store.debugAssignments()).toEqual([orig]);
+  });
+});
+
+describe("IX04 — a multi-school district with unrostered teachers (tenant-svc school_unresolved)", () => {
+  const SCHOOL_A = "00000000-0000-4000-8000-00000000a5c1";
+  const SCHOOL_B = "00000000-0000-4000-8000-00000000a5c2";
+  let tool: FastifyInstance;
+  let store: MemoryLtiStore;
+  let jit: MemoryJitProvisioner;
+
+  beforeEach(async () => {
+    jit = createMemoryJitProvisioner({ schoolsFor: () => [SCHOOL_A, SCHOOL_B] });
+    ({ tool, store } = await buildTool(jit));
+    store.setStudentDataConsent(TENANT);
+  });
+
+  it("the teacher still launches (no classroom, typed warning); deep-link select answers classroom_unresolved", async () => {
+    const res = await launch(tool, platform, CLIENT, teacher({
+      messageType: "LtiDeepLinkingRequest",
+      resourceLink: null,
+      extra: { "https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings": { deep_link_return_url: "https://lms.stub.example/dl_return" } },
+    }));
+    expect(res.statusCode).toBe(302);
+    expect(jit.calls.map((c) => c.op)).toEqual(["linkUser", "courseLink"]);
+    expect(jit.calls[1].input).not.toHaveProperty("defaultSchoolId");
+    const { session, deepLink } = launchTokens(String(res.headers.location));
+    const linked = jit.linked(TENANT, platform.issuer, "lms-teacher-1")!;
+    expect(session.sub).toBe(linked.userId);
+    expect(session.lti.classroomId).toBeNull();
+    expect(session.lti.warnings).toEqual(["classroom_unresolved"]);
+
+    const bearer = `Bearer ${await signJWT({ sub: linked.userId, tenantId: TENANT, role: "TEACHER" })}`;
+    const activities = await tool.inject({
+      method: "GET",
+      url: `/api/lti/deeplinking/activities?deep_link_session=${encodeURIComponent(deepLink!)}&limit=1`,
+      headers: { authorization: bearer },
+    });
+    expect(activities.statusCode).toBe(200);
+    expect(activities.json()).toMatchObject({ classroomId: null, assignable: false, reason: "classroom_unresolved" });
+    const selected = await tool.inject({
+      method: "POST",
+      url: "/api/lti/deeplinking/select",
+      headers: { authorization: bearer },
+      payload: { deep_link_session: deepLink, selections: [{ activityType: "tutor_unit", activityId: "nova" }] },
+    });
+    expect(selected.statusCode).toBe(409);
+    expect(selected.json()).toEqual({ error: "classroom_unresolved" });
+    expect(store.debugAssignments()).toEqual([]);
+  });
+
+  it("a learner of an unlinked course launches unenrolled; once a rostered teacher links it, learners enrol", async () => {
+    const early = await launch(tool, platform, CLIENT, learner());
+    expect(early.statusCode).toBe(302);
+    expect(jit.calls.map((c) => c.op)).toEqual(["courseLink", "linkUser"]);
+    expect(jit.calls[1].input).not.toHaveProperty("schoolId");
+    const earlySession = launchTokens(String(early.headers.location)).session;
+    expect(earlySession.lti.classroomId).toBeNull();
+    expect(earlySession.lti.warnings).toEqual(["classroom_unresolved"]);
+
+    // An SIS sync gives the teacher a school → their launch links the course.
+    await launch(tool, platform, CLIENT, teacher());
+    jit.setUserSchool(jit.linked(TENANT, platform.issuer, "lms-teacher-1")!.userId, SCHOOL_A);
+    jit.calls.length = 0;
+    const linkedLaunch = await launch(tool, platform, CLIENT, teacher());
+    const teacherSession = launchTokens(String(linkedLaunch.headers.location)).session;
+    expect(teacherSession.lti.classroomId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(teacherSession.lti.warnings).toBeUndefined();
+
+    jit.calls.length = 0;
+    const later = await launch(tool, platform, CLIENT, learner());
+    expect(jit.calls.map((c) => c.op)).toEqual(["courseLink", "linkUser", "enroll"]);
+    expect(launchTokens(String(later.headers.location)).session.lti.classroomId).toBe(teacherSession.lti.classroomId);
+  });
+
+  it("any other course-link 409 still fails the launch closed", async () => {
+    jit.failNext("courseLink", { status: 409, error: "teacher_conflict" });
+    const res = await launch(tool, platform, CLIENT, teacher());
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toEqual({ error: "teacher_conflict" });
+    expect(res.headers.location).toBeUndefined();
   });
 });
 

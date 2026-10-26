@@ -144,6 +144,7 @@ describe("GET /api/lti/deeplinking/activities", () => {
     const body = res.json() as { activities: Array<Record<string, unknown>>; total: number; classroomId: string };
     expect(body.total).toBe(14);
     expect(body.classroomId).toBe(teacherClassroomId);
+    expect(body).toMatchObject({ assignable: true });
     expect(body.activities[0]).toMatchObject({ activityType: "tutor_unit", activityId: "nova", defaultScoreMaximum: 100 });
     const all = await tool.inject({ method: "GET", url: url("&limit=9999"), headers: { authorization: await teacherBearer() } });
     expect((all.json() as { activities: unknown[] }).activities.length).toBeLessThanOrEqual(200);
@@ -330,7 +331,8 @@ describe("POST /api/lti/deeplinking/select with AIVO selections", () => {
     });
 
     // A copied link in ANOTHER course carrying the same custom id never
-    // re-targets the assignment.
+    // re-targets the assignment: the copy gets its own row (course copy at
+    // term rollover keeps posting) and the original stays where it was.
     const copied = await launch(tool, platform, CLIENT, {
       sub: "lms-student-4",
       roles: [LIS_LEARNER],
@@ -343,7 +345,20 @@ describe("POST /api/lti/deeplinking/select with AIVO selections", () => {
       },
     });
     expect(copied.statusCode).toBe(302);
-    expect(launchTokens(String(copied.headers.location)).session.lti.assignmentId).toBeUndefined();
-    expect(store.debugAssignments().find((r) => r.id === tutorRow.id)!.lineitemUrl).toBe(lineitem);
+    const copiedSession = launchTokens(String(copied.headers.location)).session;
+    expect(copiedSession.lti.assignmentId).toBeDefined();
+    expect(copiedSession.lti.assignmentId).not.toBe(tutorRow.id);
+    expect(store.debugAssignments().find((r) => r.id === copiedSession.lti.assignmentId)).toMatchObject({
+      externalCourseId: "course-99",
+      resourceLinkId: copiedSession.lti.resourceLinkDbId,
+      lineitemUrl: "https://lms.stub.example/api/lti/courses/99/line_items/1",
+      activityType: tutorRow.activityType,
+      activityId: tutorRow.activityId,
+      status: "active",
+    });
+    const original = store.debugAssignments().find((r) => r.id === tutorRow.id)!;
+    expect(original.lineitemUrl).toBe(lineitem);
+    expect(original.externalCourseId).toBe(tutorRow.externalCourseId);
+    expect(original.resourceLinkId).not.toBe(copiedSession.lti.resourceLinkDbId);
   });
 });

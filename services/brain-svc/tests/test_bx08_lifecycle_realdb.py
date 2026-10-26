@@ -83,16 +83,32 @@ def _calendar_input(ids: dict, *, winter_shift_weeks: int = 0):
         timezone=TZ,
         tenant_id=ids["tenant"],
         terms=[
-            TermInput(term_number=1, title="Fall", start_date=d["t1"][0].isoformat(),
-                      end_date=d["t1"][1].isoformat()),
-            TermInput(term_number=2, title="Spring", start_date=d["t2"][0].isoformat(),
-                      end_date=d["t2"][1].isoformat()),
+            TermInput(
+                term_number=1,
+                title="Fall",
+                start_date=d["t1"][0].isoformat(),
+                end_date=d["t1"][1].isoformat(),
+            ),
+            TermInput(
+                term_number=2,
+                title="Spring",
+                start_date=d["t2"][0].isoformat(),
+                end_date=d["t2"][1].isoformat(),
+            ),
         ],
         breaks=[
-            BreakInput(kind="break", name="Winter break", start_date=(ws + shift).isoformat(),
-                       end_date=(we + shift).isoformat()),
-            BreakInput(kind="summer", name="Summer", start_date=d["summer"][0].isoformat(),
-                       end_date=d["summer"][1].isoformat()),
+            BreakInput(
+                kind="break",
+                name="Winter break",
+                start_date=(ws + shift).isoformat(),
+                end_date=(we + shift).isoformat(),
+            ),
+            BreakInput(
+                kind="summer",
+                name="Summer",
+                start_date=d["summer"][0].isoformat(),
+                end_date=d["summer"][1].isoformat(),
+            ),
         ],
     )
 
@@ -133,10 +149,25 @@ UNITS = [("u1", "Place value", 4), ("u2", "Multiply and divide", 4), ("u3", "Fra
 
 @pytest.fixture()
 def ids():
-    ids = {k: str(uuid.uuid4()) for k in (
-        "tenant", "school", "classroom", "parent", "teacher", "source", "version", "assignment",
-        "u1", "u2", "u3", "o1", "o2", "o3",
-    )}
+    ids = {
+        k: str(uuid.uuid4())
+        for k in (
+            "tenant",
+            "school",
+            "classroom",
+            "parent",
+            "teacher",
+            "source",
+            "version",
+            "assignment",
+            "u1",
+            "u2",
+            "u3",
+            "o1",
+            "o2",
+            "o3",
+        )
+    }
     ids["district"] = f"bx08-lc-{ids['tenant'][:8]}"
     ids["district_none"] = f"bx08-lc-none-{ids['tenant'][:8]}"
     for k in ("l1", "l2", "l3", "l4"):
@@ -144,10 +175,16 @@ def ids():
         ids[f"{k}_user"] = str(uuid.uuid4())
     db = SessionLocal()
     try:
-        db.execute(text("INSERT INTO tenants (id, name, settings) VALUES (:id, 'bx08-lifecycle', '{}'::jsonb)"),
-                   {"id": ids["tenant"]})
-        db.execute(text("INSERT INTO schools (id, tenant_id, name) VALUES (:id, :tid, 'BX08 School')"),
-                   {"id": ids["school"], "tid": ids["tenant"]})
+        db.execute(
+            text(
+                "INSERT INTO tenants (id, name, settings) VALUES (:id, 'bx08-lifecycle', '{}'::jsonb)"
+            ),
+            {"id": ids["tenant"]},
+        )
+        db.execute(
+            text("INSERT INTO schools (id, tenant_id, name) VALUES (:id, :tid, 'BX08 School')"),
+            {"id": ids["school"], "tid": ids["tenant"]},
+        )
         db.execute(
             text("""INSERT INTO classrooms (id, school_id, tenant_id, name, grade_level)
                     VALUES (:id, :sid, :tid, 'Room 5A', '5')"""),
@@ -157,7 +194,12 @@ def ids():
             db.execute(
                 text("""INSERT INTO users (id, tenant_id, email, name, role)
                         VALUES (:id, :tid, :email, 'BX08', :role)"""),
-                {"id": ids[key], "tid": ids["tenant"], "email": f"bx08-{ids[key]}@test.local", "role": role},
+                {
+                    "id": ids[key],
+                    "tid": ids["tenant"],
+                    "email": f"bx08-{ids[key]}@test.local",
+                    "role": role,
+                },
             )
         alignment = json.dumps({"delivery_levels": {"math": "3"}, "summer_bridge_opt_in": True})
         for key, mode, district in (
@@ -169,8 +211,11 @@ def ids():
             db.execute(
                 text("""INSERT INTO users (id, tenant_id, email, name, role)
                         VALUES (:id, :tid, :email, 'BX08 learner', 'LEARNER')"""),
-                {"id": ids[f"{key}_user"], "tid": ids["tenant"],
-                 "email": f"bx08-{ids[f'{key}_user']}@test.local"},
+                {
+                    "id": ids[f"{key}_user"],
+                    "tid": ids["tenant"],
+                    "email": f"bx08-{ids[f'{key}_user']}@test.local",
+                },
             )
             db.execute(
                 text("""INSERT INTO learners
@@ -178,21 +223,33 @@ def ids():
                              district_id, affiliation_status, schooling_mode, curriculum_alignment)
                         VALUES (:id, :tid, :uid, :pid, :name, '5', :sid, :did, 'confirmed',
                                 :mode, CAST(:align AS jsonb))"""),
-                {"id": ids[key], "tid": ids["tenant"], "uid": ids[f"{key}_user"],
-                 "pid": ids["parent"], "name": f"BX08 {key}",
-                 "sid": ids["school"] if district == ids["district"] else None,
-                 "did": district, "mode": mode, "align": alignment},
+                {
+                    "id": ids[key],
+                    "tid": ids["tenant"],
+                    "uid": ids[f"{key}_user"],
+                    "pid": ids["parent"],
+                    "name": f"BX08 {key}",
+                    "sid": ids["school"] if district == ids["district"] else None,
+                    "did": district,
+                    "mode": mode,
+                    "align": alignment,
+                },
             )
-        db.execute(text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"),
-                   {"cid": ids["classroom"], "lid": ids["l1"]})
+        db.execute(
+            text(
+                "INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"
+            ),
+            {"cid": ids["classroom"], "lid": ids["l1"]},
+        )
         db.execute(
             text("""INSERT INTO curriculum_sources
                         (id, tenant_id, authority_type, authority_name, source_type, verification_status)
                     VALUES (:id, :tid, 'school', 'BX08 School', 'upload', 'verified')"""),
             {"id": ids["source"], "tid": ids["tenant"]},
         )
-        _publish_version(db, ids, version_key="version", assignment_key="assignment",
-                         subject="math", units=UNITS)
+        _publish_version(
+            db, ids, version_key="version", assignment_key="assignment", subject="math", units=UNITS
+        )
         db.commit()
         yield ids
     finally:
@@ -222,8 +279,14 @@ def _publish_version(db, ids, *, version_key, assignment_key, subject, units, un
                     (id, tenant_id, source_id, title, subject, grade_level, term_count, status,
                      version_number, provenance, created_by)
                 VALUES (:id, :tid, :src, :title, :subj, '5', 2, 'PUBLISHED', 1, '{}', :actor)"""),
-        {"id": ids[version_key], "tid": ids["tenant"], "src": ids["source"],
-         "title": f"Grade 5 {subject}", "subj": subject, "actor": ids["teacher"]},
+        {
+            "id": ids[version_key],
+            "tid": ids["tenant"],
+            "src": ids["source"],
+            "title": f"Grade 5 {subject}",
+            "subj": subject,
+            "actor": ids["teacher"],
+        },
     )
     db.execute(
         text("""INSERT INTO curriculum_assignments
@@ -231,8 +294,14 @@ def _publish_version(db, ids, *, version_key, assignment_key, subject, units, un
                      effective_from, precedence, status, assigned_by)
                 VALUES (:id, :vid, :tid, 'CLASSROOM', :sid, :subj, '2026-01-01', 0,
                         'active', :actor)"""),
-        {"id": ids[assignment_key], "vid": ids[version_key], "tid": ids["tenant"],
-         "sid": ids["classroom"], "subj": subject, "actor": ids["teacher"]},
+        {
+            "id": ids[assignment_key],
+            "vid": ids[version_key],
+            "tid": ids["tenant"],
+            "sid": ids["classroom"],
+            "subj": subject,
+            "actor": ids["teacher"],
+        },
     )
     for order, (key, title, weeks) in enumerate(units):
         uid = (unit_ids or ids)[key]
@@ -262,8 +331,9 @@ def _publish_calendar(db, ids, **kw) -> dict:
     from brain_svc.routes.pacing import put_scope_calendar
 
     return asyncio.run(
-        put_scope_calendar("DISTRICT", ids["district"], _calendar_input(ids, **kw), db=db,
-                           auth=_Auth("service"))
+        put_scope_calendar(
+            "DISTRICT", ids["district"], _calendar_input(ids, **kw), db=db, auth=_Auth("service")
+        )
     )
 
 
@@ -277,7 +347,9 @@ def _plans(db, learner_id) -> list[dict]:
                     WHERE learner_id = CAST(:lid AS uuid) AND status = 'active'
                     ORDER BY subject"""),
             {"lid": learner_id},
-        ).mappings().all()
+        )
+        .mappings()
+        .all()
     ]
 
 
@@ -290,7 +362,9 @@ def _weeks(db, plan_id) -> list[dict]:
                     FROM learner_pacing_weeks WHERE pacing_plan_id = :pid
                     ORDER BY week_index"""),
             {"pid": plan_id},
-        ).mappings().all()
+        )
+        .mappings()
+        .all()
     ]
 
 
@@ -338,8 +412,9 @@ def test_publishing_a_calendar_creates_plans_with_break_and_summer_weeks(ids):
         assert all(w["unit_title"] == "Winter break" for w in winter)
         assert len(summer) >= 10
         d = _dates()
-        assert all(d["summer"][0] - timedelta(days=6) <= w["week_start"] <= d["summer"][1]
-                   for w in summer)
+        assert all(
+            d["summer"][0] - timedelta(days=6) <= w["week_start"] <= d["summer"][1] for w in summer
+        )
 
         # No deterministic scope (no published curriculum, catalogue empty)
         # → no invented plan; homeschool → never touched.
@@ -362,8 +437,11 @@ def test_a_corrected_calendar_relays_the_future_and_keeps_history(ids):
         plan = _plans(db, ids["l1"])[0]
         before = _weeks(db, plan["id"])
         today = _dates()["today"]
-        elapsed_before = [(w["id"], w["week_start"], w["kind"], w["unit_title"])
-                          for w in before if w["week_end"] < today]
+        elapsed_before = [
+            (w["id"], w["week_start"], w["kind"], w["unit_title"])
+            for w in before
+            if w["week_end"] < today
+        ]
         assert elapsed_before  # term 1 started ten weeks ago
 
         out = _publish_calendar(db, ids, winter_shift_weeks=1)
@@ -372,8 +450,11 @@ def test_a_corrected_calendar_relays_the_future_and_keeps_history(ids):
         assert plan_after["id"] == plan["id"]  # re-laid, never replaced
         assert str(plan_after["calendar_id"]) == out["calendarId"]
         after = _weeks(db, plan["id"])
-        elapsed_after = [(w["id"], w["week_start"], w["kind"], w["unit_title"])
-                         for w in after if w["week_end"] < today]
+        elapsed_after = [
+            (w["id"], w["week_start"], w["kind"], w["unit_title"])
+            for w in after
+            if w["week_end"] < today
+        ]
         assert elapsed_after == elapsed_before
         shifted_start = _dates()["winter"][0] + timedelta(weeks=1)
         assert any(w["kind"] == "break" and w["week_start"] == shifted_start for w in after)
@@ -388,16 +469,24 @@ def test_a_classroom_join_creates_the_joining_learners_plan(ids):
     try:
         _publish_calendar(db, ids)
         assert _plans(db, ids["l2"]) == []
-        db.execute(text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"),
-                   {"cid": ids["classroom"], "lid": ids["l2"]})
+        db.execute(
+            text(
+                "INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"
+            ),
+            {"cid": ids["classroom"], "lid": ids["l2"]},
+        )
         db.commit()
         out = asyncio.run(
             ingest_pacing_refresh(
                 PacingRefreshEnvelope(
                     eventType="pacing.refresh.requested",
-                    payload={"tenantId": ids["tenant"], "reason": "classroom_joined",
-                             "learnerIds": [ids["l2"]], "scopeType": "CLASSROOM",
-                             "scopeId": ids["classroom"]},
+                    payload={
+                        "tenantId": ids["tenant"],
+                        "reason": "classroom_joined",
+                        "learnerIds": [ids["l2"]],
+                        "scopeType": "CLASSROOM",
+                        "scopeId": ids["classroom"],
+                    },
                 ),
                 db=db,
                 auth=_Auth("service"),
@@ -414,8 +503,11 @@ def test_a_classroom_join_creates_the_joining_learners_plan(ids):
             ingest_pacing_refresh(
                 PacingRefreshEnvelope(
                     eventType="pacing.refresh.requested",
-                    payload={"tenantId": ids["tenant"], "reason": "classroom_joined",
-                             "learnerIds": [ids["l2"]]},
+                    payload={
+                        "tenantId": ids["tenant"],
+                        "reason": "classroom_joined",
+                        "learnerIds": [ids["l2"]],
+                    },
                 ),
                 db=db,
                 auth=_Auth("service"),
@@ -428,8 +520,11 @@ def test_a_classroom_join_creates_the_joining_learners_plan(ids):
             ingest_pacing_refresh(
                 PacingRefreshEnvelope(
                     eventType="pacing.refresh.requested",
-                    payload={"tenantId": str(uuid.uuid4()), "reason": "classroom_joined",
-                             "learnerIds": [ids["l2"]]},
+                    payload={
+                        "tenantId": str(uuid.uuid4()),
+                        "reason": "classroom_joined",
+                        "learnerIds": [ids["l2"]],
+                    },
                 ),
                 db=db,
                 auth=_Auth("service"),
@@ -448,20 +543,34 @@ def test_a_curriculum_publication_creates_the_new_subjects_plan(ids):
     try:
         _publish_calendar(db, ids)
         reading = {k: str(uuid.uuid4()) for k in ("version", "assignment", "r1", "r2")}
-        ids2 = {**ids, "reading_version": reading["version"], "reading_assignment": reading["assignment"]}
-        _publish_version(db, ids2, version_key="reading_version", assignment_key="reading_assignment",
-                         subject="reading", units=[("r1", "Main idea", 3), ("r2", "Theme", 3)],
-                         unit_ids=reading)
+        ids2 = {
+            **ids,
+            "reading_version": reading["version"],
+            "reading_assignment": reading["assignment"],
+        }
+        _publish_version(
+            db,
+            ids2,
+            version_key="reading_version",
+            assignment_key="reading_assignment",
+            subject="reading",
+            units=[("r1", "Main idea", 3), ("r2", "Theme", 3)],
+            unit_ids=reading,
+        )
         db.commit()
         out = asyncio.run(
             ingest_curriculum_event(
                 CurriculumEventEnvelope(
                     eventType="curriculum.assignment.published",
-                    payload={"assignmentId": reading["assignment"],
-                             "curriculumVersionId": reading["version"],
-                             "tenantId": ids["tenant"], "scopeType": "CLASSROOM",
-                             "scopeId": ids["classroom"], "subject": "reading",
-                             "authorityLevel": "school"},
+                    payload={
+                        "assignmentId": reading["assignment"],
+                        "curriculumVersionId": reading["version"],
+                        "tenantId": ids["tenant"],
+                        "scopeType": "CLASSROOM",
+                        "scopeId": ids["classroom"],
+                        "subject": "reading",
+                        "authorityLevel": "school",
+                    },
                 ),
                 db=db,
                 auth=_Auth("service"),
@@ -508,8 +617,12 @@ def test_a_family_learning_period_adds_break_days_and_keeps_district_terms(ids):
             ingest_pacing_refresh(
                 PacingRefreshEnvelope(
                     eventType="pacing.refresh.requested",
-                    payload={"tenantId": ids["tenant"], "reason": "learning_period_created",
-                             "scopeType": "LEARNER", "scopeId": ids["l1"]},
+                    payload={
+                        "tenantId": ids["tenant"],
+                        "reason": "learning_period_created",
+                        "scopeType": "LEARNER",
+                        "scopeId": ids["l1"],
+                    },
                 ),
                 db=db,
                 auth=_Auth("service"),
@@ -558,10 +671,16 @@ def test_the_nightly_repair_creates_missing_plans_and_is_idempotent(ids):
         _publish_calendar(db, ids)
         # Something was missed: l1's plan is gone, l2 joined the class
         # without an event (an IX04 roster writer) — the repair converges.
-        db.execute(text("DELETE FROM learner_pacing_plans WHERE learner_id = CAST(:lid AS uuid)"),
-                   {"lid": ids["l1"]})
-        db.execute(text("INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"),
-                   {"cid": ids["classroom"], "lid": ids["l2"]})
+        db.execute(
+            text("DELETE FROM learner_pacing_plans WHERE learner_id = CAST(:lid AS uuid)"),
+            {"lid": ids["l1"]},
+        )
+        db.execute(
+            text(
+                "INSERT INTO classroom_enrollments (classroom_id, learner_id) VALUES (:cid, :lid)"
+            ),
+            {"cid": ids["classroom"], "lid": ids["l2"]},
+        )
         db.commit()
     finally:
         db.close()
@@ -589,8 +708,9 @@ def test_the_repair_lock_elects_one_runner():
 
     holder = SessionLocal()
     try:
-        assert holder.execute(text("SELECT pg_try_advisory_lock(:k)"),
-                              {"k": _PACING_REPAIR_LOCK_KEY}).scalar()
+        assert holder.execute(
+            text("SELECT pg_try_advisory_lock(:k)"), {"k": _PACING_REPAIR_LOCK_KEY}
+        ).scalar()
         out = asyncio.run(run_pacing_repair_once(SessionLocal))
         assert out["lockAcquired"] is False
         assert out["created"] == 0
@@ -608,8 +728,15 @@ def test_summer_bridge_preview_band_is_one_step_ahead_of_the_child(ids, monkeypa
 
     async def _units(subject, grade_band, **_kw):
         asked.append(grade_band)
-        return [{"title": "Fractions", "grade_band": grade_band, "topics": ["Fractions as numbers"],
-                 "standards": ["4.NF.A.1"], "vocabulary": []}]
+        return [
+            {
+                "title": "Fractions",
+                "grade_band": grade_band,
+                "topics": ["Fractions as numbers"],
+                "standards": ["4.NF.A.1"],
+                "vocabulary": [],
+            }
+        ]
 
     monkeypatch.setattr(pacing_routes, "fetch_next_grade_units", _units)
     db = SessionLocal()
@@ -627,5 +754,138 @@ def test_summer_bridge_preview_band_is_one_step_ahead_of_the_child(ids, monkeypa
         assert band["deliveryLevel"] == "3"
         assert band["enrolledGrade"] == "5"
         assert band["basis"] == "delivery_level"
+    finally:
+        db.close()
+
+
+def _real_resolver_offline(monkeypatch) -> list[str]:
+    """The REAL resolver against the real DB, with curriculum-svc answered
+    offline: the catalogue serves one unit per requested band (recorded),
+    codes are accepted, the ZIP is not consulted."""
+    import functools
+
+    import brain_svc.routes.pacing as pacing_routes
+    from brain_svc.services.curriculum_resolver import resolve_curriculum_context
+
+    bands: list[str] = []
+
+    async def _units(subject, grade_band, **_k):
+        bands.append(grade_band)
+        return [
+            {
+                "title": f"Grade {grade_band} fractions",
+                "grade_band": grade_band,
+                "topics": ["Understand a fraction as a number"],
+                "standards": [f"CCSS.Math.Content.{grade_band}.NF.A.1"],
+                "vocabulary": [],
+            }
+        ]
+
+    class _Accepted:
+        catalogue_available = True
+
+        def __init__(self, proposed):
+            self.accepted = list(proposed)
+            self.rejected: list = []
+
+    async def _accept(proposed, **_k):
+        return _Accepted(proposed)
+
+    async def _no_zip(*_a, **_k):
+        return {
+            "status": "no_zip",
+            "district": None,
+            "standardsProvenance": None,
+            "skills": [],
+            "units": [],
+            "candidates": [],
+        }
+
+    monkeypatch.setattr(
+        pacing_routes,
+        "resolve_curriculum_context",
+        functools.partial(
+            resolve_curriculum_context,
+            fetch_units=_units,
+            validate_codes=_accept,
+            fetch_jurisdiction=_no_zip,
+        ),
+    )
+    return bands
+
+
+def _break_ids(db, calendar_id) -> dict:
+    rows = (
+        db.execute(
+            text(
+                "SELECT id, kind FROM school_calendar_breaks WHERE calendar_id = CAST(:cid AS uuid)"
+            ),
+            {"cid": calendar_id},
+        )
+        .mappings()
+        .all()
+    )
+    return {r["kind"]: str(r["id"]) for r in rows}
+
+
+def test_recommend_plans_break_targets_at_the_childs_band_end_to_end(ids, monkeypatch):
+    from brain_svc.routes.pacing import HolidayPlanRecommendRequest, recommend_holiday_plan
+
+    bands = _real_resolver_offline(monkeypatch)
+    db = SessionLocal()
+    try:
+        published = _publish_calendar(db, ids)
+        breaks = _break_ids(db, published["calendarId"])
+
+        # Winter break, proposer path: the resolver's break target is a
+        # holiday_prep one step ahead of the child (grade 5, math delivery 3).
+        winter = asyncio.run(
+            recommend_holiday_plan(
+                ids["l1"],
+                HolidayPlanRecommendRequest(break_id=breaks["break"], include_break_targets=True),
+                db=db,
+                auth=_Auth("service"),
+            )
+        )
+        math = [t for t in winter["breakTargets"] if t["subject"] == "math"]
+        assert math, winter["breakTargets"]
+        assert math[0]["mode"] == "holiday_prep"
+        assert (math[0]["previewBand"], math[0]["deliveryLevel"], math[0]["enrolledGrade"]) == (
+            "4",
+            "3",
+            "5",
+        )
+        assert math[0]["basis"] == "delivery_level"
+        assert not any(
+            a["activityType"] == "preview" and "you chose" in a["whySelected"]
+            for d in winter["days"]
+            for a in d["activities"]
+        )
+
+        # Summer, parent-started (no flag) but opted in: summer_bridge
+        # previews are planned, at the child's band, never "next year".
+        summer = asyncio.run(
+            recommend_holiday_plan(
+                ids["l1"],
+                HolidayPlanRecommendRequest(break_id=breaks["summer"]),
+                db=db,
+                auth=_Auth("service"),
+            )
+        )
+        bt = [t for t in summer["breakTargets"] if t["subject"] == "math"]
+        assert bt and bt[0]["mode"] == "summer_bridge"
+        assert bt[0]["previewBand"] == "4"
+        previews = [
+            a
+            for d in summer["days"]
+            for a in d["activities"]
+            if "you chose to include these" in a["whySelected"]
+        ]
+        assert previews
+        assert all("next year" not in a["whySelected"] for a in previews)
+        # The catalogue was only ever asked for the child's band.
+        assert set(bands) == {"4"}
+        assert "next_grade_previews" in summer["provenance"]["recommendationInputs"]
+        assert "break_targets" in summer["provenance"]["recommendationInputs"]
     finally:
         db.close()

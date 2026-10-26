@@ -41,6 +41,7 @@ interface Call {
   url: string;
   headers: Record<string, string>;
   body: any;
+  redirect?: string;
 }
 
 type Responder = (call: Call) => { status: number; json?: unknown; headers?: Record<string, string> } | undefined;
@@ -61,7 +62,7 @@ const stubFetch: typeof fetch = (async (input: any, init: any = {}) => {
       /* form-encoded token request */
     }
   }
-  const call: Call = { method: String(init.method ?? "GET"), url, headers, body };
+  const call: Call = { method: String(init.method ?? "GET"), url, headers, body, redirect: init.redirect };
   calls.push(call);
   for (const r of [...responders].reverse()) {
     const hit = r(call);
@@ -329,6 +330,10 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     });
     const tokenCall = calls.find((c) => c.url === `${w.issuer}/token`);
     expect(String(tokenCall?.body)).toContain("scope=https%3A%2F%2Fpurl.imsglobal.org%2Fspec%2Flti-ags%2Fscope%2Fscore");
+    // Neither the token mint nor the score POST may follow a redirect off the
+    // pre-checked URL.
+    expect(tokenCall?.redirect).toBe("error");
+    expect(call.redirect).toBe("error");
     const [after] = await attemptsFor(w.learnerId);
     expect(after).toMatchObject({ status: "posted", attempts: 1, lastStatusCode: 200, lastError: null });
     expect(after.postedAt).toBeInstanceOf(Date);
@@ -395,7 +400,8 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     expect((await attemptsFor(w.learnerId))[0]).toMatchObject({ status: "dead", lastError: "http_503" });
 
     const w2 = await seedWorld();
-    await ltiAssignment(w2);
+    const assignment2 = await ltiAssignment(w2);
+    await db.update(S.lmsAssignments).set({ createdAt: new Date(Date.now() - 3600_000) }).where(eq(S.lmsAssignments.id, assignment2.id));
     responders.push((c) => (c.url === `${w2.issuer}/token` ? { status: 401 } : undefined));
     await postEvent(lessonEvent(w2));
     await drain();
@@ -495,6 +501,50 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     expect(await attemptsFor(w.learnerId)).toHaveLength(0);
   });
 
+  it("a delayed retry never overwrites a newer grade (older row is skipped as superseded)", async () => {
+    const { eq } = await import("drizzle-orm");
+    const w = await seedWorld();
+    const assignment = await ltiAssignment(w);
+    // The assignment predates both completions.
+    await db.update(S.lmsAssignments).set({ createdAt: new Date(Date.now() - 3600_000) }).where(eq(S.lmsAssignments.id, assignment.id));
+    let first = true;
+    responders.push((c) => {
+      if (c.url.startsWith(`https://${w.host}/`) && c.url.includes("/scores") && first) {
+        first = false;
+        return { status: 503 };
+      }
+      return undefined;
+    });
+    // A (older) fails with a 503 …
+    const a = lessonEvent(w, { masteryScore: 0.4, occurredAt: new Date(Date.now() - 60_000).toISOString() });
+    await postEvent(a);
+    await drain();
+    // … B (newer) posts while A waits out its backoff …
+    const b = lessonEvent(w, { masteryScore: 0.9 });
+    await postEvent(b);
+    await drain();
+    expect(scoreCalls(w).map((c) => c.body.scoreGiven)).toEqual([40, 90]);
+    // … and A's retry must not replace B's grade.
+    await drain({ now: future(10 * 60_000) });
+    expect(scoreCalls(w)).toHaveLength(2);
+    const rows = await attemptsFor(w.learnerId);
+    expect(rows.find((r: any) => r.sourceEventId === a.sourceEventId)).toMatchObject({ status: "skipped", lastError: "superseded", attempts: 1 });
+    expect(rows.find((r: any) => r.sourceEventId === b.sourceEventId)).toMatchObject({ status: "posted" });
+
+    // Both due in one pass: only the newest posts.
+    const w2 = await seedWorld();
+    const assignment2 = await ltiAssignment(w2);
+    await db.update(S.lmsAssignments).set({ createdAt: new Date(Date.now() - 3600_000) }).where(eq(S.lmsAssignments.id, assignment2.id));
+    const older = lessonEvent(w2, { masteryScore: 0.2, occurredAt: new Date(Date.now() - 60_000).toISOString() });
+    const newer = lessonEvent(w2, { masteryScore: 0.7 });
+    await postEvent(newer);
+    await postEvent(older);
+    await drain();
+    expect(scoreCalls(w2).map((c) => c.body.scoreGiven)).toEqual([70]);
+    const rows2 = await attemptsFor(w2.learnerId);
+    expect(rows2.find((r: any) => r.sourceEventId === older.sourceEventId)).toMatchObject({ status: "skipped", lastError: "superseded", attempts: 0 });
+  });
+
   it("rows wait untouched while the provider flag is off, and post once it is on", async () => {
     const w = await seedWorld();
     await ltiAssignment(w);
@@ -529,6 +579,9 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       const r = randomUUID().slice(0, 8);
       const courseId = `gc-course-${r}`;
       const conn = await connection(w, "google_classroom", { syncMode: "classwork_submissions" }, { accessToken: `gc-token-${r}` });
+      // classroom-sync already knows the course and that this teacher owns it.
+      await db.insert(S.externalCourses).values({ tenantId: w.tenantId, connectionId: conn.id, provider: "google_classroom", externalId: courseId, name: `Grade 4 Math ${r}`, ownerExternalId: `g-teacher-${r}` });
+      await db.insert(S.integrationRosterMappings).values({ connectionId: conn.id, externalId: `g-teacher-${r}`, externalType: "teacher", aivoId: w.teacherId, aivoType: "teacher" });
       responders.push((c) =>
         c.url === "http://tenant-svc.test/internal/lms/course-link" && c.body?.externalCourseId === courseId
           ? { status: 200, json: { classroomId: w.classroomId, created: false } }
@@ -577,7 +630,8 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
         provider: "google_classroom",
         issuer: "https://classroom.googleapis.com",
         externalCourseId: courseId,
-        title: "Fractions — week 3",
+        // The PROVIDER COURSE name, never the assignment title.
+        title: `Grade 4 Math ${r}`,
         teacherUserId: w.teacherId,
       });
       const { eq } = await import("drizzle-orm");
@@ -644,25 +698,58 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       expect((await attemptsFor(w.learnerId))[0]).toMatchObject({ status: "skipped", lastError: "learner_not_linked" });
     });
 
-    it("teacher assignment creation is tenant- and course-scoped", async () => {
+    it("teacher assignment creation is tenant- and course-scoped, authorised before any course-link", async () => {
       const w = await seedWorld();
       const other = await seedWorld();
+      const r = randomUUID().slice(0, 8);
       const conn = await connection(w, "google_classroom", {}, { accessToken: "t" });
       const { signJWT } = await import("@aivo/security");
-      const body = { connectionId: conn.id, externalCourseId: "c1", activityType: "tutor_unit", activityId: "fractions", title: "T", gradingMode: "graded" };
+      const body = (externalCourseId: string) => ({ connectionId: conn.id, externalCourseId, activityType: "tutor_unit", activityId: "fractions", title: "T", gradingMode: "graded" });
+      const post = (token: string, externalCourseId: string) =>
+        app.inject({ method: "POST", url: "/api/lms/assignments", headers: { authorization: `Bearer ${token}` }, payload: body(externalCourseId) });
+      const courseLinkCalls = () => calls.filter((c) => c.url === "http://tenant-svc.test/internal/lms/course-link" && c.body?.tenantId === w.tenantId);
+
       const foreign = await signJWT({ sub: other.teacherId, role: "TEACHER", tenantId: other.tenantId });
-      const res = await app.inject({ method: "POST", url: "/api/lms/assignments", headers: { authorization: `Bearer ${foreign}` }, payload: body });
+      const res = await post(foreign, `linked-${r}`);
       expect(res.statusCode).toBe(404);
       expect(res.json()).toEqual({ error: "connection_not_found" });
-      // A same-tenant teacher who does not teach the mapped classroom.
-      const [stranger] = await db.insert(S.users).values({ tenantId: w.tenantId, name: "Stranger", role: "TEACHER", email: `stranger-${randomUUID().slice(0, 8)}@school.test` }).returning();
-      responders.push((c) => (c.url === "http://tenant-svc.test/internal/lms/course-link" && c.body?.tenantId === w.tenantId ? { status: 200, json: { classroomId: w.classroomId, created: false } } : undefined));
+
+      const [stranger] = await db.insert(S.users).values({ tenantId: w.tenantId, name: "Stranger", role: "TEACHER", email: `stranger-${r}@school.test` }).returning();
       const strangerToken = await signJWT({ sub: stranger.id, role: "TEACHER", tenantId: w.tenantId });
-      const denied = await app.inject({ method: "POST", url: "/api/lms/assignments", headers: { authorization: `Bearer ${strangerToken}` }, payload: body });
+      const teacherToken = await signJWT({ sub: w.teacherId, role: "TEACHER", tenantId: w.tenantId });
+      const issuer = "https://classroom.googleapis.com";
+
+      // An arbitrary course id AIVO does not know → 404, and no classroom is created.
+      const unknown = await post(teacherToken, `unknown-${r}`);
+      expect(unknown.statusCode).toBe(404);
+      expect(unknown.json()).toEqual({ error: "course_not_found" });
+
+      // A linked course whose classroom another teacher teaches.
+      await db.insert(S.lmsCourseLinks).values({ tenantId: w.tenantId, provider: "google_classroom", issuer, externalCourseId: `linked-${r}`, classroomId: w.classroomId, title: "Course" });
+      const denied = await post(strangerToken, `linked-${r}`);
       expect(denied.statusCode).toBe(403);
       expect(denied.json()).toEqual({ error: "not_course_teacher" });
+
+      // An unlinked synced course the provider says someone else owns: a
+      // same-tenant teacher cannot claim it through course-link.
+      await db.insert(S.externalCourses).values({ tenantId: w.tenantId, connectionId: conn.id, provider: "google_classroom", externalId: `synced-${r}`, name: "Synced", ownerExternalId: `owner-${r}` });
+      const claim = await post(strangerToken, `synced-${r}`);
+      expect(claim.statusCode).toBe(403);
+      expect(claim.json()).toEqual({ error: "not_course_teacher" });
+
+      // A linked course with no teacher of record and no provider ownership.
+      const [school] = await db.insert(S.schools).values({ tenantId: w.tenantId, name: `S2 ${r}` }).returning();
+      const [orphan] = await db.insert(S.classrooms).values({ tenantId: w.tenantId, schoolId: school.id, name: "No teacher" }).returning();
+      await db.insert(S.lmsCourseLinks).values({ tenantId: w.tenantId, provider: "google_classroom", issuer, externalCourseId: `noteacher-${r}`, classroomId: orphan.id, title: "Course" });
+      const noTeacher = await post(strangerToken, `noteacher-${r}`);
+      expect(noTeacher.statusCode).toBe(403);
+      expect((await db.select().from(S.classrooms).where((await import("drizzle-orm")).eq(S.classrooms.id, orphan.id)))[0].teacherId).toBeNull();
+
+      // None of the refusals above reached tenant-svc.
+      expect(courseLinkCalls()).toHaveLength(0);
+
       const learnerToken = await signJWT({ sub: w.learnerUserId, role: "LEARNER", tenantId: w.tenantId });
-      expect((await app.inject({ method: "POST", url: "/api/lms/assignments", headers: { authorization: `Bearer ${learnerToken}` }, payload: body })).statusCode).toBe(403);
+      expect((await post(learnerToken, `linked-${r}`)).statusCode).toBe(403);
     });
 
     it("assignment reads are tenant-scoped; a learner reads only an enrolled classroom's assignment", async () => {
@@ -716,6 +803,72 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       const rows = await attemptsFor(w.learnerId);
       expect(rows.find((x: any) => x.assignmentId === ca.id)).toMatchObject({ status: "posted", scoreBasis: "completion_credit" });
       expect(rows.find((x: any) => x.assignmentId === sa.id)).toMatchObject({ status: "posted", scoreGiven: 15 });
+
+      // The Canvas assignment's grading_type is fixed at create time: switching
+      // the AIVO mode alone would post grades Canvas cannot take.
+      const { signJWT } = await import("@aivo/security");
+      const { eq } = await import("drizzle-orm");
+      await db.update(S.lmsAssignments).set({ createdByUserId: w.teacherId }).where(eq(S.lmsAssignments.id, ca.id));
+      const teacherToken = await signJWT({ sub: w.teacherId, role: "TEACHER", tenantId: w.tenantId });
+      const refused = await app.inject({ method: "PATCH", url: `/api/lms/assignments/${ca.id}`, headers: { authorization: `Bearer ${teacherToken}` }, payload: { gradingMode: "graded" } });
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json()).toEqual({ error: "grading_mode_fixed_by_provider" });
+      const same = await app.inject({ method: "PATCH", url: `/api/lms/assignments/${ca.id}`, headers: { authorization: `Bearer ${teacherToken}` }, payload: { gradingMode: "completion", status: "archived" } });
+      expect(same.statusCode).toBe(200);
+    });
+
+    it("ineligible rows never starve eligible ones; archived assignments settle as skipped", async () => {
+      const { eq, and, inArray, ne } = await import("drizzle-orm");
+      const w = await seedWorld();
+      const r = randomUUID().slice(0, 8);
+      const canvasOrigin = `https://canvas-hol-${r}.example.test`;
+      const canvas = await connection(w, "canvas_lms", { canvasUrl: canvasOrigin }, { apiToken: `cv-${r}` });
+      const [ca] = await db.insert(S.lmsAssignments).values({ tenantId: w.tenantId, provider: "canvas", connectionId: canvas.id, issuer: canvasOrigin, externalCourseId: "1", externalAssignmentId: "2", classroomId: w.classroomId, activityType: "tutor_unit", activityId: "fractions", title: "T", gradingMode: "graded" }).returning();
+      const archived = await ltiAssignment(w, { lineitemUrl: `${w.issuer}/api/lti/li/archived-hol` });
+      const live = await ltiAssignment(w, { lineitemUrl: `${w.issuer}/api/lti/li/live-hol` });
+      const old = new Date(Date.now() - 3600_000);
+      const row = (assignmentId: string, i: string, occurredAt: Date) => ({
+        tenantId: w.tenantId,
+        assignmentId,
+        learnerId: w.learnerId,
+        sourceEventType: "learning.lesson_completed",
+        sourceEventId: `hol-${i}`,
+        idempotencyKey: S.lmsPassbackIdempotencyKey(assignmentId, "learning.lesson_completed", `hol-${i}`),
+        status: "pending",
+        scoreBasis: "mastery",
+        scoreGiven: 50,
+        scoreMaximum: 100,
+        activityProgress: "Completed",
+        gradingProgress: "FullyGraded",
+        occurredAt,
+        nextAttemptAt: old,
+      });
+      const LIMIT = 5;
+      // > LIMIT due rows on an assignment the teacher then archives, and > LIMIT
+      // due rows for a provider whose flag is off — all older than the one
+      // eligible row.
+      await db.insert(S.lmsPassbackAttempts).values(Array.from({ length: LIMIT + 3 }, (_, i) => row(archived.id, `a${i}`, new Date(old.getTime() + i))));
+      await db.insert(S.lmsPassbackAttempts).values(Array.from({ length: LIMIT + 3 }, (_, i) => row(ca.id, `c${i}`, new Date(old.getTime() + 100 + i))));
+      await db.update(S.lmsAssignments).set({ status: "archived" }).where(eq(S.lmsAssignments.id, archived.id));
+      const [fresh] = await db.insert(S.lmsPassbackAttempts).values({ ...row(live.id, "fresh", new Date()), nextAttemptAt: new Date() }).returning();
+      // Only this test's rows are due.
+      await db.update(S.lmsPassbackAttempts).set({ status: "dead", lastError: "test_reset" }).where(
+        and(inArray(S.lmsPassbackAttempts.status, ["pending", "failed"]), ne(S.lmsPassbackAttempts.tenantId, w.tenantId)),
+      );
+
+      const result = await drain({ limit: LIMIT, isEnabled: (f: string) => f === "lti13" });
+      expect(result).toMatchObject({ sent: 1, walked: 1, settled: LIMIT + 3 });
+      const [after] = await db.select().from(S.lmsPassbackAttempts).where(eq(S.lmsPassbackAttempts.id, fresh.id));
+      expect(after).toMatchObject({ status: "posted", attempts: 1 });
+      const all = await attemptsFor(w.learnerId);
+      const archivedRows = all.filter((x: any) => x.assignmentId === archived.id);
+      expect(archivedRows).toHaveLength(LIMIT + 3);
+      for (const x of archivedRows) expect(x).toMatchObject({ status: "skipped", lastError: "assignment_inactive", attempts: 0 });
+      // Flag-off rows wait untouched (no lease, no attempt) …
+      const canvasRows = all.filter((x: any) => x.assignmentId === ca.id);
+      for (const x of canvasRows) expect(x).toMatchObject({ status: "pending", attempts: 0, nextAttemptAt: old });
+      expect(calls.some((c) => c.url.startsWith(canvasOrigin))).toBe(false);
+      expect(calls.some((c) => c.url.includes("/li/archived-hol"))).toBe(false);
     });
   });
 });

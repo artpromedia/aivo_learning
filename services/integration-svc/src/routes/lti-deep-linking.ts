@@ -178,6 +178,10 @@ export function registerLtiDeepLinkingRoutes(
       activities: page.activities,
       total: page.total,
       classroomId: dl.classroomId,
+      // What POST /select will answer, so the picker can say so up front.
+      ...(dl.contextId && dl.classroomId
+        ? { assignable: true }
+        : { assignable: false, reason: dl.contextId ? "classroom_unresolved" : "deep_link_context_missing" }),
     });
   });
 }
@@ -280,6 +284,13 @@ export async function handleDeepLinkSelections(
   }
   if (!dl.contextId) {
     reply.code(400).send({ error: "deep_link_context_missing" });
+    return null;
+  }
+  if (!dl.classroomId) {
+    // The launch could not map this course to an AIVO classroom (tenant-svc
+    // school_unresolved — jit.ts CLASSROOM_UNRESOLVED). An assignment created
+    // now would never reach a learner's work, so it would post nothing.
+    reply.code(409).send({ error: "classroom_unresolved" });
     return null;
   }
   const validated = validateSelections(rawSelections);

@@ -15,6 +15,7 @@ import {
   buildAgsScoreBody,
   buildCanvasAssignmentBody,
   buildCanvasGradeBody,
+  canvasGradingType,
   buildClassroomCourseWorkBody,
   buildClassroomGradePatch,
   buildSchoologyAssignmentBody,
@@ -209,8 +210,12 @@ describe("outbound payload builders — exact allowlists", () => {
 
   it("provider grade bodies have exactly the contract keys", () => {
     expect(buildClassroomGradePatch(80)).toEqual({ assignedGrade: 80, draftGrade: 80 });
-    expect(buildCanvasGradeBody({ scoreBasis: "mastery", scoreGiven: 80 })).toEqual({ submission: { posted_grade: "80" } });
-    expect(buildCanvasGradeBody({ scoreBasis: "completion_credit", scoreGiven: 100 })).toEqual({ submission: { posted_grade: "complete" } });
+    expect(buildCanvasGradeBody({ gradingType: "points", scoreGiven: 80 })).toEqual({ submission: { posted_grade: "80" } });
+    // The grade follows the Canvas assignment's grading type, never the basis alone.
+    expect(buildCanvasGradeBody({ gradingType: "points", scoreGiven: 100 })).toEqual({ submission: { posted_grade: "100" } });
+    expect(buildCanvasGradeBody({ gradingType: "pass_fail", scoreGiven: 100 })).toEqual({ submission: { posted_grade: "complete" } });
+    expect(canvasGradingType("completion")).toBe("pass_fail");
+    expect(canvasGradingType("graded")).toBe("points");
     expect(buildSchoologyGradeBody({ assignmentId: "a1", enrollmentId: "e1", scoreGiven: 7.5 })).toEqual({
       grades: { grade: [{ type: "assignment", assignment_id: "a1", enrollment_id: "e1", grade: 7.5 }] },
     });

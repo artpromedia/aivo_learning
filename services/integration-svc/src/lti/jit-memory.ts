@@ -30,16 +30,28 @@ export interface MemoryJitProvisioner extends LtiJitProvisioner {
   failNext(op: MemoryJitCall["op"], failure: { status: 403 | 409 | 503; error: string }): void;
   /** The AIVO ids linked for an LMS identity, if any. */
   linked(tenantId: string, issuer: string, externalUserId: string): { userId: string; learnerId: string | null } | null;
+  /** Give an AIVO user a users.school_id (as an SIS roster sync would). */
+  setUserSchool(userId: string, schoolId: string): void;
 }
 
 export function createMemoryJitProvisioner(
-  opts: { consentLive?: (tenantId: string) => boolean | Promise<boolean> } = {},
+  opts: {
+    consentLive?: (tenantId: string) => boolean | Promise<boolean>;
+    /**
+     * The tenant's active schools. When given, a NEW course link resolves its
+     * school like tenant-svc §C2 — the teacher's users.school_id, then
+     * defaultSchoolId, then the tenant's only active school — else 409
+     * school_unresolved. When omitted every course link resolves.
+     */
+    schoolsFor?: (tenantId: string) => string[];
+  } = {},
 ): MemoryJitProvisioner {
   const calls: MemoryJitCall[] = [];
   const failures = new Map<string, { status: 403 | 409 | 503; error: string }>();
   const users = new Map<string, { userId: string; learnerId: string | null; role: string }>();
   const classrooms = new Map<string, string>();
   const enrollments = new Map<string, string>();
+  const userSchools = new Map<string, string>();
 
   function takeFailure(op: string): { ok: false; status: 403 | 409 | 503; error: string } | null {
     const f = failures.get(op);
@@ -52,6 +64,9 @@ export function createMemoryJitProvisioner(
     calls,
     failNext(op, failure) {
       failures.set(op, failure);
+    },
+    setUserSchool(userId, schoolId) {
+      userSchools.set(userId, schoolId);
     },
     linked(tenantId, issuer, externalUserId) {
       const u = users.get(`${tenantId}|lti|${issuer}|${externalUserId}`);
@@ -85,6 +100,14 @@ export function createMemoryJitProvisioner(
       const key = `${input.tenantId}|${input.provider}|${input.issuer}|${input.externalCourseId}`;
       const existing = classrooms.get(key);
       if (existing) return { ok: true, data: { classroomId: existing, created: false } };
+      if (opts.schoolsFor) {
+        const schools = opts.schoolsFor(input.tenantId);
+        const school =
+          (input.teacherUserId ? userSchools.get(input.teacherUserId) : undefined) ??
+          input.defaultSchoolId ??
+          (schools.length === 1 ? schools[0] : undefined);
+        if (!school) return { ok: false, status: 409, error: "school_unresolved" };
+      }
       const classroomId = randomUUID();
       classrooms.set(key, classroomId);
       return { ok: true, data: { classroomId, created: true } };

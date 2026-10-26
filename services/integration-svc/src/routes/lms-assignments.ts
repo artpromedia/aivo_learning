@@ -10,7 +10,13 @@
  * GET   /api/lms/assignments?classroomId=
  * GET   /api/lms/assignments/:id
  * PATCH /api/lms/assignments/:id   {gradingMode?, status?} — creator teacher
- *                                  or a school/district admin.
+ *                                  or a school/district admin. A Canvas row's
+ *                                  gradingMode is fixed (409): its Canvas
+ *                                  grading_type was set at create time.
+ *
+ * Creation authorisation runs BEFORE the tenant-svc course-link call: the
+ * course must be known (linked, or synced by classroom-sync) and a TEACHER
+ * must teach the linked classroom or be the provider's course owner.
  *
  * Self-authenticating with the identity JWT (like the classroom-sync routes).
  * The tenant is the JWT's tenant ONLY; every read/write is scoped by it, and
@@ -32,9 +38,13 @@ import {
   LMS_GRADING_MODES,
   classroomEnrollments,
   classrooms,
+  externalCourses,
   integrationConnections,
+  integrationRosterMappings,
   learners,
   lmsAssignments,
+  lmsCourseLinks,
+  lmsUserLinks,
   type LmsActivityType,
   type LmsGradingMode,
 } from "@aivo/db";
@@ -191,6 +201,47 @@ function isUniqueViolation(err: unknown): boolean {
   return e?.code === "23505" || e?.cause?.code === "23505";
 }
 
+/**
+ * Does the provider say `userId` owns this course? The course's owner id
+ * (external_courses.owner_external_id, from classroom-sync) must be the
+ * user's own LMS identity on this provider: an lms_user_links row (tenant,
+ * provider, issuer) or a classroom-sync teacher roster mapping on this
+ * connection. Both are server-side records; nothing comes from the body.
+ */
+async function isProviderCourseOwner(
+  db: any,
+  i: { tenantId: string; provider: string; issuer: string; connectionId: string; ownerExternalId: string | null; userId: string },
+): Promise<boolean> {
+  if (!i.ownerExternalId) return false;
+  const [link] = await db
+    .select({ id: lmsUserLinks.id })
+    .from(lmsUserLinks)
+    .where(
+      and(
+        eq(lmsUserLinks.tenantId, i.tenantId),
+        eq(lmsUserLinks.provider, i.provider as any),
+        eq(lmsUserLinks.issuer, i.issuer),
+        eq(lmsUserLinks.externalUserId, i.ownerExternalId),
+        eq(lmsUserLinks.aivoUserId, i.userId),
+      ),
+    )
+    .limit(1);
+  if (link) return true;
+  const [mapping] = await db
+    .select({ id: integrationRosterMappings.id })
+    .from(integrationRosterMappings)
+    .where(
+      and(
+        eq(integrationRosterMappings.connectionId, i.connectionId),
+        eq(integrationRosterMappings.externalType, "teacher"),
+        eq(integrationRosterMappings.externalId, i.ownerExternalId),
+        eq(integrationRosterMappings.aivoId, i.userId),
+      ),
+    )
+    .limit(1);
+  return !!mapping;
+}
+
 export function registerLmsAssignmentRoutes(
   app: FastifyInstance,
   db: any,
@@ -219,8 +270,74 @@ export function registerLmsAssignmentRoutes(
     const issuer = apiProviderIssuer(provider, config);
     if (!issuer) return reply.code(409).send({ error: "connection_misconfigured" });
 
+    // The course must be one AIVO already knows on this connection: linked to
+    // an AIVO classroom, or synced by classroom-sync (external_courses). An
+    // arbitrary id is refused BEFORE course-link, so it can never create an
+    // orphan AIVO classroom for a course the provider then rejects.
+    const [existingLink] = await db
+      .select({ id: lmsCourseLinks.id, classroomId: lmsCourseLinks.classroomId })
+      .from(lmsCourseLinks)
+      .where(
+        and(
+          eq(lmsCourseLinks.tenantId, tenantId),
+          eq(lmsCourseLinks.provider, provider),
+          eq(lmsCourseLinks.issuer, issuer),
+          eq(lmsCourseLinks.externalCourseId, input.externalCourseId),
+        ),
+      )
+      .limit(1);
+    const [syncedCourse] = await db
+      .select({ name: externalCourses.name, ownerExternalId: externalCourses.ownerExternalId })
+      .from(externalCourses)
+      .where(
+        and(
+          eq(externalCourses.tenantId, tenantId),
+          eq(externalCourses.connectionId, connection.id),
+          eq(externalCourses.externalId, input.externalCourseId),
+          isNull(externalCourses.deletedAt),
+        ),
+      )
+      .limit(1);
+    if (!existingLink && !syncedCourse) return reply.code(404).send({ error: "course_not_found" });
+
+    // Teacher authorisation BEFORE course-link (course-link sets a teacher of
+    // record on an unlinked course or one without a teacher, so checking
+    // after it would let any tenant teacher claim any course). A TEACHER may
+    // assign only on (a) a linked course whose classroom they teach, or (b) a
+    // course with no teacher of record whose provider owner is their own LMS
+    // identity (lms_user_links from a verified launch, or a classroom-sync
+    // teacher roster mapping on this connection). Admins are not narrowed.
+    if (user.role === "TEACHER") {
+      let allowed = false;
+      if (existingLink) {
+        const [linked] = await db
+          .select({ teacherId: classrooms.teacherId })
+          .from(classrooms)
+          .where(and(eq(classrooms.id, existingLink.classroomId), eq(classrooms.tenantId, tenantId)))
+          .limit(1);
+        if (linked?.teacherId) {
+          if (linked.teacherId !== user.sub) return reply.code(403).send({ error: "not_course_teacher" });
+          allowed = true;
+        }
+      }
+      if (!allowed) {
+        allowed = await isProviderCourseOwner(db, {
+          tenantId,
+          provider,
+          issuer,
+          connectionId: connection.id,
+          ownerExternalId: syncedCourse?.ownerExternalId ?? null,
+          userId: String(user.sub),
+        });
+      }
+      if (!allowed) return reply.code(403).send({ error: "not_course_teacher" });
+    }
+
     // Course → AIVO classroom (tenant-svc). defaultSchoolId only ever comes
-    // from the verified connection config, never from the request body.
+    // from the verified connection config, never from the request body. The
+    // title is the PROVIDER COURSE name when classroom-sync knows it (never
+    // the assignment title — that would rename the classroom/course link on
+    // every new assignment); omitted otherwise, so tenant-svc keeps what it has.
     const defaultSchoolId = isUuid(config.defaultSchoolId) ? config.defaultSchoolId : undefined;
     const link = await requestCourseLink(
       {
@@ -228,7 +345,7 @@ export function registerLmsAssignmentRoutes(
         provider,
         issuer,
         externalCourseId: input.externalCourseId,
-        title: input.title,
+        title: syncedCourse?.name ? String(syncedCourse.name) : undefined,
         teacherUserId: user.role === "TEACHER" ? String(user.sub) : undefined,
         defaultSchoolId,
       },
@@ -242,6 +359,7 @@ export function registerLmsAssignmentRoutes(
       .where(and(eq(classrooms.id, link.classroomId), eq(classrooms.tenantId, tenantId)))
       .limit(1);
     if (!classroom) return reply.code(409).send({ error: "classroom_not_in_tenant" });
+    // Defence in depth: the classroom tenant-svc returned is still theirs.
     if (user.role === "TEACHER" && classroom.teacherId !== user.sub) {
       return reply.code(403).send({ error: "not_course_teacher" });
     }
@@ -387,6 +505,12 @@ export function registerLmsAssignmentRoutes(
     if (!row) return reply.code(404).send({ error: "not_found" });
     if (!ADMIN_ROLES.includes(String(user.role)) && row.createdByUserId !== user.sub) {
       return reply.code(403).send({ error: "forbidden" });
+    }
+    if (patch.gradingMode !== undefined && patch.gradingMode !== row.gradingMode && row.provider === "canvas") {
+      // The Canvas assignment's grading_type (pass_fail / points) was fixed
+      // at create time; switching the AIVO mode alone would post grades the
+      // Canvas assignment cannot take. Create a new assignment instead.
+      return reply.code(409).send({ error: "grading_mode_fixed_by_provider" });
     }
     if (patch.status === "active" && row.provider === "lti" && !row.lineitemUrl) {
       // An LTI row becomes active only once a launch bound its line item.

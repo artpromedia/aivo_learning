@@ -50,6 +50,11 @@ export interface CourseLinkRequest {
   title: string;
   teacherUserId?: string;
   ltiContextId?: string;
+  /**
+   * §C2: only ever from verified registration config, never a launch claim.
+   * The LTI registration has no such field yet, so a launch never sends it.
+   */
+  defaultSchoolId?: string;
 }
 export interface CourseLinkResponse {
   classroomId: string;

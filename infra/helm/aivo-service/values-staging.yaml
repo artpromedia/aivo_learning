@@ -348,18 +348,16 @@ externalSecrets:
     # --- integration — ID-014
     - secretKey: LTI_SESSION_SECRET
       remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }
-    # IX04 — LTI tool signing key (deep-linking responses + AGS client
-    # assertions; boot-env.ts requires it in production), the deep-link /
-    # launch target-origin allowlist, and the Schoology OAuth app (assignment
-    # creation + grade passback on Schoology connections).
-    - secretKey: LTI_PRIVATE_KEY
-      remoteRef: { key: aivo-staging/integration, property: LTI_PRIVATE_KEY }
-    - secretKey: LTI_TARGET_ORIGIN_ALLOWLIST
-      remoteRef: { key: aivo-staging/integration, property: LTI_TARGET_ORIGIN_ALLOWLIST }
-    - secretKey: SCHOOLOGY_CLIENT_ID
-      remoteRef: { key: aivo-staging/integration, property: SCHOOLOGY_CLIENT_ID }
-    - secretKey: SCHOOLOGY_CLIENT_SECRET
-      remoteRef: { key: aivo-staging/integration, property: SCHOOLOGY_CLIENT_SECRET }
+    # IX04 — LTI_PRIVATE_KEY, LTI_TARGET_ORIGIN_ALLOWLIST and SCHOOLOGY_* are
+    # deliberately NOT listed here: this list is fleet-wide, and a remoteRef
+    # to a field the seeding has not yet written fails the WHOLE sync for
+    # every service (a fresh install would not start at all). They
+    # live in aivo-staging/integration (seeded by scripts/ops/vault-seed-paths.sh)
+    # and reach integration-svc through the `dataFrom: extract` Secrets
+    # (aivo-common-env, integration-svc-secrets — infra/k8s/external-secrets),
+    # where a not-yet-seeded field never blocks a sync; boot-env.ts still
+    # fails integration-svc closed in production when the key or allowlist
+    # is missing.
     # --- security — SEC-001
     - secretKey: AUDIT_LOG_SIGNING_KEY
       remoteRef: { key: aivo-staging/security, property: AUDIT_LOG_SIGNING_KEY }

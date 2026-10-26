@@ -242,11 +242,7 @@ def scope_from_catalogue_units(
     enrolled grade: units spread evenly over the year's instruction weeks
     (``duration_weeks = max(1, instruction_weeks // n_units)``), each labelled
     with the term its first week falls in."""
-    usable = [
-        u
-        for u in units or []
-        if isinstance(u, dict) and (u.get("title") or u.get("topics"))
-    ]
+    usable = [u for u in units or [] if isinstance(u, dict) and (u.get("title") or u.get("topics"))]
     if not usable:
         return None
     per_term = instruction_weeks_by_term(plan_start, terms, breaks)
@@ -293,7 +289,7 @@ def _week_signature(w: dict) -> tuple:
 
     tn = w.get("term_number")
     return (
-        int(w.get("week_index")),
+        int(w.get("week_index") or 0),
         _iso(w.get("week_start")),
         _iso(w.get("week_end")),
         str(w.get("kind") or ""),
@@ -447,12 +443,19 @@ def _insert_weeks(db: Any, plan_id: Any, weeks: list[dict]) -> None:
         )
 
 
+def _lock_learner(db: Any, learner_id: str) -> None:
+    """Transaction-scoped advisory lock serializing pacing writes for one
+    learner (re-entrant for the same transaction)."""
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
+        {"k": f"pacing-learner|{learner_id}"},
+    )
+
+
 # ---------------------------------------------------------------------------
 # The preserved-history re-lay (shared with POST /pacing/rebase)
 # ---------------------------------------------------------------------------
-def compute_relay(
-    db: Any, *, plan: dict, scope: Any, breaks: list[dict], on_date: str
-) -> dict:
+def compute_relay(db: Any, *, plan: dict, scope: Any, breaks: list[dict], on_date: str) -> dict:
     """Plan the re-lay without writing: which weeks are preserved (fully
     elapsed: ``week_end < on``), how many unit-weeks they consumed, and the
     re-laid future weeks. Raises :class:`EmptyStoredScope` when there is no
@@ -526,6 +529,7 @@ def relay_pacing_plan(
     Runs in the caller's transaction (the caller commits, or rolls back on
     :class:`ResolverStoreError`). Raises :class:`EmptyStoredScope` before any
     write when there is nothing to re-lay."""
+    _lock_learner(db, learner_id)  # re-entrant within the transaction
     if relay is None:
         relay = compute_relay(
             db,
@@ -568,8 +572,10 @@ def relay_pacing_plan(
             ),
             {"scope": json.dumps(scope_override), "pid": plan["id"]},
         )
-    rows = eligible_rows if eligible_rows is not None else eligible_assignment_rows(
-        db, learner_id, learner
+    rows = (
+        eligible_rows
+        if eligible_rows is not None
+        else eligible_assignment_rows(db, learner_id, learner)
     )
     governing = governing_assignment(rows, subject, on_date)
     pin_plan_to_live_assignment(db, plan_id=str(plan["id"]), assignment_row=governing)
@@ -642,6 +648,11 @@ async def refresh_learner_pacing(
     if not eff or not eff.get("terms"):
         result["skipped"].append({"subject": None, "reason": "no_calendar_terms"})
         return result
+    # One refresher per learner at a time (the calendar hook, an outbox
+    # delivery and the nightly repair can overlap): two concurrent re-lays
+    # would otherwise each insert a future week map. Transaction-scoped, so
+    # it releases at the caller's commit/rollback.
+    _lock_learner(db, learner_id)
     on_date = on or _today_in_timezone(eff.get("timezone"))
     breaks = walk_breaks(eff)
     rows = eligible_assignment_rows(db, learner_id, learner)
@@ -659,6 +670,12 @@ async def refresh_learner_pacing(
         wanted = sorted(governed | set(plans))
         if not governed and (learner.get("zip_code") or learner.get("district_id")):
             wanted += [s for s in ZIP_CATALOGUE_SUBJECTS if s not in wanted]
+    if not [s for s in wanted if s]:
+        # School-bound with a term calendar, but nothing deterministic to
+        # pace: no published curriculum governs and no ZIP/district for the
+        # standards catalogue. Said, never silent; never an invented plan.
+        result["skipped"].append({"subject": None, "reason": "no_deterministic_scope"})
+        return result
     seen: set[str] = set()
     for subject in wanted:
         if not subject or subject in seen:
@@ -749,7 +766,19 @@ def _refresh_existing(
     weeks_differ = _future_signature(db, plan["id"], on_date) != [
         _week_signature(w) for w in relay["newWeeks"]
     ]
-    if state != "rebase_required" and not stale_calendar and not weeks_differ and scope_override is None:
+    # A pin that no longer names the governing version (e.g. a SCHEDULED
+    # assignment that has since activated) is stale too.
+    governing_version = str(governing.get("version_id") or "") if governing else ""
+    stale_pin = bool(governing_version) and (
+        str(plan.get("curriculum_version_id") or "") != governing_version
+    )
+    if (
+        state != "rebase_required"
+        and not stale_calendar
+        and not stale_pin
+        and not weeks_differ
+        and scope_override is None
+    ):
         return "unchanged"
     relay_pacing_plan(
         db,
@@ -1014,15 +1043,21 @@ async def run_pacing_repair_once(
                 agg = await refresh_learners_pacing(
                     db, ids, reason="repair", on=on, limit=limit, fetch_units=fetch
                 )
-                for k in ("learners", "refreshed", "created", "relaid", "unchanged", "skipped", "failed"):
+                for k in (
+                    "learners",
+                    "refreshed",
+                    "created",
+                    "relaid",
+                    "unchanged",
+                    "skipped",
+                    "failed",
+                ):
                     totals[k] += agg[k]
                 after = ids[-1]
                 if len(ids) < limit:
                     break
         finally:
-            db.execute(
-                text("SELECT pg_advisory_unlock(:key)"), {"key": _PACING_REPAIR_LOCK_KEY}
-            )
+            db.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": _PACING_REPAIR_LOCK_KEY})
             db.commit()
     finally:
         db.close()

@@ -61,6 +61,7 @@ import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
 import { registerInternalLmsRoutes } from "./routes/internal-lms.js";
+import { identityRateLimitOptions } from "./lib/rate-limit-options.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalIepCutoverRoutes } from "./routes/internal-iep-cutover.js";
 import { registerAccountLinkRoutes } from "./routes/account-links.js";
@@ -351,28 +352,10 @@ export async function buildApp() {
     });
   }
 
-  await app.register(rateLimit, {
-    // Parent dashboard fans out many independent /api/users/learners
-    // fetches across nested layouts; 100/min was too tight even for a
-    // single user. 300/min still trips on real abuse but lets the
-    // dashboard render without throttling.
-    //
-    // Behind Cloudflare + ingress-nginx, request.ip can collapse to a
-    // Cloudflare POP IP (shared by many users) even with trustProxy,
-    // because ingress-nginx is not configured with the Cloudflare CIDR
-    // set. Cloudflare always sends CF-Connecting-IP with the real
-    // client IP, so use it as the bucket key and fall back to req.ip
-    // for direct-to-cluster calls (smoke tests, in-cluster traffic).
-    max: 300,
-    timeWindow: "1 minute",
-    ...(rateLimitRedis ? { redis: rateLimitRedis } : {}),
-    keyGenerator: (req: any) => {
-      const cf = req.headers?.["cf-connecting-ip"];
-      if (typeof cf === "string" && cf.length > 0) return cf;
-      if (Array.isArray(cf) && cf[0]) return cf[0];
-      return req.ip;
-    },
-  });
+  // Options (incl. the IX04 service-token exemption for /internal/lms/* and
+  // /internal/roster/*) live in lib/rate-limit-options.ts so a test can pin
+  // the exact limiter registered here.
+  await app.register(rateLimit, identityRateLimitOptions(rateLimitRedis) as any);
 
   // Profile-photo upload pipeline: bound the request size to the avatar
   // limit (5 MB) so an oversized upload is rejected at the framework

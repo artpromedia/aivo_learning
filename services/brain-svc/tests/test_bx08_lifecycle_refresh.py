@@ -73,9 +73,9 @@ def test_plan_start_refuses_an_ended_calendar_and_a_termless_one():
 
 def test_instruction_weeks_skip_break_weeks():
     per_term = instruction_weeks_by_term("2026-08-17", TERMS, BREAKS)
-    # Aug 17 – Dec 18 is 18 weeks; the Dec 21 week is the winter break.
+    # Aug 17 - Dec 18 is 18 weeks; the Dec 21 week is the winter break.
     assert per_term[0] == (1, 18)
-    # Jan 4 – May 28 is 21 weeks (Jan 4 Monday … May 24 week ends May 30).
+    # Jan 4 - May 28 is 21 weeks (the May 24 week ends May 30).
     assert per_term[1][0] == 2 and per_term[1][1] == 21
 
 
@@ -222,7 +222,11 @@ def _refresh(role: str, event_type, payload):
 def test_pacing_refresh_route_is_service_only():
     for role in ("PARENT", "TEACHER", "DISTRICT_ADMIN", "PLATFORM_ADMIN", "admin"):
         with pytest.raises(HTTPException) as exc:
-            _refresh(role, "pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": [LID]})
+            _refresh(
+                role,
+                "pacing.refresh.requested",
+                {"reason": "classroom_joined", "learnerIds": [LID]},
+            )
         assert exc.value.status_code == 403
 
 
@@ -235,22 +239,39 @@ def test_pacing_refresh_route_dead_letters_what_can_never_succeed():
         ("pacing.refresh.requested", {"reason": "classroom_joined"}),
         ("pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": ["nope"]}),
         ("pacing.refresh.requested", {"reason": "classroom_joined", "scopeType": "CLASSROOM"}),
-        ("pacing.refresh.requested", {"reason": "classroom_joined", "scopeType": "DISTRICT", "scopeId": "x"}),
-        ("pacing.refresh.requested", {"reason": "classroom_joined", "learnerIds": [LID], "tenantId": "t"}),
+        (
+            "pacing.refresh.requested",
+            {"reason": "classroom_joined", "scopeType": "DISTRICT", "scopeId": "x"},
+        ),
+        (
+            "pacing.refresh.requested",
+            {"reason": "classroom_joined", "learnerIds": [LID], "tenantId": "t"},
+        ),
     ]
     for event_type, payload in bad:
         assert validate_pacing_refresh_event(event_type, payload), (event_type, payload)
         with pytest.raises(HTTPException) as exc:
             _refresh("service", event_type, payload)
         assert exc.value.status_code == 400
-    assert validate_pacing_refresh_event(
-        "pacing.refresh.requested",
-        {"reason": "classroom_joined", "learnerIds": [LID], "scopeType": "CLASSROOM", "scopeId": "c1"},
-    ) == []
-    assert validate_pacing_refresh_event(
-        "pacing.refresh.requested",
-        {"reason": "learning_period_created", "scopeType": "LEARNER", "scopeId": LID},
-    ) == []
+    assert (
+        validate_pacing_refresh_event(
+            "pacing.refresh.requested",
+            {
+                "reason": "classroom_joined",
+                "learnerIds": [LID],
+                "scopeType": "CLASSROOM",
+                "scopeId": "c1",
+            },
+        )
+        == []
+    )
+    assert (
+        validate_pacing_refresh_event(
+            "pacing.refresh.requested",
+            {"reason": "learning_period_created", "scopeType": "LEARNER", "scopeId": LID},
+        )
+        == []
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -266,19 +287,21 @@ class _RecommendDB:
         if "FROM learners WHERE id" in sql:
             return _Result([self.learner])
         if "FROM school_calendars c" in sql:
-            return _Result([
-                {
-                    "id": self.break_row["calendar_id"],
-                    "scope_type": "DISTRICT",
-                    "scope_id": "4823640",
-                    "learner_id": None,
-                    "name": "District",
-                    "academic_year": "2026-27",
-                    "timezone": "America/Chicago",
-                    "created_at": "2026-08-01",
-                    "term_count": 2,
-                }
-            ])
+            return _Result(
+                [
+                    {
+                        "id": self.break_row["calendar_id"],
+                        "scope_type": "DISTRICT",
+                        "scope_id": "4823640",
+                        "learner_id": None,
+                        "name": "District",
+                        "academic_year": "2026-27",
+                        "timezone": "America/Chicago",
+                        "created_at": "2026-08-01",
+                        "term_count": 2,
+                    }
+                ]
+            )
         if "FROM school_calendar_breaks b" in sql:
             return _Result([self.break_row])
         if "FROM school_calendar_breaks" in sql:
@@ -395,8 +418,14 @@ def test_opted_in_summer_previews_sit_at_the_childs_band(fake_resolver):
         "summer_bridge",
         source="skill_graph",
         objectives=[
-            {"id": None, "text": "Fractions as numbers", "standardCodes": ["4.NF.A.1"],
-             "focusStandardCodes": ["4.NF.A.1"], "skillRefs": [], "mappingStatus": None},
+            {
+                "id": None,
+                "text": "Fractions as numbers",
+                "standardCodes": ["4.NF.A.1"],
+                "focusStandardCodes": ["4.NF.A.1"],
+                "skillRefs": [],
+                "mappingStatus": None,
+            },
         ],
     )
     db = _RecommendDB(learner=_learner(summer_bridge_opt_in=True), break_row=SUMMER)
@@ -417,7 +446,7 @@ def test_opted_in_summer_previews_sit_at_the_childs_band(fake_resolver):
 
 
 def test_summer_without_opt_in_never_previews(fake_resolver):
-    calls, targets = fake_resolver
+    calls, _targets = fake_resolver
     db = _RecommendDB(learner=_learner(), break_row=SUMMER)
     out = _recommend(db, break_id="brk-summer")
     # Not opted in and not asked: the resolver is not consulted at all.
@@ -434,16 +463,21 @@ def test_summer_without_opt_in_never_previews(fake_resolver):
 
 
 def test_break_target_holiday_prep_fills_next_unit_preview_from_the_syllabus(fake_resolver):
-    calls, targets = fake_resolver
+    _calls, targets = fake_resolver
     targets["math"] = _break_target(
         "holiday_prep",
         source="teacher_syllabus",
         unit_id="unit-next",
         version_id="ver-1",
         objectives=[
-            {"id": "obj-next", "text": "Add fractions with like denominators",
-             "standardCodes": ["4.NF.B.3"], "focusStandardCodes": ["4.NF.B.3"],
-             "skillRefs": ["ccss-math.4.NF.B.3"], "mappingStatus": "confirmed"},
+            {
+                "id": "obj-next",
+                "text": "Add fractions with like denominators",
+                "standardCodes": ["4.NF.B.3"],
+                "focusStandardCodes": ["4.NF.B.3"],
+                "skillRefs": ["ccss-math.4.NF.B.3"],
+                "mappingStatus": "confirmed",
+            },
         ],
     )
     db = _RecommendDB(learner=_learner(), break_row=WINTER)

@@ -16,7 +16,8 @@ export interface CourseLinkRequest {
   provider: LmsProvider;
   issuer: string;
   externalCourseId: string;
-  title: string;
+  /** The PROVIDER COURSE title when known — never an assignment title. */
+  title?: string;
   teacherUserId?: string;
   defaultSchoolId?: string;
 }
@@ -46,8 +47,8 @@ export async function requestCourseLink(
     provider: input.provider,
     issuer: input.issuer,
     externalCourseId: input.externalCourseId,
-    title: input.title,
   };
+  if (input.title) body.title = input.title;
   if (input.teacherUserId) body.teacherUserId = input.teacherUserId;
   if (input.defaultSchoolId) body.defaultSchoolId = input.defaultSchoolId;
   let res: Response;

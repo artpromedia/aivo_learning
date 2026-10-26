@@ -47,6 +47,21 @@ export const ONEROSTER_ROLE_MAP: Record<string, string> = {
   aide: "THERAPIST",
 };
 
+/**
+ * IX04 — roles that own (or are) a child's account. Since IX04 a LEARNER
+ * user carries users.external_id (SIS sourcedId / LTI lis_person_sourcedid)
+ * and an optional email in the SAME tenant namespace staff records match
+ * on, and users.external_id is not provider-scoped. A staff producer (SIS
+ * staff record, SCIM push) that collides with one of these accounts must
+ * never re-role, re-email, rename, deactivate or reactivate it: the write is
+ * refused 409 role_conflict and nothing changes.
+ */
+export const CHILD_ACCOUNT_ROLES = new Set(["LEARNER", "PARENT"]);
+
+function roleConflict(): RosterUserResult {
+  return refuse(409, "role_conflict", "role_conflict");
+}
+
 export interface RosterUserInput {
   tenantId: string;
   email: string;
@@ -105,6 +120,8 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
     if (existing.role === "PLATFORM_ADMIN") {
       return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be modified via rostering");
     }
+    // Never turn a child's (or a family's) account into staff.
+    if (CHILD_ACCOUNT_ROLES.has(existing.role)) return roleConflict();
     const [updated] = await db
       .update(users)
       .set({
@@ -143,6 +160,12 @@ export interface RosterDeactivateInput {
   userId?: string;
   externalId?: string;
   email?: string;
+  /**
+   * Roles the matched account must NOT have (409 role_conflict, nothing
+   * changed). A staff record's deactivate passes CHILD_ACCOUNT_ROLES so a
+   * collision on externalId/email can never switch off a child's account.
+   */
+  refuseRoles?: Set<string>;
 }
 
 /** Soft-deactivate (never delete). Idempotent. */
@@ -174,6 +197,7 @@ export async function applyUserDeactivate(
   if (row.role === "PLATFORM_ADMIN") {
     return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be deactivated via rostering");
   }
+  if (input.refuseRoles?.has(row.role)) return roleConflict();
   if (row.deactivatedAt) return { ok: true, user: row, created: false };
   const [updated] = await db
     .update(users)

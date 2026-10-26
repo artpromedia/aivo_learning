@@ -520,12 +520,42 @@ seed_field comms AIVO_SNS_WEBHOOK_SECRET hex32 optional
 
 # --- integration (ID-014/015, INT-021) ---------------------------------------------
 ensure_doc integration
-put_doc_metadata integration "Identity" "ID-014,ID-015,INT-021"
+put_doc_metadata integration "Identity" "ID-014,ID-015,INT-021,INT-022"
 seed_field integration LTI_SESSION_SECRET hex32 required
 seed_field integration CLEVER_CLIENT_ID operator prod-only
 seed_field integration CLEVER_CLIENT_SECRET operator prod-only
 seed_field integration CLASSLINK_CLIENT_ID operator prod-only
 seed_field integration CLASSLINK_CLIENT_SECRET operator prod-only
+# IX04 (ID-014) — LTI tool signing key: RS256 PKCS8 PEM that signs deep-link
+# responses and AGS client assertions (integration-svc boot-env.ts requires it
+# in production). Generated once and never regenerated while present; rotate
+# through LTI_PRIVATE_KEY_PREVIOUS (services/integration-svc/src/lti/keys.ts).
+# Reaches integration-svc via the dataFrom-extract Secrets (aivo-common-env,
+# integration-svc-secrets), not the chart's fleet-wide remoteRef list.
+LTI_PEM="$(get_field integration LTI_PRIVATE_KEY)"
+if is_placeholder "${LTI_PEM}"; then
+  if [ "${MODE}" = "check" ]; then
+    say "MISSING" "LTI_PRIVATE_KEY" "(${PREFIX}/integration) — required"
+    FAIL=1
+  else
+    TMPD="$(mktemp -d)"
+    trap 'rm -rf "${TMPD}"' EXIT
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "${TMPD}/lti.pem" 2>/dev/null
+    write_field integration LTI_PRIVATE_KEY "$(cat "${TMPD}/lti.pem")"
+    rm -rf "${TMPD}"
+    trap - EXIT
+    say "generated" "LTI_PRIVATE_KEY" "(${PREFIX}/integration) — RS256 2048 PKCS8"
+  fi
+else
+  say "present" "LTI_PRIVATE_KEY" "(${PREFIX}/integration)"
+fi
+# Origins a validated LTI launch's target_link_uri may point at (comma list,
+# e.g. https://app.aivolearning.com); boot-env.ts requires it in production.
+seed_field integration LTI_TARGET_ORIGIN_ALLOWLIST operator required
+# INT-022 — Schoology OAuth app (assignment creation + grade passback on
+# Schoology connections). Empty = Schoology not configured.
+seed_field integration SCHOOLOGY_CLIENT_ID operator-or-empty optional
+seed_field integration SCHOOLOGY_CLIENT_SECRET operator-or-empty optional
 
 # --- security (SEC-001) -------------------------------------------------------------
 # Required by the matrix in production only, but generation is free — seed it

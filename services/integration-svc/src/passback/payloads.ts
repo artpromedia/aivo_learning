@@ -54,12 +54,26 @@ export function buildClassroomGradePatch(scoreGiven: number): { assignedGrade: n
   return { assignedGrade: grade, draftGrade: grade };
 }
 
-/** Canvas submissions PUT. Completion credit on a pass_fail assignment → "complete". */
+/**
+ * The Canvas grading_type an AIVO grading mode creates (the assignment-create
+ * body and the grade body share this, so the grade always matches the type
+ * Canvas holds). PATCH /api/lms/assignments refuses grading-mode changes on
+ * Canvas rows, so the row's mode stays the create-time type.
+ */
+export function canvasGradingType(gradingMode: LmsGradingMode): "pass_fail" | "points" {
+  return gradingMode === "completion" ? "pass_fail" : "points";
+}
+
+/**
+ * Canvas submissions PUT. A pass_fail assignment (created from a completion
+ * assignment) takes "complete"; a points assignment takes the numeric score
+ * (completion credit there is the full score_maximum, as score-rule sets it).
+ */
 export function buildCanvasGradeBody(input: {
-  scoreBasis: LmsScoreBasis;
+  gradingType: "pass_fail" | "points";
   scoreGiven: number;
 }): { submission: { posted_grade: string } } {
-  const posted = input.scoreBasis === "completion_credit" ? "complete" : String(Number(input.scoreGiven));
+  const posted = input.gradingType === "pass_fail" ? "complete" : String(Number(input.scoreGiven));
   return { submission: { posted_grade: posted } };
 }
 
@@ -128,7 +142,7 @@ export function buildCanvasAssignmentBody(input: AssignmentCreateInput): {
     assignment: {
       name: String(input.title),
       points_possible: Number(input.scoreMaximum),
-      grading_type: input.gradingMode === "completion" ? "pass_fail" : "points",
+      grading_type: canvasGradingType(input.gradingMode),
       submission_types: ["none"],
       published: true,
       description: String(input.activityUrl),

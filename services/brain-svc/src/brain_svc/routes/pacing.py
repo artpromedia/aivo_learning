@@ -19,6 +19,7 @@ opted-in summer.
 
 import json
 import logging
+import os
 import uuid as uuid_mod
 from datetime import UTC, date, datetime, timedelta
 
@@ -286,6 +287,15 @@ def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
     }
 
 
+def _inline_refresh_limit() -> int:
+    """How many learners a request-path trigger refreshes inline; the rest
+    are counted ``deferred`` and left to the nightly repair."""
+    try:
+        return max(0, int(os.environ.get("BRAIN_PACING_REFRESH_INLINE_LIMIT", "2000")))
+    except ValueError:
+        return 2000
+
+
 async def _refresh_pacing_best_effort(
     db: Session, learner_ids: list[str], *, reason: str, subject: str | None = None
 ) -> dict:
@@ -294,20 +304,50 @@ async def _refresh_pacing_best_effort(
     is counted and logged, never un-publishes a calendar or fails an event;
     the nightly repair converges whatever was missed."""
     if not learner_ids:
-        return {"learners": 0, "refreshed": 0, "created": 0, "relaid": 0, "unchanged": 0,
-                "skipped": 0, "failed": 0, "deferred": 0, "degraded": None}
+        return {
+            "learners": 0,
+            "refreshed": 0,
+            "created": 0,
+            "relaid": 0,
+            "unchanged": 0,
+            "skipped": 0,
+            "failed": 0,
+            "deferred": 0,
+            "degraded": None,
+        }
     try:
-        agg = await refresh_learners_pacing(db, learner_ids, reason=reason, subject=subject)
+        agg = await refresh_learners_pacing(
+            db, learner_ids, reason=reason, subject=subject, limit=_inline_refresh_limit()
+        )
     except Exception as exc:
         db.rollback()
         logger.warning("pacing refresh after %s failed: %s", reason, type(exc).__name__)
         inc_counter("brain_pacing_refresh_total", {"reason": reason, "outcome": "hook_failed"})
-        return {"learners": len(learner_ids), "refreshed": 0, "created": 0, "relaid": 0,
-                "unchanged": 0, "skipped": 0, "failed": len(learner_ids), "deferred": 0,
-                "degraded": "refresh_failed"}
+        return {
+            "learners": len(learner_ids),
+            "refreshed": 0,
+            "created": 0,
+            "relaid": 0,
+            "unchanged": 0,
+            "skipped": 0,
+            "failed": len(learner_ids),
+            "deferred": 0,
+            "degraded": "refresh_failed",
+        }
     return {
-        **{k: agg[k] for k in ("learners", "refreshed", "created", "relaid", "unchanged",
-                               "skipped", "failed", "deferred")},
+        **{
+            k: agg[k]
+            for k in (
+                "learners",
+                "refreshed",
+                "created",
+                "relaid",
+                "unchanged",
+                "skipped",
+                "failed",
+                "deferred",
+            )
+        },
         "degraded": "partial_failure" if agg["failed"] else None,
     }
 
@@ -354,9 +394,7 @@ async def put_school_calendar(
         str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
     )
     # BX08 item 1: the saved calendar (re)generates the learner's pacing.
-    pacing_refresh = await _refresh_pacing_best_effort(
-        db, [learner_id], reason="calendar_saved"
-    )
+    pacing_refresh = await _refresh_pacing_best_effort(db, [learner_id], reason="calendar_saved")
     saved = _load_latest_calendar(db, learner_id)
     logger.info(
         "school calendar saved learner=%s terms=%d breaks=%d",
@@ -1467,11 +1505,7 @@ async def get_current_pacing_week(
     verify_learner_access(db, auth, learner_id)
     eff = resolve_effective_calendar(db, learner_id)
     # The learner's "today" is the governing term calendar's date, never UTC.
-    on_date = (
-        _require_iso_date(on, "on")
-        if on
-        else _today_in_timezone((eff or {}).get("timezone"))
-    )
+    on_date = _require_iso_date(on, "on") if on else _today_in_timezone((eff or {}).get("timezone"))
 
     plan = _active_plan(db, learner_id, subject)
     if not plan:
@@ -1548,7 +1582,9 @@ async def get_current_pacing_week(
             .mappings()
             .first()
         )
-        alignment = safe_json_parse(learner_row.get("curriculum_alignment") if learner_row else None)
+        alignment = safe_json_parse(
+            learner_row.get("curriculum_alignment") if learner_row else None
+        )
         # One opt-in rule with the resolver: the plan's flag OR the
         # learner-level default (learners.summer_bridge_preference stays unused).
         bridge_opted_in = bool(plan.get("opt_in_summer_bridge")) or (
@@ -1575,7 +1611,6 @@ async def get_current_pacing_week(
                 summer_bridge = build_summer_bridge(ordered, current["week_index"], units)
                 if summer_bridge is not None:
                     summer_bridge["preview_band"] = band
-
 
     return {
         "learnerId": learner_id,
@@ -1974,11 +2009,7 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
     today = _today_in_timezone(tz)
     if not req.calendar_id and eff:
         upcoming = sorted(
-            (
-                b
-                for b in eff.get("breaks") or []
-                if str(_iso(b.get("end_date")) or "") >= today
-            ),
+            (b for b in eff.get("breaks") or [] if str(_iso(b.get("end_date")) or "") >= today),
             key=lambda b: (str(_iso(b.get("start_date")) or ""), str(b.get("id") or "")),
         )
         if not upcoming:

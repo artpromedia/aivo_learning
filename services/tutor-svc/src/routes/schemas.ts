@@ -320,7 +320,9 @@ export const tutorsHomeworkSessionBySessionIdCompleteSchema = {
     properties: { sessionId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503: the completion transaction (session + assignment + IX04 LMS outbox
+  // row) did not commit; nothing was written and the client may retry.
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsHomeworkParentByParentIdSchema = {

@@ -25,6 +25,7 @@ import {
   applyUserDeactivate,
   applyLearnerUpsert,
   hasLiveStudentDataConsent,
+  CHILD_ACCOUNT_ROLES,
   ONEROSTER_ROLE_MAP,
 } from "../services/roster-core.js";
 import {
@@ -66,6 +67,26 @@ export async function requireServiceToken(req: any, reply: any) {
   if (typeof auth !== "string" || !auth.startsWith("Bearer ") || !bearerMatches(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
+}
+
+/**
+ * The service-token internal surfaces integration-svc calls on the launch /
+ * SIS hot path (IX04). identity-svc's global per-IP limiter (300/min) keys
+ * every in-cluster call from one integration-svc pod into ONE bucket, so a
+ * class-start launch burst or a SIS run with thousands of students would
+ * 429. A request to these prefixes that presents the VALID service bearer is
+ * exempt from that limiter (index.ts allowList); anything else — no token,
+ * a wrong token, any other path — stays limited exactly as before.
+ */
+export const SERVICE_TOKEN_RATE_LIMIT_EXEMPT_PREFIXES = ["/internal/lms/", "/internal/roster/"] as const;
+
+export function isRateLimitExemptServiceCall(req: any): boolean {
+  const expected = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!expected) return false;
+  const path = String(req?.url ?? "").split("?")[0];
+  if (!SERVICE_TOKEN_RATE_LIMIT_EXEMPT_PREFIXES.some((p) => path.startsWith(p))) return false;
+  const auth = req?.headers?.authorization;
+  return typeof auth === "string" && auth.startsWith("Bearer ") && bearerMatches(auth.slice(7), expected);
 }
 
 function requestIp(req: any): string | null {
@@ -221,10 +242,13 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
 
       // OneRoster `enabled:false` arriving through upsert = deactivate.
       if (record.enabled === false) {
+        // A staff record can never switch off a child's / family's
+        // account it happens to collide with (409 role_conflict).
         const result = await applyUserDeactivate(db, {
           tenantId,
           externalId: record.sourcedId,
           email,
+          refuseRoles: CHILD_ACCOUNT_ROLES,
         });
         if (!result.ok) {
           return reply.status(result.error.status).send({ error: result.error.message });
@@ -243,6 +267,8 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
         return { ok: true, userId: result.user.id, deactivated: true };
       }
 
+      // applyUserUpsert refuses 409 role_conflict when the (tenant,
+      // externalId) / (tenant, email) match is a LEARNER or PARENT account.
       const result = await applyUserUpsert(db, {
         tenantId,
         email,

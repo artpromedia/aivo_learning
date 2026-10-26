@@ -196,6 +196,84 @@ describe.skipIf(SKIP)("IX04 LTI store — assignments, consent, registration (li
     expect(await binding.resolveStoredLineitemUrl(db, { tenantId: otherTenantId, resourceLinkDbId: persisted.resourceLinkRowId! })).toBeNull();
   });
 
+  it("a refused bind (course copy, duplicated link) falls back to this link's own upsert; the named row is untouched", async () => {
+    const [originalId] = await store.createDeepLinkAssignments(
+      { tenantId, platformId, issuer: ISS, contextId: "ctx-orig", classroomId, createdByUserId: teacherId },
+      [{ activityType: "skill_practice", activityId: "actfl.communities.12", title: "Communities", gradingMode: "graded", scoreMaximum: 50 }],
+    );
+    const origLink = await launchLink("ctx-orig", `rl-${randomUUID()}`);
+    const origScope = { tenantId, platformId, issuer: ISS, contextId: "ctx-orig", resourceLinkRowId: origLink.resourceLinkRowId!, classroomId };
+    // The launch claims exactly as a §G5 AIVO content item makes the LMS send them.
+    const planFor = (lineitem: string | null, over: Record<string, string> = {}, lineitemAllowed = true) =>
+      binding.planLaunchAssignment(
+        binding.parseLaunchAssignmentClaims({
+          ...(lineitem ? { [binding.AGS_ENDPOINT_CLAIM]: { lineitem } } : {}),
+          [binding.CUSTOM_CLAIM]: {
+            aivo_assignment_id: originalId,
+            aivo_activity_type: "skill_practice",
+            aivo_activity_id: "actfl.communities.12",
+            aivo_grading_mode: "completion",
+            aivo_score_maximum: "40",
+            ...over,
+          },
+        }),
+        { lineitemAllowed, resourceLinkTitle: "Fractions" },
+      );
+    expect(await store.applyLaunchAssignment(origScope, planFor(LINEITEM))).toEqual({ assignmentId: originalId, status: "active" });
+    const readOriginal = async () =>
+      (await db.select().from(schema.lmsAssignments).where(eq(schema.lmsAssignments.id, originalId)))[0];
+    const before = await readOriginal();
+
+    // Course copy at term rollover: another course, a new link.
+    const copyLink = await launchLink("ctx-rollover", `rl-${randomUUID()}`);
+    const copyPlan = planFor(`${LINEITEM}-copy`);
+    expect(copyPlan).toMatchObject({ kind: "bind", assignmentId: originalId, fallback: { kind: "upsert" } });
+    const copied = await store.applyLaunchAssignment(
+      { ...origScope, contextId: "ctx-rollover", resourceLinkRowId: copyLink.resourceLinkRowId!, classroomId: null },
+      copyPlan,
+    );
+    expect(copied?.status).toBe("active");
+    expect(copied?.assignmentId).not.toBe(originalId);
+    const [copyRow] = await db.select().from(schema.lmsAssignments).where(eq(schema.lmsAssignments.id, copied!.assignmentId));
+    expect(copyRow).toMatchObject({
+      tenantId,
+      provider: "lti",
+      platformId,
+      externalCourseId: "ctx-rollover",
+      resourceLinkId: copyLink.resourceLinkRowId,
+      lineitemUrl: `${LINEITEM}-copy`,
+      classroomId: null,
+      activityType: "skill_practice",
+      activityId: "actfl.communities.12",
+      gradingMode: "completion",
+      title: "Fractions",
+      status: "active",
+    });
+    expect(Number(copyRow.scoreMaximum)).toBe(40);
+
+    // A duplicated link in the same course; homework is forced to completion.
+    const dupLink = await launchLink("ctx-orig", `rl-${randomUUID()}`);
+    const dup = await store.applyLaunchAssignment(
+      { ...origScope, resourceLinkRowId: dupLink.resourceLinkRowId! },
+      planFor(`${LINEITEM}-dup`, { aivo_activity_type: "homework", aivo_activity_id: "tutor:sage", aivo_grading_mode: "graded" }),
+    );
+    expect(dup?.assignmentId).toBeDefined();
+    expect([originalId, copied!.assignmentId]).not.toContain(dup!.assignmentId);
+    const [dupRow] = await db.select().from(schema.lmsAssignments).where(eq(schema.lmsAssignments.id, dup!.assignmentId));
+    expect(dupRow).toMatchObject({ resourceLinkId: dupLink.resourceLinkRowId, externalCourseId: "ctx-orig", classroomId, activityType: "homework", gradingMode: "completion", status: "active" });
+
+    // No usable line item (absent or off the registration's origins) → no fallback.
+    const bare = await launchLink("ctx-rollover", `rl-${randomUUID()}`);
+    expect(planFor(null)).toEqual({ kind: "bind", assignmentId: originalId, lineitemUrl: null });
+    expect(await store.applyLaunchAssignment({ ...origScope, contextId: "ctx-rollover", resourceLinkRowId: bare.resourceLinkRowId! }, planFor(null))).toBeNull();
+    expect(await store.applyLaunchAssignment({ ...origScope, contextId: "ctx-rollover", resourceLinkRowId: bare.resourceLinkRowId! }, planFor(`${LINEITEM}-x`, {}, false))).toBeNull();
+    const onBare = await db.select().from(schema.lmsAssignments).where(eq(schema.lmsAssignments.resourceLinkId, bare.resourceLinkRowId!));
+    expect(onBare).toEqual([]);
+
+    // The original row never moved.
+    expect(await readOriginal()).toEqual(before);
+  });
+
   it("a hand-configured link upserts on (tenant, lti, resource link); archived stays archived", async () => {
     const persisted = await launchLink("ctx-manual", `rl-${randomUUID()}`);
     const scope = { tenantId, platformId, issuer: ISS, contextId: "ctx-manual", resourceLinkRowId: persisted.resourceLinkRowId!, classroomId: null };

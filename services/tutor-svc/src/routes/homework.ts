@@ -6,6 +6,7 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import { supportReasonFrom } from "../lib/scope.js";
 import {
   VALIDATOR_VERSION,
@@ -1362,24 +1363,71 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
 
       const messages = (session.messages as any[]) || [];
-      const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
+      const completedAt = new Date();
+      const durationSeconds = Math.floor((completedAt.getTime() - session.startedAt.getTime()) / 1000);
       const attempted = problemsAttempted || (assignment?.extractedProblems as any[])?.length || 0;
       const completed = problemsCompleted || 0;
       const quality =
         attempted > 0 ? Math.min(1.0, completed / attempted) : Math.min(1.0, messages.length / 10);
       const completionQuality = String(quality);
 
-      await db
-        .update(homeworkSessions)
-        .set({
-          problemsAttempted: attempted,
-          problemsCompleted: completed,
-          hintsUsed: messages.filter((m: any) => m.role === "assistant").length,
-          durationSeconds,
-          completionQuality,
-          endedAt: new Date(),
-        })
-        .where(eq(homeworkSessions.id, sessionId));
+      // IX04: the learner's tenant comes from the verified learner row of the
+      // stored session — never from the request body.
+      const [hwCompleteTenant] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, session.learnerId));
+      const tutorSlug =
+        tutorSlugForTutorSku(session.tutorSku) ??
+        tutorSlugForTutorSku(resolveHomeworkTutorSku(assignment?.detectedSubject, assignment?.subject));
+
+      // IX04: the completion writes and the completion-only LMS activity
+      // event (`homework.session.completed`, audience integration-svc) commit
+      // in ONE transaction — both or neither. The event carries ids only
+      // (session, tenant, learner, homework assignment, tutor slug) and NO
+      // score, count, subject or problem text; the self-reported counts above
+      // stay on the session row. A replayed completion conflicts on the
+      // event's idempotency key and adds no second row. integration-svc
+      // decides whether the session belongs to an LMS assignment; work done
+      // outside one matches nothing and posts nothing.
+      let lmsEvent: Awaited<ReturnType<typeof emitHomeworkCompletedLmsEvent>>;
+      try {
+        lmsEvent = await db.transaction(async (tx: any) => {
+          await tx
+            .update(homeworkSessions)
+            .set({
+              problemsAttempted: attempted,
+              problemsCompleted: completed,
+              hintsUsed: messages.filter((m: any) => m.role === "assistant").length,
+              durationSeconds,
+              completionQuality,
+              endedAt: completedAt,
+            })
+            .where(eq(homeworkSessions.id, sessionId));
+          await tx
+            .update(homeworkAssignments)
+            .set({ status: "COMPLETED" })
+            .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+          return emitHomeworkCompletedLmsEvent(tx, {
+            sessionId: session.id,
+            tenantId: hwCompleteTenant?.tenantId ?? null,
+            learnerId: session.learnerId,
+            homeworkAssignmentId: session.homeworkAssignmentId,
+            tutorSlug,
+            occurredAt: completedAt,
+          });
+        });
+      } catch (err) {
+        logger.error("homework session completion failed; nothing committed", { err: String(err), sessionId });
+        return reply.code(503).send({
+          error: "Homework completion failed",
+          code: "homework_completion_unavailable",
+          retryable: true,
+        });
+      }
+      if (!lmsEvent.payload) {
+        logger.warn("homework LMS activity event not enqueued: session not attributable", { sessionId });
+      }
 
       // Reconcile the weekly usage ledger for metered (Free) sessions.
       try {
@@ -1392,19 +1440,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         logger.error("Homework usage completion failed (non-blocking)", { err: String(err) });
       }
 
-      await db
-        .update(homeworkAssignments)
-        .set({ status: "COMPLETED" })
-        .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
-
       // HW-04: no mastery writeback — see the note where writeMasteryUpdate
       // used to live. The session row and audit event carry the
       // participation record.
 
-      const [hwCompleteTenant] = await db
-        .select({ tenantId: learners.tenantId })
-        .from(learners)
-        .where(eq(learners.id, session.learnerId));
       await emitTutorAudit({
         db,
         request,

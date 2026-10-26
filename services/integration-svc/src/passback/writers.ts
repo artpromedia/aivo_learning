@@ -39,6 +39,7 @@ import {
   buildCanvasGradeBody,
   buildClassroomGradePatch,
   buildSchoologyGradeBody,
+  canvasGradingType,
 } from "./payloads.js";
 import { classifyHttpOutcome, isRetryableStatus, type WriteOutcome } from "./outcome.js";
 
@@ -240,7 +241,10 @@ export async function writeCanvasGrade(deps: WriterDeps, input: WriterInput): Pr
     assignment.externalCourseId,
     assignment.externalAssignmentId,
     input.externalUserId,
-    buildCanvasGradeBody({ scoreBasis: attempt.scoreBasis, scoreGiven: Number(attempt.scoreGiven) }),
+    buildCanvasGradeBody({
+      gradingType: canvasGradingType(assignment.gradingMode),
+      scoreGiven: Number(attempt.scoreGiven),
+    }),
     { fetchImpl: deps.fetchImpl, lookup: deps.lookup },
   );
   return classifyHttpOutcome(outcome);

@@ -1328,6 +1328,16 @@ export function registerLtiRoutes(
       );
       return reply.code(provisioned.status).send({ error: provisioned.error });
     }
+    if (provisioned.warnings.length > 0) {
+      // e.g. classroom_unresolved: a multi-school tenant where neither the
+      // teacher's roster record nor a single active school names the
+      // course's school. The session still mints (no classroom); the course
+      // is not assignable until it is linked.
+      request.log?.warn(
+        { issuer, tenantId: launchTenantId, role: aivoRole, warnings: provisioned.warnings },
+        "LTI launch provisioned without a classroom",
+      );
+    }
 
     // ── IX04 assignment binding (contract §G4) ────────────────────────────
     // Only a launch carrying AIVO custom params (and, to become gradable, a
@@ -1447,6 +1457,7 @@ export function registerLtiRoutes(
         platformSub,
         classroomId: provisioned.classroomId,
         ...(assignmentId ? { assignmentId } : {}),
+        ...(provisioned.warnings.length > 0 ? { warnings: provisioned.warnings } : {}),
       },
     })
       .setProtectedHeader({ alg: "HS256" })

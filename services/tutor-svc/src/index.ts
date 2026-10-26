@@ -29,6 +29,7 @@ import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendat
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
+import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
 
@@ -143,6 +144,20 @@ export async function buildApp() {
   app.addHook("onClose", async () => {
     stopRateLimitCleanup();
   });
+
+  // IX04: deliver tutor-svc's transactional-outbox rows (the completion-only
+  // LMS activity events the homework complete route enqueues) to
+  // integration-svc. Not under NODE_ENV=test — suites drain explicitly with
+  // drainTutorOutboxOnce.
+  if (tutorOutboxDrainEnabled()) {
+    const stopOutboxDrain = startTutorOutboxDrain(db, {
+      info: (o, m) => logger.info(m ?? TUTOR_OUTBOX_JOB, o as Record<string, unknown>),
+      warn: (o, m) => logger.warn(m ?? TUTOR_OUTBOX_JOB, o as Record<string, unknown>),
+    });
+    app.addHook("onClose", async () => {
+      stopOutboxDrain();
+    });
+  }
 
   return app;
 }
