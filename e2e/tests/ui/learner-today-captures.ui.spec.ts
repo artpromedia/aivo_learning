@@ -1,6 +1,6 @@
 import { test, expect, type Browser } from "@playwright/test";
 import path from "node:path";
-import { mintCookie, type Role } from "../../utils/session";
+import { LEARNER_ID, mintCookie, type Role } from "../../utils/session";
 
 /**
  * Day-One Adaptive Intelligence — deterministic production captures
@@ -29,6 +29,34 @@ test.beforeAll(async ({ request }) => {
     appUp = (await request.get("/api/health")).ok();
   } catch {
     appUp = false;
+  }
+
+  if (appUp && !process.env.E2E_BASE_URL) {
+    // Compile /learner's data routes in setup, not under the page's own reads.
+    // plan-list renders only once the presentation read
+    // (/api/parent/learners/[id]) succeeds, and the client gives that read
+    // READ_TIMEOUT_MS (15s) with no retry. Run #3449 compiled that route in
+    // 33.5s, queued behind a 65s /api/learner-analytics compile, so the read
+    // timed out, the gate stayed on the fallback home, and no budget on
+    // plan-list could rescue the attempt or its retry. Sequential, so each
+    // compile runs alone; GET on the POST-only route returns 405 without
+    // recording anything.
+    test.setTimeout(420_000);
+    const routes: [string, number][] = [
+      ["/learner", 200],
+      [`/api/parent/learners/${LEARNER_ID}`, 200],
+      [`/api/learner/lesson-runs/${LEARNER_ID}`, 200],
+      [`/api/learner/mission?learnerId=${LEARNER_ID}`, 200],
+      ["/api/learner-analytics", 405],
+    ];
+    for (const [route, status] of routes) {
+      const response = await request.get(route, {
+        headers: { cookie: mintCookie("learner", LEARNER_ID) },
+        timeout: 180_000,
+        maxRedirects: 0,
+      });
+      expect(response.status(), `local module preflight: ${route}`).toBe(status);
+    }
   }
 });
 test.beforeEach(() => {
