@@ -144,6 +144,12 @@ const VIEWPORTS = [
 
 for (const vp of VIEWPORTS) {
   test(`captures — Today plan @${vp.name}`, async ({ browser, baseURL }) => {
+    // The first viewport pays the shard's cold compiles of /learner and its
+    // data routes; run #3443 measured /api/learner/lesson-runs at 24.9s and
+    // /api/learner-analytics at 63.8s on a loaded runner, past the old 45s
+    // wait on both the attempt and its retry. Same budget as the tutor
+    // entitlement and learner sign-in journeys; the assertions are unchanged.
+    test.setTimeout(240_000);
     const context = await learnerContext(browser, baseURL!, vp);
     const page = await context.newPage();
     await page.route("**/api/learn/plan/today", (r) => r.fulfill({ json: plan }));
@@ -151,7 +157,7 @@ for (const vp of VIEWPORTS) {
     // plan-list waits on the presentation read (/api/parent/learners/[id]); the
     // first hit in a shard pays that route's dev-server compile (run #2905: 12s
     // + 14.7s for lesson-runs), which is a cold path, not a product failure.
-    await expect(page.getByTestId("plan-list")).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByTestId("plan-list")).toBeVisible({ timeout: 180_000 });
     await page.screenshot({ path: path.join(OUT, `01-today-plan-${vp.name}.png`), fullPage: true });
     if (vp.name === "1440") {
       await page.getByTestId("plan-card-review").getByRole("button", { name: "Why this next?" }).click();
