@@ -31,6 +31,7 @@ import {
   selectExternalFocusEntry,
   externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  isBreakDay,
   legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
@@ -807,8 +808,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // WS4 overlay parity: when the resolver context is authoritative, an
       // APPROVED external classwork item is noted in the session provenance
       // (it may PRIORITIZE practice; it never replaces the published
-      // objective, so the curriculum columns stay resolver truth).
-      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+      // objective, so the curriculum columns stay resolver truth). BX08: never
+      // on a break day — the break serves the next term's preview, not this
+      // term's classwork (learning-svc's rule).
+      if (isAuthoritativeCurriculumContext(curriculumContext) && !isBreakDay(curriculumContext)) {
         const externalFocusEntry = selectExternalFocusEntry(
           await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
         );

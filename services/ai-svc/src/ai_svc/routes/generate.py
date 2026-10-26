@@ -1032,7 +1032,10 @@ async def generate_baseline(req: BaselineRequest):
     # routed pools, then the boot-guarded, AIVO-only lesson-generation ladder
     # (model_chain omitted → self_hosted_route.lesson_generation_model_chain()).
     # There is no hosted cascade behind it: nothing self-hosted serving is
-    # the typed, retryable self_hosted_unavailable 503.
+    # the typed, retryable self_hosted_unavailable 503. Known gap (BX10.md):
+    # at model-serving-svc's default limits (8192 prompt bytes, 1024 output
+    # tokens) this prompt and maxNewTokens=8000 are refused, so production
+    # answers that 503 until the plane's limits or this request change.
     async def _call(extra_user: str = "") -> dict:
         return await generate_completion_self_hosted(
             system_prompt=system_prompt,
@@ -1278,7 +1281,9 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     # and practice_generation is fallback-eligible, so when the pools cannot
     # serve, the AIVO-only lesson-generation ladder does. Model policy
     # (owner): never a hosted vendor — nothing self-hosted serving is the
-    # typed, retryable self_hosted_unavailable 503.
+    # typed, retryable self_hosted_unavailable 503. Same known gap as the
+    # baseline: the plane's default 1024-token output cap refuses
+    # maxNewTokens=8000.
     routing = routing_signals.for_discovery_chapter(
         functioning_level=normalize_functioning_level(req.functioning_level),
         grade_level=grade_for_grounding,

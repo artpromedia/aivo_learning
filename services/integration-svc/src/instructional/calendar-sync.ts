@@ -15,11 +15,17 @@
  *
  * This module only reads, normalizes, and records what happened: one
  * `integration_sync_cursors` row per course (resource `CALENDAR`) carries the
- * fingerprint and the last typed outcome, so an unchanged calendar costs one
- * provider read and no brain call, and the readiness check can say WHY a
- * mapped classroom has no term dates. Google Classroom has no calendar
- * method at all and records `unsupported/provider_exposes_no_term_dates` —
- * nothing is imported and nothing is guessed.
+ * fingerprint and the last typed outcome, so on an `instructional.full` run
+ * an unchanged calendar costs one provider read and no brain call, and the
+ * readiness check can say WHY a mapped classroom has no term dates. The
+ * nightly `instructional.reconcile` always asks brain-svc (`revalidate`):
+ * precedence also depends on state outside the LMS calendar — which
+ * school/district calendars exist and which district each live learner
+ * belongs to — and only the import route re-checks it (its wider/yield rule
+ * runs before its unchanged rule; an unchanged answer writes nothing).
+ * Google Classroom has no calendar method at all and records
+ * `unsupported/provider_exposes_no_term_dates` — nothing is imported and
+ * nothing is guessed.
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
@@ -28,6 +34,7 @@ import {
   classrooms,
   externalCourseMappings,
   externalCourses,
+  integrationConnections,
   integrationSyncCursors,
   learners,
   schoolCalendars,
@@ -76,8 +83,38 @@ const BRAIN_SKIP_REASONS: ReadonlySet<string> = new Set([
   "fewer_terms_than_current",
 ]);
 const BRAIN_OUTCOMES: ReadonlySet<string> = new Set(["published", "unchanged", "yielded", "skipped"]);
-/** Outcomes brain-svc decided — an unchanged fingerprint after one of these needs no new brain call. */
+/** Outcomes brain-svc decided — an unchanged fingerprint after one of these needs no new brain call on a full run. */
 const DECIDED_OUTCOMES: ReadonlySet<string> = BRAIN_OUTCOMES;
+
+/**
+ * Whether a stored per-classroom outcome lets a full run skip brain-svc for
+ * the same fingerprint. `skipped/classroom_not_found` is not a precedence
+ * decision (the classroom may be created, or brain-svc was mis-routed), so
+ * it is always re-asked.
+ */
+function decidedLocally(stored: { outcome: string; reason: string | null }): boolean {
+  return DECIDED_OUTCOMES.has(stored.outcome) && stored.reason !== "classroom_not_found";
+}
+
+/**
+ * brain-svc's own rule-1 404 ("classroom not found"), told apart from a
+ * route-level 404 — a brain-svc image without the import route (version
+ * skew, rollback) or an ingress miss — which is `brain_unavailable`, not a
+ * decision. brain-svc's error-envelope handler renders the route's plain
+ * detail as `{"error": {"code": "not-found", "message": "classroom not found"}}`;
+ * a bare FastAPI `{"detail": …}` is accepted too.
+ */
+export function isBrainClassroomNotFound(bodyExcerpt: string | undefined): boolean {
+  if (!bodyExcerpt) return false;
+  try {
+    const body = JSON.parse(bodyExcerpt) as { error?: { message?: unknown }; detail?: unknown } | null;
+    const message =
+      typeof body?.error?.message === "string" ? body.error.message : typeof body?.detail === "string" ? body.detail : "";
+    return message.trim().toLowerCase() === "classroom not found";
+  } catch {
+    return false;
+  }
+}
 
 export const CALENDAR_CURSOR_RESOURCE = "CALENDAR";
 export const BRAIN_LMS_IMPORT_PATH = "/api/brain/pacing/internal/calendars/lms-import";
@@ -332,6 +369,12 @@ export interface SyncCourseCalendarOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Per-attempt brain timeout. Publishing re-lays pacing for the classroom, so it is generous. */
   brainTimeoutMs?: number;
+  /**
+   * Always ask brain-svc, even for an unchanged fingerprint (the runner sets
+   * it on `instructional.reconcile`): a wider calendar or a learner's district
+   * may have changed since the last decision, and only brain re-checks that.
+   */
+  revalidate?: boolean;
 }
 
 /**
@@ -449,10 +492,10 @@ export async function syncCourseCalendar(
   const sameCalendarAsPrior = prior?.fingerprint === fingerprint;
 
   for (const classroomId of classroomIds) {
-    // Step 4: an unchanged fingerprint whose last outcome brain-svc decided
-    // costs no brain call at all.
+    // Step 4: on a full run, an unchanged fingerprint whose last outcome
+    // brain-svc decided costs no brain call at all; reconcile re-asks.
     const before = priorByClassroom.get(classroomId);
-    if (before && before.fingerprint === fingerprint && DECIDED_OUTCOMES.has(before.outcome)) {
+    if (!opts.revalidate && before && before.fingerprint === fingerprint && decidedLocally(before)) {
       results.push({ classroomId, outcome: "unchanged", reason: null, calendarId: before.calendarId, brainCalled: false });
       continue;
     }
@@ -497,12 +540,13 @@ export async function syncCourseCalendar(
         calendarId: decision.calendarId,
         brainCalled: true,
       });
-    } else if (response.status === 404) {
+    } else if (response.status === 404 && isBrainClassroomNotFound(response.bodyExcerpt)) {
       results.push({ classroomId, outcome: "skipped", reason: "classroom_not_found", calendarId: null, brainCalled: true });
     } else if (response.status === 422) {
       results.push({ classroomId, outcome: "failed", reason: "brain_rejected_payload", calendarId: null, brainCalled: true });
     } else {
-      // 401/403 (token/config), 5xx after retries, network, off-contract 200.
+      // 401/403 (token/config), a route-level 404 (brain-svc without the
+      // import route), 5xx after retries, network, off-contract 200.
       results.push({ classroomId, outcome: "failed", reason: "brain_unavailable", calendarId: null, brainCalled: true });
     }
   }

@@ -38,6 +38,7 @@ import {
   selectExternalFocusEntry,
   externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  isBreakDay,
   legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
@@ -344,10 +345,12 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         // WS4 overlay parity: an APPROVED external classwork item may
         // PRIORITIZE practice — it is noted in the summary line and the
         // session provenance, never a replacement for the published
-        // objective (title/topics/standards stay resolver truth).
-        externalFocusEntry = selectExternalFocusEntry(
-          await fetchExternalInstructionalFocus(learnerId, subject),
-        );
+        // objective (title/topics/standards stay resolver truth). BX08: never
+        // on a break day — the break serves the next term's preview, not this
+        // term's classwork (learning-svc's and the Lesson Shell's rule).
+        externalFocusEntry = isBreakDay(curriculumContext)
+          ? null
+          : selectExternalFocusEntry(await fetchExternalInstructionalFocus(learnerId, subject));
         if (externalFocusEntry?.item) {
           const focusLine = `Assigned classwork to prioritize: ${externalFocusEntry.item.title}`;
           focus.summary =
@@ -567,10 +570,13 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           // pre-fix rebuild dropped it after the first turn, so chat lost
           // its class context mid-conversation. Re-SELECTING (never caching
           // the start-time entry) also revalidates source access each turn:
-          // an item withdrawn since the last message stops steering.
-          const refreshedEntry = selectExternalFocusEntry(
-            await fetchExternalInstructionalFocus(session.learnerId, liveSubject),
-          );
+          // an item withdrawn since the last message stops steering. BX08:
+          // never on a break day (same rule as session start).
+          const refreshedEntry = isBreakDay(liveContext)
+            ? null
+            : selectExternalFocusEntry(
+                await fetchExternalInstructionalFocus(session.learnerId, liveSubject),
+              );
           if (refreshedEntry?.item) {
             const focusLine = `Assigned classwork to prioritize: ${refreshedEntry.item.title}`;
             refreshedFocus.summary =

@@ -79,6 +79,7 @@ import {
   fetchCurriculumContext,
   fetchExternalInstructionalFocus,
   objectiveDetailsFrom,
+  resolverSourceStatus,
   selectExternalFocusEntry,
   type ExternalFocusEntry,
   type TeacherTargetProvenance,
@@ -856,8 +857,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // an explicit supplemental exploration the learner asked for, and only
     // while the focus flag is on (focusEnabled). Supplemental external items
     // never steer — the queue marks them provenance.supplemental.
+    // As in the Lesson Shell, the overlay never steers a break day (BX08: the
+    // break serves the next term's preview, not this term's classwork) or a
+    // teacher-plan run whose teacherAlignment is off (BX06 / D-28: approved
+    // classwork aligned to the teacher's plan is a teacher target too).
     let externalFocusEntry: ExternalFocusEntry | null = null;
-    if (!supplementalRun) {
+    if (!supplementalRun && !breakDay && !teacherAlignmentOff) {
       const focus = await fetchExternalInstructionalFocus(learnerId, subject, downstreamCtx);
       externalFocusEntry = selectExternalFocusEntry(focus, {});
     }
@@ -1026,15 +1031,17 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // external-focus AND teacherAlignment-off runs — instructing the model to
       // teach THE resolver objective while generating for a different topic
       // would poison both (and, alignment off, steer to the teacher's).
-      // BX08: a skill-graph break preview names no class course or unit.
+      // BX08: a skill-graph break preview names no class course or unit, and
+      // is labelled as the catalogue content it is — the jurisdiction's, never
+      // the class plan's (`breakTargetForPlanner`'s rule), and never
+      // `published` without a version pin (`resolverSourceStatus`).
       const curriculumContextParam =
         curriculumContext && !supplementalRun && !externalFocusRun && !teacherAlignmentOff
           ? {
-              curriculumSource: provenance.curriculumSource,
-              sourceStatus:
-                typeof curriculumContext.sourceStatus === "string"
-                  ? curriculumContext.sourceStatus
-                  : null,
+              curriculumSource: catalogueBreakPreview
+                ? "jurisdictional_curriculum"
+                : provenance.curriculumSource,
+              sourceStatus: resolverSourceStatus(curriculumContext),
               activeUnit,
               activeUnitId:
                 !catalogueBreakPreview && typeof curriculumContext.activeUnitId === "string"

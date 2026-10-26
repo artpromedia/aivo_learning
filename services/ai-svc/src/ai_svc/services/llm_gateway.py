@@ -1120,9 +1120,10 @@ async def generate_completion_self_hosted(
         self_hosted = await _declaring_invoke(traffic_class)(
             model, plane_payload, tenant_id=tenant_id
         )
+        result: dict | None = None
         if self_hosted is not None and self_hosted.get("terminalRefusal"):
             # C11: a guardrail refusal is terminal — served as the refusal.
-            return _terminal_refusal_result(
+            result = _terminal_refusal_result(
                 model,
                 self_hosted,
                 route=route,
@@ -1131,10 +1132,10 @@ async def generate_completion_self_hosted(
                 system_prompt=system_prompt,
                 prompt_version=prompt_version,
             )
-        if self_hosted is not None:
+        elif self_hosted is not None:
             route.append({"model": model, "outcome": "served_self_hosted"})
             content, _usage = extract_text(self_hosted.get("output"))
-            return {
+            result = {
                 "content": content,
                 "model": model,
                 "prompt_tokens": 0,
@@ -1161,6 +1162,14 @@ async def generate_completion_self_hosted(
                     prompt_version=prompt_version,
                 ),
             }
+        if result is not None:
+            # Same as generate_completion's legacy tail: a shadow decision, or
+            # an active one whose pools could not serve, completes the ladder's
+            # receipt (ADR 0024 decision, served_pool, escalation), so receipt
+            # comparison keeps the traffic the ladder served or refused.
+            if decision is not None and decision.mode != "off":
+                _attach_legacy_outcome(result, decision, outcome)
+            return result
         route.append({"model": model, "outcome": "self_hosted_fell_back"})
 
     raise SelfHostedUnavailable(

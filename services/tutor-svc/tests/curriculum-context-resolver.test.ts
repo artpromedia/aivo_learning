@@ -26,6 +26,16 @@
  *  10. an eligible external-focus overlay entry is stamped into the session
  *      provenance as `externalFocus` and noted in the prompt summary — it
  *      never rewrites the published objective.
+ *
+ * BX08 additions:
+ *  11. on a skill-graph break day (`sourceStatus: "standards_catalogue"`, no
+ *      version pinned) the persisted and per-message `curriculum_focus` is
+ *      the preview skill: no class course, no Course / Grade / Source part;
+ *      a teacher_syllabus break day keeps the class's next unit and course.
+ *  12. on ANY break day the approved Classroom Sync overlay is neither
+ *      prepended to the focus summary nor stamped as `externalFocus` (chat
+ *      start, chat message, homework start) — learning-svc's break rule; a
+ *      school day still gets it.
  */
 process.env.NODE_ENV = "test";
 process.env.BRAIN_SVC_URL = "http://brain.test.invalid";
@@ -41,6 +51,15 @@ process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
 import { describe, it, before, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
+import {
+  CLASS_AUTHORITY,
+  CLASS_COURSE_NAME,
+  NEXT_UNIT,
+  PREVIEW_SKILLS,
+  SCHOOL_DAY_CONTEXT,
+  SKILL_GRAPH_BREAK_CONTEXT,
+  TEACHER_SYLLABUS_BREAK_CONTEXT,
+} from "./helpers/break-day-contexts.js";
 
 const LEARNER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TENANT_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -632,4 +651,188 @@ describe("homework session start — provenance persisted at creation", () => {
     assert.deepEqual(row.curriculumObjectiveIds, [OBJECTIVE_ID]);
     assert.deepEqual(row.curriculumProvenance, RESOLVED_CONTEXT.provenance);
   });
+});
+
+describe("BX08 break days — the tutor focus names no class the server did not claim", () => {
+  afterEach(() => restoreFetch());
+
+  async function messageFocus(context: object): Promise<any> {
+    let aiBody: any = null;
+    installFetchStub((url, init) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(context);
+      if (url.includes("/api/ai/tutor/chat")) {
+        aiBody = JSON.parse(String(init?.body ?? "{}"));
+        return jsonResponse({ response: "Let's try one together.", model: "test-model" });
+      }
+      return jsonResponse({});
+    });
+    const captured: Captured = { inserts: [] };
+    const app = await buildApp(
+      registerChatRoutes,
+      makeChatDb(captured, { sessions: [TUTOR_SESSION_ROW] }),
+    );
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/tutor/session/${SESSION_ID}/message`,
+        payload: { message: "Can we practice?" },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+    } finally {
+      await app.close();
+    }
+    assert.ok(aiBody, "ai-svc chat call captured");
+    return aiBody.brain_context?.curriculum_focus;
+  }
+
+  it("skill-graph break: session start persists the preview skill, no class course", async () => {
+    installFetchStub((url) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(SKILL_GRAPH_BREAK_CONTEXT);
+      return jsonResponse({});
+    });
+    const captured: Captured = { inserts: [] };
+    assert.equal(await startTutorSession(captured), 200);
+    const row = tutorSessionInsert(captured);
+    assert.ok(row, "tutor_sessions insert captured");
+    const focus = (row.brainContext as any).curriculum_focus;
+    assert.ok(focus, "the resolver focus (not the legacy upload) reaches the prompt");
+    assert.equal(focus.title, PREVIEW_SKILLS[0]);
+    assert.deepEqual(focus.topics, PREVIEW_SKILLS);
+    assert.equal(focus.sourceStatus, "standards_catalogue");
+    assert.equal(focus.classClaim, false);
+    const text = JSON.stringify(focus);
+    assert.ok(!text.includes(CLASS_COURSE_NAME), text);
+    assert.ok(!text.includes(CLASS_AUTHORITY), text);
+    assert.ok(!text.includes("Course:") && !text.includes("Grade:") && !text.includes("Source:"), text);
+    // Provenance stays resolver truth: the live assignment, no version pin.
+    assert.equal(row.curriculumSource, "teacher_uploaded_plan");
+    assert.equal(row.curriculumVersionId, null);
+    assert.equal(row.curriculumUnitId, null);
+  });
+
+  it("skill-graph break: the per-message focus sent to ai-svc names no class course", async () => {
+    const focus = await messageFocus(SKILL_GRAPH_BREAK_CONTEXT);
+    assert.ok(focus, "curriculum_focus refreshed on the message turn");
+    assert.equal(focus.title, PREVIEW_SKILLS[0]);
+    assert.equal(focus.classClaim, false);
+    assert.ok(!JSON.stringify(focus).includes(CLASS_COURSE_NAME));
+    assert.ok(!JSON.stringify(focus).includes(CLASS_AUTHORITY));
+  });
+
+  it("teacher_syllabus break: the class's next unit and course still reach ai-svc", async () => {
+    const focus = await messageFocus(TEACHER_SYLLABUS_BREAK_CONTEXT);
+    assert.equal(focus.title, NEXT_UNIT);
+    assert.equal(focus.sourceStatus, "published");
+    assert.ok(String(focus.summary).includes(`Course: ${CLASS_COURSE_NAME}`), focus.summary);
+    assert.equal(focus.classClaim, undefined);
+  });
+});
+
+describe("BX08 break days — this term's Classroom Sync overlay never steers the tutor", () => {
+  afterEach(() => restoreFetch());
+
+  /** Resolver answers `context`; integration-svc offers the approved item. */
+  function stubWithOverlay(context: object, seen: { overlayCalls: number; aiBody: any }) {
+    installFetchStub((url, init) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(context);
+      if (url.includes("/instructional-focus")) {
+        seen.overlayCalls += 1;
+        return jsonResponse(EXTERNAL_FOCUS_RESPONSE);
+      }
+      if (url.includes("/api/ai/tutor/chat")) {
+        seen.aiBody = JSON.parse(String(init?.body ?? "{}"));
+        return jsonResponse({ response: "Let's try one together.", model: "test-model" });
+      }
+      return jsonResponse({});
+    });
+  }
+
+  async function chatStartAndMessage(context: object) {
+    const seen = { overlayCalls: 0, aiBody: null as any };
+    stubWithOverlay(context, seen);
+    const captured: Captured = { inserts: [] };
+    assert.equal(await startTutorSession(captured), 200);
+    const row = tutorSessionInsert(captured);
+    assert.ok(row, "tutor_sessions insert captured");
+    const app = await buildApp(
+      registerChatRoutes,
+      makeChatDb({ inserts: [] }, { sessions: [TUTOR_SESSION_ROW] }),
+    );
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/tutor/session/${SESSION_ID}/message`,
+        payload: { message: "Can we practice?" },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+    } finally {
+      await app.close();
+    }
+    assert.ok(seen.aiBody, "ai-svc chat call captured");
+    return {
+      row,
+      startFocus: (row.brainContext as any).curriculum_focus,
+      messageFocus: seen.aiBody.brain_context?.curriculum_focus,
+      overlayCalls: seen.overlayCalls,
+    };
+  }
+
+  async function homeworkStartRow(context: object) {
+    const seen = { overlayCalls: 0, aiBody: null as any };
+    stubWithOverlay(context, seen);
+    const captured: Captured = { inserts: [] };
+    const app = await buildApp(registerHomeworkRoutes, makeChatDb(captured), { serviceAuth: false });
+    const token = await signJWT({ sub: PARENT_ID, role: "PARENT", tenantId: TENANT_ID }, "10m");
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutors/homework/session/start",
+        headers: { authorization: `Bearer ${token}` },
+        payload: { assignmentId: ASSIGNMENT_ID, learnerId: LEARNER_ID },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+    } finally {
+      await app.close();
+    }
+    const row = homeworkSessionInsert(captured);
+    assert.ok(row, "homework_sessions insert captured");
+    return { row, overlayCalls: seen.overlayCalls };
+  }
+
+  it("school day: the approved item is prioritized and stamped (control)", async () => {
+    const chat = await chatStartAndMessage(SCHOOL_DAY_CONTEXT);
+    assert.equal(chat.overlayCalls, 2, "overlay read at start and on the message turn");
+    for (const focus of [chat.startFocus, chat.messageFocus]) {
+      assert.ok(
+        String(focus.summary).startsWith("Assigned classwork to prioritize: Fractions worksheet #4"),
+        focus.summary,
+      );
+    }
+    assert.deepEqual(chat.row.curriculumProvenance.externalFocus, EXPECTED_EXTERNAL_FOCUS);
+    const homework = await homeworkStartRow(SCHOOL_DAY_CONTEXT);
+    assert.deepEqual(homework.row.curriculumProvenance.externalFocus, EXPECTED_EXTERNAL_FOCUS);
+  });
+
+  for (const [label, context] of [
+    ["skill-graph break", SKILL_GRAPH_BREAK_CONTEXT],
+    ["teacher_syllabus break", TEACHER_SYLLABUS_BREAK_CONTEXT],
+  ] as const) {
+    it(`${label}: no overlay in the chat focus or the session provenance`, async () => {
+      const chat = await chatStartAndMessage(context);
+      assert.equal(chat.overlayCalls, 0, "the overlay is not even read on a break day");
+      for (const focus of [chat.startFocus, chat.messageFocus]) {
+        assert.ok(focus, "the resolver focus still reaches the prompt");
+        assert.ok(!String(focus.summary ?? "").includes("Assigned classwork"), focus.summary);
+        assert.ok(!JSON.stringify(focus).includes("Fractions worksheet #4"));
+      }
+      assert.equal(chat.row.curriculumProvenance.externalFocus, undefined);
+    });
+
+    it(`${label}: homework session start stamps no externalFocus`, async () => {
+      const homework = await homeworkStartRow(context);
+      assert.equal(homework.overlayCalls, 0);
+      assert.equal(homework.row.curriculumProvenance.externalFocus, undefined);
+      assert.deepEqual(homework.row.curriculumProvenance, (context as any).provenance);
+    });
+  }
 });

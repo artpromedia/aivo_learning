@@ -225,9 +225,11 @@ function breakContext(over: { breakTarget?: Record<string, unknown>; root?: Reco
     curriculumSource: "district_curriculum",
     curriculumSourceTier: "district",
     // brain-svc's break wire: a skill-graph preview is not a published unit,
-    // so no version id rides the top level (version_id = None).
+    // so no version id rides the top level (version_id = None) and the
+    // status is the standards catalogue's (a teacher_syllabus preview, and a
+    // school day, override both below).
     curriculumVersionId: null,
-    sourceStatus: "published",
+    sourceStatus: "standards_catalogue",
     gradeLevel: "5",
     calendarState: breakTarget.mode === "summer_bridge" ? "summer" : "holiday",
     calendar: { calendarId: breakTarget.calendarId, scopeType: "DISTRICT", timezone: PLAN_TZ, breakCalendarIds: [breakTarget.calendarId] },
@@ -301,6 +303,7 @@ function teacherSyllabusBreakContext(
     curriculumSource: "teacher_uploaded_plan",
     curriculumSourceTier: "teacher_plan",
     curriculumVersionId: pins.versionId,
+    sourceStatus: "published",
     activeUnit: unitTitle,
     activeUnitId: pins.unitId,
     objectives: objectives.map((o) => o.text),
@@ -331,6 +334,7 @@ function schoolDayContext(): Record<string, unknown> {
     ...ctx,
     // A school day pins the district's current published version.
     curriculumVersionId: DISTRICT_VERSION,
+    sourceStatus: "published",
     deliveryMode: "school_sync",
     calendarState: "instruction",
     standards: [],
@@ -453,6 +457,11 @@ test("1b. the resolver bundle on a break day: break_target, wire holiday leg + c
   assert.equal(bundle.target.curriculum.sourceStatus, "standards_catalogue");
   const parsed = resolvedInstructionalTargetSchema.safeParse(bundle.target);
   assert.ok(parsed.success, JSON.stringify(parsed.success ? null : parsed.error.issues).slice(0, 400));
+  // A resolver that still says `published` for the preview with no version
+  // pin is remapped defensively (buildResolvedTarget).
+  const legacy = await resolveWith(breakContext({ root: { sourceStatus: "published" } }));
+  assert.equal(legacy.target.curriculum.curriculumVersionId, null);
+  assert.equal(legacy.target.curriculum.sourceStatus, "standards_catalogue");
 });
 
 test("2. an ACTIVE approved holiday item still wins — implicitly (today in the plan's timezone) and explicitly", { skip: SKIP }, async () => {

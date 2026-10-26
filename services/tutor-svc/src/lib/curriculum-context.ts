@@ -92,12 +92,56 @@ export function isAuthoritativeCurriculumContext(
 }
 
 /**
+ * BX08: is this a break day? Any resolver break block counts (a summer
+ * bridge without the opt-in is still not class work) — learning-svc's
+ * sessions route `breakDay`. The Classroom Sync overlay never applies on
+ * one: the break serves the next term's preview, not this term's classwork.
+ */
+export function isBreakDay(context: Record<string, unknown> | null): boolean {
+  const bt = context?.breakTarget;
+  return !!bt && typeof bt === "object";
+}
+
+/**
+ * BX08: is this a break day whose content is NOT the class's own published
+ * syllabus? Every break day counts unless `breakTarget.nextTermSource` is
+ * `teacher_syllabus`; the rest is a skill-graph preview from the standards
+ * catalogue at the child's level (`sourceStatus: "standards_catalogue"`, no
+ * version pinned). The resolver's `course` and `sourceAuthority` are still
+ * the CURRENT assignment's there, so neither may describe the preview — the
+ * same test as learning-svc's sessions route (`catalogueBreakPreview`).
+ */
+export function isCatalogueBreakPreview(context: Record<string, unknown> | null): boolean {
+  if (!isBreakDay(context)) return false;
+  return (context!.breakTarget as Record<string, unknown>).nextTermSource !== "teacher_syllabus";
+}
+
+/** The prompt note a catalogue break preview carries in place of the class lines. */
+export const CATALOGUE_BREAK_PREVIEW_NOTE =
+  "Break-day practice: this focus is a next-step skill matched to the learner's level, not the class's assigned work. Never say their class or teacher is working on it.";
+
+/**
  * Map a resolved curriculum context onto the `curriculum_focus` shape the
  * ai-svc prompt builder already renders (title / topics / skills / standards /
  * summary / weekStart / weekEnd). Only real resolver data flows through —
  * fields the resolver did not supply are left empty, never invented.
+ *
+ * BX08: on a catalogue break preview (`isCatalogueBreakPreview`) the focus
+ * is the preview skill itself — titled by the first preview topic, with no
+ * course title, no `Course:` / `Source:` part (the current assignment's,
+ * not the preview's) and no `Grade:` part (the enrolled grade, not the
+ * preview's band, so the tutor never turns the gap into copy). It carries
+ * `classClaim: false` so the agent persona line, the
+ * `get_curriculum_context` tool and the adaptive state never call it the
+ * school syllabus. Its `source` is the catalogue content it is
+ * (`jurisdictional_curriculum`, learning-svc's grounding label), never the
+ * current assignment's tier, and an older resolver's `published` with no
+ * version pin reads `standards_catalogue` (learning-svc's
+ * `resolverSourceStatus`). A school day and a teacher_syllabus break
+ * day (the class's own next unit) are unchanged and carry no `classClaim`.
  */
 export function toCurriculumFocus(context: Record<string, unknown>): Record<string, unknown> {
+  const catalogueBreak = isCatalogueBreakPreview(context);
   const course = (context.course ?? undefined) as Record<string, unknown> | undefined;
   const objectiveDetails = Array.isArray(context.objectiveDetails)
     ? (context.objectiveDetails as Array<Record<string, unknown>>)
@@ -107,22 +151,33 @@ export function toCurriculumFocus(context: Record<string, unknown>): Record<stri
     .filter((t): t is string => t !== null);
   const topics = objectiveTexts.length > 0 ? objectiveTexts : asStrArray(context.objectives);
 
-  const title = asStr(context.activeUnit) ?? asStr(course?.name);
+  const title = catalogueBreak
+    ? (topics[0] ?? null)
+    : (asStr(context.activeUnit) ?? asStr(course?.name));
 
   const summaryParts: string[] = [];
-  const courseName = asStr(course?.name);
+  if (catalogueBreak) summaryParts.push(CATALOGUE_BREAK_PREVIEW_NOTE);
+  const courseName = catalogueBreak ? null : asStr(course?.name);
   if (courseName && courseName !== title) summaryParts.push(`Course: ${courseName}`);
   const framework = asStr(context.framework);
   if (framework) summaryParts.push(`Framework: ${framework}`);
-  const grade = asStr(context.gradeLevel);
+  const grade = catalogueBreak ? null : asStr(context.gradeLevel);
   if (grade) summaryParts.push(`Grade: ${grade}`);
-  const authority = asStr(context.sourceAuthority);
+  const authority = catalogueBreak ? null : asStr(context.sourceAuthority);
   if (authority) summaryParts.push(`Source: ${authority}`);
 
   // The resolver does not emit pacing-week date bounds today; pass them
   // through when present so a future resolver field lands in the prompt.
   const weekStart = asStr(context.weekStart);
   const weekEnd = asStr(context.weekEnd);
+
+  const resolverStatus = asStr(context.sourceStatus);
+  const prov = (context.provenance as Record<string, unknown> | undefined) ?? {};
+  const unpinned = !asStr(context.curriculumVersionId) && !asStr(prov.curriculumVersionId);
+  const sourceStatus =
+    catalogueBreak && resolverStatus === "published" && unpinned
+      ? "standards_catalogue"
+      : resolverStatus;
 
   return {
     ...(title ? { title } : {}),
@@ -134,8 +189,9 @@ export function toCurriculumFocus(context: Record<string, unknown>): Record<stri
     ...(summaryParts.length > 0 ? { summary: summaryParts.join(" · ") } : {}),
     ...(weekStart ? { weekStart } : {}),
     ...(weekEnd ? { weekEnd } : {}),
-    source: asStr(context.curriculumSource),
-    sourceStatus: asStr(context.sourceStatus),
+    source: catalogueBreak ? "jurisdictional_curriculum" : asStr(context.curriculumSource),
+    sourceStatus,
+    ...(catalogueBreak ? { classClaim: false } : {}),
   };
 }
 

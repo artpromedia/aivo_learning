@@ -493,7 +493,12 @@ export async function runInstructionalJob(
               calendarDone.add(String(course.id));
               try {
                 const classroomIds = await mappedClassroomIds(db, String(course.id), allowAutoMatched);
-                const calendar = await syncCourseCalendar(db, connRow, ctx, connector, course, classroomIds);
+                // The nightly reconcile re-asks brain-svc even for an unchanged
+                // calendar: a wider calendar or a learner's district may have
+                // changed since the last decision (precedence is brain's).
+                const calendar = await syncCourseCalendar(db, connRow, ctx, connector, course, classroomIds, {
+                  revalidate: job.type === "instructional.reconcile",
+                });
                 for (const item of calendarResultItems(calendar)) {
                   bump(CALENDAR_COUNT_KEYS[item.outcome]);
                   if (item.outcome === "failed") {

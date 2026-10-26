@@ -52,6 +52,7 @@ import { WRITE_TOOL_SCHEMAS } from "./write-tools.js";
 import { MEMORY_TOP_K, REMEMBER_TOOL_SCHEMA, renderMemoryContext } from "./memory.js";
 import { renderSelPhraseBankBlock } from "./sel-phrase-bank.js";
 import { deriveRung, guardChildReply, VALIDATOR_VERSION } from "../lib/answer-withholding.js";
+import { CATALOGUE_BREAK_PREVIEW_NOTE } from "../lib/curriculum-context.js";
 
 const logger = createLogger("tutor-svc.agent");
 
@@ -686,6 +687,12 @@ export function buildPersonaContext(input: {
   deliveryLevel: string;
   gradeBand?: string;
   curriculumFocusTitle?: string;
+  /**
+   * BX08: false when the focus is a skill-graph break preview
+   * (`curriculum_focus.classClaim === false`) — it is not the school
+   * syllabus, so the line never calls it one.
+   */
+  curriculumFocusClassClaim?: boolean;
 }): string {
   const { def } = input;
   const lines = [
@@ -698,7 +705,11 @@ export function buildPersonaContext(input: {
     "Keep any learner-visible text short, concrete, and encouraging — one or two sentences.",
   ];
   if (input.curriculumFocusTitle) {
-    lines.push(`School syllabus focus this week: ${input.curriculumFocusTitle}.`);
+    lines.push(
+      input.curriculumFocusClassClaim === false
+        ? `Break-day practice focus, matched to the learner's level (not the class's assigned work): ${input.curriculumFocusTitle}.`
+        : `School syllabus focus this week: ${input.curriculumFocusTitle}.`,
+    );
   }
   return lines.join("\n");
 }
@@ -1291,13 +1302,15 @@ export class AgentOrchestrator {
 
     const gradeBand =
       typeof brain.grade_band === "string" ? (brain.grade_band as string) : undefined;
-    const focus = (brain as { curriculum_focus?: { title?: unknown } }).curriculum_focus;
+    const focus = (brain as { curriculum_focus?: { title?: unknown; classClaim?: unknown } })
+      .curriculum_focus;
     let personaContext = buildPersonaContext({
       def,
       negotiatedLevel: state.negotiatedLevel,
       deliveryLevel: state.deliveryLevel,
       gradeBand,
       curriculumFocusTitle: typeof focus?.title === "string" ? focus.title : undefined,
+      curriculumFocusClassClaim: focus?.classClaim !== false,
     });
 
     // S13: per-tutor onboarding specialisations.
@@ -1755,9 +1768,12 @@ export class AgentOrchestrator {
         }
         case "get_curriculum_context": {
           const focus = await this.deps.getCurriculumFocus(ctx.learnerId, ctx.subject);
-          return focus
-            ? { focus }
-            : { note: "no active school syllabus for this subject this week" };
+          if (!focus) return { note: "no active school syllabus for this subject this week" };
+          // BX08: a skill-graph break preview is not the school syllabus the
+          // tool description promises — say so beside it.
+          return (focus as { classClaim?: unknown }).classClaim === false
+            ? { focus, note: CATALOGUE_BREAK_PREVIEW_NOTE }
+            : { focus };
         }
         default:
           // Wave E (S10): domain tools route to the injected adapter belt.

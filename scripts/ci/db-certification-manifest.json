@@ -969,7 +969,7 @@
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "tests/lesson-shell-answer-keys.test.ts",

@@ -468,6 +468,26 @@ function asStr(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
+/**
+ * The resolver's sourceStatus as a consumer may state it. BX08: on a break
+ * day brain-svc's content is the next term's preview. A skill-graph preview
+ * is standards-catalogue content, not a published unit — the resolver sends
+ * no version pin for it — so neither the wire target nor the generation
+ * grounding claims `published` without the exact version pin (contract
+ * refinement), even from an older resolver that still says so.
+ */
+export function resolverSourceStatus(context: Record<string, unknown> | null): string | null {
+  const rawBreak = context?.breakTarget as Record<string, unknown> | null | undefined;
+  const resolverStatus = asStr(context?.sourceStatus);
+  return rawBreak &&
+    typeof rawBreak === "object" &&
+    asStr(rawBreak.nextTermSource) !== "teacher_syllabus" &&
+    resolverStatus === "published" &&
+    curriculumProvenanceValues(context).curriculumVersionId === null
+    ? "standards_catalogue"
+    : resolverStatus;
+}
+
 function degradationCodeOf(reason: string | null): TargetDegradationCode | null {
   if (!reason) return null;
   return (TARGET_DEGRADATION_CODES as readonly string[]).includes(reason)
@@ -533,20 +553,7 @@ export function buildResolvedTarget(args: {
     ? ((asStr(context.resolutionState) as ResolvedInstructionalTarget["resolutionState"] | null) ??
       (degradationReason || context.fallbackUsed === true ? "degraded" : "resolved"))
     : "unavailable";
-  // BX08: on a break day brain-svc's content is the next term's preview. A
-  // skill-graph preview is standards-catalogue content, not a published
-  // unit — the resolver sends no version pin for it — so the wire never
-  // claims `published` without the exact version pin (contract refinement).
-  const rawBreak = context?.breakTarget as Record<string, unknown> | null | undefined;
-  const resolverStatus = asStr(context?.sourceStatus);
-  const sourceStatus =
-    rawBreak &&
-    typeof rawBreak === "object" &&
-    asStr(rawBreak.nextTermSource) !== "teacher_syllabus" &&
-    resolverStatus === "published" &&
-    cols.curriculumVersionId === null
-      ? "standards_catalogue"
-      : resolverStatus;
+  const sourceStatus = resolverSourceStatus(context);
   const target: ResolvedInstructionalTarget = {
     schemaVersion: RESOLVED_TARGET_SCHEMA_VERSION,
     tenantId: args.tenantId ?? asStr(context?.tenantId) ?? "",
