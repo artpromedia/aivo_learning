@@ -63,29 +63,17 @@ function requireVersion(ctx: PlanningToolContext): string {
 }
 
 /**
- * IX03: a classroom's newest calendar that holds no terms does not govern
- * its terms — an LMS calendar that yielded to a hand-entered SCHOOL/DISTRICT
- * calendar is a zero-term row carrying `sourceRef.yieldedTo` (brain-svc
- * `_yield_lms_classroom_calendars`), and the wider calendar's terms govern
- * (`select_term_calendar`).
+ * IX03: the classroom's own calendar governs its terms only when its newest
+ * row holds some. With no row at all, or a zero-term row — an LMS calendar
+ * that yielded to a hand-entered SCHOOL/DISTRICT calendar is one carrying
+ * `sourceRef.yieldedTo` (brain-svc `_yield_lms_classroom_calendars`) — the
+ * wider calendar's terms govern, as brain-svc unit pacing walks past a
+ * scope without terms (`resolve_version_calendar`).
  */
 function classroomTermsComeFromWider(calendar: any): boolean {
-  if (!calendar) return false;
+  if (!calendar) return true;
   if (calendar.sourceRef?.yieldedTo) return true;
   return !Array.isArray(calendar.terms) || calendar.terms.length === 0;
-}
-
-/** Wider breaks plus the classroom row's own (a zero-term manual row may still add some), de-duplicated, by start. */
-function unionCalendarBreaks(wider: readonly any[], own: unknown): any[] {
-  const seen = new Set<string>();
-  const out: any[] = [];
-  for (const b of [...wider, ...(Array.isArray(own) ? own : [])]) {
-    const key = `${b.startDate}|${b.endDate}|${b.kind}|${b.name ?? ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(b);
-  }
-  return out.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
 }
 
 async function versionUnitsDetail(ctx: PlanningToolContext, versionId: string) {
@@ -329,7 +317,7 @@ registerTool({
   allowedStates: OPEN_STATES,
   allowedRoles: TEACHER_ROLES,
   description:
-    "The effective published school calendar for this session's classroom scope (server-verified; never overridable by chat). When the classroom's own calendar holds no terms (e.g. its LMS calendar yielded), the governing school or district calendar is returned with `governedBy`.",
+    "The effective published school calendar for this session's classroom scope (server-verified; never overridable by chat). When the classroom has no calendar of its own, or its own holds no terms (e.g. its LMS calendar yielded), the governing school or district calendar (its terms and breaks) is returned with `governedBy`.",
   parameters: { type: "object", properties: {}, additionalProperties: false },
   timeoutMs: 8_000,
   idempotent: false,
@@ -353,14 +341,14 @@ registerTool({
       if (!res.ok) throw new Error(`calendar responded ${res.status}`);
       const body: any = await res.json();
       let calendar = body?.calendar ?? null;
-      let governedBy: { scopeType: string; scopeId: string; classroomCalendarId: string } | null = null;
-      if (calendar && classroomTermsComeFromWider(calendar) && ctx.session.tenantId) {
+      let governedBy: { scopeType: string; scopeId: string; classroomCalendarId: string | null } | null = null;
+      if (classroomTermsComeFromWider(calendar) && ctx.session.tenantId) {
         const wider = await widerCalendarForClassroom(ctx.db, ctx.session.tenantId, classroomId);
         if (wider) {
           governedBy = {
             scopeType: String(wider.calendar.scopeType),
             scopeId: String(wider.calendar.scopeId),
-            classroomCalendarId: String(calendar.id),
+            classroomCalendarId: calendar ? String(calendar.id) : null,
           };
           calendar = {
             id: String(wider.calendar.id),
@@ -372,7 +360,11 @@ registerTool({
             // source_ref is never projected here (no connection ids).
             sourceRef: null,
             terms: wider.terms,
-            breaks: unionCalendarBreaks(wider.breaks, calendar.breaks),
+            // The governing calendar's breaks only, never the zero-term
+            // classroom row's: brain-svc lays the published version's unit
+            // dates on them alone (`_calendar_terms_breaks`), so
+            // simulate_pacing pauses exactly where the stored dates do.
+            breaks: wider.breaks,
           };
         }
       }

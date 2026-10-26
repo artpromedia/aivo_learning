@@ -416,7 +416,7 @@ test("teacher apply: proposal lands via the ReviewEditor route; a manual edit in
   }
 });
 
-test("IX03: a yielded (zero-term) classroom calendar shows the governing school or district calendar", { skip: SKIP }, async () => {
+test("IX03: a yielded (zero-term) or missing classroom calendar shows the governing school or district calendar", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { executeTool } = await import("../src/lib/planning-assistant/tool-registry.js");
   await import("../src/lib/planning-assistant/tools-teacher.js");
@@ -520,9 +520,18 @@ test("IX03: a yielded (zero-term) classroom calendar shows the governing school 
     assert.equal(patch.calendarAvailable, true);
     assert.deepEqual((patch.calendarBreaks as any[]).map((b) => b.name), ["Thanksgiving"]);
 
+    // 1b. A classroom with no calendar row of its own: brain-svc unit pacing
+    //     walks on to the school calendar, and so does the assistant.
+    classroomRow = null;
+    ({ result, patch } = await read());
+    assert.equal(result.calendar.id, schoolCal.id);
+    assert.deepEqual(result.governedBy, { scopeType: "SCHOOL", scopeId: school.id, classroomCalendarId: null });
+    assert.equal(patch.calendarAvailable, true);
+
     // 2. The school's newest calendar is term-less, so the district governs —
     //    this tenant's, never another tenant's newer row for the same id. A
-    //    zero-term classroom row (no yieldedTo) keeps its own breaks.
+    //    zero-term classroom row (no yieldedTo) adds none of its own breaks:
+    //    brain-svc lays the unit dates on the governing calendar's alone.
     await calendar(t, "SCHOOL", school.id, 40, 0);
     const districtCal = await calendar(t, "DISTRICT", districtId, 30, 1, "District day");
     const [other] = await db.insert(tenants).values({ name: uniq("ix03-other"), type: "B2B_DISTRICT" } as any).returning();
@@ -535,7 +544,8 @@ test("IX03: a yielded (zero-term) classroom calendar shows the governing school 
     ({ result, patch } = await read());
     assert.equal(result.calendar.id, districtCal.id);
     assert.equal(result.governedBy.scopeType, "DISTRICT");
-    assert.deepEqual(result.calendar.breaks.map((b: any) => b.name), ["Field trip", "District day"]);
+    assert.deepEqual(result.calendar.breaks.map((b: any) => b.name), ["District day"]);
+    assert.deepEqual((patch.calendarBreaks as any[]).map((b) => b.name), ["District day"]);
 
     // 3. A classroom calendar with its own terms is shown as-is.
     classroomRow = {
@@ -553,6 +563,12 @@ test("IX03: a yielded (zero-term) classroom calendar shows the governing school 
     ({ result } = await read());
     assert.equal(result.calendar.id, "cal-yield-2");
     assert.equal(result.governedBy, undefined);
+    // ... and with no classroom row either, there is no effective calendar.
+    classroomRow = null;
+    ({ result, patch } = await read());
+    assert.equal(result.calendar, null);
+    assert.equal(result.governedBy, undefined);
+    assert.equal(patch.calendarAvailable, false);
   } finally {
     globalThis.fetch = realFetch;
   }

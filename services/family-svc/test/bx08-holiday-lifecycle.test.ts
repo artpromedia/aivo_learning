@@ -14,7 +14,9 @@
  * midnight) and ends `break_over` on the first school day; a declined
  * proposal never activates nor comes back; `ask_me` needs the parent's
  * approval; `off` proposes nothing; a homeschooler with no calendar is
- * untouched; a family learning period keeps the district's terms; the
+ * untouched; a family learning period keeps the district's terms; after an
+ * IX03 LMS yield the school calendar governs and the superseded LMS row's
+ * break is never offered (eligibility, preview, create); the
  * holidayLearning setting round-trips through the learner-settings route.
  *
  * brain-svc's deterministic recommend route is stubbed at the fetch
@@ -803,9 +805,13 @@ test("a family learning period adds break days and never replaces the district's
   assert.equal((await plansFor(db, w.learner.id)).filter((p: any) => p.breakId === body.breakId).length, 0);
 });
 
-test("after an LMS yield the school calendar's terms govern, never the superseded LMS row", { skip: SKIP }, async () => {
-  const { db } = await bootstrap();
-  const w = await setupWorld(db);
+/**
+ * IX03 yield world on top of setupWorld: the learner's classroom had an LMS
+ * calendar (terms + a Nov 2-6 break), the school's admin then published a
+ * hand-entered calendar with terms (+ Thanksgiving), so brain-svc wrote the
+ * classroom's zero-term yield row.
+ */
+async function setupLmsYield(db: any, w: Awaited<ReturnType<typeof setupWorld>>) {
   const { schools, classrooms, classroomEnrollments, learners, schoolCalendars, schoolCalendarTerms, schoolCalendarBreaks } =
     await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
@@ -828,9 +834,10 @@ test("after an LMS yield the school calendar's terms govern, never the supersede
     } as any)
     .returning();
   for (const t of TERMS) await db.insert(schoolCalendarTerms).values({ calendarId: lms.id, ...t } as any);
-  await db.insert(schoolCalendarBreaks).values({
-    calendarId: lms.id, kind: "break", name: "LMS fall break", startDate: "2026-10-12", endDate: "2026-10-16",
-  } as any);
+  const [lmsBreak] = await db
+    .insert(schoolCalendarBreaks)
+    .values({ calendarId: lms.id, kind: "break", name: "LMS fall break", startDate: "2026-11-02", endDate: "2026-11-06" } as any)
+    .returning();
   // 2. The school's admin published a hand-entered calendar with terms ...
   const [schoolCal] = await db
     .insert(schoolCalendars)
@@ -843,9 +850,10 @@ test("after an LMS yield the school calendar's terms govern, never the supersede
     { calendarId: schoolCal.id, termNumber: 1, title: "S1", startDate: "2026-08-24", endDate: "2027-01-15" },
     { calendarId: schoolCal.id, termNumber: 2, title: "S2", startDate: "2027-01-19", endDate: "2027-06-04" },
   ] as any);
-  await db.insert(schoolCalendarBreaks).values({
-    calendarId: schoolCal.id, kind: "holiday", name: "Thanksgiving", startDate: "2026-11-25", endDate: "2026-11-27",
-  } as any);
+  const [thanksgiving] = await db
+    .insert(schoolCalendarBreaks)
+    .values({ calendarId: schoolCal.id, kind: "holiday", name: "Thanksgiving", startDate: "2026-11-25", endDate: "2026-11-27" } as any)
+    .returning();
   // 3. ... so brain-svc wrote the classroom's zero-term yield row.
   await db.insert(schoolCalendars).values({
     tenantId: w.tenant.id, scopeType: "CLASSROOM", scopeId: room.id, name: "Canvas course",
@@ -853,6 +861,13 @@ test("after an LMS yield the school calendar's terms govern, never the supersede
     sourceRef: { provider: "canvas_lms", externalCourseId: "101", yieldedTo: { scopeType: "SCHOOL", calendarId: schoolCal.id } },
     createdAt: at(10),
   } as any);
+  return { school, room, lms, lmsBreak, schoolCal, thanksgiving };
+}
+
+test("after an LMS yield the school calendar's terms govern, never the superseded LMS row", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  const w = await setupWorld(db);
+  const { schoolCal } = await setupLmsYield(db, w);
 
   const { resolveEffectiveCalendar, learnerTimezone } = await import("../src/lib/holiday-calendar.js");
   const eff = (await resolveEffectiveCalendar(db, w.learner.id))!;
@@ -870,6 +885,55 @@ test("after an LMS yield the school calendar's terms govern, never the supersede
     ],
   );
   assert.equal(await learnerTimezone(db, w.learner.id), "America/New_York");
+});
+
+test("after an LMS yield the parent is never offered the superseded LMS row's break", { skip: SKIP }, async (t) => {
+  const { app, db } = await bootstrap();
+  const w = await setupWorld(db, { holidayLearning: "ask_me" });
+  const { lmsBreak, schoolCal, thanksgiving } = await setupLmsYield(db, w);
+  breakWindows.set(`${w.learner.id}|${thanksgiving.id}`, { breakId: thanksgiving.id, start: "2026-11-25", end: "2026-11-27" });
+  installRecommendStub();
+
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-10-26T16:00:00Z") });
+  try {
+    const headersNow = async () => ({
+      authorization: `Bearer ${await tokenFor({ sub: w.parent.id, tenantId: w.tenant.id, role: "PARENT", email: w.parent.email })}`,
+      "content-type": "application/json",
+    });
+    const base = `/api/family/learners/${w.learner.id}/holiday-plans`;
+    // Nov 2-6 are school days on the governing school calendar: the next
+    // break is Thanksgiving, never the old LMS row's "fall break".
+    const elig = await app.inject({ method: "GET", url: `${base}/eligibility`, headers: await headersNow() });
+    assert.equal(elig.statusCode, 200, elig.body);
+    const upcoming = elig.json().upcomingBreak;
+    assert.equal(upcoming.breakId, thanksgiving.id, elig.body);
+    assert.equal(upcoming.calendarId, schoolCal.id);
+    assert.equal(upcoming.scope, "SCHOOL");
+    assert.equal(upcoming.timezone, "America/New_York");
+
+    // A client still holding the superseded break id can neither preview
+    // nor create a plan over it.
+    const stalePreview = await app.inject({
+      method: "POST", url: `${base}/preview`, headers: await headersNow(),
+      payload: { breakId: lmsBreak.id, preferences: {} },
+    });
+    assert.equal(stalePreview.statusCode, 404, stalePreview.body);
+    const staleCreate = await app.inject({
+      method: "POST", url: base, headers: await headersNow(),
+      payload: { breakId: lmsBreak.id, preferences: {}, days: [] },
+    });
+    assert.equal(staleCreate.statusCode, 404, staleCreate.body);
+    assert.equal((await plansFor(db, w.learner.id)).length, 0);
+
+    const preview = await app.inject({
+      method: "POST", url: `${base}/preview`, headers: await headersNow(),
+      payload: { breakId: thanksgiving.id, preferences: {} },
+    });
+    assert.equal(preview.statusCode, 200, preview.body);
+    assert.equal(preview.json().breakRef.breakId, thanksgiving.id);
+  } finally {
+    t.mock.timers.reset();
+  }
 });
 
 test("holidayLearning round-trips through the learner-settings route (closed keys)", { skip: SKIP }, async () => {

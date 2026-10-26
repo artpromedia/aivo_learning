@@ -57,6 +57,7 @@ import {
   DEFAULT_CALENDAR_TZ,
   governingCalendarsFor,
   learnerTimezone,
+  newestPerScope,
   resolveEffectiveCalendar,
   todayInTimezone,
 } from "../lib/holiday-calendar.js";
@@ -701,20 +702,23 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   }
 
   /**
-   * Calendars that govern this learner through the 0241 scope hierarchy
-   * (LEARNER > CLASSROOM > SCHOOL > DISTRICT), newest first, tenant-guarded.
+   * The CURRENT calendar of every scope that governs this learner through
+   * the 0241 hierarchy (LEARNER > CLASSROOM > SCHOOL > DISTRICT): the newest
+   * row per scope, tenant-guarded — the rows resolveEffectiveCalendar takes
+   * breaks from. A superseded row (a re-saved calendar, or an LMS classroom
+   * calendar behind its IX03 zero-term yield row) offers no break any more.
    * Membership comes from the learner row + live classroom enrollments —
    * never from color, naming, or the mere presence of a school id.
    */
   async function governingCalendars(learnerId: string) {
-    return governingCalendarsFor(db, learnerId);
+    return newestPerScope(await governingCalendarsFor(db, learnerId));
   }
 
   // NOTE deliberately no single-calendar "precedence pick" for eligibility:
   // §F auto-creates a LEARNER calendar for family periods, and letting it
   // SHADOW the school/district calendar would hide real school breaks from
-  // the eligibility answer. Breaks are unioned across every governing
-  // calendar instead (loadOwnBreak already accepts any governing calendar).
+  // the eligibility answer. Breaks are unioned across the current calendar
+  // of every governing scope instead (loadOwnBreak accepts the same set).
 
   async function loadOwnBreak(learnerId: string, breakId: string) {
     const [row] = await db
@@ -785,9 +789,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const ctx = await readContext(request, reply);
       if (!ctx) return;
       const { learnerId } = request.params as { learnerId: string };
-      // 0241 hierarchy: EVERY governing calendar contributes breaks. The
-      // earliest upcoming break wins — a §F family period on the learner's
-      // own calendar never shadows a real school break that follows it.
+      // 0241 hierarchy: every governing scope's current calendar contributes
+      // breaks. The earliest upcoming break wins — a §F family period on the
+      // learner's own calendar never shadows a real school break after it.
       const calendars = await governingCalendars(learnerId);
       if (calendars.length === 0) {
         return { eligible: false, reason: "no_calendar" };
