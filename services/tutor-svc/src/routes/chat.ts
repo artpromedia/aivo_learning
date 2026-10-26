@@ -248,8 +248,8 @@ async function fetchBrainContext(learnerId: string): Promise<Record<string, unkn
  *
  * A free-form tutor chat session (`/api/tutor/session/*`) stores no item or
  * key, so the problems come from the stored transcript alone (with the
- * child's new turn already pushed): the open problems turns of either role
- * posed, each one simple expression the shared validator derives a key
+ * child's new turn already pushed): the open problems that turns of either
+ * role posed, each one simple expression the shared validator derives a key
  * from — never a safety line, a ladder line or a worked example, never a
  * tutor's hint in place of an older open problem, and never one the child
  * has since solved (chatProblems). `current` is sent to ai-svc and sets the

@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -20,13 +21,22 @@ from ..routing.errors import (
     ThirdPartyTransferNotPermitted,
 )
 from ..services.answer_withholding import (
+    CODE_EXPECTED_ANSWER,
+    CODE_OWN_PROBLEM,
+    CODE_PARALLEL_MATCH,
+    CODE_WORKED_SOLUTION,
     OUTCOME_BLOCK as WITHHOLDING_BLOCK,
     OUTCOME_PASS as WITHHOLDING_PASS,
+    OUTCOME_REWRITE as WITHHOLDING_REWRITE,
     RUNGS as WITHHOLDING_RUNGS,
     VALIDATOR_VERSION as WITHHOLDING_VERSION,
+    EnforcedReply,
+    WithholdingVerdict,
     check_reply,
+    correction_instruction,
     enforce_answer_withholding,
     ladder_step,
+    record_outcome,
 )
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
@@ -454,11 +464,25 @@ def _latest_learner_message(messages: list[dict]) -> str | None:
     return None
 
 
+#: The codes a reply earns from the problem it is judged against. Hand-over
+#: phrasing and an answers list belong to the reply alone, so they are judged
+#: once, against the server-held problem, where confirming the child's own
+#: offered answer ("is it 42?" → "Yes, the answer is 42!") stays a pass.
+_PROBLEM_CODES = frozenset(
+    {CODE_EXPECTED_ANSWER, CODE_OWN_PROBLEM, CODE_PARALLEL_MATCH, CODE_WORKED_SOLUTION}
+)
+
+
 @dataclasses.dataclass(frozen=True)
 class _WithholdingInputs:
     """What the answer-withholding validator judges a tutor-chat reply
     against (contract item 3). ``expected_answer`` is the server-held key —
-    it is handed to the validator and nowhere else."""
+    it is handed to the validator and nowhere else.
+
+    ``also_problem_text`` is the learner's latest message while a server-held
+    problem is open: the child may have moved on to a problem tutor-svc did
+    not take as current ("6 × 7 is too hard. What is 9 × 8 then?"), and a
+    reply must not solve that one either."""
 
     problem_text: str | None
     learner_text: str | None
@@ -466,6 +490,42 @@ class _WithholdingInputs:
     choices: list[str] | None
     rung: str
     has_current_problem: bool
+    also_problem_text: str | None = None
+
+    def judge(self, reply: str) -> WithholdingVerdict:
+        """``check_reply`` against the problem, plus the problem-dependent
+        codes (_PROBLEM_CODES) the reply earns against ``also_problem_text``,
+        judged with the key derived from that text alone. ``key_source``
+        stays the problem's."""
+        verdict = check_reply(reply, **self.kwargs())
+        if not self.also_problem_text:
+            return verdict
+        also = check_reply(
+            reply,
+            problem_text=self.also_problem_text,
+            rung=self.rung,
+            learner_text=self.learner_text,
+        )
+        extra = tuple(c for c in also.codes if c in _PROBLEM_CODES and c not in verdict.codes)
+        if not extra:
+            return verdict
+        block = verdict.outcome == WITHHOLDING_BLOCK or CODE_WORKED_SOLUTION in extra
+        return dataclasses.replace(
+            verdict,
+            outcome=WITHHOLDING_BLOCK if block else WITHHOLDING_REWRITE,
+            codes=verdict.codes + extra,
+        )
+
+    def ladder(self, locale: str | None) -> str:
+        """The deterministic ladder step. A scaffold parallel that solves
+        ``also_problem_text`` ("6 × 8 = 48" while the child also asked about
+        6 × 8) is served as the plain line instead."""
+        step = ladder_step(self.rung, problem_text=self.problem_text, locale=locale)
+        if self.also_problem_text:
+            also = check_reply(step, problem_text=self.also_problem_text, rung=self.rung)
+            if _PROBLEM_CODES.intersection(also.codes):
+                return ladder_step(self.rung, locale=locale)
+        return step
 
     def kwargs(self) -> dict[str, Any]:
         return {
@@ -509,6 +569,9 @@ def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
             else None
         ) or None
         if problem_text or expected_answer or choices:
+            # The learner's latest message stays a problem source: an open
+            # server-held problem never hides a leak of the child's newer ask.
+            also = learner_text if problem_text and learner_text != problem_text else None
             return _WithholdingInputs(
                 problem_text=problem_text or learner_text,
                 learner_text=learner_text,
@@ -516,6 +579,7 @@ def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
                 choices=choices,
                 rung=rung,
                 has_current_problem=True,
+                also_problem_text=also,
             )
     # No active problem: the learner's latest message is both the problem the
     # validator derives a key from and the learner's own offer.
@@ -527,6 +591,41 @@ def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
         rung=rung,
         has_current_problem=False,
     )
+
+
+async def _enforce_withholding(
+    wh: _WithholdingInputs,
+    first_reply: str,
+    regenerate: Callable[[str], Awaitable[str | None]] | None,
+    *,
+    locale: str | None,
+) -> EnforcedReply:
+    """enforce_answer_withholding for tutor chat. With an also-problem the
+    same loop (check, ONE regeneration with the violation named, else the
+    ladder step) is judged by ``wh.judge`` and falls back to ``wh.ladder``;
+    the shared validator module stays the eval-pinned judge (CC-22)."""
+    if not wh.also_problem_text:
+        return await enforce_answer_withholding(
+            first_reply, regenerate, surface="tutor_chat", locale=locale, **wh.kwargs()
+        )
+    first = wh.judge(first_reply)
+    if first.ok:
+        result = EnforcedReply(first_reply, WITHHOLDING_PASS, first)
+    elif first.outcome == WITHHOLDING_REWRITE and regenerate is not None:
+        retried: str | None
+        try:
+            retried = await regenerate(correction_instruction(first, wh.rung))
+        except Exception:  # the ladder is the floor; a failed retry never serves the leak
+            retried = None
+        second = wh.judge(retried) if retried else None
+        if retried and second is not None and second.ok:
+            result = EnforcedReply(retried, WITHHOLDING_REWRITE, first, second)
+        else:
+            result = EnforcedReply(wh.ladder(locale), WITHHOLDING_BLOCK, first, second)
+    else:
+        result = EnforcedReply(wh.ladder(locale), WITHHOLDING_BLOCK, first)
+    record_outcome("tutor_chat", result.outcome)
+    return result
 
 
 def _quality_correction(failed_gates: set[str]) -> str:
@@ -661,9 +760,7 @@ async def tutor_chat(req: TutorChatRequest):
         )
         result["content"] = safe_chat_fallback(req.locale)
         gated = True
-        enforced = await enforce_answer_withholding(
-            result["content"], None, surface="tutor_chat", locale=ladder_locale, **wh.kwargs()
-        )
+        enforced = await _enforce_withholding(wh, result["content"], None, locale=ladder_locale)
     else:
         # A soft failure (readability/compliance) feeds its correction into the
         # same one regeneration a withholding failure triggers.
@@ -691,12 +788,8 @@ async def tutor_chat(req: TutorChatRequest):
                 return None
             return res2["content"]
 
-        enforced = await enforce_answer_withholding(
-            result["content"],
-            _regenerate,
-            surface="tutor_chat",
-            locale=ladder_locale,
-            **wh.kwargs(),
+        enforced = await _enforce_withholding(
+            wh, result["content"], _regenerate, locale=ladder_locale
         )
         if retry:
             result, quality = retry["result"], retry["quality"]
@@ -721,7 +814,7 @@ async def tutor_chat(req: TutorChatRequest):
                 result, quality = res2, q2
                 enforced = dataclasses.replace(enforced, text=safe_chat_fallback(req.locale))
                 gated = True
-            elif check_reply(res2["content"], **wh.kwargs()).ok:
+            elif wh.judge(res2["content"]).ok:
                 result, quality = res2, q2
                 enforced = dataclasses.replace(enforced, text=res2["content"])
             else:
@@ -785,7 +878,7 @@ async def tutor_chat(req: TutorChatRequest):
             "responsible-AI denied tutor chat reply (enforced): severity=%s",
             rai_result.get("severity"),
         )
-        result["content"] = ladder_step(wh.rung, problem_text=wh.problem_text, locale=ladder_locale)
+        result["content"] = wh.ladder(ladder_locale)
         gated = True
         # The child now sees a ladder step — the receipt says so, so the
         # client shows its "figure it out together" card.
