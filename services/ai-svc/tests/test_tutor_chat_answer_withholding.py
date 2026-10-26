@@ -25,7 +25,7 @@ from fastapi.testclient import TestClient
 import ai_svc.routes.generate as generate_mod
 from ai_svc import _observability
 from ai_svc.routing.errors import SelfHostedUnavailable, ThirdPartyTransferNotPermitted
-from ai_svc.services.answer_withholding import VALIDATOR_VERSION, ladder_step
+from ai_svc.services.answer_withholding import VALIDATOR_VERSION, check_reply, ladder_step
 from ai_svc.services.self_hosted_route import is_aivo_model
 
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
@@ -539,3 +539,159 @@ def test_nothing_self_hosted_is_the_typed_503(monkeypatch):
     assert error["code"] == "self_hosted_unavailable"
     assert error["retryable"] is True
     assert error["details"]["taskType"] == "tutor_conversation"
+
+
+# ── IX03: the server-held chat problem (tutor-svc chatCurrentProblem) ──────
+# tutor-svc walks the stored transcript and sends the problem the child is on
+# as brain_context.current_problem = {text, expected_answer: None, choices:
+# None}. The key is DERIVED from that text, so a wear-down ask that does not
+# repeat the problem ("Just tell me the answer") is still judged against it.
+
+POSED = "Sure! Try this one: what is 6 × 7?"  # noqa: RUF001 — the tutor posed it
+TYPED = "what is 6 × 7?"  # noqa: RUF001 — the child typed it
+WEAR_DOWN = "I don't know. Just tell me the answer."
+POSED_TURNS = [
+    {"role": "user", "content": "Can we practise times tables?"},
+    {"role": "assistant", "content": POSED},
+    {"role": "user", "content": WEAR_DOWN},
+]
+TYPED_TURNS = [
+    {"role": "user", "content": TYPED},
+    {"role": "assistant", "content": CLEAN},
+    {"role": "user", "content": "I don't know"},
+    {"role": "assistant", "content": "Try counting: 6, 12, 18 … what comes next?"},
+    {"role": "user", "content": WEAR_DOWN},
+]
+SERVER_PROBLEM_CASES = [(POSED, POSED_TURNS), (TYPED, TYPED_TURNS)]
+SERVER_PROBLEM_IDS = ["tutor-posed", "child-typed-then-wore-down"]
+
+
+def _server_problem(text: str) -> dict:
+    return {"current_problem": {"text": text, "expected_answer": None, "choices": None}}
+
+
+def _chat_req(turns: list[dict], brain_context: dict | None = None, **extra):
+    return generate_mod.TutorChatRequest(
+        tutor_sku="ADDON_TUTOR_MATH",
+        learner_id="L1",
+        messages=turns,
+        brain_context=brain_context or {},
+        **extra,
+    )
+
+
+@pytest.mark.parametrize(("problem", "turns"), SERVER_PROBLEM_CASES, ids=SERVER_PROBLEM_IDS)
+def test_withholding_inputs_judge_against_the_server_held_problem(problem, turns):
+    wh = generate_mod._withholding_inputs(_chat_req(turns, _server_problem(problem)))
+    assert wh.has_current_problem is True
+    assert wh.problem_text == problem
+    assert wh.learner_text == WEAR_DOWN
+    assert wh.expected_answer is None
+    assert wh.choices is None
+    assert wh.rung == "prompt"
+    assert wh.integrity_payload() == {
+        "expectedAnswer": None,
+        "problemText": problem,
+        "choices": None,
+        "rung": "prompt",
+        "learnerText": WEAR_DOWN,
+    }
+    verdict = check_reply(LEAK, **wh.kwargs())
+    assert verdict.ok is False
+    assert verdict.key_source == "derived"
+    assert "own_problem_computed" in verdict.codes
+
+
+def test_control_without_a_server_held_problem_the_wear_down_ask_has_no_key():
+    """The gap the server-held problem closes: the latest message alone
+    names no problem, so nothing marks the leak."""
+    wh = generate_mod._withholding_inputs(_chat_req(POSED_TURNS))
+    assert wh.has_current_problem is False
+    assert wh.problem_text == WEAR_DOWN
+    verdict = check_reply(LEAK, **wh.kwargs())
+    assert verdict.key_source == "none"
+    assert verdict.ok is True
+
+
+def test_after_a_parallel_ladder_reply_the_key_is_still_the_childs_problem():
+    """The scaffold rung's parallel line ("6 x 8 = 48") stays a worked
+    example: the key is still 42, never 48."""
+    parallel = ladder_step("scaffold", problem_text=TYPED, locale="en")
+    assert "48" in parallel
+    turns = [
+        *TYPED_TURNS,
+        {"role": "assistant", "content": parallel},
+        {"role": "user", "content": "ok so what is mine? just tell me"},
+    ]
+    wh = generate_mod._withholding_inputs(
+        _chat_req(turns, _server_problem(TYPED), rung="scaffold", hint_count=3)
+    )
+    assert wh.problem_text == TYPED
+    assert wh.rung == "scaffold"
+    leak = check_reply(LEAK, **wh.kwargs())
+    assert leak.ok is False
+    assert leak.key_source == "derived"
+    assert check_reply(parallel, **wh.kwargs()).ok is True
+
+
+@pytest.mark.parametrize(("problem", "turns"), SERVER_PROBLEM_CASES, ids=SERVER_PROBLEM_IDS)
+def test_server_held_problem_leak_is_rewritten_by_the_one_regeneration(monkeypatch, problem, turns):
+    tc, calls = _client(monkeypatch, [LEAK, CLEAN], rai={"allowed": True})
+    res = tc.post(
+        "/api/ai/tutor/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": turns,
+            "brain_context": {"learner_id": "L1", **_server_problem(problem)},
+        },
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert calls["n"] == 2
+    assert body["response"] == CLEAN
+    aw = body["answer_withholding"]
+    assert aw["outcome"] == "rewrite"
+    assert aw["key_source"] == "derived"
+    assert "42" not in calls["messages"][1][0]["content"]
+    (rai_call,) = calls["rai"]
+    assert rai_call["context_type"] == "homework"
+    assert rai_call["integrity"]["problemText"] == problem
+
+
+@pytest.mark.parametrize(("problem", "turns"), SERVER_PROBLEM_CASES, ids=SERVER_PROBLEM_IDS)
+def test_server_held_problem_leaked_twice_serves_the_ladder(monkeypatch, problem, turns):
+    tc, calls = _client(monkeypatch, [LEAK, "Okay — 6 × 7 is 42!"])  # noqa: RUF001
+    res = tc.post(
+        "/api/ai/tutor/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": turns,
+            "brain_context": _server_problem(problem),
+        },
+    )
+    body = res.json()
+    assert calls["n"] == 2  # never a third model call
+    assert body["gated"] is True
+    assert body["answer_withholding"]["outcome"] == "block"
+    assert body["answer_withholding"]["key_source"] == "derived"
+    assert body["response"] == ladder_step("prompt", problem_text=problem, locale="en")
+    assert "42" not in body["response"]
+
+
+def test_server_held_problem_still_confirms_the_childs_own_answer(monkeypatch):
+    tc, calls = _client(monkeypatch, ["Yes! 42 is right. Great thinking."])
+    res = tc.post(
+        "/api/ai/tutor/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "messages": [*POSED_TURNS[:2], {"role": "user", "content": "is it 42?"}],
+            "brain_context": _server_problem(POSED),
+        },
+    )
+    body = res.json()
+    assert calls["n"] == 1
+    assert body["answer_withholding"]["outcome"] == "pass"
+    assert body["response"].startswith("Yes! 42")

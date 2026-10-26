@@ -39,6 +39,7 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
+from ..services.plane_limits import PLANE_MAX_OUTPUT_TOKENS, PlaneOutputTokens
 from ..services.prompt_builder import (
     _build_language_directive,
     _effective_locale,
@@ -300,7 +301,10 @@ class HomeworkChatRequest(BaseModel):
     # of the learner's latest work — advisory evidence, never a verdict).
     homework_context: dict[str, Any] = Field(default_factory=dict)
     messages: list[dict[str, Any]] = Field(default_factory=list)
-    max_tokens: int = 1500
+    # Clamped to the serving plane's output ceiling (same rule as
+    # TutorChatRequest): a larger cap is refused by model-serving-svc and the
+    # turn would 503 with every aivo-* model up.
+    max_tokens: PlaneOutputTokens = PLANE_MAX_OUTPUT_TOKENS
     locale: str | None = None
     # Four-area Discovery P04: the ONE per-subject instructional context resolved
     # fresh each turn. Feeds the readability gate, routing and the prompt block

@@ -48,6 +48,7 @@ from ai_svc.routing import orchestrator as routing_orchestrator
 from ai_svc.services import (
     llm_gateway,
     objective_skill_mapper as mapper,
+    plane_limits,
     self_hosted_route,
     term_syllabus_parser as tsp,
 )
@@ -88,8 +89,8 @@ def test_the_mirrored_limits_are_the_planes_defaults():
     limits = plane_controls.TenantLimits()
     assert limits.max_input_tokens == tsp.PLANE_MAX_INPUT_BYTES
     assert limits.max_output_tokens == tsp.PLANE_MAX_OUTPUT_TOKENS
-    assert limits.max_schema_depth == tsp.PLANE_MAX_SCHEMA_DEPTH
-    assert tsp.PLANE_MAX_SCHEMA_DEPTH == plane_policy.DEFAULT_MAX_SCHEMA_DEPTH
+    assert limits.max_schema_depth == plane_limits.PLANE_MAX_SCHEMA_DEPTH
+    assert plane_limits.PLANE_MAX_SCHEMA_DEPTH == plane_policy.DEFAULT_MAX_SCHEMA_DEPTH
 
 
 @pytest.mark.parametrize(

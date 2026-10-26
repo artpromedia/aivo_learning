@@ -47,6 +47,8 @@ import logging
 import re
 from collections.abc import Callable
 
+from .plane_limits import PLANE_MAX_INPUT_BYTES, PLANE_MAX_OUTPUT_TOKENS
+
 logger = logging.getLogger("ai-svc.term_syllabus_parser")
 
 # Heading that starts a new week/unit block, e.g. "Week 3: Fractions",
@@ -194,28 +196,16 @@ _STOPWORDS = frozenset(
         "such", "more", "most", "standard", "standards", "aligned", "unit", "week", "lesson",
         "objective", "objectives", "learn", "learning", "understand", "know",
     }
-)
+)  # fmt: skip
 
 _DEFAULT_MAX_CHARS = 12000
 
-# ── model-serving-svc admission bounds (mirrored) ────────────────────────
-# The plane refuses a request over its default tenant limits with a 422 that
-# carries no terminal-refusal envelope, so ``try_self_hosted`` reads it as a
-# fall-back and the caller would see ``SelfHostedUnavailable`` while the
-# plane is up. Every request built here therefore fits the plane's DEFAULTS
-# (model_serving_svc/request_controls.py TenantLimits and
-# guardrails/policy.py DEFAULT_MAX_SCHEMA_DEPTH). Python services share no
-# library, so these are twin literals; tests/test_term_syllabus_plane_admission.py
-# runs the real plane admission against the payloads built here and fails if
-# the twins drift.
+# ── model-serving-svc admission bounds ───────────────────────────────────
+# Every request built here fits the plane's DEFAULT limits (the mirrored
+# PLANE_* twins live in plane_limits.py);
+# tests/test_term_syllabus_plane_admission.py runs the real plane admission
+# against the payloads built here and fails if the twins drift.
 
-#: TenantLimits.max_input_tokens — measured by the plane as the UTF-8 byte
-#: length of every string (keys included) outside the schema.
-PLANE_MAX_INPUT_BYTES = 8192
-#: TenantLimits.max_output_tokens — the largest ``maxNewTokens`` admitted.
-PLANE_MAX_OUTPUT_TOKENS = 1024
-#: TenantLimits.max_schema_depth / guardrails DEFAULT_MAX_SCHEMA_DEPTH.
-PLANE_MAX_SCHEMA_DEPTH = 8
 #: Bytes the plane counts besides the rendered prompt: the payload's own keys
 #: and scalars (``prompt``, ``maxNewTokens``, ``temperature``,
 #: ``responseSchema``, ``trafficDataClass`` + its value) with headroom.

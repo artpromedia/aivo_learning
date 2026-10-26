@@ -38,6 +38,7 @@ from fastapi.testclient import TestClient
 import ai_svc.routes.term_syllabus as term_route_mod
 from ai_svc.routing import orchestrator as routing_orchestrator
 from ai_svc.services import llm_gateway, self_hosted_route, term_syllabus_parser as tsp
+from ai_svc.services.plane_limits import PLANE_MAX_SCHEMA_DEPTH
 
 TENANT = "tenant-bx06-parse"
 
@@ -411,7 +412,7 @@ def test_term_parse_schema_uses_only_bounded_keywords():
     used = schema_keywords(tsp.TERM_PARSE_RESPONSE_SCHEMA)
     assert used <= ALLOWED_SCHEMA_KEYWORDS, used - ALLOWED_SCHEMA_KEYWORDS
     assert "$ref" not in json.dumps(tsp.TERM_PARSE_RESPONSE_SCHEMA)
-    assert schema_depth(tsp.TERM_PARSE_RESPONSE_SCHEMA) <= tsp.PLANE_MAX_SCHEMA_DEPTH
+    assert schema_depth(tsp.TERM_PARSE_RESPONSE_SCHEMA) <= PLANE_MAX_SCHEMA_DEPTH
 
 
 def test_term_parse_schema_accepts_a_good_answer_and_rejects_a_bad_one():

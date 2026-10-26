@@ -56,6 +56,7 @@ from ..services.llm_gateway import (
     generate_completion,
     generate_completion_self_hosted,
 )
+from ..services.plane_limits import PLANE_MAX_OUTPUT_TOKENS, PlaneOutputTokens
 from ..services.prompt_builder import (
     _effective_locale,
     build_content_generation_prompt,
@@ -165,7 +166,11 @@ class TutorChatRequest(BaseModel):
     functioning_level: str = "STANDARD"
     brain_context: dict = {}
     messages: list[dict] = []
-    max_tokens: int = 1500
+    # A child-facing chat reply never needs more than the serving plane
+    # admits: model-serving-svc refuses a cap over its default ceiling, every
+    # aivo-* model falls back and the turn 503s. A larger caller value is
+    # clamped to the ceiling, never refused.
+    max_tokens: PlaneOutputTokens = PLANE_MAX_OUTPUT_TOKENS
     locale: str | None = None
     # Live adaptive signals — same contract as ContentRequest; they drive the
     # scaffolding/remediation blocks in build_tutor_system_prompt.

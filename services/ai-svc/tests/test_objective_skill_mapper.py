@@ -48,6 +48,7 @@ from ai_svc.services import (
     term_syllabus_parser as tsp,
 )
 from ai_svc.services.budget_caps import BudgetExceeded
+from ai_svc.services.plane_limits import PLANE_MAX_SCHEMA_DEPTH
 
 from .test_term_syllabus_self_hosted import (
     ALLOWED_SCHEMA_KEYWORDS,
@@ -536,7 +537,7 @@ def test_mapping_schema_is_flat_bounded_and_caps_rows():
     # model-serving-svc refuses a schema nested deeper than 8 (admission and
     # the structured guardrail); the real check runs in
     # test_term_syllabus_plane_admission.py.
-    assert schema_depth(schema) <= tsp.PLANE_MAX_SCHEMA_DEPTH
+    assert schema_depth(schema) <= PLANE_MAX_SCHEMA_DEPTH
     rows = schema["properties"]["mappings"]
     assert rows["maxItems"] == 3 * mapper.MAX_OBJECTIVES_PER_CALL
     conf = rows["items"]["properties"]["confidence"]
