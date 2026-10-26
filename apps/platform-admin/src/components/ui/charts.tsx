@@ -1,4 +1,5 @@
 import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
+import { useLocale } from "next-intl";
 import {
   categoryPresentation,
   formatAxisTicks,
@@ -9,11 +10,11 @@ import {
   tickIndices,
   type MetricFormat,
 } from "@aivo/admin-contracts";
-import { PLATFORM_FORMAT_LOCALE } from "@/lib/dashboard/provenance";
 
-export const fmtNumber = (value: number) => formatMetric(value, METRIC_FORMATS.count, PLATFORM_FORMAT_LOCALE) ?? "—";
-export const fmtAxisNumber = (value: number) =>
-  formatMetric(value, METRIC_FORMATS.count, PLATFORM_FORMAT_LOCALE, { compact: true }) ?? "—";
+export const fmtNumber = (value: number, locale = Intl.NumberFormat().resolvedOptions().locale) =>
+  formatMetric(value, METRIC_FORMATS.count, locale) ?? "—";
+export const fmtAxisNumber = (value: number, locale = Intl.NumberFormat().resolvedOptions().locale) =>
+  formatMetric(value, METRIC_FORMATS.count, locale, { compact: true }) ?? "—";
 
 /**
  * Dependency-free SVG chart kit for the platform-admin console — v2, the
@@ -149,6 +150,7 @@ export function AccessibleTrendChart({
   format?: MetricFormat;
   height?: number;
 }) {
+  const locale = useLocale();
   if (series.some((item) => item.values.length !== labels.length)) {
     return <p role="status" className="text-sm font-semibold text-aivo-error">Chart data is incomplete — values unavailable, not zero.</p>;
   }
@@ -161,7 +163,7 @@ export function AccessibleTrendChart({
   const max = niceCeil(rawMax);
   const baselineY = H - padY;
   const plotH = H - padY * 2;
-  const ticks = formatAxisTicks(max, format, PLATFORM_FORMAT_LOCALE, { count: 3 }).map((tick, index, all) => ({
+  const ticks = formatAxisTicks(max, format, locale, { count: 3 }).map((tick, index, all) => ({
     y: baselineY - plotH * (index / (all.length - 1)),
     label: tick.label,
   }));
@@ -229,7 +231,7 @@ export function AccessibleTrendChart({
         caption={`${title} — exact values`}
         columns={["Day", ...series.map((s) => s.label)]}
         rows={labels.map((label, i) => [label, ...series.map((s) =>
-          typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? formatMetric(s.values[i] as number, format, PLATFORM_FORMAT_LOCALE) ?? "—" : "—")])}
+          typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? formatMetric(s.values[i] as number, format, locale) ?? "—" : "—")])}
       />
     </div>
   );
@@ -260,6 +262,7 @@ export function AccessibleBarsChart({
   format?: MetricFormat;
   height?: number;
 }) {
+  const locale = useLocale();
   const W = 640;
   const H = height;
   const padY = 6;
@@ -277,7 +280,7 @@ export function AccessibleBarsChart({
               <span className="h-3 overflow-hidden rounded-full bg-plane-100">
                 <span className={`block h-full rounded-full ${TONE_BAR[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
               </span>
-              <strong className="min-w-[3rem] text-end tabular-nums text-ink">{formatMetric(datum.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</strong>
+              <strong className="min-w-[3rem] text-end tabular-nums text-ink">{formatMetric(datum.value, format, locale) ?? "—"}</strong>
             </div>
           ))}
         </div>
@@ -295,7 +298,7 @@ export function AccessibleBarsChart({
             {data.map((datum) => (
               <div key={datum.label} className="min-w-0 break-words px-1">
                 {datum.label}
-                <div className="font-extrabold tabular-nums text-ink">{formatMetric(datum.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</div>
+                <div className="font-extrabold tabular-nums text-ink">{formatMetric(datum.value, format, locale) ?? "—"}</div>
               </div>
             ))}
           </div>
@@ -305,7 +308,7 @@ export function AccessibleBarsChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", unit]}
-        rows={data.map((d) => [d.label, formatMetric(d.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"])}
+        rows={data.map((d) => [d.label, formatMetric(d.value, format, locale) ?? "—"])}
       />
     </div>
   );
@@ -340,6 +343,7 @@ export function AccessibleDonutChart({
   size?: number;
   thickness?: number;
 }) {
+  const locale = useLocale();
   const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
   const total = values.reduce((sum, value) => sum + value, 0);
   const arcs = donutArcs(values, { size, thickness });
@@ -366,7 +370,7 @@ export function AccessibleDonutChart({
             ) : null,
           )}
           <text x={size / 2} y={size / 2 - 4} textAnchor="middle" className="fill-ink font-heading" style={{ fontSize: 21, fontWeight: 600 }}>
-            {formatMetric(total, format, PLATFORM_FORMAT_LOCALE) ?? "—"}
+            {formatMetric(total, format, locale) ?? "—"}
           </text>
           <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-chart-axis" style={{ fontSize: 12, fontWeight: 700 }}>
             {centerLabel}
@@ -379,8 +383,8 @@ export function AccessibleDonutChart({
               <li key={s.label} className="flex items-start gap-2 text-xs">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
                 <span className="min-w-0 flex-1 break-words text-slate-600">{s.label}</span>
-                <span className="shrink-0 font-bold tabular-nums text-ink">{formatMetric(s.value, format, PLATFORM_FORMAT_LOCALE) ?? "—"}</span>
-                <span className="shrink-0 text-right tabular-nums text-slate-500">{formatMetric(pct, METRIC_FORMATS.percent, PLATFORM_FORMAT_LOCALE) ?? "—"}</span>
+                <span className="shrink-0 font-bold tabular-nums text-ink">{formatMetric(s.value, format, locale) ?? "—"}</span>
+                <span className="shrink-0 text-end tabular-nums text-slate-500">{formatMetric(pct, METRIC_FORMATS.percent, locale) ?? "—"}</span>
               </li>
             );
           })}
@@ -389,7 +393,7 @@ export function AccessibleDonutChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", "Count", "Share"]}
-        rows={slices.map((s, i) => [s.label, formatMetric(s.value, format, PLATFORM_FORMAT_LOCALE) ?? "—", formatMetric(total > 0 ? (values[i] / total) * 100 : 0, METRIC_FORMATS.percent, PLATFORM_FORMAT_LOCALE) ?? "—"])}
+        rows={slices.map((s, i) => [s.label, formatMetric(s.value, format, locale) ?? "—", formatMetric(total > 0 ? (values[i] / total) * 100 : 0, METRIC_FORMATS.percent, locale) ?? "—"])}
       />
     </div>
   );

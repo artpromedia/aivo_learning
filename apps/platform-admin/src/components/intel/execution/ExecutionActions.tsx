@@ -11,6 +11,7 @@ import { IntelBadge, MonoCode, type IntelTone } from "@/components/intel/IntelCh
 import type { IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
 import type { CampaignDetailRow, OperatorNextAction } from "@/lib/platform-api/operator-status";
 import type { Result } from "@/lib/platform-api/types";
+import type { ConfirmOutcome } from "@/components/ui/ConfirmDialog";
 import { canIntel, requiresCaption, type IntelCapability, type IntelRole } from "@/lib/rbac/intel";
 import { CommandBlock } from "./IdentityPanel";
 import {
@@ -523,7 +524,7 @@ export async function postExecutionOperation(
 // ---------------------------------------------------------------------------
 
 export interface StepUpRunner {
-  run: (operation: HighRiskOperationKey, actionLabel: string, fn: (stepUpToken?: string) => Promise<Result<unknown>>) => Promise<void>;
+  run: (operation: HighRiskOperationKey, actionLabel: string, fn: (stepUpToken?: string) => Promise<Result<unknown>>) => Promise<ConfirmOutcome | void>;
 }
 
 export async function runExecutionAction(opts: {
@@ -553,7 +554,16 @@ export async function runExecutionAction(opts: {
     if (outcome.kind === "step_up_required") return { status: "error", error: "step_up_required" };
     return { status: "error", error: outcome.kind, code: outcome.code ?? undefined };
   };
-  if (action.stepUp) await stepUp.run(action.stepUp, action.label, fn);
+  if (action.stepUp) {
+    const result = await stepUp.run(action.stepUp, action.label, fn);
+    if (result?.status === "step_up_cancelled") {
+      onOutcome({
+        ...IDLE_OUTCOME,
+        actionId: action.id,
+        message: "Verification was cancelled — nothing was changed",
+      });
+    }
+  }
   else await fn();
 }
 

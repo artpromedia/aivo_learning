@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useLocale, useTranslations } from "next-intl";
 import { utcTime } from "@/lib/dashboard/provenance";
 import type { AttentionItem, AttentionSeverity, SnapshotView } from "@/lib/dashboard/types";
 import { DashboardSection } from "./DashboardSection";
@@ -12,15 +13,18 @@ import { DashboardSection } from "./DashboardSection";
  * rather than rendering zeros. Zero exceptions collapse to one compact
  * all-clear row — a statement, not a wall of healthy zeros.
  */
-const SEVERITY_CHROME: Record<AttentionSeverity, { word: string; glyph: string; fg: string; chip: string; bar: string }> = {
-  critical: { word: "Critical", glyph: "▲", fg: "text-red-700", chip: "bg-red-50", bar: "before:bg-red-600" },
-  high: { word: "Warning", glyph: "◆", fg: "text-amber-800", chip: "bg-amber-50", bar: "before:bg-amber-500" },
-  medium: { word: "Watch", glyph: "●", fg: "text-slate-700", chip: "bg-ws-surface", bar: "before:bg-slate-400" },
-  info: { word: "Info", glyph: "○", fg: "text-slate-600", chip: "bg-ws-surface", bar: "before:bg-slate-300" },
+const SEVERITY_CHROME: Record<AttentionSeverity, { key: string; glyph: string; fg: string; chip: string; bar: string }> = {
+  critical: { key: "severityCritical", glyph: "▲", fg: "text-red-700", chip: "bg-red-50", bar: "before:bg-red-600" },
+  high: { key: "severityWarning", glyph: "◆", fg: "text-amber-800", chip: "bg-amber-50", bar: "before:bg-amber-500" },
+  medium: { key: "severityWatch", glyph: "●", fg: "text-slate-700", chip: "bg-ws-surface", bar: "before:bg-slate-400" },
+  info: { key: "severityInfo", glyph: "○", fg: "text-slate-600", chip: "bg-ws-surface", bar: "before:bg-slate-300" },
 };
 
 function AttentionRow({ item }: { item: AttentionItem }) {
+  const t = useTranslations("platformOverview");
+  const locale = useLocale();
   const chrome = SEVERITY_CHROME[item.severity];
+  const severity = t(chrome.key);
   return (
     <li data-e2e="attention-item">
       <Link
@@ -31,16 +35,21 @@ function AttentionRow({ item }: { item: AttentionItem }) {
           "hover:shadow-[0_2px_10px_rgba(27,26,34,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
           chrome.bar,
         )}
-        aria-label={`${chrome.word}: ${item.title}${item.count != null ? `, ${item.count}` : ""} — open ${item.consoleLabel}`}
+        aria-label={t("attentionLink", {
+          severity,
+          title: item.title,
+          countLabel: item.count == null ? "" : `, ${new Intl.NumberFormat(locale).format(item.count)}`,
+          console: item.consoleLabel,
+        })}
       >
         <span className={cn("inline-flex min-w-[92px] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold tracking-[0.04em]", chrome.fg, chrome.chip)}>
           <span aria-hidden>{chrome.glyph}</span>
-          {chrome.word}
+          {severity}
         </span>
         <span className="min-w-0 flex-1 basis-52">
           <span className="block text-[14px] font-extrabold text-ink">
             {item.title}
-            {item.count != null ? <span className="ml-1.5 tabular-nums">· {item.count.toLocaleString("en-US")}</span> : null}
+            {item.count != null ? <span className="ms-1.5 tabular-nums">· {new Intl.NumberFormat(locale).format(item.count)}</span> : null}
           </span>
           <span className="mt-0.5 block text-[12.5px] text-slate-600">{item.detail}</span>
         </span>
@@ -66,19 +75,22 @@ export function AttentionCenter({
   allClear: boolean;
   snapshot: SnapshotView;
 }) {
+  const t = useTranslations("platformOverview");
+  const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale);
   return (
     <DashboardSection
-      title="Needs attention"
-      context={allClear ? undefined : `${items.length} item${items.length === 1 ? "" : "s"}, most severe first`}
+      title={t("attentionTitle")}
+      context={allClear ? undefined : t("attentionContext", { count: items.length })}
     >
       {allClear ? (
         <div className="flex flex-wrap items-center gap-2.5 rounded-panel border border-emerald-200 bg-emerald-50 px-5 py-4">
           <span aria-hidden className="text-[15px] text-emerald-700">✓</span>
           <span className="text-[13.5px] font-extrabold text-emerald-700">
-            All clear — {snapshot.reporting} source{snapshot.reporting === 1 ? "" : "s"} reporting
+            {t("allClear", { reporting: numberFormat.format(snapshot.reporting) })}
           </span>
           <span data-e2e="read-at" className="text-[12.5px] font-semibold text-slate-600">
-            read {utcTime(snapshot.readAt)} UTC · no exceptions across your granted scopes
+            {t("allClearRead", { time: utcTime(snapshot.readAt) })}
           </span>
         </div>
       ) : (

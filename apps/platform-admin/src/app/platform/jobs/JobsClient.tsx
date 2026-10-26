@@ -59,6 +59,7 @@ export function JobsClient({
       label: "Run now", manage: true,
       onSelect: () =>
         setConfirm({
+          operationKey: `job.run:${r.id}`,
           title: `Run ${r.name} now?`,
           confirmLabel: "Run job", tone: "neutral", needReason: false,
           // reload bumps only once the mutation lands — including the step-up

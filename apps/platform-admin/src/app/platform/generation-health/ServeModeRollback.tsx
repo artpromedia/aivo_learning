@@ -51,6 +51,7 @@ export function ServeModeRollback({
 
   const start = () =>
     setConfirm({
+      operationKey: `generation.rollback:${environmentLabel}`,
       title: `Roll back generated lessons to authored_only in ${environmentLabel}?`,
       body:
         "This engages the AIVO_FEATURE_GENERATED_LESSONS kill switch through admin-svc: a persisted, versioned override plus an append-only audit event recording you, the time and your reason. " +

@@ -6,6 +6,7 @@ import { ArrowLeft, CircleAlert, RefreshCw } from "lucide-react";
 import {
   ConfirmDialog,
   type ConfirmConfig,
+  type ConfirmOutcome,
 } from "@/components/ui/ConfirmDialog";
 import {
   cancelCorrectionIncident,
@@ -173,7 +174,7 @@ export function CorrectionDetailClient({
       | { status: "empty" }
       | { status: "error"; error: string; code?: string }
     >,
-  ) {
+  ): Promise<ConfirmOutcome> {
     setBusy(true);
     setError(null);
     const result = await request;
@@ -189,15 +190,14 @@ export function CorrectionDetailClient({
         `${label} accepted. The server now reports version ${result.data.incident?.version ?? incident?.version ?? "updated"}.`,
       );
       await reload();
-      return true;
+      return { status: "succeeded" };
     }
     const code =
       result.status === "error" ? (result.code ?? result.error) : "EMPTY";
     const lower =
       `${code} ${result.status === "error" ? result.error : ""}`.toLowerCase();
-    setError({
-      code,
-      text: lower.includes("stale_version")
+    const failureMessage =
+      lower.includes("stale_version")
         ? "This incident changed after it was loaded. Reload the latest server version before taking another action."
         : lower.includes("illegal_transition")
           ? "The server rejected this transition. Reload the incident and review its current status."
@@ -214,9 +214,12 @@ export function CorrectionDetailClient({
                     ? "You are not authorized to perform this action."
                     : result.status === "error"
                       ? result.error
-                      : "The server returned no result.",
+                      : "The server returned no result.";
+    setError({
+      code,
+      text: failureMessage,
     });
-    return false;
+    return { status: "failed", message: failureMessage };
   }
 
   function askToConfirm(
@@ -444,12 +447,13 @@ export function CorrectionDetailClient({
           onSubmit={(trigger, replacement) => {
             pendingFocus.current = trigger;
             setConfirm({
+              operationKey: `correction.quarantine:${incidentId}`,
               title: "Quarantine affected learning content?",
               body: "New serving may be blocked for this scope. Existing saved work follows the selected policy; affected clients may need to revalidate. This cannot be undone by the browser.",
               confirmLabel: "Apply quarantine",
               needReason: true,
               onConfirm: async (reason) => {
-                await execute(
+                return execute(
                   "Quarantine",
                   quarantineCorrectionIncident(incidentId, {
                     expectedVersion: incident.version,
@@ -576,12 +580,13 @@ export function CorrectionDetailClient({
         }}
         onCancel={(event) =>
           askToConfirm(event, {
+            operationKey: `correction.cancel:${incidentId}`,
             title: "Cancel this correction incident?",
             body: "Cancellation lifts active quarantines and leaves the record in a terminal cancelled state.",
             confirmLabel: "Cancel incident",
             needReason: true,
             onConfirm: async (reason) => {
-              await execute(
+              return execute(
                 "Cancel incident",
                 cancelCorrectionIncident(incidentId, {
                   expectedVersion: incident.version,

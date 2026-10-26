@@ -98,6 +98,7 @@ export function LearnerProfileDrawer({
                     disabled={!canImpersonate}
                     onClick={() =>
                       onConfirm({
+                        operationKey: `learner.impersonation.start:${p.id}`,
                         title: `Log in to ${p.name}'s account?`,
                         body: `Opens the learner experience as ${p.name}. FERPA-logged; every action is recorded against you and requires a fresh step-up.`,
                         confirmLabel: "Log in to learner", tone: "danger", needReason: true,

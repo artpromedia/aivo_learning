@@ -1,4 +1,5 @@
 import { requireConsole } from "@/lib/auth/console";
+import { getTranslations } from "next-intl/server";
 import { ROLES } from "@/lib/rbac/roles";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, ScopedBanner } from "@/components/ui/StatStrip";
@@ -31,8 +32,10 @@ export default async function PlatformOverviewPage({
 }: {
   searchParams: Promise<{ period?: string }>;
 }) {
+  const t = await getTranslations("platformOverview");
   const session = await requireConsole("overview");
   const meta = ROLES[session.role];
+  const team = t(`team.${session.role}`);
   // Server-side validation: anything but 24h/7d/30d/90d falls back to default.
   const period = parsePeriod((await searchParams).period);
   const vm = await buildDashboard(session, period);
@@ -41,16 +44,16 @@ export default async function PlatformOverviewPage({
     <>
       {session.role === "super" ? (
         <PageHeader
-          title="Platform overview"
-          subtitle="Cross-tenant operational command center across the AIVO control plane."
+          title={t("title")}
+          subtitle={t("subtitle")}
           actions={<QuickActions vm={vm} />}
         />
       ) : (
         <>
           <ScopedBanner roleLabel={meta.label} color={meta.color} />
           <PageHeader
-            title={`${meta.team} overview`}
-            subtitle="Your team's slice of the platform, scoped to your permissions."
+          title={t("teamTitle", { team })}
+          subtitle={t("teamSubtitle")}
             actions={
               <>
                 {vm.readOnly ? <ReadOnlyPill /> : null}
@@ -62,18 +65,18 @@ export default async function PlatformOverviewPage({
       )}
 
       <div className="space-y-10">
-        <DashboardToolbar vm={vm} team={meta.team} />
+        <DashboardToolbar vm={vm} team={team} />
 
         <AttentionCenter items={vm.attention} allClear={vm.allClear} snapshot={vm.snapshot} />
 
         {vm.kpis.length > 0 ? (
-          <DashboardSection title="Key metrics" context="your role's primary figures — six at most">
+          <DashboardSection title={t("keyMetrics")} context={t("keyMetricsContext")}>
             <PrimaryKpiGrid kpis={vm.kpis} />
           </DashboardSection>
         ) : null}
 
         {vm.panels.length > 0 ? (
-          <DashboardSection title="Trends & diagnostics">
+          <DashboardSection title={t("trendsDiagnostics")}>
             <div
               className={
                 vm.panels.length >= 3

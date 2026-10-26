@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useLocale, useTranslations } from "next-intl";
 import { isReadable } from "@/lib/dashboard/provenance";
 import type { QueueView } from "@/lib/dashboard/types";
-import { fmtNumber } from "@/components/ui/charts";
 import { DataProvenance } from "./DataProvenance";
 
 /**
@@ -19,6 +19,8 @@ const CELL_TONE: Record<string, string> = {
 };
 
 export function RoleWorkQueue({ queue }: { queue: QueueView }) {
+  const t = useTranslations("platformOverview");
+  const locale = useLocale();
   const readable = isReadable(queue.state);
   const renderCell = (row: QueueView["rows"][number], cell: QueueView["rows"][number]["cells"][number], index: number) => {
     const content = cell.tone ? (
@@ -46,7 +48,7 @@ export function RoleWorkQueue({ queue }: { queue: QueueView }) {
         <h2 className="font-heading text-[18px] font-semibold text-ink">{queue.title}</h2>
         {readable ? (
           <span className="rounded-full bg-ws-pill px-2.5 py-0.5 text-[11.5px] font-extrabold tabular-nums text-white">
-            {fmtNumber(queue.totalInRead)}
+            {new Intl.NumberFormat(locale).format(queue.totalInRead)}
           </span>
         ) : null}
         <Link
@@ -59,8 +61,8 @@ export function RoleWorkQueue({ queue }: { queue: QueueView }) {
       {!readable ? (
         <div className="mx-5 mb-5 rounded-card border border-dashed border-plane-300 px-4 py-5 text-center text-[12.5px] font-semibold text-slate-600 sm:mx-6">
           {queue.state === "permission_limited"
-            ? "Your role does not include access to this queue."
-            : "Couldn’t read this queue — it is unavailable, not empty."}
+            ? t("queuePermissionLimited")
+            : t("queueUnavailable")}
         </div>
       ) : queue.rows.length === 0 ? (
         <div className="mx-5 mb-5 rounded-card bg-ws-surface px-4 py-5 text-center text-[12.5px] font-semibold text-slate-600 sm:mx-6">{queue.emptyLabel}</div>
