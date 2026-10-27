@@ -136,6 +136,8 @@ export function evaluateRbac(actor: Actor, subject: Subject): RbacResult {
 // ── Consent rules ───────────────────────────────────────────────────────────
 
 export interface ConsentContext {
+  consentRecordId?: string;
+  consentExpiresAt?: string;
   /** Subject (or guardian) has consent recorded in consent_ledger. */
   hasSubjectConsent?: boolean;
   hasGuardianConsent?: boolean;

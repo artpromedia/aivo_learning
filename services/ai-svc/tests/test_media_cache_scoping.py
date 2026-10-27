@@ -59,7 +59,7 @@ def generator(tmp_path, monkeypatch):
     monkeypatch.setattr(gen, "CACHE_DIR", tmp_path / "cache")
     calls: list[str] = []
 
-    async def fake_api(prompt: str, *, model: str) -> bytes:
+    async def fake_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
         calls.append(prompt)
         return PNG + len(calls).to_bytes(2, "big")
 

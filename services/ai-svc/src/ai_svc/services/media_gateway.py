@@ -107,6 +107,8 @@ def provider_for(model: str) -> str:
     present (LiteLLM convention, e.g. ``groq/whisper-large-v3``), otherwise
     ``openai`` — the default provider for the bare OpenAI model ids
     (``whisper-1``, ``tts-1``, ``dall-e-3``, ``gpt-image-1``)."""
+    if model.startswith("aivo-"):
+        return "aivo-owned"
     head, sep, _rest = model.partition("/")
     return head if sep else "openai"
 
@@ -170,6 +172,7 @@ class MediaOutput:
     image_bytes: bytes | None = None
     duration_seconds: float | None = None
     language: str | None = None
+    mime_type: str | None = None
 
     @property
     def output_bytes(self) -> int:

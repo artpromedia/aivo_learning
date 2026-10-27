@@ -260,7 +260,7 @@ def test_image_generation_emits_a_receipt_with_byte_counts_only(tmp_path, monkey
     monkeypatch.setattr(gen, "CACHE_DIR", tmp_path / "cache")
     prompts: list[str] = []
 
-    async def fake_api(prompt: str, *, model: str) -> bytes:
+    async def fake_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
         prompts.append(prompt)
         return PNG
 
@@ -273,7 +273,9 @@ def test_image_generation_emits_a_receipt_with_byte_counts_only(tmp_path, monkey
     monkeypatch.setattr(gen, "get_ledger", lambda: ledger)
 
     data, key, cached = _run(
-        gen.get_or_generate_image_bytes("a red apple", tenant_id=TENANT, learner_id="l")
+        gen.get_or_generate_image_bytes(
+            "a red apple", tenant_id=TENANT, learner_id="l", model="dall-e-3"
+        )
     )
     assert data == PNG and cached is False
     receipts = [r for r in routing_receipts._recent.values() if r["tenant_id"] == TENANT]
@@ -281,16 +283,18 @@ def test_image_generation_emits_a_receipt_with_byte_counts_only(tmp_path, monkey
     served = receipts[0]["route"][0]
     assert served["modality"] == "image_generation"
     assert served["provider"] == "openai"
-    assert served["model"] == gen.DEFAULT_MODEL
+    assert served["model"] == "dall-e-3"
     assert served["output_bytes"] == len(PNG)
     assert served["input_chars"] == len(prompts[0])
     assert "apple" not in json.dumps(receipts[0])
-    assert receipts[0]["cost_cents"] == gen._cost_cents_for(gen.DEFAULT_MODEL)
-    assert ledger.records == [(TENANT, gen._cost_cents_for(gen.DEFAULT_MODEL))]
+    assert receipts[0]["cost_cents"] == gen._cost_cents_for("dall-e-3")
+    assert ledger.records == [(TENANT, gen._cost_cents_for("dall-e-3"))]
 
     # A cache hit never egresses and therefore never receipts.
     _data2, key2, cached2 = _run(
-        gen.get_or_generate_image_bytes("a red apple", tenant_id=TENANT, learner_id="l")
+        gen.get_or_generate_image_bytes(
+            "a red apple", tenant_id=TENANT, learner_id="l", model="dall-e-3"
+        )
     )
     assert cached2 is True and key2 == key
     assert len([r for r in routing_receipts._recent.values() if r["tenant_id"] == TENANT]) == 1

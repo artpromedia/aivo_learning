@@ -10,7 +10,7 @@
  * same way as the deletion store.
  */
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { legalHolds } from "@aivo/db";
 
 export type LegalHoldScopeType = "tenant" | "district" | "learner";
@@ -153,7 +153,9 @@ export class PostgresLegalHoldStore implements LegalHoldStore {
   constructor(private readonly db: any) {}
 
   async place(input: PlaceHoldInput): Promise<LegalHoldRecord> {
-    const [row] = await this.db
+    return this.db.transaction(async (tx:any) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${"privacy-hold:"+input.tenantId},0))`);
+    const [row] = await tx
       .insert(legalHolds)
       .values({
         tenantId: input.tenantId,
@@ -166,6 +168,7 @@ export class PostgresLegalHoldStore implements LegalHoldStore {
       })
       .returning();
     return rowToRecord(row);
+    });
   }
 
   async release(id: string, input: ReleaseHoldInput): Promise<LegalHoldRecord | null> {

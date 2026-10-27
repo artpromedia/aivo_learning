@@ -1,3 +1,4 @@
+import { registerPrivacyExecutionRoutes } from "./routes/privacy-execution.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
@@ -98,5 +99,6 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerConsentRoutes(app, db);
   registerCatalogRoutes(app);
   registerRetentionPolicyRoutes(app);
+  registerPrivacyExecutionRoutes(app, db);
   return app;
 }

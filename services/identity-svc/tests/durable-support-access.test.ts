@@ -1,0 +1,266 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import Fastify from "fastify";
+import { createDb, tenants, users, learners, sessions } from "@aivo/db";
+import { sql } from "drizzle-orm";
+import { initKeys, signJWT, supportReadRequestAllowed } from "@aivo/security";
+import {
+  createPostgresImpersonationStore,
+  verifyDurableSupportSession,
+} from "../src/lib/durable-impersonation.js";
+import { registerSupportConsentRoutes } from "../src/routes/support-consents.js";
+const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+if (!db && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
+  throw Error("DATABASE_URL required");
+after(async () => {
+  await (db as any)?.$client?.end?.();
+});
+
+test("only explicitly integrated reads and the exact stop action can use support credentials", () => {
+  assert.equal(
+    supportReadRequestAllowed({
+      method: "GET",
+      path: "/api/family/learners",
+      service: "family-svc",
+    }),
+    true,
+  );
+  for (const input of [
+    { method: "POST", path: "/api/family/learners", service: "family-svc" },
+    { method: "GET", path: "/api/family/../auth/token", service: "family-svc" },
+    { method: "GET", path: "/api/family/export", service: "family-svc" },
+    { method: "GET", path: "/api/family/learners", service: "unknown" },
+  ])
+    assert.equal(supportReadRequestAllowed(input), false);
+});
+
+test(
+  "guardian consent and durable support sessions survive replicas and stop on revocation/logout",
+  { skip: !db },
+  async () => {
+    await initKeys();
+    const [tenant] = await db!
+      .insert(tenants)
+      .values({ name: "Durable support", type: "B2C_FAMILY" })
+      .returning();
+    const [parent, child, operator] = await db!
+      .insert(users)
+      .values([
+        { tenantId: tenant.id, name: "Parent", role: "PARENT" },
+        { tenantId: tenant.id, name: "Child", role: "LEARNER" },
+        { tenantId: tenant.id, name: "Operator", role: "PLATFORM_ADMIN" },
+      ])
+      .returning();
+    await db!.insert(learners).values({
+      tenantId: tenant.id,
+      userId: child.id,
+      parentId: parent.id,
+      name: "Child",
+      dateOfBirth: new Date("2015-01-01"),
+    });
+    const [login] = await db!
+      .insert(sessions)
+      .values({
+        userId: operator.id,
+        refreshToken: randomUUID(),
+        expiresAt: new Date(Date.now() + 3600000),
+      })
+      .returning();
+    const app = Fastify();
+    registerSupportConsentRoutes(app, db);
+    const [parentLogin] = await db!
+      .insert(sessions)
+      .values({
+        userId: parent.id,
+        refreshToken: randomUUID(),
+        expiresAt: new Date(Date.now() + 3600000),
+      })
+      .returning();
+    const parentToken = await signJWT({
+      sub: parent.id,
+      sid: parentLogin.id,
+      tenantId: tenant.id,
+      role: "PARENT",
+    });
+    try {
+      const consent = await app.inject({
+        method: "POST",
+        url: "/api/impersonation/consents",
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: {
+          subjectUserId: child.id,
+          affirmed: true,
+          expiresInSeconds: 3600,
+        },
+      });
+      assert.equal(consent.statusCode, 201, consent.body);
+      const input = {
+        actorId: operator.id,
+        subjectId: child.id,
+        tenantId: tenant.id,
+        reason: "Investigate the reported display problem",
+        startedAt: new Date().toISOString(),
+        endsAt: new Date(Date.now() + 600000).toISOString(),
+        endedAt: null,
+        allowWrites: false,
+        consentBasis: "GUARDIAN_CONSENT",
+        ip: null,
+        ua: null,
+        justificationTicketId: null,
+        consentId: consent.json().id,
+        actorAuthSessionId: login.id,
+        operationKey: randomUUID(),
+      };
+      const first = createPostgresImpersonationStore(db),
+        second = createPostgresImpersonationStore(db);
+      const [a, b] = await Promise.all([
+        first.create(input),
+        second.create(input),
+      ]);
+      assert.equal(a.id, b.id);
+      const claims = {
+        imp: true,
+        imp_sid: a.id,
+        act: operator.id,
+        sub: child.id,
+        tenantId: tenant.id,
+        role: "LEARNER",
+        sid: login.id,
+      };
+      assert.equal(
+        (await verifyDurableSupportSession(db, claims, "GET", "family-svc"))
+          .valid,
+        true,
+      );
+      await assert.rejects(
+        verifyDurableSupportSession(db, claims, "POST", "family-svc"),
+        /read_only/,
+      );
+      const revoked = await app.inject({
+        method: "DELETE",
+        url: `/api/impersonation/consents/${consent.json().id}`,
+        headers: { authorization: `Bearer ${parentToken}` },
+      });
+      assert.equal(revoked.statusCode, 200, revoked.body);
+      await assert.rejects(
+        verifyDurableSupportSession(db, claims, "GET", "family-svc"),
+        /inactive/,
+      );
+      assert.ok((await second.get(a.id))?.endedAt);
+      const count = await db!.execute(
+        sql`SELECT count(*)::int AS n FROM impersonation_sessions WHERE actor_id=${operator.id}::uuid`,
+      );
+      assert.equal(count[0].n, 1);
+    } finally {
+      await app.close();
+    }
+  },
+);
+
+test(
+  "support verifies the current Clerk session and issuer-bound AIVO link without a revocation cache",
+  { skip: !db },
+  async () => {
+    const { assertSupportActorSession } = await import(
+      "../src/lib/durable-impersonation.js"
+    );
+    const { _resetClerkConfigCache } = await import(
+      "../src/lib/clerk/config.js"
+    );
+    const oldMode = process.env.AUTH_PROVIDER,
+      oldIssuer = process.env.CLERK_ISSUER;
+    const oldKey = process.env.CLERK_SECRET_KEY,
+      oldParties = process.env.CLERK_AUTHORIZED_PARTIES;
+    process.env.CLERK_SECRET_KEY = "sk_test_fixture_support_not_real";
+    process.env.CLERK_AUTHORIZED_PARTIES = "https://fixture.example.test";
+    process.env.AUTH_PROVIDER = "dual";
+    process.env.CLERK_ISSUER = "https://fixture.clerk.accounts.dev";
+    _resetClerkConfigCache();
+    try {
+      const [tenant] = await db!
+        .insert(tenants)
+        .values({ name: "Clerk support", type: "B2C_FAMILY" })
+        .returning();
+      const [actor] = await db!
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          name: "Operator",
+          role: "PLATFORM_ADMIN",
+        })
+        .returning();
+      const external = "user_" + randomUUID().replaceAll("-", ""),
+        sid = "sess_" + randomUUID().replaceAll("-", "");
+      await db!.execute(
+        sql`INSERT INTO identity_links(user_id,tenant_id,provider,issuer,external_id,status) VALUES(${actor.id}::uuid,${tenant.id}::uuid,'clerk','https://fixture.clerk.accounts.dev',${external},'active')`,
+      );
+      let status = "active",
+        calls = 0;
+      const deps = {
+        clerkSession: async (id: string) => {
+          calls++;
+          return {
+            id,
+            userId: external,
+            status,
+            expireAt: Date.now() + 60000,
+            actor: null,
+          };
+        },
+      };
+      await assertSupportActorSession(db, actor.id, "clerk:" + sid, deps);
+      status = "ended";
+      await assert.rejects(
+        assertSupportActorSession(db, actor.id, "clerk:" + sid, deps),
+        /inactive/,
+      );
+      status = "active";
+      await db!.execute(
+        sql`UPDATE identity_links SET status='suspended' WHERE user_id=${actor.id}::uuid`,
+      );
+      await assert.rejects(
+        assertSupportActorSession(db, actor.id, "clerk:" + sid, deps),
+        /inactive/,
+      );
+      assert.equal(calls, 3);
+    } finally {
+      if (oldMode === undefined) delete process.env.AUTH_PROVIDER;
+      else process.env.AUTH_PROVIDER = oldMode;
+      if (oldIssuer === undefined) delete process.env.CLERK_ISSUER;
+      else process.env.CLERK_ISSUER = oldIssuer;
+      if (oldKey === undefined) delete process.env.CLERK_SECRET_KEY;
+      else process.env.CLERK_SECRET_KEY = oldKey;
+      if (oldParties === undefined) delete process.env.CLERK_AUTHORIZED_PARTIES;
+      else process.env.CLERK_AUTHORIZED_PARTIES = oldParties;
+      _resetClerkConfigCache();
+    }
+  },
+);
+
+test("GET generation and planning handlers are not implicitly authorized as reads", () => {
+  assert.equal(
+    supportReadRequestAllowed({
+      method: "GET",
+      path: "/api/learning/next",
+      service: "learning-svc",
+    }),
+    false,
+  );
+  assert.equal(
+    supportReadRequestAllowed({
+      method: "GET",
+      path: "/api/family/learners/" + randomUUID() + "/holiday-assistant",
+      service: "family-svc",
+    }),
+    false,
+  );
+  assert.equal(
+    supportReadRequestAllowed({
+      method: "GET",
+      path: "/api/learning/progress/" + randomUUID(),
+      service: "learning-svc",
+    }),
+    true,
+  );
+});

@@ -16,7 +16,7 @@ export async function readRecoverySubscription(db: any, tenantId: string, subscr
  */
 export async function revokePlanAccess(
   db: any,
-  input: { tenantId: string; subscriptionId: string; actorId: string; expectedVersion: string; operationKey: string; reason: string },
+  input: { tenantId: string; subscriptionId: string; actorId: string | null; expectedVersion: string; operationKey: string; reason: string },
   cancelStripe: (id: string, operationKey: string) => Promise<{ status: string }>,
 ) {
   const hash = createHash("sha256").update(JSON.stringify(input)).digest("hex");

@@ -1,0 +1,84 @@
+name: Launch backend operations contracts
+on:
+  pull_request:
+    paths:
+      - 'services/identity-svc/**'
+      - 'services/billing-svc/**'
+      - 'services/data-governance-svc/**'
+      - 'services/ai-svc/**'
+      - 'packages/security/**'
+      - 'packages/enterprise-core/**'
+      - 'packages/db/**'
+      - 'ml/runtime/**'
+      - '.github/workflows/launch-backend-completion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launch-backend-operations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: aivo_launch_contracts
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_launch_contracts
+      AIVO_REQUIRE_DB_CERTIFICATION: '1'
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Build database and operation dependencies
+        run: >-
+          pnpm exec turbo run build
+          --filter=@aivo/identity-svc...
+          --filter=@aivo/billing-svc...
+          --filter=@aivo/data-governance-svc...
+      - name: Apply complete migration chain
+        run: pnpm --filter @aivo/db db:migrate
+      - name: Exercise durable operations against PostgreSQL
+        run: |
+          pnpm --filter @aivo/db exec tsx --test \
+            ../../services/identity-svc/tests/durable-support-access.test.ts \
+            ../../services/identity-svc/tests/launch-impersonation-boundary.test.ts \
+            ../../services/billing-svc/tests/adjustment-policy.test.ts \
+            ../../services/billing-svc/tests/adjustment-policy-http.test.ts \
+            ../../services/data-governance-svc/test/privacy-execution.test.ts \
+            ../../services/data-governance-svc/test/privacy-execution-http.test.ts
+      - name: Refuse an unreviewed cascade added after planning
+        run: pnpm --filter @aivo/db exec tsx --test ../../services/data-governance-svc/test/privacy-cascade.test.ts
+      - name: Migration down and up on disposable database
+        run: pnpm --filter @aivo/db exec tsx --test src/__tests__/launch-completion-migration.test.ts
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-service
+        with:
+          source-path: services/ai-svc
+      - name: Owned media transport and offline worker boundaries
+        working-directory: services/ai-svc
+        env:
+          PYTHONPATH: src
+        run: >-
+          python -m pytest -q --override-ini addopts=''
+          tests/test_owned_media.py tests/test_transcribe_auth.py
+          tests/test_media_gateway.py tests/test_media_cache_scoping.py
+          tests/test_tenant_media_authorization.py
+          ../../ml/runtime/tests/test_media_worker.py

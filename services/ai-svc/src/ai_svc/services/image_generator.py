@@ -94,7 +94,7 @@ def media_scope(tenant_id: str | None, purpose: str = DEFAULT_MEDIA_PURPOSE) -> 
     return "tenant:" + hashlib.sha256(_SCOPE_DOMAIN + tenant.encode("utf-8")).hexdigest()[:32]
 
 
-DEFAULT_MODEL = os.environ.get("BASELINE_IMAGE_MODEL", "dall-e-3")
+DEFAULT_MODEL = os.environ.get("BASELINE_IMAGE_MODEL", "aivo-image")
 DEFAULT_SIZE = os.environ.get("BASELINE_IMAGE_SIZE", "1024x1024")
 DEFAULT_QUALITY = os.environ.get("BASELINE_IMAGE_QUALITY", "standard")
 DEFAULT_STYLE = "playful-calm-cartoon"
@@ -338,7 +338,7 @@ def _warn_if_misconfigured() -> None:
     if not is_enabled():
         return
     logger.warning(
-        "baseline_image.owned_generator_unavailable: new runtime images are disabled; cached assets and deterministic fallbacks remain available"
+        "baseline_image.owned_generator_required: fresh images require approved owned generator and child-safety bindings"
     )
     # ``is_mount`` is best-effort; on platforms where the cache dir
     # doesn't yet exist it returns False, which is the safe direction
@@ -361,9 +361,19 @@ def _warn_if_misconfigured() -> None:
 _warn_if_misconfigured()
 
 
-async def _call_image_api(prompt: str, *, model: str) -> bytes:
-    """No hosted image callback may run under the owned-only runtime policy."""
-    raise ImageGenerationFailed("owned_image_unavailable")
+async def _call_image_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
+    """Owned generation still requires a qualified binding and image checker."""
+    if model != "aivo-image":
+        raise ImageGenerationFailed("owned_image_model_required")
+    from .owned_media import invoke_owned_media
+
+    try:
+        result = await invoke_owned_media(
+            modality="image_generation", tenant_id=tenant_id, purpose="baseline-image", text=prompt
+        )
+    except Exception as exc:
+        raise ImageGenerationFailed("owned_image_unavailable") from exc
+    return result.output.image_bytes or b""
 
 
 async def _audit_log(
@@ -511,32 +521,36 @@ async def get_or_generate_image_bytes(
                 "tenant_scope": tenant_scope,
             },
         )
-        data = await _call_image_api(prompt, model=model)
+        data = await _call_image_api(prompt, model=model, tenant_id=tenant_id)
         _write_cached(key, scope, data)
 
-        cost = _cost_cents_for(model)
+        cost = 0 if model == "aivo-image" else _cost_cents_for(model)
         # CC-07 follow-up: every fresh hosted generation gets a routing receipt
         # through the one receipt writer (modality, provider, model, tenant,
         # prompt/PNG byte counts — never the prompt or the picture). Cache
         # hits never egress and therefore carry no receipt. Never raises.
-        receipt_id = emit_media_receipt(
-            modality="image_generation",
-            purpose=purpose,
-            tenant_id=tenant_id or "",
-            requested_model=None,
-            served_model=model,
-            route=[
-                {
-                    "model": model,
-                    "outcome": "served",
-                    "modality": "image_generation",
-                    "provider": provider_for(model),
-                    "input_bytes": 0,
-                    "input_chars": len(prompt),
-                    "output_bytes": len(data),
-                }
-            ],
-            cost_cents=cost,
+        receipt_id = (
+            None
+            if model == "aivo-image"
+            else emit_media_receipt(
+                modality="image_generation",
+                purpose=purpose,
+                tenant_id=tenant_id or "",
+                requested_model=None,
+                served_model=model,
+                route=[
+                    {
+                        "model": model,
+                        "outcome": "served",
+                        "modality": "image_generation",
+                        "provider": provider_for(model),
+                        "input_bytes": 0,
+                        "input_chars": len(prompt),
+                        "output_bytes": len(data),
+                    }
+                ],
+                cost_cents=cost,
+            )
         )
         if tenant_id and cost > 0:
             try:

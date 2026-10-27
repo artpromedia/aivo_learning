@@ -487,17 +487,50 @@ test("charge.refunded on a Focus invoice → refunded (entitlement off NOW)", as
   db.seed(invoicesTable, [
     { id: "inv-1", tenantId: TENANT, stripeInvoiceId: "in_refund", stripeSubscriptionId: STRIPE_SUB },
   ]);
+  let reconciled = 0;
   await dispatchStripeEvent(
     db,
     {
       id: "evt_r",
       type: "charge.refunded",
       created: Math.floor(Date.now() / 1000),
-      data: { object: { id: "ch_1", invoice: "in_refund" } },
+      data: { object: { id: "ch_1", invoice: "in_refund", amount:1000, amount_refunded:1000 } },
     } as any,
     silentLog,
+    async()=>{reconciled++;return {outcome:"needs_review"};},
   );
   assert.equal(db.rows(focusAddonSubscriptions)[0].status, "refunded");
+  assert.equal(reconciled,1);
+});
+
+test("a partial Focus refund retains add-on access", async () => {
+  const db = makeDb();
+  seedLearner(db);
+  db.seed(focusAddonSubscriptions, [
+    liveAppleRow({
+      id: "fas-stripe-1",
+      provider: "stripe",
+      appleOriginalTransactionId: null,
+      stripeSubscriptionId: STRIPE_SUB,
+    }),
+  ]);
+  db.seed(invoicesTable, [
+    { id: "inv-1", tenantId: TENANT, stripeInvoiceId: "in_refund", stripeSubscriptionId: STRIPE_SUB },
+  ]);
+  let reconciled = 0;
+  await dispatchStripeEvent(
+    db,
+    {
+      id: "evt_r",
+      type: "charge.refunded",
+      created: Math.floor(Date.now() / 1000),
+      data: { object: { id: "ch_1", invoice: "in_refund", amount:1000, amount_refunded:500 } },
+    } as any,
+    silentLog,
+    async()=>{reconciled++;return {outcome:"needs_review"};},
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+  assert.equal(reconciled,1);
 });
 
 test("base-plan independence: a PLAN cancellation never touches Focus, and vice versa", async () => {

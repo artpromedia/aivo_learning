@@ -1,3 +1,4 @@
+import { registerAdjustmentPolicyRoutes } from "./adjustment-policies.js";
 import { RecoveryError, readRecoverySubscription, revokePlanAccess } from "../lib/subscription-recovery.js";
 import { getStripe } from "../lib/stripe.js";
 /**
@@ -131,6 +132,7 @@ async function requireStepUp(
 }
 
 export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
+  registerAdjustmentPolicyRoutes(app, db, requireAuth, requireStepUp);
   app.get<{ Params: { tenantId: string; subscriptionId: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/recovery", async (request, reply) => {
     const user = await requireAuth(request, reply);
     if (!user) return;

@@ -1,3 +1,4 @@
+import { registerSupportConsentRoutes } from "./routes/support-consents.js";
 import { registerAuthAbuseGuard } from "./lib/auth-abuse.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
@@ -434,6 +435,7 @@ export async function buildApp() {
   });
 
   app.decorate("db", db);
+  registerSupportConsentRoutes(app, db);
   registerAuthAbuseGuard(app, db);
 
   // Sprint 4: enforce ADMIN_IP_ALLOWLIST on /api/admin/** before any handler.
@@ -464,7 +466,7 @@ export async function buildApp() {
   // trusting header presence; flag-gated behind ADMIN_ENTERPRISE_STEP_UP_AUTH.
   registerImpersonationRoutes(app, {
     ...buildImpersonationDeps(db),
-    verifyStepUp: impersonationStepUpVerifier(),
+    verifyStepUp: impersonationStepUpVerifier("user:impersonate", true),
   });
   // Sprint 8: install the global tenant-scope hook BEFORE registering
   // district routes. The hook intercepts every /api/district/* request

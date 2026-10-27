@@ -30,7 +30,6 @@ import logging
 from dataclasses import dataclass
 from typing import Literal
 
-import litellm
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
@@ -47,8 +46,6 @@ from ..services.capture_upload_policy import require_capture_upload
 from ..services.media_gateway import (
     STT_MODEL_PRIORITY,
     MediaEgressFailed,
-    MediaOutput,
-    run_governed_media_call,
 )
 
 logger = logging.getLogger("ai-svc.transcribe")
@@ -185,8 +182,16 @@ async def transcribe(
     learner_authorization: str | None = Header(default=None, alias="X-Aivo-Learner-Authorization"),
 ) -> TranscribeResponse:
     async def capture_policy_check():
-        return await require_capture_upload(tenant_id=principal.tenant_id, authorization=learner_authorization if principal.kind == "service" else authorization,
-            session_id=req.session_id, turn_id=req.turn_id, generation=req.capture_generation, locale=req.locale, allow_legacy=True)
+        return await require_capture_upload(
+            tenant_id=principal.tenant_id,
+            authorization=learner_authorization if principal.kind == "service" else authorization,
+            session_id=req.session_id,
+            turn_id=req.turn_id,
+            generation=req.capture_generation,
+            locale=req.locale,
+            allow_legacy=True,
+        )
+
     await capture_policy_check()
     logger.info("transcribe capture authorized kind=%s", principal.kind)
     try:
@@ -199,30 +204,17 @@ async def transcribe(
     if len(audio_bytes) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio clip exceeds 5MB limit")
 
-    ext = _ext_from_mime(req.mime_type)
     language = _normalize_locale(req.locale)
-    file_tuple = (f"speech.{ext}", audio_bytes, req.mime_type or f"audio/{ext}")
-
-    async def _attempt(model: str) -> MediaOutput:
-        kwargs: dict = {"model": model, "file": file_tuple}
-        if language:
-            kwargs["language"] = language
-        response = await litellm.atranscription(**kwargs)
-        text = _transcript_text(response)
-        if not text:
-            logger.info("Whisper model %s returned empty transcript", model)
-        return MediaOutput(
-            text=text, duration_seconds=_reported_duration(response), language=language
-        )
+    from ..services.owned_media import invoke_owned_media
 
     try:
-        result = await run_governed_media_call(
+        result = await invoke_owned_media(
             modality="transcription",
             tenant_id=principal.tenant_id,
             purpose=TRANSCRIBE_PURPOSE,
-            models=WHISPER_MODEL_PRIORITY,
-            attempt=_attempt,
-            input_bytes=len(audio_bytes),
+            audio_bytes=audio_bytes,
+            mime_type=req.mime_type or "audio/webm",
+            locale=language or "en",
         )
     except BudgetExceeded as exc:
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(exc)) from exc
@@ -239,4 +231,3 @@ async def transcribe(
         model=result.model,
         duration_ms=result.duration_ms,
     )
-

@@ -23,6 +23,7 @@
             "aivo-vision",
             "aivo-asr",
             "aivo-tts",
+            "aivo-image",
             "aivo-math",
             "aivo-code",
             "aivo-tutor",
@@ -65,6 +66,7 @@
                 "aivo-vision",
                 "aivo-asr",
                 "aivo-tts",
+                "aivo-image",
                 "aivo-math",
                 "aivo-code",
                 "aivo-tutor",
@@ -425,6 +427,33 @@
                 "properties": {
                   "modelId": {
                     "const": "aivo-tts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-image).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-image"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-image"
                   }
                 }
               }
