@@ -12,6 +12,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const searchParamsState = vi.hoisted(() => ({ current: "" }));
+const routerState = vi.hoisted(() => ({ replace: (_href: string) => {} }));
 
 vi.mock("@/lib/api", () => ({
   listDomainReviews: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock("@/lib/api", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(searchParamsState.current),
+  useRouter: () => ({ replace: (href: string) => routerState.replace(href) }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
@@ -85,7 +87,12 @@ describe("TeacherReviewQueuePage roster queue", () => {
     expect(container.textContent).not.toContain("The dog ran");
     expect(container.textContent).toContain("learner=l-1");
     expect(container.textContent).toContain("pendingOnlyNotice");
-    expect(container.querySelector('a[href="/teacher/review-queue"]')?.textContent).toBe("clearFilters");
+    const replaced: string[] = [];
+    routerState.replace = (href) => { replaced.push(href); };
+    const clear = [...container.querySelectorAll("button")].find((b) => b.textContent === "clearFilters");
+    expect(clear).toBeDefined();
+    await act(async () => clear!.click());
+    expect(replaced).toEqual(["/teacher/review-queue"]);
   });
 
   it("ignores a legacy all filter and keeps only pending rows", async () => {

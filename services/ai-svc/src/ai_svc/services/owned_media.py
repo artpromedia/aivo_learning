@@ -29,7 +29,8 @@ def _refuse(modality: str, code: str) -> MediaEgressFailed:
 
 
 async def _gateway(model: str, payload: dict, tenant: str, transport=None) -> dict:
-    if not should_try_self_hosted(model, tenant):
+    base_url = gateway_url()
+    if not base_url or not should_try_self_hosted(model, tenant):
         raise _refuse("media", "owned_media_model_unconfigured")
     headers, blocker = gateway_auth_headers()
     if blocker:
@@ -40,7 +41,7 @@ async def _gateway(model: str, payload: dict, tenant: str, transport=None) -> di
             httpx.AsyncClient(timeout=30, transport=transport, follow_redirects=False) as client,
             client.stream(
                 "POST",
-                f"{gateway_url().rstrip('/')}/api/model-serving/v1/{model}/invoke",
+                f"{base_url.rstrip('/')}/api/model-serving/v1/{model}/invoke",
                 json=payload,
                 headers=headers,
             ) as response,
@@ -75,6 +76,7 @@ async def _child_safety(tenant: str, *, text: str = "", image: bytes = b"", tran
     if not _DIGEST.fullmatch(expected):
         raise _refuse("media", "owned_media_safety_unconfigured")
     content_digest = "sha256:" + hashlib.sha256(image or text.encode()).hexdigest()
+    required_checks = ["sexual", "violence", "selfHarm", "hate", "personalData"]
     payload = {
         "task": "child_media_safety",
         "trafficDataClass": "real_learner",
@@ -82,7 +84,7 @@ async def _child_safety(tenant: str, *, text: str = "", image: bytes = b"", tran
         "policyVersion": "child-media/v1",
         "contentDigest": content_digest,
         "maxNewTokens": 512,
-        "requiredChecks": ["sexual", "violence", "selfHarm", "hate", "personalData"],
+        "requiredChecks": required_checks,
     }
     if image:
         payload["images"] = [{"base64": base64.b64encode(image).decode(), "mimeType": "image/png"}]
@@ -96,7 +98,7 @@ async def _child_safety(tenant: str, *, text: str = "", image: bytes = b"", tran
         or verdict.get("contentDigest") != content_digest
         or verdict.get("allowed") is not True
         or not isinstance(checks, dict)
-        or any(checks.get(key) is not False for key in payload["requiredChecks"])
+        or any(checks.get(key) is not False for key in required_checks)
     ):
         raise _refuse("media", "owned_media_safety_denied_or_unknown")
 
