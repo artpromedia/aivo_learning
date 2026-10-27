@@ -7,7 +7,11 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { getEffectivePermissions, listAccessibleLearners, listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
 import type { AccessGrantSummary, AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
-import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
+import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
@@ -15,8 +19,9 @@ export default function TherapistAccessPage() {
   const t = useTranslations("therapist.access");
   const tc = useTranslations("common");
   const searchParams = useSearchParams();
-  const requestedLearnerId = searchParams.get("learner");
-  const requestedGrantId = searchParams.get("grant");
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : searchParams.get("learner");
+  const requestedGrantId = exactRoute.unpinned ? null : searchParams.get("grant");
   const { scope, selectionLoading, unavailable } =
     useRequestedTherapistLearner(requestedLearnerId);
   const { effective, status, reload, nameFor } = scope;
@@ -84,6 +89,7 @@ export default function TherapistAccessPage() {
 
   return (
     <div>
+      <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
       <h1 className="font-heading text-[28px] font-bold text-ink">
         {requestedLearnerId
           ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`

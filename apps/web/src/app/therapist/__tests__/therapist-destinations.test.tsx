@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TherapistGoalsPage from "../goals/page";
 import TherapistSessionsPage from "../sessions/page";
@@ -8,6 +8,7 @@ import TherapistAccessPage from "../access/page";
 
 const mocks = vi.hoisted(() => ({
   search: "learner=learner-b&goal=goal-b",
+  replace: vi.fn(),
   listCaseload: vi.fn(),
   listTherapyGoals: vi.fn(),
   listTherapySessions: vi.fn(),
@@ -34,6 +35,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(mocks.search),
+  usePathname: () => "/therapist/notes",
+  useRouter: () => ({ replace: (...args: unknown[]) => mocks.replace(...args) }),
 }));
 vi.mock("next-intl", () => ({
   useTranslations: (namespace: string) => (key: string, values?: Record<string, unknown>) =>
@@ -55,14 +58,24 @@ vi.mock("@/components/therapist/TherapistScope", async () => {
       const requestedLearnerAvailable = Boolean(
         requestedLearnerId && mocks.scope.hasLearner(requestedLearnerId),
       );
+      const lastApplied = React.useRef<string | null>(null);
+      const [attempted, setAttempted] = React.useState<string | null>(null);
       React.useEffect(() => {
+        if (!requestedLearnerId) {
+          lastApplied.current = null;
+          setAttempted(null);
+          return;
+        }
         if (
           requestedLearnerId &&
-          requestedLearnerAvailable &&
           mocks.scope.status === "ready" &&
-          mocks.scope.activeLearnerId !== requestedLearnerId
+          lastApplied.current !== requestedLearnerId
         ) {
-          mocks.scope.selectLearner(requestedLearnerId);
+          lastApplied.current = requestedLearnerId;
+          setAttempted(requestedLearnerId);
+          if (requestedLearnerAvailable && mocks.scope.activeLearnerId !== requestedLearnerId) {
+            mocks.scope.selectLearner(requestedLearnerId);
+          }
         }
       }, [requestedLearnerId, requestedLearnerAvailable]);
       return {
@@ -70,18 +83,42 @@ vi.mock("@/components/therapist/TherapistScope", async () => {
         selectionLoading: Boolean(
           requestedLearnerId &&
             requestedLearnerAvailable &&
-            mocks.scope.activeLearnerId !== requestedLearnerId,
+            mocks.scope.activeLearnerId !== requestedLearnerId &&
+            attempted !== requestedLearnerId,
         ),
         unavailable: Boolean(
           requestedLearnerId &&
             (mocks.scope.status === "ready" || mocks.scope.status === "no-access") &&
-            !requestedLearnerAvailable,
+            (!requestedLearnerAvailable ||
+              (attempted === requestedLearnerId &&
+                mocks.scope.activeLearnerId !== requestedLearnerId)),
         ),
+      };
+    },
+    useTherapistExactRouteOverride: () => {
+      const [unpinned, setUnpinned] = React.useState(false);
+      return {
+        unpinned,
+        clearExactRoute: () => {
+          const params = new URLSearchParams(mocks.search);
+          for (const key of ["learner", "goal", "session", "grant"]) params.delete(key);
+          mocks.search = params.toString();
+          setUnpinned(true);
+          mocks.replace(`/therapist/notes${params.size ? `?${params}` : ""}`, { scroll: false });
+        },
       };
     },
   };
 });
-vi.mock("@/components/therapist/TherapistContextSwitcher", () => ({ TherapistContextSwitcher: () => null }));
+vi.mock("@/components/therapist/TherapistContextSwitcher", () => ({
+  TherapistContextSwitcher: ({ onContextChange }: { onContextChange?: () => void }) => (
+    <button type="button" onClick={() => {
+      mocks.scope.activeLearnerId = "learner-b";
+      mocks.scope.activeLearner = { learnerId: "learner-b" };
+      onContextChange?.();
+    }}>Switch to B</button>
+  ),
+}));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock("@/components/states/Loading", () => ({ Loading: ({ label }: any) => <div>{label}</div> }));
 vi.mock("@/components/states/ErrorState", () => ({ ErrorState: ({ title }: any) => <div>{title}</div> }));
@@ -115,6 +152,7 @@ const sessions = [
 describe("therapist exact-record destinations", () => {
   beforeEach(() => {
     mocks.search = "learner=learner-b&goal=goal-b";
+    mocks.replace.mockReset();
     mocks.scope.status = "ready";
     mocks.scope.activeLearnerId = "learner-a";
     mocks.scope.activeLearner = { learnerId: "learner-a" };
@@ -187,6 +225,33 @@ describe("therapist exact-record destinations", () => {
     });
     await waitFor(() => expect(mocks.listSessionNotes).toHaveBeenCalledWith({ sessionId: "session-b" }));
     expect(mocks.scope.selectLearner).toHaveBeenCalledWith("learner-b");
+  });
+
+  it("applies learner A once, then unpins the exact note when the user switches to B", async () => {
+    mocks.search = "learner=learner-a&session=session-a";
+    mocks.scope.activeLearnerId = "learner-b";
+    mocks.scope.activeLearner = { learnerId: "learner-b" };
+    render(<TherapistNotesPage />);
+    await waitFor(() => expect(mocks.scope.activeLearnerId).toBe("learner-a"));
+    await waitFor(() => expect(mocks.listSessionNotes).toHaveBeenCalledWith({ sessionId: "session-a" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Switch to B" }));
+
+    await waitFor(() => expect(mocks.scope.activeLearnerId).toBe("learner-b"));
+    await waitFor(() => expect(mocks.listSessionNotes).toHaveBeenCalledWith({ sessionId: "session-b" }));
+    expect(mocks.replace).toHaveBeenCalledWith("/therapist/notes", { scroll: false });
+    expect(mocks.search).toBe("");
+    expect(mocks.scope.selectLearner).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { name: "therapist.notes.title · Learner B" })).toBeTruthy();
+  });
+
+  it("shows unavailable recovery when requested learner selection fails", async () => {
+    mocks.search = "learner=learner-a&session=session-a";
+    mocks.scope.activeLearnerId = "learner-b";
+    mocks.scope.selectLearner.mockImplementation(() => false);
+    render(<TherapistNotesPage />);
+    expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
+    expect(mocks.listSessionNotes).not.toHaveBeenCalled();
   });
 
   it("shows named recovery instead of reading a learner outside the caseload", async () => {

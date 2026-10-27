@@ -30,7 +30,10 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
-import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -57,23 +60,26 @@ export default function TherapistNotesPage() {
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const search = useSearchParams();
-  const requestedLearnerId = search.get("learner");
-  const requestedSessionId = search.get("session");
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
+  const requestedSessionId = exactRoute.unpinned ? null : search.get("session");
   const { scope, selectionLoading, unavailable } =
     useRequestedTherapistLearner(requestedLearnerId);
   const { status, has, activeLearner, nameFor } = scope;
   const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
   const learnerId = requestedLearnerId ?? activeLearner?.learnerId ?? null;
   const exactLearnerReadEnabled =
-    !requestedLearnerId ||
-    (status === "ready" && !selectionLoading && !unavailable);
+    status === "ready" &&
+    (!requestedLearnerId || (!selectionLoading && !unavailable));
 
   const sessions = useResult<Session[]>(
     () =>
       requestedLearnerId && !exactLearnerReadEnabled
         ? Promise.resolve({ status: "success", data: [] } as never)
-        : api.listTherapySessions(),
-    requestedLearnerId ? [requestedLearnerId, exactLearnerReadEnabled] : [],
+        : status !== "ready"
+          ? Promise.resolve({ status: "success", data: [] } as never)
+          : api.listTherapySessions(),
+    [requestedLearnerId, exactLearnerReadEnabled, status, scope.activeLearnerId],
   );
   const [sessionId, setSessionId] = React.useState<string | null>(null);
 
@@ -84,6 +90,12 @@ export default function TherapistNotesPage() {
    */
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
   const [save, setSave] = React.useState<SaveState>({ kind: "idle" });
+  const clearRoute = exactRoute.clearExactRoute;
+  const clearExactRoute = React.useCallback(() => {
+    setSessionId(null);
+    setSave({ kind: "idle" });
+    clearRoute();
+  }, [clearRoute]);
   /**
    * The idempotency key of the submission in flight: a retry of the SAME
    * submission reuses it (one note, never two); edited text or another state
@@ -134,7 +146,7 @@ export default function TherapistNotesPage() {
   if (unavailable) {
     return (
       <div>
-        <TherapistContextSwitcher />
+        <TherapistContextSwitcher onContextChange={clearExactRoute} />
         <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
         <EmptyState
           title={tc("states.notFoundTitle")}
@@ -205,7 +217,7 @@ export default function TherapistNotesPage() {
 
   return (
     <div>
-      <TherapistContextSwitcher />
+      <TherapistContextSwitcher onContextChange={clearExactRoute} />
       <h1 className="font-heading text-[28px] font-bold text-ink">
         {activeLearner
           ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`

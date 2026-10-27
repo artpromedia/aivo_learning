@@ -243,7 +243,12 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
       endedGrants,
       activeLearner,
       activeLearnerId,
-      setActiveLearnerId: (id: string) => setActiveLearnerId(id),
+      setActiveLearnerId: (id: string) => {
+        if (id === activeLearnerId) return;
+        setEffective(null);
+        setStatus("loading");
+        setActiveLearnerId(id);
+      },
       effective,
       invitingParentName,
       nameFor,

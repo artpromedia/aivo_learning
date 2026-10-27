@@ -10,7 +10,7 @@ import { useTherapistScope } from "./TherapistScope";
  * applicable). The active selection is mirrored in the URL via the
  * `?ctx=...` query param so deep links keep the workspace stable.
  */
-export function TherapistContextSwitcher() {
+export function TherapistContextSwitcher({ onContextChange }: { onContextChange?: () => void }) {
   const { contexts, activeContextIdx, setActiveContextIdx } = useTherapistScope();
   if (contexts.length <= 1) return null;
   return (
@@ -25,7 +25,10 @@ export function TherapistContextSwitcher() {
           <button
             key={c.kind === "district" ? c.organizationId : "parent_invited"}
             type="button"
-            onClick={() => setActiveContextIdx(i)}
+            onClick={() => {
+              onContextChange?.();
+              setActiveContextIdx(i);
+            }}
             className={
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-extrabold transition " +
               (active

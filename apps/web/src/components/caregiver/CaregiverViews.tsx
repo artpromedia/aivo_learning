@@ -12,7 +12,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
@@ -39,46 +39,160 @@ function NoAccessSplash() {
   );
 }
 
+const EXACT_RECORD_QUERY_KEYS = ["learner", "assignment", "session", "goal", "grant"] as const;
+
+function useCaregiverExactRoute(recordKey: "assignment" | "session") {
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const queryString = search.toString();
+  const scope = useCaregiverScope();
+  const [unpinned, setUnpinned] = React.useState(false);
+  const [attemptedLearnerId, setAttemptedLearnerId] = React.useState<string | null>(null);
+  const [selectionFailureId, setSelectionFailureId] = React.useState<string | null>(null);
+  const lastAppliedRequestedLearnerId = React.useRef<string | null>(null);
+  const requestedFromUrl = search.get("learner");
+  const requestedLearnerId = unpinned ? null : requestedFromUrl;
+  const requestedGranted = Boolean(
+    requestedFromUrl &&
+      scope.learners.some((learner) => learner.learnerId === requestedFromUrl),
+  );
+
+  React.useEffect(() => {
+    if (unpinned) return;
+    if (!requestedFromUrl) {
+      lastAppliedRequestedLearnerId.current = null;
+      setAttemptedLearnerId(null);
+      setSelectionFailureId(null);
+      return;
+    }
+    if (
+      scope.status !== "ready" ||
+      lastAppliedRequestedLearnerId.current === requestedFromUrl
+    ) {
+      return;
+    }
+    lastAppliedRequestedLearnerId.current = requestedFromUrl;
+    setAttemptedLearnerId(requestedFromUrl);
+    if (!requestedGranted) {
+      setSelectionFailureId(requestedFromUrl);
+      return;
+    }
+    setSelectionFailureId(null);
+    if (scope.activeLearnerId !== requestedFromUrl) {
+      scope.setActiveLearnerId(requestedFromUrl);
+    }
+  }, [
+    unpinned,
+    requestedFromUrl,
+    requestedGranted,
+    scope.status,
+    scope.activeLearnerId,
+    scope.learners,
+    scope,
+    scope.setActiveLearnerId,
+  ]);
+
+  React.useEffect(() => {
+    if (
+      unpinned &&
+      !EXACT_RECORD_QUERY_KEYS.some((key) => search.has(key))
+    ) {
+      setUnpinned(false);
+    }
+  }, [unpinned, queryString, search]);
+
+  const selectionUnavailable = Boolean(
+    requestedLearnerId &&
+      scope.status === "ready" &&
+      (!requestedGranted ||
+        selectionFailureId === requestedLearnerId ||
+        (attemptedLearnerId === requestedLearnerId &&
+          scope.activeLearnerId !== requestedLearnerId)),
+  );
+  const selectionLoading = Boolean(
+    requestedLearnerId &&
+      requestedGranted &&
+      scope.activeLearnerId !== requestedLearnerId &&
+      attemptedLearnerId !== requestedLearnerId,
+  );
+  const attemptedSelectionFailed = Boolean(
+    unpinned &&
+      attemptedLearnerId &&
+      scope.status === "ready" &&
+      scope.activeLearnerId !== attemptedLearnerId,
+  );
+
+  const selectLearner = React.useCallback(
+    (learnerId: string) => {
+      setUnpinned(true);
+      setAttemptedLearnerId(learnerId);
+      setSelectionFailureId(null);
+      scope.setActiveLearnerId(learnerId);
+      const params = new URLSearchParams(queryString);
+      for (const key of EXACT_RECORD_QUERY_KEYS) params.delete(key);
+      const query = params.toString();
+      router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    },
+    [pathname, queryString, router, scope],
+  );
+
+  return {
+    requestedLearnerId,
+    requestedRecordId: unpinned ? null : search.get(recordKey),
+    selectionLoading,
+    selectionUnavailable: selectionUnavailable || attemptedSelectionFailed,
+    selectionLabelId: requestedLearnerId ?? (attemptedSelectionFailed ? attemptedLearnerId : null),
+    selectLearner,
+  };
+}
+
 function PageFrame({
   title,
   subtitle,
   learnerId,
+  selectionLoading = false,
+  selectionUnavailable = false,
+  onLearnerSelect,
   children,
 }: {
   title: string;
   subtitle?: string;
   learnerId?: string | null;
+  selectionLoading?: boolean;
+  selectionUnavailable?: boolean;
+  onLearnerSelect?: (learnerId: string) => void;
   children: React.ReactNode;
 }) {
   const tc = useTranslations("common");
   const {
     status,
-    learners,
     activeLearner,
-    activeLearnerId,
-    setActiveLearnerId,
     nameFor,
+    reload,
   } = useCaregiverScope();
-  const requestedLearnerGranted = Boolean(
-    learnerId && learners.some((learner) => learner.learnerId === learnerId),
-  );
-  React.useEffect(() => {
-    if (requestedLearnerGranted && learnerId && activeLearnerId !== learnerId) {
-      setActiveLearnerId(learnerId);
-    }
-  }, [requestedLearnerGranted, learnerId, activeLearnerId, setActiveLearnerId]);
-  if (
-    status === "loading" ||
-    (requestedLearnerGranted && activeLearnerId !== learnerId)
-  ) {
+  if (status === "loading" || selectionLoading) {
     return <Loading label={tc("states.loading")} card />;
+  }
+  if (status === "error") {
+    return <ErrorState title={tc("states.errorTitle")} onRetry={reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  }
+  if (selectionUnavailable) {
+    return (
+      <div>
+        <h1 className="font-heading text-[28px] font-bold text-ink">
+          {title} · {nameFor(learnerId ?? "") ?? tc("nameUnavailable")}
+        </h1>
+        <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />
+      </div>
+    );
   }
   if (status === "no-access") return <NoAccessSplash />;
   const learnerName = learnerId ? nameFor(learnerId) ?? tc("nameUnavailable") : null;
   return (
     <div>
       <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
-      <LearnerSwitcher />
+      <LearnerSwitcher onSelect={onLearnerSelect} />
       <h1 className="font-heading text-[28px] font-bold text-ink">
         {learnerName ? `${title} · ${learnerName}` : title}
       </h1>
@@ -165,11 +279,18 @@ function ProgressContent() {
 // ── assignments ──────────────────────────────────────────────────────────
 export function CaregiverAssignmentsView() {
   const t = useTranslations("caregiver.assignments");
-  const search = useSearchParams();
-  const requestedLearnerId = search.get("learner");
-  const requestedAssignmentId = search.get("assignment");
+  const route = useCaregiverExactRoute("assignment");
+  const requestedLearnerId = route.requestedLearnerId;
+  const requestedAssignmentId = route.requestedRecordId;
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames(requestedLearnerId))} learnerId={requestedLearnerId}>
+    <PageFrame
+      title={t("title")}
+      subtitle={t("subtitle", useScopeNames(requestedLearnerId))}
+      learnerId={route.selectionLabelId ?? requestedLearnerId}
+      selectionLoading={route.selectionLoading}
+      selectionUnavailable={route.selectionUnavailable}
+      onLearnerSelect={route.selectLearner}
+    >
       <PermissionGuarded permission="caregiver.assignments.view" requestedLearnerId={requestedLearnerId}>
         <AssignmentsContent requestedLearnerId={requestedLearnerId} requestedAssignmentId={requestedAssignmentId} />
       </PermissionGuarded>
@@ -235,11 +356,18 @@ function GoalsContent() {
 // ── sessions ────────────────────────────────────────────────────────────
 export function CaregiverSessionsView() {
   const t = useTranslations("caregiver.sessions");
-  const search = useSearchParams();
-  const requestedLearnerId = search.get("learner");
-  const requestedSessionId = search.get("session");
+  const route = useCaregiverExactRoute("session");
+  const requestedLearnerId = route.requestedLearnerId;
+  const requestedSessionId = route.requestedRecordId;
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames(requestedLearnerId))} learnerId={requestedLearnerId}>
+    <PageFrame
+      title={t("title")}
+      subtitle={t("subtitle", useScopeNames(requestedLearnerId))}
+      learnerId={route.selectionLabelId ?? requestedLearnerId}
+      selectionLoading={route.selectionLoading}
+      selectionUnavailable={route.selectionUnavailable}
+      onLearnerSelect={route.selectLearner}
+    >
       <PermissionGuarded permission="caregiver.schedule.view" requestedLearnerId={requestedLearnerId}>
         <SessionsContent requestedLearnerId={requestedLearnerId} requestedSessionId={requestedSessionId} />
       </PermissionGuarded>

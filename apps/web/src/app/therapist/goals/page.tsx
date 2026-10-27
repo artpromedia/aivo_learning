@@ -13,7 +13,10 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
-import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
 
 const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
   Articulation: { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" },
@@ -33,8 +36,9 @@ export default function TherapistGoalsPage() {
   // F-37a: resolve the REAL client from the signed-in therapist's scope/caseload
   // (mirrors therapist/notes + TherapistScope) instead of a hardcoded demo learner.
   const search = useSearchParams();
-  const requestedLearnerId = search.get("learner");
-  const requestedGoalId = search.get("goal");
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
+  const requestedGoalId = exactRoute.unpinned ? null : search.get("goal");
   const { scope, selectionLoading, unavailable } =
     useRequestedTherapistLearner(requestedLearnerId);
   const clientId = requestedLearnerId ?? scope.activeLearnerId;
@@ -57,13 +61,14 @@ export default function TherapistGoalsPage() {
   // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
   const goals = useResult<IEPGoal[]>(
     () => (clientId &&
+      scope.status === "ready" &&
       !requestedLearnerMissing &&
       (!requestedLearnerId || (!selectionLoading && scope.status === "ready"))
       ? api.listTherapyGoals(clientId)
       : Promise.resolve({ status: "success", data: [] } as Result<IEPGoal[]>)),
     requestedLearnerId
       ? [clientId, requestedLearnerMissing, requestedLearnerId, selectionLoading, scope.status]
-      : [clientId, requestedLearnerMissing],
+      : [clientId, requestedLearnerMissing, scope.status],
   );
   const exactGoals = requestedGoalId ? (goals.data ?? []).filter((goal) => goal.id === requestedGoalId) : goals.data ?? [];
   const hasExactQuery = Boolean(requestedLearnerId || requestedGoalId);
@@ -74,7 +79,7 @@ export default function TherapistGoalsPage() {
 
   return (
     <div>
-      <TherapistContextSwitcher />
+        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-[30px] font-bold text-ink">

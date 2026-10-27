@@ -15,7 +15,11 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { GentleLessonShellSummariesSection } from "@/components/parent/views/GentleLessonShellSummaries";
 import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
-import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
+import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 
 const COLORS = ["#0D9488", "#7C3AED", "#0EA5E9", "#EC4899", "#6366F1", "#F59E0B"];
@@ -31,20 +35,21 @@ export default function TherapistSessionsPage() {
   // The active client from the therapist's own scope (same source the goals
   // page uses) — the gentle roll-up is per learner, never per caseload.
   const search = useSearchParams();
-  const requestedLearnerId = search.get("learner");
-  const requestedSessionId = search.get("session");
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
+  const requestedSessionId = exactRoute.unpinned ? null : search.get("session");
   const { scope, selectionLoading, unavailable } =
     useRequestedTherapistLearner(requestedLearnerId);
   const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
   const exactLearnerReadEnabled =
-    !requestedLearnerId ||
-    (scope.status === "ready" && !selectionLoading && !unavailable);
+    scope.status === "ready" &&
+    (!requestedLearnerId || (!selectionLoading && !unavailable));
   const sessions = useResult(
     () =>
-      requestedLearnerId && !exactLearnerReadEnabled
+      !exactLearnerReadEnabled
         ? Promise.resolve({ status: "success", data: [] } as never)
         : api.listTherapySessions(),
-    requestedLearnerId ? [requestedLearnerId, exactLearnerReadEnabled] : [],
+    [requestedLearnerId, exactLearnerReadEnabled, scope.status, scope.activeLearnerId],
   );
   const rows = [...(sessions.data ?? [])]
     .filter((row) => (!requestedLearnerId || row.learnerId === requestedLearnerId) && (!requestedSessionId || row.id === requestedSessionId))
@@ -162,6 +167,7 @@ export default function TherapistSessionsPage() {
   if (unavailable) {
     return (
       <div>
+        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
         <h1 className="font-heading text-[30px] font-bold text-ink">
           {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
         </h1>
@@ -176,6 +182,7 @@ export default function TherapistSessionsPage() {
 
   return (
     <div>
+      <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
       <h1 className="font-heading text-[30px] font-bold text-ink">
         {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
       </h1>

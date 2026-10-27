@@ -18,6 +18,7 @@
  */
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { displayName } from "@aivo/identity-display";
 import * as api from "@/lib/api";
 import {
@@ -86,40 +87,91 @@ export function useTherapistGate(key: string): boolean {
 
 export function useRequestedTherapistLearner(requestedLearnerId: string | null) {
   const scope = useTherapistScope();
+  const lastAppliedRequestedLearnerId = React.useRef<string | null>(null);
+  const [attemptedLearnerId, setAttemptedLearnerId] = React.useState<string | null>(null);
+  const [selectionFailureId, setSelectionFailureId] = React.useState<string | null>(null);
   const requestedLearnerAvailable = Boolean(
     requestedLearnerId && scope.hasLearner(requestedLearnerId),
   );
 
   React.useEffect(() => {
-    if (
-      requestedLearnerId &&
-      requestedLearnerAvailable &&
-      scope.status === "ready" &&
-      scope.activeLearnerId !== requestedLearnerId
-    ) {
-      scope.selectLearner(requestedLearnerId);
+    if (!requestedLearnerId) {
+      lastAppliedRequestedLearnerId.current = null;
+      setAttemptedLearnerId(null);
+      setSelectionFailureId(null);
+      return;
     }
+    if (scope.status !== "ready" || lastAppliedRequestedLearnerId.current === requestedLearnerId) {
+      return;
+    }
+    lastAppliedRequestedLearnerId.current = requestedLearnerId;
+    setAttemptedLearnerId(requestedLearnerId);
+    if (!requestedLearnerAvailable || scope.activeLearnerId === requestedLearnerId) {
+      setSelectionFailureId(null);
+      return;
+    }
+    setSelectionFailureId(scope.selectLearner(requestedLearnerId) ? null : requestedLearnerId);
   }, [
     requestedLearnerId,
     requestedLearnerAvailable,
+    scope,
     scope.status,
     scope.activeLearnerId,
     scope.selectLearner,
   ]);
+
+  const routeSelectionFailed = Boolean(
+    requestedLearnerId &&
+      (selectionFailureId === requestedLearnerId ||
+        (attemptedLearnerId === requestedLearnerId &&
+          scope.activeLearnerId !== requestedLearnerId &&
+          scope.status === "ready")),
+  );
 
   return {
     scope,
     selectionLoading: Boolean(
       requestedLearnerId &&
         requestedLearnerAvailable &&
-        scope.activeLearnerId !== requestedLearnerId,
+        scope.activeLearnerId !== requestedLearnerId &&
+        attemptedLearnerId !== requestedLearnerId,
     ),
     unavailable: Boolean(
       requestedLearnerId &&
         (scope.status === "ready" || scope.status === "no-access") &&
-        !requestedLearnerAvailable,
+        (!requestedLearnerAvailable || routeSelectionFailed),
     ),
   };
+}
+
+const EXACT_LEARNER_QUERY_KEYS = ["learner", "assignment", "session", "goal", "grant"] as const;
+
+export function useTherapistExactRouteOverride() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+  const [unpinned, setUnpinned] = React.useState(false);
+
+  React.useEffect(() => {
+    if (
+      unpinned &&
+      !EXACT_LEARNER_QUERY_KEYS.some((key) => searchParams.has(key))
+    ) {
+      setUnpinned(false);
+    }
+  }, [unpinned, queryString, searchParams]);
+
+  const clearExactRoute = React.useCallback(() => {
+    const params = new URLSearchParams(queryString);
+    if (!EXACT_LEARNER_QUERY_KEYS.some((key) => params.has(key))) return;
+    for (const key of EXACT_LEARNER_QUERY_KEYS) params.delete(key);
+    setUnpinned(true);
+    const query = params.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  }, [pathname, queryString, router]);
+
+  return { unpinned, clearExactRoute };
 }
 
 export function TherapistScopeProvider({ children }: { children: React.ReactNode }) {
@@ -272,6 +324,15 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
     },
     [allLearners, contexts],
   );
+  const chooseContext = React.useCallback(
+    (index: number) => {
+      if (index === activeContextIdx) return;
+      setEffective(null);
+      setStatus("loading");
+      setActiveContextIdx(index);
+    },
+    [activeContextIdx],
+  );
 
   // The caseload read is the therapist's authorized source of client names.
   const [names, setNames] = React.useState<Record<string, string>>({});
@@ -304,7 +365,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
       endedGrants,
       contexts,
       activeContextIdx,
-      setActiveContextIdx: (i: number) => setActiveContextIdx(i),
+      setActiveContextIdx: chooseContext,
       learners,
       activeLearner,
       activeLearnerId,
@@ -334,7 +395,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
       nameFor,
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, endedGrants, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, hasLearner, selectLearner, effective, activeContext, nameFor],
+    [status, endedGrants, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, hasLearner, selectLearner, effective, activeContext, nameFor, chooseContext],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
