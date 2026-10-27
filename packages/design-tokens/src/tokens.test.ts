@@ -137,7 +137,8 @@ describe("web ↔ native parity", () => {
     expect(warm.radiusCard).toBe(16);
     expect(warm.radiusRow).toBe(12);
     expect(warm.ink).toBe("#203E36");
-    expect(warm.muted).toBe("#64736B");
+    expect(warm.muted).toBe("#56645C");
+    expect(warm.muted).toBe(WEB_VARS["--workspace-warm-fg-3"]);
     expect(warm.primary).toBe("#7949C4");
     expect(warm.primaryDark).toBe("#6336AA");
     expect(warm.primaryLight).toBe("#9B78D6");
@@ -152,7 +153,7 @@ describe("web ↔ native parity", () => {
     expect(css).toContain("--aivo-primary: var(--workspace-warm-primary);");
   });
 
-  it("keeps warm workspace fg-4 at 4.5:1 on panel-strong", () => {
+  it.each(["fg-1", "fg-2", "fg-3", "fg-4"])("keeps warm workspace %s at 4.5:1 on every text surface", (foreground) => {
     const luminance = (hex: string) => {
       const channels = hex.slice(1).match(/.{2}/g)!.map((channel) => parseInt(channel, 16) / 255);
       const linear = channels.map((channel) =>
@@ -160,9 +161,17 @@ describe("web ↔ native parity", () => {
       );
       return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
     };
-    const ratio =
-      (luminance("#D8E3CB") + 0.05) / (luminance(WEB_VARS["--workspace-warm-fg-4"]) + 0.05);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    for (const surface of [
+      "canvas", "card", "panel", "panel-strong", "pill-active", "pill-hover",
+      "parent-hero-from", "parent-hero-to",
+    ]) {
+      const foregroundLuminance = luminance(WEB_VARS[`--workspace-warm-${foreground}`]);
+      const backgroundLuminance = luminance(WEB_VARS[`--workspace-warm-${surface}`]);
+      const ratio =
+        (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+        (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+      expect(ratio, `${foreground} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("orders warm contrast and focus overrides after the warm workspace selector", () => {

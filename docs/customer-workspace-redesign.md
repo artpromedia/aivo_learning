@@ -35,6 +35,13 @@ Tokens (`packages/design-tokens/tokens.json`):
   `:root[data-sensory="focus"] .theme-workspace`).
 - `native.workspace` — the same values for React Native.
 
+The warm variant (`root.workspace-warm`, selected by
+`data-workspace-theme="warm"`) uses `fg-3 #56645C` for muted text on web and
+native. This holds 5.21:1 on its `panel #E7EDDF` and 4.68:1 on
+`panel-strong #D8E3CB`; the former `#64736B` failed normal-text AA on both.
+Token tests require all four warm foregrounds to meet 4.5:1 on every text
+surface. The classic workspace palette and semantic status colours are unchanged.
+
 Tailwind (`apps/web/tailwind.config.ts`): `ws-canvas`, `ws-panel`,
 `ws-panel-strong`, `ws-border`, `ws-pill`, `ws-pill-fg`, `ws-pill-hover`,
 `series-primary`, `series-secondary`; radii `rounded-panel`, `rounded-ws-card`,
