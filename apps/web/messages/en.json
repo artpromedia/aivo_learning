@@ -6498,6 +6498,8 @@
       "goal": {
         "probe": "Let's find your level in {tutor}",
         "probeNote": "No grades here. A few tries help {tutor} pick the right place to start.",
+        "fromClass": "From your class this week",
+        "towardClass": "Getting ready for your class topic",
         "probeDone": "{tutor} starts you at {level}",
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
@@ -6620,7 +6622,8 @@
     },
     "whyLesson": {
       "chip": "Why this lesson?",
-      "classPlan": "Your class is working on {unit}, this lesson helps you with it! 🎯",
+      "classTarget": "From your class this week: {unit}. This lesson teaches it! 🎯",
+      "classBridge": "Getting ready for your class topic: {unit}. This lesson builds up to it. 🧱",
       "standards": "This matches what {grade} graders learn, you've got this! 🌟",
       "fallback": "This is just right for where you are, keep going! 🚀",
       "close": "Close",

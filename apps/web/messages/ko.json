@@ -3077,6 +3077,8 @@
       "goal": {
         "probe": "{tutor}와 함께 너의 레벨을 찾아보자",
         "probeNote": "여기엔 성적이 없어요. 몇 번 시도하면 {tutor}가 알맞은 시작점을 고를 수 있어요.",
+        "fromClass": "이번 주 우리 반에서",
+        "towardClass": "우리 반 주제 준비하기",
         "probeDone": "{tutor}가 {level}에서 시작하게 해 줄 거예요",
         "label": "오늘의 목표",
         "warmUp": "먼저 가벼운 워밍업: {skill}",
@@ -3193,7 +3195,8 @@
     },
     "whyLesson": {
       "chip": "왜 이 수업일까?",
-      "classPlan": "너희 반은 지금 {unit}을(를) 공부하고 있어 — 이 수업이 바로 그걸 도와줘! 🎯",
+      "classTarget": "이번 주 우리 반에서: {unit}. 이 수업에서 배워요! 🎯",
+      "classBridge": "우리 반 주제 준비하기: {unit}. 이 수업이 거기까지 도와줘요. 🧱",
       "standards": "{grade}학년 친구들이 배우는 내용이랑 딱 맞아 — 넌 할 수 있어! 🌟",
       "fallback": "지금 너에게 딱 맞는 수업이야 — 계속 나아가자! 🚀",
       "close": "닫기",

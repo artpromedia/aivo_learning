@@ -3077,6 +3077,8 @@
       "goal": {
         "probe": "Trouvons ton niveau avec {tutor}",
         "probeNote": "Pas de notes ici. Quelques essais aident {tutor} à choisir le bon point de départ.",
+        "fromClass": "De ta classe cette semaine",
+        "towardClass": "Pour te préparer au thème de ta classe",
         "probeDone": "{tutor} te fait commencer au {level}",
         "label": "L'objectif du jour",
         "warmUp": "D'abord un petit échauffement : {skill}",
@@ -3193,7 +3195,8 @@
     },
     "whyLesson": {
       "chip": "Pourquoi cette leçon ?",
-      "classPlan": "Ta classe travaille sur {unit} — cette leçon t’y aide ! 🎯",
+      "classTarget": "De ta classe cette semaine : {unit}. Cette leçon te l'apprend ! 🎯",
+      "classBridge": "Pour te préparer au thème de ta classe : {unit}. Cette leçon t'y amène pas à pas. 🧱",
       "standards": "C’est ce que les élèves de niveau {grade} apprennent — tu peux le faire ! 🌟",
       "fallback": "C’est exactement ce qu’il te faut là où tu en es — continue ! 🚀",
       "close": "Fermer",
