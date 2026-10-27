@@ -18,7 +18,7 @@ export async function POST(req:NextRequest){
   const stripeClient=stripe();
   const reservation=await reserveOrder(items);reservationId=reservation.id;
   // Reject stale/mismatched Stripe price mappings before a payment can be created.
-  for(const item of reservation.selected){const price=await stripeClient.prices.retrieve(item.stripe_price_id);if(!price.active||price.currency!=='usd'||price.unit_amount!==item.price_cents||price.type!=='one_time'||price.billing_scheme!=='per_unit'||price.custom_unit_amount)throw new CheckoutError('A product price needs updating. Please try again later.',409);}
+  for(const item of reservation.selected){const price=await stripeClient.prices.retrieve(item.stripe_price_id);if(!price.active||price.currency!=='usd'||price.unit_amount!==item.price_cents||price.type!=='one_time'||price.billing_scheme!=='per_unit'||price.custom_unit_amount||price.transform_quantity)throw new CheckoutError('A product price needs updating. Please try again later.',409);}
   sessionAttempted=true;
   const session=await stripeClient.checkout.sessions.create({
    mode:'payment',payment_method_types:['card'],line_items:reservation.selected.map(v=>({price:v.stripe_price_id,quantity:v.quantity})),
