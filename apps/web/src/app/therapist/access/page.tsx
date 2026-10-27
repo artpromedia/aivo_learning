@@ -7,16 +7,19 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { getEffectivePermissions, listAccessibleLearners, listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
 import type { AccessGrantSummary, AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
-import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
 
 export default function TherapistAccessPage() {
   const t = useTranslations("therapist.access");
   const tc = useTranslations("common");
-  const { effective, status, reload, nameFor } = useTherapistScope();
   const searchParams = useSearchParams();
   const requestedLearnerId = searchParams.get("learner");
   const requestedGrantId = searchParams.get("grant");
+  const { scope, selectionLoading, unavailable } =
+    useRequestedTherapistLearner(requestedLearnerId);
+  const { effective, status, reload, nameFor } = scope;
   const [requestedRecord, setRequestedRecord] = React.useState<{ grant: AccessGrantSummary | null; ended: boolean; loading: boolean } | null>(null);
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
@@ -27,6 +30,12 @@ export default function TherapistAccessPage() {
   React.useEffect(() => {
     if (!requestedLearnerId || !requestedGrantId) {
       setRequestedRecord(null);
+      return;
+    }
+    if (status !== "ready" || selectionLoading || unavailable) {
+      if (unavailable) {
+        setRequestedRecord({ grant: null, ended: false, loading: false });
+      }
       return;
     }
     let current = true;
@@ -40,9 +49,9 @@ export default function TherapistAccessPage() {
       })
       .catch(() => {
         if (current) setRequestedRecord({ grant: null, ended: false, loading: false });
-      });
+    });
     return () => { current = false; };
-  }, [requestedLearnerId, requestedGrantId]);
+  }, [requestedLearnerId, requestedGrantId, status, selectionLoading, unavailable]);
   React.useEffect(() => {
     setLoadingInvites(true);
     setInvitesFailed(false);
@@ -53,7 +62,19 @@ export default function TherapistAccessPage() {
       .finally(() => setLoadingInvites(false));
   }, []);
 
-  if (status === "loading") return <Loading label="…" card />;
+  if (status === "loading" || selectionLoading) {
+    return <Loading label={tc("states.loading")} card />;
+  }
+  if (status === "error") {
+    return (
+      <ErrorState
+        title={tc("states.errorTitle")}
+        onRetry={reload}
+        retryLabel={tc("actions.tryAgain")}
+        helpLabel={tc("actions.getHelp")}
+      />
+    );
+  }
 
   const grants = (effective?.grants ?? []).filter(
     (g) =>
@@ -63,7 +84,11 @@ export default function TherapistAccessPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">Your access</h1>
+      <h1 className="font-heading text-[28px] font-bold text-ink">
+        {requestedLearnerId
+          ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`
+          : "Your access"}
+      </h1>
       <p className="mt-1 text-[14px] text-muted">
         How you came to see each learner, and which permissions apply.
       </p>
@@ -74,7 +99,7 @@ export default function TherapistAccessPage() {
         </div>
         {requestedGrantId ? (
           requestedRecord?.loading || !requestedRecord ? (
-            <Loading label="…" card={false} />
+            <Loading label={tc("states.loading")} card={false} />
           ) : requestedRecord.grant ? (
             <ul className="space-y-3">
               <li className="rounded-[14px] border border-default bg-card p-4">

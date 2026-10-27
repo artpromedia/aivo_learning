@@ -30,7 +30,7 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
-import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -56,16 +56,24 @@ export default function TherapistNotesPage() {
   const t = useTranslations("therapist.notes");
   const errorText = useErrorText();
   const tc = useTranslations("common");
-  const { status, has, activeLearner, nameFor } = useTherapistScope();
   const search = useSearchParams();
   const requestedLearnerId = search.get("learner");
   const requestedSessionId = search.get("session");
+  const { scope, selectionLoading, unavailable } =
+    useRequestedTherapistLearner(requestedLearnerId);
+  const { status, has, activeLearner, nameFor } = scope;
   const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
   const learnerId = requestedLearnerId ?? activeLearner?.learnerId ?? null;
+  const exactLearnerReadEnabled =
+    !requestedLearnerId ||
+    (status === "ready" && !selectionLoading && !unavailable);
 
   const sessions = useResult<Session[]>(
-    () => api.listTherapySessions(),
-    [],
+    () =>
+      requestedLearnerId && !exactLearnerReadEnabled
+        ? Promise.resolve({ status: "success", data: [] } as never)
+        : api.listTherapySessions(),
+    requestedLearnerId ? [requestedLearnerId, exactLearnerReadEnabled] : [],
   );
   const [sessionId, setSessionId] = React.useState<string | null>(null);
 
@@ -100,17 +108,42 @@ export default function TherapistNotesPage() {
 
   const notes = useResult<SessionNote[]>(
     () =>
-      sessionId
+      sessionId && exactLearnerReadEnabled
         ? api.listSessionNotes({ sessionId })
         : Promise.resolve({ status: "success", data: [] } as never),
-    [sessionId],
+    [sessionId, exactLearnerReadEnabled],
   );
 
   const key = learnerId && sessionId ? draftKey(learnerId, sessionId) : null;
   const body = key ? (drafts[key] ?? "") : "";
   const filed = (notes.data ?? []).find((n) => n.state !== "draft") ?? null;
 
-  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "loading" || selectionLoading) {
+    return <Loading label={tc("states.loading")} card />;
+  }
+  if (status === "error") {
+    return (
+      <ErrorState
+        title={t("sessionsError")}
+        onRetry={scope.reload}
+        retryLabel={tc("actions.tryAgain")}
+        helpLabel={tc("actions.getHelp")}
+      />
+    );
+  }
+  if (unavailable) {
+    return (
+      <div>
+        <TherapistContextSwitcher />
+        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <EmptyState
+          title={tc("states.notFoundTitle")}
+          body={tc("states.notFoundBody")}
+          variant="compact"
+        />
+      </div>
+    );
+  }
   const allowed = has("therapist.notes.write");
 
   async function submit(state: "draft" | "final") {
@@ -173,7 +206,11 @@ export default function TherapistNotesPage() {
   return (
     <div>
       <TherapistContextSwitcher />
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+      <h1 className="font-heading text-[28px] font-bold text-ink">
+        {activeLearner
+          ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`
+          : t("title")}
+      </h1>
       <p className="mt-1 text-[14px] text-muted">
         {activeLearner
           ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })

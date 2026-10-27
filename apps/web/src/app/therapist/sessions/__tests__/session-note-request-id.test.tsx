@@ -59,8 +59,21 @@ vi.mock("@/lib/api", () => ({
   listSessionNotes: async () => ({ status: "success", data: [] }),
   saveSessionNote: (input: SaveInput) => h.save(input),
 }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: h.toast }) }));
-vi.mock("@/components/therapist/TherapistScope", () => ({ useTherapistScope: () => ({ activeLearnerId: null }) }));
+vi.mock("@/components/therapist/TherapistScope", () => {
+  const scope = { activeLearnerId: null, nameFor: () => null };
+  return {
+    useTherapistScope: () => scope,
+    useRequestedTherapistLearner: () => ({
+      scope,
+      selectionLoading: false,
+      unavailable: false,
+    }),
+  };
+});
 vi.mock("@/components/parent/views/GentleLessonShellSummaries", () => ({ GentleLessonShellSummariesSection: () => null }));
 vi.mock("@/components/brain/GentleSessionRollup", () => ({ GentleSessionRollup: () => null }));
 vi.mock("@/components/primitives/Modal", () => ({

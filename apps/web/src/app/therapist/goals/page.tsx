@@ -13,7 +13,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
-import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { useRequestedTherapistLearner } from "@/components/therapist/TherapistScope";
 
 const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
   Articulation: { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" },
@@ -32,10 +32,11 @@ export default function TherapistGoalsPage() {
 
   // F-37a: resolve the REAL client from the signed-in therapist's scope/caseload
   // (mirrors therapist/notes + TherapistScope) instead of a hardcoded demo learner.
-  const scope = useTherapistScope();
   const search = useSearchParams();
   const requestedLearnerId = search.get("learner");
   const requestedGoalId = search.get("goal");
+  const { scope, selectionLoading, unavailable } =
+    useRequestedTherapistLearner(requestedLearnerId);
   const clientId = requestedLearnerId ?? scope.activeLearnerId;
 
   // Human-readable client name for the heading — the caseload composite carries names,
@@ -46,7 +47,8 @@ export default function TherapistGoalsPage() {
     [caseload.data, clientId],
   );
   const requestedLearnerMissing = Boolean(
-    requestedLearnerId && caseload.status === "success" && !activeClient,
+    requestedLearnerId &&
+      (unavailable || (caseload.status === "success" && !activeClient)),
   );
   // A client whose name has not resolved is described in words; the id is
   // never shown as if it were a name.
@@ -54,15 +56,19 @@ export default function TherapistGoalsPage() {
 
   // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
   const goals = useResult<IEPGoal[]>(
-    () => (clientId && !requestedLearnerMissing
+    () => (clientId &&
+      !requestedLearnerMissing &&
+      (!requestedLearnerId || (!selectionLoading && scope.status === "ready"))
       ? api.listTherapyGoals(clientId)
       : Promise.resolve({ status: "success", data: [] } as Result<IEPGoal[]>)),
-    [clientId, requestedLearnerMissing],
+    requestedLearnerId
+      ? [clientId, requestedLearnerMissing, requestedLearnerId, selectionLoading, scope.status]
+      : [clientId, requestedLearnerMissing],
   );
   const exactGoals = requestedGoalId ? (goals.data ?? []).filter((goal) => goal.id === requestedGoalId) : goals.data ?? [];
   const hasExactQuery = Boolean(requestedLearnerId || requestedGoalId);
 
-  const scopeLoading = scope.status === "loading";
+  const scopeLoading = scope.status === "loading" || selectionLoading;
   const scopeError = scope.status === "error";
   const noClient = !scopeLoading && !scopeError && !clientId;
 
@@ -76,7 +82,7 @@ export default function TherapistGoalsPage() {
           </h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
-        {clientId && (
+        {clientId && !requestedLearnerMissing && !scopeLoading && !scopeError && (
           <div className="flex gap-2.5">
             {/* The IEP contribution is the page's only write; success is claimed
                 only after the API confirms it (was: fire-and-forget + a decoy

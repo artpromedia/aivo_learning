@@ -33,7 +33,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("next/link", () => ({ default: ({ href, children }: any) => <a href={href}>{children}</a> }));
-vi.mock("next-intl", () => ({ useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}` }));
+vi.mock("next-intl", () => ({
+  useTranslations: (namespace: string) => (key: string, values?: Record<string, unknown>) =>
+    `${namespace}.${key}${values ? ` ${Object.values(values).join(" ")}` : ""}`,
+}));
 vi.mock("@/lib/api", () => ({
   listHomework: (...args: unknown[]) => mocks.listHomework(...args),
   listSessions: (...args: unknown[]) => mocks.listSessions(...args),
@@ -41,7 +44,21 @@ vi.mock("@/lib/api", () => ({
 vi.mock("@/lib/api/wire/access", () => ({
   getEffectivePermissions: (...args: unknown[]) => mocks.getEffectivePermissions(...args),
 }));
-vi.mock("./CaregiverScope", () => ({ useCaregiverScope: () => mocks.scope }));
+vi.mock("./CaregiverScope", async () => {
+  const React = await import("react");
+  return {
+    useCaregiverScope: () => {
+      const [, rerender] = React.useReducer((count: number) => count + 1, 0);
+      return {
+        ...mocks.scope,
+        setActiveLearnerId: (learnerId: string) => {
+          mocks.scope.setActiveLearnerId(learnerId);
+          rerender();
+        },
+      };
+    },
+  };
+});
 vi.mock("./CaregiverAccessBanner", () => ({ CaregiverAccessBanner: () => null }));
 vi.mock("./LearnerSwitcher", () => ({ LearnerSwitcher: () => null }));
 vi.mock("@/components/parent/views/LessonShellSummaryCard", () => ({ LessonShellSummariesSection: () => null }));
@@ -49,6 +66,12 @@ vi.mock("@/components/parent/views/LessonShellSummaryCard", () => ({ LessonShell
 describe("caregiver exact destinations", () => {
   beforeEach(() => {
     mocks.search = "learner=learner-b&assignment=assignment-b";
+    mocks.scope.activeLearnerId = "learner-a";
+    mocks.scope.activeLearner = { learnerId: "learner-a", relationship: "caregiver", status: "ACCEPTED" };
+    mocks.scope.setActiveLearnerId.mockReset().mockImplementation((learnerId: string) => {
+      mocks.scope.activeLearnerId = learnerId;
+      mocks.scope.activeLearner = { learnerId, relationship: "caregiver", status: "ACCEPTED" };
+    });
     mocks.listHomework.mockReset().mockResolvedValue({
       status: "success",
       data: [{ id: "assignment-a", title: "Assignment A" }, { id: "assignment-b", title: "Assignment B" }],
@@ -67,18 +90,22 @@ describe("caregiver exact destinations", () => {
   it("reads and selects the requested learner's exact assignment", async () => {
     render(<CaregiverAssignmentsView />);
     expect(await screen.findByText("Assignment B")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "caregiver.assignments.title · Learner B" })).toBeTruthy();
     expect(screen.queryByText("Assignment A")).toBeNull();
     expect(mocks.listHomework).toHaveBeenCalledWith("learner-b");
     expect(mocks.getEffectivePermissions).toHaveBeenCalledWith("learner-b");
+    expect(mocks.scope.setActiveLearnerId).toHaveBeenCalledWith("learner-b");
   });
 
   it("reads and selects the requested learner's exact session", async () => {
     mocks.search = "learner=learner-b&session=session-b";
     render(<CaregiverSessionsView />);
     expect(await screen.findByText("Session B")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "caregiver.sessions.title · Learner B" })).toBeTruthy();
     expect(screen.queryByText("Session A")).toBeNull();
     expect(mocks.listSessions).toHaveBeenCalledWith("learner-b");
     expect(mocks.getEffectivePermissions).toHaveBeenCalledWith("learner-b");
+    expect(mocks.scope.setActiveLearnerId).toHaveBeenCalledWith("learner-b");
   });
 
   it("shows named recovery and performs no read for an ungranted learner", async () => {

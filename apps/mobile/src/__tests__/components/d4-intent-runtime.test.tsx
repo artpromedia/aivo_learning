@@ -197,6 +197,23 @@ describe("D4 mounted intent consumers", () => {
     openURL.mockRestore();
   });
 
+  it("marks a pending-only notice when a decision filter arrives in the route intent query", () => {
+    route.current = {
+      screen: "web-handoff",
+      canonicalPath: "/teacher/review-queue",
+      params: { path: "/teacher/review-queue" },
+      query: { status: "confirmed" },
+    };
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
+    render(<WebHandoff />);
+
+    fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" }));
+    expect(openURL).toHaveBeenCalledWith(
+      "https://aivolearning.com/teacher/review-queue?pendingOnly=1",
+    );
+    openURL.mockRestore();
+  });
+
   it("distinguishes unavailable this-week evidence from confirmed empty evidence", async () => {
     route.current = { screen: "parent-adaptive", subview: "this-week", params: { learnerId: "learner-a" } };
     mockNativeOverview.mockResolvedValue({

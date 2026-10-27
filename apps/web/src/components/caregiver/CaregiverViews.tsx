@@ -51,14 +51,37 @@ function PageFrame({
   children: React.ReactNode;
 }) {
   const tc = useTranslations("common");
-  const { status, activeLearner, nameFor } = useCaregiverScope();
-  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  const {
+    status,
+    learners,
+    activeLearner,
+    activeLearnerId,
+    setActiveLearnerId,
+    nameFor,
+  } = useCaregiverScope();
+  const requestedLearnerGranted = Boolean(
+    learnerId && learners.some((learner) => learner.learnerId === learnerId),
+  );
+  React.useEffect(() => {
+    if (requestedLearnerGranted && learnerId && activeLearnerId !== learnerId) {
+      setActiveLearnerId(learnerId);
+    }
+  }, [requestedLearnerGranted, learnerId, activeLearnerId, setActiveLearnerId]);
+  if (
+    status === "loading" ||
+    (requestedLearnerGranted && activeLearnerId !== learnerId)
+  ) {
+    return <Loading label={tc("states.loading")} card />;
+  }
   if (status === "no-access") return <NoAccessSplash />;
+  const learnerName = learnerId ? nameFor(learnerId) ?? tc("nameUnavailable") : null;
   return (
     <div>
       <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
       <LearnerSwitcher />
-      <h1 className="font-heading text-[28px] font-bold text-ink">{title}</h1>
+      <h1 className="font-heading text-[28px] font-bold text-ink">
+        {learnerName ? `${title} · ${learnerName}` : title}
+      </h1>
       {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
       <div className="mt-5">{children}</div>
     </div>

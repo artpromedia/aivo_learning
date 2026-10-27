@@ -43,7 +43,10 @@ export function WebHandoff() {
   const [, reviewQueueSourceQuery = ""] = (reviewQueueSourcePath ?? "").split("?", 2);
   const reviewQueueSource = new URLSearchParams(reviewQueueSourceQuery);
   const unsupportedReviewQueueFilter = reviewQueueSource.has("filter") || reviewQueueSource.has("status") ||
-    reviewQueueSource.has("pendingOnly");
+    reviewQueueSource.has("pendingOnly") ||
+    intent?.query.filter !== undefined ||
+    intent?.query.status !== undefined ||
+    intent?.query.pendingOnly === "1";
   const invalidReviewQueueParams = [...reviewQueueSource.keys()]
     .some((key) => !["learner", "filter", "status", "pendingOnly"].includes(key)) ||
     (reviewQueueSource.has("pendingOnly") && reviewQueueSource.get("pendingOnly") !== "1");
