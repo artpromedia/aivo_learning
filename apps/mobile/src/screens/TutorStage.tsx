@@ -905,7 +905,7 @@ export function TutorStage() {
           text={stepPrompt}
           largeText={Boolean(session.renderProfile?.largeText)}
           autoRead={readAloudPermitted(step) && (Boolean(session.renderProfile?.readAloudAuto) || Boolean(step.presentation?.autoReadAloud))}
-          onReadAloud={readCurrentAloud}
+          onReadAloud={readAloudPermitted(step) ? readCurrentAloud : undefined}
         />
       ) : null;
     // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
@@ -1168,7 +1168,7 @@ export function TutorStage() {
         supportPending={session.supportPending}
         supportNotice={session.supportNotice}
         onClose={() => setSupportOpen(false)}
-        onReadAloud={readCurrentAloud}
+        onReadAloud={session.step && readAloudPermitted(session.step) ? readCurrentAloud : undefined}
         onAnotherWay={() => void session.anotherWay()}
         onHint={() => void session.stuck()}
         onScratchpad={() => {
@@ -1185,7 +1185,7 @@ export function TutorStage() {
           setSupportOpen(false);
           void session.startBreak();
         }}
-        onRepeat={repeatStep}
+        onRepeat={session.step && readAloudPermitted(session.step) ? repeatStep : undefined}
         onAacInput={() => {
           // D1: stays IN the lesson. The response-method sheet opens over
           // the step instead of deep-linking to the Settings screen and

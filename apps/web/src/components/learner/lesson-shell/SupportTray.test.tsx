@@ -338,3 +338,14 @@ describe("SupportTray", () => {
     expect(props.onAskTutor).not.toHaveBeenCalled();
   });
 });
+
+describe("task-support@v1 readAloud: not_permitted", () => {
+  it("offers no read-aloud when the host passes none (a reading construct), and keeps it otherwise", () => {
+    render({ onReadAloud: undefined });
+    expect(host!.querySelector('[data-testid="lesson-support-read-aloud"]')).toBeNull();
+    act(() => root!.unmount());
+    host!.remove();
+    render({});
+    expect(host!.querySelector('[data-testid="lesson-support-read-aloud"]')).not.toBeNull();
+  });
+});

@@ -983,9 +983,7 @@ export function LessonShellClient({
             stageLabel={t(`stages.${step.stage}`)}
             largeText={largeText}
             autoRead={readAloudPermitted(step) && (!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud)}
-            onReadAloud={() => {
-              if (readAloudPermitted(step)) readAloudWithSweep(readText);
-            }}
+            onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
             readingWord={readingWord}
           />
         </div>
@@ -1323,7 +1321,7 @@ export function LessonShellClient({
         hintsTotal={step.hintCount ?? 0}
         supportPending={view.supportPending}
         supportNotice={supportOpen ? view.supportNotice : null}
-        onReadAloud={() => readAloudWithSweep(readText)}
+        onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}
         onAskTutor={() => {
@@ -1338,7 +1336,7 @@ export function LessonShellClient({
           setSupportOpen(false);
           setScratchOpen(true);
         }}
-        onRepeat={() => repeatStep()}
+        onRepeat={readAloudPermitted(step) ? () => repeatStep() : undefined}
         onAacInput={() => {
           // Stays IN the lesson: the sheet opens over the step instead of
           // navigating to settings and abandoning the work in progress. The
