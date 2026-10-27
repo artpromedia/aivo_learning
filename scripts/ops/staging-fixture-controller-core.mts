@@ -57,6 +57,7 @@ import {
   sanitizeLane,
   type LeaseStore,
 } from "./fixture-lease.mts";
+import { canonicalEmail, deriveCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // required-state.yaml (canonical contract) — targeted subset parser

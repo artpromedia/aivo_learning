@@ -1071,7 +1071,6 @@ jobs:
             --out journey-evidence-summary.json \
             --markdown-out journey-evidence-summary.md
           cat journey-evidence-summary.md >> "$GITHUB_STEP_SUMMARY"
-
       - name: Upload journey report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
