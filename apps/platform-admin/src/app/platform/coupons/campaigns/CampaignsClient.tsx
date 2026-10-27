@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge, Button, Card } from "@/components/primitives";
-import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import {
   CAMPAIGN_CHANNELS,
   campaignErrorText,
@@ -73,6 +74,7 @@ type Load =
   | { kind: "ready"; campaigns: Campaign[] };
 
 export function CampaignsClient({ canManage }: { canManage: boolean }) {
+  const t = useTranslations("confirmDialog");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [templates, setTemplates] = useState<CampaignTemplate[]>([]);
   const [creating, setCreating] = useState<CampaignTemplate | "blank" | null>(null);
@@ -105,6 +107,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
         : { tone: "ok", text: `${verb} requested for “${c.name}”. Showing the server's current state.` },
     );
     await refresh();
+    return outcomeFromResult(r, t("failedFallback"));
   }
 
   if (load.kind === "loading") {
@@ -213,6 +216,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
                     <Button
                       onClick={() =>
                         setConfirm({
+                          operationKey: `campaign.publish:${c.id}`,
                           title: `Publish “${c.name}”?`,
                           body: "Billing validates the window, limits and provider sync before customers can use it.",
                           confirmLabel: "Publish",
@@ -232,6 +236,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
                       variant="danger"
                       onClick={() =>
                         setConfirm({
+                          operationKey: `campaign.revoke:${c.id}`,
                           title: `Revoke “${c.name}”?`,
                           body: "New checkouts stop using it. Already-paid subscriptions keep the terms billing recorded.",
                           confirmLabel: "Revoke",

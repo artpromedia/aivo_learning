@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
-import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useTranslations } from "next-intl";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { refundPadDeposit } from "@/lib/platform-api";
 import type { PadWaitlistRow, PadColorMixEntry } from "@/lib/platform-api/types";
@@ -96,6 +97,7 @@ export function PadWaitlistClient({
   colorMix: PadColorMixEntry[];
   canManage: boolean;
 }) {
+  const t = useTranslations("confirmDialog");
   const router = useRouter();
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -159,6 +161,7 @@ export function PadWaitlistClient({
             label: "Refund deposit", manage: true, danger: true,
             onSelect: () =>
               setConfirm({
+                operationKey: `pad.refund:${r.reservationId}`,
                 title: `Refund the ${money(r.depositCents)} deposit for ${r.maskedEmail}?`,
                 body: "Flips the reservation to refunded and releases their place in the deposit queue. The waitlist sign-up itself is kept.",
                 confirmLabel: "Refund deposit", tone: "danger", needReason: true,
@@ -171,8 +174,8 @@ export function PadWaitlistClient({
                     // reaches the server-rendered stat strip + color-mix rail.
                     setReload((n) => n + 1);
                     router.refresh();
-                  }
-                  else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Refund failed (${res.status === "error" ? res.error : "unknown"}).`);
+                  } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Refund failed (${res.status === "error" ? res.error : "unknown"}).`);
+                  return outcomeFromResult(res, t("failedFallback"));
                 },
               }),
           },

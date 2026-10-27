@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -11,6 +12,7 @@ import { cn } from "@/lib/cn";
  * no auto-refresh (no backing for one), so none is rendered.
  */
 export function RefreshButton({ snapshotLabel }: { snapshotLabel: string }) {
+  const t = useTranslations("platformOverview");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [announce, setAnnounce] = useState("");
@@ -23,7 +25,7 @@ export function RefreshButton({ snapshotLabel }: { snapshotLabel: string }) {
           setAnnounce("");
           startTransition(() => {
             router.refresh();
-            setAnnounce(`Re-read from source — ${snapshotLabel}`);
+            setAnnounce(t("refreshed", { label: snapshotLabel }));
           });
         }}
         disabled={pending}
@@ -34,7 +36,7 @@ export function RefreshButton({ snapshotLabel }: { snapshotLabel: string }) {
         )}
       >
         <RotateCw aria-hidden className={cn("h-3.5 w-3.5", pending ? "animate-spin motion-reduce:animate-none" : "")} />
-        {pending ? "Refreshing…" : "Refresh"}
+        {pending ? t("refreshing") : t("refresh")}
       </button>
       <span aria-live="polite" className="sr-only">
         {announce}

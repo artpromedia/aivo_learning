@@ -4,6 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import enMessages from "../../../../../messages/en.json";
 
 /**
  * UX pack A-1: a dashboard queue row's record link (`?record=<caseId>`)
@@ -53,7 +55,11 @@ async function mount(initialCaseId: string | null) {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<SupportClient canManage={false} initialCaseId={initialCaseId} />);
+    root!.render(
+      <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+        <SupportClient canManage={false} initialCaseId={initialCaseId} />
+      </NextIntlClientProvider>,
+    );
   });
 }
 

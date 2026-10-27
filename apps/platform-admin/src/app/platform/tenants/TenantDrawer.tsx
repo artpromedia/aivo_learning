@@ -7,7 +7,7 @@ import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { startTenantImpersonation, suspendTenant } from "@/lib/platform-api";
 import type { TenantRow } from "@/lib/platform-api/types";
 import type { StepUpRun } from "@/components/auth/useStepUp";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 /**
  * Tenant detail drawer. Read-only profile + role-gated actions. "Log in to
@@ -29,7 +29,8 @@ export function TenantDrawer({
   onEdit: (t: TenantRow) => void;
   run: StepUpRun;
 }) {
-  const t = useTranslations("schoolDeployments");
+  const t = useTranslations("tenants");
+  const locale = useLocale();
   if (!tenant) return <Drawer open={false} onClose={onClose}>{null}</Drawer>;
   const statusTone = tenant.status === "active" ? "ok" : tenant.status === "trial" ? "warn" : "danger";
 
@@ -43,9 +44,9 @@ export function TenantDrawer({
           <div className="min-w-0">
             <div className="font-heading text-lg font-semibold text-ink">{tenant.name}</div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <Badge tone="info">{tenant.plan ?? "Enterprise"}</Badge>
-              <Badge tone={statusTone}>{tenant.status}</Badge>
-              <span className="text-[12px] font-semibold capitalize text-slate-400">{tenant.type}</span>
+              <Badge tone="info">{tenant.plan ?? t("enterprise")}</Badge>
+              <Badge tone={statusTone}>{t(tenant.status)}</Badge>
+              <span className="text-[12px] font-semibold capitalize text-slate-400">{t(tenant.type)}</span>
             </div>
           </div>
         </div>
@@ -57,55 +58,57 @@ export function TenantDrawer({
             href={`/platform/tenants/deployments?tenantId=${encodeURIComponent(tenant.id)}`}
             className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
           >
-            {t("title")}
+            {t("deployments")}
           </Link>
           <button
             onClick={() =>
               onConfirm({
-                title: `Log in to ${tenant.name} as admin?`,
-                body: "Starts a step-up-gated, time-boxed impersonation session. Every action is recorded against you.",
-                confirmLabel: "Start session", tone: "danger", needReason: true,
-                reasonPlaceholder: "Reason + ticket (e.g. SUP-2231 — reproduce roster bug)",
-                onConfirm: (reason) => run("impersonation.start", `Log in to ${tenant.name} as admin`, (stepUpToken) => startTenantImpersonation(tenant.id, reason!, stepUpToken)),
+                operationKey: `tenant.impersonation.start:${tenant.id}`,
+                title: t("sessionTitle", { name: tenant.name }),
+                body: t("sessionDescription"),
+                confirmLabel: t("startSession"), tone: "danger", needReason: true,
+                reasonPlaceholder: t("reasonPlaceholder"),
+                onConfirm: (reason) => run("impersonation.start", `${t("logInToAccount")} ${tenant.name}`, (stepUpToken) => startTenantImpersonation(tenant.id, reason!, stepUpToken)),
               })
             }
             className="inline-flex h-[38px] items-center gap-2 rounded-xl bg-internal px-4 text-[13px] font-bold text-white shadow-purple disabled:bg-plane-300"
             disabled={!canManage}
           >
-            Log in to account
+            {t("logInToAccount")}
           </button>
           {canManage ? (
             <button
               onClick={() => onEdit(tenant)}
               className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
             >
-              Edit organization
+              {t("editOrganization")}
             </button>
           ) : null}
           {canManage && tenant.status !== "suspended" ? (
             <button
               onClick={() =>
                 onConfirm({
-                  title: `Suspend ${tenant.name}?`, body: "Learners and staff lose access immediately.",
-                  confirmLabel: "Suspend tenant", tone: "danger", needReason: true,
-                  onConfirm: (reason) => run("tenant.suspend", `Suspend ${tenant.name}`, (stepUpToken) => suspendTenant(tenant.id, reason!, stepUpToken)),
+                  operationKey: `tenant.suspend:${tenant.id}`,
+                  title: t("suspendTitle", { name: tenant.name }), body: t("suspendDescription"),
+                  confirmLabel: t("suspendTenant"), tone: "danger", needReason: true,
+                  onConfirm: (reason) => run("tenant.suspend", `${t("suspendTenant")} ${tenant.name}`, (stepUpToken) => suspendTenant(tenant.id, reason!, stepUpToken)),
                 })
               }
               className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-amber-700"
             >
-              Suspend tenant
+              {t("suspendTenant")}
             </button>
           ) : null}
         </div>
 
-        <DrawerSection title="Contract & plan">
+        <DrawerSection title={t("contractAndPlan")}>
           <FieldList
             rows={[
-              { k: "Plan", v: tenant.plan ?? "Enterprise" },
-              { k: "Type", v: <span className="capitalize">{tenant.type}</span> },
-              { k: "Seats", v: tenant.seats.toLocaleString() },
-              { k: "Onboarded", v: tenant.created },
-              { k: "Tenant ID", v: <code className="font-mono text-[12px]">{tenant.id}</code> },
+              { k: t("plan"), v: tenant.plan ?? t("enterprise") },
+              { k: t("type"), v: <span className="capitalize">{t(tenant.type)}</span> },
+              { k: t("seats"), v: new Intl.NumberFormat(locale).format(tenant.seats) },
+              { k: t("onboarded"), v: tenant.created },
+              { k: t("tenantId"), v: <code className="font-mono text-[12px]">{tenant.id}</code> },
             ]}
           />
         </DrawerSection>

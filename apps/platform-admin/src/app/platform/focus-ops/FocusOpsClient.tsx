@@ -155,6 +155,7 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
 
   const confirmRelease = (row: { tenantId: string; deviceId: string; label: string }) =>
     setConfirm({
+      operationKey: `focus.release:${row.tenantId}:${row.deviceId}`,
       title: `Release Focus on ${row.label}?`,
       body:
         "Requests a remote release through the evidence-gated rail. The command is REQUESTED only — it completes when the device acknowledges and the native release is verified. The learner's session ends safely; nothing is force-killed.",
@@ -170,6 +171,7 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
 
   const confirmQuarantine = (row: FocusOpsDeviceRow) =>
     setConfirm({
+      operationKey: `focus.quarantine:${row.tenantId}:${row.id}`,
       title: row.quarantined ? `Lift quarantine on ${row.serial}?` : `Quarantine ${row.serial}?`,
       body: row.quarantined
         ? "Restores Focus eligibility. The device must pass a protection re-verification before any verified tier is claimed again."

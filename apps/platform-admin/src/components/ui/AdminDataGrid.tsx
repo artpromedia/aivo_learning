@@ -14,7 +14,7 @@ import {
   type GridQueryState, type SavedView,
 } from "@aivo/admin-contracts/grid";
 import { preserveNavParams } from "@aivo/admin-contracts/record-links";
-import { COPY } from "@/copy";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export interface GridColumn<Row> {
@@ -98,6 +98,9 @@ export function AdminDataGrid<Row extends { id: string }>({
   /** Change to re-fetch the current page (e.g. after a mutation succeeds). */
   reloadKey?: unknown;
 }) {
+  const t = useTranslations("adminDataGrid");
+  const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale);
   // ── query state ⇄ URL ──────────────────────────────────────────────────────
   // Client-side navigation renders the new page before window.location
   // updates, so the router's search params are the source of truth.
@@ -187,24 +190,26 @@ export function AdminDataGrid<Row extends { id: string }>({
       <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-[15px]">
         <h2 className="font-heading text-[15.5px] font-semibold text-ink">{heading}</h2>
         <span className="rounded-full border border-plane-200 bg-plane-100 px-2 py-0.5 text-[11.5px] font-bold text-slate-600">
-          {page?.total === null || page === null ? "…" : page.total.toLocaleString()}
+          {page?.total === null || page === null ? "…" : numberFormat.format(page.total)}
         </span>
         {page ? (
-          <span className="text-[11px] font-semibold text-slate-400">{COPY.data.updated(page.asOf)}</span>
+          <span className="text-[11px] font-semibold text-slate-400">
+            {t("updated", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(page.asOf)) })}
+          </span>
         ) : null}
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <label className="sr-only" htmlFor={`grid-search-${heading}`}>{COPY.grid.searchPlaceholder(heading)}</label>
+        <div className="ms-auto flex items-center gap-1.5">
+          <label className="sr-only" htmlFor={`grid-search-${heading}`}>{t("searchLabel", { heading })}</label>
           <input
             id={`grid-search-${heading}`}
             value={query.search}
             onChange={(e) => change({ search: e.target.value })}
-            placeholder={COPY.grid.searchPlaceholder(heading.toLowerCase())}
+            placeholder={t("searchPlaceholder", { heading: heading.toLowerCase() })}
             className="h-[30px] w-[190px] rounded-lg border border-plane-200 px-2.5 text-[12.5px] text-ink outline-none placeholder:text-slate-400 focus:border-aivo-primary-light"
           />
           {savedViews?.length ? (
             <select
-              aria-label={COPY.grid.savedView}
+              aria-label={t("savedView")}
               className="h-[30px] rounded-lg border border-plane-200 bg-white px-2 text-[11.5px] font-bold text-slate-600"
               value=""
               onChange={(e) => {
@@ -212,7 +217,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                 if (view) change(view.query);
               }}
             >
-              <option value="">{COPY.grid.savedView}</option>
+              <option value="">{t("savedView")}</option>
               {savedViews.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
             </select>
           ) : null}
@@ -221,7 +226,7 @@ export function AdminDataGrid<Row extends { id: string }>({
             onClick={() => setDensity((d) => (d === "dense" ? "comfortable" : "dense"))}
             className="h-[30px] rounded-lg border border-plane-200 bg-white px-2.5 text-[11.5px] font-bold text-slate-600 hover:bg-plane-50"
           >
-            {density === "dense" ? COPY.grid.comfortable : COPY.grid.dense}
+            {density === "dense" ? t("comfortable") : t("dense")}
           </button>
         </div>
       </div>
@@ -238,7 +243,7 @@ export function AdminDataGrid<Row extends { id: string }>({
             >
               {filterLabel(filter)}
               <X className="h-3 w-3" aria-hidden />
-              <span className="sr-only">Remove filter {filterLabel(filter)}</span>
+              <span className="sr-only">{t("removeFilter", { filter: filterLabel(filter) })}</span>
             </button>
           ))}
           <button
@@ -246,7 +251,7 @@ export function AdminDataGrid<Row extends { id: string }>({
             onClick={() => change({ filters: [] })}
             className="text-[11px] font-bold text-slate-400 underline-offset-2 hover:underline"
           >
-            {COPY.grid.clearFilters}
+            {t("clearFilters")}
           </button>
         </div>
       ) : null}
@@ -254,7 +259,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       {/* ── bulk bar: every action defined + confirmed, export → wizard ── */}
       {selIds.length > 0 && bulkActions?.length ? (
         <div className="flex items-center gap-2 border-y border-perm-narrowed-fg/15 bg-perm-narrowed-bg px-5 py-2">
-          <span className="text-[11.5px] font-extrabold text-perm-narrowed-fg">{COPY.grid.selected(selIds.length)}</span>
+          <span className="text-[11.5px] font-extrabold text-perm-narrowed-fg">{t("selected", { count: selIds.length })}</span>
           {bulkActions.map((action) => (
             <button
               key={action.key}
@@ -267,15 +272,15 @@ export function AdminDataGrid<Row extends { id: string }>({
                   : "border-perm-narrowed-fg/20 text-perm-narrowed-fg hover:bg-white/60",
               )}
             >
-              {action.kind === "export" ? COPY.grid.exportToWizard : action.label}
+              {action.kind === "export" ? t("exportToWizard") : action.label}
             </button>
           ))}
           <button
             type="button"
-            onClick={() => { setSel({}); announce("Selection cleared"); }}
-            className="ml-auto text-[11px] font-bold text-slate-400 underline-offset-2 hover:underline"
+            onClick={() => { setSel({}); announce(t("selectionCleared")); }}
+            className="ms-auto text-[11px] font-bold text-slate-400 underline-offset-2 hover:underline"
           >
-            Clear selection
+            {t("clearSelection")}
           </button>
         </div>
       ) : null}
@@ -283,7 +288,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       {/* ── tabs = named server filters ── */}
       {tabs?.length ? (
         <div className="flex items-center gap-1 border-b border-plane-100 px-5" role="tablist">
-          {[{ key: "", label: "All" }, ...tabs].map((tab) => {
+          {[{ key: "", label: t("all") }, ...tabs].map((tab) => {
             const on = tab.key === query.tab;
             return (
               <button
@@ -307,9 +312,9 @@ export function AdminDataGrid<Row extends { id: string }>({
       {page && page.missingSources.length > 0 ? (
         <div className="flex items-center gap-2 border-b border-plane-100 bg-freshness-partial/10 px-5 py-2 text-[11.5px] font-bold text-freshness-stale">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {COPY.grid.partial(page.missingSources.join(", "))}
-          <button type="button" onClick={() => load(query)} className="ml-auto inline-flex items-center gap-1 underline-offset-2 hover:underline">
-            <RotateCw className="h-3 w-3" aria-hidden /> {COPY.data.retry}
+          {t("partial", { sources: page.missingSources.join(", ") })}
+          <button type="button" onClick={() => load(query)} className="ms-auto inline-flex items-center gap-1 underline-offset-2 hover:underline">
+            <RotateCw className="h-3 w-3" aria-hidden /> {t("retry")}
           </button>
         </div>
       ) : null}
@@ -318,17 +323,17 @@ export function AdminDataGrid<Row extends { id: string }>({
       {status === "error" ? (
         <div className="flex flex-col items-center gap-3 p-10 text-center">
           <AlertTriangle className="h-6 w-6 text-freshness-stale" aria-hidden />
-          <p className="text-[13px] font-bold text-slate-600">{COPY.grid.errorTitle}</p>
+          <p className="text-[13px] font-bold text-slate-600">{t("errorTitle")}</p>
           <button
             type="button"
             onClick={() => load(query)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-plane-200 bg-white px-3 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-plane-50"
           >
-            <RotateCw className="h-3.5 w-3.5" aria-hidden /> {COPY.data.retry}
+            <RotateCw className="h-3.5 w-3.5" aria-hidden /> {t("retry")}
           </button>
         </div>
       ) : status === "loading" && !page ? (
-        <div role="status" aria-label={COPY.grid.loading} className="space-y-2 p-5">
+        <div role="status" aria-label={t("loading")} className="space-y-2 p-5">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="h-9 animate-pulse rounded-lg bg-plane-100" />
           ))}
@@ -336,7 +341,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       ) : rows.length === 0 ? (
         <div className="p-9 text-center">
           <p className="text-[13.5px] font-bold text-slate-600">
-            {query.search || query.filters.length ? COPY.grid.emptyFiltered : emptyTitle ?? COPY.grid.emptyTitle}
+            {query.search || query.filters.length ? t("emptyFiltered") : emptyTitle ?? t("emptyTitle")}
           </p>
           {emptyBody && !query.search && !query.filters.length ? (
             <p className="mt-1 text-[12.5px] text-slate-400">{emptyBody}</p>
@@ -347,7 +352,7 @@ export function AdminDataGrid<Row extends { id: string }>({
               onClick={() => change({ search: "", filters: [], tab: "" })}
               className="mt-2 text-[12px] font-bold text-aivo-primary underline-offset-2 hover:underline"
             >
-              {COPY.grid.clearFilters}
+              {t("clearFilters")}
             </button>
           ) : null}
         </div>
@@ -358,7 +363,7 @@ export function AdminDataGrid<Row extends { id: string }>({
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="border-b border-plane-100 bg-plane-50">
-                  {selectable ? <th scope="col" className="w-10 py-[11px] pl-5"><span className="sr-only">Select</span></th> : null}
+                  {selectable ? <th scope="col" className="w-10 py-[11px] ps-5"><span className="sr-only">{t("select")}</span></th> : null}
                   {columns.map((c) => {
                     const sorted = query.sort?.columnKey === c.key ? query.sort.dir : null;
                     return (
@@ -368,13 +373,14 @@ export function AdminDataGrid<Row extends { id: string }>({
                         aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : c.sortable ? "none" : undefined}
                         className={cn(
                           "px-4 py-[11px] text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-slate-400",
-                          c.align === "right" ? "text-right" : "text-left",
+                          c.align === "right" ? "text-end" : "text-start",
                         )}
                       >
                         {c.sortable ? (
                           <button
                             type="button"
                             onClick={() => toggleSort(c.key)}
+                            aria-label={t("sortBy", { column: c.label })}
                             className="inline-flex items-center gap-1.5 uppercase tracking-[0.07em] outline-offset-2"
                           >
                             {c.label}
@@ -388,7 +394,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                       </th>
                     );
                   })}
-                  {rowActions ? <th scope="col" className="w-11"><span className="sr-only">Row actions</span></th> : null}
+                  {rowActions ? <th scope="col" className="w-11"><span className="sr-only">{t("rowActionsHeading")}</span></th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -413,7 +419,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                         ? {
                             role: "button" as const,
                             tabIndex: 0,
-                            "aria-label": COPY.grid.openRow(name),
+                            "aria-label": t("openRow", { name }),
                             onClick: (e: React.MouseEvent) => {
                               if (fromInteractive(e.target)) return;
                               onRowClick(row);
@@ -428,16 +434,16 @@ export function AdminDataGrid<Row extends { id: string }>({
                         : {})}
                     >
                       {selectable ? (
-                        <td className="pl-5">
-                          <input
-                            type="checkbox"
-                            aria-label={COPY.grid.selectRow(name)}
+                        <td className="ps-5">
+                            <input
+                              type="checkbox"
+                              aria-label={t("selectRow", { name })}
                             checked={!!sel[row.id]}
                             onChange={() => {
                               setSel((s) => {
                                 const n = { ...s };
                                 if (n[row.id]) delete n[row.id]; else n[row.id] = true;
-                                announce(COPY.grid.selected(Object.keys(n).length));
+                                announce(t("selected", { count: Object.keys(n).length }));
                                 return n;
                               });
                             }}
@@ -450,18 +456,18 @@ export function AdminDataGrid<Row extends { id: string }>({
                           key={c.key}
                           className={cn(
                             "px-4 align-middle text-slate-700", rowPad,
-                            c.align === "right" ? "text-right" : "text-left",
+                            c.align === "right" ? "text-end" : "text-start",
                           )}
                         >
                           {c.cell(row)}
                         </td>
                       ))}
                       {rowActions ? (
-                        <td className="relative pr-3.5 text-right">
+                        <td className="relative pe-3.5 text-end">
                           {actions.length ? (
                             <button
                               type="button"
-                              aria-label={COPY.grid.rowActions(name)}
+                              aria-label={t("rowActions", { name })}
                               aria-haspopup="menu"
                               aria-expanded={menuFor === row.id}
                               onClick={() => setMenuFor((m) => (m === row.id ? null : row.id))}
@@ -473,7 +479,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                           {menuFor === row.id ? (
                             <>
                               <div className="fixed inset-0 z-[110]" onClick={() => setMenuFor(null)} />
-                              <div role="menu" aria-label={COPY.grid.rowActions(name)} className="absolute right-3 z-[111] mt-1 min-w-[184px] rounded-2xl border border-plane-200 bg-white p-1.5 text-left shadow-xl">
+                              <div role="menu" aria-label={t("rowActions", { name })} className="absolute end-3 z-[111] mt-1 min-w-[184px] rounded-2xl border border-plane-200 bg-white p-1.5 text-start shadow-xl">
                                 {actions.map((a) => (
                                   <button
                                     key={a.label}
@@ -512,9 +518,9 @@ export function AdminDataGrid<Row extends { id: string }>({
                 <li key={row.id} className="rounded-xl border border-plane-200 bg-white p-3">
                   <div className="flex items-center gap-2">
                     {selectable ? (
-                      <input
-                        type="checkbox"
-                        aria-label={COPY.grid.selectRow(name)}
+                        <input
+                          type="checkbox"
+                          aria-label={t("selectRow", { name })}
                         checked={!!sel[row.id]}
                         onChange={() => setSel((s) => {
                           const n = { ...s };
@@ -525,7 +531,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                       />
                     ) : null}
                     <span className="text-[13px] font-extrabold text-ink">{title.cell(row)}</span>
-                    <span className="ml-auto flex items-center gap-1.5">{badges.map((b) => <span key={b.key}>{b.cell(row)}</span>)}</span>
+                    <span className="ms-auto flex items-center gap-1.5">{badges.map((b) => <span key={b.key}>{b.cell(row)}</span>)}</span>
                   </div>
                   <dl className="mt-1.5 space-y-0.5">
                     {meta.map((c) => (
@@ -541,7 +547,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                       onClick={() => onRowClick(row)}
                       className="mt-2 text-[12px] font-extrabold text-aivo-primary underline-offset-2 hover:underline"
                     >
-                      Open {name}
+                      {t("openRow", { name })}
                     </button>
                   ) : null}
                 </li>
@@ -556,7 +562,7 @@ export function AdminDataGrid<Row extends { id: string }>({
         <div className="flex items-center gap-2 border-t border-plane-100 bg-perm-denied-bg px-5 py-2">
           <Lock className="h-3.5 w-3.5 shrink-0 text-perm-denied-fg" aria-hidden />
           <span className="text-[11px] font-bold text-perm-denied-fg">
-            {COPY.grid.hiddenColumns(page.hiddenColumns.map((c) => c.label))}{" "}
+            {t("hiddenColumns", { columns: page.hiddenColumns.map((c) => c.label).join(", ") })}{" "}
             {page.hiddenColumns[0]?.reason}
           </span>
         </div>
@@ -566,23 +572,27 @@ export function AdminDataGrid<Row extends { id: string }>({
       {rows.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plane-100 px-5 py-3">
           <span className="text-[12.5px] font-semibold text-slate-400">
-            {page ? COPY.grid.range(page.offset, page.offset + rows.length - 1, page.total) : ""}
-            <span className="ml-2 hidden text-[11px] sm:inline">· {COPY.grid.serverNote}</span>
+            {page ? t("range", {
+              start: numberFormat.format(page.offset),
+              end: numberFormat.format(page.offset + rows.length - 1),
+              total: page.total === null ? t("unknownTotal") : numberFormat.format(page.total),
+            }) : ""}
+            <span className="ms-2 hidden text-[11px] sm:inline">· {t("serverNote")}</span>
           </span>
           <div className="flex items-center gap-1.5">
             <select
-              aria-label="Rows per page"
+              aria-label={t("rowsPerPage")}
               value={query.pageSize}
               onChange={(e) => change({ pageSize: Number(e.target.value) })}
               className="h-[30px] rounded-lg border border-plane-200 bg-white px-1.5 text-[12px] font-bold text-slate-600"
             >
-              {PAGE_SIZES.map((n) => <option key={n} value={n}>{COPY.grid.perPage(n)}</option>)}
+              {PAGE_SIZES.map((n) => <option key={n} value={n}>{t("perPage", { count: n })}</option>)}
             </select>
             <button
               type="button"
               disabled={!page?.prevCursor && (page?.offset ?? 1) <= 1}
               onClick={() => setQuery({ ...query, cursor: page?.prevCursor ?? null })}
-              aria-label={COPY.grid.previous}
+              aria-label={t("previous")}
               className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-plane-200 bg-white text-slate-600 disabled:text-plane-300"
             >
               <ChevronLeft className="h-[15px] w-[15px]" aria-hidden />
@@ -591,7 +601,7 @@ export function AdminDataGrid<Row extends { id: string }>({
               type="button"
               disabled={!page?.nextCursor}
               onClick={() => setQuery({ ...query, cursor: page?.nextCursor ?? null })}
-              aria-label={COPY.grid.next}
+              aria-label={t("next")}
               className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-plane-200 bg-white text-slate-600 disabled:text-plane-300"
             >
               <ChevronRight className="h-[15px] w-[15px]" aria-hidden />

@@ -150,6 +150,7 @@ export function SecurityClient({
             label: "Resolve incident", manage: true,
             onSelect: () =>
               setConfirm({
+                operationKey: `security.resolve:${r.id}`,
                 title: `Resolve ${r.title}?`,
                 confirmLabel: "Resolve", tone: "neutral", needReason: true,
                 onConfirm: (reason) => mutate("security.policy.write", `Resolve incident ${r.title}`, (stepUpToken) => resolveIncident(r.id, reason!, stepUpToken)),
