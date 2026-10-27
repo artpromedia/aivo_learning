@@ -122,12 +122,12 @@
           "minCases": 3
         },
         {
-          "file": "test/bx06-objective-mapping.test.ts",
-          "minCases": 13
-        },
-        {
           "file": "test/bx06-mapping-grade-validation.test.ts",
           "minCases": 20
+        },
+        {
+          "file": "test/bx06-objective-mapping.test.ts",
+          "minCases": 13
         },
         {
           "file": "test/bx08-holiday-lifecycle.test.ts",
@@ -171,6 +171,10 @@
         },
         {
           "file": "test/c09-probe-v3-roster-rate-limit.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/care-support-evidence.test.ts",
           "minCases": 1
         },
         {
@@ -382,6 +386,18 @@
           "minCases": 6
         },
         {
+          "file": "test/role-task-http.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/role-task-microseconds.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/role-task-pagination.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/role-tasks.test.ts",
           "minCases": 21
         },
@@ -432,6 +448,10 @@
         {
           "file": "test/teacher-parity-concurrency.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "test/teacher-quiz-submission-review.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/teacher-quizzes.test.ts",
