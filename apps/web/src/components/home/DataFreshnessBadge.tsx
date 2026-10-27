@@ -1,9 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { freshnessBadge, type FreshnessInput } from "./contract";
+
+export function useNow(intervalMs = 30_000) {
+  const [now, setNow] = React.useState(() => new Date());
+  React.useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), intervalMs);
+    return () => window.clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}
 
 /**
  * Doc-13 freshness vocabulary. The ONLY component allowed to render "Live",
@@ -19,7 +28,9 @@ export function DataFreshnessBadge({
   className?: string;
 }) {
   const t = useTranslations("home.freshness");
-  const badge = freshnessBadge(input);
+  const locale = useLocale();
+  const now = useNow();
+  const badge = freshnessBadge({ ...input, now, locale });
 
   const label =
     badge.kind === "updated"

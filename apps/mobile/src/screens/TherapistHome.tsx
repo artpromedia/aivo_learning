@@ -20,7 +20,7 @@ import {
   PrimaryActionCard,
   PriorityInbox,
 } from "@mobile/components/home/HomeKit";
-import { resolveTherapistPrimary, type HomeTask } from "@/components/home/contract";
+import { resolveTherapistPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentTherapistPrimary } from "@/components/home/presenters";
 import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
@@ -78,10 +78,10 @@ export function TherapistHome() {
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
   // Stamp of the last successful today-schedule read — ages honestly instead
   // of claiming "just now" forever (web parity).
-  const todayUpdatedAtLabel = React.useMemo(
+  const todayReadAt = React.useMemo(
     () =>
       today.status === "success"
-        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        ? new Date()
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [today.status, today.data],
@@ -95,7 +95,7 @@ export function TherapistHome() {
         // unavailable on failure — never a badge beside data that isn't there.
         freshness={
           today.status === "success"
-            ? { updatedAtLabel: todayUpdatedAtLabel }
+            ? { readAt: todayReadAt }
             : today.status === "error"
               ? { unavailable: true }
               : undefined
@@ -227,13 +227,14 @@ export function TherapistHome() {
           <PriorityInbox
             tasks={taskRows}
             coverage={feed?.coverage}
+            pending={sourceState(tasks) === "pending"}
             promotedTaskId={primaryPresentation.task?.id}
             onOpenTask={(task) => {
               if (task.taskAction) openResolvedTask(task.taskAction);
               else if (task.screen) navigate(task.screen);
             }}
             degraded={
-              tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false)
+              sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || (feed ? hasUnreadableKinds(feed) : false)
                 ? { message: t("tasksUnavailable"), onRetry: tasks.reload }
                 : undefined
             }

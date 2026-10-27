@@ -56,6 +56,7 @@ import {
 } from "@/components/home";
 import { countOfKind, hasKind, hasUnreadableKinds, type RoleTaskKind } from "@aivo/role-tasks";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
+import { sourceState } from "@/components/home/contract";
 
 export function TherapistHomeV2({ name }: { name: string }) {
   const t = useTranslations("therapist.home");
@@ -120,7 +121,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
           ? t("caseloadLabel", { count: caseloadClients.length })
           : undefined
       }
-      freshness={{ justNow: true }}
+      freshness={{ serverGeneratedAt: tasks.data?.generatedAt }}
     />
   );
 
@@ -144,7 +145,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
    * "all caught up" over a failed read — the specific failure the audit
    * named.
    */
-  const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
+  const tasksDegraded = sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || (feed ? hasUnreadableKinds(feed) : false);
 
   const taskPrimary = (
     actionType: string,
@@ -333,13 +334,15 @@ export function TherapistHomeV2({ name }: { name: string }) {
           tasks={inboxTasks}
           promotedTaskId={primaryPresentation.task?.id}
           coverage={tasks.data?.coverage}
+          sourceStatus={sourceState(tasks)}
           degraded={
-            notesDue.status === "error" || convos.status === "error" || tasksDegraded
+            notesDue.status === "error" || convos.status === "error" || sessions.status === "error" || tasksDegraded
               ? {
                   message: t("inbox.sourcesUnavailable"),
                   onRetry: () => {
                     if (notesDue.status === "error") notesDue.reload();
                     if (convos.status === "error") convos.reload();
+                    if (sessions.status === "error") sessions.reload();
                     if (tasksDegraded) tasks.reload();
                   },
                 }

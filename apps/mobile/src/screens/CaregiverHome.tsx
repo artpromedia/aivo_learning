@@ -11,7 +11,7 @@ import { hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aiv
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { Skeleton } from "@mobile/components/StateKit";
+import { ErrorState, Skeleton } from "@mobile/components/StateKit";
 import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import type { Result } from "@/lib/contracts/types";
@@ -24,7 +24,7 @@ import {
   PrimaryActionCard,
   PriorityInbox,
 } from "@mobile/components/home/HomeKit";
-import { isOpenHomework, resolveCaregiverPrimary, type HomeTask } from "@/components/home/contract";
+import { isOpenHomework, resolveCaregiverPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentCaregiverPrimary } from "@/components/home/presenters";
 import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
@@ -125,8 +125,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
    * one reported back.
    */
   const conversations = useData<Conversation[]>(
-    () => (learnerId ? api.listConversations(learnerId) : api.listConversations()),
-    [learnerId],
+    () => grantRefs.status === "success" ? (learnerId ? api.listConversations(learnerId) : api.listConversations()) : Promise.resolve({ status: "success" as const, data: [] as Conversation[] }),
+    [grantRefs.status, learnerId],
     [],
   );
   const learnerThreads = React.useMemo(
@@ -155,6 +155,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const homework = useData<HomeworkAssignment[]>(() => withLearner((id) => api.listHomework(id), []), [learnerId], []);
   const sessions = useData<Session[]>(() => withLearner((id) => api.listSessions(id), []), [learnerId], []);
   const [sent, setSent] = React.useState<Set<string>>(new Set());
+  const [sending, setSending] = React.useState<Set<string>>(new Set());
+  const cheerInFlight = React.useRef(new Set<string>());
   const [banner, setBanner] = React.useState<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -164,7 +166,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const e = engagement.data;
 
   const cheer = async (label: string) => {
-    if (sent.has(label)) return;
+    if (sent.has(label) || !destination || !learnerId) return;
     if (learnerThreads.length === 0) {
       // Localized via the SAME catalog key web's cheer flow uses — this used
       // to be a hardcoded English literal.
@@ -178,18 +180,31 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     // Captured BEFORE the await: if the active learner changes mid-flight,
     // the banner must name who actually received it.
     const sentTo = destination.name;
-    const res = await api.sendMessage(destination.id, label, learnerId ?? undefined);
-    if (res.status === "success") {
-      setSent((s) => new Set(s).add(label));
-      // Names the THREAD it reached, not the learner now selected.
-      setBanner(tch("cheerSentTo", { thread: sentTo }));
-      timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
-    } else {
-      setBanner(
-        res.error?.code === "learner_mismatch"
-          ? tch("cheerLearnerMismatch")
-          : (errorText(res.error, t("sendFailed"))),
-      );
+    const capturedLearnerId = learnerId;
+    const capturedThreadId = destination.id;
+    const requestKey = `${capturedLearnerId}:${capturedThreadId}`;
+    if (cheerInFlight.current.has(requestKey)) return;
+    cheerInFlight.current.add(requestKey);
+    setSending((current) => new Set(current).add(requestKey));
+    setBanner(null);
+    try {
+      const res = await api.sendMessage(capturedThreadId, label, capturedLearnerId);
+      if (res.status === "success") {
+        setSent((s) => new Set(s).add(label));
+        setBanner(tch("cheerSentTo", { thread: sentTo }));
+        timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
+      } else {
+        setBanner(
+          res.error?.code === "learner_mismatch"
+            ? tch("cheerLearnerMismatch")
+            : (errorText(res.error, t("sendFailed"))),
+        );
+      }
+    } catch (error) {
+      setBanner(errorText(error, t("sendFailed")));
+    } finally {
+      cheerInFlight.current.delete(requestKey);
+      setSending((current) => { const next = new Set(current); next.delete(requestKey); return next; });
     }
   };
 
@@ -315,6 +330,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     };
   });
 
+  if (grantRefs.status === "error") return <ErrorState onRetry={grantRefs.reload} />;
+
   return (
     <View>
       <HomeContextHeader greeting={t("hi")} />
@@ -412,7 +429,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
               onPress={() => navigate("sessions")}
               style={({ pressed }) => [s.upcomingRow, pressed && { opacity: 0.9 }]}
             >
-              <Text style={s.upcomingText} numberOfLines={1}>
+              <Text style={s.upcomingText}>
                 🗣️ {nextSession.title} — {new Date(nextSession.startsAt).toLocaleString()}
               </Text>
             </Pressable>
@@ -462,7 +479,9 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
                 {CHEERS.slice(0, 2).map((c) => {
                   const label = t(c.key);
                   const isSent = sent.has(label);
-                  const blocked = isSent || !destination;
+                  const requestKey = learnerId && destination ? `${learnerId}:${destination.id}` : "";
+                  const isSending = Boolean(requestKey && sending.has(requestKey));
+                  const blocked = isSent || isSending || !destination;
                   return (
                     <Pressable
                       key={c.key}
@@ -470,10 +489,10 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
                       disabled={blocked}
                       style={[s.cheer, { backgroundColor: c.bg }, blocked && s.cheerSent]}
                       accessibilityRole="button"
-                      accessibilityState={{ disabled: blocked }}
+                      accessibilityState={{ disabled: blocked, busy: isSending }}
                       accessibilityLabel={isSent ? t("cheerSentA11y", { label }) : t("cheerSendA11y", { label })}
                     >
-                      <Text style={s.cheerText}>{isSent ? t("sent") : label}</Text>
+                      <Text style={s.cheerText}>{isSent ? t("sent") : isSending ? tch("cheerSending") : label}</Text>
                     </Pressable>
                   );
                 })}
@@ -500,13 +519,14 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
         <PriorityInbox
           tasks={taskRows}
           coverage={taskFeed?.coverage}
+          pending={sourceState(tasks) === "pending"}
           promotedTaskId={primaryTask?.id}
           onOpenTask={(task) => {
             if (task.roleTask) openTask(task.roleTask);
             else if (task.screen) navigate(task.screen);
           }}
           degraded={
-            tasks.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
+            sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
               ? { message: t("tasksUnavailable"), onRetry: tasks.reload }
               : undefined
           }

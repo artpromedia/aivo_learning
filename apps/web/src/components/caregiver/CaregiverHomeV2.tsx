@@ -38,6 +38,7 @@ import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
 import { weekdayNarrow } from "@/lib/time";
+import { sourceState } from "@/components/home/contract";
 import { useToast } from "@/components/primitives/Toast";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -80,6 +81,7 @@ export function CaregiverHomeV2({ name }: { name: string }) {
   const tca = useTranslations("caregiver");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
+  const scopeCopy = useTranslations("d1Routes.caregiverScope");
   const locale = useLocale();
   const scope = useCaregiverScope();
 
@@ -199,6 +201,7 @@ function CaregiverHomeV2Content({
   learnerId: string;
   dateLine: string;
 }) {
+  const scopeCopy = useTranslations("d1Routes.caregiverScope");
   const t = useTranslations("caregiver.home");
   const errorText = useErrorText();
   const tc = useTranslations("common");
@@ -461,7 +464,7 @@ function CaregiverHomeV2Content({
         dateLine={dateLine}
         freshness={
           canProgress && engagement.status === "success" && engagement.data
-            ? { justNow: true }
+            ? { serverGeneratedAt: taskFeed?.generatedAt }
             : undefined
         }
         switcher={<CaregiverLearnerSwitcher />}
@@ -514,7 +517,7 @@ function CaregiverHomeV2Content({
             {t("tasksAcrossAllLearners")}
           </h2>
           <button type="button" aria-pressed={allLearners} onClick={() => setAllLearners((value) => !value)} className="text-sm font-bold text-primary">
-            {allLearners ? "Active learner" : "All learners"}
+            {allLearners ? scopeCopy("activeLearner") : scopeCopy("allLearners")}
           </button>
           </div>
           <PriorityInbox
@@ -522,9 +525,15 @@ function CaregiverHomeV2Content({
             tasks={caregiverTasks}
             promotedTaskId={primaryTask?.id}
             coverage={taskFeed?.coverage}
+            sourceStatus={sourceState(tasks)}
             degraded={
-              tasks.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
-                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }
+              tasks.status === "error" || conversations.status === "error" || homework.status === "error" || sessions.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
+                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => {
+                    if (tasks.status === "error") tasks.reload();
+                    if (conversations.status === "error") conversations.reload();
+                    if (homework.status === "error") homework.reload();
+                    if (sessions.status === "error") sessions.reload();
+                  } }
                 : undefined
             }
           />

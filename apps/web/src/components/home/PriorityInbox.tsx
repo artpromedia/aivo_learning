@@ -11,6 +11,7 @@ import {
 } from "./contract";
 import { CompactEmptyState, ForwardArrow, PartialDataState } from "./HomeBits";
 import type { RoleTaskCoverage } from "@aivo/role-tasks";
+import type { SourceState } from "./contract";
 
 export function PriorityInbox({
   role,
@@ -18,6 +19,7 @@ export function PriorityInbox({
   promotedTaskId,
   allTasksHref,
   degraded,
+  sourceStatus,
   coverage,
   className,
 }: {
@@ -31,6 +33,7 @@ export function PriorityInbox({
    * in place of the all-clear row, or appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  sourceStatus?: SourceState;
   coverage?: RoleTaskCoverage[];
   className?: string;
 }) {
@@ -92,7 +95,7 @@ export function PriorityInbox({
         })()}
       </p>
       {visible.length === 0 ? (
-        degraded ? (
+        sourceStatus === "pending" ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
         ) : (
           <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
@@ -184,7 +187,7 @@ export function PriorityTaskCard({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[13.5px] font-extrabold text-ink" title={task.title}>
+          <span className="line-clamp-2 break-words text-[13.5px] font-extrabold text-ink">
             {task.title}
           </span>
           {task.statusChip && (

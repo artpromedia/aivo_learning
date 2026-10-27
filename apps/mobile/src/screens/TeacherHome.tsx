@@ -18,7 +18,7 @@ import {
   PrimaryActionCard,
   PriorityInbox,
 } from "@mobile/components/home/HomeKit";
-import { resolveTeacherPrimary, type HomeTask } from "@/components/home/contract";
+import { resolveTeacherPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentTeacherPrimary } from "@/components/home/presenters";
 import { resolveTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
@@ -37,6 +37,7 @@ export function TeacherHome() {
   const t = useTranslations("mobile.pages.teacherHome");
   const th = useTranslations("teacher.home");
   const hc = useTranslations("home.common");
+  const stateT = useTranslations("mobile.states");
   // The signed-in teacher is resolved from the Bearer token server-side; no id is passed.
   const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
   // Web parity (teacher/students): alongside the roster we read the enrollment
@@ -78,10 +79,10 @@ export function TeacherHome() {
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
   // Stamp of the last successful roster read — ages honestly instead of
   // claiming "just now" forever (web parity).
-  const rosterUpdatedAtLabel = React.useMemo(
+  const rosterReadAt = React.useMemo(
     () =>
       students.status === "success"
-        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        ? new Date()
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [students.status, students.data],
@@ -105,7 +106,7 @@ export function TeacherHome() {
         // No class switcher: no multi-class read exists (one context only).
         freshness={
           students.status === "success"
-            ? { updatedAtLabel: rosterUpdatedAtLabel }
+            ? { readAt: rosterReadAt }
             : students.status === "error"
               ? { unavailable: true }
               : undefined
@@ -282,6 +283,10 @@ export function TeacherHome() {
           <PriorityInbox
             tasks={tasks}
             coverage={taskFeed.data?.coverage}
+            pending={sourceState(taskFeed) === "pending"}
+            degraded={sourceState(taskFeed) === "failed" || sourceState(taskFeed) === "denied"
+              ? { message: stateT("errorBody"), onRetry: taskFeed.reload }
+              : undefined}
             visibleCount={2}
             promotedTaskId={primaryPresentation.task?.id}
             onOpenTask={(task) => {

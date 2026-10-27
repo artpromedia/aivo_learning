@@ -25,9 +25,19 @@ import {
 /* Context row + freshness                                             */
 /* ------------------------------------------------------------------ */
 
+export function useNow(intervalMs = 30_000) {
+  const [now, setNow] = React.useState(() => new Date());
+  React.useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}
+
 export function DataFreshnessBadge({ input }: { input: FreshnessInput }) {
   const t = useTranslations("home.freshness");
-  const badge = freshnessBadge(input);
+  const now = useNow();
+  const badge = freshnessBadge({ ...input, now });
   const label =
     badge.kind === "updated"
       ? t("updated", { time: badge.time ?? "" })
@@ -142,6 +152,7 @@ export function PriorityInbox({
   onOpenTask,
   promotedTaskId,
   degraded,
+  pending,
   coverage,
 }: {
   tasks: HomeTask[];
@@ -156,6 +167,7 @@ export function PriorityInbox({
    * appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  pending?: boolean;
   coverage?: RoleTaskCoverage[];
 }) {
   const t = useTranslations("home.common");
@@ -189,7 +201,7 @@ export function PriorityInbox({
           : `${totalCount} shown · more may exist`}
       </Text>
       {visible.length === 0 ? (
-        degraded ? (
+        pending ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
         ) : (
           <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
@@ -256,7 +268,7 @@ export function PriorityTaskCard({
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.taskTitleRow}>
-          <Text numberOfLines={1} style={s.taskTitle}>
+          <Text style={s.taskTitle}>
             {task.title}
           </Text>
           {task.statusChip ? (
@@ -266,7 +278,7 @@ export function PriorityTaskCard({
           ) : null}
         </View>
         {meta ? (
-          <Text numberOfLines={1} style={s.taskMeta}>
+          <Text style={s.taskMeta}>
             {meta}
           </Text>
         ) : null}

@@ -282,7 +282,7 @@ function ParentHomeV2Content({
             ? undefined
             : dash.data.degraded
               ? { unavailable: true }
-              : { updatedAtLabel: dashUpdatedAtLabel }
+              : { readAt: new Date() }
         }
         switcher={<ParentLearnerSwitcher />}
       />

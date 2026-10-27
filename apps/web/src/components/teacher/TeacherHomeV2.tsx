@@ -46,6 +46,7 @@ import {
   type HomeTask,
 } from "@/components/home";
 import { InviteParentModal } from "./InviteParentModal";
+import { sourceState } from "@/components/home/contract";
 import { countOfKind, hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import {
   isLearningExperienceDisabled,
@@ -116,7 +117,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
       greeting={t("greeting", { name })}
       dateLine={dateLine}
       // Freshness only when the roster actually landed — never beside a failure.
-      freshness={rosterOk ? { justNow: true } : undefined}
+      freshness={rosterOk ? { serverGeneratedAt: tasks.data?.generatedAt } : undefined}
       // No class switcher: no multi-class read exists yet (one context only).
     />
   );
@@ -172,7 +173,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
   const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
-  const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
+  const tasksDegraded = sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || convos.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
@@ -323,10 +324,14 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           tasks={inboxTasks}
           promotedTaskId={primaryPresentation.task?.id}
           coverage={tasks.data?.coverage}
+          sourceStatus={sourceState(tasks)}
             degraded={
               // A home must not render "all caught up" over a failed read.
               tasksDegraded
-                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }
+                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => {
+                    if (tasks.status === "error") tasks.reload();
+                    if (convos.status === "error") convos.reload();
+                  } }
                 : undefined
             }
           />
