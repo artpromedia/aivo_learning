@@ -69,18 +69,19 @@ RUN apt-get update \
 RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y python3-jwt \
     && python3 -c "from packaging.version import Version; import jwt; assert Version(jwt.__version__) >= Version('2.13.0')"
 
-# Fixed versions for the critical findings in supply-chain run 40530271514.
-# Keep the reviewed base's CUDA/kernel dependencies unchanged; reject conflicts.
+# The canonical runtime does not enable optional remote KV-transfer connectors.
+RUN python3 -m pip uninstall --yes lmcache mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
+    && python3 -c "import importlib.util; assert importlib.util.find_spec('lmcache') is None; assert importlib.util.find_spec('mooncake') is None"
+
+COPY ml/runtime/image_dependencies.py /opt/aivo/ml/runtime/image_dependencies.py
+# Fixed versions for the remaining critical findings in run 40530271514.
+# Preserve CUDA/kernel versions, including vLLM's documented NCCL override.
 RUN python3 -m pip install --no-cache-dir --only-binary=:all: --no-deps \
         Pillow==13.0.0 \
-        lmcache==0.5.6 \
         PyJWT==2.14.0 \
         certifi==2026.10.18 \
         uv==0.13.4 \
-    && python3 -m pip check
-
-RUN python3 -m pip uninstall --yes mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
-    && python3 -c "import importlib.util; assert importlib.util.find_spec('mooncake') is None"
+    && python3 /opt/aivo/ml/runtime/image_dependencies.py
 
 # The startup gate and runtime layer (stdlib + safetensors only).
 COPY ml/runtime/ /opt/aivo/ml/runtime/

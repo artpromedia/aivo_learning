@@ -401,6 +401,14 @@ load-balancing, with the settings read back afterward. Do not use the old
 signed image digest for code it does not contain: build/sign both the
 updated inference image and balancer before compiling the release.
 
+The inference image removes the unused LMCache/Mooncake KV-transfer add-ons
+instead of downgrading gRPC to satisfy LMCache's optional integration. Its
+dependency check reports the one exact, version-bound NCCL override documented
+in [vLLM v0.29.0's Dockerfile](https://github.com/vllm-project/vllm/blob/v0.29.0/docker/Dockerfile#L854).
+It refuses every other dependency conflict. This is not a vulnerability
+exception: the unchanged critical scan and High-disposition release gates
+still apply to the complete image.
+
 Mount the existing approved volume at `/runpod-volume`; stage the validated
 release target and approval under `aivo-serverless/tutor/` and preserve a
 sealed read-only snapshot directory. Runtime verification must still pass

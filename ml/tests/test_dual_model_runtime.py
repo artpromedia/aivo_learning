@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -658,7 +659,6 @@ def test_inference_image_patches_critical_packages_without_resolving_new_kernel_
     ).split("\n\n", 1)[0]
     for pin in (
         "Pillow==13.0.0",
-        "lmcache==0.5.6",
         "PyJWT==2.14.0",
         "certifi==2026.10.18",
         "uv==0.13.4",
@@ -666,7 +666,67 @@ def test_inference_image_patches_critical_packages_without_resolving_new_kernel_
         assert pin in patch_layer
     assert "--no-deps" in patch_layer
     assert "--only-binary=:all:" in patch_layer
-    assert "&& python3 -m pip check" in patch_layer
+    assert "&& python3 /opt/aivo/ml/runtime/image_dependencies.py" in patch_layer
+    assert "pip uninstall --yes lmcache mooncake-transfer-engine" in canonical
+    assert "find_spec('lmcache') is None" in canonical
+
+
+@pytest.mark.parametrize(
+    ("code", "output", "error", "versions", "override", "expected"),
+    [
+        (0, "No broken requirements found.", "", None, None, "pass"),
+        (1, None, "", None, None, "pass"),
+        (1, None, "", {"vllm": "0.30.0"}, None, "fail"),
+        (1, None, "", None, "", "fail"),
+        (1, None, "", None, "nvidia-nccl-cu13==2.29.7", "fail"),
+        (
+            1,
+            "lmcache requires grpcio-observability, which is not installed.",
+            "",
+            None,
+            None,
+            "fail",
+        ),
+        (1, "extra-conflict", "", None, None, "fail"),
+        (1, None, "unexpected pip error", None, None, "fail"),
+        (2, None, "", None, None, "fail"),
+        (0, "", "", None, None, "fail"),
+    ],
+)
+def test_image_dependency_check_only_accepts_verified_upstream_nccl_override(
+    code, output, error, versions, override, expected
+):
+    import image_dependencies
+
+    report = image_dependencies.dependency_report(
+        subprocess.CompletedProcess(
+            ["pip", "check"],
+            code,
+            image_dependencies.UPSTREAM_CONFLICT if output is None else output,
+            error,
+        ),
+        image_dependencies.UPSTREAM_VERSIONS if versions is None else versions,
+        "nvidia-nccl-cu13==2.30.7" if override is None else override,
+    )
+    assert report["status"] == expected
+    if expected == "pass" and code == 1:
+        assert report["upstreamOverrides"] == [image_dependencies.UPSTREAM_CONFLICT]
+
+
+def test_image_dependency_check_rejects_new_conflicts_beside_upstream_override():
+    import image_dependencies
+
+    report = image_dependencies.dependency_report(
+        subprocess.CompletedProcess(
+            ["pip", "check"],
+            1,
+            image_dependencies.UPSTREAM_CONFLICT + "\nlmcache requires grpcio-observability",
+            "",
+        ),
+        image_dependencies.UPSTREAM_VERSIONS,
+        "nvidia-nccl-cu13==2.30.7",
+    )
+    assert report["status"] == "fail"
 
 
 # ── Load-test matrix: the pool axis ─────────────────────────────────────
