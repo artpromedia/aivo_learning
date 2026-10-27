@@ -149,8 +149,15 @@ test("certification: both images run by EXACT digest in an isolated network", ()
   // tutor-svc boot minimum: postgres + nats service containers.
   assert.match(step, /postgres:16-alpine/);
   assert.match(step, /nats:2\.10-alpine/);
-  // pinned model reaches the container (no silent fallback chain).
-  assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{MODEL\}"/);
+  // The owned inference plane reaches the container — the production image
+  // refuses vendor model pins, so certification provides the gateway, the
+  // aivo-* allowlist and the workload identity token, and fails closed with
+  // an actionable error when the gateway secrets are not provisioned.
+  assert.match(step, /AIVO_MODEL_GATEWAY_URL="\$\{AGENT_CERT_MODEL_GATEWAY_URL\}"/);
+  assert.match(step, /AIVO_SELF_HOSTED_MODELS=aivo-educore,aivo-tutor,aivo-reasoner/);
+  assert.match(step, /AIVO_WORKLOAD_TOKEN_FILE=\/var\/run\/aivo\/workload-token/);
+  assert.match(step, /Owned inference not provisioned/);
+  assert.doesNotMatch(step, /AIVO_AGENT_MODELS_DECISION/);
   // ai-svc stays in production mode, so unrelated speech modules must receive
   // their complete import-time contract. The fake S3 endpoint is never dialed
   // by the tutor-agent eval; credentials and the encryption key are ephemeral.
