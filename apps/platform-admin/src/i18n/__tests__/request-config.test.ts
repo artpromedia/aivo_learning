@@ -109,3 +109,28 @@ describe("clientMessages (catalog subset serialised to the browser)", () => {
     }
   });
 });
+
+describe("clientMessages (catalog subset serialised to the browser)", () => {
+  it("drops console labels and the login brand panel, keeps the operator-menu Settings label", async () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const full = await loadMessages(locale);
+      const client = clientMessages(full);
+      const shell = client.shell as Record<string, unknown>;
+      const fullShell = full.shell as { nav: { items: { settings: string } } };
+      expect(shell.nav, locale).toEqual({ items: { settings: fullShell.nav.items.settings } });
+      expect(client.auth as Record<string, unknown>, locale).not.toHaveProperty("brand");
+      expect(JSON.stringify(client), locale).not.toMatch(/impersonat/i);
+    }
+  });
+
+  it("keeps every namespace client components translate", async () => {
+    const client = clientMessages(await loadMessages("en"));
+    const auth = client.auth as Record<string, unknown>;
+    const shell = client.shell as Record<string, unknown>;
+    for (const ns of ["language", "settings", "errors", "intel", "leads"]) expect(client).toHaveProperty(ns);
+    for (const ns of ["signIn", "mfa", "stepUp"]) expect(auth).toHaveProperty(ns);
+    for (const ns of ["palette", "notifications", "drawer", "sidebar", "topbar", "operator", "env", "banner"]) {
+      expect(shell).toHaveProperty(ns);
+    }
+  });
+});
