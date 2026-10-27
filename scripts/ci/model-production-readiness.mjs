@@ -26,7 +26,7 @@ const MODEL_IDS = ["aivo-tutor", "aivo-reasoner"];
 /** The gateway's AIVO_MODEL_FAMILY (model_serving_svc/contracts.py) — pinned by a parity test. */
 export const MODEL_FAMILY = Object.freeze([
   "aivo-educore", "aivo-embed", "aivo-rerank", "aivo-safety", "aivo-kt", "aivo-policy",
-  "aivo-formative", "aivo-vision", "aivo-asr", "aivo-tts", "aivo-math", "aivo-code",
+  "aivo-formative", "aivo-vision", "aivo-asr", "aivo-tts", "aivo-image", "aivo-math", "aivo-code",
   "aivo-tutor", "aivo-reasoner",
 ]);
 const READINESS_KEYS = ["sourceComplete", "realTrainingProven", "servingQualified", "productionAuthorized"];

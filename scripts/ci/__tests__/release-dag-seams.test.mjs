@@ -154,8 +154,8 @@ test("certification: both images run by EXACT digest in an isolated network", ()
   // ai-svc stays in production mode, so unrelated speech modules must receive
   // their complete import-time contract. The fake S3 endpoint is never dialed
   // by the tutor-agent eval; credentials and the encryption key are ephemeral.
-  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=whisper/);
-  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=openai/);
+  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=owned/);
+  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=owned/);
   assert.match(step, /SPEECH_BUDDY_JUDGE_PROVIDER=llm/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused/);

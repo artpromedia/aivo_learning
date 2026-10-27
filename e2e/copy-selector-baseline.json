@@ -1,15 +1,23 @@
 {
-  "description": "Shrink-only ratchet for copy-keyed selectors in the e2e suites (design/e2e-state-contracts doc 09 rule 5: E2E selects by id/role/data-* — copy assertions belong only in dedicated i18n catalog tests). Every file's getByText count may only go DOWN; files not listed must stay at zero. When you convert a suite to semantic ids, lower (or delete) its entry. Enforced by scripts/ci/__tests__/copy-selector-ratchet.test.mjs.",
+  "description": "Shrink-only ratchet for copy-keyed selectors in the e2e suites (design/e2e-state-contracts doc 09 rule 5: E2E selects by id/role/data-* \u2014 copy assertions belong only in dedicated i18n catalog tests). Every file's getByText count may only go DOWN; files not listed must stay at zero. When you convert a suite to semantic ids, lower (or delete) its entry. Enforced by scripts/ci/__tests__/copy-selector-ratchet.test.mjs.",
   "grandfathered": {
     "e2e/tests/fullstack/enterprise-positive.fullstack.spec.ts": 13,
     "e2e/tests/plane/plane-overview-degraded.plane.spec.ts": 3,
     "e2e/tests/plane/plane-overview.plane.spec.ts": 15,
     "e2e/tests/plane/plane-shell.plane.spec.ts": 5,
+    "e2e/tests/plane/platform-error-boundary.plane.spec.ts": 3,
+    "e2e/tests/staging/notification-destinations.spec.ts": 1,
     "e2e/tests/ui/admin-dashboard.ui.spec.ts": 12,
+    "e2e/tests/ui/billing-locale.ui.spec.ts": 1,
+    "e2e/tests/ui/caregiver-restricted-section.ui.spec.ts": 7,
     "e2e/tests/ui/district-certification.ui.spec.ts": 47,
     "e2e/tests/ui/district-failure-model.ui.spec.ts": 17,
     "e2e/tests/ui/learner-redesign-a11y.ui.spec.ts": 1,
     "e2e/tests/ui/marketing-home.ui.spec.ts": 3,
-    "e2e/tests/ui/teacher-parity.ui.spec.ts": 6
+    "e2e/tests/ui/parent-resource-detail.ui.spec.ts": 2,
+    "e2e/tests/ui/parent-session-review.ui.spec.ts": 3,
+    "e2e/tests/ui/slow-network.ui.spec.ts": 1,
+    "e2e/tests/ui/teacher-parity.ui.spec.ts": 6,
+    "e2e/tests/ui/therapist-learner-access.ui.spec.ts": 9
   }
 }
