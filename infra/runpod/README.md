@@ -409,6 +409,14 @@ It refuses every other dependency conflict. This is not a vulnerability
 exception: the unchanged critical scan and High-disposition release gates
 still apply to the complete image.
 
+The v0.31.0 base also carries an orphan
+`opentelemetry-exporter-otlp-common==0.66b0` requiring SDK 1.45 beside its
+SDK/exporters 1.40. The image removes only this unused helper, retaining
+`opentelemetry-exporter-otlp-proto-common`, the SDK, and the gRPC/HTTP
+exporters. The build imports both transports' trace, metric, and log
+exporters and runs the same strict dependency check; telemetry conflicts
+are not added to its exceptions.
+
 The current inference security floor is vLLM 0.31.0. The candidate base
 `vllm/vllm-openai:v0.31.0` was resolved and content-hash verified on 2026-10-27
 as `sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3`.

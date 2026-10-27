@@ -78,6 +78,11 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y python3-jwt python3-cryptogr
 RUN python3 -m pip uninstall --yes lmcache mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
     && python3 -c "import importlib.util; assert importlib.util.find_spec('lmcache') is None; assert importlib.util.find_spec('mooncake') is None"
 
+# The base's OTLP 1.40 exporters use proto-common, not the orphan 0.66b0
+# otlp-common helper requiring SDK 1.45. Preserve the SDK and both exporters.
+RUN python3 -m pip uninstall --yes opentelemetry-exporter-otlp-common \
+    && python3 -c "import importlib.util; assert importlib.util.find_spec('opentelemetry.exporter.otlp.common') is None"
+
 COPY ml/runtime/image_dependencies.py /opt/aivo/ml/runtime/image_dependencies.py
 # Fixed versions for Critical/High findings in runs 40530271514/40552865851.
 # Preserve CUDA/kernel versions, including vLLM's documented NCCL override.
@@ -92,6 +97,11 @@ RUN python3 -m pip install --no-cache-dir --only-binary=:all: --no-deps \
         urllib3==2.8.0 \
         filelock==4.2.4 \
     && python3 /opt/aivo/ml/runtime/image_dependencies.py
+
+RUN python3 -c "from importlib import import_module; \
+        [import_module('opentelemetry.exporter.otlp.proto.' + transport + '.' + signal) \
+            for transport in ('grpc', 'http') \
+            for signal in ('trace_exporter', 'metric_exporter', '_log_exporter')]"
 
 # The startup gate and runtime layer (stdlib + safetensors only).
 COPY ml/runtime/ /opt/aivo/ml/runtime/

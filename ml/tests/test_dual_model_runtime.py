@@ -690,6 +690,23 @@ def test_inference_security_floor_matches_workflow_and_dependency_override():
     assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == "0.31.0"
 
 
+def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
+    canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
+    uninstall = next(
+        layer
+        for layer in canonical.split("\nRUN ")
+        if layer.startswith("python3 -m pip uninstall --yes opentelemetry")
+    ).split("\n\n", 1)[0]
+    assert "uninstall --yes opentelemetry-exporter-otlp-common \\\n" in uninstall
+    assert "find_spec('opentelemetry.exporter.otlp.common') is None" in uninstall
+    assert (
+        "import_module('opentelemetry.exporter.otlp.proto.' + transport + '.' + signal)"
+        in canonical
+    )
+    assert "for transport in ('grpc', 'http')" in canonical
+    assert "for signal in ('trace_exporter', 'metric_exporter', '_log_exporter')" in canonical
+
+
 @pytest.mark.parametrize(
     ("code", "output", "error", "versions", "override", "expected"),
     [
@@ -732,14 +749,22 @@ def test_image_dependency_check_only_accepts_verified_upstream_nccl_override(
         assert report["upstreamOverrides"] == [image_dependencies.UPSTREAM_CONFLICT]
 
 
-def test_image_dependency_check_rejects_new_conflicts_beside_upstream_override():
+@pytest.mark.parametrize(
+    "conflict",
+    [
+        "lmcache requires grpcio-observability",
+        "opentelemetry-exporter-otlp-common 0.66b0 has requirement "
+        "opentelemetry-sdk~=1.45.0, but you have opentelemetry-sdk 1.40.0.",
+    ],
+)
+def test_image_dependency_check_rejects_new_conflicts_beside_upstream_override(conflict):
     import image_dependencies
 
     report = image_dependencies.dependency_report(
         subprocess.CompletedProcess(
             ["pip", "check"],
             1,
-            image_dependencies.UPSTREAM_CONFLICT + "\nlmcache requires grpcio-observability",
+            image_dependencies.UPSTREAM_CONFLICT + "\n" + conflict,
             "",
         ),
         image_dependencies.UPSTREAM_VERSIONS,
