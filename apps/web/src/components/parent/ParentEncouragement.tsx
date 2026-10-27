@@ -13,9 +13,9 @@ export function ParentEncouragement() {
   const { activeLearner } = useParentLearners();
 
   return (
-    <div className="m-3 overflow-hidden rounded-2xl bg-gradient-to-b from-[#F4F0FE] to-[#EDE7FB] px-3.5 pt-3.5 text-center">
-      <div className="font-heading text-sm font-bold text-slate-900">{t("encourageTitle")}</div>
-      <p className="mt-1 text-xs leading-snug text-slate-500">
+    <div className="m-3 overflow-hidden rounded-2xl border border-border-default bg-aivo-surface px-3.5 pt-3.5 text-center">
+      <div className="font-heading text-sm font-bold text-fg-1">{t("encourageTitle")}</div>
+      <p className="mt-1 text-xs leading-snug text-fg-3">
         {t("encourageBody", { learner: activeLearner?.firstName ?? t("yourLearner") })}
       </p>
       <img src="/assets/cloud-coach.png" alt="" className="mx-auto mt-2 h-auto w-[110px] pb-3" aria-hidden />

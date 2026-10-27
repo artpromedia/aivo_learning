@@ -12,7 +12,8 @@
    build if you do. Add it to tokens.json and rebuild the package.
 
    Fonts are loaded by next/font in layout.tsx and exposed as --font-fredoka /
-   --font-nunito / --font-quicksand / --font-jetbrains; the tokens map them to
+   --font-nunito / --font-quicksand / --font-jetbrains / --font-manrope /
+   --font-dm-sans; the tokens map them to
    --font-display (Fredoka), --font-body-adult (Nunito) and --font-body-learner
    (Quicksand), with per-script fallbacks for zh/ja/ko/ar/hi.
    ========================================================================= */
@@ -31,17 +32,24 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  .theme-workspace {
+    font-family: var(--font-body);
+  }
   h1, h2, h3, h4, h5 {
     font-family: var(--font-heading);
     color: var(--fg-1);
   }
-
   /* WCAG 2.2 — visible focus on keyboard nav across all interactive elements */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-md);
   }
+}
+
+:root[data-workspace-theme="warm"] .theme-workspace :is(h1, h2, h3, h4, h5) {
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 /* =========================================================================
