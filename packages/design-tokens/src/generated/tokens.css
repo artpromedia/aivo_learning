@@ -205,6 +205,35 @@
   --workspace-radius-panel: 28px;
   --workspace-radius-card: 22px;
   --workspace-radius-row: 16px;
+  --workspace-warm-canvas: #FFFEFA;
+  --workspace-warm-panel: #E7EDDF;
+  --workspace-warm-panel-strong: #D8E3CB;
+  --workspace-warm-border: #DEE3D9;
+  --workspace-warm-pill-active: #E7EDDF;
+  --workspace-warm-pill-active-fg: #203E36;
+  --workspace-warm-pill-hover: #F1F4EC;
+  --workspace-warm-series-primary: #7949C4;
+  --workspace-warm-series-secondary: #5E7857;
+  --workspace-warm-radius-panel: 22px;
+  --workspace-warm-radius-card: 16px;
+  --workspace-warm-radius-row: 12px;
+  --workspace-warm-fg-1: #203E36;
+  --workspace-warm-fg-2: #2F4A42;
+  --workspace-warm-fg-3: #64736B;
+  --workspace-warm-fg-4: #56645C;
+  --workspace-warm-border-subtle: #EEF1EA;
+  --workspace-warm-card: #FFFFFF;
+  --workspace-warm-shadow-card: 0 1px 2px rgba(32, 62, 54, 0.05);
+  --workspace-warm-primary: #7949C4;
+  --workspace-warm-primary-dark: #6336AA;
+  --workspace-warm-primary-light: #9B78D6;
+  --workspace-warm-parent-hero-from: #E7EDDF;
+  --workspace-warm-parent-hero-to: #E7EDDF;
+  --workspace-warm-parent-hero-border: #D8E3CB;
+  --workspace-warm-parent-hero-glow: transparent;
+  --workspace-warm-focus-ring-color: #7949C4;
+  --workspace-warm-grad-primary-from: #7949C4;
+  --workspace-warm-grad-primary-to: #6336AA;
   --admin-plane-50: var(--slate-50);
   --admin-plane-100: var(--slate-100);
   --admin-plane-200: var(--slate-200);
@@ -510,6 +539,49 @@
   --shadow-card: 0 1px 2px rgba(27, 26, 34, 0.04);
 }
 
+:root[data-workspace-theme="warm"] .theme-workspace {
+  --workspace-canvas: var(--workspace-warm-canvas);
+  --workspace-panel: var(--workspace-warm-panel);
+  --workspace-panel-strong: var(--workspace-warm-panel-strong);
+  --workspace-border: var(--workspace-warm-border);
+  --workspace-pill-active: var(--workspace-warm-pill-active);
+  --workspace-pill-active-fg: var(--workspace-warm-pill-active-fg);
+  --workspace-pill-hover: var(--workspace-warm-pill-hover);
+  --workspace-series-primary: var(--workspace-warm-series-primary);
+  --workspace-series-secondary: var(--workspace-warm-series-secondary);
+  --workspace-radius-panel: var(--workspace-warm-radius-panel);
+  --workspace-radius-card: var(--workspace-warm-radius-card);
+  --workspace-radius-row: var(--workspace-warm-radius-row);
+  --fg-1: var(--workspace-warm-fg-1);
+  --fg-2: var(--workspace-warm-fg-2);
+  --fg-3: var(--workspace-warm-fg-3);
+  --fg-4: var(--workspace-warm-fg-4);
+  --border-subtle: var(--workspace-warm-border-subtle);
+  --border-default: var(--workspace-warm-border);
+  --card: var(--workspace-warm-card);
+  --canvas: var(--workspace-warm-canvas);
+  --aivo-surface: var(--workspace-warm-panel);
+  --aivo-surface-hover: var(--workspace-warm-panel-strong);
+  --aivo-primary: var(--workspace-warm-primary);
+  --aivo-primary-dark: var(--workspace-warm-primary-dark);
+  --aivo-primary-light: var(--workspace-warm-primary-light);
+  --shadow-card: var(--workspace-warm-shadow-card);
+  --parent-hero-from: var(--workspace-warm-parent-hero-from);
+  --parent-hero-to: var(--workspace-warm-parent-hero-to);
+  --parent-hero-border: var(--workspace-warm-parent-hero-border);
+  --parent-hero-glow: var(--workspace-warm-parent-hero-glow);
+  --focus-ring-color: var(--workspace-warm-focus-ring-color);
+  --grad-primary-from: var(--workspace-warm-grad-primary-from);
+  --grad-primary-to: var(--workspace-warm-grad-primary-to);
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) .theme-workspace {
+  --font-display: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body-adult: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
 :root[data-contrast="high"] {
   --border-subtle: #0F172A;
   --border-default: #0F172A;
@@ -528,6 +600,19 @@
   --canvas: #F3F2EF;
   --aivo-surface: #ECEBE7;
   --aivo-surface-hover: #E6E5E0;
+}
+
+:root[data-workspace-theme="warm"][data-contrast="high"] .theme-workspace {
+  --border-subtle: #0F172A;
+  --border-default: #0F172A;
+  --fg-3: var(--slate-700);
+  --fg-4: var(--slate-600);
+}
+
+:root[data-workspace-theme="warm"][data-sensory="focus"] .theme-workspace {
+  --canvas: #F6F6F1;
+  --aivo-surface: #EEF0E8;
+  --aivo-surface-hover: #E6E9DF;
 }
 
 :root[data-sensory="focus"] *,

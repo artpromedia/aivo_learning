@@ -1,6 +1,7 @@
 import { NATIVE_TOKENS, ADMIN_TOKENS } from "./generated/tokens";
 
 export type NativeTokens = typeof NATIVE_TOKENS;
+export type NativeWorkspaceWarmTokens = NativeTokens["workspaceWarm"];
 
 /**
  * The admin namespace (doc 04): two admin contexts — the internal control plane

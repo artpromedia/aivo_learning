@@ -19,7 +19,14 @@ describe("token build", () => {
     const referenced = Array.from(css.matchAll(/var\((--[a-z0-9-]+)\)/g), (m) => m[1]);
     // next/font injects --font-fredoka / --font-nunito / --font-quicksand /
     // --font-jetbrains at runtime; everything else must be declared here.
-    const external = new Set(["--font-fredoka", "--font-nunito", "--font-quicksand", "--font-jetbrains"]);
+    const external = new Set([
+      "--font-fredoka",
+      "--font-nunito",
+      "--font-quicksand",
+      "--font-jetbrains",
+      "--font-manrope",
+      "--font-dm-sans",
+    ]);
     const dangling = referenced.filter((v) => !declared.has(v) && !external.has(v));
     expect(dangling).toEqual([]);
   });
@@ -113,6 +120,69 @@ describe("web ↔ native parity", () => {
     expect(NATIVE_TOKENS.roleBadge.teacher.color).toBe(WEB_VARS["--role-teacher"]);
     expect(NATIVE_TOKENS.roleBadge.therapist.bg).toBe(WEB_VARS["--role-therapist-wash"]);
     expect(NATIVE_TOKENS.roleBadge.caregiver.color).toBe(WEB_VARS["--role-caregiver"]);
+  });
+
+  it("mirrors warm workspace tokens across web and native", () => {
+    const warm = NATIVE_TOKENS.workspaceWarm;
+    expect(warm.canvas).toBe("#FFFEFA");
+    expect(warm.panel).toBe("#E7EDDF");
+    expect(warm.panelStrong).toBe("#D8E3CB");
+    expect(warm.border).toBe("#DEE3D9");
+    expect(warm.pillActive).toBe("#E7EDDF");
+    expect(warm.pillActiveFg).toBe("#203E36");
+    expect(warm.pillHover).toBe("#F1F4EC");
+    expect(warm.seriesPrimary).toBe("#7949C4");
+    expect(warm.seriesSecondary).toBe("#5E7857");
+    expect(warm.radiusPanel).toBe(22);
+    expect(warm.radiusCard).toBe(16);
+    expect(warm.radiusRow).toBe(12);
+    expect(warm.ink).toBe("#203E36");
+    expect(warm.muted).toBe("#64736B");
+    expect(warm.primary).toBe("#7949C4");
+    expect(warm.primaryDark).toBe("#6336AA");
+    expect(warm.primaryLight).toBe("#9B78D6");
+    expect(warm.card).toBe("#FFFFFF");
+    expect(NATIVE_TOKENS.workspace.canvas).toBe("#FFFFFF");
+    expect(NATIVE_TOKENS.workspace.panel).toBe("#F6F5FB");
+    expect(WEB_VARS["--workspace-canvas"]).toBe(NATIVE_TOKENS.workspace.canvas);
+    expect(css).toContain("--workspace-canvas: var(--workspace-warm-canvas);");
+    expect(css).toContain("--workspace-pill-active: var(--workspace-warm-pill-active);");
+    expect(css).toContain("--workspace-radius-panel: var(--workspace-warm-radius-panel);");
+    expect(css).toContain("--workspace-series-secondary: var(--workspace-warm-series-secondary);");
+    expect(css).toContain("--aivo-primary: var(--workspace-warm-primary);");
+  });
+
+  it("keeps warm workspace fg-4 at 4.5:1 on panel-strong", () => {
+    const luminance = (hex: string) => {
+      const channels = hex.slice(1).match(/.{2}/g)!.map((channel) => parseInt(channel, 16) / 255);
+      const linear = channels.map((channel) =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+      );
+      return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    };
+    const ratio =
+      (luminance("#D8E3CB") + 0.05) / (luminance(WEB_VARS["--workspace-warm-fg-4"]) + 0.05);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("orders warm contrast and focus overrides after the warm workspace selector", () => {
+    const warmIndex = css.indexOf(':root[data-workspace-theme="warm"] .theme-workspace');
+    const highContrastIndex = css.indexOf(
+      ':root[data-workspace-theme="warm"][data-contrast="high"] .theme-workspace',
+    );
+    const focusIndex = css.indexOf(
+      ':root[data-workspace-theme="warm"][data-sensory="focus"] .theme-workspace',
+    );
+    expect(warmIndex).toBeGreaterThan(-1);
+    expect(highContrastIndex).toBeGreaterThan(warmIndex);
+    expect(focusIndex).toBeGreaterThan(highContrastIndex);
+    expect(css).toContain("--border-subtle: #0F172A;");
+    expect(css).toContain("--border-default: #0F172A;");
+    expect(css).toContain("--fg-3: var(--slate-700);");
+    expect(css).toContain("--fg-4: var(--slate-600);");
+    expect(css).toContain("--canvas: #F6F6F1;");
+    expect(css).toContain("--aivo-surface: #EEF0E8;");
+    expect(css).toContain("--aivo-surface-hover: #E6E9DF;");
   });
 });
 
