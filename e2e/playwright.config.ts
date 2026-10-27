@@ -121,8 +121,14 @@ export default defineConfig({
       // cold-compile budget was sized for. Unset (local dev, the district
       // certification step, staging lanes, e2e:* scripts) nothing changes:
       // the full suite is collected.
+      // Parent session review is also isolated: shard 6 in run 40533012355
+      // restarted Next for memory pressure during its back navigation.
       testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
-        ? [/learner-redesign-a11y\.ui\.spec\.ts$/, /learner-signin-journey\.ui\.spec\.ts$/]
+        ? [
+            /learner-redesign-a11y\.ui\.spec\.ts$/,
+            /learner-signin-journey\.ui\.spec\.ts$/,
+            /parent-session-review\.ui\.spec\.ts$/,
+          ]
         : [],
       use: {
         ...devices["Desktop Chrome"],

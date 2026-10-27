@@ -236,7 +236,7 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
-      # The two HEAVIEST single-server loads run ISOLATED first, each on its
+      # The heaviest single-server loads run ISOLATED first, each on its
       # own fresh dev server. The 8-way shard split below was still not
       # enough once the learner-redesign a11y matrix and the PIN sign-in
       # journey sorted into the SAME tail shard (sharding is file-granular):
@@ -249,7 +249,7 @@ jobs:
       # remedy ("move the heavy files into their own invocation"): each file
       # runs here as its own named blocking step — an explicit path, so a
       # rename fails loudly on "no tests found" instead of silently dropping
-      # a suite — and the sharded steps below exclude exactly these two
+      # a suite — and the sharded steps below exclude these isolated
       # files via E2E_UI_ISOLATE_HEAVY (playwright.config.ts), so nothing
       # runs twice and nothing can fall out of CI. Isolation also restores
       # the sign-in spec's documented cold-compile model: its 300s budget
@@ -267,6 +267,15 @@ jobs:
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-signin
         run: npx playwright test tests/ui/learner-signin-journey.ui.spec.ts --project=ui-chromium
 
+      # Run 40533012355 hit Next's memory restart during review-to-list
+      # navigation after shard 6 had compiled learner, marketing and parent
+      # routes. Keep this cross-route journey on its own server too.
+      - name: Parent session review journey — isolated fresh dev server (blocking)
+        working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-parent-session-review
+        run: npx playwright test tests/ui/parent-session-review.ui.spec.ts --project=ui-chromium
+
       # SHARDED ×8 (was ×4), for the same measured reason plus the learner
       # redesign's added surface: one `next dev` serving the whole ui-chromium
       # suite accumulates live-referenced compile memory across every page
@@ -280,7 +289,7 @@ jobs:
       # per-action timeouts and job-clock/runner reclaim, every executed test
       # still green. Each shard is a separate invocation booting a FRESH dev
       # server (reuseExistingServer is false under CI), so per-shard RSS and
-      # first-compile load stay bounded to its own slice; the two heaviest
+      # first-compile load stay bounded to its own slice; the heaviest
       # files are isolated above and excluded here (E2E_UI_ISOLATE_HEAVY),
       # keeping any one shard well short of the limits. If a shard ever dies
       # this way again, split further or isolate the next-heaviest file.
