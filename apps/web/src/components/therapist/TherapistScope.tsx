@@ -46,6 +46,20 @@ export interface TherapistAccessibleLearner {
   status: string;
 }
 
+function learnerBelongsToContext(
+  learner: TherapistAccessibleLearner,
+  context: TherapistContextId | undefined,
+) {
+  if (!context) return false;
+  if (context.kind === "district") {
+    return (
+      learner.relationship === "district_therapist" &&
+      learner.organizationId === context.organizationId
+    );
+  }
+  return learner.relationship === "parent_invited_therapist";
+}
+
 interface TherapistScopeValue {
   status: "loading" | "ready" | "no-access" | "error";
   /** D04: grants that ended for this caller in the last 30 days — drives the
@@ -183,6 +197,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   const [status, setStatus] = React.useState<TherapistScopeValue["status"]>("loading");
   const [endedGrants, setEndedGrants] = React.useState<EndedGrantRef[]>([]);
   const [version, setVersion] = React.useState(0);
+  const [loadedVersion, setLoadedVersion] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -226,6 +241,12 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         ];
 
         if (allContexts.length === 0) {
+          setAllLearners([]);
+          setContexts([]);
+          setActiveContextIdx(0);
+          setActiveLearnerId(null);
+          setEffective(null);
+          setLoadedVersion(version);
           setStatus("no-access");
           return;
         }
@@ -237,11 +258,11 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
           if (l.relationship === "district_therapist") {
             // Caseload table is the source of truth for district learners.
           } else {
-            aggregated.set(l.learnerId, l as TherapistAccessibleLearner);
+            aggregated.set(`${l.relationship}:${l.learnerId}`, l as TherapistAccessibleLearner);
           }
         }
         for (const c of caseloadRes.caseload) {
-          aggregated.set(c.learnerId, {
+          aggregated.set(`district:${c.organizationId ?? ""}:${c.learnerId}`, {
             learnerId: c.learnerId,
             relationship: "district_therapist",
             organizationId: c.organizationId,
@@ -251,6 +272,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         setAllLearners([...aggregated.values()]);
         setContexts(allContexts);
         setActiveContextIdx((i) => (i < allContexts.length ? i : 0));
+        setLoadedVersion(version);
       })
       .catch(() => !cancelled && setStatus("error"));
     return () => {
@@ -273,14 +295,17 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   }, [allLearners, activeContext]);
 
   React.useEffect(() => {
+    if (loadedVersion !== version || contexts.length === 0) return;
     if (learners.length === 0) {
       setActiveLearnerId(null);
+      setEffective(null);
+      setStatus("ready");
       return;
     }
     if (!activeLearnerId || !learners.some((l) => l.learnerId === activeLearnerId)) {
       setActiveLearnerId(learners[0].learnerId);
     }
-  }, [learners, activeLearnerId]);
+  }, [loadedVersion, version, contexts.length, learners, activeLearnerId]);
 
   React.useEffect(() => {
     if (!activeLearnerId) return;
@@ -295,7 +320,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
     return () => {
       cancelled = true;
     };
-  }, [activeLearnerId, version]);
+  }, [activeLearnerId, activeContextIdx, version]);
 
   const activeLearner = React.useMemo(
     () => learners.find((l) => l.learnerId === activeLearnerId) ?? null,
@@ -307,31 +332,34 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   );
   const selectLearner = React.useCallback(
     (id: string) => {
-      const learner = allLearners.find((item) => item.learnerId === id);
-      if (!learner) return false;
-      const contextIdx = contexts.findIndex((context) =>
-        context.kind === "district"
-          ? learner.relationship === "district_therapist" &&
-            (learner.organizationId ?? "") === context.organizationId
-          : learner.relationship === "parent_invited_therapist",
-      );
+      const matches = allLearners.filter((item) => item.learnerId === id);
+      if (matches.length === 0) return false;
+      const learner =
+        matches.find((item) => learnerBelongsToContext(item, contexts[activeContextIdx])) ??
+        matches[0];
+      const contextIdx = contexts.findIndex((context) => learnerBelongsToContext(learner, context));
       if (contextIdx < 0) return false;
+      if (contextIdx === activeContextIdx && activeLearnerId === id) return true;
       setEffective(null);
       setStatus("loading");
       setActiveContextIdx(contextIdx);
       setActiveLearnerId(id);
       return true;
     },
-    [allLearners, contexts],
+    [activeContextIdx, activeLearnerId, allLearners, contexts],
   );
   const chooseContext = React.useCallback(
     (index: number) => {
       if (index === activeContextIdx) return;
+      const nextLearner = allLearners.find((learner) =>
+        learnerBelongsToContext(learner, contexts[index]),
+      );
       setEffective(null);
       setStatus("loading");
       setActiveContextIdx(index);
+      setActiveLearnerId(nextLearner?.learnerId ?? null);
     },
-    [activeContextIdx],
+    [activeContextIdx, allLearners, contexts],
   );
 
   // The caseload read is the therapist's authorized source of client names.

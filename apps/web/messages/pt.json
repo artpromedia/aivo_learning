@@ -24148,6 +24148,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "Não há estudantes neste espaço de trabalho",
+    "emptyWorkspaceBody": "Não há estudantes disponíveis neste espaço de trabalho de terapia. Mude para outro espaço de trabalho ou fale com o administrador.",
     "badge": "TERAPIA · Caseload misto",
     "clients": {
       "colClient": "Cliente",

@@ -153,6 +153,7 @@ describe("caregiver exact destinations", () => {
     mocks.search = "learner=learner-c&assignment=assignment-c";
     render(<CaregiverAssignmentsView />);
     expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Switch to B" })).toBeTruthy();
     await waitFor(() => expect(mocks.listHomework).not.toHaveBeenCalled());
     expect(mocks.getEffectivePermissions).not.toHaveBeenCalled();
   });

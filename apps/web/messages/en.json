@@ -8680,6 +8680,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "No learners in this workspace",
+    "emptyWorkspaceBody": "This therapist workspace has no learners available. Switch to another workspace or contact your administrator.",
     "nav": {
       "home": "Home",
       "clients": "Caseload",

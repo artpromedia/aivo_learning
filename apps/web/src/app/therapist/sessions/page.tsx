@@ -179,6 +179,9 @@ export default function TherapistSessionsPage() {
       </div>
     );
   }
+  if (scope.status === "ready" && scope.learners.length === 0) {
+    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+  }
 
   return (
     <div>

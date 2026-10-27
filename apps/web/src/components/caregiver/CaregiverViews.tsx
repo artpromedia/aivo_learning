@@ -180,6 +180,7 @@ function PageFrame({
   if (selectionUnavailable) {
     return (
       <div>
+        <LearnerSwitcher onSelect={onLearnerSelect} />
         <h1 className="font-heading text-[28px] font-bold text-ink">
           {title} · {nameFor(learnerId ?? "") ?? tc("nameUnavailable")}
         </h1>

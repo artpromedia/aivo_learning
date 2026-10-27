@@ -80,6 +80,9 @@ export default function TherapistAccessPage() {
       />
     );
   }
+  if (status === "ready" && scope.learners.length === 0 && !requestedLearnerId) {
+    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+  }
 
   const grants = (effective?.grants ?? []).filter(
     (g) =>

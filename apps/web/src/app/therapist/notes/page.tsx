@@ -156,6 +156,9 @@ export default function TherapistNotesPage() {
       </div>
     );
   }
+  if (status === "ready" && scope.learners.length === 0) {
+    return <TherapistContextSwitcher onContextChange={clearExactRoute} />;
+  }
   const allowed = has("therapist.notes.write");
 
   async function submit(state: "draft" | "final") {

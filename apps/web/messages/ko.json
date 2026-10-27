@@ -24148,6 +24148,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "이 워크스페이스에 학습자가 없습니다",
+    "emptyWorkspaceBody": "이 치료사 워크스페이스에서 사용할 수 있는 학습자가 없습니다. 다른 워크스페이스로 전환하거나 관리자에게 문의하세요.",
     "badge": "치료 · 혼합 사례",
     "clients": {
       "colClient": "내담자",

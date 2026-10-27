@@ -24148,6 +24148,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "此工作区没有学习者",
+    "emptyWorkspaceBody": "此治疗师工作区没有可用的学习者。请切换到其他工作区或联系管理员。",
     "badge": "治疗 · 混合个案量",
     "clients": {
       "colClient": "客户",

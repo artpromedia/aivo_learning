@@ -24148,6 +24148,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "Aucun apprenant dans cet espace de travail",
+    "emptyWorkspaceBody": "Aucun apprenant n’est disponible dans cet espace de travail de thérapie. Changez d’espace de travail ou contactez votre administrateur.",
     "badge": "THÉRAPIE · Suivi mixte",
     "clients": {
       "colClient": "Client",

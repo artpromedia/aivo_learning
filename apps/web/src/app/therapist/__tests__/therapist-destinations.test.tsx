@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   scope: {
     status: "ready",
+    learners: [{ learnerId: "learner-a" }, { learnerId: "learner-b" }],
     activeLearnerId: "learner-a",
     activeLearner: { learnerId: "learner-a" },
     has: vi.fn(() => true),

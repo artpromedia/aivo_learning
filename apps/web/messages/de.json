@@ -24148,6 +24148,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "Keine Lernenden in diesem Arbeitsbereich",
+    "emptyWorkspaceBody": "In diesem Therapie-Arbeitsbereich sind keine Lernenden verfügbar. Wechseln Sie zu einem anderen Arbeitsbereich oder wenden Sie sich an Ihre Administration.",
     "badge": "THERAPIE · Gemischte Fallliste",
     "clients": {
       "colClient": "Klient/in",

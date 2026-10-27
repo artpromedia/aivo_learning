@@ -77,6 +77,10 @@ export default function TherapistGoalsPage() {
   const scopeError = scope.status === "error";
   const noClient = !scopeLoading && !scopeError && !clientId;
 
+  if (scope.status === "ready" && scope.learners.length === 0 && !unavailable) {
+    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+  }
+
   return (
     <div>
         <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
