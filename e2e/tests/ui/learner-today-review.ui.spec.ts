@@ -21,10 +21,26 @@ import { mintCookie, type Role } from "../../utils/session";
 
 let appUp = false;
 test.beforeAll(async ({ request }) => {
+  test.setTimeout(900_000); // the warm-up pays every cold compile serially
   try {
     appUp = (await request.get("/api/health")).ok();
   } catch {
     appUp = false;
+  }
+  if (!appUp) return;
+  // Warm the dev-server compiles outside the assertion budget (run #3470's
+  // shard 7: /learner + its data routes + /learner/review/[id] stacked past
+  // the 60s budget on the loaded runner). Failures are fine — the compile
+  // is the point.
+  for (const path of [
+    "/learner",
+    "/learner/review/rc1",
+    "/api/learner/lesson-runs/liam",
+    "/api/parent/learners/liam",
+    "/api/learner/mission?learnerId=liam",
+    "/api/learn/plan/today",
+  ]) {
+    await request.get(path, { timeout: 120_000 }).catch(() => undefined);
   }
 });
 test.beforeEach(() => {
