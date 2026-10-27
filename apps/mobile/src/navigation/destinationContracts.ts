@@ -29,6 +29,14 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "WebHandoff",
+    consumes: ["quizId", "submissionId", "requestId"],
+    optionalQuery: ["learner", "grant"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.path", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId"],
+  },
+  {
     component: "LearnerProjectWorkspace",
     consumes: ["projectId"],
     optionalQuery: [],

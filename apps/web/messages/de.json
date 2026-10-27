@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "Diese Abgabe wurde bereits bewertet.",
+        "editToRetry": "Ändern Sie einen Punktwert, um eine neue Bewertungsanfrage zu starten.",
+        "gradedElsewhere": "Eine andere bewertende Person hat diese Abgabe abgeschlossen. Der aktuelle Datensatz wurde neu geladen.",
+        "idempotencyConflict": "Dieser Anfrage-Schlüssel wurde bereits für eine andere Bewertung verwendet. Ändern Sie einen Punktwert, um eine neue Anfrage zu starten.",
+        "pointsForResponse": "Punkte für Antwort {number}",
+        "questionSetChanged": "Die Quizfragen wurden geändert. Diese Abgabe muss von einer Person geprüft werden; es wurden keine Punkte gespeichert.",
+        "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
+        "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
+        "response": "Antwort der lernenden Person"
+      },
+      "iepInput": {
+        "expired": "Diese Anfrage ist abgelaufen.",
+        "learner": "Lernende Person: {learner}",
+        "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
+        "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
+        "title": "IEP-Eingabe bereitstellen",
+        "withdrawn": "Diese Anfrage wurde zurückgezogen."
+      },
+      "teacherAccess": {
+        "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
+        "recovery": "Zurück zu den Lernenden"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "KI-gestütztes adaptives Lernen für jedes Kind",

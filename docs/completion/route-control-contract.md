@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 360 | 276 | 711 |
+| apps/web | 363 | 276 | 717 |
 | apps/platform-admin | 77 | 14 | 549 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 102 (102 registered) | — | 324 |
-| **Repo** | **452 + 102 screens** | **300** | **1654** |
+| apps/mobile | 103 (103 registered) | — | 320 |
+| **Repo** | **455 + 103 screens** | **300** | **1656** |
 
 ## apps/web
 
@@ -327,6 +327,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/start` | public | — |
 | `/student/[learnerId]/plan` | learner | — |
 | `/teacher` | teacher | getRoleTasks (service → services/family-svc)<br>getTeacherAttentionCount (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listSyllabusUploads (service → services/family-svc) |
+| `/teacher/access` | teacher | — |
 | `/teacher/assignments` | teacher | createGradeAssignment (service → services/family-svc)<br>createGradeCategory (service → services/family-svc)<br>deleteGradeAssignment (service → services/family-svc)<br>deleteGradeCategory (service → services/family-svc)<br>getAssignmentScores (service → services/family-svc)<br>getGradePolicy (service → services/family-svc)<br>getPointsGradebook (service → services/family-svc)<br>listGradeAssignments (service → services/family-svc)<br>listGradeCategories (service → services/family-svc)<br>saveAssignmentScores (service → services/family-svc)<br>updateGradeAssignment (service → services/family-svc)<br>updateGradeCategory (service → services/family-svc) |
 | `/teacher/calendar` | teacher | listTeacherCalendar (service → services/family-svc) |
 | `/teacher/classroom-sync` | teacher | — |
@@ -340,6 +341,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/messages` | teacher | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
 | `/teacher/quizzes/[id]` | teacher | addQuizQuestion (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
+| `/teacher/quizzes/[quizId]/submissions/[submissionId]` | teacher | getRoleTasks (service → services/family-svc)<br>getTeacherQuizSubmission (dangling)<br>reviewTeacherQuizSubmission (dangling) |
 | `/teacher/reports` | teacher | getTeacherReportData (service → services/family-svc)<br>getTeacherReportKpis (service → services/family-svc)<br>listTeacherReports (service → services/family-svc) |
 | `/teacher/review-queue` | teacher | — |
 | `/teacher/settings` | teacher | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
@@ -362,6 +364,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/therapist/clients/[learnerId]/adaptive` | therapist | getTeamBrainSummary (next-local → web-bff) |
 | `/therapist/clients/[learnerId]/adaptive-care` | therapist | — |
 | `/therapist/goals` | therapist | contributeToIep (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listTherapyGoals (service → services/family-svc) |
+| `/therapist/iep-input/[requestId]` | therapist | completeTaskRequest (service → services/family-svc)<br>contributeToIep (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
 | `/therapist/messages` | therapist | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/therapist/notes` | therapist | listCaseload (service → services/family-svc)<br>listSessionNotes (service → services/family-svc)<br>listTherapySessions (service → services/family-svc)<br>saveSessionNote (service → services/family-svc) |
 | `/therapist/reports` | therapist | listTherapistReports (service → services/family-svc) |
@@ -529,9 +532,9 @@ this contract — drift means an unreviewed surface shipped.
 | Calm | yes | getLearner (service → services/family-svc)<br>logBreak (service → services/engagement-svc) |
 | CareTeam | yes | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getTeamEntitlements (service → services/family-svc)<br>inviteBaselineContributor (next-local → web-bff)<br>listContributions (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>remindTeamMember (service → services/family-svc)<br>revokeTeamMember (service → services/family-svc)<br>updateBaselineContributorRequirement (next-local → web-bff) |
 | CaregiverExtras | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc) |
-| CaregiverHome | yes | getActivityFeed (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getRoleTasks (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listSessions (service → services/family-svc)<br>sendMessage (service → services/comms-svc) |
+| CaregiverHome | yes | getActivityFeed (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listSessions (service → services/family-svc)<br>sendMessage (service → services/comms-svc) |
 | CaregiverIepAdvisory | yes | createObservation (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
-| CaregiverTasks | yes | completeTaskRequest (service → services/family-svc)<br>createObservation (service → services/family-svc)<br>getRoleTasks (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
+| CaregiverTasks | yes | completeTaskRequest (service → services/family-svc)<br>createObservation (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
 | ChangePassword | yes | changePassword (service → services/identity-svc) |
 | Classwork | yes | — |
 | ClassworkItem | yes | — |
@@ -600,7 +603,7 @@ this contract — drift means an unreviewed surface shipped.
 | TeacherAssignments | yes | createGradeAssignment (service → services/family-svc)<br>createGradeCategory (service → services/family-svc)<br>deleteGradeAssignment (service → services/family-svc)<br>deleteGradeCategory (service → services/family-svc)<br>getAssignmentScores (service → services/family-svc)<br>getGradePolicy (service → services/family-svc)<br>getPointsGradebook (service → services/family-svc)<br>listGradeAssignments (service → services/family-svc)<br>listGradeCategories (service → services/family-svc)<br>saveAssignmentScores (service → services/family-svc)<br>updateGradeAssignment (service → services/family-svc)<br>updateGradeCategory (service → services/family-svc) |
 | TeacherCalendar | yes | listTeacherCalendar (service → services/family-svc) |
 | TeacherGradebook | yes | getPointsGradebook (service → services/family-svc)<br>getTeacherGradebook (service → services/family-svc) |
-| TeacherHome | yes | getRoleTasks (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
+| TeacherHome | yes | listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
 | TeacherIep | yes | listStudentsForTeacher (service → services/family-svc) |
 | TeacherImplementation | yes | — |
 | TeacherQuizzes | yes | addQuizQuestion (service → services/family-svc)<br>createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
@@ -611,10 +614,11 @@ this contract — drift means an unreviewed surface shipped.
 | TeacherWeekly | yes | — |
 | TherapistCalendar | yes | listTherapySessions (service → services/family-svc) |
 | TherapistGoals | yes | listCaseload (service → services/family-svc)<br>listTherapyGoals (service → services/family-svc) |
-| TherapistHome | yes | getRoleTasks (service → services/family-svc)<br>getTherapistNotesDueCount (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listTodaySessions (service → services/family-svc) |
+| TherapistHome | yes | getTherapistNotesDueCount (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listTodaySessions (service → services/family-svc) |
 | TherapistNotes | yes | listCaseload (service → services/family-svc)<br>listSessionNotes (service → services/family-svc)<br>listTherapySessions (service → services/family-svc)<br>saveSessionNote (service → services/family-svc) |
 | TherapistSessions | yes | listSessionNotes (service → services/family-svc)<br>listTherapySessions (service → services/family-svc)<br>saveSessionNote (service → services/family-svc) |
 | TutorPreview | yes | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | TutorStage | yes | getLearner (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
+| WebHandoff | yes | — |
 | WelcomeAccept | yes | — |

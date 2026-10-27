@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
+import type { RoleTaskCoverage } from "@aivo/role-tasks";
 import {
   aboveFoldTasks,
   freshnessBadge,
@@ -141,6 +142,7 @@ export function PriorityInbox({
   onOpenTask,
   promotedTaskId,
   degraded,
+  coverage,
 }: {
   tasks: HomeTask[];
   visibleCount?: number;
@@ -154,6 +156,7 @@ export function PriorityInbox({
    * appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  coverage?: RoleTaskCoverage[];
 }) {
   const t = useTranslations("home.common");
   const [expanded, setExpanded] = React.useState(false);
@@ -180,7 +183,11 @@ export function PriorityInbox({
           </Pressable>
         ) : null}
       </View>
-      <Text style={s.taskMeta}>{t("tasksReturned", { count: totalCount })}</Text>
+      <Text style={s.taskMeta}>
+        {coverage?.length && coverage.every((item) => item.complete && item.totalCount !== null)
+          ? `${coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0)} tasks`
+          : `${totalCount} shown · more may exist`}
+      </Text>
       {visible.length === 0 ? (
         degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />

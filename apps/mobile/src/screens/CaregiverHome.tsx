@@ -5,7 +5,8 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session } from "@/lib/contracts/types";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { present, useData } from "@mobile/useData";
+import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
@@ -55,6 +56,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const tch = useTranslations("caregiver.home");
   const hc = useTranslations("home.common");
   const { navigate, activeLearnerId, setActiveLearnerId } = useApp();
+  const [allLearners, setAllLearners] = React.useState(false);
   const openResolvedTask = (action: ResolvedTaskAction) => {
     if (action.status !== "ok") return;
     navigate(action.native.screen, {
@@ -107,8 +109,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
    * `false`; the feed states openly that nothing produces that kind.
    */
   const tasks = useData<api.RoleTaskFeed>(
-    () => api.getRoleTasks("caregiver", learnerId ? { learnerId } : {}),
-    [learnerId],
+    () => allLearners ? getCompleteRoleTaskFeed("caregiver") : learnerId ? getCompleteRoleTaskFeed("caregiver", learnerId) : present(unreadableFeed("caregiver", "learner_not_selected")),
+    [learnerId, allLearners],
     unreadableFeed("caregiver", "not loaded yet"),
   );
   const engagement = useData<LearnerEngagement>(() => withLearner((id) => api.getLearnerEngagement(id), undefined as never), [learnerId], undefined as never);
@@ -306,7 +308,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       category: "due",
       icon: task.kind === "observation_requested" ? "📝" : task.kind === "upcoming_session" ? "🗣️" : "📚",
       title: tch(task.labelKey, { ...(task.labelParams ?? {}), learner: learnerName }),
-      context: task.learnerId !== learnerId ? hc("forLearner", { name: learnerName }) : learnerName,
+      context: allLearners || task.learnerId !== learnerId ? hc("forLearner", { name: learnerName }) : learnerName,
       actionLabel: action.status === "ok" ? hc("openTask") : hc("taskCannotOpenYet"),
       disabled: action.status !== "ok",
       disabledMessage: action.status !== "ok" ? hc("taskCannotOpenYet") : undefined,
@@ -489,9 +491,15 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
         </>
       ) : null}
       <View style={{ marginTop: 16 }}>
-        <Text style={s.cardHead}>{tch("tasksAcrossAllLearners")}</Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <Text style={s.cardHead}>{tch("tasksAcrossAllLearners")}</Text>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: allLearners }} onPress={() => setAllLearners((value) => !value)}>
+            <Text style={s.scopeChipText}>{allLearners ? t("activeLearner") : t("allLearners")}</Text>
+          </Pressable>
+        </View>
         <PriorityInbox
           tasks={taskRows}
+          coverage={taskFeed?.coverage}
           promotedTaskId={primaryTask?.id}
           onOpenTask={(task) => {
             if (task.roleTask) openTask(task.roleTask);

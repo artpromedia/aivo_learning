@@ -156,6 +156,7 @@ import { parseDeepLink } from "@mobile/linking";
 import { resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
 import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
+import { WebHandoff } from "@mobile/screens/WebHandoff";
 import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { LearnerAppLayout } from "@mobile/components/LearnerAppLayout";
@@ -281,6 +282,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "stage": case "tutor": body = <TutorStage />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
+    case "web-handoff": body = <WebHandoff />; break;
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
     // checkId from the RouteIntent, same convention as classwork-item.
     case "review": body = <ReviewCheck />; break;
@@ -419,6 +421,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   }
   const body =
     screen === "link-recovery" ? <LinkRecovery /> :
+    screen === "web-handoff" ? <WebHandoff /> :
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :

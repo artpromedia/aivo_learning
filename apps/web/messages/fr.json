@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "Cette remise est déjà notée.",
+        "editToRetry": "Modifiez une valeur de points pour lancer une nouvelle demande de correction.",
+        "gradedElsewhere": "Une autre personne a terminé la correction. L’enregistrement actuel a été rechargé.",
+        "idempotencyConflict": "Cette clé a déjà servi à une autre correction. Modifiez une valeur de points pour lancer une nouvelle demande.",
+        "pointsForResponse": "Points pour la réponse {number}",
+        "questionSetChanged": "Les questions du quiz ont changé. Cette remise nécessite une vérification humaine ; aucune note n’a été enregistrée.",
+        "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
+        "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
+        "response": "Réponse de l’élève"
+      },
+      "iepInput": {
+        "expired": "Cette demande a expiré.",
+        "learner": "Élève : {learner}",
+        "prompt": "Partagez vos observations pour le PEI de cet élève.",
+        "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
+        "title": "Contribuer au PEI",
+        "withdrawn": "Cette demande a été retirée."
+      },
+      "teacherAccess": {
+        "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
+        "recovery": "Retour aux élèves"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Apprentissage adaptatif par IA pour chaque enfant",

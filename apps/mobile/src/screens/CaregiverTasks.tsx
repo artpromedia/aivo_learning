@@ -6,6 +6,7 @@ import type { TaskRequestRecord } from "@mobile/shared";
 import { hasUnreadableKinds, tasksOfKind, unreadableFeed, type RoleTask, type RoleTaskFeed } from "@aivo/role-tasks";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { present, useData } from "@mobile/useData";
+import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { useTranslations } from "@mobile/i18n";
 import { ErrorState, Skeleton } from "@mobile/components/StateKit";
 import { resolveTaskAction } from "@/components/home/task-actions";
@@ -28,6 +29,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.caregiverTasks");
   const hc = useTranslations("home.common");
   const { navigate, activeLearnerId } = useApp();
+  const [allLearners, setAllLearners] = React.useState(false);
   const openTask = (task: RoleTask) => {
     const action = resolveTaskAction(task);
     if (action.status !== "ok") return action;
@@ -48,9 +50,10 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   // instead of silently showing everyone else's cards.
   const intent = useRouteIntent("tasks");
   const focusRequestId = intent?.params.requestId ?? null;
+  const learnerScope = intent?.params.learnerId ?? activeLearnerId ?? null;
   const feed = useData<RoleTaskFeed>(
-    () => api.getRoleTasks("caregiver", activeLearnerId ? { learnerId: activeLearnerId } : {}),
-    [activeLearnerId],
+    () => allLearners ? getCompleteRoleTaskFeed("caregiver") : learnerScope ? getCompleteRoleTaskFeed("caregiver", learnerScope) : present(unreadableFeed("caregiver", "learner_not_selected")),
+    [learnerScope, allLearners],
     unreadableFeed("caregiver", "not loaded yet"),
   );
   // The deep-linked request's own record (same read the web respond flow
@@ -106,6 +109,9 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("lead")}</Text>
       <Text style={s.sub}>{hc("tasksAcrossAllLearners")}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ selected: allLearners }} onPress={() => setAllLearners((value) => !value)}>
+        <Text style={s.scopeNote}>{allLearners ? t("activeLearner") : t("allLearners")}</Text>
+      </Pressable>
 
       {/* Coverage honesty: a kind that could not be read is said out loud —
           this screen never renders "all caught up" over a failed read. */}

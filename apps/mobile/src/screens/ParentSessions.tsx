@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
@@ -16,11 +16,14 @@ export function ParentSessions() {
   const { navigate, setScreen } = useApp();
   const t = useTranslations("mobile.pages.parentSessions");
   const parentId = useSessionUserId();
+  const intent = typeof useRouteIntent === "function" ? useRouteIntent("sessions") : null;
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
     useGuardianLearners({ permission: "caregiver.schedule.view" });
-  const learnerId = learner?.id ?? "";
+  const requestedLearnerId = intent?.params.learnerId;
+  const requestedSessionId = intent?.params.sessionId;
+  const learnerId = requestedLearnerId ?? learner?.id ?? "";
   // Per-domain caregiver authority (parents own the roster ⇒ every `can` is
   // true). Each read is gated on its OWN key so a suspended/narrowed grant
   // stops the API call BEFORE it is made — not merely hidden after the fetch.
@@ -77,7 +80,7 @@ export function ParentSessions() {
         <DataState<Session[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
           {(list) => (
             <SessionList
-              sessions={[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))}
+              sessions={[...list].filter((item) => !requestedSessionId || item.id === requestedSessionId).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))}
               onOpen={(e) =>
                 navigate("session-review", {
                   detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },

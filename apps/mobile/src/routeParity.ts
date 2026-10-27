@@ -278,6 +278,8 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   teacher: {
     "": { mobileScreen: "home", component: "TeacherHome" },
+    "quizzes/[quizId]/submissions/[submissionId]": { mobileScreen: "web-handoff", component: "WebHandoff" },
+    access: { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner", "grant"] },
     teach: { mobileScreen: "teacher-teach", component: "TeacherTeach" },
     "teach/[sessionId]": { mobileScreen: "teacher-teach-live", component: "TeacherTeachLive" },
     "teach/[sessionId]/review": { mobileScreen: "teacher-teach-review", component: "TeacherTeachReview" },
@@ -336,6 +338,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },
+    "iep-input/[requestId]": { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner"] },
     access: { mobileScreen: "access", component: "TherapistAccess" },
     caseload: { mobileScreen: "clients", component: "TherapistHome" },
     clients: { mobileScreen: "clients", component: "TherapistHome" },

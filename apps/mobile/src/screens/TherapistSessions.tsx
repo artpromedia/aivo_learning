@@ -4,7 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
-import { useSessionTenantId } from "@mobile/AppContext";
+import { useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
@@ -44,11 +44,17 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
 export function TherapistSessions() {
   const t = useTranslations("mobile.pages.therapistSessions");
   const errorText = useErrorText();
+  const intent = useRouteIntent("sessions");
+  const requestedSessionId = intent?.params.sessionId;
+  const requestedLearnerId = intent?.params.learnerId;
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
-  const [openId, setOpenId] = React.useState<string | null>(null);
-  const open = (r.data ?? []).find((e) => e.id === openId) ?? null;
+  const [openId, setOpenId] = React.useState<string | null>(requestedSessionId ?? null);
+  React.useEffect(() => {
+    if (requestedSessionId) setOpenId(requestedSessionId);
+  }, [requestedSessionId]);
+  const open = (r.data ?? []).find((e) => e.id === (requestedSessionId ?? openId) && (!requestedLearnerId || e.learnerId === requestedLearnerId)) ?? null;
   const notes = useData<api.SessionNote[]>(
     () =>
       open

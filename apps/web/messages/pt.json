@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "Este envio já foi avaliado.",
+        "editToRetry": "Altere o valor de algum ponto para iniciar uma nova solicitação de revisão.",
+        "gradedElsewhere": "Outra pessoa revisora concluiu este envio. O registro atual foi recarregado.",
+        "idempotencyConflict": "Esta chave já foi usada em outra revisão. Altere o valor de algum ponto para iniciar uma nova solicitação.",
+        "pointsForResponse": "Pontos da resposta {number}",
+        "questionSetChanged": "As perguntas do questionário mudaram. Este envio precisa de revisão humana; nenhuma pontuação foi salva.",
+        "questionSource": "As perguntas abaixo são as perguntas persistidas para este envio.",
+        "refreshRequired": "A versão do registro mudou. Confira o registro atualizado e tente novamente de forma explícita.",
+        "response": "Resposta do aluno"
+      },
+      "iepInput": {
+        "expired": "Esta solicitação expirou.",
+        "learner": "Aluno: {learner}",
+        "prompt": "Compartilhe sua contribuição para o IEP deste aluno.",
+        "savedNotComplete": "Sua contribuição foi salva, mas ainda não foi possível concluir esta solicitação. Ela permanece nas suas tarefas.",
+        "title": "Contribuir com o IEP",
+        "withdrawn": "Esta solicitação foi retirada."
+      },
+      "teacherAccess": {
+        "body": "O acesso docente não está disponível para o aluno {learner}, permissão {grant}.",
+        "recovery": "Voltar para alunos"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Aprendizagem adaptativa com IA para cada criança",

@@ -1,4 +1,6 @@
 import { EmptyState } from "@/components/states/EmptyState";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 export default async function TeacherAccessPage({
   searchParams,
@@ -6,10 +8,15 @@ export default async function TeacherAccessPage({
   searchParams: Promise<{ learner?: string; grant?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getTranslations("d1Routes.teacherAccess");
+  const common = await getTranslations("common");
   return (
-    <EmptyState
-      title="Teacher access notice is unavailable"
-      body={`The exact access record could not be read for learner ${params.learner ?? "unknown"} and grant ${params.grant ?? "unknown"}. No other learner or grant was opened.`}
-    />
+    <div className="mx-auto max-w-2xl space-y-4">
+      <EmptyState
+        title={common("states.deniedTitle")}
+        body={t("body", { learner: params.learner ?? common("aLearner"), grant: params.grant ?? common("aLearner") })}
+      />
+      <Link href="/teacher/students" className="font-bold text-primary">{t("recovery")}</Link>
+    </div>
   );
 }

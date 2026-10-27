@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { countOfKind, hasKind, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
@@ -50,7 +51,7 @@ export function TeacherHome() {
    * fabricated `0` because nothing produced it.
    */
   const taskFeed = useData<api.RoleTaskFeed>(
-    () => api.getRoleTasks("teacher"),
+    () => getCompleteRoleTaskFeed("teacher"),
     [],
     unreadableFeed("teacher", "not loaded yet"),
   );
@@ -280,6 +281,7 @@ export function TeacherHome() {
         <HomeMobileSection>
           <PriorityInbox
             tasks={tasks}
+            coverage={taskFeed.data?.coverage}
             visibleCount={2}
             promotedTaskId={primaryPresentation.task?.id}
             onOpenTask={(task) => {

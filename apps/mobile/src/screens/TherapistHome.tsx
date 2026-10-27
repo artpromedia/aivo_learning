@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent } from "@mobile/shared";
 import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { countOfKind, hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { DataState } from "@mobile/components/StateKit";
 import { RosterList } from "@mobile/components/RoleBits";
@@ -54,7 +55,7 @@ export function TherapistHome() {
    * hardcoded `false` because nothing produced the tasks behind them.
    */
   const tasks = useData<api.RoleTaskFeed>(
-    () => api.getRoleTasks("therapist"),
+    () => getCompleteRoleTaskFeed("therapist"),
     [],
     unreadableFeed("therapist", "not loaded yet"),
   );
@@ -225,6 +226,7 @@ export function TherapistHome() {
         <HomeMobileSection>
           <PriorityInbox
             tasks={taskRows}
+            coverage={feed?.coverage}
             promotedTaskId={primaryPresentation.task?.id}
             onOpenTask={(task) => {
               if (task.taskAction) openResolvedTask(task.taskAction);
@@ -239,7 +241,7 @@ export function TherapistHome() {
         </HomeMobileSection>
         {/* Notes-due row — only for a REAL server count not already promoted
             to L1; a failed count read renders nothing, never 0. */}
-        {notesCountKnown && notesDueCount > 0 && primaryKind !== "notesDue" ? (
+        {notesCountKnown && notesDueCount != null && notesDueCount > 0 && primaryKind !== "notesDue" ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("notesOpenRow", { count: notesDueCount })}

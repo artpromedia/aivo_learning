@@ -34,6 +34,7 @@ import type {
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
 import { weekdayNarrow } from "@/lib/time";
@@ -266,10 +267,8 @@ function CaregiverHomeV2Content({
    * GL-F08: the real task feed. `observationRequested` was a hardcoded
    * `false`; the feed now states openly that nothing produces that kind.
    */
-  const tasks = useResult(
-    () => api.getRoleTasks("caregiver", { learnerId }),
-    [learnerId],
-  );
+  const [allLearners, setAllLearners] = React.useState(false);
+  const tasks = useRoleTaskFeed("caregiver", allLearners ? undefined : learnerId ?? undefined, allLearners || Boolean(learnerId));
   const learnerThreads = React.useMemo(
     () => (conversations.data ?? []).filter((c) => c.learnerId === learnerId),
     [conversations.data, learnerId],
@@ -510,13 +509,19 @@ function CaregiverHomeV2Content({
       primary={primary}
       inbox={
         <section aria-label={t("tasksAcrossAllLearners")}>
-          <h2 className="mb-2 font-heading text-base font-bold text-ink">
+          <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 className="font-heading text-base font-bold text-ink">
             {t("tasksAcrossAllLearners")}
           </h2>
+          <button type="button" aria-pressed={allLearners} onClick={() => setAllLearners((value) => !value)} className="text-sm font-bold text-primary">
+            {allLearners ? "Active learner" : "All learners"}
+          </button>
+          </div>
           <PriorityInbox
             role="caregiver"
             tasks={caregiverTasks}
             promotedTaskId={primaryTask?.id}
+            coverage={taskFeed?.coverage}
             degraded={
               tasks.status === "error" || (taskFeed ? hasUnreadableKinds(taskFeed) : false)
                 ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }

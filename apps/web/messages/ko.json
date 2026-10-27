@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "이 제출물은 이미 채점되었습니다.",
+        "editToRetry": "새 검토 요청을 시작하려면 점수 값을 수정하세요.",
+        "gradedElsewhere": "다른 검토자가 이 제출물을 완료했습니다. 현재 기록을 다시 불러왔습니다.",
+        "idempotencyConflict": "이 요청 키는 다른 검토에 이미 사용되었습니다. 점수를 수정해 새 요청을 시작하세요.",
+        "pointsForResponse": "응답 {number}의 점수",
+        "questionSetChanged": "퀴즈 문항이 변경되었습니다. 이 제출물은 사람이 검토해야 하며 점수는 저장되지 않았습니다.",
+        "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
+        "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
+        "response": "학습자 응답"
+      },
+      "iepInput": {
+        "expired": "이 요청은 만료되었습니다.",
+        "learner": "학습자: {learner}",
+        "prompt": "이 학습자의 IEP에 대한 의견을 남겨 주세요.",
+        "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
+        "title": "IEP 의견 제공",
+        "withdrawn": "이 요청은 철회되었습니다."
+      },
+      "teacherAccess": {
+        "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
+        "recovery": "학생 목록으로 돌아가기"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "모든 아이를 위한 AI 적응형 학습",

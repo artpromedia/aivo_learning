@@ -15,6 +15,31 @@
     ],
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "This submission is already graded.",
+        "editToRetry": "Edit a point value before retrying with a new review request.",
+        "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
+        "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
+        "pointsForResponse": "Points for response {number}",
+        "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
+        "questionSource": "Questions shown below are the persisted questions for this submission.",
+        "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
+        "response": "Learner response"
+      },
+      "iepInput": {
+        "expired": "This request expired.",
+        "learner": "Learner: {learner}",
+        "prompt": "Share your input for this learner’s IEP.",
+        "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
+        "title": "Provide IEP input",
+        "withdrawn": "This request was withdrawn."
+      },
+      "teacherAccess": {
+        "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
+        "recovery": "Return to students"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",

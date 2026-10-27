@@ -10,6 +10,7 @@ import {
   type HomeTask,
 } from "./contract";
 import { CompactEmptyState, ForwardArrow, PartialDataState } from "./HomeBits";
+import type { RoleTaskCoverage } from "@aivo/role-tasks";
 
 export function PriorityInbox({
   role,
@@ -17,6 +18,7 @@ export function PriorityInbox({
   promotedTaskId,
   allTasksHref,
   degraded,
+  coverage,
   className,
 }: {
   role: string;
@@ -29,6 +31,7 @@ export function PriorityInbox({
    * in place of the all-clear row, or appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  coverage?: RoleTaskCoverage[];
   className?: string;
 }) {
   const t = useTranslations("home.common");
@@ -80,7 +83,14 @@ export function PriorityInbox({
         )}
         {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-primary">View all</Link>}
       </div>
-      <p className="mb-2 px-1 text-xs text-muted">{t("tasksReturned", { count: totalCount })}</p>
+      <p className="mb-2 px-1 text-xs text-muted">
+        {(() => {
+          const relevant = filter ? coverage?.filter((item) => item.kind === filter) ?? [] : coverage ?? [];
+          const exact = relevant.length > 0 && relevant.every((item) => item.complete && item.totalCount != null);
+          const count = exact ? relevant.reduce((sum, item) => sum + (item.totalCount ?? 0), 0) : totalCount;
+          return exact ? `${count} tasks` : `${count} shown · more may exist`;
+        })()}
+      </p>
       {visible.length === 0 ? (
         degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />

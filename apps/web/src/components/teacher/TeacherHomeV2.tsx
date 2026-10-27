@@ -27,6 +27,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { TUTORS } from "@/lib/tutors";
 import { Button } from "@/components/primitives/Button";
 import {
@@ -86,7 +87,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
    * `undefined` on web and a fabricated `0` on mobile because nothing
    * produced it, so it was unreachable.
    */
-  const tasks = useResult(() => api.getRoleTasks("teacher"), []);
+  const tasks = useRoleTaskFeed("teacher");
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [classroomDisabled, setClassroomDisabled] = React.useState(false);
   React.useEffect(() => {
@@ -321,6 +322,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           role="teacher"
           tasks={inboxTasks}
           promotedTaskId={primaryPresentation.task?.id}
+          coverage={tasks.data?.coverage}
             degraded={
               // A home must not render "all caught up" over a failed read.
               tasksDegraded

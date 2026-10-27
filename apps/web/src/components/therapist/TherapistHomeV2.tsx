@@ -34,6 +34,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { cn } from "@/lib/cn";
 import { ErrorState } from "@/components/states/ErrorState";
 import {
@@ -74,7 +75,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
    * read or has no producer, which leaves the rung unreached without
    * asserting there is nothing to do.
    */
-  const tasks = useResult(() => api.getRoleTasks("therapist"), []);
+  const tasks = useRoleTaskFeed("therapist");
 
   if (sessions.status === "loading" || caseload.status === "loading") {
     return <HomeSkeleton label={th("loadingHome")} />;
@@ -331,6 +332,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
           role="therapist"
           tasks={inboxTasks}
           promotedTaskId={primaryPresentation.task?.id}
+          coverage={tasks.data?.coverage}
           degraded={
             notesDue.status === "error" || convos.status === "error" || tasksDegraded
               ? {

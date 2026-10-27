@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "この提出物は採点済みです。",
+        "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
+        "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
+        "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
+        "pointsForResponse": "回答 {number} の点数",
+        "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
+        "questionSource": "以下の問題は、この提出物に保存された問題です。",
+        "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
+        "response": "学習者の回答"
+      },
+      "iepInput": {
+        "expired": "このリクエストは期限切れです。",
+        "learner": "学習者：{learner}",
+        "prompt": "この学習者のIEPについてご意見をお寄せください。",
+        "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
+        "title": "IEPへの意見を入力",
+        "withdrawn": "このリクエストは取り下げられました。"
+      },
+      "teacherAccess": {
+        "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
+        "recovery": "生徒一覧に戻る"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "すべての子どものための AI アダプティブ学習",

@@ -17,6 +17,31 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "submission": {
+        "alreadyGraded": "此提交已评分。",
+        "editToRetry": "修改任意分值以发起新的评阅请求。",
+        "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
+        "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
+        "pointsForResponse": "第 {number} 个回答的分数",
+        "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
+        "questionSource": "下方显示的是此提交中保存的题目。",
+        "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
+        "response": "学习者回答"
+      },
+      "iepInput": {
+        "expired": "此请求已过期。",
+        "learner": "学习者：{learner}",
+        "prompt": "请分享您对该学习者 IEP 的意见。",
+        "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
+        "title": "提供 IEP 意见",
+        "withdrawn": "此请求已撤回。"
+      },
+      "teacherAccess": {
+        "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
+        "recovery": "返回学生列表"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "为每个孩子打造的 AI 自适应学习",
