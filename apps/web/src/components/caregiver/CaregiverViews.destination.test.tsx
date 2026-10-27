@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CaregiverAssignmentsView, CaregiverSessionsView } from "./CaregiverViews";
 
@@ -87,5 +87,16 @@ describe("caregiver exact destinations", () => {
     expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
     await waitFor(() => expect(mocks.listHomework).not.toHaveBeenCalled());
     expect(mocks.getEffectivePermissions).not.toHaveBeenCalled();
+  });
+
+  it("shows retryable read failure before exact-session not-found", async () => {
+    mocks.search = "learner=learner-b&session=missing-session";
+    mocks.listSessions.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE" } });
+    render(<CaregiverSessionsView />);
+
+    expect(await screen.findByText("caregiver.sessions.errorTitle")).toBeTruthy();
+    expect(screen.queryByText("common.states.notFoundTitle")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.tryAgain" }));
+    await waitFor(() => expect(mocks.listSessions).toHaveBeenCalledTimes(2));
   });
 });

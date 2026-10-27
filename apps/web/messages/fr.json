@@ -30,6 +30,7 @@
         "pointsForResponse": "Points pour la réponse {number}",
         "questionSetChanged": "Les questions du quiz ont changé. Cette remise nécessite une vérification humaine ; aucune note n’a été enregistrée.",
         "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
+        "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
         "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
         "response": "Réponse de l’élève"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "La décision n'a pas pu être enregistrée.",
       "responded": "Réponse",
       "rubric": "Grille",
-      "aiSuggestion": "Suggestion IA (non appliquée)"
+      "aiSuggestion": "Suggestion IA (non appliquée)",
+      "activeFilters": "Filtres actifs : {filters}",
+      "clearFilters": "Effacer les filtres",
+      "confirmed": "Confirmée",
+      "rejected": "Rejetée"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "Activité de cette semaine",
         "daysLabel": "jours d’apprentissage jusqu’ici",
+        "unavailable": "Les preuves de cette section ne sont pas disponibles pour le moment.",
         "empty": "Aucune activité terminée enregistrée cette semaine pour l’instant. Dès que {name} en termine une, elle apparaît ici — une semaine vide n’est jamais affichée avec des zéros."
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "Une révision de {title} aura lieu dans environ {days} jours."
       },
       "missingTitle": "Là où nous n’avons pas de preuves",
-      "missingBody": "Ces parties de la semaine n’ont aucune preuve enregistrée, donc elles n’affichent rien — nous le disons plutôt que d’afficher des zéros ou des pourcentages inventés."
+      "missingBody": "Ces parties de la semaine n’ont aucune preuve enregistrée, donc elles n’affichent rien — nous le disons plutôt que d’afficher des zéros ou des pourcentages inventés.",
+      "missingFor": "Aucune preuve disponible pour : {sections}.",
+      "unavailableTitle": "Certaines sections du résumé ne sont pas disponibles",
+      "sectionUnavailable": "Les preuves de cette section du résumé ne sont pas disponibles pour le moment.",
+      "unavailableFor": "Preuves indisponibles pour : {sections}."
     }
   },
   "careAdaptive": {

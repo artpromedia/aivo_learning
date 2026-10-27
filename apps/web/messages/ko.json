@@ -30,6 +30,7 @@
         "pointsForResponse": "응답 {number}의 점수",
         "questionSetChanged": "퀴즈 문항이 변경되었습니다. 이 제출물은 사람이 검토해야 하며 점수는 저장되지 않았습니다.",
         "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
+        "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
         "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
         "response": "학습자 응답"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "판단을 기록할 수 없었습니다.",
       "responded": "응답",
       "rubric": "루브릭",
-      "aiSuggestion": "AI 제안(미적용)"
+      "aiSuggestion": "AI 제안(미적용)",
+      "activeFilters": "활성 필터: {filters}",
+      "clearFilters": "필터 지우기",
+      "confirmed": "확인됨",
+      "rejected": "거부됨"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "이번 주 활동",
         "daysLabel": "지금까지 학습한 날",
+        "unavailable": "이 섹션의 근거를 지금 확인할 수 없습니다.",
         "empty": "이번 주에 아직 완료된 활동 기록이 없어요. {name}님이 하나를 끝내면 여기에 표시돼요 — 비어 있는 주를 0으로 보여드리지 않아요."
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "{title} 복습이 약 {days}일 후에 진행돼요."
       },
       "missingTitle": "근거가 없는 부분",
-      "missingBody": "이번 주의 이 부분들은 기록된 근거가 없어서 아무것도 표시하지 않아요 — 0이나 지어낸 퍼센트 대신 솔직하게 말씀드려요."
+      "missingBody": "이번 주의 이 부분들은 기록된 근거가 없어서 아무것도 표시하지 않아요 — 0이나 지어낸 퍼센트 대신 솔직하게 말씀드려요.",
+      "missingFor": "다음 항목에 사용할 수 있는 근거가 없습니다: {sections}.",
+      "unavailableTitle": "일부 요약 섹션을 사용할 수 없습니다",
+      "sectionUnavailable": "이 요약 섹션의 근거를 지금 확인할 수 없습니다.",
+      "unavailableFor": "다음 항목의 근거를 사용할 수 없습니다: {sections}."
     }
   },
   "careAdaptive": {

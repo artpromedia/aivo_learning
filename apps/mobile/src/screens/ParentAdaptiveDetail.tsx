@@ -152,26 +152,44 @@ export function ParentAdaptiveDetail() {
       <ScrollView contentContainerStyle={styles.root} testID="parent-this-week">
         <Text style={styles.title}>{t("overview.title", { name: name || data.learnerFirstName })}</Text>
         <Text style={styles.body}>{t("overview.subtitle")}</Text>
-        {data.activityDays ? (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t("overview.activity.eyebrow")}</Text>
-            <Text style={styles.body}>{t("overview.activity.daysLabel", { count: data.activityDays })}</Text>
-          </View>
-        ) : null}
+        {(() => {
+          const activityDays = data.activeDays ?? data.activityDays;
+          const activityState = typeof activityDays === "object" && activityDays !== null
+            ? activityDays.state
+            : typeof activityDays === "number" ? "live" : "unavailable";
+          const count = typeof activityDays === "object" && activityDays !== null
+            ? activityDays.count
+            : activityDays;
+          return (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{t("overview.activity.eyebrow")}</Text>
+              {activityState === "unavailable" ? (
+                <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>
+              ) : activityState === "not-enough-evidence" ? (
+                <Text style={styles.body}>{t("overview.activity.empty", { name: name || data.learnerFirstName })}</Text>
+              ) : typeof count === "number" ? (
+                <Text style={styles.body}>{t("overview.activity.daysLabel", { count })}</Text>
+              ) : (
+                <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>
+              )}
+            </View>
+          );
+        })()}
         {sections.map(([key, section]) => {
-          const items = Array.isArray(section?.items) ? section.items : [];
           const label = key === "activity" ? "activity.eyebrow" : key === "skills" ? "skills.eyebrow" : `${key}.eyebrow`;
           return (
             <View key={key} style={styles.card}>
               <Text style={styles.cardTitle}>{t(`overview.${label}`)}</Text>
-              {items.length === 0 ? (
+              {section?.state === "unavailable" || !section?.state ? (
+                <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>
+              ) : section.state === "not-enough-evidence" ? (
                 <Text style={styles.body}>{t(`overview.${key}.empty`, { name: name || data.learnerFirstName })}</Text>
-              ) : items.map((item, index) => (
+              ) : section.state === "live" && Array.isArray(section.items) && section.items.length > 0 ? section.items.map((item, index) => (
                 <Text key={String(item.sessionId ?? item.checkId ?? item.eventId ?? item.skillCode ?? index)} style={styles.body}>
                   {String(item.title ?? item.lessonTitle ?? item.subject ?? (item as any).chosenTutor?.name ?? "")}
                   {item.completedAtISO ? ` · ${date(item.completedAtISO)}` : ""}
                 </Text>
-              ))}
+              )) : <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>}
             </View>
           );
         })}
@@ -205,7 +223,9 @@ export function ParentAdaptiveDetail() {
   return (
     <ScrollView contentContainerStyle={styles.root} testID="parent-weekly-digest">
       <Text style={styles.title}>{t("digest.title", { name: name || data.learnerFirstName })}</Text>
-      {data.learningDays == null && sections.every((section) => !section.items?.length) ? (
+      {data.learningDays == null && sections.every((section) =>
+        section.state === "not-enough-evidence" && (!Array.isArray(section.items) || section.items.length === 0)
+      ) ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t("digest.emptyTitle")}</Text>
           <Text style={styles.body}>{t("digest.emptyBody", { name: name || data.learnerFirstName })}</Text>
@@ -213,7 +233,9 @@ export function ParentAdaptiveDetail() {
       ) : sections.map((section) => (
         <View key={String(section.key)} style={styles.card}>
           <Text style={styles.cardTitle}>{t(`digest.sections.${section.key}`)}</Text>
-          {(section.items ?? []).map((item: Record<string, any>) => (
+          {section.state === "unavailable" ? (
+            <Text style={styles.body}>{t("digest.sectionUnavailable")}</Text>
+          ) : (section.items ?? []).map((item: Record<string, any>) => (
             <Text key={String(item.id)} style={styles.body}>{t(`digest.items.${item.key}`, item.params ?? {})}</Text>
           ))}
         </View>
@@ -221,7 +243,22 @@ export function ParentAdaptiveDetail() {
       {Array.isArray(data.missing) && data.missing.length > 0 ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t("digest.missingTitle")}</Text>
-          <Text style={styles.body}>{t("digest.missingBody")}</Text>
+          <Text style={styles.body}>
+            {t("digest.missingFor", {
+              sections: data.missing.map((key: string) => t(`digest.sections.${key}`)).join(", "),
+            })}
+          </Text>
+        </View>
+      ) : null}
+      {sections.some((section) => section.state === "unavailable") ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{t("digest.unavailableTitle")}</Text>
+          <Text style={styles.body}>
+            {t("digest.unavailableFor", {
+              sections: sections.filter((section) => section.state === "unavailable")
+                .map((section) => t(`digest.sections.${section.key}`)).join(", "),
+            })}
+          </Text>
         </View>
       ) : null}
     </ScrollView>

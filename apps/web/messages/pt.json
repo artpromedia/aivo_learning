@@ -30,6 +30,7 @@
         "pointsForResponse": "Pontos da resposta {number}",
         "questionSetChanged": "As perguntas do questionário mudaram. Este envio precisa de revisão humana; nenhuma pontuação foi salva.",
         "questionSource": "As perguntas abaixo são as perguntas persistidas para este envio.",
+        "savedRefreshFailed": "Salvo, mas a atualização falhou. Tente novamente para verificar o estado atual da revisão salva.",
         "refreshRequired": "A versão do registro mudou. Confira o registro atualizado e tente novamente de forma explícita.",
         "response": "Resposta do aluno"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "A decisão não pôde ser registrada.",
       "responded": "Resposta",
       "rubric": "Rubrica",
-      "aiSuggestion": "Sugestão de IA (não aplicada)"
+      "aiSuggestion": "Sugestão de IA (não aplicada)",
+      "activeFilters": "Filtros ativos: {filters}",
+      "clearFilters": "Limpar filtros",
+      "confirmed": "Confirmada",
+      "rejected": "Rejeitada"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "Atividade desta semana",
         "daysLabel": "dias de aprendizagem até agora",
+        "unavailable": "As evidências desta seção não estão disponíveis agora.",
         "empty": "Nenhuma atividade concluída registrada esta semana ainda. Quando {name} terminar uma, ela aparece aqui — uma semana vazia nunca é mostrada como zeros."
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "Uma revisão de {title} acontece em cerca de {days} dias."
       },
       "missingTitle": "Onde não temos evidências",
-      "missingBody": "Essas partes da semana não têm evidências registradas, então não mostramos nada — preferimos dizer isso a mostrar zeros ou porcentagens inventadas."
+      "missingBody": "Essas partes da semana não têm evidências registradas, então não mostramos nada — preferimos dizer isso a mostrar zeros ou porcentagens inventadas.",
+      "missingFor": "Não há evidências disponíveis para: {sections}.",
+      "unavailableTitle": "Algumas seções do resumo estão indisponíveis",
+      "sectionUnavailable": "As evidências desta seção do resumo não estão disponíveis agora.",
+      "unavailableFor": "Evidências indisponíveis para: {sections}."
     }
   },
   "careAdaptive": {

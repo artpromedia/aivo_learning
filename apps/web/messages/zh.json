@@ -30,6 +30,7 @@
         "pointsForResponse": "第 {number} 个回答的分数",
         "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
         "questionSource": "下方显示的是此提交中保存的题目。",
+        "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
         "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
         "response": "学习者回答"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "无法记录判定。",
       "responded": "回答",
       "rubric": "评分量表",
-      "aiSuggestion": "AI 建议（未应用）"
+      "aiSuggestion": "AI 建议（未应用）",
+      "activeFilters": "当前筛选条件：{filters}",
+      "clearFilters": "清除筛选条件",
+      "confirmed": "已确认",
+      "rejected": "已驳回"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "本周活动",
         "daysLabel": "目前的学习天数",
+        "unavailable": "此部分的证据目前不可用。",
         "empty": "本周尚未记录到已完成的活动。{name} 完成一项活动后就会显示在这里——空白的一周绝不会显示为零。"
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "{title} 的复习将在大约 {days} 天后进行。"
       },
       "missingTitle": "我们尚无证据的部分",
-      "missingBody": "本周的这些部分没有记录到证据，因此不会显示任何内容——我们会如实说明，而不是显示零或编造的百分比。"
+      "missingBody": "本周的这些部分没有记录到证据，因此不会显示任何内容——我们会如实说明，而不是显示零或编造的百分比。",
+      "missingFor": "以下内容没有可用证据：{sections}。",
+      "unavailableTitle": "部分摘要内容暂不可用",
+      "sectionUnavailable": "此摘要部分的证据目前不可用。",
+      "unavailableFor": "以下内容的证据不可用：{sections}。"
     }
   },
   "careAdaptive": {

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "@/lib/api";
 import { Loading } from "@/components/states/Loading";
@@ -43,10 +43,9 @@ export function reviewKeyAfterEdit(
   return attemptedPoints && attemptedPoints[responseId] !== value ? crypto.randomUUID() : currentKey;
 }
 
-type Status = "loading" | "ready" | "saving" | "error" | "unavailable" | "access" | "retry" | "key_conflict" | "human";
+type Status = "loading" | "ready" | "saving" | "error" | "unavailable" | "access" | "retry" | "key_conflict" | "human" | "refresh_failed";
 
-export default function QuizSubmissionReviewClient() {
-  const { quizId, submissionId } = useParams<{ quizId: string; submissionId: string }>();
+export default function QuizSubmissionReviewClient({ quizId, submissionId }: { quizId: string; submissionId: string }) {
   const router = useRouter();
   const t = useTranslations("d1Routes.submission");
   const c = useTranslations("common");
@@ -58,12 +57,16 @@ export default function QuizSubmissionReviewClient() {
   const keyRef = React.useRef(crypto.randomUUID());
   const attemptedRef = React.useRef<{ points: Record<string, number>; version: string; key: string } | null>(null);
 
-  const load = React.useCallback(async (preserveDraft = false) => {
-    setStatus("loading");
+  const load = React.useCallback(async (preserveDraft = false, preserveRecordOnFailure = false) => {
+    if (!preserveRecordOnFailure) setStatus("loading");
     const result = await getTeacherQuizSubmission(quizId, submissionId);
     if (result.status !== "success" || !result.data) {
-      setRead(null);
-      setStatus(result.error?.code === "SVC_403" ? "access" : result.error?.code === "SVC_404" ? "unavailable" : "error");
+      if (!preserveRecordOnFailure) {
+        setRead(null);
+        setStatus(result.error?.code === "SVC_403" ? "access" : result.error?.code === "SVC_404" ? "unavailable" : "error");
+      } else {
+        setStatus("refresh_failed");
+      }
       return false;
     }
     setRead(result);
@@ -71,6 +74,7 @@ export default function QuizSubmissionReviewClient() {
     if (!preserveDraft) {
       setPoints(Object.fromEntries(result.data.responses.map((response) => [response.id, response.pointsEarned ?? 0])));
     }
+    if (preserveRecordOnFailure) setMessage("");
     setStatus("ready");
     return true;
   }, [quizId, submissionId]);
@@ -88,7 +92,7 @@ export default function QuizSubmissionReviewClient() {
     return <EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} />;
   }
   const detail = read.data;
-  const graded = detail.submission.status !== "submitted" || !detail.canReview || status === "human";
+  const graded = detail.submission.status !== "submitted" || !detail.canReview || status === "human" || status === "refresh_failed";
   const onPointsChange = (responseId: string, value: number, max: number) => {
     const bounded = Math.max(0, Math.min(value, max));
     const nextKey = reviewKeyAfterEdit(keyRef.current, attemptedRef.current?.points ?? null, responseId, bounded);
@@ -115,10 +119,24 @@ export default function QuizSubmissionReviewClient() {
       })),
       { version: operationVersion, idempotencyKey: operationKey },
     );
-    if (result.status === "success") {
+    if (result.status === "success" && result.data) {
+      const receipt = result.data;
+      setRead((current) => current?.status === "success" && current.data
+        ? {
+            ...current,
+            data: {
+              ...current.data,
+              submission: receipt.submission,
+              version: receipt.version,
+            },
+          }
+        : current);
+      setVersion(receipt.version);
+      setStatus("human");
       setMessage(c("states.savedToast"));
       window.dispatchEvent(new Event("aivo:role-task-feed-reload"));
-      await load();
+      const refreshed = await load(false, true);
+      if (!refreshed) setMessage(t("savedRefreshFailed"));
       router.refresh();
       return;
     }
@@ -166,6 +184,15 @@ export default function QuizSubmissionReviewClient() {
         {t("questionSource")} {detail.canReview ? "" : (detail.reviewBlockedReason === "question_set_changed" ? t("questionSetChanged") : c("states.errorBody"))}
       </p>
       {message && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{message}</p>}
+      {status === "refresh_failed" && (
+        <button
+          type="button"
+          onClick={() => void load(false, true)}
+          className="rounded-lg border border-default px-3 py-2 font-bold"
+        >
+          {c("actions.tryAgain")}
+        </button>
+      )}
       <div className="space-y-3">
         {detail.responses.map((response, index) => {
           const max = detail.questions.find((q) => q.id === response.questionId)?.points ?? 0;

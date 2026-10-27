@@ -11,12 +11,28 @@
  * applied.
  */
 import * as React from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { listDomainReviews, decideDomainReview, type DomainReviewQueueItem } from "@/lib/api";
 
 export default function TeacherReviewQueuePage() {
   const t = useTranslations("teacher.reviewQueue");
+  const search = useSearchParams();
+  const rawLearnerId = search.get("learner");
+  const learnerId = rawLearnerId && /^[A-Za-z0-9_-]{1,128}$/.test(rawLearnerId) ? rawLearnerId : null;
+  const rawStatus = search.get("status");
+  const requestedStatus = rawStatus === "pending" || rawStatus === "confirmed" || rawStatus === "rejected"
+    ? rawStatus
+    : null;
+  const rawFilter = search.get("filter");
+  const requestedFilter = rawFilter === "pending" || rawFilter === "all" ? rawFilter : null;
+  const filterParts = [
+    learnerId ? `learner=${learnerId}` : null,
+    requestedStatus ? `status=${requestedStatus}` : null,
+    requestedFilter ? `filter=${requestedFilter}` : null,
+  ].filter((part): part is string => part !== null);
   const [items, setItems] = useState<DomainReviewQueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<"idle" | "empty" | "unavailable">("idle");
@@ -26,16 +42,22 @@ export default function TeacherReviewQueuePage() {
   const load = useCallback(async () => {
     setLoading(true);
     setNotice("");
-    const r = await listDomainReviews();
+    const r = learnerId ? await listDomainReviews(learnerId) : await listDomainReviews();
     setLoading(false);
     if (r.status === "success") {
-      const pending = (r.data?.reviews ?? []).filter((x) => x.status === "pending");
-      setItems(pending);
-      setStatus(pending.length === 0 ? "empty" : "idle");
+      const filtered = (r.data?.reviews ?? []).filter((item) => {
+        if (learnerId && item.learnerId !== learnerId) return false;
+        if (requestedStatus && item.status !== requestedStatus) return false;
+        if (requestedFilter === "pending" && item.status !== "pending") return false;
+        if (!requestedStatus && !requestedFilter) return item.status === "pending";
+        return true;
+      });
+      setItems(filtered);
+      setStatus(filtered.length === 0 ? "empty" : "idle");
     } else {
       setStatus("unavailable");
     }
-  }, []);
+  }, [learnerId, requestedFilter, requestedStatus]);
 
   useEffect(() => {
     void load();
@@ -70,6 +92,12 @@ export default function TeacherReviewQueuePage() {
       <h1 className="mb-1 text-2xl font-bold">{t("title")}</h1>
       <p className="mb-6 text-sm text-slate-500">{t("subtitle")}</p>
 
+      {filterParts.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+          <span>{t("activeFilters", { filters: filterParts.join(" · ") })}</span>
+          <Link href="/teacher/review-queue" className="font-semibold underline">{t("clearFilters")}</Link>
+        </div>
+      )}
       {notice && <div className="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800">{notice}</div>}
       {loading && <div className="py-8 text-center text-sm text-slate-500">…</div>}
       {status === "unavailable" && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-700 dark:bg-amber-950">{t("unavailable")}</div>}
@@ -82,7 +110,7 @@ export default function TeacherReviewQueuePage() {
             {group.map((it) => (
               <li key={it.reviewId} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>{t("pending")}</span>
+                  <span>{t(it.status)}</span>
                   <span>·</span>
                   <span>{new Date(it.createdAt).toLocaleString()}</span>
                   {it.rubricVersion && (
@@ -100,7 +128,7 @@ export default function TeacherReviewQueuePage() {
                     {t("aiSuggestion")}: {JSON.stringify(it.aiSuggestion)}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-2">
+                {it.status === "pending" && <div className="flex flex-wrap gap-2">
                   <button
                     disabled={busy === it.responseId}
                     onClick={() => void decide(it.responseId, "confirmed", true)}
@@ -122,7 +150,7 @@ export default function TeacherReviewQueuePage() {
                   >
                     {t("reject")}
                   </button>
-                </div>
+                </div>}
               </li>
             ))}
           </ul>

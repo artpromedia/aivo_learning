@@ -28,6 +28,7 @@
         "pointsForResponse": "Points for response {number}",
         "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
         "questionSource": "Questions shown below are the persisted questions for this submission.",
+        "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
         "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
         "response": "Learner response"
       },
@@ -8670,7 +8671,11 @@
       "decideFailed": "The decision could not be recorded.",
       "responded": "Response",
       "rubric": "Rubric",
-      "aiSuggestion": "AI suggestion (unapplied)"
+      "aiSuggestion": "AI suggestion (unapplied)",
+      "activeFilters": "Active filters: {filters}",
+      "clearFilters": "Clear filters",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
     }
   },
   "therapist": {
@@ -26782,6 +26787,7 @@
       "activity": {
         "eyebrow": "This week's activity",
         "daysLabel": "learning days so far",
+        "unavailable": "Evidence for this section isn't available right now.",
         "empty": "No completed activities recorded yet this week. When {name} finishes one it appears here — an empty week is never shown as zeros."
       },
       "skills": {
@@ -26886,7 +26892,11 @@
         "reviewScheduled": "A review of {title} runs in about {days} days."
       },
       "missingTitle": "Where we don't have evidence",
-      "missingBody": "These parts of the week have no recorded evidence, so they show nothing — we say so rather than show zeros or invented percentages."
+      "missingBody": "These parts of the week have no recorded evidence, so they show nothing — we say so rather than show zeros or invented percentages.",
+      "missingFor": "No evidence available for: {sections}.",
+      "unavailableTitle": "Some digest sections aren't available",
+      "sectionUnavailable": "This digest section's evidence isn't available right now.",
+      "unavailableFor": "Evidence unavailable for: {sections}."
     }
   },
   "careAdaptive": {

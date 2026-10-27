@@ -11,9 +11,17 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+const searchParamsState = vi.hoisted(() => ({ current: "" }));
+
 vi.mock("@/lib/api", () => ({
   listDomainReviews: vi.fn(),
   decideDomainReview: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(searchParamsState.current),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, vars?: Record<string, unknown>) =>
@@ -39,6 +47,7 @@ describe("TeacherReviewQueuePage roster queue", () => {
   let root: Root;
 
   beforeEach(() => {
+    searchParamsState.current = "";
     vi.mocked(listDomainReviews).mockResolvedValue(REAL_SHAPED);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -64,5 +73,27 @@ describe("TeacherReviewQueuePage roster queue", () => {
     expect(learnerInput).toBeUndefined();
     // The AI suggestion renders as context only.
     expect(text()).toContain("aiSuggestion");
+  });
+
+  it("honors validated learner and status filters and offers a clear action", async () => {
+    searchParamsState.current = "?learner=l-1&status=confirmed";
+    await act(async () => root.render(React.createElement(TeacherReviewQueuePage)));
+
+    expect(listDomainReviews).toHaveBeenCalledWith("l-1");
+    expect(container.textContent).toContain("decided already");
+    expect(container.textContent).not.toContain("I saw a cat");
+    expect(container.textContent).not.toContain("The dog ran");
+    expect(container.textContent).toContain("learner=l-1");
+    expect(container.textContent).toContain("status=confirmed");
+    expect(container.querySelector('a[href="/teacher/review-queue"]')?.textContent).toBe("clearFilters");
+  });
+
+  it("supports the all-status filter without changing the no-query pending default", async () => {
+    searchParamsState.current = "?filter=all";
+    await act(async () => root.render(React.createElement(TeacherReviewQueuePage)));
+
+    expect(container.textContent).toContain("decided already");
+    expect(container.textContent).toContain("filter=all");
+    expect(container.querySelector('a[href="/teacher/review-queue"]')).not.toBeNull();
   });
 });

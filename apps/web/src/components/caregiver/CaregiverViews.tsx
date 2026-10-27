@@ -230,6 +230,7 @@ function SessionsContent({ requestedLearnerId, requestedSessionId }: { requested
   const { activeLearnerId } = useCaregiverScope();
   const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any, requestedLearnerId);
   if (sessions.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
+  if (sessions.status === "error") return <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   const list = (sessions.data as any[]) ?? [];
   const exact = requestedSessionId ? list.filter((session) => session.id === requestedSessionId) : list;
   if (requestedSessionId && exact.length === 0) {

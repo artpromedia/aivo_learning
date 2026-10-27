@@ -30,6 +30,7 @@
         "pointsForResponse": "Punkte für Antwort {number}",
         "questionSetChanged": "Die Quizfragen wurden geändert. Diese Abgabe muss von einer Person geprüft werden; es wurden keine Punkte gespeichert.",
         "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
+        "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
         "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
         "response": "Antwort der lernenden Person"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "Die Entscheidung konnte nicht gespeichert werden.",
       "responded": "Antwort",
       "rubric": "Rubrik",
-      "aiSuggestion": "KI-Vorschlag (nicht angewendet)"
+      "aiSuggestion": "KI-Vorschlag (nicht angewendet)",
+      "activeFilters": "Aktive Filter: {filters}",
+      "clearFilters": "Filter löschen",
+      "confirmed": "Bestätigt",
+      "rejected": "Abgelehnt"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "Aktivität dieser Woche",
         "daysLabel": "Lerntage bisher",
+        "unavailable": "Die Belege für diesen Abschnitt sind momentan nicht verfügbar.",
         "empty": "Diese Woche wurden noch keine abgeschlossenen Aktivitäten erfasst. Sobald {name} eine beendet, erscheint sie hier — eine leere Woche wird nie als Nullen angezeigt."
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "Eine Wiederholung von {title} läuft in etwa {days} Tagen."
       },
       "missingTitle": "Wo uns Belege fehlen",
-      "missingBody": "Für diese Teile der Woche liegen keine erfassten Belege vor, daher wird nichts angezeigt — wir sagen das lieber offen, statt Nullen oder erfundene Prozentzahlen zu zeigen."
+      "missingBody": "Für diese Teile der Woche liegen keine erfassten Belege vor, daher wird nichts angezeigt — wir sagen das lieber offen, statt Nullen oder erfundene Prozentzahlen zu zeigen.",
+      "missingFor": "Keine Belege verfügbar für: {sections}.",
+      "unavailableTitle": "Einige Digest-Abschnitte sind nicht verfügbar",
+      "sectionUnavailable": "Die Belege für diesen Digest-Abschnitt sind momentan nicht verfügbar.",
+      "unavailableFor": "Belege nicht verfügbar für: {sections}."
     }
   },
   "careAdaptive": {

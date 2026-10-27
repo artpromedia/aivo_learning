@@ -30,6 +30,7 @@
         "pointsForResponse": "回答 {number} の点数",
         "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
         "questionSource": "以下の問題は、この提出物に保存された問題です。",
+        "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
         "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
         "response": "学習者の回答"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "判定を記録できませんでした。",
       "responded": "回答",
       "rubric": "ルーブリック",
-      "aiSuggestion": "AI提案（未適用）"
+      "aiSuggestion": "AI提案（未適用）",
+      "activeFilters": "適用中のフィルター：{filters}",
+      "clearFilters": "フィルターを解除",
+      "confirmed": "確認済み",
+      "rejected": "却下"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "今週の活動",
         "daysLabel": "これまでの学習日数",
+        "unavailable": "このセクションの根拠は現在利用できません。",
         "empty": "今週はまだ完了した活動が記録されていません。{name}さんが1つ終えると、ここに表示されます — 何もない週をゼロとして表示することは決してありません。"
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "{title}のレビューは約{days}日後に行われます。"
       },
       "missingTitle": "エビデンスがない部分",
-      "missingBody": "今週のこれらの部分には記録されたエビデンスがないため、何も表示していません — ゼロや作られたパーセンテージを表示するのではなく、正直にお伝えします。"
+      "missingBody": "今週のこれらの部分には記録されたエビデンスがないため、何も表示していません — ゼロや作られたパーセンテージを表示するのではなく、正直にお伝えします。",
+      "missingFor": "次の項目に利用できる根拠はありません：{sections}。",
+      "unavailableTitle": "利用できないダイジェスト項目があります",
+      "sectionUnavailable": "このダイジェスト項目の根拠は現在利用できません。",
+      "unavailableFor": "次の項目の根拠は利用できません：{sections}。"
     }
   },
   "careAdaptive": {

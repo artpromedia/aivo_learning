@@ -268,7 +268,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   teacher: {
     "": { mobileScreen: "home", component: "TeacherHome" },
-    "quizzes/[quizId]/submissions/[submissionId]": { mobileScreen: "web-handoff", component: "WebHandoff" },
+    "quizzes/[id]/submissions/[submissionId]": { mobileScreen: "web-handoff", component: "WebHandoff" },
     access: { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner", "grant"] },
     teach: { mobileScreen: "teacher-teach", component: "TeacherTeach" },
     "teach/[sessionId]": { mobileScreen: "teacher-teach-live", component: "TeacherTeachLive" },

@@ -6700,8 +6700,8 @@
       ]
     },
     {
-      "route": "/teacher/quizzes/[quizId]/submissions/[submissionId]",
-      "file": "apps/web/src/app/teacher/quizzes/[quizId]/submissions/[submissionId]/page.tsx",
+      "route": "/teacher/quizzes/[id]/submissions/[submissionId]",
+      "file": "apps/web/src/app/teacher/quizzes/[id]/submissions/[submissionId]/page.tsx",
       "persona": "teacher",
       "controls": []
     },

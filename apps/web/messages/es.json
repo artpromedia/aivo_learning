@@ -30,6 +30,7 @@
         "pointsForResponse": "Puntos de la respuesta {number}",
         "questionSetChanged": "Las preguntas del cuestionario cambiaron. Esta entrega requiere revisión humana; no se guardaron puntuaciones.",
         "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
+        "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
         "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
         "response": "Respuesta del estudiante"
       },
@@ -8325,7 +8326,11 @@
       "decideFailed": "No se pudo registrar la decisión.",
       "responded": "Respuesta",
       "rubric": "Rúbrica",
-      "aiSuggestion": "Sugerencia de IA (sin aplicar)"
+      "aiSuggestion": "Sugerencia de IA (sin aplicar)",
+      "activeFilters": "Filtros activos: {filters}",
+      "clearFilters": "Borrar filtros",
+      "confirmed": "Confirmada",
+      "rejected": "Rechazada"
     }
   },
   "marketing": {
@@ -26790,6 +26795,7 @@
       "activity": {
         "eyebrow": "Actividad de esta semana",
         "daysLabel": "días de aprendizaje hasta ahora",
+        "unavailable": "La evidencia de esta sección no está disponible ahora.",
         "empty": "Aún no hay actividades completadas registradas esta semana. Cuando {name} termine una, aparecerá aquí — una semana vacía nunca se muestra como ceros."
       },
       "skills": {
@@ -26894,7 +26900,11 @@
         "reviewScheduled": "Un repaso de {title} se hará en unos {days} días."
       },
       "missingTitle": "Dónde no tenemos evidencia",
-      "missingBody": "Estas partes de la semana no tienen evidencia registrada, así que no muestran nada — lo decimos en lugar de mostrar ceros o porcentajes inventados."
+      "missingBody": "Estas partes de la semana no tienen evidencia registrada, así que no muestran nada — lo decimos en lugar de mostrar ceros o porcentajes inventados.",
+      "missingFor": "No hay evidencia disponible para: {sections}.",
+      "unavailableTitle": "Algunas secciones del resumen no están disponibles",
+      "sectionUnavailable": "La evidencia de esta sección del resumen no está disponible ahora.",
+      "unavailableFor": "La evidencia no está disponible para: {sections}."
     }
   },
   "careAdaptive": {

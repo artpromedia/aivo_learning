@@ -7,7 +7,6 @@ const mockGet = vi.fn();
 const mockReview = vi.fn();
 
 vi.mock("next/navigation", () => ({
-  useParams: () => ({ quizId: "quiz-1", submissionId: "submission-1" }),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
@@ -67,7 +66,7 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     ["SERVICE_UNREACHABLE", undefined, "common.states.errorBody"],
   ] as const)("renders recovery for %s", async (code, details, message) => {
     mockReview.mockResolvedValue(error(code, details));
-    render(<QuizSubmissionReviewClient />);
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
     await screen.findByDisplayValue("1");
     fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
     await waitFor(() => expect(screen.getAllByText(message).length).toBeGreaterThan(0));
@@ -77,7 +76,7 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     for (const [code, title] of [["SVC_403", "common.states.deniedTitle"], ["SVC_404", "common.states.notFoundTitle"]] as const) {
       mockGet.mockResolvedValue({ status: "success", data: detail });
       mockReview.mockResolvedValue(error(code));
-      const view = render(<QuizSubmissionReviewClient />);
+      const view = render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
       await screen.findByDisplayValue("1");
       fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
       await screen.findByText(title);
@@ -91,7 +90,7 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
       .mockResolvedValueOnce(error("SERVICE_UNREACHABLE"))
       .mockResolvedValueOnce(error("SERVICE_UNREACHABLE"))
       .mockResolvedValueOnce({ status: "success", data: { submission: { ...detail.submission, status: "graded" }, version: "version-2", deduped: false } });
-    render(<QuizSubmissionReviewClient />);
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
     const input = await screen.findByDisplayValue("1");
     fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
     await screen.findByText("common.states.errorBody");
@@ -104,5 +103,25 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
     await waitFor(() => expect(mockReview).toHaveBeenCalledTimes(3));
     expect(mockReview.mock.calls[2][3].idempotencyKey).not.toBe(firstOptions.idempotencyKey);
+  });
+
+  it("keeps the successful receipt read-only when the follow-up refresh fails", async () => {
+    mockGet
+      .mockResolvedValueOnce({ status: "success", data: detail })
+      .mockResolvedValueOnce(error("SERVICE_UNREACHABLE"))
+      .mockResolvedValueOnce({ status: "success", data: { ...detail, submission: { ...detail.submission, status: "graded" }, version: "version-2" } });
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+    await screen.findByDisplayValue("1");
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
+
+    await screen.findByText("d1Routes.submission.savedRefreshFailed");
+    expect((screen.getByDisplayValue("1") as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
+    expect(screen.getByRole("button", { name: "common.actions.tryAgain" })).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.tryAgain" }));
+    await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(3));
+    expect(mockReview).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
   });
 });

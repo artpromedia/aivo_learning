@@ -103,7 +103,7 @@ describe("resolveTaskAction", () => {
 
   it("validates every web route and mobile role route registration", () => {
     const routes = [
-      "teacher/quizzes/[quizId]/submissions/[submissionId]",
+      "teacher/quizzes/[id]/submissions/[submissionId]",
       "teacher/access",
       "therapist/access",
       "therapist/sessions",

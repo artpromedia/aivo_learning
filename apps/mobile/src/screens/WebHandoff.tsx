@@ -31,7 +31,7 @@ function validReviewQueuePath(path: string): boolean {
 export function WebHandoff() {
   const { intent, goBack, canGoBack, navigate } = useApp();
   const t = useTranslations("mobile.pages.webHandoff");
-  const quizId = intent?.params.quizId;
+  const quizId = intent?.params.quizId ?? intent?.params.id;
   const submissionId = intent?.params.submissionId;
   const requestId = intent?.params.requestId;
   const learnerQuery = intent?.query.learner ?? intent?.params.learnerId ?? intent?.learnerContext;

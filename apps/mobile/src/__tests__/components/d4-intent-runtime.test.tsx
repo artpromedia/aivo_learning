@@ -4,6 +4,7 @@ import { act, render, screen, fireEvent, waitFor } from "@testing-library/react-
 const route = { current: null as any };
 const active = { current: "learner-a" };
 const mockNavigate = jest.fn();
+const mockNativeOverview = jest.fn();
 const mockFeedFetch = jest.fn((_role: string, learnerId?: string) =>
   learnerId === "learner-a" ? mockFeeds.a.promise : mockFeeds.b,
 );
@@ -78,11 +79,19 @@ const mockFeeds = { a: deferred<any>(), b: Promise.resolve({ status: "success", 
 jest.mock("@mobile/lib/roleTaskPagination", () => ({
   getCompleteRoleTaskFeed: (...args: [string, string?]) => mockFeedFetch(...args),
 }));
+jest.mock("@mobile/lib/api/nativeParity", () => ({
+  fetchNativeFamilyOverview: (...args: unknown[]) => mockNativeOverview(...args),
+  fetchNativePlanChanges: jest.fn(),
+  fetchNativeWeeklyDigest: (...args: unknown[]) => mockNativeOverview(...args),
+  listNativeTutorMemories: jest.fn(),
+  deleteNativeTutorMemory: jest.fn(),
+}));
 
 import { TherapistGoals } from "@mobile/screens/TherapistGoals";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistNotes } from "@mobile/screens/TherapistNotes";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
+import { ParentAdaptiveDetail } from "@mobile/screens/ParentAdaptiveDetail";
 import { api } from "@mobile/shared";
 
 describe("D4 mounted intent consumers", () => {
@@ -163,5 +172,75 @@ describe("D4 mounted intent consumers", () => {
       mockFeeds.a.resolve({ status: "success", data: { tasks: [taskA], coverage: [], role: "caregiver", viewerUserId: "caregiver-1", generatedAt: "2026-10-01T00:00:00Z" } });
     });
     expect(screen.queryByLabelText(/caregiver\.home\.assignmentToday.*Learner A/)).toBeNull();
+  });
+
+  it("distinguishes unavailable this-week evidence from confirmed empty evidence", async () => {
+    route.current = { screen: "parent-adaptive", subview: "this-week", params: { learnerId: "learner-a" } };
+    mockNativeOverview.mockResolvedValue({
+      state: "live",
+      data: {
+        learnerFirstName: "Learner A",
+        activeDays: { state: "unavailable", count: null },
+        completed: { state: "unavailable", items: [] },
+        skillsTouched: { state: "not-enough-evidence", items: [] },
+        remembered: { state: "not-enough-evidence", items: [] },
+        broughtBack: { state: "not-enough-evidence", items: [] },
+        upcomingReviews: { state: "not-enough-evidence", items: [] },
+        choices: { state: "not-enough-evidence", items: [] },
+      },
+    });
+
+    render(<ParentAdaptiveDetail />);
+    await screen.findByTestId("parent-this-week");
+    expect(screen.getAllByText("parentAdaptive.overview.activity.unavailable").length).toBeGreaterThan(0);
+    expect(screen.getByText(/parentAdaptive\.overview\.skills\.empty/)).toBeTruthy();
+    expect(screen.queryByText(/daysLabel/)).toBeNull();
+  });
+
+  it("shows missing section labels even when the digest is confirmed empty", async () => {
+    route.current = { screen: "parent-adaptive", subview: "digest", params: { learnerId: "learner-a" } };
+    mockNativeOverview.mockResolvedValue({
+      state: "not-enough-evidence",
+      data: {
+        learnerFirstName: "Learner A",
+        learningDays: null,
+        sections: [
+          { key: "celebrations", state: "not-enough-evidence", items: [] },
+          { key: "newLearning", state: "not-enough-evidence", items: [] },
+        ],
+        missing: ["celebrations", "newLearning"],
+      },
+    });
+    render(<ParentAdaptiveDetail />);
+
+    await screen.findByTestId("parent-weekly-digest");
+    expect(screen.getByText("parentAdaptive.digest.emptyTitle")).toBeTruthy();
+    expect(screen.getByText(/parentAdaptive\.digest\.missingFor.*sections\.celebrations.*sections\.newLearning/)).toBeTruthy();
+  });
+
+  it("keeps unavailable digest sections distinct from empty sections", async () => {
+    route.current = { screen: "parent-adaptive", subview: "digest", params: { learnerId: "learner-a" } };
+    mockNativeOverview.mockResolvedValue({
+      state: "not-enough-evidence",
+      data: {
+        learnerFirstName: "Learner A",
+        learningDays: null,
+        sections: [
+          { key: "celebrations", state: "unavailable", items: [] },
+          { key: "newLearning", state: "not-enough-evidence", items: [] },
+          { key: "rememberedLater", state: "not-enough-evidence", items: [] },
+          { key: "supportsHelped", state: "not-enough-evidence", items: [] },
+          { key: "upcoming", state: "not-enough-evidence", items: [] },
+        ],
+        missing: ["newLearning", "rememberedLater", "supportsHelped", "upcoming"],
+      },
+    });
+
+    render(<ParentAdaptiveDetail />);
+    await screen.findByTestId("parent-weekly-digest");
+    expect(screen.getByText(/digest\.missingFor/).props.children).toContain("parentAdaptive.digest.sections.newLearning");
+    expect(screen.getByText("parentAdaptive.digest.sectionUnavailable")).toBeTruthy();
+    expect(screen.getByText("parentAdaptive.digest.unavailableTitle")).toBeTruthy();
+    expect(screen.queryByText("parentAdaptive.digest.emptyTitle")).toBeNull();
   });
 });
