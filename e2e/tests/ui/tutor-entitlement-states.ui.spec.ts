@@ -27,21 +27,40 @@ const ALL_SLUGS = [
 
 let appUp = false;
 
-// Dev-server cold compiles are paid on first hit inside these tests: the shelf
-// mounts only after /learner/stages AND its data routes (lesson-shell tutors,
-// lesson runs, billing usage/plan, parent learner, learner analytics) compile.
-// On a loaded CI runner run #3441 measured /api/billing/learners/[id]/usage at
-// 38.6s and /api/learner-analytics at 60.1s, so a 60s wait failed both the
-// attempt and its retry before the page could render. Size the budget to that
-// observed worst case; the assertions are unchanged.
-test.describe.configure({ timeout: 240_000 });
-const FIRST_PAINT_MS = 180_000;
+// Dev-server cold compiles are paid on first hit: the shelf mounts only after
+// /learner/stages AND its data routes (lesson-shell tutors, lesson runs,
+// billing usage/plan, parent learner, learner analytics) compile. Run #3441
+// measured /api/billing/learners/[id]/usage at 38.6s and /api/learner-analytics
+// at 60.1s; run #3463 then timed the shelf's first paint past even a 180s
+// budget because the compiles stacked under the page's SEQUENTIAL client fetch
+// chain (entitlements 503 → plan fallback) on the loaded runner. So the
+// compiles are paid HERE, in beforeAll, by hitting every involved route once
+// before any assertion clock starts; the budgets stay as margin for the
+// runner's load, and the assertions are unchanged.
+test.describe.configure({ timeout: 300_000 });
+const FIRST_PAINT_MS = 240_000;
 
 test.beforeAll(async ({ request }) => {
+  test.setTimeout(900_000); // the warm-up pays every cold compile serially
   try {
     appUp = (await request.get("/api/health")).ok();
   } catch {
     appUp = false;
+  }
+  if (!appUp) return;
+  // Warm the dev-server compiles outside the assertion budget. Failures are
+  // fine (503 routes still compile); only the compile cost matters.
+  for (const path of [
+    "/learner/stages?all=1",
+    `/learner/stages/spark`,
+    `/learner/stages/nova`,
+    `/api/billing/learners/${LEARNER_ID}/plan`,
+    `/api/billing/learners/${LEARNER_ID}/usage`,
+    `/api/parent/learners/${LEARNER_ID}`,
+    `/api/learner/lesson-runs/${LEARNER_ID}`,
+    "/api/lesson-shell/tutors",
+  ]) {
+    await request.get(path, { timeout: 120_000 }).catch(() => undefined);
   }
 });
 
