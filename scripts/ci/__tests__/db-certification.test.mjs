@@ -1535,6 +1535,25 @@ describe("the committed certification (real repository)", () => {
     assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).verdict, "FAIL");
   });
 
+  test("launch migration round trip uses the package Vitest runner and requires a real database", () => {
+    const py = spawnSync(
+      "python3",
+      ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "launch-backend-completion.yml")],
+      { encoding: "utf8" },
+    );
+    assert.equal(py.status, 0, py.stderr);
+    const job = JSON.parse(py.stdout).jobs.database;
+    const step = job.steps.find((s) => s.name === "Migration down and up on disposable database");
+    assert.equal(step?.run, "pnpm --filter @aivo/db test src/__tests__/launch-completion-migration.test.ts");
+    const dbPackage = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "packages/db/package.json"), "utf8"));
+    assert.equal(dbPackage.scripts.test, "vitest run");
+    assert.equal(job.env.AIVO_REQUIRE_DB_CERTIFICATION, "1");
+    assert.ok(job.env.DATABASE_URL);
+    assert.ok(job.services.postgres);
+    assert.equal(step["continue-on-error"], undefined);
+    assert.equal(job["continue-on-error"], undefined);
+  });
+
   test("ci.yml: one postgres:16 leg per manifest service, each fed to the fan-in, and `verify` cannot pass without them", () => {
     const py = spawnSync(
       "python3",
