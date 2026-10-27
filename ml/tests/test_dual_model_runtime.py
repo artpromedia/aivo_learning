@@ -651,6 +651,24 @@ def test_pod_serving_lane_is_retired_and_points_at_the_canonical_image(monkeypat
     assert "EXPOSE 9090" in canonical and "EXPOSE 8000" not in canonical
 
 
+def test_inference_image_patches_critical_packages_without_resolving_new_kernel_dependencies():
+    canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
+    patch_layer = next(
+        layer for layer in canonical.split("\nRUN ") if layer.startswith("python3 -m pip install ")
+    ).split("\n\n", 1)[0]
+    for pin in (
+        "Pillow==13.0.0",
+        "lmcache==0.5.6",
+        "PyJWT==2.14.0",
+        "certifi==2026.10.18",
+        "uv==0.13.4",
+    ):
+        assert pin in patch_layer
+    assert "--no-deps" in patch_layer
+    assert "--only-binary=:all:" in patch_layer
+    assert "&& python3 -m pip check" in patch_layer
+
+
 # ── Load-test matrix: the pool axis ─────────────────────────────────────
 
 
