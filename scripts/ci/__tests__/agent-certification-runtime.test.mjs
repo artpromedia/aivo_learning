@@ -73,7 +73,7 @@ print(json.dumps(yaml.safe_load(open(sys.argv[1]))["jobs"]["certify"]["secrets"]
   assert.equal(caller.status, 0, caller.stderr);
   const secrets = JSON.parse(caller.stdout);
   const declared = workflow.on?.workflow_call ?? workflow.true.workflow_call;
-  for (const name of ["AIVO_CONTENT_EVAL_WORKLOAD_TOKEN", "INTERNAL_SERVICE_TOKEN"]) {
+  for (const name of ["AIVO_CONTENT_EVAL_WORKLOAD_TOKEN", "INTERNAL_SERVICE_TOKEN", "AIVO_CERTIFICATION_SSH_KEY"]) {
     assert.ok(Object.hasOwn(declared.secrets, name));
     assert.equal(secrets[name], `\${{ secrets.${name} }}`);
   }
@@ -81,6 +81,31 @@ print(json.dumps(yaml.safe_load(open(sys.argv[1]))["jobs"]["certify"]["secrets"]
     assert.equal(workflow.env[name], `\${{ vars.${name} }}`);
   }
   assert.ok(steps.indexOf(config) < steps.indexOf(start));
+  assert.ok(steps.indexOf(step("Open restricted staging certification access")) < steps.indexOf(config));
+});
+
+test("private SSH transport and bridge regression suites pass without external dependencies", () => {
+  for (const directory of ["scripts/ci/__tests__", "scripts/ops/tests"]) {
+    const result = spawnSync("python3", ["-m", "unittest", "discover", "-s", directory, "-p", "test_agent_certification*.py"], {
+      cwd: root, encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
+test("the installed SSH identity permits only fixed staging loopback forwards", () => {
+  const install = readFileSync(join(root, "scripts/ops/install-agent-certification-access.sh"), "utf8");
+  assert.match(install, /PermitOpen 127\.0\.0\.1:39080 127\.0\.0\.1:39081/);
+  assert.match(install, /AllowTcpForwarding local/);
+  assert.match(install, /AllowStreamLocalForwarding no/);
+  assert.match(install, /PermitTTY no/);
+  assert.match(install, /PermitUserRC no/);
+  assert.match(install, /ForceCommand \/usr\/bin\/sudo -n \/usr\/local\/sbin\/aivo-certification-bridge/);
+  assert.match(install, /--namespace=aivo-staging port-forward --address=127\.0\.0\.1/);
+  assert.doesNotMatch(install, /aivo-prod/);
+  const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
+  assert.equal(evaluate["timeout-minutes"], 45);
+  assert.match(evaluate.run, /agent-certification-access\.py --refresh/);
 });
 
 test("missing and non-owned configuration fails before Docker startup", (t) => {

@@ -116,6 +116,60 @@ owned model; changing the identity cannot waive model-drift verification.
 Passing this configuration check does not prove service reachability,
 workload authorization, or certification quality.
 
+### Private staging access (restricted SSH)
+
+When the services are cluster-private, set repository variables
+`AIVO_CERTIFICATION_SSH_HOST` (the approved bastion IPv4 address),
+`AIVO_CERTIFICATION_SSH_HOST_KEY` (an independently verified known-host entry),
+`AIVO_SELF_HOSTED_MODELS`, and `AIVO_SELF_HOSTED_DEFAULT_MODEL`. Store only the
+**dedicated restricted** private key in `AIVO_CERTIFICATION_SSH_KEY`; never
+upload the root/operator SSH identity. The build workflow explicitly forwards
+this secret. The HTTPS/direct-credential mode above remains available when the
+SSH host variable is unset.
+
+On the bastion, install the staging bridge with
+`bash scripts/ops/install-agent-certification-access.sh PUBLIC_KEY_FILE`
+as root, with the adjacent `agent-certification-bridge.py` present. The installer
+creates `aivo-certification`, a root-owned authorized-key file, a no-arguments
+sudo rule for the fixed bridge, and an SSH Match rule. The account cannot open
+a shell/PTY, use agent or Unix-socket forwarding, remotely forward ports, or
+choose arbitrary destinations. It can forward only to `127.0.0.1:39080` and
+`127.0.0.1:39081`. Independent approval and normal protected-branch checks still
+apply to this code.
+
+Two persistent systemd units, `aivo-certification-model` and
+`aivo-certification-responsible-ai`, forward those loopback listeners through
+the Kubernetes API to the two **staging** services. They do not expose public
+ports or widen workload NetworkPolicies. This avoids treating node-to-pod
+connectivity as equivalent to an allowed workload identity. `kubectl` remains
+on the bastion; CI receives no kubeconfig or Kubernetes API credentials.
+
+The forced command has no caller-selected arguments, environment, namespace,
+service account, or secret names. It issues a one-hour
+`model-serving:invoke` TokenRequest for
+`system:serviceaccount:aivo-staging:agent-certification`, whose only gateway
+grant is `invoke` and which has no Kubernetes RBAC role. It returns that
+assertion plus the staging responsible-AI credential over the encrypted SSH
+session. CI masks both before exporting them. The assertion is refreshed in
+the **same mounted inode** immediately before the bounded 45-minute live eval;
+a responsible-AI credential rotation during the run fails closed.
+
+The runner binds its SSH listeners only to its isolated Docker bridge,
+health-checks both real services, and removes its SSH master, private files,
+and Docker network during unconditional cleanup. HTTP on that private bridge
+and the bastion loopback is permitted only for this exact pinned SSH transport;
+direct gateway access must still use HTTPS. The live safety client also sends
+the shared service identity and audience headers required by receiver-wide
+service authentication.
+
+For operator rollback, revoke the certification subject's gateway trust grant,
+remove its dedicated SSH authorized key, and stop/disable the two
+`aivo-certification-*` systemd units. Remove only the managed SSH include and
+Match file, validate with `sshd -t`, and reload SSH; preserve unrelated operator
+access. Do not remove the cluster issuer or other workloads' trust grants.
+This path does **not** create or qualify a production model gateway, approve
+a serving binding, or waive any certification threshold.
+
 Schema source of truth: `services/ai-svc/src/ai_svc/certification/scorecard.py`.
 JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scorecard.schema.json).
 

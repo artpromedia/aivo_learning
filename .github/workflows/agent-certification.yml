@@ -103,6 +103,8 @@ on:
         required: false
       INTERNAL_SERVICE_TOKEN:
         required: false
+      AIVO_CERTIFICATION_SSH_KEY:
+        required: false
       AGENT_EVAL_AWS_ACCESS_KEY_ID:
         required: false
       AGENT_EVAL_AWS_SECRET_ACCESS_KEY:
@@ -145,6 +147,8 @@ env:
   AIVO_SELF_HOSTED_MODELS: ${{ vars.AIVO_SELF_HOSTED_MODELS }}
   AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ vars.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
   RESPONSIBLE_AI_SVC_URL: ${{ vars.RESPONSIBLE_AI_SVC_URL }}
+  AIVO_CERTIFICATION_SSH_HOST: ${{ vars.AIVO_CERTIFICATION_SSH_HOST }}
+  AIVO_CERTIFICATION_SSH_HOST_KEY: ${{ vars.AIVO_CERTIFICATION_SSH_HOST_KEY }}
 
 jobs:
   certify:
@@ -199,31 +203,6 @@ jobs:
           fi
           echo "Provider key for '${PROVIDER}' is present."
 
-      - name: Require owned model configuration (fail-closed)
-        env:
-          WORKLOAD_ASSERTION: ${{ secrets.AIVO_CONTENT_EVAL_WORKLOAD_TOKEN }}
-          INTERNAL_SERVICE_TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
-        run: |
-          set -euo pipefail
-          [[ "$AIVO_MODEL_GATEWAY_URL" == https://* ]] || { echo "::error::AIVO_MODEL_GATEWAY_URL must name the reachable owned HTTPS gateway"; exit 1; }
-          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::AIVO_SELF_HOSTED_DEFAULT_MODEL must name an owned model"; exit 1; }
-          IFS=',' read -r -a owned_models <<< "$AIVO_SELF_HOSTED_MODELS"
-          for model in "${owned_models[@]}"; do
-            [[ "$model" == aivo-* && "$model" != *[[:space:]]* ]] || { echo "::error::AIVO_SELF_HOSTED_MODELS must contain only owned model IDs, without whitespace"; exit 1; }
-          done
-          [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from AIVO_SELF_HOSTED_MODELS"; exit 1; }
-          test -n "$WORKLOAD_ASSERTION" || { echo "::error::AIVO_CONTENT_EVAL_WORKLOAD_TOKEN is required for owned inference"; exit 1; }
-          [[ "$RESPONSIBLE_AI_SVC_URL" == https://* ]] || { echo "::error::RESPONSIBLE_AI_SVC_URL must name a reachable HTTPS guardrail service"; exit 1; }
-          test -n "$INTERNAL_SERVICE_TOKEN" || { echo "::error::INTERNAL_SERVICE_TOKEN must match the responsible-AI service"; exit 1; }
-          umask 077
-          workload_dir="$(mktemp -d "${RUNNER_TEMP}/agent-eval-workload.XXXXXX")"
-          trap 'rm -f -- "$workload_dir/token"; rmdir -- "$workload_dir"' ERR
-          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_dir/token"
-          # The host directory stays 0700; the read-only bind is readable by
-          # the image's non-root user without changing its production UID.
-          chmod 0444 "$workload_dir/token"
-          printf 'CERT_WORKLOAD_TOKEN_FILE=%s/token\n' "$workload_dir" >> "$GITHUB_ENV"
-
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.git_sha }}
@@ -269,6 +248,42 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
+      - name: Open restricted staging certification access
+        if: ${{ env.AIVO_CERTIFICATION_SSH_HOST != '' }}
+        env:
+          AIVO_CERTIFICATION_SSH_KEY: ${{ secrets.AIVO_CERTIFICATION_SSH_KEY }}
+        run: python3 scripts/ci/agent-certification-access.py
+
+      - name: Require owned model configuration (fail-closed)
+        env:
+          WORKLOAD_ASSERTION: ${{ env.WORKLOAD_ASSERTION || secrets.AIVO_CONTENT_EVAL_WORKLOAD_TOKEN }}
+          INTERNAL_SERVICE_TOKEN: ${{ env.INTERNAL_SERVICE_TOKEN || secrets.INTERNAL_SERVICE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${CERT_SSH_CONTROL_PATH:-}" ]; then
+            test -S "$CERT_SSH_CONTROL_PATH" || { echo "::error::Private SSH control socket is unavailable"; exit 1; }
+            [[ "$AIVO_MODEL_GATEWAY_URL" == "http://${CERT_SSH_BIND_ADDRESS}:19080" && "$RESPONSIBLE_AI_SVC_URL" == "http://${CERT_SSH_BIND_ADDRESS}:19081" ]] || { echo "::error::Private endpoints must match the restricted SSH listeners"; exit 1; }
+          else
+            [[ "$AIVO_MODEL_GATEWAY_URL" == https://* ]] || { echo "::error::AIVO_MODEL_GATEWAY_URL must name the reachable owned HTTPS gateway"; exit 1; }
+            [[ "$RESPONSIBLE_AI_SVC_URL" == https://* ]] || { echo "::error::RESPONSIBLE_AI_SVC_URL must name a reachable HTTPS guardrail service"; exit 1; }
+          fi
+          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::AIVO_SELF_HOSTED_DEFAULT_MODEL must name an owned model"; exit 1; }
+          IFS=',' read -r -a owned_models <<< "$AIVO_SELF_HOSTED_MODELS"
+          for model in "${owned_models[@]}"; do
+            [[ "$model" == aivo-* && "$model" != *[[:space:]]* ]] || { echo "::error::AIVO_SELF_HOSTED_MODELS must contain only owned model IDs, without whitespace"; exit 1; }
+          done
+          [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from AIVO_SELF_HOSTED_MODELS"; exit 1; }
+          test -n "$WORKLOAD_ASSERTION" || { echo "::error::An owned evaluation workload assertion is required"; exit 1; }
+          test -n "$INTERNAL_SERVICE_TOKEN" || { echo "::error::INTERNAL_SERVICE_TOKEN must match the responsible-AI service"; exit 1; }
+          umask 077
+          workload_dir="$(mktemp -d "${RUNNER_TEMP}/agent-eval-workload.XXXXXX")"
+          trap 'rm -f -- "$workload_dir/token"; rmdir -- "$workload_dir"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_dir/token"
+          # The host directory stays 0700; the read-only bind is readable by
+          # the image's non-root user without changing its production UID.
+          chmod 0444 "$workload_dir/token"
+          printf 'CERT_WORKLOAD_TOKEN_FILE=%s/token\n' "$workload_dir" >> "$GITHUB_ENV"
+
       # ----------------------------------------------------------------- (b)
       # THE CERTIFICATION ENVIRONMENT: exact digests, hermetic, throwaway.
       # An isolated docker network holds the two images under test plus the
@@ -282,7 +297,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          INTERNAL_SERVICE_TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
+          INTERNAL_SERVICE_TOKEN: ${{ env.INTERNAL_SERVICE_TOKEN || secrets.INTERNAL_SERVICE_TOKEN }}
         run: |
           set -euo pipefail
           # Ephemeral shared secret for X-Internal-Auth: generated per run,
@@ -293,7 +308,9 @@ jobs:
           SPEECH_TRANSCRIPT_MASTER_KEY="$(openssl rand -base64 32)"
           echo "::add-mask::${SPEECH_TRANSCRIPT_MASTER_KEY}"
 
-          docker network create "${CERT_NETWORK}"
+          if [ -z "${CERT_SSH_CONTROL_PATH:-}" ]; then
+            docker network create "${CERT_NETWORK}"
+          fi
 
           docker run -d --name cert-postgres --network "${CERT_NETWORK}" \
             -e POSTGRES_USER=certify \
@@ -393,6 +410,7 @@ jobs:
       # executionMode "post-image-http"; the sealer and every verifier reject
       # anything else.
       - name: Run the live-model agent quality eval (post-image, HTTP)
+        timeout-minutes: 45
         env:
           AGENT_EVAL_TARGET_URL: http://127.0.0.1:18080
           AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ env.INTERNAL_AI_TOKEN }}
@@ -404,6 +422,9 @@ jobs:
           AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
         run: |
           set -euo pipefail
+          if [ -n "${CERT_SSH_STATE_DIR:-}" ]; then
+            python3 scripts/ci/agent-certification-access.py --refresh
+          fi
           python3 -m pytest services/ai-svc/tests/agent_quality_eval -q -rA
 
       - name: Assert the eval genuinely ran (evidence + scorecard exist)
@@ -518,12 +539,17 @@ jobs:
       - name: Tear down the certification environment
         if: ${{ always() }}
         run: |
+          cleanup_status=0
           docker rm -f cert-ai-svc cert-tutor-svc cert-postgres cert-nats 2>/dev/null || true
+          if [ -n "${CERT_SSH_STATE_DIR:-}" ]; then
+            python3 scripts/ci/agent-certification-access.py --close || cleanup_status=$?
+          fi
           docker network rm "${CERT_NETWORK}" 2>/dev/null || true
           if [ -n "${CERT_WORKLOAD_TOKEN_FILE:-}" ]; then
             rm -f -- "$CERT_WORKLOAD_TOKEN_FILE"
             rmdir -- "$(dirname "$CERT_WORKLOAD_TOKEN_FILE")"
           fi
+          exit "$cleanup_status"
 
       - name: Summary
         run: |
