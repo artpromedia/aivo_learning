@@ -748,5 +748,10 @@
       ],
       "where": "consent_id IS NOT NULL"
     }
+  ],
+  "0330_learning_content_reviews": [
+    {
+      "table": "learning_content_reviews"
+    }
   ]
 }
