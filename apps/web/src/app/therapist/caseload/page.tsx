@@ -66,6 +66,9 @@ export default function TherapistCaseloadPage() {
       />
     );
   }
+  if (status === "ready" && learners.length === 0) {
+    return <TherapistContextSwitcher />;
+  }
 
   return (
     <div>

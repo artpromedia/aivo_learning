@@ -1143,7 +1143,8 @@
     "pendingFallback": "परिणाम की पुष्टि की जा रही है। सफलता की पुष्टि नहीं हुई है।",
     "cancel": "रद्द करें",
     "working": "काम जारी है…",
-    "confirm": "पुष्टि करें"
+    "confirm": "पुष्टि करें",
+    "supportReference": "सहायता संदर्भ: {requestId}."
   },
   "tenants": {
     "tenant": "टेनेंट",

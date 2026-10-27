@@ -13,6 +13,7 @@ import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { SetupChecklist, type ChecklistItemId } from "@mobile/features/activation-v2/components/home/SetupChecklist";
 import { useSetupChecklist } from "@mobile/features/activation-v2/components/home/useSetupChecklist";
 import { useTranslations, type TFn } from "@mobile/i18n";
+import { navIntent } from "@mobile/routeParity";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -69,6 +70,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.parentHome");
   const tp = useTranslations("parent.home");
+  const adaptiveT = useTranslations("parentAdaptive");
+  const memoryT = useTranslations("parent.tutorMemories");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   const th = useTranslations("home.common");
   const tf = useTranslations("home.freshness");
@@ -172,11 +175,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 
   // Stamp of the last successful dashboard read — ages honestly instead of
   // claiming "just now" forever (web ParentHomeV2 parity).
-  const dashUpdatedAtLabel = React.useMemo(
-    () =>
-      dash.status === "success"
-        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
-        : null,
+  const dashReadAt = React.useMemo(
+    () => dash.status === "success" ? new Date() : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dash.status, dash.data],
   );
@@ -207,6 +207,20 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         title: `${active.firstName} ${active.lastName}`,
       };
       const name = active.firstName;
+      const openAdaptive = (subview: "memories" | "this-week" | "plan-changes" | "digest") => {
+        const suffix = subview;
+        navigate("parent-adaptive", {
+          detail: activeDetail,
+          intent: navIntent({
+            canonicalPath: `/parent/learners/${encodeURIComponent(active.id)}/${suffix}`,
+            role: "parent",
+            screen: "parent-adaptive",
+            params: { learnerId: active.id },
+            subview,
+            parentDestination: "home",
+          }),
+        });
+      };
 
       // parent-home-learner-<id>: E2E anchor (spec §6) on every composition of
       // the ACTIVE learner's home. The redesigned home has no state-independent
@@ -469,9 +483,15 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           <HomeContextHeader
             greeting={greeting}
             switcher={switcher}
-            freshness={dashFailed ? { unavailable: true } : { updatedAtLabel: dashUpdatedAtLabel }}
+            freshness={dashFailed ? { unavailable: true } : { readAt: dashReadAt }}
           />
           <LxCapabilityLinks variant="parent" learnerId={active.id} />
+          <View style={s.adaptiveLinks}>
+            <Pressable accessibilityRole="button" onPress={() => openAdaptive("this-week")}><Text style={s.adaptiveLink}>{adaptiveT("common.viewOverview")}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => openAdaptive("plan-changes")}><Text style={s.adaptiveLink}>{adaptiveT("common.viewPlanChanges")}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => openAdaptive("digest")}><Text style={s.adaptiveLink}>{adaptiveT("common.viewDigest")}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => openAdaptive("memories")}><Text style={s.adaptiveLink}>{memoryT("title")}</Text></Pressable>
+          </View>
 
           <PrimaryActionCard
             icon={primary.icon}
@@ -926,6 +946,8 @@ function dateLabel(iso: string): string {
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  adaptiveLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 },
+  adaptiveLink: { color: C.primary, fontSize: 13, fontWeight: "800", paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
   meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },

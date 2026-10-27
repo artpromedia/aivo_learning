@@ -1143,7 +1143,8 @@
     "pendingFallback": "O resultado está sendo confirmado. Nenhum sucesso foi declarado.",
     "cancel": "Cancelar",
     "working": "Processando…",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "supportReference": "Referência de suporte: {requestId}."
   },
   "tenants": {
     "tenant": "Organização",

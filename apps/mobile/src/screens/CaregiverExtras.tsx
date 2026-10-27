@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { IEP, MasteryMap, Session, Report } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
@@ -75,15 +75,19 @@ function CaregiverContextStrip({ ctx }: { ctx: ReturnType<typeof useCaregiverCon
 /** Caregiver → learner assignments (web parity: CaregiverAssignmentsView → api.listHomework). */
 export function CaregiverAssignments() {
   const { currentUser } = useApp();
+  const intent = typeof useRouteIntent === "function" ? useRouteIntent("assignments") : null;
   const t = useTranslations("mobile.caregiverExtras");
   const scoped = useGuardianLearners({ permission: "caregiver.assignments.view" });
   const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, scope, can } = scoped;
   const id = active?.id ?? "";
+  const requestedAssignmentId = intent?.params.assignmentId;
+  const requestedLearnerId = intent?.params.learnerId;
   const canAssignments = can("caregiver.assignments.view");
   const ctx = useCaregiverContext(scoped, currentUser?.userId ?? "");
+  const scopedId = requestedLearnerId ?? id;
   const hw = useData<any[]>(
-    () => (id && canAssignments ? (api.listHomework(id) as any) : present<any[]>([])),
-    [id, canAssignments],
+    () => (scopedId && canAssignments ? (api.listHomework(scopedId) as any) : present<any[]>([])),
+    [scopedId, canAssignments],
     [],
   );
   return (
@@ -96,7 +100,7 @@ export function CaregiverAssignments() {
         <DataState<any[]> r={hw} isEmpty={(d) => !d || d.length === 0}>
           {(items) => (
             <View style={{ gap: 10 }}>
-              {items.map((a) => (
+              {items.filter((a) => !requestedAssignmentId || a.id === requestedAssignmentId).map((a) => (
                 <Card key={a.id}>
                   <Text style={s.itemTitle}>{a.title ?? t("assignmentFallback")}</Text>
                   <Text style={s.itemSub}>{[a.subject, a.dueDate ? t("due", { date: a.dueDate }) : null].filter(Boolean).join(" · ")}</Text>

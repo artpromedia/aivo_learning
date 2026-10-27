@@ -15,7 +15,7 @@ import { useCaregiverScope } from "./CaregiverScope";
  * still in flight, or the grant does not authorize it) the option says so in
  * words alongside the relationship, and the value still selects correctly.
  */
-export function LearnerSwitcher() {
+export function LearnerSwitcher({ onSelect }: { onSelect?: (learnerId: string) => void }) {
   const t = useTranslations("caregiver.learnersPicker");
   const { learners, activeLearnerId, setActiveLearnerId, nameFor } = useCaregiverScope();
   if (learners.length <= 1) return null;
@@ -26,7 +26,7 @@ export function LearnerSwitcher() {
       <select
         className="ms-auto rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13.5px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         value={activeLearnerId ?? ""}
-        onChange={(e) => setActiveLearnerId(e.target.value)}
+        onChange={(e) => (onSelect ? onSelect(e.target.value) : setActiveLearnerId(e.target.value))}
         aria-label={t("title")}
       >
         {learners.map((l) => (

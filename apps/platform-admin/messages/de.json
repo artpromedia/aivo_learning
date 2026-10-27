@@ -1143,7 +1143,8 @@
     "pendingFallback": "Das Ergebnis wird bestätigt. Ein Erfolg wurde nicht gemeldet.",
     "cancel": "Abbrechen",
     "working": "Wird ausgeführt…",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "supportReference": "Support-Referenz: {requestId}."
   },
   "tenants": {
     "tenant": "Mandant",

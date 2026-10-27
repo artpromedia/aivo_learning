@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   aboveFoldTasks,
   freshnessBadge,
+  sourceState,
   HOME_INBOX_CAP,
   isOpenHomework,
   learnerHomeDensity,
@@ -24,9 +25,10 @@ const task = (id: string, category: HomeTaskCategory) => ({ id, category });
 
 describe("freshnessBadge: Live requires a streaming transport (G6)", () => {
   it("never returns live without streaming, however fresh the data", () => {
-    expect(freshnessBadge({ justNow: true }).kind).toBe("updatedJustNow");
-    expect(freshnessBadge({ updatedAtLabel: "9:41 AM" }).kind).toBe("updated");
-    expect(freshnessBadge({}).kind).not.toBe("live");
+    const now = new Date("2026-10-26T12:00:00Z");
+    expect(freshnessBadge({ readAt: now, now }).kind).toBe("updatedJustNow");
+    expect(freshnessBadge({ readAt: new Date("2026-10-26T11:58:00Z"), now }).kind).toBe("updated");
+    expect(freshnessBadge({}).kind).toBe("unknown");
   });
 
   it("returns live with pulse only for streaming reads", () => {
@@ -37,8 +39,8 @@ describe("freshnessBadge: Live requires a streaming transport (G6)", () => {
 
   it("only live may pulse", () => {
     const kinds = [
-      freshnessBadge({ justNow: true }),
-      freshnessBadge({ updatedAtLabel: "8:00" }),
+      freshnessBadge({ readAt: new Date(), now: new Date() }),
+      freshnessBadge({ readAt: new Date("2020-01-01T00:00:00Z"), now: new Date() }),
       freshnessBadge({ processing: true }),
       freshnessBadge({ delayed: true }),
       freshnessBadge({ offlineShowingDay: "Saturday" }),
@@ -47,9 +49,30 @@ describe("freshnessBadge: Live requires a streaming transport (G6)", () => {
     for (const badge of kinds) expect(badge.pulse).toBe(false);
   });
 
+  it("formats the same successful read instant in the active locale", () => {
+    const now = new Date("2026-10-26T14:00:00Z");
+    const serverGeneratedAt = "2026-10-26T12:00:00Z";
+    const english = freshnessBadge({ serverGeneratedAt, now, locale: "en" });
+    const french = freshnessBadge({ serverGeneratedAt, now, locale: "fr" });
+    expect(english.kind).toBe("updated");
+    expect(french.kind).toBe("updated");
+    expect(english.time).not.toBe(french.time);
+  });
+
   it("failure/offline states outrank the transport flag", () => {
     expect(freshnessBadge({ streaming: true, unavailable: true }).kind).toBe("unavailable");
     expect(freshnessBadge({ streaming: true, offlineShowingDay: "Monday" }).kind).toBe("offline");
+  });
+});
+
+describe("sourceState", () => {
+  it("distinguishes pending, denied, failed, successful, and empty reads", () => {
+    expect(sourceState({ status: "loading" })).toBe("pending");
+    expect(sourceState({ status: "error", error: { code: "SVC_403" } })).toBe("denied");
+    expect(sourceState({ status: "error", error: { code: "SVC_500" } })).toBe("failed");
+    expect(sourceState({ status: "success", data: [] })).toBe("empty");
+    expect(sourceState({ status: "success", data: [{ id: "x" }] })).toBe("success");
+    expect(sourceState({ status: "error", data: [] })).toBe("failed");
   });
 });
 

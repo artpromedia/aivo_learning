@@ -107,7 +107,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
         : { tone: "ok", text: `${verb} requested for “${c.name}”. Showing the server's current state.` },
     );
     await refresh();
-    return outcomeFromResult(r, t("failedFallback"));
+    return outcomeFromResult(r, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
   }
 
   if (load.kind === "loading") {

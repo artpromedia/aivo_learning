@@ -139,6 +139,7 @@ export function TenantsClient({
   operator: Operator;
 }) {
   const t = useTranslations("tenants");
+  const confirmT = useTranslations("confirmDialog");
   const locale = useLocale();
   const [open, setOpen] = useState<TenantRow | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
@@ -164,14 +165,19 @@ export function TenantsClient({
   const doReload = async (fn: () => Promise<Result<unknown>>): Promise<ConfirmOutcome> => {
     const res = await fn();
     if (res.status === "success") setReload((n) => n + 1);
-    return outcomeFromResult(res, t("mutationFailed"));
+    return outcomeFromResult(res, t("mutationFailed"), (requestId) => confirmT("supportReference", { requestId }));
   };
 
+  const tenantEnumLabel = (value: string) =>
+    t.has(value)
+      ? t(value as "district" | "school" | "nonprofit" | "foundation" | "pilot" | "active" | "trial" | "suspended")
+      : value;
+
   const columns: GridColumn<TenantRow>[] = [
-    { key: "name", label: t("tenant"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={t(r.type)} /> },
+    { key: "name", label: t("tenant"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={tenantEnumLabel(r.type)} /> },
     { key: "plan", label: t("plan"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
     { key: "seats", label: t("seats"), align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{new Intl.NumberFormat(locale).format(r.seats)}</span> },
-    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{t(r.status)}</Badge> },
+    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{tenantEnumLabel(r.status)}</Badge> },
     { key: "created", label: t("created"), sortable: true, cell: (r) => <span className="text-slate-400">{r.created}</span> },
   ];
 

@@ -15,6 +15,37 @@
     ],
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Active learner",
+        "allLearners": "All learners"
+      },
+      "submission": {
+        "alreadyGraded": "This submission is already graded.",
+        "editToRetry": "Edit a point value before retrying with a new review request.",
+        "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
+        "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
+        "pointsForResponse": "Points for response {number}",
+        "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
+        "questionSource": "Questions shown below are the persisted questions for this submission.",
+        "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
+        "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
+        "response": "Learner response"
+      },
+      "iepInput": {
+        "expired": "This request expired.",
+        "learner": "Learner: {learner}",
+        "prompt": "Share your input for this learner’s IEP.",
+        "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
+        "title": "Provide IEP input" ,
+        "checkStatus": "Check status",
+        "withdrawn": "This request was withdrawn."
+      },
+      "teacherAccess": {
+        "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
+        "recovery": "Return to students"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",
@@ -8745,10 +8776,17 @@
       "decideFailed": "The decision could not be recorded.",
       "responded": "Response",
       "rubric": "Rubric",
-      "aiSuggestion": "AI suggestion (unapplied)"
+      "aiSuggestion": "AI suggestion (unapplied)",
+      "activeFilters": "Active filters: {filters}",
+      "clearFilters": "Clear filters",
+      "pendingOnlyNotice": "This queue only shows pending reviews. Decided reviews aren't available here.",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "No learners in this workspace",
+    "emptyWorkspaceBody": "This therapist workspace has no learners available. Switch to another workspace or contact your administrator.",
     "nav": {
       "home": "Home",
       "clients": "Caseload",
@@ -8984,6 +9022,9 @@
     },
     "access": {
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
+      "recordEnded": "This access grant has ended.",
+      "recordUnavailable": "This access grant is unavailable or no longer active.",
+      "reviewAccess": "Review access",
       "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
       "noPendingInvitations": "No pending invitations.",
       "expiresOn": "Expires {date}"
@@ -9172,6 +9213,7 @@
       },
       "cheerSentTo": "Sent to {thread}",
       "cheerSendingTo": "Will be sent to {thread}",
+      "cheerSending": "Sending…",
       "cheerChooseThread": "Choose which conversation to send to.",
       "cheerChooseThreadLabel": "Send to",
       "cheerChoosePlaceholder": "Choose a conversation…",
@@ -25730,7 +25772,19 @@
       "loadingHome": "Loading your home",
       "today": "Today",
       "showingLearner": "Showing {name}'s home",
-      "notMeasured": "Not measured"
+      "notMeasured": "Not measured",
+      "showAllReturnedTasks": "Show all {count} returned tasks",
+      "showFewerTasks": "Show fewer tasks",
+      "tasksReturned": "{count} tasks returned",
+      "filterTaskKind": "Filter by task type",
+      "allTaskKinds": "All types",
+      "previousPage": "Previous",
+      "pageOf": "Page {page} of {count}",
+      "nextPage": "Next",
+      "taskCannotOpenYet": "This task can't be opened here yet",
+      "openTask": "Open task",
+      "tasksAcrossAllLearners": "Tasks across all your learners",
+      "forLearner": "For {name}"
     },
     "freshness": {
       "live": "Live",
@@ -25739,7 +25793,8 @@
       "processing": "Processing new activity",
       "delayed": "Delayed",
       "offline": "Offline — showing {day}'s data",
-      "unavailable": "Temporarily unavailable"
+      "unavailable": "Temporarily unavailable",
+      "unknown": "Last update time unavailable"
     }
   },
   "focus": {
@@ -26840,6 +26895,7 @@
       "activity": {
         "eyebrow": "This week's activity",
         "daysLabel": "learning days so far",
+        "unavailable": "Evidence for this section isn't available right now.",
         "empty": "No completed activities recorded yet this week. When {name} finishes one it appears here — an empty week is never shown as zeros."
       },
       "skills": {
@@ -26944,7 +27000,11 @@
         "reviewScheduled": "A review of {title} runs in about {days} days."
       },
       "missingTitle": "Where we don't have evidence",
-      "missingBody": "These parts of the week have no recorded evidence, so they show nothing — we say so rather than show zeros or invented percentages."
+      "missingBody": "These parts of the week have no recorded evidence, so they show nothing — we say so rather than show zeros or invented percentages.",
+      "missingFor": "No evidence available for: {sections}.",
+      "unavailableTitle": "Some digest sections aren't available",
+      "sectionUnavailable": "This digest section's evidence isn't available right now.",
+      "unavailableFor": "Evidence unavailable for: {sections}."
     }
   },
   "careAdaptive": {

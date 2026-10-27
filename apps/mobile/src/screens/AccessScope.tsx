@@ -15,6 +15,7 @@ import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { AccessEndedGate } from "@mobile/components/brainLens";
+import { useRouteIntent } from "@mobile/AppContext";
 
 type AccessLearner = { learnerId: string; relationship: string; status: string };
 type EndedGrant = { learnerId: string; endedAt: string | null; reason: string };
@@ -26,7 +27,7 @@ type AccessList = { learners: AccessLearner[]; endedGrants: EndedGrant[] };
  * pages, using the SAME shared access-wire client (getEffectivePermissions /
  * listAccessibleLearners). Access is resolved + enforced server-side.
  */
-function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean; roleNoun: string }) {
+function AccessScopeView({ match, roleNoun, requestedLearnerId, requestedGrantId }: { match: (rel: string) => boolean; roleNoun: string; requestedLearnerId?: string; requestedGrantId?: string }) {
   const t = useTranslations("mobile.pages.accessScope");
   const acc = useData<AccessList>(
     () => listAccessibleLearners().then((d) => ({
@@ -38,7 +39,7 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
   );
   const allEnded = acc.data?.endedGrants ?? [];
   const learners = (acc.data?.learners ?? []).filter((l) => match(l.relationship));
-  const activeId = learners[0]?.learnerId ?? "";
+  const activeId = requestedLearnerId ?? learners[0]?.learnerId ?? "";
   const eff = useData<EffectivePermissionResult>(
     () =>
       activeId
@@ -48,6 +49,8 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
     { grants: [] } as EffectivePermissionResult,
   );
   const grants = (eff.data?.grants ?? []).filter((g) => match(g.relationship));
+  const requestedGrant = requestedGrantId ? grants.find((grant) => grant.id === requestedGrantId && grant.learnerId === activeId) : null;
+  const requestedEnded = requestedGrantId ? allEnded.some((grant) => grant.learnerId === activeId) : false;
   // Real names for the learners this person was granted access to.
   const nameFor = useLearnerNames([...learners.map((l) => l.learnerId), ...allEnded.map((g) => g.learnerId)]);
 
@@ -55,6 +58,18 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
+
+      {requestedGrantId ? requestedGrant ? (
+        <Card>
+          <Text style={s.learner}>{nameFor(activeId) ?? t("nameUnavailable")}</Text>
+          <Text style={s.rel}>{requestedGrant.relationship.replace(/_/g, " ")} · {requestedGrant.status}</Text>
+          <View style={s.perms}>{requestedGrant.permissions.map((permission) => <View key={permission} style={s.perm}><Text style={s.permText}>{permission}</Text></View>)}</View>
+        </Card>
+      ) : requestedEnded ? (
+        <AccessEndedGate learnerId={activeId} learnerName={nameFor(activeId) ?? ""} endedAt={allEnded.find((grant) => grant.learnerId === activeId)?.endedAt ?? null} />
+      ) : (
+        <Card><Text style={s.empty}>{t("loadFailed")}</Text></Card>
+      ) : null}
 
       <DataState<AccessList> r={acc} isEmpty={() => learners.length === 0}>
         {() =>
@@ -198,11 +213,13 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
 
 export function CaregiverAccess() {
   const t = useTranslations("mobile.pages.accessScope");
-  return <AccessScopeView match={(r) => r === "caregiver"} roleNoun={t("caregiverNoun")} />;
+  const intent = useRouteIntent("access");
+  return <AccessScopeView match={(r) => r === "caregiver"} roleNoun={t("caregiverNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />;
 }
 export function TherapistAccess() {
   const t = useTranslations("mobile.pages.accessScope");
-  return <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun={t("therapistNoun")} />;
+  const intent = useRouteIntent("access");
+  return <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun={t("therapistNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />;
 }
 
 const s = StyleSheet.create({

@@ -29,6 +29,46 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "CaregiverAccess",
+    consumes: [],
+    optionalQuery: ["grant"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.learnerId", "intent?.query.grant"],
+  },
+  {
+    component: "TherapistAccess",
+    consumes: [],
+    optionalQuery: ["grant"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.learnerId", "intent?.query.grant"],
+  },
+  {
+    component: "WebHandoff",
+    consumes: ["id", "quizId", "submissionId", "requestId"],
+    optionalQuery: ["learner", "grant", "filter", "status", "pendingOnly"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.path", "intent?.params.id", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId", "intent?.query.learner", "intent?.query.grant", "intent?.query.filter", "intent?.query.status", "intent?.query.pendingOnly"],
+  },
+  {
+    component: "ParentAdaptiveDetail",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: ["memories", "this-week", "plan-changes", "digest"],
+    evidence: ["useRouteIntent(\"parent-adaptive\")", "intent?.params.learnerId", "intent?.subview"],
+  },
+  {
+    component: "TherapistAdaptiveCare",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(\"care-adaptive\")", "intent?.params.learnerId", "submitNativeCareEvidence"],
+  },
+  {
     component: "LearnerProjectWorkspace",
     consumes: ["projectId"],
     optionalQuery: [],

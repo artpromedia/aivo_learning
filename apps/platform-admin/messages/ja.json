@@ -1143,7 +1143,8 @@
     "pendingFallback": "結果を確認中です。成功とは確定していません。",
     "cancel": "キャンセル",
     "working": "処理中…",
-    "confirm": "確認"
+    "confirm": "確認",
+    "supportReference": "サポート参照番号: {requestId}。"
   },
   "tenants": {
     "tenant": "テナント",

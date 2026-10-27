@@ -25,11 +25,15 @@
  */
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
-import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -55,12 +59,27 @@ export default function TherapistNotesPage() {
   const t = useTranslations("therapist.notes");
   const errorText = useErrorText();
   const tc = useTranslations("common");
-  const { status, has, activeLearner, nameFor } = useTherapistScope();
-  const learnerId = activeLearner?.learnerId ?? null;
+  const search = useSearchParams();
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
+  const requestedSessionId = exactRoute.unpinned ? null : search.get("session");
+  const { scope, selectionLoading, unavailable } =
+    useRequestedTherapistLearner(requestedLearnerId);
+  const { status, has, activeLearner, nameFor } = scope;
+  const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
+  const learnerId = requestedLearnerId ?? activeLearner?.learnerId ?? null;
+  const exactLearnerReadEnabled =
+    status === "ready" &&
+    (!requestedLearnerId || (!selectionLoading && !unavailable));
 
   const sessions = useResult<Session[]>(
-    () => api.listTherapySessions(),
-    [],
+    () =>
+      requestedLearnerId && !exactLearnerReadEnabled
+        ? Promise.resolve({ status: "success", data: [] } as never)
+        : status !== "ready"
+          ? Promise.resolve({ status: "success", data: [] } as never)
+          : api.listTherapySessions(),
+    [requestedLearnerId, exactLearnerReadEnabled, status, scope.activeLearnerId],
   );
   const [sessionId, setSessionId] = React.useState<string | null>(null);
 
@@ -71,6 +90,12 @@ export default function TherapistNotesPage() {
    */
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
   const [save, setSave] = React.useState<SaveState>({ kind: "idle" });
+  const clearRoute = exactRoute.clearExactRoute;
+  const clearExactRoute = React.useCallback(() => {
+    setSessionId(null);
+    setSave({ kind: "idle" });
+    clearRoute();
+  }, [clearRoute]);
   /**
    * The idempotency key of the submission in flight: a retry of the SAME
    * submission reuses it (one note, never two); edited text or another state
@@ -81,8 +106,8 @@ export default function TherapistNotesPage() {
   // Sessions for the ACTIVE learner only. A session belonging to another
   // learner must never be selectable here.
   const learnerSessions = React.useMemo(
-    () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId),
-    [sessions.data, learnerId],
+    () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId && (!requestedSessionId || s.id === requestedSessionId)),
+    [sessions.data, learnerId, requestedSessionId],
   );
 
   // When the learner changes, the selected session is no longer theirs.
@@ -95,17 +120,45 @@ export default function TherapistNotesPage() {
 
   const notes = useResult<SessionNote[]>(
     () =>
-      sessionId
+      sessionId && exactLearnerReadEnabled
         ? api.listSessionNotes({ sessionId })
         : Promise.resolve({ status: "success", data: [] } as never),
-    [sessionId],
+    [sessionId, exactLearnerReadEnabled],
   );
 
   const key = learnerId && sessionId ? draftKey(learnerId, sessionId) : null;
   const body = key ? (drafts[key] ?? "") : "";
   const filed = (notes.data ?? []).find((n) => n.state !== "draft") ?? null;
 
-  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "loading" || selectionLoading) {
+    return <Loading label={tc("states.loading")} card />;
+  }
+  if (status === "error") {
+    return (
+      <ErrorState
+        title={t("sessionsError")}
+        onRetry={scope.reload}
+        retryLabel={tc("actions.tryAgain")}
+        helpLabel={tc("actions.getHelp")}
+      />
+    );
+  }
+  if (unavailable) {
+    return (
+      <div>
+        <TherapistContextSwitcher onContextChange={clearExactRoute} />
+        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <EmptyState
+          title={tc("states.notFoundTitle")}
+          body={tc("states.notFoundBody")}
+          variant="compact"
+        />
+      </div>
+    );
+  }
+  if (status === "ready" && scope.learners.length === 0) {
+    return <TherapistContextSwitcher onContextChange={clearExactRoute} />;
+  }
   const allowed = has("therapist.notes.write");
 
   async function submit(state: "draft" | "final") {
@@ -167,8 +220,12 @@ export default function TherapistNotesPage() {
 
   return (
     <div>
-      <TherapistContextSwitcher />
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+      <TherapistContextSwitcher onContextChange={clearExactRoute} />
+      <h1 className="font-heading text-[28px] font-bold text-ink">
+        {activeLearner
+          ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`
+          : t("title")}
+      </h1>
       <p className="mt-1 text-[14px] text-muted">
         {activeLearner
           ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })
@@ -196,7 +253,7 @@ export default function TherapistNotesPage() {
             />
           )}
           {sessions.status === "success" && learnerSessions.length === 0 && (
-            <EmptyState title={t("noSessions")} body={t("noSessionsBody")} variant="compact" />
+            <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("noSessions")} body={hasExactQuery ? tc("states.notFoundBody") : t("noSessionsBody")} variant="compact" />
           )}
 
           {learnerSessions.length > 0 && (

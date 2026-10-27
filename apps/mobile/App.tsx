@@ -157,6 +157,7 @@ import { parseDeepLink } from "@mobile/linking";
 import { resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
 import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
+import { WebHandoff } from "@mobile/screens/WebHandoff";
 import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { LearnerAppLayout } from "@mobile/components/LearnerAppLayout";
@@ -170,6 +171,8 @@ import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
 import { ParentBrainProfile } from "@mobile/screens/ParentBrainProfile";
 import { LearningProfile } from "@mobile/screens/LearningProfile";
+import { ParentAdaptiveDetail } from "@mobile/screens/ParentAdaptiveDetail";
+import { TherapistAdaptiveCare } from "@mobile/screens/TherapistAdaptiveCare";
 
 // First-party crash pipeline: wrap RN's global JS error handler at module
 // load, BEFORE any component renders · errors outside render (event handlers,
@@ -282,6 +285,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "stage": case "tutor": body = <TutorStage />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
+    case "web-handoff": body = <WebHandoff />; break;
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
     // checkId from the RouteIntent, same convention as classwork-item.
     case "review": body = <ReviewCheck />; break;
@@ -421,6 +425,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   }
   const body =
     screen === "link-recovery" ? <LinkRecovery /> :
+    screen === "web-handoff" ? <WebHandoff /> :
+    role === "parent" && screen === "parent-adaptive" ? <ParentAdaptiveDetail /> :
+    role === "therapist" && screen === "care-adaptive" ? <TherapistAdaptiveCare /> :
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :

@@ -1143,7 +1143,8 @@
     "pendingFallback": "Le résultat est en cours de confirmation. Aucun succès n’est annoncé.",
     "cancel": "Annuler",
     "working": "En cours…",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "supportReference": "Référence d’assistance : {requestId}."
   },
   "tenants": {
     "tenant": "Organisation",

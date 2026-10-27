@@ -17,6 +17,37 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "활성 학습자",
+        "allLearners": "모든 학습자"
+      },
+      "submission": {
+        "alreadyGraded": "이 제출물은 이미 채점되었습니다.",
+        "editToRetry": "새 검토 요청을 시작하려면 점수 값을 수정하세요.",
+        "gradedElsewhere": "다른 검토자가 이 제출물을 완료했습니다. 현재 기록을 다시 불러왔습니다.",
+        "idempotencyConflict": "이 요청 키는 다른 검토에 이미 사용되었습니다. 점수를 수정해 새 요청을 시작하세요.",
+        "pointsForResponse": "응답 {number}의 점수",
+        "questionSetChanged": "퀴즈 문항이 변경되었습니다. 이 제출물은 사람이 검토해야 하며 점수는 저장되지 않았습니다.",
+        "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
+        "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
+        "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
+        "response": "학습자 응답"
+      },
+      "iepInput": {
+        "expired": "이 요청은 만료되었습니다.",
+        "learner": "학습자: {learner}",
+        "prompt": "이 학습자의 IEP에 대한 의견을 남겨 주세요.",
+        "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
+        "title": "IEP 의견 제공" ,
+        "checkStatus": "상태 확인",
+        "withdrawn": "이 요청은 철회되었습니다."
+      },
+      "teacherAccess": {
+        "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
+        "recovery": "학생 목록으로 돌아가기"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "모든 아이를 위한 AI 적응형 학습",
@@ -8391,7 +8422,12 @@
       "decideFailed": "판단을 기록할 수 없었습니다.",
       "responded": "응답",
       "rubric": "루브릭",
-      "aiSuggestion": "AI 제안(미적용)"
+      "aiSuggestion": "AI 제안(미적용)",
+      "activeFilters": "활성 필터: {filters}",
+      "clearFilters": "필터 지우기",
+      "pendingOnlyNotice": "이 대기열에는 보류 중인 검토만 표시됩니다. 결정이 완료된 검토는 여기서 볼 수 없습니다.",
+      "confirmed": "확인됨",
+      "rejected": "거부됨"
     }
   },
   "marketing": {
@@ -22083,6 +22119,12 @@
       "accept": "수락",
       "decline": "거절",
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
+      "recordEnded": "이 액세스 권한이 종료되었습니다.",
+      "recordUnavailable": "이 액세스 권한을 사용할 수 없거나 더 이상 활성 상태가 아닙니다.",
+      "reviewAccess": "액세스 검토",
+      "recordEnded": "이 액세스 권한이 종료되었습니다.",
+      "recordUnavailable": "이 액세스 권한을 사용할 수 없거나 더 이상 활성 상태가 아닙니다.",
+      "reviewAccess": "액세스 검토",
       "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
       "invitedOn": "{date} 초대됨"
     },
@@ -22193,6 +22235,7 @@
       },
       "cheerSentTo": "{thread}(으)로 보냈습니다",
       "cheerSendingTo": "{thread}(으)로 보냅니다",
+      "cheerSending": "전송 중…",
       "cheerChooseThread": "보낼 대화를 선택하세요.",
       "cheerChooseThreadLabel": "보낼 곳",
       "cheerChoosePlaceholder": "대화 선택…",
@@ -24210,6 +24253,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "이 워크스페이스에 학습자가 없습니다",
+    "emptyWorkspaceBody": "이 치료사 워크스페이스에서 사용할 수 있는 학습자가 없습니다. 다른 워크스페이스로 전환하거나 관리자에게 문의하세요.",
     "badge": "치료 · 혼합 사례",
     "clients": {
       "colClient": "내담자",
@@ -24445,6 +24490,9 @@
     },
     "access": {
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
+      "recordEnded": "이 액세스 권한이 종료되었습니다.",
+      "recordUnavailable": "이 액세스 권한을 사용할 수 없거나 더 이상 활성 상태가 아닙니다.",
+      "reviewAccess": "액세스 검토",
       "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
       "noPendingInvitations": "대기 중인 초대가 없습니다.",
       "expiresOn": "{date} 만료"
@@ -25710,7 +25758,19 @@
       "loadingHome": "홈을 불러오는 중",
       "today": "오늘",
       "showingLearner": "{name}님의 홈을 보고 있어요",
-      "notMeasured": "미측정"
+      "notMeasured": "미측정",
+      "showAllReturnedTasks": "반환된 작업 {count}개 모두 보기",
+      "showFewerTasks": "작업 접기",
+      "tasksReturned": "작업 {count}개가 반환됨",
+      "filterTaskKind": "작업 유형으로 필터링",
+      "allTaskKinds": "모든 유형",
+      "previousPage": "이전",
+      "pageOf": "{count}페이지 중 {page}페이지",
+      "nextPage": "다음",
+      "taskCannotOpenYet": "이 작업은 아직 여기서 열 수 없습니다",
+      "openTask": "작업 열기",
+      "tasksAcrossAllLearners": "지원하는 모든 학습자의 작업",
+      "forLearner": "{name} 학습자"
     },
     "freshness": {
       "live": "실시간",
@@ -25719,7 +25779,8 @@
       "processing": "새로운 활동을 처리하는 중",
       "delayed": "지연됨",
       "offline": "오프라인 — {day} 데이터를 표시 중",
-      "unavailable": "일시적으로 사용할 수 없어요"
+      "unavailable": "일시적으로 사용할 수 없어요",
+      "unknown": "마지막 업데이트 시간을 확인할 수 없습니다"
     }
   },
   "lesson": {
@@ -26842,6 +26903,7 @@
       "activity": {
         "eyebrow": "이번 주 활동",
         "daysLabel": "지금까지 학습한 날",
+        "unavailable": "이 섹션의 근거를 지금 확인할 수 없습니다.",
         "empty": "이번 주에 아직 완료된 활동 기록이 없어요. {name}님이 하나를 끝내면 여기에 표시돼요 — 비어 있는 주를 0으로 보여드리지 않아요."
       },
       "skills": {
@@ -26946,7 +27008,11 @@
         "reviewScheduled": "{title} 복습이 약 {days}일 후에 진행돼요."
       },
       "missingTitle": "근거가 없는 부분",
-      "missingBody": "이번 주의 이 부분들은 기록된 근거가 없어서 아무것도 표시하지 않아요 — 0이나 지어낸 퍼센트 대신 솔직하게 말씀드려요."
+      "missingBody": "이번 주의 이 부분들은 기록된 근거가 없어서 아무것도 표시하지 않아요 — 0이나 지어낸 퍼센트 대신 솔직하게 말씀드려요.",
+      "missingFor": "다음 항목에 사용할 수 있는 근거가 없습니다: {sections}.",
+      "unavailableTitle": "일부 요약 섹션을 사용할 수 없습니다",
+      "sectionUnavailable": "이 요약 섹션의 근거를 지금 확인할 수 없습니다.",
+      "unavailableFor": "다음 항목의 근거를 사용할 수 없습니다: {sections}."
     }
   },
   "careAdaptive": {

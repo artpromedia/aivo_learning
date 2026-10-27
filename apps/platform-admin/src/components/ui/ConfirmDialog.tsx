@@ -25,10 +25,14 @@ export interface ConfirmConfig {
   onConfirm: (reason?: string) => Promise<ConfirmOutcome>;
 }
 
-function safeMessage(message: string, fallbackMessage: string): string {
+function safeMessage(
+  message: string,
+  fallbackMessage: string,
+  formatSupportReference: (requestId: string) => string,
+): string {
   const trimmed = message.trim();
   const supportReference = /\b(?:support\s+(?:reference|ref)|reference)\s*[:#]?\s*([A-Z0-9-]{4,})\b/i.exec(trimmed)?.[1];
-  if (supportReference) return `${fallbackMessage} Support reference: ${supportReference}.`;
+  if (supportReference) return `${fallbackMessage} ${formatSupportReference(supportReference)}`;
   if (
     !trimmed ||
     trimmed.length > 500 ||
@@ -44,10 +48,11 @@ function safeMessage(message: string, fallbackMessage: string): string {
 export function outcomeFromResult(
   res: Result<unknown>,
   fallbackMessage: string,
+  formatSupportReference: (requestId: string) => string,
 ): ConfirmOutcome {
   if (res.status === "success") return { status: "succeeded" };
   if (res.status === "error") {
-    return { status: "failed", message: safeMessage(res.error, fallbackMessage) };
+    return { status: "failed", message: safeMessage(res.error, fallbackMessage, formatSupportReference) };
   }
   return { status: "failed", message: fallbackMessage };
 }
@@ -55,9 +60,10 @@ export function outcomeFromResult(
 export function outcomeFromThrownError(
   error: unknown,
   fallbackMessage: string,
+  formatSupportReference: (requestId: string) => string,
 ): ConfirmOutcome {
   const message = error instanceof Error ? error.message : "";
-  return { status: "failed", message: safeMessage(message, fallbackMessage) };
+  return { status: "failed", message: safeMessage(message, fallbackMessage, formatSupportReference) };
 }
 
 export function ConfirmDialog({
@@ -101,7 +107,7 @@ function ConfirmDialogBody({
       setOutcome(result);
       if (result.status === "succeeded") onClose();
     } catch (error) {
-      setOutcome(outcomeFromThrownError(error, t("failedFallback")));
+      setOutcome(outcomeFromThrownError(error, t("failedFallback"), (requestId) => t("supportReference", { requestId })));
     } finally {
       inFlight.current = false;
       setBusy(false);

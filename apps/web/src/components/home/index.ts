@@ -1,4 +1,15 @@
 export * from "./contract";
+export {
+  presentCaregiverPrimary,
+  presentTeacherPrimary,
+  presentTherapistPrimary,
+  type PrimaryTaskPresentation,
+} from "./presenters";
+export {
+  resolveTaskAction,
+  type RegisteredNativeId,
+  type ResolvedTaskAction,
+} from "./task-actions";
 export { DataFreshnessBadge } from "./DataFreshnessBadge";
 export { HomeContextHeader, ContextSwitcher, type ContextOption } from "./HomeContextHeader";
 export { PrimaryActionCard } from "./PrimaryActionCard";

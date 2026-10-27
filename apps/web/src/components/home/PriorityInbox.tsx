@@ -10,23 +10,22 @@ import {
   type HomeTask,
 } from "./contract";
 import { CompactEmptyState, ForwardArrow, PartialDataState } from "./HomeBits";
+import type { RoleTaskCoverage } from "@aivo/role-tasks";
+import type { SourceState } from "./contract";
 
-/**
- * L2 — ≤3 PriorityTaskCards above the fold, ordered by the shared contract
- * (safety → required → due → intervention → communication → continuation).
- * Empty renders ONE consolidated compact row — never a stack of empty cards,
- * and never hidden entirely on adult homes.
- */
 export function PriorityInbox({
   role,
   tasks,
+  promotedTaskId,
   allTasksHref,
   degraded,
+  sourceStatus,
+  coverage,
   className,
 }: {
   role: string;
   tasks: HomeTask[];
-  /** Destination for the "All tasks (n)" overflow link. */
+  promotedTaskId?: string;
   allTasksHref?: string;
   /**
    * Set when one or more task-source reads FAILED: the inbox must never
@@ -34,10 +33,21 @@ export function PriorityInbox({
    * in place of the all-clear row, or appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  sourceStatus?: SourceState;
+  coverage?: RoleTaskCoverage[];
   className?: string;
 }) {
   const t = useTranslations("home.common");
-  const { visible, totalCount } = aboveFoldTasks(tasks);
+  const [expanded, setExpanded] = React.useState(false);
+  const [filter, setFilter] = React.useState("");
+  const [page, setPage] = React.useState(0);
+  const previewTasks = tasks.filter((task) => task.id !== promotedTaskId);
+  const { visible } = aboveFoldTasks(previewTasks);
+  const kinds = Array.from(new Set(tasks.map((task) => task.taskKind).filter(Boolean))) as string[];
+  const filteredTasks = filter ? tasks.filter((task) => task.taskKind === filter) : tasks;
+  const pageCount = Math.max(1, Math.ceil(filteredTasks.length / 10));
+  const pageTasks = filteredTasks.slice(page * 10, page * 10 + 10);
+  const totalCount = tasks.length;
 
   React.useEffect(() => {
     if (totalCount === 0) {
@@ -61,17 +71,31 @@ export function PriorityInbox({
     >
       <div className="mb-3 flex items-center justify-between gap-2 px-1">
         <h2 className="font-heading text-[17px] font-bold text-ink">{t("needsAttention")}</h2>
-        {totalCount > visible.length && allTasksHref && (
-          <Link
-            href={allTasksHref}
+        {totalCount > visible.length && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
             className="text-[13px] font-extrabold text-primary hover:underline"
+            aria-expanded={expanded}
           >
-            {t("allTasks", { count: totalCount })} <ForwardArrow />
-          </Link>
+            {expanded
+              ? t("showFewerTasks")
+              : t("showAllReturnedTasks", { count: totalCount })}{" "}
+            {!expanded && <ForwardArrow />}
+          </button>
         )}
+        {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-primary">View all</Link>}
       </div>
+      <p className="mb-2 px-1 text-xs text-muted">
+        {(() => {
+          const relevant = filter ? coverage?.filter((item) => item.kind === filter) ?? [] : coverage ?? [];
+          const exact = relevant.length > 0 && relevant.every((item) => item.complete && item.totalCount != null);
+          const count = exact ? relevant.reduce((sum, item) => sum + (item.totalCount ?? 0), 0) : totalCount;
+          return exact ? `${count} tasks` : `${count} shown · more may exist`;
+        })()}
+      </p>
       {visible.length === 0 ? (
-        degraded ? (
+        sourceStatus === "pending" ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
         ) : (
           <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
@@ -79,10 +103,39 @@ export function PriorityInbox({
       ) : (
         <>
           <ul className="flex flex-col gap-2">
-            {visible.map((task, position) => (
+            {(expanded ? pageTasks : visible).map((task, position) => (
               <PriorityTaskCard key={task.id} role={role} task={task} position={position} />
             ))}
           </ul>
+          {expanded && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-xs text-muted">
+                {t("filterTaskKind")}
+                <select
+                  value={filter}
+                  onChange={(event) => {
+                    setFilter(event.target.value);
+                    setPage(0);
+                  }}
+                  className="rounded border border-default bg-card px-2 py-1 text-ink"
+                >
+                  <option value="">{t("allTaskKinds")}</option>
+                  {kinds.map((kind) => <option key={kind} value={kind}>{kind.replaceAll("_", " ")}</option>)}
+                </select>
+              </label>
+              {pageCount > 1 && (
+                <div className="flex items-center gap-2 text-xs text-muted">
+                  <button type="button" disabled={page === 0} onClick={() => setPage((value) => value - 1)}>
+                    {t("previousPage")}
+                  </button>
+                  <span>{t("pageOf", { page: page + 1, count: pageCount })}</span>
+                  <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage((value) => value + 1)}>
+                    {t("nextPage")}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {degraded && (
             <PartialDataState
               className="mt-2.5"
@@ -134,7 +187,7 @@ export function PriorityTaskCard({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[13.5px] font-extrabold text-ink" title={task.title}>
+          <span className="line-clamp-2 break-words text-[13.5px] font-extrabold text-ink">
             {task.title}
           </span>
           {task.statusChip && (
@@ -145,7 +198,11 @@ export function PriorityTaskCard({
         </div>
         {meta && <p className="mt-0.5 truncate text-[12.5px] text-muted">{meta}</p>}
       </div>
-      {task.href && (
+      {task.disabled ? (
+        <span className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-surface px-4 text-[13px] font-bold text-muted" aria-disabled="true">
+          {task.actionLabel}
+        </span>
+      ) : task.href ? (
         <Link
           href={task.href}
           onClick={open}
@@ -157,7 +214,8 @@ export function PriorityTaskCard({
         >
           {task.actionLabel}
         </Link>
-      )}
+      ) : null}
+      {task.disabledMessage && <span className="sr-only">{task.disabledMessage}</span>}
     </li>
   );
 }

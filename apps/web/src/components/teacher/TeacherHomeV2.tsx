@@ -27,6 +27,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { TUTORS } from "@/lib/tutors";
 import { Button } from "@/components/primitives/Button";
 import {
@@ -39,10 +40,13 @@ import {
   PriorityInbox,
   RoleHomeShell,
   RoleQuickActions,
+  presentTeacherPrimary,
   resolveTeacherPrimary,
+  resolveTaskAction,
   type HomeTask,
 } from "@/components/home";
 import { InviteParentModal } from "./InviteParentModal";
+import { sourceState } from "@/components/home/contract";
 import { countOfKind, hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import {
   isLearningExperienceDisabled,
@@ -84,7 +88,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
    * `undefined` on web and a fabricated `0` on mobile because nothing
    * produced it, so it was unreachable.
    */
-  const tasks = useResult(() => api.getRoleTasks("teacher"), []);
+  const tasks = useRoleTaskFeed("teacher");
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [classroomDisabled, setClassroomDisabled] = React.useState(false);
   React.useEffect(() => {
@@ -113,7 +117,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
       greeting={t("greeting", { name })}
       dateLine={dateLine}
       // Freshness only when the roster actually landed — never beside a failure.
-      freshness={rosterOk ? { justNow: true } : undefined}
+      freshness={rosterOk ? { serverGeneratedAt: tasks.data?.generatedAt } : undefined}
       // No class switcher: no multi-class read exists yet (one context only).
     />
   );
@@ -168,10 +172,31 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
      */
     classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
-  const tasksDegraded = tasks.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
+  const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
+  const tasksDegraded = sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || convos.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
+    if (primaryKind === "reviewQueue" && primaryPresentation.task) {
+      const href =
+        primaryPresentation.action?.status === "ok"
+          ? primaryPresentation.action.href
+          : undefined;
+      return (
+        <PrimaryActionCard
+          {...common}
+          icon="📋"
+          title={t(primaryPresentation.task.labelKey, {
+            ...(primaryPresentation.task.labelParams ?? {}),
+            learner: primaryPresentation.task.learnerName ?? tc("nameUnavailable"),
+          })}
+          why={primaryPresentation.task.learnerName ?? undefined}
+          ctaLabel={href ? t("inbox.open") : th("taskCannotOpenYet")}
+          href={href}
+          disabled={!href}
+        />
+      );
+    }
     if (primaryKind === "supportIntervention" && warnStudents[0]) {
       const s = warnStudents[0];
       return (
@@ -221,21 +246,24 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
      * previously carried only roster flags and unread messages because
      * nothing else was produced.
      */
-    ...(feed?.tasks ?? []).slice(0, 8).flatMap((task): HomeTask[] => {
-      const action =
-        task.actions.find((a: { primary?: boolean }) => a.primary) ?? task.actions[0];
-      if (!action) return [];
+    ...(feed?.tasks ?? []).flatMap((task): HomeTask[] => {
+      const action = resolveTaskAction(task);
       return [
         {
           id: task.id,
+          taskKind: task.kind,
+          taskAction: action,
           category: task.kind === "access_exception" ? "intervention" : "due",
           icon: task.kind === "access_exception" ? "🛡" : "📋",
           title: t(task.labelKey, {
             ...(task.labelParams ?? {}),
             learner: task.learnerName ?? tc("nameUnavailable"),
           }),
-          actionLabel: t("inbox.open"),
-          href: action.href,
+          actionLabel:
+            action.status === "ok" ? t("inbox.open") : th("taskCannotOpenYet"),
+          href: action.status === "ok" ? action.href : undefined,
+          disabled: action.status !== "ok",
+          disabledMessage: action.status !== "ok" ? th("taskCannotOpenYet") : undefined,
         },
       ];
     }),
@@ -245,6 +273,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
         const { tag, note } = flagText(t, s.flag!);
         return {
           id: `flag:${s.id}`,
+          taskKind: "support_intervention",
           category: "intervention",
           icon: s.flag!.tone === "warn" ? "⚠️" : "👀",
           title: `${s.name} · ${tag}`,
@@ -262,6 +291,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
       .map(
         (c): HomeTask => ({
           id: `msg:${c.id}`,
+          taskKind: "family_message",
           category: "communication",
           icon: "💬",
           title: t("inbox.message", { name: c.name }),
@@ -289,14 +319,19 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
         header={header}
         primary={primary}
         inbox={
-          <PriorityInbox
-            role="teacher"
-            tasks={inboxTasks}
-            allTasksHref="/teacher/students"
+        <PriorityInbox
+          role="teacher"
+          tasks={inboxTasks}
+          promotedTaskId={primaryPresentation.task?.id}
+          coverage={tasks.data?.coverage}
+          sourceStatus={sourceState(tasks)}
             degraded={
               // A home must not render "all caught up" over a failed read.
               tasksDegraded
-                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => tasks.reload() }
+                ? { message: t("inbox.sourcesUnavailable"), onRetry: () => {
+                    if (tasks.status === "error") tasks.reload();
+                    if (convos.status === "error") convos.reload();
+                  } }
                 : undefined
             }
           />

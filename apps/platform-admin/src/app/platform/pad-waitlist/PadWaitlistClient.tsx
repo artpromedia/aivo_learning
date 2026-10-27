@@ -175,7 +175,7 @@ export function PadWaitlistClient({
                     setReload((n) => n + 1);
                     router.refresh();
                   } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Refund failed (${res.status === "error" ? res.error : "unknown"}).`);
-                  return outcomeFromResult(res, t("failedFallback"));
+                  return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
                 },
               }),
           },

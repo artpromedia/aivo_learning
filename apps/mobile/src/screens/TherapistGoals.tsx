@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, IEPGoal } from "@mobile/shared";
-import { useApp, useSessionTenantId } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GoalList } from "@mobile/components/RoleBits";
@@ -23,8 +23,11 @@ export function TherapistGoals() {
   // Named `t` by repo convention, so the shared key reads the same way it
   // does on the web therapist goals page.
   const t = useTranslations("therapist.goals");
+  const stateT = useTranslations("mobile.states");
+  const unavailableRecovery = stateT("errorBody");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
+  const intent = useRouteIntent("goals");
   const { setDetail, setScreen } = useApp();
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
   const list = caseload.data ?? [];
@@ -32,7 +35,10 @@ export function TherapistGoals() {
   // Fall back to the first client until a chip is tapped (and if a previously
   // selected client drops off the caseload after a reload, fall back again
   // rather than pinning a stale id that would fetch nothing).
-  const client = list.find((l) => l.id === activeId) ?? list[0];
+  const requestedLearnerId = intent?.params.learnerId;
+  const requestedGoalId = intent?.params.goalId;
+  const hasExactIntent = Boolean(requestedLearnerId || requestedGoalId);
+  const client = list.find((l) => l.id === (requestedLearnerId ?? activeId)) ?? (!hasExactIntent ? list[0] : undefined);
   const r = useData<IEPGoal[]>(
     () => (client ? api.listTherapyGoals(client.id) : present<IEPGoal[]>([])),
     [client?.id],
@@ -96,6 +102,11 @@ export function TherapistGoals() {
             </>
           )}
         </View>
+      ) : null}
+      {!client && caseload.status === "success" ? <View><Text>{tg("title")}</Text><Text>{tg("sub")}</Text></View> : null}
+      {!client && hasExactIntent && caseload.status === "success" ? <Text>{unavailableRecovery}</Text> : null}
+      {requestedGoalId && r.status === "success" && !(r.data ?? []).some((goal) => goal.id === requestedGoalId) ? (
+        <Text>{unavailableRecovery}</Text>
       ) : null}
 
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>

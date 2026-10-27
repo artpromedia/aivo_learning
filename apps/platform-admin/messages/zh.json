@@ -1143,7 +1143,8 @@
     "pendingFallback": "正在确认操作结果，暂未报告成功。",
     "cancel": "取消",
     "working": "处理中…",
-    "confirm": "确认"
+    "confirm": "确认",
+    "supportReference": "支持参考编号：{requestId}。"
   },
   "tenants": {
     "tenant": "租户",

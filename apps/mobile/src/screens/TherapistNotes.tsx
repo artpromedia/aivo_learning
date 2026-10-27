@@ -6,6 +6,7 @@ import type { RosterStudent, Session } from "@mobile/shared";
 import type { SessionNote } from "@/lib/api";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 import { useData } from "@mobile/useData";
+import { useRouteIntent } from "@mobile/AppContext";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
@@ -35,11 +36,17 @@ import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
  */
 export function TherapistNotes() {
   const t = useTranslations("mobile.pages.therapistNotes");
+  const stateT = useTranslations("mobile.states");
+  const unavailableRecovery = stateT("errorBody");
   const errorText = useErrorText();
+  const intent = typeof useRouteIntent === "function" ? useRouteIntent("notes") : null;
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(""), [], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);
-  const learnerId = activeId ?? list[0]?.id ?? "";
+  const requestedLearnerId = intent?.params.learnerId;
+  const requestedSessionId = intent?.params.sessionId;
+  const hasExactIntent = Boolean(requestedLearnerId || requestedSessionId);
+  const learnerId = requestedLearnerId ?? activeId ?? (requestedSessionId ? "" : list[0]?.id ?? "");
   const learnerName = list.find((l) => l.id === learnerId)?.name ?? t("thisLearner");
 
   const sessions = useData<Session[]>(() => api.listTherapySessions(), [], []);
@@ -47,7 +54,10 @@ export function TherapistNotes() {
     () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId),
     [sessions.data, learnerId],
   );
-  const [sessionId, setSessionId] = React.useState<string | null>(null);
+  const requestedLearnerMissing = hasExactIntent && caseload.status === "success" && requestedLearnerId
+    ? !list.some((learner) => learner.id === requestedLearnerId)
+    : false;
+  const [sessionId, setSessionId] = React.useState<string | null>(requestedSessionId ?? null);
 
   // When the learner changes, a session selected for the previous learner is
   // no longer theirs to write against.
@@ -55,11 +65,13 @@ export function TherapistNotes() {
     setSessionId((current) =>
       current && learnerSessions.some((s) => s.id === current)
         ? current
-        : (learnerSessions[0]?.id ?? null),
+        : (requestedSessionId
+            ? learnerSessions.some((s) => s.id === requestedSessionId) ? requestedSessionId : null
+            : learnerSessions[0]?.id ?? null),
     );
     setBanner(null);
     setBannerTestId(null);
-  }, [learnerId, learnerSessions]);
+  }, [learnerId, learnerSessions, requestedSessionId]);
 
   // The history is the SELECTED context's: this session's notes, or — when
   // the selected learner has no session — that learner's notes. An
@@ -186,6 +198,10 @@ export function TherapistNotes() {
       );
     }
   };
+
+  if (requestedLearnerMissing || (hasExactIntent && sessions.status === "success" && requestedSessionId && !learnerSessions.some((session) => session.id === requestedSessionId))) {
+    return <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{stateT("errorBody")}</Text></View>;
+  }
 
   return (
     <View>

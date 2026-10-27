@@ -1143,7 +1143,8 @@
     "pendingFallback": "يجري تأكيد النتيجة. لم يتم تأكيد النجاح.",
     "cancel": "إلغاء",
     "working": "جارٍ التنفيذ…",
-    "confirm": "تأكيد"
+    "confirm": "تأكيد",
+    "supportReference": "مرجع الدعم: {requestId}."
   },
   "tenants": {
     "tenant": "مؤسسة",

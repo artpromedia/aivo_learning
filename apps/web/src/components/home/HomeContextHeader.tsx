@@ -85,15 +85,22 @@ export function ContextSwitcher({
 }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const optionRefs = React.useRef(new Map<string, HTMLButtonElement>());
   const active = options.find((o) => o.id === activeId) ?? null;
+  const closeAndRestore = React.useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   React.useEffect(() => {
     if (!open) return;
+    optionRefs.current.get(activeId ?? options[0]?.id)?.focus();
     const onDown = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") closeAndRestore();
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -101,7 +108,7 @@ export function ContextSwitcher({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, activeId, options, closeAndRestore]);
 
   if (options.length === 0) return null;
 
@@ -137,6 +144,7 @@ export function ContextSwitcher({
   return (
     <div ref={rootRef} className={cn("relative", className)}>
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -156,6 +164,23 @@ export function ContextSwitcher({
         <div
           role="listbox"
           aria-label={label}
+          onKeyDown={(event) => {
+            const currentIndex = options.findIndex((option) => option.id === document.activeElement?.getAttribute("data-context-option"));
+            const index = currentIndex < 0 ? Math.max(0, options.findIndex((option) => option.id === activeId)) : currentIndex;
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeAndRestore();
+            } else if (event.key === "Tab") {
+              setOpen(false);
+            } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
+              event.preventDefault();
+              const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+              optionRefs.current.get(options[next]?.id)?.focus();
+            } else if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              (document.activeElement as HTMLButtonElement | null)?.click();
+            }
+          }}
           className="absolute end-0 z-20 mt-2 w-64 rounded-ws-row border border-default bg-card p-1.5 shadow-modal"
         >
           {options.map((o) => {
@@ -163,12 +188,17 @@ export function ContextSwitcher({
             return (
               <button
                 key={o.id}
+                ref={(node) => {
+                  if (node) optionRefs.current.set(o.id, node);
+                  else optionRefs.current.delete(o.id);
+                }}
+                data-context-option={o.id}
                 type="button"
                 role="option"
                 aria-selected={selected}
                 onClick={() => {
-                  setOpen(false);
                   if (!selected) onChange(o.id);
+                  closeAndRestore();
                 }}
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-start hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -179,9 +209,9 @@ export function ContextSwitcher({
               </button>
             );
           })}
-          {manageAction && <div className="mt-1 border-t border-subtle pt-1">{manageAction}</div>}
         </div>
       )}
+      {open && manageAction && <div className="absolute end-0 z-20 mt-2 translate-y-full border-t border-subtle bg-card pt-1">{manageAction}</div>}
     </div>
   );
 }

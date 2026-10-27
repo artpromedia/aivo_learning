@@ -17,6 +17,37 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者"
+      },
+      "submission": {
+        "alreadyGraded": "此提交已评分。",
+        "editToRetry": "修改任意分值以发起新的评阅请求。",
+        "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
+        "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
+        "pointsForResponse": "第 {number} 个回答的分数",
+        "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
+        "questionSource": "下方显示的是此提交中保存的题目。",
+        "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
+        "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
+        "response": "学习者回答"
+      },
+      "iepInput": {
+        "expired": "此请求已过期。",
+        "learner": "学习者：{learner}",
+        "prompt": "请分享您对该学习者 IEP 的意见。",
+        "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
+        "title": "提供 IEP 意见" ,
+        "checkStatus": "检查状态",
+        "withdrawn": "此请求已撤回。"
+      },
+      "teacherAccess": {
+        "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
+        "recovery": "返回学生列表"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "为每个孩子打造的 AI 自适应学习",
@@ -8391,7 +8422,12 @@
       "decideFailed": "无法记录判定。",
       "responded": "回答",
       "rubric": "评分量表",
-      "aiSuggestion": "AI 建议（未应用）"
+      "aiSuggestion": "AI 建议（未应用）",
+      "activeFilters": "当前筛选条件：{filters}",
+      "clearFilters": "清除筛选条件",
+      "pendingOnlyNotice": "此队列仅显示待处理的审阅。此处无法查看已作出决定的审阅。",
+      "confirmed": "已确认",
+      "rejected": "已驳回"
     }
   },
   "marketing": {
@@ -22083,6 +22119,12 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
       "invitedOn": "{date} 邀请"
     },
@@ -22193,6 +22235,7 @@
       },
       "cheerSentTo": "已发送至 {thread}",
       "cheerSendingTo": "将发送至 {thread}",
+      "cheerSending": "正在发送…",
       "cheerChooseThread": "请选择要发送到哪个会话。",
       "cheerChooseThreadLabel": "发送至",
       "cheerChoosePlaceholder": "选择一个会话…",
@@ -24210,6 +24253,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "此工作区没有学习者",
+    "emptyWorkspaceBody": "此治疗师工作区没有可用的学习者。请切换到其他工作区或联系管理员。",
     "badge": "治疗 · 混合个案量",
     "clients": {
       "colClient": "客户",
@@ -24445,6 +24490,9 @@
     },
     "access": {
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
       "noPendingInvitations": "没有待处理的邀请。",
       "expiresOn": "{date} 到期"
@@ -25710,7 +25758,19 @@
       "loadingHome": "正在加载主页",
       "today": "今天",
       "showingLearner": "正在显示 {name} 的主页",
-      "notMeasured": "未测量"
+      "notMeasured": "未测量",
+      "showAllReturnedTasks": "显示返回的全部 {count} 项任务",
+      "showFewerTasks": "收起任务",
+      "tasksReturned": "已返回 {count} 项任务",
+      "filterTaskKind": "按任务类型筛选",
+      "allTaskKinds": "所有类型",
+      "previousPage": "上一页",
+      "pageOf": "第 {page} 页，共 {count} 页",
+      "nextPage": "下一页",
+      "taskCannotOpenYet": "此任务暂时无法在此处打开",
+      "openTask": "打开任务",
+      "tasksAcrossAllLearners": "你支持的所有学习者的任务",
+      "forLearner": "适用于 {name}"
     },
     "freshness": {
       "live": "实时",
@@ -25719,7 +25779,8 @@
       "processing": "正在处理新动态",
       "delayed": "有延迟",
       "offline": "离线——显示 {day} 的数据",
-      "unavailable": "暂时无法获取"
+      "unavailable": "暂时无法获取",
+      "unknown": "无法获取上次更新时间"
     }
   },
   "lesson": {
@@ -26842,6 +26903,7 @@
       "activity": {
         "eyebrow": "本周活动",
         "daysLabel": "目前的学习天数",
+        "unavailable": "此部分的证据目前不可用。",
         "empty": "本周尚未记录到已完成的活动。{name} 完成一项活动后就会显示在这里——空白的一周绝不会显示为零。"
       },
       "skills": {
@@ -26946,7 +27008,11 @@
         "reviewScheduled": "{title} 的复习将在大约 {days} 天后进行。"
       },
       "missingTitle": "我们尚无证据的部分",
-      "missingBody": "本周的这些部分没有记录到证据，因此不会显示任何内容——我们会如实说明，而不是显示零或编造的百分比。"
+      "missingBody": "本周的这些部分没有记录到证据，因此不会显示任何内容——我们会如实说明，而不是显示零或编造的百分比。",
+      "missingFor": "以下内容没有可用证据：{sections}。",
+      "unavailableTitle": "部分摘要内容暂不可用",
+      "sectionUnavailable": "此摘要部分的证据目前不可用。",
+      "unavailableFor": "以下内容的证据不可用：{sections}。"
     }
   },
   "careAdaptive": {

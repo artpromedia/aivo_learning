@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 360,
+    "routes": 363,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -14,19 +14,19 @@
       "public": 92,
       "school_admin": 17,
       "staff": 33,
-      "teacher": 28,
-      "therapist": 12
+      "teacher": 30,
+      "therapist": 13
     },
-    "controls": 711,
-    "serviceWired": 505,
+    "controls": 714,
+    "serviceWired": 508,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 360,
+        "routes": 363,
         "apis": 276,
-        "controls": 711
+        "controls": 714
       },
       "platform-admin": {
         "routes": 77,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 102,
-        "registered": 102,
-        "controls": 324
+        "screens": 105,
+        "registered": 105,
+        "controls": 320
       }
     },
     "repo": {
-      "routes": 452,
+      "routes": 455,
       "apis": 300,
-      "screens": 102,
-      "controls": 1654
+      "screens": 105,
+      "controls": 1653
     }
   },
   "routes": [
@@ -1471,7 +1471,7 @@
           "name": "getRoleTasks",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "path": "/api/family/tasks?${params.toString()}",
           "auditWired": null
         },
         {
@@ -6286,7 +6286,7 @@
           "name": "getRoleTasks",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "path": "/api/family/tasks?${params.toString()}",
           "auditWired": null
         },
         {
@@ -6325,6 +6325,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/access",
+      "file": "apps/web/src/app/teacher/access/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/assignments",
@@ -6694,6 +6700,12 @@
       ]
     },
     {
+      "route": "/teacher/quizzes/[id]/submissions/[submissionId]",
+      "file": "apps/web/src/app/teacher/quizzes/[id]/submissions/[submissionId]/page.tsx",
+      "persona": "teacher",
+      "controls": []
+    },
+    {
       "route": "/teacher/reports",
       "file": "apps/web/src/app/teacher/reports/page.tsx",
       "persona": "teacher",
@@ -6995,7 +7007,7 @@
           "name": "getRoleTasks",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/tasks?role=${encodeURIComponent(role)}",
+          "path": "/api/family/tasks?${params.toString()}",
           "auditWired": null
         },
         {
@@ -7106,6 +7118,34 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/therapist/goals/${encodeURIComponent(clientId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/iep-input/[requestId]",
+      "file": "apps/web/src/app/therapist/iep-input/[requestId]/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "completeTaskRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete",
+          "auditWired": null
+        },
+        {
+          "name": "contributeToIep",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/iep/${encodeURIComponent(clientId)}/contribute",
+          "auditWired": null
+        },
+        {
+          "name": "listTaskRequests",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/task-requests${box",
           "auditWired": null
         }
       ]
@@ -13437,12 +13477,6 @@
             "path": "/api/family/learners/${encodeURIComponent(id)}/engagement"
           },
           {
-            "name": "getRoleTasks",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
-          },
-          {
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
@@ -13509,12 +13543,6 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/observations"
-          },
-          {
-            "name": "getRoleTasks",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
           },
           {
             "name": "listTaskRequests",
@@ -14161,6 +14189,12 @@
       {
         "screen": "Onboarding",
         "file": "apps/mobile/src/screens/Onboarding.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "ParentAdaptiveDetail",
+        "file": "apps/mobile/src/screens/ParentAdaptiveDetail.tsx",
         "registered": true,
         "controls": []
       },
@@ -15230,12 +15264,6 @@
         "registered": true,
         "controls": [
           {
-            "name": "getRoleTasks",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
-          },
-          {
             "name": "listConversations",
             "wire": "service",
             "store": "services/comms-svc",
@@ -15445,6 +15473,12 @@
         "controls": []
       },
       {
+        "screen": "TherapistAdaptiveCare",
+        "file": "apps/mobile/src/screens/TherapistAdaptiveCare.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "TherapistCalendar",
         "file": "apps/mobile/src/screens/TherapistCalendar.tsx",
         "registered": true,
@@ -15481,12 +15515,6 @@
         "file": "apps/mobile/src/screens/TherapistHome.tsx",
         "registered": true,
         "controls": [
-          {
-            "name": "getRoleTasks",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/tasks?role=${encodeURIComponent(role)}"
-          },
           {
             "name": "getTherapistNotesDueCount",
             "wire": "service",
@@ -15649,6 +15677,12 @@
             "path": "/api/tutors/entitlements/${encodeURIComponent(id)}"
           }
         ]
+      },
+      {
+        "screen": "WebHandoff",
+        "file": "apps/mobile/src/screens/WebHandoff.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "WelcomeAccept",

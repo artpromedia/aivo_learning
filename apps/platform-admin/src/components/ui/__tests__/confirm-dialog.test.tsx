@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../messages/en.json";
 import arMessages from "../../../../messages/ar.json";
 import { AdminDataGrid } from "../AdminDataGrid";
-import { ConfirmDialog, type ConfirmConfig, type ConfirmOutcome } from "../ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig, type ConfirmOutcome } from "../ConfirmDialog";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -103,6 +103,18 @@ describe("ConfirmDialog operation outcomes", () => {
     await act(async () => (Array.from(dialog.querySelectorAll("button")).at(-1) as HTMLButtonElement).click());
     expect(onConfirm).toHaveBeenCalledTimes(2);
     expect(view.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("uses a localized support-reference formatter for sanitized failures", () => {
+    const result = outcomeFromResult(
+      { status: "error", error: "Request failed. Support reference: ABCD-1234" },
+      "The operation failed.",
+      (requestId) => `Référence d’assistance : ${requestId}.`,
+    );
+    expect(result).toEqual({
+      status: "failed",
+      message: "The operation failed. Référence d’assistance : ABCD-1234.",
+    });
   });
 
   it("allows one mutation for repeated activation and ignores Escape/backdrop while busy", async () => {

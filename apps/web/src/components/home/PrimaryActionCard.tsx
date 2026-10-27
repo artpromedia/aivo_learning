@@ -22,6 +22,7 @@ export function PrimaryActionCard({
   href,
   onAct,
   reassurance,
+  disabled,
   className,
 }: {
   role: string;
@@ -36,6 +37,7 @@ export function PrimaryActionCard({
   href?: string;
   onAct?: () => void;
   reassurance?: string;
+  disabled?: boolean;
   className?: string;
 }) {
   const t = useTranslations("home.common");
@@ -84,12 +86,12 @@ export function PrimaryActionCard({
           )}
         </div>
         <div className="shrink-0">
-          {href ? (
+          {href && !disabled ? (
             <Button shape="rounded" href={href} aria-describedby={why ? whyId : undefined} onClick={act}>
               {ctaLabel}
             </Button>
           ) : (
-            <Button shape="rounded" onClick={act} aria-describedby={why ? whyId : undefined}>
+            <Button shape="rounded" onClick={act} disabled={disabled} aria-describedby={why ? whyId : undefined}>
               {ctaLabel}
             </Button>
           )}

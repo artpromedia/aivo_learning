@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
+import type { RoleTaskCoverage } from "@aivo/role-tasks";
 import {
   aboveFoldTasks,
   freshnessBadge,
@@ -24,9 +25,19 @@ import {
 /* Context row + freshness                                             */
 /* ------------------------------------------------------------------ */
 
+export function useNow(intervalMs = 30_000) {
+  const [now, setNow] = React.useState(() => new Date());
+  React.useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}
+
 export function DataFreshnessBadge({ input }: { input: FreshnessInput }) {
   const t = useTranslations("home.freshness");
-  const badge = freshnessBadge(input);
+  const now = useNow();
+  const badge = freshnessBadge({ ...input, now });
   const label =
     badge.kind === "updated"
       ? t("updated", { time: badge.time ?? "" })
@@ -84,6 +95,7 @@ export function PrimaryActionCard({
   ctaTestID,
   onAct,
   reassurance,
+  disabled,
   hitTarget = 48,
 }: {
   icon?: string;
@@ -95,6 +107,7 @@ export function PrimaryActionCard({
   ctaTestID?: string;
   onAct: () => void;
   reassurance?: string;
+  disabled?: boolean;
   hitTarget?: number;
 }) {
   const t = useTranslations("home.common");
@@ -117,6 +130,8 @@ export function PrimaryActionCard({
         accessibilityRole="button"
         accessibilityLabel={ctaLabel}
         accessibilityHint={why}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={onAct}
         style={({ pressed }) => [s.primaryCta, { minHeight: hitTarget }, pressed && { opacity: 0.85 }]}
       >
@@ -135,13 +150,16 @@ export function PriorityInbox({
   tasks,
   visibleCount = 2,
   onOpenTask,
-  onOpenAll,
+  promotedTaskId,
   degraded,
+  pending,
+  coverage,
 }: {
   tasks: HomeTask[];
   visibleCount?: number;
   onOpenTask: (task: HomeTask) => void;
   onOpenAll?: () => void;
+  promotedTaskId?: string;
   /**
    * Set when one or more task-source reads FAILED: the inbox must never
    * claim "nothing needs your attention" over unknown state (doc 13, web
@@ -149,9 +167,19 @@ export function PriorityInbox({
    * appended beneath a partial list.
    */
   degraded?: { message: string; onRetry?: () => void };
+  pending?: boolean;
+  coverage?: RoleTaskCoverage[];
 }) {
   const t = useTranslations("home.common");
-  const { visible, totalCount } = aboveFoldTasks(tasks, visibleCount);
+  const [expanded, setExpanded] = React.useState(false);
+  const [filter, setFilter] = React.useState("");
+  const [page, setPage] = React.useState(0);
+  const { visible } = aboveFoldTasks(tasks.filter((task) => task.id !== promotedTaskId), visibleCount);
+  const kinds = Array.from(new Set(tasks.map((task) => task.taskKind).filter(Boolean))) as string[];
+  const filtered = filter ? tasks.filter((task) => task.taskKind === filter) : tasks;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 10));
+  const pageTasks = filtered.slice(page * 10, page * 10 + 10);
+  const totalCount = tasks.length;
 
   return (
     <View>
@@ -159,21 +187,54 @@ export function PriorityInbox({
         <Text accessibilityRole="header" style={s.sectionTitle}>
           {t("needsAttention")}
         </Text>
-        {totalCount > visible.length && onOpenAll ? (
-          <Pressable accessibilityRole="button" onPress={onOpenAll} hitSlop={8}>
-            <Text style={s.sectionLink}>{t("allTasks", { count: totalCount })}</Text>
+        {totalCount > visible.length ? (
+          <Pressable accessibilityRole="button" onPress={() => setExpanded((value) => !value)} hitSlop={8} accessibilityState={{ expanded }}>
+            <Text style={s.sectionLink}>
+              {expanded ? t("showFewerTasks") : t("showAllReturnedTasks", { count: totalCount })}
+            </Text>
           </Pressable>
         ) : null}
       </View>
+      <Text style={s.taskMeta}>
+        {coverage?.length && coverage.every((item) => item.complete && item.totalCount !== null)
+          ? `${coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0)} tasks`
+          : `${totalCount} shown · more may exist`}
+      </Text>
       {visible.length === 0 ? (
-        degraded ? (
+        pending ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
         ) : (
           <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
         )
       ) : (
         <>
-          {visible.map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)}
+          {(expanded ? pageTasks : visible).map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)}
+          {expanded ? (
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text style={s.taskMeta}>{t("filterTaskKind")}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setFilter(""); setPage(0); }}>
+                  <Text style={s.sectionLink}>{t("allTaskKinds")}</Text>
+                </Pressable>
+                {kinds.map((kind) => (
+                  <Pressable key={kind} accessibilityRole="button" onPress={() => { setFilter(kind); setPage(0); }}>
+                    <Text style={s.sectionLink}>{kind.replaceAll("_", " ")}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {pageCount > 1 ? (
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Pressable disabled={page === 0} onPress={() => setPage((value) => value - 1)}>
+                    <Text style={s.sectionLink}>{t("previousPage")}</Text>
+                  </Pressable>
+                  <Text style={s.taskMeta}>{t("pageOf", { page: page + 1, count: pageCount })}</Text>
+                  <Pressable disabled={page + 1 >= pageCount} onPress={() => setPage((value) => value + 1)}>
+                    <Text style={s.sectionLink}>{t("nextPage")}</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
           {degraded ? <PartialDataState message={degraded.message} onRetry={degraded.onRetry} /> : null}
         </>
       )}
@@ -195,6 +256,8 @@ export function PriorityTaskCard({
       accessibilityLabel={[task.title, meta, task.statusChip, task.actionLabel]
         .filter(Boolean)
         .join(", ")}
+      accessibilityState={{ disabled: task.disabled }}
+      disabled={task.disabled}
       onPress={() => onOpen(task)}
       style={({ pressed }) => [s.taskRow, shadow(4), pressed && { opacity: 0.9 }]}
     >
@@ -205,7 +268,7 @@ export function PriorityTaskCard({
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.taskTitleRow}>
-          <Text numberOfLines={1} style={s.taskTitle}>
+          <Text style={s.taskTitle}>
             {task.title}
           </Text>
           {task.statusChip ? (
@@ -215,12 +278,13 @@ export function PriorityTaskCard({
           ) : null}
         </View>
         {meta ? (
-          <Text numberOfLines={1} style={s.taskMeta}>
+          <Text style={s.taskMeta}>
             {meta}
           </Text>
         ) : null}
       </View>
       <Text style={s.taskAction}>{task.actionLabel}</Text>
+      {task.disabledMessage ? <Text style={s.taskMeta}>{task.disabledMessage}</Text> : null}
     </Pressable>
   );
 }

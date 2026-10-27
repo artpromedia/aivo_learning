@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Session } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -14,7 +15,11 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { GentleLessonShellSummariesSection } from "@/components/parent/views/GentleLessonShellSummaries";
 import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
-import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import {
+  useRequestedTherapistLearner,
+  useTherapistExactRouteOverride,
+} from "@/components/therapist/TherapistScope";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 
 const COLORS = ["#0D9488", "#7C3AED", "#0EA5E9", "#EC4899", "#6366F1", "#F59E0B"];
@@ -29,9 +34,26 @@ export default function TherapistSessionsPage() {
   const [now] = React.useState(() => Date.now());
   // The active client from the therapist's own scope (same source the goals
   // page uses) — the gentle roll-up is per learner, never per caseload.
-  const scope = useTherapistScope();
-  const sessions = useResult(() => api.listTherapySessions(), []);
-  const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
+  const search = useSearchParams();
+  const exactRoute = useTherapistExactRouteOverride();
+  const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
+  const requestedSessionId = exactRoute.unpinned ? null : search.get("session");
+  const { scope, selectionLoading, unavailable } =
+    useRequestedTherapistLearner(requestedLearnerId);
+  const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
+  const exactLearnerReadEnabled =
+    scope.status === "ready" &&
+    (!requestedLearnerId || (!selectionLoading && !unavailable));
+  const sessions = useResult(
+    () =>
+      !exactLearnerReadEnabled
+        ? Promise.resolve({ status: "success", data: [] } as never)
+        : api.listTherapySessions(),
+    [requestedLearnerId, exactLearnerReadEnabled, scope.status, scope.activeLearnerId],
+  );
+  const rows = [...(sessions.data ?? [])]
+    .filter((row) => (!requestedLearnerId || row.learnerId === requestedLearnerId) && (!requestedSessionId || row.id === requestedSessionId))
+    .sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
   const [active, setActive] = React.useState<Session | null>(null);
   const [notes, setNotes] = React.useState("");
@@ -57,6 +79,9 @@ export default function TherapistSessionsPage() {
    */
   const requestRef = React.useRef<SessionNoteRequestSlot | null>(null);
   const activeUpcoming = active ? Date.parse(active.startsAt) >= now : false;
+  const learnerName = requestedLearnerId
+    ? scope.nameFor(requestedLearnerId) ?? tc("nameUnavailable")
+    : null;
 
   const openSession = async (s: Session) => {
     openIdRef.current = s.id;
@@ -126,9 +151,44 @@ export default function TherapistSessionsPage() {
     }
   };
 
+  if (scope.status === "loading" || selectionLoading) {
+    return <Loading label={tc("states.loading")} card />;
+  }
+  if (scope.status === "error") {
+    return (
+      <ErrorState
+        title={t("errorTitle")}
+        onRetry={scope.reload}
+        retryLabel={tc("actions.tryAgain")}
+        helpLabel={tc("actions.getHelp")}
+      />
+    );
+  }
+  if (unavailable) {
+    return (
+      <div>
+        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
+        <h1 className="font-heading text-[30px] font-bold text-ink">
+          {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
+        </h1>
+        <EmptyState
+          title={tc("states.notFoundTitle")}
+          body={tc("states.notFoundBody")}
+          variant="compact"
+        />
+      </div>
+    );
+  }
+  if (scope.status === "ready" && scope.learners.length === 0) {
+    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+  }
+
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+      <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
+      <h1 className="font-heading text-[30px] font-bold text-ink">
+        {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
+      </h1>
       <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
 
       {/* Gentle-scoring roll-up for the active client: accepted attempts,
@@ -145,7 +205,7 @@ export default function TherapistSessionsPage() {
         {sessions.status === "error" && (
           <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
-        {sessions.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} variant="compact" />}
+        {sessions.status === "success" && rows.length === 0 && <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("empty")} body={hasExactQuery ? tc("states.notFoundBody") : undefined} variant="compact" />}
         {sessions.status === "success" && rows.length > 0 && (
           <div className="flex flex-col gap-2.5">
             {rows.map((s) => {

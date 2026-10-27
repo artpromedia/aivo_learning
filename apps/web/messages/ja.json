@@ -17,6 +17,37 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者"
+      },
+      "submission": {
+        "alreadyGraded": "この提出物は採点済みです。",
+        "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
+        "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
+        "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
+        "pointsForResponse": "回答 {number} の点数",
+        "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
+        "questionSource": "以下の問題は、この提出物に保存された問題です。",
+        "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
+        "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
+        "response": "学習者の回答"
+      },
+      "iepInput": {
+        "expired": "このリクエストは期限切れです。",
+        "learner": "学習者：{learner}",
+        "prompt": "この学習者のIEPについてご意見をお寄せください。",
+        "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
+        "title": "IEPへの意見を入力" ,
+        "checkStatus": "ステータスを確認",
+        "withdrawn": "このリクエストは取り下げられました。"
+      },
+      "teacherAccess": {
+        "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
+        "recovery": "生徒一覧に戻る"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "すべての子どものための AI アダプティブ学習",
@@ -8391,7 +8422,12 @@
       "decideFailed": "判定を記録できませんでした。",
       "responded": "回答",
       "rubric": "ルーブリック",
-      "aiSuggestion": "AI提案（未適用）"
+      "aiSuggestion": "AI提案（未適用）",
+      "activeFilters": "適用中のフィルター：{filters}",
+      "clearFilters": "フィルターを解除",
+      "pendingOnlyNotice": "このキューには保留中のレビューのみ表示されます。判定済みのレビューはここでは利用できません。",
+      "confirmed": "確認済み",
+      "rejected": "却下"
     }
   },
   "marketing": {
@@ -22083,6 +22119,12 @@
       "accept": "承認",
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
       "invitedOn": "{date} に招待"
     },
@@ -22193,6 +22235,7 @@
       },
       "cheerSentTo": "{thread} に送信しました",
       "cheerSendingTo": "{thread} に送信されます",
+      "cheerSending": "送信中…",
       "cheerChooseThread": "送信先の会話を選んでください。",
       "cheerChooseThreadLabel": "送信先",
       "cheerChoosePlaceholder": "会話を選択…",
@@ -24210,6 +24253,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "このワークスペースに学習者はいません",
+    "emptyWorkspaceBody": "このセラピスト用ワークスペースには利用できる学習者がいません。別のワークスペースに切り替えるか、管理者にお問い合わせください。",
     "badge": "セラピー · 混合ケースロード",
     "clients": {
       "colClient": "クライアント",
@@ -24445,6 +24490,9 @@
     },
     "access": {
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
       "noPendingInvitations": "保留中の招待はありません。",
       "expiresOn": "{date} に期限切れ"
@@ -25710,7 +25758,19 @@
       "loadingHome": "ホームを読み込んでいます",
       "today": "今日",
       "showingLearner": "{name}さんのホームを表示しています",
-      "notMeasured": "未測定"
+      "notMeasured": "未測定",
+      "showAllReturnedTasks": "返された{count}件のタスクをすべて表示",
+      "showFewerTasks": "タスクを折りたたむ",
+      "tasksReturned": "{count}件のタスクが返されました",
+      "filterTaskKind": "タスクの種類で絞り込む",
+      "allTaskKinds": "すべての種類",
+      "previousPage": "前へ",
+      "pageOf": "{count}ページ中{page}ページ",
+      "nextPage": "次へ",
+      "taskCannotOpenYet": "このタスクはまだここでは開けません",
+      "openTask": "タスクを開く",
+      "tasksAcrossAllLearners": "支援しているすべての学習者のタスク",
+      "forLearner": "{name}さんのタスク"
     },
     "freshness": {
       "live": "リアルタイム",
@@ -25719,7 +25779,8 @@
       "processing": "新しい活動を反映中",
       "delayed": "遅れています",
       "offline": "オフライン — {day}のデータを表示中",
-      "unavailable": "一時的に利用できません"
+      "unavailable": "一時的に利用できません",
+      "unknown": "最終更新時刻は取得できません"
     }
   },
   "lesson": {
@@ -26842,6 +26903,7 @@
       "activity": {
         "eyebrow": "今週の活動",
         "daysLabel": "これまでの学習日数",
+        "unavailable": "このセクションの根拠は現在利用できません。",
         "empty": "今週はまだ完了した活動が記録されていません。{name}さんが1つ終えると、ここに表示されます — 何もない週をゼロとして表示することは決してありません。"
       },
       "skills": {
@@ -26946,7 +27008,11 @@
         "reviewScheduled": "{title}のレビューは約{days}日後に行われます。"
       },
       "missingTitle": "エビデンスがない部分",
-      "missingBody": "今週のこれらの部分には記録されたエビデンスがないため、何も表示していません — ゼロや作られたパーセンテージを表示するのではなく、正直にお伝えします。"
+      "missingBody": "今週のこれらの部分には記録されたエビデンスがないため、何も表示していません — ゼロや作られたパーセンテージを表示するのではなく、正直にお伝えします。",
+      "missingFor": "次の項目に利用できる根拠はありません：{sections}。",
+      "unavailableTitle": "利用できないダイジェスト項目があります",
+      "sectionUnavailable": "このダイジェスト項目の根拠は現在利用できません。",
+      "unavailableFor": "次の項目の根拠は利用できません：{sections}。"
     }
   },
   "careAdaptive": {

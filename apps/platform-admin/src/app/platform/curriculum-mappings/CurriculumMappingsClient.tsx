@@ -246,7 +246,7 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
               setReload((n) => n + 1);
               router.refresh();
             }
-            return outcomeFromResult(result, t("failedFallback"));
+            return outcomeFromResult(result, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
           },
         }),
     },

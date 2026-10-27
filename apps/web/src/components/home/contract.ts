@@ -1,3 +1,6 @@
+import type { ResolvedTaskAction } from "./task-actions";
+import type { RoleTask } from "@aivo/role-tasks";
+
 /**
  * Role Home Framework: the platform-neutral semantic contract
  * (design_handoff_home_experience docs 03/11/12/13).
@@ -75,11 +78,12 @@ export type FreshnessKind =
   | "processing"
   | "delayed"
   | "offline"
-  | "unavailable";
+  | "unavailable"
+  | "unknown";
 
 export interface FreshnessBadgeState {
   kind: FreshnessKind;
-  /** Human time label for `updated` (pre-localized by the caller). */
+  /** Human time label for `updated`. */
   time?: string;
   /** Day label for `offline` ("Saturday"). */
   day?: string;
@@ -94,8 +98,10 @@ export interface FreshnessInput {
    * false no matter how recent the data is.
    */
   streaming?: boolean;
-  /** Pre-formatted "9:41 AM"-style label for the last successful read. */
-  updatedAtLabel?: string | null;
+  readAt?: Date | null;
+  serverGeneratedAt?: string;
+  now?: Date;
+  locale?: string;
   /** Data is being (re)computed server-side, pipeline lag. */
   processing?: boolean;
   /** Known pipeline delay beyond the normal window. */
@@ -104,8 +110,6 @@ export interface FreshnessInput {
   offlineShowingDay?: string | null;
   /** The read failed and nothing cached is shown. */
   unavailable?: boolean;
-  /** Data landed within the last minute. */
-  justNow?: boolean;
 }
 
 /** Resolve the one badge a module may show. Live requires a stream, always. */
@@ -116,9 +120,29 @@ export function freshnessBadge(input: FreshnessInput): FreshnessBadgeState {
   if (input.delayed) return { kind: "delayed", pulse: false };
   if (input.processing) return { kind: "processing", pulse: false };
   if (input.streaming === true) return { kind: "live", pulse: true };
-  if (input.justNow) return { kind: "updatedJustNow", pulse: false };
-  if (input.updatedAtLabel) return { kind: "updated", time: input.updatedAtLabel, pulse: false };
-  return { kind: "updatedJustNow", pulse: false };
+  const timestamp = input.readAt ?? (input.serverGeneratedAt ? new Date(input.serverGeneratedAt) : null);
+  if (!timestamp || Number.isNaN(timestamp.getTime())) return { kind: "unknown", pulse: false };
+  const age = Math.max(0, (input.now ?? new Date()).getTime() - timestamp.getTime());
+  if (age < 60_000) return { kind: "updatedJustNow", pulse: false };
+  return {
+    kind: "updated",
+    time: new Intl.DateTimeFormat(input.locale, { hour: "numeric", minute: "2-digit" }).format(timestamp),
+    pulse: false,
+  };
+}
+
+export type SourceState = "pending" | "success" | "empty" | "failed" | "denied";
+
+export function sourceState(result: unknown): SourceState {
+  if (!result || typeof result !== "object") return "pending";
+  const value = result as { status?: string; data?: unknown; error?: { code?: string } | null };
+  if (value.status === "loading" || value.status === "pending") return "pending";
+  if (value.status === "denied" || value.error?.code === "SVC_401" || value.error?.code === "SVC_403") return "denied";
+  if (value.status === "error" || value.status === "failed") return "failed";
+  if (value.status !== "success") return "pending";
+  if (value.data == null) return "failed";
+  if (Array.isArray(value.data) && value.data.length === 0) return "empty";
+  return "success";
 }
 
 /* ------------------------------------------------------------------ */
@@ -142,6 +166,9 @@ export const HOME_INBOX_CAP = 3;
 export interface HomeTask {
   id: string;
   category: HomeTaskCategory;
+  taskKind?: string;
+  taskAction?: ResolvedTaskAction;
+  roleTask?: RoleTask;
   /** Emoji signifier (design boards use emoji as signifiers only). */
   icon?: string;
   title: string;
@@ -159,6 +186,8 @@ export interface HomeTask {
   href?: string;
   /** Native screen id (web uses `href`). */
   screen?: string;
+  disabled?: boolean;
+  disabledMessage?: string;
 }
 
 const CATEGORY_RANK: Record<HomeTaskCategory, number> = Object.fromEntries(

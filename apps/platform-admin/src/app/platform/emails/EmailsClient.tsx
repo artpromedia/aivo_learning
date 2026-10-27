@@ -157,7 +157,7 @@ export function EmailsClient({
                 onConfirm: async () => {
                   const res = await resendEmail(r.id);
                   if (res.status === "success") setReload((n) => n + 1);
-                  return outcomeFromResult(res, t("failedFallback"));
+                  return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
                 },
               }),
           },

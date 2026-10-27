@@ -1143,7 +1143,8 @@
     "pendingFallback": "The outcome is being confirmed. No success has been claimed.",
     "cancel": "Cancel",
     "working": "Working…",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "supportReference": "Support reference: {requestId}."
   },
   "tenants": {
     "tenant": "Tenant",

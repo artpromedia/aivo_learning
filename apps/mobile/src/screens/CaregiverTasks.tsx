@@ -6,8 +6,11 @@ import type { TaskRequestRecord } from "@mobile/shared";
 import { hasUnreadableKinds, tasksOfKind, unreadableFeed, type RoleTask, type RoleTaskFeed } from "@aivo/role-tasks";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { present, useData } from "@mobile/useData";
+import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { useTranslations } from "@mobile/i18n";
 import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+import { resolveTaskAction } from "@/components/home/task-actions";
+import { navIntent } from "@mobile/routeParity";
 
 /**
  * Caregiver Tasks (D05 mobile parity, 2026-09-17 handoff) — the respond
@@ -24,16 +27,33 @@ import { ErrorState, Skeleton } from "@mobile/components/StateKit";
  */
 export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.caregiverTasks");
-  const { navigate } = useApp();
+  const hc = useTranslations("home.common");
+  const { navigate, activeLearnerId } = useApp();
+  const [allLearners, setAllLearners] = React.useState(false);
+  const openTask = (task: RoleTask) => {
+    const action = resolveTaskAction(task);
+    if (action.status !== "ok") return action;
+    navigate(action.native.screen, {
+      intent: navIntent({
+        canonicalPath: action.href,
+        role: "caregiver",
+        screen: action.native.screen,
+        params: action.native.params,
+        query: action.native.query,
+      }),
+    });
+    return action;
+  };
   // D05/B12 deep link (web /caregiver/observations/respond/[requestId]):
   // the intent names the EXACT request — its card renders first, and a
   // request the feed no longer lists gets the safe not-available state
   // instead of silently showing everyone else's cards.
   const intent = useRouteIntent("tasks");
   const focusRequestId = intent?.params.requestId ?? null;
+  const learnerScope = intent?.params.learnerId ?? activeLearnerId ?? null;
   const feed = useData<RoleTaskFeed>(
-    () => api.getRoleTasks("caregiver"),
-    [],
+    () => allLearners ? getCompleteRoleTaskFeed("caregiver") : learnerScope ? getCompleteRoleTaskFeed("caregiver", learnerScope) : present(unreadableFeed("caregiver", "learner_not_selected")),
+    [learnerScope, allLearners],
     unreadableFeed("caregiver", "not loaded yet"),
   );
   // The deep-linked request's own record (same read the web respond flow
@@ -88,6 +108,10 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
     <View style={{ maxWidth: tablet ? 640 : undefined, width: "100%" }}>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("lead")}</Text>
+      <Text style={s.sub}>{hc("tasksAcrossAllLearners")}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ selected: allLearners }} onPress={() => setAllLearners((value) => !value)}>
+        <Text style={s.scopeNote}>{allLearners ? t("activeLearner") : t("allLearners")}</Text>
+      </Pressable>
 
       {/* Coverage honesty: a kind that could not be read is said out loud —
           this screen never renders "all caught up" over a failed read. */}
@@ -126,25 +150,41 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
         {(sharedToday ?? []).map((task) => (
           <View key={task.id} style={[s.card, shadow(1)]}>
             <Text style={s.cardHead}>📚 {t("sharedAssignmentTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+            <Text style={s.cardBody}>
+              {task.learnerId !== activeLearnerId
+                ? hc("forLearner", { name: task.learnerName ?? t("aLearner") })
+                : task.learnerName ?? t("aLearner")}
+            </Text>
             <Pressable
-              onPress={() => navigate("assignments")}
+              onPress={() => openTask(task)}
               accessibilityRole="button"
+              disabled={resolveTaskAction(task).status !== "ok"}
               style={{ minHeight: TARGET.min, justifyContent: "center" }}
             >
-              <Text style={s.link}>{t("openAssignments")} ›</Text>
+              <Text style={s.link}>
+                {resolveTaskAction(task).status === "ok" ? t("openAssignments") : hc("taskCannotOpenYet")} ›
+              </Text>
             </Pressable>
           </View>
         ))}
         {(upcoming ?? []).map((task) => (
           <View key={task.id} style={[s.card, shadow(1)]}>
             <Text style={s.cardHead}>🗣️ {t("upcomingSessionTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+            <Text style={s.cardBody}>
+              {task.learnerId !== activeLearnerId
+                ? hc("forLearner", { name: task.learnerName ?? t("aLearner") })
+                : task.learnerName ?? t("aLearner")}
+            </Text>
             {task.dueAt ? <Text style={s.cardBody}>{new Date(task.dueAt).toLocaleString()}</Text> : null}
             <Pressable
-              onPress={() => navigate("sessions")}
+              onPress={() => openTask(task)}
               accessibilityRole="button"
+              disabled={resolveTaskAction(task).status !== "ok"}
               style={{ minHeight: TARGET.min, justifyContent: "center" }}
             >
-              <Text style={s.link}>{t("openSessions")} ›</Text>
+              <Text style={s.link}>
+                {resolveTaskAction(task).status === "ok" ? t("openSessions") : hc("taskCannotOpenYet")} ›
+              </Text>
             </Pressable>
           </View>
         ))}
@@ -171,6 +211,7 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
   // a retry after a saved response re-attempts ONLY completion (a mobile
   // retry never creates a second observation).
   const savedObservationId = React.useRef<string | null>(null);
+  const inFlight = React.useRef(false);
 
   const completeWithEvidence = async (observationId: string) => {
     const completed = await api.completeTaskRequest(task.subjectId!, {
@@ -188,26 +229,30 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
   };
 
   const respond = async () => {
-    if (busy || !task.learnerId || !task.subjectId) return;
+    if (inFlight.current || !task.learnerId || !task.subjectId) return;
+    inFlight.current = true;
     setBusy(true);
     setPhase("idle");
-    // Retry path: the response is already saved — retry ONLY the completion.
-    if (savedObservationId.current) {
+    try {
+      // Retry path: the response is already saved — retry ONLY the completion.
+      if (savedObservationId.current) {
+        await completeWithEvidence(savedObservationId.current);
+        return;
+      }
+      if (notes.trim().length === 0) return;
+      const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
+      if (saved.status !== "success" || !saved.data?.id) {
+        setPhase("failed");
+        return;
+      }
+      savedObservationId.current = String(saved.data.id);
       await completeWithEvidence(savedObservationId.current);
-      return;
-    }
-    if (notes.trim().length === 0) {
-      setBusy(false);
-      return;
-    }
-    const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
-    if (saved.status !== "success" || !saved.data?.id) {
-      setBusy(false);
+    } catch {
       setPhase("failed");
-      return;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
     }
-    savedObservationId.current = String(saved.data.id);
-    await completeWithEvidence(savedObservationId.current);
   };
 
   if (phase === "done") {

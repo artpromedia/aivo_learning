@@ -17,6 +17,37 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Estudiante activo",
+        "allLearners": "Todos los estudiantes"
+      },
+      "submission": {
+        "alreadyGraded": "Esta entrega ya está calificada.",
+        "editToRetry": "Cambia el valor de algún punto para iniciar una nueva solicitud de revisión.",
+        "gradedElsewhere": "Otra persona revisora completó esta entrega. Se volvió a cargar el registro actual.",
+        "idempotencyConflict": "Esta clave ya se usó para otra revisión. Cambia el valor de algún punto para iniciar una solicitud nueva.",
+        "pointsForResponse": "Puntos de la respuesta {number}",
+        "questionSetChanged": "Las preguntas del cuestionario cambiaron. Esta entrega requiere revisión humana; no se guardaron puntuaciones.",
+        "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
+        "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
+        "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
+        "response": "Respuesta del estudiante"
+      },
+      "iepInput": {
+        "expired": "Esta solicitud venció.",
+        "learner": "Estudiante: {learner}",
+        "prompt": "Comparte tus aportes para el IEP de este estudiante.",
+        "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
+        "title": "Aportar al IEP" ,
+        "checkStatus": "Comprobar estado",
+        "withdrawn": "Esta solicitud se retiró."
+      },
+      "teacherAccess": {
+        "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
+        "recovery": "Volver a estudiantes"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Aprendizaje adaptativo con IA para cada niño",
@@ -8391,7 +8422,12 @@
       "decideFailed": "No se pudo registrar la decisión.",
       "responded": "Respuesta",
       "rubric": "Rúbrica",
-      "aiSuggestion": "Sugerencia de IA (sin aplicar)"
+      "aiSuggestion": "Sugerencia de IA (sin aplicar)",
+      "activeFilters": "Filtros activos: {filters}",
+      "clearFilters": "Borrar filtros",
+      "pendingOnlyNotice": "Esta cola solo muestra revisiones pendientes. Las revisiones decididas no están disponibles aquí.",
+      "confirmed": "Confirmada",
+      "rejected": "Rechazada"
     }
   },
   "marketing": {
@@ -22083,6 +22119,12 @@
       "accept": "Aceptar",
       "decline": "Rechazar",
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
       "invitedOn": "Invitado el {date}"
     },
@@ -22193,6 +22235,7 @@
       },
       "cheerSentTo": "Enviado a {thread}",
       "cheerSendingTo": "Se enviará a {thread}",
+      "cheerSending": "Enviando…",
       "cheerChooseThread": "Elija a qué conversación enviarlo.",
       "cheerChooseThreadLabel": "Enviar a",
       "cheerChoosePlaceholder": "Elija una conversación…",
@@ -24210,6 +24253,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "No hay estudiantes en este espacio de trabajo",
+    "emptyWorkspaceBody": "No hay estudiantes disponibles en este espacio de trabajo de terapia. Cambia a otro espacio de trabajo o contacta con tu administrador.",
     "badge": "TERAPIA · Caseload mixto",
     "clients": {
       "colClient": "Cliente",
@@ -24445,6 +24490,9 @@
     },
     "access": {
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
       "noPendingInvitations": "No hay invitaciones pendientes.",
       "expiresOn": "Caduca el {date}"
@@ -25710,7 +25758,19 @@
       "loadingHome": "Cargando tu inicio",
       "today": "Hoy",
       "showingLearner": "Mostrando el inicio de {name}",
-      "notMeasured": "Sin medir"
+      "notMeasured": "Sin medir",
+      "showAllReturnedTasks": "Mostrar las {count} tareas recibidas",
+      "showFewerTasks": "Mostrar menos tareas",
+      "tasksReturned": "{count} tareas recibidas",
+      "filterTaskKind": "Filtrar por tipo de tarea",
+      "allTaskKinds": "Todos los tipos",
+      "previousPage": "Anterior",
+      "pageOf": "Página {page} de {count}",
+      "nextPage": "Siguiente",
+      "taskCannotOpenYet": "Esta tarea aún no se puede abrir aquí",
+      "openTask": "Abrir tarea",
+      "tasksAcrossAllLearners": "Tareas de todos los estudiantes a quienes apoyas",
+      "forLearner": "Para {name}"
     },
     "freshness": {
       "live": "En vivo",
@@ -25719,7 +25779,8 @@
       "processing": "Procesando actividad nueva",
       "delayed": "Con retraso",
       "offline": "Sin conexión — mostrando los datos del {day}",
-      "unavailable": "No disponible temporalmente"
+      "unavailable": "No disponible temporalmente",
+      "unknown": "Hora de la última actualización no disponible"
     }
   },
   "lesson": {
@@ -26842,6 +26903,7 @@
       "activity": {
         "eyebrow": "Actividad de esta semana",
         "daysLabel": "días de aprendizaje hasta ahora",
+        "unavailable": "La evidencia de esta sección no está disponible ahora.",
         "empty": "Aún no hay actividades completadas registradas esta semana. Cuando {name} termine una, aparecerá aquí — una semana vacía nunca se muestra como ceros."
       },
       "skills": {
@@ -26946,7 +27008,11 @@
         "reviewScheduled": "Un repaso de {title} se hará en unos {days} días."
       },
       "missingTitle": "Dónde no tenemos evidencia",
-      "missingBody": "Estas partes de la semana no tienen evidencia registrada, así que no muestran nada — lo decimos en lugar de mostrar ceros o porcentajes inventados."
+      "missingBody": "Estas partes de la semana no tienen evidencia registrada, así que no muestran nada — lo decimos en lugar de mostrar ceros o porcentajes inventados.",
+      "missingFor": "No hay evidencia disponible para: {sections}.",
+      "unavailableTitle": "Algunas secciones del resumen no están disponibles",
+      "sectionUnavailable": "La evidencia de esta sección del resumen no está disponible ahora.",
+      "unavailableFor": "La evidencia no está disponible para: {sections}."
     }
   },
   "careAdaptive": {

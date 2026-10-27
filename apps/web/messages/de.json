@@ -17,6 +17,37 @@
       "hi"
     ]
   },
+  "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Aktiver Lernender",
+        "allLearners": "Alle Lernenden"
+      },
+      "submission": {
+        "alreadyGraded": "Diese Abgabe wurde bereits bewertet.",
+        "editToRetry": "Ändern Sie einen Punktwert, um eine neue Bewertungsanfrage zu starten.",
+        "gradedElsewhere": "Eine andere bewertende Person hat diese Abgabe abgeschlossen. Der aktuelle Datensatz wurde neu geladen.",
+        "idempotencyConflict": "Dieser Anfrage-Schlüssel wurde bereits für eine andere Bewertung verwendet. Ändern Sie einen Punktwert, um eine neue Anfrage zu starten.",
+        "pointsForResponse": "Punkte für Antwort {number}",
+        "questionSetChanged": "Die Quizfragen wurden geändert. Diese Abgabe muss von einer Person geprüft werden; es wurden keine Punkte gespeichert.",
+        "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
+        "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
+        "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
+        "response": "Antwort der lernenden Person"
+      },
+      "iepInput": {
+        "expired": "Diese Anfrage ist abgelaufen.",
+        "learner": "Lernende Person: {learner}",
+        "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
+        "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
+        "title": "IEP-Eingabe bereitstellen" ,
+        "checkStatus": "Status prüfen",
+        "withdrawn": "Diese Anfrage wurde zurückgezogen."
+      },
+      "teacherAccess": {
+        "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
+        "recovery": "Zurück zu den Lernenden"
+      }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "KI-gestütztes adaptives Lernen für jedes Kind",
@@ -8391,7 +8422,12 @@
       "decideFailed": "Die Entscheidung konnte nicht gespeichert werden.",
       "responded": "Antwort",
       "rubric": "Rubrik",
-      "aiSuggestion": "KI-Vorschlag (nicht angewendet)"
+      "aiSuggestion": "KI-Vorschlag (nicht angewendet)",
+      "activeFilters": "Aktive Filter: {filters}",
+      "clearFilters": "Filter löschen",
+      "pendingOnlyNotice": "Diese Warteschlange zeigt nur ausstehende Prüfungen. Entschiedene Prüfungen sind hier nicht verfügbar.",
+      "confirmed": "Bestätigt",
+      "rejected": "Abgelehnt"
     }
   },
   "marketing": {
@@ -22083,6 +22119,12 @@
       "accept": "Annehmen",
       "decline": "Ablehnen",
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
       "invitedOn": "Eingeladen am {date}"
     },
@@ -22193,6 +22235,7 @@
       },
       "cheerSentTo": "An {thread} gesendet",
       "cheerSendingTo": "Wird an {thread} gesendet",
+      "cheerSending": "Wird gesendet…",
       "cheerChooseThread": "Wählen Sie, an welche Unterhaltung gesendet wird.",
       "cheerChooseThreadLabel": "Senden an",
       "cheerChoosePlaceholder": "Unterhaltung wählen…",
@@ -24210,6 +24253,8 @@
     }
   },
   "therapist": {
+    "emptyWorkspaceTitle": "Keine Lernenden in diesem Arbeitsbereich",
+    "emptyWorkspaceBody": "In diesem Therapie-Arbeitsbereich sind keine Lernenden verfügbar. Wechseln Sie zu einem anderen Arbeitsbereich oder wenden Sie sich an Ihre Administration.",
     "badge": "THERAPIE · Gemischte Fallliste",
     "clients": {
       "colClient": "Klient/in",
@@ -24445,6 +24490,9 @@
     },
     "access": {
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
       "noPendingInvitations": "Keine ausstehenden Einladungen.",
       "expiresOn": "Läuft am {date} ab"
@@ -25710,7 +25758,19 @@
       "loadingHome": "Ihre Startseite wird geladen",
       "today": "Heute",
       "showingLearner": "Startseite von {name}",
-      "notMeasured": "Nicht gemessen"
+      "notMeasured": "Nicht gemessen",
+      "showAllReturnedTasks": "Alle {count} gefundenen Aufgaben anzeigen",
+      "showFewerTasks": "Weniger Aufgaben anzeigen",
+      "tasksReturned": "{count} Aufgaben gefunden",
+      "filterTaskKind": "Nach Aufgabentyp filtern",
+      "allTaskKinds": "Alle Typen",
+      "previousPage": "Zurück",
+      "pageOf": "Seite {page} von {count}",
+      "nextPage": "Weiter",
+      "taskCannotOpenYet": "Diese Aufgabe kann hier noch nicht geöffnet werden",
+      "openTask": "Aufgabe öffnen",
+      "tasksAcrossAllLearners": "Aufgaben für alle Lernenden, die du unterstützt",
+      "forLearner": "Für {name}"
     },
     "freshness": {
       "live": "Live",
@@ -25719,7 +25779,8 @@
       "processing": "Neue Aktivität wird verarbeitet",
       "delayed": "Verzögert",
       "offline": "Offline — Daten von {day}",
-      "unavailable": "Vorübergehend nicht verfügbar"
+      "unavailable": "Vorübergehend nicht verfügbar",
+      "unknown": "Zeitpunkt der letzten Aktualisierung nicht verfügbar"
     }
   },
   "lesson": {
@@ -26842,6 +26903,7 @@
       "activity": {
         "eyebrow": "Aktivität dieser Woche",
         "daysLabel": "Lerntage bisher",
+        "unavailable": "Die Belege für diesen Abschnitt sind momentan nicht verfügbar.",
         "empty": "Diese Woche wurden noch keine abgeschlossenen Aktivitäten erfasst. Sobald {name} eine beendet, erscheint sie hier — eine leere Woche wird nie als Nullen angezeigt."
       },
       "skills": {
@@ -26946,7 +27008,11 @@
         "reviewScheduled": "Eine Wiederholung von {title} läuft in etwa {days} Tagen."
       },
       "missingTitle": "Wo uns Belege fehlen",
-      "missingBody": "Für diese Teile der Woche liegen keine erfassten Belege vor, daher wird nichts angezeigt — wir sagen das lieber offen, statt Nullen oder erfundene Prozentzahlen zu zeigen."
+      "missingBody": "Für diese Teile der Woche liegen keine erfassten Belege vor, daher wird nichts angezeigt — wir sagen das lieber offen, statt Nullen oder erfundene Prozentzahlen zu zeigen.",
+      "missingFor": "Keine Belege verfügbar für: {sections}.",
+      "unavailableTitle": "Einige Digest-Abschnitte sind nicht verfügbar",
+      "sectionUnavailable": "Die Belege für diesen Digest-Abschnitt sind momentan nicht verfügbar.",
+      "unavailableFor": "Belege nicht verfügbar für: {sections}."
     }
   },
   "careAdaptive": {

@@ -1,0 +1,68 @@
+/** @vitest-environment jsdom */
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import IepInputRequestClient from "./IepInputRequestClient";
+
+const mockListTaskRequests = vi.fn();
+const mockContributeToIep = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("learner=learner-1"),
+}));
+
+vi.mock("next-intl", () => ({
+  useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
+}));
+
+vi.mock("@/lib/api", () => ({
+  listTaskRequests: (...args: unknown[]) => mockListTaskRequests(...args),
+  contributeToIep: (...args: unknown[]) => mockContributeToIep(...args),
+  completeTaskRequest: vi.fn(),
+}));
+
+const request = {
+  id: "request-1",
+  kind: "iep_input_requested" as const,
+  learnerId: "learner-1",
+  requesterUserId: "requester-1",
+  note: null,
+  dueAt: null,
+  status: "REQUESTED" as const,
+  createdAt: "2026-10-01T00:00:00Z",
+};
+
+describe("IepInputRequestClient contribution recovery", () => {
+  afterEach(() => cleanup());
+  beforeEach(() => {
+    window.localStorage.clear();
+    mockListTaskRequests.mockReset().mockResolvedValue({ status: "success", data: [request] });
+    mockContributeToIep.mockReset();
+  });
+
+  it("guards double activation and remounts into saved-but-pending status without posting again", async () => {
+    let resolveContribution!: (value: unknown) => void;
+    mockContributeToIep.mockReturnValue(new Promise((resolve) => { resolveContribution = resolve; }));
+    const first = render(<IepInputRequestClient requestId="request-1" />);
+    await screen.findByRole("button", { name: "common.actions.save" });
+
+    const save = screen.getByRole("button", { name: "common.actions.save" });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    expect(mockContributeToIep).toHaveBeenCalledTimes(1);
+
+    resolveContribution({ status: "success", data: {} });
+    expect(await screen.findByText("d1Routes.iepInput.savedNotComplete")).toBeTruthy();
+    expect(window.localStorage.getItem("iep-input:request-1")).toContain("learner-1");
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
+    expect(screen.getByRole("button", { name: "d1Routes.iepInput.checkStatus" })).toBeTruthy();
+
+    first.unmount();
+    render(<IepInputRequestClient requestId="request-1" />);
+    await screen.findByText("d1Routes.iepInput.savedNotComplete");
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
+    const callsBeforeStatus = mockListTaskRequests.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "d1Routes.iepInput.checkStatus" }));
+    await waitFor(() => expect(mockListTaskRequests.mock.calls.length).toBeGreaterThan(callsBeforeStatus));
+    expect(mockContributeToIep).toHaveBeenCalledTimes(1);
+  });
+});
