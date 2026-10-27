@@ -75,7 +75,6 @@ jobs:
     timeout-minutes: 90
     environment: model-content-qualification
     env:
-      AIVO_WORKLOAD_TOKEN_FILE: ${{ runner.temp }}/content-eval-workload.jwt
       EVIDENCE_DIR: ${{ github.workspace }}/.sweep/lesson-eval-evidence
       SEAL_REQUESTED: ${{ inputs.seal }}
       LESSON_DIGEST_INPUT: ${{ inputs.lesson_image_digest }}
@@ -102,7 +101,10 @@ jobs:
           [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::Owned default model is required"; exit 1; }
           [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from the owned allowlist"; exit 1; }
           umask 077
-          printf '%s' "$WORKLOAD_ASSERTION" > "$AIVO_WORKLOAD_TOKEN_FILE"
+          workload_token_file="$(mktemp "${RUNNER_TEMP}/content-eval-workload.XXXXXX.jwt")"
+          trap 'rm -f -- "$workload_token_file"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_token_file"
+          printf 'AIVO_WORKLOAD_TOKEN_FILE=%s\n' "$workload_token_file" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
         with:
@@ -211,7 +213,10 @@ jobs:
 
       - name: Remove evaluation workload assertion
         if: ${{ always() }}
-        run: rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+        run: |
+          if [ -n "${AIVO_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+          fi
 
   assessment:
     name: Baseline-presentation eval (live model)
@@ -220,7 +225,6 @@ jobs:
     timeout-minutes: 90
     environment: model-content-qualification
     env:
-      AIVO_WORKLOAD_TOKEN_FILE: ${{ runner.temp }}/content-eval-workload.jwt
       EVIDENCE_DIR: ${{ github.workspace }}/.sweep/assessment-eval-evidence
       SEAL_REQUESTED: ${{ inputs.seal }}
       ASSESSMENT_DIGEST_INPUT: ${{ inputs.assessment_image_digest }}
@@ -245,7 +249,10 @@ jobs:
           [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::Owned default model is required"; exit 1; }
           [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from the owned allowlist"; exit 1; }
           umask 077
-          printf '%s' "$WORKLOAD_ASSERTION" > "$AIVO_WORKLOAD_TOKEN_FILE"
+          workload_token_file="$(mktemp "${RUNNER_TEMP}/content-eval-workload.XXXXXX.jwt")"
+          trap 'rm -f -- "$workload_token_file"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_token_file"
+          printf 'AIVO_WORKLOAD_TOKEN_FILE=%s\n' "$workload_token_file" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
         with:
@@ -314,4 +321,7 @@ jobs:
 
       - name: Remove evaluation workload assertion
         if: ${{ always() }}
-        run: rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+        run: |
+          if [ -n "${AIVO_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+          fi

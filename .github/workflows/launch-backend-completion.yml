@@ -11,6 +11,7 @@ on:
       - 'packages/db/**'
       - 'ml/runtime/**'
       - '.github/workflows/launch-backend-completion.yml'
+      - '.github/workflows/content-certification.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +19,28 @@ concurrency:
   group: launch-backend-operations-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  workflow-syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Validate GitHub contexts and workflow syntax
+        run: |
+          set -euo pipefail
+          actionlint_dir="$(mktemp -d "${RUNNER_TEMP}/actionlint.XXXXXX")"
+          trap 'rm -rf -- "$actionlint_dir"' EXIT
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$actionlint_dir/actionlint.tar.gz"
+          printf '%s  %s\n' \
+            '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' \
+            "$actionlint_dir/actionlint.tar.gz" | sha256sum --check --status
+          tar -xzf "$actionlint_dir/actionlint.tar.gz" -C "$actionlint_dir" actionlint
+          "$actionlint_dir/actionlint" -shellcheck= -pyflakes= \
+            .github/workflows/content-certification.yml \
+            .github/workflows/launch-backend-completion.yml
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -30,7 +53,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
         options: >-
-          --health-cmd pg_isready --health-interval 10s
+          --health-cmd "pg_isready -U postgres -d aivo_launch_contracts" --health-interval 10s
           --health-timeout 5s --health-retries 5
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_launch_contracts
