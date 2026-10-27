@@ -289,11 +289,13 @@ export interface FixtureSubjectSelectionReport {
 
 /**
  * A named postcondition the run asserted. A `fail` on a blocking verb stops the
- * lane BEFORE Maestro starts — that is the whole point of the preflight.
+ * lane BEFORE Maestro starts — that is the whole point of the preflight. A
+ * `warn` means the contract could not be established because of state the run
+ * is not authorized to change; it is reported, never blocking.
  */
 export interface FixturePostcondition {
   name: string;
-  status: "pass" | "fail";
+  status: "pass" | "warn" | "fail";
   detail: string;
 }
 
@@ -577,8 +579,8 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
     if (looksLikeCredential(s)) errors.push("subjectSelection.selected entries must be subject labels, never addresses");
   }
   for (const p of m.postconditions ?? []) {
-    if (!p.name || !["pass", "fail"].includes(p.status)) {
-      errors.push(`postcondition "${p.name}" must carry a name and status pass|fail`);
+    if (!p.name || !["pass", "warn", "fail"].includes(p.status)) {
+      errors.push(`postcondition "${p.name}" must carry a name and status pass|warn|fail`);
     }
   }
   // Readiness may never claim what the entries and postconditions contradict.

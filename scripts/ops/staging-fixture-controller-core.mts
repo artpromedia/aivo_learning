@@ -1657,9 +1657,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   // ── Exact-convergence accounting (manifest + audit) ───────────────────────
   const postconditions: FixturePostcondition[] = [];
-  const postcondition = (name: string, ok: boolean, detail: string): boolean => {
-    postconditions.push({ name, status: ok ? "pass" : "fail", detail });
-    return ok;
+  const postcondition = (name: string, ok: boolean | "warn", detail: string): boolean => {
+    postconditions.push({ name, status: ok === "warn" ? "warn" : ok ? "pass" : "fail", detail });
+    return ok === true;
   };
   const observedBefore = emptyProjection();
   const observedAfter = emptyProjection();
@@ -2778,16 +2778,30 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const ownerMustReap = repairNamespace;
         // Legacy debris is best-effort: a staging route older than the declared
         // class refuses it (reported below), and that must not fail the lane.
-        const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
         const failedReaps = removals.filter((r) => r.reason === "transient" && !r.removed);
         const failedLegacyReaps = removals.filter((r) => r.reason === "legacy" && !r.removed);
+        // A transient the server REFUSED to remove is debt the holder cannot
+        // pay down: within the bound it warns (reported, never blocking) until
+        // an authorized cleanup can remove it.
+        const refused = finalTransients.filter((l) => failedReaps.some((r) => r.name === displayOf(l)));
+        const ok: boolean | "warn" = ownerMustReap
+          ? finalTransients.length === 0
+            ? true
+            : refused.length === finalTransients.length && finalTransients.length <= bound
+              ? "warn"
+              : false
+          : finalTransients.length <= bound;
         const transientDetail = ownerMustReap
-          ? ok
+          ? ok === true
             ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
-            : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
-              (failedReaps.length > 0
-                ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
-                : " (removal reported success; the roster re-read still lists them)")
+            : ok === "warn"
+              ? `${finalTransients.length} transient learner(s) survived reaping because the server REFUSED removal ` +
+                `(${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")}) — inside the bound ${bound}; ` +
+                "needs a one-time authorized cleanup"
+              : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
+                (failedReaps.length > 0
+                  ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
+                  : " (removal reported success; the roster re-read still lists them)")
           : ok
             ? `${finalTransients.length} transient learner(s) resident (bound ${bound}; reaped by the parent.roster lease holder)`
             : `${finalTransients.length} transient learner(s) resident, above the contract bound ${bound} — the reaper ` +
