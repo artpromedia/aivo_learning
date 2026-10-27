@@ -156,4 +156,27 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     expect(mockReview).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
   });
+
+  it("does not show generic failure copy for successful graded reads", async () => {
+    const gradedDetail = {
+      ...detail,
+      submission: { ...detail.submission, status: "graded", gradedAt: "2026-10-01T00:01:00Z" },
+      canReview: false,
+      reviewBlockedReason: "submission_not_pending",
+      version: "version-2",
+    };
+    mockGet
+      .mockResolvedValueOnce({ status: "success", data: detail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail });
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+    await screen.findByDisplayValue("1");
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
+
+    await screen.findByText("d1Routes.submission.alreadyGraded");
+    expect(screen.queryByText("common.states.errorBody")).toBeNull();
+    expect(screen.queryByText("d1Routes.submission.savedRefreshFailed")).toBeNull();
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
+  });
 });

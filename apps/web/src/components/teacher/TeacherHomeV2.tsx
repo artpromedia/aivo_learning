@@ -102,7 +102,9 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     return () => window.removeEventListener(eventName, onDisabled);
   }, []);
 
-  if (roster.status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
+  if (roster.status === "loading" || tasks.status === "loading" || convos.status === "loading") {
+    return <HomeSkeleton label={th("loadingHome")} />;
+  }
 
   const rosterOk = roster.status === "success";
   const students = roster.data ?? [];
@@ -177,7 +179,9 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
   });
   const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
   const tasksDegraded =
-    tasks.status !== "success" || !taskCoverageComplete || convos.status !== "success";
+    tasks.status === "error" ||
+    (tasks.status === "success" && !taskCoverageComplete) ||
+    convos.status === "error";
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
@@ -236,8 +240,10 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           why={t("inbox.sourcesUnavailable")}
           ctaLabel={tc("actions.tryAgain")}
           onAct={() => {
-            if (tasks.status !== "success" || !taskCoverageComplete) void tasks.reload();
-            if (convos.status !== "success") convos.reload();
+            if (tasks.status === "error" || (tasks.status === "success" && !taskCoverageComplete)) {
+              void tasks.reload();
+            }
+            if (convos.status === "error") convos.reload();
           }}
         />
       );

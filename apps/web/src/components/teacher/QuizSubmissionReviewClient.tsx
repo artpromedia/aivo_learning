@@ -102,6 +102,13 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
     return <EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} />;
   }
   const detail = read.data;
+  const sourceNotice = detail.canReview
+    ? ""
+    : detail.reviewBlockedReason === "question_set_changed"
+      ? t("questionSetChanged")
+      : detail.reviewBlockedReason === "submission_not_pending" || detail.submission.status !== "submitted"
+        ? ""
+        : c("states.errorBody");
   const graded = detail.submission.status !== "submitted" || !detail.canReview || status === "human" || status === "refresh_failed";
   const onPointsChange = (responseId: string, value: number, max: number) => {
     const bounded = Math.max(0, Math.min(value, max));
@@ -191,7 +198,7 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
         <p className="text-sm text-muted">{detail.learner.name} · {detail.submission.submittedAt ?? c("states.savedToast")}</p>
       </header>
       <p className="rounded-lg border border-default bg-surface px-3 py-2 text-sm text-muted">
-        {t("questionSource")} {detail.canReview ? "" : (detail.reviewBlockedReason === "question_set_changed" ? t("questionSetChanged") : c("states.errorBody"))}
+        {t("questionSource")} {sourceNotice}
       </p>
       {message && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{message}</p>}
       {status === "refresh_failed" && (
