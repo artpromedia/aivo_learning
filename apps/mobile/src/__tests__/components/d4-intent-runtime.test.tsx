@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { Linking } from "react-native";
 
 const route = { current: null as any };
 const active = { current: "learner-a" };
@@ -30,6 +31,7 @@ jest.mock("@mobile/AppContext", () => ({
     role: "caregiver",
     scenario: "populated",
     activeLearnerId: active.current,
+    intent: route.current,
     setActiveLearnerId: (id: string) => { active.current = id; },
     navigate: mockNavigate,
     setDetail: jest.fn(),
@@ -92,6 +94,7 @@ import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistNotes } from "@mobile/screens/TherapistNotes";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentAdaptiveDetail } from "@mobile/screens/ParentAdaptiveDetail";
+import { WebHandoff } from "@mobile/screens/WebHandoff";
 import { api } from "@mobile/shared";
 
 describe("D4 mounted intent consumers", () => {
@@ -172,6 +175,26 @@ describe("D4 mounted intent consumers", () => {
       mockFeeds.a.resolve({ status: "success", data: { tasks: [taskA], coverage: [], role: "caregiver", viewerUserId: "caregiver-1", generatedAt: "2026-10-01T00:00:00Z" } });
     });
     expect(screen.queryByLabelText(/caregiver\.home\.assignmentToday.*Learner A/)).toBeNull();
+  });
+
+  it("removes legacy decision filters from review-queue handoffs and marks the pending-only notice", async () => {
+    route.current = {
+      screen: "web-handoff",
+      canonicalPath: "/teacher/review-queue?learner=learner-a&status=confirmed&filter=all",
+      params: { path: "/teacher/review-queue?learner=learner-a&status=confirmed&filter=all" },
+      query: { learner: "learner-a" },
+    };
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
+    render(<WebHandoff />);
+
+    expect(screen.getByText('mobile.pages.webHandoff.learner {"learner":"learner-a"}')).toBeTruthy();
+    const openButton = screen.getByRole("button", { name: "mobile.pages.webHandoff.open" });
+    expect(openButton.props.accessibilityState?.disabled).not.toBe(true);
+    fireEvent.press(openButton);
+    expect(openURL).toHaveBeenCalledWith(
+      "https://aivolearning.com/teacher/review-queue?learner=learner-a&pendingOnly=1",
+    );
+    openURL.mockRestore();
   });
 
   it("distinguishes unavailable this-week evidence from confirmed empty evidence", async () => {

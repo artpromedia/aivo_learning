@@ -8329,6 +8329,7 @@
       "aiSuggestion": "Sugerencia de IA (sin aplicar)",
       "activeFilters": "Filtros activos: {filters}",
       "clearFilters": "Borrar filtros",
+      "pendingOnlyNotice": "Esta cola solo muestra revisiones pendientes. Las revisiones decididas no están disponibles aquí.",
       "confirmed": "Confirmada",
       "rejected": "Rechazada"
     }

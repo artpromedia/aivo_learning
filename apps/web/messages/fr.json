@@ -8329,6 +8329,7 @@
       "aiSuggestion": "Suggestion IA (non appliquée)",
       "activeFilters": "Filtres actifs : {filters}",
       "clearFilters": "Effacer les filtres",
+      "pendingOnlyNotice": "Cette file affiche uniquement les révisions en attente. Les révisions déjà décidées ne sont pas disponibles ici.",
       "confirmed": "Confirmée",
       "rejected": "Rejetée"
     }

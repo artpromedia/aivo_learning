@@ -8329,6 +8329,7 @@
       "aiSuggestion": "AI 제안(미적용)",
       "activeFilters": "활성 필터: {filters}",
       "clearFilters": "필터 지우기",
+      "pendingOnlyNotice": "이 대기열에는 보류 중인 검토만 표시됩니다. 결정이 완료된 검토는 여기서 볼 수 없습니다.",
       "confirmed": "확인됨",
       "rejected": "거부됨"
     }

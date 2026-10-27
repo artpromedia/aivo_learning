@@ -75,25 +75,26 @@ describe("TeacherReviewQueuePage roster queue", () => {
     expect(text()).toContain("aiSuggestion");
   });
 
-  it("honors validated learner and status filters and offers a clear action", async () => {
-    searchParamsState.current = "?learner=l-1&status=confirmed";
+  it("keeps the learner filter and explains that legacy decision filters are unsupported", async () => {
+    searchParamsState.current = "?learner=l-1&status=confirmed&filter=all";
     await act(async () => root.render(React.createElement(TeacherReviewQueuePage)));
 
     expect(listDomainReviews).toHaveBeenCalledWith("l-1");
-    expect(container.textContent).toContain("decided already");
-    expect(container.textContent).not.toContain("I saw a cat");
+    expect(container.textContent).not.toContain("decided already");
+    expect(container.textContent).toContain("I saw a cat");
     expect(container.textContent).not.toContain("The dog ran");
     expect(container.textContent).toContain("learner=l-1");
-    expect(container.textContent).toContain("status=confirmed");
+    expect(container.textContent).toContain("pendingOnlyNotice");
     expect(container.querySelector('a[href="/teacher/review-queue"]')?.textContent).toBe("clearFilters");
   });
 
-  it("supports the all-status filter without changing the no-query pending default", async () => {
+  it("ignores a legacy all filter and keeps only pending rows", async () => {
     searchParamsState.current = "?filter=all";
     await act(async () => root.render(React.createElement(TeacherReviewQueuePage)));
 
-    expect(container.textContent).toContain("decided already");
-    expect(container.textContent).toContain("filter=all");
-    expect(container.querySelector('a[href="/teacher/review-queue"]')).not.toBeNull();
+    expect(container.textContent).not.toContain("decided already");
+    expect(container.textContent).toContain("I saw a cat");
+    expect(container.textContent).toContain("pendingOnlyNotice");
+    expect(container.querySelector('a[href="/teacher/review-queue"]')).toBeNull();
   });
 });

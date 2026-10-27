@@ -298,8 +298,8 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
     // Review decisions remain in the web console. The handoff preserves only
-    // validated learner and filter context and retains native Back behavior.
-    "review-queue": { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner", "filter", "status"] },
+    // the learner context and retains native Back behavior.
+    "review-queue": { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner"] },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
     // Exact quiz workspace by id (P-09): TeacherQuizzes consumes intent.params
     // .id to open THAT quiz's editor/results — never just the list.

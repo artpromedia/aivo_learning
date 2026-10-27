@@ -8329,6 +8329,7 @@
       "aiSuggestion": "AI提案（未適用）",
       "activeFilters": "適用中のフィルター：{filters}",
       "clearFilters": "フィルターを解除",
+      "pendingOnlyNotice": "このキューには保留中のレビューのみ表示されます。判定済みのレビューはここでは利用できません。",
       "confirmed": "確認済み",
       "rejected": "却下"
     }

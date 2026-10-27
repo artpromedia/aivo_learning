@@ -47,10 +47,10 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "WebHandoff",
     consumes: ["id", "quizId", "submissionId", "requestId"],
-    optionalQuery: ["learner", "grant", "filter", "status"],
+    optionalQuery: ["learner", "grant"],
     fragments: [],
     subviews: [],
-    evidence: ["intent?.params.path", "intent?.params.id", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId", "intent?.query.filter"],
+    evidence: ["intent?.params.path", "intent?.params.id", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId", "intent?.query.learner", "intent?.query.grant"],
   },
   {
     component: "ParentAdaptiveDetail",

@@ -8329,6 +8329,7 @@
       "aiSuggestion": "KI-Vorschlag (nicht angewendet)",
       "activeFilters": "Aktive Filter: {filters}",
       "clearFilters": "Filter löschen",
+      "pendingOnlyNotice": "Diese Warteschlange zeigt nur ausstehende Prüfungen. Entschiedene Prüfungen sind hier nicht verfügbar.",
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
     }

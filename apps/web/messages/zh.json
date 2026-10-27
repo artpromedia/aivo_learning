@@ -8329,6 +8329,7 @@
       "aiSuggestion": "AI 建议（未应用）",
       "activeFilters": "当前筛选条件：{filters}",
       "clearFilters": "清除筛选条件",
+      "pendingOnlyNotice": "此队列仅显示待处理的审阅。此处无法查看已作出决定的审阅。",
       "confirmed": "已确认",
       "rejected": "已驳回"
     }

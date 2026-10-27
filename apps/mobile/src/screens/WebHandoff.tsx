@@ -19,11 +19,10 @@ function validReviewQueuePath(path: string): boolean {
   const [pathname, queryString = ""] = path.split("?", 2);
   if (pathname !== "/teacher/review-queue") return false;
   const params = new URLSearchParams(queryString);
-  const allowed = new Set(["learner", "filter", "status"]);
+  const allowed = new Set(["learner", "pendingOnly"]);
   for (const [key, value] of params) {
     if (!allowed.has(key) || !/^[a-zA-Z0-9_-]{1,128}$/.test(value)) return false;
-    if (key === "filter" && !["pending", "all"].includes(value)) return false;
-    if (key === "status" && !["pending", "confirmed", "rejected"].includes(value)) return false;
+    if (key === "pendingOnly" && value !== "1") return false;
   }
   return true;
 }
@@ -36,22 +35,35 @@ export function WebHandoff() {
   const requestId = intent?.params.requestId;
   const learnerQuery = intent?.query.learner ?? intent?.params.learnerId ?? intent?.learnerContext;
   const grantId = intent?.query.grant ?? intent?.params.grantId;
+  const reviewQueueSourcePath = intent?.params.path?.startsWith("/teacher/review-queue")
+    ? intent.params.path
+    : intent?.canonicalPath?.startsWith("/teacher/review-queue")
+      ? intent.canonicalPath
+      : undefined;
+  const [, reviewQueueSourceQuery = ""] = (reviewQueueSourcePath ?? "").split("?", 2);
+  const reviewQueueSource = new URLSearchParams(reviewQueueSourceQuery);
+  const unsupportedReviewQueueFilter = reviewQueueSource.has("filter") || reviewQueueSource.has("status") ||
+    reviewQueueSource.has("pendingOnly");
+  const invalidReviewQueueParams = [...reviewQueueSource.keys()]
+    .some((key) => !["learner", "filter", "status", "pendingOnly"].includes(key)) ||
+    (reviewQueueSource.has("pendingOnly") && reviewQueueSource.get("pendingOnly") !== "1");
   const reviewQueueQuery = new URLSearchParams();
-  if (intent?.query.learner && /^[a-zA-Z0-9_-]{1,128}$/.test(intent.query.learner)) reviewQueueQuery.set("learner", intent.query.learner);
-  if (intent?.query.filter && ["pending", "all"].includes(intent.query.filter)) reviewQueueQuery.set("filter", intent.query.filter);
-  if (intent?.query.status && ["pending", "confirmed", "rejected"].includes(intent.query.status)) reviewQueueQuery.set("status", intent.query.status);
-  const reviewQueuePath = `/teacher/review-queue${reviewQueueQuery.size ? `?${reviewQueueQuery.toString()}` : ""}`;
+  const requestedQueueLearner = reviewQueueSource.get("learner") ?? intent?.query.learner;
+  if (requestedQueueLearner && /^[a-zA-Z0-9_-]{1,128}$/.test(requestedQueueLearner)) reviewQueueQuery.set("learner", requestedQueueLearner);
+  if (unsupportedReviewQueueFilter) reviewQueueQuery.set("pendingOnly", "1");
+  const reviewQueueQueryString = reviewQueueQuery.toString();
+  const reviewQueuePath = `/teacher/review-queue${reviewQueueQueryString ? `?${reviewQueueQueryString}` : ""}`;
   const exactPath =
     quizId && submissionId ? `/teacher/quizzes/${encodeURIComponent(quizId)}/submissions/${encodeURIComponent(submissionId)}${learnerQuery ? `?learner=${encodeURIComponent(learnerQuery)}` : ""}`
       : requestId && learnerQuery ? `/therapist/iep-input/${encodeURIComponent(requestId)}?learner=${encodeURIComponent(learnerQuery)}`
         : grantId && learnerQuery ? `/teacher/access?learner=${encodeURIComponent(learnerQuery)}&grant=${encodeURIComponent(grantId)}`
           : "";
-  const path = intent?.params.path ?? (
+  const path = reviewQueueSourcePath ? reviewQueuePath : intent?.params.path ?? (
     intent?.canonicalPath === "/teacher/review-queue" ? reviewQueuePath : intent?.canonicalPath
   ) ?? exactPath;
   const learnerId = intent?.params.learnerId ?? intent?.query.learner ?? intent?.learnerContext;
   const allowed = WEB_ROUTE_ALLOWLIST.some((pattern) => pattern.test(path)) &&
-    (!path.startsWith("/teacher/review-queue") || validReviewQueuePath(path));
+    (!path.startsWith("/teacher/review-queue") || (validReviewQueuePath(path) && !invalidReviewQueueParams));
   const back = () => canGoBack ? goBack() : navigate("home", { mode: "reset" });
   const open = () => {
     if (allowed) void Linking.openURL(`${webOrigin()}${path}`).catch(() => {});

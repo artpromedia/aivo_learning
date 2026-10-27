@@ -22,17 +22,8 @@ export default function TeacherReviewQueuePage() {
   const search = useSearchParams();
   const rawLearnerId = search.get("learner");
   const learnerId = rawLearnerId && /^[A-Za-z0-9_-]{1,128}$/.test(rawLearnerId) ? rawLearnerId : null;
-  const rawStatus = search.get("status");
-  const requestedStatus = rawStatus === "pending" || rawStatus === "confirmed" || rawStatus === "rejected"
-    ? rawStatus
-    : null;
-  const rawFilter = search.get("filter");
-  const requestedFilter = rawFilter === "pending" || rawFilter === "all" ? rawFilter : null;
-  const filterParts = [
-    learnerId ? `learner=${learnerId}` : null,
-    requestedStatus ? `status=${requestedStatus}` : null,
-    requestedFilter ? `filter=${requestedFilter}` : null,
-  ].filter((part): part is string => part !== null);
+  const hasUnsupportedReviewFilter = search.has("status") || search.has("filter") || search.get("pendingOnly") === "1";
+  const filterParts = learnerId ? [`learner=${learnerId}`] : [];
   const [items, setItems] = useState<DomainReviewQueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<"idle" | "empty" | "unavailable">("idle");
@@ -45,19 +36,15 @@ export default function TeacherReviewQueuePage() {
     const r = learnerId ? await listDomainReviews(learnerId) : await listDomainReviews();
     setLoading(false);
     if (r.status === "success") {
-      const filtered = (r.data?.reviews ?? []).filter((item) => {
-        if (learnerId && item.learnerId !== learnerId) return false;
-        if (requestedStatus && item.status !== requestedStatus) return false;
-        if (requestedFilter === "pending" && item.status !== "pending") return false;
-        if (!requestedStatus && !requestedFilter) return item.status === "pending";
-        return true;
-      });
-      setItems(filtered);
-      setStatus(filtered.length === 0 ? "empty" : "idle");
+      const pending = (r.data?.reviews ?? []).filter((item) =>
+        item.status === "pending" && (!learnerId || item.learnerId === learnerId),
+      );
+      setItems(pending);
+      setStatus(pending.length === 0 ? "empty" : "idle");
     } else {
       setStatus("unavailable");
     }
-  }, [learnerId, requestedFilter, requestedStatus]);
+  }, [learnerId]);
 
   useEffect(() => {
     void load();
@@ -98,6 +85,9 @@ export default function TeacherReviewQueuePage() {
           <Link href="/teacher/review-queue" className="font-semibold underline">{t("clearFilters")}</Link>
         </div>
       )}
+      {hasUnsupportedReviewFilter && (
+        <p role="note" className="mb-4 text-sm text-muted">{t("pendingOnlyNotice")}</p>
+      )}
       {notice && <div className="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800">{notice}</div>}
       {loading && <div className="py-8 text-center text-sm text-slate-500">…</div>}
       {status === "unavailable" && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-700 dark:bg-amber-950">{t("unavailable")}</div>}
@@ -110,7 +100,7 @@ export default function TeacherReviewQueuePage() {
             {group.map((it) => (
               <li key={it.reviewId} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>{t(it.status)}</span>
+                  <span>{t("pending")}</span>
                   <span>·</span>
                   <span>{new Date(it.createdAt).toLocaleString()}</span>
                   {it.rubricVersion && (

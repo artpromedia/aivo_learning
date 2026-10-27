@@ -8674,6 +8674,7 @@
       "aiSuggestion": "AI suggestion (unapplied)",
       "activeFilters": "Active filters: {filters}",
       "clearFilters": "Clear filters",
+      "pendingOnlyNotice": "This queue only shows pending reviews. Decided reviews aren't available here.",
       "confirmed": "Confirmed",
       "rejected": "Rejected"
     }
