@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "Aktiver Lernender",
-        "allLearners": "Alle Lernenden"
-      },
-      "submission": {
-        "alreadyGraded": "Diese Abgabe wurde bereits bewertet.",
-        "editToRetry": "Ändern Sie einen Punktwert, um eine neue Bewertungsanfrage zu starten.",
-        "gradedElsewhere": "Eine andere bewertende Person hat diese Abgabe abgeschlossen. Der aktuelle Datensatz wurde neu geladen.",
-        "idempotencyConflict": "Dieser Anfrage-Schlüssel wurde bereits für eine andere Bewertung verwendet. Ändern Sie einen Punktwert, um eine neue Anfrage zu starten.",
-        "pointsForResponse": "Punkte für Antwort {number}",
-        "questionSetChanged": "Die Quizfragen wurden geändert. Diese Abgabe muss von einer Person geprüft werden; es wurden keine Punkte gespeichert.",
-        "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
-        "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
-        "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
-        "response": "Antwort der lernenden Person"
-      },
-      "iepInput": {
-        "expired": "Diese Anfrage ist abgelaufen.",
-        "learner": "Lernende Person: {learner}",
-        "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
-        "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
-        "title": "IEP-Eingabe bereitstellen" ,
-        "checkStatus": "Status prüfen",
-        "withdrawn": "Diese Anfrage wurde zurückgezogen."
-      },
-      "teacherAccess": {
-        "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
-        "recovery": "Zurück zu den Lernenden"
-      }
+    "caregiverScope": {
+      "activeLearner": "Aktiver Lernender",
+      "allLearners": "Alle Lernenden"
+    },
+    "submission": {
+      "alreadyGraded": "Diese Abgabe wurde bereits bewertet.",
+      "editToRetry": "Ändern Sie einen Punktwert, um eine neue Bewertungsanfrage zu starten.",
+      "gradedElsewhere": "Eine andere bewertende Person hat diese Abgabe abgeschlossen. Der aktuelle Datensatz wurde neu geladen.",
+      "idempotencyConflict": "Dieser Anfrage-Schlüssel wurde bereits für eine andere Bewertung verwendet. Ändern Sie einen Punktwert, um eine neue Anfrage zu starten.",
+      "pointsForResponse": "Punkte für Antwort {number}",
+      "questionSetChanged": "Die Quizfragen wurden geändert. Diese Abgabe muss von einer Person geprüft werden; es wurden keine Punkte gespeichert.",
+      "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
+      "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
+      "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
+      "response": "Antwort der lernenden Person"
+    },
+    "iepInput": {
+      "expired": "Diese Anfrage ist abgelaufen.",
+      "learner": "Lernende Person: {learner}",
+      "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
+      "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
+      "title": "IEP-Eingabe bereitstellen",
+      "checkStatus": "Status prüfen",
+      "withdrawn": "Diese Anfrage wurde zurückgezogen."
+    },
+    "teacherAccess": {
+      "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
+      "recovery": "Zurück zu den Lernenden"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "Vorschule",
       "gradeNumber": "Klasse {grade}",
       "notSureToggle": "Klasse unklar? Nach Alter eingrenzen",
-      "showAllGrades": "Alle Klassen anzeigen",
+      "showAllGrades": "Vollständige Klassenliste anzeigen",
       "notSureHelp": "Wählen Sie eine Altersgruppe und dann die genaue Klasse darin.",
       "gradeRequired": "Wählen Sie die Klasse Ihres Kindes, um fortzufahren.",
       "iepUnsureTitle": "Was ist ein IEP oder 504-Plan?",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "Im Blick behalten",
         "watchlistClear": "Gerade ist niemand in Ihrer Betreuung markiert.",
         "caseloadUnavailable": "Ihre Klientenliste ist gerade nicht verfügbar.",
-        "caseloadCaption": "Ihre vollständige Klientenliste finden Sie unter „Klient:innen“"
+        "caseloadCaption": "Ihre vollständige Klientenliste finden Sie unter „Klient:innen“",
+        "thisLearner": "Dieser Lernende",
+        "openTask": "Aufgabe öffnen",
+        "tasksUnavailable": "Deine Aufgaben sind gerade nicht verfügbar."
       },
       "baseline": {
         "eyebrow": "ELTERNTEIL ABGESCHLOSSEN",
@@ -20073,7 +20076,8 @@
         "inboxReply": "Antworten",
         "snapshotStudents": "{count, plural, one {# Lernende:r} other {# Lernende}}",
         "snapshotIeps": "{count, plural, one {# aktives IEP} other {# aktive IEPs}}",
-        "iepLink": "IEP-Arbeitsbereich"
+        "iepLink": "IEP-Arbeitsbereich",
+        "nameUnavailable": "Name nicht verfügbar"
       },
       "settings": {
         "title": "{role}-Einstellungen",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "Die Familie legt fest, was Betreuungspersonen sehen können.",
         "primaryObservationTitle": "Das Betreuungsteam bittet um deine Beobachtung",
         "primaryObservationWhy": "Was dir zu Hause auffällt, fließt in die Nachweise des Lernenden ein — dir zugeschrieben.",
-        "primaryObservationCta": "Antworten"
+        "primaryObservationCta": "Antworten",
+        "primarySessionTitle": "{name} hat bald einen Termin",
+        "activeLearner": "Aktiver Lernender",
+        "allLearners": "Alle Lernenden",
+        "tasksUnavailable": "Deine Aufgaben sind gerade nicht verfügbar."
       },
       "careTeam": {
         "pickLearnerTitle": "Zuerst ein Kind auswählen",
@@ -21201,7 +21209,17 @@
         "attributionNote": "An das Betreuungsteam gesendet und als dein Beitrag erfasst.",
         "retryCompletion": "Abschluss erneut versuchen",
         "requestNotAvailableTitle": "Diese Anfrage ist nicht verfügbar",
-        "requestNotAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang ist beendet. Alles Weitere unten bleibt bei Ihnen."
+        "requestNotAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang ist beendet. Alles Weitere unten bleibt bei Ihnen.",
+        "activeLearner": "Aktiver Lernender",
+        "allLearners": "Alle Lernenden"
+      },
+      "webHandoff": {
+        "title": "Im Web fortfahren",
+        "body": "Dies wird im Browser geöffnet. Kehre danach zur App zurück.",
+        "learner": "Lernender: {learner}",
+        "unavailable": "Diese Seite kann nicht aus der App geöffnet werden.",
+        "open": "Im Browser öffnen",
+        "cancel": "Abbrechen"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "Neueste übernehmen",
       "inviteExpiredTitle": "Diese Einladung ist abgelaufen",
       "inviteExpiredBody": "Bitten Sie die einladende Person um eine neue Einladung.",
-      "requestNewInvite": "Neue Einladung anfordern"
+      "requestNewInvite": "Neue Einladung anfordern",
+      "accessRevoked": {
+        "title": "Der Zugriff ist beendet",
+        "body": "Dein Zugriff auf diesen Lernenden ist beendet. Die Familie kann ihn bei Bedarf wiederherstellen."
+      }
     },
     "tagline": "Eine Super-App · voller Funktionsumfang · Smartphone & Tablet · neurodivers von Anfang an",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "Annehmen",
       "decline": "Ablehnen",
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
-      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
-      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
-      "reviewAccess": "Zugriff überprüfen",
-      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
-      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
-      "reviewAccess": "Zugriff überprüfen",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
       "invitedOn": "Eingeladen am {date}"
     },
@@ -22205,7 +22221,8 @@
         "cta": "Aufgaben ansehen"
       },
       "primarySession": {
-        "cta": "Termine ansehen"
+        "cta": "Termine ansehen",
+        "title": "{name} hat bald einen Termin"
       },
       "primaryUpdate": {
         "title": "Heute gibt es Neues von {name}",
@@ -22260,7 +22277,8 @@
         "why": "Eine Therapeutin oder Lehrkraft hat um eine Beobachtung von zu Hause gebeten. Ein konkreter Moment genügt.",
         "cta": "Teilen Sie, was Ihnen aufgefallen ist",
         "aLearner": "Ihr Kind"
-      }
+      },
+      "tasksAcrossAllLearners": "Aufgaben für alle Lernenden, die du unterstützt"
     },
     "learnersPicker": {
       "subtitle": "Wechseln Sie zwischen den Lernenden, die Sie zur Unterstützung eingeladen haben.",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "Keine Sitzungen geplant",
       "subtitle": "Bevorstehende und kürzliche Lernsitzungen für {learner}.",
-      "title": "Sitzungen"
+      "title": "Sitzungen",
+      "errorTitle": "Sitzungen konnten nicht geladen werden"
     },
     "settings": {
       "accessHeading": "Was Sie sehen können",

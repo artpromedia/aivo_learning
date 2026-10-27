@@ -219,14 +219,16 @@ def test_confirming_the_learners_own_answer_is_not_a_leak(monkeypatch):
 
 def test_flag_off_still_runs_the_validator(monkeypatch):
     # The REAL responsible-AI client: flag off → it answers None without a
-    # network call. Withholding still runs and still rewrites.
+    # network call. Guardrails are not part of this deployment (production
+    # refuses to boot without the flag), so the deterministic withholding
+    # validator is the enforcement: the leak is rewritten and the clean
+    # regeneration is served.
     tc, calls = _client(monkeypatch, [LEAK, CLEAN], stub_rai=False)
     res = _post(tc, "what is 6 times 7")
     body = res.json()
-    assert body["answer_withholding"]["outcome"] == "block"
-    assert body["response"] != CLEAN
-    assert body["gated"] is True
-    assert body["policy_outcome"] == "unavailable"
+    assert body["answer_withholding"]["outcome"] == "rewrite"
+    assert body["response"] == CLEAN
+    assert body["policy_outcome"] == "not_applicable"
     assert calls["n"] == 2
 
 

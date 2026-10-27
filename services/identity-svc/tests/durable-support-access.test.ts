@@ -2,7 +2,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify from "fastify";
-import { createDb, tenants, users, learners, sessions } from "@aivo/db";
+import { createDb, identityLinks, tenants, users, learners, sessions } from "@aivo/db";
 import { sql } from "drizzle-orm";
 import { initKeys, signJWT, supportReadRequestAllowed } from "@aivo/security";
 import {
@@ -192,9 +192,14 @@ test(
         .returning();
       const external = "user_" + randomUUID().replaceAll("-", ""),
         sid = "sess_" + randomUUID().replaceAll("-", "");
-      await db!.execute(
-        sql`INSERT INTO identity_links(user_id,tenant_id,provider,issuer,external_id,status) VALUES(${actor.id}::uuid,${tenant.id}::uuid,'clerk','https://fixture.clerk.accounts.dev',${external},'active')`,
-      );
+      await db!.insert(identityLinks).values({
+        userId: actor.id,
+        tenantId: tenant.id,
+        provider: "clerk",
+        issuer: "https://fixture.clerk.accounts.dev",
+        externalId: external,
+        status: "active",
+      });
       let status = "active",
         calls = 0;
       const deps = {

@@ -89,6 +89,14 @@ test("care support evidence is durable, idempotent, scoped and isolated", { skip
       assert.equal((await post(foreign, "care-foreign")).statusCode, 403);
       for (const actor of [p.parent, p.self, p.teacher]) assert.equal((await post(actor.token, "care-role-" + randomUUID())).statusCode, 403);
       assert.equal((await rows()).length, 2);
+      // Refused probes leave an audited trace (ACCESS_DENIED) keyed on this
+      // surface — content-free, ids only.
+      const denied = await db.select().from(S.auditEvents).where(eq(S.auditEvents.eventType, "ACCESS_DENIED"));
+      assert.ok(denied.some((row) => {
+        const details = row.details as Record<string, unknown> | null;
+        return details?.surface === "care_support_evidence" && details?.learnerId === fx.learnerId;
+      }), "expected an ACCESS_DENIED audit row for the care_support_evidence surface");
+      assert.ok(denied.every((row) => !JSON.stringify(row).includes(contribution.observed)));
     });
 
     await t.test("checks live authority even for a previously successful idempotent replay", async () => {

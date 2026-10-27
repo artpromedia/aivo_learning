@@ -381,13 +381,13 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
-          <TextInput testID="onboarding-country-input" value={country} onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
         ) : (
-          <TextInput testID="onboarding-zip-input" value={zip} onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+          <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
         )}
         {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
         <Text style={s.sub}>{tz("zipWhy")}</Text>
-        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => setOutsideUs((v) => !v)} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 

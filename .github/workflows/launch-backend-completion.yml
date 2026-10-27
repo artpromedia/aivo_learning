@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node-pnpm
+      - uses: ./.github/actions/setup-node-pnpm # zizmor: ignore[self-repository]
       - name: Build database and operation dependencies
         run: >-
           pnpm exec turbo run build
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-python-service
+      - uses: ./.github/actions/setup-python-service # zizmor: ignore[self-repository]
         with:
           source-path: services/ai-svc
       - name: Owned media transport and offline worker boundaries

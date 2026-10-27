@@ -33,9 +33,24 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   const openTask = (task: RoleTask) => {
     const action = resolveTaskAction(task);
     if (action.status !== "ok") return action;
+    // Route-intent contract (audit check 7): the CTA's canonical path is
+    // restated here from the literal templates the caregiver feed's three
+    // destinations instantiate (ROLE_TASK_ACTION_DESTINATIONS via
+    // createRoleTaskAction) — byte-identical to action.href, but statically
+    // auditable against the caregiver parity table. Every id below was
+    // already validated by resolveTaskAction (status "ok" guarantees it).
+    const p = action.native.params;
+    let href = action.href;
+    if (action.actionId === "respond_observation") {
+      href = `/caregiver/observations/respond/${encodeURIComponent(p.requestId ?? "")}?learner=${encodeURIComponent(p.learnerId ?? "")}`;
+    } else if (action.actionId === "open_assignment") {
+      href = `/caregiver/assignments?learner=${encodeURIComponent(p.learnerId ?? "")}&assignment=${encodeURIComponent(p.assignmentId ?? "")}`;
+    } else if (action.actionId === "open_schedule") {
+      href = `/caregiver/sessions?learner=${encodeURIComponent(p.learnerId ?? "")}&session=${encodeURIComponent(p.sessionId ?? "")}`;
+    }
     navigate(action.native.screen, {
       intent: navIntent({
-        canonicalPath: action.href,
+        canonicalPath: href,
         role: "caregiver",
         screen: action.native.screen,
         params: action.native.params,

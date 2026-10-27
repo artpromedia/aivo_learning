@@ -240,8 +240,8 @@ env:
   #   transcript store → SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY (synced below)
   #   planner → self-defaults to llm in production (no env needed)
   SPEECH_BUDDY_JUDGE_PROVIDER: "llm"
-  SPEECH_BUDDY_STT_PROVIDER: "whisper"
-  SPEECH_BUDDY_TTS_PROVIDER: "openai"
+  SPEECH_BUDDY_STT_PROVIDER: "owned"
+  SPEECH_BUDDY_TTS_PROVIDER: "owned"
   # speech-eval-svc: live ASR scoring only — placeholder scores are forbidden
   # (src/index.ts start() guard). CC-07 follow-up: learner audio never leaves
   # the cluster directly — ASR goes through ai-svc's governed /api/ai/transcribe

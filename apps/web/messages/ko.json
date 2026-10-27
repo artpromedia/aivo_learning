@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "활성 학습자",
-        "allLearners": "모든 학습자"
-      },
-      "submission": {
-        "alreadyGraded": "이 제출물은 이미 채점되었습니다.",
-        "editToRetry": "새 검토 요청을 시작하려면 점수 값을 수정하세요.",
-        "gradedElsewhere": "다른 검토자가 이 제출물을 완료했습니다. 현재 기록을 다시 불러왔습니다.",
-        "idempotencyConflict": "이 요청 키는 다른 검토에 이미 사용되었습니다. 점수를 수정해 새 요청을 시작하세요.",
-        "pointsForResponse": "응답 {number}의 점수",
-        "questionSetChanged": "퀴즈 문항이 변경되었습니다. 이 제출물은 사람이 검토해야 하며 점수는 저장되지 않았습니다.",
-        "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
-        "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
-        "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
-        "response": "학습자 응답"
-      },
-      "iepInput": {
-        "expired": "이 요청은 만료되었습니다.",
-        "learner": "학습자: {learner}",
-        "prompt": "이 학습자의 IEP에 대한 의견을 남겨 주세요.",
-        "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
-        "title": "IEP 의견 제공" ,
-        "checkStatus": "상태 확인",
-        "withdrawn": "이 요청은 철회되었습니다."
-      },
-      "teacherAccess": {
-        "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
-        "recovery": "학생 목록으로 돌아가기"
-      }
+    "caregiverScope": {
+      "activeLearner": "활성 학습자",
+      "allLearners": "모든 학습자"
+    },
+    "submission": {
+      "alreadyGraded": "이 제출물은 이미 채점되었습니다.",
+      "editToRetry": "새 검토 요청을 시작하려면 점수 값을 수정하세요.",
+      "gradedElsewhere": "다른 검토자가 이 제출물을 완료했습니다. 현재 기록을 다시 불러왔습니다.",
+      "idempotencyConflict": "이 요청 키는 다른 검토에 이미 사용되었습니다. 점수를 수정해 새 요청을 시작하세요.",
+      "pointsForResponse": "응답 {number}의 점수",
+      "questionSetChanged": "퀴즈 문항이 변경되었습니다. 이 제출물은 사람이 검토해야 하며 점수는 저장되지 않았습니다.",
+      "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
+      "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
+      "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
+      "response": "학습자 응답"
+    },
+    "iepInput": {
+      "expired": "이 요청은 만료되었습니다.",
+      "learner": "학습자: {learner}",
+      "prompt": "이 학습자의 IEP에 대한 의견을 남겨 주세요.",
+      "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
+      "title": "IEP 의견 제공",
+      "checkStatus": "상태 확인",
+      "withdrawn": "이 요청은 철회되었습니다."
+    },
+    "teacherAccess": {
+      "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
+      "recovery": "학생 목록으로 돌아가기"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "유치원",
       "gradeNumber": "{grade}학년",
       "notSureToggle": "학년을 모르시나요? 나이로 좁혀 보세요",
-      "showAllGrades": "모든 학년 보기",
+      "showAllGrades": "전체 학년 목록 보기",
       "notSureHelp": "연령대를 고른 뒤 그 안에서 정확한 학년을 선택하세요.",
       "gradeRequired": "계속하려면 학습자의 학년을 선택하세요.",
       "iepUnsureTitle": "IEP 또는 504 계획이란?",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "살펴볼 내담자",
         "watchlistClear": "지금 확인이 필요한 내담자는 없어요.",
         "caseloadUnavailable": "담당 내담자 목록을 지금은 볼 수 없어요.",
-        "caseloadCaption": "전체 담당 목록은 내담자 탭에서 볼 수 있어요"
+        "caseloadCaption": "전체 담당 목록은 내담자 탭에서 볼 수 있어요",
+        "thisLearner": "이 학습자",
+        "openTask": "작업 열기",
+        "tasksUnavailable": "지금은 작업을 불러올 수 없어요."
       },
       "baseline": {
         "eyebrow": "보호자 파트 완료",
@@ -20073,7 +20076,8 @@
         "inboxReply": "답장하기",
         "snapshotStudents": "학생 {count, plural, other {#명}}",
         "snapshotIeps": "진행 중인 IEP {count, plural, other {#건}}",
-        "iepLink": "IEP 작업 공간"
+        "iepLink": "IEP 작업 공간",
+        "nameUnavailable": "이름을 확인할 수 없음"
       },
       "settings": {
         "title": "{role} 설정",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "보호자에게 보이는 정보는 가족이 관리해요.",
         "primaryObservationTitle": "케어 팀이 관찰 기록을 요청했어요",
         "primaryObservationWhy": "가정에서 알아차린 내용이 학습자의 증거에 회원님 이름으로 더해집니다.",
-        "primaryObservationCta": "응답하기"
+        "primaryObservationCta": "응답하기",
+        "primarySessionTitle": "{name}님의 세션이 곧 있어요",
+        "activeLearner": "활성 학습자",
+        "allLearners": "모든 학습자",
+        "tasksUnavailable": "지금은 작업을 불러올 수 없어요."
       },
       "careTeam": {
         "pickLearnerTitle": "먼저 학습자를 선택하세요",
@@ -21201,7 +21209,17 @@
         "attributionNote": "케어 팀에 전송되어 회원님의 기여로 기록됩니다.",
         "retryCompletion": "완료 다시 시도",
         "requestNotAvailableTitle": "그 요청은 사용할 수 없습니다",
-        "requestNotAvailableBody": "철회되었거나, 다른 곳에서 완료되었거나, 접근이 끝났을 수 있습니다. 아래 항목은 여전히 해야 할 일입니다."
+        "requestNotAvailableBody": "철회되었거나, 다른 곳에서 완료되었거나, 접근이 끝났을 수 있습니다. 아래 항목은 여전히 해야 할 일입니다.",
+        "activeLearner": "활성 학습자",
+        "allLearners": "모든 학습자"
+      },
+      "webHandoff": {
+        "title": "웹에서 계속하기",
+        "body": "브라우저에서 열립니다. 완료되면 앱으로 돌아오세요.",
+        "learner": "학습자: {learner}",
+        "unavailable": "이 페이지는 앱에서 열 수 없어요.",
+        "open": "브라우저에서 열기",
+        "cancel": "취소"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "최신 버전 사용",
       "inviteExpiredTitle": "이 초대는 만료되었습니다",
       "inviteExpiredBody": "초대한 사람에게 새 초대를 요청하세요.",
-      "requestNewInvite": "새 초대 요청"
+      "requestNewInvite": "새 초대 요청",
+      "accessRevoked": {
+        "title": "접근 권한이 종료되었습니다",
+        "body": "이 학습자에 대한 접근 권한이 종료되었습니다. 필요하면 가족이 다시 설정할 수 있어요."
+      }
     },
     "tagline": "하나의 슈퍼 앱 · 모든 기능 동일 제공 · 휴대폰 및 태블릿 · 신경다양성 우선",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "수락",
       "decline": "거절",
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
-      "recordEnded": "이 액세스 권한이 종료되었습니다.",
-      "recordUnavailable": "이 액세스 권한을 사용할 수 없거나 더 이상 활성 상태가 아닙니다.",
-      "reviewAccess": "액세스 검토",
-      "recordEnded": "이 액세스 권한이 종료되었습니다.",
-      "recordUnavailable": "이 액세스 권한을 사용할 수 없거나 더 이상 활성 상태가 아닙니다.",
-      "reviewAccess": "액세스 검토",
       "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
       "invitedOn": "{date} 초대됨"
     },
@@ -22205,7 +22221,8 @@
         "cta": "과제 보기"
       },
       "primarySession": {
-        "cta": "세션 보기"
+        "cta": "세션 보기",
+        "title": "{name}님의 세션이 곧 있어요"
       },
       "primaryUpdate": {
         "title": "오늘 {name}님의 새로운 소식이 있어요",
@@ -22260,7 +22277,8 @@
         "why": "치료사나 선생님이 집에서의 관찰을 요청했습니다. 구체적인 한 순간이면 충분합니다.",
         "cta": "알아차린 것을 공유하기",
         "aLearner": "아이"
-      }
+      },
+      "tasksAcrossAllLearners": "지원하는 모든 학습자의 작업"
     },
     "learnersPicker": {
       "subtitle": "지원하도록 초대받은 학습자 간에 전환하세요.",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "예정된 세션 없음",
       "subtitle": "{learner}님의 예정된 학습 세션과 최근 학습 세션입니다.",
-      "title": "세션"
+      "title": "세션",
+      "errorTitle": "세션을 불러올 수 없습니다"
     },
     "settings": {
       "accessHeading": "볼 수 있는 항목",

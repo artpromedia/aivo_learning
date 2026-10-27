@@ -48,6 +48,7 @@ from ..services.prompt_builder import (
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
     evaluate as evaluate_responsible_ai,
+    responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
 from ..vision.homework_adapter import (
@@ -792,9 +793,14 @@ async def homework_chat(body: HomeworkChatRequest):
             "learnerText": withholding_inputs["learner_text"],
         },
     )
-    if rai_result is None:
-        # Unavailable is never an implicit pass — and the deterministic
+    if rai_result is None and not responsible_ai_enabled():
+        # Guardrails are not part of this deployment; the deterministic
         # answer-withholding validator has already enforced this reply.
+        policy_outcome = "not_applicable"
+    elif rai_result is None:
+        # Enabled but unreachable is never an implicit pass — and the
+        # deterministic answer-withholding validator has already enforced
+        # this reply.
         policy_outcome = "unavailable"
         served_text = safe_chat_fallback(resolved_locale)
         policy_enforced_by = "responsible-ai-unavailable"

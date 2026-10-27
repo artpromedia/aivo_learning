@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "Apprenant actif",
-        "allLearners": "Tous les apprenants"
-      },
-      "submission": {
-        "alreadyGraded": "Cette remise est déjà notée.",
-        "editToRetry": "Modifiez une valeur de points pour lancer une nouvelle demande de correction.",
-        "gradedElsewhere": "Une autre personne a terminé la correction. L’enregistrement actuel a été rechargé.",
-        "idempotencyConflict": "Cette clé a déjà servi à une autre correction. Modifiez une valeur de points pour lancer une nouvelle demande.",
-        "pointsForResponse": "Points pour la réponse {number}",
-        "questionSetChanged": "Les questions du quiz ont changé. Cette remise nécessite une vérification humaine ; aucune note n’a été enregistrée.",
-        "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
-        "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
-        "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
-        "response": "Réponse de l’élève"
-      },
-      "iepInput": {
-        "expired": "Cette demande a expiré.",
-        "learner": "Élève : {learner}",
-        "prompt": "Partagez vos observations pour le PEI de cet élève.",
-        "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
-        "title": "Contribuer au PEI" ,
-        "checkStatus": "Vérifier l’état",
-        "withdrawn": "Cette demande a été retirée."
-      },
-      "teacherAccess": {
-        "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
-        "recovery": "Retour aux élèves"
-      }
+    "caregiverScope": {
+      "activeLearner": "Apprenant actif",
+      "allLearners": "Tous les apprenants"
+    },
+    "submission": {
+      "alreadyGraded": "Cette remise est déjà notée.",
+      "editToRetry": "Modifiez une valeur de points pour lancer une nouvelle demande de correction.",
+      "gradedElsewhere": "Une autre personne a terminé la correction. L’enregistrement actuel a été rechargé.",
+      "idempotencyConflict": "Cette clé a déjà servi à une autre correction. Modifiez une valeur de points pour lancer une nouvelle demande.",
+      "pointsForResponse": "Points pour la réponse {number}",
+      "questionSetChanged": "Les questions du quiz ont changé. Cette remise nécessite une vérification humaine ; aucune note n’a été enregistrée.",
+      "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
+      "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
+      "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
+      "response": "Réponse de l’élève"
+    },
+    "iepInput": {
+      "expired": "Cette demande a expiré.",
+      "learner": "Élève : {learner}",
+      "prompt": "Partagez vos observations pour le PEI de cet élève.",
+      "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
+      "title": "Contribuer au PEI",
+      "checkStatus": "Vérifier l’état",
+      "withdrawn": "Cette demande a été retirée."
+    },
+    "teacherAccess": {
+      "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
+      "recovery": "Retour aux élèves"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "Grande section",
       "gradeNumber": "Classe {grade}",
       "notSureToggle": "Vous ne connaissez pas la classe ? Affinez par âge",
-      "showAllGrades": "Afficher toutes les classes",
+      "showAllGrades": "Afficher la liste complète des niveaux",
       "notSureHelp": "Choisissez une tranche d'âge, puis la classe exacte dans cette tranche.",
       "gradeRequired": "Choisissez la classe de votre enfant pour continuer.",
       "iepUnsureTitle": "Qu'est-ce qu'un IEP ou un plan 504 ?",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "À suivre de près",
         "watchlistClear": "Personne dans votre file active n’est signalé pour le moment.",
         "caseloadUnavailable": "Votre file active n’est pas disponible pour le moment.",
-        "caseloadCaption": "Voir toute votre file active dans Clients"
+        "caseloadCaption": "Voir toute votre file active dans Clients",
+        "thisLearner": "Cet apprenant",
+        "openTask": "Ouvrir la tâche",
+        "tasksUnavailable": "Vos tâches ne sont pas disponibles pour le moment."
       },
       "baseline": {
         "eyebrow": "PARTIE DES PARENTS TERMINÉE",
@@ -20073,7 +20076,8 @@
         "inboxReply": "Répondre",
         "snapshotStudents": "{count, plural, one {# élève} other {# élèves}}",
         "snapshotIeps": "{count, plural, one {# IEP actif} other {# IEP actifs}}",
-        "iepLink": "Espace de travail IEP"
+        "iepLink": "Espace de travail IEP",
+        "nameUnavailable": "Nom indisponible"
       },
       "settings": {
         "title": "Paramètres {role}",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "La famille décide de ce que les aidants peuvent voir.",
         "primaryObservationTitle": "L'équipe d'accompagnement a demandé votre observation",
         "primaryObservationWhy": "Ce que vous remarquez à la maison rejoint les éléments de l'élève, attribué à vous.",
-        "primaryObservationCta": "Répondre"
+        "primaryObservationCta": "Répondre",
+        "primarySessionTitle": "{name} a une séance à venir",
+        "activeLearner": "Apprenant actif",
+        "allLearners": "Tous les apprenants",
+        "tasksUnavailable": "Vos tâches ne sont pas disponibles pour le moment."
       },
       "careTeam": {
         "pickLearnerTitle": "Choisissez d'abord un apprenant",
@@ -21201,7 +21209,17 @@
         "attributionNote": "Envoyée à l'équipe d'accompagnement et enregistrée comme votre contribution.",
         "retryCompletion": "Réessayer la clôture",
         "requestNotAvailableTitle": "Cette demande n'est pas disponible",
-        "requestNotAvailableBody": "Elle a peut-être été retirée, clôturée ailleurs, ou votre accès a peut-être pris fin. Ce qui suit reste à faire."
+        "requestNotAvailableBody": "Elle a peut-être été retirée, clôturée ailleurs, ou votre accès a peut-être pris fin. Ce qui suit reste à faire.",
+        "activeLearner": "Apprenant actif",
+        "allLearners": "Tous les apprenants"
+      },
+      "webHandoff": {
+        "title": "Continuer sur le web",
+        "body": "Cette page s'ouvrira dans votre navigateur. Revenez dans l'application quand vous avez terminé.",
+        "learner": "Apprenant : {learner}",
+        "unavailable": "Cette page ne peut pas être ouverte depuis l'application.",
+        "open": "Ouvrir dans le navigateur",
+        "cancel": "Annuler"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "Prendre la plus récente",
       "inviteExpiredTitle": "Cette invitation a expiré",
       "inviteExpiredBody": "Demandez une nouvelle invitation à la personne qui vous a invité.",
-      "requestNewInvite": "Demander une nouvelle invitation"
+      "requestNewInvite": "Demander une nouvelle invitation",
+      "accessRevoked": {
+        "title": "L'accès a pris fin",
+        "body": "Votre accès à cet apprenant a pris fin. La famille peut le rétablir si besoin."
+      }
     },
     "tagline": "Une seule super-application · parité complète des fonctionnalités · téléphone et tablette · pensée d’abord pour la neurodiversité",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "Accepter",
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
-      "recordEnded": "Cette autorisation d’accès a pris fin.",
-      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
-      "reviewAccess": "Vérifier l’accès",
-      "recordEnded": "Cette autorisation d’accès a pris fin.",
-      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
-      "reviewAccess": "Vérifier l’accès",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
       "invitedOn": "Invité le {date}"
     },
@@ -22205,7 +22221,8 @@
         "cta": "Voir les devoirs"
       },
       "primarySession": {
-        "cta": "Voir les séances"
+        "cta": "Voir les séances",
+        "title": "{name} a une séance à venir"
       },
       "primaryUpdate": {
         "title": "Du nouveau du côté de {name} aujourd’hui",
@@ -22260,7 +22277,8 @@
         "why": "Un thérapeute ou un enseignant a demandé une observation depuis la maison. Un moment concret suffit.",
         "cta": "Partagez ce que vous avez remarqué",
         "aLearner": "Votre enfant"
-      }
+      },
+      "tasksAcrossAllLearners": "Tâches pour tous les apprenants que vous accompagnez"
     },
     "learnersPicker": {
       "subtitle": "Basculez entre les apprenants que vous avez été invité à accompagner.",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "Aucune séance programmée",
       "subtitle": "Séances d'apprentissage à venir et récentes pour {learner}.",
-      "title": "Séances"
+      "title": "Séances",
+      "errorTitle": "Impossible de charger les séances"
     },
     "settings": {
       "accessHeading": "Ce que vous pouvez voir",

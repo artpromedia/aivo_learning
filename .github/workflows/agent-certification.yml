@@ -283,8 +283,8 @@ jobs:
             -e GEMINI_API_KEY="${GEMINI_API_KEY}" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
             -e AIVO_AGENT_MODELS_DECISION="${MODEL}" \
-            -e SPEECH_BUDDY_STT_PROVIDER=whisper \
-            -e SPEECH_BUDDY_TTS_PROVIDER=openai \
+            -e SPEECH_BUDDY_STT_PROVIDER=owned \
+            -e SPEECH_BUDDY_TTS_PROVIDER=owned \
             -e SPEECH_BUDDY_JUDGE_PROVIDER=llm \
             -e SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused \
             -e SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused \

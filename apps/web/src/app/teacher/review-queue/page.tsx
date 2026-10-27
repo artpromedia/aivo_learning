@@ -11,14 +11,14 @@
  * applied.
  */
 import * as React from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { listDomainReviews, decideDomainReview, type DomainReviewQueueItem } from "@/lib/api";
 
 export default function TeacherReviewQueuePage() {
   const t = useTranslations("teacher.reviewQueue");
+  const router = useRouter();
   const search = useSearchParams();
   const rawLearnerId = search.get("learner");
   const learnerId = rawLearnerId && /^[A-Za-z0-9_-]{1,128}$/.test(rawLearnerId) ? rawLearnerId : null;
@@ -82,7 +82,13 @@ export default function TeacherReviewQueuePage() {
       {filterParts.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
           <span>{t("activeFilters", { filters: filterParts.join(" · ") })}</span>
-          <Link href="/teacher/review-queue" className="font-semibold underline">{t("clearFilters")}</Link>
+          <button
+            type="button"
+            onClick={() => router.replace("/teacher/review-queue")}
+            className="font-semibold underline"
+          >
+            {t("clearFilters")}
+          </button>
         </div>
       )}
       {hasUnsupportedReviewFilter && (

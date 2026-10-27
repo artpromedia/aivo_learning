@@ -199,7 +199,10 @@ def test_unavailable_evaluator_withholds_even_a_locally_clean_reply(monkeypatch)
     assert body["response"] == safe_chat_fallback("en")
 
 
-def test_flag_off_cannot_bypass_mandatory_evaluation(monkeypatch):
+def test_flag_off_defers_to_the_deterministic_validator(monkeypatch):
+    # With guardrails absent from the deployment (production refuses to boot
+    # without the flag), the deterministic validator is the enforcement and
+    # the validated reply is served — never a blanket block.
     tc, captured = _hw_client(monkeypatch, rai_enabled=False)
     res = tc.post(
         "/api/ai/homework/chat",
@@ -211,9 +214,10 @@ def test_flag_off_cannot_bypass_mandatory_evaluation(monkeypatch):
         },
     )
     body = res.json()
-    assert body["policy_outcome"] == "unavailable"
-    assert body["gated"] is True
-    # The mandatory boundary still runs; None cannot authorize the output.
+    assert body["policy_outcome"] == "not_applicable"
+    assert body["response"] == "What do you think the first step is?"
+    # The boundary is still consulted on every reply (an ENABLED deployment
+    # fails closed — covered above); flag-off never skips the call.
     assert "rai_kwargs" in captured
 
 

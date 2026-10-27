@@ -16,35 +16,35 @@
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "Active learner",
-        "allLearners": "All learners"
-      },
-      "submission": {
-        "alreadyGraded": "This submission is already graded.",
-        "editToRetry": "Edit a point value before retrying with a new review request.",
-        "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
-        "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
-        "pointsForResponse": "Points for response {number}",
-        "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
-        "questionSource": "Questions shown below are the persisted questions for this submission.",
-        "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
-        "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
-        "response": "Learner response"
-      },
-      "iepInput": {
-        "expired": "This request expired.",
-        "learner": "Learner: {learner}",
-        "prompt": "Share your input for this learner’s IEP.",
-        "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
-        "title": "Provide IEP input" ,
-        "checkStatus": "Check status",
-        "withdrawn": "This request was withdrawn."
-      },
-      "teacherAccess": {
-        "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
-        "recovery": "Return to students"
-      }
+    "caregiverScope": {
+      "activeLearner": "Active learner",
+      "allLearners": "All learners"
+    },
+    "submission": {
+      "alreadyGraded": "This submission is already graded.",
+      "editToRetry": "Edit a point value before retrying with a new review request.",
+      "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
+      "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
+      "pointsForResponse": "Points for response {number}",
+      "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
+      "questionSource": "Questions shown below are the persisted questions for this submission.",
+      "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
+      "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
+      "response": "Learner response"
+    },
+    "iepInput": {
+      "expired": "This request expired.",
+      "learner": "Learner: {learner}",
+      "prompt": "Share your input for this learner’s IEP.",
+      "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
+      "title": "Provide IEP input",
+      "checkStatus": "Check status",
+      "withdrawn": "This request was withdrawn."
+    },
+    "teacherAccess": {
+      "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
+      "recovery": "Return to students"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1063,7 +1063,7 @@
       "gradeK": "Kindergarten",
       "gradeNumber": "Grade {grade}",
       "notSureToggle": "Not sure of the grade? Narrow it down by age",
-      "showAllGrades": "Show all grades",
+      "showAllGrades": "Show the full grade list",
       "notSureHelp": "Pick an age range, then choose the exact grade inside it.",
       "gradeRequired": "Choose your learner's grade to continue.",
       "iepUnsureTitle": "What's an IEP or 504 plan?",
@@ -9095,7 +9095,8 @@
     "sessions": {
       "title": "Sessions",
       "subtitle": "Upcoming and recent learning sessions for {learner}.",
-      "empty": "No sessions scheduled"
+      "empty": "No sessions scheduled",
+      "errorTitle": "We couldn’t load sessions"
     },
     "reports": {
       "title": "Reports",
@@ -9183,7 +9184,8 @@
         "cta": "See assignments"
       },
       "primarySession": {
-        "cta": "See sessions"
+        "cta": "See sessions",
+        "title": "{name} has a session coming up"
       },
       "primaryUpdate": {
         "title": "Something new from {name} today",
@@ -9238,7 +9240,8 @@
         "why": "A therapist or teacher asked for an observation from home. A concrete moment is enough.",
         "cta": "Share what you noticed",
         "aLearner": "Your learner"
-      }
+      },
+      "tasksAcrossAllLearners": "Tasks across all your learners"
     },
     "progress": {
       "title": "Progress",
@@ -19118,7 +19121,11 @@
       "takeNewest": "Take newest",
       "inviteExpiredTitle": "This invitation has expired",
       "inviteExpiredBody": "Ask whoever invited you to send a new one.",
-      "requestNewInvite": "Request a new invitation"
+      "requestNewInvite": "Request a new invitation",
+      "accessRevoked": {
+        "title": "Access has ended",
+        "body": "Your access to this learner has ended. The family can restore it if needed."
+      }
     },
     "learner": {
       "home": {
@@ -20621,7 +20628,10 @@
         "watchlistTitle": "Check in on",
         "watchlistClear": "No one on your caseload is flagged right now.",
         "caseloadUnavailable": "Your caseload isn't available right now.",
-        "caseloadCaption": "See your full caseload in Clients"
+        "caseloadCaption": "See your full caseload in Clients",
+        "thisLearner": "This learner",
+        "openTask": "Open task",
+        "tasksUnavailable": "Your tasks aren't available right now."
       },
       "baseline": {
         "eyebrow": "PARENT PART COMPLETE",
@@ -21054,7 +21064,8 @@
         "inboxReply": "Reply",
         "snapshotStudents": "{count, plural, one {# student} other {# students}}",
         "snapshotIeps": "{count, plural, one {# active IEP} other {# active IEPs}}",
-        "iepLink": "IEP workspace"
+        "iepLink": "IEP workspace",
+        "nameUnavailable": "Name unavailable"
       },
       "settings": {
         "title": "{role} settings",
@@ -21858,7 +21869,11 @@
         "restrictedDetail": "The family manages what caregivers can see.",
         "primaryObservationTitle": "The care team asked for your observation",
         "primaryObservationWhy": "What you notice at home joins the learner's evidence, attributed to you.",
-        "primaryObservationCta": "Respond"
+        "primaryObservationCta": "Respond",
+        "primarySessionTitle": "{name} has a session coming up",
+        "activeLearner": "Active learner",
+        "allLearners": "All learners",
+        "tasksUnavailable": "Your tasks aren't available right now."
       },
       "careTeam": {
         "pickLearnerTitle": "Pick a learner first",
@@ -22141,7 +22156,17 @@
         "attributionNote": "Sent to the care team and recorded as your contribution.",
         "retryCompletion": "Retry completion",
         "requestNotAvailableTitle": "That request isn't available",
-        "requestNotAvailableBody": "It may have been withdrawn, completed elsewhere, or your access may have ended. Anything below is still yours to do."
+        "requestNotAvailableBody": "It may have been withdrawn, completed elsewhere, or your access may have ended. Anything below is still yours to do.",
+        "activeLearner": "Active learner",
+        "allLearners": "All learners"
+      },
+      "webHandoff": {
+        "title": "Continue on the web",
+        "body": "This opens in your browser. Come back to the app when you're done.",
+        "learner": "Learner: {learner}",
+        "unavailable": "This page can't be opened from the app.",
+        "open": "Open in browser",
+        "cancel": "Cancel"
       }
     },
     "caregiverExtras": {

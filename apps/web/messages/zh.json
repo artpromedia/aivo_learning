@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "当前学习者",
-        "allLearners": "所有学习者"
-      },
-      "submission": {
-        "alreadyGraded": "此提交已评分。",
-        "editToRetry": "修改任意分值以发起新的评阅请求。",
-        "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
-        "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
-        "pointsForResponse": "第 {number} 个回答的分数",
-        "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
-        "questionSource": "下方显示的是此提交中保存的题目。",
-        "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
-        "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
-        "response": "学习者回答"
-      },
-      "iepInput": {
-        "expired": "此请求已过期。",
-        "learner": "学习者：{learner}",
-        "prompt": "请分享您对该学习者 IEP 的意见。",
-        "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
-        "title": "提供 IEP 意见" ,
-        "checkStatus": "检查状态",
-        "withdrawn": "此请求已撤回。"
-      },
-      "teacherAccess": {
-        "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
-        "recovery": "返回学生列表"
-      }
+    "caregiverScope": {
+      "activeLearner": "当前学习者",
+      "allLearners": "所有学习者"
+    },
+    "submission": {
+      "alreadyGraded": "此提交已评分。",
+      "editToRetry": "修改任意分值以发起新的评阅请求。",
+      "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
+      "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
+      "pointsForResponse": "第 {number} 个回答的分数",
+      "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
+      "questionSource": "下方显示的是此提交中保存的题目。",
+      "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
+      "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
+      "response": "学习者回答"
+    },
+    "iepInput": {
+      "expired": "此请求已过期。",
+      "learner": "学习者：{learner}",
+      "prompt": "请分享您对该学习者 IEP 的意见。",
+      "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
+      "title": "提供 IEP 意见",
+      "checkStatus": "检查状态",
+      "withdrawn": "此请求已撤回。"
+    },
+    "teacherAccess": {
+      "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
+      "recovery": "返回学生列表"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "幼儿园大班",
       "gradeNumber": "{grade}年级",
       "notSureToggle": "不确定年级？按年龄缩小范围",
-      "showAllGrades": "显示所有年级",
+      "showAllGrades": "显示完整年级列表",
       "notSureHelp": "先选择年龄段，再选择其中的确切年级。",
       "gradeRequired": "请选择学习者的年级以继续。",
       "iepUnsureTitle": "什么是 IEP 或 504 计划？",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "需要关注",
         "watchlistClear": "您的个案中目前没有人被标记。",
         "caseloadUnavailable": "您的个案暂时无法获取。",
-        "caseloadCaption": "在“客户”中查看完整个案"
+        "caseloadCaption": "在“客户”中查看完整个案",
+        "thisLearner": "该学习者",
+        "openTask": "打开任务",
+        "tasksUnavailable": "你的任务暂时无法获取。"
       },
       "baseline": {
         "eyebrow": "家长部分已完成",
@@ -20073,7 +20076,8 @@
         "inboxReply": "回复",
         "snapshotStudents": "{count, plural, other {# 名学生}}",
         "snapshotIeps": "{count, plural, other {# 份进行中的 IEP}}",
-        "iepLink": "IEP 工作区"
+        "iepLink": "IEP 工作区",
+        "nameUnavailable": "姓名不可用"
       },
       "settings": {
         "title": "{role} 设置",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "由家庭决定看护人可以查看的内容。",
         "primaryObservationTitle": "照护团队请你提供观察记录",
         "primaryObservationWhy": "你在家中的观察会以你的名义加入学习者的证据。",
-        "primaryObservationCta": "去回应"
+        "primaryObservationCta": "去回应",
+        "primarySessionTitle": "{name} 即将有一节课程",
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者",
+        "tasksUnavailable": "你的任务暂时无法获取。"
       },
       "careTeam": {
         "pickLearnerTitle": "请先选择一名学习者",
@@ -21201,7 +21209,17 @@
         "attributionNote": "已发送给照护团队，并记录为你的贡献。",
         "retryCompletion": "重试完成",
         "requestNotAvailableTitle": "那条请求不可用",
-        "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。"
+        "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。",
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者"
+      },
+      "webHandoff": {
+        "title": "在网页上继续",
+        "body": "将在浏览器中打开。完成后请返回应用。",
+        "learner": "学习者：{learner}",
+        "unavailable": "无法从应用打开此页面。",
+        "open": "在浏览器中打开",
+        "cancel": "取消"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "使用最新的",
       "inviteExpiredTitle": "此邀请已过期",
       "inviteExpiredBody": "请邀请你的人重新发送一份。",
-      "requestNewInvite": "申请新的邀请"
+      "requestNewInvite": "申请新的邀请",
+      "accessRevoked": {
+        "title": "访问权限已结束",
+        "body": "你对该学习者的访问权限已结束。如有需要，家庭可以恢复。"
+      }
     },
     "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
-      "recordEnded": "此访问授权已结束。",
-      "recordUnavailable": "此访问授权不可用或已不再有效。",
-      "reviewAccess": "查看访问权限",
-      "recordEnded": "此访问授权已结束。",
-      "recordUnavailable": "此访问授权不可用或已不再有效。",
-      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
       "invitedOn": "{date} 邀请"
     },
@@ -22205,7 +22221,8 @@
         "cta": "查看作业"
       },
       "primarySession": {
-        "cta": "查看会谈"
+        "cta": "查看会谈",
+        "title": "{name} 即将有一节课程"
       },
       "primaryUpdate": {
         "title": "{name} 今天有新动态",
@@ -22260,7 +22277,8 @@
         "why": "治疗师或老师请求一次来自家里的观察。一个具体的时刻就足够了。",
         "cta": "分享你注意到的",
         "aLearner": "你的孩子"
-      }
+      },
+      "tasksAcrossAllLearners": "你支持的所有学习者的任务"
     },
     "learnersPicker": {
       "subtitle": "在您受邀支持的学员之间切换。",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "暂无已安排的课程",
       "subtitle": "{learner} 即将进行和近期的学习课程。",
-      "title": "课程"
+      "title": "课程",
+      "errorTitle": "无法加载课程"
     },
     "settings": {
       "accessHeading": "你可以查看的内容",

@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "アクティブな学習者",
-        "allLearners": "すべての学習者"
-      },
-      "submission": {
-        "alreadyGraded": "この提出物は採点済みです。",
-        "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
-        "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
-        "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
-        "pointsForResponse": "回答 {number} の点数",
-        "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
-        "questionSource": "以下の問題は、この提出物に保存された問題です。",
-        "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
-        "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
-        "response": "学習者の回答"
-      },
-      "iepInput": {
-        "expired": "このリクエストは期限切れです。",
-        "learner": "学習者：{learner}",
-        "prompt": "この学習者のIEPについてご意見をお寄せください。",
-        "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
-        "title": "IEPへの意見を入力" ,
-        "checkStatus": "ステータスを確認",
-        "withdrawn": "このリクエストは取り下げられました。"
-      },
-      "teacherAccess": {
-        "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
-        "recovery": "生徒一覧に戻る"
-      }
+    "caregiverScope": {
+      "activeLearner": "アクティブな学習者",
+      "allLearners": "すべての学習者"
+    },
+    "submission": {
+      "alreadyGraded": "この提出物は採点済みです。",
+      "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
+      "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
+      "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
+      "pointsForResponse": "回答 {number} の点数",
+      "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
+      "questionSource": "以下の問題は、この提出物に保存された問題です。",
+      "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
+      "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
+      "response": "学習者の回答"
+    },
+    "iepInput": {
+      "expired": "このリクエストは期限切れです。",
+      "learner": "学習者：{learner}",
+      "prompt": "この学習者のIEPについてご意見をお寄せください。",
+      "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
+      "title": "IEPへの意見を入力",
+      "checkStatus": "ステータスを確認",
+      "withdrawn": "このリクエストは取り下げられました。"
+    },
+    "teacherAccess": {
+      "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
+      "recovery": "生徒一覧に戻る"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "年長",
       "gradeNumber": "{grade}年生",
       "notSureToggle": "学年がわからない場合は年齢で絞り込む",
-      "showAllGrades": "すべての学年を表示",
+      "showAllGrades": "学年の全リストを表示",
       "notSureHelp": "年齢の範囲を選び、その中から正確な学年を選んでください。",
       "gradeRequired": "続けるにはお子さまの学年を選んでください。",
       "iepUnsureTitle": "IEPや504プランとは？",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "様子を確認する",
         "watchlistClear": "今のところ担当ケースに確認が必要な方はいません。",
         "caseloadUnavailable": "担当ケースは今は表示できません。",
-        "caseloadCaption": "担当ケース全体は「クライアント」で見られます"
+        "caseloadCaption": "担当ケース全体は「クライアント」で見られます",
+        "thisLearner": "この学習者",
+        "openTask": "タスクを開く",
+        "tasksUnavailable": "タスクは今は表示できません。"
       },
       "baseline": {
         "eyebrow": "保護者パート完了",
@@ -20073,7 +20076,8 @@
         "inboxReply": "返信する",
         "snapshotStudents": "{count, plural, other {#人}}の児童生徒",
         "snapshotIeps": "運用中のIEP {count, plural, other {#件}}",
-        "iepLink": "IEPワークスペース"
+        "iepLink": "IEPワークスペース",
+        "nameUnavailable": "名前は表示できません"
       },
       "settings": {
         "title": "{role}の設定",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "サポーターが見られる範囲はご家族が管理しています。",
         "primaryObservationTitle": "ケアチームから観察の依頼があります",
         "primaryObservationWhy": "家庭で気づいたことは、あなたの記録として学習者のエビデンスに加わります。",
-        "primaryObservationCta": "回答する"
+        "primaryObservationCta": "回答する",
+        "primarySessionTitle": "{name}さんのセッションが近づいています",
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者",
+        "tasksUnavailable": "タスクは今は表示できません。"
       },
       "careTeam": {
         "pickLearnerTitle": "先に学習者を選んでください",
@@ -21201,7 +21209,17 @@
         "attributionNote": "ケアチームに送信され、あなたの貢献として記録されます。",
         "retryCompletion": "完了を再試行",
         "requestNotAvailableTitle": "その依頼は利用できません",
-        "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。"
+        "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。",
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者"
+      },
+      "webHandoff": {
+        "title": "ウェブで続ける",
+        "body": "ブラウザで開きます。終わったらアプリに戻ってください。",
+        "learner": "学習者: {learner}",
+        "unavailable": "このページはアプリからは開けません。",
+        "open": "ブラウザで開く",
+        "cancel": "キャンセル"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "最新を採用",
       "inviteExpiredTitle": "この招待は期限切れです",
       "inviteExpiredBody": "招待した人に新しい招待を送ってもらってください。",
-      "requestNewInvite": "新しい招待をリクエスト"
+      "requestNewInvite": "新しい招待をリクエスト",
+      "accessRevoked": {
+        "title": "アクセスは終了しました",
+        "body": "この学習者へのアクセスは終了しました。必要に応じてご家族が再び有効にできます。"
+      }
     },
     "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "承認",
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
-      "recordEnded": "このアクセス許可は終了しました。",
-      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
-      "reviewAccess": "アクセスを確認",
-      "recordEnded": "このアクセス許可は終了しました。",
-      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
-      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
       "invitedOn": "{date} に招待"
     },
@@ -22205,7 +22221,8 @@
         "cta": "課題を見る"
       },
       "primarySession": {
-        "cta": "セッションを見る"
+        "cta": "セッションを見る",
+        "title": "{name}さんのセッションが近づいています"
       },
       "primaryUpdate": {
         "title": "今日、{name}さんに新しい動きがあります",
@@ -22260,7 +22277,8 @@
         "why": "セラピストや先生が、家庭からの観察をお願いしています。具体的なひとつの場面で十分です。",
         "cta": "気づいたことを共有する",
         "aLearner": "お子さん"
-      }
+      },
+      "tasksAcrossAllLearners": "支援しているすべての学習者のタスク"
     },
     "learnersPicker": {
       "subtitle": "サポートを依頼された学習者を切り替えます。",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "予定されているセッションはありません",
       "subtitle": "{learner}さんの今後および最近の学習セッションです。",
-      "title": "セッション"
+      "title": "セッション",
+      "errorTitle": "セッションを読み込めませんでした"
     },
     "settings": {
       "accessHeading": "表示できる内容",

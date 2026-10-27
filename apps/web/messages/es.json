@@ -18,35 +18,35 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "Estudiante activo",
-        "allLearners": "Todos los estudiantes"
-      },
-      "submission": {
-        "alreadyGraded": "Esta entrega ya está calificada.",
-        "editToRetry": "Cambia el valor de algún punto para iniciar una nueva solicitud de revisión.",
-        "gradedElsewhere": "Otra persona revisora completó esta entrega. Se volvió a cargar el registro actual.",
-        "idempotencyConflict": "Esta clave ya se usó para otra revisión. Cambia el valor de algún punto para iniciar una solicitud nueva.",
-        "pointsForResponse": "Puntos de la respuesta {number}",
-        "questionSetChanged": "Las preguntas del cuestionario cambiaron. Esta entrega requiere revisión humana; no se guardaron puntuaciones.",
-        "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
-        "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
-        "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
-        "response": "Respuesta del estudiante"
-      },
-      "iepInput": {
-        "expired": "Esta solicitud venció.",
-        "learner": "Estudiante: {learner}",
-        "prompt": "Comparte tus aportes para el IEP de este estudiante.",
-        "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
-        "title": "Aportar al IEP" ,
-        "checkStatus": "Comprobar estado",
-        "withdrawn": "Esta solicitud se retiró."
-      },
-      "teacherAccess": {
-        "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
-        "recovery": "Volver a estudiantes"
-      }
+    "caregiverScope": {
+      "activeLearner": "Estudiante activo",
+      "allLearners": "Todos los estudiantes"
+    },
+    "submission": {
+      "alreadyGraded": "Esta entrega ya está calificada.",
+      "editToRetry": "Cambia el valor de algún punto para iniciar una nueva solicitud de revisión.",
+      "gradedElsewhere": "Otra persona revisora completó esta entrega. Se volvió a cargar el registro actual.",
+      "idempotencyConflict": "Esta clave ya se usó para otra revisión. Cambia el valor de algún punto para iniciar una solicitud nueva.",
+      "pointsForResponse": "Puntos de la respuesta {number}",
+      "questionSetChanged": "Las preguntas del cuestionario cambiaron. Esta entrega requiere revisión humana; no se guardaron puntuaciones.",
+      "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
+      "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
+      "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
+      "response": "Respuesta del estudiante"
+    },
+    "iepInput": {
+      "expired": "Esta solicitud venció.",
+      "learner": "Estudiante: {learner}",
+      "prompt": "Comparte tus aportes para el IEP de este estudiante.",
+      "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
+      "title": "Aportar al IEP",
+      "checkStatus": "Comprobar estado",
+      "withdrawn": "Esta solicitud se retiró."
+    },
+    "teacherAccess": {
+      "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
+      "recovery": "Volver a estudiantes"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -1029,7 +1029,7 @@
       "gradeK": "Kínder",
       "gradeNumber": "Grado {grade}",
       "notSureToggle": "¿No sabes el grado? Acótalo por edad",
-      "showAllGrades": "Ver todos los grados",
+      "showAllGrades": "Mostrar la lista completa de grados",
       "notSureHelp": "Elige un rango de edad y luego el grado exacto dentro de él.",
       "gradeRequired": "Elige el grado de tu estudiante para continuar.",
       "iepUnsureTitle": "¿Qué es un IEP o un plan 504?",
@@ -19681,7 +19681,10 @@
         "watchlistTitle": "Dar seguimiento a",
         "watchlistClear": "Nadie en tu lista de casos está marcado en este momento.",
         "caseloadUnavailable": "Tu lista de casos no está disponible en este momento.",
-        "caseloadCaption": "Consulta tu lista de casos completa en Clientes"
+        "caseloadCaption": "Consulta tu lista de casos completa en Clientes",
+        "thisLearner": "Este estudiante",
+        "openTask": "Abrir tarea",
+        "tasksUnavailable": "Tus tareas no están disponibles en este momento."
       },
       "baseline": {
         "eyebrow": "PARTE DE LOS PADRES COMPLETA",
@@ -20073,7 +20076,8 @@
         "inboxReply": "Responder",
         "snapshotStudents": "{count, plural, one {# estudiante} other {# estudiantes}}",
         "snapshotIeps": "{count, plural, one {# IEP activo} other {# IEP activos}}",
-        "iepLink": "Espacio de trabajo de IEP"
+        "iepLink": "Espacio de trabajo de IEP",
+        "nameUnavailable": "Nombre no disponible"
       },
       "settings": {
         "title": "Ajustes de {role}",
@@ -20918,7 +20922,11 @@
         "restrictedDetail": "La familia decide lo que pueden ver los cuidadores.",
         "primaryObservationTitle": "El equipo de apoyo pidió tu observación",
         "primaryObservationWhy": "Lo que notas en casa se suma a la evidencia del estudiante, atribuido a ti.",
-        "primaryObservationCta": "Responder"
+        "primaryObservationCta": "Responder",
+        "primarySessionTitle": "{name} tiene una sesión próximamente",
+        "activeLearner": "Estudiante activo",
+        "allLearners": "Todos los estudiantes",
+        "tasksUnavailable": "Tus tareas no están disponibles en este momento."
       },
       "careTeam": {
         "pickLearnerTitle": "Elige primero un estudiante",
@@ -21201,7 +21209,17 @@
         "attributionNote": "Enviada al equipo de apoyo y registrada como tu contribución.",
         "retryCompletion": "Reintentar completar",
         "requestNotAvailableTitle": "Esa solicitud no está disponible",
-        "requestNotAvailableBody": "Puede haber sido retirada, completada en otro lugar, o tu acceso puede haber terminado. Lo de abajo sigue pendiente de ti."
+        "requestNotAvailableBody": "Puede haber sido retirada, completada en otro lugar, o tu acceso puede haber terminado. Lo de abajo sigue pendiente de ti.",
+        "activeLearner": "Estudiante activo",
+        "allLearners": "Todos los estudiantes"
+      },
+      "webHandoff": {
+        "title": "Continuar en la web",
+        "body": "Esto se abrirá en tu navegador. Vuelve a la aplicación cuando termines.",
+        "learner": "Estudiante: {learner}",
+        "unavailable": "Esta página no se puede abrir desde la aplicación.",
+        "open": "Abrir en el navegador",
+        "cancel": "Cancelar"
       }
     },
     "roleName": {
@@ -21250,7 +21268,11 @@
       "takeNewest": "Usar la más reciente",
       "inviteExpiredTitle": "Esta invitación ha caducado",
       "inviteExpiredBody": "Pide a quien te invitó que te envíe una nueva.",
-      "requestNewInvite": "Solicitar una nueva invitación"
+      "requestNewInvite": "Solicitar una nueva invitación",
+      "accessRevoked": {
+        "title": "El acceso ha finalizado",
+        "body": "Tu acceso a este estudiante ha finalizado. La familia puede restaurarlo si es necesario."
+      }
     },
     "tagline": "Una súper app · paridad total de funciones · móvil y tablet · pensada para la neurodiversidad",
     "caregiverExtras": {
@@ -22119,12 +22141,6 @@
       "accept": "Aceptar",
       "decline": "Rechazar",
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
-      "recordEnded": "Este permiso de acceso ha finalizado.",
-      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
-      "reviewAccess": "Revisar acceso",
-      "recordEnded": "Este permiso de acceso ha finalizado.",
-      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
-      "reviewAccess": "Revisar acceso",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
       "invitedOn": "Invitado el {date}"
     },
@@ -22205,7 +22221,8 @@
         "cta": "Ver tareas"
       },
       "primarySession": {
-        "cta": "Ver sesiones"
+        "cta": "Ver sesiones",
+        "title": "{name} tiene una sesión próximamente"
       },
       "primaryUpdate": {
         "title": "Algo nuevo de {name} hoy",
@@ -22260,7 +22277,8 @@
         "why": "Un terapeuta o docente pidió una observación desde casa. Un momento concreto es suficiente.",
         "cta": "Comparte lo que notaste",
         "aLearner": "Tu niño"
-      }
+      },
+      "tasksAcrossAllLearners": "Tareas de todos los estudiantes a quienes apoyas"
     },
     "learnersPicker": {
       "subtitle": "Cambia entre los estudiantes a los que te han invitado a apoyar.",
@@ -22351,7 +22369,8 @@
     "sessions": {
       "empty": "No hay sesiones programadas",
       "subtitle": "Sesiones de aprendizaje próximas y recientes de {learner}.",
-      "title": "Sesiones"
+      "title": "Sesiones",
+      "errorTitle": "No pudimos cargar las sesiones"
     },
     "settings": {
       "accessHeading": "Lo que puedes ver",

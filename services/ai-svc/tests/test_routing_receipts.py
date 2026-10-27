@@ -11,7 +11,6 @@ import json
 import logging
 import os
 import uuid
-from types import SimpleNamespace
 
 import pytest
 

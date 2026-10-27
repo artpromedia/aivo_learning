@@ -46,15 +46,19 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
     if (!topic || state === "working") return;
     setState("working");
     setSuggestions(null);
-    const r = await submitTopicIntake(learnerId, topic);
-    if (r.status !== "success" || !r.data) {
+    try {
+      const r = await submitTopicIntake(learnerId, topic);
+      if (r.status !== "success" || !r.data) {
+        setState("error");
+        return;
+      }
+      setState("idle");
+      const href = topicIntakeHref(r.data);
+      if (href) router.push(href);
+      else setSuggestions(suggestedTutors(r.data));
+    } catch {
       setState("error");
-      return;
     }
-    setState("idle");
-    const href = topicIntakeHref(r.data);
-    if (href) router.push(href);
-    else setSuggestions(suggestedTutors(r.data));
   };
 
   return (

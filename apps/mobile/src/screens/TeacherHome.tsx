@@ -59,9 +59,26 @@ export function TeacherHome() {
   const openTask = (task: RoleTask) => {
     const action = resolveTaskAction(task);
     if (action.status !== "ok") return;
+    // Route-intent contract (audit check 7): the CTA's canonical path is
+    // restated here from the literal templates the teacher feed's two
+    // destinations instantiate (ROLE_TASK_ACTION_DESTINATIONS.submission /
+    // .teacherAccess via createRoleTaskAction). Both hand off to the web
+    // (native screen "web-handoff"), so the resolver's params carry only
+    // { path, learnerId }; the record ids are re-read from the same validated
+    // task fields resolveTaskAction used (status "ok" guarantees them),
+    // making these strings byte-identical to action.href.
+    const raw = (task.actions.find((c) => c.primary) ?? task.actions[0])?.native?.params ?? {};
+    const idOk = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+    const learner = encodeURIComponent(task.learnerId ?? "");
+    let href = action.href;
+    if (action.actionId === "open_submission") {
+      href = `/teacher/quizzes/${encodeURIComponent(raw.quizId ?? "")}/submissions/${encodeURIComponent(task.subjectId ?? "")}?learner=${learner}`;
+    } else if (action.actionId === "open_access") {
+      href = `/teacher/access?learner=${learner}&grant=${encodeURIComponent(idOk(raw.grantId) ? raw.grantId : task.subjectId ?? "")}`;
+    }
     navigate(action.native.screen, {
       intent: navIntent({
-        canonicalPath: action.href,
+        canonicalPath: href,
         role: "teacher",
         screen: action.native.screen,
         params: action.native.params,

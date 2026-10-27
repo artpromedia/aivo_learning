@@ -139,6 +139,10 @@ def test_generated_lesson_requires_an_explicit_safety_pass(
         assert kwargs["policy_mode"] == "block"
         return verdict
 
+    # The explicit-pass contract is the ENABLED deployment's (production
+    # refuses to boot without the flag): None then means unreachable, 503.
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "1")
+
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", safety)
     tc, _calls = retry_client
     response = tc.post(

@@ -75,6 +75,14 @@ const ALLOW_HARDCODED_SCREENS = new Set([
   // PinGate is a 4-digit code entry that delegates verification to the
   // caller's onUnlock; it deliberately holds no data of its own.
   "apps/mobile/src/screens/PinGate.tsx",
+  // Complete is the end-of-lesson celebration: its reward numbers (XP, level,
+  // badges) ARE live server data — the BX04 award echoed on the lesson-shell
+  // complete response, handed over via rememberLessonRewards/lastLessonRewards
+  // (FX02: the client never awards XP and never re-fetches what the complete
+  // response already returned). The only i18n-sourced list is the static
+  // "what you practiced" recap copy; there is no user-data read this screen
+  // should be making.
+  "apps/mobile/src/screens/Complete.tsx",
 ]);
 
 // Files exempt from `non_persistent` checks. These hold local state that

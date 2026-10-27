@@ -12,6 +12,7 @@ import { FieldError } from "@/components/states/FieldError";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
 import {
   EXACT_GRADES,
   GRADE_BANDS,
@@ -403,17 +404,13 @@ export default function AddLearnerPage() {
                 if (!chosen || !learnerId) return;
                 setDistrictBusy(true);
                 setDistrictError(false);
-                const current = await api.getAffiliation(learnerId);
-                const res = await api.confirmAffiliation(learnerId, {
-                  schoolingMode: current.data?.affiliation.schoolingMode ?? "in_school",
-                  districtId: chosen.districtId,
-                  districtName: chosen.districtName,
+                const saved = await confirmDistrictChoice(learnerId, chosen, {
                   ...(grade ? { gradeLevel: grade } : {}),
-                  confirmed: true,
-                  evidence: { source: "onboarding_zip", postalCode: zip5, candidates: choice.kind === "pick" ? choice.candidates.length : 1 },
+                  postalCode: zip5 ?? "",
+                  candidateCount: choice.kind === "pick" ? choice.candidates.length : 1,
                 });
                 setDistrictBusy(false);
-                if (res.status === "success" && res.data) setPhase("done");
+                if (saved) setPhase("done");
                 else setDistrictError(true);
               }}
             >

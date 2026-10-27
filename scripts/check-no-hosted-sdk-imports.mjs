@@ -231,6 +231,12 @@ export const ALLOWLIST = [
     reason: "the sanctioned caller of the model-serving gateway invoke route",
   },
   {
+    path: "services/ai-svc/src/ai_svc/services/owned_media.py",
+    rules: ["MODEL-RUNTIME-URL"],
+    reason:
+      "owned media (TTS/STT/image) twin of self_hosted_route: invokes the same governed gateway route behind should_try_self_hosted + gateway_auth_headers + capacity_headers; no vendor endpoint exists on this path",
+  },
+  {
     path: "services/ai-svc/src/ai_svc/services/image_generator.py",
     rules: ["HOSTED-SDK-IMPORT"],
     reason: "governed image-generation provider module (budget-capped, moderated); no AIVO model ids",

@@ -13,13 +13,19 @@ const mobile = readFileSync(join(root, "apps/mobile/src/screens/Onboarding.tsx")
 const web = readFileSync(join(root, "apps/web/src/app/onboarding/learner/new/page.tsx"), "utf8");
 
 test("both surfaces use the shared ZIP helpers", () => {
+  const districtConfirm = readFileSync(join(root, "apps/web/src/lib/onboarding/district-confirm.ts"), "utf8");
   for (const src of [mobile, web]) {
     assert.match(src, /from "@\/lib\/onboarding\/zip"/);
     assert.match(src, /districtChoiceOf\(/);
     assert.match(src, /normalizeUsZip\(zip\)/);
     assert.match(src, /api\.resolveAffiliation\(\{ country: "US", postalCode: zip5/);
-    assert.match(src, /api\.confirmAffiliation\(learnerId/);
   }
+  // The mobile step confirms directly; the web page confirms through the
+  // district-confirm helper so the onboarding page itself stays school-free
+  // (education-context non-duplication gate).
+  assert.match(mobile, /api\.confirmAffiliation\(learnerId/);
+  assert.match(web, /confirmDistrictChoice\(learnerId/);
+  assert.match(districtConfirm, /confirmAffiliation\(learnerId/);
 });
 
 test("mobile Continue is gated on a valid ZIP or country, and forwards it", () => {

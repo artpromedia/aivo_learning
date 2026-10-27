@@ -1,5 +1,7 @@
 import type { FastifyInstance } from "fastify";
-import { authenticateRequest, isUuid } from "../auth.js";
+import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
+import { OBSERVATION_CONTRIBUTE } from "../lib/learner-read-access.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 import { careSupportRequestKey, parseCareSupportContribution, recordCareSupportEvidence } from "../services/care-support-evidence.js";
 
 const payload = { type: "object", additionalProperties: true } as const;
@@ -33,7 +35,32 @@ export async function registerCareSupportEvidenceRoutes(app: FastifyInstance) {
       (headerKey !== undefined && bodyKey !== undefined && careSupportRequestKey(bodyKey) !== clientRequestId)) {
       return reply.code(400).send(error("VALIDATION", "A valid contribution, learner and consistent request key are required"));
     }
+    // Scope gate (C01): the canonical verifyLearnerAccess union — parent
+    // ownership, ACCEPTED care-team links/grants, district caseloads —
+    // resolved per-action (OBSERVATION_CONTRIBUTE), tenant-scoped, fail
+    // closed. The service revalidates the same policy inside its
+    // transaction (after the advisory lock); this route-level gate keeps
+    // the uniform 403 and leaves an audited trace of refused probes. The
+    // denial body matches the service's FORBIDDEN exactly, so existence
+    // stays hidden.
+    const access = await verifyLearnerAccess(db, claims, learnerId, OBSERVATION_CONTRIBUTE);
+    if (!access.allow) {
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "ACCESS_DENIED",
+        tenantId: claims.tenantId ?? null,
+        learnerId,
+        actor: { userId: claims.sub, role: claims.role },
+        details: { surface: "care_support_evidence", reason: access.reason },
+      });
+      return reply.code(403).send(error("FORBIDDEN", "No access to this learner"));
+    }
     try {
+      // The success audit (CARE_SUPPORT_EVIDENCE_RECORDED) is appended
+      // atomically INSIDE recordCareSupportEvidence's transaction — the
+      // receipt and its audit row commit together, so no route-level emit
+      // duplicates it here.
       const result = await recordCareSupportEvidence(db, { claims, learnerId, contribution, clientRequestId });
       if (!result.ok) {
         return result.code === "FORBIDDEN"
