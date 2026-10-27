@@ -55,9 +55,18 @@ export function StepperRow({ steps }: { steps: Step[] }) {
   return (
     <ol className="flex items-center gap-2">
       {steps.map((s, i) => (
-        <li key={i} className="flex flex-1 items-center gap-2">
+        <li key={i} className={cn("flex items-center gap-2", s.state === "active" ? "min-w-0 flex-1" : "shrink-0 sm:flex-1")}>
           <Dot step={s} />
-          <span className={cn("whitespace-nowrap text-xs font-extrabold", labelColor[s.state])}>
+          {/* Five nowrap labels overflow a 360px phone; below sm only the
+              active label shows and the rest stay for assistive tech. */}
+          <span
+            data-testid={`stepper-row-label-${i}`}
+            className={cn(
+              "whitespace-nowrap text-xs font-extrabold",
+              labelColor[s.state],
+              s.state === "active" ? "truncate" : "sr-only sm:not-sr-only",
+            )}
+          >
             {s.label}
           </span>
         </li>
