@@ -1,0 +1,10 @@
+.git
+.openai
+.env*
+node_modules
+.next
+.next-dev
+out
+.preview-source
+.sites-runtime
+*.tsbuildinfo
