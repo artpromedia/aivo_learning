@@ -78,6 +78,11 @@ on:
         type: boolean
         required: false
         default: false
+      credential_preflight:
+        description: "Check actual GitHub model-program credential availability (names only; no GPU, signing, deployment or provider calls)."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -197,7 +202,7 @@ jobs:
       # BLOCKED_REAL_ENV (exit 2): exit 1 means a committed record contradicts
       # itself (release lineage / held-out separation, pinned thresholds and
       # scope, eval pin, image pins), and a preflight can never exit 0 (PASS).
-      - name: Qualification run package (names only; must be BLOCKED_REAL_ENV, never PASS)
+      - name: Qualification run package (credential-free CI; expected BLOCKED_REAL_ENV)
         run: |
           set +e
           python ml/scripts/qualification_run_package.py \
@@ -206,6 +211,7 @@ jobs:
           rc=$?
           set -e
           if [ -f "$RUNNER_TEMP/qualification-run-package.md" ]; then
+            echo "## Credential-free CI report — not an operator credential inventory" >> "$GITHUB_STEP_SUMMARY"
             cat "$RUNNER_TEMP/qualification-run-package.md" >> "$GITHUB_STEP_SUMMARY"
           fi
           test "$rc" -eq 2 || { echo "expected BLOCKED_REAL_ENV (exit 2) on a credential-free runner, got $rc"; exit 1; }
@@ -376,6 +382,72 @@ jobs:
           path: ${{ runner.temp }}/attestation/model-runtime-qualification-attestation.json
           retention-days: 90
           if-no-files-found: error
+
+  operator-credential-preflight:
+    name: Authenticated model-program credential preflight (no paid operations)
+    if: github.event_name == 'workflow_dispatch' && inputs.credential_preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Check credential availability and historical verification
+        env:
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+          AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
+          AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY }}
+          AIVO_TRAINING_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_SECRET_KEY }}
+          AIVO_RUNPOD_API_KEY: ${{ secrets.AIVO_RUNPOD_API_KEY }}
+          AIVO_EVALUATION_FINGERPRINT_KEY_V1: ${{ secrets.AIVO_EVALUATION_FINGERPRINT_KEY_V1 }}
+          AIVO_MODEL_PROGRAM_URL: ${{ vars.AIVO_MODEL_PROGRAM_URL }}
+          AIVO_EVAL_GATEWAY_URL: ${{ vars.AIVO_EVAL_GATEWAY_URL }}
+          AIVO_PRIVATE_EVIDENCE_DIR: ${{ runner.temp }}/model-credential-preflight-private
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$AIVO_PRIVATE_EVIDENCE_DIR"
+          set +e
+          python ml/scripts/check_signing_identity.py \
+            --policy ml/approvals/signing-policy.json --context ci --keyring training-receipt \
+            --out "$RUNNER_TEMP/credential-signing-identity.json"
+          signing_rc=$?
+          python ml/scripts/qualification_run_package.py --track derivative-training \
+            --out "$RUNNER_TEMP/authenticated-qualification-run-package.json" \
+            --markdown "$RUNNER_TEMP/authenticated-qualification-run-package.md"
+          package_rc=$?
+          set -e
+          {
+            echo "## Authenticated GitHub credential preflight"
+            echo "Repository credential availability and local historical verification only."
+            echo "No provider access, workload identity issuance, signing, GPU or deployment was performed."
+            echo "The private evidence directory is temporary preflight scratch, not a durable operator workspace."
+            cat "$RUNNER_TEMP/authenticated-qualification-run-package.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$signing_rc" -ne 0 ]; then
+            echo "::error::Signing identity preflight refused; see names-only artifact."
+            exit "$signing_rc"
+          fi
+          case "$package_rc" in
+            3) echo "HOLD: inputs supplied; qualification and human decisions remain unmeasured." ;;
+            2) echo "::error::BLOCKED_REAL_ENV: remaining inputs are named in the authenticated report."; exit 2 ;;
+            1) echo "::error::FAIL: committed evidence or supplied verification credentials disagree."; exit 1 ;;
+            *) echo "::error::Unexpected preflight exit code: $package_rc"; exit 1 ;;
+          esac
+      - name: Preserve names-only credential report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: model-program-credential-preflight
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/credential-signing-identity.json
+            ${{ runner.temp }}/authenticated-qualification-run-package.json
+            ${{ runner.temp }}/authenticated-qualification-run-package.md
 
   runpod-gpu-qualification-preflight:
     name: RunPod/GPU preflight (BLOCKED_REAL_ENV when unavailable)

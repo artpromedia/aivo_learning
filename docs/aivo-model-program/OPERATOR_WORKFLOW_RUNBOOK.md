@@ -45,6 +45,37 @@ Exit codes are the outcome vocabulary: `0` PASS / NOT_APPLICABLE, `1` FAIL, `2` 
 (a named missing input and the exact next command), `3` HOLD (waiting on a producer or a human
 decision).
 
+### GitHub credential preflight versus credential-free CI
+
+The normal qualification run-package step deliberately receives **no secrets**.
+Its `absent` statuses describe that test runner, not GitHub or Vault inventory.
+Do not inject credentials into PR tests to turn this expected BLOCKED result green.
+
+To inspect the configured GitHub credentials without starting a GPU or contacting
+RunPod, dispatch the existing workflow on the reviewed operator branch:
+
+```bash
+gh workflow run model-runtime-qualification.yml --ref <reviewed-ref> \
+  -f credential_preflight=true
+```
+
+The separate manual job exposes only the derivative-training preflight's named
+long-lived credentials to its check step. It validates the signing policy and
+verifies historical release signatures when V2 is supplied; it never signs.
+The `model-program-credential-preflight` artifact contains names and statuses only.
+Its scratch evidence directory is temporary, not a durable operator workspace.
+Missing credentials or runtime inputs still fail explicitly; HOLD is not GPU,
+provider-access, or model-qualification evidence.
+
+An existing key must be imported from its custodian, never regenerated under the
+same version. Verify the historical V2 key against signed records before copying
+it from another store. `AIVO_MODEL_PROGRAM_URL` and `AIVO_EVAL_GATEWAY_URL` are
+GitHub variables only after their actual routes are verified. Gateway read,
+binding-register, and evaluation tokens must be issued through the configured
+short-lived workload identity path; do not substitute stored admin tokens.
+Volume readbacks, budget/release authority, and Pod qualification are separate
+evidence requirements, not credentials that this job can fabricate.
+
 `--fake` is the REHEARSAL lane: in-memory control plane, gateway and trainer, persisted under the
 state dir between invocations (`rehearsal-plane.json`, `rehearsal-gateway.json`,
 `rehearsal-store/`). It exercises the driver — interruption at `rehearsal.interruptAtStep`, resume
