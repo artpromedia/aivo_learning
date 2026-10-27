@@ -74,6 +74,8 @@ async function type(el: HTMLInputElement, value: string) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+// FX05 made the exact enrolled grade a required companion field on this form.
+const pickGrade = () => act(async () => (q('[data-testid="exact-grade-3"]') as HTMLElement).click());
 const submitButton = () =>
   [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("Continue") || b.textContent?.includes("Add")) as HTMLButtonElement;
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
@@ -82,6 +84,7 @@ describe("FX10 onboarding ZIP", () => {
   it("explains why and requires a valid US ZIP before the learner can be created", async () => {
     expect(host.textContent).toContain("So lessons follow what schools near you teach");
     await type(q("#ln-name") as HTMLInputElement, "Ada");
+    await pickGrade();
     expect(submitButton().disabled).toBe(true);
     await type(q("#ln-zip") as HTMLInputElement, "941");
     expect(submitButton().disabled).toBe(true);
@@ -92,6 +95,7 @@ describe("FX10 onboarding ZIP", () => {
   it("outside the US records the country instead of a ZIP", async () => {
     resolveAffiliation.mockResolvedValue({ status: "success", data: null });
     await type(q("#ln-name") as HTMLInputElement, "Ada");
+    await pickGrade();
     await act(async () => q('[data-testid="onboarding-outside-us"]')!.click());
     expect(q("#ln-zip")).toBeNull();
     await type(q("#ln-country") as HTMLInputElement, "ca");
@@ -110,6 +114,7 @@ describe("FX10 onboarding ZIP", () => {
     getAffiliation.mockResolvedValue({ status: "success", data: { learnerId: "L1", affiliation: { schoolingMode: "in_school" }, history: [] } });
     confirmAffiliation.mockResolvedValue({ status: "success", data: { learnerId: "L1", confirmed: true, affiliation: {} } });
     await type(q("#ln-name") as HTMLInputElement, "Ada");
+    await pickGrade();
     await type(q("#ln-zip") as HTMLInputElement, "75001");
     await act(async () => submitButton().click());
     await flush();
@@ -130,6 +135,7 @@ describe("FX10 onboarding ZIP", () => {
       data: { requiresConfirmation: true, queryKind: "zip", candidates: [cand("d1", "Hill ISD", 0.5)], frameworkFallback: { framework: null, status: "none", jurisdiction: null } },
     });
     await type(q("#ln-name") as HTMLInputElement, "Ada");
+    await pickGrade();
     await type(q("#ln-zip") as HTMLInputElement, "75001");
     await act(async () => submitButton().click());
     await flush();
