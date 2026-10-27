@@ -266,7 +266,10 @@ function CaregiverHomeV2Content({
    * GL-F08: the real task feed. `observationRequested` was a hardcoded
    * `false`; the feed now states openly that nothing produces that kind.
    */
-  const tasks = useResult(() => api.getRoleTasks("caregiver"), []);
+  const tasks = useResult(
+    () => api.getRoleTasks("caregiver", { learnerId }),
+    [learnerId],
+  );
   const learnerThreads = React.useMemo(
     () => (conversations.data ?? []).filter((c) => c.learnerId === learnerId),
     [conversations.data, learnerId],

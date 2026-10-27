@@ -107,8 +107,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
    * `false`; the feed states openly that nothing produces that kind.
    */
   const tasks = useData<api.RoleTaskFeed>(
-    () => api.getRoleTasks("caregiver"),
-    [],
+    () => api.getRoleTasks("caregiver", learnerId ? { learnerId } : {}),
+    [learnerId],
     unreadableFeed("caregiver", "not loaded yet"),
   );
   const engagement = useData<LearnerEngagement>(() => withLearner((id) => api.getLearnerEngagement(id), undefined as never), [learnerId], undefined as never);

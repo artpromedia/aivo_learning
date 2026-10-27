@@ -1,14 +1,13 @@
-import type { RoleTask, RoleTaskAction, RoleTaskKind } from "@aivo/role-tasks";
+import {
+  createRoleTaskAction,
+  ROLE_TASK_ACTION_DESTINATIONS,
+  type RoleTask,
+  type RoleTaskAction,
+  type RoleTaskActionInput,
+  type RoleTaskNativeScreen,
+} from "@aivo/role-tasks";
 
-export type RegisteredNativeId =
-  | "access"
-  | "assignments"
-  | "goals"
-  | "iep-input"
-  | "notes"
-  | "quizzes"
-  | "sessions"
-  | "tasks";
+export type RegisteredNativeId = RoleTaskNativeScreen | "web-handoff";
 
 export type ResolvedTaskAction =
   | {
@@ -23,169 +22,97 @@ export type ResolvedTaskAction =
     }
   | {
       status: "unsupported";
-      reason: "unknown_action" | "missing_record_id";
+      reason: "unknown_action" | "invalid_action" | "missing_record_id";
     };
-
-type Destination = {
-  href: string;
-  screen: RegisteredNativeId;
-  params?: Record<string, string>;
-  query?: Record<string, string>;
-};
-
-type ActionResolver = (task: RoleTask, action: RoleTaskAction) => Destination | null;
 
 const idPattern = /^[A-Za-z0-9_-]{1,128}$/;
+const validId = (value: unknown): string | null =>
+  typeof value === "string" && idPattern.test(value) ? value : null;
 
-function validId(value: string | null | undefined): string | null {
-  return value && idPattern.test(value) ? value : null;
+function actionContract(actionId: string, task: RoleTask) {
+  return Object.values(ROLE_TASK_ACTION_DESTINATIONS).find(
+    (destination) => destination.actionId === actionId && destination.kind === task.kind,
+  );
 }
 
-function encoded(value: string): string {
-  return encodeURIComponent(value);
-}
+function inputFor(task: RoleTask, action: RoleTaskAction): RoleTaskActionInput | null {
+  const learnerId = validId(task.learnerId);
+  const subjectId = validId(task.subjectId);
+  const params = action.native?.params ?? {};
+  const param = (key: string) => validId(params[key]);
+  if (!learnerId) return null;
 
-const ACTIONS_BY_KIND: Record<RoleTaskKind, Record<string, ActionResolver>> = {
-  grading_due: {
-    open_submission: (_task, action) => {
-      const quizId = validId(action.native?.params?.quizId);
-      const submissionId = validId(_task.subjectId);
-      if (!quizId || !submissionId) return null;
-      return {
-        href: `/teacher/quizzes/${encoded(quizId)}?submission=${encoded(submissionId)}`,
-        screen: "quizzes",
-        params: { id: quizId },
-        query: { submission: submissionId },
-      };
-    },
-  },
-  access_exception: {
-    open_access: (task) => {
-      const learnerId = validId(task.learnerId);
-      if (!learnerId) return null;
-      if (task.subjectType === "learner_teacher") {
-        return {
-          href: `/teacher/access?learner=${encoded(learnerId)}`,
-          screen: "access",
-          query: { learner: learnerId },
-        };
-      }
-      if (task.subjectType === "learner_therapist") {
-        return {
-          href: `/therapist/access?learner=${encoded(learnerId)}`,
-          screen: "access",
-          query: { learner: learnerId },
-        };
-      }
+  switch (action.id) {
+    case "open_submission": {
+      const quizId = param("quizId");
+      return quizId && subjectId
+        ? { id: "open_submission", quizId, submissionId: subjectId, learnerId }
+        : null;
+    }
+    case "open_access": {
+      const grantId = param("grantId") ?? subjectId;
+      const role =
+        task.subjectType === "learner_teacher"
+          ? "teacher"
+          : task.subjectType === "learner_therapist"
+            ? "therapist"
+            : null;
+      return grantId && role ? { id: "open_access", role, learnerId, grantId } : null;
+    }
+    case "open_session":
+    case "write_note":
+    case "open_schedule":
+      return subjectId ? { id: action.id, learnerId, sessionId: subjectId } : null;
+    case "open_goal":
+      return subjectId ? { id: "open_goal", learnerId, goalId: subjectId } : null;
+    case "open_assignment":
+      return subjectId ? { id: "open_assignment", learnerId, assignmentId: subjectId } : null;
+    case "respond_observation":
+    case "provide_iep_input":
+      return subjectId ? { id: action.id, learnerId, requestId: subjectId } : null;
+    default:
       return null;
-    },
-  },
-  session_within_hour: {
-    open_session: (task) => {
-      const sessionId = validId(task.subjectId);
-      if (!sessionId) return null;
-      return {
-        href: `/therapist/sessions?session=${encoded(sessionId)}`,
-        screen: "sessions",
-        query: { session: sessionId },
-      };
-    },
-  },
-  session_note_due: {
-    write_note: (task) => {
-      const sessionId = validId(task.subjectId);
-      if (!sessionId) return null;
-      return {
-        href: `/therapist/notes?session=${encoded(sessionId)}`,
-        screen: "notes",
-        query: { session: sessionId },
-      };
-    },
-  },
-  goal_review_due: {
-    open_goal: (task) => {
-      const learnerId = validId(task.learnerId);
-      const goalId = validId(task.subjectId);
-      if (!learnerId || !goalId) return null;
-      return {
-        href: `/therapist/goals?learner=${encoded(learnerId)}&goal=${encoded(goalId)}`,
-        screen: "goals",
-        query: { learner: learnerId, goal: goalId },
-      };
-    },
-  },
-  shared_assignment_today: {
-    open_assignment: (task) => {
-      const assignmentId = validId(task.subjectId);
-      if (!assignmentId) return null;
-      return {
-        href: `/caregiver/assignments?assignment=${encoded(assignmentId)}`,
-        screen: "assignments",
-        query: { assignment: assignmentId },
-      };
-    },
-  },
-  upcoming_session: {
-    open_schedule: (task) => {
-      const sessionId = validId(task.subjectId);
-      if (!sessionId) return null;
-      return {
-        href: `/caregiver/sessions?session=${encoded(sessionId)}`,
-        screen: "sessions",
-        query: { session: sessionId },
-      };
-    },
-  },
-  class_starting_soon: {},
-  observation_requested: {
-    respond_observation: (task) => {
-      const requestId = validId(task.subjectId);
-      if (!requestId) return null;
-      return {
-        href: `/caregiver/observations/respond/${encoded(requestId)}`,
-        screen: "tasks",
-        params: { requestId },
-      };
-    },
-  },
-  iep_input_requested: {
-    provide_iep_input: (task) => {
-      const requestId = validId(task.subjectId);
-      if (!requestId) return null;
-      return {
-        href: `/therapist/iep-input/${encoded(requestId)}`,
-        screen: "iep-input",
-        params: { requestId },
-      };
-    },
-  },
-};
+  }
+}
 
 export function resolveTaskAction(task: RoleTask): ResolvedTaskAction {
-  const action =
-    task.actions.find((candidate) => candidate.primary) ??
-    task.actions[0];
+  const action = task.actions.find((candidate) => candidate.primary) ?? task.actions[0];
   if (!action) return { status: "unsupported", reason: "unknown_action" };
+  const contract = actionContract(action.id, task);
+  if (!contract) return { status: "unsupported", reason: "unknown_action" };
+  const input = inputFor(task, action);
+  if (!input) return { status: "unsupported", reason: "missing_record_id" };
 
-  const resolver = ACTIONS_BY_KIND[task.kind][action.id];
-  if (!resolver) return { status: "unsupported", reason: "unknown_action" };
-
-  const destination = resolver(task, action);
-  if (!destination) {
+  try {
+    const canonical = createRoleTaskAction(input);
+    if (contract.native.screen) {
+      return {
+        status: "ok",
+        actionId: action.id,
+        href: canonical.href,
+        native: {
+          screen: contract.native.screen,
+          params: canonical.native?.params ?? {},
+          query: Object.fromEntries(
+            Object.entries(contract.web.query ?? {}).map(([key, source]) => [
+              key,
+              (input as unknown as Record<string, string>)[source],
+            ]),
+          ),
+        },
+      };
+    }
     return {
-      status: "unsupported",
-      reason: "missing_record_id",
+      status: "ok",
+      actionId: action.id,
+      href: canonical.href,
+      native: {
+        screen: "web-handoff",
+        params: { path: canonical.href, learnerId: input.learnerId },
+        query: {},
+      },
     };
+  } catch {
+    return { status: "unsupported", reason: "invalid_action" };
   }
-
-  return {
-    status: "ok",
-    actionId: action.id,
-    href: destination.href,
-    native: {
-      screen: destination.screen,
-      params: destination.params ?? {},
-      query: destination.query ?? {},
-    },
-  };
 }

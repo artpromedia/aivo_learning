@@ -3380,10 +3380,10 @@ export const createObservation = (input: { learnerId: ID; notes: string; categor
   );
 // Flipped → family-svc write (adds a real IEP goal contribution).
 export const contributeToIep = (clientId: ID) =>
-  viaServiceWrite<unknown, { contributed: true }>(
+  viaServiceWrite<{ goalId?: string }, { contributed: true; goalId?: string }>(
     "family", `/api/family/iep/${encodeURIComponent(clientId)}/contribute`, { method: "POST", body: {} },
-    () => ({ contributed: true }),
-    () => unavailable<{ contributed: true }>("FAMILY_SERVICE_UNAVAILABLE", "IEP contributions are unavailable right now.", "AIVO-FAMILY-503"));
+    (wire) => ({ contributed: true, ...(typeof wire?.goalId === "string" ? { goalId: wire.goalId } : {}) }),
+    () => unavailable<{ contributed: true; goalId?: string }>("FAMILY_SERVICE_UNAVAILABLE", "IEP contributions are unavailable right now.", "AIVO-FAMILY-503"));
 
 /**
  * The DTO the RETIRED web-BFF note route returns for rows written before the

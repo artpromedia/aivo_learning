@@ -49,8 +49,8 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("tasks");
   const focusRequestId = intent?.params.requestId ?? null;
   const feed = useData<RoleTaskFeed>(
-    () => api.getRoleTasks("caregiver"),
-    [],
+    () => api.getRoleTasks("caregiver", activeLearnerId ? { learnerId: activeLearnerId } : {}),
+    [activeLearnerId],
     unreadableFeed("caregiver", "not loaded yet"),
   );
   // The deep-linked request's own record (same read the web respond flow

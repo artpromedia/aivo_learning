@@ -15,12 +15,14 @@ export function PriorityInbox({
   role,
   tasks,
   promotedTaskId,
+  allTasksHref,
   degraded,
   className,
 }: {
   role: string;
   tasks: HomeTask[];
   promotedTaskId?: string;
+  allTasksHref?: string;
   /**
    * Set when one or more task-source reads FAILED: the inbox must never
    * claim "nothing needs your attention" over unknown state (doc 13). Renders
@@ -76,6 +78,7 @@ export function PriorityInbox({
             {!expanded && <ForwardArrow />}
           </button>
         )}
+        {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-primary">View all</Link>}
       </div>
       <p className="mb-2 px-1 text-xs text-muted">{t("tasksReturned", { count: totalCount })}</p>
       {visible.length === 0 ? (

@@ -31,26 +31,26 @@ describe("resolveTaskAction", () => {
       task("grading_due", "submission-1", "open_submission", {
         actions: [{ id: "open_submission", href: "/wrong", native: { screen: "wrong", params: { quizId: "quiz-1" } } }],
       }),
-      "/teacher/quizzes/quiz-1?submission=submission-1",
-      "quizzes",
+      "/teacher/quizzes/quiz-1/submissions/submission-1?learner=learner-1",
+      "web-handoff",
     ],
     [
       task("access_exception", "grant-1", "open_access", {
         subjectType: "learner_teacher",
         learnerId: "learner-1",
       }),
-      "/teacher/access?learner=learner-1",
-      "access",
+      "/teacher/access?learner=learner-1&grant=grant-1",
+      "web-handoff",
     ],
     [
       task("access_exception", "grant-1", "open_access", {
         subjectType: "learner_therapist",
       }),
-      "/therapist/access?learner=learner-1",
-      "access",
+      "/therapist/access?learner=learner-1&grant=grant-1",
+      "web-handoff",
     ],
-    [task("session_within_hour", "session-1", "open_session"), "/therapist/sessions?session=session-1", "sessions"],
-    [task("session_note_due", "session-1", "write_note"), "/therapist/notes?session=session-1", "notes"],
+    [task("session_within_hour", "session-1", "open_session"), "/therapist/sessions?learner=learner-1&session=session-1", "sessions"],
+    [task("session_note_due", "session-1", "write_note"), "/therapist/notes?learner=learner-1&session=session-1", "notes"],
     [
       task("goal_review_due", "goal-1", "open_goal"),
       "/therapist/goals?learner=learner-1&goal=goal-1",
@@ -58,16 +58,16 @@ describe("resolveTaskAction", () => {
     ],
     [
       task("shared_assignment_today", "assignment-1", "open_assignment"),
-      "/caregiver/assignments?assignment=assignment-1",
+      "/caregiver/assignments?learner=learner-1&assignment=assignment-1",
       "assignments",
     ],
-    [task("upcoming_session", "session-1", "open_schedule"), "/caregiver/sessions?session=session-1", "sessions"],
+    [task("upcoming_session", "session-1", "open_schedule"), "/caregiver/sessions?learner=learner-1&session=session-1", "sessions"],
     [
       task("observation_requested", "request-1", "respond_observation"),
-      "/caregiver/observations/respond/request-1",
+      "/caregiver/observations/respond/request-1?learner=learner-1",
       "tasks",
     ],
-    [task("iep_input_requested", "request-1", "provide_iep_input"), "/therapist/iep-input/request-1", "iep-input"],
+    [task("iep_input_requested", "request-1", "provide_iep_input"), "/therapist/iep-input/request-1?learner=learner-1", "web-handoff"],
   ] as const)("maps %s to a registered exact destination", (item, href, screenId) => {
     const resolved = resolveTaskAction(item);
     expect(resolved).toMatchObject({ status: "ok", href, native: { screen: screenId } });
@@ -81,7 +81,7 @@ describe("resolveTaskAction", () => {
     });
     expect(resolveTaskAction(item)).toMatchObject({
       status: "ok",
-      href: "/therapist/sessions?session=session_1",
+      href: "/therapist/sessions?learner=learner-1&session=session_1",
       native: { screen: "sessions", query: { session: "session_1" } },
     });
   });
@@ -103,7 +103,7 @@ describe("resolveTaskAction", () => {
 
   it("validates every web route and mobile role route registration", () => {
     const routes = [
-      "teacher/quizzes/[id]",
+      "teacher/quizzes/[quizId]/submissions/[submissionId]",
       "teacher/access",
       "therapist/access",
       "therapist/sessions",
@@ -126,7 +126,6 @@ describe("resolveTaskAction", () => {
       'notes: { mobileScreen: "notes"',
       'goals: { mobileScreen: "goals"',
       'assignments: { mobileScreen: "assignments"',
-      '"iep-input/[requestId]": { mobileScreen: "iep-input"',
       '"observations/respond/[requestId]": { mobileScreen: "tasks"',
     ]) {
       expect(parity).toContain(route);
