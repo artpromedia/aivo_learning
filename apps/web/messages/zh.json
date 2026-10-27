@@ -73,6 +73,7 @@
       "view": "查看",
       "manage": "管理",
       "tryAgain": "重试",
+      "retrying": "正在重试…",
       "getHelp": "获取帮助",
       "signOut": "退出登录",
       "saveAndExit": "保存并退出",

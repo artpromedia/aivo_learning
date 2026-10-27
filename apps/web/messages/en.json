@@ -71,6 +71,7 @@
       "view": "View",
       "manage": "Manage",
       "tryAgain": "Try again",
+      "retrying": "Retrying…",
       "getHelp": "Get help",
       "signOut": "Sign out",
       "saveAndExit": "Save & exit",

@@ -73,6 +73,7 @@
       "view": "Ansehen",
       "manage": "Verwalten",
       "tryAgain": "Erneut versuchen",
+      "retrying": "Wird erneut versucht …",
       "getHelp": "Hilfe holen",
       "signOut": "Abmelden",
       "saveAndExit": "Speichern & beenden",

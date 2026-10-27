@@ -23,6 +23,7 @@ export function PrimaryActionCard({
   onAct,
   reassurance,
   disabled,
+  loading,
   className,
 }: {
   role: string;
@@ -38,6 +39,7 @@ export function PrimaryActionCard({
   onAct?: () => void;
   reassurance?: string;
   disabled?: boolean;
+  loading?: boolean;
   className?: string;
 }) {
   const t = useTranslations("home.common");
@@ -103,7 +105,13 @@ export function PrimaryActionCard({
               {ctaLabel}
             </Button>
           ) : (
-            <Button shape="rounded" onClick={act} disabled={disabled} aria-describedby={why ? whyId : undefined}>
+            <Button
+              shape="rounded"
+              onClick={act}
+              disabled={disabled}
+              loading={loading}
+              aria-describedby={why ? whyId : undefined}
+            >
               {ctaLabel}
             </Button>
           )}

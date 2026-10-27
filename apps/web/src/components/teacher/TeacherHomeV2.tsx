@@ -102,7 +102,11 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     return () => window.removeEventListener(eventName, onDisabled);
   }, []);
 
-  if (roster.status === "loading" || tasks.status === "loading" || convos.status === "loading") {
+  if (
+    roster.status === "loading" ||
+    (tasks.status === "loading" && !tasks.data) ||
+    (convos.status === "loading" && !convos.data)
+  ) {
     return <HomeSkeleton label={th("loadingHome")} />;
   }
 
@@ -180,8 +184,9 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
   const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
   const tasksDegraded =
     tasks.status === "error" ||
-    (tasks.status === "success" && !taskCoverageComplete) ||
+    (feed !== null && !taskCoverageComplete) ||
     convos.status === "error";
+  const tasksRetrying = tasks.status === "loading" && feed !== null;
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
@@ -238,9 +243,11 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           icon="⚠️"
           title={t("primary.snapshot.incompleteTitle")}
           why={t("inbox.sourcesUnavailable")}
-          ctaLabel={tc("actions.tryAgain")}
+          ctaLabel={tasksRetrying ? tc("actions.retrying") : tc("actions.tryAgain")}
+          disabled={tasksRetrying}
+          loading={tasksRetrying}
           onAct={() => {
-            if (tasks.status === "error" || (tasks.status === "success" && !taskCoverageComplete)) {
+            if (tasks.status === "error" || (feed !== null && !taskCoverageComplete)) {
               void tasks.reload();
             }
             if (convos.status === "error") convos.reload();
@@ -355,9 +362,11 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
               // A home must not render "all caught up" over a failed read.
               tasksDegraded
                 ? { message: t("inbox.sourcesUnavailable"), onRetry: () => {
-                    if (tasks.status === "error") tasks.reload();
+                    if (tasks.status === "error" || (feed !== null && !taskCoverageComplete)) {
+                      tasks.reload();
+                    }
                     if (convos.status === "error") convos.reload();
-                  } }
+                  }, retrying: tasksRetrying }
                 : undefined
             }
           />

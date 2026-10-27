@@ -73,6 +73,7 @@
       "view": "表示",
       "manage": "管理",
       "tryAgain": "もう一度試す",
+      "retrying": "再試行中…",
       "getHelp": "ヘルプを見る",
       "signOut": "サインアウト",
       "saveAndExit": "保存して終了",

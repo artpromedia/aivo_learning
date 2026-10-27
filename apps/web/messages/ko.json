@@ -73,6 +73,7 @@
       "view": "보기",
       "manage": "관리",
       "tryAgain": "다시 시도",
+      "retrying": "다시 시도 중…",
       "getHelp": "도움 받기",
       "signOut": "로그아웃",
       "saveAndExit": "저장 후 종료",
