@@ -23,6 +23,8 @@ import {
 } from "@aivo/enterprise-core";
 import {
   users,
+  learners,
+  learnerProvisionOperations,
   notificationPushDispatches,
   sessions,
   mfaCodes,
@@ -33,7 +35,7 @@ import {
   adminSessions,
   consentRecords,
 } from "@aivo/db";
-import { eq, or } from "drizzle-orm";
+import { eq, or, and, inArray } from "drizzle-orm";
 
 /**
  * Exportable fields per table. EXCLUDED on purpose, and why:
@@ -94,6 +96,7 @@ const EXPORT_FIELDS = {
     "version",
     "grantedAt",
     "revokedAt",
+    "expiresAt",
   ],
 } as const;
 
@@ -104,6 +107,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     async erase(req: GovernanceSubjectRequest): Promise<EraseResult> {
       if (!db) return { counts: {} };
       const uid = req.subjectId;
+      const related = await db.select({ id: learners.id }).from(learners).where(or(eq(learners.id, uid), eq(learners.userId, uid), eq(learners.parentId, uid)));
+      const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));
+      const operationRows = await db.delete(learnerProvisionOperations).where(and(operationScope, req.tenantId ? eq(learnerProvisionOperations.tenantId, req.tenantId) : undefined)).returning({ learnerId: learnerProvisionOperations.learnerId });
       const pushDispatches = await db.delete(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid)).returning({ id: notificationPushDispatches.id });
 
       const [sess, mfa, mfaRec, webauthn, pwHistory, pwReset, adminSess, consent, user] =
@@ -139,6 +145,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           sessions: sess.length,
           mfa_codes: mfa.length,
@@ -156,6 +163,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
     async export(req: GovernanceSubjectRequest): Promise<ExportResult> {
       if (!db) return { counts: {}, bundle: {} };
       const uid = req.subjectId;
+      const related = await db.select({ id: learners.id }).from(learners).where(or(eq(learners.id, uid), eq(learners.userId, uid), eq(learners.parentId, uid)));
+      const operationScope = or(eq(learnerProvisionOperations.actorId, uid), inArray(learnerProvisionOperations.learnerId, [uid, ...related.map((r: any) => r.id)]));
+      const operationRows = await db.select({ learnerId: learnerProvisionOperations.learnerId, statusCode: learnerProvisionOperations.statusCode, createdAt: learnerProvisionOperations.createdAt }).from(learnerProvisionOperations).where(and(operationScope, req.tenantId ? eq(learnerProvisionOperations.tenantId, req.tenantId) : undefined));
       const pushDispatches = await db.select().from(notificationPushDispatches).where(eq(notificationPushDispatches.userId, uid));
 
       // PROJECTED, not select-all: the excluded columns never leave the
@@ -183,6 +193,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       return {
         counts: {
+          learner_provision_operations: operationRows.length,
           notification_push_dispatches: pushDispatches.length,
           users: user.length,
           sessions: sess.length,
@@ -190,6 +201,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           consent_records: consent.length,
         },
         bundle: {
+          learner_provision_operations: operationRows,
           notification_push_dispatches: pushDispatches,
           users: user,
           sessions: sess,

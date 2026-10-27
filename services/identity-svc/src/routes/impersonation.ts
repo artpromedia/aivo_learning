@@ -96,8 +96,6 @@ export interface StartBody {
 }
 
 function clientIp(req: FastifyRequest): string | null {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string") return fwd.split(",")[0].trim();
   return req.ip ?? null;
 }
 
@@ -129,6 +127,10 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
   app.post<{ Body: StartBody }>("/api/impersonation/start", async (req, reply) => {
     const actorClaims = await readActor(req);
     if (!actorClaims) return reply.code(401).send({ error: "Authentication required" });
+
+    if ([process.env.NODE_ENV, process.env.ENV].some(v => v === "production" || v === "staging")) {
+      return reply.code(503).send({ error: "impersonation_unavailable", retryable: false });
+    }
 
     // No transitive impersonation: an impersonation token can never start a
     // new impersonation.
@@ -280,6 +282,10 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
         : ((req.body as { session_id?: string } | undefined)?.session_id ?? undefined);
     if (!sessionId) return reply.code(400).send({ error: "No active impersonation session" });
 
+    const existing = store.get(sessionId);
+    if (!existing) return reply.code(404).send({ error: "Session not found" });
+    const actorId = claims.imp === true ? claims.act : claims.sub;
+    if (!actorId || existing.actorId !== actorId) return reply.code(404).send({ error: "Session not found" });
     const session = store.end(sessionId, new Date(now()).toISOString());
     if (!session) return reply.code(404).send({ error: "Session not found" });
 

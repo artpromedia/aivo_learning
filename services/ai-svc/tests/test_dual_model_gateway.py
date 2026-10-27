@@ -20,7 +20,7 @@ except BaseException:
     sys.modules.setdefault("litellm", stub)
 
 from ai_svc.routing import flags, orchestrator
-from ai_svc.routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
+from ai_svc.routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
 from ai_svc.routing.orchestrator import RoutingContext
 from ai_svc.routing.taxonomy import RoutingSignals
 from ai_svc.services import llm_gateway, self_hosted_route
@@ -109,32 +109,28 @@ def _ctx(task="tutor_conversation", **over):
 
 
 @pytest.mark.asyncio
-async def test_flag_off_is_byte_identical_legacy_behaviour(monkeypatch):
+async def test_flag_off_uses_owned_ladder(monkeypatch):
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://gw")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-educore")
     hosted = []
     _stub_hosted(monkeypatch, hosted)
-    pools = _stub_pools(monkeypatch, {"aivo-tutor": TUTOR_OK})
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", routing=_ctx()
-    )
-    assert result["content"] == "hosted answer" and hosted == [llm_gateway.MODEL_PRIORITY[0]]
-    assert pools == [] and "routing" not in result
+    pools = _stub_pools(monkeypatch, {"aivo-educore": "Owned answer"})
+    result = await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1")
+    assert result["content"] == "Owned answer"
+    assert hosted == [] and [m for m, _ in pools] == ["aivo-educore"]
 
 
 @pytest.mark.asyncio
-async def test_shadow_stage_records_a_decision_beside_the_legacy_answer(monkeypatch):
+async def test_shadow_stage_still_uses_owned_ladder(monkeypatch):
     _enable(monkeypatch, "shadow")
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://gw")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-educore")
     hosted = []
     _stub_hosted(monkeypatch, hosted)
-    pools = _stub_pools(monkeypatch, {"aivo-tutor": TUTOR_OK})
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1"
-    )
-    assert result["content"] == "hosted answer" and pools == []  # never applied
-    assert (
-        result["routing"]["shadow"] is True and result["routing"]["selectedModel"] == "aivo-tutor"
-    )
-    assert result["served_pool"] == "hosted-fallback"
-    assert result["escalation"]["finalOutcome"] == "shadow"
+    pools = _stub_pools(monkeypatch, {"aivo-educore": "Owned answer"})
+    result = await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1")
+    assert result["content"] == "Owned answer" and hosted == []
+    assert [m for m, _ in pools] == ["aivo-educore"]
 
 
 @pytest.mark.asyncio
@@ -156,33 +152,15 @@ async def test_active_stage_serves_from_the_default_pool(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_pools_unavailable_falls_back_to_the_legacy_chain_with_the_attempts_in_the_route(
-    monkeypatch, caplog
-):
+async def test_pools_unavailable_is_typed_and_never_calls_vendor(monkeypatch, caplog):
     _enable(monkeypatch)
     hosted = []
     _stub_hosted(monkeypatch, hosted)
     pools = _stub_pools(monkeypatch, {})
-    import logging
-
-    with caplog.at_level(logging.INFO):
-        result = await llm_gateway.generate_completion(
-            system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1"
-        )
-    assert result["content"] == "hosted answer" and hosted == [llm_gateway.MODEL_PRIORITY[0]]
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", routing=_ctx(), tenant_id="t1")
+    assert hosted == []
     assert [m for m, _ in pools] == ["aivo-tutor", "aivo-reasoner"]
-    assert result["served_pool"] == "hosted-fallback"
-    assert result["escalation"]["finalOutcome"] == "fallback"
-    receipts = [
-        json.loads(r.message)
-        for r in caplog.records
-        if r.message.startswith('{"event": "routing_receipt"')
-    ]
-    legacy = next(r for r in receipts if r["served_model"] == llm_gateway.MODEL_PRIORITY[0])
-    assert legacy["route"][:2] == [
-        {"model": "aivo-tutor", "outcome": "dual_model_unavailable"},
-        {"model": "aivo-reasoner", "outcome": "dual_model_unavailable"},
-    ]
 
 
 @pytest.mark.asyncio
@@ -305,73 +283,40 @@ def test_redaction_rules_are_twins_of_the_runtime_adapter():
 
 
 @pytest.mark.asyncio
-async def test_hosted_chain_is_never_entered_without_permission(monkeypatch):
-    """REGRESSION: with no routing context there is no self-hosted attempt, so
-    the legacy hosted chain was the whole call. It must not run."""
-    entered = []
-
-    async def legacy(*args, **kwargs):  # pragma: no cover - must not run
-        entered.append(kwargs)
-        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
-
+async def test_no_permission_never_calls_vendor(monkeypatch):
+    from unittest.mock import AsyncMock
+    legacy = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
-
-    with pytest.raises(ThirdPartyTransferNotPermitted):
-        await llm_gateway.generate_completion(
-            system_prompt="persona",
-            user_prompt="what is a quarter?",
-            hosted_allowed=False,
-        )
-    assert entered == [], "prompt content reached the hosted provider chain"
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="private", hosted_allowed=False)
+    legacy.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_hosted_chain_runs_when_the_transfer_is_permitted(monkeypatch):
-    """The gate is a gate, not a removal: with permission the same call goes
-    through unchanged, so a granted learner is not degraded."""
-    entered = []
-
-    async def legacy(*args, **kwargs):
-        entered.append(kwargs)
-        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
-
+async def test_legacy_permission_cannot_enable_vendor(monkeypatch):
+    from unittest.mock import AsyncMock
+    legacy = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
-    result = await llm_gateway.generate_completion(
-        system_prompt="persona",
-        user_prompt="what is a quarter?",
-        hosted_allowed=True,
-    )
-    assert result["content"] == "hosted answer"
-    assert len(entered) == 1
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="private", hosted_allowed=True)
+    legacy.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_default_is_permitted_so_learnerless_callers_are_unchanged(monkeypatch):
-    """Evals and internal tooling carry no learner and never asserted a
-    permission; the default must not silently break them."""
-    entered = []
-
-    async def legacy(*args, **kwargs):
-        entered.append(kwargs)
-        return {"content": "hosted answer", "model": "anthropic/claude-opus-5"}
-
+async def test_default_never_calls_vendor(monkeypatch):
+    from unittest.mock import AsyncMock
+    legacy = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(llm_gateway, "_generate_completion_legacy", legacy)
-    await llm_gateway.generate_completion(system_prompt="s", user_prompt="u")
-    assert len(entered) == 1
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="private")
+    legacy.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_chat_shaped_calls_are_gated_identically(monkeypatch):
-    entered = []
-
-    async def legacy(*args, **kwargs):  # pragma: no cover - must not run
-        entered.append(kwargs)
-        return {"content": "hosted answer"}, "anthropic/claude-opus-5"
-
+async def test_chat_never_calls_vendor(monkeypatch):
+    from unittest.mock import AsyncMock
+    legacy = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(llm_gateway, "_generate_chat_completion_legacy", legacy)
-    with pytest.raises(ThirdPartyTransferNotPermitted):
-        await llm_gateway.generate_chat_completion(
-            messages=[{"role": "user", "content": "hi"}],
-            hosted_allowed=False,
-        )
-    assert entered == []
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_chat_completion(messages=[{"role": "user", "content": "private"}], hosted_allowed=False)
+    legacy.assert_not_awaited()

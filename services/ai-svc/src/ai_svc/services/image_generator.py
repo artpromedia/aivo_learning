@@ -340,12 +340,7 @@ def _warn_if_misconfigured() -> None:
     """Emit one-time warnings when the flag is on but ops boxes are unchecked."""
     if not is_enabled():
         return
-    if not os.environ.get("OPENAI_API_KEY"):
-        logger.warning(
-            "baseline_image.misconfigured: BASELINE_IMAGE_GEN_ENABLED=on but "
-            "OPENAI_API_KEY is not set. Generation calls will fail and "
-            "callers will fall back to the Twemoji CDN."
-        )
+    logger.warning("baseline_image.owned_generator_unavailable: new runtime images are disabled; cached assets and deterministic fallbacks remain available")
     # ``is_mount`` is best-effort; on platforms where the cache dir
     # doesn't yet exist it returns False, which is the safe direction
     # (warn rather than miss the misconfig).
@@ -368,64 +363,8 @@ _warn_if_misconfigured()
 
 
 async def _call_image_api(prompt: str, *, model: str) -> bytes:
-    """Invoke LiteLLM image generation; return PNG bytes.
-
-    Raises :class:`ImageGenerationFailed` on any provider error so the
-    caller can fall back rather than 500'ing.
-    """
-    # Late import — keeps this module importable in unit tests that
-    # only exercise the cache/safety layers.
-    try:
-        import litellm
-    except Exception as exc:  # pragma: no cover - import-time failure
-        raise ImageGenerationFailed(f"litellm not available: {exc}") from exc
-
-    try:
-        response = await asyncio.wait_for(
-            litellm.aimage_generation(
-                model=model,
-                prompt=prompt,
-                size=DEFAULT_SIZE,
-                quality=DEFAULT_QUALITY,
-                n=1,
-                response_format="b64_json",
-            ),
-            timeout=DEFAULT_TIMEOUT_S,
-        )
-    except TimeoutError as exc:
-        raise ImageGenerationFailed(
-            f"image generation timed out after {DEFAULT_TIMEOUT_S}s"
-        ) from exc
-    except Exception as exc:
-        raise ImageGenerationFailed(f"image provider error: {exc}") from exc
-
-    # LiteLLM's image response mirrors OpenAI's shape:
-    # ``{"data": [{"b64_json": "..."} | {"url": "..."}]}``.
-    data_list = (
-        response.get("data") if isinstance(response, dict) else getattr(response, "data", None)
-    )
-    if not data_list:
-        raise ImageGenerationFailed("image provider returned empty data")
-    item = data_list[0] if isinstance(data_list, list) else data_list
-    item_dict = item if isinstance(item, dict) else getattr(item, "__dict__", {})
-    b64 = item_dict.get("b64_json")
-    if b64:
-        try:
-            return base64.b64decode(b64)
-        except Exception as exc:  # pragma: no cover - corrupt provider reply
-            raise ImageGenerationFailed(f"invalid base64 from provider: {exc}") from exc
-
-    url = item_dict.get("url")
-    if url:
-        try:
-            async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT_S) as client:
-                resp = await client.get(url)
-                resp.raise_for_status()
-                return resp.content
-        except Exception as exc:
-            raise ImageGenerationFailed(f"failed to download generated image: {exc}") from exc
-
-    raise ImageGenerationFailed("image provider returned no b64_json or url")
+    """No hosted image callback may run under the owned-only runtime policy."""
+    raise ImageGenerationFailed("owned_image_unavailable")
 
 
 async def _audit_log(

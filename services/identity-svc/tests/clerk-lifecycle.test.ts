@@ -442,7 +442,7 @@ test(
       const created = await app.inject({
         method: "POST",
         url: "/api/users/learners",
-        headers: { authorization: `Bearer ${parentJwt}` },
+        headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentJwt}` },
         payload: { name: "Separated Kid", pin: "1234" },
       });
       assert.equal(created.statusCode, 200, created.body);

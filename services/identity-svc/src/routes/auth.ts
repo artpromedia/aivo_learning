@@ -1,3 +1,4 @@
+import { canonicalWebOrigin } from "../lib/auth-abuse.js";
 import { FastifyInstance } from "fastify";
 import { createLogger } from "@aivo/observability";
 import {
@@ -2392,7 +2393,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           expiresAt: new Date(Date.now() + 60 * 60 * 1000),
         });
 
-        const webOrigin = process.env.WEB_APP_URL || request.headers.origin || "";
+        const webOrigin = canonicalWebOrigin();
         const resetUrl = `${webOrigin}/reset-password?token=${rawToken}`;
 
         const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/password-reset`, {

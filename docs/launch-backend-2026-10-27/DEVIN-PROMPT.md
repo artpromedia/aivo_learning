@@ -1,0 +1,19 @@
+# Devin frontend implementation addendum
+
+Continue the AIVO frontend launch work while Codex owns the backend patch. Implement changes; do not stop at another audit or redesign proposal.
+
+Repository: `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`.
+Backend stack: `claude/relaxed-ptolemy-675l8d` → `codex/dashboard-backend-a204f3a` (PR #291) → `codex/launch-backend-a0b6361`.
+
+1. Read applicable repository instructions, the original Devin F00–F07 work order, `docs/launch-uiux-backend-2026-10-26/DEVIN-HANDOFF.md`, and this directory's README/DEVIN-INTEGRATION/VALIDATION/OPERATIONS files. Record actual branch SHAs. Preserve ongoing frontend work. Start a new isolated branch from the launch backend branch, or merge the reviewed backend stack into your existing frontend branch. Open a stacked frontend PR; never overwrite or force-push shared branches.
+2. Use DEVIN-INTEGRATION.md as the changed API contract. For learner saves, create and retain a caller operation UUID and exact request body across double taps, lost responses, reload/recovery and Retry. A changed body under the same key must surface a conflict. Use only the canonical learner ID. Keep reported support preferences distinct from verified IEPs and affirmative guardian consent.
+3. Implement cooldown, denied, unavailable, pending, uncertain and confirmed states. A request that timed out may have committed. Keep drafts/context safe and reconcile rather than inventing success or starting another operation.
+4. Implement the exact subscription preview/revoke workflow with version, reason, operation key and the existing bound step-up flow. Reconcile uncertain Stripe/local outcomes. Show that no refund was performed. Respect Apple/Google and ambiguous-provider-scope refusals. Do not implement a guessed automatic refund/dispute access policy.
+5. Support impersonation is held in production/staging. Render this explicitly; do not try body consent flags or token reminting. The full production support-view UI is dependent on a later durable authorization implementation.
+6. Render model/safety unavailability and deterministic gated help truthfully. Fresh owned speech/image adapters are not delivered here. Preserve allowed text/cached/authored alternatives and avoid capability claims that the backend cannot fulfill. No hosted fallback, mocks in production or made-up rewards/progress.
+7. Continue independent F02–F04 work: per-subject readiness; target/bridge/practice/probe distinctions; exact completed-session rewards; LMS deep-link picker, assignment and consent pages using existing services/BFF; correct permission and incoming-record handling. The full content catalogue and live model qualification are separate release dependencies.
+8. Continue dashboard D1–D5 using PR #291's exact task/review/care contracts. Keep healthy partial data visible, unknown counts honest, selected learner/record context consistent, and keyboard/native accessibility intact.
+9. Add meaningful tests: concurrent learner saves; timeout then same-key retry; conflict after draft edit; denied access during retry; reported IEP without a verified IEP; unavailable safety/media; failed or canceled step-up; payment cancellation timeout followed by confirmed replay; wrong tenant/record; expired/revoked access. Test real nonproduction service calls and persistent storage in addition to UI fixtures.
+10. Deliver PRs, exact combined SHA, screenshots/traces, actual test results and remaining blocked dependencies. Do not label blocked device, live-model, district-provider, privacy or infrastructure checks passed. Do not deploy production or modify live customer data.
+
+When demonstrating a backend gap, include the exact request (redacted), response, expected contract, source SHA and a failing regression. Continue independent frontend work. Never replace an unavailable backend capability with a production demo implementation.

@@ -5,8 +5,8 @@
  * a missing table or column degrades to a safe default rather than crashing
  * the request, and audit writes are best-effort (never block the response).
  */
-import { eq } from "drizzle-orm";
-import { users, learners, tenants, auditEvents, appendAudit } from "@aivo/db";
+import { eq, and, gt, isNull } from "drizzle-orm";
+import { users, learners, tenants, auditEvents, appendAudit, consentRecords } from "@aivo/db";
 import type {
   ImpersonationAuditEvent,
   ImpersonationDeps,
@@ -70,19 +70,20 @@ export function buildImpersonationDeps(db: any): Omit<ImpersonationDeps, "verify
       }
     },
 
-    async resolveConsent(_actor: Actor, _subject: Subject, body: StartBody) {
-      // The route passes documented bases via the request body; guardian
-      // consent for minors is sourced from the consent ledger when present.
-      // Here we trust the validated body (the route already enforced RBAC and
-      // step-up) and treat platform_override as adult-only (the consent
-      // evaluator ignores it for minors).
+    async resolveConsent(_actor: Actor, subject: Subject, _body: StartBody) {
+      const [learner] = await db.select({ parentId: learners.parentId }).from(learners).where(eq(learners.userId, subject.userId)).limit(1);
+      const rows = await db.select({ parentId: consentRecords.parentId }).from(consentRecords).where(and(
+        eq(consentRecords.childId, subject.userId),
+        eq(consentRecords.consentType, "SUPPORT_IMPERSONATION"),
+        isNull(consentRecords.revokedAt), gt(consentRecords.expiresAt, new Date()),
+      ));
       return {
-        hasSubjectConsent: !!body.subject_consent,
-        hasGuardianConsent: !!body.guardian_consent,
-        justificationTicketId: body.justification_ticket_id ?? null,
-        platformOverride: !!body.platform_override,
-        breakGlassCode: body.break_glass_code ?? null,
-        hasOpenIncident: !!body.open_incident,
+        hasSubjectConsent: rows.some((r: any) => r.parentId === subject.userId),
+        hasGuardianConsent: !!learner && rows.some((r: any) => r.parentId === learner.parentId),
+        justificationTicketId: null,
+        platformOverride: false,
+        breakGlassCode: null,
+        hasOpenIncident: false,
       };
     },
 

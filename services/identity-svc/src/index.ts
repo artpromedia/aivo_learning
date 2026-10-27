@@ -1,3 +1,4 @@
+import { registerAuthAbuseGuard } from "./lib/auth-abuse.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
@@ -270,7 +271,7 @@ export async function buildApp() {
     // the proxy's address — collapsing all users into one rate-limit
     // bucket and triggering 429 storms on the parent dashboard. Trust
     // X-Forwarded-For so request.ip resolves to the real client IP.
-    trustProxy: true,
+    trustProxy: process.env.IDENTITY_TRUSTED_PROXY_CIDRS?.split(",").map(v => v.trim()).filter(Boolean) ?? false,
     // Correlation (workstream 6): adopt the web bridge's x-request-id as
     // req.id so one id threads browser → bridge → this service's logs, and
     // the support reference (lib/support-ref.ts) hashes identically on both
@@ -433,6 +434,7 @@ export async function buildApp() {
   });
 
   app.decorate("db", db);
+  registerAuthAbuseGuard(app, db);
 
   // Sprint 4: enforce ADMIN_IP_ALLOWLIST on /api/admin/** before any handler.
   registerAdminIpAllowlist(app);

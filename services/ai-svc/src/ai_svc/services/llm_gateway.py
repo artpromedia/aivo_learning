@@ -955,67 +955,28 @@ async def generate_completion(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = True,
+    hosted_allowed: bool = False,
 ) -> dict:
-    """Generate one completion.
+    """Compatibility boundary: all runtime completions use the owned plane.
 
-    ``hosted_allowed=False`` means this request may NOT reach a third-party
-    provider: the self-hosted pools may serve it, and if they cannot, the
-    call raises ``ThirdPartyTransferNotPermitted`` instead of cascading to
-    the hosted chain. It is a transfer gate, not a preference — the caller
-    passes False when the learner has no active third-party-AI permission,
-    and the whole point is that nothing leaves. Default True keeps every
-    non-learner-bound caller (evals, internal tooling) unchanged.
+    ``hosted_allowed`` remains accepted for older service clients, but cannot
+    authorize vendor egress. An explicit hosted model is refused, never
+    substituted behind the caller's back. Legacy SDK helpers below are not
+    reachable from this public boundary.
     """
-    # F01: every plane call from this gateway declares its traffic class
-    # (only routing.is_synthetic — program-authored eval lanes — is
-    # `synthetic`; unknown defaults to the restrictive `real_learner`).
-    traffic_class = _traffic_data_class(routing)
-    decision = _decide(routing, preferred_model, tenant_id)
-    outcome: RoutedOutcome | None = None
-    if routing is not None and decision is not None and decision.applies:
-        outcome = await run_routed(
-            ctx=routing,
-            decision=decision,
-            system_prompt=system_prompt,
-            turns=[],
-            user_prompt=user_prompt,
-            temperature=temperature,
-            tenant_id=tenant_id,
-            requested_model=preferred_model,
-            invoke=_declaring_pool_invoke(traffic_class),
-        )
-        if outcome.status == "served":
-            return _routed_result(outcome, preferred_model)
-        if decision.high_impact:
-            raise HighImpactReviewQueued(
-                task_type=decision.task_type,
-                review_id=outcome.review_id,
-                reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
-            )
-    if not hosted_allowed:
-        # The self-hosted pools did not serve it and the hosted cascade is
-        # the only thing left — which is exactly the transfer that is not
-        # permitted. Refuse here, BEFORE _generate_completion_legacy: that
-        # function's first model is a hosted one, so reaching it at all is
-        # the disclosure.
-        raise ThirdPartyTransferNotPermitted()
-    result = await _generate_completion_legacy(
-        system_prompt,
-        user_prompt,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        preferred_model=preferred_model,
-        model_chain=model_chain,
-        tenant_id=tenant_id,
-        response_format=response_format,
-        prompt_version=prompt_version,
-        _route_seed=outcome.route_entries() if outcome is not None else None,
-        _traffic_class=traffic_class,
+    chain = model_chain
+    if preferred_model:
+        if not is_aivo_model(preferred_model):
+            raise SelfHostedUnavailable(attempted=[
+                {"model": preferred_model, "outcome": "refused_hosted_entry"}
+            ])
+        chain = [preferred_model, *(model_chain or lesson_generation_model_chain())]
+    return await generate_completion_self_hosted(
+        system_prompt, user_prompt, temperature=temperature,
+        max_tokens=max_tokens, model_chain=chain, tenant_id=tenant_id,
+        response_format=response_format, prompt_version=prompt_version,
+        routing=routing, requested_model=preferred_model,
     )
-    if decision is not None and decision.mode != "off":
-        _attach_legacy_outcome(result, decision, outcome)
-    return result
 
 
 async def generate_completion_self_hosted(
@@ -1028,6 +989,7 @@ async def generate_completion_self_hosted(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
+    requested_model: str | None = None,
 ) -> dict:
     """Generate one completion that may NEVER reach a hosted vendor (BX03:
     lesson / practice content generation).
@@ -1057,7 +1019,7 @@ async def generate_completion_self_hosted(
             attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in hosted_entries],
         )
 
-    decision = _decide(routing, None, tenant_id)
+    decision = _decide(routing, requested_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
         outcome = await run_routed(
@@ -1186,50 +1148,17 @@ async def generate_chat_completion(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = True,
+    hosted_allowed: bool = False,
 ):
-    """Chat-shaped twin of ``generate_completion``; ``hosted_allowed`` has
-    the same transfer-gate meaning there."""
-    traffic_class = _traffic_data_class(routing)
-    decision = _decide(routing, preferred_model, tenant_id)
-    outcome: RoutedOutcome | None = None
-    if routing is not None and decision is not None and decision.applies:
-        system_text = next(
-            (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
-        )
-        turns = [m for m in messages if m.get("role") != "system"]
-        outcome = await run_routed(
-            ctx=routing,
-            decision=decision,
-            system_prompt=system_text,
-            turns=turns,
-            temperature=temperature,
-            tenant_id=tenant_id,
-            requested_model=preferred_model,
-            invoke=_declaring_pool_invoke(traffic_class),
-        )
-        if outcome.status == "served":
-            return _routed_result(outcome, preferred_model), outcome.model
-        if decision.high_impact:
-            raise HighImpactReviewQueued(
-                task_type=decision.task_type,
-                review_id=outcome.review_id,
-                reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
-            )
-    if not hosted_allowed:
-        # Same transfer gate as generate_completion: the hosted chain is the
-        # disclosure, so it is never reached without permission.
-        raise ThirdPartyTransferNotPermitted()
-    result, model = await _generate_chat_completion_legacy(
-        messages,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        preferred_model=preferred_model,
-        tenant_id=tenant_id,
-        prompt_version=prompt_version,
-        _route_seed=outcome.route_entries() if outcome is not None else None,
-        _traffic_class=traffic_class,
+    """Chat compatibility boundary with the same owned-only policy."""
+    system_text = "\n".join(
+        str(m.get("content", "")) for m in messages if m.get("role") == "system"
     )
-    if decision is not None and decision.mode != "off":
-        _attach_legacy_outcome(result, decision, outcome)
-    return result, model
+    turns = [m for m in messages if m.get("role") != "system"]
+    result = await generate_completion(
+        system_text, _render_legacy_plane_prompt("", turns),
+        temperature=temperature, max_tokens=max_tokens,
+        preferred_model=preferred_model, tenant_id=tenant_id,
+        prompt_version=prompt_version, routing=routing,
+    )
+    return result, result["model"]

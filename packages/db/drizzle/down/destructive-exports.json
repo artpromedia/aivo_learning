@@ -694,5 +694,31 @@
     {
       "table": "care_support_evidence"
     }
+  ],
+  "0352_launch_identity_operations": [
+    {
+      "table": "learner_provision_operations"
+    },
+    {
+      "table": "auth_request_buckets"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "tenant_id",
+        "reported_iep_status",
+        "support_preferences"
+      ],
+      "where": "reported_iep_status IS NOT NULL OR support_preferences <> '{}'::jsonb"
+    },
+    {
+      "table": "consent_records",
+      "columns": [
+        "id",
+        "expires_at"
+      ],
+      "where": "expires_at IS NOT NULL"
+    }
   ]
 }

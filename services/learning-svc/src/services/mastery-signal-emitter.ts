@@ -1,3 +1,4 @@
+import { publishDurableEvent } from "./durable-events.js";
 /**
  * Mastery-signal emission to recommendation-svc + mastery-svc (ADR 0011
  * Phase 1/8 — durable, authenticated, never fire-and-forget).
@@ -336,19 +337,16 @@ export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
   // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
-  // lesson.source_served provenance events — ADR 0014 Decision 6): publish
-  // the payload to the realtime bus instead of an HTTP service call. In
-  // production getRealtimeBus() throws when NATS is unreachable → retryable,
-  // so the transactional-outbox row is retried, never silently dropped.
+  // lesson.source_served provenance events — ADR 0014 Decision 6): require
+  // a persisted JetStream PubAck. Missing streams/brokers/acks retry through
+  // the existing outbox; a realtime fan-out is not durable delivery.
   if (row.audience.startsWith("jetstream:")) {
     const subject = row.audience.slice("jetstream:".length);
     if (!subject) {
       return { ok: false, error: "jetstream audience without a subject", retryable: false };
     }
     try {
-      const { getRealtimeBus } = await import("../realtime/bus.js");
-      const bus = await getRealtimeBus();
-      await bus.publish(subject, {
+      await publishDurableEvent(subject, {
         type: row.eventType,
         tenantId: row.tenantId,
         learnerId: row.learnerId,
@@ -356,7 +354,7 @@ export async function deliverLearningOutboxRow(
         idempotencyKey: row.idempotencyKey,
         correlationId: row.correlationId,
         at: new Date().toISOString(),
-      });
+      }, row.idempotencyKey);
       return { ok: true };
     } catch (err) {
       return {

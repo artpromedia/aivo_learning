@@ -1,9 +1,10 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
 const SKIP = !process.env.DATABASE_URL;
 
 let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+after(async () => { if (cached) { await cached.app.close(); await (cached.db as any).$client?.end?.(); } });
 
 async function buildSetup() {
   const Fastify = (await import("fastify")).default;
@@ -63,7 +64,7 @@ test("learner PINs are hashed, learner-bound, and lock out after repeated failur
   const createA = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${token}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
     payload: { name: "Learner A", pin: "1234" },
   });
   assert.equal(createA.statusCode, 200, createA.body);
@@ -72,7 +73,7 @@ test("learner PINs are hashed, learner-bound, and lock out after repeated failur
   const createB = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${token}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
     payload: { name: "Learner B", pin: "1234" },
   });
   assert.equal(createB.statusCode, 200, createB.body);
@@ -134,7 +135,7 @@ test("internal learner-pin-login (kid-safe gate, learner-id only) — the web BF
   const created = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${token}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
     payload: { name: "Kid Gate", pin: "4321" },
   });
   assert.equal(created.statusCode, 200, created.body);
@@ -199,7 +200,7 @@ test("legacy scrypt PIN imports verbatim, verifies, then upgrades to argon2 on l
   const created = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${token}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
     payload: { name: "Legacy Kid" },
   });
   assert.equal(created.statusCode, 200, created.body);

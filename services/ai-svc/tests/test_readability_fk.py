@@ -90,7 +90,7 @@ def retry_client(monkeypatch):
         return {"content": content, "model": "fake", "prompt_tokens": 5, "completion_tokens": 5}
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     async def fake_audit(**kwargs):
         return None
@@ -118,3 +118,16 @@ class TestReadabilityRetry:
         assert "READABILITY CORRECTION" in calls[1]
         assert body["quality_gate_passed"] is True
         assert body["content"] == SIMPLE
+
+
+@pytest.mark.parametrize("verdict,code", [(None, "safety_unavailable"), ({"allowed": False}, "safety_denied"), ({}, "safety_denied")])
+def test_generated_lesson_requires_an_explicit_safety_pass(retry_client, monkeypatch, verdict, code):
+    async def safety(**kwargs):
+        assert kwargs["policy_mode"] == "block"
+        return verdict
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", safety)
+    tc, calls = retry_client
+    response = tc.post("/api/ai/generate", json={"subject": "Science", "topic": "Plants", "grade_target": "4", "delivery_level": "2"})
+    assert response.status_code == 503
+    assert response.json()["detail"]["error"]["code"] == code
+    assert SIMPLE not in response.text and COMPLEX not in response.text

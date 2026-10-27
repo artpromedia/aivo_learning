@@ -38,7 +38,7 @@ def _chat_client(monkeypatch, replies: list[str]):
         )
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", fake_chat)
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", fake_rai)
@@ -111,7 +111,7 @@ def _homework_client(monkeypatch):
         }
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(homework_mod, "generate_completion", fake_generate)
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
@@ -170,7 +170,7 @@ def test_injected_problem_text_is_dropped_from_the_prompt(monkeypatch):
         }
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(homework_mod, "generate_completion", fake_generate)
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
@@ -239,10 +239,11 @@ def test_ai_mock_allowed_outside_production():
     assert_no_mock_provider_in_production({"AI_MOCK": "1"})
 
 
-def test_ai_mock_allowed_with_explicit_optout():
-    assert_no_mock_provider_in_production(
-        {"NODE_ENV": "production", "AI_MOCK": "1", "AIVO_ALLOW_KEYLESS_AI": "1"}
-    )
+def test_ai_mock_refused_even_with_legacy_optout():
+    with pytest.raises(RuntimeError):
+        assert_no_mock_provider_in_production(
+            {"NODE_ENV": "production", "AI_MOCK": "1", "AIVO_ALLOW_KEYLESS_AI": "1"}
+        )
 
 
 def test_prod_without_mock_boots():

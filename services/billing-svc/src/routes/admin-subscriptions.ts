@@ -1,3 +1,5 @@
+import { RecoveryError, readRecoverySubscription, revokePlanAccess } from "../lib/subscription-recovery.js";
+import { getStripe } from "../lib/stripe.js";
 /**
  * Platform-admin subscription provisioning.
  *
@@ -88,6 +90,7 @@ async function requireStepUp(
   user: JWTPayload,
   req: FastifyRequest,
   reply: FastifyReply,
+  requireEnforced = false,
 ): Promise<boolean> {
   const token = (req.headers["x-step-up-token"] as string) || "";
   let res: Response;
@@ -117,7 +120,7 @@ async function requireStepUp(
   } catch {
     /* ignore */
   }
-  if (res.ok && body?.valid) return true;
+  if (res.ok && body?.valid && (!requireEnforced || (body.skipped !== true && typeof body.jti === "string" && body.scope === "config:update"))) return true;
   reply.status(401).send({
     error: "Step-up required",
     code: "step_up_required",
@@ -128,6 +131,38 @@ async function requireStepUp(
 }
 
 export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
+  app.get<{ Params: { tenantId: string; subscriptionId: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/recovery", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden" });
+    const { tenantId, subscriptionId } = request.params;
+    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v))) return reply.code(400).send({ error: "invalid_id" });
+    const row = await readRecoverySubscription(db, tenantId, subscriptionId);
+    return row ? { subscriptionId: row.id, tenantId: row.tenant_id, status: row.stripe_status ?? row.status, provider: row.provider, version: row.version, refundPerformed: false } : reply.code(404).send({ error: "subscription_not_found" });
+  });
+  app.post<{ Params: { tenantId: string; subscriptionId: string }; Body: { reason?: string; expectedVersion?: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/revoke", async (request, reply) => {
+    const user = await requireAuth(request, reply);
+    if (!user) return;
+    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden" });
+    const { tenantId, subscriptionId } = request.params;
+    const key = request.headers["idempotency-key"];
+    const reason = typeof request.body?.reason === "string" ? request.body.reason.trim() : "";
+    const version = request.body?.expectedVersion;
+    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v)) || typeof key !== "string" || !/^[A-Za-z0-9_.:-]{16,128}$/.test(key) || !reason || reason.length > 1000 || !version || !/^[a-f0-9]{32}$/.test(version)) return reply.code(400).send({ error: "invalid_recovery_request" });
+    if (!(await requireStepUp(user, request, reply, true))) return;
+    try {
+      return await revokePlanAccess(db, { tenantId, subscriptionId, actorId: user.sub, expectedVersion: version, operationKey: key, reason }, async (id, operationKey) => {
+        const stripe = getStripe();
+        const current = await stripe.subscriptions.retrieve(id, {}, { timeout: 10000 });
+        if (current.status === "canceled") return current;
+        return stripe.subscriptions.cancel(id, {}, { idempotencyKey: operationKey, timeout: 10000 });
+      });
+    } catch (error) {
+      if (error instanceof RecoveryError) return reply.code(error.statusCode).send({ error: error.code });
+      request.log.error({ event: "subscription_recovery_unconfirmed" }, "Retry the same recovery operation to reconcile provider and access state");
+      return reply.code(503).send({ error: "recovery_unconfirmed", retryable: true });
+    }
+  });
   app.post(
     "/api/billing/admin/subscriptions/create",
     { schema: adminCreateSubscriptionSchema },

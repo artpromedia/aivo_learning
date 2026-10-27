@@ -144,6 +144,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin/content-cms/packs/validate" },
   ],
   billing: [
+    { method: "GET", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/recovery" },
+    { method: "POST", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/revoke" },
     { method: "GET", pattern: "/api/billing/admin/campaign-templates" },
     { method: "GET", pattern: "/api/billing/admin/campaigns" },
     { method: "POST", pattern: "/api/billing/admin/campaigns" },

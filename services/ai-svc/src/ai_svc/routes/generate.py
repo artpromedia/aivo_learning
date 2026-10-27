@@ -351,13 +351,14 @@ async def generate_content(req: ContentRequest):
             "functioningLevel": req.functioning_level,
             "accommodations": req.brain_context.get("active_accommodations") or [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
-    if rai_result and not rai_result.get("allowed", True):
-        logger.warning(
-            "responsible-AI flagged generated content: %s",
-            {"severity": rai_result.get("severity"), "subject": req.subject},
-        )
+    if rai_result is None or rai_result.get("allowed") is not True:
+        raise HTTPException(status_code=503, detail={"error": {
+            "code": "safety_unavailable" if rai_result is None else "safety_denied",
+            "retryable": rai_result is None,
+            "message": "This lesson could not be checked. Please try again later.",
+        }})
 
     await emit_ai_audit(
         event_type="AI_CONTENT_GENERATED",
@@ -968,8 +969,11 @@ async def tutor_chat(req: TutorChatRequest):
     rai_kwargs["integrity"] = wh.integrity_payload()
     rai_result = await evaluate_responsible_ai(**rai_kwargs)
     if rai_result is None:
-        policy_outcome = "unavailable" if responsible_ai_enabled() else "not_applicable"
-    elif not rai_result.get("allowed", True):
+        policy_outcome = "unavailable"
+        result["content"] = wh.ladder(ladder_locale)
+        gated = True
+        answer_withholding = {**answer_withholding, "outcome": WITHHOLDING_BLOCK}
+    elif rai_result.get("allowed") is not True:
         policy_outcome = "deny"
         logger.warning(
             "responsible-AI denied tutor chat reply (enforced): severity=%s",
@@ -2161,7 +2165,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             "functioningLevel": (req.parent_assessment or {}).get("functioningLevel"),
             "accommodations": [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
 
     draft_dict = payload.model_dump(exclude_none=True)

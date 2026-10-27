@@ -38,7 +38,7 @@ def _flag_off(monkeypatch):
     monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
 
 
-def _client(monkeypatch, replies: list[str], *, rai=None, stub_rai: bool = True):
+def _client(monkeypatch, replies: list[str], *, rai={"allowed": True}, stub_rai: bool = True):
     calls: dict = {"n": 0, "messages": [], "kwargs": [], "rai": []}
 
     async def fake_chat(messages, max_tokens=1500, tenant_id=None, **kwargs):
@@ -220,9 +220,10 @@ def test_flag_off_still_runs_the_validator(monkeypatch):
     tc, calls = _client(monkeypatch, [LEAK, CLEAN], stub_rai=False)
     res = _post(tc, "what is 6 times 7")
     body = res.json()
-    assert body["answer_withholding"]["outcome"] == "rewrite"
-    assert body["response"] == CLEAN
-    assert body["policy_outcome"] == "not_applicable"
+    assert body["answer_withholding"]["outcome"] == "block"
+    assert body["response"] != CLEAN
+    assert body["gated"] is True
+    assert body["policy_outcome"] == "unavailable"
     assert calls["n"] == 2
 
 
@@ -381,7 +382,8 @@ def test_rai_unavailable_with_flag_on_is_reported(monkeypatch):
     tc, _calls = _client(monkeypatch, [CLEAN], rai=None)
     body = _post(tc, "what is 6 times 7").json()
     assert body["policy_outcome"] == "unavailable"
-    assert body["response"] == CLEAN
+    assert body["response"] != CLEAN
+    assert body["gated"] is True
 
 
 def _gate_result(passed: bool, failed: tuple[str, ...] = ()) -> dict:
@@ -490,7 +492,7 @@ def test_unserved_pools_fall_to_the_aivo_only_plane_ladder(monkeypatch):
         }
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", refused_chat)
     monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", plane)

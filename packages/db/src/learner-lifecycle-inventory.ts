@@ -632,6 +632,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerProfiles", "learner_profiles", ["learner_id"], "review_required"],
+  ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
   ["learnerProjectArtifactRevisions", "learner_project_artifact_revisions", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjectArtifacts", "learner_project_artifacts", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjectFeedback", "learner_project_feedback", ["learner_id"], "learning-svc/export+erase"],

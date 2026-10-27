@@ -12,21 +12,12 @@ export function identityRateLimitOptions(redis?: unknown): Record<string, unknow
     // single user. 300/min still trips on real abuse but lets the
     // dashboard render without throttling.
     //
-    // Behind Cloudflare + ingress-nginx, request.ip can collapse to a
-    // Cloudflare POP IP (shared by many users) even with trustProxy,
-    // because ingress-nginx is not configured with the Cloudflare CIDR
-    // set. Cloudflare always sends CF-Connecting-IP with the real
-    // client IP, so use it as the bucket key and fall back to req.ip
-    // for direct-to-cluster calls (smoke tests, in-cluster traffic).
+    // request.ip is derived only through IDENTITY_TRUSTED_PROXY_CIDRS.
+    // A raw CF-Connecting-IP header is never an identity for this bucket.
     max: 300,
     timeWindow: "1 minute",
     ...(redis ? { redis } : {}),
-    keyGenerator: (req: any) => {
-      const cf = req.headers?.["cf-connecting-ip"];
-      if (typeof cf === "string" && cf.length > 0) return cf;
-      if (Array.isArray(cf) && cf[0]) return cf[0];
-      return req.ip;
-    },
+    keyGenerator: (req: any) => req.ip,
     // IX04: integration-svc's in-cluster calls to /internal/lms/* (every
     // LTI launch) and /internal/roster/* (one call per SIS record) all
     // share one integration-svc pod IP. A request there that presents the

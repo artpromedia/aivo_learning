@@ -107,154 +107,24 @@ def test_transcription_requires_a_tenant_before_any_egress(ledger):
     assert ledger.checks == []
 
 
-def test_budget_is_checked_before_the_provider_is_called(monkeypatch):
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    blocked = RecordingLedger(blocked=True)
-    monkeypatch.setattr(media_gateway, "get_ledger", lambda: blocked)
-    attempts: list[str] = []
-
-    async def attempt(model: str) -> MediaOutput:
-        attempts.append(model)
-        return MediaOutput(text="hi")
-
-    with pytest.raises(BudgetExceeded):
-        _run(
-            run_governed_media_call(
-                modality="transcription",
-                tenant_id=TENANT,
-                purpose="transcribe",
-                models=("whisper-1",),
-                attempt=attempt,
-                input_bytes=len(AUDIO),
-            )
-        )
-    assert attempts == []
-    assert blocked.checks == [TENANT]
-
-
-def test_served_transcription_charges_and_receipts_without_payload(ledger, caplog):
-    transcript = "the cat sat on the mat"
-
-    async def attempt(model: str) -> MediaOutput:
-        return MediaOutput(text=transcript, duration_seconds=90.0, language="en")
-
-    with caplog.at_level(logging.INFO):
-        result = _run(
-            run_governed_media_call(
-                modality="transcription",
-                tenant_id=TENANT,
-                purpose="transcribe",
-                models=("whisper-1", "groq/whisper-large-v3"),
-                attempt=attempt,
-                input_bytes=len(AUDIO),
-            )
-        )
-    # 90 s at 0.6 ¢/min → 0.9 ¢ → rounded UP to 1 ¢ and charged.
-    assert result.cost_cents == 1
-    assert ledger.checks == [TENANT]
-    assert ledger.records == [(TENANT, 1)]
-    assert result.model == "whisper-1" and result.provider == "openai"
-    assert result.output.text == transcript
-
-    receipt = routing_receipts.lookup_receipt(result.receipt_id)
-    assert receipt is not None
-    assert receipt["tenant_id"] == TENANT
-    assert receipt["served_model"] == "whisper-1"
-    assert receipt["prompt_version"] == MEDIA_RECEIPT_VERSION
-    assert receipt["cost_cents"] == 1
-    served = receipt["route"][0]
-    assert served["outcome"] == "served"
-    assert served["modality"] == "transcription"
-    assert served["provider"] == "openai"
-    assert served["input_bytes"] == len(AUDIO)
-    assert served["output_bytes"] == len(transcript.encode())
-
-    # Neither the receipt nor any log line carries the audio or the transcript
-    # — the transcript is bound by hash only, exactly like an LLM answer.
-    everything = json.dumps(receipt) + "\n" + "\n".join(r.getMessage() for r in caplog.records)
-    assert transcript not in everything
-    assert AUDIO.hex() not in everything
-    assert TENANT not in "\n".join(
-        r.getMessage() for r in caplog.records if "media_egress" in r.getMessage()
-    )
-    receipt_lines = [
-        r.getMessage() for r in caplog.records if '"event": "routing_receipt"' in r.getMessage()
-    ]
-    assert receipt_lines
-    logged = json.loads(receipt_lines[-1])
-    assert logged["response_sha256"] == hashlib.sha256(transcript.encode()).hexdigest()
-    assert (
-        logged["prompt_sha256"]
-        == hashlib.sha256(f"{MEDIA_RECEIPT_VERSION}:transcription:transcribe".encode()).hexdigest()
-    )
-
-
-def test_fallback_chain_records_the_failed_attempt(ledger):
-    async def attempt(model: str) -> MediaOutput:
-        if model == "whisper-1":
-            raise TimeoutError("provider hung")
-        return MediaOutput(text="ok")
-
-    result = _run(
-        run_governed_media_call(
-            modality="transcription",
-            tenant_id=TENANT,
-            purpose="transcribe",
-            models=("whisper-1", "groq/whisper-large-v3"),
-            attempt=attempt,
-            input_bytes=10,
-        )
-    )
-    assert result.model == "groq/whisper-large-v3"
-    assert result.provider == "groq"
-    route = routing_receipts.lookup_receipt(result.receipt_id)["route"]
-    assert [r["outcome"] for r in route] == ["error", "served"]
-    assert route[0]["error"] == "TimeoutError"
-    assert "provider hung" not in json.dumps(route)
-    assert ledger.records == [(TENANT, 1)]
-
-
-def test_every_model_failing_raises_with_the_route_and_charges_nothing(ledger):
-    async def attempt(model: str) -> MediaOutput:
-        raise ConnectionError("down")
-
-    with pytest.raises(MediaEgressFailed) as info:
-        _run(
-            run_governed_media_call(
-                modality="speech",
-                tenant_id=TENANT,
-                purpose="speech-buddy-tts",
-                models=("tts-1",),
-                attempt=attempt,
-                input_chars=40,
-            )
-        )
-    assert [r["outcome"] for r in info.value.route] == ["error"]
-    assert isinstance(info.value.last_error, ConnectionError)
+@pytest.mark.parametrize("modality", ["transcription", "speech"])
+def test_owned_policy_refuses_legacy_media_without_charging_or_egress(ledger, modality):
+    from unittest.mock import AsyncMock
+    attempt = AsyncMock(return_value=MediaOutput(text="private transcript"))
+    with pytest.raises(MediaEgressFailed) as exc:
+        _run(run_governed_media_call(modality=modality, tenant_id=TENANT, purpose="owned-policy", models=("whisper-1", "groq/whisper-large-v3", "aivo-relabelled"), attempt=attempt, input_bytes=len(AUDIO)))
+    attempt.assert_not_awaited()
+    assert exc.value.route == []
+    assert str(exc.value.last_error) == "owned_media_unavailable"
     assert ledger.records == []
 
 
-def test_speech_is_charged_by_characters(ledger):
-    async def attempt(model: str) -> MediaOutput:
-        return MediaOutput(audio_bytes=b"\x01" * 2048)
 
-    result = _run(
-        run_governed_media_call(
-            modality="speech",
-            tenant_id=TENANT,
-            purpose="speech-buddy-tts",
-            models=("tts-1",),
-            attempt=attempt,
-            input_chars=2500,
-        )
-    )
-    # 2.5K chars at 1.5 ¢/1K → 3.75 → 4 ¢.
-    assert result.cost_cents == 4
-    assert ledger.records == [(TENANT, 4)]
-    served = routing_receipts.lookup_receipt(result.receipt_id)["route"][0]
-    assert served["modality"] == "speech"
-    assert served["input_chars"] == 2500
-    assert served["output_bytes"] == 2048
+
+
+
+
+
 
 
 def test_gateway_only_prices_transcription_and_speech(ledger):
@@ -306,57 +176,24 @@ def test_price_overrides_and_min_charge(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def test_whisper_stt_refuses_without_tenant_and_receipts_with_one(ledger, monkeypatch):
-    seen: list[dict] = []
-
-    async def fake_atranscription(**kwargs):
-        seen.append(kwargs)
-
-        class _R:
-            text = "hello buddy"
-            duration = 3.0
-
-        return _R()
-
-    monkeypatch.setattr(litellm, "atranscription", fake_atranscription)
-    stt = WhisperSTT()
-    with pytest.raises(TenantBudgetRequired):
-        _run(stt.transcribe(AUDIO, mime_type="audio/webm", locale="en-US"))
-    assert seen == []
-
-    result = _run(stt.transcribe(AUDIO, mime_type="audio/webm", locale="en-US", tenant_id=TENANT))
-    assert isinstance(result, STTResult)
-    assert result.transcript == "hello buddy"
-    assert seen[0]["language"] == "en"
-    assert ledger.records == [(TENANT, 1)]
-    receipts = [r for r in routing_receipts._recent.values() if r["tenant_id"] == TENANT]
-    assert receipts and receipts[-1]["route"][0]["modality"] == "transcription"
+def test_legacy_stt_adapter_cannot_reach_vendor(ledger, monkeypatch):
+    from unittest.mock import AsyncMock
+    vendor = AsyncMock(side_effect=AssertionError("vendor reached"))
+    monkeypatch.setattr(litellm, "atranscription", vendor)
+    with pytest.raises(MediaEgressFailed):
+        _run(WhisperSTT().transcribe(AUDIO, mime_type="audio/webm", locale="en-US", tenant_id=TENANT))
+    vendor.assert_not_awaited()
+    assert ledger.records == []
 
 
-def test_litellm_tts_refuses_without_tenant_and_receipts_with_one(ledger, monkeypatch):
-    seen: list[dict] = []
-
-    async def fake_aspeech(**kwargs):
-        seen.append(kwargs)
-
-        class _R:
-            content = b"\x02" * 512
-
-        return _R()
-
-    monkeypatch.setattr(litellm, "aspeech", fake_aspeech)
-    tts = LitellmTTS()
-    with pytest.raises(TenantBudgetRequired):
-        _run(tts.synthesize("Hi there!", age_band="6-9"))
-    assert seen == []
-
-    result = _run(tts.synthesize("Hi there!", age_band="6-9", tenant_id=TENANT))
-    assert result.audio_bytes == b"\x02" * 512
-    assert seen[0]["voice"] == "shimmer"
-    assert ledger.records == [(TENANT, 1)]
-    receipts = [r for r in routing_receipts._recent.values() if r["tenant_id"] == TENANT]
-    assert receipts[-1]["route"][0]["modality"] == "speech"
-    assert receipts[-1]["route"][0]["output_bytes"] == 512
+def test_legacy_tts_adapter_cannot_reach_vendor(ledger, monkeypatch):
+    from unittest.mock import AsyncMock
+    vendor = AsyncMock(side_effect=AssertionError("vendor reached"))
+    monkeypatch.setattr(litellm, "aspeech", vendor)
+    with pytest.raises(MediaEgressFailed):
+        _run(LitellmTTS().synthesize("Hi", age_band="6-9", tenant_id=TENANT))
+    vendor.assert_not_awaited()
+    assert ledger.records == []
 
 
 class RecordingSTT(MockSTT):

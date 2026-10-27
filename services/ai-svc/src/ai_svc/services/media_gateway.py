@@ -314,80 +314,12 @@ async def run_governed_media_call(
     """
     if modality not in ("transcription", "speech"):
         raise ValueError(f"run_governed_media_call does not serve {modality!r}")
-    tenant = require_tenant_budget(tenant_id, purpose=purpose)
-    await get_ledger().check(tenant)
+    # The existing attempt callbacks invoke vendor SDKs. They must never run
+    # under AIVO's owned-only runtime policy, even if a caller relabels a
+    # model id. A governed owned STT/TTS adapter is a separate capability.
+    require_tenant_budget(tenant_id, purpose=purpose)
+    raise MediaEgressFailed(modality, [], RuntimeError("owned_media_unavailable"))
 
-    chain = [m for m in models if m]
-    route: list[dict[str, Any]] = []
-    last_error: Exception | None = None
-    for model in chain:
-        started = time.perf_counter()
-        try:
-            output = await attempt(model)
-        except Exception as exc:  # provider error → next model, recorded
-            logger.warning("media %s model %s failed: %s", modality, model, type(exc).__name__)
-            route.append(
-                _route_entry(
-                    model=model,
-                    modality=modality,
-                    outcome="error",
-                    input_bytes=input_bytes,
-                    input_chars=input_chars,
-                    error=type(exc).__name__,
-                )
-            )
-            last_error = exc
-            continue
-        duration_ms = int((time.perf_counter() - started) * 1000)
-        cost_cents = _cost_for(
-            modality, model, input_bytes=input_bytes, input_chars=input_chars, output=output
-        )
-        await get_ledger().record(tenant, cost_cents)
-        route.append(
-            _route_entry(
-                model=model,
-                modality=modality,
-                outcome="served",
-                input_bytes=input_bytes,
-                input_chars=input_chars,
-                output_bytes=output.output_bytes,
-            )
-        )
-        receipt_id = emit_media_receipt(
-            modality=modality,
-            purpose=purpose,
-            tenant_id=tenant,
-            requested_model=requested_model,
-            served_model=model,
-            route=route,
-            cost_cents=cost_cents,
-            response_text=output.text or "",
-        )
-        return MediaResult(
-            modality=modality,
-            model=model,
-            provider=provider_for(model),
-            receipt_id=receipt_id,
-            cost_cents=cost_cents,
-            input_bytes=input_bytes,
-            input_chars=input_chars,
-            output_bytes=output.output_bytes,
-            duration_ms=duration_ms,
-            output=output,
-        )
-
-    logger.error(
-        json.dumps(
-            {
-                "event": "media_egress_failed",
-                "modality": modality,
-                "purpose": purpose,
-                "tenant_scope": hash_stable_id(tenant),
-                "route": route,
-            }
-        )
-    )
-    raise MediaEgressFailed(modality, route, last_error)
 
 
 __all__ = [

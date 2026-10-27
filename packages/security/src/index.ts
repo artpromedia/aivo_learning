@@ -414,6 +414,14 @@ export async function verifyJWT<T = JWTPayload>(
   });
   if ((opts.tokenUse ?? "access") === "access") {
     const p = payload as Record<string, unknown>;
+    // Production support view is held until durable revocation and every
+    // service's write boundary are certified. Reject existing bearers too.
+    if (p.imp === true && [process.env.NODE_ENV, process.env.ENV].some(v => v === "production" || v === "staging")) {
+      throw new Error("Impersonation unavailable pending durable authorization certification");
+    }
+    if (p.imp === true && (typeof p.imp_exp !== "number" || p.imp_exp <= Date.now() / 1000 || typeof p.act !== "string" || typeof p.imp_sid !== "string")) {
+      throw new Error("Impersonation session expired or incomplete");
+    }
     if (p.purpose !== undefined) {
       throw new Error(
         `verifyJWT: token with purpose "${String(p.purpose)}" is not an access token`,

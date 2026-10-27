@@ -46,7 +46,7 @@ HARD_TO_READ = (
 )
 
 
-def _client(monkeypatch, replies: list[Any], *, rai=None, rai_enabled: bool = False):
+def _client(monkeypatch, replies: list[Any], *, rai={"allowed": True}, rai_enabled: bool = False):
     """A homework client whose stub model serves ``replies`` in order (an
     Exception instance is raised instead of served)."""
     calls: list[dict[str, Any]] = []
@@ -160,8 +160,8 @@ def test_flag_off_the_validator_still_runs(monkeypatch):
     tc, calls, rai_calls = _client(monkeypatch, ["Great job! 6×7 is 42", CLEAN], rai_enabled=False)
     body = tc.post("/api/ai/homework/chat", json=_body()).json()
     assert len(calls) == 2
-    assert body["policy_outcome"] == "not_applicable"
-    assert rai_calls == []
+    assert body["policy_outcome"] == "pass"
+    assert len(rai_calls) == 1
     assert body["answer_withholding"]["outcome"] == "rewrite"
     assert body["response"] == CLEAN
 

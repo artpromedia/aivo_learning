@@ -278,12 +278,12 @@ async def run_semantic_safety(content: str, *, tenant_id: str | None = None) -> 
     try:
         from .llm_gateway import generate_completion
     except Exception as exc:
-        logger.warning("Semantic safety unavailable: %s", exc)
+        logger.warning("Semantic safety unavailable: %s", type(exc).__name__)
         return {
             "gate": "semantic_safety",
-            "passed": True,
-            "score": 1.0,
-            "details": {"skipped": True},
+            "passed": False,
+            "score": 0.0,
+            "details": {"unavailable": True},
         }
 
     system_prompt = (
@@ -303,12 +303,12 @@ async def run_semantic_safety(content: str, *, tenant_id: str | None = None) -> 
         )
         text = (result.get("content") or "").strip()
     except Exception as exc:
-        logger.warning("Semantic safety call failed: %s", exc)
+        logger.warning("Semantic safety call failed: %s", type(exc).__name__)
         return {
             "gate": "semantic_safety",
-            "passed": True,
-            "score": 1.0,
-            "details": {"error": str(exc)},
+            "passed": False,
+            "score": 0.0,
+            "details": {"unavailable": True},
         }
 
     upper = text.upper()
@@ -341,7 +341,8 @@ async def run_semantic_safety(content: str, *, tenant_id: str | None = None) -> 
             "score": 0.0,
             "details": {"reason": reason},
         }
-    return {"gate": "semantic_safety", "passed": True, "score": 1.0, "details": {}}
+    safe = text.upper() == "SAFE"
+    return {"gate": "semantic_safety", "passed": safe, "score": 1.0 if safe else 0.0, "details": {} if safe else {"invalid_verdict": True}}
 
 
 def _gate_safety(content: str) -> dict:
