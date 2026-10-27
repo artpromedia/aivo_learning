@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Session } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -30,8 +31,14 @@ export default function TherapistSessionsPage() {
   // The active client from the therapist's own scope (same source the goals
   // page uses) — the gentle roll-up is per learner, never per caseload.
   const scope = useTherapistScope();
+  const search = useSearchParams();
+  const requestedLearnerId = search.get("learner");
+  const requestedSessionId = search.get("session");
+  const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
   const sessions = useResult(() => api.listTherapySessions(), []);
-  const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
+  const rows = [...(sessions.data ?? [])]
+    .filter((row) => (!requestedLearnerId || row.learnerId === requestedLearnerId) && (!requestedSessionId || row.id === requestedSessionId))
+    .sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
   const [active, setActive] = React.useState<Session | null>(null);
   const [notes, setNotes] = React.useState("");
@@ -145,7 +152,7 @@ export default function TherapistSessionsPage() {
         {sessions.status === "error" && (
           <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
-        {sessions.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} variant="compact" />}
+        {sessions.status === "success" && rows.length === 0 && <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("empty")} body={hasExactQuery ? tc("states.notFoundBody") : undefined} variant="compact" />}
         {sessions.status === "success" && rows.length > 0 && (
           <div className="flex flex-col gap-2.5">
             {rows.map((s) => {

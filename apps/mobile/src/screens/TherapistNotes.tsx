@@ -45,6 +45,7 @@ export function TherapistNotes() {
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const requestedLearnerId = intent?.params.learnerId;
   const requestedSessionId = intent?.params.sessionId;
+  const hasExactIntent = Boolean(requestedLearnerId || requestedSessionId);
   const learnerId = requestedLearnerId ?? activeId ?? (requestedSessionId ? "" : list[0]?.id ?? "");
   const learnerName = list.find((l) => l.id === learnerId)?.name ?? t("thisLearner");
 
@@ -53,6 +54,9 @@ export function TherapistNotes() {
     () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId),
     [sessions.data, learnerId],
   );
+  const requestedLearnerMissing = hasExactIntent && caseload.status === "success" && requestedLearnerId
+    ? !list.some((learner) => learner.id === requestedLearnerId)
+    : false;
   const [sessionId, setSessionId] = React.useState<string | null>(requestedSessionId ?? null);
 
   // When the learner changes, a session selected for the previous learner is
@@ -194,6 +198,10 @@ export function TherapistNotes() {
       );
     }
   };
+
+  if (requestedLearnerMissing || (hasExactIntent && sessions.status === "success" && requestedSessionId && !learnerSessions.some((session) => session.id === requestedSessionId))) {
+    return <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{stateT("errorBody")}</Text></View>;
+  }
 
   return (
     <View>

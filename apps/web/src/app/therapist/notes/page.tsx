@@ -25,6 +25,7 @@
  */
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
@@ -56,7 +57,11 @@ export default function TherapistNotesPage() {
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { status, has, activeLearner, nameFor } = useTherapistScope();
-  const learnerId = activeLearner?.learnerId ?? null;
+  const search = useSearchParams();
+  const requestedLearnerId = search.get("learner");
+  const requestedSessionId = search.get("session");
+  const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
+  const learnerId = requestedLearnerId ?? activeLearner?.learnerId ?? null;
 
   const sessions = useResult<Session[]>(
     () => api.listTherapySessions(),
@@ -81,8 +86,8 @@ export default function TherapistNotesPage() {
   // Sessions for the ACTIVE learner only. A session belonging to another
   // learner must never be selectable here.
   const learnerSessions = React.useMemo(
-    () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId),
-    [sessions.data, learnerId],
+    () => (sessions.data ?? []).filter((s) => s.learnerId === learnerId && (!requestedSessionId || s.id === requestedSessionId)),
+    [sessions.data, learnerId, requestedSessionId],
   );
 
   // When the learner changes, the selected session is no longer theirs.
@@ -196,7 +201,7 @@ export default function TherapistNotesPage() {
             />
           )}
           {sessions.status === "success" && learnerSessions.length === 0 && (
-            <EmptyState title={t("noSessions")} body={t("noSessionsBody")} variant="compact" />
+            <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("noSessions")} body={hasExactQuery ? tc("states.notFoundBody") : t("noSessionsBody")} variant="compact" />
           )}
 
           {learnerSessions.length > 0 && (

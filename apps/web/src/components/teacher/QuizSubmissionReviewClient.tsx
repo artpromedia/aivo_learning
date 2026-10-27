@@ -17,7 +17,12 @@ export type ReviewRecovery =
 export function reviewRecoveryFor(error?: ReviewError): ReviewRecovery {
   const code = error?.code;
   const details = error?.details ?? {};
-  const upstream = typeof details.error === "string" ? details.error : typeof details.code === "string" ? details.code : "";
+  const bodyError = details.body && typeof details.body === "object" ? (details.body as Record<string, unknown>).error : undefined;
+  const upstream = typeof bodyError === "string"
+    ? bodyError
+    : bodyError && typeof bodyError === "object" && typeof (bodyError as Record<string, unknown>).code === "string"
+      ? (bodyError as Record<string, unknown>).code as string
+      : typeof details.code === "string" ? details.code : "";
   if (code === "SVC_400") return "validation";
   if (code === "SVC_403") return "forbidden";
   if (code === "SVC_404") return "not_found";
@@ -83,7 +88,7 @@ export default function QuizSubmissionReviewClient() {
     return <EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} />;
   }
   const detail = read.data;
-  const graded = detail.submission.status !== "pending" || !detail.canReview || status === "human";
+  const graded = detail.submission.status !== "submitted" || !detail.canReview || status === "human";
   const onPointsChange = (responseId: string, value: number, max: number) => {
     const bounded = Math.max(0, Math.min(value, max));
     const nextKey = reviewKeyAfterEdit(keyRef.current, attemptedRef.current?.points ?? null, responseId, bounded);
@@ -112,8 +117,8 @@ export default function QuizSubmissionReviewClient() {
     );
     if (result.status === "success") {
       setMessage(c("states.savedToast"));
-      setStatus("ready");
       window.dispatchEvent(new Event("aivo:role-task-feed-reload"));
+      await load();
       router.refresh();
       return;
     }
@@ -175,7 +180,7 @@ export default function QuizSubmissionReviewClient() {
         })}
       </div>
       {!graded && <button type="button" onClick={() => void save()} disabled={status === "saving" || status === "key_conflict"} className="rounded-lg bg-primary px-4 py-2 font-bold text-white disabled:opacity-50">{status === "saving" ? c("states.loading") : status === "retry" ? c("actions.tryAgain") : c("actions.save")}</button>}
-      {graded && <p className="text-sm font-bold text-muted">{detail.submission.status !== "pending" ? t("alreadyGraded") : status === "human" ? message : t("alreadyGraded")}</p>}
+      {graded && <p className="text-sm font-bold text-muted">{detail.submission.status !== "submitted" ? t("alreadyGraded") : status === "human" ? message : t("alreadyGraded")}</p>}
       {status === "key_conflict" && <p className="text-sm">{t("editToRetry")}</p>}
     </div>
   );

@@ -12,6 +12,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
@@ -41,19 +42,21 @@ function NoAccessSplash() {
 function PageFrame({
   title,
   subtitle,
+  learnerId,
   children,
 }: {
   title: string;
   subtitle?: string;
+  learnerId?: string | null;
   children: React.ReactNode;
 }) {
   const tc = useTranslations("common");
-  const { status, activeLearner } = useCaregiverScope();
+  const { status, activeLearner, nameFor } = useCaregiverScope();
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (status === "no-access") return <NoAccessSplash />;
   return (
     <div>
-      <CaregiverAccessBanner learnerLabel={activeLearner?.learnerId} />
+      <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
       <LearnerSwitcher />
       <h1 className="font-heading text-[28px] font-bold text-ink">{title}</h1>
       {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
@@ -65,9 +68,15 @@ function PageFrame({
 /** Helper that wires a `useResult` query against the active learner id. */
 function useActiveLearnerResult<T>(
   fn: (id: string) => Promise<{ status: string; data?: T; error?: any }>,
+  requestedLearnerId?: string | null,
 ): { status: string; data?: T; error?: any; reload: () => void } {
-  const { status, activeLearnerId } = useCaregiverScope();
-  const id = activeLearnerId ?? "";
+  const { status, activeLearnerId, learners } = useCaregiverScope();
+  const requestedGranted = requestedLearnerId
+    ? learners.some((learner) => learner.learnerId === requestedLearnerId)
+    : true;
+  const id = requestedLearnerId
+    ? (requestedGranted ? requestedLearnerId : "")
+    : (activeLearnerId ?? "");
   // Stay pending only while the scope itself is resolving (firing with an
   // empty id would 404 at family-svc, e.g. `/api/family/learners//mastery`).
   // Once the scope settles with no learner, resolve empty so each view's real
@@ -84,11 +93,14 @@ function useActiveLearnerResult<T>(
 
 /** Real learner/inviter labels for page subtitles — never canned English,
  *  and never a learner id dressed up as a name. */
-function useScopeNames() {
+function useScopeNames(requestedLearnerId?: string | null) {
   const tc = useTranslations("common");
   const { activeLearner, invitingParentName, nameFor } = useCaregiverScope();
+  const learner = requestedLearnerId
+    ? nameFor(requestedLearnerId)
+    : (activeLearner ? nameFor(activeLearner.learnerId) : null);
   return {
-    learner: (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner"),
+    learner: learner ?? tc("aLearner"),
     inviter: invitingParentName ?? tc("theParent"),
   };
 }
@@ -130,26 +142,33 @@ function ProgressContent() {
 // ── assignments ──────────────────────────────────────────────────────────
 export function CaregiverAssignmentsView() {
   const t = useTranslations("caregiver.assignments");
+  const search = useSearchParams();
+  const requestedLearnerId = search.get("learner");
+  const requestedAssignmentId = search.get("assignment");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
-      <PermissionGuarded permission="caregiver.assignments.view">
-        <AssignmentsContent />
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames(requestedLearnerId))} learnerId={requestedLearnerId}>
+      <PermissionGuarded permission="caregiver.assignments.view" requestedLearnerId={requestedLearnerId}>
+        <AssignmentsContent requestedLearnerId={requestedLearnerId} requestedAssignmentId={requestedAssignmentId} />
       </PermissionGuarded>
     </PageFrame>
   );
 }
 
-function AssignmentsContent() {
+function AssignmentsContent({ requestedLearnerId, requestedAssignmentId }: { requestedLearnerId: string | null; requestedAssignmentId: string | null }) {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.assignments");
-  const hw = useActiveLearnerResult((id) => api.listHomework(id) as any);
+  const hw = useActiveLearnerResult((id) => api.listHomework(id) as any, requestedLearnerId);
   if (hw.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   const list = (hw.data as any[]) ?? [];
-  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  const exact = requestedAssignmentId ? list.filter((assignment) => assignment.id === requestedAssignmentId) : list;
+  if (requestedAssignmentId && exact.length === 0) {
+    return <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />;
+  }
+  if (exact.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
     <ul className="space-y-3">
-      {list.map((a: any) => (
+      {exact.map((a: any) => (
         <li key={a.id} className="rounded-[14px] border border-default bg-card p-4">
           <div className="text-[13.5px] font-bold text-ink">{a.title}</div>
           <div className="text-[12.5px] text-muted">{a.subject} · due {a.dueDate}</div>
@@ -193,30 +212,39 @@ function GoalsContent() {
 // ── sessions ────────────────────────────────────────────────────────────
 export function CaregiverSessionsView() {
   const t = useTranslations("caregiver.sessions");
+  const search = useSearchParams();
+  const requestedLearnerId = search.get("learner");
+  const requestedSessionId = search.get("session");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
-      <PermissionGuarded permission="caregiver.schedule.view">
-        <SessionsContent />
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames(requestedLearnerId))} learnerId={requestedLearnerId}>
+      <PermissionGuarded permission="caregiver.schedule.view" requestedLearnerId={requestedLearnerId}>
+        <SessionsContent requestedLearnerId={requestedLearnerId} requestedSessionId={requestedSessionId} />
       </PermissionGuarded>
     </PageFrame>
   );
 }
 
-function SessionsContent() {
+function SessionsContent({ requestedLearnerId, requestedSessionId }: { requestedLearnerId: string | null; requestedSessionId: string | null }) {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.sessions");
   const { activeLearnerId } = useCaregiverScope();
-  const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any);
+  const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any, requestedLearnerId);
   if (sessions.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (sessions.data as any[]) ?? [];
+  const exact = requestedSessionId ? list.filter((session) => session.id === requestedSessionId) : list;
+  if (requestedSessionId && exact.length === 0) {
+    return <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />;
+  }
   // Completed adaptive-lesson summaries render even when no upcoming sessions
   // exist — a caregiver's most common view the morning after a lesson.
-  const summaries = activeLearnerId ? <LessonShellSummariesSection learnerId={activeLearnerId} /> : null;
-  if (list.length === 0) return <div><EmptyState title={t("empty")} body="" />{summaries}</div>;
+  const summaries = !requestedSessionId && (requestedLearnerId ?? activeLearnerId)
+    ? <LessonShellSummariesSection learnerId={requestedLearnerId ?? activeLearnerId!} />
+    : null;
+  if (exact.length === 0) return <div><EmptyState title={t("empty")} body="" />{summaries}</div>;
   return (
     <div>
       <ul className="space-y-3">
-        {list.map((s: any) => (
+        {exact.map((s: any) => (
           <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
             <div className="text-[13.5px] font-bold text-ink">{s.title}</div>
             <div className="text-[12.5px] text-muted">{s.kind} · {s.startsAt}</div>

@@ -15,6 +15,7 @@ export async function getCompleteRoleTaskFeed(
     if (kindCoverage.verdict !== "available" || !kindCoverage.nextCursor) continue;
     let cursor: string | null = kindCoverage.nextCursor;
     let restarted = false;
+    let failed = false;
     while (cursor) {
       let page = await api.getRoleTasks(role, { ...base, kind: kindCoverage.kind, cursor });
       if (page.status !== "success" && page.error?.code === "SVC_400" && !restarted) {
@@ -24,12 +25,22 @@ export async function getCompleteRoleTaskFeed(
       }
       if (page.status !== "success" || !page.data) {
         coverage.set(kindCoverage.kind, { ...kindCoverage, verdict: "unavailable", complete: false, nextCursor: null, reason: "continuation_failed" });
+        failed = true;
         break;
       }
       for (const task of page.data.tasks) tasks.set(task.id, task);
       const next = page.data.coverage.find((item) => item.kind === kindCoverage.kind);
       cursor = next?.nextCursor ?? null;
       if (next) coverage.set(kindCoverage.kind, next);
+    }
+    if (!failed) {
+      const totalCount = [...tasks.values()].filter((task) => task.kind === kindCoverage.kind).length;
+      coverage.set(kindCoverage.kind, {
+        ...(coverage.get(kindCoverage.kind) ?? kindCoverage),
+        complete: true,
+        nextCursor: null,
+        totalCount,
+      });
     }
   }
   return {

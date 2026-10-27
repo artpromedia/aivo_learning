@@ -38,7 +38,7 @@ export function TherapistGoals() {
   const requestedLearnerId = intent?.params.learnerId;
   const requestedGoalId = intent?.params.goalId;
   const hasExactIntent = Boolean(requestedLearnerId || requestedGoalId);
-  const client = list.find((l) => l.id === (requestedLearnerId ?? activeId)) ?? (!hasExactIntent && list.length === 1 ? list[0] : undefined);
+  const client = list.find((l) => l.id === (requestedLearnerId ?? activeId)) ?? (!hasExactIntent ? list[0] : undefined);
   const r = useData<IEPGoal[]>(
     () => (client ? api.listTherapyGoals(client.id) : present<IEPGoal[]>([])),
     [client?.id],

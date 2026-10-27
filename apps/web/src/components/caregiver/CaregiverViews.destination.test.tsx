@@ -1,0 +1,91 @@
+/** @vitest-environment jsdom */
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CaregiverAssignmentsView, CaregiverSessionsView } from "./CaregiverViews";
+
+const mocks = vi.hoisted(() => ({
+  scope: {
+    status: "ready",
+    learners: [
+      { learnerId: "learner-a", relationship: "caregiver", status: "ACCEPTED" },
+      { learnerId: "learner-b", relationship: "caregiver", status: "ACCEPTED" },
+    ],
+    activeLearner: { learnerId: "learner-a", relationship: "caregiver", status: "ACCEPTED" },
+    activeLearnerId: "learner-a",
+    setActiveLearnerId: vi.fn(),
+    effective: null,
+    invitingParentName: "Parent",
+    nameFor: (learnerId: string) => learnerId === "learner-b" ? "Learner B" : "Learner A",
+    suspended: false,
+    revoked: false,
+    has: vi.fn(() => true),
+    reload: vi.fn(),
+    endedGrants: [],
+  },
+  search: "learner=learner-b&assignment=assignment-b",
+  listHomework: vi.fn(),
+  listSessions: vi.fn(),
+  getEffectivePermissions: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(mocks.search),
+}));
+
+vi.mock("next/link", () => ({ default: ({ href, children }: any) => <a href={href}>{children}</a> }));
+vi.mock("next-intl", () => ({ useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}` }));
+vi.mock("@/lib/api", () => ({
+  listHomework: (...args: unknown[]) => mocks.listHomework(...args),
+  listSessions: (...args: unknown[]) => mocks.listSessions(...args),
+}));
+vi.mock("@/lib/api/wire/access", () => ({
+  getEffectivePermissions: (...args: unknown[]) => mocks.getEffectivePermissions(...args),
+}));
+vi.mock("./CaregiverScope", () => ({ useCaregiverScope: () => mocks.scope }));
+vi.mock("./CaregiverAccessBanner", () => ({ CaregiverAccessBanner: () => null }));
+vi.mock("./LearnerSwitcher", () => ({ LearnerSwitcher: () => null }));
+vi.mock("@/components/parent/views/LessonShellSummaryCard", () => ({ LessonShellSummariesSection: () => null }));
+
+describe("caregiver exact destinations", () => {
+  beforeEach(() => {
+    mocks.search = "learner=learner-b&assignment=assignment-b";
+    mocks.listHomework.mockReset().mockResolvedValue({
+      status: "success",
+      data: [{ id: "assignment-a", title: "Assignment A" }, { id: "assignment-b", title: "Assignment B" }],
+    });
+    mocks.listSessions.mockReset().mockResolvedValue({
+      status: "success",
+      data: [{ id: "session-a", title: "Session A" }, { id: "session-b", title: "Session B" }],
+    });
+    mocks.getEffectivePermissions.mockReset().mockResolvedValue({
+      grants: [{ status: "ACCEPTED", permissions: ["caregiver.assignments.view", "caregiver.schedule.view"] }],
+    });
+  });
+
+  afterEach(() => cleanup());
+
+  it("reads and selects the requested learner's exact assignment", async () => {
+    render(<CaregiverAssignmentsView />);
+    expect(await screen.findByText("Assignment B")).toBeTruthy();
+    expect(screen.queryByText("Assignment A")).toBeNull();
+    expect(mocks.listHomework).toHaveBeenCalledWith("learner-b");
+    expect(mocks.getEffectivePermissions).toHaveBeenCalledWith("learner-b");
+  });
+
+  it("reads and selects the requested learner's exact session", async () => {
+    mocks.search = "learner=learner-b&session=session-b";
+    render(<CaregiverSessionsView />);
+    expect(await screen.findByText("Session B")).toBeTruthy();
+    expect(screen.queryByText("Session A")).toBeNull();
+    expect(mocks.listSessions).toHaveBeenCalledWith("learner-b");
+    expect(mocks.getEffectivePermissions).toHaveBeenCalledWith("learner-b");
+  });
+
+  it("shows named recovery and performs no read for an ungranted learner", async () => {
+    mocks.search = "learner=learner-c&assignment=assignment-c";
+    render(<CaregiverAssignmentsView />);
+    expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
+    await waitFor(() => expect(mocks.listHomework).not.toHaveBeenCalled());
+    expect(mocks.getEffectivePermissions).not.toHaveBeenCalled();
+  });
+});

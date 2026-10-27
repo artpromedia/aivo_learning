@@ -49,6 +49,7 @@ export function TherapistSessions() {
   const intent = useRouteIntent("sessions");
   const requestedSessionId = intent?.params.sessionId;
   const requestedLearnerId = intent?.params.learnerId;
+  const hasExactIntent = Boolean(requestedSessionId || requestedLearnerId);
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
@@ -56,13 +57,17 @@ export function TherapistSessions() {
   React.useEffect(() => {
     if (requestedSessionId) setOpenId(requestedSessionId);
   }, [requestedSessionId]);
-  const open = (r.data ?? []).find((e) => e.id === (requestedSessionId ?? openId) && (!requestedLearnerId || e.learnerId === requestedLearnerId)) ?? null;
+  const open = (r.data ?? []).find((e) => e.id === openId) ?? null;
+  const visibleSessions = (r.data ?? []).filter((e) =>
+    (!requestedLearnerId || e.learnerId === requestedLearnerId) &&
+    (!requestedSessionId || e.id === requestedSessionId),
+  );
   const notes = useData<api.SessionNote[]>(
     () =>
       open
         ? api.listSessionNotes({ learnerId: open.learnerId, sessionId: open.id })
         : present<api.SessionNote[]>([]),
-    [open?.id],
+    [open?.id, open?.learnerId],
     [],
   );
 
@@ -136,7 +141,7 @@ export function TherapistSessions() {
       <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
-            {list.map((e) => {
+            {visibleSessions.map((e) => {
               // Notes saved this visit for THIS session (already persisted).
               const savedHere = saved.filter((n) => n.sessionId === e.id);
               const draft = drafts[e.id] ?? "";
@@ -229,6 +234,9 @@ export function TherapistSessions() {
           </View>
         )}
       </DataState>
+      {hasExactIntent && r.status === "success" && visibleSessions.length === 0 ? (
+        <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{stateT("errorBody")}</Text></View>
+      ) : null}
     </View>
   );
 }

@@ -42,6 +42,7 @@ export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled 
       if (item.verdict !== "available" || !item.nextCursor) continue;
       let cursor: string | null = item.nextCursor;
       let restarted = false;
+      let failed = false;
       while (cursor) {
         let page = await api.getRoleTasks(role, {
           ...(learnerId ? { learnerId } : {}),
@@ -61,6 +62,7 @@ export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled 
         if (id !== requestId.current) return;
         if (page.status !== "success" || !page.data) {
           coverage.set(item.kind, { ...item, verdict: "unavailable", reason: "continuation_failed", complete: false, nextCursor: null });
+          failed = true;
           break;
         }
         for (const task of page.data.tasks) collected.set(task.id, task);
@@ -71,6 +73,15 @@ export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled 
         } else {
           cursor = null;
         }
+      }
+      if (!failed) {
+        const totalCount = [...collected.values()].filter((task) => task.kind === item.kind).length;
+        coverage.set(item.kind, {
+          ...(coverage.get(item.kind) ?? item),
+          complete: true,
+          nextCursor: null,
+          totalCount,
+        });
       }
     }
     if (id === requestId.current) {
