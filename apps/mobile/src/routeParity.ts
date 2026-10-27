@@ -245,7 +245,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   caregiver: {
     "": { mobileScreen: "home", component: "CaregiverHome" },
-    access: { mobileScreen: "access", component: "CaregiverAccess" },
+    access: { mobileScreen: "access", component: "CaregiverAccess", queryKeys: ["learner", "grant"] },
     // Day-One caregiver adaptive surface (CARE-OVERVIEW-01 / CARE-EVIDENCE-02,
     // web /caregiver/adaptive: scoped overview + contribute evidence). Its
     // reads live on the web-local care-adaptive projection; the native
@@ -339,7 +339,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },
     "iep-input/[requestId]": { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner"] },
-    access: { mobileScreen: "access", component: "TherapistAccess" },
+    access: { mobileScreen: "access", component: "TherapistAccess", queryKeys: ["learner", "grant"] },
     caseload: { mobileScreen: "clients", component: "TherapistHome" },
     clients: { mobileScreen: "clients", component: "TherapistHome" },
     // Main Brain professional insights (design handoff MB-11), same shared

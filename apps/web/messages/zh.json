@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者"
+      },
       "submission": {
         "alreadyGraded": "此提交已评分。",
         "editToRetry": "修改任意分值以发起新的评阅请求。",
@@ -22003,6 +22007,12 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
       "invitedOn": "{date} 邀请"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "已发送至 {thread}",
       "cheerSendingTo": "将发送至 {thread}",
+      "cheerSending": "正在发送…",
       "cheerChooseThread": "请选择要发送到哪个会话。",
       "cheerChooseThreadLabel": "发送至",
       "cheerChoosePlaceholder": "选择一个会话…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
       "noPendingInvitations": "没有待处理的邀请。",
       "expiresOn": "{date} 到期"
@@ -25651,7 +25665,8 @@
       "processing": "正在处理新动态",
       "delayed": "有延迟",
       "offline": "离线——显示 {day} 的数据",
-      "unavailable": "暂时无法获取"
+      "unavailable": "暂时无法获取",
+      "unknown": "无法获取上次更新时间"
     }
   },
   "lesson": {

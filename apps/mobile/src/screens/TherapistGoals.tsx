@@ -23,6 +23,8 @@ export function TherapistGoals() {
   // Named `t` by repo convention, so the shared key reads the same way it
   // does on the web therapist goals page.
   const t = useTranslations("therapist.goals");
+  const stateT = useTranslations("mobile.states");
+  const unavailableRecovery = stateT("errorBody");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const intent = useRouteIntent("goals");
@@ -35,7 +37,8 @@ export function TherapistGoals() {
   // rather than pinning a stale id that would fetch nothing).
   const requestedLearnerId = intent?.params.learnerId;
   const requestedGoalId = intent?.params.goalId;
-  const client = list.find((l) => l.id === (requestedLearnerId ?? activeId)) ?? (requestedGoalId ? undefined : list.length === 1 ? list[0] : undefined);
+  const hasExactIntent = Boolean(requestedLearnerId || requestedGoalId);
+  const client = list.find((l) => l.id === (requestedLearnerId ?? activeId)) ?? (!hasExactIntent && list.length === 1 ? list[0] : undefined);
   const r = useData<IEPGoal[]>(
     () => (client ? api.listTherapyGoals(client.id) : present<IEPGoal[]>([])),
     [client?.id],
@@ -101,8 +104,9 @@ export function TherapistGoals() {
         </View>
       ) : null}
       {!client && caseload.status === "success" ? <View><Text>{tg("title")}</Text><Text>{tg("sub")}</Text></View> : null}
+      {!client && hasExactIntent && caseload.status === "success" ? <Text>{unavailableRecovery}</Text> : null}
       {requestedGoalId && r.status === "success" && !(r.data ?? []).some((goal) => goal.id === requestedGoalId) ? (
-        <View><Text>{tg("title")}</Text><Text>{tg("sub")}</Text></View>
+        <Text>{unavailableRecovery}</Text>
       ) : null}
 
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>

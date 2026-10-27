@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "المتعلّم النشط",
+        "allLearners": "جميع المتعلّمين"
+      },
       "submission": {
         "alreadyGraded": "تم تصحيح هذا التسليم بالفعل.",
         "editToRetry": "عدّل قيمة نقطة لبدء طلب تصحيح جديد.",
@@ -22003,6 +22007,12 @@
       "accept": "قبول",
       "decline": "رفض",
       "acceptError": "تعذر قبول هذه الدعوة. تأكد من تسجيل الدخول بعنوان البريد المدعو وأنه موثّق.",
+      "recordEnded": "انتهت صلاحية منحة الوصول هذه.",
+      "recordUnavailable": "منحة الوصول هذه غير متاحة أو لم تعد نشطة.",
+      "reviewAccess": "مراجعة الوصول",
+      "recordEnded": "انتهت صلاحية منحة الوصول هذه.",
+      "recordUnavailable": "منحة الوصول هذه غير متاحة أو لم تعد نشطة.",
+      "reviewAccess": "مراجعة الوصول",
       "invitationsLoadError": "تعذر تحميل دعواتك — يرجى تحديث الصفحة للمحاولة مرة أخرى.",
       "invitedOn": "دُعي في {date}"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "أُرسل إلى {thread}",
       "cheerSendingTo": "سيُرسل إلى {thread}",
+      "cheerSending": "جارٍ الإرسال…",
       "cheerChooseThread": "اختر المحادثة التي سيُرسل إليها.",
       "cheerChooseThreadLabel": "إرسال إلى",
       "cheerChoosePlaceholder": "اختر محادثة…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "تعذر قبول هذه الدعوة. تأكد من تسجيل الدخول بعنوان البريد المدعو وأنه موثّق.",
+      "recordEnded": "انتهت صلاحية منحة الوصول هذه.",
+      "recordUnavailable": "منحة الوصول هذه غير متاحة أو لم تعد نشطة.",
+      "reviewAccess": "مراجعة الوصول",
       "invitationsLoadError": "تعذر تحميل دعواتك — يرجى تحديث الصفحة للمحاولة مرة أخرى.",
       "noPendingInvitations": "لا توجد دعوات معلّقة.",
       "expiresOn": "تنتهي في {date}"
@@ -25651,7 +25665,8 @@
       "processing": "جارٍ معالجة النشاط الجديد",
       "delayed": "متأخر",
       "offline": "غير متصل — عرض بيانات {day}",
-      "unavailable": "غير متاح مؤقتًا"
+      "unavailable": "غير متاح مؤقتًا",
+      "unknown": "وقت آخر تحديث غير متاح"
     }
   },
   "lesson": {

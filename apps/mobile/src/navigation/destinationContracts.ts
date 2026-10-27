@@ -29,6 +29,22 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "CaregiverAccess",
+    consumes: [],
+    optionalQuery: ["learner", "grant"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.learnerId", "intent?.query.grant"],
+  },
+  {
+    component: "TherapistAccess",
+    consumes: [],
+    optionalQuery: ["learner", "grant"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.learnerId", "intent?.query.grant"],
+  },
+  {
     component: "WebHandoff",
     consumes: ["quizId", "submissionId", "requestId"],
     optionalQuery: ["learner", "grant"],

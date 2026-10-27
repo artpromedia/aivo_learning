@@ -36,6 +36,8 @@ import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
  */
 export function TherapistNotes() {
   const t = useTranslations("mobile.pages.therapistNotes");
+  const stateT = useTranslations("mobile.states");
+  const unavailableRecovery = stateT("errorBody");
   const errorText = useErrorText();
   const intent = typeof useRouteIntent === "function" ? useRouteIntent("notes") : null;
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(""), [], []);
@@ -59,7 +61,9 @@ export function TherapistNotes() {
     setSessionId((current) =>
       current && learnerSessions.some((s) => s.id === current)
         ? current
-        : (requestedSessionId && learnerSessions.some((s) => s.id === requestedSessionId) ? requestedSessionId : learnerSessions[0]?.id ?? null),
+        : (requestedSessionId
+            ? learnerSessions.some((s) => s.id === requestedSessionId) ? requestedSessionId : null
+            : learnerSessions[0]?.id ?? null),
     );
     setBanner(null);
     setBannerTestId(null);

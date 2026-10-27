@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Apprenant actif",
+        "allLearners": "Tous les apprenants"
+      },
       "submission": {
         "alreadyGraded": "Cette remise est déjà notée.",
         "editToRetry": "Modifiez une valeur de points pour lancer une nouvelle demande de correction.",
@@ -22003,6 +22007,12 @@
       "accept": "Accepter",
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
+      "recordEnded": "Cette autorisation d’accès a pris fin.",
+      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
+      "reviewAccess": "Vérifier l’accès",
+      "recordEnded": "Cette autorisation d’accès a pris fin.",
+      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
+      "reviewAccess": "Vérifier l’accès",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
       "invitedOn": "Invité le {date}"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "Envoyé à {thread}",
       "cheerSendingTo": "Sera envoyé à {thread}",
+      "cheerSending": "Envoi en cours…",
       "cheerChooseThread": "Choisissez la conversation destinataire.",
       "cheerChooseThreadLabel": "Envoyer à",
       "cheerChoosePlaceholder": "Choisissez une conversation…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
+      "recordEnded": "Cette autorisation d’accès a pris fin.",
+      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
+      "reviewAccess": "Vérifier l’accès",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
       "noPendingInvitations": "Aucune invitation en attente.",
       "expiresOn": "Expire le {date}"
@@ -25651,7 +25665,8 @@
       "processing": "Traitement en cours",
       "delayed": "Différé",
       "offline": "Hors ligne — données de {day}",
-      "unavailable": "Temporairement indisponible"
+      "unavailable": "Temporairement indisponible",
+      "unknown": "Heure de la dernière mise à jour indisponible"
     }
   },
   "lesson": {

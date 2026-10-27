@@ -16,6 +16,10 @@
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Active learner",
+        "allLearners": "All learners"
+      },
       "submission": {
         "alreadyGraded": "This submission is already graded.",
         "editToRetry": "Edit a point value before retrying with a new review request.",
@@ -8904,6 +8908,9 @@
     },
     "access": {
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
+      "recordEnded": "This access grant has ended.",
+      "recordUnavailable": "This access grant is unavailable or no longer active.",
+      "reviewAccess": "Review access",
       "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
       "noPendingInvitations": "No pending invitations.",
       "expiresOn": "Expires {date}"
@@ -9092,6 +9099,7 @@
       },
       "cheerSentTo": "Sent to {thread}",
       "cheerSendingTo": "Will be sent to {thread}",
+      "cheerSending": "Sending…",
       "cheerChooseThread": "Choose which conversation to send to.",
       "cheerChooseThreadLabel": "Send to",
       "cheerChoosePlaceholder": "Choose a conversation…",
@@ -25671,7 +25679,8 @@
       "processing": "Processing new activity",
       "delayed": "Delayed",
       "offline": "Offline — showing {day}'s data",
-      "unavailable": "Temporarily unavailable"
+      "unavailable": "Temporarily unavailable",
+      "unknown": "Last update time unavailable"
     }
   },
   "focus": {

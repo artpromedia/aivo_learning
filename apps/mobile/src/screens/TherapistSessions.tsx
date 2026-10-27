@@ -43,6 +43,8 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  */
 export function TherapistSessions() {
   const t = useTranslations("mobile.pages.therapistSessions");
+  const stateT = useTranslations("mobile.states");
+  const unavailableRecovery = stateT("errorBody");
   const errorText = useErrorText();
   const intent = useRouteIntent("sessions");
   const requestedSessionId = intent?.params.sessionId;

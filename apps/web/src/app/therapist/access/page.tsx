@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
-import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
+import { getEffectivePermissions, listAccessibleLearners, listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
+import type { AccessGrantSummary, AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 
@@ -12,12 +14,35 @@ export default function TherapistAccessPage() {
   const t = useTranslations("therapist.access");
   const tc = useTranslations("common");
   const { effective, status, reload, nameFor } = useTherapistScope();
+  const searchParams = useSearchParams();
+  const requestedLearnerId = searchParams.get("learner");
+  const requestedGrantId = searchParams.get("grant");
+  const [requestedRecord, setRequestedRecord] = React.useState<{ grant: AccessGrantSummary | null; ended: boolean; loading: boolean } | null>(null);
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [acceptError, setAcceptError] = React.useState<string | null>(null);
 
   const [invitesFailed, setInvitesFailed] = React.useState(false);
+  React.useEffect(() => {
+    if (!requestedLearnerId || !requestedGrantId) {
+      setRequestedRecord(null);
+      return;
+    }
+    let current = true;
+    setRequestedRecord({ grant: null, ended: false, loading: true });
+    Promise.all([getEffectivePermissions(requestedLearnerId), listAccessibleLearners()])
+      .then(([permissionResult, accessResult]) => {
+        if (!current) return;
+        const grant = permissionResult.grants.find((item) => item.id === requestedGrantId && item.learnerId === requestedLearnerId) ?? null;
+        const ended = (accessResult.endedGrants ?? []).some((item) => item.learnerId === requestedLearnerId);
+        setRequestedRecord({ grant, ended, loading: false });
+      })
+      .catch(() => {
+        if (current) setRequestedRecord({ grant: null, ended: false, loading: false });
+      });
+    return () => { current = false; };
+  }, [requestedLearnerId, requestedGrantId]);
   React.useEffect(() => {
     setLoadingInvites(true);
     setInvitesFailed(false);
@@ -34,6 +59,7 @@ export default function TherapistAccessPage() {
     (g) =>
       g.relationship === "district_therapist" || g.relationship === "parent_invited_therapist",
   );
+  const visibleGrants = requestedGrantId ? (requestedRecord?.grant ? [requestedRecord.grant] : []) : grants;
 
   return (
     <div>
@@ -46,13 +72,32 @@ export default function TherapistAccessPage() {
         <div className="mb-3 flex items-center gap-2 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
           <ShieldCheck className="size-4" aria-hidden /> Active relationships
         </div>
-        {grants.length === 0 ? (
+        {requestedGrantId ? (
+          requestedRecord?.loading || !requestedRecord ? (
+            <Loading label="…" card={false} />
+          ) : requestedRecord.grant ? (
+            <ul className="space-y-3">
+              <li className="rounded-[14px] border border-default bg-card p-4">
+                <div className="text-[13.5px] font-bold text-ink">{nameFor(requestedLearnerId!) ?? tc("nameUnavailable")}</div>
+                <div className="text-[12.5px] text-muted">{requestedRecord.grant.relationship.replace(/_/g, " ")} · {requestedRecord.grant.status}</div>
+                <ul className="mt-2 grid grid-cols-2 gap-2 text-[12.5px] text-muted">
+                  {requestedRecord.grant.permissions.map((permission) => <li key={permission}>· {permission}</li>)}
+                </ul>
+              </li>
+            </ul>
+          ) : (
+            <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+              <p>{requestedRecord.ended ? t("recordEnded") : t("recordUnavailable")}</p>
+              <Link href="/therapist/access" className="mt-2 inline-block font-bold text-primary">{t("reviewAccess")}</Link>
+            </div>
+          )
+        ) : visibleGrants.length === 0 ? (
           <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
             None — invitations awaiting acceptance appear below.
           </div>
         ) : (
           <ul className="space-y-3">
-            {grants.map((g) => (
+            {visibleGrants.map((g) => (
               <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
                 <div className="flex items-center justify-between">
                   <div>

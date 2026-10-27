@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Aluno ativo",
+        "allLearners": "Todos os alunos"
+      },
       "submission": {
         "alreadyGraded": "Este envio já foi avaliado.",
         "editToRetry": "Altere o valor de algum ponto para iniciar uma nova solicitação de revisão.",
@@ -22003,6 +22007,12 @@
       "accept": "Aceitar",
       "decline": "Recusar",
       "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado.",
+      "recordEnded": "Esta permissão de acesso terminou.",
+      "recordUnavailable": "Esta permissão de acesso está indisponível ou não está mais ativa.",
+      "reviewAccess": "Revisar acesso",
+      "recordEnded": "Esta permissão de acesso terminou.",
+      "recordUnavailable": "Esta permissão de acesso está indisponível ou não está mais ativa.",
+      "reviewAccess": "Revisar acesso",
       "invitationsLoadError": "Não foi possível carregar seus convites — atualize a página para tentar novamente.",
       "invitedOn": "Convidado em {date}"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "Enviado para {thread}",
       "cheerSendingTo": "Será enviado para {thread}",
+      "cheerSending": "Enviando…",
       "cheerChooseThread": "Escolha para que conversa enviar.",
       "cheerChooseThreadLabel": "Enviar para",
       "cheerChoosePlaceholder": "Escolha uma conversa…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado.",
+      "recordEnded": "Esta permissão de acesso terminou.",
+      "recordUnavailable": "Esta permissão de acesso está indisponível ou não está mais ativa.",
+      "reviewAccess": "Revisar acesso",
       "invitationsLoadError": "Não foi possível carregar seus convites — atualize a página para tentar novamente.",
       "noPendingInvitations": "Nenhum convite pendente.",
       "expiresOn": "Expira em {date}"
@@ -25651,7 +25665,8 @@
       "processing": "Processando novas atividades",
       "delayed": "Com atraso",
       "offline": "Offline — mostrando os dados de {day}",
-      "unavailable": "Temporariamente indisponível"
+      "unavailable": "Temporariamente indisponível",
+      "unknown": "Horário da última atualização indisponível"
     }
   },
   "lesson": {

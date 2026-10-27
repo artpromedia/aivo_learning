@@ -6,7 +6,7 @@
       "web": {
         "routes": 363,
         "apis": 276,
-        "controls": 717
+        "controls": 714
       },
       "platform-admin": {
         "routes": 77,
@@ -28,7 +28,7 @@
       "routes": 455,
       "apis": 300,
       "screens": 103,
-      "controls": 1656
+      "controls": 1653
     }
   },
   "apps": {
@@ -6685,29 +6685,7 @@
           "route": "/teacher/quizzes/[quizId]/submissions/[submissionId]",
           "file": "apps/web/src/app/teacher/quizzes/[quizId]/submissions/[submissionId]/page.tsx",
           "persona": "teacher",
-          "controls": [
-            {
-              "name": "getRoleTasks",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/tasks?${params.toString()}",
-              "auditWired": null
-            },
-            {
-              "name": "getTeacherQuizSubmission",
-              "wire": "dangling",
-              "store": null,
-              "path": null,
-              "auditWired": null
-            },
-            {
-              "name": "reviewTeacherQuizSubmission",
-              "wire": "dangling",
-              "store": null,
-              "path": null,
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/teacher/reports",

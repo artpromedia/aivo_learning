@@ -137,3 +137,22 @@ test("native IEP screens are registered and reachable for teacher + therapist", 
   assert.match(imp, /api\.finalizeIepIngestion\(/);
   assert.match(imp, /counts\.accepted > 0 && ing\.counts\.pending === 0/);
 });
+
+test("therapist goal, session, and note consumers retain exact route intent context", () => {
+  for (const name of ["TherapistGoals.tsx", "TherapistSessions.tsx", "TherapistNotes.tsx"]) {
+    const src = screen(name);
+    assert.match(src, /useRouteIntent\(/, `${name} must consume both cold and warm route intents`);
+    assert.match(src, /learnerId/, `${name} must retain the exact learner id`);
+    assert.match(src, /goalId|sessionId|noteId/, `${name} must retain exact record context`);
+    assert.match(src, /notAvailable|unavailable|missing|expired|ended/i, `${name} must provide named recovery`);
+  }
+});
+
+test("caregiver task consumer scopes exact task reads to its learner and discards obsolete reads", () => {
+  const src = screen("CaregiverTasks.tsx");
+  assert.match(src, /useRouteIntent\(/);
+  assert.match(src, /learnerId/);
+  assert.match(src, /requestId|assignmentId|sessionId/);
+  assert.match(src, /requestId|assignmentId|sessionId/);
+  assert.match(src, /active|current|sequence|request/i, "learner switching must invalidate stale requests");
+});

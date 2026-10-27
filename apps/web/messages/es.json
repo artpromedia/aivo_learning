@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Estudiante activo",
+        "allLearners": "Todos los estudiantes"
+      },
       "submission": {
         "alreadyGraded": "Esta entrega ya está calificada.",
         "editToRetry": "Cambia el valor de algún punto para iniciar una nueva solicitud de revisión.",
@@ -22003,6 +22007,12 @@
       "accept": "Aceptar",
       "decline": "Rechazar",
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
       "invitedOn": "Invitado el {date}"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "Enviado a {thread}",
       "cheerSendingTo": "Se enviará a {thread}",
+      "cheerSending": "Enviando…",
       "cheerChooseThread": "Elija a qué conversación enviarlo.",
       "cheerChooseThreadLabel": "Enviar a",
       "cheerChoosePlaceholder": "Elija una conversación…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
+      "recordEnded": "Este permiso de acceso ha finalizado.",
+      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
+      "reviewAccess": "Revisar acceso",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
       "noPendingInvitations": "No hay invitaciones pendientes.",
       "expiresOn": "Caduca el {date}"
@@ -25651,7 +25665,8 @@
       "processing": "Procesando actividad nueva",
       "delayed": "Con retraso",
       "offline": "Sin conexión — mostrando los datos del {day}",
-      "unavailable": "No disponible temporalmente"
+      "unavailable": "No disponible temporalmente",
+      "unknown": "Hora de la última actualización no disponible"
     }
   },
   "lesson": {

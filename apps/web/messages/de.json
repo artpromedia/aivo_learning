@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "Aktiver Lernender",
+        "allLearners": "Alle Lernenden"
+      },
       "submission": {
         "alreadyGraded": "Diese Abgabe wurde bereits bewertet.",
         "editToRetry": "Ändern Sie einen Punktwert, um eine neue Bewertungsanfrage zu starten.",
@@ -22003,6 +22007,12 @@
       "accept": "Annehmen",
       "decline": "Ablehnen",
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
       "invitedOn": "Eingeladen am {date}"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "An {thread} gesendet",
       "cheerSendingTo": "Wird an {thread} gesendet",
+      "cheerSending": "Wird gesendet…",
       "cheerChooseThread": "Wählen Sie, an welche Unterhaltung gesendet wird.",
       "cheerChooseThreadLabel": "Senden an",
       "cheerChoosePlaceholder": "Unterhaltung wählen…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
+      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
+      "reviewAccess": "Zugriff überprüfen",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
       "noPendingInvitations": "Keine ausstehenden Einladungen.",
       "expiresOn": "Läuft am {date} ab"
@@ -25651,7 +25665,8 @@
       "processing": "Neue Aktivität wird verarbeitet",
       "delayed": "Verzögert",
       "offline": "Offline — Daten von {day}",
-      "unavailable": "Vorübergehend nicht verfügbar"
+      "unavailable": "Vorübergehend nicht verfügbar",
+      "unknown": "Zeitpunkt der letzten Aktualisierung nicht verfügbar"
     }
   },
   "lesson": {

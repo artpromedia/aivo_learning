@@ -4,11 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import * as api from "@/lib/api";
+import { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "@/lib/api";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 
-type ReviewError = NonNullable<Awaited<ReturnType<typeof api.reviewTeacherQuizSubmission>>["error"]>;
+type ReviewError = NonNullable<Awaited<ReturnType<typeof reviewTeacherQuizSubmission>>["error"]>;
 export type ReviewRecovery =
   | "validation" | "forbidden" | "not_found" | "idempotency_conflict"
   | "submission_not_pending" | "question_set_changed" | "version_conflict"
@@ -45,7 +45,7 @@ export default function QuizSubmissionReviewClient() {
   const router = useRouter();
   const t = useTranslations("d1Routes.submission");
   const c = useTranslations("common");
-  const [read, setRead] = React.useState<Awaited<ReturnType<typeof api.getTeacherQuizSubmission>> | null>(null);
+  const [read, setRead] = React.useState<Awaited<ReturnType<typeof getTeacherQuizSubmission>> | null>(null);
   const [points, setPoints] = React.useState<Record<string, number>>({});
   const [version, setVersion] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<Status>("loading");
@@ -55,7 +55,7 @@ export default function QuizSubmissionReviewClient() {
 
   const load = React.useCallback(async (preserveDraft = false) => {
     setStatus("loading");
-    const result = await api.getTeacherQuizSubmission(quizId, submissionId);
+    const result = await getTeacherQuizSubmission(quizId, submissionId);
     if (result.status !== "success" || !result.data) {
       setRead(null);
       setStatus(result.error?.code === "SVC_403" ? "access" : result.error?.code === "SVC_404" ? "unavailable" : "error");
@@ -101,7 +101,7 @@ export default function QuizSubmissionReviewClient() {
     const operationKey = keyRef.current;
     attemptedRef.current = { points: draft, version: operationVersion, key: operationKey };
     setStatus("saving");
-    const result = await api.reviewTeacherQuizSubmission(
+    const result = await reviewTeacherQuizSubmission(
       quizId,
       submissionId,
       detail.responses.map((response) => ({
@@ -113,7 +113,6 @@ export default function QuizSubmissionReviewClient() {
     if (result.status === "success") {
       setMessage(c("states.savedToast"));
       setStatus("ready");
-      await api.getRoleTasks("teacher", { learnerId: detail.learner.id });
       window.dispatchEvent(new Event("aivo:role-task-feed-reload"));
       router.refresh();
       return;

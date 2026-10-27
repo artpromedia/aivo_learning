@@ -18,6 +18,10 @@
     ]
   },
   "d1Routes": {
+      "caregiverScope": {
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者"
+      },
       "submission": {
         "alreadyGraded": "この提出物は採点済みです。",
         "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
@@ -22003,6 +22007,12 @@
       "accept": "承認",
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
       "invitedOn": "{date} に招待"
     },
@@ -22113,6 +22123,7 @@
       },
       "cheerSentTo": "{thread} に送信しました",
       "cheerSendingTo": "{thread} に送信されます",
+      "cheerSending": "送信中…",
       "cheerChooseThread": "送信先の会話を選んでください。",
       "cheerChooseThreadLabel": "送信先",
       "cheerChoosePlaceholder": "会話を選択…",
@@ -24365,6 +24376,9 @@
     },
     "access": {
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
       "noPendingInvitations": "保留中の招待はありません。",
       "expiresOn": "{date} に期限切れ"
@@ -25651,7 +25665,8 @@
       "processing": "新しい活動を反映中",
       "delayed": "遅れています",
       "offline": "オフライン — {day}のデータを表示中",
-      "unavailable": "一時的に利用できません"
+      "unavailable": "一時的に利用できません",
+      "unknown": "最終更新時刻は取得できません"
     }
   },
   "lesson": {

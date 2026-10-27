@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 363 | 276 | 717 |
+| apps/web | 363 | 276 | 714 |
 | apps/platform-admin | 77 | 14 | 549 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 103 (103 registered) | — | 320 |
-| **Repo** | **455 + 103 screens** | **300** | **1656** |
+| **Repo** | **455 + 103 screens** | **300** | **1653** |
 
 ## apps/web
 
@@ -341,7 +341,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/messages` | teacher | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
 | `/teacher/quizzes/[id]` | teacher | addQuizQuestion (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
-| `/teacher/quizzes/[quizId]/submissions/[submissionId]` | teacher | getRoleTasks (service → services/family-svc)<br>getTeacherQuizSubmission (dangling)<br>reviewTeacherQuizSubmission (dangling) |
+| `/teacher/quizzes/[quizId]/submissions/[submissionId]` | teacher | — |
 | `/teacher/reports` | teacher | getTeacherReportData (service → services/family-svc)<br>getTeacherReportKpis (service → services/family-svc)<br>listTeacherReports (service → services/family-svc) |
 | `/teacher/review-queue` | teacher | — |
 | `/teacher/settings` | teacher | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |

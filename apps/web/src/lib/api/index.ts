@@ -81,7 +81,7 @@ export type {
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
-export * from "./quiz-review";
+export { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "./quiz-review";
 export type {
   MeasurementDenominators,
   MeasurementExport,
