@@ -38,7 +38,8 @@
         "learner": "学習者：{learner}",
         "prompt": "この学習者のIEPについてご意見をお寄せください。",
         "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
-        "title": "IEPへの意見を入力",
+        "title": "IEPへの意見を入力" ,
+        "checkStatus": "ステータスを確認",
         "withdrawn": "このリクエストは取り下げられました。"
       },
       "teacherAccess": {

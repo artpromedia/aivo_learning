@@ -170,6 +170,8 @@ import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
 import { ParentBrainProfile } from "@mobile/screens/ParentBrainProfile";
 import { LearningProfile } from "@mobile/screens/LearningProfile";
+import { ParentAdaptiveDetail } from "@mobile/screens/ParentAdaptiveDetail";
+import { TherapistAdaptiveCare } from "@mobile/screens/TherapistAdaptiveCare";
 
 // First-party crash pipeline: wrap RN's global JS error handler at module
 // load, BEFORE any component renders · errors outside render (event handlers,
@@ -422,6 +424,8 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   const body =
     screen === "link-recovery" ? <LinkRecovery /> :
     screen === "web-handoff" ? <WebHandoff /> :
+    role === "parent" && screen === "parent-adaptive" ? <ParentAdaptiveDetail /> :
+    role === "therapist" && screen === "care-adaptive" ? <TherapistAdaptiveCare /> :
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :

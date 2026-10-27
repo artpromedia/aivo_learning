@@ -36,7 +36,8 @@
         "learner": "Learner: {learner}",
         "prompt": "Share your input for this learner’s IEP.",
         "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
-        "title": "Provide IEP input",
+        "title": "Provide IEP input" ,
+        "checkStatus": "Check status",
         "withdrawn": "This request was withdrawn."
       },
       "teacherAccess": {

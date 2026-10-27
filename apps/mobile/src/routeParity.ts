@@ -200,20 +200,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // record, so the deep link routes to it (no longer collapsed to the learner
     // profile).
     "learners/[learnerId]/learning-profile": { mobileScreen: "learning-profile", component: "LearningProfile" },
-    // Tutor-memories review (Design: AIVO Parent Educator Review spec §1) is a
-    // web detail surface for now; the deep link lands on the learner profile,
-    // which carries the entry into the same family-governed data.
-    "learners/[learnerId]/memories": { mobileScreen: "learner-detail", component: "LearnerDetail" }, // parity-collapse-ok: no native memories detail yet — both rows land on the learner profile, which is the same family-governed record; a dedicated screen replaces this row when it ships.
-    // Day-One family adaptive surfaces (design_handoff_aivo_day_one_intelligence
-    // PARENT-OVERVIEW-01 / PARENT-TIMELINE-04 / PARENT-DIGEST-05) are web
-    // detail routes for now: their reads live on the web-local
-    // /api/family/adaptive/* projections, which no native screen consumes yet.
-    // Each deep link lands on the nearest REAL native surface doing the same
-    // job for the same learner; dedicated screens replace these rows when
-    // they ship.
-    "learners/[learnerId]/this-week": { mobileScreen: "progress", component: "GuardianProgress" }, // parity-collapse-ok: no native this-week overview yet — the link lands on the learner's progress surface, the native answer to the same "how is learning going" question.
-    "learners/[learnerId]/plan-changes": { mobileScreen: "brain-profile", component: "ParentBrainProfile" }, // parity-collapse-ok: no native plan-changes timeline yet — the link lands on the brain control center, the native change-record/provenance surface for the same learner.
-    "learners/[learnerId]/digest": { mobileScreen: "reports", component: "ParentReports" },
+    "learners/[learnerId]/memories": { mobileScreen: "parent-adaptive", component: "ParentAdaptiveDetail", subview: "memories" },
+    "learners/[learnerId]/this-week": { mobileScreen: "parent-adaptive", component: "ParentAdaptiveDetail", subview: "this-week" },
+    "learners/[learnerId]/plan-changes": { mobileScreen: "parent-adaptive", component: "ParentAdaptiveDetail", subview: "plan-changes" },
+    "learners/[learnerId]/digest": { mobileScreen: "parent-adaptive", component: "ParentAdaptiveDetail", subview: "digest" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
     // Per-session review detail (same spec) — a REAL native screen: it reads
     // THAT session's summary (getLessonShellSummary) and verifies the summary
@@ -307,11 +297,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "implementation/[learnerId]": { mobileScreen: "implementation", component: "TeacherImplementation" },
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
-    // abc-design §A: the adult-review queue is a web console; its deep
-    // link lands on the SAME per-learner class context natively
-    // (TeacherImplementation reads intent.params.learnerId), which carries
-    // the working handoff back to the web queue — never a dead end.
-    "review-queue": { mobileScreen: "implementation", component: "TeacherImplementation" }, // parity-collapse-ok: web-only review console for banked open-ended responses; a dedicated native queue replaces this row when it ships.
+    // Review decisions remain in the web console. The handoff preserves only
+    // validated learner and filter context and retains native Back behavior.
+    "review-queue": { mobileScreen: "web-handoff", component: "WebHandoff", queryKeys: ["learner", "filter", "status"] },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
     // Exact quiz workspace by id (P-09): TeacherQuizzes consumes intent.params
     // .id to open THAT quiz's editor/results — never just the list.
@@ -345,10 +333,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Main Brain professional insights (design handoff MB-11), same shared
     // screen as the teacher entry — reads are identical for both roles.
     "clients/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
-    // Day-One per-client care surface (CARE-OVERVIEW-01 / CARE-EVIDENCE-02,
-    // web /therapist/clients/[id]/adaptive-care: scoped overview + contribute
-    // evidence). Its reads live on the web-local care-adaptive projection.
-    "clients/[learnerId]/adaptive-care": { mobileScreen: "adaptive", component: "BrainInsights" }, // parity-collapse-ok: no native scoped-care surface yet — the link lands on the SAME client's adaptive-insights screen; a dedicated care screen replaces this row when it ships.
+    "clients/[learnerId]/adaptive-care": { mobileScreen: "care-adaptive", component: "TherapistAdaptiveCare" },
     goals: { mobileScreen: "goals", component: "TherapistGoals" },
     messages: { mobileScreen: "messages", component: "Messages" },
     notes: { mobileScreen: "notes", component: "TherapistNotes" },

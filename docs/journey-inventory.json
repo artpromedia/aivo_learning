@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 103,
-        "registered": 103,
+        "screens": 105,
+        "registered": 105,
         "controls": 320
       }
     },
     "repo": {
       "routes": 455,
       "apis": 300,
-      "screens": 103,
+      "screens": 105,
       "controls": 1653
     }
   },
@@ -14193,6 +14193,12 @@
         "controls": []
       },
       {
+        "screen": "ParentAdaptiveDetail",
+        "file": "apps/mobile/src/screens/ParentAdaptiveDetail.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "ParentBrain",
         "file": "apps/mobile/src/screens/ParentBrain.tsx",
         "registered": true,
@@ -15463,6 +15469,12 @@
       {
         "screen": "TeacherWeekly",
         "file": "apps/mobile/src/screens/TeacherWeekly.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "TherapistAdaptiveCare",
+        "file": "apps/mobile/src/screens/TherapistAdaptiveCare.tsx",
         "registered": true,
         "controls": []
       },

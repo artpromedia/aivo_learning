@@ -12,8 +12,8 @@ this contract — drift means an unreviewed surface shipped.
 | apps/web | 363 | 276 | 714 |
 | apps/platform-admin | 77 | 14 | 549 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 103 (103 registered) | — | 320 |
-| **Repo** | **455 + 103 screens** | **300** | **1653** |
+| apps/mobile | 105 (105 registered) | — | 320 |
+| **Repo** | **455 + 105 screens** | **300** | **1653** |
 
 ## apps/web
 
@@ -570,6 +570,7 @@ this contract — drift means an unreviewed surface shipped.
 | Login | yes | — |
 | Messages | yes | listConversations (service → services/comms-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | Onboarding | yes | — |
+| ParentAdaptiveDetail | yes | — |
 | ParentBrain | yes | completeBrainTask (service → services/comms-svc)<br>listBrainTasks (service → services/comms-svc)<br>markBrainTaskRead (service → services/comms-svc) |
 | ParentBrainProfile | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff) |
 | ParentCalendar | yes | listCalendarEvents (service → services/family-svc)<br>listSessions (service → services/family-svc) |
@@ -612,6 +613,7 @@ this contract — drift means an unreviewed surface shipped.
 | TeacherTeachLive | yes | — |
 | TeacherTeachReview | yes | — |
 | TeacherWeekly | yes | — |
+| TherapistAdaptiveCare | yes | — |
 | TherapistCalendar | yes | listTherapySessions (service → services/family-svc) |
 | TherapistGoals | yes | listCaseload (service → services/family-svc)<br>listTherapyGoals (service → services/family-svc) |
 | TherapistHome | yes | getTherapistNotesDueCount (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listTodaySessions (service → services/family-svc) |

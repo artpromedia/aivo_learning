@@ -38,7 +38,8 @@
         "learner": "Estudiante: {learner}",
         "prompt": "Comparte tus aportes para el IEP de este estudiante.",
         "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
-        "title": "Aportar al IEP",
+        "title": "Aportar al IEP" ,
+        "checkStatus": "Comprobar estado",
         "withdrawn": "Esta solicitud se retiró."
       },
       "teacherAccess": {

@@ -201,7 +201,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
         );
       }
     } catch (error) {
-      setBanner(errorText(error, t("sendFailed")));
+      setBanner(errorText(null, t("sendFailed")));
     } finally {
       cheerInFlight.current.delete(requestKey);
       setSending((current) => { const next = new Set(current); next.delete(requestKey); return next; });

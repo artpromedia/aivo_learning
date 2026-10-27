@@ -38,7 +38,8 @@
         "learner": "学习者：{learner}",
         "prompt": "请分享您对该学习者 IEP 的意见。",
         "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
-        "title": "提供 IEP 意见",
+        "title": "提供 IEP 意见" ,
+        "checkStatus": "检查状态",
         "withdrawn": "此请求已撤回。"
       },
       "teacherAccess": {

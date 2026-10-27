@@ -38,7 +38,8 @@
         "learner": "학습자: {learner}",
         "prompt": "이 학습자의 IEP에 대한 의견을 남겨 주세요.",
         "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
-        "title": "IEP 의견 제공",
+        "title": "IEP 의견 제공" ,
+        "checkStatus": "상태 확인",
         "withdrawn": "이 요청은 철회되었습니다."
       },
       "teacherAccess": {

@@ -38,7 +38,8 @@
         "learner": "Lernende Person: {learner}",
         "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
         "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
-        "title": "IEP-Eingabe bereitstellen",
+        "title": "IEP-Eingabe bereitstellen" ,
+        "checkStatus": "Status prüfen",
         "withdrawn": "Diese Anfrage wurde zurückgezogen."
       },
       "teacherAccess": {

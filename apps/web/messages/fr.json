@@ -38,7 +38,8 @@
         "learner": "Élève : {learner}",
         "prompt": "Partagez vos observations pour le PEI de cet élève.",
         "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
-        "title": "Contribuer au PEI",
+        "title": "Contribuer au PEI" ,
+        "checkStatus": "Vérifier l’état",
         "withdrawn": "Cette demande a été retirée."
       },
       "teacherAccess": {

@@ -47,10 +47,26 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "WebHandoff",
     consumes: ["quizId", "submissionId", "requestId"],
-    optionalQuery: ["learner", "grant"],
+    optionalQuery: ["learner", "grant", "filter", "status"],
     fragments: [],
     subviews: [],
-    evidence: ["intent?.params.path", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId"],
+    evidence: ["intent?.params.path", "intent?.params.quizId", "intent?.params.submissionId", "intent?.params.requestId", "intent?.query.filter"],
+  },
+  {
+    component: "ParentAdaptiveDetail",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: ["memories", "this-week", "plan-changes", "digest"],
+    evidence: ["useRouteIntent(\"parent-adaptive\")", "intent?.params.learnerId", "intent?.subview"],
+  },
+  {
+    component: "TherapistAdaptiveCare",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(\"care-adaptive\")", "intent?.params.learnerId", "submitNativeCareEvidence"],
   },
   {
     component: "LearnerProjectWorkspace",
