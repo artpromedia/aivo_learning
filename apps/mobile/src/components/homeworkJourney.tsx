@@ -599,7 +599,7 @@ const s = StyleSheet.create({
   phaseSegment: { height: 7, borderRadius: RADIUS.pill },
   phaseLabel: { fontSize: 11, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
 
-  withheldCard: { marginBottom: 6, borderRadius: 12, borderWidth: 1.5, borderColor: "#FDE68A", backgroundColor: "#FFFFFF", paddingHorizontal: 10, paddingVertical: 8 },
+  withheldCard: { marginBottom: 6, borderRadius: 12, borderWidth: 1.5, borderColor: C.warnBorder, backgroundColor: "#FFFFFF", paddingHorizontal: 10, paddingVertical: 8 },
   withheldTitle: { fontSize: 12, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
   withheldBody: { fontSize: 11.5, fontWeight: "600", color: C.warnInkDeep, fontFamily: FONT.body },
   ladderCard: {
