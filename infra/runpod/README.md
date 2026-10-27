@@ -404,10 +404,19 @@ updated inference image and balancer before compiling the release.
 The inference image removes the unused LMCache/Mooncake KV-transfer add-ons
 instead of downgrading gRPC to satisfy LMCache's optional integration. Its
 dependency check reports the one exact, version-bound NCCL override documented
-in [vLLM v0.29.0's Dockerfile](https://github.com/vllm-project/vllm/blob/v0.29.0/docker/Dockerfile#L854).
+in [vLLM v0.31.0's Dockerfile](https://github.com/vllm-project/vllm/blob/v0.31.0/docker/Dockerfile#L913).
 It refuses every other dependency conflict. This is not a vulnerability
 exception: the unchanged critical scan and High-disposition release gates
 still apply to the complete image.
+
+The current inference security floor is vLLM 0.31.0. The candidate base
+`vllm/vllm-openai:v0.31.0` was resolved and content-hash verified on 2026-10-27
+as `sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3`.
+Pass that digest explicitly to the signing workflow; it is not a model
+approval or a deployable image digest. The image also removes vulnerable
+Ubuntu Python copies before installing fixed pip packages, so the scanner
+does not continue finding shadowed distro installations. A fresh scan of
+the resulting image, not these pins alone, proves remediation.
 
 Mount the existing approved volume at `/runpod-volume`; stage the validated
 release target and approval under `aivo-serverless/tutor/` and preserve a

@@ -652,7 +652,7 @@ def test_pod_serving_lane_is_retired_and_points_at_the_canonical_image(monkeypat
     assert "EXPOSE 9090" in canonical and "EXPOSE 8000" not in canonical
 
 
-def test_inference_image_patches_critical_packages_without_resolving_new_kernel_dependencies():
+def test_inference_image_patches_high_and_critical_packages_without_resolving_kernel_dependencies():
     canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
     patch_layer = next(
         layer for layer in canonical.split("\nRUN ") if layer.startswith("python3 -m pip install ")
@@ -662,6 +662,11 @@ def test_inference_image_patches_critical_packages_without_resolving_new_kernel_
         "PyJWT==2.14.0",
         "certifi==2026.10.18",
         "uv==0.13.4",
+        "cryptography==50.0.2",
+        "httplib2==0.32.0",
+        "aiohttp==3.14.5",
+        "urllib3==2.8.0",
+        "filelock==4.2.4",
     ):
         assert pin in patch_layer
     assert "--no-deps" in patch_layer
@@ -669,6 +674,20 @@ def test_inference_image_patches_critical_packages_without_resolving_new_kernel_
     assert "&& python3 /opt/aivo/ml/runtime/image_dependencies.py" in patch_layer
     assert "pip uninstall --yes lmcache mooncake-transfer-engine" in canonical
     assert "find_spec('lmcache') is None" in canonical
+    assert "apt-get purge -y python3-jwt python3-cryptography python3-httplib2" in canonical
+    assert "md.distributions(path=[str(root)])" in canonical
+
+
+def test_inference_security_floor_matches_workflow_and_dependency_override():
+    import image_dependencies
+
+    workflow = yaml.safe_load(
+        (REPO_ROOT / ".github/workflows/model-serving-image-supply-chain.yml").read_text()
+    )
+    assert vllm_config.PINNED_VLLM_TAG == "v0.31.0"
+    assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.31.0"
+    assert workflow["env"]["MIN_VLLM_VERSION"] == vllm_config.MIN_VLLM_VERSION_FOR_POOLS
+    assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == "0.31.0"
 
 
 @pytest.mark.parametrize(

@@ -78,7 +78,7 @@ def test_hardened_config_is_approved_and_emits_no_forbidden_flags():
     args = config.to_args()
     assert "--trust-remote-code" not in args
     assert "--enable-lora" not in args
-    # vLLM >= 0.10 removed --disable-log-requests; the pinned image (v0.29.0)
+    # vLLM >= 0.10 removed --disable-log-requests; the pinned image (v0.31.0)
     # only understands the BooleanOptionalAction negative.
     assert "--no-enable-log-requests" in args
     assert "--disable-log-requests" not in args and "--enable-log-requests" not in args

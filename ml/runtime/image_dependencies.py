@@ -1,6 +1,6 @@
-"""Check image dependencies, retaining vLLM 0.29.0's explicit NCCL override.
+"""Check image dependencies, retaining vLLM 0.31.0's explicit NCCL override.
 
-Upstream docker/Dockerfile at tag v0.29.0, lines 854-860, requires NCCL
+Upstream docker/Dockerfile at tag v0.31.0, lines 913-920, requires NCCL
 >=2.30.4 for DeepEPv2 and writes the 2.30.7 pin to /etc/uv-overrides.txt.
 Downgrading to torch's metadata pin would violate that runtime requirement.
 """
@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 UPSTREAM_VERSIONS = {
-    "vllm": "0.29.0",
+    "vllm": "0.31.0",
     "torch": "2.13.0+cu130",
     "nvidia-nccl-cu13": "2.30.7",
 }
