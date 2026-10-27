@@ -149,8 +149,8 @@ test("certification: both images run by EXACT digest in an isolated network", ()
   // tutor-svc boot minimum: postgres + nats service containers.
   assert.match(step, /postgres:16-alpine/);
   assert.match(step, /nats:2\.10-alpine/);
-  // pinned model reaches the container (no silent fallback chain).
-  assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{MODEL\}"/);
+  // The vendor model is not a learner-serving tier override.
+  assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{AIVO_SELF_HOSTED_DEFAULT_MODEL\}"/);
   // ai-svc stays in production mode, so unrelated speech modules must receive
   // their complete import-time contract. The fake S3 endpoint is never dialed
   // by the tutor-agent eval; credentials and the encryption key are ephemeral.

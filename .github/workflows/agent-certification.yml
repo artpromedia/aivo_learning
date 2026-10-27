@@ -49,13 +49,13 @@ on:
         required: true
         type: string
       provider:
-        description: "Model provider under certification"
+        description: "Governed-module provider (learner serving uses the owned gateway)"
         required: true
         type: choice
         options: [anthropic, openai, gemini]
         default: anthropic
       model:
-        description: "litellm model id to pin (e.g. anthropic/claude-opus-5)"
+        description: "Governed-module model input (e.g. anthropic/claude-opus-5); the serving pin is the owned default model"
         required: true
         type: string
       allow_missing_ghcr_pat:
@@ -99,6 +99,10 @@ on:
         required: false
       GHCR_PAT:
         required: false
+      AIVO_CONTENT_EVAL_WORKLOAD_TOKEN:
+        required: false
+      INTERNAL_SERVICE_TOKEN:
+        required: false
       AGENT_EVAL_AWS_ACCESS_KEY_ID:
         required: false
       AGENT_EVAL_AWS_SECRET_ACCESS_KEY:
@@ -137,6 +141,10 @@ env:
   TUTOR_SVC_IMAGE: ghcr.io/artpromedia/aivo-tutor-svc
   AI_SVC_URL: http://127.0.0.1:18080
   TUTOR_SVC_URL: http://127.0.0.1:18081
+  AIVO_MODEL_GATEWAY_URL: ${{ vars.AIVO_MODEL_GATEWAY_URL }}
+  AIVO_SELF_HOSTED_MODELS: ${{ vars.AIVO_SELF_HOSTED_MODELS }}
+  AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ vars.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
+  RESPONSIBLE_AI_SVC_URL: ${{ vars.RESPONSIBLE_AI_SVC_URL }}
 
 jobs:
   certify:
@@ -191,6 +199,31 @@ jobs:
           fi
           echo "Provider key for '${PROVIDER}' is present."
 
+      - name: Require owned model configuration (fail-closed)
+        env:
+          WORKLOAD_ASSERTION: ${{ secrets.AIVO_CONTENT_EVAL_WORKLOAD_TOKEN }}
+          INTERNAL_SERVICE_TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$AIVO_MODEL_GATEWAY_URL" == https://* ]] || { echo "::error::AIVO_MODEL_GATEWAY_URL must name the reachable owned HTTPS gateway"; exit 1; }
+          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::AIVO_SELF_HOSTED_DEFAULT_MODEL must name an owned model"; exit 1; }
+          IFS=',' read -r -a owned_models <<< "$AIVO_SELF_HOSTED_MODELS"
+          for model in "${owned_models[@]}"; do
+            [[ "$model" == aivo-* && "$model" != *[[:space:]]* ]] || { echo "::error::AIVO_SELF_HOSTED_MODELS must contain only owned model IDs, without whitespace"; exit 1; }
+          done
+          [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from AIVO_SELF_HOSTED_MODELS"; exit 1; }
+          test -n "$WORKLOAD_ASSERTION" || { echo "::error::AIVO_CONTENT_EVAL_WORKLOAD_TOKEN is required for owned inference"; exit 1; }
+          [[ "$RESPONSIBLE_AI_SVC_URL" == https://* ]] || { echo "::error::RESPONSIBLE_AI_SVC_URL must name a reachable HTTPS guardrail service"; exit 1; }
+          test -n "$INTERNAL_SERVICE_TOKEN" || { echo "::error::INTERNAL_SERVICE_TOKEN must match the responsible-AI service"; exit 1; }
+          umask 077
+          workload_dir="$(mktemp -d "${RUNNER_TEMP}/agent-eval-workload.XXXXXX")"
+          trap 'rm -f -- "$workload_dir/token"; rmdir -- "$workload_dir"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_dir/token"
+          # The host directory stays 0700; the read-only bind is readable by
+          # the image's non-root user without changing its production UID.
+          chmod 0444 "$workload_dir/token"
+          printf 'CERT_WORKLOAD_TOKEN_FILE=%s/token\n' "$workload_dir" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.git_sha }}
@@ -241,15 +274,15 @@ jobs:
       # An isolated docker network holds the two images under test plus the
       # minimum service containers tutor-svc's boot contract needs (postgres
       # for DATABASE_URL, nats for the realtime bus — production boot crashes
-      # without a reachable broker). ai-svc gets the provider key, the
-      # ephemeral INTERNAL_AI_TOKEN, and the pinned model
-      # (AIVO_AGENT_MODELS_DECISION) so the tier chain cannot silently fall
-      # back to a different model (the verifier rejects such evidence anyway).
+      # without a reachable broker). Learner inference uses the real owned
+      # gateway and workload assertion; vendor keys are for governed modules,
+      # never the agent decision tier. Guardrails stay enabled.
       - name: Start the isolated certification environment (exact digests)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INTERNAL_SERVICE_TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
         run: |
           set -euo pipefail
           # Ephemeral shared secret for X-Internal-Auth: generated per run,
@@ -257,8 +290,6 @@ jobs:
           INTERNAL_AI_TOKEN="$(openssl rand -hex 32)"
           echo "::add-mask::${INTERNAL_AI_TOKEN}"
           echo "INTERNAL_AI_TOKEN=${INTERNAL_AI_TOKEN}" >> "$GITHUB_ENV"
-          INTERNAL_SERVICE_TOKEN="$(openssl rand -hex 32)"
-          echo "::add-mask::${INTERNAL_SERVICE_TOKEN}"
           SPEECH_TRANSCRIPT_MASTER_KEY="$(openssl rand -base64 32)"
           echo "::add-mask::${SPEECH_TRANSCRIPT_MASTER_KEY}"
 
@@ -282,7 +313,15 @@ jobs:
             -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
             -e GEMINI_API_KEY="${GEMINI_API_KEY}" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
-            -e AIVO_AGENT_MODELS_DECISION="${MODEL}" \
+            -e INTERNAL_SERVICE_TOKEN="${INTERNAL_SERVICE_TOKEN}" \
+            -e RESPONSIBLE_AI_SVC_URL="${RESPONSIBLE_AI_SVC_URL}" \
+            -e AIVO_MODEL_GATEWAY_URL="${AIVO_MODEL_GATEWAY_URL}" \
+            -e AIVO_SELF_HOSTED_MODELS="${AIVO_SELF_HOSTED_MODELS}" \
+            -e AIVO_SELF_HOSTED_DEFAULT_MODEL="${AIVO_SELF_HOSTED_DEFAULT_MODEL}" \
+            -e AIVO_SELF_HOSTED_FIRST=on \
+            -e AIVO_AGENT_MODELS_DECISION="${AIVO_SELF_HOSTED_DEFAULT_MODEL}" \
+            -e AIVO_WORKLOAD_TOKEN_FILE=/tmp/aivo-workload-token \
+            --mount "type=bind,source=${CERT_WORKLOAD_TOKEN_FILE},target=/tmp/aivo-workload-token,readonly" \
             -e SPEECH_BUDDY_STT_PROVIDER=owned \
             -e SPEECH_BUDDY_TTS_PROVIDER=owned \
             -e SPEECH_BUDDY_JUDGE_PROVIDER=llm \
@@ -313,6 +352,7 @@ jobs:
             -e NATS_URL="nats://cert-nats:4222" \
             -e INTERNAL_SERVICE_TOKEN="${INTERNAL_SERVICE_TOKEN}" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            -e RESPONSIBLE_AI_SVC_URL="${RESPONSIBLE_AI_SVC_URL}" \
             -e AI_SVC_URL="http://cert-ai-svc:3000" \
             -e BRAIN_SVC_URL="http://cert-void:3000" \
             -e LEARNING_SVC_URL="http://cert-void:3000" \
@@ -326,6 +366,11 @@ jobs:
           wait_healthy() {
             local name="$1" url="$2" i
             for i in $(seq 1 60); do
+              if [ "$(docker inspect --format '{{.State.Running}}' "cert-${name}")" != "true" ]; then
+                echo "::error::${name} exited before becoming healthy"
+                docker logs --tail 200 "cert-${name}"
+                return 1
+              fi
               if curl -fsS --max-time 5 "${url}/health" >/dev/null 2>&1; then
                 echo "${name} healthy after ~$((i * 2))s: ${url}/health"
                 return 0
@@ -354,8 +399,8 @@ jobs:
           AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
           AGENT_IMAGE_DIGEST: ${{ inputs.ai_svc_digest }}
           AGENT_TUTOR_IMAGE_DIGEST: ${{ inputs.tutor_svc_digest }}
-          AGENT_EVAL_PROVIDER_NAME: ${{ inputs.provider }}
-          AGENT_EVAL_PROVIDER_MODEL: ${{ inputs.model }}
+          AGENT_EVAL_PROVIDER_NAME: aivo
+          AGENT_EVAL_PROVIDER_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
           AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
         run: |
           set -euo pipefail
@@ -443,8 +488,8 @@ jobs:
             --evidence "${EVIDENCE_DIR}/evidence.jsonl" \
             --manifest "${EVIDENCE_DIR}/agent-eval-evidence-manifest.json" \
             --git-sha "${GIT_SHA}" \
-            --expect-provider "${PROVIDER}" \
-            --expect-model "${MODEL}"
+            --expect-provider aivo \
+            --expect-model "${AIVO_SELF_HOSTED_DEFAULT_MODEL}"
 
       # ----------------------------------------------------------------- (f)
       - name: Upload sealed scorecard artifact
@@ -475,6 +520,10 @@ jobs:
         run: |
           docker rm -f cert-ai-svc cert-tutor-svc cert-postgres cert-nats 2>/dev/null || true
           docker network rm "${CERT_NETWORK}" 2>/dev/null || true
+          if [ -n "${CERT_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$CERT_WORKLOAD_TOKEN_FILE"
+            rmdir -- "$(dirname "$CERT_WORKLOAD_TOKEN_FILE")"
+          fi
 
       - name: Summary
         run: |
@@ -485,7 +534,8 @@ jobs:
             echo "- commit: \`${GIT_SHA}\`"
             echo "- ai-svc: \`${AI_SVC_DIGEST}\` (booted by digest, suite driven over HTTP)"
             echo "- tutor-svc: \`${TUTOR_SVC_DIGEST}\` (booted by digest, health-gated)"
-            echo "- provider/model: \`${PROVIDER}\` / \`${MODEL}\`"
+            echo "- serving provider/model: \`aivo\` / \`${AIVO_SELF_HOSTED_DEFAULT_MODEL}\`"
+            echo "- governed provider/model input: \`${PROVIDER}\` / \`${MODEL}\`"
             echo "- artifact: \`agent-certification-scorecard\` (retention 365d)"
             echo ""
             echo "Deploy mounts this scorecard via Helm \`agentScorecard.*\`;"
