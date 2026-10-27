@@ -78,7 +78,6 @@ from ..services.prompt_builder import (
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
     evaluate as evaluate_responsible_ai,
-    responsible_ai_enabled,
 )
 from ..services.routing_receipts import (
     attach_gate_outcome,
@@ -354,11 +353,16 @@ async def generate_content(req: ContentRequest):
         policy_mode="block",
     )
     if rai_result is None or rai_result.get("allowed") is not True:
-        raise HTTPException(status_code=503, detail={"error": {
-            "code": "safety_unavailable" if rai_result is None else "safety_denied",
-            "retryable": rai_result is None,
-            "message": "This lesson could not be checked. Please try again later.",
-        }})
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": {
+                    "code": "safety_unavailable" if rai_result is None else "safety_denied",
+                    "retryable": rai_result is None,
+                    "message": "This lesson could not be checked. Please try again later.",
+                }
+            },
+        )
 
     await emit_ai_audit(
         event_type="AI_CONTENT_GENERATED",

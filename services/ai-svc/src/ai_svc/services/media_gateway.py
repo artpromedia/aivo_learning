@@ -31,13 +31,12 @@ import json
 import logging
 import math
 import os
-import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from ..log_redaction import hash_stable_id
-from .budget_caps import get_ledger, require_tenant_budget
+from .budget_caps import require_tenant_budget
 from .routing_receipts import emit_routing_receipt
 
 logger = logging.getLogger("ai-svc.media_gateway")
@@ -304,13 +303,11 @@ async def run_governed_media_call(
     input_chars: int = 0,
     requested_model: str | None = None,
 ) -> MediaResult:
-    """Run one hosted media call under tenant budget + receipt governance.
+    """Refuse legacy vendor callbacks under the owned-only runtime policy.
 
-    Order of operations is the safety property: the tenant is required and
-    the ledger pre-flight checked BEFORE ``attempt`` is invoked for the first
-    model, so no learner byte leaves the process unattributed or over cap.
-    Each failed model is recorded on the route and the next is tried; when
-    every model fails :class:`MediaEgressFailed` carries the attempted chain.
+    Pricing/receipt helpers remain available for cache and integration code.
+    A future owned adapter requires its own governed implementation; a model
+    label supplied by a caller cannot authorize the legacy callback.
     """
     if modality not in ("transcription", "speech"):
         raise ValueError(f"run_governed_media_call does not serve {modality!r}")
@@ -319,7 +316,6 @@ async def run_governed_media_call(
     # model id. A governed owned STT/TTS adapter is a separate capability.
     require_tenant_budget(tenant_id, purpose=purpose)
     raise MediaEgressFailed(modality, [], RuntimeError("owned_media_unavailable"))
-
 
 
 __all__ = [

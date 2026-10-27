@@ -12,18 +12,15 @@ The provider is stubbed everywhere; nothing here touches the network.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
-import logging
 
 import litellm
 import pytest
 
 import ai_svc.services.image_generator as gen
-from ai_svc.services import budget_caps, media_gateway, routing_receipts
+from ai_svc.services import budget_caps, routing_receipts
 from ai_svc.services.budget_caps import BudgetExceeded, TenantBudgetRequired
 from ai_svc.services.media_gateway import (
-    MEDIA_RECEIPT_VERSION,
     MediaEgressFailed,
     MediaOutput,
     estimate_speech_cost_cents,
@@ -39,7 +36,7 @@ from ai_svc.speech_buddy import (
     MockTTS,
     SafetyFilter,
 )
-from ai_svc.speech_buddy.stt import STTResult, WhisperSTT
+from ai_svc.speech_buddy.stt import WhisperSTT
 from ai_svc.speech_buddy.tts import LitellmTTS
 
 TENANT = "tenant-media-test"
@@ -69,7 +66,7 @@ def ledger(monkeypatch):
     routing_receipts._reset_engine_for_tests()
     budget_caps._reset_ledger_for_tests()
     rec = RecordingLedger()
-    monkeypatch.setattr(media_gateway, "get_ledger", lambda: rec)
+    monkeypatch.setattr(budget_caps, "get_ledger", lambda: rec)
     yield rec
     routing_receipts._reset_engine_for_tests()
     budget_caps._reset_ledger_for_tests()
@@ -110,21 +107,23 @@ def test_transcription_requires_a_tenant_before_any_egress(ledger):
 @pytest.mark.parametrize("modality", ["transcription", "speech"])
 def test_owned_policy_refuses_legacy_media_without_charging_or_egress(ledger, modality):
     from unittest.mock import AsyncMock
+
     attempt = AsyncMock(return_value=MediaOutput(text="private transcript"))
     with pytest.raises(MediaEgressFailed) as exc:
-        _run(run_governed_media_call(modality=modality, tenant_id=TENANT, purpose="owned-policy", models=("whisper-1", "groq/whisper-large-v3", "aivo-relabelled"), attempt=attempt, input_bytes=len(AUDIO)))
+        _run(
+            run_governed_media_call(
+                modality=modality,
+                tenant_id=TENANT,
+                purpose="owned-policy",
+                models=("whisper-1", "groq/whisper-large-v3", "aivo-relabelled"),
+                attempt=attempt,
+                input_bytes=len(AUDIO),
+            )
+        )
     attempt.assert_not_awaited()
     assert exc.value.route == []
     assert str(exc.value.last_error) == "owned_media_unavailable"
     assert ledger.records == []
-
-
-
-
-
-
-
-
 
 
 def test_gateway_only_prices_transcription_and_speech(ledger):
@@ -178,16 +177,20 @@ def test_price_overrides_and_min_charge(monkeypatch):
 
 def test_legacy_stt_adapter_cannot_reach_vendor(ledger, monkeypatch):
     from unittest.mock import AsyncMock
+
     vendor = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(litellm, "atranscription", vendor)
     with pytest.raises(MediaEgressFailed):
-        _run(WhisperSTT().transcribe(AUDIO, mime_type="audio/webm", locale="en-US", tenant_id=TENANT))
+        _run(
+            WhisperSTT().transcribe(AUDIO, mime_type="audio/webm", locale="en-US", tenant_id=TENANT)
+        )
     vendor.assert_not_awaited()
     assert ledger.records == []
 
 
 def test_legacy_tts_adapter_cannot_reach_vendor(ledger, monkeypatch):
     from unittest.mock import AsyncMock
+
     vendor = AsyncMock(side_effect=AssertionError("vendor reached"))
     monkeypatch.setattr(litellm, "aspeech", vendor)
     with pytest.raises(MediaEgressFailed):

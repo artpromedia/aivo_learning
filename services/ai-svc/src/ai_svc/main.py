@@ -73,21 +73,29 @@ app.add_middleware(
 def assert_llm_keys_configured(env: dict[str, str] | None = None) -> None:
     """Require the owned inference boundary in production, not vendor keys."""
     e = env if env is not None else dict(os.environ)
-    if not any(e.get(k, "").strip().lower() in {"production", "staging"}
-               for k in ("NODE_ENV", "ENV")):
+    if not any(
+        e.get(k, "").strip().lower() in {"production", "staging"} for k in ("NODE_ENV", "ENV")
+    ):
         return
     gateway = e.get("AIVO_MODEL_GATEWAY_URL", "").strip()
     models = [m.strip() for m in e.get("AIVO_SELF_HOSTED_MODELS", "").split(",") if m.strip()]
     if not gateway or not models or any(not m.startswith("aivo-") for m in models):
-        raise RuntimeError("ai-svc requires AIVO_MODEL_GATEWAY_URL and an owned AIVO_SELF_HOSTED_MODELS allowlist")
+        raise RuntimeError(
+            "ai-svc requires AIVO_MODEL_GATEWAY_URL and an owned AIVO_SELF_HOSTED_MODELS allowlist"
+        )
     if not e.get("AIVO_WORKLOAD_TOKEN_FILE", "").strip():
-        raise RuntimeError("ai-svc requires AIVO_WORKLOAD_TOKEN_FILE for owned inference in production/staging")
+        raise RuntimeError(
+            "ai-svc requires AIVO_WORKLOAD_TOKEN_FILE for owned inference in production/staging"
+        )
 
 
 def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> None:
     """Production and staging may not serve mock drafts through a bypass."""
     e = env if env is not None else dict(os.environ)
-    if any(e.get(k, "").strip().lower() in {"production", "staging"} for k in ("NODE_ENV", "ENV")) and e.get("AI_MOCK") == "1":
+    if (
+        any(e.get(k, "").strip().lower() in {"production", "staging"} for k in ("NODE_ENV", "ENV"))
+        and e.get("AI_MOCK") == "1"
+    ):
         raise RuntimeError("ai-svc: AI_MOCK is development/test only")
 
 

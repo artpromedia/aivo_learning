@@ -7,7 +7,6 @@ import litellm
 from ..routing.errors import (
     HighImpactReviewQueued,
     SelfHostedUnavailable,
-    ThirdPartyTransferNotPermitted,
 )
 from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
@@ -967,15 +966,21 @@ async def generate_completion(
     chain = model_chain
     if preferred_model:
         if not is_aivo_model(preferred_model):
-            raise SelfHostedUnavailable(attempted=[
-                {"model": preferred_model, "outcome": "refused_hosted_entry"}
-            ])
+            raise SelfHostedUnavailable(
+                attempted=[{"model": preferred_model, "outcome": "refused_hosted_entry"}]
+            )
         chain = [preferred_model, *(model_chain or lesson_generation_model_chain())]
     return await generate_completion_self_hosted(
-        system_prompt, user_prompt, temperature=temperature,
-        max_tokens=max_tokens, model_chain=chain, tenant_id=tenant_id,
-        response_format=response_format, prompt_version=prompt_version,
-        routing=routing, requested_model=preferred_model,
+        system_prompt,
+        user_prompt,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        model_chain=chain,
+        tenant_id=tenant_id,
+        response_format=response_format,
+        prompt_version=prompt_version,
+        routing=routing,
+        requested_model=preferred_model,
     )
 
 
@@ -1156,9 +1161,13 @@ async def generate_chat_completion(
     )
     turns = [m for m in messages if m.get("role") != "system"]
     result = await generate_completion(
-        system_text, _render_legacy_plane_prompt("", turns),
-        temperature=temperature, max_tokens=max_tokens,
-        preferred_model=preferred_model, tenant_id=tenant_id,
-        prompt_version=prompt_version, routing=routing,
+        system_text,
+        _render_legacy_plane_prompt("", turns),
+        temperature=temperature,
+        max_tokens=max_tokens,
+        preferred_model=preferred_model,
+        tenant_id=tenant_id,
+        prompt_version=prompt_version,
+        routing=routing,
     )
     return result, result["model"]

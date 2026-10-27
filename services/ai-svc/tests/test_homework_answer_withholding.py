@@ -46,7 +46,10 @@ HARD_TO_READ = (
 )
 
 
-def _client(monkeypatch, replies: list[Any], *, rai={"allowed": True}, rai_enabled: bool = False):
+_DEFAULT_RAI = object()
+
+
+def _client(monkeypatch, replies: list[Any], *, rai=_DEFAULT_RAI, rai_enabled: bool = False):
     """A homework client whose stub model serves ``replies`` in order (an
     Exception instance is raised instead of served)."""
     calls: list[dict[str, Any]] = []
@@ -67,11 +70,11 @@ def _client(monkeypatch, replies: list[Any], *, rai={"allowed": True}, rai_enabl
 
     async def fake_rai(**kwargs):
         rai_calls.append(kwargs)
-        return rai
+        return {"allowed": True} if rai is _DEFAULT_RAI else rai
 
     monkeypatch.setattr(homework_mod, "generate_completion", fake_completion)
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
-    monkeypatch.setattr(homework_mod, "responsible_ai_enabled", lambda: rai_enabled)
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "1" if rai_enabled else "0")
     app = FastAPI()
     app.include_router(homework_mod.router)
     return TestClient(app, headers=HEADERS), calls, rai_calls

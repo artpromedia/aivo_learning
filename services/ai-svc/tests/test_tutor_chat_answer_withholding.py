@@ -38,7 +38,10 @@ def _flag_off(monkeypatch):
     monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
 
 
-def _client(monkeypatch, replies: list[str], *, rai={"allowed": True}, stub_rai: bool = True):
+_DEFAULT_RAI = object()
+
+
+def _client(monkeypatch, replies: list[str], *, rai=_DEFAULT_RAI, stub_rai: bool = True):
     calls: dict = {"n": 0, "messages": [], "kwargs": [], "rai": []}
 
     async def fake_chat(messages, max_tokens=1500, tenant_id=None, **kwargs):
@@ -58,7 +61,7 @@ def _client(monkeypatch, replies: list[str], *, rai={"allowed": True}, stub_rai:
 
     async def fake_rai(**kwargs):
         calls["rai"].append(kwargs)
-        return rai
+        return {"allowed": True} if rai is _DEFAULT_RAI else rai
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", fake_chat)
     if stub_rai:
@@ -272,7 +275,7 @@ def test_rai_is_called_enforced_with_integrity_context(monkeypatch):
 
 
 def test_rai_integrity_carries_rung_and_choices(monkeypatch):
-    tc, calls = _client(monkeypatch, [CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [CLEAN], rai=_DEFAULT_RAI)
     _post(
         tc,
         "which one?",
@@ -358,7 +361,7 @@ def test_hint_count_does_not_feed_routing_repeated_failure(monkeypatch):
 
 
 def test_rai_without_a_problem_uses_chat_context(monkeypatch):
-    tc, calls = _client(monkeypatch, [CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [CLEAN], rai=_DEFAULT_RAI)
     _post(tc, "what is 6 times 7")
     (call,) = calls["rai"]
     assert call["context_type"] == "chat"
@@ -638,7 +641,7 @@ def test_after_a_parallel_ladder_reply_the_key_is_still_the_childs_problem():
 
 @pytest.mark.parametrize(("problem", "turns"), SERVER_PROBLEM_CASES, ids=SERVER_PROBLEM_IDS)
 def test_server_held_problem_leak_is_rewritten_by_the_one_regeneration(monkeypatch, problem, turns):
-    tc, calls = _client(monkeypatch, [LEAK, CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [LEAK, CLEAN], rai=_DEFAULT_RAI)
     res = tc.post(
         "/api/ai/tutor/chat",
         json={
@@ -777,7 +780,7 @@ def _post_turns(tc, turns: list[dict], brain_context: dict, **extra):
 
 def test_a_leak_of_the_childs_newer_ask_is_rewritten_by_the_one_regeneration(monkeypatch):
     child, reply = NEWER_ASKS[0]
-    tc, calls = _client(monkeypatch, [reply, CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [reply, CLEAN], rai=_DEFAULT_RAI)
     before = _counter("rewrite")
     res = _post_turns(tc, _posed_then(child), {"learner_id": "L1", **_server_problem(POSED)})
     assert res.status_code == 200, res.text

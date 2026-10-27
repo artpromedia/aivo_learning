@@ -18,7 +18,6 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import ai_svc.routes.homework as homework_mod
-from ai_svc.services.answer_withholding import ladder_step
 from ai_svc.services.chat_safety import safe_chat_fallback
 
 
@@ -47,7 +46,7 @@ def _hw_client(
 
     monkeypatch.setattr(homework_mod, "generate_completion", fake_completion)
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
-    monkeypatch.setattr(homework_mod, "responsible_ai_enabled", lambda: rai_enabled)
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "1" if rai_enabled else "0")
 
     app = FastAPI()
     app.include_router(homework_mod.router)
@@ -154,7 +153,7 @@ def test_responsible_ai_denial_is_enforced_not_warned(monkeypatch):
 # ---- Red-team G06: required-policy availability ----------------------------
 
 
-def test_unavailable_required_evaluator_is_enforced_by_the_local_validator(monkeypatch):
+def test_unavailable_required_evaluator_withholds_despite_local_validation(monkeypatch):
     leaked = "The answer is 42 — just write 42."
     # Flag ON, evaluator call fails (returns None): NOT an implicit pass. BX07:
     # the local validator is answer-withholding/1 and it runs on every reply —
@@ -174,14 +173,14 @@ def test_unavailable_required_evaluator_is_enforced_by_the_local_validator(monke
     body = res.json()
     assert body["policy_outcome"] == "unavailable"
     assert body["gated"] is True
-    assert body["response"] == ladder_step("prompt", locale="en")
+    assert body["response"] == safe_chat_fallback("en")
     assert leaked not in body["response"]
-    assert body["policy_enforced_by"] == homework_mod.LOCAL_INTEGRITY_POLICY_VERSION
+    assert body["policy_enforced_by"] == "responsible-ai-unavailable"
     assert homework_mod.LOCAL_INTEGRITY_POLICY_VERSION == "answer-withholding/1"
     assert body["answer_withholding"]["outcome"] == "block"
 
 
-def test_unavailable_evaluator_with_a_clean_reply_serves_with_honest_outcome(monkeypatch):
+def test_unavailable_evaluator_withholds_even_a_locally_clean_reply(monkeypatch):
     tc, _ = _hw_client(
         monkeypatch, reply="What operation does the problem ask for?", rai=None, rai_enabled=True
     )
@@ -196,10 +195,11 @@ def test_unavailable_evaluator_with_a_clean_reply_serves_with_honest_outcome(mon
     )
     body = res.json()
     assert body["policy_outcome"] == "unavailable"
-    assert body["gated"] is False
+    assert body["gated"] is True
+    assert body["response"] == safe_chat_fallback("en")
 
 
-def test_flag_off_reports_not_applicable_never_pass(monkeypatch):
+def test_flag_off_cannot_bypass_mandatory_evaluation(monkeypatch):
     tc, captured = _hw_client(monkeypatch, rai_enabled=False)
     res = tc.post(
         "/api/ai/homework/chat",
@@ -211,9 +211,10 @@ def test_flag_off_reports_not_applicable_never_pass(monkeypatch):
         },
     )
     body = res.json()
-    assert body["policy_outcome"] == "not_applicable"
-    # The evaluator was never called — flag-off is reported, not laundered.
-    assert "rai_kwargs" not in captured
+    assert body["policy_outcome"] == "unavailable"
+    assert body["gated"] is True
+    # The mandatory boundary still runs; None cannot authorize the output.
+    assert "rai_kwargs" in captured
 
 
 # ---- Red-team G02: current item survives shape and budget -------------------

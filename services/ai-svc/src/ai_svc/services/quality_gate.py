@@ -342,7 +342,12 @@ async def run_semantic_safety(content: str, *, tenant_id: str | None = None) -> 
             "details": {"reason": reason},
         }
     safe = text.upper() == "SAFE"
-    return {"gate": "semantic_safety", "passed": safe, "score": 1.0 if safe else 0.0, "details": {} if safe else {"invalid_verdict": True}}
+    return {
+        "gate": "semantic_safety",
+        "passed": safe,
+        "score": 1.0 if safe else 0.0,
+        "details": {} if safe else {"invalid_verdict": True},
+    }
 
 
 def _gate_safety(content: str) -> dict:

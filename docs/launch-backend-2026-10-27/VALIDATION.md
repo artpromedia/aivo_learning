@@ -8,12 +8,13 @@ Runtime here: Node 24.22.1, Python 3.12.14, isolated PostgreSQL 18.3. Repeat in 
 
 | Check | Actual result | Scope |
 | --- | --- | --- |
-| AI selected regression suite | **663 passed, 2 skipped** | 22 files listed below; owned routing, safety failure, generated lessons, prompt context, answer withholding, readability, media/cache authorization, redaction |
+| AI selected regression suite | **672 passed, 2 skipped** | 23 files listed below; owned routing, safety failure, generated lessons, prompt context, answer withholding, readability, media/cache authorization, redaction |
 | Real PostgreSQL/HTTP selected suite | **39 passed, 0 skipped** | Full migration chain; create/replay/conflict/rollback, non-owner tenant RLS, deactivated actor, final-seat race, support input persistence, no implicit consent, PIN/Clerk separation, org provisioning, billing linked rows and ambiguous scope |
 | Authorization/event-boundary suite | **29 passed, 0 skipped** | Existing impersonation tests plus hard expiry/production hold, subscription role and enforced step-up negatives, injected JetStream PubAck/error/identity tests |
 | TypeScript | Passed | `@aivo/db`, `@aivo/security`, identity-svc and billing-svc; targeted durable-event module and provisioning script |
 | Down migration registry | Passed | All **370** migration entries had down files |
 | Migration 0352 down/reapply | Passed | Tables removed/recreated on the disposable migrated database; no customer storage |
+| Python lint/format | Passed | Ruff 0.15.8 on all 18 changed Python files |
 | Diff whitespace check | Passed | `git diff --check` |
 
 The two AI skips are the existing live-infra cases in `test_baseline_discovery_self_hosted.py`. They are not live-model pass evidence. Test doubles stand in for provider cancellation, safety services and model outputs. No Stripe/Apple/Google account was mutated. The JetStream unit test uses an injected connection, not a running broker.
@@ -24,7 +25,8 @@ AI command (from services/ai-svc, with its requirements and dev requirements ins
 PYTHONPATH=src python -m pytest -q --override-ini addopts='' \
   tests/test_launch_runtime_policy.py tests/test_answer_withholding.py \
   tests/test_bx03_self_hosted_lesson_chain.py tests/test_tutor_chat_answer_withholding.py \
-  tests/test_homework_answer_withholding.py tests/test_chat_safety_gate.py \
+  tests/test_homework_answer_withholding.py tests/test_homework_chat_context.py \
+  tests/test_chat_safety_gate.py \
   tests/test_tutor_chat_multiturn.py tests/test_dual_model_gateway.py \
   tests/test_self_hosted_terminal_refusal.py tests/test_baseline_discovery_self_hosted.py \
   tests/test_term_syllabus_self_hosted.py tests/test_media_gateway.py \

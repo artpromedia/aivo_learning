@@ -5,6 +5,7 @@ only the final user message through the single-turn gateway — the tutor
 "forgot" the entire conversation on every turn. These tests pin that the
 whole history (system prompt first) reaches the chat gateway.
 """
+
 from __future__ import annotations
 
 import pytest

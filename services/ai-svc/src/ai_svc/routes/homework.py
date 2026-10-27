@@ -48,7 +48,6 @@ from ..services.prompt_builder import (
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
     evaluate as evaluate_responsible_ai,
-    responsible_ai_enabled,
 )
 from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
 from ..vision.homework_adapter import (

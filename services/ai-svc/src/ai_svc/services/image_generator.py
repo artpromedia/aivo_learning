@@ -34,7 +34,6 @@ Three risks this module deliberately defends against
 from __future__ import annotations
 
 import asyncio
-import base64
 import hashlib
 import logging
 import os
@@ -42,8 +41,6 @@ import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-
-import httpx
 
 from ..log_redaction import content_digest, hash_stable_id
 from .budget_caps import BudgetExceeded, get_ledger
@@ -340,7 +337,9 @@ def _warn_if_misconfigured() -> None:
     """Emit one-time warnings when the flag is on but ops boxes are unchecked."""
     if not is_enabled():
         return
-    logger.warning("baseline_image.owned_generator_unavailable: new runtime images are disabled; cached assets and deterministic fallbacks remain available")
+    logger.warning(
+        "baseline_image.owned_generator_unavailable: new runtime images are disabled; cached assets and deterministic fallbacks remain available"
+    )
     # ``is_mount`` is best-effort; on platforms where the cache dir
     # doesn't yet exist it returns False, which is the safe direction
     # (warn rather than miss the misconfig).

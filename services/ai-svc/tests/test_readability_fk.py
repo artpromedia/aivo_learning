@@ -5,6 +5,7 @@ grade-8 prose for a grade-2 delivery level. These tests pin the real FK
 computation, the JSON prose extraction, delivery-level enforcement, and
 the /generate readability regeneration retry.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -45,7 +46,9 @@ class TestFleschKincaid:
 
 class TestProseExtraction:
     def test_json_content_scores_string_values_not_syntax(self):
-        payload = f'{{"title": "Fractions", "content": [{{"type": "explanation", "text": "{SIMPLE}"}}]}}'
+        payload = (
+            f'{{"title": "Fractions", "content": [{{"type": "explanation", "text": "{SIMPLE}"}}]}}'
+        )
         assert SIMPLE.split(".", maxsplit=1)[0] in _prose_of(payload)
         assert "{" not in _prose_of(payload)
 
@@ -110,7 +113,12 @@ class TestReadabilityRetry:
         tc, calls = retry_client
         res = tc.post(
             "/api/ai/generate",
-            json={"subject": "Science", "topic": "Plants", "grade_target": "4", "delivery_level": "2"},
+            json={
+                "subject": "Science",
+                "topic": "Plants",
+                "grade_target": "4",
+                "delivery_level": "2",
+            },
         )
         assert res.status_code == 200
         body = res.json()
@@ -120,14 +128,23 @@ class TestReadabilityRetry:
         assert body["content"] == SIMPLE
 
 
-@pytest.mark.parametrize("verdict,code", [(None, "safety_unavailable"), ({"allowed": False}, "safety_denied"), ({}, "safety_denied")])
-def test_generated_lesson_requires_an_explicit_safety_pass(retry_client, monkeypatch, verdict, code):
+@pytest.mark.parametrize(
+    "verdict,code",
+    [(None, "safety_unavailable"), ({"allowed": False}, "safety_denied"), ({}, "safety_denied")],
+)
+def test_generated_lesson_requires_an_explicit_safety_pass(
+    retry_client, monkeypatch, verdict, code
+):
     async def safety(**kwargs):
         assert kwargs["policy_mode"] == "block"
         return verdict
+
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", safety)
-    tc, calls = retry_client
-    response = tc.post("/api/ai/generate", json={"subject": "Science", "topic": "Plants", "grade_target": "4", "delivery_level": "2"})
+    tc, _calls = retry_client
+    response = tc.post(
+        "/api/ai/generate",
+        json={"subject": "Science", "topic": "Plants", "grade_target": "4", "delivery_level": "2"},
+    )
     assert response.status_code == 503
     assert response.json()["detail"]["error"]["code"] == code
     assert SIMPLE not in response.text and COMPLEX not in response.text
