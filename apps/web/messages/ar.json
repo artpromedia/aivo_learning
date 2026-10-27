@@ -96,10 +96,10 @@
       "rights": "© {year} AIVO Learning. مغامرات مخصصة لكل طفل."
     },
     "mastery": {
-      "advanced": "متقدم",
-      "building": "قيد البناء",
-      "new": "بدأ للتو",
-      "on_grade": "في مستوى الصف"
+      "advanced": "متقنة، ويتقدم أكثر",
+      "building": "يتدرّب",
+      "new": "في البداية",
+      "on_grade": "متقنة"
     },
     "validation": {
       "email": "يرجى إدخال عنوان بريد إلكتروني صالح",
@@ -913,6 +913,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "من هنا تبدأ",
+      "parentTitle": "من أين يبدأ {name}",
+      "learnerBody": "كل معلم يبدأ من مستواك. لا شيء هنا كان درجة.",
+      "parentBody": "المستوى الابتدائي لكل معلم من الاستكشاف. تستمر الدروس نحو صف {name}.",
+      "placed": "يبدأ بك {tutor} من {level}",
+      "finding": "سيجد {tutor} مستواك في درسك الأول",
+      "observation": "يبدأ {tutor} مما أخبرتنا به",
+      "parentPlaced": "يبدأ {tutor} من {level}",
+      "parentFinding": "سيجد {tutor} المستوى الابتدائي في الدرس الأول",
+      "parentObservation": "يبدأ {tutor} مما شاركته",
+      "workingToward": "نحو الصف {target}",
+      "cta": "متابعة",
+      "loading": "جارٍ تحميل المستويات الابتدائية…",
+      "unavailable": "لا يمكن تحميل المستويات الابتدائية الآن. إنها محفوظة ويمكنك رؤيتها لاحقًا في ملف التعلم.",
+      "sectionTitle": "المستويات الابتدائية"
+    },
     "steps": {
       "aboutYou": "نبذة عنك",
       "addLearner": "إضافة متعلّم",
@@ -1567,6 +1584,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "تدريب اليوم",
+      "preparing": "يتم تحضير درس يناسب مستواك",
+      "none": "لا يوجد درس هنا بعد",
+      "nextLesson": "التالي: {title}"
+    },
+    "topicIntake": {
+      "title": "ماذا تريد أن تتعلم؟",
+      "placeholder": "اكتب موضوعًا، مثل الكسور أو البراكين",
+      "submit": "ابحث عن درس",
+      "working": "جارٍ البحث…",
+      "unresolvedTitle": "لنجرّب بطريقة أخرى",
+      "unresolvedSub": "اختر معلمًا للبدء، أو جرّب كلمات مختلفة.",
+      "error": "تعذّر البحث الآن. حاول مرة أخرى بعد قليل."
+    },
+    "progress": {
+      "caughtUp": "لقد لحقت بالركب!",
+      "yourPath": "مسارك",
+      "pathMeterAria": "{pct}٪ من مسارك",
+      "xpEarned": "+{xp} نقطة خبرة",
+      "xpOnItsWay": "نقاط خبرتك في الطريق",
+      "levelNow": "المستوى {level}",
+      "newBadges": "{count, plural, one {شارة جديدة واحدة} other {# شارات جديدة}}",
+      "levelUpTitle": "وصلت إلى المستوى {level}!",
+      "levelUpBody": "المستوى {from} ← المستوى {to}. واصل!",
+      "pathTitle": "{tutor}: مسارك",
+      "pathUnavailable": "لا يمكن تحميل مسارك الآن. حاول مرة أخرى قريبًا.",
+      "pathEmpty": "سيعرض {tutor} مسارك بعد درسك الأول.",
+      "pathNode": "المستوى {band}",
+      "pathBack": "العودة إلى المعلمين",
+      "viewPath": "شاهد مسارك",
+      "levelUpNext": "شاهد ما التالي في مسارك",
+      "pathState": {
+        "mastered": "تم",
+        "current": "أنت هنا",
+        "next": "قادم"
+      }
+    },
     "safeSpace": "مساحة آمنة",
     "home": {
       "greeting": "مرحبًا {name}! ☁️",
@@ -2217,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "حللنا هذه معًا",
       "requiredSupports": {
         "label": "أدوات المساعدة لهذا الدرس",
         "title": "أدوات مساعدتك",
@@ -2465,6 +2521,10 @@
         "noLessonForGradeTitle": "ليس لدى {tutor} درس لصفّك بعد",
         "noLessonForGradeSub": "دروس جديدة في الطريق. جرّب معلّمًا آخر اليوم.",
         "noLessonForGradeCta": "العودة إلى معلّميّ",
+        "preparingTitle": "{tutor} يحضّر درسًا يناسب مستواك",
+        "preparingSub": "سيكون جاهزًا قريبًا. يمكننا إخبارك.",
+        "notifyToggle": "أخبرني عندما يصبح جاهزًا",
+        "notifyOn": "سنخبرك عندما يصبح جاهزًا",
         "serviceUnavailableTitle": "{tutor} لا يستطيع الوصول إلى درسك الآن",
         "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
       },
@@ -2997,6 +3057,9 @@
         }
       },
       "goal": {
+        "probe": "لنجد مستواك مع {tutor}",
+        "probeNote": "لا توجد درجات هنا. بعض المحاولات تساعد {tutor} على اختيار نقطة البداية المناسبة.",
+        "probeDone": "يبدأ بك {tutor} من {level}",
         "label": "هدف اليوم",
         "warmUp": "إحماء سريع أولًا: {skill}",
         "practice": "تدريب: {title}",
@@ -21541,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "اقرأها مرة أخرى",
+        "prompt": "تلميح للتفكير",
+        "scaffold": "مثال مشابه",
+        "review_chat": "لنراجع طريقة تفكيرك معًا"
+      },
+      "parallelLead": "إليك مثالًا مشابهًا. إنها مسألة مختلفة، لذا تبقى مسألتك لك لتحلّها:",
       "region": "سُلّم المساعدة",
       "header": "خطوة المساعدة {n} من {total}",
       "next": "خطوة المساعدة التالية",
@@ -21578,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "لنحلّها معًا",
+      "withheldBody": "لن أعطيك الإجابة، لكن إليك خطوة لتجربها.",
       "region": "دردشة {name}",
       "regionGeneric": "دردشة المعلّم",
       "about": "حول السؤال {n}",
@@ -28917,6 +28989,48 @@
       "none": "لا توجد استثناءات حاليًا.",
       "unavailable": "{count, plural, one {تعذّرت قراءة سجل # متعلّم} other {تعذّرت قراءة سجلات # متعلّمين}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "المستوى {level}",
+      "finding": "نبحث عن مستواك"
+    },
+    "parent": {
+      "workingToward": "يعمل بمستوى الصف {level}، نحو الصف {grade}",
+      "atGrade": "يعمل بمستوى الصف {grade}",
+      "levelOnly": "يعمل بمستوى الصف {level}",
+      "gradeOnly": "يتقدم نحو الصف {grade}",
+      "notMeasured": "لم يُقَس المستوى بعد"
+    },
+    "status": {
+      "learner": {
+        "placed": "مستوى البداية لك",
+        "placedEarly": "مستوى البداية لك حاليًا",
+        "finding": "ما زلنا نبحث عن مستواك",
+        "observation": "حسب ما أخبرتنا به"
+      },
+      "parent": {
+        "placed": "حدده التقييم الأولي",
+        "placedEarly": "تقدير مبدئي",
+        "finding": "ما زال المستوى قيد التحديد",
+        "observation": "بناءً على الملاحظات"
+      }
+    },
+    "strip": {
+      "title": "المستوى مقابل الصف",
+      "sub": "المستوى الذي يعمل عليه {name} مع كل معلّم الآن، والصف الذي يتقدم نحوه.",
+      "tutor": "المعلّم",
+      "enrolled": "الصف المسجّل",
+      "current": "المستوى الحالي",
+      "skillsToGrade": "{count, plural, one {مهارة واحدة حتى الصف} other {# مهارات حتى الصف}}",
+      "caughtUp": "وصل إلى مستوى صفه",
+      "lastMovement": "آخر تغيّر",
+      "never": "لا تغيّر بعد",
+      "raiseCta": "مراجعة: رفع مستوى العرض",
+      "empty": "لم يفتح {name} أي معلّم بعد.",
+      "unavailable": "لا يمكننا قراءة مستويات {name} الآن، لذلك لا نعرض شيئًا بدل التخمين."
+    },
+    "skillMastery": "إتقان المهارات"
   },
   "supportReason": {
     "title": "سبب الوصول إلى بيانات هذا الطالب",

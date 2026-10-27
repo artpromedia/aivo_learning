@@ -16,6 +16,11 @@
       "types": "./dist/presentation/safeUnknown.d.ts",
       "import": "./dist/presentation/safeUnknown.js",
       "default": "./dist/presentation/safeUnknown.js"
+    },
+    "./level-vocabulary": {
+      "types": "./dist/levelVocabulary.d.ts",
+      "import": "./dist/levelVocabulary.js",
+      "default": "./dist/levelVocabulary.js"
     }
   },
   "files": [

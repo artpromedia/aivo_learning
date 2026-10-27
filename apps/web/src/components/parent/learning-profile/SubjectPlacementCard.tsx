@@ -21,6 +21,8 @@
 import * as React from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import { Clock } from "lucide-react";
+import { normalizeLevelBand } from "@aivo/learner-ui";
+import { useLevelCopy } from "@/lib/levels/useLevelCopy";
 import type { CoverageState, DiscoveryAreaKey, ElaSubdomainKey, TutorKey } from "@aivo/aivo-intelligence-contracts";
 import { cn } from "@/lib/cn";
 import type { FamilyAcademicPlacement } from "@/lib/api/family-learning-profile";
@@ -215,6 +217,7 @@ export function MathPlacementCard({
 }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
+  const levelCopy = useLevelCopy("parent");
   const precision = precisionLabelFor(placement);
   const conditions = supportedConditionKeys(placement);
   const supportedLevel = conditions && placement?.currentSupportedLevel ? placement.currentSupportedLevel : null;
@@ -251,7 +254,11 @@ export function MathPlacementCard({
           labelClass="text-primary-dark"
           rowClass="bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)]"
         >
-          {placement?.currentInstructionalLevel ? t("bandLevel", { band: placement.currentInstructionalLevel }) : t("levelUnknown")}
+          {placement?.currentInstructionalLevel
+            ? normalizeLevelBand(placement.currentInstructionalLevel)
+              ? levelCopy({ deliveryBand: placement.currentInstructionalLevel, gradeBand: placement.targetGrade }).label
+              : t("bandLevel", { band: placement.currentInstructionalLevel })
+            : t("levelUnknown")}
         </FactRow>
       </dl>
       {precision.kind === "band" && (

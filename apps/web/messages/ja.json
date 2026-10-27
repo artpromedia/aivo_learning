@@ -96,10 +96,10 @@
       "rights": "© {year} AIVO Learning. すべての子どもにパーソナライズされた冒険を。"
     },
     "mastery": {
-      "advanced": "上級",
-      "building": "育成中",
+      "advanced": "習得、さらに先へ",
+      "building": "練習中",
       "new": "始めたばかり",
-      "on_grade": "学年相当"
+      "on_grade": "習得"
     },
     "validation": {
       "email": "有効なメールアドレスを入力してください",
@@ -913,6 +913,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "ここからスタート",
+      "parentTitle": "{name}さんのスタート地点",
+      "learnerBody": "どのチューターもきみのレベルから始めるよ。ここに成績はなかったよ。",
+      "parentBody": "ディスカバリーでわかった各チューターのスタートレベルです。レッスンは引き続き{name}さんの学年をめざします。",
+      "placed": "{tutor}は{level}からスタートするよ",
+      "finding": "{tutor}が最初のレッスンできみのレベルを見つけるよ",
+      "observation": "{tutor}は教えてくれたことからスタートするよ",
+      "parentPlaced": "{tutor}は{level}からスタート",
+      "parentFinding": "{tutor}が最初のレッスンでスタートレベルを見つけます",
+      "parentObservation": "{tutor}は共有された内容からスタートします",
+      "workingToward": "{target}年生をめざして",
+      "cta": "つづける",
+      "loading": "スタートレベルを読み込み中…",
+      "unavailable": "いまはスタートレベルを読み込めません。保存されているので、あとで学習プロフィールで確認できます。",
+      "sectionTitle": "スタートレベル"
+    },
     "steps": {
       "aboutYou": "あなたについて",
       "addLearner": "学習者を追加",
@@ -1567,6 +1584,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "今日の練習",
+      "preparing": "あなたのレベルに合ったレッスンを準備中です",
+      "none": "ここにはまだレッスンがありません",
+      "nextLesson": "次：{title}"
+    },
+    "topicIntake": {
+      "title": "何を学びたい？",
+      "placeholder": "分数や火山など、トピックを入力してね",
+      "submit": "レッスンをさがす",
+      "working": "さがしています…",
+      "unresolvedTitle": "別の方法でためしてみよう",
+      "unresolvedSub": "始めるチューターを選ぶか、別の言葉でためしてね。",
+      "error": "今は調べられませんでした。少ししてからもう一度ためしてね。"
+    },
+    "progress": {
+      "caughtUp": "追いついたね！",
+      "yourPath": "きみの道",
+      "pathMeterAria": "道のりの{pct}%",
+      "xpEarned": "+{xp} 経験値",
+      "xpOnItsWay": "経験値はまもなく反映されます",
+      "levelNow": "レベル{level}",
+      "newBadges": "{count, plural, other {新しいバッジ#個}}",
+      "levelUpTitle": "レベル{level}になったよ！",
+      "levelUpBody": "レベル{from} → レベル{to}。その調子！",
+      "pathTitle": "{tutor}：きみの道",
+      "pathUnavailable": "いまは道のりを読み込めません。少ししてからもう一度試してね。",
+      "pathEmpty": "最初のレッスンのあと、{tutor}が道のりを見せてくれるよ。",
+      "pathNode": "レベル{band}",
+      "pathBack": "チューターに戻る",
+      "viewPath": "道のりを見る",
+      "levelUpNext": "道のりの次を見てみよう",
+      "pathState": {
+        "mastered": "クリア",
+        "current": "いまここ",
+        "next": "このあと"
+      }
+    },
     "safeSpace": "安心スペース",
     "home": {
       "greeting": "こんにちは、{name}！☁️",
@@ -2217,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "これはいっしょにといたね",
       "requiredSupports": {
         "label": "このレッスンのおてつだい",
         "title": "おてつだい",
@@ -2465,6 +2521,10 @@
         "noLessonForGradeTitle": "{tutor}には、きみの学年のレッスンがまだないよ",
         "noLessonForGradeSub": "あたらしいレッスンをじゅんびちゅう。きょうはべつのチューターをためしてみてね。",
         "noLessonForGradeCta": "チューターにもどる",
+        "preparingTitle": "{tutor}があなたのレベルに合ったレッスンを準備しています",
+        "preparingSub": "もうすぐ準備できます。お知らせできます。",
+        "notifyToggle": "準備できたら知らせて",
+        "notifyOn": "準備できたらお知らせします",
         "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
         "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },
@@ -2997,6 +3057,9 @@
         }
       },
       "goal": {
+        "probe": "{tutor}といっしょにきみのレベルを見つけよう",
+        "probeNote": "ここに成績はないよ。何回か試すと、{tutor}がちょうどいいスタートを選べるよ。",
+        "probeDone": "{tutor}は{level}からスタートするよ",
         "label": "きょうの目標",
         "warmUp": "まずはちょっとウォームアップ：{skill}",
         "practice": "れんしゅう：{title}",
@@ -21541,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "もう一度読もう",
+        "prompt": "考えるためのヒント",
+        "scaffold": "にている問題",
+        "review_chat": "いっしょに考え方をたしかめよう"
+      },
+      "parallelLead": "にている問題だよ。べつの問題だから、きみの問題はきみがとこう：",
       "region": "お助けのはしご",
       "header": "お助けステップ {n} / {total}",
       "next": "次のお助けステップ",
@@ -21578,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "いっしょに考えよう",
+      "withheldBody": "答えは言わないけど、ためせるステップがあるよ。",
       "region": "{name}とのチャット",
       "regionGeneric": "チューターとのチャット",
       "about": "問題{n}について",
@@ -28917,6 +28989,48 @@
       "none": "現在、要対応事項はありません。",
       "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "レベル{level}",
+      "finding": "あなたのレベルをさがしています"
+    },
+    "parent": {
+      "workingToward": "{level}年生レベルで学習中、目標は{grade}年生",
+      "atGrade": "{grade}年生レベルで学習中",
+      "levelOnly": "{level}年生レベルで学習中",
+      "gradeOnly": "{grade}年生を目指して学習中",
+      "notMeasured": "レベルはまだ測定されていません"
+    },
+    "status": {
+      "learner": {
+        "placed": "スタートのレベル",
+        "placedEarly": "今のところのスタートレベル",
+        "finding": "まだレベルをさがしています",
+        "observation": "教えてくれた内容から"
+      },
+      "parent": {
+        "placed": "初回診断で決定",
+        "placedEarly": "暫定の見立て",
+        "finding": "レベルを確認中",
+        "observation": "観察にもとづく"
+      }
+    },
+    "strip": {
+      "title": "レベルと学年",
+      "sub": "各チューターで{name}さんが今どのレベルで学び、どの学年を目指しているか。",
+      "tutor": "チューター",
+      "enrolled": "在籍学年",
+      "current": "現在のレベル",
+      "skillsToGrade": "{count, plural, other {学年まであと#スキル}}",
+      "caughtUp": "学年レベルに到達",
+      "lastMovement": "最近の変化",
+      "never": "まだ変化はありません",
+      "raiseCta": "確認: 提示レベルを上げる",
+      "empty": "{name}さんはまだチューターを開いていません。",
+      "unavailable": "現在{name}さんのレベルを読み取れないため、推測ではなく何も表示しません。"
+    },
+    "skillMastery": "スキル習得度"
   },
   "supportReason": {
     "title": "この児童・生徒のデータにアクセスする理由",

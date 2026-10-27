@@ -134,3 +134,33 @@ describe("HintLadderCard", () => {
     expect(host.textContent).not.toContain(SCAFFOLD);
   });
 });
+
+describe("HintLadderCard: FX09 says what each rung does", () => {
+  const DOES: Record<HomeworkHintStepSpec["kind"], string> = {
+    reread: "Read it again",
+    prompt: "A hint to think with",
+    scaffold: "One like it",
+    review_chat: "Check your thinking together",
+  };
+
+  it.each(HOMEWORK_HINT_LADDER.map((s) => [s.step, s.kind] as const))(
+    "rung %i (%s) carries its plain-language label",
+    async (step, kind) => {
+      await renderStep(step);
+      expect(host.querySelector('[data-testid="homework-hint-does"]')?.textContent).toBe(DOES[kind]);
+    },
+  );
+
+  it("labels the worked example as a parallel problem, never this one", async () => {
+    await renderStep(6);
+    expect(host.querySelector('[data-testid="homework-hint-parallel"]')?.textContent).toMatch(
+      /^Here's one like it\. It's a different problem/,
+    );
+    expect(host.textContent).toContain(SCAFFOLD);
+  });
+
+  it("no parallel-problem label on a rung that is not the scaffold", async () => {
+    await renderStep(2);
+    expect(host.querySelector('[data-testid="homework-hint-parallel"]')).toBeNull();
+  });
+});

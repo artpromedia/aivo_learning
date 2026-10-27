@@ -1,4 +1,5 @@
 import * as React from "react";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -15,6 +16,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
@@ -132,6 +134,15 @@ function newClientEventId(): string {
  */
 export function TutorStage() {
   const { setScreen, currentUser, stageTutor, navigate } = useApp();
+  // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
+  const [tutorPreparing, setTutorPreparing] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness(currentUser?.userId ?? null).then((rows) => {
+      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === stageTutor && r.readiness === "preparing"));
+    });
+    return () => { live = false; };
+  }, [stageTutor, currentUser?.userId]);
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
@@ -679,6 +690,7 @@ export function TutorStage() {
     body = (
       <SystemStateCard
         state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume">}
+        preparing={tutorPreparing}
         tutorName={tutorName}
         context={session.stateContext}
         onRetry={() => session.start()}
@@ -801,7 +813,7 @@ export function TutorStage() {
       </View>
     );
   } else if (session.status === "complete" && session.summary) {
-    body = <CompleteCard summary={session.summary} onDone={() => setScreen("complete")} />;
+    body = <CompleteCard summary={session.summary} rewards={session.rewards} onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />;
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
   } else if (session.step && session.lesson && session.tutor) {
@@ -1000,6 +1012,7 @@ export function TutorStage() {
         <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
+          workedTogether={session.workedTogether}
           revealedHints={session.revealedHints}
           anotherWayText={session.anotherWayText}
           encouragement={session.encouragement}

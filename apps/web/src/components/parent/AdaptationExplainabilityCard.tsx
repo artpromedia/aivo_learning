@@ -23,6 +23,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { LevelLabel } from "@aivo/learner-ui";
+import { useLevelCopy } from "@/lib/levels/useLevelCopy";
 import { Compass, MessageCircleQuestion } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -63,12 +65,13 @@ function formatWhen(iso: string | null): string {
 
 function SubjectRow({ subject }: { subject: SubjectProgress }) {
   const t = useTranslations("parent.adaptationExplainability");
+  const levelCopy = useLevelCopy("parent");
   const label = SUBJECT_KEY[subject.subjectKey]
     ? t(SUBJECT_KEY[subject.subjectKey])
     : subject.subjectKey;
   const target = subject.gradeBand;
   const delivery = subject.deliveryLevel;
-  const atLevel = target != null && delivery != null && target === delivery;
+  const level = levelCopy({ deliveryBand: delivery, gradeBand: target });
 
   const { counts } = subject;
   const chips: Array<{ key: string; count: number; className: string }> = [
@@ -82,11 +85,11 @@ function SubjectRow({ subject }: { subject: SubjectProgress }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-[13.5px] font-extrabold text-ink">{label}</span>
         {target && delivery && (
-          <span className="text-[12.5px] font-bold text-primary-dark">
-            {atLevel
-              ? t("onTrackLine", { target })
-              : t("subjectLine", { target, delivery })}
-          </span>
+          <LevelLabel
+            label={level.label}
+            caughtUp={subject.caughtUp ?? level.caughtUp}
+            data-testid={`explainability-level-${subject.subjectKey}`}
+          />
         )}
       </div>
       {chips.length > 0 && (

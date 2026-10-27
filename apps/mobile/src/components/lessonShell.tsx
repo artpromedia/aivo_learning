@@ -10,6 +10,7 @@
  * languages), so web and mobile speak with one voice.
  */
 import * as React from "react";
+import type { LessonRewards } from "@/lib/api/lesson-shell";
 import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -267,7 +268,7 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
   return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
 }
 
-function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal }: StepActivityProps) {
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal, tutor }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const tg = useTranslations("learner.lesson.goal");
   const tb = useTranslations("bridge");
@@ -287,7 +288,12 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           {/* B23/C1: a practice serve names the SERVED lesson's own goal with
               a Practice label; the planner objective never renders above a
               lesson that teaches something else (web parity). */}
-          {lessonGoal.kind === "practice" ? (
+          {(lessonGoal as { kind?: string }).kind === "probe" ? (
+            <>
+              <Text style={s.goalText} testID="lesson-goal-probe">{tg("probe", { tutor: tutor.name })}</Text>
+              <Text style={s.goalWarmUp} testID="lesson-goal-probe-note">{tg("probeNote", { tutor: tutor.name })}</Text>
+            </>
+          ) : lessonGoal.kind === "practice" ? (
             <>
               <Text style={s.goalText} testID="lesson-goal-practice">{tg("practice", { title: lessonGoal.goal })}</Text>
               <Text style={s.goalSupports} testID="lesson-goal-practice-note">{tg("practiceNote")}</Text>
@@ -1087,9 +1093,11 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
  */
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation }: {
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation, workedTogether = false }: {
   phase: StepPhase;
   feedback: string | null;
+  /** FX09: server credited this pass as guided practice (show-me / worked together). */
+  workedTogether?: boolean;
   revealedHints: string[];
   anotherWayText: string | null;
   encouragement: string | null;
@@ -1138,7 +1146,7 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
       <View style={[s.banner, s.bannerRight, s.bannerRow]} accessibilityLiveRegion="polite" testID="feedback-ok">
         <Text style={s.bannerEmoji} accessibilityElementsHidden>🌟</Text>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[s.bannerTitle, { color: C.successInkDeepest }]}>{t("feedbackOkTitle")}</Text>
+          <Text style={[s.bannerTitle, { color: C.successInkDeepest }]} testID={workedTogether ? "feedback-worked-together" : undefined}>{workedTogether ? t("workedTogether") : t("feedbackOkTitle")}</Text>
           <Text style={[s.bannerBody, { color: C.successInkDeepest }]}>{feedback}</Text>
         </View>
       </View>
@@ -1478,7 +1486,7 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
 /** specs/04 system states, never blame the learner, always a way forward.
  *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
  *  never a generic retry loop. */
-export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline }: {
+export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline, preparing }: {
   state: SystemState;
   tutorName: string;
   context: Record<string, string | number | null> | null;
@@ -1486,6 +1494,8 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   onBack: () => void;
   /** baseline_required only: opens the learner-context warm-up (web parity). */
   onStartBaseline?: () => void;
+  /** FX04 (web parity): BX03 readiness said this tutor's lesson is being prepared. */
+  preparing?: boolean;
 }) {
   const t = useTranslations("learner.lesson");
   // WS8 G — reason-specific gate copy (web parity): the lesson service being
@@ -1501,7 +1511,9 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
           ? // B23/C2: nothing in the tutor's catalogue for this learner's band
             // group — the honest state (web parity), never an off-grade lesson.
             // Its own back-CTA key, so the button copy matches web exactly.
-            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
+            preparing
+              ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta", retry: false }
+              : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta", retry: false }
           : STATE_COPY[state];
   const backCta = copy.cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
@@ -1590,8 +1602,9 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 
 /** Completion, rendered ONLY after the server confirmed the completion write
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
-export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
+export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSummary; rewards?: LessonRewards | null; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
+  const tp = useTranslations("learner.progress");
   const conf = summary.confidence;
   const independent = summary.scored === true ? summary.independent : undefined;
   const gradedTotal = independent ? independent.solo + independent.supported : 0;
@@ -1610,6 +1623,18 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
             {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
           </Text>
         </View>
+      ) : null}
+      {rewards ? (
+        <Text testID="complete-rewards" style={s.completeReviewLater}>
+          {`${tp("xpEarned", { xp: rewards.xpAwarded })} · ${tp("levelNow", { level: rewards.level })}`}
+        </Text>
+      ) : (
+        <Text testID="complete-rewards-pending" style={s.completeReviewLater}>{tp("xpOnItsWay")}</Text>
+      )}
+      {rewards?.levelUp ? (
+        <Text testID="complete-level-up" accessibilityRole="text" style={s.completeChecked}>
+          {tp("levelUpTitle", { level: rewards.levelUp.to })}
+        </Text>
       ) : null}
       {summary.completed ? (
         <Text testID="complete-review-later" style={s.completeReviewLater}>{t("completeReviewLater")}</Text>

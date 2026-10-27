@@ -145,6 +145,9 @@ describe("mobile baseline finalization gate", () => {
     // server-side, so recovery must not restart the whole discovery.
     await waitFor(() => expect(finalizeMock).toHaveBeenCalledTimes(2));
     expect(finalizeMock.mock.calls[1][1]).toBe("sess-1");
+    // FX01: onboarding advances only from the "here is where you start" CTA.
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.press(await screen.findByTestId("baseline-result-continue"));
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
   });
 
@@ -237,6 +240,12 @@ describe("mobile baseline finalization gate", () => {
     render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
     await playThroughToFinalize();
 
+    // FX01: onboarding advances only from the "here is where you start" CTA.
+
+    expect(onComplete).not.toHaveBeenCalled();
+
+    fireEvent.press(await screen.findByTestId("baseline-result-continue"));
+
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     // The response already proves the committed revision — no read-back needed.
     expect(revisionsMock).not.toHaveBeenCalled();
@@ -275,6 +284,12 @@ describe("mobile baseline finalization gate", () => {
 
     render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
     await playThroughToFinalize();
+
+    // FX01: onboarding advances only from the "here is where you start" CTA.
+
+    expect(onComplete).not.toHaveBeenCalled();
+
+    fireEvent.press(await screen.findByTestId("baseline-result-continue"));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
   });

@@ -104,3 +104,4 @@ describe("GoalCard (B23/C1)", () => {
     expect(el.querySelector('[data-testid="lesson-goal-card"]')).toBeNull();
   });
 });
+

@@ -61,6 +61,7 @@ import {
   answerLessonShellStep,
   closeAgentSession,
   completeLessonShellSession,
+  type LessonRewards,
   flushLessonShellEventOutbox,
   listLessonShellTutors,
   openAgentSession,
@@ -277,6 +278,12 @@ export interface LessonSessionView {
   encouragement: string | null;
   /** Show-me rung text (the answer modelled; the learner still taps it). */
   showMeText: string | null;
+  /**
+   * FX09: the server credited this correct answer as guided practice
+   * (`practice: "guided"`, e.g. after show-me), so the card says it was
+   * worked together, never "on your own". Cleared on advance.
+   */
+  workedTogether: boolean;
   stars: number;
   masteryStart: number;
   masteryEst: number;
@@ -298,6 +305,8 @@ export interface LessonSessionView {
   taskSupport: TaskSupportResumeState | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   summary: SessionSummary | null;
+  /** BX04 rewards echoed by the complete response; null when the echo failed. */
+  rewards: LessonRewards | null;
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
   /**
@@ -1136,6 +1145,10 @@ export function useLessonSession(options: {
   assignmentId?: string;
   assignmentVersion?: number;
   intakeId?: string;
+  /** FX04: intake-resolved graph skill, forwarded to prepare as objectiveGraphSkillId. */
+  objectiveGraphSkillId?: string;
+  /** FX04: open topic text, forwarded to prepare as openTopic.subjectText. */
+  openTopic?: string;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -1202,6 +1215,8 @@ export function useLessonSession(options: {
     assignmentId,
     assignmentVersion,
     intakeId,
+    objectiveGraphSkillId,
+    openTopic,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1236,6 +1251,7 @@ export function useLessonSession(options: {
   const [supportNotice, setSupportNotice] = React.useState<LessonSessionView["supportNotice"]>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
   const [showMeText, setShowMeText] = React.useState<string | null>(null);
+  const [workedTogether, setWorkedTogether] = React.useState(false);
   const [stars, setStars] = React.useState(0);
   const [masteryStart, setMasteryStart] = React.useState(50);
   const [masteryEst, setMasteryEst] = React.useState(50);
@@ -1259,6 +1275,7 @@ export function useLessonSession(options: {
   }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
+  const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
   // Starts true (matches the server-rendered markup); the connectivity effect
   // corrects it from navigator.onLine right after hydration.
@@ -1705,6 +1722,7 @@ export function useLessonSession(options: {
     setAnotherWayText(null);
     setEncouragement(null);
     setShowMeText(null);
+    setWorkedTogether(false);
     setAwaitingNext(false);
     setFinishArmed(false);
     // P04: a re-prepare starts with no completion in play.
@@ -1743,6 +1761,8 @@ export function useLessonSession(options: {
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
       ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
+      ...(objectiveGraphSkillId ? { objectiveGraphSkillId } : {}),
+      ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
       clientCapabilities: detectClientCapabilities(),
       ...startOptsRef.current,
     }).then((result) => {
@@ -1963,7 +1983,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an
@@ -2013,6 +2033,7 @@ export function useLessonSession(options: {
       if (done && done.status === "success" && done.data) {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
+        setRewards(done.data.rewards ?? null);
         setCompletionSync(null);
         setErrorCode((code) => (code === "save" ? null : code));
         setStatus("complete");
@@ -2156,6 +2177,7 @@ export function useLessonSession(options: {
     setAnotherWayText(null);
     setEncouragement(null);
     setShowMeText(null);
+    setWorkedTogether(false);
     setAwaitingNext(false);
     setFinishArmed(false);
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
@@ -2396,6 +2418,7 @@ export function useLessonSession(options: {
           setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
+        setWorkedTogether(verdict.result === "correct" && verdict.practice === "guided");
         // Server-authorized reveal: present only on a support verdict, and
         // absent from older verdicts, which a renderer treats as null.
         setReveal(verdict.reveal ?? null);
@@ -2981,6 +3004,7 @@ export function useLessonSession(options: {
     supportNotice,
     encouragement,
     showMeText,
+    workedTogether,
     stars,
     masteryStart,
     masteryEst,
@@ -2996,6 +3020,7 @@ export function useLessonSession(options: {
     taskSupport,
     resume,
     summary,
+    rewards,
     breakNudge,
     online,
     syncState,

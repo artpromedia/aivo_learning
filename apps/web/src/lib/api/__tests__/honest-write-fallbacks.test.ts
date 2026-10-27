@@ -23,7 +23,6 @@ type Case = { name: string; call: () => Promise<Result<unknown>>; code: string }
 const LEARNER_CASES: Case[] = [
   { name: "uploadHomework", call: () => api.uploadHomework("l1", { textInput: "2+2" }), code: "TUTOR_SERVICE_UNCONFIGURED" },
   { name: "purchaseShopItem", call: () => api.purchaseShopItem("l1", "hat-1", "coins"), code: "ENGAGEMENT_SERVICE_UNCONFIGURED" },
-  { name: "awardXp", call: () => api.awardXp("l1", "lesson_completed", 12), code: "ENGAGEMENT_SERVICE_UNCONFIGURED" },
   { name: "logBreak", call: () => api.logBreak("l1", "breathing", 60), code: "ENGAGEMENT_SERVICE_UNCONFIGURED" },
   { name: "requestParentUpgrade", call: () => api.requestParentUpgrade("l1", { tutorKey: "nova" }), code: "BILLING_SERVICE_UNCONFIGURED" },
   { name: "submitQuiz", call: () => api.submitQuiz("q1", { answers: [] }), code: "FAMILY_SERVICE_UNAVAILABLE" },

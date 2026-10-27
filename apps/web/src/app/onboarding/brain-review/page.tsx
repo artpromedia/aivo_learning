@@ -16,6 +16,7 @@ import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
+import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 
 export default function BrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
@@ -332,6 +333,12 @@ export default function BrainReviewPage() {
               </div>
             </div>
 
+            {/* FX01: the parent approves a profile that includes the starting levels. */}
+            {learnerId && (
+              <div className="mb-5 rounded-[20px] border border-[#EEE7DA] bg-white p-5">
+                <BaselineResultCards learnerId={learnerId} audience="parent" name={name} embedded />
+              </div>
+            )}
             {/* review actions */}
             <div className="rounded-[22px] bg-white p-6 shadow-[0_12px_34px_rgba(60,40,110,0.08)]">
               <div className="font-heading text-lg font-bold text-ink">{t("feelRight")}</div>

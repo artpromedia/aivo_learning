@@ -196,10 +196,17 @@ export async function dual<T>(svcPath: string, localPath: string, body?: unknown
  * (and on prepare system-states that carry no identity) instead of the
  * neutral fallback.
  */
-export function listLessonShellTutors(): Promise<
-  Result<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition }>
+export function listLessonShellTutors(learnerId?: string): Promise<
+  Result<{
+    tutors: TutorShellDefinition[];
+    homework: TutorShellDefinition;
+    /** IX01 §5: present only when called with a learnerId. */
+    learnerId?: string;
+    readiness?: Record<string, { readiness: string; nextLessonTitle: string | null; deliveryBand: string | null }>;
+  }>
 > {
-  return dual("/api/learning/lesson-shell/tutors", "/api/lesson-shell/tutors");
+  const q = learnerId ? `?learnerId=${encodeURIComponent(learnerId)}` : "";
+  return dual(`/api/learning/lesson-shell/tutors${q}`, `/api/lesson-shell/tutors${q}`);
 }
 
 export interface HomeworkIntakeResult {
@@ -317,6 +324,10 @@ export function prepareLessonShell(input: {
   assignmentId?: string;
   assignmentVersion?: number;
   intakeId?: string;
+  /** IX01 §6: the intake's resolved skill; the server re-validates it (422 unknown_graph_skill). */
+  objectiveGraphSkillId?: string;
+  /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
+  openTopic?: { subjectText: string };
   clientCapabilities?: ClientCapabilities;
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
@@ -810,9 +821,20 @@ export function pauseLessonShellSession(sessionId: string): Promise<Result<{ acc
   return dual(`/api/learning/lesson-shell/${id}/pause`, `/api/lesson-shell/${id}/pause`, {});
 }
 
+/** BX04: the server-authoritative award echoed by the complete response. */
+export interface LessonRewards {
+  xpAwarded: number;
+  totalXp?: number;
+  level: number;
+  xpForNext?: number;
+  levelUp: { from: number; to: number } | null;
+  newBadges: string[];
+  streak?: { current: number; tier: string };
+}
+
 export function completeLessonShellSession(
   sessionId: string,
-): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary }>> {
+): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary; rewards?: LessonRewards }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/complete`, `/api/lesson-shell/${id}/complete`, {});
 }

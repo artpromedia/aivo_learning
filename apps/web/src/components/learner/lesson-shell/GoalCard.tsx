@@ -25,6 +25,8 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
   // Practice label — the planner objective never renders above a lesson that
   // teaches something else. Absent kind = legacy payload = objective.
   const practice = goal.kind === "practice";
+  // BX02: this session is the subject's placement probe. No objective claim.
+  const probe = (goal as { kind?: string }).kind === "probe";
   return (
     <section
       aria-label={t("label")}
@@ -33,10 +35,14 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
       style={{ background: tutor.tint, borderColor: tutor.border }}
     >
       <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-ink/60">{t("label")}</div>
-      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`} data-testid={practice ? "lesson-goal-practice" : undefined}>
-        {practice ? t("practice", { title: goal.goal }) : goal.goal}
+      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`} data-testid={probe ? "lesson-goal-probe" : practice ? "lesson-goal-practice" : undefined}>
+        {probe ? t("probe", { tutor: tutor.name }) : practice ? t("practice", { title: goal.goal }) : goal.goal}
       </p>
-      {practice ? (
+      {probe ? (
+        <p data-testid="lesson-goal-probe-note" className="mt-0.5 text-[12.5px] leading-snug text-ink/70">
+          {t("probeNote", { tutor: tutor.name })}
+        </p>
+      ) : practice ? (
         <p data-testid="lesson-goal-practice-note" className="mt-0.5 text-[12.5px] leading-snug text-ink/70">
           {t("practiceNote")}
         </p>

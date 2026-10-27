@@ -1,0 +1,95 @@
+"use client";
+
+/**
+ * FX02 path map: the trail of bands for one tutor (mastered / current /
+ * next) from BX04 levels, skinned with the learner's special-interest theme
+ * pack. The current node is highlighted; an unavailable read says so.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTutorShell } from "@aivo/lesson-shell";
+import { getThemePack } from "@aivo/stage-engine";
+import * as api from "@/lib/api";
+import type { Result } from "@/lib/contracts/types";
+import { buildPathTrail, type PathNode } from "@/lib/levels/pathTrail";
+import { cn } from "@/lib/cn";
+
+export function PathMapView({
+  tutorName,
+  nodes,
+  caughtUp,
+  themeKey,
+  status,
+}: {
+  tutorName: string;
+  nodes: PathNode[];
+  caughtUp: boolean;
+  themeKey?: string;
+  status: "loading" | "ready" | "unavailable";
+}) {
+  const t = useTranslations("learner.progress");
+  const pack = getThemePack(themeKey);
+  return (
+    <section aria-labelledby="path-title" data-testid="path-map" className="mx-auto max-w-xl px-4 py-6">
+      <h1 id="path-title" className="font-heading text-[22px] font-bold text-ink">
+        {t("pathTitle", { tutor: tutorName })}
+      </h1>
+      {status === "unavailable" ? (
+        <p role="status" data-testid="path-unavailable" className="mt-4 text-[14px] font-semibold text-muted">{t("pathUnavailable")}</p>
+      ) : status === "loading" ? (
+        <p role="status" className="mt-4 text-[14px] font-semibold text-muted">…</p>
+      ) : nodes.length === 0 ? (
+        <p data-testid="path-empty" className="mt-4 text-[14px] font-semibold text-muted">{t("pathEmpty", { tutor: tutorName })}</p>
+      ) : (
+        <ol className="mt-5 flex flex-col gap-3" aria-label={t("pathTitle", { tutor: tutorName })}>
+          {nodes.map((n) => (
+            <li
+              key={n.band}
+              data-testid={`path-node-${n.band}`}
+              data-state={n.state}
+              aria-current={n.state === "current" ? "step" : undefined}
+              className={cn(
+                "flex min-h-[44px] items-center gap-3 rounded-[16px] border px-4 py-2.5",
+                n.state === "current" ? "border-2 bg-white shadow-sm" : "border-subtle bg-surface",
+              )}
+              style={n.state === "current" ? { borderColor: pack.accent } : undefined}
+            >
+              <span aria-hidden className="text-[20px]">
+                {n.state === "mastered" ? pack.stops[0] : n.state === "current" ? pack.mover : pack.stops[2]}
+              </span>
+              <span className="flex-1 text-[14.5px] font-extrabold text-ink">{t("pathNode", { band: n.band === "PreK" ? "PreK" : n.band })}</span>
+              <span className="text-[12px] font-bold text-muted">{t(`pathState.${n.state}`)}</span>
+            </li>
+          ))}
+          {caughtUp && (
+            <li data-testid="path-caught-up" className="text-center text-[13px] font-extrabold text-emerald-700">{t("caughtUp")}</li>
+          )}
+        </ol>
+      )}
+      <Link href="/learner/stages" className="mt-6 inline-flex min-h-[44px] items-center text-[14px] font-bold text-primary">
+        {t("pathBack")}
+      </Link>
+    </section>
+  );
+}
+
+export function PathMapClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
+  const shell = getTutorShell(tutorId);
+  const [levels, setLevels] = React.useState<Result<api.TutorLevel[]> | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    void api.getLearnerLevels(learnerId).then((r) => live && setLevels(r));
+    return () => { live = false; };
+  }, [learnerId]);
+  const level = levels?.status === "success" ? (levels.data ?? []).find((l: api.TutorLevel) => l.tutorSlug === tutorId) : undefined;
+  const status = levels === null ? "loading" : levels.status === "success" ? "ready" : "unavailable";
+  return (
+    <PathMapView
+      tutorName={shell?.name ?? tutorId}
+      nodes={level ? buildPathTrail(level.deliveryBand, level.gradeBand) : []}
+      caughtUp={Boolean(level?.caughtUp)}
+      status={status}
+    />
+  );
+}

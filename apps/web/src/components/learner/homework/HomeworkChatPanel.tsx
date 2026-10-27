@@ -48,6 +48,7 @@ export function HomeworkChatPanel({
   onClose,
 }: HomeworkChatPanelProps) {
   const t = useTranslations("homeworkHelper.chatPanel");
+  const tl = useTranslations("homeworkHelper.ladder");
   const ts = useTranslations("homeworkHelper.session");
   const tc = useTranslations("common");
   const endRef = React.useRef<HTMLDivElement | null>(null);
@@ -117,6 +118,28 @@ export function HomeworkChatPanel({
               {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber && (
                 <p data-testid="homework-chat-message-context" className="mb-1 text-[10.5px] font-bold text-muted">
                   {t("about", { n: m.problemNumber })}
+                </p>
+              )}
+              {m.role === "assistant" && m.answerWithheld && (
+                // BX07: a fixed, kind card, never an error. No validator codes.
+                <div
+                  role="note"
+                  data-testid="homework-chat-answer-withheld"
+                  className="mb-2 rounded-[12px] bg-white px-3 py-2"
+                  style={{ border: "1.5px solid #FDE68A" }}
+                >
+                  <p className="text-[12px] font-extrabold" style={{ color: "#713F12" }}>{t("withheldTitle")}</p>
+                  <p className="text-[11.5px] font-semibold" style={{ color: "#713F12" }}>{t("withheldBody")}</p>
+                </div>
+              )}
+              {m.role === "assistant" && m.rung && (
+                <p
+                  data-testid="homework-chat-rung"
+                  data-rung={m.rung}
+                  className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
+                  style={{ color: "#8A5A00" }}
+                >
+                  {tl(`does.${m.rung}`)}
                 </p>
               )}
               {m.content}

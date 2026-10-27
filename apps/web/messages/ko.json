@@ -96,10 +96,10 @@
       "rights": "© {year} AIVO Learning. 모든 아이를 위한 맞춤형 모험."
     },
     "mastery": {
-      "advanced": "심화",
-      "building": "성장 중",
-      "new": "이제 시작",
-      "on_grade": "학년 수준"
+      "advanced": "숙달, 더 나아가는 중",
+      "building": "연습 중",
+      "new": "시작 단계",
+      "on_grade": "숙달"
     },
     "validation": {
       "email": "유효한 이메일 주소를 입력하세요",
@@ -913,6 +913,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "여기서 시작해요",
+      "parentTitle": "{name}의 시작 지점",
+      "learnerBody": "모든 튜터는 너의 레벨에서 시작해요. 여기엔 성적이 없었어요.",
+      "parentBody": "탐색으로 정한 튜터별 시작 레벨이에요. 수업은 계속 {name}의 학년을 향해 나아가요.",
+      "placed": "{tutor}가 {level}에서 시작하게 해 줄 거예요",
+      "finding": "{tutor}가 첫 수업에서 너의 레벨을 찾아 줄 거예요",
+      "observation": "{tutor}는 네가 알려 준 것에서 시작해요",
+      "parentPlaced": "{tutor}는 {level}에서 시작해요",
+      "parentFinding": "{tutor}가 첫 수업에서 시작 레벨을 찾아요",
+      "parentObservation": "{tutor}는 공유해 주신 내용에서 시작해요",
+      "workingToward": "{target}학년을 향해",
+      "cta": "계속",
+      "loading": "시작 레벨을 불러오는 중…",
+      "unavailable": "지금은 시작 레벨을 불러올 수 없어요. 저장되어 있으니 나중에 학습 프로필에서 볼 수 있어요.",
+      "sectionTitle": "시작 레벨"
+    },
     "steps": {
       "aboutYou": "당신에 대해",
       "addLearner": "학습자 추가",
@@ -1567,6 +1584,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "오늘의 연습",
+      "preparing": "내 수준에 맞는 수업을 준비하고 있어요",
+      "none": "아직 여기에는 수업이 없어요",
+      "nextLesson": "다음: {title}"
+    },
+    "topicIntake": {
+      "title": "무엇을 배우고 싶나요?",
+      "placeholder": "분수나 화산처럼 주제를 입력하세요",
+      "submit": "수업 찾기",
+      "working": "찾는 중…",
+      "unresolvedTitle": "다른 방법으로 해 볼까요",
+      "unresolvedSub": "시작할 튜터를 고르거나 다른 말로 해 보세요.",
+      "error": "지금은 찾을 수 없었어요. 잠시 후 다시 해 보세요."
+    },
+    "progress": {
+      "caughtUp": "따라잡았어요!",
+      "yourPath": "나의 길",
+      "pathMeterAria": "나의 길 {pct}%",
+      "xpEarned": "+{xp} 경험치",
+      "xpOnItsWay": "경험치가 곧 반영돼요",
+      "levelNow": "레벨 {level}",
+      "newBadges": "{count, plural, other {새 배지 #개}}",
+      "levelUpTitle": "레벨 {level}에 도달했어요!",
+      "levelUpBody": "레벨 {from} → 레벨 {to}. 계속 가요!",
+      "pathTitle": "{tutor}: 나의 길",
+      "pathUnavailable": "지금은 길을 불러올 수 없어요. 잠시 후 다시 해 보세요.",
+      "pathEmpty": "첫 수업이 끝나면 {tutor}가 나의 길을 보여 줄 거예요.",
+      "pathNode": "레벨 {band}",
+      "pathBack": "튜터로 돌아가기",
+      "viewPath": "나의 길 보기",
+      "levelUpNext": "나의 길에서 다음 단계를 확인해요",
+      "pathState": {
+        "mastered": "완료",
+        "current": "지금 여기",
+        "next": "다음"
+      }
+    },
     "safeSpace": "안전한 공간",
     "home": {
       "greeting": "안녕, {name}! ☁️",
@@ -2217,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "이 문제는 함께 풀었어",
       "requiredSupports": {
         "label": "이 수업의 도우미",
         "title": "나의 도우미",
@@ -2465,6 +2521,10 @@
         "noLessonForGradeTitle": "{tutor} 선생님에게는 아직 네 학년 수업이 없어요",
         "noLessonForGradeSub": "새 수업을 준비하고 있어요. 오늘은 다른 튜터를 만나 봐!",
         "noLessonForGradeCta": "내 튜터 보러 가기",
+        "preparingTitle": "{tutor}가 내 수준에 맞는 수업을 준비하고 있어요",
+        "preparingSub": "곧 준비돼요. 알려 드릴 수 있어요.",
+        "notifyToggle": "준비되면 알려 주세요",
+        "notifyOn": "준비되면 알려 드릴게요",
         "serviceUnavailableTitle": "{tutor}이(가) 지금 수업에 연결할 수 없어요",
         "serviceUnavailableSub": "바뀐 것도, 잃은 것도 없어요 — 도움과 진행 상황은 저장되어 있어요. 잠시 후 다시 시도해 보세요."
       },
@@ -2997,6 +3057,9 @@
         }
       },
       "goal": {
+        "probe": "{tutor}와 함께 너의 레벨을 찾아보자",
+        "probeNote": "여기엔 성적이 없어요. 몇 번 시도하면 {tutor}가 알맞은 시작점을 고를 수 있어요.",
+        "probeDone": "{tutor}가 {level}에서 시작하게 해 줄 거예요",
         "label": "오늘의 목표",
         "warmUp": "먼저 가벼운 워밍업: {skill}",
         "practice": "연습: {title}",
@@ -21541,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "다시 읽어 보자",
+        "prompt": "생각을 돕는 힌트",
+        "scaffold": "비슷한 문제",
+        "review_chat": "함께 생각을 점검해 보자"
+      },
+      "parallelLead": "비슷한 문제야. 다른 문제니까 네 문제는 네가 풀어 보자:",
       "region": "도움 사다리",
       "header": "도움 단계 {n} / {total}",
       "next": "다음 도움 단계",
@@ -21578,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "함께 풀어 보자",
+      "withheldBody": "답은 알려 주지 않지만, 해 볼 수 있는 단계가 있어.",
       "region": "{name} 채팅",
       "regionGeneric": "튜터 채팅",
       "about": "{n}번 문제에 대해",
@@ -28916,6 +28988,48 @@
       "none": "현재 예외 사항이 없어요.",
       "unavailable": "{count, plural, other {학습자 #명의 기록을 읽지 못했어요}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "레벨 {level}",
+      "finding": "레벨을 찾는 중"
+    },
+    "parent": {
+      "workingToward": "{level}학년 수준에서 학습 중, 목표는 {grade}학년",
+      "atGrade": "{grade}학년 수준에서 학습 중",
+      "levelOnly": "{level}학년 수준에서 학습 중",
+      "gradeOnly": "{grade}학년을 향해 학습 중",
+      "notMeasured": "아직 수준을 측정하지 않았습니다"
+    },
+    "status": {
+      "learner": {
+        "placed": "시작 레벨",
+        "placedEarly": "지금의 시작 레벨",
+        "finding": "아직 레벨을 찾는 중",
+        "observation": "알려 준 내용 기준"
+      },
+      "parent": {
+        "placed": "기초 진단으로 배치",
+        "placedEarly": "초기 추정",
+        "finding": "수준 확인 중",
+        "observation": "관찰 기준"
+      }
+    },
+    "strip": {
+      "title": "수준과 학년",
+      "sub": "튜터별로 {name}이(가) 지금 어느 수준에서 학습하고 어느 학년을 향하는지 보여 줍니다.",
+      "tutor": "튜터",
+      "enrolled": "등록 학년",
+      "current": "현재 수준",
+      "skillsToGrade": "{count, plural, other {학년까지 #개 기술}}",
+      "caughtUp": "학년 수준 도달",
+      "lastMovement": "최근 변화",
+      "never": "아직 변화 없음",
+      "raiseCta": "검토: 제시 수준 올리기",
+      "empty": "{name}은(는) 아직 튜터를 열지 않았습니다.",
+      "unavailable": "지금은 {name}의 수준을 읽을 수 없어 추측 대신 아무것도 표시하지 않습니다."
+    },
+    "skillMastery": "기술 숙달"
   },
   "supportReason": {
     "title": "이 학생의 데이터에 접근하는 이유",

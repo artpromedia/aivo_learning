@@ -21,6 +21,7 @@ import { formatDueDateTime, formatPlanDay } from "@/lib/today-plan-display";
 import { useReceiptToast } from "@/components/adaptive/ReceiptToast";
 import { ReadAloudButton } from "@/components/learner/ReadAloudButton";
 import { WhyThisDrawer } from "@/components/learner/WhyThisDrawer";
+import { TopicIntake } from "@/components/learner/TopicIntake";
 import { TodayPlanCard } from "./TodayPlanCard";
 import type { LearnerHomeDensity } from "@/components/home/contract";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
@@ -188,6 +189,7 @@ export function TodayScreen({
         </div>
       </header>
       <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
+      <TopicIntake learnerId={learnerId} />
       <ClassroomLiveCard enabled={classroomLiveSessions} />
       {planDay ? <p className="mt-3 text-sm font-bold text-slate-600">{t("planDay", { date: planDay })}</p> : null}
       {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (

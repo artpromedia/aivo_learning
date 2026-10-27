@@ -101,9 +101,9 @@
     },
     "mastery": {
       "new": "Just starting",
-      "building": "Building",
-      "on_grade": "On grade",
-      "advanced": "Advanced"
+      "building": "Practicing",
+      "on_grade": "Mastered",
+      "advanced": "Mastered, stretching further"
     },
     "nameUnavailable": "Name unavailable",
     "unsaved": {
@@ -947,6 +947,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "Here is where you start",
+      "parentTitle": "Where {name} starts",
+      "learnerBody": "Every tutor starts at your level. Nothing here was a grade.",
+      "parentBody": "Each tutor's starting level from the discovery. Lessons keep working toward {name}'s grade.",
+      "placed": "{tutor} starts you at {level}",
+      "finding": "{tutor} will find your level in your first lesson",
+      "observation": "{tutor} starts from what you told us",
+      "parentPlaced": "{tutor} starts at {level}",
+      "parentFinding": "{tutor} will find the starting level in the first lesson",
+      "parentObservation": "{tutor} starts from what you shared",
+      "workingToward": "Working toward grade {target}",
+      "cta": "Continue",
+      "loading": "Loading starting levels…",
+      "unavailable": "Starting levels can't load right now. They are saved, and you can see them on the learning profile later.",
+      "sectionTitle": "Starting levels"
+    },
     "steps": {
       "aboutYou": "About you",
       "addLearner": "Add learner",
@@ -4988,6 +5005,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Practice today",
+      "preparing": "A lesson for your level is being prepared",
+      "none": "No lesson here yet",
+      "nextLesson": "Next: {title}"
+    },
+    "topicIntake": {
+      "title": "What do you want to learn?",
+      "placeholder": "Type a topic, like fractions or volcanoes",
+      "submit": "Find a lesson",
+      "working": "Looking…",
+      "unresolvedTitle": "Let's try that another way",
+      "unresolvedSub": "Pick a tutor to start with, or try different words.",
+      "error": "We couldn't look that up right now. Try again in a moment."
+    },
+    "progress": {
+      "caughtUp": "Caught up!",
+      "yourPath": "your path",
+      "pathMeterAria": "{pct}% of the way along your path",
+      "xpEarned": "+{xp} XP",
+      "xpOnItsWay": "Your XP is on its way",
+      "levelNow": "Level {level}",
+      "newBadges": "{count, plural, one {# new badge} other {# new badges}}",
+      "levelUpTitle": "You reached level {level}!",
+      "levelUpBody": "Level {from} → level {to}. Keep going!",
+      "pathTitle": "{tutor}: your path",
+      "pathUnavailable": "Your path can't load right now. Try again soon.",
+      "pathEmpty": "{tutor} will show your path after your first lesson.",
+      "pathNode": "Level {band}",
+      "pathBack": "Back to tutors",
+      "viewPath": "See your path",
+      "levelUpNext": "See what's next on your path",
+      "pathState": {
+        "mastered": "Done",
+        "current": "You are here",
+        "next": "Coming up"
+      }
+    },
     "safeSpace": "Safe Space",
     "settings": {
       "title": "Settings",
@@ -5638,6 +5693,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "We worked this one together",
       "requiredSupports": {
         "label": "Your helpers for this lesson",
         "title": "Your helpers",
@@ -5886,6 +5942,10 @@
         "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
         "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
         "noLessonForGradeCta": "Back to my tutors",
+        "preparingTitle": "{tutor} is preparing a lesson for your level",
+        "preparingSub": "It will be ready soon. We can let you know.",
+        "notifyToggle": "Tell me when it's ready",
+        "notifyOn": "We'll let you know when it's ready",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
@@ -6418,6 +6478,9 @@
         }
       },
       "goal": {
+        "probe": "Let's find your level in {tutor}",
+        "probeNote": "No grades here. A few tries help {tutor} pick the right place to start.",
+        "probeDone": "{tutor} starts you at {level}",
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
         "practice": "Practice: {title}",
@@ -7509,6 +7572,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Read it again",
+        "prompt": "A hint to think with",
+        "scaffold": "One like it",
+        "review_chat": "Check your thinking together"
+      },
+      "parallelLead": "Here's one like it. It's a different problem, so yours is still yours to solve:",
       "region": "Help ladder",
       "header": "HELP STEP {n} OF {total}",
       "next": "Next help step",
@@ -7546,6 +7616,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Let's work it out together",
+      "withheldBody": "I won't give the answer, but here's a step to try.",
       "region": "{name} chat",
       "regionGeneric": "Tutor chat",
       "about": "about Question {n}",
@@ -29248,6 +29320,48 @@
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Level {level}",
+      "finding": "Finding your level"
+    },
+    "parent": {
+      "workingToward": "Working at a grade-{level} level, toward grade {grade}",
+      "atGrade": "Working at grade {grade}",
+      "levelOnly": "Working at a grade-{level} level",
+      "gradeOnly": "Working toward grade {grade}",
+      "notMeasured": "Level not measured yet"
+    },
+    "status": {
+      "learner": {
+        "placed": "Your starting level",
+        "placedEarly": "Your starting level for now",
+        "finding": "Still finding your level",
+        "observation": "From what you told us"
+      },
+      "parent": {
+        "placed": "placed by the baseline",
+        "placedEarly": "early estimate",
+        "finding": "still finding the level",
+        "observation": "from observations"
+      }
+    },
+    "strip": {
+      "title": "Level vs grade",
+      "sub": "Where each tutor has {name} working now, and the grade it climbs toward.",
+      "tutor": "Tutor",
+      "enrolled": "Enrolled grade",
+      "current": "Current level",
+      "skillsToGrade": "{count, plural, one {# skill to grade} other {# skills to grade}}",
+      "caughtUp": "Caught up to grade",
+      "lastMovement": "Last movement",
+      "never": "No movement yet",
+      "raiseCta": "Review: raise delivery level",
+      "empty": "{name} hasn't opened a tutor yet.",
+      "unavailable": "We can't read {name}'s levels right now, so we show nothing rather than a guess."
+    },
+    "skillMastery": "Skill mastery"
   },
   "supportReason": {
     "title": "Reason for accessing this student's data",

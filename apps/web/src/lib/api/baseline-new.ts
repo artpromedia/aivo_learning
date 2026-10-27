@@ -452,6 +452,41 @@ export interface DiscoveryProgressResult {
   discovery: DiscoveryBundleCoverage;
 }
 
+/** BX02 per-subject placement status. SEL/Speech are never banded. */
+export type BaselinePlacementStatus = "placed" | "insufficient_items" | "not_measured" | "observation";
+
+export interface BaselinePlacement {
+  subjectKey: string;
+  tutorSlug: string | null;
+  status: BaselinePlacementStatus;
+  deliveryBand: string | null;
+  confidence: number | null;
+  itemsSeen: number;
+}
+
+export interface BaselinePlacementsResult {
+  learnerId: string;
+  gradeBand: string | null;
+  baselineCompletedAt: string | null;
+  placements: BaselinePlacement[];
+}
+
+/** BX02 "here is where you start": one row per tutor subject. */
+export const getBaselinePlacements = async (
+  learnerId: ID,
+): Promise<Result<BaselinePlacementsResult>> =>
+  viaService<BaselinePlacementsResult, BaselinePlacementsResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/placements`,
+    (w) => ({
+      learnerId: w?.learnerId ?? learnerId,
+      gradeBand: w?.gradeBand ?? null,
+      baselineCompletedAt: w?.baselineCompletedAt ?? null,
+      placements: Array.isArray(w?.placements) ? w.placements : [],
+    }),
+    () => unavailable<BaselinePlacementsResult>(),
+  );
+
 /** Read the learner's four-area Discovery coverage (NO levels; learner-safe). */
 export const getDiscoveryProgress = async (
   learnerId: ID,

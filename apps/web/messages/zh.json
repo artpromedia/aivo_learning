@@ -96,10 +96,10 @@
       "rights": "© {year} AIVO Learning。为每个孩子定制专属冒险之旅。"
     },
     "mastery": {
-      "advanced": "进阶",
-      "building": "巩固中",
-      "new": "刚刚起步",
-      "on_grade": "达到年级水平"
+      "advanced": "已掌握，继续拓展",
+      "building": "练习中",
+      "new": "刚开始",
+      "on_grade": "已掌握"
     },
     "validation": {
       "email": "请输入有效的电子邮箱地址",
@@ -913,6 +913,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "你从这里开始",
+      "parentTitle": "{name} 从这里开始",
+      "learnerBody": "每位导师都从你的水平开始。这里没有任何成绩。",
+      "parentBody": "根据探索得出的每位导师的起始级别。课程会继续朝 {name} 的年级目标前进。",
+      "placed": "{tutor} 让你从 {level} 开始",
+      "finding": "{tutor} 会在你的第一节课找到你的级别",
+      "observation": "{tutor} 从你告诉我们的内容开始",
+      "parentPlaced": "{tutor} 从 {level} 开始",
+      "parentFinding": "{tutor} 会在第一节课找到起始级别",
+      "parentObservation": "{tutor} 从你分享的内容开始",
+      "workingToward": "朝 {target} 年级前进",
+      "cta": "继续",
+      "loading": "正在加载起始级别…",
+      "unavailable": "暂时无法加载起始级别。它们已保存，稍后可在学习档案中查看。",
+      "sectionTitle": "起始级别"
+    },
     "steps": {
       "aboutYou": "关于你",
       "addLearner": "添加学习者",
@@ -1567,6 +1584,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "今日练习",
+      "preparing": "正在为你的水平准备课程",
+      "none": "这里还没有课程",
+      "nextLesson": "下一课：{title}"
+    },
+    "topicIntake": {
+      "title": "你想学什么？",
+      "placeholder": "输入一个主题，比如分数或火山",
+      "submit": "查找课程",
+      "working": "正在查找…",
+      "unresolvedTitle": "我们换个方式试试",
+      "unresolvedSub": "选一位导师开始，或换个说法试试。",
+      "error": "现在无法查找。请稍后再试。"
+    },
+    "progress": {
+      "caughtUp": "赶上啦！",
+      "yourPath": "你的路线",
+      "pathMeterAria": "已走完路线的 {pct}%",
+      "xpEarned": "+{xp} 经验值",
+      "xpOnItsWay": "经验值马上到账",
+      "levelNow": "第 {level} 级",
+      "newBadges": "{count, plural, other {# 枚新徽章}}",
+      "levelUpTitle": "你升到第 {level} 级了！",
+      "levelUpBody": "第 {from} 级 → 第 {to} 级，继续加油！",
+      "pathTitle": "{tutor}：你的路线",
+      "pathUnavailable": "暂时无法加载你的路线，请稍后再试。",
+      "pathEmpty": "第一节课后，{tutor} 会给你看你的路线。",
+      "pathNode": "第 {band} 级",
+      "pathBack": "返回导师",
+      "viewPath": "查看你的路线",
+      "levelUpNext": "看看你路线上的下一步",
+      "pathState": {
+        "mastered": "已完成",
+        "current": "你在这里",
+        "next": "即将到来"
+      }
+    },
     "safeSpace": "安全空间",
     "home": {
       "greeting": "你好 {name}！☁️",
@@ -2217,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "这道题是我们一起完成的",
       "requiredSupports": {
         "label": "这节课的小帮手",
         "title": "你的小帮手",
@@ -2465,6 +2521,10 @@
         "noLessonForGradeTitle": "{tutor} 还没有适合你年级的课程",
         "noLessonForGradeSub": "新课程正在路上。今天先试试别的辅导老师吧。",
         "noLessonForGradeCta": "回到我的辅导老师",
+        "preparingTitle": "{tutor}正在为你的水平准备课程",
+        "preparingSub": "很快就会准备好。我们可以通知你。",
+        "notifyToggle": "准备好时通知我",
+        "notifyOn": "准备好时我们会通知你",
         "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
         "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },
@@ -2997,6 +3057,9 @@
         }
       },
       "goal": {
+        "probe": "和 {tutor} 一起找到你的级别",
+        "probeNote": "这里没有成绩。试几次就能帮 {tutor} 选好起点。",
+        "probeDone": "{tutor} 让你从 {level} 开始",
         "label": "今天的目标",
         "warmUp": "先来个快速热身：{skill}",
         "practice": "练习：{title}",
@@ -21541,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "再读一遍",
+        "prompt": "帮你思考的提示",
+        "scaffold": "类似的一题",
+        "review_chat": "一起检查你的思路"
+      },
+      "parallelLead": "这是类似的一题。它是另一道题，所以你的题还是由你来解：",
       "region": "帮助阶梯",
       "header": "帮助第 {n} 步，共 {total} 步",
       "next": "下一个帮助步骤",
@@ -21578,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "我们一起想办法",
+      "withheldBody": "我不会告诉你答案，但这里有一步可以试试。",
       "region": "与{name}的聊天",
       "regionGeneric": "辅导老师聊天",
       "about": "关于第 {n} 题",
@@ -28917,6 +28989,48 @@
       "none": "目前没有例外情况。",
       "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "第{level}级",
+      "finding": "正在寻找你的级别"
+    },
+    "parent": {
+      "workingToward": "按{level}年级水平学习，目标是{grade}年级",
+      "atGrade": "按{grade}年级水平学习",
+      "levelOnly": "按{level}年级水平学习",
+      "gradeOnly": "正朝{grade}年级前进",
+      "notMeasured": "尚未测出水平"
+    },
+    "status": {
+      "learner": {
+        "placed": "你的起始级别",
+        "placedEarly": "你目前的起始级别",
+        "finding": "还在寻找你的级别",
+        "observation": "根据你告诉我们的内容"
+      },
+      "parent": {
+        "placed": "由入门评估确定",
+        "placedEarly": "初步估计",
+        "finding": "仍在确定水平",
+        "observation": "根据观察"
+      }
+    },
+    "strip": {
+      "title": "水平与年级",
+      "sub": "{name}在每位导师处当前的学习水平，以及正在迈向的年级。",
+      "tutor": "导师",
+      "enrolled": "在读年级",
+      "current": "当前水平",
+      "skillsToGrade": "{count, plural, other {距年级还有#项技能}}",
+      "caughtUp": "已达到年级水平",
+      "lastMovement": "最近变化",
+      "never": "暂无变化",
+      "raiseCta": "查看：提高呈现水平",
+      "empty": "{name}还没有打开任何导师。",
+      "unavailable": "目前无法读取{name}的水平，因此不显示任何内容，而不是猜测。"
+    },
+    "skillMastery": "技能掌握"
   },
   "supportReason": {
     "title": "访问该学生数据的原因",

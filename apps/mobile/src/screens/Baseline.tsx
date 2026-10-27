@@ -23,9 +23,10 @@ import {
 import { listProfileRevisions } from "@/lib/api/profile-revisions";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
+import { BaselineResult } from "@mobile/components/BaselineResult";
 
 type Phase =
-  | "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting"
+  | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
   // The bank cannot measure this learner's grade band (503 bank_insufficient)
   // or no qualified adult instrument exists (409). Deterministic content gap,
   // NOT transient — no retry button (it can never succeed); the parent
@@ -46,10 +47,13 @@ export function Baseline({
   learnerId,
   name,
   onComplete,
+  audience = "parent",
 }: {
   learnerId: string;
   name: string;
   onComplete: () => void;
+  /** FX01: whose copy the "here is where you start" screen uses. */
+  audience?: "learner" | "parent";
 }) {
   const t = useTranslations("mobile.pages.baseline");
   const [phase, setPhase] = React.useState<Phase>("intro");
@@ -82,7 +86,7 @@ export function Baseline({
     active: phase === "item" || phase === "finalizing" || phase === "finalizeError",
   });
   React.useEffect(() => {
-    if (phase === "done") void focus.complete();
+    if (phase === "result") void focus.complete();
     else if (phase === "error" || phase === "unsupported") void focus.exit();
   }, [phase, focus]);
 
@@ -134,8 +138,8 @@ export function Baseline({
           return;
         }
       }
-      setPhase("done");
-      onComplete();
+      // FX01: "Here is where you start" before onboarding moves on.
+      setPhase("result");
     },
     [learnerId, onComplete],
   );
@@ -240,6 +244,21 @@ export function Baseline({
           </Pressable>
         </Card>
       </View>
+    );
+  }
+
+  if (phase === "result" || phase === "done") {
+    return (
+      <BaselineResult
+        learnerId={learnerId}
+        name={name}
+        audience={audience}
+        onContinue={() => {
+          if (phase === "done") return;
+          setPhase("done");
+          onComplete();
+        }}
+      />
     );
   }
 

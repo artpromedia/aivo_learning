@@ -96,10 +96,10 @@
       "rights": "© {year} AIVO Learning. Persönliche Abenteuer für jedes Kind."
     },
     "mastery": {
-      "advanced": "Fortgeschritten",
-      "building": "Im Aufbau",
-      "new": "Gerade gestartet",
-      "on_grade": "Auf Klassenstufe"
+      "advanced": "Beherrscht, geht weiter",
+      "building": "Übt",
+      "new": "Fängt gerade an",
+      "on_grade": "Beherrscht"
     },
     "validation": {
       "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
@@ -913,6 +913,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "Hier fängst du an",
+      "parentTitle": "Hier fängt {name} an",
+      "learnerBody": "Jeder Tutor beginnt auf deiner Stufe. Nichts davon war eine Note.",
+      "parentBody": "Die Startstufe jedes Tutors aus der Entdeckung. Die Lektionen arbeiten weiter auf die Klasse von {name} hin.",
+      "placed": "{tutor} lässt dich auf {level} starten",
+      "finding": "{tutor} findet deine Stufe in deiner ersten Lektion",
+      "observation": "{tutor} startet mit dem, was du uns erzählt hast",
+      "parentPlaced": "{tutor} startet auf {level}",
+      "parentFinding": "{tutor} findet die Startstufe in der ersten Lektion",
+      "parentObservation": "{tutor} startet mit dem, was Sie geteilt haben",
+      "workingToward": "Auf dem Weg zu Klasse {target}",
+      "cta": "Weiter",
+      "loading": "Startstufen werden geladen…",
+      "unavailable": "Die Startstufen können gerade nicht laden. Sie sind gespeichert und später im Lernprofil zu sehen.",
+      "sectionTitle": "Startstufen"
+    },
     "steps": {
       "aboutYou": "Über dich",
       "addLearner": "Lernende:n hinzufügen",
@@ -1567,6 +1584,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Heute üben",
+      "preparing": "Eine Lektion für dein Niveau wird vorbereitet",
+      "none": "Hier gibt es noch keine Lektion",
+      "nextLesson": "Als Nächstes: {title}"
+    },
+    "topicIntake": {
+      "title": "Was möchtest du lernen?",
+      "placeholder": "Gib ein Thema ein, z. B. Brüche oder Vulkane",
+      "submit": "Lektion finden",
+      "working": "Suche…",
+      "unresolvedTitle": "Versuchen wir es anders",
+      "unresolvedSub": "Wähle einen Tutor zum Start oder probiere andere Wörter.",
+      "error": "Das konnten wir gerade nicht nachschlagen. Versuch es gleich noch einmal."
+    },
+    "progress": {
+      "caughtUp": "Aufgeholt!",
+      "yourPath": "dein Weg",
+      "pathMeterAria": "{pct} % deines Weges geschafft",
+      "xpEarned": "+{xp} EP",
+      "xpOnItsWay": "Deine EP sind unterwegs",
+      "levelNow": "Stufe {level}",
+      "newBadges": "{count, plural, one {# neues Abzeichen} other {# neue Abzeichen}}",
+      "levelUpTitle": "Du hast Stufe {level} erreicht!",
+      "levelUpBody": "Stufe {from} → Stufe {to}. Weiter so!",
+      "pathTitle": "{tutor}: dein Weg",
+      "pathUnavailable": "Dein Weg kann gerade nicht laden. Versuch es bald wieder.",
+      "pathEmpty": "{tutor} zeigt dir deinen Weg nach deiner ersten Lektion.",
+      "pathNode": "Stufe {band}",
+      "pathBack": "Zurück zu den Tutoren",
+      "viewPath": "Deinen Weg ansehen",
+      "levelUpNext": "Sieh, was als Nächstes auf deinem Weg kommt",
+      "pathState": {
+        "mastered": "Geschafft",
+        "current": "Du bist hier",
+        "next": "Als Nächstes"
+      }
+    },
     "safeSpace": "Sicherer Raum",
     "home": {
       "greeting": "Hallo {name}! ☁️",
@@ -2217,6 +2272,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "Diese haben wir zusammen gelöst",
       "requiredSupports": {
         "label": "Deine Hilfen für diese Lektion",
         "title": "Deine Hilfen",
@@ -2465,6 +2521,10 @@
         "noLessonForGradeTitle": "{tutor} hat noch keine Lektion für deine Klassenstufe",
         "noLessonForGradeSub": "Neue Lektionen sind unterwegs. Probier heute einen anderen Tutor.",
         "noLessonForGradeCta": "Zurück zu meinen Tutoren",
+        "preparingTitle": "{tutor} bereitet eine Lektion für dein Niveau vor",
+        "preparingSub": "Sie ist bald fertig. Wir können dir Bescheid geben.",
+        "notifyToggle": "Sag mir Bescheid, wenn sie fertig ist",
+        "notifyOn": "Wir sagen dir Bescheid, wenn sie fertig ist",
         "serviceUnavailableTitle": "{tutor} kommt gerade nicht an deine Lektion",
         "serviceUnavailableSub": "Nichts hat sich geändert und nichts ist verloren — deine Hilfen und dein Fortschritt sind gespeichert. Versuch es gleich noch einmal."
       },
@@ -2997,6 +3057,9 @@
         }
       },
       "goal": {
+        "probe": "Lass uns mit {tutor} deine Stufe finden",
+        "probeNote": "Hier gibt es keine Noten. Ein paar Versuche helfen {tutor}, den richtigen Start zu finden.",
+        "probeDone": "{tutor} lässt dich auf {level} starten",
         "label": "Ziel für heute",
         "warmUp": "Erst ein kurzes Aufwärmen: {skill}",
         "practice": "Übung: {title}",
@@ -21541,6 +21604,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Lies es noch einmal",
+        "prompt": "Ein Tipp zum Nachdenken",
+        "scaffold": "Ein ähnliches Beispiel",
+        "review_chat": "Prüfen wir dein Denken zusammen"
+      },
+      "parallelLead": "Hier ist ein ähnliches. Es ist eine andere Aufgabe, deine löst du also selbst:",
       "region": "Hilfeleiter",
       "header": "HILFESCHRITT {n} VON {total}",
       "next": "Nächster Hilfeschritt",
@@ -21578,6 +21648,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Lass es uns zusammen herausfinden",
+      "withheldBody": "Ich verrate die Antwort nicht, aber hier ist ein Schritt zum Ausprobieren.",
       "region": "Chat mit {name}",
       "regionGeneric": "Tutor-Chat",
       "about": "zu Frage {n}",
@@ -28916,6 +28988,48 @@
       "none": "Derzeit keine Hinweise.",
       "unavailable": "{count, plural, one {Der Datensatz von # Lernenden konnte nicht gelesen werden} other {Die Datensätze von # Lernenden konnten nicht gelesen werden}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Stufe {level}",
+      "finding": "Wir finden deine Stufe"
+    },
+    "parent": {
+      "workingToward": "Arbeitet auf dem Niveau von Klasse {level}, Ziel Klasse {grade}",
+      "atGrade": "Arbeitet auf dem Niveau von Klasse {grade}",
+      "levelOnly": "Arbeitet auf dem Niveau von Klasse {level}",
+      "gradeOnly": "Arbeitet auf Klasse {grade} hin",
+      "notMeasured": "Niveau noch nicht gemessen"
+    },
+    "status": {
+      "learner": {
+        "placed": "Deine Startstufe",
+        "placedEarly": "Deine Startstufe für jetzt",
+        "finding": "Wir suchen deine Stufe noch",
+        "observation": "Nach dem, was du uns erzählt hast"
+      },
+      "parent": {
+        "placed": "durch die Eingangseinschätzung eingestuft",
+        "placedEarly": "erste Schätzung",
+        "finding": "Niveau wird noch ermittelt",
+        "observation": "nach Beobachtungen"
+      }
+    },
+    "strip": {
+      "title": "Niveau und Klasse",
+      "sub": "Auf welchem Niveau {name} bei jedem Tutor gerade arbeitet und auf welche Klasse es hinarbeitet.",
+      "tutor": "Tutor",
+      "enrolled": "Eingeschriebene Klasse",
+      "current": "Aktuelles Niveau",
+      "skillsToGrade": "{count, plural, one {# Fähigkeit bis zur Klasse} other {# Fähigkeiten bis zur Klasse}}",
+      "caughtUp": "Klassenniveau erreicht",
+      "lastMovement": "Letzte Veränderung",
+      "never": "Noch keine Veränderung",
+      "raiseCta": "Prüfen: Darstellungsniveau anheben",
+      "empty": "{name} hat noch keinen Tutor geöffnet.",
+      "unavailable": "Wir können die Niveaus von {name} gerade nicht lesen und zeigen deshalb nichts statt einer Vermutung."
+    },
+    "skillMastery": "Fähigkeitsbeherrschung"
   },
   "supportReason": {
     "title": "Grund für den Zugriff auf die Daten dieses Kindes",
