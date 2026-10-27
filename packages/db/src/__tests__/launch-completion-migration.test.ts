@@ -1,4 +1,4 @@
-import { test, after } from "node:test";
+import { afterAll, test } from "vitest";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createDb } from "../index.js";
@@ -6,12 +6,11 @@ import { sql } from "drizzle-orm";
 const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 if (!db && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
   throw Error("DATABASE_URL required");
-after(async () => {
+afterAll(async () => {
   await (db as any)?.$client?.end?.();
 });
-test(
+test.skipIf(!db)(
   "0353 down/up restores durable operations and erasure fences",
-  { skip: !db },
   async () => {
     const up = await readFile(
       new URL(
