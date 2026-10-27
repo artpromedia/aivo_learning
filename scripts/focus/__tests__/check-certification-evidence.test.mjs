@@ -361,6 +361,56 @@ test("external artifact manifest must equal the frozen manifest supplied by the 
   assert.equal(runGate(completeAll, ["--manifest-sha256", "short"]), 1);
 });
 
+test("canonical requirements match every documented procedure, including native death/deadline drills", () => {
+  const doc = fs.readFileSync(path.join(ROOT, "docs/focus/certification.md"), "utf8");
+  for (const [name, ids] of Object.entries(TARGET_STEPS)) {
+    assert.deepEqual(realLedger.targets[name].requiredSteps, ids);
+    for (const id of ids) assert.ok(doc.includes(`| \`${id}\``), id);
+  }
+});
+
+test("distribution bundle identities are locked to the canonical store contract and Focus plugin", () => {
+  const contract = fs.readFileSync(path.join(ROOT, "packages/mobile-store-contract/src/index.ts"), "utf8");
+  const plugin = fs.readFileSync(path.join(ROOT, "apps/mobile/plugins/withAivoFocus.js"), "utf8");
+  assert.ok(contract.includes(`"${DISTRIBUTION_BUNDLES[0]}"`));
+  assert.ok(plugin.includes(FOCUS_APP_GROUP));
+  for (const id of DISTRIBUTION_BUNDLES.slice(1)) assert.ok(plugin.includes(`bundleSuffix: "${id.split(".").at(-1)}"`));
+});
+
+test("a reduced ledger cannot choose its own easier pass criteria", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); ledger.targets.aivoPadUserBuild.requiredSteps.pop(); ledger.targets.aivoPadUserBuild.run.steps.pop(); }), 1);
+});
+
+test("a failed duplicated step cannot be overwritten by a later pass", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); const t = ledger.targets.aivoPadUserBuild; t.run.steps.unshift({ ...t.run.steps[0], result: "failed" }); }), 3);
+});
+
+for (const patch of [{ binarySha256: "" }, { manifestSha256: "" }, { reviewer: "release-owner" }, { operator: "pending" }, { emergencySurfaceReachable: false }, { completedAt: "2099-01-01T00:00:00Z" }, { posture: { buildType: "userdebug", selinux: "Permissive", imageSha256: "f".repeat(64) } }]) {
+  test(`hardware observation rejects ${JSON.stringify(patch)}`, () => {
+    assert.equal(runGate((ledger) => { completeAll(ledger); Object.assign(ledger.targets.aivoPadUserBuild.run, patch); }), 3);
+  });
+}
+
+test("step timestamps must belong to the actual run", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); ledger.targets.aivoPadUserBuild.run.steps[0].at = "2000-01-01T00:00:00Z"; }), 3);
+});
+
+test("all signed distribution targets, entitlements, profile types and digests are mandatory", () => {
+  for (const change of [(s) => s.bundles.pop(), (s) => s.bundles.push(s.bundles[0]), (s) => s.bundles[1].familyControls = false, (s) => s.bundles[2].profileType = "development", (s) => s.bundles[3].expiresAt = "2000-01-01", (s) => s.bundles[0].appGroups = [], (s) => s.ipaSha256 = "f".repeat(64), (s) => s.bundles[1].teamId = "OTHERTEAM1", (s) => s.bundles[2].signerSha256 = ""]) {
+    assert.equal(runGate((ledger) => { completeAll(ledger); change(ledger.targets.iosTestFlightDistribution.run.distributionSigning); }), 3);
+  }
+});
+
+test("even a complete signed fixture cannot substitute for missing Apple distribution approval", () => {
+  assert.equal(runGate(completeAll, [], false), 3);
+});
+
+test("external artifact manifest must equal the frozen manifest supplied by the verified producer", () => {
+  assert.equal(runGate(completeAll, ["--sha", "a".repeat(40), "--manifest-sha256", "d".repeat(64)]), 0);
+  assert.equal(runGate(completeAll, ["--sha", "a".repeat(40), "--manifest-sha256", "c".repeat(64)]), 3);
+  assert.equal(runGate(completeAll, ["--manifest-sha256", "short"]), 1);
+});
+
 test("a COMPLETE run on every target passes (exit 0)", () => {
   assert.equal(runGate(completeAll), 0);
 });
