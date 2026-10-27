@@ -1160,6 +1160,13 @@ async def generate_chat_completion(
         str(m.get("content", "")) for m in messages if m.get("role") == "system"
     )
     turns = [m for m in messages if m.get("role") != "system"]
+    if any(isinstance(m.get("content"), list) for m in turns):
+        # Content parts (vision/media): the plane has no media contract and
+        # there is no vendor cascade behind it — refuse, never serve a
+        # stringified parts list as the prompt.
+        raise SelfHostedUnavailable(
+            attempted=[{"model": preferred_model or "", "outcome": "self_hosted_skipped_media"}]
+        )
     result = await generate_completion(
         system_text,
         _render_legacy_plane_prompt("", turns),
