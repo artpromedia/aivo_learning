@@ -42,7 +42,6 @@ import {
   integrationSyncLogs,
   learnerInstructionalQueue,
   learners,
-  schoolCalendars,
   schools,
   users,
 } from "@aivo/db";
@@ -57,6 +56,7 @@ import { convergeCourseCurriculum, ConvergenceError } from "../instructional/con
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 import { resolveLearnerAssignments } from "../instructional/ingest.js";
 import { runInstructionalJob } from "../instructional/sync-runner.js";
+import { calendarReadiness } from "../instructional/calendar-sync.js";
 import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/retry.js";
 import {
   bulkAcceptSchema,
@@ -332,7 +332,13 @@ export function registerClassroomSyncRoutes(
       config: (connection.config ?? {}) as Record<string, unknown>,
     };
     const probe = await connector.probe(ctx);
-    const capabilities = resolveCapabilities({ connector, ctx, connectionStatus: connection.status, probe });
+    const capabilities = resolveCapabilities({
+      connector,
+      ctx,
+      connectionStatus: connection.status,
+      probe,
+      flags: await tenantFlags.flagsFor(connection.tenantId),
+    });
     return { connectionId: connection.id, provider: connection.connectorId, rosterOnly: false, probe, capabilities };
   });
 
@@ -850,7 +856,13 @@ export function registerClassroomSyncRoutes(
             credentials: decryptConnectionCredentials(connection.credentials) as Record<string, unknown>,
             config: (connection.config ?? {}) as Record<string, unknown>,
           };
-          const states = resolveCapabilities({ connector, ctx, connectionStatus: String(connection.status), probe: null });
+          const states = resolveCapabilities({
+            connector,
+            ctx,
+            connectionStatus: String(connection.status),
+            probe: null,
+            flags: await tenantFlags.flagsFor(connection.tenantId),
+          });
           const required = ["COURSE_DISCOVERY", "CLASSWORK_READ"] as const;
           const blocking = required
             .map((cap) => states.find((s) => s.capability === cap))
@@ -887,18 +899,17 @@ export function registerClassroomSyncRoutes(
         }),
       );
 
-      // 4 calendar — read-only presence check: does ANY school_calendars row
-      // exist for the tenant (calendars are learner-scoped in Phase 2).
+      // 4 calendar — per-mapped-classroom truth (IX03): every classroom this
+      // connection feeds needs a governing calendar WITH terms (CLASSROOM —
+      // LMS-imported or hand-entered — else SCHOOL, else DISTRICT); a missing
+      // one names why from its course's CALENDAR cursor.
       rows.push(
         await readinessCheck("calendar", "calendar", async () => {
-          const [calCount] = await db
-            .select({ n: sql<number>`count(*)` })
-            .from(schoolCalendars)
-            .where(eq(schoolCalendars.tenantId, connection.tenantId));
-          const n = Number(calCount?.n ?? 0);
-          return n > 0
-            ? { state: "READY", detail: `${n} calendar(s) exist for this tenant` }
-            : { state: "CALENDAR_MISSING", detail: "no school_calendars row for this tenant" };
+          const flags = await tenantFlags.flagsFor(connection.tenantId);
+          return calendarReadiness(db, connection, {
+            calendarsOn: flags.classroomSync && flags.classroomSyncCalendars,
+            providerReadsCalendar: Boolean(getInstructionalConnector(connection.connectorId)?.fetchCourseCalendar),
+          });
         }),
       );
 

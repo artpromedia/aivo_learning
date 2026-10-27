@@ -14,6 +14,8 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { bffRouteDecision, GENERIC_PROXY_EXCLUDED, isFixtureRoute, normalizedPathForLog } from "@/lib/services/bff-allowlist";
+import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 import { childDataGateLearnerId } from "@/lib/services/childDataGates";
 import { learnerMessageGate, learnerMessageOf } from "@/lib/services/learnerSafetyGates";
@@ -67,13 +69,29 @@ function isJwtExpired(token: string): boolean {
   }
 }
 
+function routeDenied(svc: string, method: string, segments: string[], reason: string): Response {
+  // Never the body or query: the path alone (id-like segments masked) is enough to trace a caller.
+  console.warn(JSON.stringify({ level: "warn", msg: "bff_route_denied", svc, method, path: normalizedPathForLog(segments), reason }));
+  return NextResponse.json(
+    { status: "error", error: { code: "NOT_FOUND", message: "Not found", ref: "AIVO-BFF-404" } },
+    { status: 404 },
+  );
+}
+
 async function proxy(req: Request, svc: string, segments: string[]): Promise<Response> {
+  // iepCanonical is reachable only through the flag-gated app/api/iep-canonical route.
+  if (GENERIC_PROXY_EXCLUDED.has(svc)) return routeDenied(svc, req.method, segments, "excluded_service");
   const base = serviceBaseUrl(svc);
   if (!base) {
     return NextResponse.json(
       { status: "error", error: { code: "SERVICE_UNCONFIGURED", message: `No URL configured for service "${svc}"`, ref: "AIVO-BFF-503" } },
       { status: 503 },
     );
+  }
+  // B01: only allowlisted (svc, method, path) tuples are forwarded (lib/services/bff-allowlist.ts).
+  const decision = bffRouteDecision(svc, req.method, segments);
+  if (!decision.allowed && !(isFixtureRoute(svc, segments) && fixtureRequestAllowed(req))) {
+    return routeDenied(svc, req.method, segments, decision.reason);
   }
 
   const search = new URL(req.url).search;

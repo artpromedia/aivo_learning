@@ -88,3 +88,19 @@ export {
   extractPdfText,
   subjectFromPartKey,
 } from "./adapters/pdf-publication.js";
+export {
+  STATE_STANDARDS_PARSER_VERSION,
+  StateStandardsConnector,
+  TERMS_REFUSAL_REASONS,
+  US_TX_TEA,
+  extractStateStatements,
+  loadSourceCardRegistry,
+  stateTermsVerdict,
+  type ExtractedStateStatement,
+  type SourceCardRegistryDocument,
+  type StateStandardsConnectorOptions,
+  type StateStandardsLayout,
+  type StateStandardsSource,
+  type TermsRefusalReason,
+  type TermsVerdict,
+} from "./adapters/us-state-standards.js";

@@ -16,9 +16,15 @@ metadata:
 #   - SIS_SYNC: ON, OneRoster CSV/REST + Clever/ClassLink connectors,
 #     reconciliation pipeline and import jobs in integration-svc; OFF answers
 #     409 feature_disabled on the sync-triggering routes.
-#   - LTI_13: ON, OIDC login-init, launch (nonce replay-protected), deep
-#     linking, AGS, NRPS, token endpoint and JWKS publish in integration-svc;
-#     OFF answers 409 on the protocol legs.
+#   - LTI_13: OFF (P-38 / BX11, 2026-10-25) — the pre-BX11 launch verified the
+#     id_token against a caller-supplied key URL, so a forged launch could take
+#     any role in a registered district. BX11 hardens the launch (registration-
+#     pinned JWKS, body pinning refused, RS256/ES256 only, deep-link select
+#     authenticated, LMS Administrator ceiling TEACHER); re-enable only on a
+#     deploy that carries BX11 and after the forged-launch regression test
+#     (lti-launch-forgery.test.ts) is green in that build. Platform
+#     registration CRUD stays available while OFF; the protocol legs answer
+#     409 feature_disabled.
 #   - PROBLEM_SESSION_LEDGER: ON, learning/tutor/assessment writers persist
 #     attempts; OFF is a tested no-op at every writer.
 #   - TUTOR_SURFACE_PROTOCOL: ON, ai-svc emits the structured surface
@@ -66,7 +72,7 @@ data:
   AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true"
   ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2: "true"
   AIVO_FEATURE_SIS_SYNC: "true"
-  AIVO_FEATURE_LTI_13: "true"
+  AIVO_FEATURE_LTI_13: "false"
   AIVO_FEATURE_DATA_GOVERNANCE_CENTER: "true"
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
@@ -133,6 +139,7 @@ data:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
+  AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS: "false"
   # ── Syllabus Sync + Holiday Learning (design handoff S0–S6) ──────────────
   # curriculumTargetV2 is a KILL SWITCH (default TRUE: the canonical
   # instructional target IS the shipped Lesson Shell path); the surface

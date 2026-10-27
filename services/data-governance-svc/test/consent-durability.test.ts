@@ -41,7 +41,8 @@ async function bootstrap() {
   initConsentStoreFromDb(db);
   const app = Fastify({ logger: false });
   // Stand-in for the enterprise auth hook: a platform admin context so the
-  // pre-existing /consent route contract can be exercised end-to-end.
+  // pre-existing /consent route contract can be exercised end-to-end (the
+  // public write routes also need an x-support-reason and a real learner).
   app.addHook("onRequest", (req: any, _reply: any, done: () => void) => {
     req.enterpriseContext = {
       actorId: randomUUID(),
@@ -50,7 +51,7 @@ async function bootstrap() {
     };
     done();
   });
-  registerConsentRoutes(app);
+  registerConsentRoutes(app, db);
   await app.ready();
   _teardown = async () => {
     await app.close();
@@ -61,6 +62,7 @@ async function bootstrap() {
 }
 
 after(async () => {
+  await cleanupSeededLearners();
   if (_teardown) await _teardown();
   _shared = null;
   _teardown = null;
@@ -85,6 +87,42 @@ async function countRows(db: any, subjectId: string): Promise<number> {
   const rows = await db.select().from(consents).where(eq(consents.subjectId, subjectId));
   return rows.length;
 }
+
+const seededTenants: string[] = [];
+
+/** A real learner row: the public /consent routes authorize against it. */
+async function seedLearner(db: any): Promise<string> {
+  const { tenants, users, learners } = await import("@aivo/db");
+  const tenantId = randomUUID();
+  const parentId = randomUUID();
+  const userId = randomUUID();
+  const learnerId = randomUUID();
+  await db.insert(tenants).values({ id: tenantId, name: "Consent Durability Tenant", type: "B2C_FAMILY" });
+  await db.insert(users).values([
+    { id: parentId, tenantId, name: "Durability Parent", role: "PARENT" },
+    { id: userId, tenantId, name: "Durability Child", role: "LEARNER" },
+  ]);
+  await db.insert(learners).values({ id: learnerId, tenantId, userId, parentId, name: "Durability Learner" });
+  seededTenants.push(tenantId);
+  return learnerId;
+}
+
+async function cleanupSeededLearners() {
+  if (!_shared || seededTenants.length === 0) return;
+  const { tenants, users, learners, consents } = await import("@aivo/db");
+  const { inArray } = await import("drizzle-orm");
+  const { db } = _shared;
+  const ls = await db.select({ id: learners.id }).from(learners).where(inArray(learners.tenantId, seededTenants));
+  const ids = ls.map((l: { id: string }) => l.id);
+  if (ids.length > 0) {
+    await db.delete(consents).where(inArray(consents.subjectId, ids));
+    await db.delete(learners).where(inArray(learners.id, ids));
+  }
+  await db.delete(users).where(inArray(users.tenantId, seededTenants));
+  await db.delete(tenants).where(inArray(tenants.id, seededTenants));
+}
+
+const SUPPORT = { "x-support-reason": "SUP-1234 durability check" };
 
 function internalUpsert(app: any, body: Record<string, unknown>, token: string | null = SERVICE_TOKEN) {
   return app.inject({
@@ -225,12 +263,13 @@ test("internal route fails CLOSED (503) when INTERNAL_SERVICE_TOKEN is unset", {
 
 test("pre-existing /consent route contract still works against the durable store", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const subjectId = randomUUID();
+  const subjectId = await seedLearner(db);
 
   // Record (grant).
   const created = await app.inject({
     method: "POST",
     url: "/consent",
+    headers: SUPPORT,
     payload: {
       subjectId,
       consentType: "child_data_collection",
@@ -258,6 +297,7 @@ test("pre-existing /consent route contract still works against the durable store
   const revoked = await app.inject({
     method: "POST",
     url: "/consent/revoke",
+    headers: SUPPORT,
     payload: { subjectId, consentType: "child_data_collection" },
   });
   assert.equal(revoked.statusCode, 201);
@@ -268,11 +308,12 @@ test("pre-existing /consent route contract still works against the durable store
 
 test("recording granted=false via /consent behaves as a revoke (gate stays closed)", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const subjectId = randomUUID();
+  const subjectId = await seedLearner(db);
 
   await app.inject({
     method: "POST",
     url: "/consent",
+    headers: SUPPORT,
     payload: { subjectId, consentType: "ai_personalization", granted: true },
   });
   assert.equal(await workerGateOpen(db, subjectId), true);
@@ -280,6 +321,7 @@ test("recording granted=false via /consent behaves as a revoke (gate stays close
   const res = await app.inject({
     method: "POST",
     url: "/consent",
+    headers: SUPPORT,
     payload: { subjectId, consentType: "ai_personalization", granted: false },
   });
   assert.equal(res.statusCode, 201);

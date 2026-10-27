@@ -17,8 +17,15 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { createRequestContext, type RequestContext } from "./request-context.js";
-import { ALL_TENANT_ROLES, type TenantContext, type TenantRole } from "./tenant-context.js";
+import {
+  createRequestContext,
+  type RequestContext,
+} from "./request-context.js";
+import {
+  ALL_TENANT_ROLES,
+  type TenantContext,
+  type TenantRole,
+} from "./tenant-context.js";
 import {
   decideImpersonatedRequest,
   isImpersonation,
@@ -77,7 +84,10 @@ export interface EnterpriseAuthOptions {
    * Optional sync override of the JWT verifier. Used by tests and by
    * services that do not pull in @aivo/security.
    */
-  verify?: (token: string) => Promise<Record<string, unknown> | null>;
+  verify?: (
+    token: string,
+    request?: { method: string; path: string; service: string },
+  ) => Promise<Record<string, unknown> | null>;
   /**
    * Optional override of the internal-service identity resolver (tests).
    * Defaults to @aivo/security's `resolveServiceIdentity`, loaded
@@ -150,7 +160,11 @@ async function loadServiceIdentityResolver(): Promise<ServiceIdentityResolver | 
 }
 
 async function loadSecurityVerifier(): Promise<
-  ((token: string) => Promise<Record<string, unknown>>) | null
+  | ((
+      token: string,
+      request?: { method: string; path: string; service: string },
+    ) => Promise<Record<string, unknown>>)
+  | null
 > {
   try {
     // Use a dynamic import so the dep stays optional. Some services run in
@@ -158,12 +172,17 @@ async function loadSecurityVerifier(): Promise<
     // keys and we want them to fall back to the header-based path.
     const moduleName = "@aivo/security";
     const mod = (await import(moduleName)) as {
-      verifyJWT?: <T>(token: string) => Promise<T>;
+      verifyJWT?: <T>(token: string, opts?: unknown) => Promise<T>;
     };
     const verifyJWT = mod.verifyJWT;
     if (typeof verifyJWT === "function") {
-      return async (token: string) => {
-        const result = await verifyJWT<Record<string, unknown>>(token);
+      return async (
+        token: string,
+        context?: { method: string; path: string; service: string },
+      ) => {
+        const result = await verifyJWT<Record<string, unknown>>(token, {
+          impersonationRequest: context,
+        });
         return (result ?? {}) as Record<string, unknown>;
       };
     }
@@ -192,179 +211,213 @@ export function registerEnterpriseAuthHook(
   options: EnterpriseAuthOptions,
 ): void {
   const skip = new Set(options.skipPaths ?? DEFAULT_PUBLIC_PATHS);
-  let cachedVerifier: ((token: string) => Promise<Record<string, unknown> | null>) | null = null;
+  let cachedVerifier:
+    | ((token: string) => Promise<Record<string, unknown> | null>)
+    | null = null;
   let cachedServiceResolver: ServiceIdentityResolver | null = null;
 
-  app.addHook("onRequest", async (request: FastifyRequest, reply: FastifyReply) => {
-    if (skip.has(request.url.split("?")[0])) {
-      return;
-    }
-
-    // ── First-class SERVICE identity ────────────────────────────────────
-    // A verified `x-service-token` yields actorRole "service" with the
-    // caller's verified service name — NEVER platform_admin. A presented
-    // but invalid token is rejected outright; it must not fall through to
-    // a weaker auth path.
-    const presentedServiceToken = request.headers["x-service-token"];
-    if (typeof presentedServiceToken === "string" && presentedServiceToken.length > 0) {
-      const resolver =
-        options.resolveService ?? cachedServiceResolver ?? (await loadServiceIdentityResolver());
-      if (resolver && !options.resolveService) cachedServiceResolver = resolver;
-      if (!resolver) {
-        return reply.code(503).send({ error: "Service identity resolver unavailable" });
-      }
-      const resolved = resolver(request.headers as Record<string, unknown>, {
-        audience: options.sourceService,
-      });
-      if (resolved.kind === "invalid") {
-        return reply.code(401).send({ error: "Invalid service credential", reason: resolved.reason });
-      }
-      if (resolved.kind === "service") {
-        const identity = resolved.identity;
-        const tenant: TenantContext | undefined = identity.tenantId
-          ? { tenantId: identity.tenantId, role: "service" }
-          : undefined;
-        request.enterpriseContext = createRequestContext({
-          actorId: identity.actorId,
-          actorRole: "service",
-          tenant,
-          sourceService: options.sourceService,
-          correlationId: identity.correlationId,
-        });
-        request.enterpriseContext.serviceName = identity.serviceName;
-        request.enterpriseContext.causationId = identity.causationId;
-        request.enterpriseContext.idempotencyKey = identity.idempotencyKey;
+  app.addHook(
+    "onRequest",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      if (skip.has(request.url.split("?")[0])) {
         return;
       }
-    }
 
-    const token = readBearer(request);
-    let claims: Record<string, unknown> | null = null;
-
-    if (token) {
-      const verifier = options.verify ?? cachedVerifier ?? (await loadSecurityVerifier());
-      if (verifier && !options.verify) cachedVerifier = verifier;
-      if (verifier) {
-        try {
-          claims = await verifier(token);
-        } catch {
-          return reply.code(401).send({ error: "Invalid token" });
-        }
-      } else if (process.env.NODE_ENV === "production") {
-        // No verifier available in production is a hard failure.
-        return reply.code(503).send({ error: "Auth verifier unavailable" });
-      }
-    }
-
-    if (!claims && !options.allowUnauthenticated) {
-      // Allow services to use x-actor-* headers for service-to-service
-      // calls in dev. In production, require a token.
-      const actorId = request.headers["x-actor-id"];
-      const actorRole = coerceRole(request.headers["x-actor-role"]);
-      const tenantId = request.headers["x-tenant-id"];
+      // ── First-class SERVICE identity ────────────────────────────────────
+      // A verified `x-service-token` yields actorRole "service" with the
+      // caller's verified service name — NEVER platform_admin. A presented
+      // but invalid token is rejected outright; it must not fall through to
+      // a weaker auth path.
+      const presentedServiceToken = request.headers["x-service-token"];
       if (
-        process.env.NODE_ENV !== "production" &&
-        typeof actorId === "string" &&
-        typeof tenantId === "string" &&
-        actorRole
+        typeof presentedServiceToken === "string" &&
+        presentedServiceToken.length > 0
       ) {
-        const tenant: TenantContext = { tenantId, role: actorRole };
+        const resolver =
+          options.resolveService ??
+          cachedServiceResolver ??
+          (await loadServiceIdentityResolver());
+        if (resolver && !options.resolveService)
+          cachedServiceResolver = resolver;
+        if (!resolver) {
+          return reply
+            .code(503)
+            .send({ error: "Service identity resolver unavailable" });
+        }
+        const resolved = resolver(request.headers as Record<string, unknown>, {
+          audience: options.sourceService,
+        });
+        if (resolved.kind === "invalid") {
+          return reply.code(401).send({
+            error: "Invalid service credential",
+            reason: resolved.reason,
+          });
+        }
+        if (resolved.kind === "service") {
+          const identity = resolved.identity;
+          const tenant: TenantContext | undefined = identity.tenantId
+            ? { tenantId: identity.tenantId, role: "service" }
+            : undefined;
+          request.enterpriseContext = createRequestContext({
+            actorId: identity.actorId,
+            actorRole: "service",
+            tenant,
+            sourceService: options.sourceService,
+            correlationId: identity.correlationId,
+          });
+          request.enterpriseContext.serviceName = identity.serviceName;
+          request.enterpriseContext.causationId = identity.causationId;
+          request.enterpriseContext.idempotencyKey = identity.idempotencyKey;
+          return;
+        }
+      }
+
+      const token = readBearer(request);
+      let claims: Record<string, unknown> | null = null;
+
+      if (token) {
+        const verifier =
+          options.verify ?? cachedVerifier ?? (await loadSecurityVerifier());
+        if (verifier && !options.verify) cachedVerifier = verifier;
+        if (verifier) {
+          try {
+            claims = await verifier(token, {
+              method: request.method,
+              path: request.url.split("?")[0],
+              service: options.sourceService,
+            });
+          } catch {
+            return reply.code(401).send({ error: "Invalid token" });
+          }
+        } else if (process.env.NODE_ENV === "production") {
+          // No verifier available in production is a hard failure.
+          return reply.code(503).send({ error: "Auth verifier unavailable" });
+        }
+      }
+
+      if (!claims && !options.allowUnauthenticated) {
+        // Allow services to use x-actor-* headers for service-to-service
+        // calls in dev. In production, require a token.
+        const actorId = request.headers["x-actor-id"];
+        const actorRole = coerceRole(request.headers["x-actor-role"]);
+        const tenantId = request.headers["x-tenant-id"];
+        if (
+          process.env.NODE_ENV !== "production" &&
+          typeof actorId === "string" &&
+          typeof tenantId === "string" &&
+          actorRole
+        ) {
+          const tenant: TenantContext = { tenantId, role: actorRole };
+          request.enterpriseContext = createRequestContext({
+            actorId,
+            actorRole,
+            tenant,
+            sourceService: options.sourceService,
+          });
+          return;
+        }
+        return reply.code(401).send({ error: "Authentication required" });
+      }
+
+      const role = coerceRole(claims?.role);
+      const tenantId =
+        typeof claims?.tenantId === "string" ? claims.tenantId : undefined;
+      const actorId = typeof claims?.sub === "string" ? claims.sub : undefined;
+      // Stable login-session id (ninth red-team round): forwarded to
+      // step-up verify-internal as callerSid so the grant's session binding
+      // is enforced fleet-wide.
+      const authSessionId =
+        typeof claims?.sid === "string" ? claims.sid : undefined;
+      const tenant: TenantContext | undefined =
+        tenantId && role ? { tenantId, role } : undefined;
+
+      // ── Impersonation enforcement (Sprint 9) ────────────────────────────────
+      // For impersonation tokens, reads use the impersonated user's roles (the
+      // `sub`/`role` claims above already are the subject's), and writes are
+      // denied unless explicitly permitted + allowlisted. Every impersonated
+      // request is audited.
+      if (claims && isImpersonation(claims as ImpersonationClaimView)) {
+        const impClaims = claims as ImpersonationClaimView;
+        const method = request.method ?? "GET";
+        const path = request.url.split("?")[0];
+        const decision = decideImpersonatedRequest(
+          impClaims,
+          method,
+          path,
+          options.impWriteAllowlist,
+        );
+        const baseEvent = {
+          actorId: impClaims.act,
+          subjectId: impClaims.sub,
+          sessionId: impClaims.imp_sid,
+          reason: impClaims.imp_reason,
+          method,
+          path,
+          ip: request.ip,
+          userAgent:
+            typeof request.headers["user-agent"] === "string"
+              ? (request.headers["user-agent"] as string)
+              : undefined,
+        };
+        // Always record that the request was made under impersonation.
+        options.onImpersonatedRequest?.({
+          action: "auth.impersonation.request",
+          ...baseEvent,
+        });
+
+        if (decision.kind === "expired") {
+          options.onImpersonatedRequest?.({
+            action: "auth.impersonation.expired",
+            ...baseEvent,
+          });
+          return reply
+            .code(401)
+            .send({ error: "Impersonation session expired" });
+        }
+        if (decision.kind === "write_blocked") {
+          options.onImpersonatedRequest?.({
+            action: "auth.impersonation.write_blocked",
+            ...baseEvent,
+          });
+          return reply.code(403).send({
+            error: "Write blocked under impersonation",
+            reason: decision.reason,
+          });
+        }
+        if (decision.kind === "write_allowed") {
+          options.onImpersonatedRequest?.({
+            action: "auth.impersonation.write_allowed",
+            ...baseEvent,
+          });
+        }
+        // Tag the context so downstream handlers/audit know the real actor.
         request.enterpriseContext = createRequestContext({
           actorId,
-          actorRole,
+          actorRole: role,
           tenant,
           sourceService: options.sourceService,
+          correlationId:
+            typeof request.headers["x-correlation-id"] === "string"
+              ? (request.headers["x-correlation-id"] as string)
+              : undefined,
         });
+        request.enterpriseContext.impersonatorId = impClaims.act;
+        request.enterpriseContext.impersonationSessionId = impClaims.imp_sid;
         return;
       }
-      return reply.code(401).send({ error: "Authentication required" });
-    }
 
-    const role = coerceRole(claims?.role);
-    const tenantId = typeof claims?.tenantId === "string" ? claims.tenantId : undefined;
-    const actorId = typeof claims?.sub === "string" ? claims.sub : undefined;
-    // Stable login-session id (ninth red-team round): forwarded to
-    // step-up verify-internal as callerSid so the grant's session binding
-    // is enforced fleet-wide.
-    const authSessionId = typeof claims?.sid === "string" ? claims.sid : undefined;
-    const tenant: TenantContext | undefined = tenantId && role ? { tenantId, role } : undefined;
-
-    // ── Impersonation enforcement (Sprint 9) ────────────────────────────────
-    // For impersonation tokens, reads use the impersonated user's roles (the
-    // `sub`/`role` claims above already are the subject's), and writes are
-    // denied unless explicitly permitted + allowlisted. Every impersonated
-    // request is audited.
-    if (claims && isImpersonation(claims as ImpersonationClaimView)) {
-      const impClaims = claims as ImpersonationClaimView;
-      const method = request.method ?? "GET";
-      const path = request.url.split("?")[0];
-      const decision = decideImpersonatedRequest(
-        impClaims,
-        method,
-        path,
-        options.impWriteAllowlist,
-      );
-      const baseEvent = {
-        actorId: impClaims.act,
-        subjectId: impClaims.sub,
-        sessionId: impClaims.imp_sid,
-        reason: impClaims.imp_reason,
-        method,
-        path,
-        ip: request.ip,
-        userAgent:
-          typeof request.headers["user-agent"] === "string"
-            ? (request.headers["user-agent"] as string)
-            : undefined,
-      };
-      // Always record that the request was made under impersonation.
-      options.onImpersonatedRequest?.({ action: "auth.impersonation.request", ...baseEvent });
-
-      if (decision.kind === "expired") {
-        options.onImpersonatedRequest?.({ action: "auth.impersonation.expired", ...baseEvent });
-        return reply.code(401).send({ error: "Impersonation session expired" });
-      }
-      if (decision.kind === "write_blocked") {
-        options.onImpersonatedRequest?.({
-          action: "auth.impersonation.write_blocked",
-          ...baseEvent,
-        });
-        return reply
-          .code(403)
-          .send({ error: "Write blocked under impersonation", reason: decision.reason });
-      }
-      if (decision.kind === "write_allowed") {
-        options.onImpersonatedRequest?.({
-          action: "auth.impersonation.write_allowed",
-          ...baseEvent,
-        });
-      }
-      // Tag the context so downstream handlers/audit know the real actor.
       request.enterpriseContext = createRequestContext({
         actorId,
         actorRole: role,
         tenant,
+        authSessionId,
+        authRole: typeof claims?.role === "string" ? claims.role : undefined,
         sourceService: options.sourceService,
         correlationId:
           typeof request.headers["x-correlation-id"] === "string"
             ? (request.headers["x-correlation-id"] as string)
             : undefined,
       });
-      request.enterpriseContext.impersonatorId = impClaims.act;
-      request.enterpriseContext.impersonationSessionId = impClaims.imp_sid;
-      return;
-    }
-
-    request.enterpriseContext = createRequestContext({
-      actorId,
-      actorRole: role,
-      tenant,
-      authSessionId,
-      sourceService: options.sourceService,
-      correlationId:
-        typeof request.headers["x-correlation-id"] === "string"
-          ? (request.headers["x-correlation-id"] as string)
-          : undefined,
-    });
-  });
+    },
+  );
 }

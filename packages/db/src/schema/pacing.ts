@@ -45,6 +45,21 @@ export const schoolCalendars = pgTable(
     name: varchar("name", { length: 255 }),
     academicYear: varchar("academic_year", { length: 16 }),
     timezone: varchar("timezone", { length: 64 }).notNull().default("America/Chicago"),
+    /**
+     * 0350 (IX03): 'manual' = written by a person or a person-confirmed
+     * import (PUT, ICS/CSV import, family learning period); 'lms' = written
+     * by Classroom Sync (IX03). Precedence: an 'lms' calendar never
+     * overwrites a 'manual' one and yields to any SCHOOL/DISTRICT calendar
+     * with terms. CHECK + the partial `school_calendars_lms_scope_idx` live
+     * in the migration.
+     */
+    source: varchar("source", { length: 16 }).notNull().default("manual"),
+    /**
+     * 'lms' rows only: {provider, connectionId, externalCourseId,
+     * externalCourseRowId, fingerprint, timezoneSource, importedAt,
+     * yieldedTo?}. Never credentials or provider tokens.
+     */
+    sourceRef: jsonb("source_ref"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

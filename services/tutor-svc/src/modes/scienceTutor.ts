@@ -36,7 +36,7 @@ export const scienceTutor: TutorDefinition = defineTutor({
   ],
   // Sprint 05: science-k-fall-2026 is the REAL hand-authored pack (5
   // activities); the previous ref pointed at the 3-activity template stub.
-  defaultContentPackRefs: ["science-k-fall-2026"],
+  defaultContentPackRefs: ["science-k-fall-2026", "science-k2-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.

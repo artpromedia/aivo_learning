@@ -29,7 +29,9 @@ export const COMPASS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "compass",
     version: 1,
     skillCode: "EF.4",
+    graphSkillIds: ["executive-function.4.working-memory"],
     difficultyBand: "on_grade",
+    gradeBand: "4",
     lesson: {
       title: "Plan a big task",
       objective: "Break a big task into 3 small steps.",
@@ -120,7 +122,9 @@ export const COMPASS_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "compass",
     version: 1,
     skillCode: "EF.5",
+    graphSkillIds: ["executive-function.5.monitor"],
     difficultyBand: "on_grade",
+    gradeBand: "5",
     lesson: {
       title: "Build a study plan",
       objective: "Order four real study steps into a 40-minute plan you can start today.",

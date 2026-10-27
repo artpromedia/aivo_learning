@@ -4,7 +4,10 @@ import os
 
 import litellm
 
-from ..routing.errors import HighImpactReviewQueued, ThirdPartyTransferNotPermitted
+from ..routing.errors import (
+    HighImpactReviewQueued,
+    SelfHostedUnavailable,
+)
 from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
@@ -14,6 +17,7 @@ from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
     is_aivo_model,
+    lesson_generation_model_chain,
     should_try_self_hosted,
     try_self_hosted,
 )
@@ -27,6 +31,7 @@ __all__ = [
     "TenantBudgetRequired",
     "generate_chat_completion",
     "generate_completion",
+    "generate_completion_self_hosted",
     "require_tenant_budget",
 ]
 
@@ -949,23 +954,77 @@ async def generate_completion(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = True,
+    hosted_allowed: bool = False,
 ) -> dict:
-    """Generate one completion.
+    """Compatibility boundary: all runtime completions use the owned plane.
 
-    ``hosted_allowed=False`` means this request may NOT reach a third-party
-    provider: the self-hosted pools may serve it, and if they cannot, the
-    call raises ``ThirdPartyTransferNotPermitted`` instead of cascading to
-    the hosted chain. It is a transfer gate, not a preference — the caller
-    passes False when the learner has no active third-party-AI permission,
-    and the whole point is that nothing leaves. Default True keeps every
-    non-learner-bound caller (evals, internal tooling) unchanged.
+    ``hosted_allowed`` remains accepted for older service clients, but cannot
+    authorize vendor egress. An explicit hosted model is refused, never
+    substituted behind the caller's back. Legacy SDK helpers below are not
+    reachable from this public boundary.
     """
-    # F01: every plane call from this gateway declares its traffic class
-    # (only routing.is_synthetic — program-authored eval lanes — is
-    # `synthetic`; unknown defaults to the restrictive `real_learner`).
+    chain = model_chain
+    if preferred_model:
+        if not is_aivo_model(preferred_model):
+            raise SelfHostedUnavailable(
+                attempted=[{"model": preferred_model, "outcome": "refused_hosted_entry"}]
+            )
+        chain = [preferred_model, *(model_chain or lesson_generation_model_chain())]
+    return await generate_completion_self_hosted(
+        system_prompt,
+        user_prompt,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        model_chain=chain,
+        tenant_id=tenant_id,
+        response_format=response_format,
+        prompt_version=prompt_version,
+        routing=routing,
+        requested_model=preferred_model,
+    )
+
+
+async def generate_completion_self_hosted(
+    system_prompt: str,
+    user_prompt: str | list,
+    temperature: float = 0.7,
+    max_tokens: int = 2000,
+    model_chain: list | None = None,
+    tenant_id: str | None = None,
+    response_format: dict | None = None,
+    prompt_version: str | None = None,
+    routing: RoutingContext | None = None,
+    requested_model: str | None = None,
+) -> dict:
+    """Generate one completion that may NEVER reach a hosted vendor (BX03:
+    lesson / practice content generation).
+
+    Order: the routed AIVO pools first (ADR 0024 — they carry the
+    complexity-based escalation between aivo-educore / aivo-tutor /
+    aivo-reasoner), then the validated lesson-generation ladder straight
+    against the self-hosted plane. There is no hosted cascade behind this
+    function: when nothing self-hosted serves, it raises the typed
+    ``SelfHostedUnavailable`` (routes answer a retryable 503), and a plane
+    guardrail refusal stays terminal exactly as on the legacy path (C11).
+
+    This differs from ``hosted_allowed=False`` on ``generate_completion``
+    (the learner-permission transfer gate, which refuses the moment the
+    routed pools cannot serve): here the AIVO-only ladder is still honestly
+    tried — the request is allowed to run, just never on a vendor.
+    """
     traffic_class = _traffic_data_class(routing)
-    decision = _decide(routing, preferred_model, tenant_id)
+    chain = tuple(model_chain) if model_chain else lesson_generation_model_chain()
+    hosted_entries = [m for m in chain if not is_aivo_model(m)]
+    if hosted_entries:
+        # Defense in depth behind the boot guard (main.py refuses to boot on
+        # a hosted entry): a chain mutated at runtime still never reaches a
+        # vendor SDK from here.
+        raise SelfHostedUnavailable(
+            task_type=routing.signals.task_type if routing is not None else None,
+            attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in hosted_entries],
+        )
+
+    decision = _decide(routing, requested_model, tenant_id)
     outcome: RoutedOutcome | None = None
     if routing is not None and decision is not None and decision.applies:
         outcome = await run_routed(
@@ -976,40 +1035,114 @@ async def generate_completion(
             user_prompt=user_prompt,
             temperature=temperature,
             tenant_id=tenant_id,
-            requested_model=preferred_model,
+            requested_model=None,
             invoke=_declaring_pool_invoke(traffic_class),
         )
         if outcome.status == "served":
-            return _routed_result(outcome, preferred_model)
+            return _routed_result(outcome, None)
         if decision.high_impact:
             raise HighImpactReviewQueued(
                 task_type=decision.task_type,
                 review_id=outcome.review_id,
                 reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
             )
-    if not hosted_allowed:
-        # The self-hosted pools did not serve it and the hosted cascade is
-        # the only thing left — which is exactly the transfer that is not
-        # permitted. Refuse here, BEFORE _generate_completion_legacy: that
-        # function's first model is a hosted one, so reaching it at all is
-        # the disclosure.
-        raise ThirdPartyTransferNotPermitted()
-    result = await _generate_completion_legacy(
-        system_prompt,
-        user_prompt,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        preferred_model=preferred_model,
-        model_chain=model_chain,
-        tenant_id=tenant_id,
-        response_format=response_format,
-        prompt_version=prompt_version,
-        _route_seed=outcome.route_entries() if outcome is not None else None,
-        _traffic_class=traffic_class,
+
+    # Plane-only ladder — same per-model semantics as the legacy loop's
+    # self-hosted branch (breaker skip, no media contract, terminal refusal
+    # is terminal), minus the one thing this function exists to remove: the
+    # hosted cascade behind it.
+    _preflight_tenant_budget(tenant_id, purpose="llm_gateway.generate_completion_self_hosted")
+    if tenant_id:
+        await get_ledger().check(tenant_id)
+    try:
+        from .moderation_client import is_model_disabled
+    except Exception:
+
+        def is_model_disabled(_m: str) -> bool:  # type: ignore
+            return False
+
+    route: list[dict] = list(outcome.route_entries()) if outcome is not None else []
+    for model in chain:
+        if is_model_disabled(model):
+            logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
+            route.append({"model": model, "outcome": "skipped_breaker"})
+            continue
+        if not should_try_self_hosted(model, tenant_id):
+            route.append({"model": model, "outcome": "skipped_self_hosted_unconfigured"})
+            continue
+        if isinstance(user_prompt, list):
+            # Vision content-parts: the plane path has no media contract —
+            # and there is no hosted vision cascade here by design.
+            route.append({"model": model, "outcome": "self_hosted_skipped_media"})
+            continue
+        plane_payload: dict = {
+            "prompt": _render_legacy_plane_prompt(
+                system_prompt, [{"role": "user", "content": user_prompt}]
+            ),
+            "maxNewTokens": max_tokens,
+            "temperature": temperature,
+        }
+        if response_format is not None:
+            plane_payload["responseSchema"] = response_format
+        self_hosted = await _declaring_invoke(traffic_class)(
+            model, plane_payload, tenant_id=tenant_id
+        )
+        result: dict | None = None
+        if self_hosted is not None and self_hosted.get("terminalRefusal"):
+            # C11: a guardrail refusal is terminal — served as the refusal.
+            result = _terminal_refusal_result(
+                model,
+                self_hosted,
+                route=route,
+                tenant_id=tenant_id,
+                preferred_model=None,
+                system_prompt=system_prompt,
+                prompt_version=prompt_version,
+            )
+        elif self_hosted is not None:
+            route.append({"model": model, "outcome": "served_self_hosted"})
+            content, _usage = extract_text(self_hosted.get("output"))
+            result = {
+                "content": content,
+                "model": model,
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0,
+                "cost_cents": 0,
+                "cache_hit": False,
+                "cache_read_tokens": 0,
+                "self_hosted": True,
+                "deployment_id": self_hosted.get("deploymentId"),
+                "artifact_digest": self_hosted.get("artifactDigest"),
+                "serving_stage": self_hosted.get("stage"),
+                "receipt_id": emit_routing_receipt(
+                    tenant_id=tenant_id,
+                    requested_model=None,
+                    served_model=model,
+                    route=route,
+                    system_prompt=system_prompt,
+                    response_content=content,
+                    prompt_tokens=0,
+                    completion_tokens=0,
+                    cost_cents=0,
+                    cache_hit=False,
+                    prompt_version=prompt_version,
+                ),
+            }
+        if result is not None:
+            # Same as generate_completion's legacy tail: a shadow decision, or
+            # an active one whose pools could not serve, completes the ladder's
+            # receipt (ADR 0024 decision, served_pool, escalation), so receipt
+            # comparison keeps the traffic the ladder served or refused.
+            if decision is not None and decision.mode != "off":
+                _attach_legacy_outcome(result, decision, outcome)
+            return result
+        route.append({"model": model, "outcome": "self_hosted_fell_back"})
+
+    raise SelfHostedUnavailable(
+        task_type=routing.signals.task_type if routing is not None else None,
+        attempted=route,
     )
-    if decision is not None and decision.mode != "off":
-        _attach_legacy_outcome(result, decision, outcome)
-    return result
 
 
 async def generate_chat_completion(
@@ -1020,50 +1153,21 @@ async def generate_chat_completion(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = True,
+    hosted_allowed: bool = False,
 ):
-    """Chat-shaped twin of ``generate_completion``; ``hosted_allowed`` has
-    the same transfer-gate meaning there."""
-    traffic_class = _traffic_data_class(routing)
-    decision = _decide(routing, preferred_model, tenant_id)
-    outcome: RoutedOutcome | None = None
-    if routing is not None and decision is not None and decision.applies:
-        system_text = next(
-            (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
-        )
-        turns = [m for m in messages if m.get("role") != "system"]
-        outcome = await run_routed(
-            ctx=routing,
-            decision=decision,
-            system_prompt=system_text,
-            turns=turns,
-            temperature=temperature,
-            tenant_id=tenant_id,
-            requested_model=preferred_model,
-            invoke=_declaring_pool_invoke(traffic_class),
-        )
-        if outcome.status == "served":
-            return _routed_result(outcome, preferred_model), outcome.model
-        if decision.high_impact:
-            raise HighImpactReviewQueued(
-                task_type=decision.task_type,
-                review_id=outcome.review_id,
-                reason_codes=[*decision.reason_codes, *outcome.escalation_codes],
-            )
-    if not hosted_allowed:
-        # Same transfer gate as generate_completion: the hosted chain is the
-        # disclosure, so it is never reached without permission.
-        raise ThirdPartyTransferNotPermitted()
-    result, model = await _generate_chat_completion_legacy(
-        messages,
+    """Chat compatibility boundary with the same owned-only policy."""
+    system_text = "\n".join(
+        str(m.get("content", "")) for m in messages if m.get("role") == "system"
+    )
+    turns = [m for m in messages if m.get("role") != "system"]
+    result = await generate_completion(
+        system_text,
+        _render_legacy_plane_prompt("", turns),
         temperature=temperature,
         max_tokens=max_tokens,
         preferred_model=preferred_model,
         tenant_id=tenant_id,
         prompt_version=prompt_version,
-        _route_seed=outcome.route_entries() if outcome is not None else None,
-        _traffic_class=traffic_class,
+        routing=routing,
     )
-    if decision is not None and decision.mode != "off":
-        _attach_legacy_outcome(result, decision, outcome)
-    return result, model
+    return result, result["model"]

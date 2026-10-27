@@ -17,6 +17,25 @@ emitted with a stable 2-space indent and a trailing newline, and
 ``generatedAt`` is a fixed constant (bumped only when the format changes)
 so re-running the build never produces spurious diffs.
 
+BX10 additions:
+
+* **One district id.** A US district carries its NCES ``leaid``; the
+  production compile refuses a US district without a valid LEAID that the
+  NCES directory knows (with the same state). ``catalogue.imported.json``
+  may name LEAIDs for hand-catalogue districts in ``districtLeaids``.
+* **The NCES directory copy.** ``packages/db/data/nces/nces-directory.json.gz``
+  is copied byte-for-byte into the service package (the ZIP resolver reads
+  it); ``--check`` fails on drift, like the band table.
+* **State standards gate.** A source catalogue that declares
+  ``stateStandards`` is admitted only when its source card's terms are
+  RECORDED as cleared in the CC-23 registry (``state_standards.terms_verdict``)
+  and every skill's text appears verbatim in the digest-pinned source
+  document. Refusal is a build failure — an unrecorded state can never reach
+  the served snapshot.
+* **Synthetic fixture states** (``"synthetic": true`` — the us-zz test
+  state) are NEVER folded into the bundled snapshot; only
+  ``compile_snapshot(..., include_synthetic=True)`` (tests) folds them.
+
 Usage::
 
     python build_snapshot.py            # regenerate the snapshot in place
@@ -57,6 +76,11 @@ _SNAPSHOT_PATH = _PACKAGE_DATA_DIR / "skill_graphs.json"
 _SCHEMES_SOURCE = _REPO_ROOT / "packages" / "scoring" / "data" / "grade-band-schemes.json"
 _SCHEMES_BUNDLED = _PACKAGE_DATA_DIR / "grade_band_schemes.json"
 
+# BX10: the NCES directory identity-svc resolves ZIPs with, copied
+# byte-identically into the service package for curriculum-svc's resolver.
+_NCES_SOURCE = _REPO_ROOT / "packages" / "db" / "data" / "nces" / "nces-directory.json.gz"
+_NCES_BUNDLED = _PACKAGE_DATA_DIR / "nces-directory.json.gz"
+
 
 class BuildError(RuntimeError):
     """Raised on a structural problem in the source data (duplicate id, …)."""
@@ -80,6 +104,16 @@ def _sync_scheme_artifact() -> str:
     return text
 
 
+def _sync_nces_artifact() -> bytes:
+    """Return the NCES directory bytes and keep the bundled copy identical."""
+    if not _NCES_SOURCE.exists():
+        raise BuildError(f"{_NCES_SOURCE.relative_to(_REPO_ROOT)} is missing")
+    data = _NCES_SOURCE.read_bytes()
+    if not _NCES_BUNDLED.exists() or _NCES_BUNDLED.read_bytes() != data:
+        _NCES_BUNDLED.write_bytes(data)
+    return data
+
+
 def _load_sources(source_dir: Path) -> list[tuple[str, dict]]:
     """Load every ``<jurisdiction>/catalogue.json`` AND
     ``<jurisdiction>/catalogue.imported.json`` (Wave D — machine imports,
@@ -101,7 +135,7 @@ def _load_sources(source_dir: Path) -> list[tuple[str, dict]]:
 
 
 def _district_record(country: str, d: dict) -> dict:
-    return {
+    rec = {
         "id": d["id"],
         "name": d.get("name", d["id"]),
         "state": d.get("state", ""),
@@ -109,6 +143,13 @@ def _district_record(country: str, d: dict) -> dict:
         "region": d.get("region") or d.get("state") or None,
         "zipCodes": [str(z) for z in d.get("zipCodes", [])],
     }
+    # BX10: emitted only when present so sources without it compile
+    # byte-identically.
+    if d.get("leaid"):
+        rec["leaid"] = str(d["leaid"])
+    if d.get("synthetic"):
+        rec["synthetic"] = True
+    return rec
 
 
 def _normalized_bands(native: str, country: str, where: str) -> list[str]:
@@ -158,7 +199,22 @@ def _skill_record(s: dict, country: str, source_name: str) -> dict:
         "summary": s.get("summary", ""),
         "prerequisites": list(s.get("prerequisites", [])),
         "source": s.get("source", ""),
-    }
+    } | _state_skill_fields(s)
+
+
+def _state_skill_fields(s: dict) -> dict:
+    """BX10: a state standard's code / published order / CCSS crosswalk.
+    Emitted only when present (every non-state row compiles unchanged)."""
+    out: dict = {}
+    if s.get("stateCode"):
+        out["stateCode"] = str(s["stateCode"])
+    if s.get("stateOrder") is not None:
+        out["stateOrder"] = int(s["stateOrder"])
+    if s.get("crosswalk"):
+        out["crosswalk"] = list(s["crosswalk"])
+    if s.get("synthetic"):
+        out["synthetic"] = True
+    return out
 
 
 def _pack_record(framework_code: str, p: dict, country: str, source_name: str) -> dict:
@@ -180,6 +236,13 @@ def _pack_record(framework_code: str, p: dict, country: str, source_name: str) -
     # when declared, so sources that predate it compile byte-identically.
     if p.get("authorityVersionId"):
         record["authorityVersionId"] = str(p["authorityVersionId"])
+    # BX10: standards role (ccss / ccss_proxy / state_standards), emitted
+    # only when declared.
+    for key in ("standardsRole", "stateCode"):
+        if p.get(key):
+            record[key] = str(p[key])
+    if p.get("synthetic"):
+        record["synthetic"] = True
     return record
 
 
@@ -194,6 +257,11 @@ def _check_framework_attribution(packs: dict[str, dict]) -> None:
 
     graph = get_graph()
     for pack in packs.values():
+        if pack.get("synthetic"):
+            # The synthetic fixture framework (US-ZZ-FIXTURE) has no authority
+            # in the graph by design; it is admitted ONLY through the state
+            # terms gate in a test compile (include_synthetic=True).
+            continue
         code = pack.get("frameworkCode", "")
         family = graph.family_for_legacy_code(code)
         if family is None:
@@ -234,15 +302,136 @@ def _check_framework_attribution(packs: dict[str, dict]) -> None:
                 )
 
 
-def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
-    """Merge all source catalogues into one snapshot dict."""
+def _gate_state_catalogue(
+    name: str, data: dict, registry: dict | None, allow_synthetic: bool
+) -> dict:
+    """FAIL-CLOSED (BX10 / D-30): admit a state-standards source catalogue
+    only under its state's RECORDED terms, with its text verbatim from a
+    digest-pinned source document. Returns the terms clearance stamped onto
+    every pack (the runtime refuses a state pack without it)."""
+    import hashlib as _hashlib
+
+    from curriculum_svc.state_standards import StateTermsRefused, terms_verdict
+
+    meta = data.get("stateStandards") or {}
+    card_id = str(meta.get("sourceCardId") or "")
+    state = str(meta.get("stateCode") or "").upper()
+    if not card_id or len(state) != 2:
+        raise BuildError(f"{name}: stateStandards needs a stateCode and a sourceCardId")
+    verdict = terms_verdict(registry, card_id, allow_synthetic=allow_synthetic)
+    if not verdict.cleared:
+        raise BuildError(f"{name}: {StateTermsRefused(verdict)}")
+    doc = meta.get("sourceDocument") or {}
+    doc_path = _REPO_ROOT / str(doc.get("path") or "")
+    if not doc.get("path") or not doc_path.is_file():
+        raise BuildError(f"{name}: stateStandards.sourceDocument.path is missing or unreadable")
+    raw = doc_path.read_bytes()
+    digest = _hashlib.sha256(raw).hexdigest()
+    if digest != str(doc.get("sha256") or ""):
+        raise BuildError(
+            f"{name}: source document digest {digest} does not match the pinned "
+            f"{doc.get('sha256')!r} — re-pin only after reviewing the new text"
+        )
+    text = raw.decode("utf-8")
+    orders: list[int] = []
+    for s in data.get("skills", []):
+        code = s.get("stateCode")
+        if not code or s.get("stateOrder") is None:
+            raise BuildError(f"{name}: state skill '{s.get('id')}' lacks stateCode/stateOrder")
+        if f"{code} {s.get('summary', '')}" not in text:
+            raise BuildError(
+                f"{name}: state skill '{s.get('id')}' text is not verbatim from the pinned source "
+                "document"
+            )
+        orders.append(int(s["stateOrder"]))
+    if len(set(orders)) != len(orders):
+        raise BuildError(f"{name}: duplicate stateOrder values")
+    for p in data.get("contentPacks", []):
+        if p.get("standardsRole") != "state_standards" or p.get("stateCode", "").upper() != state:
+            raise BuildError(
+                f"{name}: pack '{p.get('id')}' must declare standardsRole 'state_standards' and "
+                f"stateCode '{state}'"
+            )
+    return {
+        "cleared": True,
+        "sourceCardId": card_id,
+        "classification": verdict.classification,
+        "sourceDocumentSha256": digest,
+    }
+
+
+def _check_us_district_leaids(districts: dict[str, dict]) -> None:
+    """Production invariant (BX10): every US district names a real NCES LEA in
+    its own state, and no LEAID names two districts."""
+    from curriculum_svc.nces_directory import is_leaid, load_directory_bytes
+
+    directory = load_directory_bytes(_NCES_SOURCE.read_bytes())
+    seen: dict[str, str] = {}
+    for d in districts.values():
+        if d["country"] != "US" or d.get("synthetic"):
+            # A synthetic fixture district exists only in a test compile.
+            continue
+        leaid = d.get("leaid")
+        if not is_leaid(leaid):
+            raise BuildError(
+                f"US district '{d['id']}' carries no NCES LEAID — ZIP resolution and district ids "
+                "go through NCES; add it to the source (or import_ccss.py's hand-district table)"
+            )
+        row = directory.get(leaid)
+        if row is None or row.state != (d.get("state") or "").upper():
+            raise BuildError(
+                f"US district '{d['id']}': LEAID {leaid} is not an NCES district in "
+                f"{d.get('state')!r}"
+            )
+        if leaid in seen:
+            raise BuildError(f"LEAID {leaid} names two districts: {seen[leaid]}, {d['id']}")
+        seen[leaid] = d["id"]
+
+
+def compile_snapshot(
+    source_dir: Path = _SOURCE_DIR,
+    *,
+    include_synthetic: bool = False,
+    source_card_registry: dict | None = None,
+    require_leaids: bool | None = None,
+) -> dict:
+    """Merge all source catalogues into one snapshot dict.
+
+    ``include_synthetic`` (tests only) folds synthetic fixture states, whose
+    source cards are then admitted by the gate; ``source_card_registry``
+    overrides the CC-23 registry the gate reads (tests). ``require_leaids``
+    defaults to True for the production source tree."""
+    from curriculum_svc.state_standards import (
+        is_synthetic_state_catalogue,
+        load_source_card_registry,
+    )
+
     # Must precede the first band resolution: the resolver reads the copy.
     _sync_scheme_artifact()
+    _sync_nces_artifact()
+    if require_leaids is None:
+        require_leaids = source_dir == _SOURCE_DIR
     districts: dict[str, dict] = {}
     skills: dict[str, dict] = {}
     packs: dict[str, dict] = {}
+    district_leaids: dict[str, str] = {}
+    registry: dict | None = source_card_registry
+    registry_loaded = source_card_registry is not None
 
     for name, data in _load_sources(source_dir):
+        synthetic = is_synthetic_state_catalogue(data)
+        if synthetic and not include_synthetic:
+            # Test-only fixture state: never part of the served snapshot.
+            continue
+        clearance: dict | None = None
+        if data.get("stateStandards") is not None:
+            if not registry_loaded:
+                registry = load_source_card_registry()
+                registry_loaded = True
+            clearance = _gate_state_catalogue(name, data, registry, include_synthetic)
+        for slug, leaid in (data.get("districtLeaids") or {}).items():
+            if district_leaids.setdefault(slug, str(leaid)) != str(leaid):
+                raise BuildError(f"conflicting LEAIDs for district '{slug}' (in {name})")
         country = (data.get("country") or "US").upper()
         framework_code = data.get("framework", "")
         for d in data.get("districts", []):
@@ -257,9 +446,27 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
             skills[rec["id"]] = rec
         for p in data.get("contentPacks", []):
             rec = _pack_record(framework_code, p, country, name)
+            if clearance is not None:
+                rec["termsClearance"] = dict(clearance)
+            elif rec.get("standardsRole") == "state_standards":
+                raise BuildError(
+                    f"content pack '{rec['id']}' ({name}) claims standardsRole 'state_standards' "
+                    "outside a gated stateStandards catalogue"
+                )
             if rec["id"] in packs:
                 raise BuildError(f"duplicate content pack id '{rec['id']}' (in {name})")
             packs[rec["id"]] = rec
+
+    # BX10: hand-catalogue districts get their LEAID from districtLeaids.
+    for slug, leaid in sorted(district_leaids.items()):
+        if slug not in districts:
+            raise BuildError(f"districtLeaids names unknown district '{slug}'")
+        existing = districts[slug].get("leaid")
+        if existing and existing != leaid:
+            raise BuildError(f"district '{slug}' has LEAID {existing}, districtLeaids says {leaid}")
+        districts[slug]["leaid"] = leaid
+    if require_leaids:
+        _check_us_district_leaids(districts)
 
     # Seed catalogue (GL-A4-2), lower precedence: official per-jurisdiction
     # sources win on id collision; seed-only skills fill the remaining
@@ -337,6 +544,13 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             stale = True
+        if _NCES_BUNDLED.read_bytes() != _NCES_SOURCE.read_bytes():
+            print(
+                "✗ bundled nces-directory.json.gz has drifted from "
+                "packages/db/data/nces/nces-directory.json.gz — re-run the build.",
+                file=sys.stderr,
+            )
+            stale = True
         # The bundled band table must match the @aivo/scoring artifact, or the
         # service would resolve bands against a different table than the one
         # the snapshot was compiled with.
@@ -351,7 +565,7 @@ def main(argv: list[str] | None = None) -> int:
             stale = True
         if stale:
             return 1
-        print("✓ skill_graphs.json and the bundled band table are up to date.")
+        print("✓ skill_graphs.json, the bundled band table and the NCES directory copy are up to date.")
         return 0
 
     _SNAPSHOT_PATH.write_text(rendered, encoding="utf-8")

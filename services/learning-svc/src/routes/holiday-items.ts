@@ -25,6 +25,7 @@ import {
   markHolidayPlanItem,
 } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { holidayPlanTimezone, learnerPlanningTimezone, todayInTimezone } from "../services/holiday-target.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -73,7 +74,12 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
       )
       .limit(1);
     if (!plan) return { learnerId, plan: null };
-    const today = new Date().toISOString().slice(0, 10);
+    // BX08: "today" is the learner's local day — the plan's timezone, then
+    // its calendar's, then the learner's planning zone, then America/Chicago
+    // (the implicit plan-item lookup's order) — never UTC: at 17:00 in Los
+    // Angeles on the last break day UTC is already tomorrow.
+    const timezone = await holidayPlanTimezone(db, plan, () => learnerPlanningTimezone(db, learnerId));
+    const today = todayInTimezone(timezone);
     const items = await db
       .select()
       .from(holidayLearningPlanItems)
@@ -128,7 +134,7 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
         .from(holidayLearningPlans)
         .where(eq(holidayLearningPlans.id, planId));
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
-      const access = await requireLearnerAccess(request, reply, db, plan.learnerId);
+      const access = await requireLearnerAccess(request, reply, db, plan.learnerId, "write");
       if (!access) return;
       const body = (request.body ?? {}) as { idempotencyKey?: unknown; sessionId?: unknown };
       const idempotencyKey = (

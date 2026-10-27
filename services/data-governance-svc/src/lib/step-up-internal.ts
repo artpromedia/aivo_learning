@@ -31,6 +31,7 @@ function internalKey(): string {
 export async function hasVerifiedStepUp(
   request: FastifyRequest,
   scope: StepUpScope,
+  requireEnforced = false,
 ): Promise<boolean> {
   const token = request.headers["x-step-up-token"];
   if (typeof token !== "string" || token.length === 0) return false;
@@ -45,7 +46,7 @@ export async function hasVerifiedStepUp(
         scope,
         callerSub: a.actorId,
         callerTenantId: a.tenantId ?? null,
-        callerRole: a.actorRole,
+        callerRole: a.authRole ?? a.actorRole,
         callerSid: a.authSessionId,
       }),
       signal: AbortSignal.timeout(5000),
@@ -53,11 +54,11 @@ export async function hasVerifiedStepUp(
   } catch {
     return false; // verifier unreachable → fail closed
   }
-  let body: { valid?: unknown } | null = null;
+  let body: { valid?: unknown; skipped?: unknown; jti?: unknown; scope?: unknown } | null = null;
   try {
-    body = (await res.json()) as { valid?: unknown };
+    body = (await res.json()) as { valid?: unknown; skipped?: unknown; jti?: unknown; scope?: unknown };
   } catch {
     /* ignored */
   }
-  return !!(res.ok && body?.valid);
+  return !!(res.ok && body?.valid && (!requireEnforced || (body.skipped !== true && typeof body.jti === "string" && body.scope === scope)));
 }

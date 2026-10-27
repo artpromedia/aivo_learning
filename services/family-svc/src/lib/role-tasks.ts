@@ -18,11 +18,10 @@
  * Every producer below derives from a REAL fact the platform already stores,
  * and each records its own coverage verdict. A producer that throws yields
  * `unavailable` for its kind — never an empty list that reads as "no work".
- * Three kinds have NO producer anywhere in the platform; they are declared
- * `no_producer` (see NO_PRODUCER in @aivo/role-tasks) rather than sent as
- * `false`.
+ * Class-start times still have no canonical producer; the feed declares
+ * `no_producer` rather than inventing a schedule.
  */
-import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
+import { asc, and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import {
   homeworkAssignments,
   homeworkStatusEnum,
@@ -37,6 +36,7 @@ import {
   therapySessions,
 } from "@aivo/db";
 import {
+  createRoleTaskAction,
   KINDS_BY_ROLE,
   NO_PRODUCER,
   type RoleTask,
@@ -47,10 +47,21 @@ import {
 } from "@aivo/role-tasks";
 import { dayRangeInZone, measureGoal, deriveGoalStatus, type DayRange } from "./therapy.js";
 import {
+  authorizeLearnerRead,
+  LEARNER_DETAIL_READ,
+  GRADEBOOK_READ,
+  OBSERVATION_REQUEST_RECEIVE,
+  IEP_INPUT_REQUEST_RECEIVE,
   CAREGIVER_ASSIGNMENTS_READ,
   THERAPY_SESSIONS_READ,
+  THERAPY_GOALS_READ,
+  SESSIONS_READ,
   listCareTeamLearnerIds,
 } from "./learner-read-access.js";
+
+import { taskAfter, taskSortTime, taskPage, taskCursorScope, encodeTaskCursor, decodeTaskCursor, RoleTaskInputError, type TaskPosition } from "./role-task-page.js";
+
+import { runScoped } from "../auth.js";
 
 type HomeworkStatus = (typeof homeworkStatusEnum.enumValues)[number];
 
@@ -84,10 +95,14 @@ interface ProducerContext {
   day: DayRange;
   /** learnerId -> display name, for tasks that name a learner. */
   learnerNames: Map<string, string>;
+  learnerId?: string;
+  pageSize: number;
+  after?: TaskPosition;
 }
 
 interface ProducerResult {
   tasks: RoleTask[];
+  next?: TaskPosition;
 }
 
 type Producer = (ctx: ProducerContext) => Promise<ProducerResult>;
@@ -110,6 +125,8 @@ function nameOf(ctx: ProducerContext, learnerId: string | null): string | null {
  * never include another's.
  */
 const gradingDue: Producer = async (ctx) => {
+  const ids = await accessibleLearners(ctx, GRADEBOOK_READ);
+  if (!ids.length) return { tasks: [] };
   const rows = await ctx.db
     .select({
       submissionId: quizSubmissions.id,
@@ -124,15 +141,16 @@ const gradingDue: Producer = async (ctx) => {
       and(
         eq(teacherQuizzes.teacherUserId, ctx.viewerUserId),
         eq(quizSubmissions.tenantId, ctx.tenantId),
+        inArray(quizSubmissions.learnerId, ids),
+        taskAfter(ctx, quizSubmissions.id, quizSubmissions.submittedAt),
         isNotNull(quizSubmissions.submittedAt),
         isNull(quizSubmissions.gradedAt),
       ),
     )
-    .orderBy(quizSubmissions.submittedAt)
-    .limit(200);
+    .orderBy(asc(taskSortTime(quizSubmissions.submittedAt)), asc(quizSubmissions.id))
+    .limit(ctx.pageSize + 1);
 
-  return {
-    tasks: rows.map((row: any) => ({
+  return taskPage(ctx, rows, (row: any) => ({
       id: `grading_due:${row.submissionId}`,
       kind: "grading_due" as const,
       learnerId: row.learnerId,
@@ -149,20 +167,8 @@ const gradingDue: Producer = async (ctx) => {
         quiz: row.quizTitle ?? "",
         submittedAt: row.submittedAt ? new Date(row.submittedAt).toISOString() : "",
       },
-      actions: [
-        {
-          id: "open_submission",
-          // The EXACT submission, not the grading landing page.
-          href: `/teacher/quizzes/${encodeURIComponent(row.quizId)}/submissions/${encodeURIComponent(row.submissionId)}`,
-          native: {
-            screen: "TeacherQuizSubmission",
-            params: { quizId: row.quizId, submissionId: row.submissionId },
-          },
-          primary: true,
-        },
-      ],
-    })),
-  };
+      actions: [createRoleTaskAction({ id: "open_submission", quizId: row.quizId, submissionId: row.submissionId, learnerId: row.learnerId })],
+    }), (row: any) => ({ id: row.submissionId, at: new Date(row.submittedAt).toISOString() }));
 };
 
 /**
@@ -189,19 +195,21 @@ function accessException(role: "teacher" | "therapist"): Producer {
         and(
           eq(userCol, ctx.viewerUserId),
           eq((table as any).tenantId, ctx.tenantId),
+          ctx.learnerId ? eq((table as any).learnerId, ctx.learnerId) : undefined,
+          taskAfter(ctx, (table as any).id),
           or(isNotNull((table as any).suspendedAt), isNotNull((table as any).revokedAt)),
         ),
       )
-      .limit(100);
+      .orderBy(asc((table as any).id))
+      .limit(ctx.pageSize + 1);
 
-    return {
-      tasks: rows.map((row: any) => {
+    return taskPage(ctx, rows, (row: any) => {
         const revoked = Boolean(row.revokedAt);
         return {
           id: `access_exception:${row.id}`,
           kind: "access_exception" as const,
           learnerId: row.learnerId,
-          learnerName: nameOf(ctx, row.learnerId),
+          learnerName: null,
           subjectId: row.id,
           subjectType: role === "teacher" ? "learner_teacher" : "learner_therapist",
           dueAt: null,
@@ -211,17 +219,9 @@ function accessException(role: "teacher" | "therapist"): Producer {
           labelParams: {
             at: new Date(row.revokedAt ?? row.suspendedAt).toISOString(),
           },
-          actions: [
-            {
-              id: "open_access",
-              href: `/${role}/access`,
-              native: { screen: role === "teacher" ? "TeacherAccess" : "TherapistAccess" },
-              primary: true,
-            },
-          ],
+          actions: [createRoleTaskAction({ id: "open_access", role, grantId: row.id, learnerId: row.learnerId })],
         };
-      }),
-    };
+      }, (row: any) => ({ id: row.id }));
   };
 }
 
@@ -242,7 +242,7 @@ async function accessibleLearners(ctx: ProducerContext, policy: typeof THERAPY_S
     policy,
   );
   if (!access.ok) throw new Error(access.reason);
-  return access.learnerIds;
+  return ctx.learnerId ? access.learnerIds.filter((id) => id === ctx.learnerId) : access.learnerIds;
 }
 
 /** Caseload learner ids for a therapist: the canonical sessions/progress decision, deduped per learner. */
@@ -270,15 +270,16 @@ const sessionWithinHour: Producer = async (ctx) => {
     .where(
       and(
         inArray(therapySessions.learnerId, ids),
+        eq(therapySessions.tenantId, ctx.tenantId),
+        taskAfter(ctx, therapySessions.id, therapySessions.sessionDate, false),
         gte(therapySessions.sessionDate, ctx.now),
         lt(therapySessions.sessionDate, soon),
       ),
     )
-    .orderBy(therapySessions.sessionDate)
-    .limit(50);
+    .orderBy(asc(taskSortTime(therapySessions.sessionDate)), asc(therapySessions.id))
+    .limit(ctx.pageSize + 1);
 
-  return {
-    tasks: rows.map((row: any) => ({
+  return taskPage(ctx, rows, (row: any) => ({
       id: `session_within_hour:${row.id}`,
       kind: "session_within_hour" as const,
       learnerId: row.learnerId,
@@ -291,16 +292,8 @@ const sessionWithinHour: Producer = async (ctx) => {
       source: "therapy_sessions.session_date within 60m",
       labelKey: "tasks.sessionWithinHour",
       labelParams: { startsAt: new Date(row.sessionDate).toISOString() },
-      actions: [
-        {
-          id: "open_session",
-          href: `/therapist/sessions?session=${encodeURIComponent(row.id)}`,
-          native: { screen: "TherapistSessions", params: { sessionId: row.id } },
-          primary: true,
-        },
-      ],
-    })),
-  };
+      actions: [createRoleTaskAction({ id: "open_session", sessionId: row.id, learnerId: row.learnerId })],
+    }), (row: any) => ({ id: row.id, at: new Date(row.sessionDate).toISOString() }));
 };
 
 /**
@@ -323,6 +316,8 @@ const sessionNoteDue: Producer = async (ctx) => {
     .where(
       and(
         inArray(therapySessions.learnerId, ids),
+        eq(therapySessions.tenantId, ctx.tenantId),
+        taskAfter(ctx, therapySessions.id, therapySessions.sessionDate, true),
         // Only sessions that have actually been HELD can owe a note.
         lt(therapySessions.sessionDate, ctx.now),
         sql`not exists (
@@ -335,11 +330,10 @@ const sessionNoteDue: Producer = async (ctx) => {
         or(isNull(therapySessions.notes), eq(sql`btrim(${therapySessions.notes})`, "")),
       ),
     )
-    .orderBy(desc(therapySessions.sessionDate))
-    .limit(100);
+    .orderBy(desc(taskSortTime(therapySessions.sessionDate)), desc(therapySessions.id))
+    .limit(ctx.pageSize + 1);
 
-  return {
-    tasks: rows.map((row: any) => ({
+  return taskPage(ctx, rows, (row: any) => ({
       id: `session_note_due:${row.id}`,
       kind: "session_note_due" as const,
       learnerId: row.learnerId,
@@ -351,17 +345,8 @@ const sessionNoteDue: Producer = async (ctx) => {
       source: "therapy_sessions held with no final note entry",
       labelKey: "tasks.sessionNoteDue",
       labelParams: { sessionDate: new Date(row.sessionDate).toISOString() },
-      actions: [
-        {
-          id: "write_note",
-          // Opens the composer ON that session.
-          href: `/therapist/notes?session=${encodeURIComponent(row.id)}`,
-          native: { screen: "TherapistNotes", params: { sessionId: row.id } },
-          primary: true,
-        },
-      ],
-    })),
-  };
+      actions: [createRoleTaskAction({ id: "write_note", sessionId: row.id, learnerId: row.learnerId })],
+    }), (row: any) => ({ id: row.id, at: new Date(row.sessionDate).toISOString() }));
 };
 
 /**
@@ -373,7 +358,7 @@ const sessionNoteDue: Producer = async (ctx) => {
  * "off track".
  */
 const goalReviewDue: Producer = async (ctx) => {
-  const ids = await therapistCaseload(ctx);
+  const ids = await accessibleLearners(ctx, THERAPY_GOALS_READ);
   if (ids.length === 0) return { tasks: [] };
   const rows = await ctx.db
     .select()
@@ -381,13 +366,15 @@ const goalReviewDue: Producer = async (ctx) => {
     .where(
       and(
         inArray(therapyGoals.learnerId, ids),
+        eq(therapyGoals.tenantId, ctx.tenantId),
+        taskAfter(ctx, therapyGoals.id),
         sql`coalesce(${therapyGoals.status}, '') <> 'completed'`,
       ),
     )
-    .limit(300);
+    .orderBy(asc(therapyGoals.id))
+    .limit(ctx.pageSize + 1);
 
-  const tasks: RoleTask[] = [];
-  for (const goal of rows) {
+  return taskPage(ctx, rows, (goal: any) => {
     const measurement = measureGoal(
       {
         currentProgress: goal.currentProgress,
@@ -398,8 +385,8 @@ const goalReviewDue: Producer = async (ctx) => {
       ctx.now,
     );
     const status = deriveGoalStatus(goal.status, measurement, null, ctx.now);
-    if (status !== "review_due") continue;
-    tasks.push({
+    if (status !== "review_due") return null;
+    return {
       id: `goal_review_due:${goal.id}`,
       kind: "goal_review_due",
       learnerId: goal.learnerId,
@@ -418,20 +405,9 @@ const goalReviewDue: Producer = async (ctx) => {
         goal: goal.goalText ?? "",
         ...(measurement.kind !== "insufficient_evidence" ? { pct: measurement.pct } : {}),
       },
-      actions: [
-        {
-          id: "open_goal",
-          href: `/therapist/goals?learner=${encodeURIComponent(goal.learnerId)}&goal=${encodeURIComponent(goal.id)}`,
-          native: {
-            screen: "TherapistGoals",
-            params: { learnerId: goal.learnerId, goalId: goal.id },
-          },
-          primary: true,
-        },
-      ],
-    });
-  }
-  return { tasks };
+      actions: [createRoleTaskAction({ id: "open_goal", goalId: goal.id, learnerId: goal.learnerId })],
+    };
+  }, (goal: any) => ({ id: goal.id }));
 };
 
 /**
@@ -464,6 +440,7 @@ const sharedAssignmentToday: Producer = async (ctx) => {
     .where(
       and(
         inArray(homeworkAssignments.learnerId, ids),
+        taskAfter(ctx, homeworkAssignments.id, homeworkAssignments.createdAt, true),
         // Half-open in the VIEWER's zone: [start, endExclusive). `now` is not
         // the upper bound — an assignment can be created later today.
         gte(homeworkAssignments.createdAt, ctx.day.start),
@@ -474,12 +451,10 @@ const sharedAssignmentToday: Producer = async (ctx) => {
         notInArray(homeworkAssignments.status, CLOSED_ASSIGNMENT_STATUSES),
       ),
     )
-    .orderBy(desc(homeworkAssignments.createdAt))
-    .limit(50);
+    .orderBy(desc(taskSortTime(homeworkAssignments.createdAt)), desc(homeworkAssignments.id))
+    .limit(ctx.pageSize + 1);
 
-  return {
-    tasks: rows
-      .map((row: any) => ({
+  return taskPage(ctx, rows, (row: any) => ({
         id: `shared_assignment_today:${row.id}`,
         kind: "shared_assignment_today" as const,
         learnerId: row.learnerId,
@@ -491,21 +466,13 @@ const sharedAssignmentToday: Producer = async (ctx) => {
         source: "homework_assignments open and created today",
         labelKey: "tasks.sharedAssignmentToday",
         labelParams: { subject: row.subject ?? "" },
-        actions: [
-          {
-            id: "open_assignment",
-            href: `/caregiver/assignments/${encodeURIComponent(row.id)}`,
-            native: { screen: "CaregiverAssignments", params: { assignmentId: row.id } },
-            primary: true,
-          },
-        ],
-      })),
-  };
+        actions: [createRoleTaskAction({ id: "open_assignment", assignmentId: row.id, learnerId: row.learnerId })],
+      }), (row: any) => ({ id: row.id, at: new Date(row.createdAt).toISOString() }));
 };
 
 /** An upcoming therapy session for a learner the caregiver supports. */
 const upcomingSession: Producer = async (ctx) => {
-  const ids = await caregiverLearners(ctx);
+  const ids = await accessibleLearners(ctx, SESSIONS_READ);
   if (ids.length === 0) return { tasks: [] };
   const rows = await ctx.db
     .select({
@@ -514,12 +481,13 @@ const upcomingSession: Producer = async (ctx) => {
       sessionDate: therapySessions.sessionDate,
     })
     .from(therapySessions)
-    .where(and(inArray(therapySessions.learnerId, ids), gt(therapySessions.sessionDate, ctx.now)))
-    .orderBy(therapySessions.sessionDate)
-    .limit(20);
+    .where(and(inArray(therapySessions.learnerId, ids),
+        eq(therapySessions.tenantId, ctx.tenantId),
+        taskAfter(ctx, therapySessions.id, therapySessions.sessionDate, false), gt(therapySessions.sessionDate, ctx.now)))
+    .orderBy(asc(taskSortTime(therapySessions.sessionDate)), asc(therapySessions.id))
+    .limit(ctx.pageSize + 1);
 
-  return {
-    tasks: rows.map((row: any) => ({
+  return taskPage(ctx, rows, (row: any) => ({
       id: `upcoming_session:${row.id}`,
       kind: "upcoming_session" as const,
       learnerId: row.learnerId,
@@ -531,16 +499,8 @@ const upcomingSession: Producer = async (ctx) => {
       source: "therapy_sessions.session_date in the future",
       labelKey: "tasks.upcomingSession",
       labelParams: { startsAt: new Date(row.sessionDate).toISOString() },
-      actions: [
-        {
-          id: "open_schedule",
-          href: `/caregiver/schedule?session=${encodeURIComponent(row.id)}`,
-          native: { screen: "CaregiverSchedule", params: { sessionId: row.id } },
-          primary: true,
-        },
-      ],
-    })),
-  };
+      actions: [createRoleTaskAction({ id: "open_schedule", sessionId: row.id, learnerId: row.learnerId })],
+    }), (row: any) => ({ id: row.id, at: new Date(row.sessionDate).toISOString() }));
 };
 
 /**
@@ -553,14 +513,16 @@ const upcomingSession: Producer = async (ctx) => {
  */
 function taskRequestProducer(kind: "observation_requested" | "iep_input_requested"): Producer {
   return async (ctx) => {
-    // Lazy expiry — best-effort: a failed sweep must not fail the read
-    // (rows past due would simply still show until the next sweep).
+    // Lazy expiry is best-effort; the SELECT also excludes past-due rows,
+    // so a failed cleanup does not resurrect an expired request.
     try {
       await ctx.db
         .update(roleTaskRequests)
         .set({ status: "EXPIRED", updatedAt: ctx.now })
         .where(
           and(
+            eq(roleTaskRequests.tenantId, ctx.tenantId),
+            ctx.learnerId ? eq(roleTaskRequests.learnerId, ctx.learnerId) : undefined,
             eq(roleTaskRequests.recipientUserId, ctx.viewerUserId),
             eq(roleTaskRequests.kind, kind),
             eq(roleTaskRequests.status, "REQUESTED"),
@@ -577,13 +539,16 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
       .where(
         and(
           eq(roleTaskRequests.tenantId, ctx.tenantId),
+          ctx.learnerId ? eq(roleTaskRequests.learnerId, ctx.learnerId) : undefined,
+          taskAfter(ctx, roleTaskRequests.id, roleTaskRequests.createdAt),
+          or(isNull(roleTaskRequests.dueAt), gte(roleTaskRequests.dueAt, ctx.now)),
           eq(roleTaskRequests.recipientUserId, ctx.viewerUserId),
           eq(roleTaskRequests.kind, kind),
           eq(roleTaskRequests.status, "REQUESTED"),
         ),
       )
-      .orderBy(roleTaskRequests.createdAt)
-      .limit(100);
+      .orderBy(asc(taskSortTime(roleTaskRequests.createdAt)), asc(roleTaskRequests.id))
+      .limit(ctx.pageSize + 1);
     // B12: the card (and its private note) only surfaces while the viewer
     // CURRENTLY holds the receiving authority — a recipient id on the row is
     // routing, not authority. Decided canonically (C01 fix round 4, F3):
@@ -597,8 +562,7 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
       allRows.map((r: any) => ({ kind: String(r.kind), learnerId: String(r.learnerId) })),
     );
     if (!eligibility.ok) throw new Error(`task request eligibility ${eligibility.reason}`);
-    const rows = allRows.filter((row: any) => eligibility.eligible(kind, String(row.learnerId)));
-    const tasks: RoleTask[] = rows.map((row: any) => ({
+    return taskPage(ctx, allRows, (row: any) => eligibility.eligible(kind, String(row.learnerId)) ? ({
       id: `task-request:${row.id}`,
       kind,
       learnerId: String(row.learnerId),
@@ -612,24 +576,8 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
         kind === "observation_requested"
           ? "tasks.observationRequested"
           : "tasks.iepInputRequested",
-      actions: [
-        kind === "observation_requested"
-          ? {
-              id: "respond_observation",
-              // The EXACT request, not a role landing page.
-              href: `/caregiver/observations/respond/${encodeURIComponent(String(row.id))}`,
-              native: { screen: "CaregiverObservationRespond", params: { requestId: String(row.id) } },
-              primary: true,
-            }
-          : {
-              id: "provide_iep_input",
-              href: `/therapist/iep-input/${encodeURIComponent(String(row.id))}`,
-              native: { screen: "TherapistIepInput", params: { requestId: String(row.id) } },
-              primary: true,
-            },
-      ],
-    }));
-    return { tasks };
+      actions: [createRoleTaskAction({ id: kind === "observation_requested" ? "respond_observation" : "provide_iep_input", requestId: String(row.id), learnerId: String(row.learnerId) })],
+    }) : null, (row: any) => ({ id: row.id, at: new Date(row.createdAt).toISOString() }));
   };
 }
 
@@ -664,6 +612,10 @@ export interface BuildFeedInput {
   viewerUserId: string;
   tenantId: string;
   now?: Date;
+  learnerId?: string;
+  kind?: RoleTaskKind;
+  limit?: number;
+  cursor?: string;
   /**
    * The viewer's civil day. The caller resolves it (from the viewer's stored
    * timezone, then a validated request hint), because only the route can see
@@ -681,71 +633,86 @@ export interface BuildFeedInput {
  * instead of rendering an empty, reassuring home.
  */
 export async function buildRoleTaskFeed(input: BuildFeedInput): Promise<RoleTaskFeed> {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!uuid.test(input.tenantId) || !uuid.test(input.viewerUserId)) throw new RoleTaskInputError("task_principal_forbidden", 403);
   const now = input.now ?? new Date();
-  const kinds = KINDS_BY_ROLE[input.role];
-  const producers = PRODUCERS[input.role] ?? {};
-
-  // Resolve learner names once, so a task can name the learner without each
-  // producer re-querying.
-  const learnerNames = new Map<string, string>();
-  try {
-    const rows = await input.db
-      .select({ id: learners.id, name: learners.name })
-      .from(learners)
-      .where(eq(learners.tenantId, input.tenantId))
-      .limit(2000);
-    for (const row of rows) {
-      learnerNames.set(row.id, (row.name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim());
+  const supported = KINDS_BY_ROLE[input.role];
+  if (input.kind && !supported.includes(input.kind)) throw new RoleTaskInputError("task_kind_not_supported");
+  if (input.cursor && !input.kind) throw new RoleTaskInputError("task_cursor_requires_kind");
+  const pageSize = input.limit ?? 50;
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) throw new RoleTaskInputError("invalid_task_limit");
+  const day = input.day ?? dayRangeInZone(now, "UTC", "fallback_utc");
+  // A civil-day filter is part of the cursor identity, so midnight or a
+  // timezone change restarts that kind rather than continuing a different set.
+  const cursorScopeFor = (kind: RoleTaskKind) => taskCursorScope({ ...input,
+    daySignature: kind === "shared_assignment_today" ? JSON.stringify([day.timeZone, day.start.toISOString(), day.endExclusive.toISOString()]) : undefined,
+  });
+  const after = input.cursor ? decodeTaskCursor(input.cursor, cursorScopeFor(input.kind!), input.kind).after : undefined;
+  if (after && input.kind !== "access_exception" && input.kind !== "goal_review_due" && !after.at) throw new RoleTaskInputError("invalid_task_cursor");
+  if (input.learnerId) {
+    const policies = input.role === "caregiver"
+      ? [CAREGIVER_ASSIGNMENTS_READ, SESSIONS_READ, OBSERVATION_REQUEST_RECEIVE]
+      : input.role === "therapist"
+        ? [THERAPY_SESSIONS_READ, THERAPY_GOALS_READ, IEP_INPUT_REQUEST_RECEIVE]
+        : [LEARNER_DETAIL_READ, GRADEBOOK_READ];
+    let allowed = false;
+    let unavailable = false;
+    for (const policy of policies) {
+      const decision = await authorizeLearnerRead(input.db, { sub: input.viewerUserId, tenantId: input.tenantId, role: input.role.toUpperCase() }, input.learnerId, policy);
+      if (decision.allow) { allowed = true; break; }
+      unavailable ||= decision.reason === "authorization_unavailable";
     }
-  } catch {
-    // A name is presentation, not the obligation; a task still stands
-    // without it, so this failure does not make a kind unavailable.
+    if (!allowed) throw new RoleTaskInputError(unavailable ? "authorization_unavailable" : "task_scope_forbidden", unavailable ? 503 : 403);
   }
-
+  const kinds = input.kind ? [input.kind] : supported;
+  const producers = PRODUCERS[input.role] ?? {};
   const ctx: ProducerContext = {
-    db: input.db,
-    role: input.role,
-    viewerUserId: input.viewerUserId,
-    tenantId: input.tenantId,
-    now,
-    day: input.day ?? dayRangeInZone(now, "UTC", "fallback_utc"),
-    learnerNames,
+    db: input.db, role: input.role, viewerUserId: input.viewerUserId,
+    tenantId: input.tenantId, now,
+    day,
+    learnerNames: new Map(), learnerId: input.learnerId, pageSize, after,
   };
-
   const tasks: RoleTask[] = [];
   const coverage: RoleTaskCoverage[] = [];
-
   for (const kind of kinds) {
-    // Declared gaps stay declared. This is the honest replacement for the
-    // hardcoded `false` each home used to pass.
     if (NO_PRODUCER[kind]) {
       coverage.push({ kind, verdict: "no_producer", reason: NO_PRODUCER[kind] });
       continue;
     }
     const producer = producers[kind];
     if (!producer) {
-      coverage.push({
-        kind,
-        verdict: "no_producer",
-        reason: `no producer is wired for ${kind} in this role`,
-      });
+      coverage.push({ kind, verdict: "no_producer", reason: `no producer is wired for ${kind} in this role` });
       continue;
     }
     try {
       const result = await producer(ctx);
       tasks.push(...result.tasks);
-      coverage.push({ kind, verdict: "available" });
+      coverage.push({
+        kind, verdict: "available", complete: !result.next,
+        returnedCount: result.tasks.length,
+        totalCount: !result.next && !after ? result.tasks.length : null,
+        nextCursor: result.next ? encodeTaskCursor(cursorScopeFor(kind), kind, result.next) : null,
+      });
     } catch (err) {
-      // NOT an empty list: a failed read must never render "all caught up".
       coverage.push({ kind, verdict: "unavailable", reason: failureReason(err) });
     }
   }
-
+  // Resolve only names belonging to currently authorized emitted tasks, never
+  // a tenant-wide name cache. An ended grant is a minimal access notice only.
+  const ids = [...new Set(tasks.filter((t) => t.kind !== "access_exception" && t.learnerId).map((t) => t.learnerId!))];
+  if (ids.length) {
+    try {
+      const rows = await runScoped(input.db, { sub: input.viewerUserId, tenantId: input.tenantId, role: input.role.toUpperCase() }, (tx) => tx
+        .select({ id: learners.id, name: learners.name }).from(learners)
+        .where(and(eq(learners.tenantId, input.tenantId), inArray(learners.id, ids))));
+      const names = new Map<string, string>(rows.map((r: any) => [r.id, (r.name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim()]));
+      for (const task of tasks) if (task.kind !== "access_exception" && task.learnerId) task.learnerName = names.get(task.learnerId) || null;
+    } catch { /* A name failure never turns an obligation into an empty feed. */ }
+  }
   return {
-    role: input.role,
-    viewerUserId: input.viewerUserId,
-    generatedAt: now.toISOString(),
-    tasks,
-    coverage,
+    role: input.role, viewerUserId: input.viewerUserId,
+    generatedAt: now.toISOString(), tasks, coverage,
+    contractVersion: "role-tasks/2", scope: { learnerId: input.learnerId ?? null },
+    pagination: { consistency: "live-keyset", pageSize },
   };
 }

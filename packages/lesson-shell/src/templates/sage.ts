@@ -53,12 +53,14 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "sage",
     version: 1,
     skillCode: "ELA.3.R.7",
+    graphSkillIds: ["ccss-ela.3.RI.7"],
     difficultyBand: "on_grade",
+    gradeBand: "3",
     lesson: {
       title: "Words & their meanings",
       objective: "Use context clues to figure out new words.",
       why: "When you can unlock new words yourself, every book gets easier.",
-      already: ["Reading Grade 3 sentences", "Retelling a story"],
+      already: ["Reading short sentences", "Retelling a story"],
       byEnd: "You’ll use clues in a sentence to figure out a word you’ve never seen.",
       skillCode: "ELA.3.R.7 — Context clues",
       steps: [
@@ -194,7 +196,9 @@ export const SAGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "sage",
     version: 1,
     skillCode: "ELA.3.R.1",
+    graphSkillIds: ["ccss-ela.3.RL.2"],
     difficultyBand: "on_grade",
+    gradeBand: "3",
     lesson: {
       title: "Reading for meaning",
       objective: "Find the reason a character does something — right there in the text.",

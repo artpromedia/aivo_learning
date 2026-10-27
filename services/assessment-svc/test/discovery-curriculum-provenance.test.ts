@@ -40,6 +40,12 @@ import {
   baselineCurriculumEnrichment,
 } from "../src/lib/curriculum-context.js";
 
+// Every test here exercises the legacy client-counted Discovery completion,
+// which BX02 retires (410 Gone — see baseline-legacy-retirement.test.ts for
+// that contract) unless the migration-window escape hatch is on. The
+// provenance behaviour under test is the FLAG-ON path.
+process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = "true";
+
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const LEARNER = "22222222-2222-4222-8222-222222222222";
 const USER = "33333333-3333-4333-8333-333333333333";

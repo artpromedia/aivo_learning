@@ -67,6 +67,7 @@ import type {
   SupportCaseWriteBody,
 } from "../contracts/support-cases";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./wire/timeout";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
 import type { LearnerSupportCaseList, LearnerSupportCaseListWire } from "./support-cases";
@@ -80,6 +81,7 @@ export type {
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
+export * from "./quiz-review";
 export type {
   MeasurementDenominators,
   MeasurementExport,
@@ -287,15 +289,22 @@ function identityBackendUnavailable<T>(): Promise<Result<T>> {
  * { status, data } | { status, error } envelope this layer already exposes. Other Phase-1
  * surfaces remain mock-backed above. Relative URLs — these are invoked from client components.
  */
-async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: number }): Promise<Result<T>> {
   try {
     const auth = authHeaders();
-    const res = await fetch(
-      apiUrl(path),
-      init?.body
-        ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
-        : { ...init, headers: { ...auth, ...init?.headers } },
-    );
+    const request: RequestInit = init?.body
+      ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
+      : { ...init, headers: { ...auth, ...init?.headers } };
+    const isRead = (request.method ?? "GET").toUpperCase() === "GET";
+    const outcome = await fetchWithDeadline(apiUrl(path), request, {
+      timeoutMs: opts?.timeoutMs ?? (isRead ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
+      retry: isRead,
+    });
+    if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
+    if (outcome.kind !== "response") {
+      return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET", details: { retryable: true } } };
+    }
+    const res = outcome.res;
     const json = (await res.json()) as Result<T>;
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
@@ -3172,10 +3181,23 @@ export type {
   RoleTaskRole,
 } from "@aivo/role-tasks";
 
-export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
-  viaService<RoleTaskFeedWire, RoleTaskFeedWire>(
+export interface RoleTaskQuery {
+  learnerId?: string;
+  kind?: import("@aivo/role-tasks").RoleTaskKind;
+  limit?: number;
+  cursor?: string;
+}
+
+/** Native and web share the same current-authorization, per-kind continuation. */
+export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver", query: RoleTaskQuery = {}) => {
+  const params = new URLSearchParams({ role });
+  if (query.learnerId) params.set("learnerId", query.learnerId);
+  if (query.kind) params.set("kind", query.kind);
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  if (query.cursor) params.set("cursor", query.cursor);
+  return viaService<RoleTaskFeedWire, RoleTaskFeedWire>(
     "family",
-    `/api/family/tasks?role=${encodeURIComponent(role)}`,
+    `/api/family/tasks?${params.toString()}`,
     (w) => w,
     // A degraded read resolves to a feed whose every kind is UNAVAILABLE —
     // never an empty `available` feed, which would render "all caught up"
@@ -3185,6 +3207,7 @@ export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver") =>
       return resolve<RoleTaskFeedWire>(degraded, degraded);
     },
   );
+};
 
 /**
  * Complete a durable task request (R19: role_task_requests) as its

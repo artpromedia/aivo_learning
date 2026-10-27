@@ -79,10 +79,14 @@ import {
   fetchCurriculumContext,
   fetchExternalInstructionalFocus,
   objectiveDetailsFrom,
+  resolverSourceStatus,
   selectExternalFocusEntry,
   type ExternalFocusEntry,
+  type TeacherTargetProvenance,
 } from "../services/instructional-target.js";
+import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
+import { breakTargetFrom, learnerSessionProvenance } from "../services/holiday-target.js";
 import {
   createSessionSchema,
   completeSessionSchema,
@@ -515,6 +519,42 @@ async function ensureBrainApprovedForTeaching(
   };
 }
 
+/**
+ * IX03: the stored columns a child's OWN session-list row never carries —
+ * the delivery level, the quality gate's grade window and the brain-context
+ * snapshot (alignment and delivery levels). Adult rows keep them.
+ */
+const LEARNER_LIST_HIDDEN_COLUMNS = ["deliveryLevel", "qualityGateResult", "brainContextSnapshot"] as const;
+
+/** IX03: the session-data keys a child's OWN list row never carries — the quality gate's log (a failed general-route row keeps it there). */
+const LEARNER_LIST_HIDDEN_DATA = ["qualityGateLog"] as const;
+
+function learnerListSessionData(data: Record<string, unknown>): Record<string, unknown> {
+  if (!LEARNER_LIST_HIDDEN_DATA.some((key) => key in data)) return data;
+  const out = { ...data };
+  for (const key of LEARNER_LIST_HIDDEN_DATA) delete out[key];
+  return out;
+}
+
+/**
+ * IX03: the Lesson Shell fields a child's own list row keeps — the Lesson
+ * Shell GET's own field list (tutor, mode, the client projection of the
+ * lesson, render profile, durable state, entry). Never the selection: the
+ * template id (a generated id names its `-g<band>-d<level>` cell), the
+ * adaptation profile (enrolled and target grade), the selection verdict and
+ * rationale, the placement probe's band or the graph skill ids.
+ */
+function learnerListShell(shell: Record<string, unknown>, lesson: unknown): Record<string, unknown> {
+  return {
+    tutorSlug: shell.tutorSlug ?? null,
+    mode: shell.mode ?? null,
+    lesson,
+    renderProfile: shell.renderProfile ?? null,
+    state: shell.state ?? null,
+    entry: shell.entry ?? null,
+  };
+}
+
 export function registerSessionRoutes(app: FastifyInstance, db: any) {
   /**
    * Fan-out a lesson-session row to every parent SSE subscriber on the
@@ -557,7 +597,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       return reply.code(400).send({ error: "learnerId and tutorSku required" });
     }
 
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const tenantId = access.tenantId;
 
@@ -795,6 +835,20 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       "resolved curriculum context for lesson run",
     );
 
+    // BX08: a break day is any resolver break block (one breakTargetFrom
+    // refuses, e.g. a summer bridge without the opt-in, is still not class
+    // work). Unless the next term is the class's own published syllabus, the
+    // break content is a skill-graph preview from the standards catalogue,
+    // not the class's course: the class's course name (the resolver's
+    // `course` is still the current assignment's) and unit title never reach
+    // generation.
+    const rawBreakTarget =
+      curriculumContext?.breakTarget && typeof curriculumContext.breakTarget === "object"
+        ? (curriculumContext.breakTarget as Record<string, unknown>)
+        : null;
+    const breakDay = rawBreakTarget !== null;
+    const catalogueBreakPreview = breakDay && rawBreakTarget!.nextTermSource !== "teacher_syllabus";
+
     // GEN-ED Phase 7 — curriculum-grounded topic selection. The published
     // objective/unit drives the topic when an authoritative curriculum
     // resolved; the client topic only wins via the explicit `supplemental`
@@ -802,14 +856,29 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // follow. No authoritative curriculum → legacy behavior unchanged.
     const objectiveDetails = objectiveDetailsFrom(curriculumContext);
     const activeUnit =
-      typeof curriculumContext?.activeUnit === "string" && curriculumContext.activeUnit
+      !catalogueBreakPreview && typeof curriculumContext?.activeUnit === "string" && curriculumContext.activeUnit
         ? curriculumContext.activeUnit
         : null;
     const clientTopic = typeof topic === "string" && topic.trim() ? topic : null;
     const authoritative =
       provenance.curriculumSource !== null &&
       AUTHORITATIVE_CURRICULUM_SOURCES.has(provenance.curriculumSource);
-    const objectiveTopic = objectiveDetails.find((o) => o.text !== null)?.text ?? null;
+    const firstObjective = objectiveDetails.find((o) => o.text !== null) ?? null;
+    const objectiveTopic = firstObjective?.text ?? null;
+    // BX06 / D-28 (contract G): the learner's teacherAlignment switch, read by
+    // the reader the Lesson Shell prepare uses (an unreadable setting counts
+    // as off). Off, a teacher-published objective stays visible to adults
+    // (`teacherTarget`) but never steers this run: not the topic, not the
+    // prompt grounding, no objective pin and no binding verdict — so no class
+    // goal reaches the child and the objective-coverage view never counts the
+    // lesson as taught. Only a teacher source obeys it (a skill-graph break
+    // preview is catalogue content, never the teacher's).
+    const teacherSourced =
+      provenance.curriculumSource === "teacher_uploaded_plan" && !catalogueBreakPreview;
+    const alignmentPolicy = teacherSourced
+      ? await readTeacherAlignmentPolicy(db, { tenantId, learnerId })
+      : null;
+    const teacherAlignmentOff = alignmentPolicy?.teacherAlignment === "off";
     const resolvedTopic =
       objectiveTopic ?? activeUnit ?? clientTopic ?? `Introduction to ${subject}`;
     const supplementalRun =
@@ -824,8 +893,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // an explicit supplemental exploration the learner asked for, and only
     // while the focus flag is on (focusEnabled). Supplemental external items
     // never steer — the queue marks them provenance.supplemental.
+    // As in the Lesson Shell, the overlay never steers a break day (BX08: the
+    // break serves the next term's preview, not this term's classwork) or a
+    // teacher-plan run whose teacherAlignment is off (BX06 / D-28: approved
+    // classwork aligned to the teacher's plan is a teacher target too).
     let externalFocusEntry: ExternalFocusEntry | null = null;
-    if (!supplementalRun) {
+    if (!supplementalRun && !breakDay && !teacherAlignmentOff) {
       const focus = await fetchExternalInstructionalFocus(learnerId, subject, downstreamCtx);
       externalFocusEntry = selectExternalFocusEntry(focus, {});
     }
@@ -833,7 +906,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
     const lessonTopic = externalFocusRun
       ? externalFocusEntry!.item!.title
-      : authoritative
+      : authoritative && !teacherAlignmentOff
         ? supplementalRun
           ? clientTopic!
           : resolvedTopic
@@ -850,6 +923,17 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         },
         "classroom-sync run: approved external classwork selected as the instructional focus",
       );
+    } else if (teacherAlignmentOff) {
+      request.log.info(
+        {
+          event: "curriculum_topic.teacher_alignment_off",
+          learnerId,
+          subject,
+          lessonTopic,
+          teacherAlignmentSource: alignmentPolicy!.teacherAlignmentSource,
+        },
+        "teacherAlignment off: the teacher's objective stays visible but does not steer this run",
+      );
     } else if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
       request.log.info(
         { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopic },
@@ -858,11 +942,31 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     }
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
     const asStrOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+    // BX06 / D-28: an alignment-off run keeps the teacher's objective visible
+    // to adults, never silently dropped; the learner copy projects it to its
+    // steering verdict ({steering: false}), which withholds the class goal.
+    const teacherTarget: TeacherTargetProvenance | null = teacherAlignmentOff
+      ? {
+          visible: true,
+          steering: false,
+          reason: "teacher_alignment_off",
+          source: "resolver",
+          objectiveId: firstObjective?.id ?? null,
+          objectiveText: firstObjective?.text ?? null,
+          mappingStatus: firstObjective?.mappingStatus ?? null,
+          skillRefs: [],
+          teacherAlignment: alignmentPolicy!.teacherAlignment,
+          teacherAlignmentSource: alignmentPolicy!.teacherAlignmentSource,
+        }
+      : null;
+    const resolverProvenance = teacherTarget
+      ? { ...provenance.curriculumProvenance, teacherTarget }
+      : provenance.curriculumProvenance;
     const curriculumProvenanceBlob = supplementalRun
-      ? { ...provenance.curriculumProvenance, supplementalTopic: true }
+      ? { ...resolverProvenance, supplementalTopic: true }
       : externalFocusRun
         ? {
-            ...provenance.curriculumProvenance,
+            ...resolverProvenance,
             externalFocus: {
               queueEntryId: externalFocusEntry!.id,
               sourceType: externalFocusEntry!.sourceType,
@@ -879,7 +983,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               reviewStatus: asStrOrNull(focusProv.reviewStatus),
             },
           }
-        : provenance.curriculumProvenance;
+        : resolverProvenance;
     // External-focus runs carry the ALIGNMENT's approved curriculum claims
     // (version/unit/objectives the teacher mapped the item to) instead of
     // the resolver's active-unit claims the topic no longer follows.
@@ -921,7 +1025,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           : externalFocusRun
             ? asStrOrNull(focusProv.unitId)
             : provenance.curriculumUnitId,
-        curriculumObjectiveIds: supplementalRun
+        // BX06 / D-28: with teacherAlignment off the class objective is
+        // visible but did not steer, so no objective is pinned (the Lesson
+        // Shell row's rule) and the lesson never counts toward it.
+        curriculumObjectiveIds: supplementalRun || teacherAlignmentOff
           ? []
           : externalFocusRun
             ? focusObjectiveIds
@@ -956,20 +1063,24 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     );
 
     try {
-      // Curriculum grounding for the prompt builder. Withheld on supplemental
-      // AND external-focus runs — instructing the model to teach THE resolver
-      // objective while generating for a different topic would poison both.
+      // Curriculum grounding for the prompt builder. Withheld on supplemental,
+      // external-focus AND teacherAlignment-off runs — instructing the model to
+      // teach THE resolver objective while generating for a different topic
+      // would poison both (and, alignment off, steer to the teacher's).
+      // BX08: a skill-graph break preview names no class course or unit, and
+      // is labelled as the catalogue content it is — the jurisdiction's, never
+      // the class plan's (`breakTargetForPlanner`'s rule), and never
+      // `published` without a version pin (`resolverSourceStatus`).
       const curriculumContextParam =
-        curriculumContext && !supplementalRun && !externalFocusRun
+        curriculumContext && !supplementalRun && !externalFocusRun && !teacherAlignmentOff
           ? {
-              curriculumSource: provenance.curriculumSource,
-              sourceStatus:
-                typeof curriculumContext.sourceStatus === "string"
-                  ? curriculumContext.sourceStatus
-                  : null,
+              curriculumSource: catalogueBreakPreview
+                ? "jurisdictional_curriculum"
+                : provenance.curriculumSource,
+              sourceStatus: resolverSourceStatus(curriculumContext),
               activeUnit,
               activeUnitId:
-                typeof curriculumContext.activeUnitId === "string"
+                !catalogueBreakPreview && typeof curriculumContext.activeUnitId === "string"
                   ? curriculumContext.activeUnitId
                   : null,
               curriculumVersionId: provenance.curriculumVersionId,
@@ -984,8 +1095,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                   )
                 : [],
               course:
+                !catalogueBreakPreview &&
                 typeof (curriculumContext.course as Record<string, unknown> | null)?.name ===
-                "string"
+                  "string"
                   ? ((curriculumContext.course as Record<string, unknown>).name as string)
                   : null,
               fallbackUsed: curriculumContext.fallbackUsed === true,
@@ -1069,10 +1181,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             },
           })
           .where(eq(lessonSessions.id, session.id));
+        // IX03: the gate log names the child's level (the readability gate's
+        // target grade is derived from the delivery level), so the child's
+        // own request gets the refusal without it; the row and adults keep it.
         return reply.code(422).send({
           error: "Content failed quality gate",
           qualityScore: generated.qualityScore,
-          qualityGateLog: generated.qualityGateLog,
+          ...(access.relationship === "self" ? {} : { qualityGateLog: generated.qualityGateLog }),
         });
       }
 
@@ -1085,8 +1200,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // shipping false provenance.
       // External-focus runs are validated by their teacher-approved alignment
       // (the review gate), not by the resolver-objective topic check below.
+      // An alignment-off run (BX06 / D-28) is not synced to the objective.
       const curriculumSynced =
-        authoritative && !supplementalRun && !externalFocusRun && objectiveDetails.some((o) => o.id !== null);
+        authoritative &&
+        !supplementalRun &&
+        !externalFocusRun &&
+        !teacherAlignmentOff &&
+        objectiveDetails.some((o) => o.id !== null);
       const groundingValid =
         !curriculumSynced ||
         (lessonTopic === resolvedTopic &&
@@ -1107,6 +1227,41 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           "generated lesson could not be verified against the resolved objective; dropping objective claim",
         );
       }
+      // Copy rule (BX06 / BX08): child copy names the class goal ("Your class
+      // is working on …") only on a persisted binding verdict, and this route
+      // runs no skill walk to compute one. A curriculum-synced run whose
+      // generated lesson passed the check above verifiably targets the
+      // resolved class objective, so it records that verdict: bound, by
+      // grounded generation. On a break day the resolver's objective is the
+      // next term's preview, which may claim the class only when it is the
+      // class's own published syllabus (contract §0.7); `breakDay` counts any
+      // resolver break block, so a refused one is still not class work. That
+      // is the adult record: the learner copy names no class goal on any
+      // break day (IX03, `breakDayClassGoalWithheld`). Every other run has
+      // no verdict (an alignment-off run never steered to the class
+      // objective), so no class goal reaches the child.
+      const breakTarget = breakTargetFrom(curriculumContext);
+      const groundedObjective =
+        curriculumSynced && groundingValid
+          ? (objectiveDetails.find((o) => o.text !== null && o.text === objectiveTopic) ?? null)
+          : null;
+      const persistedProvenanceBlob: Record<string, unknown> = !groundingValid
+        ? { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" }
+        : groundedObjective
+          ? {
+              ...curriculumProvenanceBlob,
+              objectiveBinding: {
+                state: "bound",
+                basis: "grounded_generation",
+                reason: null,
+                objectiveId: groundedObjective.id,
+                objectiveText: groundedObjective.text,
+                unitTitle: activeUnit,
+                sourceType: provenance.curriculumSource,
+                classClaimAllowed: !breakDay || breakTarget?.nextTermSource === "teacher_syllabus",
+              },
+            }
+          : curriculumProvenanceBlob;
 
       // Structure the generated content into the renderable beat sequence the
       // Tutor Stage runtime needs, and persist it under sessionData.stagePlan so
@@ -1148,14 +1303,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           status: "CONTENT_READY",
           sessionData: { stagePlan, ...(supplementalRun ? { supplemental: true } : {}) },
           ...(groundingValid
-            ? {}
-            : {
-                curriculumObjectiveIds: [],
-                curriculumProvenance: {
-                  ...curriculumProvenanceBlob,
-                  curriculumValidation: "validation_failed",
-                },
-              }),
+            ? groundedObjective
+              ? { curriculumProvenance: persistedProvenanceBlob }
+              : {}
+            : { curriculumObjectiveIds: [], curriculumProvenance: persistedProvenanceBlob }),
         })
         .where(eq(lessonSessions.id, session.id));
 
@@ -1213,14 +1364,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         curriculumVersionId: (session as { curriculumVersionId?: string | null }).curriculumVersionId ?? null,
         qualityScore: generated.qualityScore,
         // GEN-ED Curriculum Alignment: echo the provenance persisted on this
-        // run (exactly what the row records — grounding-failure marker
-        // included) so clients can answer "why this lesson?" without a
-        // second read.
+        // run (grounding-failure marker included) so clients can answer
+        // "why this lesson?" without a second read — as the learner copy
+        // (BX08: no class unit the card would withhold, no break-day level
+        // fields); the row keeps the full blob.
         schoolingMode: provenance.schoolingMode,
         curriculumSource: provenance.curriculumSource,
-        curriculumProvenance: groundingValid
-          ? curriculumProvenanceBlob
-          : { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" },
+        curriculumProvenance: learnerSessionProvenance(persistedProvenanceBlob),
         ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
@@ -1289,7 +1439,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         .where(eq(lessonSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const access = await requireLearnerAccess(request, reply, db, session.learnerId);
+      const access = await requireLearnerAccess(request, reply, db, session.learnerId, "write");
       if (!access) return;
 
       // A repeat POST (client retry after a lost response) must not
@@ -1916,7 +2066,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
       const tenantId = access.tenantId;
 
@@ -1971,20 +2121,46 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       .orderBy(desc(lessonSessions.startedAt))
       .limit(20);
     // Stored stage plans (F05) and lesson-shell scripts (A06) carry
-    // server-held answer keys: redact both from every wire read.
-    return sessions.map((row: { sessionData: unknown }) => {
-      const data = (row.sessionData as Record<string, unknown> | null) ?? null;
-      if (!data) return row;
-      const shell = data.lessonShell as { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } } | undefined;
+    // server-held answer keys: redact both from every wire read. The
+    // provenance is the learner copy (BX08), as on the single-session read.
+    // IX03: the child's OWN read (relationship "self") also loses the level
+    // columns and the shell's selection internals (schemas.ts sessionRow is
+    // additionalProperties: true, so whatever the row holds reaches the wire).
+    const self = access.relationship === "self";
+    return sessions.map((stored: Record<string, unknown> & { sessionData: unknown; curriculumProvenance?: unknown }) => {
+      const row: Record<string, unknown> = {
+        ...stored,
+        curriculumProvenance: learnerSessionProvenance(
+          (stored.curriculumProvenance as Record<string, unknown> | null) ?? null,
+        ),
+      };
+      if (self) for (const column of LEARNER_LIST_HIDDEN_COLUMNS) delete row[column];
+      const storedData = (row.sessionData as Record<string, unknown> | null) ?? null;
+      if (!storedData) return row;
+      // A general-route row that failed the quality gate keeps the gate log
+      // in its session data too (the readability gate's target grade).
+      const data = self ? learnerListSessionData(storedData) : storedData;
+      const shell = data.lessonShell as
+        | (Record<string, unknown> & { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } })
+        | undefined;
       const lesson = shell?.lesson;
+      const projected =
+        shell && lesson && Array.isArray(lesson.steps)
+          ? projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
+          : null;
+      const lessonShell = !shell
+        ? null
+        : self
+          ? learnerListShell(shell, projected)
+          : projected
+            ? { ...shell, lesson: projected }
+            : null;
       return {
         ...row,
         sessionData: {
           ...data,
           ...(data.stagePlan ? { stagePlan: redactStagePlanForClient(data.stagePlan) } : {}),
-          ...(shell && lesson && Array.isArray(lesson.steps)
-            ? { lessonShell: { ...shell, lesson: projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) }) } }
-            : {}),
+          ...(lessonShell ? { lessonShell } : {}),
         },
       };
     });
@@ -2032,8 +2208,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // nothing is ever synthesized here.
         schoolingMode: row.schoolingMode ?? null,
         curriculumSource: row.curriculumSource ?? null,
-        curriculumProvenance:
+        // BX08: the LEARNER copy of it — the chip names no class unit the
+        // card withholds and sees no break-day level fields.
+        curriculumProvenance: learnerSessionProvenance(
           (row.curriculumProvenance as Record<string, unknown> | null) ?? null,
+        ),
         // Server-assembled "Same goal, different path" descriptor (WS3) —
         // built strictly from the persisted columns above; null → the chip
         // renders its legacy single sentence, never a guess.
@@ -2124,7 +2303,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       // Sprint C-12 (ADR 0042) — explicit teach gate. No learning path is
@@ -2193,7 +2372,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       const [path] = await db
@@ -2251,7 +2430,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { learnerId, subject } = request.params as any;
 
-      const access = await requireLearnerAccess(request, reply, db, learnerId);
+      const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
       if (!access) return;
 
       const [path] = await db
@@ -2361,7 +2540,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // the learner's tenant) can post telemetry for this learnerId. Without
     // this, any authenticated user could fabricate telemetry against any
     // learner. requireLearnerAccess refuses on tenant mismatch.
-    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId, "write");
     if (!access) return;
     // When a sessionId is supplied, double-check it belongs to the same
     // learner — otherwise an attacker in the same tenant could attribute

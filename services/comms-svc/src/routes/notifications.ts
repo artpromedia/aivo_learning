@@ -12,10 +12,13 @@ import {
   configuredEmailProviders,
 } from "../lib/email-dispatch.js";
 import { isSendgridConfigured } from "../providers/sendgrid.js";
-import { enqueueEmail, getOutboxCounts, isVerifyEmailDedupeKey } from "../lib/email-outbox.js";
-import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
+import { enqueueEmail, getOutboxCounts, isVerifyEmailDedupeKey, isSensitiveEmailTemplate } from "../lib/email-outbox.js";
+import { renderTemplate, isKnownTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
+import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
+import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
+import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
@@ -66,6 +69,9 @@ import {
   internalBillingAlertSchema,
   internalNewsletterConfirmSchema,
   internalStatusNotificationSchema,
+  internalSupportAckSchema,
+  internalMfaRecoveryUsedSchema,
+  internalOpsAlertSchema,
   listInAppNotificationsSchema,
   markInAppNotificationsReadSchema,
   publicContactSchema,
@@ -103,6 +109,102 @@ async function requireAdmin(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+type RelayCaller =
+  | { kind: "internal" }
+  | { kind: "platform_admin"; sub: string; tenantId: string | null };
+
+/**
+ * /api/comms/send and /api/comms/email accept an arbitrary recipient, so
+ * only a service holding the internal key or a PLATFORM_ADMIN may call them.
+ * Every other caller, authenticated or not, gets the same 403.
+ */
+async function requireRelayCaller(req: any, reply: any) {
+  if (matchesInternalServiceToken(req.headers["x-internal-key"])) {
+    req.relayCaller = { kind: "internal" } satisfies RelayCaller;
+    return;
+  }
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+    try {
+      const payload: any = await verifyJWT(auth.slice(7));
+      if (payload?.role === "PLATFORM_ADMIN" && typeof payload.sub === "string") {
+        req.user = payload;
+        req.relayCaller = {
+          kind: "platform_admin",
+          sub: payload.sub,
+          tenantId: (payload.tenantId as string | undefined) ?? null,
+        } satisfies RelayCaller;
+        return;
+      }
+    } catch {
+      /* invalid token: same answer as a wrong role */
+    }
+  }
+  return reply.code(403).send({ error: "forbidden" });
+}
+
+type BatchCaller =
+  | { kind: "internal" }
+  | { kind: "platform_admin" | "district_admin"; sub: string; tenantId: string | null };
+
+/** /api/comms/email/batch: the internal key, a PLATFORM_ADMIN, or a DISTRICT_ADMIN (recipients scoped later). */
+async function requireBatchCaller(req: any, reply: any) {
+  if (matchesInternalServiceToken(req.headers["x-internal-key"])) {
+    req.batchCaller = { kind: "internal" } satisfies BatchCaller;
+    return;
+  }
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+    try {
+      const payload: any = await verifyJWT(auth.slice(7));
+      const kind =
+        payload?.role === "PLATFORM_ADMIN" ? "platform_admin" : payload?.role === "DISTRICT_ADMIN" ? "district_admin" : null;
+      if (kind && typeof payload.sub === "string") {
+        req.user = payload;
+        req.batchCaller = {
+          kind,
+          sub: payload.sub,
+          tenantId: (payload.tenantId as string | undefined) ?? null,
+        } satisfies BatchCaller;
+        return;
+      }
+    } catch {
+      /* invalid token: same answer as a wrong role */
+    }
+  }
+  return reply.code(403).send({ error: "forbidden" });
+}
+
+const RELAY_RATE = {
+  internal: { burst: 600, windowSeconds: 60 },
+  platform_admin: { burst: 30, windowSeconds: 60 },
+} as const;
+// Per request (each up to 500 recipients).
+const BATCH_RATE = {
+  internal: { burst: 60, windowSeconds: 60 },
+  platform_admin: { burst: 10, windowSeconds: 3600 },
+  district_admin: { burst: 5, windowSeconds: 3600 },
+} as const;
+const PUSH_RATE = { burst: 60, windowSeconds: 60 } as const;
+const MFA_RECOVERY_NOTICE_RATE = { burst: 10, windowSeconds: 3600 } as const;
+// Per source service; status-page-svc already cools down per alerting service.
+const OPS_ALERT_RATE = { burst: 30, windowSeconds: 3600 } as const;
+// Per recipient, so a looping or abused intake cannot flood one inbox.
+const SUPPORT_ACK_RATE = { caller: { burst: 300, windowSeconds: 60 }, recipient: { burst: 5, windowSeconds: 3600 } } as const;
+
+// One address, no display name, no list: Postmark and SendGrid both accept a
+// comma-separated To, which would turn one request into a bulk send.
+const SINGLE_ADDRESS_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+function isSingleAddress(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 254 && SINGLE_ADDRESS_RE.test(value);
+}
+
+async function relayRateLimit(db: any, scope: string, subject: string, limits: { burst: number; windowSeconds: number }, reply: any): Promise<boolean> {
+  return enforceRateLimitResilient(db, { scope, subject, ...limits }, reply, {
+    onDegraded: (err) => logger.warn({ scope, err: (err as Error)?.message }, "comms rate limiter degraded to process-local bucket"),
+  });
 }
 
 // In production, a working transactional-email provider is mandatory for the
@@ -160,21 +262,64 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
   };
   assertEmailConfiguredInProd();
 
+  // Shared gate for the two arbitrary-recipient routes: rate limit per caller,
+  // and hold PLATFORM_ADMIN callers to server-rendered, non-secret templates
+  // (codes, reset and invite links only ever come from the internal routes).
+  // Returns false when a reply has already been sent.
+  async function guardRelayRequest(
+    request: any,
+    reply: any,
+    body: { template?: unknown; data?: unknown; raw: Record<string, unknown> },
+  ): Promise<{ caller: RelayCaller } | false> {
+    const caller = request.relayCaller as RelayCaller;
+    const subject = caller.kind === "internal" ? "internal" : `user:${caller.sub}`;
+    if (!(await relayRateLimit(db, "comms:relay", subject, RELAY_RATE[caller.kind], reply))) return false;
+    if (caller.kind === "platform_admin") {
+      if (["htmlBody", "textBody", "subject"].some((k) => body.raw[k] !== undefined)) {
+        reply.code(400).send({ error: "templates_only" });
+        return false;
+      }
+      const template = body.template;
+      if (!isKnownTemplate(template)) {
+        reply.code(400).send({ error: "unknown_template" });
+        return false;
+      }
+      if (isSensitiveEmailTemplate(template)) {
+        reply.code(400).send({ error: "template_not_allowed" });
+        return false;
+      }
+    }
+    return { caller };
+  }
+
+  function relayAuditActor(caller: RelayCaller) {
+    return caller.kind === "platform_admin"
+      ? { tenantId: caller.tenantId, userId: caller.sub, actor: { kind: "platform_admin", id: caller.sub } }
+      : { tenantId: null, userId: null, actor: { kind: "internal_service" } };
+  }
+
   app.post(
     "/api/comms/send",
-    { schema: sendNotificationSchema, preHandler: requireAuth },
+    { schema: sendNotificationSchema, preValidation: requireRelayCaller },
     async (request, reply) => {
-      const { channel, recipient, template, data } = request.body as any;
+      const body = (request.body as any) ?? {};
+      const { channel, recipient, template, data } = body;
       if (!channel || !recipient || !template) {
         return reply.code(400).send({ error: "channel, recipient, and template required" });
       }
+      const guard = await guardRelayRequest(request, reply, { template, data, raw: body });
+      if (!guard) return reply;
+      const actor = relayAuditActor(guard.caller);
 
       if (channel === "email") {
+        if (!isSingleAddress(recipient)) {
+          return reply.code(400).send({ error: "recipient must be a single email address" });
+        }
         if (!isConfigured()) {
           return reply.code(503).send({ error: "Email service not configured" });
         }
 
-        const rendered = renderTemplate(template, data || {});
+        const rendered = renderTemplate(template, withUnsubscribeLink(template, recipient, data || {}));
         try {
           const result = await sendEmail({
             to: recipient,
@@ -187,26 +332,28 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             db,
             request,
             eventType: "NOTIFICATION_SENT",
-            tenantId: (request as any).auth?.tenantId ?? null,
+            tenantId: actor.tenantId,
+            userId: actor.userId,
             resourceId: result.messageId ?? null,
-            details: { channel, template, status: result.status },
+            details: { channel, template, status: result.status, actor: actor.actor },
           });
-          return { status: result.status, messageId: result.messageId, channel, template };
+          return reply.code(202).send({ status: result.status, messageId: result.messageId, channel, template });
         } catch (err: any) {
-          logger.error({ err, template, recipient }, "Failed to send email");
+          logger.error({ err, template, recipientHash: hashAddress(recipient) }, "Failed to send email");
           await emitCommsAudit({
             db,
             request,
             eventType: "NOTIFICATION_FAILED",
-            tenantId: (request as any).auth?.tenantId ?? null,
-            details: { channel, template, error: err.message },
+            tenantId: actor.tenantId,
+            userId: actor.userId,
+            details: { channel, template, error: err.message, actor: actor.actor },
           });
           return reply.code(500).send({ error: "Failed to send email", details: err.message });
         }
       }
 
       if (channel === "sms") {
-        const tenantId = ((request as any).auth?.tenantId ?? null) as string | null;
+        const tenantId = actor.tenantId;
         // First-class channel registry decides: configured? tenant-allowed?
         // Either failure mode returns a typed `channel_disabled` body and
         // emits NOTIFICATION_SKIPPED — never a silent stub success and
@@ -243,11 +390,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
       if (channel === "push") {
         if (!/^[0-9a-f-]{36}$/i.test(recipient)) return reply.code(400).send({ error: "A registered recipient id is required" });
-        const caller = (request as any).user;
-        if (recipient !== caller?.sub && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(caller?.role)) return reply.code(403).send({ error: "Recipient access denied" });
+        // Only the internal key and PLATFORM_ADMIN reach this handler; both
+        // may target any registered user.
         const { users } = await import("@aivo/db");
         const [target] = await db.select({ id: users.id, tenantId: users.tenantId }).from(users).where(eq(users.id, recipient));
-        if (!target || (caller?.role !== "PLATFORM_ADMIN" && target.tenantId !== caller?.tenantId)) return reply.code(403).send({ error: "Recipient access denied" });
+        if (!target) return reply.code(403).send({ error: "Recipient access denied" });
         const rendered = renderTemplate(template, data || {});
         const delivery = await pushToUser(db, target.id, { title: rendered.subject, body: rendered.text, data: { ...data, category: template } });
         return { ...delivery, channel: "push" };
@@ -258,11 +405,18 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/comms/email",
-    { schema: sendEmailSchema, preHandler: requireAuth },
+    { schema: sendEmailSchema, preValidation: requireRelayCaller },
     async (request, reply) => {
-      const { to, subject, template, data, htmlBody, textBody } = request.body as any;
+      const body = (request.body as any) ?? {};
+      const { to, subject, template, data, htmlBody, textBody } = body;
       if (!to || (!subject && !template)) {
         return reply.code(400).send({ error: "to and (subject or template) required" });
+      }
+      const guard = await guardRelayRequest(request, reply, { template, data, raw: body });
+      if (!guard) return reply;
+      const actor = relayAuditActor(guard.caller);
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
       }
 
       if (!isConfigured()) {
@@ -274,13 +428,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       let finalText = textBody || "";
 
       if (template) {
-        const rendered = renderTemplate(template, data || {});
+        const rendered = renderTemplate(template, withUnsubscribeLink(template, to, data || {}));
         finalSubject = finalSubject || rendered.subject;
         finalHtml = finalHtml || rendered.html;
         finalText = finalText || rendered.text;
       }
 
-      const user = (request as any).user;
       try {
         const result = await sendEmail({
           to,
@@ -293,37 +446,72 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           db,
           request,
           eventType: "NOTIFICATION_SENT",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
+          tenantId: actor.tenantId,
+          userId: actor.userId,
           resourceId: result.messageId ?? null,
-          details: { channel: "email", template: template || "custom", to, status: result.status },
+          details: { channel: "email", template: template || "custom", to, status: result.status, actor: actor.actor },
         });
-        return { status: result.status, messageId: result.messageId, to, subject: finalSubject };
+        return reply.code(202).send({ status: result.status, messageId: result.messageId, to, subject: finalSubject });
       } catch (err: any) {
-        logger.error({ err, to, subject: finalSubject }, "Failed to send email");
+        logger.error({ err, toHash: hashAddress(to), subject: finalSubject }, "Failed to send email");
         await emitCommsAudit({
           db,
           request,
           eventType: "NOTIFICATION_FAILED",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: { channel: "email", template: template || "custom", to, error: err.message },
+          tenantId: actor.tenantId,
+          userId: actor.userId,
+          details: { channel: "email", template: template || "custom", to, error: err.message, actor: actor.actor },
         });
         return reply.code(500).send({ error: "Failed to send email", details: err.message });
       }
     },
   );
 
+  // Same rule as /send and /email, for up to 500 recipients: the internal key
+  // may send anything; admins send server-rendered, non-secret templates only;
+  // a DISTRICT_ADMIN only to users of their own tenant (resolved here, never
+  // trusted from the body). Rate limited per caller per request.
   app.post(
     "/api/comms/email/batch",
-    { schema: sendBatchEmailSchema, preHandler: requireAdmin },
+    { schema: sendBatchEmailSchema, preValidation: requireBatchCaller },
     async (request, reply) => {
+      const caller = (request as any).batchCaller as BatchCaller;
       const { emails } = request.body as any;
       if (!Array.isArray(emails) || emails.length === 0) {
         return reply.code(400).send({ error: "emails array required" });
       }
       if (emails.length > 500) {
         return reply.code(400).send({ error: "Maximum 500 emails per batch" });
+      }
+      const subject = caller.kind === "internal" ? "internal" : `user:${caller.sub}`;
+      if (!(await relayRateLimit(db, "comms:relay-batch", subject, BATCH_RATE[caller.kind], reply))) return reply;
+
+      for (const [index, e] of emails.entries()) {
+        if (!e || typeof e !== "object" || !isSingleAddress(e.to)) {
+          return reply.code(400).send({ error: "each entry needs a single email address in to", index });
+        }
+        if (caller.kind === "internal") continue;
+        if (["htmlBody", "textBody", "subject"].some((k) => e[k] !== undefined)) {
+          return reply.code(400).send({ error: "templates_only", index });
+        }
+        if (!isKnownTemplate(e.template)) return reply.code(400).send({ error: "unknown_template", index });
+        if (isSensitiveEmailTemplate(e.template)) return reply.code(400).send({ error: "template_not_allowed", index });
+      }
+
+      if (caller.kind === "district_admin") {
+        const wanted = [...new Set(emails.map((e: any) => String(e.to).trim().toLowerCase()))];
+        const { users } = await import("@aivo/db");
+        const { and, eq, inArray, sql } = await import("drizzle-orm");
+        const found = caller.tenantId
+          ? await db
+              .select({ email: users.email })
+              .from(users)
+              .where(and(eq(users.tenantId, caller.tenantId), inArray(sql`lower(${users.email})`, wanted)))
+          : [];
+        const inTenant = new Set(found.map((u: { email: string }) => u.email.toLowerCase()));
+        if (wanted.some((addr) => !inTenant.has(addr))) {
+          return reply.code(403).send({ error: "recipient_scope_denied" });
+        }
       }
 
       if (!isConfigured()) {
@@ -332,7 +520,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
       const prepared = emails.map((e: any) => {
         if (e.template) {
-          const rendered = renderTemplate(e.template, e.data || {});
+          const rendered = renderTemplate(e.template, withUnsubscribeLink(e.template, e.to, e.data || {}));
           return {
             to: e.to,
             subject: e.subject || rendered.subject,
@@ -344,16 +532,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return { to: e.to, subject: e.subject, htmlBody: e.htmlBody, textBody: e.textBody };
       });
 
-      const user = (request as any).user;
+      const actor =
+        caller.kind === "internal"
+          ? { tenantId: null, userId: null, actor: { kind: "internal_service" } }
+          : { tenantId: caller.tenantId, userId: caller.sub, actor: { kind: caller.kind, id: caller.sub } };
       try {
         const result = await sendBatchEmails(prepared);
         await emitCommsAudit({
           db,
           request,
           eventType: "NOTIFICATION_SENT",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: { channel: "email", template: "batch", batchSize: emails.length, ...result },
+          tenantId: actor.tenantId,
+          userId: actor.userId,
+          details: { channel: "email", template: "batch", batchSize: emails.length, actor: actor.actor, ...result },
         });
         return { status: "completed", ...result };
       } catch (err: any) {
@@ -362,9 +553,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           db,
           request,
           eventType: "NOTIFICATION_FAILED",
-          tenantId: user?.tenantId ?? null,
-          userId: user?.sub ?? null,
-          details: { channel: "email", template: "batch", batchSize: emails.length, error: err.message },
+          tenantId: actor.tenantId,
+          userId: actor.userId,
+          details: { channel: "email", template: "batch", batchSize: emails.length, actor: actor.actor, error: err.message },
         });
         return reply.code(500).send({ error: "Failed to send batch emails", details: err.message });
       }
@@ -378,9 +569,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const { userId, title, body, data } = request.body as any;
       if (!userId || !title) return reply.code(400).send({ error: "userId and title required" });
 
-      // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
-      // within their own tenant; PLATFORM_ADMIN may target any tenant.
       const caller = (request as any).user;
+      if (!(await relayRateLimit(db, "comms:push", `user:${caller?.sub ?? "unknown"}`, PUSH_RATE, reply))) return reply;
+
+      // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
+      // within their own tenant; PLATFORM_ADMIN may target any tenant. A
+      // tenantless district admin matches nobody (null === null is not scope).
       if (caller?.role !== "PLATFORM_ADMIN") {
         const { users } = await import("@aivo/db");
         const { eq } = await import("drizzle-orm");
@@ -392,7 +586,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         if (!target) {
           return reply.code(404).send({ error: "User not found" });
         }
-        if (target.tenantId !== caller?.tenantId) {
+        if (!caller?.tenantId || target.tenantId !== caller.tenantId) {
           return reply.code(403).send({ error: "Cross-tenant push not allowed" });
         }
       }
@@ -561,6 +755,75 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Help-center "we received your request" acknowledgement. The requester's
+  // own address and form text are the inputs, so the route renders one fixed
+  // template and dedupes per request id; a retried submit never mails twice.
+  app.post(
+    "/api/comms/internal/support-ack",
+    {
+      schema: internalSupportAckSchema,
+      // Before body validation, so a caller without the key learns nothing
+      // about the expected payload.
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { to, requestId, name, subject } = (request.body as any) || {};
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
+      }
+      if (typeof requestId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(requestId)) {
+        return reply.code(400).send({ error: "requestId required" });
+      }
+      if (!(await relayRateLimit(db, "comms:support-ack", "internal", SUPPORT_ACK_RATE.caller, reply))) return reply;
+      if (!(await relayRateLimit(db, "comms:support-ack:recipient", hashAddress(to)!, SUPPORT_ACK_RATE.recipient, reply))) return reply;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ toHash: hashAddress(to), requestId }, "Support acknowledgement requested but email not configured (dev mode)");
+        return { status: "dev_mode" };
+      }
+      const templateModel = {
+        requestId,
+        name: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : "there",
+        subject: typeof subject === "string" ? subject.trim().slice(0, 160) : "",
+      };
+      const rendered = renderTemplate("help_center_support_ack", templateModel);
+      try {
+        const result = await sendEmail({
+          to,
+          subject: rendered.subject,
+          htmlBody: rendered.html,
+          textBody: rendered.text,
+          tag: "help_center_support_ack",
+          dedupeKey: `support-ack-${requestId}`,
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "help_center_support_ack", requestId, status: result.status },
+        });
+        return reply.code(202).send({ status: "queued", messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, toHash: hashAddress(to), requestId }, "Failed to queue support acknowledgement email");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "help_center_support_ack", requestId, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to queue support acknowledgement" });
+      }
+    },
+  );
+
   app.post(
     "/api/comms/internal/mfa-code",
     { schema: internalMfaCodeSchema },
@@ -578,7 +841,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to }, "MFA code requested but email not configured, code logged for dev");
+        logger.warn({ toHash: hashAddress(to) }, "MFA code requested but email not configured, code logged for dev");
         return { status: "dev_mode", code };
       }
       try {
@@ -598,7 +861,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send MFA code email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send MFA code email");
         await emitCommsAudit({
           db,
           request,
@@ -607,6 +870,131 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           details: { channel: "email", template: "mfa_code", to, error: err.message },
         });
         return reply.code(500).send({ error: "Failed to send MFA code" });
+      }
+    },
+  );
+
+  // Security notice from identity-svc when a backup (recovery) code completed
+  // an MFA sign-in (services/identity-svc/src/routes/auth.ts). The payload is
+  // { to, name, remaining }; the email carries no code or link.
+  app.post(
+    "/api/comms/internal/mfa-recovery-used",
+    {
+      schema: internalMfaRecoveryUsedSchema,
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { to, name, remaining } = (request.body as any) || {};
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
+      }
+      if (!(await relayRateLimit(db, "comms:mfa-recovery-used:recipient", hashAddress(to)!, MFA_RECOVERY_NOTICE_RATE, reply))) return reply;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ toHash: hashAddress(to) }, "Backup-code security notice requested but email not configured (dev mode)");
+        return { status: "dev_mode" };
+      }
+      const templateModel = {
+        name: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : "there",
+        ...(Number.isInteger(remaining) && remaining >= 0 ? { remaining } : {}),
+      };
+      try {
+        const result = await sendTemplateEmail({
+          to,
+          templateAlias: "mfa_recovery_used",
+          templateModel,
+          tag: "mfa_recovery_used",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "mfa_recovery_used", to, status: result.status },
+        });
+        return reply.code(202).send({ status: result.status, messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to queue backup-code security notice");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "mfa_recovery_used", to, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send security notice" });
+      }
+    },
+  );
+
+  // Operations alert (status-page-svc: a service failing health checks, an
+  // ops-alerts outbox not draining). Payload { severity, title, message,
+  // source }; the recipient is the on-call mailbox from env, never the body.
+  app.post(
+    "/api/comms/internal/ops-alert",
+    {
+      schema: internalOpsAlertSchema,
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { severity, title, message, source } = (request.body as any) || {};
+      const to = (process.env.OPS_ALERT_EMAIL || process.env.SUPPORT_EMAIL || "").trim();
+      const level = typeof severity === "string" ? severity : "critical";
+      const origin = typeof source === "string" && source ? source.slice(0, 64) : "unknown";
+      const subject = `[AIVO Ops ${level.toUpperCase()}] ${String(title).slice(0, 200)}`;
+      if (!(await relayRateLimit(db, "comms:ops-alert", origin, OPS_ALERT_RATE, reply))) return reply;
+      if (!isSingleAddress(to)) {
+        logger.error({ source: origin, title }, "ops alert has no recipient: set OPS_ALERT_EMAIL");
+        if (process.env.NODE_ENV === "production") {
+          return reply.code(503).send({ error: "ops_alert_recipient_unconfigured" });
+        }
+        return { status: "logged_only", subject };
+      }
+      const text = [
+        `Severity: ${level}`,
+        `Source: ${origin}`,
+        `Time: ${new Date().toISOString()}`,
+        "",
+        String(message).slice(0, 2000),
+      ].join("\n");
+      const html = `<pre style="font-family:ui-monospace,monospace;font-size:13px;line-height:1.5">${text.replace(/[<>&]/g, (c) => (({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }) as any)[c])}</pre>`;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ source: origin, title }, "Ops alert (email not configured, logged to stdout)");
+        return { status: "logged_only", subject };
+      }
+      try {
+        const result = await sendEmail({ to, subject, htmlBody: html, textBody: text, tag: "ops_alert" });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "ops_alert", severity: level, source: origin, status: result.status },
+        });
+        return reply.code(202).send({ status: result.status, messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, source: origin }, "Failed to queue ops alert");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "ops_alert", severity: level, source: origin, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send ops alert" });
       }
     },
   );
@@ -972,7 +1360,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, template }, "IEP notify requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to), template }, "IEP notify requested but email not configured (dev mode)");
         return { status: "dev_mode" };
       }
       const rendered = renderTemplate(template, data || {});
@@ -995,7 +1383,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to, template }, "Failed to send IEP notification");
+        logger.error({ err, toHash: hashAddress(to), template }, "Failed to send IEP notification");
         await emitCommsAudit({
           db,
           request,
@@ -1030,7 +1418,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, role }, "Team invite requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to), role }, "Team invite requested but email not configured (dev mode)");
         return { status: "dev_mode", acceptUrl };
       }
       const rendered = renderTemplate("collaboration_invite", {
@@ -1057,7 +1445,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send team invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send team invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1087,7 +1475,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, kind }, "Curriculum update requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to), kind }, "Curriculum update requested but email not configured (dev mode)");
         return { status: "dev_mode" };
       }
       const rendered = renderTemplate("curriculum_update", {
@@ -1114,7 +1502,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send curriculum update email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send curriculum update email");
         await emitCommsAudit({
           db,
           request,
@@ -1145,7 +1533,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Password reset requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", resetUrl };
@@ -1167,7 +1555,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send password reset email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send password reset email");
         await emitCommsAudit({
           db,
           request,
@@ -1201,7 +1589,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Email verification requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", verifyUrl };
@@ -1251,7 +1639,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send verification email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send verification email");
         await emitCommsAudit({
           db,
           request,
@@ -1281,7 +1669,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "District admin invite requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", inviteUrl };
@@ -1309,7 +1697,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send district admin invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send district admin invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1339,7 +1727,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Parent invite requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", inviteUrl };
@@ -1368,7 +1756,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send parent invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send parent invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1436,7 +1824,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             details: { channel: "email", template: "trial_ending", to, status: result.status },
           });
         } catch (err: any) {
-          logger.error({ err, to }, "Failed to send trial-ending email");
+          logger.error({ err, toHash: hashAddress(to) }, "Failed to send trial-ending email");
           await emitCommsAudit({
             db,
             request,
@@ -1563,7 +1951,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             details: { channel: "email", template: "renewal_reminder", to: email, status: result.status },
           });
         } catch (err: any) {
-          logger.error({ err, to: email }, "Failed to send renewal-reminder email");
+          logger.error({ err, toHash: hashAddress(email) }, "Failed to send renewal-reminder email");
           await emitCommsAudit({
             db,
             request,
@@ -1629,7 +2017,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "School admin invite requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", inviteUrl };
@@ -1657,7 +2045,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send school admin invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send school admin invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1687,7 +2075,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Teacher invite requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", inviteUrl };
@@ -1715,7 +2103,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send teacher invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send teacher invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1746,7 +2134,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Teacher→parent invite requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", acceptUrl };
@@ -1776,7 +2164,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send teacher→parent invite email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send teacher→parent invite email");
         await emitCommsAudit({
           db,
           request,
@@ -1811,25 +2199,21 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "to and kind required" });
       }
       const appUrl = process.env.WEB_APP_URL || "http://localhost:3000";
-      const contributeUrl = `${appUrl.replace(/\/$/, "")}/accept-invite?email=${encodeURIComponent(to)}`;
-      const unsubscribeUrl = inviteId
-        ? `${appUrl.replace(/\/$/, "")}/notifications/unsubscribe?kind=${encodeURIComponent(
-            kind,
-          )}&invite=${encodeURIComponent(inviteId)}`
-        : "";
+      // The link carries the opaque invite id, never the recipient address
+      // (a URL ends up in browser history, proxy logs and provider click logs).
+      const contributeUrl = `${appUrl.replace(/\/$/, "")}/accept-invite${
+        inviteId ? `?invite=${encodeURIComponent(String(inviteId))}` : ""
+      }`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, kind }, "Contribution nudge requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to), kind }, "Contribution nudge requested but email not configured (dev mode)");
         return { status: "dev_mode", contributeUrl };
       }
-      const rendered = renderTemplate("contribution_nudge", {
-        kind,
-        learnerName,
-        inviterName,
-        contributeUrl,
-        unsubscribeUrl,
-      });
+      const rendered = renderTemplate(
+        "contribution_nudge",
+        withUnsubscribeLink("contribution_nudge", to, { kind, learnerName, inviterName, contributeUrl }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -1848,7 +2232,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send contribution nudge email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send contribution nudge email");
         await emitCommsAudit({
           db,
           request,
@@ -1883,12 +2267,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         if (!Number.isNaN(ms)) hoursLeft = Math.max(0, Math.round(ms / (60 * 60 * 1000)));
       }
       const appUrl = process.env.WEB_APP_URL || "http://localhost:3000";
-      const resolvedAcceptUrl =
-        acceptUrl || `${appUrl.replace(/\/$/, "")}/accept-invite?email=${encodeURIComponent(to)}`;
+      const resolvedAcceptUrl = acceptUrl || `${appUrl.replace(/\/$/, "")}/accept-invite`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to }, "Invite expiry warning requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to) }, "Invite expiry warning requested but email not configured (dev mode)");
         return { status: "dev_mode", acceptUrl: resolvedAcceptUrl };
       }
       const rendered = renderTemplate("invite_expiry_warning", {
@@ -1915,7 +2298,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send invite expiry warning email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send invite expiry warning email");
         await emitCommsAudit({
           db,
           request,
@@ -1953,7 +2336,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Invite request-new notification requested but email not configured (dev mode)",
         );
         return { status: "dev_mode", consoleUrl };
@@ -1982,7 +2365,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send invite request-new email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send invite request-new email");
         await emitCommsAudit({
           db,
           request,
@@ -2016,19 +2399,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
       const appUrl = (process.env.WEB_APP_URL || "http://localhost:3000").replace(/\/$/, "");
       const reviewUrl = `${appUrl}/parent/learners/${encodeURIComponent(learnerId)}/brain-timeline`;
-      const unsubscribeUrl = `${appUrl}/notifications`;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, learnerId }, "Brain change reminder requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to), learnerId }, "Brain change reminder requested but email not configured (dev mode)");
         return { status: "dev_mode", reviewUrl };
       }
-      const rendered = renderTemplate("brain_changes_reminder", {
-        learnerName,
-        count: count ?? 1,
-        reviewUrl,
-        unsubscribeUrl,
-      });
+      const rendered = renderTemplate(
+        "brain_changes_reminder",
+        withUnsubscribeLink("brain_changes_reminder", to, { learnerName, count: count ?? 1, reviewUrl }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -2048,7 +2428,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send brain change reminder email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send brain change reminder email");
         await emitCommsAudit({
           db,
           request,
@@ -2081,8 +2461,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, role, learnerFirstName, items, contributionsUrl, unsubscribeUrl } =
-        (request.body as any) || {};
+      const { to, role, learnerFirstName, items, contributionsUrl } = (request.body as any) || {};
       if (!to || (role !== "teacher" && role !== "caregiver" && role !== "therapist")) {
         return reply
           .code(400)
@@ -2093,10 +2472,6 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         typeof contributionsUrl === "string" && contributionsUrl.length > 0
           ? contributionsUrl
           : appUrl;
-      const resolvedUnsubscribeUrl =
-        typeof unsubscribeUrl === "string" && unsubscribeUrl.length > 0
-          ? unsubscribeUrl
-          : `${appUrl}/notifications`;
       // Privacy: forward ONLY label + reasoning for the contributor's own items.
       const safeItems = Array.isArray(items)
         ? items.map((i: any) => ({ label: i?.label, reasoning: i?.reasoning }))
@@ -2105,18 +2480,22 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to, role },
+          { toHash: hashAddress(to), role },
           "Contribution acknowledgement requested but email not configured (dev mode)",
         );
         return { status: "dev_mode", contributionsUrl: resolvedContributionsUrl };
       }
       const template = `contribution_acknowledged_${role}`;
-      const rendered = renderTemplate(template, {
-        learnerFirstName,
-        items: safeItems,
-        contributionsUrl: resolvedContributionsUrl,
-        unsubscribeUrl: resolvedUnsubscribeUrl,
-      });
+      // The caller's unsubscribeUrl (if any) is replaced by the signed
+      // one-click link for this recipient and category.
+      const rendered = renderTemplate(
+        template,
+        withUnsubscribeLink(template, to, {
+          learnerFirstName,
+          items: safeItems,
+          contributionsUrl: resolvedContributionsUrl,
+        }),
+      );
       try {
         const result = await sendEmail({
           to,
@@ -2135,7 +2514,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send contribution acknowledgement email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send contribution acknowledgement email");
         await emitCommsAudit({
           db,
           request,
@@ -2166,7 +2545,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to },
+          { toHash: hashAddress(to) },
           "Staff credentials requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode" };
@@ -2196,7 +2575,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send staff credentials email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send staff credentials email");
         await emitCommsAudit({
           db,
           request,
@@ -2257,7 +2636,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to, flagReason, tutorSku },
+          { toHash: hashAddress(to), flagReason, tutorSku },
           "Admin safety alert (email not configured, logged to stdout)",
         );
         return { status: "logged_only", to, subject };
@@ -2281,7 +2660,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId, to };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send admin safety alert");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send admin safety alert");
         return reply.code(500).send({ error: "Failed to send admin alert" });
       }
     },
@@ -2377,7 +2756,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
         }
         logger.warn(
-          { recipients, category, severity, correlationId },
+          { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
           "Speech Buddy safety alert (email not configured or no recipients; logged only)",
         );
         return { status: "logged_only", recipients, subject };
@@ -2394,7 +2773,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           });
           results.push({ to: addr, status: r.status, messageId: r.messageId });
         } catch (err: any) {
-          logger.error({ err, addr, category }, "Failed to send Speech Buddy safety alert");
+          logger.error({ err, toHash: hashAddress(addr), category }, "Failed to send Speech Buddy safety alert");
           results.push({ to: addr, status: "failed", error: err.message });
         }
       }
@@ -2463,7 +2842,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn(
-          { to, kind, tenantId, requestId },
+          { toHash: hashAddress(to), kind, tenantId, requestId },
           "Billing alert (email not configured, logged to stdout)",
         );
         return { status: "logged_only", to, subject };
@@ -2486,7 +2865,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId, to };
       } catch (err: any) {
-        logger.error({ err, to, kind }, "Failed to send billing alert");
+        logger.error({ err, toHash: hashAddress(to), kind }, "Failed to send billing alert");
         return reply.code(500).send({ error: "Failed to send billing alert" });
       }
     },
@@ -2540,7 +2919,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to, kind }, "Status notification (email not configured, logged to stdout)");
+        logger.warn({ toHash: hashAddress(to), kind }, "Status notification (email not configured, logged to stdout)");
         return { status: "logged_only", to, subject };
       }
       try {
@@ -2561,7 +2940,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId, to };
       } catch (err: any) {
-        logger.error({ err, to, kind }, "Failed to send status notification");
+        logger.error({ err, toHash: hashAddress(to), kind }, "Failed to send status notification");
         await emitCommsAudit({
           db,
           request,
@@ -2670,7 +3049,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         message,
         source: source || "website",
       });
-      logger.info({ email, source }, "Contact form submission stored");
+      logger.info({ emailHash: hashAddress(email), source }, "Contact form submission stored");
       return { success: true };
     } catch (err: any) {
       logger.error({ err }, "Failed to store contact submission");
@@ -2764,7 +3143,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           email,
           source: source || "footer",
         });
-        logger.info({ email }, "Newsletter signup stored");
+        logger.info({ emailHash: hashAddress(email) }, "Newsletter signup stored");
         return { success: true };
       } catch (err: any) {
         logger.error({ err }, "Failed to store newsletter signup");
@@ -2793,10 +3172,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
-        logger.warn({ to }, "Newsletter confirm requested but email not configured (dev mode)");
+        logger.warn({ toHash: hashAddress(to) }, "Newsletter confirm requested but email not configured (dev mode)");
         return { status: "dev_mode" };
       }
-      const rendered = renderTemplate("newsletter_confirmation", {});
+      const rendered = renderTemplate("newsletter_confirmation", withUnsubscribeLink("newsletter_confirmation", to, {}));
       try {
         const result = await sendEmail({
           to,
@@ -2815,7 +3194,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         });
         return { status: result.status, messageId: result.messageId };
       } catch (err: any) {
-        logger.error({ err, to }, "Failed to send newsletter confirmation email");
+        logger.error({ err, toHash: hashAddress(to) }, "Failed to send newsletter confirmation email");
         await emitCommsAudit({
           db,
           request,

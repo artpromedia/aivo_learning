@@ -256,7 +256,13 @@ class TestFormatGroundingBlock:
             },
         }
         out = _format_curriculum_grounding_block(grounding)
-        assert "District-Aligned Curriculum Anchors" in out
+        # BX10: no standardsProvenance means the server never said these
+        # anchors are the district's approved standards (Saint Paul is
+        # ccss_proxy_for_mn), so the block no longer claims they are. The
+        # district-approved wording is pinned in test_bx10_grounding_prompt_wording.py.
+        assert "District-Aligned Curriculum Anchors" not in out
+        assert "## Curriculum Anchors" in out
+        assert "### math — Common Core anchors (stand-in for the state's own standards)" in out
         assert "Saint Paul Public Schools" in out
         assert "ccss-math.K.CC.A.1" in out
         assert "ccss-math.K.CC.B.4" in out

@@ -19,7 +19,12 @@ export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "homework",
     version: 2,
     skillCode: "HW.guided-support",
+    // BX01: the homework frame teaches no graph skill — session mastery still
+    // folds for the tutor, but no graph-skill evidence or level signal is emitted.
+    graphSkillIds: [],
+    evidenceRole: "practice_only",
     difficultyBand: "on_grade",
+    gradeBand: "K-12",
     lesson: {
       title: "Tonight’s homework",
       objective: "Understand the question, solve it yourself, and prove it.",
@@ -88,7 +93,12 @@ export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "homework",
     version: 1,
     skillCode: "HW.guided-support",
+    // BX01: the homework frame teaches no graph skill — session mastery still
+    // folds for the tutor, but no graph-skill evidence or level signal is emitted.
+    graphSkillIds: [],
+    evidenceRole: "practice_only",
     difficultyBand: "on_grade",
+    gradeBand: "K-12",
     lesson: {
       title: "Tonight’s homework",
       objective: "Understand it, try it, check it — together.",

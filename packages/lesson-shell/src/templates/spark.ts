@@ -41,7 +41,9 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "spark",
     version: 1,
     skillCode: "SCI.3.LS1",
+    graphSkillIds: ["ngss.3-LS1-1"],
     difficultyBand: "on_grade",
+    gradeBand: "3",
     lesson: {
       title: "What plants need",
       objective: "Name the four things plants need to live and grow.",
@@ -120,7 +122,7 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
           anotherWay: "Plants need air just like you. A sealed jar is like holding your breath — you can’t do it for long!",
           feedbackRight: "Prediction logged, and it’s a strong one — air is on the plant’s need list!",
           masteryDelta: 10,
-          brainWhy: "This is the exact skill on your Grade 3 science path this week.",
+          brainWhy: "This is the exact skill on your science path this week.",
         },
         {
           id: "sp7", stage: "practice", kind: "order",
@@ -199,7 +201,9 @@ export const SPARK_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "spark",
     version: 1,
     skillCode: "SCI.2.PS1",
+    graphSkillIds: ["ngss.2-PS1-1"],
     difficultyBand: "on_grade",
+    gradeBand: "2",
     lesson: {
       title: "Sink or float? The apple test",
       objective: "Run one real experiment: predict, observe, then explain why the apple floats.",

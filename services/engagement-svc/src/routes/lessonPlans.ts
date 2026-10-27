@@ -47,7 +47,7 @@ export function registerLessonPlanRoutes(
         return reply.status(403).send({ error: "Only teachers can create lesson plans" });
       }
 
-      const body = request.body as {
+      const rawBody = request.body as {
         learnerId: string;
         subject: string;
         title: string;
@@ -58,7 +58,13 @@ export function registerLessonPlanRoutes(
         formativeAssessments?: unknown[];
       };
 
-      const tenantId = claims.tenantId || claims.sub;
+      const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
+        action: "write",
+        relationships: ["teacher", "therapist"],
+      });
+      if (!ownership) return;
+      const body = { ...rawBody, learnerId: ownership.learnerId };
+      const tenantId = ownership.tenantId;
 
       const [plan] = await db
         .insert(lessonPlans)
@@ -103,7 +109,7 @@ export function registerLessonPlanRoutes(
         return reply.status(403).send({ error: "Only teachers can generate lesson plans" });
       }
 
-      const body = request.body as {
+      const rawBody = request.body as {
         learnerId: string;
         subject: string;
         gradeLevel: string;
@@ -113,7 +119,13 @@ export function registerLessonPlanRoutes(
         curriculumStandard?: string;
       };
 
-      const tenantId = claims.tenantId || claims.sub;
+      const ownership = await requireLearnerAccess(db, reply, claims, rawBody.learnerId, {
+        action: "write",
+        relationships: ["teacher", "therapist"],
+      });
+      if (!ownership) return;
+      const body = { ...rawBody, learnerId: ownership.learnerId };
+      const tenantId = ownership.tenantId;
 
       let brainData = null;
       try {
@@ -239,7 +251,9 @@ export function registerLessonPlanRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.params as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
       if (!ownership) return;
       const plans = await db
         .select()
@@ -262,6 +276,13 @@ export function registerLessonPlanRoutes(
       const [plan] = await db.select().from(lessonPlans).where(eq(lessonPlans.id, planId));
 
       if (!plan) return reply.status(404).send({ error: "Not found" });
+      // The authoring teacher, or anyone the learner's relationships admit.
+      if (plan.teacherUserId !== claims.sub) {
+        const ownership = await requireLearnerAccess(db, reply, claims, plan.learnerId, {
+          action: "read",
+        });
+        if (!ownership) return;
+      }
       return plan;
     },
   );

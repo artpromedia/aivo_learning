@@ -312,6 +312,17 @@ describe.skipIf(SKIP)("LTI platform registration CRUD + AGS write-back round-tri
     expect(updated.label).toBe("Canvas Prod");
     expect(updated.jwksUrl).toBe(`${issuer}/jwks/v2`);
     expect(updated.deployments.map((d) => d.deploymentId).sort()).toEqual(["dep-B", "dep-C"]);
+    expect(updated.agsEndpoints).toEqual([]);
+
+    // 2b. G-017: extra AGS origins persist and feed the score route's lookup.
+    const withAgs = await mod.updatePlatform(db, reg.platformId, {
+      tenantId,
+      agsEndpoints: ["https://district.crud.test"],
+    });
+    expect(withAgs.agsEndpoints).toEqual(["https://district.crud.test"]);
+    const { resolvePlatformByIssuer } = await import("../src/lti/ags-token.js");
+    const target = await resolvePlatformByIssuer(db, tenantId, issuer);
+    expect(target).toMatchObject({ tenantId, agsEndpoints: ["https://district.crud.test"] });
 
     // 3. Cross-tenant update is rejected.
     await expect(
@@ -365,5 +376,84 @@ describe.skipIf(SKIP)("LTI platform registration CRUD + AGS write-back round-tri
       .from(schema.ltiAgsLineitems)
       .where(eq(schema.ltiAgsLineitems.id, lineId));
     expect(orphans).toHaveLength(0);
+  });
+});
+
+describe.skipIf(SKIP)("BX11 — launches are pinned to admin-registered deployments (live Postgres)", () => {
+  let db: any;
+  let mod: typeof import("../src/lti/persistence.js");
+  let schema: any;
+  const tenantId = "00000000-0000-0000-0000-0000000000ee";
+  const openIssuer = `https://open.test/${Date.now()}`;
+  const pinnedIssuer = `https://pinned.test/${Date.now()}`;
+  const clientId = "dep-client";
+
+  beforeAll(async () => {
+    const { createDb } = await import("@aivo/db");
+    schema = await import("@aivo/db");
+    mod = await import("../src/lti/persistence.js");
+    db = createDb(process.env.DATABASE_URL!);
+    for (const issuer of [openIssuer, pinnedIssuer]) {
+      await mod.registerPlatform(db, {
+        tenantId,
+        issuer,
+        clientId,
+        jwksUrl: `${issuer}/jwks`,
+        authTokenUrl: `${issuer}/token`,
+        authLoginUrl: `${issuer}/login`,
+        deployments: issuer === pinnedIssuer ? [{ deploymentId: "dep-admin-1", label: "District" }] : undefined,
+      });
+    }
+  });
+
+  afterAll(async () => {
+    if (!db) return;
+    for (const issuer of [openIssuer, pinnedIssuer]) {
+      await db
+        .delete(schema.ltiPlatforms)
+        .where(and(eq(schema.ltiPlatforms.issuer, issuer), eq(schema.ltiPlatforms.clientId, clientId)));
+    }
+    try {
+      await db.$client?.end?.({ timeout: 2 });
+    } catch {
+      /* ignore */
+    }
+  });
+
+  const launch = (issuer: string, deploymentId: string) =>
+    mod.persistLaunch(db, {
+      issuer,
+      clientId,
+      deploymentId,
+      context: { id: `ctx-${deploymentId}` },
+      resourceLink: { id: `rl-${deploymentId}` },
+      targetLinkUri: "/learn",
+    });
+
+  it("a platform with no registered deployments accepts any — and a recorded one never locks out the next", async () => {
+    await expect(launch(openIssuer, "dep-a")).resolves.toMatchObject({ contextRowId: expect.any(String) });
+    // dep-a is now recorded (registered=false); dep-b must still be accepted.
+    await expect(launch(openIssuer, "dep-b")).resolves.toMatchObject({ contextRowId: expect.any(String) });
+    const rows = await db
+      .select({ deploymentId: schema.ltiDeployments.deploymentId, registered: schema.ltiDeployments.registered })
+      .from(schema.ltiDeployments)
+      .innerJoin(schema.ltiPlatforms, eq(schema.ltiDeployments.platformId, schema.ltiPlatforms.id))
+      .where(eq(schema.ltiPlatforms.issuer, openIssuer));
+    expect(rows.every((r: { registered: boolean }) => r.registered === false)).toBe(true);
+  });
+
+  it("once an admin registers deployments, only those may launch", async () => {
+    await expect(launch(pinnedIssuer, "dep-admin-1")).resolves.toMatchObject({ contextRowId: expect.any(String) });
+    await expect(launch(pinnedIssuer, "dep-attacker")).rejects.toBeInstanceOf(mod.UnregisteredDeploymentError);
+  });
+
+  it("a launch never downgrades an admin-registered deployment", async () => {
+    await launch(pinnedIssuer, "dep-admin-1");
+    const [row] = await db
+      .select({ registered: schema.ltiDeployments.registered })
+      .from(schema.ltiDeployments)
+      .innerJoin(schema.ltiPlatforms, eq(schema.ltiDeployments.platformId, schema.ltiPlatforms.id))
+      .where(and(eq(schema.ltiPlatforms.issuer, pinnedIssuer), eq(schema.ltiDeployments.deploymentId, "dep-admin-1")));
+    expect(row.registered).toBe(true);
   });
 });

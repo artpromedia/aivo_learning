@@ -18,9 +18,16 @@
  *
  * Vocabulary mirrors @aivo/aivo-intelligence-contracts `holiday-plan.ts`
  * exactly; the status strings here never diverge from the contract.
+ *
+ * The family's summer-bridge opt-in (FX08 §5.1) lives here too:
+ *
+ *   readSummerBridgeOptIn   the TS twin of brain-svc `summer_bridge_opted_in`
+ *                           (one SELECT).
+ *   writeSummerBridgeOptIn  the two columns brain's resolver reads, each
+ *                           written by one atomic UPDATE.
  */
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   canTransitionHolidayPlan,
   type HolidayPlanStatus,
@@ -31,6 +38,8 @@ import {
   holidayLearningPlans,
   holidayLearningProgressEvents,
 } from "./schema/holiday-learning.js";
+import { learners } from "./schema/learners.js";
+import { learnerPacingPlans } from "./schema/pacing.js";
 import { auditEvents } from "./schema/audit.js";
 import { appendAudit } from "./audit-append.js";
 import { enqueueAdaptiveEvent } from "./adaptive-outbox.js";
@@ -397,4 +406,100 @@ export async function transitionHolidayPlan(
 
     return { ok: true, planId: plan.id, from, status: input.to, planVersion: plan.planVersion, idempotent: false };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Summer bridge opt-in (FX08 §5.1)
+// ---------------------------------------------------------------------------
+
+/** The learner's summer-bridge opt-in as brain-svc's resolver reads it. */
+export interface SummerBridgeOptInState {
+  /** Effective opt-in: `explicit === true || anyActivePlan`. */
+  on: boolean;
+  /**
+   * `learners.curriculum_alignment.summer_bridge_opt_in` when it is a JSON
+   * boolean; null when the key is absent or holds anything else.
+   */
+  explicit: boolean | null;
+  /** Some `learner_pacing_plans` row with `status = 'active'` has `opt_in_summer_bridge`. */
+  anyActivePlan: boolean;
+}
+
+/**
+ * The summer-bridge opt-in, read by brain-svc's one rule
+ * (`curriculum_resolver.summer_bridge_opted_in`, and the
+ * `GET …/pacing/summer-bridge` read): on when the learner default
+ * `curriculum_alignment.summer_bridge_opt_in` is `true` OR any ACTIVE pacing
+ * plan has `opt_in_summer_bridge`. Next-grade work is never inferred: a
+ * missing key, a non-boolean value or an unknown learner reads off. One
+ * SELECT, so both halves come from the same snapshot.
+ */
+export async function readSummerBridgeOptIn(db: DbLike, learnerId: string): Promise<SummerBridgeOptInState> {
+  // The correlated subquery is written with an explicit alias and a
+  // table-qualified outer reference: drizzle renders a single-table select's
+  // column interpolations unqualified ("learner_id" = "id"), which inside the
+  // subquery would compare the plan row with itself.
+  const [row] = await db
+    .select({
+      explicit: sql<boolean | null>`case when jsonb_typeof(${learners.curriculumAlignment} -> 'summer_bridge_opt_in') = 'boolean'
+        then (${learners.curriculumAlignment} ->> 'summer_bridge_opt_in')::boolean end`,
+      anyActivePlan: sql<boolean>`exists (
+        select 1 from learner_pacing_plans p
+        where p.learner_id = learners.id
+          and p.status = 'active'
+          and p.opt_in_summer_bridge)`,
+    })
+    .from(learners)
+    .where(eq(learners.id, learnerId));
+  const explicit = typeof row?.explicit === "boolean" ? row.explicit : null;
+  const anyActivePlan = row?.anyActivePlan === true;
+  return { on: explicit === true || anyActivePlan, explicit, anyActivePlan };
+}
+
+/**
+ * Set (`true` / `false`) or clear (`null`) the family's summer-bridge
+ * opt-in in the two places brain-svc's resolver reads, mirroring brain
+ * `set_summer_bridge_opt_in` (same statement order: plans, then learner):
+ *
+ *   1. every ACTIVE `learner_pacing_plans` row of the learner gets
+ *      `opt_in_summer_bridge = value` (`false` when clearing);
+ *   2. `learners.curriculum_alignment` gets `summer_bridge_opt_in = value`
+ *      merged in (`||`), or the key removed (`-`) when clearing; the platform
+ *      default is then off. Plans generated later inherit this flag.
+ *
+ * Each write is ONE atomic UPDATE whose new value is computed from the row's
+ * current value, never a read-modify-write in TypeScript: assessment-svc
+ * merges into `curriculum_alignment` too, and a stale read here would erase
+ * its keys. A stored value that is not a JSON object is replaced by
+ * `{summer_bridge_opt_in}` on a set (brain's `||` would turn it into an
+ * array) and left untouched on a clear. Pass the caller's transaction so the
+ * two writes commit with the settings row; archived plans are untouched.
+ */
+export async function writeSummerBridgeOptIn(
+  tx: DbLike,
+  learnerId: string,
+  value: boolean | null,
+): Promise<{ plansUpdated: number }> {
+  if (value !== true && value !== false && value !== null) {
+    throw new TypeError("writeSummerBridgeOptIn: value must be true, false or null");
+  }
+  const plans = await tx
+    .update(learnerPacingPlans)
+    .set({ optInSummerBridge: value === true, updatedAt: sql`now()` })
+    .where(and(eq(learnerPacingPlans.learnerId, learnerId), eq(learnerPacingPlans.status, "active")))
+    .returning({ id: learnerPacingPlans.id });
+  const alignment = learners.curriculumAlignment;
+  await tx
+    .update(learners)
+    .set({
+      curriculumAlignment:
+        value === null
+          ? sql`case when jsonb_typeof(${alignment}) = 'object'
+              then ${alignment} - 'summer_bridge_opt_in' else ${alignment} end`
+          : sql`(case when jsonb_typeof(${alignment}) = 'object' then ${alignment} else '{}'::jsonb end)
+              || jsonb_build_object('summer_bridge_opt_in', ${value}::boolean)`,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(learners.id, learnerId));
+  return { plansUpdated: plans.length };
 }

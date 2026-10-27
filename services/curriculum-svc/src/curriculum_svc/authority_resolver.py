@@ -5,9 +5,11 @@ Answers "which authority, which edition, which language, which grade scheme
 governs this learner's curriculum?" with EXACT pins — or an explicit
 ``unresolved`` result that says why and what a human must select. Nothing
 here is ever inferred from a ZIP code or a country when the evidence is
-lacking.
+lacking: a ZIP counts only when it lies in ONE NCES district the catalogue
+scopes (a ZIP spanning districts lists the candidates and picks nothing).
 
-Evidence tiers, in precedence order for an in-school learner::
+Evidence tiers, in precedence order for an in-school (or hybrid / not-in-school)
+learner::
 
     school pin  >  district (pin, or the district's served framework)
                 >  parent / homeschool selection  >  jurisdiction default
@@ -27,9 +29,35 @@ Evidence tiers, in precedence order for an in-school learner::
   subdivision or an assignment the answer is ``selection_required`` with
   the candidates listed.
 
-A homeschool learner never inherits a school or district pin — those tiers
-are skipped, and without a selection the result is
-``homeschool_selection_required``.
+Homeschool learners — D-30 (decided 2026-10-25), a PRODUCT POLICY CHANGE
+(BX10 phase 2): homeschooled children follow their state's standards from
+their ZIP. The jurisdiction the learner's ZIP decides (the framework the
+catalogue serves to the ZIP's one district — Texas today is CCSS, labelled
+``ccss_proxy_for_tx`` by ``state_standards`` — then that state's governing
+authority) is their evidence, exactly as for an in-school learner with no
+school or district pin::
+
+    ZIP's district catalogue  >  ZIP's state default  >  family selection
+
+There is NO family framework override: an explicit selection (``authority_id``
+or a ``learner_homeschool`` pin) is kept as evidence — chosen when it names
+the ZIP's own authority (so a pinned edition survives), reported in
+``overridden`` when it names another — and applies on its own only when the
+ZIP cannot decide (no ZIP, a ZIP spanning districts, an unmapped ZIP, a
+district serving two framework families, outside the US). A district
+serving two framework families is "the ZIP cannot decide", never "the state
+default decides": without a selection it fails closed with
+``district_multiple_frameworks``, as for an in-school learner. A selection is
+never required when the ZIP decides, and an unusable one (an unknown or
+non-selectable ``authority_id``, conflicting ``learner_homeschool`` pins) is
+then reported in ``overridden`` and ``warnings`` instead of failing the
+resolution; it fails closed only when the ZIP cannot decide. A ``district_id`` counts as ZIP evidence
+only together with the ZIP it was picked from (one of that ZIP's
+candidates). A homeschool learner still never inherits a school's or
+district's own PIN (their local curriculum choice) — those are reported in
+``overridden`` and never fail the resolution. Without a deciding ZIP or a
+selection the result is ``homeschool_selection_required``. Before D-30 a
+homeschool learner was refused ZIP inference entirely.
 
 Evidence from two tiers that name authorities in different countries is a
 ``conflicting_assignment`` and fails closed; a lower tier overridden by a
@@ -265,35 +293,28 @@ class AuthorityResolver:
 
         # 2. Collect evidence tiers. Any tier may fail closed on its own
         #    (conflicting pins, unknown district, unmapped ZIP, …).
-        school = self._pin_evidence(
-            "school_pin", self._pins_for("school", req.school_id, as_of), considered
-        )
-        if isinstance(school, dict):
-            return school
-        district = self._district_evidence(req, jurisdiction, as_of, considered)
-        if isinstance(district, dict):
-            return district
-        selection = self._selection_evidence(req, as_of, considered)
-        if isinstance(selection, dict):
-            return selection
-        default = self._default_evidence(jurisdiction, considered)
-
         homeschool = req.schooling_mode == "homeschool"
-        tiers: list[_Evidence] = []
-        overridden: list[dict[str, Any]] = []
         if homeschool:
-            for e in (school, district):
-                if e is not None:
-                    overridden.append(
-                        {
-                            "tier": e.tier,
-                            "authorityId": e.authority.authority_id,
-                            "why": "homeschool learners never inherit school/district curriculum",
-                        }
-                    )
-            tiers = [e for e in (selection,) if e is not None]
+            # D-30: a homeschool learner's standards come from their ZIP.
+            hs = self._homeschool_tiers(req, jurisdiction, as_of, considered)
+            if isinstance(hs, dict):
+                return hs
+            tiers, overridden = hs
         else:
+            school = self._pin_evidence(
+                "school_pin", self._pins_for("school", req.school_id, as_of), considered
+            )
+            if isinstance(school, dict):
+                return school
+            district = self._district_evidence(req, jurisdiction, as_of, considered)
+            if isinstance(district, dict):
+                return district
+            selection = self._selection_evidence(req, as_of, considered)
+            if isinstance(selection, dict):
+                return selection
+            default = self._default_evidence(jurisdiction, considered)
             tiers = [e for e in (school, district, selection, default) if e is not None]
+            overridden = []
 
         if err is not None and not tiers:
             return err
@@ -308,8 +329,10 @@ class AuthorityResolver:
                     cands,
                     considered,
                     jurisdiction,
-                    "a homeschool learner needs an explicit framework selection; nothing is "
-                    "inherited from a school, district, ZIP code or country",
+                    "a homeschool learner's standards come from a US ZIP code that lies in one "
+                    "school district (D-30); without one, an explicit framework selection is "
+                    "needed — nothing is inherited from a school or district, and no country "
+                    "or region alone picks an authority",
                     selection_required=True,
                 )
             return self._unresolved(
@@ -386,6 +409,162 @@ class AuthorityResolver:
                 )
         return self._finalize(
             req, chosen.authority, edition, chosen.tier, jurisdiction, considered, overridden, as_of
+        )
+
+    # ── homeschool (D-30) ─────────────────────────────────────────────
+
+    def _homeschool_tiers(
+        self,
+        req: ResolveRequest,
+        j: _Jurisdiction,
+        as_of: date,
+        considered: list[dict[str, Any]],
+    ) -> tuple[list[_Evidence], list[dict[str, Any]]] | dict[str, Any]:
+        """Evidence tiers for a homeschool learner (D-30, 2026-10-25).
+
+        Precedence: the jurisdiction their ZIP decides (the framework the
+        catalogue serves to the ZIP's ONE district, then that state's
+        governing authority) > an explicit family selection, which applies
+        only when the ZIP cannot decide (no ZIP, a ZIP spanning districts, an
+        unmapped ZIP, a district serving two framework families, non-US).
+        A selection naming the ZIP's own authority is kept as the evidence
+        (it may pin the learner's edition); a different one — or an unusable
+        one (unknown / non-selectable authority, conflicting learner pins) —
+        is reported in ``overridden`` — there is no family framework override.
+        A district serving two framework families means the ZIP cannot
+        decide (the selection applies, else ``district_multiple_frameworks``
+        is returned). School and
+        district PINS (a school's or district's own curriculum choice) are
+        never inherited and are reported, never fail the resolution.
+        """
+        overridden: list[dict[str, Any]] = []
+        school = self._pin_evidence(
+            "school_pin", self._pins_for("school", req.school_id, as_of), considered
+        )
+        district = self._district_lookup(req, j, considered)
+        zip_error: dict[str, Any] | None = None
+        if isinstance(district, dict):
+            zip_error, district = district, None
+        district_pin = self._district_pin_evidence(req, district, as_of, considered)
+        catalogue = self._district_catalogue_evidence(district, j, considered)
+        # A ZIP whose district serves two framework families cannot decide
+        # (the in-school path fails closed with district_multiple_frameworks
+        # for the same input): the family's selection applies, or that body
+        # is returned. The state default never silently papers over it.
+        zip_ambiguous = False
+        if isinstance(catalogue, dict):
+            zip_error, catalogue, zip_ambiguous = catalogue, None, True
+        # An unusable family selection (unknown / non-selectable authority,
+        # conflicting learner pins) fails the resolution only when the ZIP
+        # cannot decide; when it does, the problem is reported, not fatal.
+        selection = self._selection_evidence(req, as_of, considered)
+        selection_error: dict[str, Any] | None = None
+        if isinstance(selection, dict):
+            selection_error, selection = selection, None
+        default = self._default_evidence(j, considered)
+
+        for e in (school, district_pin):
+            if isinstance(e, _Evidence):
+                overridden.append(
+                    {
+                        "tier": e.tier,
+                        "authorityId": e.authority.authority_id,
+                        "why": "homeschool learners never inherit a school's or district's "
+                        "own curriculum choice",
+                    }
+                )
+
+        zip_tiers: list[_Evidence] = []
+        if (
+            district is not None
+            and not zip_ambiguous
+            and self._zip_decides_district(req, district)
+        ):
+            zip_tiers = [e for e in (catalogue, default) if e is not None]
+            if zip_tiers:
+                j.warnings.append(
+                    "D-30: a homeschool learner follows the standards their ZIP code's "
+                    "jurisdiction serves; a family selection applies only when the ZIP "
+                    "cannot decide"
+                )
+        elif catalogue is not None:
+            overridden.append(
+                {
+                    "tier": catalogue.tier,
+                    "authorityId": catalogue.authority.authority_id,
+                    "why": "homeschool learners never inherit school/district curriculum; "
+                    "only a ZIP code that lies in this district decides their jurisdiction",
+                }
+            )
+
+        if not zip_tiers:
+            if selection_error is not None:
+                return selection_error
+            if selection is None and zip_error is not None:
+                return zip_error
+            if selection is not None and zip_error is not None:
+                j.warnings.append(
+                    "the ZIP code could not decide a jurisdiction "
+                    f"({zip_error.get('reason')}); the family's selection applies"
+                )
+            return ([selection] if selection is not None else []), overridden
+
+        if selection_error is not None:
+            overridden.append(
+                {
+                    "tier": "parent_selection" if req.authority_id else "learner_pin",
+                    "authorityId": req.authority_id,
+                    "why": "D-30: the family's framework selection could not be used "
+                    f"({selection_error.get('reason')}: {selection_error.get('message')}); "
+                    "the ZIP code decides a homeschool learner's standards",
+                }
+            )
+            j.warnings.append(
+                "the family's framework selection could not be used "
+                f"({selection_error.get('reason')}); the ZIP code's jurisdiction applies"
+            )
+        if selection is None:
+            return zip_tiers, overridden
+        if selection.authority.authority_id == zip_tiers[0].authority.authority_id:
+            # Same authority as the ZIP decides: the selection is the evidence
+            # (a learner pin may hold this learner's historical edition).
+            return [
+                _Evidence(
+                    selection.tier,
+                    selection.authority,
+                    selection.version_id,
+                    zip_tiers[0].district,
+                    selection.detail,
+                ),
+                *zip_tiers[1:],
+            ], overridden
+        overridden.append(
+            {
+                "tier": selection.tier,
+                "authorityId": selection.authority.authority_id,
+                "why": "D-30: homeschool learners follow their ZIP code's state standards; "
+                "a family framework selection does not override them",
+            }
+        )
+        return zip_tiers, overridden
+
+    def _zip_decides_district(self, req: ResolveRequest, district: District) -> bool:
+        """True when ``district`` comes from the learner's ZIP: the ZIP alone
+        named it, or the family picked it among the districts that ZIP spans
+        (an explicit ``district_id`` WITHOUT a ZIP is not ZIP evidence)."""
+        if not req.postal_code or self.catalogue is None:
+            return False
+        if not req.district_id:
+            return True
+        try:
+            match = self.catalogue.match_zip(req.postal_code)
+        except ValueError:
+            return False
+        if match.district is not None and match.district.id == district.id:
+            return True
+        return any(
+            c.district_id == district.id or (district.leaid and c.leaid == district.leaid)
+            for c in match.candidates
         )
 
     # ── evidence collection ───────────────────────────────────────────
@@ -524,6 +703,23 @@ class AuthorityResolver:
     def _district_evidence(
         self, req: ResolveRequest, j: _Jurisdiction, as_of: date, considered: list[dict[str, Any]]
     ) -> _Evidence | dict[str, Any] | None:
+        district = self._district_lookup(req, j, considered)
+        if isinstance(district, dict):
+            return district
+        pinned = self._district_pin_evidence(req, district, as_of, considered)
+        if isinstance(pinned, dict):
+            return pinned
+        if pinned is not None:
+            return pinned
+        return self._district_catalogue_evidence(district, j, considered)
+
+    def _district_lookup(
+        self, req: ResolveRequest, j: _Jurisdiction, considered: list[dict[str, Any]]
+    ) -> District | dict[str, Any] | None:
+        """The learner's catalogue district — from an explicit ``district_id``
+        or a US ZIP that lies in ONE NCES LEA — attached to ``j`` (country,
+        subdivision). An unknown id, a malformed / unmapped ZIP or a ZIP that
+        spans districts is an explicit unresolved body, never a guess."""
         district: District | None = None
         if self.catalogue is not None:
             if req.district_id:
@@ -549,16 +745,55 @@ class AuthorityResolver:
                         str(exc),
                         selection_required=True,
                     )
-                district = self.catalogue.resolve_district_by_zip(zip5)
+                match = self.catalogue.match_zip(zip5)
+                if match.selection_required:
+                    # BX10: the ZIP spans several NCES districts. Exactly as
+                    # identity-svc's `multiple_candidates` (FX10): NOTHING is
+                    # picked, however lopsided the weights — the family
+                    # chooses. Each candidate travels as an evidence row
+                    # (`scopeId` = LEAID, `districtId` = catalogue district
+                    # or the LEAID when it has no catalogue scope) so the
+                    # body stays inside the frozen CC-12 contract.
+                    for c in match.candidates:
+                        considered.append(
+                            {
+                                "tier": "postal_code_candidate",
+                                "scopeId": c.leaid,
+                                "districtId": c.district_id or c.leaid,
+                            }
+                        )
+                    # No state or authority is inferred either (the CC-12
+                    # never-infer rule for postal codes): the choice of
+                    # district is what decides them.
+                    return self._unresolved(
+                        "selection_required",
+                        [],
+                        considered,
+                        j,
+                        f"ZIP {zip5} spans {len(match.candidates)} school districts "
+                        f"({match.describe_candidates()}); a districtId is required — no "
+                        "district is picked from a postal code that spans districts",
+                        selection_required=True,
+                    )
+                district = match.district
                 if district is None:
                     # NEVER infer a state or authority from an unmapped ZIP.
+                    # BX10: the ZIP resolves through the NCES directory; say
+                    # which LEA it names when that LEA has no catalogue scope.
+                    nces_note = ""
+                    if match.candidates:
+                        only = match.candidates[0]
+                        nces_note = (
+                            f" (its NCES district is {only.leaid} "
+                            f"{only.name}, {only.state}, which has no catalogue scope)"
+                        )
                     return self._unresolved(
                         "postal_code_not_mapped",
                         [],
                         considered,
                         j,
-                        f"ZIP {zip5} is not mapped to any catalogue district; no authority is inferred "
-                        "from a postal code",
+                        f"ZIP {zip5} is not mapped to any catalogue district{nces_note}; no "
+                        "authority is inferred from a postal code",
                         selection_required=True,
                     )
         if district is not None:
@@ -580,17 +815,31 @@ class AuthorityResolver:
                     f"district '{district.id}' is in {district.country} but the request said {j.country}",
                     selection_required=True,
                 )
+        return district
+
+    def _district_pin_evidence(
+        self,
+        req: ResolveRequest,
+        district: District | None,
+        as_of: date,
+        considered: list[dict[str, Any]],
+    ) -> _Evidence | dict[str, Any] | None:
         pinned = self._pin_evidence(
             "district_pin",
             self._pins_for("district", district.id if district else req.district_id, as_of),
             considered,
         )
-        if isinstance(pinned, dict):
-            return pinned
-        if pinned is not None:
+        if isinstance(pinned, _Evidence):
             return _Evidence(
                 pinned.tier, pinned.authority, pinned.version_id, district, pinned.detail
             )
+        return pinned
+
+    def _district_catalogue_evidence(
+        self, district: District | None, j: _Jurisdiction, considered: list[dict[str, Any]]
+    ) -> _Evidence | dict[str, Any] | None:
+        """The framework the catalogue serves to ``district``: its approved
+        packs name ONE framework family (two is ambiguity, fails closed)."""
         if district is None or self.catalogue is None:
             return None
         families: dict[str, int] = {}

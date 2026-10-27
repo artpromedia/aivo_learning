@@ -137,6 +137,26 @@ export interface SkillSequencerDecision {
   usedNearestBandFallback: boolean;
   selected: NextSkillChoice | null;
   selectionReasonCodes: string[];
+  /**
+   * BX06: how the canonical-target focus shaped the pick. Absent when no
+   * focus was supplied.
+   *   focus_matched     — an eligible skill IS the objective's skill (in
+   *                       the window, or below it when the learner can do
+   *                       it now — reason code canonical-target-below-window);
+   *   prerequisite_path — the objective's skill is not yet reachable for
+   *                       this learner, so the walk picked its NEAREST
+   *                       eligible prerequisite (the bridge toward it);
+   *   unmatched         — neither: the generic walk decided.
+   */
+  canonicalFocus?: {
+    outcome: "focus_matched" | "prerequisite_path" | "unmatched";
+    /** Graph skills the focus names (by id or framework code). */
+    destinationSkillIds: string[];
+    /** prerequisite_path: the destination the picked skill builds toward. */
+    bridgeDestinationSkillId: string | null;
+    /** prerequisite_path: hops from the picked skill up to that destination. */
+    pathDistance: number | null;
+  };
 }
 
 export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null {
@@ -301,16 +321,77 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   const matchesFocus = (s: Skill) =>
     focusIds.has(s.id) || (s.frameworkRefs ?? []).some((r) => focusCodes.has(r.code));
   const hasFocus = focusIds.size > 0 || focusCodes.size > 0;
-  const focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
-  const pool = focusCandidates.length > 0 ? focusCandidates : candidates;
+  const destinations = hasFocus ? ordered.filter(matchesFocus) : [];
+  let focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
+  // BX06: an objective BELOW the learner's window (a review week: a grade-4
+  // class revisiting a grade-3 skill) that the learner can do now —
+  // unmastered, prerequisites satisfied — is taught directly. Same rule as
+  // the nearest-band fallback: foundations below the window are always
+  // acceptable. It is the objective itself (focus_matched), never one of
+  // its prerequisites dressed up as a bridge toward it.
+  let focusBelowWindow = false;
+  if (hasFocus && focusCandidates.length === 0) {
+    focusCandidates = destinations.filter((s) => {
+      const idx = bandIndexOf(s.gradeBand);
+      return idx !== null && idx < floor && !input.masteredSkillIds.has(s.id) && prereqsSatisfied(s);
+    });
+    focusBelowWindow = focusCandidates.length > 0;
+  }
+
+  // BX06: the objective's skill exists but is not yet eligible for THIS
+  // learner (its prerequisites sit inside their window, unmastered). The
+  // walk then picks the objective's NEAREST eligible prerequisite — the
+  // bridge toward it on the child's own path — instead of an unrelated
+  // generic next skill. Mastered destinations are not bridged toward.
+  let pathPool: Skill[] = [];
+  const pathDistance = new Map<string, { distance: number; destination: string }>();
+  if (hasFocus && focusCandidates.length === 0) {
+    const queue: Array<{ id: string; distance: number; destination: string }> = destinations
+      .filter((d) => !input.masteredSkillIds.has(d.id))
+      .map((d) => ({ id: d.id, distance: 0, destination: d.id }));
+    const seen = new Set(queue.map((q) => q.id));
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const pid of byId.get(cur.id)?.prerequisites ?? []) {
+        if (seen.has(pid) || !byId.has(pid)) continue;
+        seen.add(pid);
+        pathDistance.set(pid, { distance: cur.distance + 1, destination: cur.destination });
+        queue.push({ id: pid, distance: cur.distance + 1, destination: cur.destination });
+      }
+    }
+    pathPool = candidates.filter((s) => pathDistance.has(s.id));
+    if (pathPool.length === 0) {
+      // Foundations below the window are always acceptable (same rule as
+      // the nearest-band fallback): a prerequisite the learner can do now.
+      pathPool = ordered.filter((s) => {
+        const idx = bandIndexOf(s.gradeBand);
+        return (
+          pathDistance.has(s.id) &&
+          idx !== null &&
+          idx < floor &&
+          !input.masteredSkillIds.has(s.id) &&
+          prereqsSatisfied(s)
+        );
+      });
+    }
+    // Nearest to the objective first; walk order breaks ties (stable sort).
+    pathPool = [...pathPool].sort(
+      (a, b) => pathDistance.get(a.id)!.distance - pathDistance.get(b.id)!.distance,
+    );
+  }
+
+  const pool = focusCandidates.length > 0 ? focusCandidates : pathPool.length > 0 ? pathPool : candidates;
   const firstNonRecent = pool.find((s) => !recent.has(s.id));
   const pick = firstNonRecent ?? pool[0]!;
+  const onPath = focusCandidates.length === 0 && pathPool.length > 0 ? pathDistance.get(pick.id) ?? null : null;
   const selectionReasonCodes = [
     ...(focusCandidates.length > 0
-      ? ["canonical-target-focus"]
-      : hasFocus
-        ? ["canonical-focus-unmatched"]
-        : []),
+      ? ["canonical-target-focus", ...(focusBelowWindow ? ["canonical-target-below-window"] : [])]
+      : onPath
+        ? ["canonical-target-prerequisite-path"]
+        : hasFocus
+          ? ["canonical-focus-unmatched"]
+          : []),
     usedNearestBandFallback ? "nearest-band-fallback" : "topological-order-first-eligible",
     ...(firstNonRecent && firstNonRecent !== pool[0] ? ["recency-rotated"] : []),
     ...(firstNonRecent === undefined ? ["recency-unavoidable"] : []),
@@ -327,5 +408,13 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     graphTitle: graph?.title ?? input.subject,
     graphFramework: graph?.framework ?? "AIVO",
   };
-  return { ...base, selected, selectionReasonCodes };
+  const canonicalFocus: SkillSequencerDecision["canonicalFocus"] = hasFocus
+    ? {
+        outcome: focusCandidates.length > 0 ? "focus_matched" : onPath ? "prerequisite_path" : "unmatched",
+        destinationSkillIds: destinations.map((d) => d.id),
+        bridgeDestinationSkillId: onPath?.destination ?? null,
+        pathDistance: onPath?.distance ?? null,
+      }
+    : undefined;
+  return { ...base, selected, selectionReasonCodes, ...(canonicalFocus ? { canonicalFocus } : {}) };
 }

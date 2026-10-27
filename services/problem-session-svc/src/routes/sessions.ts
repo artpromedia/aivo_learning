@@ -5,6 +5,14 @@ import { ProblemSessionNotFoundError } from "../services/problem-session-store.j
 import { countEventTypes, summarizeAttempts } from "../services/problem-session-scoring.js";
 import { maybeEmitRecommendationSignals } from "../services/recommendation-signal-emitter.js";
 import { requireLearnerAccess, requireSessionAccess } from "../lib/learner-access.js";
+import {
+  appendAttemptSchema,
+  appendSnapshotSchema,
+  completeSessionSchema,
+  createSessionSchema,
+  getSessionSchema,
+  recentSessionsSchema,
+} from "./schemas.js";
 
 interface CreateSessionBody {
   // tenantId is read from the authenticated caller, NOT trusted from the
@@ -49,7 +57,7 @@ export function registerSessionRoutes(
   store: ProblemSessionStore,
   db: any | null | undefined = null,
 ): void {
-  app.post<{ Body: CreateSessionBody }>("/api/problem-sessions", async (request, reply) => {
+  app.post<{ Body: CreateSessionBody }>("/api/problem-sessions", { schema: createSessionSchema }, async (request, reply) => {
     const body = request.body ?? ({} as CreateSessionBody);
     for (const field of REQUIRED_CREATE_FIELDS) {
       if (!body[field] || typeof body[field] !== "string") {
@@ -91,7 +99,7 @@ export function registerSessionRoutes(
     return reply.code(201).send(session);
   });
 
-  app.get<{ Params: { id: string } }>("/api/problem-sessions/:id", async (request, reply) => {
+  app.get<{ Params: { id: string } }>("/api/problem-sessions/:id", { schema: getSessionSchema }, async (request, reply) => {
     const session = await store.getSession(request.params.id);
     const ownership = await requireSessionAccess(db, request, reply, session);
     if (!ownership) return;
@@ -115,7 +123,7 @@ export function registerSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: AppendAttemptBody;
-  }>("/api/problem-sessions/:id/attempts", async (request, reply) => {
+  }>("/api/problem-sessions/:id/attempts", { schema: appendAttemptSchema }, async (request, reply) => {
     const session = await store.getSession(request.params.id);
     const ownership = await requireSessionAccess(db, request, reply, session);
     if (!ownership) return;
@@ -142,7 +150,7 @@ export function registerSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: AppendSnapshotBody;
-  }>("/api/problem-sessions/:id/snapshots", async (request, reply) => {
+  }>("/api/problem-sessions/:id/snapshots", { schema: appendSnapshotSchema }, async (request, reply) => {
     if (!request.body?.surfaceId || !request.body?.snapshotType) {
       return reply.code(400).send({ error: "surfaceId and snapshotType are required" });
     }
@@ -182,6 +190,7 @@ export function registerSessionRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/problem-sessions/:id/complete",
+    { schema: completeSessionSchema },
     async (request, reply) => {
       const existing = await store.getSession(request.params.id);
       const ownership = await requireSessionAccess(db, request, reply, existing);
@@ -198,12 +207,13 @@ export function registerSessionRoutes(
     },
   );
 
-  app.get<{ Params: { learnerId: string }; Querystring: { limit?: string } }>(
+  app.get<{ Params: { learnerId: string }; Querystring: { limit?: number } }>(
     "/api/problem-sessions/learner/:learnerId/recent",
+    { schema: recentSessionsSchema },
     async (request, reply) => {
       const ownership = await requireLearnerAccess(db, request, reply, request.params.learnerId);
       if (!ownership) return;
-      const limit = request.query?.limit ? Math.min(Number(request.query.limit), 100) : 20;
+      const limit = request.query?.limit ?? 20;
       const sessions = await store.listRecentForLearner(ownership.learnerId, limit);
       return { sessions };
     },

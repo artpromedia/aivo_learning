@@ -25,7 +25,8 @@ export type ClassroomCapability =
   | "CHANGE_NOTIFICATIONS"
   | "SOURCE_LAUNCH_LINK"
   | "SUBMISSION_WRITE"
-  | "GRADE_WRITEBACK";
+  | "GRADE_WRITEBACK"
+  | "CALENDAR_READ";
 
 export type CapabilityStatus =
   | "ACTIVE"

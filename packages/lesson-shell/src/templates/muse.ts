@@ -39,7 +39,9 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "muse",
     version: 1,
     skillCode: "ART.K2.C1",
+    graphSkillIds: ["ncas.arts.k2.create.imagine", "prek.creative-arts.explore-material"],
     difficultyBand: "on_grade",
+    gradeBand: "K-2",
     lesson: {
       title: "Shapes become animals",
       objective: "Turn simple shapes into an animal drawing.",
@@ -169,7 +171,9 @@ export const MUSE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "muse",
     version: 1,
     skillCode: "ART.K2.E1",
+    graphSkillIds: ["ncas.arts.k2.create.draft"],
     difficultyBand: "on_grade",
+    gradeBand: "K-2",
     lesson: {
       title: "A picture that feels like morning",
       objective: "Turn the feeling of 'morning' into a picture that is all yours.",

@@ -11,12 +11,16 @@
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts",
     "lesson:eval": "tsx evals/cli.ts",
     "lesson:eval:test": "tsx --test evals/__tests__/*.test.ts",
+    "lessons:pregenerate": "tsx scripts/pregenerate-lessons.ts",
+    "lessons:promote": "tsx scripts/promote-lesson-scripts.ts",
     "content-review:packet": "tsx scripts/content-review-packet.ts",
     "task-support:seed": "tsx scripts/task-support-seed.ts",
-    "task-support:fixtures": "tsx scripts/task-support-fixtures.ts"
+    "task-support:fixtures": "tsx scripts/task-support-fixtures.ts",
+    "coverage:matrix": "tsx evals/coverage-matrix.ts"
   },
   "dependencies": {
     "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/answer-withholding": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/db": "workspace:*",

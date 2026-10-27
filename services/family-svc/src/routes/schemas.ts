@@ -776,7 +776,8 @@ export const updateLearnerSettingsByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 403: errorResponse },
+  // 400: BX06 closed-key alignmentPreferences validation.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
 export const getInboxByParentIdSchema = {
@@ -2415,6 +2416,10 @@ const roleTaskCoverageSchema = {
     kind: { type: "string" },
     verdict: { type: "string", enum: ["available", "unavailable", "no_producer"] },
     reason: { type: "string" },
+    complete: { type: "boolean" },
+    returnedCount: { type: "integer", minimum: 0 },
+    totalCount: { type: ["integer", "null"], minimum: 0 },
+    nextCursor: { type: ["string", "null"] },
   },
   additionalProperties: false,
 } as const;
@@ -2426,6 +2431,9 @@ const roleTaskFeedResponse = {
     role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
     viewerUserId: { type: "string" },
     generatedAt: { type: "string" },
+    contractVersion: { type: "string", enum: ["role-tasks/2"] },
+    scope: { type: "object", required: ["learnerId"], properties: { learnerId: { type: ["string", "null"] } }, additionalProperties: false },
+    pagination: { type: "object", required: ["consistency", "pageSize"], properties: { consistency: { type: "string", enum: ["live-keyset"] }, pageSize: { type: "integer", minimum: 1, maximum: 200 } }, additionalProperties: false },
     tasks: { type: "array", items: roleTaskSchema },
     coverage: { type: "array", items: roleTaskCoverageSchema },
   },
@@ -2445,10 +2453,14 @@ export const getRoleTasksSchema = {
        */
       role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
       tz: { type: "string" },
+      learnerId: { type: "string", format: "uuid" },
+      kind: { type: "string", enum: ["grading_due", "access_exception", "session_within_hour", "session_note_due", "goal_review_due", "shared_assignment_today", "upcoming_session", "class_starting_soon", "observation_requested", "iep_input_requested"] },
+      limit: { type: "integer", minimum: 1, maximum: 200 },
+      cursor: { type: "string", maxLength: 2048 },
     },
     additionalProperties: false,
   },
-  response: { 200: roleTaskFeedResponse, 401: errorResponse, 403: errorResponse },
+  response: { 200: roleTaskFeedResponse, 400: errorResponse, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 /**

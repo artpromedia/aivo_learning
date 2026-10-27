@@ -26,6 +26,7 @@ import {
   subscriptions,
   learnerPlanAssignments,
   parentNotifications,
+  enqueueAdaptiveEvent,
   withTenantContext,
   withoutTenantContext,
   type TenantTransaction,
@@ -3284,6 +3285,24 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       await tx
         .insert(classroomEnrollments)
         .values({ classroomId: classroom.id, learnerId: learner.id } as any);
+      // BX08 item 1: joining a classroom (re)generates the learner's pacing
+      // plan in brain-svc — outbox row in the SAME tx as the enrollment.
+      await enqueueAdaptiveEvent(tx as any, {
+        tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
+        learnerId: learner.id,
+        eventType: "pacing.refresh.requested",
+        aggregateType: "classroom_enrollment",
+        aggregateId: classroom.id,
+        payload: {
+          tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
+          reason: "classroom_joined",
+          learnerIds: [learner.id],
+        },
+        sourceService: "family-svc",
+        audience: "brain-svc",
+        targetPath: "/api/brain/pacing/internal/pacing-refresh",
+        idempotencyKey: `pacing-refresh|classroom_joined|${learner.id}|${classroom.id}`,
+      });
       return { learner, classroomId: classroom.id, teacherName: teacherRow?.name, schoolId };
     });
 

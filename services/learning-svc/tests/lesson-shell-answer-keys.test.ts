@@ -74,11 +74,12 @@ interface Family {
  * plan. `mastery`/`theta` steer the adaptation band (default on_grade); the
  * band decides which authored templates are exact matches for selection.
  */
-async function seedFamily(opts: { mastery?: number; theta?: number; accommodations?: string[] } = {}): Promise<Family> {
+async function seedFamily(opts: { mastery?: number; theta?: number; accommodations?: string[]; grade?: string } = {}): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const mastery = opts.mastery ?? 0.62;
   const theta = opts.theta ?? 0.1;
+  const grade = opts.grade ?? "3";
 
   const [t] = await db.insert(tenants).values({ name: `keys-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db
@@ -91,7 +92,7 @@ async function seedFamily(opts: { mastery?: number; theta?: number; accommodatio
     .returning();
   const [learner] = await db
     .insert(learners)
-    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Ivy Keys", gradeLevel: "3" } as any)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Ivy Keys", gradeLevel: grade } as any)
     .returning();
 
   await db.insert(brainStates).values({
@@ -100,7 +101,7 @@ async function seedFamily(opts: { mastery?: number; theta?: number; accommodatio
     masteryLevels: { math: mastery },
     functioningLevelProfile: { level: "STANDARD" },
     activeAccommodations: opts.accommodations ?? [],
-    curriculumAlignment: { grade_band: "3" },
+    curriculumAlignment: { grade_band: grade },
     approvalStatus: "approved",
     version: 1,
   } as any);
@@ -450,18 +451,25 @@ interface SceneRoute {
   band?: { mastery: number; theta: number };
   /** Brain-state accommodations (adaptation.ts ACCOMMODATION_FLAGS) for the seeded learner. */
   accommodations?: string[];
+  /** Learner grade for the route (default "3") — the B23/C2 grade guard only
+   *  serves templates within the learner's band group, so routes targeting
+   *  K-2 content seed a K-2 learner. */
+  grade?: string;
 }
 
 /** One authored path per answer kind (see the template inventory in templates/*.ts). */
 const SCENE_ROUTES: SceneRoute[] = [
-  { kind: "choice", tutor: "nova" }, // nova.stage-handoff.v1 (after the three earlier on-grade templates)
+  { kind: "choice", tutor: "nova", grade: "K" }, // nova.stage-handoff.v1 (K-2 content: needs a K-2 learner)
   { kind: "count", tutor: "nova" }, // nova.fractions-number-line.v1 (band interface)
-  { kind: "range", tutor: "nova" }, // nova.right-angles.v1 (band interface)
-  { kind: "values", tutor: "nova", band: { mastery: 0.9, theta: 1.2 } }, // nova.balance-equations.v1 (above_grade)
-  { kind: "placement", tutor: "spark" }, // spark.sink-or-float-lab.v1
+  // BX01: grade-3 Nova now BINDS objective-first to the 3.NF.A.1 templates,
+  // outranking the recency steering — a grade-4 learner (target 4.NBT.B.4,
+  // no authored lesson) keeps these routes on the band heuristic.
+  { kind: "range", tutor: "nova", grade: "4" }, // nova.right-angles.v1 (band interface)
+  { kind: "values", tutor: "nova", grade: "4", band: { mastery: 0.9, theta: 1.2 } }, // nova.balance-equations.v1 (above_grade)
+  { kind: "placement", tutor: "spark", grade: "2" }, // spark.sink-or-float-lab.v1 (grade-2 content)
   { kind: "goal", tutor: "pixel" }, // pixel.fix-the-bug-square.v1
-  { kind: "echo", tutor: "cadence" }, // cadence.eight-count-beat.v1
-  { kind: "none", tutor: "muse" }, // muse.morning-picture.v1 (ink, unscored)
+  { kind: "echo", tutor: "cadence", grade: "2" }, // cadence.eight-count-beat.v1 (grade-2 content)
+  { kind: "none", tutor: "muse", grade: "2" }, // muse.morning-picture.v1 (K-2 content, ink, unscored)
 ];
 
 /** The authored template for a route and the exact-band templates registered before it. */
@@ -476,7 +484,7 @@ function routeTemplates(route: SceneRoute, band: "on_grade" | "above_grade") {
 async function prepareSceneRoute(route: SceneRoute) {
   const band = route.band ? "above_grade" : "on_grade";
   const { target, skip } = routeTemplates(route, band);
-  const fam = await seedFamily({ ...route.band, accommodations: route.accommodations });
+  const fam = await seedFamily({ ...route.band, accommodations: route.accommodations, grade: route.grade });
   await seedRecentCompleted(fam, route.tutor, skip);
   const prep = await prepare(fam, { tutorSlug: route.tutor });
   assert.equal(prep.body.status, "ready", `${route.tutor}/${route.kind}: ${JSON.stringify(prep.body)}`);

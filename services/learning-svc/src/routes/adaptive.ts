@@ -66,8 +66,9 @@ import {
   type GradeBand,
 } from "@aivo/scoring";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { buildAdaptationExplanation } from "../services/adaptation-explanation.js";
+import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
+import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -225,6 +226,23 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     if (!explanation) {
       return reply.code(404).send({ error: "no_decision_recorded" });
     }
+    // IX03: the child's OWN read (the lesson's "Why this lesson?" panel and
+    // chip) gets the learner register only. The adult copy and evidence refs
+    // name the delivery level, enrolled grade and break preview band, and the
+    // plan's reading demand and readability ARE the child's level, so only
+    // the content's source, version and locale travel. Adults keep the record.
+    if (access.relationship === "self") {
+      return {
+        explanation: learnerAdaptationExplanation(explanation),
+        contentProvenance: plan
+          ? {
+              contentSource: plan.contentSource ?? null,
+              contentVersion: plan.contentVersion ?? null,
+              contentLocale: plan.contentLocale ?? null,
+            }
+          : null,
+      };
+    }
     return {
       explanation,
       // Additive content provenance (migration 0232): the plan row's reading
@@ -356,12 +374,39 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         }
       }
       const deliveryLevel = deliveryBySubject[key] ?? globalDelivery ?? gradeBand ?? null;
+      const gapBands =
+        gradeBand && deliveryLevel ? gradeBandIndex(gradeBand) - gradeBandIndex(deliveryLevel) : null;
+      // BX01: the walk window [delivery level .. enrolled grade] measured in
+      // GRAPH skills — the same ids the sequencer walks and completions now
+      // record evidence under. skillsToGrade counts the window's skills
+      // without independent mastery evidence; caughtUp = the delivery level
+      // has reached the enrolled grade band.
+      let skillsToGrade: number | null = null;
+      if (gradeBand) {
+        const gradeIdx = gradeBandIndex(gradeBand);
+        const floorIdx = deliveryLevel ? Math.min(gradeBandIndex(deliveryLevel), gradeIdx) : gradeIdx;
+        const masteredIndependent = new Set<string>();
+        if (skills) {
+          for (const [skillId, outcome] of skills) {
+            if (outcome === "mastered_independent") masteredIndependent.add(skillId);
+          }
+        }
+        skillsToGrade = graphsForSubject(key)
+          .flatMap((g) => g.skills)
+          .filter((s) => {
+            const band = normalizeGradeBand(s.gradeBand === "PRE_K" ? "K" : s.gradeBand);
+            if (!band) return false;
+            const idx = gradeBandIndex(band);
+            return idx >= floorIdx && idx <= gradeIdx && !masteredIndependent.has(s.id);
+          }).length;
+      }
       subjects[key] = {
         subjectKey: key,
         gradeBand: gradeBand ?? null,
         deliveryLevel,
-        gapBands:
-          gradeBand && deliveryLevel ? gradeBandIndex(gradeBand) - gradeBandIndex(deliveryLevel) : null,
+        gapBands,
+        caughtUp: gapBands !== null && gapBands <= 0,
+        skillsToGrade,
         counts,
         distinctSkills: skills?.size ?? 0,
         latestTargetStandard: latestTargetBySubject.get(key) ?? null,
@@ -859,7 +904,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     },
   }, async (request, reply) => {
     const learnerId = (request.params as any).learnerId;
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const auth = (request as any).auth ?? {};
     const role = String(auth.role ?? "");
@@ -915,7 +960,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     },
   }, async (request, reply) => {
     const learnerId = (request.params as any).learnerId;
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const auth = (request as any).auth ?? {};
     const role = String(auth.role ?? "");

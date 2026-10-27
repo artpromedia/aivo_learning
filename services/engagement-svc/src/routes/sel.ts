@@ -1,8 +1,9 @@
 import { FastifyInstance } from "fastify";
-import { eq, desc } from "drizzle-orm";
-import { selCheckins, breakActivities } from "@aivo/db";
-import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
+import { selCheckins, breakActivities, learners } from "@aivo/db";
+import { authenticateRequest } from "../auth.js";
 import { emitEngagementAudit } from "../lib/audit.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
 import {
   selCheckinSchema,
   getSelCheckinsByLearnerIdSchema,
@@ -222,14 +223,15 @@ export function registerSelRoutes(
       notes?: string;
     };
 
-    if (!requireSelfOrRole(claims, body.learnerId, "PARENT", "TEACHER", "PLATFORM_ADMIN")) {
-      return reply.status(403).send({ error: "Forbidden" });
-    }
+    const ownership = await requireLearnerAccess(db, reply, claims, body.learnerId, {
+      action: "write",
+    });
+    if (!ownership) return;
 
     const [checkin] = await db
       .insert(selCheckins)
       .values({
-        learnerId: body.learnerId,
+        learnerId: ownership.learnerId,
         emotion: body.emotion,
         intensity: body.intensity || 3,
         notes: body.notes,
@@ -241,8 +243,8 @@ export function registerSelRoutes(
       db,
       request,
       eventType: "SEL_CHECKIN_RECORDED",
-      tenantId: claims.tenantId ?? null,
-      learnerId: body.learnerId,
+      tenantId: ownership.tenantId,
+      learnerId: ownership.learnerId,
       resourceId: checkin.id,
       resourceType: "sel_checkin",
       details: { emotion: body.emotion, intensity: body.intensity ?? 3 },
@@ -260,27 +262,37 @@ export function registerSelRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (
-        !requireSelfOrRole(
-          claims,
-          learnerId,
-          "PARENT",
-          "TEACHER",
-          "CAREGIVER",
-          "THERAPIST",
-          "PLATFORM_ADMIN",
-        )
-      ) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
+      if (!ownership) return;
 
       const checkins = await db
-        .select()
+        .select(getTableColumns(selCheckins))
         .from(selCheckins)
-        .where(eq(selCheckins.learnerId, learnerId))
+        .innerJoin(learners, eq(learners.id, selCheckins.learnerId))
+        .where(
+          and(
+            eq(selCheckins.learnerId, ownership.learnerId),
+            eq(learners.tenantId, ownership.tenantId),
+          ),
+        )
         .orderBy(desc(selCheckins.createdAt))
         .limit(30);
+
+      if (!ownership.isSelf) {
+        await emitEngagementAudit({
+          db,
+          request,
+          eventType: "engagement.sel.read",
+          tenantId: ownership.tenantId,
+          learnerId: ownership.learnerId,
+          actor: { sub: claims.sub, role: claims.role },
+          resourceType: "sel_checkin",
+          details: { relationship: ownership.relationship, count: checkins.length },
+        });
+      }
 
       return checkins;
     },
@@ -325,14 +337,15 @@ export function registerSelRoutes(
       trigger?: string;
     };
 
-    if (!requireSelfOrRole(claims, body.learnerId, "PARENT", "TEACHER", "PLATFORM_ADMIN")) {
-      return reply.status(403).send({ error: "Forbidden" });
-    }
+    const ownership = await requireLearnerAccess(db, reply, claims, body.learnerId, {
+      action: "write",
+    });
+    if (!ownership) return;
 
     const [activity] = await db
       .insert(breakActivities)
       .values({
-        learnerId: body.learnerId,
+        learnerId: ownership.learnerId,
         activityType: body.activityType,
         durationSeconds: body.durationSeconds || 0,
         trigger: body.trigger,
@@ -344,8 +357,8 @@ export function registerSelRoutes(
       db,
       request,
       eventType: "BREAK_LOGGED",
-      tenantId: claims.tenantId ?? null,
-      learnerId: body.learnerId,
+      tenantId: ownership.tenantId,
+      learnerId: ownership.learnerId,
       resourceId: activity.id,
       resourceType: "break_activity",
       details: {
@@ -365,25 +378,22 @@ export function registerSelRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
-      if (
-        !requireSelfOrRole(
-          claims,
-          learnerId,
-          "PARENT",
-          "TEACHER",
-          "CAREGIVER",
-          "THERAPIST",
-          "PLATFORM_ADMIN",
-        )
-      ) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
+      if (!ownership) return;
 
       const breaks = await db
-        .select()
+        .select(getTableColumns(breakActivities))
         .from(breakActivities)
-        .where(eq(breakActivities.learnerId, learnerId))
+        .innerJoin(learners, eq(learners.id, breakActivities.learnerId))
+        .where(
+          and(
+            eq(breakActivities.learnerId, ownership.learnerId),
+            eq(learners.tenantId, ownership.tenantId),
+          ),
+        )
         .orderBy(desc(breakActivities.createdAt))
         .limit(20);
 

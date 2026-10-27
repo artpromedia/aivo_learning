@@ -74,6 +74,10 @@ const welcome = (id: string): Step => ({ id, stage: "ready", kind: "welcome", pr
 interface BandLessonInput {
   id: string;
   skillCode: string;
+  /** BX01: skill-graph ids this lesson gives evidence for (first = primary). */
+  graphSkillIds: string[];
+  /** Grade span of the lesson's content (B23/C2 guard; `parseGradeSpan` syntax). */
+  gradeBand: string;
   scene: SceneSpec;
   title: string;
   objective: string;
@@ -91,7 +95,9 @@ function bandLesson(input: BandLessonInput): LessonTemplate {
     tutorSlug: "nova",
     version: 1,
     skillCode: input.skillCode,
+    graphSkillIds: input.graphSkillIds,
     difficultyBand: BAND_TO_DIFFICULTY[input.scene.band],
+    gradeBand: input.gradeBand,
     lesson: {
       title: input.title,
       objective: input.objective,
@@ -115,7 +121,9 @@ const FRACLINE = bandScene("band-fracline");
 
 const FRACTIONS_ON_A_LINE = bandLesson({
   id: "nova.fractions-number-line.v1",
+  gradeBand: "3",
   skillCode: "3.NF.A.2 — Fractions on a number line",
+  graphSkillIds: ["ccss-math.3.NF.A.1"],
   scene: FRACLINE,
   title: "Fractions on a number line",
   objective: "Place a fraction on a number line by counting equal hops from 0.",
@@ -239,7 +247,15 @@ const ANGLE = bandScene("band-angle");
 
 const RIGHT_ANGLES = bandLesson({
   id: "nova.right-angles.v1",
+  gradeBand: "4",
   skillCode: "4.MD.C.5 — Angle measure",
+  // No graph annotation on purpose: the math graph holds no angle-measure
+  // node near grade 4, and the launch red-team review confirmed that the
+  // earlier ccss-math.2.G.A.1 annotation (grade-2 "recognise shapes") put
+  // this lesson's evidence on a node two grades below the work and outside
+  // every on-grade walk window. An honest unbound serve beats mis-keyed
+  // evidence; annotate when a real angle node lands in the graph.
+  graphSkillIds: [],
   scene: ANGLE,
   title: "Right angles",
   objective: "Recognise a right angle and build one at exactly 90 degrees.",
@@ -346,7 +362,9 @@ const BALANCE = bandScene("band-balance");
 
 const BALANCE_EQUATIONS = bandLesson({
   id: "nova.balance-equations.v1",
+  gradeBand: "6",
   skillCode: "6.EE.B.7 — Solve one-step equations",
+  graphSkillIds: ["ccss-math.6.EE.B.5"],
   scene: BALANCE,
   title: "Keeping the equation balanced",
   objective: "Solve x + a = b by taking the same amount from both sides.",
@@ -455,7 +473,9 @@ const COORDPLOT = bandScene("band-coordplot");
 
 const COORDINATE_PLANE = bandLesson({
   id: "nova.coordinate-plane.v1",
+  gradeBand: "6",
   skillCode: "6.G.A.3 — Polygons in the coordinate plane",
+  graphSkillIds: ["ccss-math.5.G.A.1"],
   scene: COORDPLOT,
   title: "Points on the coordinate plane",
   objective: "Read and plot points as (x, y), then use them to find a rectangle's area.",
@@ -562,7 +582,9 @@ const FUNCGRAPH = bandScene("band-funcgraph");
 
 const LINEAR_FUNCTIONS = bandLesson({
   id: "nova.linear-functions.v1",
+  gradeBand: "9-12",
   skillCode: "A-CED.A.2 — Create equations in two variables",
+  graphSkillIds: ["ccss-math.HSF.BF.A.1"],
   scene: FUNCGRAPH,
   title: "Fitting a line to two points",
   objective: "Find the slope and intercept of the line through two given points.",

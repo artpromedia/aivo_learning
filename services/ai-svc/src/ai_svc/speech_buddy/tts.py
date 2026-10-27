@@ -163,13 +163,45 @@ class LitellmTTS:
         )
 
 
+class OwnedTTS:
+    name = "aivo-tts"
+
+    async def synthesize(
+        self, text: str, *, age_band, slow_talk=False, locale="en", tenant_id=None
+    ):
+        from ..services.owned_media import invoke_owned_media
+
+        result = await invoke_owned_media(
+            modality="speech",
+            tenant_id=tenant_id,
+            purpose=SPEECH_BUDDY_TTS_PURPOSE,
+            text=text,
+            locale=locale,
+            voice=VOICE_PRESETS[age_band],
+            slow_talk=slow_talk,
+        )
+        return TTSResult(
+            audio_bytes=result.output.audio_bytes or b"",
+            mime_type="audio/wav",
+            voice=VOICE_PRESETS[age_band],
+            wpm=SLOW_TALK_WPM if slow_talk else DEFAULT_WPM,
+            model=result.model,
+        )
+
+
 def get_default_tts() -> TTSAdapter:
     provider = (os.environ.get("SPEECH_BUDDY_TTS_PROVIDER") or "mock").lower()
+    if provider == "owned":
+        return OwnedTTS()
+    if provider == "openai" and (
+        os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+    ):
+        raise RuntimeError("SPEECH_BUDDY_TTS_PROVIDER=owned is required in production")
     if provider == "openai":
         return LitellmTTS()
     if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
         raise RuntimeError(
-            "SPEECH_BUDDY_TTS_PROVIDER=openai is required in production; mock TTS is forbidden"
+            "SPEECH_BUDDY_TTS_PROVIDER=owned is required in production; mock TTS is forbidden"
         )
     return MockTTS()
 

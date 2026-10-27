@@ -1,40 +1,9 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, or, asc, sql } from "drizzle-orm";
-import {
-  quests,
-  questProgress,
-  xpEvents,
-  virtualCurrency,
-  currencyTransactions,
-  learners,
-} from "@aivo/db";
+import { eq, and, asc, ne, sql } from "drizzle-orm";
+import { quests, questProgress, xpEvents, virtualCurrency, currencyTransactions } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
 import { emitEngagementAudit } from "../lib/audit.js";
-
-/**
- * Resolve the canonical `learners.id` for a request.
- *
- * Frontend historically passes `user.id` (users.id) as the "learnerId" because
- * the auth provider only exposes the user object. `learners.id` is different
- * from `users.id`, so we accept either form and resolve to the canonical
- * `learners.id`. Falls back to `claims.sub -> learners.userId` when no input
- * is supplied. Returns `null` if no matching learner row exists.
- */
-async function resolveLearnerId(
-  db: ReturnType<typeof import("@aivo/db").createDb>,
-  candidate: string | undefined | null,
-  authUserId: string | undefined | null,
-): Promise<string | null> {
-  const id = candidate || authUserId;
-  if (!id) return null;
-  const [row] = await db
-    .select({ id: learners.id })
-    .from(learners)
-    .where(or(eq(learners.id, id), eq(learners.userId, id)))
-    .limit(1);
-  return row?.id ?? null;
-}
 import { QUEST_WORLDS, resolveQuestWorld } from "../quest-worlds.js";
 import {
   getQuestsWorldsSchema,
@@ -122,7 +91,9 @@ export function registerQuestRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.params as { learnerId: string };
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "read",
+      });
       if (!ownership) return;
       const progress = await db
         .select()
@@ -148,7 +119,9 @@ export function registerQuestRoutes(
         return (reply as any).status(400).send({ error: "learnerId and questId required" });
       }
 
-      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
       if (!ownership) return;
       const learnerId = ownership.learnerId;
 
@@ -213,14 +186,25 @@ export function registerQuestRoutes(
         return (reply as any).status(400).send({ error: "score must be 0-100" });
       }
 
-      const learnerId = await resolveLearnerId(db, rawLearnerId, claims.sub);
-      if (!learnerId) {
-        return (reply as any).status(404).send({ error: "learner_not_found" });
-      }
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId, {
+        action: "write",
+      });
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [quest] = await db.select().from(quests).where(eq(quests.id, questId));
       if (!quest) {
         return (reply as any).status(404).send({ error: "quest_not_found", questId });
+      }
+      // BX04: a graph-bound chapter completes ONLY from lesson.completed
+      // evidence on its own skills (internal-engagement.ts), never from the
+      // client's own POST.
+      const boundSkills = (quest.graphSkillIds ?? []) as string[];
+      if (boundSkills.length > 0) {
+        return (reply as any).status(409).send({
+          error: "evidence_required",
+          message: "this chapter advances from completed lessons on its skills, not from this endpoint",
+        });
       }
 
       const [existing] = await db
@@ -244,7 +228,11 @@ export function registerQuestRoutes(
         };
       }
 
-      await db
+      // BX04 adversarial review: the status flip is the award gate. Two
+      // in-flight completes can both pass the read above; only the request
+      // whose UPDATE actually moves the row off COMPLETED awards XP/coins —
+      // the loser takes the already-completed path below.
+      const flipped = await db
         .update(questProgress)
         .set({
           status: "COMPLETED",
@@ -252,11 +240,27 @@ export function registerQuestRoutes(
           completedAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(and(eq(questProgress.learnerId, learnerId), eq(questProgress.questId, questId)));
+        .where(
+          and(
+            eq(questProgress.learnerId, learnerId),
+            eq(questProgress.questId, questId),
+            ne(questProgress.status, "COMPLETED"),
+          ),
+        )
+        .returning({ id: questProgress.id });
+      if (flipped.length === 0) {
+        return {
+          completed: true,
+          score: existing.score ?? score,
+          xpAwarded: 0,
+          coinAwarded: 0,
+          alreadyCompleted: true,
+        };
+      }
 
       const xpAmount = quest.xpReward ?? 50;
       const coinAmount = quest.coinReward ?? 10;
-      const tenantId = claims.tenantId || claims.sub;
+      const tenantId = ownership.tenantId;
 
       await db.insert(xpEvents).values({
         tenantId,

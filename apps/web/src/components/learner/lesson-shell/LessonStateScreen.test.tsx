@@ -215,4 +215,28 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     expect(document.body.textContent).toContain("You did ALL your learning this week!");
     expect(document.body.textContent).toContain("More learning time unlocks");
   });
+
+  it("empty_curriculum + no_lesson_for_grade: renders the honest grade state with its own back CTA (B23/C2)", () => {
+    render(<LessonStateScreen {...baseProps} state="empty_curriculum" context={{ reason: "no_lesson_for_grade" }} />);
+    expect(document.body.textContent).toContain("Nova doesn't have a lesson for your grade yet");
+    expect(document.body.textContent).toContain("New lessons are on the way. Try another tutor today.");
+    // Its OWN back CTA key (noLessonForGradeCta), routed to the stage hub.
+    const back = ctas().find((el) => el.textContent?.includes("Back to my tutors"));
+    expect(back).toBeTruthy();
+    expect(back!.getAttribute("href")).toBe("/learner/stages");
+    // Never the generic planned-curriculum copy, and never a grade label.
+    expect(document.body.textContent).not.toContain("Your lessons are being planned");
+  });
+
+  it("empty_curriculum + objective_unverified: keeps the waiting-for-the-right-lesson copy and a retry (WS8 G)", () => {
+    const onRetry = vi.fn();
+    render(
+      <LessonStateScreen {...baseProps} state="empty_curriculum" context={{ reason: "objective_unverified" }} onRetry={onRetry} />,
+    );
+    expect(document.body.textContent).toContain("Nova is waiting for the right lesson");
+    const [primary] = ctas();
+    expect(primary.textContent).toContain("Try again");
+    act(() => primary.click());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/answer-withholding": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/content-pack": "workspace:*",

@@ -7,6 +7,7 @@ import {
   buildLessonInstructionContract,
   checkLessonConformance,
   contentAccessFingerprint,
+  graphSkillIdsMatchSkill,
   skillCodeMatchesSkill,
   type BuildLessonInstructionContractInput,
 } from "../adaptive/instruction-contract.js";
@@ -167,5 +168,47 @@ describe("checkLessonConformance", () => {
     expect(skillCodeMatchesSkill("ccss-math.4.NF.A.1", skill)).toBe(true);
     expect(skillCodeMatchesSkill("4.nf.a.1", skill)).toBe(true);
     expect(skillCodeMatchesSkill("3.NF.d", skill)).toBe(false);
+  });
+
+  it("BX01: a template's declared graphSkillIds bind as target even when the display skillCode does not", () => {
+    const c = buildLessonInstructionContract(baseInput());
+    // Display code matches nothing; the declared graph id IS the bound target.
+    const r = checkLessonConformance(c, {
+      skillCode: "ELA.3.R.7",
+      graphSkillIds: ["ccss-math.6.RP.A.2"],
+      locale: "en",
+      contentSource: "authored",
+      measuredReadabilityGrade: 4.2,
+    });
+    expect(r.servedRole).toBe("target");
+    expect(r.checks.find((k) => k.check === "objective_binding")?.verdict).toBe("pass");
+    // A graph id naming a bridge binds as bridge.
+    const b = checkLessonConformance(c, {
+      skillCode: "ELA.3.R.7",
+      graphSkillIds: ["ccss-math.4.NF.A.1"],
+      locale: "en",
+      contentSource: "authored",
+      measuredReadabilityGrade: 4.2,
+    });
+    expect(b.servedRole).toBe("bridge");
+    // Unrelated graph ids stay honestly unbound.
+    const u = checkLessonConformance(c, {
+      skillCode: "ELA.3.R.7",
+      graphSkillIds: ["ngss.3-LS1-1"],
+      locale: "en",
+      contentSource: "authored",
+      measuredReadabilityGrade: 4.2,
+    });
+    expect(u.servedRole).toBe("unbound");
+  });
+
+  it("graphSkillIdsMatchSkill is exact-id or standard-code equality, never a suffix heuristic", () => {
+    const skill = { id: "ccss-math.4.NF.A.1", title: "x", gradeBand: "4", standardCode: "4.NF.A.1" };
+    expect(graphSkillIdsMatchSkill(["ccss-math.4.NF.A.1"], skill)).toBe(true);
+    expect(graphSkillIdsMatchSkill(["CCSS-MATH.4.NF.A.1"], skill)).toBe(true);
+    expect(graphSkillIdsMatchSkill(["4.NF.A.1"], skill)).toBe(true); // standard code
+    expect(graphSkillIdsMatchSkill(["other.4.NF.A.1.x"], skill)).toBe(false);
+    expect(graphSkillIdsMatchSkill([], skill)).toBe(false);
+    expect(graphSkillIdsMatchSkill(null, skill)).toBe(false);
   });
 });

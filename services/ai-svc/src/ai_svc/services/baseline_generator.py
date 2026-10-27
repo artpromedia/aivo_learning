@@ -361,13 +361,67 @@ from the enrolled grade level, prefer the IEP grade level for difficulty
 calibration but keep terminology consistent with the district framework."""
 
 
+#: BX10 standards provenance values whose anchors ARE the learner's
+#: approved standards: the state's own gate-cleared pack, or the CCSS where
+#: the state's adoption is evidenced (curriculum-svc state_standards.py).
+#: Anything else — ``ccss_proxy_for_<st>``, no provenance, an unknown
+#: value — is never presented to the model as district-approved.
+_APPROVED_STANDARDS_PROVENANCE = frozenset({"state_standards", "ccss"})
+_CCSS_PROXY_PREFIX = "ccss_proxy_for_"
+_STAND_IN_LABEL = "Common Core anchors (stand-in for the state's own standards)"
+
+
+def _subject_standards_provenance(grounding: dict, subject: str) -> str | None:
+    """``grounding["standardsProvenance"][subject]["provenance"]`` (what
+    curriculum-svc said this subject's anchors are), or ``None``."""
+    by_subject = grounding.get("standardsProvenance")
+    entry = by_subject.get(subject) if isinstance(by_subject, dict) else None
+    value = entry.get("provenance") if isinstance(entry, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _resolved_non_us_authority(grounding: dict) -> bool:
+    """True when the lookup resolved a non-US authority (``ae-moe``,
+    ``gb-...``): curriculum-svc sends no standards provenance there, and its
+    anchors are that country's framework — never Common Core."""
+    resolution = grounding.get("resolution")
+    authority = resolution.get("authority") if isinstance(resolution, dict) else None
+    authority_id = authority.get("authorityId") if isinstance(authority, dict) else None
+    return (
+        isinstance(authority_id, str) and bool(authority_id) and not authority_id.startswith("us-")
+    )
+
+
+def _subject_anchor_heading(subject: str, provenance: str | None, *, non_us: bool) -> str:
+    """Per-subject heading when the block may NOT claim district approval:
+    it says what the server said the anchors are, and nothing more."""
+    if provenance == "state_standards":
+        return f"### {subject} — the state's own standards"
+    if provenance == "ccss":
+        return f"### {subject} — Common Core anchors (the state's adopted standards)"
+    if non_us and (provenance is None or not provenance.startswith(_CCSS_PROXY_PREFIX)):
+        return f"### {subject} — curriculum anchors"
+    # ccss_proxy_for_<st>, or a US subject the server labelled nothing (or
+    # something outside the vocabulary): the bundled US catalogue is CCSS.
+    return f"### {subject} — {_STAND_IN_LABEL}"
+
+
 def _format_curriculum_grounding_block(grounding: dict | None) -> str:
     """Render the structured skill anchors fetched from curriculum-svc.
 
-    Each subject lists 3-5 standard-aligned skill nodes for the learner's
-    enrolled grade band in their district's approved content packs. The
-    LLM is instructed to anchor questions to these specific nodes rather
-    than inventing standard codes.
+    Each subject lists 3-5 skill nodes for the learner's enrolled grade
+    band. The LLM is instructed to anchor questions to these specific nodes
+    rather than inventing standard codes.
+
+    BX10: the wording follows what curriculum-svc said each subject's
+    anchors ARE (``grounding["standardsProvenance"][subject]``). The
+    district-approved wording ("District-Aligned", "district has approved",
+    "district-approved anchors") renders only when EVERY rendered subject is
+    ``state_standards`` or ``ccss`` and the grounding resolved a district.
+    Otherwise each subject is headed by its own provenance — a
+    ``ccss_proxy_for_<st>`` subject, or one with no provenance, as Common Core
+    used as a stand-in for the state's own standards — and the block claims
+    no approval.
 
     Returns an empty string when no grounding is available so the
     surrounding prompt stays the same length and pre-existing prompt
@@ -399,29 +453,62 @@ def _format_curriculum_grounding_block(grounding: dict | None) -> str:
             return f"  - **{sid}** — {label}: {summary}{pre_line}"
         return f"  - **{sid}** — {label}{pre_line}"
 
+    rendered = [
+        (str(subj_key), skills)
+        for subj_key, skills in subjects.items()
+        if isinstance(skills, list) and skills
+    ]
+    if not rendered:
+        return ""
+
+    provenance = {subj: _subject_standards_provenance(grounding, subj) for subj, _ in rendered}
+    district_approved = bool(district.get("id")) and all(
+        p in _APPROVED_STANDARDS_PROVENANCE for p in provenance.values()
+    )
+    non_us = _resolved_non_us_authority(grounding)
+
     subject_blocks: list[str] = []
-    for subj_key, skills in subjects.items():
-        if not isinstance(skills, list) or not skills:
-            continue
-        lines = [f"### {subj_key} — district-approved anchors"]
+    stand_in = False
+    for subj_key, skills in rendered:
+        heading = (
+            f"### {subj_key} — district-approved anchors"
+            if district_approved
+            else _subject_anchor_heading(subj_key, provenance[subj_key], non_us=non_us)
+        )
+        stand_in = stand_in or heading.endswith(_STAND_IN_LABEL)
+        lines = [heading]
         for s in skills:
             if isinstance(s, dict):
                 lines.append(_fmt_skill(s))
         subject_blocks.append("\n".join(lines))
 
-    if not subject_blocks:
-        return ""
-
     body = "\n\n".join(subject_blocks)
-    return f"""## District-Aligned Curriculum Anchors ({district_line})
-The learner's district has approved the skill nodes below for this grade.
-Anchor each generated question to ONE of these nodes when possible —
+    anchor_rules = """Anchor each generated question to ONE of these nodes when possible —
 include the skill id (e.g. `ccss-math.3.OA.A.1`) in the question's
 `standardRef` / `skillId` field and target the labelled skill in the
 question stem. Use the listed prerequisites to calibrate difficulty:
 items below grade level should target prerequisite skills; items at
 grade level should target the listed nodes; items above grade level
-should extend from them. Do NOT invent standard codes outside this list.
+should extend from them. Do NOT invent standard codes outside this list."""
+    if district_approved:
+        return f"""## District-Aligned Curriculum Anchors ({district_line})
+The learner's district has approved the skill nodes below for this grade.
+{anchor_rules}
+
+{body}"""
+    # No approval claim: the server did not say this district (or state)
+    # approved these anchors, so the prompt does not either.
+    stand_in_note = (
+        "\nWhere a subject is headed as a Common Core stand-in, its anchors are\n"
+        "Common Core standards taught in place of the state's own standards:\n"
+        "never describe them as the district's or the state's approved standards."
+        if stand_in
+        else ""
+    )
+    return f"""## Curriculum Anchors ({district_line})
+The skill nodes below are the curriculum anchors resolved for this grade.
+Each subject heading says what its anchors are.{stand_in_note}
+{anchor_rules}
 
 {body}"""
 

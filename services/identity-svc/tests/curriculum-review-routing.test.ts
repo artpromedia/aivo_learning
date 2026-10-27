@@ -160,7 +160,14 @@ test("a resolved US answer persists the legacy state CODE from `region`, not a d
     assert.equal(result!.curriculumAlignment.state, "MN");
     assert.equal(result!.region, "MN");
     assert.notEqual(result!.state, "Minnesota");
-    assert.equal(result!.districtId, "mn-stpaul-public-schools");
+    // BX10 one district id: the catalogue slug is persisted as its canonical
+    // NCES LEAID (Saint Paul Public Schools = 2733840); the slug is kept as
+    // provenance only.
+    assert.equal(result!.districtId, "2733840");
+    assert.equal(
+      result!.curriculumAlignment.catalogueDistrictId,
+      "mn-stpaul-public-schools",
+    );
     assert.equal(result!.authorityVersionId, "us-ccss:2010");
     assert.equal(result!.coverageState, "content_grounded");
   } finally {

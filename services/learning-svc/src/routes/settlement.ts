@@ -121,7 +121,7 @@ export function registerSettlementRoutes(app: FastifyInstance, db: any) {
       });
     }
 
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return; // reply already sent (401/403/404)
 
     const payloadSha256 = canonicalPayloadSha256(body.payload);

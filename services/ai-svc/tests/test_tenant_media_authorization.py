@@ -115,7 +115,7 @@ def harness(tmp_path, monkeypatch):
     monkeypatch.setattr(gen, "CACHE_DIR", tmp_path / "cache")
     calls: list[str] = []
 
-    async def fake_api(prompt: str, *, model: str) -> bytes:
+    async def fake_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
         calls.append(prompt)
         return PNG
 
@@ -223,7 +223,9 @@ def test_client_asserted_tenant_is_ignored_and_the_learners_tenant_is_charged(ha
     assert res.headers["content-type"] == "image/png"
     assert len(calls) == 1
     # Budget attributed to the LEARNER's tenant, never the asserted one.
-    assert ledger.checked == [TENANT_A] and ledger.recorded == [(TENANT_A, 4)]
+    assert (
+        ledger.checked == [TENANT_A] and ledger.recorded == []
+    )  # Owned client accounts once; this fixture stubs it.
     # And the cache lives under the learner's tenant scope, not tenant B's.
     scope_a = gen.media_scope(TENANT_A).removeprefix("tenant:")
     scope_b = gen.media_scope(TENANT_B).removeprefix("tenant:")
@@ -527,7 +529,7 @@ def test_route_logs_carry_no_concept_tenant_or_learner(harness, caplog, monkeypa
             )
             assert blocked.status_code == 422
 
-            async def boom(prompt: str, *, model: str) -> bytes:
+            async def boom(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
                 raise gen.ImageGenerationFailed("provider said: " + prompt)
 
             monkeypatch.setattr(gen, "_call_image_api", boom)

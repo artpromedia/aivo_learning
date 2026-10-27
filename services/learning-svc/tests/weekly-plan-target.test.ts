@@ -39,7 +39,7 @@ async function boot() {
   const dbmod = await import("@aivo/db");
   closeDbFn = dbmod.closeDb;
   db = dbmod.createDb(process.env.DATABASE_URL!);
-  const { tenants, users, learners, schools, classrooms, classroomEnrollments, weeklyPlans } = dbmod as any;
+  const { tenants, users, learners, schools, classrooms, classroomEnrollments, weeklyPlans, learnerTeachers } = dbmod as any;
 
   const [tenant] = await db.insert(tenants).values({ name: `WkTarget ${RUN}`, type: "B2B_DISTRICT" }).returning();
   const [teacher] = await db
@@ -64,6 +64,16 @@ async function boot() {
     .values({ schoolId: school.id, tenantId: school.tenantId, name: "WkT Room", subject: "math", teacherId: teacher.id })
     .returning();
   await db.insert(classroomEnrollments).values({ classroomId: cls.id, learnerId: learner.id });
+  // BX06: a LEARNER-scope plan steers only while its author holds a LIVE
+  // teacher relationship to the learner (the read-side recheck).
+  await db.insert(learnerTeachers).values({
+    tenantId: tenant.id,
+    learnerId: learner.id,
+    teacherEmail: `wkt-t-${RUN}@test.local`,
+    teacherUserId: teacher.id,
+    invitedBy: parent.id,
+    status: "ACCEPTED",
+  });
 
   async function plan(overrides: Record<string, unknown>) {
     const [row] = await db
@@ -86,6 +96,7 @@ async function boot() {
 
   ids = {
     tenantId: tenant.id,
+    teacherId: teacher.id,
     learnerId: learner.id,
     classroomId: cls.id,
     schoolId: school.id,
@@ -101,8 +112,9 @@ after(async () => {
   if (!db) return;
   const dbmod = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
-  const { lessonSessions, weeklyPlans, classroomEnrollments, classrooms, schools, learners, users, tenants } = dbmod as any;
+  const { lessonSessions, weeklyPlans, classroomEnrollments, classrooms, schools, learners, users, tenants, learnerTeachers } = dbmod as any;
   await db.delete(lessonSessions).where(eq(lessonSessions.tenantId, ids.tenantId));
+  await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, ids.tenantId));
   await db.delete(weeklyPlans).where(eq(weeklyPlans.tenantId, ids.tenantId));
   await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, ids.classroomId));
   await db.delete(classrooms).where(eq(classrooms.schoolId, ids.schoolId));
@@ -138,7 +150,7 @@ test("a LEARNER-scope plan (closer authority) outranks the classroom plan", { sk
     .insert(weeklyPlans)
     .values({
       tenantId: ids.tenantId,
-      createdBy: (await db.select().from((dbmod as any).users).where(eq((dbmod as any).users.tenantId, ids.tenantId)).limit(1))[0].id,
+      createdBy: ids.teacherId,
       scopeType: "LEARNER",
       scopeId: ids.learnerId,
       subject: "math",

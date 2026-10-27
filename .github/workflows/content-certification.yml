@@ -5,7 +5,7 @@
 #
 #   lesson      services/learning-svc/evals (pnpm lesson:eval) — drives the
 #               REAL lesson-script generation path against a live ai-svc
-#               (booted from this checkout with the provider key) and seals
+#               (booted from this checkout with owned workload identity) and seals
 #               the generated-lesson scorecard
 #               (docs/quality/generated-lesson-scorecard.schema.json).
 #   assessment  services/ai-svc/tests/baseline_presentation_eval — drives the
@@ -25,8 +25,8 @@
 # ASSESSMENT_SCORECARD_PATH; the service boot gates re-verify it.
 #
 # Scorecards are NEVER committed — .sweep/ is gitignored and this workflow
-# only ever uploads workflow artifacts. Fail-closed contract: a missing model
-# key FAILS the run (the suites would otherwise skip and prove nothing); no
+# only ever uploads workflow artifacts. Fail-closed contract: a missing owned model
+# workload assertion FAILS the run (the suites would otherwise skip and prove nothing); no
 # continue-on-error anywhere in this file.
 
 name: Content Certification
@@ -61,6 +61,11 @@ permissions:
 
 env:
   AI_SVC_PORT: "18090"
+  AIVO_CONTENT_EVAL: "1"
+  AIVO_SELF_HOSTED_FIRST: "on"
+  AIVO_MODEL_GATEWAY_URL: ${{ vars.AIVO_MODEL_GATEWAY_URL }}
+  AIVO_SELF_HOSTED_MODELS: ${{ vars.AIVO_SELF_HOSTED_MODELS }}
+  AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ vars.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
 
 jobs:
   lesson:
@@ -68,6 +73,7 @@ jobs:
     if: ${{ inputs.target == 'lesson' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    environment: model-content-qualification
     env:
       EVIDENCE_DIR: ${{ github.workspace }}/.sweep/lesson-eval-evidence
       SEAL_REQUESTED: ${{ inputs.seal }}
@@ -83,18 +89,22 @@ jobs:
             fi
           fi
 
-      # Fail-closed and HONEST: without a provider key the harness would
-      # self-skip and this workflow would go green having proven nothing.
-      - name: Require a model provider key (fail-closed)
+      # The model plane validates the real workload assertion and exact
+      # serving/qualification binding; no hosted provider credential is used.
+      - name: Require owned model configuration (fail-closed)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          WORKLOAD_ASSERTION: ${{ secrets.AIVO_CONTENT_EVAL_WORKLOAD_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${ANTHROPIC_API_KEY}" ] && [ -z "${OPENAI_API_KEY}" ]; then
-            echo "::error title=No provider key::neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is available. A content-certification run without a live model is meaningless — refusing to continue (the harness would skip, not certify)."
-            exit 1
-          fi
+          test -n "$WORKLOAD_ASSERTION" || { echo "::error::Owned evaluation workload assertion is missing"; exit 1; }
+          [[ "$AIVO_MODEL_GATEWAY_URL" == https://* ]] || { echo "::error::Owned HTTPS gateway is required"; exit 1; }
+          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::Owned default model is required"; exit 1; }
+          [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from the owned allowlist"; exit 1; }
+          umask 077
+          workload_token_file="$(mktemp "${RUNNER_TEMP}/content-eval-workload.XXXXXX.jwt")"
+          trap 'rm -f -- "$workload_token_file"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_token_file"
+          printf 'AIVO_WORKLOAD_TOKEN_FILE=%s\n' "$workload_token_file" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
         with:
@@ -121,9 +131,6 @@ jobs:
           pnpm --filter @aivo/db run build
 
       - name: Boot ai-svc from this checkout (live gateway inside)
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
           # Ephemeral shared secret for X-Internal-Auth: per run, masked,
@@ -204,11 +211,19 @@ jobs:
             kill "${AI_SVC_PID}" 2>/dev/null || true
           fi
 
+      - name: Remove evaluation workload assertion
+        if: ${{ always() }}
+        run: |
+          if [ -n "${AIVO_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+          fi
+
   assessment:
     name: Baseline-presentation eval (live model)
     if: ${{ inputs.target == 'assessment' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    environment: model-content-qualification
     env:
       EVIDENCE_DIR: ${{ github.workspace }}/.sweep/assessment-eval-evidence
       SEAL_REQUESTED: ${{ inputs.seal }}
@@ -224,16 +239,20 @@ jobs:
             fi
           fi
 
-      - name: Require a model provider key (fail-closed)
+      - name: Require owned model configuration (fail-closed)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          WORKLOAD_ASSERTION: ${{ secrets.AIVO_CONTENT_EVAL_WORKLOAD_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${ANTHROPIC_API_KEY}" ] && [ -z "${OPENAI_API_KEY}" ]; then
-            echo "::error title=No provider key::neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is available. The baseline-presentation eval would self-skip and certify nothing — refusing to continue."
-            exit 1
-          fi
+          test -n "$WORKLOAD_ASSERTION" || { echo "::error::Owned evaluation workload assertion is missing"; exit 1; }
+          [[ "$AIVO_MODEL_GATEWAY_URL" == https://* ]] || { echo "::error::Owned HTTPS gateway is required"; exit 1; }
+          [[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-* ]] || { echo "::error::Owned default model is required"; exit 1; }
+          [[ ",$AIVO_SELF_HOSTED_MODELS," == *",$AIVO_SELF_HOSTED_DEFAULT_MODEL,"* ]] || { echo "::error::Default model is absent from the owned allowlist"; exit 1; }
+          umask 077
+          workload_token_file="$(mktemp "${RUNNER_TEMP}/content-eval-workload.XXXXXX.jwt")"
+          trap 'rm -f -- "$workload_token_file"' ERR
+          printf '%s' "$WORKLOAD_ASSERTION" > "$workload_token_file"
+          printf 'AIVO_WORKLOAD_TOKEN_FILE=%s\n' "$workload_token_file" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
         with:
@@ -250,8 +269,6 @@ jobs:
 
       - name: Run the baseline-presentation eval (live, fail-closed)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ASSESSMENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/assessment-eval-evidence
           SEAL: ${{ inputs.seal == true && '1' || '' }}
           ASSESSMENT_IMAGE_DIGEST: ${{ inputs.assessment_image_digest }}
@@ -301,3 +318,10 @@ jobs:
           path: ${{ github.workspace }}/.sweep/assessment-eval-evidence/
           retention-days: 365
           if-no-files-found: error
+
+      - name: Remove evaluation workload assertion
+        if: ${{ always() }}
+        run: |
+          if [ -n "${AIVO_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$AIVO_WORKLOAD_TOKEN_FILE"
+          fi

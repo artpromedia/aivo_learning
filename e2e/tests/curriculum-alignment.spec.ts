@@ -151,8 +151,15 @@ test.describe("Curriculum alignment — canonical contracts (when configured)", 
       for (const row of body.subjects) {
         expect(STATES.has(row.state), `state ${row.state}`).toBe(true);
         // Connected claims require a published backing — the truth condition.
+        // On a BX08 skill-graph break day the row keeps the class's live
+        // assignment label while the preview pins no version, so the source
+        // reads standards_catalogue there.
         if (row.state === "DISTRICT_CONNECTED" || row.state === "CLASSROOM_CONNECTED") {
-          expect(["published", "legacy_active_upload"]).toContain(row.source?.status);
+          const breakPreview =
+            ["holiday_prep", "summer_bridge"].includes(row.deliveryMode) && row.source?.versionId === null;
+          expect(
+            breakPreview ? ["published", "standards_catalogue"] : ["published", "legacy_active_upload"],
+          ).toContain(row.source?.status);
         }
       }
     }

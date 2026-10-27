@@ -14,7 +14,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Pill } from "@/components/iep-canonical/Pill";
 import {
@@ -45,6 +45,7 @@ function Unavailable({ text }: { text: string }) {
 
 export function TeamTab({ record }: { record: CaseRecord }) {
   const t = useTranslations("staffIep.case.team");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const tCase = useTranslations("staffIep.case");
@@ -106,7 +107,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
                 <span>
                   <span className="font-bold text-ink">{MEETING_TYPE_LABELS[m.meetingType] ?? m.meetingType.replace(/_/g, " ")}</span>{" "}
                   · {m.status}
-                  {m.agreedTime ? ` · ${fmtDateTime(m.agreedTime)}` : ""}
+                  {m.agreedTime ? ` · ${fmtDateTime(m.agreedTime, locale)}` : ""}
                 </span>
                 <Link
                   href={`/learners/${encodeURIComponent(record.learnerId)}/iep/meetings/${encodeURIComponent(m.id)}`}
@@ -130,7 +131,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
                 <span className="font-bold text-ink">{d.subject}</span> — {d.decision}
                 <span className="ml-1 text-[11px] font-bold text-muted">
                   {MEETING_TYPE_LABELS[d.meetingType] ?? d.meetingType.replace(/_/g, " ")}
-                  {d.decidedAt ? ` · ${fmtDate(d.decidedAt)}` : ""}
+                  {d.decidedAt ? ` · ${fmtDate(d.decidedAt, locale)}` : ""}
                 </span>
               </li>
             ))}
@@ -207,7 +208,7 @@ export function TeamTab({ record }: { record: CaseRecord }) {
                   <span className="flex items-center gap-2">
                     <Pill visual={CONSENT_STATE_META[c.state] ?? { glyph: "○", label: c.state, text: "#64748B", bg: "#F1F5F9" }} />
                     <span className="text-[11px] font-bold text-muted">
-                      {c.decidedAt ? t("decidedOn", { date: fmtDate(c.decidedAt) ?? c.decidedAt }) : t("requestedOn", { date: fmtDate(c.requestedAt) ?? c.requestedAt })}
+                      {c.decidedAt ? t("decidedOn", { date: fmtDate(c.decidedAt, locale) ?? c.decidedAt }) : t("requestedOn", { date: fmtDate(c.requestedAt, locale) ?? c.requestedAt })}
                     </span>
                   </span>
                 </li>

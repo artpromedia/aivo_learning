@@ -213,7 +213,7 @@ def test_the_reviewer_must_not_be_the_candidate_generator(memory_store, bearer):
                 "targetStandardId": "ccss.math.k.cc.a.1",
                 "rationale": "both count to 100",
             },
-            headers=bearer("person-x", "admin"),
+            headers=bearer("person-x", "PLATFORM_ADMIN"),
         )
         assert proposal.status_code == 201, proposal.text
         rec = proposal.json()["crosswalk"]

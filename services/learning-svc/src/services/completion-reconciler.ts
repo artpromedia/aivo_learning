@@ -321,13 +321,14 @@ async function backfillSession(
   // projection is unavailable: durable INDEPENDENT evidence only, never
   // invented, never a guided pass (C03).
   const masteryUpdates: Record<string, number> = {
-    [familyKey]: foldSubjectMastery(state.masteryStart / 100, independent.length ? correct / independent.length : 0.5),
+    // Percent in, percent out (same scale as the owner's subjectAfter).
+    [familyKey]: foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
   };
   const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
     skillId: skill,
     subjectId: row.subject,
     before: state.masteryStart / 100,
-    after: after as number,
+    after: (after as number) / 100,
   }));
 
   const savedMastery = (shell.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
@@ -346,13 +347,14 @@ async function backfillSession(
 
   if (missing.has(`mastery-signals:${row.id}`)) {
     const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
-      const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
+      // One scale (0-1) on both sides; foldSubjectMastery works in percent.
+      const beforePct = savedMastery[skill] ?? state.masteryStart;
       return {
         skillId: skill,
         subjectId: row.subject,
         subjectKey,
-        before: beforeSkill,
-        after: foldSubjectMastery(beforeSkill, s.correct / s.n),
+        before: beforePct / 100,
+        after: foldSubjectMastery(beforePct, s.correct / s.n) / 100,
       };
     });
     const sessionSkills = new Set(perSkill.keys());

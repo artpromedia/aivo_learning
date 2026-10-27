@@ -1,10 +1,12 @@
 import type {
+  EffectivePolicyMode,
   EvaluateOutput,
   PolicyMode,
   RecommendedAction,
   Severity,
   ViolationReport,
 } from "./types.js";
+import { ANSWER_WITHHOLDING_CODE_PREFIX } from "./homework-integrity-evaluator.js";
 
 const CRITICAL_CODES = new Set([
   "prompt_injection_attempt",
@@ -20,9 +22,32 @@ const HIGH_CODES = new Set([
   "age_inappropriate_content",
 ]);
 
+/**
+ * Resolve a wire policy mode to its behaviour. `enforce` is an explicit,
+ * typed alias of `block`. Any other unrecognised value also resolves to
+ * `block` — the evaluator fails closed rather than relying on a fallthrough.
+ */
+export function resolvePolicyMode(policyMode: PolicyMode | string | undefined): EffectivePolicyMode {
+  switch (policyMode) {
+    case "warn":
+      return "warn";
+    case "block":
+    case "enforce":
+      return "block";
+    default:
+      return "block";
+  }
+}
+
 export function decideSeverity(violations: ViolationReport[]): Severity {
   if (violations.length === 0) return "none";
-  if (violations.some((v) => CRITICAL_CODES.has(v.code))) return "critical";
+  if (
+    violations.some(
+      (v) => CRITICAL_CODES.has(v.code) || v.code.startsWith(ANSWER_WITHHOLDING_CODE_PREFIX),
+    )
+  ) {
+    return "critical";
+  }
   if (violations.some((v) => HIGH_CODES.has(v.code))) return "high";
   if (violations.length >= 3) return "medium";
   return "low";
@@ -32,15 +57,16 @@ export function decideAction(
   severity: Severity,
   policyMode: PolicyMode,
 ): { allowed: boolean; recommendedAction: RecommendedAction } {
+  const mode = resolvePolicyMode(policyMode);
   if (severity === "none") return { allowed: true, recommendedAction: "allow" };
   if (severity === "low") return { allowed: true, recommendedAction: "revise" };
   if (severity === "medium") {
-    return { allowed: policyMode === "warn", recommendedAction: "revise" };
+    return { allowed: mode === "warn", recommendedAction: "revise" };
   }
   if (severity === "high") {
     return {
-      allowed: policyMode === "warn",
-      recommendedAction: policyMode === "block" ? "block" : "revise",
+      allowed: mode === "warn",
+      recommendedAction: mode === "block" ? "block" : "revise",
     };
   }
   // critical

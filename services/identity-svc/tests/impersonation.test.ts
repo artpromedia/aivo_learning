@@ -482,7 +482,7 @@ describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
     assert.equal(r3.statusCode, 400);
 
     // An impersonation token itself can never end sessions.
-    const impToken = await actorToken("PLATFORM_ADMIN", "learner-1", { imp: true, act: "admin-1", imp_sid: sessionId });
+    const impToken = await actorToken("PLATFORM_ADMIN", "learner-1", { imp: true, act: "admin-1", imp_sid: sessionId, imp_exp: Math.floor(Date.now() / 1000) + 300 });
     const r4 = await app.inject({
       method: "POST",
       url: `/api/impersonation/sessions/${sessionId}/end`,

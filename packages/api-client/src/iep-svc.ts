@@ -1119,7 +1119,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List consent records for a learner, newest first */
+        /** List consent records for a learner, newest first — each with the bound change it decides (`boundChange`, null when unbound) */
         get: operations["listIepLearnerConsents"];
         put?: never;
         /** Request consent from the guardian (or eligible student post rights-transfer) */
@@ -1137,7 +1137,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get one consent record by id */
+        /** Get one consent record by id, with the bound change it decides (`boundChange`, null when unbound) */
         get: operations["getIepConsent"];
         put?: never;
         post?: never;
@@ -5553,6 +5553,34 @@ export interface operations {
                     };
                 };
             };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     listIepGoalObservations: {
@@ -7898,9 +7926,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
+                    "application/json": ({
+                        boundChange?: null | {
+                            recommendationId: string;
+                            title: string;
+                            rationale: string;
+                            /** @enum {string} */
+                            origin: "iep_agent" | "brain_engine" | "team_member" | "parent_request";
+                            /** @enum {string} */
+                            state: "open" | "in_review" | "decided" | "applied" | "expired" | "withdrawn";
+                            /** @enum {string} */
+                            materiality: "material" | "minor";
+                            impact: string;
+                            baseVersionId: string;
+                            baseVersionNumber: null | number;
+                            patches: {
+                                [key: string]: unknown;
+                            }[];
+                            evidenceCount: number;
+                            createdAt: string;
+                        };
+                        binding?: null | {
+                            planId: string;
+                            versionId: null | string;
+                            versionNumber: null | number;
+                            activeVersionId: null | string;
+                            activeVersionNumber: null | number;
+                            /** @enum {null|string} */
+                            state: "waiting" | "stale" | null;
+                        };
+                    } & {
                         [key: string]: unknown;
-                    }[];
+                    })[];
                 };
             };
             /** @description Default Response */
@@ -8001,6 +8058,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        boundChange?: null | {
+                            recommendationId: string;
+                            title: string;
+                            rationale: string;
+                            /** @enum {string} */
+                            origin: "iep_agent" | "brain_engine" | "team_member" | "parent_request";
+                            /** @enum {string} */
+                            state: "open" | "in_review" | "decided" | "applied" | "expired" | "withdrawn";
+                            /** @enum {string} */
+                            materiality: "material" | "minor";
+                            impact: string;
+                            baseVersionId: string;
+                            baseVersionNumber: null | number;
+                            patches: {
+                                [key: string]: unknown;
+                            }[];
+                            evidenceCount: number;
+                            createdAt: string;
+                        };
+                        binding?: null | {
+                            planId: string;
+                            versionId: null | string;
+                            versionNumber: null | number;
+                            activeVersionId: null | string;
+                            activeVersionNumber: null | number;
+                            /** @enum {null|string} */
+                            state: "waiting" | "stale" | null;
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -8062,6 +8148,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        boundChange?: null | {
+                            recommendationId: string;
+                            title: string;
+                            rationale: string;
+                            /** @enum {string} */
+                            origin: "iep_agent" | "brain_engine" | "team_member" | "parent_request";
+                            /** @enum {string} */
+                            state: "open" | "in_review" | "decided" | "applied" | "expired" | "withdrawn";
+                            /** @enum {string} */
+                            materiality: "material" | "minor";
+                            impact: string;
+                            baseVersionId: string;
+                            baseVersionNumber: null | number;
+                            patches: {
+                                [key: string]: unknown;
+                            }[];
+                            evidenceCount: number;
+                            createdAt: string;
+                        };
+                        binding?: null | {
+                            planId: string;
+                            versionId: null | string;
+                            versionNumber: null | number;
+                            activeVersionId: null | string;
+                            activeVersionNumber: null | number;
+                            /** @enum {null|string} */
+                            state: "waiting" | "stale" | null;
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -8148,6 +8263,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        boundChange?: null | {
+                            recommendationId: string;
+                            title: string;
+                            rationale: string;
+                            /** @enum {string} */
+                            origin: "iep_agent" | "brain_engine" | "team_member" | "parent_request";
+                            /** @enum {string} */
+                            state: "open" | "in_review" | "decided" | "applied" | "expired" | "withdrawn";
+                            /** @enum {string} */
+                            materiality: "material" | "minor";
+                            impact: string;
+                            baseVersionId: string;
+                            baseVersionNumber: null | number;
+                            patches: {
+                                [key: string]: unknown;
+                            }[];
+                            evidenceCount: number;
+                            createdAt: string;
+                        };
+                        binding?: null | {
+                            planId: string;
+                            versionId: null | string;
+                            versionNumber: null | number;
+                            activeVersionId: null | string;
+                            activeVersionNumber: null | number;
+                            /** @enum {null|string} */
+                            state: "waiting" | "stale" | null;
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                 };

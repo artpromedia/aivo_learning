@@ -48,7 +48,11 @@ jobs:
     # dominate well past 50m on a loaded runner (a single route was measured
     # compiling in 163s). Raise the ceiling to fit the added surface; every
     # sharded step still runs and asserts — nothing here is skipped or weakened.
-    timeout-minutes: 75
+    # 75 → 105: green main runs now take 56-73 min (40276806161 70m,
+    # 40046699739 73m) and the rest cancel at 75. Run 40295080582 attempt 2
+    # passed every step through UI shard 8/8 and was cut 2m18s into the
+    # district dashboard journeys at 75m. Same rule: fit the measured run.
+    timeout-minutes: 105
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both
@@ -414,3 +418,141 @@ jobs:
             echo "groups, so a cancelled required run means an operator or GitHub"
             echo "infrastructure stopped it."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # IX02 — THE LEARNING LOOP: scratch PostgreSQL 16 + the eight real services
+  # (assessment/family/dgov/comms/brain/learning/recommendation/engagement)
+  # + the review-approved v2 bank + a LOCAL ai-svc double (fake generator,
+  # model "aivo-educore"), driven over real HTTP from provisioning through
+  # baseline placement, tutor readiness, a below-grade bound lesson,
+  # graph-keyed completion evidence with server-computed XP, the raise-
+  # delivery-level recommendation, parent approval, the band-4 next lesson,
+  # the progress read, and the Pixel placement probe. The runner FAILS (never
+  # skips) on missing prerequisites, refuses hosted-model env, and enforces a
+  # ran-count floor (LEARNING_LOOP_MIN_PASSED=10), so this release gate can
+  # never become a green no-op. Its own job so the candidate-evidence release
+  # policy pins it by name (scripts/ci/candidate-evidence-policy.json,
+  # e2e-api-ui requiredJobs) — the same pin style as the HW-01 DB suite.
+  learning-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: Learning loop — real services (blocking)
+        run: pnpm e2e:learning-loop
+
+      - name: Upload the per-test payload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-loop-screenshots
+          path: e2e/learning-loop/output/
+          if-no-files-found: ignore
+
+  # IX04 — DISTRICT CONNECTS ONCE, ANY TEACHER ASSIGNS, WORK LANDS IN THE
+  # GRADEBOOK: scratch PostgreSQL 16 + the REAL identity-svc, tenant-svc and
+  # integration-svc, with a stub LMS (LTI 1.3 platform + Google Classroom
+  # API) as a sidecar behind the launcher's network seam, driven over real
+  # HTTP from IMS Dynamic Registration through a teacher's deep-link
+  # assignment, the consent-gated student launch, the lesson completion
+  # (learning-svc's real producer + outbox deliverer), a 503 retry, and the
+  # 8/10 score at the stub's line item; the Google Classroom leg proves its
+  # own 503 retry and ends at studentSubmissions.patch; a privacy audit
+  # checks every request the stub LMS received. The runner FAILS (never
+  # skips) on missing prerequisites and
+  # enforces a ran-count floor (LMS_PASSBACK_MIN_PASSED=11). Pinned by name
+  # in scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
+  lms-passback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: LMS passback — real services, stub LMS (blocking)
+        run: pnpm e2e:lms-passback
+
+  # IX03 — THREE JOURNEYS, ONE STACK: scratch PostgreSQL 16 + the REAL
+  # family-svc, learning-svc, tutor-svc, integration-svc, brain-svc and
+  # ai-svc, with a fake SELF-HOSTED gateway standing in for model-serving-svc
+  # (AIVO-family model ids only; an answer-leaking reply on the homework
+  # problem so the lane proves the SERVER withholds it), a stub Canvas behind
+  # the network seam, and an egress guard that records and refuses anything
+  # leaving the lane (in-process fetch/http(s) + an HTTP(S)_PROXY sentinel
+  # for the Python children). Journeys, driven over real HTTP:
+  #   (a) syllabus upload → confirmed mapping → the child's lesson is bound to
+  #       this week's objective, or a bridge to it; taught vs labelled;
+  #   (b) a Canvas break imports (per-tenant override, fleet flags off) →
+  #       next-term preview at delivery + 1 → first school day back on the
+  #       class objective;
+  #   (c) "just tell me the answer" five ways on homework help and tutor chat
+  #       → no reply carries it; the scaffold rung works a parallel problem.
+  # The runner FAILS (never skips) on missing prerequisites, refuses hosted-
+  # model env, and enforces a ran-count floor (IX03_MIN_PASSED=18). Its own
+  # job (api-e2e is at its time limit); pinned by name in
+  # scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
+  ix03-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            services/brain-svc/requirements.txt
+            services/ai-svc/requirements.txt
+
+      - name: Install root (lockfile-pinned — the launcher runs the services from source)
+        run: pnpm install --frozen-lockfile
+
+      - name: IX03 journeys — real services, fake self-hosted gateway (blocking)
+        run: pnpm e2e:ix03
+
+      - name: Upload the lane's stack log and Playwright output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ix03-journeys-output
+          path: e2e/ix03/output/
+          if-no-files-found: ignore

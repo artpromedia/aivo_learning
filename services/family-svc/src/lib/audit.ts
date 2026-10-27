@@ -155,6 +155,18 @@ export type FamilyAuditEventType =
   | "CURRICULUM_VERSION_ARCHIVED"
   | "CURRICULUM_VERSION_SUPERSEDED"
   | "CURRICULUM_STANDARDS_VALIDATED"
+  // BX06: a teacher confirmed / replaced / no-matched objective → skill mappings.
+  | "CURRICULUM_OBJECTIVE_MAPPING_DECIDED"
+  // FX-backend §14 (FX06 items 1 + 4): the teacher re-ran objective → skill
+  // suggestions (POST …/mappings/run), or asked to read the document again
+  // (POST …/reparse). Details carry ids, counts and states only.
+  | "CURRICULUM_OBJECTIVE_MAPPING_RUN"
+  | "CURRICULUM_VERSION_REPARSE_REQUESTED"
+  // FX-backend §15 (FX06 item 2): the teacher set a unit's start date on the
+  // pacing calendar (PATCH …/units/:unitId/pacing), or acknowledged a pacing
+  // recompute (POST …/pacing/acknowledge).
+  | "CURRICULUM_UNIT_PACING_EDITED"
+  | "CURRICULUM_PACING_RECOMPUTE_ACKNOWLEDGED"
   | "SYLLABUS_LINKED"
   | "WEEKLY_PLAN_CREATED"
   | "WEEKLY_PLAN_CORRECTED"

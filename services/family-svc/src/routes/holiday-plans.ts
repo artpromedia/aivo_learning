@@ -27,9 +27,9 @@
  * id, so no read confirms that a learner exists.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import {
-  classroomEnrollments,
+  enqueueAdaptiveEvent,
   holidayLearningPlanItems,
   holidayLearningPlans,
   holidayLearningPreferences,
@@ -53,6 +53,14 @@ import {
   type HolidayPlanStatus,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import {
+  DEFAULT_CALENDAR_TZ,
+  governingCalendarsFor,
+  learnerTimezone,
+  newestPerScope,
+  resolveEffectiveCalendar,
+  todayInTimezone,
+} from "../lib/holiday-calendar.js";
 import { enforceRateLimit } from "@aivo/rate-limit";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -64,12 +72,31 @@ import {
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
-const RECOMMEND_TIMEOUT_MS = 6000;
+export const RECOMMEND_TIMEOUT_MS = 6000;
+
+/** brain-svc deterministic recommend endpoint for one learner (preview + BX08 proposer). */
+export function brainRecommendUrl(learnerId: string): string {
+  const base = (process.env.BRAIN_SVC_URL || BRAIN_SVC_URL).replace(/\/$/, "");
+  return `${base}/api/brain/pacing/${encodeURIComponent(learnerId)}/holiday-plan/recommend`;
+}
+
+export function internalServiceToken(): string {
+  return process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
+}
+
+/**
+ * BX08: a plan the system proposed (PROPOSED = DRAFT +
+ * source_snapshot.proposedBy = "system"; the contract lifecycle matrix has
+ * no separate PROPOSED status).
+ */
+export function isSystemProposed(plan: { sourceSnapshot?: unknown } | null | undefined): boolean {
+  return ((plan?.sourceSnapshot ?? {}) as Record<string, unknown>).proposedBy === "system";
+}
 
 /** Eligibility window: a confirmed break starting within this many days. */
 const ELIGIBILITY_HORIZON_DAYS = 60;
 
-const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
+export const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
 
 /**
  * Family-defined learning periods (education-contexts §F): every period
@@ -173,10 +200,6 @@ export function workloadCapForGrade(gradeLevel: unknown): number {
   return 50;
 }
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function plusDaysIso(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -230,7 +253,7 @@ function tutorForSubject(subject: string): string {
 // ---------------------------------------------------------------------------
 // Preference shaping (contract camelCase ⇄ stored row)
 // ---------------------------------------------------------------------------
-interface PreferencesInput {
+export interface PreferencesInput {
   availableDays: string[];
   preferredTimes: string[];
   maxMinutesPerDay: number;
@@ -242,7 +265,7 @@ interface PreferencesInput {
   reminderPreference?: string;
 }
 
-function sanitizePreferences(raw: unknown): PreferencesInput {
+export function sanitizePreferences(raw: unknown): PreferencesInput {
   const body = (raw ?? {}) as Record<string, unknown>;
   const minutes = Number.parseInt(String(body.maxMinutesPerDay ?? ""), 10);
   const focus = String(body.focus ?? "balanced");
@@ -300,7 +323,21 @@ async function upsertPreferences(
     .onConflictDoUpdate({ target: holidayLearningPreferences.learnerId, set: values });
 }
 
-function preferencesToContract(row: any): Record<string, unknown> {
+/** The brain-svc recommend `preferences` body (snake_case) for sanitized preferences. */
+export function recommendPreferencesBody(prefs: PreferencesInput): Record<string, unknown> {
+  return {
+    available_days: prefs.availableDays,
+    preferred_time_windows: prefs.preferredTimes,
+    max_minutes_per_day: prefs.maxMinutesPerDay,
+    rest_days: prefs.restDays,
+    offline_days: prefs.offlineDays,
+    emphasize_subjects: prefs.emphasizeSubjects,
+    exclude_subjects: prefs.excludeSubjects,
+    focus: prefs.focus,
+  };
+}
+
+export function preferencesToContract(row: any): Record<string, unknown> {
   const priorities = (row?.subjectPriorities ?? {}) as Record<string, unknown>;
   return {
     availableDays: Array.isArray(row?.preferredDays) ? row.preferredDays : [],
@@ -328,7 +365,7 @@ interface DayValidationSuccess {
   totalMinutes: number;
 }
 
-function validateDaysPayload(
+export function validateDaysPayload(
   days: unknown,
   window: { start: string; end: string },
   cap: number,
@@ -408,7 +445,7 @@ function validateDaysPayload(
   return { ok: true, totalMinutes: total };
 }
 
-function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
+export function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
   const rows: any[] = [];
   for (const day of days) {
     const date = String(day.date);
@@ -557,6 +594,16 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
     learnerId: plan.learnerId,
     breakRef: await loadBreakRef(db, plan),
     status: plan.status,
+    // BX08: the system drafted this plan for an upcoming school break.
+    proposed: snapshot.proposedBy === "system",
+    ...(snapshot.proposedBy === "system" && snapshot.proposal && typeof snapshot.proposal === "object"
+      ? {
+          proposal: {
+            holidayLearning: (snapshot.proposal as Record<string, unknown>).holidayLearning ?? null,
+            proposedAt: (snapshot.proposal as Record<string, unknown>).proposedAt ?? null,
+          },
+        }
+      : {}),
     version: plan.planVersion,
     preferences: prefs,
     days,
@@ -655,43 +702,23 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   }
 
   /**
-   * Calendars that govern this learner through the 0241 scope hierarchy
-   * (LEARNER > CLASSROOM > SCHOOL > DISTRICT), newest first, tenant-guarded.
+   * The CURRENT calendar of every scope that governs this learner through
+   * the 0241 hierarchy (LEARNER > CLASSROOM > SCHOOL > DISTRICT): the newest
+   * row per scope, tenant-guarded — the rows resolveEffectiveCalendar takes
+   * breaks from. A superseded row (a re-saved calendar, or an LMS classroom
+   * calendar behind its IX03 zero-term yield row) offers no break any more.
    * Membership comes from the learner row + live classroom enrollments —
    * never from color, naming, or the mere presence of a school id.
    */
   async function governingCalendars(learnerId: string) {
-    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
-    if (!learner) return [] as (typeof schoolCalendars.$inferSelect)[];
-    const enrollments = await db
-      .select({ classroomId: classroomEnrollments.classroomId })
-      .from(classroomEnrollments)
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
-    const classroomIds = enrollments.map((e: { classroomId: string }) => String(e.classroomId));
-    const scopeConds = [
-      and(eq(schoolCalendars.scopeType, "LEARNER"), eq(schoolCalendars.learnerId, learnerId)),
-    ];
-    if (classroomIds.length > 0) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "CLASSROOM"), inArray(schoolCalendars.scopeId, classroomIds)));
-    }
-    if (learner.schoolId) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(learner.schoolId))));
-    }
-    if (learner.districtId) {
-      scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), eq(schoolCalendars.scopeId, String(learner.districtId))));
-    }
-    return await db
-      .select()
-      .from(schoolCalendars)
-      .where(and(eq(schoolCalendars.tenantId, learner.tenantId), or(...scopeConds)))
-      .orderBy(desc(schoolCalendars.createdAt));
+    return newestPerScope(await governingCalendarsFor(db, learnerId));
   }
 
   // NOTE deliberately no single-calendar "precedence pick" for eligibility:
   // §F auto-creates a LEARNER calendar for family periods, and letting it
   // SHADOW the school/district calendar would hide real school breaks from
-  // the eligibility answer. Breaks are unioned across every governing
-  // calendar instead (loadOwnBreak already accepts any governing calendar).
+  // the eligibility answer. Breaks are unioned across the current calendar
+  // of every governing scope instead (loadOwnBreak accepts the same set).
 
   async function loadOwnBreak(learnerId: string, breakId: string) {
     const [row] = await db
@@ -762,9 +789,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const ctx = await readContext(request, reply);
       if (!ctx) return;
       const { learnerId } = request.params as { learnerId: string };
-      // 0241 hierarchy: EVERY governing calendar contributes breaks. The
-      // earliest upcoming break wins — a §F family period on the learner's
-      // own calendar never shadows a real school break that follows it.
+      // 0241 hierarchy: every governing scope's current calendar contributes
+      // breaks. The earliest upcoming break wins — a §F family period on the
+      // learner's own calendar never shadows a real school break after it.
       const calendars = await governingCalendars(learnerId);
       if (calendars.length === 0) {
         return { eligible: false, reason: "no_calendar" };
@@ -772,7 +799,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const calendarById = new Map(
         calendars.map((c: { id: string }) => [String(c.id), c] as const),
       );
-      const today = todayIso();
+      // "Today" is the learner's date in their effective (term calendar's)
+      // timezone — never UTC's, never a family calendar's column default.
+      const timezone = await learnerTimezone(db, learnerId);
+      const today = todayInTimezone(timezone);
       const horizon = plusDaysIso(today, ELIGIBILITY_HORIZON_DAYS);
       const [upcoming] = await db
         .select()
@@ -806,7 +836,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           name: upcoming.name ?? "School break",
           startDate: upcoming.startDate,
           endDate: upcoming.endDate,
-          timezone: calendar.timezone,
+          timezone,
           // Which scope supplied this break: LEARNER = a family-defined §F
           // period; CLASSROOM/SCHOOL/DISTRICT = a real school break. The
           // wizard's "school break" option must never wear a family period.
@@ -861,7 +891,15 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       ) {
         return reply.code(400).send({ error: "invalid_period_dates", code: "invalid_period_dates" });
       }
-      if (endDate < todayIso()) {
+      const timezone =
+        typeof body.timezone === "string" && IANA_TZ_RE.test(body.timezone)
+          ? body.timezone
+          : null;
+      // "Already over" is judged on the learner's own date: the effective
+      // calendar's timezone, else the zone this request names for a first
+      // family calendar — never UTC's (an LA evening is still that day).
+      const effective = await resolveEffectiveCalendar(db, learnerId);
+      if (endDate < todayInTimezone(effective?.timezone ?? timezone ?? DEFAULT_CALENDAR_TZ)) {
         return reply.code(400).send({ error: "period_already_over", code: "period_already_over" });
       }
       const spanDays =
@@ -873,14 +911,16 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         typeof body.name === "string" && body.name.trim()
           ? body.name.trim().slice(0, 120)
           : periodType.replace(/_/g, " ");
-      const timezone =
-        typeof body.timezone === "string" && IANA_TZ_RE.test(body.timezone)
-          ? body.timezone
-          : null;
 
       // The learner's own LEARNER-scope calendar (newest), created on first
-      // use — governingCalendars ranks LEARNER first, so family periods win
-      // precedence over inherited school calendars by construction.
+      // use. BX08 item 6: a family period only ADDS break days — the
+      // effective-calendar rule (brain-svc calendar_resolution §A.3, twin in
+      // lib/holiday-calendar.ts) takes terms + timezone from the most
+      // specific calendar WITH terms and unions breaks across scopes, so this
+      // calendar never receives terms here and never replaces the district's
+      // terms. A newly created one inherits the learner's term-calendar
+      // timezone when the request names none (not the column default), so
+      // its break days are read in the same zone as the school's.
       let [calendar] = await db
         .select()
         .from(schoolCalendars)
@@ -888,6 +928,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .orderBy(desc(schoolCalendars.createdAt))
         .limit(1);
       if (!calendar) {
+        const inheritedTz = timezone ?? effective?.timezone ?? DEFAULT_CALENDAR_TZ;
         [calendar] = await db
           .insert(schoolCalendars)
           .values({
@@ -896,7 +937,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             scopeId: learnerId,
             learnerId,
             name: "Family learning calendar",
-            ...(timezone ? { timezone } : {}),
+            timezone: inheritedTz,
           })
           .returning();
       }
@@ -937,8 +978,8 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const existing = sameDates;
       const brk =
         existing ??
-        (
-          await db
+        (await db.transaction(async (tx: any) => {
+          const [created] = await tx
             .insert(schoolCalendarBreaks)
             .values({
               calendarId: calendar.id,
@@ -947,8 +988,27 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
               startDate,
               endDate,
             })
-            .returning()
-        )[0];
+            .returning();
+          // BX08 item 1: the new break days re-lay the learner's pacing in
+          // brain-svc (outbox row in the SAME tx as the break insert).
+          await enqueueAdaptiveEvent(tx, {
+            tenantId: ctx.learner.tenantId ?? null,
+            learnerId,
+            eventType: "pacing.refresh.requested",
+            aggregateType: "school_calendar_break",
+            aggregateId: created.id,
+            payload: {
+              tenantId: ctx.learner.tenantId ?? null,
+              reason: "learning_period_created",
+              learnerIds: [learnerId],
+            },
+            sourceService: "family-svc",
+            audience: "brain-svc",
+            targetPath: "/api/brain/pacing/internal/pacing-refresh",
+            idempotencyKey: `pacing-refresh|learning_period|${created.id}`,
+          });
+          return created;
+        }));
 
       await emitFamilyAudit({
         db,
@@ -994,6 +1054,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         plans: plans.map((p: any) => ({
           id: p.id,
           status: p.status,
+          proposed: isSystemProposed(p),
           version: p.planVersion,
           breakId: p.breakId,
           startDate: p.startDate,
@@ -1075,16 +1136,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             },
             body: JSON.stringify({
               break_id: brk.id,
-              preferences: {
-                available_days: prefs.availableDays,
-                preferred_time_windows: prefs.preferredTimes,
-                max_minutes_per_day: prefs.maxMinutesPerDay,
-                rest_days: prefs.restDays,
-                offline_days: prefs.offlineDays,
-                emphasize_subjects: prefs.emphasizeSubjects,
-                exclude_subjects: prefs.excludeSubjects,
-                focus: prefs.focus,
-              },
+              preferences: recommendPreferencesBody(prefs),
             }),
             signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
           },
@@ -1734,53 +1786,76 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   );
 
   // ── Archive: any live status → ENDED ─────────────────────────────────────
+  // BX08: archiving a SYSTEM-proposed plan is the family's decline — the
+  // ENDED row (reason "declined") blocks re-proposal for that break (the
+  // proposer checks for a plan of ANY status) and is never auto-activated.
+  // `/decline` is an alias on the same code path.
+  async function archiveOrDecline(request: FastifyRequest, reply: FastifyReply) {
+    const ctx = await ownerContext(request, reply);
+    if (!ctx) return;
+    const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+    if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+    const plan = await loadPlan(learnerId, planId);
+    if (!plan) return reply.code(404).send({ error: "Plan not found" });
+    if (plan.status === "ENDED") {
+      return { planId, status: "ENDED", idempotent: true };
+    }
+    const declined = isSystemProposed(plan);
+    if (["ACTIVE", "PAUSED"].includes(plan.status)) {
+      // Contract lifecycle path (progress event + audit via the helper).
+      return transitionRoute(request, reply, "ENDED", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_ARCHIVED", declined ? { reason: "declined" } : undefined);
+    }
+    // DRAFT/APPROVED never activated, so ending them is a discard outside
+    // the contract matrix — recorded with the same event + audit rails.
+    const now = new Date();
+    await db.transaction(async (tx: any) => {
+      await tx
+        .update(holidayLearningPlans)
+        .set({ status: "ENDED", completedAt: now, updatedAt: now })
+        .where(eq(holidayLearningPlans.id, plan.id));
+      await writeProgressEvent(tx, {
+        plan,
+        eventType: "plan_ended",
+        idempotencyKey: `holiday-plan-archived|${plan.id}`,
+        payload: { actorId: ctx.claims.sub, from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+      });
+    });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "HOLIDAY_PLAN_ARCHIVED",
+      tenantId: ctx.learner.tenantId ?? null,
+      learnerId,
+      resourceId: plan.id,
+      details: { from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+      actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+    });
+    return {
+      planId,
+      status: "ENDED",
+      from: plan.status,
+      idempotent: false,
+      ...(declined ? { reason: "declined" } : {}),
+    };
+  }
+
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/archive",
     { schema: holidaySchema("archiveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/archive", { params: planParams, body: passthroughObject }) },
     async (request, reply) => {
-      const ctx = await ownerContext(request, reply);
-      if (!ctx) return;
-      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
-      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
-      const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
-      if (plan.status === "ENDED") {
-        return { planId, status: "ENDED", idempotent: true };
-      }
-      if (["ACTIVE", "PAUSED"].includes(plan.status)) {
-        // Contract lifecycle path (progress event + audit via the helper).
-        return transitionRoute(request, reply, "ENDED", {
-          actorId: ctx.claims.sub,
-          actorRole: ctx.claims.role,
-          tenantId: ctx.learner.tenantId ?? null,
-        }, "HOLIDAY_PLAN_ARCHIVED");
-      }
-      // DRAFT/APPROVED never activated, so ending them is a discard outside
-      // the contract matrix — recorded with the same event + audit rails.
-      const now = new Date();
-      await db.transaction(async (tx: any) => {
-        await tx
-          .update(holidayLearningPlans)
-          .set({ status: "ENDED", completedAt: now, updatedAt: now })
-          .where(eq(holidayLearningPlans.id, plan.id));
-        await writeProgressEvent(tx, {
-          plan,
-          eventType: "plan_ended",
-          idempotencyKey: `holiday-plan-archived|${plan.id}`,
-          payload: { actorId: ctx.claims.sub, from: plan.status },
-        });
-      });
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "HOLIDAY_PLAN_ARCHIVED",
-        tenantId: ctx.learner.tenantId ?? null,
-        learnerId,
-        resourceId: plan.id,
-        details: { from: plan.status },
-        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
-      });
-      return { planId, status: "ENDED", from: plan.status, idempotent: false };
+      return archiveOrDecline(request, reply);
+    },
+  );
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/decline",
+    { schema: holidaySchema("declineHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/decline", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => {
+      return archiveOrDecline(request, reply);
     },
   );
 

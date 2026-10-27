@@ -8,6 +8,15 @@
  *  - Right on first try → full masteryDelta + 1 star.
  *  - Right after any hint or miss → ½ credit ("show" steps with
  *    noHintPenalty keep full credit after exactly one hint).
+ *  - Right after the item's answer was MODELLED to the learner (the stuck
+ *    ladder's show-me rung, an adaptive worked example / try-with-me on
+ *    this item, a task-support reveal, or an expanded explanation whose
+ *    worked-example scene narrates this item — every writer of the durable
+ *    `adaptive.exposedItemIds` ledger; the runtime passes `answerExposed`)
+ *    → ¼ credit, the same tier as the solve-together reveal, stamped
+ *    `creditBasis: "shown"`, whatever the hint count. Tapping an answer that
+ *    was already worked on this item is supported practice, never
+ *    independent credit (BX07).
  *  - Wrong #1 → reveal hints[0], learner retries (no advance).
  *  - Wrong #2 → "solve together" support mode: correct answer highlighted,
  *    anotherWay opens, ¼ credit, advance enabled.
@@ -51,6 +60,16 @@ export interface ScoreInput {
   priorAttempts: number;
   /** Hints revealed for this step before answering (ladder + I'm-stuck). */
   hintsUsed: number;
+  /**
+   * BX07: the SERVER's durable ledger says this item's answer was already
+   * modelled to the learner (stuck-ladder show-me, an adaptive worked
+   * example / try-with-me on the item, a task-support reveal, an expanded
+   * explanation's worked example narrating the item) — learning-svc passes
+   * `isItemExposed(state, step.id)`. A correct answer is then credited as
+   * supported (`creditBasis: "shown"`, ¼ credit), never as independent work.
+   * Absent/false keeps the original ladder exactly.
+   */
+  answerExposed?: boolean;
 }
 
 export type ResponseInterpretation =
@@ -77,6 +96,15 @@ export interface ScoreOutcome {
   scoringVersion?: "response-validity/v1";
   responseInterpretation?: ResponseInterpretation;
   result: "correct" | "incorrect" | "support" | "accepted";
+  /**
+   * BX07, additive: present only on a `correct` result reached after the
+   * item's answer was shown (`ScoreInput.answerExposed`). The `result`
+   * literal stays `correct` so stored verdict snapshots and replays of
+   * attempts scored before this field existed are never re-derived; the
+   * credit is the ¼ "shown" tier and the runtime classifies the attempt as
+   * guided practice (`answer_exposed_by_support`).
+   */
+  creditBasis?: "shown";
   /** 0, ¼, ½ or full masteryDelta. */
   masteryDelta: number;
   starsDelta: number;
@@ -306,6 +334,21 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   }
 
   if (correct) {
+    // BX07: the answer was modelled on this item — tapping it back is
+    // supported practice at the solve-together tier, whatever the hint count
+    // (no noHintPenalty forgiveness: nothing independent is left to forgive).
+    if (input.answerExposed) {
+      return {
+        result: "correct",
+        creditBasis: "shown",
+        masteryDelta: Math.round(fullDelta * 0.25),
+        starsDelta: 1,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: true,
+        feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
+      };
+    }
     const usedHelp = hintsUsed > 0 || priorAttempts > 0;
     const forgiveFirstHint =
       Boolean(step.noHintPenalty) && hintsUsed <= 1 && priorAttempts === 0;
@@ -373,9 +416,12 @@ function showMeText(step: Step): string | null {
 
 /**
  * "I'm stuck" ladder (design handoff: nudge → strategy → show me):
- * next hint → anotherWay → show-me (answer modelled, learner still taps it,
- * help-credit rules apply) → courage to guess for steps with nothing to
- * show. Every reveal increments hintsUsed (the runtime records the event).
+ * next hint → anotherWay → show-me (answer modelled, learner still taps it)
+ * → courage to guess for steps with nothing to show. Every reveal
+ * increments hintsUsed (the runtime records the event). A served show-me
+ * EXPOSES the item: the runtime adds it to the adaptive ledger's
+ * `exposedItemIds` and passes `answerExposed` to `scoreAnswer`, so the
+ * next correct tap is supported practice, not independent credit (BX07).
  */
 export function nextStuckSupport(
   stored: Step,

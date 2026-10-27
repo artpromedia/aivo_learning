@@ -6,6 +6,9 @@
  *   review queue (NEEDS_REVIEW → APPROVED/REJECTED, two-person publish gate)
  *   → publish (DISTRICT/SCHOOL effective-dated assignments, supersede)
  *   → end/rollback (explicit re-publish, never auto-resurrect)
+ *   → jurisdiction-public (BX10 item 6: a district admin may let consumer
+ *     learners whose ZIP resolves to this district follow its published unit
+ *     order; default OFF, per assignment, audited)
  *   → coverage (per-school assigned/override/unmapped truth)
  *   → documents (tenant-scoped list + authenticated streaming download).
  *
@@ -13,7 +16,9 @@
  * (hooks/require-district-admin.ts): req.tenantId + req.user are injected and
  * RBAC-checked before any handler runs. EVERY query below is additionally
  * tenant-scoped (eq(table.tenantId, req.tenantId)) so cross-tenant reads and
- * writes are impossible even if the hook ever regressed.
+ * writes are impossible even if the hook ever regressed. One documented
+ * exception: the jurisdiction-public toggle checks, existence-only, that no
+ * OTHER tenant is already public for the same LEAID (nothing is returned).
  *
  * A separate PLATFORM-only ops feed (/api/platform/curriculum-ops) lives at
  * the bottom: cross-tenant ingestion/coverage aggregates (counts only, no
@@ -22,6 +27,7 @@
  */
 import { FastifyInstance } from "fastify";
 import {
+  tenants,
   learners,
   schools,
   classroomEnrollments,
@@ -45,6 +51,7 @@ import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -55,6 +62,41 @@ const plusDaysIso = (days: number) =>
 
 const REVIEWABLE = ["NEEDS_REVIEW", "APPROVED"] as const;
 const LIVE_ASSIGNMENT = ["active", "scheduled"] as const;
+
+/**
+ * BX10 item 6 — `jurisdiction_public` district curricula (contract §F).
+ *
+ * Stored WITHOUT a migration on the assignment's version:
+ * `curriculum_versions.provenance.jurisdictionPublic` is an object keyed by
+ * assignment id — `{"<assignmentId>": {enabled, districtLeaid, setBy, setAt,
+ * reason}}`. Absent = OFF. It is per DISTRICT assignment, so a superseding
+ * publish (a new assignment) starts OFF until a district admin re-enables it.
+ * brain-svc reads it only inside its `zip_jurisdiction` tier, for consumer /
+ * not-in-school learners whose ZIP (or LEAID) resolves to this district —
+ * never for homeschool learners (D-30: they follow their state's standards).
+ */
+export const JURISDICTION_PUBLIC_KEY = "jurisdictionPublic";
+const LEAID_RE = /^\d{7}$/;
+/** Roles that may open a district's published order to its ZIP's public. */
+const JURISDICTION_PUBLIC_ROLES = new Set(["DISTRICT_ADMIN"]);
+/**
+ * The tenant ↔ LEAID binding. Publishing only proves a LEAID is "carried by
+ * this tenant's learners" (an explicit affiliation may set any LEAID), which
+ * is not ownership of the district. Because brain-svc reads
+ * jurisdiction_public rows ACROSS tenants by LEAID alone, the toggle requires
+ * the caller's tenant to BE that district: a `B2B_DISTRICT` tenant whose
+ * `tenants.settings.ncesLeaid` (recorded by the platform operator at
+ * district onboarding) canonicalizes to the assignment's LEAID.
+ */
+export const TENANT_LEAID_SETTING = "ncesLeaid";
+
+export function jurisdictionPublicOf(provenance: unknown, assignmentId: string): boolean {
+  if (!provenance || typeof provenance !== "object") return false;
+  const map = (provenance as Record<string, unknown>)[JURISDICTION_PUBLIC_KEY];
+  if (!map || typeof map !== "object") return false;
+  const entry = (map as Record<string, unknown>)[assignmentId];
+  return Boolean(entry && typeof entry === "object" && (entry as { enabled?: unknown }).enabled === true);
+}
 
 function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
   if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
@@ -324,6 +366,7 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         status: curriculumAssignments.status,
         versionId: curriculumVersions.id,
         versionTitle: curriculumVersions.title,
+        versionProvenance: curriculumVersions.provenance,
       })
       .from(curriculumAssignments)
       .innerJoin(
@@ -373,7 +416,10 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         reviewQueue,
         expiringSoon: expiringRows.length,
       },
-      expiringAssignments: expiringRows,
+      expiringAssignments: expiringRows.map(({ versionProvenance, ...row }: any) => ({
+        ...row,
+        jurisdictionPublic: row.scopeType === "DISTRICT" && jurisdictionPublicOf(versionProvenance, row.id),
+      })),
       versions: {
         items: versionList.map(versionSummaryShape),
         total: Number(versionTotalRow?.n ?? 0),
@@ -459,6 +505,8 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
           endedBy: a.endedBy,
           endedReason: a.endedReason,
           createdAt: a.createdAt,
+          jurisdictionPublic:
+            a.scopeType === "DISTRICT" && jurisdictionPublicOf(version.provenance, a.id),
         })),
       };
     },
@@ -578,8 +626,16 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
           .status(400)
           .send({ error: 'scopeType must be "DISTRICT" or "SCHOOL"' });
       }
-      const scopeId = typeof body.scopeId === "string" ? body.scopeId.trim() : "";
-      if (!scopeId) return reply.status(400).send({ error: "scopeId is required" });
+      const rawScopeId = typeof body.scopeId === "string" ? body.scopeId.trim() : "";
+      if (!rawScopeId) return reply.status(400).send({ error: "scopeId is required" });
+      // BX10 one district id: a DISTRICT scope is stored as its canonical NCES
+      // LEAID (an admin may still type a legacy id or catalogue slug), the
+      // same id learners.district_id now carries — brain-svc matches the two
+      // verbatim.
+      const scopeId =
+        scopeType === "DISTRICT"
+          ? ((await canonicalizeDistrictId(rawScopeId, db))?.canonicalNcesId ?? rawScopeId)
+          : rawScopeId;
 
       // Scope must belong to THIS tenant: a school row in the tenant, or a
       // district id actually carried by the tenant's learners.
@@ -878,6 +934,176 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         assignmentId,
         previousVersionId,
         previousVersionHasLiveAssignment,
+      };
+    },
+  );
+
+  // --- 5b. JURISDICTION-PUBLIC (BX10 item 6) -------------------------------
+  // A district admin marks ONE live DISTRICT assignment as jurisdiction_public
+  // so consumer learners whose ZIP resolves to this district (LEAID) get its
+  // unit order too. Default off; idempotent; dual-audited. Only that key of
+  // the version's provenance is merged — other assignments' entries and the
+  // rest of the provenance blob are preserved by a single jsonb UPDATE.
+  app.post(
+    "/api/district/curriculum/library/assignments/:assignmentId/jurisdiction-public",
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!JURISDICTION_PUBLIC_ROLES.has(String(req.user?.role ?? ""))) {
+        return reply.status(403).send({
+          error: "Only a district administrator can open the district's curriculum to its ZIP area.",
+          code: "district_admin_required",
+        });
+      }
+      const { assignmentId } = req.params as { assignmentId: string };
+      if (!isUuid(assignmentId)) return reply.status(400).send({ error: "Invalid assignment id" });
+      const body = (req.body || {}) as { enabled?: unknown; reason?: unknown };
+      if (typeof body.enabled !== "boolean") {
+        return reply.status(400).send({ error: "enabled (boolean) is required", code: "invalid_body" });
+      }
+      if (body.reason != null && typeof body.reason !== "string") {
+        return reply.status(400).send({ error: "reason must be a string", code: "invalid_body" });
+      }
+      const enabled = body.enabled;
+      const reason =
+        typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 500) : null;
+      const tid = req.tenantId;
+
+      const [assignment] = await db
+        .select()
+        .from(curriculumAssignments)
+        .where(and(eq(curriculumAssignments.id, assignmentId), eq(curriculumAssignments.tenantId, tid)))
+        .limit(1);
+      if (!assignment) return reply.status(404).send({ error: "Assignment not found" });
+      if (assignment.scopeType !== "DISTRICT") {
+        return reply.status(409).send({
+          error: "Only a district-wide assignment can be opened to the district's ZIP area.",
+          code: "not_district_scope",
+        });
+      }
+      if (!(LIVE_ASSIGNMENT as readonly string[]).includes(assignment.status)) {
+        return reply.status(409).send({
+          error: `A ${assignment.status} assignment cannot be changed — publish the curriculum again first.`,
+          code: "assignment_not_live",
+        });
+      }
+      const districtLeaid = String(assignment.scopeId ?? "");
+      if (!LEAID_RE.test(districtLeaid)) {
+        return reply.status(409).send({
+          error:
+            "This assignment's district id is not an NCES district id, so no ZIP can resolve to it. Re-publish it to the district's NCES id first.",
+          code: "district_scope_not_leaid",
+        });
+      }
+      // The caller's tenant must BE that district (see TENANT_LEAID_SETTING).
+      // Checked for enable AND disable: only the owning district changes it.
+      const [tenant] = await db
+        .select({ type: tenants.type, settings: tenants.settings })
+        .from(tenants)
+        .where(eq(tenants.id, tid))
+        .limit(1);
+      const rawBound = (tenant?.settings as Record<string, unknown> | null)?.[TENANT_LEAID_SETTING];
+      const boundLeaid =
+        typeof rawBound === "string" && rawBound.trim()
+          ? ((await canonicalizeDistrictId(rawBound, db))?.canonicalNcesId ?? null)
+          : null;
+      if (tenant?.type !== "B2B_DISTRICT" || boundLeaid !== districtLeaid) {
+        return reply.status(409).send({
+          error:
+            "Only the district that owns this NCES district id can open its curriculum to the district's ZIP area. Ask AIVO support to record your district's NCES id on your account first.",
+          code: "district_not_bound_to_leaid",
+        });
+      }
+
+      const version = await loadTenantVersion(assignment.curriculumVersionId, tid);
+      if (!version) return reply.status(404).send({ error: "Version not found" });
+
+      // One public owner per LEAID. A deliberate, existence-only cross-tenant
+      // read (no other tenant's ids or content are returned): brain-svc picks
+      // the public order by LEAID alone, so two tenants must never both be
+      // public for one district.
+      if (enabled) {
+        const [elsewhere] = await db
+          .select({ id: curriculumAssignments.id })
+          .from(curriculumAssignments)
+          .innerJoin(
+            curriculumVersions,
+            eq(curriculumVersions.id, curriculumAssignments.curriculumVersionId),
+          )
+          .where(
+            and(
+              eq(curriculumAssignments.scopeType, "DISTRICT"),
+              eq(curriculumAssignments.scopeId, districtLeaid),
+              inArray(curriculumAssignments.status, [...LIVE_ASSIGNMENT]),
+              sql`${curriculumAssignments.tenantId} <> ${tid}`,
+              sql`(${curriculumVersions.provenance} -> 'jurisdictionPublic' -> (${curriculumAssignments.id}::text) ->> 'enabled') = 'true'`,
+            ),
+          )
+          .limit(1);
+        if (elsewhere) {
+          return reply.status(409).send({
+            error:
+              "Another account already shares a curriculum for this NCES district id with its ZIP area. Contact AIVO support to resolve which account owns the district.",
+            code: "jurisdiction_public_owned_elsewhere",
+          });
+        }
+      }
+
+      const [source] = await db
+        .select({ verificationStatus: curriculumSources.verificationStatus })
+        .from(curriculumSources)
+        .where(and(eq(curriculumSources.id, version.sourceId), eq(curriculumSources.tenantId, tid)))
+        .limit(1);
+      const sourceVerificationStatus: string | null = source?.verificationStatus ?? null;
+
+      // Idempotent: the requested state is already recorded → no write, no audit.
+      if (jurisdictionPublicOf(version.provenance, assignmentId) === enabled) {
+        return {
+          assignmentId,
+          versionId: version.id,
+          districtLeaid,
+          jurisdictionPublic: enabled,
+          changed: false,
+          sourceVerificationStatus,
+        };
+      }
+
+      const entry = {
+        enabled,
+        districtLeaid,
+        setBy: req.user.sub,
+        setAt: new Date().toISOString(),
+        reason,
+      };
+      await db
+        .update(curriculumVersions)
+        .set({
+          provenance: sql`jsonb_set(
+            coalesce(${curriculumVersions.provenance}, '{}'::jsonb),
+            '{jurisdictionPublic}',
+            coalesce(${curriculumVersions.provenance} -> 'jurisdictionPublic', '{}'::jsonb)
+              || jsonb_build_object(${assignmentId}::text, ${JSON.stringify(entry)}::jsonb),
+            true
+          )`,
+          updatedAt: new Date(),
+        } as any)
+        .where(and(eq(curriculumVersions.id, version.id), eq(curriculumVersions.tenantId, tid)));
+
+      await auditMutation(
+        db,
+        req,
+        "district.curriculum_jurisdiction_public_set",
+        "curriculum_assignment",
+        assignmentId,
+        { enabled, versionId: version.id, districtLeaid, reason },
+      );
+
+      return {
+        assignmentId,
+        versionId: version.id,
+        districtLeaid,
+        jurisdictionPublic: enabled,
+        changed: true,
+        sourceVerificationStatus,
       };
     },
   );

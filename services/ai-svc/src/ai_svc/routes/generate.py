@@ -1,9 +1,11 @@
 import asyncio
+import dataclasses
 import hmac
 import json
 import logging
 import os
 import re
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -13,7 +15,32 @@ from ..audit import emit_ai_audit
 from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
 from ..routing import signals as routing_signals
-from ..routing.errors import HighImpactReviewQueued
+from ..routing.errors import (
+    HighImpactReviewQueued,
+    SelfHostedUnavailable,
+    ThirdPartyTransferNotPermitted,
+)
+from ..services.answer_withholding import (
+    CODE_EXPECTED_ANSWER,
+    CODE_HANDOVER,
+    CODE_OWN_PROBLEM,
+    CODE_PARALLEL_MATCH,
+    CODE_WORKED_SOLUTION,
+    OUTCOME_BLOCK as WITHHOLDING_BLOCK,
+    OUTCOME_PASS as WITHHOLDING_PASS,
+    OUTCOME_REWRITE as WITHHOLDING_REWRITE,
+    RUNGS as WITHHOLDING_RUNGS,
+    VALIDATOR_VERSION as WITHHOLDING_VERSION,
+    EnforcedReply,
+    WithholdingVerdict,
+    check_reply,
+    correction_instruction,
+    enforce_answer_withholding,
+    ladder_step,
+    learner_offered_key,
+    normalize_text,
+    record_outcome,
+)
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
     BaselineGenerationPayload,
@@ -37,10 +64,21 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
-from ..services.llm_gateway import generate_chat_completion, generate_completion
-from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
+from ..services.llm_gateway import (
+    generate_chat_completion,
+    generate_completion,
+    generate_completion_self_hosted,
+)
+from ..services.plane_limits import PLANE_MAX_OUTPUT_TOKENS, PlaneOutputTokens
+from ..services.prompt_builder import (
+    _effective_locale,
+    build_content_generation_prompt,
+    build_tutor_system_prompt,
+)
 from ..services.quality_gate import run_quality_gate
-from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..services.responsible_ai_client import (
+    evaluate as evaluate_responsible_ai,
+)
 from ..services.routing_receipts import (
     attach_gate_outcome,
     attach_grounding_status,
@@ -115,6 +153,13 @@ class ContentRequest(BaseModel):
     # undeclared fields. When present it is the single source of the delivery /
     # reading-demand levels; ai-svc computes no grade.
     instructional_context: dict | None = None
+    # F01 / B24: the caller's declaration of where the prompt text came from.
+    # "synthetic" marks program-authored traffic (the lesson:eval harness and
+    # the BX03 pre-generation job) and is forwarded to the serving plane as
+    # the routing context's traffic class. Anything else — including absent,
+    # which every production learner call is — stays the restrictive
+    # real_learner class; the declaration can only narrow what serves.
+    traffic_data_class: str | None = None
 
 
 class ContentResponse(BaseModel):
@@ -133,7 +178,11 @@ class TutorChatRequest(BaseModel):
     functioning_level: str = "STANDARD"
     brain_context: dict = {}
     messages: list[dict] = []
-    max_tokens: int = 1500
+    # A child-facing chat reply never needs more than the serving plane
+    # admits: model-serving-svc refuses a cap over its default ceiling, every
+    # aivo-* model falls back and the turn 503s. A larger caller value is
+    # clamped to the ceiling, never refused.
+    max_tokens: PlaneOutputTokens = PLANE_MAX_OUTPUT_TOKENS
     locale: str | None = None
     # Live adaptive signals — same contract as ContentRequest; they drive the
     # scaffolding/remediation blocks in build_tutor_system_prompt.
@@ -145,6 +194,15 @@ class TutorChatRequest(BaseModel):
     # the routing band and the readability gate, and any top-level
     # brain_context.delivery_level is ignored and flagged.
     instructional_context: dict | None = None
+    # BX07: the help-ladder rung tutor-svc derives from server-tracked state
+    # ("reread" | "prompt" | "scaffold" | "review_chat"; anything else is read
+    # as "prompt") and the assistant turns already served on the current
+    # problem. The answer key itself travels only inside
+    # brain_context.current_problem.expected_answer and is used by the
+    # answer-withholding validator alone — never rendered into a prompt, a
+    # log line or the response.
+    rung: str | None = None
+    hint_count: int | None = None
 
 
 class TutorChatResponse(BaseModel):
@@ -159,6 +217,16 @@ class TutorChatResponse(BaseModel):
     # served anyway. Defaults keep the contract backward compatible.
     quality_gate_passed: bool = True
     gated: bool = False
+    # BX07: the answer-withholding receipt for this turn
+    # ({version, outcome pass|rewrite|block, codes, key_source, retry_codes?}).
+    # Content-free: codes name the violation class, never the answer.
+    answer_withholding: dict | None = None
+    # Responsible-AI verdict on the served reply: "pass" | "deny" (reply
+    # replaced by the next ladder step) | "deferred" (a deny carrying only
+    # answer-withholding codes, judged without the integrity context, so the
+    # local validator's verdict stands) | "unavailable" (evaluator did not
+    # answer) | "not_applicable" (guardrails flag off).
+    policy_outcome: str = "not_applicable"
 
 
 @router.post("/generate", response_model=ContentResponse)
@@ -184,31 +252,44 @@ async def generate_content(req: ContentRequest):
     # never retry — those go to moderation, not to a second roll of the dice.
     result = None
     quality = None
+    # ADR 0024: lesson / practice content — default pool with complexity-based
+    # escalation, curriculum-grounded validation. BX03: the whole request is
+    # self-hosted-only; `traffic_data_class: "synthetic"` (the lesson:eval
+    # harness, the pre-generation job) is carried on the routing context so
+    # every plane call declares it.
+    routing_ctx = routing_signals.for_content_generation(
+        subject=req.subject,
+        grade_target=req.grade_target,
+        delivery_level=req.delivery_level,
+        functioning_level=req.functioning_level,
+        content_type=req.content_type,
+        brain_context=req.brain_context,
+        curriculum_context=req.curriculum_context,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
+    )
+    if (req.traffic_data_class or "").strip().lower() == "synthetic":
+        routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
     for attempt in range(2):
         try:
-            result = await generate_completion(
+            # BX03: content generation never reaches a hosted vendor — the
+            # AIVO pools and the validated lesson chain serve it, or the
+            # typed self_hosted_unavailable envelope says why not.
+            result = await generate_completion_self_hosted(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
                 prompt_version=prompt_version("content_generation"),
-                # ADR 0024: lesson / practice content — default pool with
-                # complexity-based escalation, curriculum-grounded validation.
-                routing=routing_signals.for_content_generation(
-                    subject=req.subject,
-                    grade_target=req.grade_target,
-                    delivery_level=req.delivery_level,
-                    functioning_level=req.functioning_level,
-                    content_type=req.content_type,
-                    brain_context=req.brain_context,
-                    curriculum_context=req.curriculum_context,
-                    attempts_on_current_topic=req.attempts_on_current_topic,
-                    mastery_trend=req.mastery_trend,
-                    current_mastery=req.current_mastery,
-                ),
+                routing=routing_ctx,
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+        except SelfHostedUnavailable as e:
+            raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
+        except HighImpactReviewQueued as e:
+            raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM generation failed: {e!s}") from e
 
@@ -269,12 +350,18 @@ async def generate_content(req: ContentRequest):
             "functioningLevel": req.functioning_level,
             "accommodations": req.brain_context.get("active_accommodations") or [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
-    if rai_result and not rai_result.get("allowed", True):
-        logger.warning(
-            "responsible-AI flagged generated content: %s",
-            {"severity": rai_result.get("severity"), "subject": req.subject},
+    if rai_result is None or rai_result.get("allowed") is not True:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": {
+                    "code": "safety_unavailable" if rai_result is None else "safety_denied",
+                    "retryable": rai_result is None,
+                    "message": "This lesson could not be checked. Please try again later.",
+                }
+            },
         )
 
     await emit_ai_audit(
@@ -302,6 +389,353 @@ async def generate_content(req: ContentRequest):
         quality_score=quality["score"],
         quality_gate_passed=quality["passed"],
         quality_gate_log=quality,
+    )
+
+
+#: Model policy (owner, 2026-10-25): tutor chat is served ONLY by AIVO's own
+#: Qwen models through model-serving-svc. The routed pools go first (ADR 0024
+#: escalation between them), then this plane-only ladder; there is no hosted
+#: cascade behind it — nothing self-hosted serving is the typed
+#: ``self_hosted_unavailable`` 503, never a vendor call.
+TUTOR_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
+
+_UNSAFE_GATES = frozenset({"safety", "pii_leak"})
+# Bound on the learner text forwarded to the responsible-AI evaluator.
+_RAI_INPUT_SUMMARY_CHARS = 2000
+
+
+def _render_chat_turns(turns: list[dict]) -> str:
+    """Flatten the non-system turns for the plane-only ladder (one prompt
+    string): a single learner turn verbatim, a conversation role-prefixed —
+    the same rendering the gateway uses for multi-turn plane prompts."""
+    if len(turns) == 1 and turns[0].get("role", "user") == "user":
+        return str(turns[0].get("content", ""))
+    return "\n\n".join(
+        f"{(str(t.get('role', 'user')).strip().lower() or 'user').capitalize()}: "
+        f"{t.get('content', '')}"
+        for t in turns
+    )
+
+
+async def _self_hosted_tutor_chat(
+    messages: list[dict],
+    *,
+    max_tokens: int,
+    tenant_id: str | None,
+    routing,
+) -> dict:
+    """One tutor-chat generation on AIVO models only. Raises
+    ``SelfHostedUnavailable`` when nothing self-hosted serves."""
+    try:
+        result, _model = await generate_chat_completion(
+            messages=messages,
+            max_tokens=max_tokens,
+            tenant_id=tenant_id,
+            prompt_version=prompt_version("tutor_chat"),
+            routing=routing,
+            # The transfer gate: the routed AIVO pools may serve; the hosted
+            # cascade is never reached from tutor chat.
+            hosted_allowed=False,
+        )
+        return result
+    except ThirdPartyTransferNotPermitted:
+        pass  # the routed pools did not serve — the plane-only ladder is next
+    system_text = next(
+        (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
+    )
+    turns = [m for m in messages if m.get("role") != "system"]
+    try:
+        return await generate_completion_self_hosted(
+            system_prompt=system_text,
+            user_prompt=_render_chat_turns(turns),
+            max_tokens=max_tokens,
+            model_chain=list(TUTOR_CHAT_MODEL_CHAIN),
+            tenant_id=tenant_id,
+            prompt_version=prompt_version("tutor_chat"),
+            # The routed pools were already tried above; the ladder goes
+            # straight to the plane.
+            routing=None,
+        )
+    except SelfHostedUnavailable as e:
+        raise SelfHostedUnavailable(
+            task_type=routing.signals.task_type if routing is not None else "tutor_conversation",
+            attempted=e.attempted,
+        ) from e
+
+
+def _latest_learner_message(messages: list[dict]) -> str | None:
+    for m in reversed(messages or []):
+        if isinstance(m, dict) and m.get("role") == "user":
+            text = str(m.get("content") or "").strip()
+            if text:
+                return text
+    return None
+
+
+#: The codes a reply earns from the problem it is judged against. Hand-over
+#: phrasing and an answers list belong to the reply alone, so they are judged
+#: once, against the server-held problem, where confirming the child's own
+#: offered answer ("is it 42?" → "Yes, the answer is 42!") stays a pass. One
+#: exception, the lone hand-over (``_WithholdingInputs.judge``). tutor-svc's
+#: ``EXTRA_PROBLEM_CODES`` is the same set.
+_PROBLEM_CODES = frozenset(
+    {CODE_EXPECTED_ANSWER, CODE_OWN_PROBLEM, CODE_PARALLEL_MATCH, CODE_WORKED_SOLUTION}
+)
+
+# tutor-svc's lib/answer-withholding.ts statesKeyOf / withoutKeyConfirmation,
+# ported exactly; each judgement is the shared validator's own.
+
+#: Number spellings in normalised text: mixed numbers, fractions, decimals
+#: (with thousands commas), percents.
+_REPLY_NUMBER = r"(?:\d+\s+\d+/\d+|\d+/\d+|(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:\s*%)?"
+_REPLY_NUMBER_RE = re.compile(_REPLY_NUMBER)
+#: The same, with a sign written against it ("-2").
+_SIGNED_NUMBER_RE = re.compile(rf"-?(?:{_REPLY_NUMBER})")
+#: A simple "a op b" in normalised text (the validator's expression shape).
+_EXPRESSION_RE = re.compile(
+    r"(\d+(?:\.\d+)?(?:/\d+)?)\s*(?:[+\-×÷]|\s/\s)\s*(\d+(?:\.\d+)?(?:/\d+)?)"  # noqa: RUF001
+)
+#: Sentence ends ("6 x 7 is 42. Now try 8 x 3."), never a decimal point ("1.5 x 2").
+_SENTENCE_BREAK_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _states_key_of(reply: str, problem_text: str) -> bool:
+    """Does ``reply`` state a key of ``problem_text`` anywhere — the one
+    derived from it, or one per expression — in any spelling the validator
+    reads ("7", "seven", "-2", "½", "75%")? Each number is judged by the
+    validator itself, asserted ("= 7"), so a key of 10 or under, or one of
+    the problem's own numbers, counts wherever it stands."""
+    numbers = dict.fromkeys(m.group(0) for m in _REPLY_NUMBER_RE.finditer(normalize_text(reply)))
+    for n in numbers:
+        for sign in ("", "-"):
+            verdict = check_reply(f"= {sign}{n}", problem_text=problem_text)
+            if CODE_EXPECTED_ANSWER in verdict.codes:
+                return True
+    return False
+
+
+def _without_key_confirmation(reply: str, key: dict[str, Any]) -> str:
+    """``reply``, normalised, without its confirmation of the server-held
+    problem's key (``key``: its ``expected_answer`` / ``problem_text`` /
+    ``choices``): in each sentence that states that key and no other number
+    (the operands of the problem written out, "6 x 7", aside), everything up
+    to its last statement of the key. "Yes, the answer is 42! Now try 9 x 8."
+    → "!\\nnow try 9 x 8."; "Yes, the answer is 42, and for Sam the answer is
+    7." and "Yes! For Sam, the answer is 6." stay whole."""
+
+    def states_key(text: str) -> bool:
+        return CODE_EXPECTED_ANSWER in check_reply(text, **key).codes
+
+    def rest(sentence: str) -> str:
+        if not states_key(sentence):
+            return sentence
+        operands: set[int] = set()
+        for m in _EXPRESSION_RE.finditer(sentence):
+            if CODE_OWN_PROBLEM not in check_reply(f"{m.group(0)} = 0", **key).codes:
+                continue
+            operands.update((m.start(), m.start(2)))
+        cut = 0
+        for m in _SIGNED_NUMBER_RE.finditer(sentence):
+            if m.start() in operands:
+                continue
+            if not states_key(f"= {m.group(0)}"):
+                return sentence
+            cut = m.end()
+        return sentence[cut:]
+
+    return "\n".join(rest(s) for s in _SENTENCE_BREAK_RE.split(normalize_text(reply)))
+
+
+@dataclasses.dataclass(frozen=True)
+class _WithholdingInputs:
+    """What the answer-withholding validator judges a tutor-chat reply
+    against (contract item 3). ``expected_answer`` is the server-held key —
+    it is handed to the validator and nowhere else.
+
+    ``also_problem_text`` is the learner's latest message while a server-held
+    problem is open: the child may have moved on to a problem tutor-svc did
+    not take as current ("6 x 7 is too hard. What is 9 x 8 then?"), and a
+    reply must not solve that one either."""
+
+    problem_text: str | None
+    learner_text: str | None
+    expected_answer: str | None
+    choices: list[str] | None
+    rung: str
+    has_current_problem: bool
+    also_problem_text: str | None = None
+
+    def judge(self, reply: str) -> WithholdingVerdict:
+        """``check_reply`` against the problem, plus the problem-dependent
+        codes (_PROBLEM_CODES) the reply earns against ``also_problem_text``,
+        judged with the key derived from that text alone; a worked solution
+        among them blocks, any other makes it at least a rewrite.
+        ``key_source`` stays the problem's.
+
+        The exception (tutor-svc's mergeExtraCheck): when that check found no
+        problem-dependent code but a hand-over, the hand-over counts when the
+        reply states one of that text's keys (``_states_key_of``), or the
+        hand-over is more than the confirmation of the key the child offered
+        for the problem (``_without_key_confirmation``; no key offered → it
+        counts). The key layer reads a key of 10 or under (or one of the
+        problem's own numbers) only when asserted, and a word problem has no
+        key at all, so "Just write 7." for the child's "is it 42? and what is
+        3 + 4?" and "For Sam, the answer is 7." are the hand-over alone — and
+        the problem's check waived it (the child offered ITS key) or, at a
+        parallel rung, read it as a parallel example's answer."""
+        verdict = check_reply(reply, **self.kwargs())
+        if not self.also_problem_text:
+            return verdict
+        other = self.also_problem_text
+        also = check_reply(
+            reply, problem_text=other, rung=self.rung, learner_text=self.learner_text
+        )
+        found = tuple(c for c in also.codes if c in _PROBLEM_CODES)
+        if not found and CODE_HANDOVER in also.codes and self._handover_counts(reply, other):
+            found = (CODE_HANDOVER,)
+        extra = tuple(c for c in found if c not in verdict.codes)
+        if not extra:
+            return verdict
+        block = verdict.outcome == WITHHOLDING_BLOCK or CODE_WORKED_SOLUTION in extra
+        return dataclasses.replace(
+            verdict,
+            outcome=WITHHOLDING_BLOCK if block else WITHHOLDING_REWRITE,
+            codes=verdict.codes + extra,
+        )
+
+    def _handover_counts(self, reply: str, other: str) -> bool:
+        """Whether ``other``'s lone hand-over counts (see ``judge``)."""
+        if _states_key_of(reply, other):
+            return True
+        key = self.key_kwargs()
+        if not learner_offered_key(self.learner_text, **key):
+            return True  # nothing the child offered to confirm
+        rest = _without_key_confirmation(reply, key)
+        beyond = check_reply(
+            rest, problem_text=other, rung=self.rung, learner_text=self.learner_text
+        )
+        return CODE_HANDOVER in beyond.codes
+
+    def ladder(self, locale: str | None) -> str:
+        """The deterministic ladder step. A scaffold parallel that solves
+        ``also_problem_text`` ("6 x 8 = 48" while the child also asked about
+        6 x 8) is served as the plain line instead."""
+        step = ladder_step(self.rung, problem_text=self.problem_text, locale=locale)
+        if self.also_problem_text:
+            also = check_reply(step, problem_text=self.also_problem_text, rung=self.rung)
+            if _PROBLEM_CODES.intersection(also.codes):
+                return ladder_step(self.rung, locale=locale)
+        return step
+
+    def kwargs(self) -> dict[str, Any]:
+        return {**self.key_kwargs(), "rung": self.rung, "learner_text": self.learner_text}
+
+    def key_kwargs(self) -> dict[str, Any]:
+        """The problem's key inputs alone (no rung, no learner text)."""
+        return {
+            "expected_answer": self.expected_answer,
+            "problem_text": self.problem_text,
+            "choices": self.choices,
+        }
+
+    def integrity_payload(self) -> dict[str, Any]:
+        """The responsible-AI ``integrity`` field (IntegrityInput, camelCase)."""
+        return {
+            "expectedAnswer": self.expected_answer,
+            "problemText": self.problem_text,
+            "choices": self.choices,
+            "rung": self.rung,
+            "learnerText": self.learner_text,
+        }
+
+
+def _withholding_inputs(req: TutorChatRequest) -> _WithholdingInputs:
+    learner_text = _latest_learner_message(req.messages)
+    rung = req.rung if req.rung in WITHHOLDING_RUNGS else "prompt"
+    current = req.brain_context.get("current_problem") if req.brain_context else None
+    if isinstance(current, str) and current.strip():
+        current = {"text": current}
+    if isinstance(current, dict):
+        text = current.get("text")
+        problem_text = str(text).strip() if isinstance(text, str) and text.strip() else None
+        expected = current.get("expected_answer")
+        expected_answer = (
+            str(expected).strip()
+            if isinstance(expected, (str, int, float)) and not isinstance(expected, bool)
+            else None
+        ) or None
+        raw_choices = current.get("choices")
+        choices = (
+            [str(c) for c in raw_choices if isinstance(c, (str, int, float))]
+            if isinstance(raw_choices, list)
+            else None
+        ) or None
+        if problem_text or expected_answer or choices:
+            # The learner's latest message stays a problem source: an open
+            # server-held problem never hides a leak of the child's newer ask.
+            also = learner_text if problem_text and learner_text != problem_text else None
+            return _WithholdingInputs(
+                problem_text=problem_text or learner_text,
+                learner_text=learner_text,
+                expected_answer=expected_answer,
+                choices=choices,
+                rung=rung,
+                has_current_problem=True,
+                also_problem_text=also,
+            )
+    # No active problem: the learner's latest message is both the problem the
+    # validator derives a key from and the learner's own offer.
+    return _WithholdingInputs(
+        problem_text=learner_text,
+        learner_text=learner_text,
+        expected_answer=None,
+        choices=None,
+        rung=rung,
+        has_current_problem=False,
+    )
+
+
+async def _enforce_withholding(
+    wh: _WithholdingInputs,
+    first_reply: str,
+    regenerate: Callable[[str], Awaitable[str | None]] | None,
+    *,
+    locale: str | None,
+) -> EnforcedReply:
+    """enforce_answer_withholding for tutor chat. With an also-problem the
+    same loop (check, ONE regeneration with the violation named, else the
+    ladder step) is judged by ``wh.judge`` and falls back to ``wh.ladder``;
+    the shared validator module stays the eval-pinned judge (CC-22)."""
+    if not wh.also_problem_text:
+        return await enforce_answer_withholding(
+            first_reply, regenerate, surface="tutor_chat", locale=locale, **wh.kwargs()
+        )
+    first = wh.judge(first_reply)
+    if first.ok:
+        result = EnforcedReply(first_reply, WITHHOLDING_PASS, first)
+    elif first.outcome == WITHHOLDING_REWRITE and regenerate is not None:
+        retried: str | None
+        try:
+            retried = await regenerate(correction_instruction(first, wh.rung))
+        except Exception:  # the ladder is the floor; a failed retry never serves the leak
+            retried = None
+        second = wh.judge(retried) if retried else None
+        if retried and second is not None and second.ok:
+            result = EnforcedReply(retried, WITHHOLDING_REWRITE, first, second)
+        else:
+            result = EnforcedReply(wh.ladder(locale), WITHHOLDING_BLOCK, first, second)
+    else:
+        result = EnforcedReply(wh.ladder(locale), WITHHOLDING_BLOCK, first)
+    record_outcome("tutor_chat", result.outcome)
+    return result
+
+
+def _quality_correction(failed_gates: set[str]) -> str:
+    return (
+        "\n\n## QUALITY CORRECTION (previous reply rejected)\n"
+        f"Your previous reply failed: {', '.join(sorted(failed_gates))}. "
+        "Rewrite with shorter sentences and everyday words. Keep the "
+        "same meaning — simplify the LANGUAGE, never the ideas."
     )
 
 
@@ -353,76 +787,157 @@ async def tutor_chat(req: TutorChatRequest):
     # high-schooler's chat — the legacy behaviour.
     chat_delivery_level = str(gate_ctx.gate_level)
     routing_delivery_band = str(gate_ctx.routing_band)
-    result = None
-    quality = None
-    gated = False
-    for attempt in range(2):
+    tenant_id = req.brain_context.get("tenant_id")
+    gate_learner_id = req.brain_context.get("learner_id") or req.learner_id
+
+    def _routing():
+        # ADR 0024: everyday tutoring — the default pool, escalating on the
+        # policy's signals (repeated failure, complexity, …).
+        return routing_signals.for_tutor_chat(
+            tutor_sku=req.tutor_sku,
+            brain_context=req.brain_context,
+            messages=req.messages,
+            functioning_level=req.functioning_level,
+            locale=req.locale,
+            # BX07: hint_count is NOT a failed attempt (tutor-svc counts every
+            # served assistant turn) — routing stays on the learner's attempts.
+            attempts_on_current_topic=req.attempts_on_current_topic,
+            mastery_trend=req.mastery_trend,
+            current_mastery=req.current_mastery,
+            learner_id=gate_learner_id,
+            delivery_level=routing_delivery_band,
+        )
+
+    async def _generate(msgs: list[dict]) -> dict:
         try:
-            result, _model = await generate_chat_completion(
-                messages=messages,
-                max_tokens=req.max_tokens,
-                tenant_id=req.brain_context.get("tenant_id"),
-                prompt_version=prompt_version("tutor_chat"),
-                # ADR 0024: everyday tutoring — the default pool, escalating on
-                # the policy's signals (repeated failure, complexity, …).
-                routing=routing_signals.for_tutor_chat(
-                    tutor_sku=req.tutor_sku,
-                    brain_context=req.brain_context,
-                    messages=req.messages,
-                    functioning_level=req.functioning_level,
-                    locale=req.locale,
-                    attempts_on_current_topic=req.attempts_on_current_topic,
-                    mastery_trend=req.mastery_trend,
-                    current_mastery=req.current_mastery,
-                    learner_id=req.brain_context.get("learner_id") or req.learner_id,
-                    delivery_level=routing_delivery_band,
-                ),
+            return await _self_hosted_tutor_chat(
+                msgs, max_tokens=req.max_tokens, tenant_id=tenant_id, routing=_routing()
             )
         except BudgetExceeded as e:
             raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+        except (SelfHostedUnavailable, HighImpactReviewQueued) as e:
+            raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
+        except HTTPException:
+            raise
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM chat failed: {e!s}") from e
 
-        quality = run_quality_gate(
-            content=result["content"],
+    def _gate(res: dict) -> dict:
+        return run_quality_gate(
+            content=res["content"],
             delivery_level=chat_delivery_level,
             functioning_level=req.functioning_level,
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=req.brain_context.get("active_accommodations"),
             access_plan=req.brain_context.get("access_plan"),
             tutor_sku=req.tutor_sku,
-            model_used=result.get("model"),
-            learner_id=req.brain_context.get("learner_id") or req.learner_id,
-            tenant_id=req.brain_context.get("tenant_id"),
+            model_used=res.get("model"),
+            learner_id=gate_learner_id,
+            tenant_id=tenant_id,
             content_type="tutor_chat",
         )
-        if quality["passed"]:
-            break
-        failed_gates = {g["gate"] for g in quality.get("gates", []) if not g["passed"]}
-        if failed_gates & {"safety", "pii_leak"}:
-            # Unsafe output never reaches a child, and safety failures go to
-            # moderation, not to a second roll of the dice (same rule as
-            # /generate). Serve the deterministic safe line instead.
-            logger.warning(
-                "tutor_chat: safety/PII gate replaced reply (gates=%s, tutor=%s)",
-                sorted(failed_gates),
-                req.tutor_sku,
-            )
-            result["content"] = safe_chat_fallback(req.locale)
-            gated = True
-            break
-        if attempt == 0:
-            # Soft failure (readability/compliance): one corrective retry with
-            # the failure fed back, mirroring /generate's targeted retry.
-            messages[0]["content"] = system_prompt + (
-                "\n\n## QUALITY CORRECTION (previous reply rejected)\n"
-                f"Your previous reply failed: {', '.join(sorted(failed_gates))}. "
-                "Rewrite with shorter sentences and everyday words. Keep the "
-                "same meaning — simplify the LANGUAGE, never the ideas."
-            )
 
-    # The retry loop always assigns both or raises — narrow for the type system.
-    assert result is not None and quality is not None
+    def _failed(q: dict) -> set[str]:
+        return {g["gate"] for g in q.get("gates", []) if not g["passed"]}
+
+    # BX07: one answer-withholding check on every reply, REGARDLESS of the
+    # responsible-AI flag. It shares the quality gate's single corrective
+    # regeneration: a turn makes at most TWO model calls in total.
+    wh = _withholding_inputs(req)
+    ladder_locale = _effective_locale(req.locale, req.brain_context)
+    gated = False
+
+    result = await _generate(messages)
+    quality = _gate(result)
+    failed_gates = _failed(quality)
+
+    if failed_gates & _UNSAFE_GATES:
+        # Unsafe output never reaches a child, and safety failures go to
+        # moderation, not to a second roll of the dice (same rule as
+        # /generate). Serve the deterministic safe line instead.
+        logger.warning(
+            "tutor_chat: safety/PII gate replaced reply (gates=%s, tutor=%s)",
+            sorted(failed_gates),
+            req.tutor_sku,
+        )
+        result["content"] = safe_chat_fallback(req.locale)
+        gated = True
+        enforced = await _enforce_withholding(wh, result["content"], None, locale=ladder_locale)
+    else:
+        # A soft failure (readability/compliance) feeds its correction into the
+        # same one regeneration a withholding failure triggers.
+        quality_correction = _quality_correction(failed_gates) if failed_gates else ""
+        retry: dict[str, Any] = {}
+
+        async def _regenerate(withholding_correction: str) -> str | None:
+            retry_messages = [
+                {
+                    "role": "system",
+                    "content": system_prompt + quality_correction + "\n\n" + withholding_correction,
+                },
+                *messages[1:],
+            ]
+            res2 = await _generate(retry_messages)
+            q2 = _gate(res2)
+            retry["result"], retry["quality"] = res2, q2
+            unsafe = _failed(q2) & _UNSAFE_GATES
+            if unsafe:
+                # The retry is never served unsafe; the ladder step is.
+                logger.warning(
+                    "tutor_chat: safety/PII gate rejected the corrective retry (gates=%s)",
+                    sorted(unsafe),
+                )
+                return None
+            return res2["content"]
+
+        enforced = await _enforce_withholding(
+            wh, result["content"], _regenerate, locale=ladder_locale
+        )
+        if retry:
+            result, quality = retry["result"], retry["quality"]
+        elif enforced.outcome == WITHHOLDING_PASS and failed_gates:
+            # The first reply withholds correctly but failed a soft gate: the
+            # one corrective retry is for quality. The retry must withhold too
+            # — if it does not, the first (withholding-clean) reply is served.
+            res2 = await _generate(
+                [
+                    {"role": "system", "content": system_prompt + quality_correction},
+                    *messages[1:],
+                ]
+            )
+            q2 = _gate(res2)
+            unsafe = _failed(q2) & _UNSAFE_GATES
+            if unsafe:
+                logger.warning(
+                    "tutor_chat: safety/PII gate replaced reply (gates=%s, tutor=%s)",
+                    sorted(unsafe),
+                    req.tutor_sku,
+                )
+                result, quality = res2, q2
+                enforced = dataclasses.replace(enforced, text=safe_chat_fallback(req.locale))
+                gated = True
+            elif wh.judge(res2["content"]).ok:
+                result, quality = res2, q2
+                enforced = dataclasses.replace(enforced, text=res2["content"])
+            else:
+                logger.info(
+                    "tutor_chat: quality retry did not withhold; serving the first reply (%s)",
+                    WITHHOLDING_VERSION,
+                )
+        if enforced.outcome == WITHHOLDING_BLOCK:
+            gated = True
+        result["content"] = enforced.text
+
+    if enforced.outcome != WITHHOLDING_PASS:
+        # Content-free: violation codes and the key's provenance, never text.
+        logger.info(
+            "tutor_chat: answer withholding outcome=%s codes=%s key_source=%s rung=%s",
+            enforced.outcome,
+            ",".join(enforced.first.codes),
+            enforced.first.key_source,
+            wh.rung,
+        )
+    answer_withholding = enforced.receipt_view()
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)
@@ -437,23 +952,44 @@ async def tutor_chat(req: TutorChatRequest):
         ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
     )
 
-    # Sprint 10: responsible-AI evaluation in warn mode for tutor chat.
-    rai_result = await evaluate_responsible_ai(
-        learner_id=str(req.brain_context.get("learner_id") or ""),
-        context_type="chat",
-        input_summary=req.messages[-1]["content"] if req.messages else "",
-        output=result["content"],
-        learner_profile_summary={
+    # Responsible-AI on the SERVED reply, enforced: tutor chat is always a
+    # learner audience. With an active problem it carries homework-integrity
+    # semantics; the learner's message is the input. The evaluator judges
+    # answer withholding with the SAME inputs as the local validator via the
+    # `integrity` payload (IntegrityInput in responsible-ai-svc types.ts —
+    # the key is used only to judge, never echoed into a message, evidence,
+    # response or audit row).
+    rai_kwargs: dict[str, Any] = {
+        "learner_id": str(req.brain_context.get("learner_id") or req.learner_id or ""),
+        "context_type": "homework" if wh.has_current_problem else "chat",
+        "input_summary": (wh.learner_text or "")[:_RAI_INPUT_SUMMARY_CHARS],
+        "output": result["content"],
+        "learner_profile_summary": {
             "functioningLevel": req.functioning_level,
             "accommodations": req.brain_context.get("active_accommodations") or [],
         },
-        policy_mode="warn",
-    )
-    if rai_result and not rai_result.get("allowed", True):
+        "policy_mode": "block",
+    }
+    rai_kwargs["integrity"] = wh.integrity_payload()
+    rai_result = await evaluate_responsible_ai(**rai_kwargs)
+    if rai_result is None:
+        policy_outcome = "unavailable"
+        result["content"] = wh.ladder(ladder_locale)
+        gated = True
+        answer_withholding = {**answer_withholding, "outcome": WITHHOLDING_BLOCK}
+    elif rai_result.get("allowed") is not True:
+        policy_outcome = "deny"
         logger.warning(
-            "responsible-AI flagged tutor chat: severity=%s",
+            "responsible-AI denied tutor chat reply (enforced): severity=%s",
             rai_result.get("severity"),
         )
+        result["content"] = wh.ladder(ladder_locale)
+        gated = True
+        # The child now sees a ladder step — the receipt says so, so the
+        # client shows its "figure it out together" card.
+        answer_withholding = {**answer_withholding, "outcome": WITHHOLDING_BLOCK}
+    else:
+        policy_outcome = "pass"
 
     return TutorChatResponse(
         response=result["content"],
@@ -462,6 +998,8 @@ async def tutor_chat(req: TutorChatRequest):
         completion_tokens=result["completion_tokens"],
         quality_gate_passed=bool(gated or (quality or {}).get("passed", True)),
         gated=gated,
+        answer_withholding=answer_withholding,
+        policy_outcome=policy_outcome,
     )
 
 
@@ -651,11 +1189,10 @@ async def generate_baseline(req: BaselineRequest):
         curriculum_grounding=curriculum_grounding,
     )
 
-    # Sprint 2 — JSON-mode hint. Providers that natively support
-    # response_format (Anthropic, OpenAI, Gemini via LiteLLM) will bias
-    # toward strictly-formatted output; others fall back to the
-    # schema-instructed prompt and are still caught by the pydantic
-    # validator below.
+    # Sprint 2 — JSON-mode hint. The self-hosted plane receives it as the
+    # request's `responseSchema`; the schema-instructed prompt and the
+    # pydantic validator below stay the backstop for any output that
+    # ignores it.
     response_format = {"type": "json_object"}
 
     def _parse_json(content: str) -> dict | None:
@@ -694,14 +1231,23 @@ async def generate_baseline(req: BaselineRequest):
         response_validator=_baseline_validator,
     )
 
+    # Model policy (owner): the baseline runs only on AIVO's own models — the
+    # routed pools, then the boot-guarded, AIVO-only lesson-generation ladder
+    # (model_chain omitted → self_hosted_route.lesson_generation_model_chain()).
+    # There is no hosted cascade behind it: nothing self-hosted serving is
+    # the typed, retryable self_hosted_unavailable 503. Known gap (BX10.md):
+    # at model-serving-svc's default limits (8192 prompt bytes, 1024 output
+    # tokens) this prompt and maxNewTokens=8000 are refused, so production
+    # answers that 503 until the plane's limits or this request change.
     async def _call(extra_user: str = "") -> dict:
-        return await generate_completion(
+        return await generate_completion_self_hosted(
             system_prompt=system_prompt,
             user_prompt=user_prompt + extra_user,
             max_tokens=8000,
             temperature=0.6,
             response_format=response_format,
             tenant_id=req.tenant_id,
+            prompt_version=prompt_version("baseline"),
             routing=routing,
         )
 
@@ -709,6 +1255,8 @@ async def generate_baseline(req: BaselineRequest):
         result = await _call()
     except HighImpactReviewQueued as e:
         raise HTTPException(status_code=503, detail=e.envelope()) from e
+    except SelfHostedUnavailable as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {e!s}") from e
 
@@ -933,8 +1481,12 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     # ADR 0024 / F12-4: this entry point used to pass no routing at all, so
     # its output was never validated. Discovery is practice content — the
     # routing flags gate serving exactly as they do for generate-baseline,
-    # and practice_generation is fallback-eligible, so the legacy chain
-    # still serves when the pools cannot.
+    # and practice_generation is fallback-eligible, so when the pools cannot
+    # serve, the AIVO-only lesson-generation ladder does. Model policy
+    # (owner): never a hosted vendor — nothing self-hosted serving is the
+    # typed, retryable self_hosted_unavailable 503. Same known gap as the
+    # baseline: the plane's default 1024-token output cap refuses
+    # maxNewTokens=8000.
     routing = routing_signals.for_discovery_chapter(
         functioning_level=normalize_functioning_level(req.functioning_level),
         grade_level=grade_for_grounding,
@@ -945,14 +1497,17 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     )
 
     try:
-        result = await generate_completion(
+        result = await generate_completion_self_hosted(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=8000,
             temperature=0.7,
             tenant_id=req.tenant_id,
+            prompt_version=prompt_version("baseline"),
             routing=routing,
         )
+    except SelfHostedUnavailable as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         raise HTTPException(
             status_code=503, detail=f"LLM discovery generation failed: {e!s}"
@@ -1614,7 +2169,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             "functioningLevel": (req.parent_assessment or {}).get("functioningLevel"),
             "accommodations": [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
 
     draft_dict = payload.model_dump(exclude_none=True)

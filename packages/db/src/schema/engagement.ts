@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -6,8 +7,10 @@ import {
   integer,
   jsonb,
   boolean,
+  numeric,
   text,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
@@ -23,25 +26,63 @@ export const xpEvents = pgTable("xp_events", {
     .notNull(),
   eventType: varchar("event_type", { length: 100 }).notNull(),
   xpAmount: integer("xp_amount").notNull(),
+  /** BX04: the lesson session this award came from — the idempotency anchor
+   * (partial unique index per learner/event/session, migration 0342). */
+  sourceSessionId: uuid("source_session_id"),
   metadata: jsonb("metadata").default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const badges = pgTable("badges", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  tenantId: uuid("tenant_id")
-    .references(() => tenants.id)
-    .notNull(),
-  learnerId: uuid("learner_id")
-    .references(() => learners.id)
-    .notNull(),
-  badgeType: varchar("badge_type", { length: 100 }).notNull(),
-  name: varchar("name", { length: 255 }).notNull(),
-  description: text("description"),
-  rarity: varchar("rarity", { length: 20 }).default("common"),
-  iconUrl: varchar("icon_url", { length: 500 }),
-  earnedAt: timestamp("earned_at").defaultNow().notNull(),
-});
+/**
+ * BX04: server-side XP policy — what an event is WORTH is a policy row
+ * (platform default: tenant_id NULL; tenant rows override), never a number
+ * the learner's client chose. Multipliers shape the lesson-completion award:
+ * independent steps earn, supported steps participate.
+ */
+export const xpPolicies = pgTable(
+  "xp_policies",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").references(() => tenants.id),
+    eventType: varchar("event_type", { length: 100 }).notNull(),
+    baseXp: integer("base_xp").notNull(),
+    independentMultiplier: numeric("independent_multiplier", { precision: 4, scale: 2 })
+      .default("1")
+      .notNull(),
+    supportedMultiplier: numeric("supported_multiplier", { precision: 4, scale: 2 })
+      .default("0")
+      .notNull(),
+    firstSkillBonus: integer("first_skill_bonus").default(0).notNull(),
+    onGradeBonus: integer("on_grade_bonus").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [unique("uq_xp_policies_tenant_event").on(t.tenantId, t.eventType)],
+);
+
+export const badges = pgTable(
+  "badges",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    badgeType: varchar("badge_type", { length: 100 }).notNull(),
+    name: varchar("name", { length: 255 }).notNull(),
+    description: text("description"),
+    rarity: varchar("rarity", { length: 20 }).default("common"),
+    iconUrl: varchar("icon_url", { length: 500 }),
+    earnedAt: timestamp("earned_at").defaultNow().notNull(),
+  },
+  // One badge per type per learner (migration 0344): the badge row doubles
+  // as the idempotency key for the internal level events and the
+  // deterministic badge rules, so writers insert with onConflictDoNothing
+  // and treat the conflict as the already-awarded path.
+  (t) => [uniqueIndex("badges_learner_badge_type_uidx").on(t.learnerId, t.badgeType)],
+);
 
 export const streaks = pgTable(
   "streaks",
@@ -132,6 +173,12 @@ export const quests = pgTable(
     narrativeIntro: text("narrative_intro"),
     narrativeOutro: text("narrative_outro"),
     subject: varchar("subject", { length: 100 }).notNull(),
+    /** BX04: the tutor whose lessons advance this chapter (null = unbound). */
+    tutorSlug: varchar("tutor_slug", { length: 50 }),
+    /** BX04: skill-graph ids whose lesson.completed evidence advances this
+     * chapter. Non-empty = the chapter completes ONLY from lesson evidence,
+     * never from the client's quest-complete POST. */
+    graphSkillIds: jsonb("graph_skill_ids").$type<string[]>().default([]).notNull(),
     xpReward: integer("xp_reward").default(50),
     coinReward: integer("coin_reward").default(10),
     bossAssessment: jsonb("boss_assessment").default({}),
@@ -203,7 +250,16 @@ export const leaderboardEntries = pgTable(
     monthlyXp: integer("monthly_xp").default(0),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (t) => [unique("uq_leaderboard_learner_scope").on(t.learnerId, t.scope, t.scopeId)],
+  (t) => [
+    unique("uq_leaderboard_learner_scope").on(t.learnerId, t.scope, t.scopeId),
+    // The plain unique above keeps NULLs distinct, so the global rows
+    // (scope_id IS NULL) never conflicted and every award inserted a fresh
+    // row. This partial index (migration 0344) is the conflict target the
+    // global upsert names so one row per (learner, scope) accumulates.
+    uniqueIndex("leaderboard_learner_scope_null_uidx")
+      .on(t.learnerId, t.scope)
+      .where(sql`${t.scopeId} IS NULL`),
+  ],
 );
 
 export const siblingLinks = pgTable("sibling_links", {

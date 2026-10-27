@@ -56,6 +56,12 @@ export const lessonShellEvents = pgTable(
  * deterministic shell runtime executes it exactly like an authored template.
  * `status` is the human-review lever: 'active' serves, 'retired' never
  * serves again (a reviewer or an incident retires a script without a deploy).
+ * BX03 (migration 0343) adds the pre-generation lifecycle: 'candidate' rows
+ * are the pre-generation job's output and are NEVER selected by prepare;
+ * `pnpm lessons:promote` flips candidate → 'certified' only under a sealed
+ * lesson scorecard the existing verifier accepts, recording that scorecard's
+ * identity on the row — prepare serves a certified row only while its
+ * scorecardImageDigest matches the serving image (LESSON_IMAGE_DIGEST).
  */
 export const generatedLessonScripts = pgTable(
   "generated_lesson_scripts",
@@ -109,6 +115,16 @@ export const generatedLessonScripts = pgTable(
     generationInputs: jsonb("generation_inputs"),
     retiredAt: timestamp("retired_at"),
     retirementReason: text("retirement_reason"),
+    /**
+     * BX03 promotion record (migration 0343) — set only by lessons:promote,
+     * only from a SEALED scorecard the verifier accepted: the scorecard's
+     * self-hash, the image digest it was sealed for, when and by whom the
+     * flip happened. NULL on every non-certified row.
+     */
+    scorecardSha256: varchar("scorecard_sha256", { length: 64 }),
+    scorecardImageDigest: varchar("scorecard_image_digest", { length: 80 }),
+    certifiedAt: timestamp("certified_at"),
+    certifiedBy: text("certified_by"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({

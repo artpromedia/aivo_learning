@@ -8,12 +8,17 @@ import type { CurriculumSourceConnector } from "../types.js";
 import { CcssConnector } from "./ccss.js";
 import { GbNationalCurriculumConnector } from "./gb-nc.js";
 import { AeMoeConnector, NgNerdcConnector } from "./pdf-publication.js";
+import { StateStandardsConnector, US_TX_TEA } from "./us-state-standards.js";
 
 const CONNECTORS: ReadonlyArray<() => CurriculumSourceConnector> = [
   () => new CcssConnector(),
   () => new GbNationalCurriculumConnector(),
   () => new NgNerdcConnector(),
   () => new AeMoeConnector(),
+  // BX10: Texas is registered so a us-tx-tea row yields a visible
+  // `blocked: source_terms_not_cleared` receipt — its CC-23 card is awaiting
+  // review. The synthetic US-ZZ fixture connector is NEVER registered here.
+  () => new StateStandardsConnector(US_TX_TEA),
 ];
 
 let cache: Map<string, CurriculumSourceConnector> | null = null;

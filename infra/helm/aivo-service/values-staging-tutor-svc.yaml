@@ -4,7 +4,8 @@
 # Loaded AFTER values-staging.yaml by deploy-from-manifest.sh (pattern:
 # values-<env>-<name>.yaml), so keys here take precedence over the shared
 # staging defaults. Keys not present here are inherited from
-# values-staging.yaml unchanged (envFrom, resources, probes, ...).
+# values-staging.yaml unchanged (resources, probes, ...) — envFrom is
+# overridden below (IX03).
 #
 # Sealed post-image agent-certification scorecard (docs/quality/
 # agent-certification.md). deploy-staging.yml's publish-scorecard-secret job
@@ -21,3 +22,23 @@
 agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
+
+# IX03 — same contract as production (values-production-tutor-svc.yaml):
+# staging must rehearse the exact configuration production enforces, or a
+# missing enterprise ConfigMap mount ships the guardrail plane silently OFF.
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` REPLACES the list
+# from values-staging.yaml, so every required entry is repeated here plus
+# aivo-enterprise-flags. All refs are non-optional: a missing map fails the
+# rollout loudly instead of booting a half-configured pod. CI proves this
+# render via scripts/ci/check-guardrail-flags-render.mjs.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

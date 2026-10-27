@@ -16,6 +16,8 @@ import { snapshotToNormalizedExport } from "../services/snapshot-export.js";
 import { enqueueSisImportJob, type SisImportJobActor } from "../services/sis-import-job.js";
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
+import { connectorUrlRejection } from "../lib/outbound-guard.js";
+import { GC_COURSEWORK_STUDENTS_SCOPE } from "../instructional/lms-write.js";
 import {
   CleverDistrictGrantError,
   canvasInstanceOrigin,
@@ -127,6 +129,28 @@ export const CONNECTORS = [
   },
 ];
 
+/**
+ * IX04 capability truth: assignment creation (POST /api/lms/assignments) and
+ * grade passback (the lms-passback drain) exist for these three LMS
+ * connectors and run ONLY while AIVO_FEATURE_CLASSROOM_SYNC and
+ * AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS are both on — so the catalog
+ * advertises them only then. With either flag off the catalog is exactly the
+ * static list above (read-only).
+ */
+const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
+const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
+
+export function lmsWritesEnabled(): boolean {
+  return isFeatureEnabled("classroomSync") && isFeatureEnabled("classroomSyncSubmissions");
+}
+
+export function connectorCatalog(): typeof CONNECTORS {
+  if (!lmsWritesEnabled()) return CONNECTORS;
+  return CONNECTORS.map((c) =>
+    LMS_WRITE_CONNECTORS.has(c.id) ? { ...c, features: [...c.features, ...LMS_WRITE_FEATURES] } : c,
+  );
+}
+
 async function requireAuth(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -195,6 +219,12 @@ function getOAuthConfig(
         "https://www.googleapis.com/auth/classroom.rosters.readonly",
         "https://www.googleapis.com/auth/classroom.profile.emails",
         "https://www.googleapis.com/auth/classroom.profile.photos",
+        // IX04: grading (studentSubmissions.patch) and teacher assignment
+        // creation (courseWork.create) need the read-write coursework scope.
+        // Requested ONLY while the submission-write capability is switched on
+        // (classroomSync + classroomSyncSubmissions), so a district never
+        // grants write access to a feature that is off.
+        ...(lmsWritesEnabled() ? [GC_COURSEWORK_STUDENTS_SCOPE] : []),
       ],
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
@@ -336,6 +366,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     if (!origin) {
       return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
     }
+    const rejection = await connectorUrlRejection(origin);
+    if (rejection) {
+      return reply
+        .code(400)
+        .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
+    }
 
     const [existing] = await db
       .select()
@@ -409,7 +445,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
   }
 
   app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
-    return { connectors: CONNECTORS };
+    return { connectors: connectorCatalog() };
   });
 
   app.post(
@@ -517,7 +553,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: getConnectorSchema },
     async (request, reply) => {
       const { connectorId } = request.params as any;
-      const connector = CONNECTORS.find((c) => c.id === connectorId);
+      const connector = connectorCatalog().find((c) => c.id === connectorId);
       if (!connector) return reply.code(404).send({ error: "Connector not found" });
       return connector;
     },
@@ -823,6 +859,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         } catch {
           return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
         }
+        const rejection = await connectorUrlRejection(String(canvasUrl));
+        if (rejection) {
+          return reply
+            .code(400)
+            .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
+        }
       }
       if (connectorId === "powerschool") {
         const token = credentials?.accessToken;
@@ -837,6 +879,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return reply
             .code(400)
             .send({ error: "A valid HTTPS PowerSchool server URL is required" });
+        }
+        const rejection = await connectorUrlRejection(String(powerschoolUrl));
+        if (rejection) {
+          return reply
+            .code(400)
+            .send({ error: "The PowerSchool server URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
         }
       }
 
@@ -1740,6 +1788,11 @@ export async function syncCanvasLMS(
     });
     return result;
   }
+  const canvasRejection = await connectorUrlRejection(String(baseUrl));
+  if (canvasRejection) {
+    result.errors.push({ message: `Canvas URL refused (outbound_url.${canvasRejection}); the API token was not sent.` });
+    return result;
+  }
 
   try {
     const coursesRes = await fetchImpl(
@@ -1988,6 +2041,11 @@ export async function syncPowerSchool(
   }
   if (!token) {
     result.errors.push({ message: "PowerSchool access token missing from credentials." });
+    return result;
+  }
+  const psRejection = await connectorUrlRejection(host);
+  if (psRejection) {
+    result.errors.push({ message: `PowerSchool URL refused (outbound_url.${psRejection}); the access token was not sent.` });
     return result;
   }
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };

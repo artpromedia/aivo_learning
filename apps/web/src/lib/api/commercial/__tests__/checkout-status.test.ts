@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { checkoutStateFromSummary } from "../checkout-status";
+import { createTranslator } from "next-intl";
+import en from "../../../../../messages/en.json";
 import { campaignErrorMessage, campaignReasonMessage } from "@/components/parent/billing/AddLearnerJourney";
+
+const t = createTranslator({ locale: "en", messages: en, namespace: "billing.addLearner" }) as unknown as (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
 
 const ok = (subscriptions: { learnerId: string; status: string }[]) => ({ status: "success" as const, data: { subscriptions } });
 
@@ -23,14 +30,14 @@ describe("authoritative checkout status (household summary)", () => {
 
 describe("campaign copy (billing-svc campaign.<reason>)", () => {
   it("maps checkout campaign codes and ignores other codes", () => {
-    expect(campaignErrorMessage("campaign.exhausted")).toMatch(/redemption limit/);
-    expect(campaignErrorMessage("campaign.something_new")).toMatch(/can't be applied/);
-    expect(campaignErrorMessage("QUOTE_STALE")).toBeNull();
+    expect(campaignErrorMessage("campaign.exhausted", t)).toMatch(/redemption limit/);
+    expect(campaignErrorMessage("campaign.something_new", t)).toMatch(/can't be applied/);
+    expect(campaignErrorMessage("QUOTE_STALE", t)).toBeNull();
   });
 
   it("explains the non-stacking selection reasons", () => {
-    expect(campaignReasonMessage("household_discount_selected")).toMatch(/household discount applies instead/);
-    expect(campaignReasonMessage("household_pending_verification")).toMatch(/verified/);
-    expect(campaignReasonMessage(null)).toBeNull();
+    expect(campaignReasonMessage("household_discount_selected", t)).toMatch(/household discount applies instead/);
+    expect(campaignReasonMessage("household_pending_verification", t)).toMatch(/verified/);
+    expect(campaignReasonMessage(null, t)).toBeNull();
   });
 });

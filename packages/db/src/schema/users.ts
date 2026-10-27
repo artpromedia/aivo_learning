@@ -251,6 +251,7 @@ export const consentRecords = pgTable("consent_records", {
     .notNull(),
   childId: uuid("child_id").references(() => users.id),
   consentType: varchar("consent_type", { length: 50 }).notNull(),
+  expiresAt: timestamp("expires_at"),
   version: varchar("version", { length: 20 }).notNull(),
   grantedAt: timestamp("granted_at").defaultNow().notNull(),
   revokedAt: timestamp("revoked_at"),

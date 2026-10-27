@@ -38,8 +38,9 @@ import {
   timestamp,
   date,
   index,
+  check,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
@@ -205,6 +206,12 @@ export const curriculumVersions = pgTable(
      * uploader chain. Never a substitute for the typed columns.
      */
     provenance: jsonb("provenance").notNull().default({}),
+    /**
+     * BX06: which term parser produced this draft — 'model' (self-hosted
+     * aivo model) | 'heuristic' (deterministic fallback). NULL for hand-
+     * authored or pre-BX06 versions. Mirrors migration 0346.
+     */
+    parseMode: varchar("parse_mode", { length: 16 }),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => users.id),
@@ -212,6 +219,7 @@ export const curriculumVersions = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    check("curriculum_versions_parse_mode_ck", sql`${t.parseMode} IS NULL OR ${t.parseMode} IN ('model', 'heuristic')`),
     index("curriculum_versions_source_idx").on(t.sourceId),
     index("curriculum_versions_tenant_subject_idx").on(t.tenantId, t.subject, t.gradeLevel),
     index("curriculum_versions_status_idx").on(t.status),
@@ -257,13 +265,46 @@ export const curriculumUnitObjectives = pgTable(
     objectiveText: text("objective_text").notNull(),
     /** Skill-graph / item-bank references: [{ graph, skillId }]. */
     skillRefs: jsonb("skill_refs").notNull().default([]),
+    /**
+     * BX06 (migration 0346): how `skillRefs` was decided — 'standard'
+     * (deterministic standard-code match) | 'model' (self-hosted aivo-educore
+     * proposal) | 'teacher' (the teacher's own pick or no-match). NULL while
+     * nothing decided it.
+     */
+    mappingSource: varchar("mapping_source", { length: 16 }),
+    /**
+     * 'confirmed' always steers the lesson; 'proposed' steers only when the
+     * tenant policy key settings.teacherObjectiveProposedMappingsSteer is
+     * true; 'unmapped' never steers (the objective is on the review list).
+     */
+    mappingStatus: varchar("mapping_status", { length: 16 }).notNull().default("unmapped"),
+    /** 0..1 for model proposals; NULL otherwise. */
+    mappingConfidence: real("mapping_confidence"),
+    mappedAt: timestamp("mapped_at", { withTimezone: true }),
+    /** The human who decided the mapping; NULL = system (standard/model). */
+    mappedBy: uuid("mapped_by").references(() => users.id, { onDelete: "set null" }),
     cognitiveLevel: varchar("cognitive_level", { length: 32 }),
     /** required | optional */
     requirement: varchar("requirement", { length: 16 }).notNull().default("required"),
     confidence: real("confidence"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("curriculum_unit_objectives_unit_idx").on(t.unitId, t.orderIndex)],
+  (t) => [
+    index("curriculum_unit_objectives_unit_idx").on(t.unitId, t.orderIndex),
+    index("curriculum_unit_objectives_mapping_status_idx").on(t.mappingStatus),
+    check(
+      "curriculum_unit_objectives_mapping_status_ck",
+      sql`${t.mappingStatus} IN ('proposed', 'confirmed', 'unmapped')`,
+    ),
+    check(
+      "curriculum_unit_objectives_mapping_source_ck",
+      sql`${t.mappingSource} IS NULL OR ${t.mappingSource} IN ('standard', 'model', 'teacher')`,
+    ),
+    check(
+      "curriculum_unit_objectives_mapping_confidence_ck",
+      sql`${t.mappingConfidence} IS NULL OR (${t.mappingConfidence} >= 0 AND ${t.mappingConfidence} <= 1)`,
+    ),
+  ],
 );
 
 /**

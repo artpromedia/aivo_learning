@@ -146,7 +146,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
 
   app.post(base, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const { domain, conceptId: rawConceptId } = (request.body ?? {}) as { domain: string; conceptId?: unknown };
     if (!domain) return reply.code(400).send({ error: "domain is required" });
@@ -216,7 +216,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
 
   const loadSession = async (request: any, reply: any, db: any) => {
     const { learnerId, sessionId } = request.params as { learnerId: string; sessionId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, request.method === "GET" ? "read" : "write");
     if (!access) return null;
     const [row] = await db
       .select()

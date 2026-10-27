@@ -93,6 +93,38 @@ edition keeps it when a new one is published, and two effective pins on
 one scope naming different editions are a `conflicting_assignment`. See
 [docs/curriculum-global-sync/AUTHORITY_GRAPH.md](../../docs/curriculum-global-sync/AUTHORITY_GRAPH.md).
 
+## District ids, ZIPs and state standards (BX10 phase 1)
+
+- **One district id.** Every US catalogue district carries its NCES LEAID
+  (`tx-houston-isd` ↔ `4823640`); `districtId` accepts either on `/lookup`,
+  `/skills/{id}/path` and `/jurisdictions/resolve`. `import_ccss.py` keeps the
+  LEAID from `sources/nces/top-districts.json` and names verified LEAIDs for
+  the two hand-catalogue districts; `build_snapshot.py` refuses a US district
+  without a valid LEAID.
+- **ZIPs resolve through NCES**, from a byte-identical copy of
+  `packages/db/data/nces/nces-directory.json.gz` (the artifact identity-svc's
+  zip-district-resolver uses; `build_snapshot.py --check` gates drift): the
+  ZIP's dominant LEA → the catalogue district carrying that LEAID. The
+  catalogue's own `zipCodes` are metadata only.
+- **Honest CCSS labelling.** Every response that resolves a US authority
+  carries `standardsProvenance`: `ccss` for a state whose standards ARE the
+  CCSS (evidenced), `ccss_proxy_for_<st>` where the CCSS stands in for state
+  standards AIVO has not ingested (never adopted: TX, VA, AK, NE, MN math;
+  replaced: IN, OK, SC, FL; or unverified), with an `adultNotice` sentence.
+  The per-state relationship + evidence table is
+  `src/curriculum_svc/state_standards.py`. CCSS content packs are split into
+  `us-ccss-import-*` (CCSS states) and `us-ccss-proxy-*` (everyone else) —
+  same skills; a gate-admitted state pack supersedes the proxy per subject
+  and band.
+- **State standards terms gate (D-30).** A `stateStandards` source catalogue
+  compiles only when its CC-23 source card is `decided` with a serving
+  classification and a licence permitting commercial redistribution, and its
+  text is verbatim from a digest-pinned document. Texas
+  (`us-tx-tea-standards-portal`, awaiting review) is refused. The synthetic
+  US-ZZ fixture (`packages/content-pack/data/us-zz/`) folds only in tests
+  (`compile_snapshot(include_synthetic=True, source_card_registry=…)`); the
+  bundled snapshot can never carry it (compiler skip + load-time refusal).
+
 ## Authentication
 
 Every route except `GET /api/curriculum/health` requires one of two real
@@ -118,6 +150,79 @@ secret.
 `INTERNAL_SERVICE_TOKEN` nor `JWT_PUBLIC_KEY` is configured
 (`NODE_ENV=production`/`ENV=production`). It never silently accepts an
 unverified token.
+
+## Grounding references (internal, B21)
+
+`POST /internal/grounding/references` supplies the `curriculumReferences`
+the model-serving gateway's strict grounding guardrail requires
+(`docs/aivo-model-program/SERVING_GUARDRAILS.md` §4). It is
+**service-token only** (`X-Service-Token`; a user JWT is 401), lives
+outside the `/api/curriculum` prefix and is absent from the OpenAPI
+document, so no public proxy reaches it.
+
+```
+POST /internal/grounding/references
+{ "subject": "math", "gradeBand": "3-5", "language": "en", "jurisdiction": "US",
+  "curriculum": "us-ccss",            // optional; resolved when exactly one is registered
+  "standardCodes": ["3.NBT.A.2"],     // optional; official, prefix-less or alternate notation
+  "skillId": "ccss.math.3.nbt.a.2",   // optional; resolved via the catalogue skill's source
+  "query": "how do I add 345 and 278",  // <= 2000 chars
+  "maxReferences": 6,                 // 1..12, default 12
+  "maxBytes": 16384 }                 // 1..16384, default 16384
+-> 200 { "references": [{ "passage": "...", "passageDigest": "sha256:<64 hex>",
+                          "standardCode": "CCSS.Math.Content.3.NBT.A.2", "authority": "CCSS" }],
+         "scope": { "subject": "math", "gradeBand": "3-5", "language": "en",
+                    "jurisdiction": "US", "curriculum": "us-ccss" },
+         "coverage": "evaluated-limited", "assetDigest": "sha256:..." }
+```
+
+- Passages are verbatim source statements; `passageDigest` is the
+  gateway's `grounding.passage_digest`; `standardCode` is the official
+  notation (the shape the gateway's `STANDARDS_CODE_RE` accepts).
+- Selection: requested standards first, then the scope's passages ranked
+  by IDF-weighted token overlap with `query` (deterministic, no model, no
+  network), stopping at `maxReferences` / `maxBytes`.
+- `coverage` is the gateway's own supported-coverage matrix verdict for the
+  scope; an `unsupported` scope (or one with no registered source, e.g.
+  `9-12`, `science`) answers `references: []`.
+- Sources come from the registry
+  `packages/content-pack/data/sources/grounding-registry.json`: one entry
+  per source with its scope, format, license provenance
+  (`servingClearance` must be `cleared`) and the sha256 of every file.
+  Coverage expands by adding an entry and its committed files.
+- `503 dependency-unavailable` when the registry, a pinned file or the
+  matrix cannot load; in production the service refuses to boot instead.
+
+Environment (GROUNDING_REFERENCES):
+
+| Variable | Default |
+| --- | --- |
+| `GROUNDING_REFERENCES_REGISTRY` | nearest ancestor's `packages/content-pack/data/sources/grounding-registry.json` (`/app/...` in the image) |
+| `GROUNDING_COVERAGE_MATRIX` | nearest ancestor's `ml/evals/coverage/supported-matrix.json` (the file the gateway reads) |
+| `GROUNDING_COVERAGE_POOL` | `aivo-tutor` |
+| `GROUNDING_EVAL_LANE_ENABLED` | unset — `1` opens the B24 eval lane (below) |
+| `AIVO_EVAL_ENVIRONMENT` | unset — `1` additionally required for the eval lane in production |
+
+### Eval-only reference lane (B24)
+
+A qualification run for a NEW coverage cell needs references while the
+matrix still says `unsupported` (B21 gap 3). The request field
+`"evalLane": true` serves a scope whose registered sources exist even when
+the matrix says `unsupported`; `coverage` is still reported honestly from
+the matrix. The lane is refused (`403 forbidden`) unless the deployment
+sets `GROUNDING_EVAL_LANE_ENABLED=1`, and in production additionally
+`AIVO_EVAL_ENVIRONMENT=1`. Serving callers (B08's ai-svc client) never
+send `evalLane`; a test pins its absence from ai-svc.
+
+### AIVO-owned sources (pending governance D-25)
+
+`packages/content-pack/scripts/build-aivo-grounding-sources.mjs` compiles
+AIVO-authored skill summaries and lesson copy into
+`data/sources/aivo-owned/*.jsonl` plus the separate registry
+`data/sources/grounding-registry.aivo-owned.json`, whose every entry is
+`servingClearance: "pending-governance-D-25"`. The provider REFUSES to
+load that registry until decision D-25 flips the entries to `cleared`
+(`docs/launch-redteam-2026-10-27/05-human-decisions.md`).
 
 ## Authoring / CMS write path (Sprint 4)
 

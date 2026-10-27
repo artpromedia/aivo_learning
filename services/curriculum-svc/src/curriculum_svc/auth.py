@@ -114,6 +114,20 @@ def _expected_service_token() -> str:
     return _DEV_FALLBACK_TOKEN
 
 
+def require_service(
+    x_service_token: str | None = Header(default=None, alias="X-Service-Token"),
+) -> Principal:
+    """FastAPI ``Depends`` for service-to-service-only routes (``/internal/*``):
+    a valid ``X-Service-Token`` or 401. A user JWT never authenticates here."""
+    expected = _expected_service_token()
+    if x_service_token and expected and hmac.compare_digest(x_service_token, expected):
+        return Principal(mode="service", sub="internal-service", role="service", tenant_id=None)
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="service authentication required (X-Service-Token)",
+    )
+
+
 def require_service_or_user(
     x_service_token: str | None = Header(default=None, alias="X-Service-Token"),
     authorization: str | None = Header(default=None),

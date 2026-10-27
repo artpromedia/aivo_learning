@@ -40,20 +40,37 @@ import logging
 import os
 import time
 from collections.abc import Awaitable, Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 
 from brain_svc._observability import inc_counter, record_histogram
-from brain_svc.services.calendar_resolution import resolve_effective_calendar_row
-from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
+from brain_svc.services.calendar_resolution import (
+    break_covering,
+    first_school_day_after,
+    is_term_school_day,
+    resolve_effective_calendar,
+    resolve_effective_calendar_row,
+)
+from brain_svc.services.next_grade import (
+    ZIP_STATUS_RESOLVED,
+    catalogue_subject,
+    ccss_short_code,
+    crosswalk_code,
+    fetch_next_grade_units,
+    fetch_zip_jurisdiction,
+    is_state_skill,
+)
 from brain_svc.services.pacing_engine import (
+    BREAK_WEEK_KINDS,
+    WEEK_KIND_INSTRUCTION,
+    WEEK_KIND_SUMMER,
     build_holiday_prep,
     build_summer_bridge,
     grade_transition,
-    next_grade_band,
+    next_delivery_band,
     normalize_grade,
 )
 
@@ -149,6 +166,47 @@ SRC_HOMESCHOOL_FRAMEWORK = "homeschool_framework"  # parent-selected framework
 SRC_JURISDICTION = "jurisdictional_curriculum"  # curriculum-svc by jurisdiction
 SRC_GRADE_FALLBACK = "grade_level_fallback"  # clearly-marked last resort
 
+# ---------------------------------------------------------------------------
+# BX10 phase 2 — internal source TIERS (contract B.2). The wire
+# ``curriculumSource`` vocabulary above is closed (CURRICULUM_TARGET_SOURCES);
+# the finer tier rides beside it as ``curriculumSourceTier`` /
+# ``provenance.sourceTier``. Both ``zip_jurisdiction`` and
+# ``jurisdiction_label`` serialize as ``jurisdictional_curriculum``.
+#
+# PRODUCT POLICY (D-30, 2026-10-25): every learner — homeschoolers included —
+# is taught to the standards of the state their ZIP resolves to. The
+# ``zip_jurisdiction`` tier sits below teacher / school / district
+# assignments and above the bare jurisdiction label and the grade fallback;
+# for home modes it sits ABOVE the parent-selected framework label (there is
+# no family framework override). The framework label still applies when the
+# ZIP cannot decide (no ZIP, a ZIP spanning districts, an unmapped ZIP).
+# ---------------------------------------------------------------------------
+TIER_TEACHER_PLAN = "teacher_plan"
+TIER_SCHOOL = "school"
+TIER_DISTRICT = "district"
+TIER_ZIP_JURISDICTION = "zip_jurisdiction"
+TIER_JURISDICTION_LABEL = "jurisdiction_label"
+TIER_HOMESCHOOL_FRAMEWORK = "homeschool_framework"
+TIER_GRADE_FALLBACK = "grade_fallback"
+SOURCE_TIERS = (
+    TIER_TEACHER_PLAN,
+    TIER_SCHOOL,
+    TIER_DISTRICT,
+    TIER_ZIP_JURISDICTION,
+    TIER_JURISDICTION_LABEL,
+    TIER_HOMESCHOOL_FRAMEWORK,
+    TIER_GRADE_FALLBACK,
+)
+_TIER_TO_SOURCE = {
+    TIER_TEACHER_PLAN: SRC_TEACHER_PLAN,
+    TIER_SCHOOL: SRC_SCHOOL,
+    TIER_DISTRICT: SRC_DISTRICT,
+    TIER_ZIP_JURISDICTION: SRC_JURISDICTION,
+    TIER_JURISDICTION_LABEL: SRC_JURISDICTION,
+    TIER_HOMESCHOOL_FRAMEWORK: SRC_HOMESCHOOL_FRAMEWORK,
+    TIER_GRADE_FALLBACK: SRC_GRADE_FALLBACK,
+}
+
 # Calendar states
 CAL_INSTRUCTION = "instruction"
 CAL_HOLIDAY = "holiday"
@@ -220,13 +278,23 @@ def calendar_state(current_week_kind: str | None, break_kind_on_date: str | None
     "break") when one applies. Summer wins over a generic break. ``none`` means
     no plan/calendar could place the date — the caller surfaces a degraded
     state rather than guessing instruction.
+
+    BX08: break detection is DAY-level and calendar-driven — a break covering
+    the date (``break_kind_on_date``, from the learner's effective calendar)
+    places it even when no pacing week covers it (the trailing summer) or the
+    pacing week predates the break (a family learning period added later).
+    A ``summer`` pacing week is summer regardless of the day's break kind —
+    but :func:`_pacing_state` never asks for an in-term school day the
+    effective calendar places (a partial break week's school days are
+    instruction), so the week kind only decides days no calendar can place.
     """
-    if current_week_kind is None:
-        return CAL_NONE
-    if current_week_kind in ("break", "holiday_prep"):
-        if break_kind_on_date == "summer":
+    week_is_break = current_week_kind in BREAK_WEEK_KINDS
+    if week_is_break or break_kind_on_date:
+        if current_week_kind == WEEK_KIND_SUMMER or break_kind_on_date == "summer":
             return CAL_SUMMER
         return CAL_HOLIDAY
+    if current_week_kind is None:
+        return CAL_NONE
     return CAL_INSTRUCTION
 
 
@@ -317,6 +385,58 @@ def select_curriculum_source(
         if cid:
             return src, str(cid)
     return SRC_GRADE_FALLBACK, None
+
+
+def source_tier_precedence(schooling_mode: str | None, subject_source: str) -> list[str]:
+    """Ordered source TIERS (BX10 phase 2, contract B.2), strongest first.
+
+    School-bound (in_school, hybrid school subject): teacher plan → school →
+    district → zip_jurisdiction → jurisdiction label → grade fallback.
+    Home modes (homeschool, not_in_school, hybrid home subject): teacher plan
+    (LEARNER scope only) → zip_jurisdiction → homeschool framework →
+    jurisdiction label → grade fallback (D-30: the state's standards from
+    the ZIP outrank a parent-selected framework label). :func:`source_precedence`
+    is the same chain at the wire-source granularity without the ZIP tier."""
+    mode = normalize_schooling_mode(schooling_mode)
+    school_bound = mode == MODE_IN_SCHOOL or (mode == MODE_HYBRID and subject_source == "school")
+    if school_bound:
+        return [
+            TIER_TEACHER_PLAN,
+            TIER_SCHOOL,
+            TIER_DISTRICT,
+            TIER_ZIP_JURISDICTION,
+            TIER_JURISDICTION_LABEL,
+            TIER_GRADE_FALLBACK,
+        ]
+    return [
+        TIER_TEACHER_PLAN,
+        TIER_ZIP_JURISDICTION,
+        TIER_HOMESCHOOL_FRAMEWORK,
+        TIER_JURISDICTION_LABEL,
+        TIER_GRADE_FALLBACK,
+    ]
+
+
+def select_curriculum_source_tier(
+    candidates: dict[str, str | None],
+    schooling_mode: str | None,
+    subject_source: str = "school",
+) -> tuple[str, str | None]:
+    """Pick the strongest available TIER and its id (``candidates`` maps a
+    tier key to its id, absent/None = unavailable). Grade fallback is the
+    final, clearly-marked option (id None)."""
+    for tier in source_tier_precedence(schooling_mode, subject_source):
+        if tier == TIER_GRADE_FALLBACK:
+            return TIER_GRADE_FALLBACK, None
+        cid = candidates.get(tier)
+        if cid:
+            return tier, str(cid)
+    return TIER_GRADE_FALLBACK, None
+
+
+def source_for_tier(tier: str) -> str:
+    """The closed wire ``curriculumSource`` a tier serializes as."""
+    return _TIER_TO_SOURCE.get(tier, SRC_GRADE_FALLBACK)
 
 
 # Assignment/version statuses that may drive lessons (GEN-ED alignment).
@@ -618,6 +738,11 @@ def build_provenance(
     assignment_id: str | None = None,
     unit_id: str | None = None,
     objective_ids: list[str] | None = None,
+    unit_selection: str | None = None,
+    break_target: dict | None = None,
+    source_tier: str | None = None,
+    zip_jurisdiction: dict | None = None,
+    plan_grade_level: str | None = None,
 ) -> dict:
     """Assemble the provenance record persisted on each generated lesson run so
     "why was this lesson selected / which curriculum / grade+term / mode /
@@ -632,6 +757,13 @@ def build_provenance(
         "curriculumVersionId": curriculum_version_id,
         "assignmentId": assignment_id,
         "unitId": unit_id,
+        # BX06: HOW the active unit was chosen — 'syllabus_pacing' (the
+        # unit's dated window covers the date), 'pacing_week_title',
+        # 'syllabus_pacing_gap' / 'syllabus_pacing_not_started' (dated
+        # syllabus, date between/before windows), or 'first_unit_fallback'
+        # (no dates at all — the last resort, never silent). None when no
+        # published version was consulted.
+        "unitSelection": unit_selection,
         "objectiveIds": list(objective_ids or []),
         "framework": framework,
         "jurisdiction": jurisdiction,
@@ -646,7 +778,38 @@ def build_provenance(
         "effectiveDate": effective_date,
         "personalizationSnapshotVersion": personalization_snapshot_version,
         "degradationReason": degradation_reason,
+        # BX08: the break preview's band decision — BOTH the child's delivery
+        # level and the enrolled grade are recorded (item 2).
+        "breakTarget": (
+            {k: break_target.get(k) for k in _BREAK_TARGET_PROVENANCE_KEYS}
+            if break_target
+            else None
+        ),
+        # BX10 phase 2: the internal tier behind curriculumSource.
+        "sourceTier": source_tier,
+        "zipJurisdiction": (
+            {k: zip_jurisdiction.get(k) for k in _ZIP_PROVENANCE_KEYS}
+            if zip_jurisdiction
+            else None
+        ),
+        # The pacing plan's stored grade is a label only: the enrolled grade
+        # (learner row) drives transitions, previews and validation.
+        "planGradeLevel": plan_grade_level,
     }
+
+
+_BREAK_TARGET_PROVENANCE_KEYS = (
+    "mode",
+    "previewBand",
+    "deliveryLevel",
+    "enrolledGrade",
+    "capped",
+    "basis",
+    "nextTermSource",
+    "breakId",
+    "firstSchoolDay",
+)
+_ZIP_PROVENANCE_KEYS = ("status", "state", "leaid", "framework", "provenance", "contentSource")
 
 
 # ---------------------------------------------------------------------------
@@ -672,10 +835,49 @@ def _jurisdiction_label(country: Any, region: Any, district_name: Any) -> str | 
     return label or None
 
 
-def _pacing_state(db: Any, learner_id: str, subject: str, on: str, school_bound: bool) -> dict:
+def summer_bridge_opted_in(plan: Any, alignment: Any) -> bool:
+    """THE summer-bridge opt-in rule (contract B.1, one rule for resolver and
+    recommend): the active plan's ``opt_in_summer_bridge`` is True OR the
+    learner default ``curriculum_alignment.summer_bridge_opt_in`` is True.
+    Next-grade work is never inferred. (``learners.summer_bridge_preference``
+    is not read — it has no writer.)"""
+    plan_opt = bool(plan) and plan.get("opt_in_summer_bridge") is True
+    align_opt = isinstance(alignment, dict) and alignment.get("summer_bridge_opt_in") is True
+    return plan_opt or align_opt
+
+
+def _break_from_week(week: Any) -> dict | None:
+    """A break descriptor synthesized from a break pacing week (legacy plans
+    whose calendar is not the learner's effective calendar)."""
+    if not week:
+        return None
+    return {
+        "id": None,
+        "calendar_id": None,
+        "kind": None,
+        "name": week.get("unit_title"),
+        "start_date": _date_str(week.get("week_start")),
+        "end_date": _date_str(week.get("week_end")),
+    }
+
+
+def _pacing_state(
+    db: Any,
+    learner_id: str,
+    subject: str,
+    on: str,
+    school_bound: bool,
+    *,
+    eff: dict | None = None,
+    alignment: Any = None,
+) -> dict:
     """Calendar / pacing state for ``on`` (only meaningful for school-bound
     learners): the active plan, the week containing the date, the next week,
-    and the derived calendar state."""
+    the break covering the date, and the derived calendar state.
+
+    BX08: a break covering the date in the learner's EFFECTIVE calendar
+    (union of governing calendars) places the date in holiday/summer even
+    with no pacing plan or no week covering it."""
     state: dict = {
         "plan": None,
         "current_week": None,
@@ -683,14 +885,19 @@ def _pacing_state(db: Any, learner_id: str, subject: str, on: str, school_bound:
         "all_weeks": [],
         "cal_state": CAL_NONE,
         "summer_bridge_enabled": True,
+        "break": None,
     }
     if not school_bound:
         return state
+    cover = break_covering(eff, on)
     plan = _find_active_plan(db, learner_id, subject)
+    state["summer_bridge_enabled"] = summer_bridge_opted_in(plan, alignment)
     if not plan:
+        if cover:
+            state["break"] = dict(cover)
+            state["cal_state"] = calendar_state(None, str(cover.get("kind") or "break"))
         return state
     state["plan"] = plan
-    state["summer_bridge_enabled"] = bool(plan.get("opt_in_summer_bridge"))
     current_week = (
         db.execute(
             text(
@@ -716,13 +923,68 @@ def _pacing_state(db: Any, learner_id: str, subject: str, on: str, school_bound:
         .mappings()
         .first()
     )
-    break_kind = None
-    if current_week and current_week["kind"] in ("break", "holiday_prep"):
+    week_kind = current_week["kind"] if current_week else None
+    if week_kind in BREAK_WEEK_KINDS and cover is None and is_term_school_day(eff, on):
+        # Day-level break detection: a pacing week that only PARTLY overlaps
+        # a break (summer starting on a Wednesday) is laid as a break/summer
+        # row, but the effective calendar says THIS day is an in-term school
+        # day no break covers — it is taught, never steered to a preview.
+        # The week kind decides only when no calendar can place the day.
+        return _school_day_in_break_week(db, state, plan, current_week)
+    break_kind: str | None = None
+    if cover:
+        break_kind = str(cover.get("kind") or "break")
+        state["break"] = dict(cover)
+    elif week_kind in BREAK_WEEK_KINDS:
+        # Legacy: the plan's own calendar (pre-BX08 rows, fakes).
         break_kind = _break_kind_on(db, plan.get("calendar_id"), on)
+        state["break"] = _break_from_week(current_week)
+        if state["break"] is not None:
+            state["break"]["kind"] = break_kind or (
+                "summer" if week_kind == WEEK_KIND_SUMMER else "break"
+            )
+    if week_kind in BREAK_WEEK_KINDS or cover:
         state["all_weeks"] = _load_all_weeks(db, plan["id"])
-    state["cal_state"] = calendar_state(
-        current_week["kind"] if current_week else None, break_kind
+    state["cal_state"] = calendar_state(week_kind, break_kind)
+    return state
+
+
+def _school_day_in_break_week(db: Any, state: dict, plan: Any, break_week: Any) -> dict:
+    """An in-term school day inside a partial break/summer pacing week: the
+    class is still on the unit it was on before the week (the nearest
+    EARLIER instruction week; the next one when none precedes it), and the
+    calendar state is instruction. ``next_week`` is the instruction week
+    after that unit's week."""
+    rows = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND kind = 'instruction'
+                   ORDER BY week_index ASC"""
+            ),
+            {"pid": plan["id"]},
+        )
+        .mappings()
+        .all()
     )
+    instruction = sorted(
+        (w for w in rows if w.get("kind") == WEEK_KIND_INSTRUCTION),
+        key=lambda w: int(w.get("week_index") or 0),
+    )
+    at = int(break_week.get("week_index") or 0)
+    before = [w for w in instruction if int(w.get("week_index") or 0) < at]
+    after = [w for w in instruction if int(w.get("week_index") or 0) > at]
+    unit_week = before[-1] if before else (after[0] if after else None)
+    following = (
+        [w for w in instruction if int(w.get("week_index") or 0) > int(unit_week.get("week_index") or 0)]
+        if unit_week is not None
+        else []
+    )
+    state["current_week"] = unit_week
+    state["next_week"] = following[0] if following else None
+    state["all_weeks"] = []
+    state["break"] = None
+    state["cal_state"] = CAL_INSTRUCTION
     return state
 
 
@@ -777,6 +1039,98 @@ def _base_content(
     }
 
 
+async def _preview_units(
+    content: dict,
+    *,
+    learner: Any,
+    subject: str,
+    preview_band: str | None,
+    fetch_units: Callable[..., Awaitable[list[dict]]],
+) -> list[dict]:
+    """Catalogue units at the preview band, fetched at most once per
+    resolution (cached on the content bundle for the break target)."""
+    cached = content.get("_preview_units")
+    if isinstance(cached, tuple) and cached[0] == preview_band:
+        return list(cached[1])
+    units = (
+        await fetch_units(
+            subject,
+            preview_band,
+            zip_code=learner.get("zip_code"),
+            district_id=learner.get("district_id"),
+        )
+        if preview_band
+        else []
+    )
+    units = [u for u in (units or []) if isinstance(u, dict)]
+    content["_preview_units"] = (preview_band, units)
+    return units
+
+
+async def _apply_summer_bridge(
+    content: dict,
+    *,
+    learner: Any,
+    subject: str,
+    weeks: list[dict],
+    break_week_index: Any,
+    preview_band: str | None,
+    fetch_units: Callable[..., Awaitable[list[dict]]],
+) -> None:
+    """Summer bridge from authoritative catalogue units at the preview band;
+    no units → holiday prep (review only) with a typed reason, never an
+    invented preview."""
+    units = await _preview_units(
+        content, learner=learner, subject=subject, preview_band=preview_band,
+        fetch_units=fetch_units,
+    )
+    _remember_keys(content, units)
+    summer_bridge = build_summer_bridge(weeks, break_week_index, units)
+    if summer_bridge is not None:
+        summer_bridge["next_grade_band"] = preview_band
+    content["summer_bridge"] = summer_bridge
+    if summer_bridge is None:
+        content["delivery_mode"] = DM_HOLIDAY_PREP
+        content["degradation_reason"] = (
+            content["degradation_reason"] or "no_next_grade_catalogue_units"
+        )
+        return
+    content["standards"] = list(summer_bridge.get("preview_standards") or [])
+    content["next_units"] = [
+        {
+            "unit_title": summer_bridge.get("next_unit_title"),
+            "topics": summer_bridge.get("preview_topics") or [],
+            "standards": summer_bridge.get("preview_standards") or [],
+            "grade_band": summer_bridge.get("next_grade_band"),
+        }
+    ]
+
+
+async def _break_day_content(
+    *,
+    learner: Any,
+    subject: str,
+    content: dict,
+    preview_band: str | None,
+    fetch_units: Callable[..., Awaitable[list[dict]]],
+) -> dict:
+    """BX08: a break/summer day with NO pacing week covering it (no plan, or
+    the trailing summer of an older plan). The calendar placed the date; the
+    break target supplies the preview. Summer bridge still needs catalogue
+    units at the preview band (else holiday prep, typed reason)."""
+    if content["delivery_mode"] == DM_SUMMER_BRIDGE:
+        await _apply_summer_bridge(
+            content,
+            learner=learner,
+            subject=subject,
+            weeks=[],
+            break_week_index=None,
+            preview_band=preview_band,
+            fetch_units=fetch_units,
+        )
+    return content
+
+
 async def _week_content(
     *,
     learner: Any,
@@ -787,11 +1141,14 @@ async def _week_content(
     next_week: Any,
     all_weeks: list[dict],
     fetch_units: Callable[..., Awaitable[list[dict]]],
+    preview_band: str | None = None,
 ) -> dict:
     """Target content for a school-bound learner inside an active pacing week.
-    Summer-bridge weeks preview authoritative next-grade units; when none
-    exist the mode falls back to holiday prep (review only) — never an
-    invented preview."""
+    Summer-bridge weeks preview authoritative catalogue units at the CHILD's
+    preview band (BX08: ``next_delivery_band`` — one step ahead of the
+    subject's delivery level, capped at enrolled + 1); when none exist the
+    mode falls back to holiday prep (review only) — never an invented
+    preview."""
     content["pacing_week_id"] = str(current_week.get("id")) if current_week.get("id") else None
     content["term_number"] = current_week.get("term_number")
     content["active_unit"] = current_week.get("unit_title")
@@ -809,36 +1166,15 @@ async def _week_content(
         holiday_prep = build_holiday_prep(all_weeks, current_week["week_index"])
         content["holiday_prep"] = holiday_prep
         if content["delivery_mode"] == DM_SUMMER_BRIDGE:
-            target_band = next_grade_band(grade_level)
-            units = (
-                await fetch_units(
-                    subject,
-                    target_band,
-                    zip_code=learner.get("zip_code"),
-                    district_id=learner.get("district_id"),
-                )
-                if target_band
-                else []
+            await _apply_summer_bridge(
+                content,
+                learner=learner,
+                subject=subject,
+                weeks=all_weeks,
+                break_week_index=current_week["week_index"],
+                preview_band=preview_band,
+                fetch_units=fetch_units,
             )
-            summer_bridge = build_summer_bridge(all_weeks, current_week["week_index"], units)
-            content["summer_bridge"] = summer_bridge
-            if summer_bridge is None:
-                # No authoritative next-grade units → fall back to holiday
-                # prep (review only); never invent a preview.
-                content["delivery_mode"] = DM_HOLIDAY_PREP
-                content["degradation_reason"] = (
-                    content["degradation_reason"] or "no_next_grade_catalogue_units"
-                )
-            else:
-                content["standards"] = list(summer_bridge.get("preview_standards") or [])
-                content["next_units"] = [
-                    {
-                        "unit_title": summer_bridge.get("next_unit_title"),
-                        "topics": summer_bridge.get("preview_topics") or [],
-                        "standards": summer_bridge.get("preview_standards") or [],
-                        "grade_band": summer_bridge.get("next_grade_band"),
-                    }
-                ]
         if holiday_prep:
             content["prior_units"] = [{"unit_title": holiday_prep.get("prior_unit_title")}]
             if content["delivery_mode"] == DM_HOLIDAY_PREP:
@@ -866,6 +1202,7 @@ async def _catalogue_content(
         district_id=learner.get("district_id"),
     )
     if units:
+        _remember_keys(content, units)
         content["active_unit"] = units[0].get("title")
         content["objectives"] = list(units[0].get("topics") or [])
         content["standards"] = [s for u in units for s in (u.get("standards") or [])]
@@ -1015,6 +1352,593 @@ def _unavailable_context(
 
 
 # ---------------------------------------------------------------------------
+# BX08 — effective calendar, break target (contract B.1)
+# ---------------------------------------------------------------------------
+NEXT_TERM_TEACHER_SYLLABUS = "teacher_syllabus"
+NEXT_TERM_SKILL_GRAPH = "skill_graph"
+
+#: How many of the next unit's first required objectives a break previews.
+BREAK_PREVIEW_OBJECTIVES = 2
+
+_BREAK_MODES = (DM_HOLIDAY_PREP, DM_SUMMER_BRIDGE)
+
+
+def _effective_calendar(db: Any, learner_id: str) -> dict | None:
+    """The learner's effective calendar (term calendar + union breaks), or
+    None. A read failure degrades to None (server-date / no-calendar
+    behavior, surfaced via ``timezone``/``calendar``) exactly like the
+    pre-BX08 timezone read."""
+    try:
+        return resolve_effective_calendar(db, learner_id)
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_calendar_read_failed", extra={"error": str(exc)[:300]}
+        )
+        return None
+
+
+def _calendar_block(eff: dict | None) -> dict | None:
+    if not eff:
+        return None
+    return {
+        "calendarId": eff.get("calendarId"),
+        "scopeType": (eff.get("scope") or {}).get("type"),
+        "timezone": eff.get("timezone"),
+        "breakCalendarIds": list(eff.get("breakCalendarIds") or []),
+    }
+
+
+def _next_day(day: str | None) -> str | None:
+    if not day:
+        return None
+    try:
+        return (date.fromisoformat(day[:10]) + timedelta(days=1)).isoformat()
+    except ValueError:
+        return None
+
+
+def _break_descriptor_kind(raw: Any) -> str:
+    kind = str(raw or "break").strip().lower()
+    return kind if kind in ("holiday", "break", "summer") else "break"
+
+
+def skill_graph_preview_objectives(
+    units: list[dict], *, limit: int = BREAK_PREVIEW_OBJECTIVES
+) -> list[dict]:
+    """Pure: the skill-graph next-term preview — units[0]'s first ``limit``
+    topics paired index-wise with its standards (contract B.1 rule 2). No
+    ids, no skill refs: these are catalogue topics, not teacher objectives."""
+    if not units:
+        return []
+    u0 = units[0]
+    topics = [str(t).strip() for t in (u0.get("topics") or []) if str(t).strip()]
+    standards = [str(c).strip() for c in (u0.get("standards") or []) if str(c).strip()]
+    out: list[dict] = []
+    for i, topic in enumerate(topics[:limit]):
+        codes = [standards[i]] if i < len(standards) else []
+        out.append(
+            {
+                "id": None,
+                "text": topic,
+                "standardCodes": codes,
+                "focusStandardCodes": [ccss_short_code(c) for c in codes],
+                "skillRefs": [],
+                "mappingStatus": None,
+            }
+        )
+    return out
+
+
+def syllabus_preview_objectives(
+    details: list[dict], *, limit: int = BREAK_PREVIEW_OBJECTIVES
+) -> list[dict]:
+    """Pure: the teacher-syllabus next-term preview — the first ``limit``
+    REQUIRED objectives (BX06 objectiveDetails; mapping steering already
+    applied, so a non-steering mapping carries no skillRefs)."""
+    required = [d for d in details if str(d.get("requirement") or "required") == "required"]
+    out: list[dict] = []
+    for d in required[:limit]:
+        codes = [str(c) for c in (d.get("standardCodes") or []) if c]
+        out.append(
+            {
+                "id": d.get("id"),
+                "text": d.get("text"),
+                "standardCodes": codes,
+                "focusStandardCodes": [ccss_short_code(c) for c in codes],
+                "skillRefs": list(d.get("skillRefs") or []),
+                "mappingStatus": d.get("mappingStatus"),
+            }
+        )
+    return out
+
+
+def build_break_target(
+    *,
+    mode: str,
+    subject: str,
+    brk: dict | None,
+    first_school_day: str | None,
+    eff: dict | None,
+    preview: dict,
+    next_term_source: str,
+    objectives: list[dict],
+    standards: list[str],
+    syllabus: dict | None,
+    holiday_prep: dict | None,
+    summer_bridge: dict | None,
+    summer_bridge_opt_in: bool,
+) -> dict:
+    """Pure assembly of ``breakTarget`` (contract B.1)."""
+    brk = brk or {}
+    skill_refs: list[str] = []
+    for o in objectives:
+        for ref in o.get("skillRefs") or []:
+            if ref not in skill_refs:
+                skill_refs.append(ref)
+    review_src = holiday_prep or summer_bridge or {}
+    syllabus = syllabus or {}
+    return {
+        "mode": mode,
+        "subject": canonical_subject(subject),
+        "breakId": brk.get("id"),
+        "breakName": brk.get("name"),
+        "breakKind": _break_descriptor_kind(brk.get("kind")),
+        "breakStart": _date_str(brk.get("start_date")),
+        "breakEnd": _date_str(brk.get("end_date")),
+        "firstSchoolDay": first_school_day,
+        "calendarId": (eff or {}).get("calendarId"),
+        "timezone": (eff or {}).get("timezone") or DEFAULT_CALENDAR_TZ,
+        "previewBand": preview.get("previewBand"),
+        "deliveryLevel": preview.get("deliveryLevel"),
+        "enrolledGrade": preview.get("enrolledGrade"),
+        "capped": bool(preview.get("capped")),
+        "basis": preview.get("basis"),
+        "nextTermSource": next_term_source,
+        "curriculumVersionId": syllabus.get("versionId"),
+        "assignmentId": syllabus.get("assignmentId"),
+        "unitId": syllabus.get("unitId"),
+        "unitTitle": syllabus.get("unitTitle"),
+        "objectives": objectives,
+        "standards": list(standards),
+        "focusStandardCodes": [ccss_short_code(c) for c in standards],
+        "skillRefs": skill_refs,
+        "reviewTopics": list(review_src.get("review_topics") or []),
+        "reviewStandards": list(review_src.get("review_standards") or []),
+        "summerBridgeOptIn": bool(summer_bridge_opt_in),
+    }
+
+
+def next_instruction_unit_title(
+    current_week: Any, next_week: Any, all_weeks: list[dict] | None
+) -> str | None:
+    """Pure: the unit title of the first INSTRUCTION pacing week after the
+    break week the date sits in (or after ``next_week``'s slot when no week
+    covers the date), or None when the plan cannot say."""
+    if current_week is not None and current_week.get("week_index") is not None:
+        after = int(current_week["week_index"])
+    elif next_week is not None and next_week.get("week_index") is not None:
+        after = int(next_week["week_index"]) - 1
+    else:
+        return None
+    candidates = list(all_weeks or [])
+    if next_week is not None:
+        candidates.append(dict(next_week))
+    for w in sorted(
+        (w for w in candidates if w.get("week_index") is not None),
+        key=lambda w: int(w["week_index"]),
+    ):
+        if (
+            int(w["week_index"]) > after
+            and w.get("kind") == WEEK_KIND_INSTRUCTION
+            and str(w.get("unit_title") or "").strip()
+        ):
+            return str(w["unit_title"])
+    return None
+
+
+def _next_term_syllabus(
+    db: Any,
+    *,
+    learner: Any,
+    learner_id: str,
+    subject: str,
+    eval_day: str,
+    candidate_rows: list[dict],
+    classroom_ids: list[str],
+    accepted_teachers: set[str],
+    learner_grade: Any,
+    is_summer: bool = False,
+    pacing_unit_title: str | None = None,
+    break_start: str | None = None,
+) -> dict | None:
+    """The teacher's published syllabus governing the first school day
+    (contract B.1 rule 1): the same tier/eligibility pick as normal
+    resolution, evaluated at ``eval_day`` (a SCHEDULED next-year version
+    counts), its unit active on that day, and that unit's objectives. None
+    when no published assignment governs the day or its unit has no
+    objectives. Store failures raise :class:`ResolverStoreError`.
+
+    The preview must be what comes NEXT, never a unit already taught:
+    * a mid-year break matches the next instruction pacing week's unit
+      (``pacing_unit_title``) when the syllabus windows do not cover the
+      first school day, and REJECTS ``first_unit_fallback`` (an undated
+      syllabus's unit 1 was taught in the fall) — the caller then previews
+      the skill graph at the preview band;
+    * any break rejects a ``syllabus_pacing_gap`` pick whose window ended
+      before the break began (the unit the class already finished);
+    * summer keeps ``first_unit_fallback``: the version governing the next
+      school year's first day is next year's syllabus, whose unit 1 IS
+      what comes next."""
+    rows, _rejections = filter_eligible_assignment_rows(
+        candidate_rows,
+        learner_id=learner_id,
+        tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        classroom_ids=classroom_ids,
+        school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
+        district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
+        affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+        learner_grade=learner_grade,
+    )
+    pick = (
+        select_active_assignment(
+            rows, subject, eval_day, scope_types={"LEARNER", "CLASSROOM"},
+            allowed_teacher_ids=accepted_teachers,
+        )
+        or select_active_assignment(rows, subject, eval_day, scope_types={"SCHOOL"})
+        or select_active_assignment(rows, subject, eval_day, scope_types={"DISTRICT"})
+    )
+    if not pick or not pick.get("version_id"):
+        return None
+    units = _version_units(db, str(pick["version_id"]))
+    unit, selection = pick_active_unit_with_reason(
+        units, eval_day, None if is_summer else pacing_unit_title
+    )
+    if not unit or not unit.get("id"):
+        return None
+    if selection == UNIT_PICK_FIRST_UNIT_FALLBACK and not is_summer:
+        return None
+    if selection == UNIT_PICK_SYLLABUS_GAP:
+        unit_end = _date_str(unit.get("pacing_end"))
+        if unit_end and break_start and unit_end < break_start:
+            return None
+    obj_rows = _unit_objectives(db, str(unit["id"]))
+    details = build_objective_details(
+        obj_rows,
+        proposed_mappings_steer=(
+            _proposed_mappings_steer(db, learner.get("tenant_id"))
+            if any(objective_mapping_status(o) == MAPPING_PROPOSED for o in obj_rows)
+            else False
+        ),
+    )
+    objectives = syllabus_preview_objectives(details)
+    if not objectives:
+        return None
+    by_id = {d["id"]: d for d in details}
+    return {
+        "assignment": pick,
+        "assignmentId": str(pick["assignment_id"]),
+        "versionId": str(pick["version_id"]),
+        "unitId": str(unit["id"]),
+        "unitTitle": unit.get("title"),
+        "termNumber": unit.get("term_number"),
+        "unitSelection": selection,
+        "objectives": objectives,
+        "objectiveDetails": [by_id[o["id"]] for o in objectives if o.get("id") in by_id],
+    }
+
+
+# ---------------------------------------------------------------------------
+# BX10 phase 2 — the zip_jurisdiction tier (contract B.2) + jurisdiction_public
+# district curricula (contract F)
+# ---------------------------------------------------------------------------
+_LEAID_LEN = 7
+JURISDICTION_PUBLIC_KEY = "jurisdictionPublic"
+
+
+def is_leaid(value: Any) -> bool:
+    s = str(value or "").strip()
+    return len(s) == _LEAID_LEN and s.isdigit()
+
+
+def _zip5(value: Any) -> str | None:
+    s = str(value or "").strip()[:5]
+    return s if len(s) == 5 and s.isdigit() else None
+
+
+def zip_lookup_district_id(learner: Any) -> str | None:
+    """The district id the ZIP tier sends: the learner's LEAID when it is one
+    (preferred — the canonical id since BX10 phase 1); a non-LEAID id only
+    when there is no ZIP to resolve instead."""
+    did = learner.get("district_id")
+    if is_leaid(did):
+        return str(did).strip()
+    if did and not _zip5(learner.get("zip_code")):
+        return str(did)
+    return None
+
+
+def _state_framework_id(skills: list[dict], prov: dict) -> str | None:
+    """A state pack's framework id: the shared skill-id namespace of its
+    state standards (``us-zz-fixture.math.1.1`` → ``us-zz-fixture``)."""
+    for s in skills:
+        if is_state_skill(s):
+            sid = str(s.get("id") or "")
+            if "." in sid:
+                return sid.split(".", 1)[0]
+    return prov.get("stateFrameworkId") or prov.get("framework")
+
+
+def build_state_order(
+    skills: list[dict], *, state_code: str | None, framework: str | None, subject: str,
+    grade_band: str | None,
+) -> dict | None:
+    """Pure: the state's standards for the child's ENROLLED grade in the
+    state's published order (contract B.2 ``stateOrder``)."""
+    rows: list[dict[str, Any]] = []
+    for s in skills:
+        if not is_state_skill(s):
+            continue
+        band = normalize_grade(s.get("gradeBand"))
+        if grade_band and band and band != grade_band:
+            continue
+        raw_order: Any = s.get("stateOrder")
+        try:
+            order = int(raw_order)
+        except (TypeError, ValueError):
+            continue
+        crosswalk = [str(c) for c in (s.get("crosswalk") or []) if c]
+        rows.append(
+            {
+                "code": str(s.get("stateCode")),
+                "order": order,
+                "skillId": s.get("id"),
+                "label": s.get("label"),
+                "crosswalk": crosswalk,
+                "crosswalkCodes": [c for c in (crosswalk_code(x) for x in crosswalk) if c],
+            }
+        )
+    if not rows:
+        return None
+    rows.sort(key=lambda r: r["order"])
+    return {
+        "stateCode": state_code,
+        "framework": framework,
+        "subject": canonical_subject(subject),
+        "gradeBand": grade_band,
+        "standards": rows,
+    }
+
+
+def build_zip_jurisdiction_block(
+    zj: dict,
+    *,
+    zip_code: Any,
+    subject: str,
+    enrolled_grade: str | None,
+    district_public: dict | None = None,
+    content_supplied: bool = True,
+) -> dict:
+    """Pure: the top-level ``zipJurisdiction`` block (contract B.2) from a
+    :func:`fetch_zip_jurisdiction` result. ``adultNotice`` is curriculum-svc's
+    adult-facing provenance notice — ADULT surfaces only.
+
+    ``content_supplied`` is False when the served content came from
+    somewhere else (a pacing week, a break-mode preview at the preview band):
+    ``contentSource`` is then null — provenance never claims a source the
+    server did not use. ``districtPublicCurriculum`` still names the
+    refinement that applies to the learner."""
+    status = str(zj.get("status") or "unavailable")
+    raw_district = zj.get("district")
+    district: dict = raw_district if isinstance(raw_district, dict) else {}
+    raw_prov = zj.get("standardsProvenance")
+    prov: dict = raw_prov if isinstance(raw_prov, dict) else {}
+    skills = [s for s in (zj.get("skills") or []) if isinstance(s, dict)]
+    provenance = prov.get("provenance")
+    state_code = prov.get("stateCode") or district.get("state")
+    framework = (
+        _state_framework_id(skills, prov) if provenance == "state_standards" else prov.get("framework")
+    )
+    resolved = status == ZIP_STATUS_RESOLVED
+    if not content_supplied:
+        content_source = None
+    elif district_public:
+        content_source = "district_public_curriculum"
+    elif resolved and zj.get("units"):
+        content_source = "state_standards" if provenance == "state_standards" else "ccss_catalogue"
+    else:
+        content_source = None
+    return {
+        "tier": TIER_ZIP_JURISDICTION,
+        "status": status,
+        "zip": _zip5(zip_code),
+        "leaid": district.get("leaid") if resolved else None,
+        "districtName": district.get("name") if resolved else None,
+        "state": state_code if resolved else None,
+        "framework": framework if resolved else None,
+        "provenance": provenance if resolved else None,
+        "stateStandardsIngested": bool(prov.get("stateStandardsIngested")) if resolved else False,
+        "adultNotice": prov.get("adultNotice") if resolved else None,
+        "contentSource": content_source,
+        "districtPublicCurriculum": district_public,
+        "candidates": (
+            list(zj.get("candidates") or []) if status == "selection_required" else []
+        ),
+        "stateOrder": (
+            build_state_order(
+                skills, state_code=state_code, framework=framework, subject=subject,
+                grade_band=enrolled_grade,
+            )
+            if resolved and provenance == "state_standards"
+            else None
+        ),
+    }
+
+
+def jurisdiction_public_enabled(row: dict) -> bool:
+    """The version's ``provenance.jurisdictionPublic[<assignmentId>].enabled``
+    is strictly true (contract F; absent = off). Re-verified in Python so a
+    row that did not come from the flag-gated query never qualifies."""
+    prov = _safe_json(row.get("version_provenance"), {})
+    entries = prov.get(JURISDICTION_PUBLIC_KEY) if isinstance(prov, dict) else None
+    if not isinstance(entries, dict):
+        return False
+    entry = entries.get(str(row.get("assignment_id") or ""))
+    return isinstance(entry, dict) and entry.get("enabled") is True
+
+
+def select_jurisdiction_public_assignment(
+    rows: list[dict], *, subject: Any, on: str, leaid: str, learner_grade: Any
+) -> dict | None:
+    """Pure: the district's published, verified, jurisdiction_public
+    assignment for (subject, date). DELIBERATE tenant-isolation exception —
+    the district opted this published order into public use — so only the
+    scope/flag/source/grade/window conditions apply, never tenant match.
+
+    Defence in depth (contract F): an LEAID names ONE real district, and
+    identity-svc lets only one tenant hold it public. If the public rows for
+    the LEAID still come from more than one tenant (assignment, version or
+    source), nothing is picked — the reader never chooses between two
+    owners; the ZIP tier then serves the state / catalogue order."""
+    claims = [
+        r
+        for r in rows
+        if str(r.get("scope_type") or "") == "DISTRICT"
+        and str(r.get("scope_id") or "") == leaid
+        and jurisdiction_public_enabled(r)
+    ]
+    owners = {
+        str(r.get(key))
+        for r in claims
+        for key in ("tenant_id", "version_tenant_id", "source_tenant_id")
+        if r.get(key) not in (None, "")
+    }
+    if len(owners) > 1:
+        # Ids only — no names, titles or curriculum content in the log.
+        logger.warning(
+            "curriculum_resolver_jurisdiction_public_multiple_tenants",
+            extra={
+                "leaid": leaid,
+                "tenantIds": sorted(owners),
+                "assignmentIds": sorted(str(r.get("assignment_id") or "") for r in claims),
+            },
+        )
+        inc_counter("brain_curriculum_jurisdiction_public_conflicts_total")
+        return None
+    eligible = []
+    for r in claims:
+        if source_eligibility(r) is not None or str(r.get("authority_type") or "") != "district":
+            continue
+        if not grade_applicable(r.get("grade_level"), learner_grade):
+            continue
+        eligible.append(r)
+    return select_active_assignment(eligible, subject, on, scope_types={"DISTRICT"})
+
+
+def _jurisdiction_public_rows(db: Any, leaid: str) -> list[dict]:
+    """Candidate jurisdiction_public district assignments for a LEAID. A read
+    failure is a quiet "none" (an optional refinement of the state order,
+    never a reason to fail the resolution)."""
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT a.id AS assignment_id, a.scope_type, a.scope_id, a.subject,
+                              a.grade_level, a.effective_from, a.effective_to, a.precedence,
+                              a.status AS assignment_status, a.assigned_by, a.tenant_id,
+                              v.id AS version_id, v.status AS version_status,
+                              v.title AS version_title, v.course_code, v.course_name,
+                              v.effective_from AS version_effective_from,
+                              v.effective_to AS version_effective_to,
+                              v.provenance AS version_provenance,
+                              v.tenant_id AS version_tenant_id,
+                              s.tenant_id AS source_tenant_id,
+                              s.authority_type, s.authority_name, s.verification_status
+                       FROM curriculum_assignments a
+                       JOIN curriculum_versions v ON v.id = a.curriculum_version_id
+                       LEFT JOIN curriculum_sources s ON s.id = v.source_id
+                       WHERE a.scope_type = 'DISTRICT' AND a.scope_id = :leaid
+                         AND a.status IN ('active', 'scheduled')
+                         AND (v.provenance -> 'jurisdictionPublic' -> (a.id::text)
+                              ->> 'enabled') = 'true'"""
+                ),
+                {"leaid": leaid},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_jurisdiction_public_read_failed", extra={"error": str(exc)[:300]}
+        )
+        inc_counter("brain_curriculum_jurisdiction_public_read_failures_total")
+        return []
+    return [dict(r) for r in rows]
+
+
+def catalogue_validation_keys(units: list[dict] | None) -> dict[str, str]:
+    """Pure: standard code → the catalogue skill id behind it, from units the
+    catalogue served (``skillIds`` parallel to ``standards``). The catalogue
+    validator matches SKILL IDS; a code served by the catalogue is validated
+    through its id and kept under its code."""
+    keys: dict[str, str] = {}
+    for u in units or []:
+        codes = list(u.get("standards") or [])
+        sids = list(u.get("skillIds") or [])
+        for code, sid in zip(codes, sids, strict=False):
+            if code and sid and code not in keys:
+                keys[str(code)] = str(sid)
+    return keys
+
+
+def _remember_keys(content: dict, units: list[dict] | None) -> None:
+    keys = content.setdefault("_validation_keys", {})
+    for code, sid in catalogue_validation_keys(units).items():
+        keys.setdefault(code, sid)
+
+
+async def _validate_keyed(
+    codes: list[str], keys: dict[str, str] | None, **kw: Any
+) -> tuple[list[str], str | None]:
+    """:func:`_validate_standards` over ``codes``, validating each
+    catalogue-served code through its skill id (``keys``) and returning the
+    accepted CODES in their original order."""
+    keys = keys or {}
+    proposed = [keys.get(c, c) for c in codes]
+    accepted, reason = await _validate_standards(proposed, **kw)
+    ok = set(accepted)
+    return [c for c, k in zip(codes, proposed, strict=True) if k in ok], reason
+
+
+def _uniq_codes(codes: Any) -> list[str]:
+    out: list[str] = []
+    for c in codes:
+        code = str(c or "").strip()
+        if code and code not in out:
+            out.append(code)
+    return out
+
+
+def _zip_catalogue_content(zj: dict, content: dict) -> dict:
+    """Grade-level units from the ZIP tier's lookup (enrolled grade), exactly
+    like :func:`_catalogue_content`; empty → the clearly-marked grade
+    fallback with ``no_catalogue_units_for_grade``."""
+    units = [u for u in (zj.get("units") or []) if isinstance(u, dict)]
+    if units:
+        _remember_keys(content, units)
+        content["active_unit"] = units[0].get("title")
+        content["objectives"] = list(units[0].get("topics") or [])
+        content["standards"] = [s for u in units for s in (u.get("standards") or [])]
+        content["next_units"] = units[1:]
+    else:
+        content["curriculum_source"] = SRC_GRADE_FALLBACK
+        content["curriculum_source_id"] = None
+        content["degradation_reason"] = (
+            content["degradation_reason"] or "no_catalogue_units_for_grade"
+        )
+    return content
+
+
+# ---------------------------------------------------------------------------
 # Async orchestration
 # ---------------------------------------------------------------------------
 async def resolve_curriculum_context(
@@ -1026,6 +1950,7 @@ async def resolve_curriculum_context(
     requested_activity: str = "lesson",
     fetch_units: Callable[..., Awaitable[list[dict]]] = fetch_next_grade_units,
     validate_codes: Callable[..., Awaitable[Any]] | None = None,
+    fetch_jurisdiction: Callable[..., Awaitable[dict]] = fetch_zip_jurisdiction,
 ) -> dict:
     """Resolve the full curriculum context for ``(learner, subject, date)``.
 
@@ -1038,6 +1963,12 @@ async def resolve_curriculum_context(
     ``db`` is a SQLAlchemy session (or any object exposing ``execute(text,
     params).mappings()``); the live catalogue fetchers are injectable so this
     is testable without a network.
+
+    BX08 adds ``breakTarget`` (holiday_prep / summer_bridge preview at the
+    child's level, even with no holiday plan or pacing week) and
+    ``calendar``; BX10 phase 2 adds ``zipJurisdiction`` and
+    ``curriculumSourceTier`` (contract B). ``fetch_jurisdiction`` is the ZIP
+    tier's curriculum-svc lookup, injectable like ``fetch_units``.
     """
     started = time.monotonic()
     on = on_date or date.today().isoformat()
@@ -1071,13 +2002,20 @@ async def resolve_curriculum_context(
     # All school-date decisions use the academic-calendar timezone
     # (invariant 14). When the caller did not pin a date, "today" is the
     # calendar's today — never the server's.
-    calendar_tz = _calendar_timezone(db, learner_id)
+    eff = _effective_calendar(db, learner_id)
+    calendar_tz = (str(eff.get("timezone") or "").strip() or None) if eff else None
     if on_date is None:
-        on = _today_in_timezone(calendar_tz)
+        on = _today_in_timezone(calendar_tz or DEFAULT_CALENDAR_TZ)
 
     alignment = _safe_json(learner.get("curriculum_alignment"), {})
+    if not isinstance(alignment, dict):
+        alignment = {}
     framework = learner.get("curriculum_framework") or alignment.get("framework")
+    # BX08 item 2: the ENROLLED grade is the learner row's grade (fallback
+    # the alignment band) — never the pacing plan's stored grade, which is
+    # kept only as a label (provenance.planGradeLevel).
     grade_level = learner.get("grade_level") or alignment.get("grade_band")
+    enrolled_grade = normalize_grade(grade_level)
     schooling_mode = normalize_schooling_mode(learner.get("schooling_mode"))
     mode_unclassified = schooling_mode is None
     subject_policies = _safe_json(learner.get("subject_source_policies"), {})
@@ -1091,18 +2029,32 @@ async def resolve_curriculum_context(
     school_bound = schooling_mode == MODE_IN_SCHOOL or (
         schooling_mode == MODE_HYBRID and subject_source == "school"
     )
+    tenant_id = str(learner.get("tenant_id")) if learner.get("tenant_id") else None
+
+    def _unavailable(op: str) -> dict:
+        return _unavailable_context(
+            learner_id,
+            subject,
+            on,
+            failed_op=op,
+            tenant_id=tenant_id,
+            timezone=calendar_tz,
+            grade_level=enrolled_grade or grade_level,
+        )
 
     # ----- calendar / pacing state (only relevant for school-bound learners) -
-    pacing = _pacing_state(db, learner_id, subject, on, school_bound)
+    pacing = _pacing_state(
+        db, learner_id, subject, on, school_bound, eff=eff, alignment=alignment
+    )
     plan = pacing["plan"]
     current_week = pacing["current_week"]
     next_week = pacing["next_week"]
     all_weeks = pacing["all_weeks"]
     cal_state = pacing["cal_state"]
     summer_bridge_enabled = pacing["summer_bridge_enabled"]
+    plan_grade = str(plan.get("grade_level")) if plan and plan.get("grade_level") else None
     if plan:
         framework = plan.get("framework") or framework
-        grade_level = plan.get("grade_level") or grade_level
 
     # ----- source precedence (assignment-backed tiers 1-3) -------------------
     # A school/district/teacher tier is available ONLY through an active
@@ -1125,19 +2077,11 @@ async def resolve_curriculum_context(
     except ResolverStoreError as store_err:
         # Infrastructure failure on the authoritative tiers: a typed,
         # retryable UNAVAILABLE state — never a silent fallback lesson.
-        return _unavailable_context(
-            learner_id,
-            subject,
-            on,
-            failed_op=store_err.op,
-            tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
-            timezone=calendar_tz,
-            grade_level=normalize_grade(grade_level) or grade_level,
-        )
+        return _unavailable(store_err.op)
     assignment_rows, tier_rejections = filter_eligible_assignment_rows(
         candidate_rows,
         learner_id=learner_id,
-        tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        tenant_id=tenant_id,
         classroom_ids=classroom_ids,
         school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
         district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
@@ -1189,28 +2133,87 @@ async def resolve_curriculum_context(
             allowed_teacher_ids=accepted_teachers,
         )
 
-    candidates: dict[str, str | None] = {
-        SRC_TEACHER_PLAN: (
+    tier_candidates: dict[str, str | None] = {
+        TIER_TEACHER_PLAN: (
             str(teacher_pick["assignment_id"]) if teacher_pick else legacy_teacher_upload_id
         ),
-        SRC_SCHOOL: str(school_pick["assignment_id"]) if school_pick else None,
-        SRC_DISTRICT: str(district_pick["assignment_id"]) if district_pick else None,
-        SRC_HOMESCHOOL_FRAMEWORK: (alignment.get("framework_id") or framework)
+        TIER_SCHOOL: str(school_pick["assignment_id"]) if school_pick else None,
+        TIER_DISTRICT: str(district_pick["assignment_id"]) if district_pick else None,
+        TIER_HOMESCHOOL_FRAMEWORK: (alignment.get("framework_id") or framework)
         if not school_bound
         else None,
-        SRC_JURISDICTION: jurisdiction or (str(learner.get("zip_code")) if learner.get("zip_code") else None),
+        TIER_JURISDICTION_LABEL: jurisdiction
+        or (str(learner.get("zip_code")) if learner.get("zip_code") else None),
     }
-    curriculum_source, curriculum_source_id = select_curriculum_source(
-        candidates, schooling_mode, subject_source
+
+    # ----- BX10 phase 2: the zip_jurisdiction tier ---------------------------
+    # Consulted only when no teacher/school/district pick won (no extra
+    # network call for learners with a published curriculum).
+    strong_pick = bool(tier_candidates[TIER_TEACHER_PLAN]) or (
+        school_bound and bool(tier_candidates[TIER_SCHOOL] or tier_candidates[TIER_DISTRICT])
     )
+    zj: dict | None = None
+    if not strong_pick:
+        zj = await fetch_jurisdiction(
+            subject,
+            enrolled_grade,
+            zip_code=_zip5(learner.get("zip_code")),
+            district_id=zip_lookup_district_id(learner),
+        )
+        if not isinstance(zj, dict):
+            zj = {"status": "unavailable"}
+        if zj.get("status") == ZIP_STATUS_RESOLVED:
+            raw_zd = zj.get("district")
+            zd: dict = raw_zd if isinstance(raw_zd, dict) else {}
+            tier_candidates[TIER_ZIP_JURISDICTION] = (
+                zd.get("leaid")
+                or _zip5(learner.get("zip_code"))
+                or zd.get("id")
+                or "zip_jurisdiction"
+            )
+
+    source_tier, curriculum_source_id = select_curriculum_source_tier(
+        tier_candidates, schooling_mode, subject_source
+    )
+    curriculum_source = source_for_tier(source_tier)
     source_resolved = is_authoritative_source(curriculum_source)
     picked_assignment: dict | None = None
-    if curriculum_source == SRC_TEACHER_PLAN and teacher_pick:
+    if source_tier == TIER_TEACHER_PLAN and teacher_pick:
         picked_assignment = teacher_pick
-    elif curriculum_source == SRC_SCHOOL:
+    elif source_tier == TIER_SCHOOL:
         picked_assignment = school_pick
-    elif curriculum_source == SRC_DISTRICT:
+    elif source_tier == TIER_DISTRICT:
         picked_assignment = district_pick
+
+    # Contract F: a jurisdiction_public district curriculum refines the
+    # state order for learners whose ZIP tier won — never homeschool /
+    # hybrid-home subjects (D-30: they follow the state's standards).
+    district_public: dict | None = None
+    public_pick: dict | None = None
+    public_mode_ok = schooling_mode in (MODE_IN_SCHOOL, MODE_NOT_IN_SCHOOL) or (
+        schooling_mode == MODE_HYBRID and subject_source == "school"
+    )
+    if source_tier == TIER_ZIP_JURISDICTION and zj and public_mode_ok:
+        leaid = (
+            str(learner.get("district_id")).strip()
+            if is_leaid(learner.get("district_id"))
+            else ((zj.get("district") or {}).get("leaid") or None)
+        )
+        if leaid and is_leaid(leaid):
+            public_pick = select_jurisdiction_public_assignment(
+                _jurisdiction_public_rows(db, leaid),
+                subject=subject,
+                on=on,
+                leaid=leaid,
+                learner_grade=grade_level,
+            )
+        if public_pick:
+            picked_assignment = public_pick
+            district_public = {
+                "assignmentId": str(public_pick["assignment_id"]),
+                "versionId": str(public_pick["version_id"]),
+                "districtLeaid": leaid,
+            }
 
     # ----- delivery mode -----------------------------------------------------
     delivery_mode = resolve_delivery_mode(
@@ -1231,7 +2234,12 @@ async def resolve_curriculum_context(
     )
 
     # ----- target content (units/standards/objectives) ----------------------
+    preview = next_delivery_band(alignment.get("delivery_levels"), subject, grade_level)
     content = _base_content(delivery_mode, degradation_reason, curriculum_source, curriculum_source_id)
+    # Whether the ZIP tier's own catalogue / jurisdiction_public version
+    # actually supplied the served content (zipJurisdiction.contentSource
+    # names a source only then — never a pacing week's or a break preview's).
+    zip_content_supplied = False
     if school_bound and current_week:
         content = await _week_content(
             learner=learner,
@@ -1242,7 +2250,19 @@ async def resolve_curriculum_context(
             next_week=next_week,
             all_weeks=all_weeks,
             fetch_units=fetch_units,
+            preview_band=preview["previewBand"],
         )
+    elif school_bound and delivery_mode in _BREAK_MODES:
+        content = await _break_day_content(
+            learner=learner,
+            subject=subject,
+            content=content,
+            preview_band=preview["previewBand"],
+            fetch_units=fetch_units,
+        )
+    elif source_tier == TIER_ZIP_JURISDICTION and zj and not public_pick:
+        content = _zip_catalogue_content(zj, content)
+        zip_content_supplied = bool(zj.get("units"))
     elif not school_bound and is_authoritative_source(curriculum_source) and not picked_assignment:
         # F12-5: a published home-mode plan is NOT backfilled from the
         # jurisdiction catalogue — the version's own units/objectives are the
@@ -1255,30 +2275,35 @@ async def resolve_curriculum_context(
             content=content,
             fetch_units=fetch_units,
         )
+    break_mode = school_bound and content["delivery_mode"] in _BREAK_MODES
 
     # ----- published-version grounding (assignment-backed sources) -----------
     # When the winning source is a published assignment, the version's own
     # units/objectives/validated standards are the target — with stable IDs so
     # assessment/lesson/tutor runs can persist exactly which objective they
     # served. Pacing weeks still decide WHERE in the sequence the class is.
+    # BX08: in break modes the CURRENT unit never overwrites the break
+    # preview (no first_unit_fallback onto unit 1 during summer) — the break
+    # target below supplies content, unit and objective ids.
     active_unit_id: str | None = None
+    unit_selection: str | None = None
     objective_details: list[dict] = []
+    # The version's own objective codes: publish-validated (validation_status
+    # = valid, family-svc's POST …/validate-standards against curriculum-svc
+    # with the version's jurisdiction) and stored in the teacher's notation.
+    publish_validated: set[str] = set()
     version_id: str | None = str(picked_assignment["version_id"]) if picked_assignment else None
-    if picked_assignment and version_id:
+    if picked_assignment and version_id and not break_mode:
         try:
             v_units = _version_units(db, version_id)
         except ResolverStoreError as store_err:
-            return _unavailable_context(
-                learner_id,
-                subject,
-                on,
-                failed_op=store_err.op,
-                tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
-                timezone=calendar_tz,
-                grade_level=normalize_grade(grade_level) or grade_level,
-            )
-        active_unit = _pick_active_unit(v_units, on, content.get("active_unit"))
+            return _unavailable(store_err.op)
+        active_unit, unit_selection = pick_active_unit_with_reason(
+            v_units, on, content.get("active_unit")
+        )
         if active_unit:
+            if public_pick is not None and picked_assignment is public_pick:
+                zip_content_supplied = True
             active_unit_id = str(active_unit.get("id")) if active_unit.get("id") else None
             content["active_unit"] = active_unit.get("title") or content.get("active_unit")
             if active_unit.get("term_number") is not None:
@@ -1287,65 +2312,192 @@ async def resolve_curriculum_context(
                 try:
                     unit_objective_rows = _unit_objectives(db, active_unit_id)
                 except ResolverStoreError as store_err:
-                    return _unavailable_context(
-                        learner_id,
-                        subject,
-                        on,
-                        failed_op=store_err.op,
-                        tenant_id=(
-                            str(learner.get("tenant_id")) if learner.get("tenant_id") else None
-                        ),
-                        timezone=calendar_tz,
-                        grade_level=normalize_grade(grade_level) or grade_level,
-                    )
-                objective_details = [
-                    {
-                        "id": str(o.get("id")),
-                        "text": o.get("objective_text"),
-                        "requirement": o.get("requirement") or "required",
-                        "cognitiveLevel": o.get("cognitive_level"),
-                        "standardCodes": list(o.get("standard_codes") or []),
-                    }
-                    for o in unit_objective_rows
-                ]
+                    return _unavailable(store_err.op)
+                objective_details = build_objective_details(
+                    unit_objective_rows,
+                    proposed_mappings_steer=(
+                        _proposed_mappings_steer(db, learner.get("tenant_id"))
+                        if any(
+                            objective_mapping_status(o) == MAPPING_PROPOSED
+                            for o in unit_objective_rows
+                        )
+                        else False
+                    ),
+                )
             if objective_details:
                 content["objectives"] = [o["text"] for o in objective_details if o.get("text")]
                 obj_standards = [c for o in objective_details for c in o["standardCodes"]]
                 if obj_standards:
                     content["standards"] = obj_standards
+                    publish_validated = set(obj_standards)
+
+    # ----- BX08: the break target (holiday_prep / summer_bridge) -------------
+    break_target: dict | None = None
+    syllabus: dict | None = None
+    if break_mode:
+        brk = pacing.get("break") or _break_from_week(current_week)
+        break_end = _date_str((brk or {}).get("end_date"))
+        first_school_day = first_school_day_after(eff, break_end) if break_end else None
+        eval_day = first_school_day or _next_day(break_end) or on
+        is_summer = cal_state == CAL_SUMMER
+        try:
+            syllabus = _next_term_syllabus(
+                db,
+                learner=learner,
+                learner_id=learner_id,
+                subject=subject,
+                eval_day=eval_day,
+                candidate_rows=candidate_rows,
+                classroom_ids=classroom_ids,
+                accepted_teachers=accepted_teachers,
+                # After summer the child is a grade up: next year's syllabus
+                # applies to the upcoming grade, not the closing one.
+                learner_grade=(upcoming_grade if is_summer and upcoming_grade else grade_level),
+                is_summer=is_summer,
+                pacing_unit_title=(
+                    None
+                    if is_summer
+                    else next_instruction_unit_title(current_week, next_week, all_weeks)
+                ),
+                break_start=_date_str((brk or {}).get("start_date")),
+            )
+        except ResolverStoreError as store_err:
+            return _unavailable(store_err.op)
+        bt_standards: list[str] = []
+        if syllabus:
+            next_term_source = NEXT_TERM_TEACHER_SYLLABUS
+            bt_objectives = syllabus["objectives"]
+            # Publish-validated (validation_status = valid) — not re-validated.
+            bt_standards = _uniq_codes(c for o in bt_objectives for c in o["standardCodes"])
+        else:
+            next_term_source = NEXT_TERM_SKILL_GRAPH
+            units = await _preview_units(
+                content, learner=learner, subject=subject,
+                preview_band=preview["previewBand"], fetch_units=fetch_units,
+            )
+            bt_objectives = skill_graph_preview_objectives(units)
+            proposed = _uniq_codes(c for o in bt_objectives for c in o["standardCodes"])
+            if proposed:
+                # Validated against the PREVIEW band — never the current grade.
+                accepted, val_reason = await _validate_keyed(
+                    proposed,
+                    catalogue_validation_keys(units),
+                    subject=catalogue_subject(subject),
+                    grade_band=preview["previewBand"],
+                    country=learner.get("country"),
+                    region=learner.get("region"),
+                    postal_code=learner.get("zip_code"),
+                    district_id=learner.get("district_id"),
+                    validate_codes=validate_codes,
+                )
+                if val_reason:
+                    content["degradation_reason"] = content["degradation_reason"] or val_reason
+                keep = set(accepted)
+                for o in bt_objectives:
+                    o["standardCodes"] = [c for c in o["standardCodes"] if c in keep]
+                    o["focusStandardCodes"] = [ccss_short_code(c) for c in o["standardCodes"]]
+                bt_standards = [c for c in proposed if c in keep]
+        break_target = build_break_target(
+            mode=content["delivery_mode"],
+            subject=subject,
+            brk=brk,
+            first_school_day=first_school_day,
+            eff=eff,
+            preview=preview,
+            next_term_source=next_term_source,
+            objectives=bt_objectives,
+            standards=bt_standards,
+            syllabus=syllabus,
+            holiday_prep=content.get("holiday_prep"),
+            summer_bridge=content.get("summer_bridge"),
+            summer_bridge_opt_in=summer_bridge_enabled,
+        )
+        content["objectives"] = [o["text"] for o in bt_objectives if o.get("text")]
+        content["standards"] = list(bt_standards)
+        content["active_unit"] = syllabus.get("unitTitle") if syllabus else None
+        if syllabus:
+            active_unit_id = syllabus["unitId"]
+            unit_selection = syllabus["unitSelection"]
+            objective_details = list(syllabus["objectiveDetails"])
+            version_id = syllabus["versionId"]
+        else:
+            active_unit_id = None
+            unit_selection = None
+            objective_details = []
+            version_id = None
+    content.pop("_preview_units", None)
+    validation_keys = content.pop("_validation_keys", None) or {}
 
     delivery_mode = content["delivery_mode"]
     degradation_reason = content["degradation_reason"]
     curriculum_source = content["curriculum_source"]
     curriculum_source_id = content["curriculum_source_id"]
+    if curriculum_source == SRC_GRADE_FALLBACK:
+        source_tier = TIER_GRADE_FALLBACK
     standards = content["standards"]
 
     # ----- validate standards against the authoritative catalogue ------------
     # LLMs never decide truth: any standard reaching a lesson must exist in the
     # catalogue for the learner's jurisdiction. If the catalogue can't be
-    # consulted, standards are dropped (degraded) rather than trusted.
-    if standards:
-        standards, val_reason = await _validate_standards(
-            standards,
+    # consulted, standards are dropped (degraded) rather than trusted. Break
+    # modes validated their preview codes above (at the preview band) or
+    # carry publish-validated syllabus codes. A published version's objective
+    # codes are publish-validated too and are NOT re-validated (contract
+    # §B.1, the same rule as the break syllabus): they are stored in the
+    # teacher's notation ("4.NBT.B.5") while the lookup answers catalogue
+    # skill ids, so a re-check would drop every one of them silently.
+    to_check = [c for c in standards or [] if c not in publish_validated]
+    if to_check and not break_mode:
+        checked, val_reason = await _validate_keyed(
+            to_check,
+            validation_keys,
             subject=catalogue_subject(subject),
-            grade_band=normalize_grade(grade_level),
+            grade_band=enrolled_grade,
             country=learner.get("country"),
             region=learner.get("region"),
             postal_code=learner.get("zip_code"),
             district_id=learner.get("district_id"),
             validate_codes=validate_codes,
         )
+        keep = publish_validated | set(checked)
+        standards = [c for c in standards if c in keep]
         if val_reason:
             degradation_reason = degradation_reason or val_reason
 
-    # Narrowed alias: non-None exactly when an assignment-backed source won,
-    # so index/get uses below typecheck without repeating the compound guard.
+    # Narrowed alias: non-None exactly when an assignment-backed source won
+    # (or a jurisdiction_public district version supplies the ZIP tier), so
+    # index/get uses below typecheck without repeating the compound guard.
+    current_assignment: dict | None
+    if public_pick is not None and source_tier == TIER_ZIP_JURISDICTION:
+        current_assignment = public_pick
+    elif curriculum_source in (SRC_TEACHER_PLAN, SRC_SCHOOL, SRC_DISTRICT):
+        current_assignment = picked_assignment
+    else:
+        current_assignment = None
+    # Break modes: the PREVIEW's assignment when the teacher's syllabus
+    # supplies the next term; else the current source (version/unit/objective
+    # ids stay null — the skill-graph preview is not a published unit).
     active_assignment = (
-        picked_assignment
-        if curriculum_source in (SRC_TEACHER_PLAN, SRC_SCHOOL, SRC_DISTRICT)
-        else None
+        syllabus["assignment"] if (break_mode and syllabus) else current_assignment
     )
     picked_is_active = active_assignment is not None
+
+    zip_block: dict | None = (
+        build_zip_jurisdiction_block(
+            zj,
+            zip_code=learner.get("zip_code"),
+            subject=subject,
+            enrolled_grade=enrolled_grade,
+            district_public=district_public,
+            content_supplied=zip_content_supplied,
+        )
+        if zj is not None
+        else None
+    )
+    if zip_block is not None and source_tier != TIER_ZIP_JURISDICTION:
+        # Consulted but did not supply the content (split / unmapped ZIP, or
+        # a lower tier won): it informs, it does not claim the content.
+        zip_block["contentSource"] = None
     provenance = build_provenance(
         schooling_mode=schooling_mode,
         delivery_mode=delivery_mode,
@@ -1353,7 +2505,7 @@ async def resolve_curriculum_context(
         curriculum_source_id=curriculum_source_id,
         framework=framework,
         jurisdiction=jurisdiction,
-        grade_level=normalize_grade(grade_level) or grade_level,
+        grade_level=enrolled_grade or grade_level,
         upcoming_grade_level=upcoming_grade,
         academic_year=academic_year,
         term_number=content["term_number"],
@@ -1370,12 +2522,26 @@ async def resolve_curriculum_context(
         ),
         unit_id=active_unit_id if picked_is_active else None,
         objective_ids=[o["id"] for o in objective_details] if picked_is_active else [],
+        unit_selection=unit_selection if picked_is_active else None,
+        break_target=break_target,
+        source_tier=source_tier,
+        zip_jurisdiction=zip_block,
+        plan_grade_level=plan_grade,
     )
 
     # How the winning source is backed — the parent hub's honesty states hang
-    # off this: only "published" may render a connected claim.
-    if picked_is_active:
+    # off this: only "published" may render a connected claim, and only with
+    # its exact version + assignment pins (the target schema's published-pins
+    # rule). BX08: a skill-graph break preview keeps the current assignment
+    # but pins no version (it is catalogue content at the preview band, not a
+    # published unit), so it is "standards_catalogue" — the value
+    # learning-svc's buildResolvedTarget already maps that case to. The
+    # family-svc hub keeps the connected label through the break from
+    # breakTarget + provenance.assignmentId, not from this status.
+    if picked_is_active and version_id is not None:
         source_status = "published"
+    elif picked_is_active:
+        source_status = "standards_catalogue"
     elif curriculum_source == SRC_TEACHER_PLAN:
         source_status = "legacy_active_upload"
     elif curriculum_source == SRC_JURISDICTION:
@@ -1387,7 +2553,7 @@ async def resolve_curriculum_context(
 
     result = {
         "learnerId": learner_id,
-        "tenantId": str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        "tenantId": tenant_id,
         "timezone": calendar_tz,
         "subject": subject,
         "requestedActivity": requested_activity,
@@ -1396,6 +2562,7 @@ async def resolve_curriculum_context(
         "subjectSource": subject_source,
         "deliveryMode": delivery_mode,
         "curriculumSource": curriculum_source,
+        "curriculumSourceTier": source_tier,
         "curriculumSourceId": curriculum_source_id,
         "curriculumVersionId": version_id if picked_is_active else None,
         "sourceStatus": source_status,
@@ -1421,12 +2588,13 @@ async def resolve_curriculum_context(
         ),
         "framework": framework,
         "jurisdiction": jurisdiction,
-        "gradeLevel": normalize_grade(grade_level) or grade_level,
+        "gradeLevel": enrolled_grade or grade_level,
         "upcomingGradeLevel": upcoming_grade,
         "gradeTransition": transition,
         "academicYear": academic_year,
         "termNumber": content["term_number"],
         "calendarState": cal_state if school_bound else "not_applicable",
+        "calendar": _calendar_block(eff),
         "activeUnit": content["active_unit"],
         "activeUnitId": active_unit_id,
         "priorUnits": content["prior_units"],
@@ -1437,6 +2605,8 @@ async def resolve_curriculum_context(
         "prerequisites": [],
         "holidayPrep": content["holiday_prep"],
         "summerBridge": content["summer_bridge"],
+        "breakTarget": break_target,
+        "zipJurisdiction": zip_block,
         "personalizationInputs": {},
         "fallbackUsed": curriculum_source == SRC_GRADE_FALLBACK,
         "provenance": provenance,
@@ -1759,6 +2929,12 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
                 text(
                     """SELECT o.id, o.unit_id, o.order_index, o.objective_text,
                               o.requirement, o.cognitive_level, o.skill_refs,
+                              -- BX06 (0346): read through to_jsonb so a DB that
+                              -- predates the column answers NULL (→ the
+                              -- backfill rule in objective_mapping_status)
+                              -- instead of failing the whole resolution.
+                              to_jsonb(o) ->> 'mapping_status' AS mapping_status,
+                              to_jsonb(o) ->> 'mapping_source' AS mapping_source,
                               COALESCE(
                                 (SELECT json_agg(s.standard_code)
                                    FROM curriculum_objective_standards s
@@ -1785,22 +2961,170 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
     return out
 
 
-def _pick_active_unit(units: list[dict], on: str, pacing_unit_title: str | None) -> dict | None:
-    """The unit the class is on right now: pacing-dated unit containing the
-    date wins, then the unit matching the live pacing week's title, then the
-    first unit in sequence — never None while units exist."""
+UNIT_PICK_SYLLABUS_PACING = "syllabus_pacing"
+UNIT_PICK_PACING_WEEK_TITLE = "pacing_week_title"
+UNIT_PICK_SYLLABUS_GAP = "syllabus_pacing_gap"
+UNIT_PICK_SYLLABUS_NOT_STARTED = "syllabus_pacing_not_started"
+UNIT_PICK_FIRST_UNIT_FALLBACK = "first_unit_fallback"
+
+
+def pick_active_unit_with_reason(
+    units: list[dict], on: str, pacing_unit_title: str | None
+) -> tuple[dict | None, str | None]:
+    """The unit the class is on right now, and HOW it was chosen (BX06).
+
+    Order (strongest first):
+      1. a unit whose pacing window covers the date (``syllabus_pacing``) —
+         explicit planning-assistant dates and the brain-computed calendar
+         walk (``unit_pacing``) both land in pacing_start/pacing_end;
+      2. the unit matching the live pacing week's title
+         (``pacing_week_title``);
+      3. a dated syllabus whose windows do not cover the date: the most
+         recently started unit (``syllabus_pacing_gap`` — e.g. a break
+         between units, or after the last unit ended), or the first dated
+         unit when nothing has started yet (``syllabus_pacing_not_started``);
+      4. the first unit in sequence (``first_unit_fallback``) — the last
+         resort, labelled so provenance never hides it.
+    Never None while units exist."""
+    if not units:
+        return None, None
     on_day = _date_str(on) or ""
+    dated: list[tuple[str, dict]] = []
     for u in units:
         start = _date_str(u.get("pacing_start"))
         end = _date_str(u.get("pacing_end"))
         if start and end and start <= on_day <= end:
-            return u
+            return u, UNIT_PICK_SYLLABUS_PACING
+        if start and end:
+            dated.append((start, u))
     if pacing_unit_title:
         want = str(pacing_unit_title).strip().lower()
         for u in units:
             if str(u.get("title") or "").strip().lower() == want:
-                return u
-    return units[0] if units else None
+                return u, UNIT_PICK_PACING_WEEK_TITLE
+    if dated:
+        dated.sort(key=lambda pair: pair[0])
+        started = [u for start, u in dated if start <= on_day]
+        if started:
+            return started[-1], UNIT_PICK_SYLLABUS_GAP
+        return dated[0][1], UNIT_PICK_SYLLABUS_NOT_STARTED
+    return units[0], UNIT_PICK_FIRST_UNIT_FALLBACK
+
+
+def _pick_active_unit(units: list[dict], on: str, pacing_unit_title: str | None) -> dict | None:
+    """Back-compat shim over :func:`pick_active_unit_with_reason` (callers
+    that only need the unit). Never None while units exist."""
+    unit, _reason = pick_active_unit_with_reason(units, on, pacing_unit_title)
+    return unit
+
+
+# ---------------------------------------------------------------------------
+# BX06 — objective → skill mapping on the wire (contract C)
+# ---------------------------------------------------------------------------
+MAPPING_PROPOSED = "proposed"
+MAPPING_CONFIRMED = "confirmed"
+MAPPING_UNMAPPED = "unmapped"
+MAPPING_STATUSES = (MAPPING_PROPOSED, MAPPING_CONFIRMED, MAPPING_UNMAPPED)
+
+#: tenants.settings key that lets 'proposed' (model/standard-suggested,
+#: not yet teacher-confirmed) mappings steer lessons. Default false.
+PROPOSED_MAPPINGS_STEER_KEY = "teacherObjectiveProposedMappingsSteer"
+
+
+def flatten_skill_refs(value: Any) -> list[str]:
+    """Bare graph skill ids from a stored ``skill_refs`` value.
+
+    Tolerates both stored shapes — ``[{graph, skillId}]`` (the documented
+    schema shape; ``skill_id`` accepted too) and plain strings — plus a
+    JSON-encoded string of either. Blank / non-string ids are dropped
+    (aivo-intelligence-contracts requires non-empty strings) and order is
+    kept with duplicates removed."""
+    refs = _safe_json(value, [])
+    if isinstance(refs, (str, dict)):
+        refs = [refs]
+    if not isinstance(refs, list):
+        return []
+    out: list[str] = []
+    for r in refs:
+        if isinstance(r, str):
+            sid = r.strip()
+        elif isinstance(r, dict):
+            raw = r.get("skillId", r.get("skill_id"))
+            sid = raw.strip() if isinstance(raw, str) else ""
+        else:
+            continue
+        if sid and sid not in out:
+            out.append(sid)
+    return out
+
+
+def objective_mapping_status(row: dict) -> str:
+    """The objective's mapping status. A row from a database that predates
+    migration 0346 has no ``mapping_status`` (NULL through ``to_jsonb``):
+    mirror 0346's backfill — non-empty skill refs were hand-authored, so
+    ``confirmed``; otherwise ``unmapped``. Unknown values never steer."""
+    raw = row.get("mapping_status")
+    if raw is None:
+        return MAPPING_CONFIRMED if flatten_skill_refs(row.get("skill_refs")) else MAPPING_UNMAPPED
+    status = str(raw).strip().lower()
+    return status if status in MAPPING_STATUSES else MAPPING_UNMAPPED
+
+
+def mapping_steers(status: str, *, proposed_mappings_steer: bool) -> bool:
+    """Contract B: confirmed always steers; proposed only under the tenant
+    policy; unmapped (and anything unknown) never."""
+    if status == MAPPING_CONFIRMED:
+        return True
+    if status == MAPPING_PROPOSED:
+        return bool(proposed_mappings_steer)
+    return False
+
+
+def build_objective_details(rows: list[dict], *, proposed_mappings_steer: bool) -> list[dict]:
+    """objectiveDetails wire entries (contract C). ``skillRefs`` carries the
+    flattened graph skill ids ONLY when the mapping steers — a non-steering
+    mapping must not reach the sequencer's focus set — and
+    ``mappingStatus`` always says which state the objective is in."""
+    out: list[dict] = []
+    for o in rows:
+        status = objective_mapping_status(o)
+        steers = mapping_steers(status, proposed_mappings_steer=proposed_mappings_steer)
+        out.append(
+            {
+                "id": str(o.get("id")),
+                "text": o.get("objective_text"),
+                "requirement": o.get("requirement") or "required",
+                "cognitiveLevel": o.get("cognitive_level"),
+                "standardCodes": list(o.get("standard_codes") or []),
+                "skillRefs": flatten_skill_refs(o.get("skill_refs")) if steers else [],
+                "mappingStatus": status,
+            }
+        )
+    return out
+
+
+def _proposed_mappings_steer(db: Any, tenant_id: Any) -> bool:
+    """The tenant policy key ``settings.teacherObjectiveProposedMappingsSteer``
+    — strictly ``true`` turns it on. Missing tenant / unreadable settings
+    fail closed to False (a proposal steering is the riskier direction)."""
+    if not tenant_id:
+        return False
+    try:
+        row = (
+            db.execute(
+                text("SELECT settings FROM tenants WHERE id = CAST(:tid AS uuid)"),
+                {"tid": str(tenant_id)},
+            )
+            .mappings()
+            .first()
+        )
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_tenant_policy_read_failed", extra={"error": str(exc)[:300]}
+        )
+        return False
+    settings = _safe_json(row.get("settings") if row else None, {})
+    return isinstance(settings, dict) and settings.get(PROPOSED_MAPPINGS_STEER_KEY) is True
 
 
 async def _validate_standards(

@@ -138,6 +138,14 @@ export function LessonStateScreen({
       break;
     }
     case "empty_curriculum":
+      if (context?.reason === "no_lesson_for_grade") {
+        // B23/C2: the tutor's authored catalogue has nothing within this
+        // learner's band group — the honest state, never an off-grade lesson.
+        title = t("states.noLessonForGradeTitle", { tutor: name });
+        sub = t("states.noLessonForGradeSub");
+        ctas = [backCta(t("states.noLessonForGradeCta"))];
+        break;
+      }
       if (context?.reason === "objective_unverified") {
         // WS8 G (enforce mode): the content on hand does not match the class
         // goal, so Nova waits rather than hand over a different lesson. The
@@ -229,7 +237,12 @@ export function LessonStateScreen({
   // resume offer stays a plain region with its doc-09 anchor.
   const role = state === "resume" ? undefined : "status";
   return (
-    <div className="mx-auto max-w-md px-4 py-14">
+    // A gate card is the WHOLE page when it renders, so it carries the main
+    // landmark and the page's single h1 itself — the lesson shell's own
+    // <main> only exists on the ready path, and a state screen without one
+    // left the page landmark-less (caught by the W2 a11y e2e once the B23
+    // grade guard made echo serve the honest empty state).
+    <main className="mx-auto max-w-md px-4 py-14">
       <div
         role={role}
         aria-live={role === "status" ? "polite" : undefined}
@@ -249,7 +262,7 @@ export function LessonStateScreen({
             {tutor.emoji}
           </span>
         </div>
-        <h2 className="font-heading text-xl font-bold text-ink">{title}</h2>
+        <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>
         <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{sub}</p>
         {extra && <p className="mt-2 text-sm font-extrabold text-primary">{extra}</p>}
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
@@ -266,6 +279,6 @@ export function LessonStateScreen({
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

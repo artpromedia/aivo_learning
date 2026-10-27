@@ -283,6 +283,14 @@ describe("C03: scene-backed steps through the web-local runtime (PGlite)", () =>
     const { getDb } = await import("../db/client");
     const { prepareShellSession } = await import("../services/lesson-shell/store");
     const db = await getDb();
+    // B23/C2 grade guard: the choice scene lives in the K-2 stage-handoff
+    // template, the count scene in the grade-3 band template — the learner's
+    // grade moves with the route so each template is honestly in group.
+    {
+      const s = await import("../db/schema");
+      const { eq } = await import("drizzle-orm");
+      await db.update(s.learners).set({ grade: kind === "choice" ? "Grade 2" : "Grade 3" }).where(eq(s.learners.id, LEARNER));
+    }
     const prepared = await prepareShellSession(db, actor, { learnerId: LEARNER, tutorSlug: "nova", mode: "lesson", startFresh: true });
     expect(prepared.status).toBe("ready");
     const sessionId = prepared.sessionId!;

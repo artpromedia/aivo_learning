@@ -125,7 +125,21 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
   if (input == null) return null;
   const raw = String(input).trim().toLowerCase();
   if (raw.length === 0) return null;
-  if (raw === "k" || raw === "0" || raw === "kindergarten" || raw === "pre-k" || raw === "prek") {
+  if (
+    raw === "k" ||
+    raw === "0" ||
+    raw === "kindergarten" ||
+    raw === "pre-k" ||
+    raw === "prek" ||
+    // The platform's own stored GradeBand spellings (B23/C5): a learner
+    // provisioned as PRE_K/PreK/PK previously normalized to null and got no
+    // plan or contract at all. Every PreK spelling floors to K, exactly as
+    // "pre-k" always has.
+    raw === "pre_k" ||
+    raw === "pre k" ||
+    raw === "pk" ||
+    raw === "preschool"
+  ) {
     // Pre-K floors to K: the catalogue's lowest band.
     return "K";
   }
@@ -143,6 +157,76 @@ export function normalizeGradeBand(input: string | null | undefined): GradeBand 
 /** Index of a band in the K→12 ladder (K = 0). */
 export function gradeBandIndex(band: GradeBand): number {
   return GRADE_BANDS.indexOf(band);
+}
+
+// ---------------------------------------------------------------------------
+// Grade band GROUPS (B23/C2/C4) — the platform's coarse K-2 / 3-5 / 6-8 /
+// 9-12 vocabulary. Content (lesson templates, tutor-svc content packs) is
+// authored per group; a learner may be served content from their own group,
+// never a grade-3 lesson under a grade-12 goal.
+// ---------------------------------------------------------------------------
+
+export const GRADE_BAND_GROUPS = ["K-2", "3-5", "6-8", "9-12"] as const;
+export type GradeBandGroup = (typeof GRADE_BAND_GROUPS)[number];
+
+const GROUP_BOUNDS: Record<GradeBandGroup, { lo: number; hi: number }> = {
+  "K-2": { lo: 0, hi: 2 },
+  "3-5": { lo: 3, hi: 5 },
+  "6-8": { lo: 6, hi: 8 },
+  "9-12": { lo: 9, hi: 12 },
+};
+
+/**
+ * The band group a grade belongs to. PRE_K groups with K-2 (it delivers at
+ * K); ADULT groups with 9-12 (it delivers at 12), mirroring
+ * `deliveryBandForExtended`.
+ */
+export function gradeBandGroupOf(band: GradeBand | ExtendedGradeBand): GradeBandGroup {
+  const delivered = band === "PRE_K" || band === "ADULT" ? deliveryBandForExtended(band) : band;
+  const idx = gradeBandIndex(delivered as GradeBand);
+  for (const group of GRADE_BAND_GROUPS) {
+    const { lo, hi } = GROUP_BOUNDS[group];
+    if (idx >= lo && idx <= hi) return group;
+  }
+  // Unreachable for a valid GradeBand; keep the top group as the honest cap.
+  return "9-12";
+}
+
+/** Index of a group in the K-2 → 9-12 ladder (K-2 = 0). */
+export function gradeBandGroupIndex(group: GradeBandGroup): number {
+  return GRADE_BAND_GROUPS.indexOf(group);
+}
+
+/** Inclusive grade-index bounds ([K..12] as 0..12) of a band group. */
+export function gradeBandGroupBounds(group: GradeBandGroup): { lo: number; hi: number } {
+  return GROUP_BOUNDS[group];
+}
+
+/**
+ * Parse a grade SPAN label ("K", "3", "K-2", "3-5", "K-8", "PRE_K") into
+ * inclusive grade-index bounds (K = 0 … 12 = 12). PreK endpoints floor to K
+ * and ADULT endpoints cap at 12, as everywhere else. Null for anything
+ * unparseable — a span must say what it is, never be assumed.
+ */
+export function parseGradeSpan(input: string | null | undefined): { lo: number; hi: number } | null {
+  if (input == null) return null;
+  const raw = String(input).trim();
+  if (raw.length === 0) return null;
+  const endpointIndex = (part: string): number | null => {
+    const extended = normalizeExtendedGradeBand(part);
+    if (!extended) return null;
+    return gradeBandIndex(deliveryBandForExtended(extended));
+  };
+  // A range is "<endpoint>-<endpoint>" — but endpoints themselves may carry
+  // hyphens ("pre-k"), so try the whole string as one endpoint first.
+  const single = endpointIndex(raw);
+  if (single != null) return { lo: single, hi: single };
+  const m = raw.match(/^(.+?)\s*-\s*(.+)$/);
+  if (!m) return null;
+  const lo = endpointIndex(m[1]!);
+  const hi = endpointIndex(m[2]!);
+  if (lo == null || hi == null) return null;
+  return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
 
 /**
@@ -284,6 +368,57 @@ export function projectOperationalBandShadowV2(
 }
 
 /**
+ * BX02 item 7 — which delivery policy the deployment SERVES. Default 1
+ * (`delivery-policy/1`, today's behaviour). `AIVO_DELIVERY_POLICY=2` serves
+ * the enrollment-relative ladder policy below. The cutover is a product +
+ * psychometric decision (contract §5.3) — code never flips the default.
+ */
+export function resolveDeliveryPolicyVersion(
+  env: Record<string, string | undefined> = process.env,
+): 1 | 2 {
+  return String(env.AIVO_DELIVERY_POLICY ?? "").trim() === "2" ? 2 : 1;
+}
+
+/** The operational version string of `delivery-policy/2` when SERVED. */
+export const DELIVERY_POLICY_V2_VERSION = "delivery-policy/2";
+
+/**
+ * delivery-policy/2 as the OPERATIONAL projection (served only under
+ * `AIVO_DELIVERY_POLICY=2`): the authored ladder is read as what it is — an
+ * absolute grade scale (ability grade = anchor + θ/step) — and the band is
+ * that ability grade, clamped to [K, enrolled]. Unlike v1 there is NO fixed
+ * 3-band cap: a grade-7 learner whose measured ability sits at grade 3 is
+ * served at grade 3 (v1 serves them at grade 5 and can never go below
+ * grade 4); the only floor is K. Above-grade ability still clamps to the
+ * enrolled band (stretch stays with the parent-approved upward loop).
+ */
+export function projectOperationalBandV2(
+  theta: number,
+  enrolledBand: GradeBand,
+  ladder: Readonly<AuthoredGradeLadder>,
+): OperationalBandProjection {
+  if (!Number.isFinite(theta)) {
+    throw new Error(`projectOperationalBandV2: theta must be finite, got ${theta}`);
+  }
+  if (!Number.isFinite(ladder.anchorGrade) || !(Number.isFinite(ladder.logitsPerGrade) && ladder.logitsPerGrade > 0)) {
+    throw new Error("projectOperationalBandV2: ladder must have a finite anchor and a positive step");
+  }
+  const enrolledIdx = gradeBandIndex(enrolledBand);
+  // Grade number ↔ GRADE_BANDS index (K = 0 … 12 = 12), so the ladder's
+  // ability grade is directly an index on the band scale.
+  const abilityIdx = ladder.anchorGrade + theta / ladder.logitsPerGrade;
+  const unclampedIdx = Math.min(enrolledIdx, Math.round(abilityIdx));
+  const idx = Math.max(0, unclampedIdx);
+  return {
+    band: GRADE_BANDS[idx] as GradeBand,
+    policyVersion: DELIVERY_POLICY_V2_VERSION,
+    clampedAtTarget: Math.round(abilityIdx) >= enrolledIdx,
+    clampedAtFloor: unclampedIdx <= 0,
+    sourceTheta: theta,
+  };
+}
+
+/**
  * Canonical subject key for per-subject placement (Wave C, G1).
  *
  * Producers (assessment finalize, recommendation apply) and consumers
@@ -321,6 +456,11 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   // key so an SEL placement is never split across two delivery_levels keys
   // (four-area Discovery, contract §2.5; alias-drift fix).
   "social emotional": "social",
+  // Harmony's REGISTRY subject (B23/C3). It slugged to "feelings-and-sel",
+  // which matched no skill graph, so Harmony's planner contract never had a
+  // target and its SEL placement split from the persisted "social" key.
+  "feelings & sel": "social",
+  "feelings and sel": "social",
   speech: "speech",
   "speech & language therapy": "speech",
   "speech and language therapy": "speech",
@@ -426,6 +566,26 @@ export function deliveryLevelsFromThetas(
     const key = canonicalSubjectKey(rawSubject);
     if (!key) continue;
     out[key] = deliveryLevelFromTheta(theta, enrolledBand);
+  }
+  return out;
+}
+
+/**
+ * BX02 item 7 — `deliveryLevelsFromThetas` under delivery-policy/2: the same
+ * per-subject map, projected with the authored ladder (uncapped below grade,
+ * floor K). Only a ladder bank may be projected this way.
+ */
+export function deliveryLevelsFromThetasV2(
+  subjectThetas: Record<string, number>,
+  enrolledBand: GradeBand,
+  ladder: Readonly<AuthoredGradeLadder>,
+): Record<string, GradeBand> {
+  const out: Record<string, GradeBand> = {};
+  for (const [rawSubject, theta] of Object.entries(subjectThetas)) {
+    if (!Number.isFinite(theta)) continue;
+    const key = canonicalSubjectKey(rawSubject);
+    if (!key) continue;
+    out[key] = projectOperationalBandV2(theta, enrolledBand, ladder).band;
   }
   return out;
 }

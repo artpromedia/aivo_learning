@@ -1,5 +1,8 @@
 import { ServerClient, Models } from "postmark";
 import { createLogger } from "@aivo/observability";
+import { hashAddress } from "./address-hash.js";
+import { templateTracking } from "./templates.js";
+import { listUnsubscribeHeaders } from "./unsubscribe.js";
 
 const logger = createLogger("comms-svc:postmark");
 
@@ -95,7 +98,7 @@ export async function sendEmail(options: EmailOptions): Promise<SendResult> {
       dedupeKey: options.dedupeKey,
     });
     logger.info(
-      { to: options.to, outboxId: id, status, durable: true },
+      { toHash: hashAddress(options.to), outboxId: id, status, durable: true },
       "Email enqueued to outbox",
     );
     return { messageId: id, status: "queued" };
@@ -115,7 +118,7 @@ export async function sendTemplateEmail(options: TemplateEmailOptions): Promise<
       dedupeKey: options.dedupeKey,
     });
     logger.info(
-      { to: options.to, template: options.templateAlias, outboxId: id, status, durable: true },
+      { toHash: hashAddress(options.to), template: options.templateAlias, outboxId: id, status, durable: true },
       "Template email enqueued to outbox",
     );
     return { messageId: id, status: "queued" };
@@ -150,9 +153,27 @@ function assertPostmarkAccepted(result: PostmarkResponseLike): void {
   throw error;
 }
 
-export async function _sendEmailDirect(options: EmailOptions): Promise<SendResult> {
-  const pm = getClient();
+/**
+ * Per-template tracking and List-Unsubscribe headers (templates.ts policy),
+ * keyed by the tag / alias every send carries. Unknown or absent → tracking
+ * off, no unsubscribe header.
+ */
+export function postmarkDeliveryFields(templateId: string | null | undefined, to: string) {
+  const tracked = templateTracking(templateId) === "on";
+  const headers = Object.entries(listUnsubscribeHeaders(templateId, to)).map(([Name, Value]) => ({ Name, Value }));
+  return {
+    TrackOpens: tracked,
+    TrackLinks: tracked ? Models.LinkTrackingOptions.HtmlAndText : Models.LinkTrackingOptions.None,
+    ...(headers.length ? { Headers: headers } : {}),
+  };
+}
 
+type PostmarkSendClient = Pick<ServerClient, "sendEmail" | "sendEmailWithTemplate" | "sendEmailBatch">;
+
+export async function _sendEmailDirect(
+  options: EmailOptions,
+  pm: PostmarkSendClient = getClient(),
+): Promise<SendResult> {
   const result = await pm.sendEmail({
     From: `${FROM_NAME} <${FROM_EMAIL}>`,
     To: options.to,
@@ -161,14 +182,13 @@ export async function _sendEmailDirect(options: EmailOptions): Promise<SendResul
     TextBody: options.textBody || "",
     Tag: options.tag,
     ReplyTo: options.replyTo,
-    TrackOpens: true,
-    TrackLinks: Models.LinkTrackingOptions.HtmlAndText,
+    ...postmarkDeliveryFields(options.tag, options.to),
     MessageStream: "outbound",
     Metadata: options.metadata,
   });
 
   assertPostmarkAccepted(result);
-  logger.info({ to: options.to, messageId: result.MessageID }, "Email sent (direct)");
+  logger.info({ toHash: hashAddress(options.to), messageId: result.MessageID }, "Email sent (direct)");
 
   return {
     messageId: result.MessageID,
@@ -176,23 +196,23 @@ export async function _sendEmailDirect(options: EmailOptions): Promise<SendResul
   };
 }
 
-export async function _sendTemplateEmailDirect(options: TemplateEmailOptions): Promise<SendResult> {
-  const pm = getClient();
-
+export async function _sendTemplateEmailDirect(
+  options: TemplateEmailOptions,
+  pm: PostmarkSendClient = getClient(),
+): Promise<SendResult> {
   const result = await pm.sendEmailWithTemplate({
     From: `${FROM_NAME} <${FROM_EMAIL}>`,
     To: options.to,
     TemplateAlias: options.templateAlias,
     TemplateModel: options.templateModel,
     Tag: options.tag,
-    TrackOpens: true,
-    TrackLinks: Models.LinkTrackingOptions.HtmlAndText,
+    ...postmarkDeliveryFields(options.templateAlias, options.to),
     MessageStream: "outbound",
   });
 
   assertPostmarkAccepted(result);
   logger.info(
-    { to: options.to, template: options.templateAlias, messageId: result.MessageID },
+    { toHash: hashAddress(options.to), template: options.templateAlias, messageId: result.MessageID },
     "Template email sent (direct)",
   );
 
@@ -238,8 +258,7 @@ export async function sendBatchEmails(
     HtmlBody: e.htmlBody || "",
     TextBody: e.textBody || "",
     Tag: e.tag,
-    TrackOpens: true,
-    TrackLinks: Models.LinkTrackingOptions.HtmlAndText,
+    ...postmarkDeliveryFields(e.tag, e.to),
     MessageStream: "outbound",
   }));
 

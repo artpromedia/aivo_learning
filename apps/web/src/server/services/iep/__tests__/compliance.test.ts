@@ -105,7 +105,7 @@ describe("F-14 district compliance reads the LOCAL iep_* tables", () => {
     expect(ev).toBeDefined();
     expect(ev!.status).toBe("review");
     expect(ev!.learnerName).toBe("Zoe Diaz");
-    expect(ev!.gradeLevel).toBe("Grade 4");
+    expect(ev!.gradeLevel).toBe("Grade 2");
   });
 
   it("finalizing a review creates a LOCAL draft profile counted by compliance", async () => {

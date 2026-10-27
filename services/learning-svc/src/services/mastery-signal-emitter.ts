@@ -1,3 +1,4 @@
+import { publishDurableEvent } from "./durable-events.js";
 /**
  * Mastery-signal emission to recommendation-svc + mastery-svc (ADR 0011
  * Phase 1/8 — durable, authenticated, never fire-and-forget).
@@ -15,13 +16,29 @@ import {
   type ServiceCallResult,
 } from "@aivo/security";
 import { enqueueAdaptiveEvent, type OutboxDeliveryRow } from "@aivo/db";
+import { emitLessonLmsActivityEvent, type LessonLmsContext } from "./lms-activity-event.js";
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 // CC-08: brain-svc is the owner of brain_states; its command inbox is an
 // outbox audience like the other two (same default as lesson-shell.ts).
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+// BX04: engagement-svc consumes lesson.completed and owns the XP award.
+const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
 const SERVICE_NAME = "learning-svc";
+
+/**
+ * IX04: integration-svc's LMS activity intake. Read per delivery (not at
+ * module load) so a reconfigured pod routes without a restart. Production
+ * FAILS CLOSED when unset — the row dead-letters as unroutable (visible in
+ * the backlog), never silently posts to a localhost default; development
+ * falls back to the local port.
+ */
+export function integrationSvcBaseUrl(): string | null {
+  const configured = process.env.INTEGRATION_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3068";
+}
 
 /** Structural slice of the Drizzle handle used for outbox enqueue. */
 export interface OutboxDbLike {
@@ -208,6 +225,109 @@ export async function emitMasterySignals(input: {
 }
 
 /**
+ * BX04 — the ONE lesson-completion reward event. Enqueued in the SAME
+ * transaction as the completion claim (durable, exactly-once through the
+ * engagement-svc idempotency on sessionId), and optionally delivered
+ * synchronously right after commit so the completion response can echo the
+ * award (`deliverLessonCompletedNow`); the drain worker's later delivery of
+ * the same row answers alreadyAwarded and changes nothing.
+ */
+export interface LessonCompletedEventPayload {
+  sessionId: string;
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string | null;
+  subjectKey: string | null;
+  mode: "lesson" | "homework";
+  independentCorrect: number;
+  supportedSteps: number;
+  graphSkillIds: string[];
+  firstTimeSkill: boolean;
+  servedRole: string | null;
+  deliveryBand: string | null;
+  gradeBand: string | null;
+  stars: number;
+}
+
+export async function emitLessonCompletedEvent(input: {
+  db: OutboxDbLike;
+  payload: LessonCompletedEventPayload;
+  correlationId?: string;
+  /**
+   * IX04 — optional LMS provenance the completion route knows (completion
+   * instant, curriculum unit, the LMS assignment the session started from).
+   * Absent → the LMS event still carries tutor + graph skills + mastery.
+   */
+  lms?: LessonLmsContext;
+}): Promise<void> {
+  await enqueueAdaptiveEvent(input.db, {
+    tenantId: input.payload.tenantId,
+    learnerId: input.payload.learnerId,
+    eventType: "learning.lesson_completed",
+    aggregateType: "lesson_session",
+    aggregateId: input.payload.sessionId,
+    payload: input.payload as unknown as Record<string, unknown>,
+    sourceService: SERVICE_NAME,
+    audience: "engagement-svc",
+    targetPath: "/api/engagement/internal/lesson-completed",
+    correlationId: input.correlationId,
+    idempotencyKey: `lesson-completed:${input.payload.sessionId}`,
+  });
+  // IX04: the LMS activity event — a SECOND outbox row on the same handle
+  // (the completion transaction), built from an explicit allowlist: only
+  // the identity/activity fields of the payload above are read; its bands,
+  // counts and stars never reach an LMS. The integration-svc intake matches
+  // it to the teacher's assignment; unassigned work posts nothing.
+  await emitLessonLmsActivityEvent(
+    input.db,
+    {
+      sessionId: input.payload.sessionId,
+      tenantId: input.payload.tenantId,
+      learnerId: input.payload.learnerId,
+      tutorSlug: input.payload.tutorSlug,
+      mode: input.payload.mode,
+      graphSkillIds: input.payload.graphSkillIds,
+    },
+    { ...(input.lms ?? {}), correlationId: input.correlationId },
+  );
+}
+
+/**
+ * Best-effort synchronous award echo (after the completion committed): one
+ * authenticated call to the same idempotent endpoint the outbox targets. A
+ * failure returns null — the response carries no rewards block and the drain
+ * worker still lands the durable award.
+ *
+ * ONE attempt with a short bound, on purpose (launch red-team review,
+ * confirmed P2): this call sits inside the learner-facing completion
+ * response, and the client defaults (3 attempts × 5 s) blocked completion
+ * ~15 s whenever engagement-svc was down — for an echo whose durable
+ * delivery the outbox already guarantees. When the drain worker won the race
+ * the endpoint replays idempotently and echoes the ORIGINAL award
+ * (engagement-svc replay fix), so the learner still sees their real XP.
+ */
+export async function deliverLessonCompletedNow(
+  payload: LessonCompletedEventPayload,
+  correlationId?: string,
+): Promise<Record<string, unknown> | null> {
+  const result: ServiceCallResult<{ alreadyAwarded?: boolean; rewards?: Record<string, unknown> }> =
+    await callInternalService({
+      serviceName: SERVICE_NAME,
+      audience: "engagement-svc",
+      url: `${ENGAGEMENT_SVC_URL}/api/engagement/internal/lesson-completed`,
+      tenantId: payload.tenantId,
+      correlationId,
+      idempotencyKey: `lesson-completed:${payload.sessionId}`,
+      body: payload,
+      timeoutMs: 2000,
+      retries: 0,
+    });
+  if (!result.ok) return null;
+  const data = result.data as { rewards?: Record<string, unknown> } | undefined;
+  return data?.rewards ?? null;
+}
+
+/**
  * Drain-worker delivery for learning-svc outbox rows: authenticated
  * internal call with response inspection. 5xx/429/network → retryable;
  * other non-2xx → dead-letter (visible in the backlog metric, never
@@ -217,19 +337,16 @@ export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
   // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
-  // lesson.source_served provenance events — ADR 0014 Decision 6): publish
-  // the payload to the realtime bus instead of an HTTP service call. In
-  // production getRealtimeBus() throws when NATS is unreachable → retryable,
-  // so the transactional-outbox row is retried, never silently dropped.
+  // lesson.source_served provenance events — ADR 0014 Decision 6): require
+  // a persisted JetStream PubAck. Missing streams/brokers/acks retry through
+  // the existing outbox; a realtime fan-out is not durable delivery.
   if (row.audience.startsWith("jetstream:")) {
     const subject = row.audience.slice("jetstream:".length);
     if (!subject) {
       return { ok: false, error: "jetstream audience without a subject", retryable: false };
     }
     try {
-      const { getRealtimeBus } = await import("../realtime/bus.js");
-      const bus = await getRealtimeBus();
-      await bus.publish(subject, {
+      await publishDurableEvent(subject, {
         type: row.eventType,
         tenantId: row.tenantId,
         learnerId: row.learnerId,
@@ -237,7 +354,7 @@ export async function deliverLearningOutboxRow(
         idempotencyKey: row.idempotencyKey,
         correlationId: row.correlationId,
         at: new Date().toISOString(),
-      });
+      }, row.idempotencyKey);
       return { ok: true };
     } catch (err) {
       return {
@@ -254,7 +371,11 @@ export async function deliverLearningOutboxRow(
         ? MASTERY_SVC_URL
         : row.audience === "brain-svc"
           ? BRAIN_SVC_URL
-          : null;
+          : row.audience === "engagement-svc"
+            ? ENGAGEMENT_SVC_URL
+            : row.audience === "integration-svc"
+              ? integrationSvcBaseUrl()
+              : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
@@ -289,9 +410,28 @@ export async function deliverLearningOutboxRow(
     idempotencyKey: row.idempotencyKey,
     body: row.payload,
   });
-  return result.ok
-    ? { ok: true }
-    : { ok: false, error: result.error, retryable: result.retryable };
+  if (result.ok) return { ok: true };
+  return {
+    ok: false,
+    error: result.error,
+    // IX04: a gradebook event must survive ANY transient intake failure —
+    // callInternalService only flags 429/502/503/504, so an intake 500 (a
+    // DB blip inside recordLmsActivityEvent) would otherwise dead-letter the
+    // grade permanently on its first attempt. The outbox's bounded backoff
+    // (maxAttempts) still caps the retries; other 4xx stay dead letters.
+    retryable: row.audience === "integration-svc" ? lmsIntakeRetryable(result) : result.retryable,
+  };
+}
+
+/**
+ * IX04 — retry class for a failed delivery to integration-svc's LMS intake:
+ * network failure (no status), any 5xx, 408 and 429 retry; every other 4xx
+ * (400 invalid_event, 401, 422 forbidden_field) is a producer/config fault
+ * and dead-letters, visibly.
+ */
+export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+  if (result.status === null) return true;
+  return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }
 
 /** One graded shell step — the item-level signal BKT is designed to consume. */

@@ -12,11 +12,20 @@
  * target, else the role home).
  *
  * The LTI-launched identity is the role-mapped identity integration-svc
- * embedded in the token (`sub` = the platform's stable user id, uppercase
- * AIVO role, tenant of the registered platform). No identity-svc access
- * token exists for these sessions; the BFF treats them like any other
- * token-less session and mints a stand-in service token from the session
- * claims (see src/lib/services/auth.ts mintServiceToken).
+ * embedded in the token. IX04: `sub` is the AIVO user id integration-svc
+ * just-in-time linked in the registered platform's tenant (identity-svc
+ * link-user); the platform's own user id travels as `lti.platformSub`, and
+ * `learnerId` names the learners row for LEARNER launches. Both, plus the
+ * resource link / context / classroom / assignment ids, are sealed into the
+ * session (`SessionData.lti`) so the lesson runtime can attribute work to
+ * the LMS assignment. No identity-svc access token exists for these
+ * sessions; the BFF treats them like any other token-less session and mints
+ * a stand-in service token from the session claims (see
+ * src/lib/services/auth.ts mintServiceToken).
+ *
+ * A deep-linking launch (teacher picking AIVO activities) also carries
+ * `aivo_lti_deep_link`; once it verifies for the same user, the browser is
+ * forwarded to the picker at /lti/deep-link?session=<token>.
  *
  * GET  — browser handoff from the launch redirect: sets the cookie and 303s
  *        to the surface.
@@ -28,7 +37,7 @@
  */
 import { NextResponse } from "next/server";
 import * as jose from "jose";
-import { writeSession } from "@/lib/auth/session";
+import { writeSession, type LtiSessionLink } from "@/lib/auth/session";
 import { mapIdentityRole } from "@/lib/auth/identity";
 import { roleHome } from "@/lib/auth/roles";
 import type { Role } from "@/lib/contracts/types";
@@ -46,22 +55,72 @@ function ltiSessionSecret(): Uint8Array | null {
   return new TextEncoder().encode(LTI_SESSION_DEV_SECRET);
 }
 
-/** Roles integration-svc mints into aivo_lti_session (lti/role-mapping.ts). */
-const LTI_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "LEARNER"]);
+/** Roles integration-svc mints into aivo_lti_session (lti/role-mapping.ts).
+ * BX11: an LMS-asserted role is never an AIVO admin role — TEACHER is the
+ * ceiling, so a DISTRICT_ADMIN claim in a launch session is refused here too. */
+const LTI_ROLES = new Set(["TEACHER", "CAREGIVER", "LEARNER"]);
 
 interface LtiSessionClaims extends jose.JWTPayload {
   role?: string;
   email?: string;
   name?: string;
   tenantId?: string;
+  learnerId?: string;
   lti?: {
-    issuer?: string;
-    deploymentId?: string;
-    contextId?: string;
-    contextTitle?: string;
-    resourceLinkId?: string;
-    resourceLinkDbId?: string | null;
+    issuer?: unknown;
+    deploymentId?: unknown;
+    contextId?: unknown;
+    contextTitle?: unknown;
+    contextDbId?: unknown;
+    resourceLinkId?: unknown;
+    resourceLinkDbId?: unknown;
+    platformSub?: unknown;
+    classroomId?: unknown;
+    assignmentId?: unknown;
   };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidOrNull = (v: unknown): string | null => (typeof v === "string" && UUID.test(v) ? v : null);
+const boundedString = (v: unknown, max: number): string | null =>
+  typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
+
+/**
+ * The sealed LTI link: only the allowlisted id fields, never a title or any
+ * profile data. A pre-IX04 token (no platformSub) seals no link.
+ */
+function ltiLinkFrom(claims: LtiSessionClaims["lti"]): LtiSessionLink | null {
+  if (!claims || typeof claims !== "object") return null;
+  const issuer = boundedString(claims.issuer, 2048);
+  const platformSub = boundedString(claims.platformSub, 255);
+  if (!issuer || !platformSub) return null;
+  const deploymentId = boundedString(claims.deploymentId, 255);
+  return {
+    issuer,
+    platformSub,
+    ...(deploymentId ? { deploymentId } : {}),
+    resourceLinkDbId: uuidOrNull(claims.resourceLinkDbId),
+    contextDbId: uuidOrNull(claims.contextDbId),
+    classroomId: uuidOrNull(claims.classroomId),
+    assignmentId: uuidOrNull(claims.assignmentId),
+  };
+}
+
+/** The deep-link picker target, when the deep-link session verifies for this user. */
+async function deepLinkTarget(
+  token: string | null,
+  secret: Uint8Array,
+  userId: string,
+  role: string,
+): Promise<string | null> {
+  if (!token || role !== "TEACHER") return null;
+  try {
+    const { payload } = await jose.jwtVerify(token, secret, { algorithms: ["HS256"] });
+    if (payload.use !== "lti_deep_link" || payload.aivo_user_id !== userId) return null;
+  } catch {
+    return null;
+  }
+  return `/lti/deep-link?session=${encodeURIComponent(token)}`;
 }
 
 /** Only same-app relative paths may be forwarded to — never an open redirect. */
@@ -75,7 +134,11 @@ type Exchange =
   | { ok: true; userId: string; role: Role; next: string }
   | { ok: false; status: number; code: string; message: string };
 
-async function exchangeToken(token: string | null, next: string | null): Promise<Exchange> {
+async function exchangeToken(
+  token: string | null,
+  next: string | null,
+  deepLink: string | null = null,
+): Promise<Exchange> {
   if (!token) {
     return { ok: false, status: 400, code: "MISSING_TOKEN", message: "aivo_lti_session required" };
   }
@@ -114,6 +177,8 @@ async function exchangeToken(token: string | null, next: string | null): Promise
     };
   }
   const role = mapIdentityRole(rawRole);
+  const lti = ltiLinkFrom(claims.lti);
+  const learnerId = rawRole === "LEARNER" ? uuidOrNull(claims.learnerId) : null;
 
   // Same mechanism as the real login route: seal the session cookie. The BFF
   // forwards/mints tokens from these fields on subsequent requests.
@@ -123,6 +188,8 @@ async function exchangeToken(token: string | null, next: string | null): Promise
     ...(claims.tenantId ? { tenantId: claims.tenantId } : {}),
     ...(claims.email ? { email: claims.email } : {}),
     ...(claims.name ? { name: claims.name } : {}),
+    ...(learnerId ? { learnerId } : {}),
+    ...(lti ? { lti } : {}),
   });
 
   // LTI launches are sign-ins: audit session issuance like the login route.
@@ -143,7 +210,8 @@ async function exchangeToken(token: string | null, next: string | null): Promise
     // launch itself is already audited in integration-svc.
   }
 
-  return { ok: true, userId, role, next: sanitizeNext(next, roleHome(role)) };
+  const picker = await deepLinkTarget(deepLink, secret, userId, rawRole);
+  return { ok: true, userId, role, next: picker ?? sanitizeNext(next, roleHome(role)) };
 }
 
 function errorResponse(result: Extract<Exchange, { ok: false }>): NextResponse {
@@ -162,6 +230,7 @@ export async function GET(req: Request) {
   const result = await exchangeToken(
     url.searchParams.get("aivo_lti_session"),
     url.searchParams.get("next"),
+    url.searchParams.get("aivo_lti_deep_link"),
   );
   if (!result.ok) return errorResponse(result);
   // 303 so the browser lands on the surface with a clean GET (token never
@@ -173,20 +242,24 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   let token: string | null = null;
   let next: string | null = null;
+  let deepLink: string | null = null;
   const contentType = req.headers.get("content-type") ?? "";
   if (contentType.includes("application/x-www-form-urlencoded")) {
     const form = new URLSearchParams(await req.text().catch(() => ""));
     token = form.get("aivo_lti_session");
     next = form.get("next");
+    deepLink = form.get("aivo_lti_deep_link");
   } else {
     const body = (await req.json().catch(() => ({}))) as {
       aivo_lti_session?: string;
       next?: string;
+      aivo_lti_deep_link?: string;
     };
     token = typeof body.aivo_lti_session === "string" ? body.aivo_lti_session : null;
     next = typeof body.next === "string" ? body.next : null;
+    deepLink = typeof body.aivo_lti_deep_link === "string" ? body.aivo_lti_deep_link : null;
   }
-  const result = await exchangeToken(token, next);
+  const result = await exchangeToken(token, next, deepLink);
   if (!result.ok) return errorResponse(result);
   return NextResponse.json({
     status: "success",

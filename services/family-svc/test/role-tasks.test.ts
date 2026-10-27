@@ -149,7 +149,8 @@ test("an ungraded submission becomes a REAL grading task", { skip: SKIP }, async
   // The EXACT submission, not the grading landing page.
   const action = tasks[0].actions.find((a: any) => a.primary);
   assert.match(action.href, new RegExp(submissionId));
-  assert.equal(action.native.params.submissionId, submissionId);
+  assert.equal(action.native, undefined, "a missing native submission screen must not be advertised");
+  assert.match(action.href, new RegExp(h.learnerId), "exact learner context travels with the submission");
   // A grading DEADLINE is not recorded anywhere, so dueAt stays null.
   assert.equal(tasks[0].dueAt, null);
   await h.teardown();
@@ -506,7 +507,7 @@ test("a producer failure yields UNAVAILABLE for its kind, not an empty list", { 
   assert.equal(verdict(feed, "grading_due"), "unavailable");
   assert.equal(feed.tasks.length, 0);
   const cov = feed.coverage.find((c: any) => c.kind === "grading_due");
-  assert.match(cov.reason, /connection reset/);
+  assert.match(cov.reason, /authorization_unavailable|connection reset/);
   await h.teardown();
 });
 

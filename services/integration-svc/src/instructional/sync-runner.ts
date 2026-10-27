@@ -13,6 +13,10 @@
  *   instructional.delete         IMPORTED_DATA_DELETE (tombstone everything,
  *                                delete provider registrations)
  *
+ * Full and reconcile runs also import each mapped course's LMS term + break
+ * calendar into its classroom (IX03, calendar-sync.ts) — gated per tenant on
+ * classroomSync + classroomSyncCalendars, never on delta runs.
+ *
  * Guarantees: per-(connection, domain, course) advisory locks so concurrent
  * duplicates skip instead of colliding; per-course error isolation (one
  * failing course never corrupts another's data — it lands in the log's
@@ -30,8 +34,9 @@ import {
 import { decryptConnectionCredentials, encryptConnectionCredentials } from "../lib/credentials.js";
 import { refreshOAuthCredsIfNeeded } from "../routes/connectors.js";
 import { integrationConnections } from "@aivo/db";
-import { isFeatureEnabled } from "../lib/feature-gate.js";
-import { getInstructionalConnector } from "./registry.js";
+import { resolveTenantSyncFlags } from "../lib/tenant-feature-gate.js";
+import type { SyncQueue } from "../queue/retry.js";
+import { getInstructionalConnector, instructionalProviders } from "./registry.js";
 import { grantedScopes, resolveCapabilities, resolveSyncMode } from "./capabilities.js";
 import { InstructionalError, type ConnectorContext } from "./contract.js";
 import {
@@ -45,6 +50,22 @@ import {
 import { suggestCourseMappings } from "./matching.js";
 import { upsertAlignmentSuggestions } from "./alignment.js";
 import { rebuildQueuesForCourse } from "./focus.js";
+import {
+  calendarResultItems,
+  mappedClassroomIds,
+  syncCourseCalendar,
+  type LmsCalendarOutcome,
+} from "./calendar-sync.js";
+
+/** Run-result count key per calendar outcome (IX03). */
+const CALENDAR_COUNT_KEYS: Record<LmsCalendarOutcome, string> = {
+  published: "calendarsPublished",
+  unchanged: "calendarsUnchanged",
+  yielded: "calendarsYielded",
+  skipped: "calendarsSkipped",
+  unsupported: "calendarsUnsupported",
+  failed: "calendarsFailed",
+};
 
 export type InstructionalJobType =
   | "instructional.discovery"
@@ -157,7 +178,9 @@ async function withDomainLock<T>(
  * already dead its requests fail REAUTH_REQUIRED and the next run picks up
  * the winner's persisted rotation.
  */
-async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
+// Exported for the IX04 LMS write paths (passback writers, teacher
+// assignment creation): they need the same lock-serialized, refreshed grant.
+export async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Promise<ConnectorContext> {
   // B03: the pre-fix code decrypted credentials BEFORE the advisory lock,
   // so the lock's loser kept a pre-lock snapshot and never saw the winner's
   // persisted rotation (a rotated single-use refresh token then failed the
@@ -295,7 +318,11 @@ export async function runInstructionalJob(
   const counts: Record<string, number> = {};
   const bump = (key: string, by = 1) => (counts[key] = (counts[key] ?? 0) + by);
 
-  if (!isFeatureEnabled("classroomSync") && job.type !== "instructional.delete") {
+  // D-29: the tenant's EFFECTIVE flags (kill > district override > env) —
+  // before IX03 this read the env flag only, so a per-tenant override opened
+  // the routes while every job still skipped here.
+  const flags = await resolveTenantSyncFlags(db, connection.tenantId);
+  if (!flags.classroomSync && job.type !== "instructional.delete") {
     return { status: "skipped", counts, errors: [{ message: "classroomSync feature disabled" }] };
   }
 
@@ -327,8 +354,18 @@ export async function runInstructionalJob(
     ctx,
     connectionStatus: String(connection.status ?? "active"),
     probe: null,
+    flags,
   });
   const usable = (cap: string) => capabilities.some((c) => c.capability === cap && c.status === "ACTIVE");
+  // IX03 calendar step: full/reconcile only. An adapter WITHOUT a calendar
+  // read (Google Classroom) still records unsupported/provider_exposes_no_term_dates
+  // while both flags are on, so readiness can say why nothing was imported.
+  const calendarStep =
+    (job.type === "instructional.full" || job.type === "instructional.reconcile") &&
+    flags.classroomSync &&
+    flags.classroomSyncCalendars &&
+    (!connector.fetchCourseCalendar || usable("CALENDAR_READ"));
+  const calendarDone = new Set<string>();
 
   const lockKey = `classroom-sync:${connection.id}:${job.type}:${job.externalCourseRowId ?? ""}`;
   const outcome = await withDomainLock(db, lockKey, async (): Promise<InstructionalRunResult> => {
@@ -450,6 +487,41 @@ export async function runInstructionalJob(
               lastError: null,
             });
             await heartbeat(db, opts.syncLogId, { domain: job.type, lastCourse: course.externalId, counts });
+            // A course mapped to several classrooms appears once per mapping
+            // row; its calendar is read once and imported per classroom.
+            if (calendarStep && !calendarDone.has(String(course.id))) {
+              calendarDone.add(String(course.id));
+              try {
+                const classroomIds = await mappedClassroomIds(db, String(course.id), allowAutoMatched);
+                // The nightly reconcile re-asks brain-svc even for an unchanged
+                // calendar: a wider calendar or a learner's district may have
+                // changed since the last decision (precedence is brain's).
+                const calendar = await syncCourseCalendar(db, connRow, ctx, connector, course, classroomIds, {
+                  revalidate: job.type === "instructional.reconcile",
+                });
+                for (const item of calendarResultItems(calendar)) {
+                  bump(CALENDAR_COUNT_KEYS[item.outcome]);
+                  if (item.outcome === "failed") {
+                    errors.push({
+                      message: `calendar ${course.externalId}: ${item.reason}`,
+                      courseId: course.externalId,
+                      code: item.reason ?? undefined,
+                    });
+                  }
+                }
+              } catch (calendarErr: any) {
+                // A dead grant stops the run like any other course failure;
+                // anything else fails the calendar only — the coursework this
+                // course just persisted stands.
+                if (calendarErr instanceof InstructionalError && calendarErr.code === "REAUTH_REQUIRED") throw calendarErr;
+                bump(CALENDAR_COUNT_KEYS.failed);
+                errors.push({
+                  message: `calendar ${course.externalId}: ${String(calendarErr?.message ?? calendarErr).slice(0, 300)}`,
+                  courseId: course.externalId,
+                  code: "calendar_step_error",
+                });
+              }
+            }
           } catch (err: any) {
             // Per-course isolation — record and continue with the next course.
             const code = err instanceof InstructionalError ? err.code : undefined;
@@ -647,4 +719,48 @@ export async function connectionsNeedingRenewal(db: any): Promise<string[]> {
       ),
     );
   return rows.map((r: any) => String(r.connectionId));
+}
+
+/**
+ * The nightly `integration.classroom-sync-reconciliation` cron's producer: one
+ * `instructional.reconcile` job per active classwork-mode connection whose
+ * TENANT has classroomSync on (kill > district override > env). D-29: the
+ * cron itself always runs, so a pilot district enabled per tenant gets its
+ * nightly repair (and calendar refresh) while the fleet flag stays "false".
+ */
+export async function enqueueClassroomSyncReconciliation(
+  db: any,
+  queue: SyncQueue,
+): Promise<{ sent: number; skippedFlagOff: number }> {
+  const rows = await db
+    .select()
+    .from(integrationConnections)
+    .where(
+      and(
+        inArray(integrationConnections.connectorId, instructionalProviders()),
+        inArray(integrationConnections.status, ["active", "authorized"]),
+      ),
+    );
+  let sent = 0;
+  let skippedFlagOff = 0;
+  for (const connection of rows) {
+    const mode = (connection.config as { syncMode?: string } | null)?.syncMode;
+    if (mode !== "classwork" && mode !== "classwork_submissions") continue;
+    if (!(await resolveTenantSyncFlags(db, connection.tenantId)).classroomSync) {
+      skippedFlagOff++;
+      continue;
+    }
+    // B04: bind reconciliation to the exact connection + grant generation it
+    // was scheduled against.
+    await queue.enqueue({
+      type: "instructional.reconcile",
+      tenantId: connection.tenantId,
+      connectorId: connection.connectorId,
+      connectionId: connection.id,
+      grantGeneration: connection.connectedAt ? new Date(connection.connectedAt).toISOString() : null,
+      attempt: 1,
+    });
+    sent++;
+  }
+  return { sent, skippedFlagOff };
 }

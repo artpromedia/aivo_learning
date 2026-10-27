@@ -35,6 +35,19 @@ export class UnregisteredPlatformError extends Error {
   }
 }
 
+/**
+ * Raised when a launch names a deployment_id the platform registration does
+ * not list. A platform with NO admin-registered deployments accepts any (a
+ * launch records it with registered=false, which never locks out the next
+ * deployment); once an admin registers deployments, only those may launch.
+ */
+export class UnregisteredDeploymentError extends Error {
+  constructor(issuer: string, deploymentId: string) {
+    super(`LTI deployment not registered for platform ${issuer}: ${deploymentId}`);
+    this.name = "UnregisteredDeploymentError";
+  }
+}
+
 export interface LaunchUserInput {
   /** The platform's stable user id — the id_token `sub`. */
   sub: string;
@@ -87,6 +100,8 @@ export interface RegisterPlatformInput {
   authTokenUrl: string;
   authLoginUrl: string;
   label?: string;
+  /** Extra https origins AGS line items may live on (normalized origins). */
+  agsEndpoints?: string[];
   deployments?: PlatformDeploymentInput[];
 }
 
@@ -99,19 +114,34 @@ export interface PlatformView {
   authTokenUrl: string;
   authLoginUrl: string;
   label: string | null;
+  agsEndpoints: string[];
   createdAt: string;
   deployments: Array<{ id: string; deploymentId: string; label: string | null }>;
 }
 
 /**
+ * Thrown when a (issuer, client_id) pair is already registered by another
+ * tenant. Re-registration must never move a platform between tenants: the
+ * row's jwks/token URLs decide whose launches verify and who can mint AGS
+ * tokens, so a cross-tenant overwrite is a takeover, not an update.
+ */
+export class PlatformOwnedByAnotherTenantError extends Error {
+  constructor() {
+    super("platform (issuer, client_id) is registered to another tenant");
+    this.name = "PlatformOwnedByAnotherTenantError";
+  }
+}
+
+/**
  * Register (or update) an LTI platform and its deployments, keyed on the
- * natural (issuer, client_id) identity so re-registration is idempotent.
+ * natural (issuer, client_id) identity so re-registration is idempotent —
+ * within one tenant only (see PlatformOwnedByAnotherTenantError).
  */
 export async function registerPlatform(
   db: LtiDb,
   input: RegisterPlatformInput,
 ): Promise<{ platformId: string; deploymentIds: string[] }> {
-  const [platform] = await db
+  const inserted = await db
     .insert(ltiPlatforms)
     .values({
       tenantId: input.tenantId,
@@ -121,27 +151,50 @@ export async function registerPlatform(
       authTokenUrl: input.authTokenUrl,
       authLoginUrl: input.authLoginUrl,
       label: input.label ?? null,
+      agsEndpoints: input.agsEndpoints ?? [],
     })
-    .onConflictDoUpdate({
-      target: [ltiPlatforms.issuer, ltiPlatforms.clientId],
-      set: {
-        tenantId: input.tenantId,
+    .onConflictDoNothing({ target: [ltiPlatforms.issuer, ltiPlatforms.clientId] })
+    .returning({ id: ltiPlatforms.id });
+
+  let platform = inserted[0];
+  if (!platform) {
+    // Conflict: the pair exists. Update it only inside the caller's tenant;
+    // the tenant guard in the WHERE keeps a concurrent cross-tenant caller
+    // from ever touching the row.
+    const updated = await db
+      .update(ltiPlatforms)
+      .set({
         jwksUrl: input.jwksUrl,
         authTokenUrl: input.authTokenUrl,
         authLoginUrl: input.authLoginUrl,
         label: input.label ?? null,
-      },
-    })
-    .returning({ id: ltiPlatforms.id });
+        ...(input.agsEndpoints ? { agsEndpoints: input.agsEndpoints } : {}),
+      })
+      .where(
+        and(
+          eq(ltiPlatforms.issuer, input.issuer),
+          eq(ltiPlatforms.clientId, input.clientId),
+          eq(ltiPlatforms.tenantId, input.tenantId),
+        ),
+      )
+      .returning({ id: ltiPlatforms.id });
+    platform = updated[0];
+    if (!platform) throw new PlatformOwnedByAnotherTenantError();
+  }
 
   const deploymentIds: string[] = [];
   for (const d of input.deployments ?? []) {
     const [row] = await db
       .insert(ltiDeployments)
-      .values({ platformId: platform.id, deploymentId: d.deploymentId, label: d.label ?? null })
+      .values({
+        platformId: platform.id,
+        deploymentId: d.deploymentId,
+        label: d.label ?? null,
+        registered: true,
+      })
       .onConflictDoUpdate({
         target: [ltiDeployments.platformId, ltiDeployments.deploymentId],
-        set: { label: d.label ?? null },
+        set: { label: d.label ?? null, registered: true },
       })
       .returning({ id: ltiDeployments.id });
     deploymentIds.push(row.id);
@@ -157,6 +210,8 @@ export interface UpdatePlatformInput {
   authTokenUrl?: string;
   authLoginUrl?: string;
   label?: string | null;
+  /** Replaces the extra AGS origins when provided. */
+  agsEndpoints?: string[];
   /**
    * If provided, replaces the deployment set for the platform. Pass `[]` to
    * remove all deployments. Pass `undefined` to leave deployments untouched.
@@ -197,6 +252,7 @@ export async function updatePlatform(
   if (typeof input.authTokenUrl === "string") patch.authTokenUrl = input.authTokenUrl;
   if (typeof input.authLoginUrl === "string") patch.authLoginUrl = input.authLoginUrl;
   if (input.label !== undefined) patch.label = input.label;
+  if (input.agsEndpoints) patch.agsEndpoints = input.agsEndpoints;
   if (Object.keys(patch).length > 0) {
     await db.update(ltiPlatforms).set(patch).where(eq(ltiPlatforms.id, platformId));
   }
@@ -209,6 +265,7 @@ export async function updatePlatform(
         platformId,
         deploymentId: d.deploymentId,
         label: d.label ?? null,
+        registered: true,
       });
     }
   }
@@ -267,6 +324,7 @@ async function listPlatformsById(
       authTokenUrl: p.authTokenUrl,
       authLoginUrl: p.authLoginUrl,
       label: p.label,
+      agsEndpoints: Array.isArray(p.agsEndpoints) ? p.agsEndpoints : [],
       createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : String(p.createdAt),
       deployments,
     });
@@ -301,6 +359,7 @@ export async function listPlatforms(db: LtiDb, tenantId: string): Promise<Platfo
       authTokenUrl: p.authTokenUrl,
       authLoginUrl: p.authLoginUrl,
       label: p.label,
+      agsEndpoints: Array.isArray(p.agsEndpoints) ? p.agsEndpoints : [],
       createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : String(p.createdAt),
       deployments,
     });
@@ -324,6 +383,14 @@ export async function persistLaunch(
     .limit(1);
   if (!platform) {
     throw new UnregisteredPlatformError(input.issuer, input.clientId);
+  }
+
+  const registered = await db
+    .select({ deploymentId: ltiDeployments.deploymentId })
+    .from(ltiDeployments)
+    .where(and(eq(ltiDeployments.platformId, platform.id), eq(ltiDeployments.registered, true)));
+  if (registered.length > 0 && !registered.some((d) => d.deploymentId === input.deploymentId)) {
+    throw new UnregisteredDeploymentError(input.issuer, input.deploymentId);
   }
 
   const [deployment] = await db
@@ -445,6 +512,8 @@ export interface PlatformLookupRecord {
   jwksUrl: string;
   authTokenUrl: string;
   authLoginUrl: string;
+  /** Extra https origins AGS line items may live on (migration 0340). */
+  agsEndpoints?: string[] | null;
 }
 
 /**
@@ -469,6 +538,7 @@ export async function findPlatforms(
       jwksUrl: ltiPlatforms.jwksUrl,
       authTokenUrl: ltiPlatforms.authTokenUrl,
       authLoginUrl: ltiPlatforms.authLoginUrl,
+      agsEndpoints: ltiPlatforms.agsEndpoints,
     })
     .from(ltiPlatforms)
     .where(clauses.length === 1 ? clauses[0] : and(...clauses));

@@ -197,6 +197,25 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
                 baseUrl: process.env.BRAIN_SVC_URL,
               });
             }
+            // BX04: learner.level_up / learner.caught_up land on
+            // engagement-svc's internal intake (idempotent per badge
+            // identity) — authenticated internal call, retry on 5xx/network.
+            if (row.audience === "engagement-svc" && row.targetPath) {
+              const { callInternalService } = await import("@aivo/security");
+              const result = await callInternalService({
+                serviceName: SERVICE_NAME,
+                audience: "engagement-svc",
+                url: `${process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008"}${row.targetPath}`,
+                tenantId: row.tenantId ?? undefined,
+                correlationId: row.correlationId ?? undefined,
+                causationId: row.causationId ?? undefined,
+                idempotencyKey: row.idempotencyKey,
+                body: row.payload,
+              });
+              return result.ok
+                ? { ok: true as const }
+                : { ok: false as const, error: result.error, retryable: result.retryable };
+            }
             // recommendation-svc's own events fan out on the realtime bus;
             // the outbox row is the durable record and the bus is the
             // notification channel, so a bus hiccup retries from the row.

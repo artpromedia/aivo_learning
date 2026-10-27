@@ -23,6 +23,7 @@ import {
   badges,
   streaks,
   virtualCurrency,
+  careSupportEvidence,
 } from "@aivo/db";
 import { eq } from "drizzle-orm";
 import { getDataExportByLearnerIdSchema } from "./schemas.js";
@@ -166,6 +167,14 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
           currency: currency || null,
         },
         transitionPlan: transition || null,
+        // Parent-authorized portability; idempotency internals stay private.
+        careSupportEvidence: await runScoped(db, { tenantId: learner.tenantId, sub: auth.sub, role: auth.role }, (tx) => tx
+          .select({ id: careSupportEvidence.id, learnerId: careSupportEvidence.learnerId,
+            actorUserId: careSupportEvidence.actorUserId, actorRole: careSupportEvidence.actorRole,
+            setting: careSupportEvidence.setting, observed: careSupportEvidence.observed,
+            supportUsed: careSupportEvidence.supportUsed, outcome: careSupportEvidence.outcome,
+            confidence: careSupportEvidence.confidence, createdAt: careSupportEvidence.createdAt })
+          .from(careSupportEvidence).where(eq(careSupportEvidence.learnerId, learnerId))),
       };
 
       reply.header("Content-Type", "application/json");

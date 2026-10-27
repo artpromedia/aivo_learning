@@ -14,12 +14,24 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from curriculum_svc.auth import verify_auth_config_or_raise
 from curriculum_svc.error_envelopes import install_error_envelope_handlers
-from curriculum_svc.routes import authoring, crosswalks, health, jurisdictions, lookup, validate
+from curriculum_svc.grounding_references import verify_grounding_sources_or_raise
+from curriculum_svc.routes import (
+    authoring,
+    crosswalks,
+    grounding,
+    health,
+    jurisdictions,
+    lookup,
+    validate,
+)
 
 # Fail closed at boot: in production the service refuses to start unless a
 # real credential mechanism (INTERNAL_SERVICE_TOKEN or JWT_PUBLIC_KEY) is
 # configured. See curriculum_svc.auth for the rationale.
 verify_auth_config_or_raise()
+# ...and unless the grounding reference registry, its pinned source files and
+# the coverage matrix load (curriculum_svc.grounding_references).
+verify_grounding_sources_or_raise()
 
 app = FastAPI(
     title="AIVO Curriculum Service",
@@ -107,3 +119,5 @@ app.include_router(jurisdictions.router, prefix="/api/curriculum", tags=["curric
 app.include_router(validate.router, prefix="/api/curriculum", tags=["curriculum"])
 app.include_router(authoring.router, prefix="/api/curriculum", tags=["authoring"])
 app.include_router(crosswalks.router, prefix="/api/curriculum", tags=["crosswalks"])
+# Service-to-service only; deliberately outside the /api/curriculum prefix.
+app.include_router(grounding.router, tags=["internal"])

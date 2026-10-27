@@ -1,3 +1,4 @@
+import { runProvisionOperation, ProvisionOperationError } from "../lib/provision-operation.js";
 import { FastifyInstance } from "fastify";
 import crypto from "crypto";
 import {
@@ -297,6 +298,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
             gradeLevel: { type: "string" },
             pin: { type: "string", minLength: 4, maxLength: 6 },
             diagnoses: { type: "array", items: { type: "string" } },
+            reportedIepStatus: { type: "string", enum: ["yes", "no", "unknown", "prefer_not_to_say"] },
+            supportPreferences: { type: "object", additionalProperties: false, properties: {
+              readAloud: { type: "boolean" }, reducedMotion: { type: "boolean" },
+              largeText: { type: "boolean" }, sensoryMode: { type: "string", enum: ["standard", "calm", "high-contrast"] }
+            } },
             zipCode: { type: "string" },
             country: { type: "string" },
             region: { type: "string" },
@@ -316,7 +322,20 @@ export async function registerUserRoutes(app: FastifyInstance) {
       preHandler: authenticate,
     },
     async (req, reply) => {
-      const db = (app as any).db;
+      const user = (req as any).user;
+      const actorId = String(user?.sub ?? "");
+      const tenantId = String(user?.role === "PLATFORM_ADMIN" ? ((req.body as any)?.tenantId ?? user?.tenantId ?? "") : (user?.tenantId ?? ""));
+      const key = req.headers["idempotency-key"];
+      if (typeof key !== "string") return reply.code(428).send({ error: "idempotency_key_required" });
+      let statusCode = 200;
+      let captured: any;
+      const captureReply: any = {
+        status(code: number) { statusCode = code; return this; },
+        code(code: number) { statusCode = code; return this; },
+        send(payload: any) { captured = payload; return payload; },
+      };
+      const perform = async (db: any, reply: any) => {
+
       const user = (req as any).user;
       const body = req.body as any;
       // §24/§12 — org admins (district/school/NGO/foundation/platform) may
@@ -539,9 +558,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         // jurisdiction label instead of silently persisting a wrong default.
         const curriculumPending = curriculum.pending === true;
 
-        let learner: any;
-        try {
-          [learner] = await db
+        const [learner] = await db
             .insert(learners)
             .values({
               tenantId,
@@ -551,6 +568,8 @@ export async function registerUserRoutes(app: FastifyInstance) {
               dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : undefined,
               gradeLevel: body.gradeLevel,
               diagnoses: body.diagnoses || [],
+              reportedIepStatus: body.reportedIepStatus ?? null,
+              supportPreferences: body.supportPreferences ?? {},
               zipCode: body.zipCode,
               country: body.country || "US",
               region: body.region,
@@ -571,22 +590,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               ),
             })
             .returning();
-        } catch (insertErr) {
-          // Fallback for partial schema drift: write required learner columns only.
-          app.log.warn(
-            { err: insertErr, userSub: user?.sub },
-            "Learner extended insert failed; retrying minimal insert",
-          );
-          [learner] = await db
-            .insert(learners)
-            .values({
-              tenantId,
-              userId: learnerUser.id,
-              parentId: parentUserId,
-              name: body.name,
-            })
-            .returning();
-        }
+
 
         if (body.preferredLanguage) {
           // Cross-platform unification (Task #34): the learner's preferred
@@ -614,20 +618,8 @@ export async function registerUserRoutes(app: FastifyInstance) {
           await setLearnerPin(db, learnerUser.id, body.pin);
         }
 
-        let consentRecord: any = null;
-        try {
-          [consentRecord] = await db
-            .insert(consentRecords)
-            .values({
-              parentId: parentUserId,
-              childId: learnerUser.id,
-              consentType: "COPPA_PARENTAL",
-              version: "1.0",
-            })
-            .returning();
-        } catch {
-          // best-effort: consent insert failure should not fail the create
-        }
+        // Creation is not an affirmative COPPA consent event. The dedicated
+        // guardian consent ceremony owns its record and evidence.
 
         // Sprint A6 — derive the consent regime from the birth date and
         // return it so clients gate the learner surface deterministically.
@@ -662,7 +654,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             age: learnerAgeYears,
             requiresParentConsent,
             hasPin: !!body.pin,
-            hasIep: false,
+            reportedIepStatus: body.reportedIepStatus ?? "unknown",
             // F-43: flag learners routed to the curriculum manual-review queue
             // (jurisdiction unresolved) so provisioning + review are auditable.
             ...(curriculumPending
@@ -681,24 +673,6 @@ export async function registerUserRoutes(app: FastifyInstance) {
           ipAddress: ip,
           userAgent: ua,
         });
-        if (consentRecord) {
-          await appendAudit(db, "audit_events", auditEvents, {
-            tenantId,
-            userId: parentUserId,
-            eventType: "CONSENT_GRANTED",
-            resourceType: "consent_record",
-            resourceId: consentRecord.id,
-            details: {
-              consentType: "COPPA_PARENTAL",
-              childId: learnerUser.id,
-              version: "1.0",
-              ipHash: ipHashOf(ip),
-            },
-            ipAddress: ip,
-            userAgent: ua,
-          });
-        }
-
         // §24/§12 — post-create org linkage. Each step is fail-soft so a
         // delivery hiccup never rolls back a successfully provisioned learner;
         // every persisted invite row can be resent from an admin surface.
@@ -877,6 +851,23 @@ export async function registerUserRoutes(app: FastifyInstance) {
         app.log.error({ err, userSub: user?.sub, role: user?.role }, "Failed to create learner");
         return reply.status(500).send({ error: "Failed to create learner" });
       }
+      };
+      try {
+        const result = await runProvisionOperation((app as any).db, {
+          actorId, tenantId, key, body: req.body, actorRole: user.role,
+        }, async (tx) => {
+          const value = await perform(tx, captureReply);
+          return { statusCode, payload: captured ?? value };
+        });
+        reply.header("idempotency-replayed", String(result.replayed));
+        return reply.code(result.statusCode).send(result.payload);
+      } catch (error: any) {
+        if (error.provisionResult) return reply.code(error.provisionResult.statusCode).send(error.provisionResult.payload);
+        if (error instanceof ProvisionOperationError) return reply.code(error.statusCode).send({ error: error.code });
+        req.log.error({ err: error }, "Canonical learner operation failed");
+        return reply.code(503).send({ error: "provision_unavailable", retryable: true });
+      }
+
     },
   );
 

@@ -89,16 +89,31 @@ async function start() {
     logger.info("connector-sync-watchdog disabled (AIVO_FEATURE_SIS_SYNC off)");
   }
 
-  // Classroom Sync (ADR 0044) schedulers — only while the feature is on:
-  //   - notification renewal: re-register provider change feeds before expiry;
+  // Classroom Sync (ADR 0044) schedulers:
   //   - polling reconciliation: the reliability fallback that repairs missed
-  //     notifications with a nightly full pull per connection;
+  //     notifications (and, IX03, refreshes LMS calendars) with a nightly
+  //     full pull per connection. ALWAYS scheduled (D-29): the fleet flag
+  //     stays "false" and pilot districts are enabled per tenant, so the
+  //     producer enqueues only connections whose TENANT resolves
+  //     classroomSync on (kill > district override > env);
+  //   - notification renewal: re-register provider change feeds before
+  //     expiry (env-gated: change notifications are not per-tenant yet);
   //   - event-dedup retention: purge expired provider message ids.
+  const { enqueueClassroomSyncReconciliation } = await import("./instructional/sync-runner.js");
+  startSafeCron({
+    jobName: "integration.classroom-sync-reconciliation",
+    lock: createDrizzleAdvisoryLock(db as never),
+    ledger: createDrizzleLedger(db as never),
+    log: logger,
+    run: async () => {
+      const { sent } = await enqueueClassroomSyncReconciliation(db, queue);
+      return { status: "ok", sent };
+    },
+  });
   if (resolveEnterpriseFlags(process.env as Record<string, string | undefined>).classroomSync) {
-    const { inArray, eq, and, lte } = await import("drizzle-orm");
+    const { eq, lte } = await import("drizzle-orm");
     const { integrationConnections } = await import("@aivo/db");
     const { connectionsNeedingRenewal } = await import("./instructional/sync-runner.js");
-    const { instructionalProviders } = await import("./instructional/registry.js");
     startSafeCron({
       jobName: "integration.classroom-sync-notification-renewal",
       lock: createDrizzleAdvisoryLock(db as never),
@@ -130,42 +145,6 @@ async function start() {
       },
     });
     startSafeCron({
-      jobName: "integration.classroom-sync-reconciliation",
-      lock: createDrizzleAdvisoryLock(db as never),
-      ledger: createDrizzleLedger(db as never),
-      log: logger,
-      run: async () => {
-        const rows = await (db as any)
-          .select()
-          .from(integrationConnections)
-          .where(
-            and(
-              inArray(integrationConnections.connectorId, instructionalProviders()),
-              inArray(integrationConnections.status, ["active", "authorized"]),
-            ),
-          );
-        let sent = 0;
-        for (const connection of rows) {
-          const mode = (connection.config as { syncMode?: string } | null)?.syncMode;
-          if (mode !== "classwork" && mode !== "classwork_submissions") continue;
-          // B04: bind reconciliation to the exact connection + grant
-          // generation it was scheduled against.
-          await queue.enqueue({
-            type: "instructional.reconcile",
-            tenantId: connection.tenantId,
-            connectorId: connection.connectorId,
-            connectionId: connection.id,
-            grantGeneration: connection.connectedAt
-              ? new Date(connection.connectedAt).toISOString()
-              : null,
-            attempt: 1,
-          });
-          sent++;
-        }
-        return { status: "ok", sent };
-      },
-    });
-    startSafeCron({
       jobName: "integration.classroom-sync-dedup-retention",
       lock: createDrizzleAdvisoryLock(db as never),
       ledger: createDrizzleLedger(db as never),
@@ -180,8 +159,22 @@ async function start() {
       },
     });
   } else {
-    logger.info("classroom-sync schedulers disabled (AIVO_FEATURE_CLASSROOM_SYNC off)");
+    logger.info("classroom-sync renewal + dedup schedulers disabled (AIVO_FEATURE_CLASSROOM_SYNC off); per-tenant reconciliation still runs");
   }
+
+  // IX04 grade passback drain. Always scheduled: rows whose provider flag is
+  // off (lti13 / classroomSync+Submissions) are left untouched by the drain
+  // itself, so flipping a flag on resumes delivery without a restart.
+  const { drainLmsPassbackOnce, LMS_PASSBACK_DRAIN_JOB } = await import("./passback/worker.js");
+  startSafeCron({
+    jobName: LMS_PASSBACK_DRAIN_JOB,
+    periodMs: 60_000,
+    tickIntervalMs: 30_000,
+    lock: createDrizzleAdvisoryLock(db as never),
+    ledger: createDrizzleLedger(db as never),
+    log: logger,
+    run: () => drainLmsPassbackOnce(db, { log: logger as never }),
+  });
 
   // SIS import crash-recovery: re-claim and re-run jobs whose runner died
   // mid-flight (stuck in queued/running past the stale cutoff). Idempotent —

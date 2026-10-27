@@ -35,6 +35,12 @@ export const INTEGRATION_ENV_RULES: EnvRule[] = [
   // every deployment regardless of whether the feature is used.
   { name: "IEP_SVC_URL", kind: "url", requiredIn: "optional" },
 
+  // IX03: brain-svc's service-only LMS calendar import route. Optional: the
+  // classroom-sync calendar step is gated per tenant (classroomSyncCalendars,
+  // OFF in every base configmap) and reports `brain_unconfigured` honestly
+  // when this is unset instead of refusing boot for every deployment.
+  { name: "BRAIN_SVC_URL", kind: "url", requiredIn: "optional" },
+
   // Public application URL (OAuth callbacks + LTI launch targets derive from
   // it) — must be a real https:// origin in production.
   { name: "APP_URL", kind: "https_url", requiredIn: "production" },

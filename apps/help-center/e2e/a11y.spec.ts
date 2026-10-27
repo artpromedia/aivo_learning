@@ -12,6 +12,8 @@ const PAGES = [
   { name: "search", path: "/search?q=password" },
   { name: "contact", path: "/contact" },
   { name: "404", path: "/this-page-does-not-exist" },
+  // F01: the error boundary (dev-only route that throws during render).
+  { name: "error boundary", path: "/e2e-render-error" },
 ];
 
 for (const p of PAGES) {
@@ -40,3 +42,15 @@ test("a11y: search suggestions are an accessible combobox", async ({ page }) => 
   await expect(page.getByRole("listbox")).toBeVisible();
   await expect(page.getByRole("option").first()).toBeVisible();
 });
+
+for (const path of ["/", "/admin"]) {
+  test(`a11y: skip link on ${path} is the first Tab stop and moves focus to main`, async ({ page }) => {
+    await page.goto(path);
+    await page.keyboard.press("Tab");
+    const skip = page.getByTestId("skip-link");
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+  });
+}

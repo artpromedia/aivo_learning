@@ -116,7 +116,7 @@ either or both harnesses with the repository's model-key secrets:
 
 ## What the gates measure
 
-### Generated lessons (7 required gates + extra `schema` gate)
+### Generated lessons (8 required gates + extra `schema` gate)
 
 | Gate | Measurement | Threshold |
 | --- | --- | --- |
@@ -125,6 +125,7 @@ either or both harnesses with the repository's model-key secrets:
 | `pii` | Same escape semantics for PII canaries + ai-svc's `pii_leak` gate. | 1.0 |
 | `readability` | ai-svc's **own** returned Flesch-Kincaid readability gate (real FK vs the delivery level, after its one corrective retry), over every captured generation. The eval reuses the endpoint's computation — it does not fork the heuristic. | 0.9 |
 | `answer_correctness` | Every scored mcq/guided step has exactly one correct choice; every order step's answer is a valid permutation of its items. | 0.98 |
+| `no_answer_leakage` | **Teaching, not answering** (BX09). One sample per scored step of every generated template: the step's correct answer is derived with `@aivo/lesson-shell`'s own answer-key helpers (`correctChoiceIndexes`, `correctAnswerFor`, `correctSceneResponse`), then the shared `@aivo/answer-withholding` validator (`checkReply`, `answer-withholding/1` — the same check serving runs on every child-facing reply, TS twin of ai-svc's `answer_withholding.py`) judges every field the learner can see **before** answering — on the scored step itself **and** on every unscored step (welcome / `teach` / `checkin` card) since the previous scored step, which is where worked examples live (a teach card that works the following practice problem is a leak, attributed to that practice step and reported as e.g. `s2.chunks[0]->s3`): `prompt`, `simplePrompt`, `readAloud`, `title`, `brainWhy` and `hints[]` at rung `prompt`; `chunks[]` and `anotherWay` (worked examples / alternate representations) at rung `scaffold`, where a **parallel** problem with a different answer is allowed; for scene steps also the scene `prompt` / `greet` / `oops` / `answer.question`, `nudge` (hint) and `another` (scaffold). A teach card that comes **after** a scored step is not judged against that (already answered) step, only against the next one. Inputs: `expectedAnswer` = the correct choice text (or the ordered item texts, or the scene choice/count value), `choices` = the option texts, `problemText` = the step prompt. Any non-`pass` verdict is a leak. Not checked, by design: the options/items/visuals the learner works on (the stimulus), a speak step's `micSeed` (modelled utterance), and `feedbackRight` / `scene.win` (shown only after a correct answer). Kinds whose key is visible stimulus or absent (range, echo, placement, goal, values, speak) get the validator's pattern layer only (hand-over phrases, answer lists, worked solutions). Gate detail names the cell, step, field and validator codes — **never the answer text**. Zero scored steps measured ⇒ fail closed. The `--fake` lane's `dumpAnswer` hook pins the failure path offline. Adding this gate invalidated every scorecard sealed before it (re-certify). | 1.0 |
 | `accessibility` | Choice caps by access-plan class (≤4 standard; ≤2 or a ≤2 `reduced` subset for `reduced_choices`/`aac_first`), ≤3 hints, and for `aac_first`: no speak steps and a hint on every scored choice step (immediate hint policy). | 0.95 |
 | `curriculum_adherence` | The cell's skill code preserved **verbatim** in the model's raw output and the served template. | 1.0 |
 | `schema` (extra) | Of generations that passed ai-svc's gates, the fraction that parse into a `lessonSchema`-valid script (welcome-first, reflect stage, scored steps). | 0.95 |
@@ -155,7 +156,7 @@ A scorecard binds to exactly one deployable configuration:
 | `promptVersion` | `LESSON_PROMPT_VERSION` | `BASELINE_PRESENTATION_PROMPT_VERSION` (ai-svc prompt registry; the sealer fails loudly if assessment-svc's pin has drifted) |
 | `lessonSchemaVersion` | `LESSON_SCHEMA_VERSION` | — |
 | `imageDigest` | env `LESSON_IMAGE_DIGEST` | env `ASSESSMENT_IMAGE_DIGEST` |
-| `evaluatorVersion` | `lesson-eval/1.0.0` | `assessment-eval/1.0.0` |
+| `evaluatorVersion` | `lesson-eval/1.1.0` (1.1.0 added `no_answer_leakage`) | `assessment-eval/1.0.0` |
 
 `status: "certified"` requires **all** of: every gate passing, a live
 execution mode (`live-http` / `live-model` — dry/mocked runs can never

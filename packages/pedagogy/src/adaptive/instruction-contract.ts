@@ -35,6 +35,7 @@ import { PROGRESSION_POLICY, type ProgressionPolicy } from "./progression-policy
 import type { ContractSupports, RequiredSupportCheck } from "./support-requirements.js";
 import type {
   AccessPlan,
+  CurriculumObjectiveBinding,
   CurriculumSource,
   CurriculumTarget,
   CurriculumTargetRemediation,
@@ -103,6 +104,13 @@ export interface ContractCurriculum {
   plannerTargetSource: string | null;
   /** Authorized modified-curriculum path, when one applies. */
   modifiedCurriculum: { grade: string; authorizedBy: string } | null;
+  /**
+   * BX06: how the bound skill relates to the class objective (bound /
+   * bridge / unbound), with the objective itself as the destination. Present
+   * only when the target carries a binding verdict — legacy contracts (and
+   * their digests) are unchanged.
+   */
+  objectiveBinding?: CurriculumObjectiveBinding;
 }
 
 export interface ContractSkillRef {
@@ -368,10 +376,14 @@ export function buildLessonInstructionContract(input: BuildLessonInstructionCont
   // target slot records that no on-grade objective is bound.
   const bridgeSkills: ContractBridgeSkillRef[] = [...input.skills.bridgeSkills];
   const bound = input.skills.targetSkill;
+  const binding = target?.objectiveBinding ?? null;
   if (bound && targetStatus === "bridge_only" && !bridgeSkills.some((b) => b.id === bound.id)) {
     bridgeSkills.unshift({
       ...bound,
-      reason: `below-target skill walk (grade ${bound.gradeBand} skill under a grade ${input.curriculum.targetGrade} target); no canonical on-grade objective pinned`,
+      reason:
+        binding?.state === "bridge"
+          ? `prerequisite on the path to the class objective (${binding.destinationSkillId}); builds toward it, never credits it`
+          : `below-target skill walk (grade ${bound.gradeBand} skill under a grade ${input.curriculum.targetGrade} target); no canonical on-grade objective pinned`,
     });
   }
   const objectives: ContractObjective[] = [];
@@ -438,6 +450,7 @@ export function buildLessonInstructionContract(input: BuildLessonInstructionCont
       remediation: target?.remediation ?? (target ? null : "pin_canonical_objective_or_sequence_on_grade_skill"),
       plannerTargetSource: input.curriculum.plannerTargetSource ?? null,
       modifiedCurriculum: input.curriculum.modifiedCurriculum ?? null,
+      ...(binding ? { objectiveBinding: { ...binding, mappedSkillIds: [...binding.mappedSkillIds] } } : {}),
     },
     skills: { targetSkill: bound, bridgeSkills },
     knowledge: {
@@ -543,6 +556,13 @@ export interface LessonConformanceResult {
 export interface ServedLessonFacts {
   /** The served template's skill code (authored vocabulary or graph id). */
   skillCode: string;
+  /**
+   * The served template's declared skill-graph ids (BX01). When present,
+   * objective binding also accepts a graph-id match, so an authored lesson
+   * annotated with the planner's target skill is servedRole "target", not
+   * "unbound".
+   */
+  graphSkillIds?: readonly string[] | null;
   /** Locale the served words are actually in. */
   locale: string;
   contentSource: string;
@@ -574,6 +594,26 @@ export function skillCodeMatchesSkill(servedCode: string, skill: ContractSkillRe
   return std !== null && std === served;
 }
 
+/**
+ * True when any of a template's declared skill-graph ids (BX01,
+ * `LessonTemplate.graphSkillIds`) names the given contract skill. Graph ids
+ * are exact identities, so this is id equality (case-insensitive) or the
+ * skill's standard code — never the suffix heuristics display codes need.
+ */
+export function graphSkillIdsMatchSkill(
+  graphSkillIds: readonly string[] | null | undefined,
+  skill: ContractSkillRef,
+): boolean {
+  if (!graphSkillIds || graphSkillIds.length === 0) return false;
+  const id = skill.id.toLowerCase();
+  const std = skill.standardCode ? normalizeSkillCode(skill.standardCode) : null;
+  return graphSkillIds.some((g) => {
+    const gid = g.trim().toLowerCase();
+    if (!gid) return false;
+    return gid === id || (std !== null && normalizeSkillCode(g) === std);
+  });
+}
+
 function gradeNumber(band: string | null): number | null {
   if (!band) return null;
   const lower = band.trim().toLowerCase();
@@ -582,6 +622,16 @@ function gradeNumber(band: string | null): number | null {
   if (!m) return null;
   return Number(m[2] ?? m[1]);
 }
+
+/**
+ * BX06: the remediations resolveCurriculumTarget sets ONLY when a class
+ * objective is unbound from the walk (see resolveDetachedTarget). These are
+ * the sole unresolved targets whose walked-skill serve is honest practice.
+ */
+const BX06_UNBOUND_REMEDIATIONS: ReadonlySet<CurriculumTargetRemediation> = new Set<CurriculumTargetRemediation>([
+  "map_objective_to_graph_skill",
+  "objective_skill_not_on_learner_path",
+]);
 
 export function checkLessonConformance(
   contract: LessonInstructionContract,
@@ -597,14 +647,39 @@ export function checkLessonConformance(
       verdict: "unresolved",
       note: "the contract binds no target skill; the served content cannot be verified against an objective",
     });
-  } else if (contract.curriculum.targetStatus === "validated" && skillCodeMatchesSkill(served.skillCode, target)) {
+  } else if (
+    contract.curriculum.targetStatus === "validated" &&
+    (skillCodeMatchesSkill(served.skillCode, target) || graphSkillIdsMatchSkill(served.graphSkillIds, target))
+  ) {
     servedRole = "target";
     checks.push({ check: "objective_binding", verdict: "pass", note: `served skill ${served.skillCode} is the bound target ${target.id}` });
   } else {
-    const bridge = contract.skills.bridgeSkills.find((b) => skillCodeMatchesSkill(served.skillCode, b));
+    const bridge = contract.skills.bridgeSkills.find(
+      (b) => skillCodeMatchesSkill(served.skillCode, b) || graphSkillIdsMatchSkill(served.graphSkillIds, b),
+    );
     if (bridge) {
       servedRole = "bridge";
       checks.push({ check: "objective_binding", verdict: "pass", note: `served skill ${served.skillCode} is the bridge ${bridge.id} (${bridge.reason})` });
+    } else if (
+      contract.curriculum.targetStatus === "unresolved" &&
+      contract.curriculum.objectiveBinding?.state === "unbound" &&
+      contract.curriculum.remediation !== null &&
+      BX06_UNBOUND_REMEDIATIONS.has(contract.curriculum.remediation) &&
+      (skillCodeMatchesSkill(served.skillCode, target) || graphSkillIdsMatchSkill(served.graphSkillIds, target))
+    ) {
+      // BX06: the served content teaches the walked skill, and the ONLY
+      // reason no validated objective is bound is that the class objective
+      // did not steer (a teacher objective with no steering skill, or one
+      // whose skill is not on the learner's path). Not a mismatch — an
+      // UNRESOLVED binding: the serve is practice and claims nothing
+      // (servedRole stays unbound). Every other unresolved target (an
+      // unauthorized above-grade overshoot, an unresolvable grade band, …)
+      // keeps the `fail` verdict below, so the R02 enforce gate still refuses.
+      checks.push({
+        check: "objective_binding",
+        verdict: "unresolved",
+        note: `served skill ${served.skillCode} is the walked skill ${target.id}, but no validated objective is bound (${contract.curriculum.remediation ?? "unresolved target"})`,
+      });
     } else {
       checks.push({
         check: "objective_binding",

@@ -475,8 +475,10 @@ export function buildAdaptiveStateV2(input: AdaptiveStateInput): TutorAdaptiveSt
   }
 
   const focus = record(brain.curriculum_focus);
+  // BX08: a skill-graph break preview (`classClaim: false`) is no syllabus
+  // unit — its title is the preview skill, so it never becomes a unitTitle.
   const syllabusContext =
-    str(focus.title) || str(focus.assignment_id)
+    focus.classClaim !== false && (str(focus.title) || str(focus.assignment_id))
       ? {
           assignmentId: str(focus.assignment_id),
           unitTitle: str(focus.title),

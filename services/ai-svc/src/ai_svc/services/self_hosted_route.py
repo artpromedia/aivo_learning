@@ -204,6 +204,41 @@ def default_self_hosted_model() -> str | None:
     return raw
 
 
+#: BX03 — the model ladder CONTENT GENERATION may use. Self-hosted only, by
+#: contract: aivo-educore develops lessons and practice, aivo-tutor takes the
+#: escalations the routed pools decide (ADR 0024 complexity signals), and
+#: aivo-reasoner serves advanced-reasoning tasks. A hosted vendor is never a
+#: fallback for lesson generation — the chain fails closed instead
+#: (``SelfHostedUnavailable``).
+LESSON_GENERATION_CHAIN_ENV = "AIVO_LESSON_GENERATION_MODEL_CHAIN"
+DEFAULT_LESSON_GENERATION_CHAIN: tuple[str, ...] = (
+    "aivo-educore",
+    "aivo-tutor",
+    "aivo-reasoner",
+)
+
+
+def lesson_generation_model_chain(env: dict[str, str] | None = None) -> tuple[str, ...]:
+    """The lesson-generation ladder (BX03): ``AIVO_LESSON_GENERATION_MODEL_CHAIN``
+    (comma-separated) or the AIVO default. Whether each entry actually serves
+    is still governed by the existing plane gates (`AIVO_SELF_HOSTED_MODELS`
+    allowlist, rollout percent, tenant eligibility) — this names the ladder,
+    it grants nothing. Entries are validated at boot
+    (`assert_lesson_generation_chain_self_hosted` in main.py): a hosted id
+    here is a boot refusal, never a routing instruction."""
+    e = env if env is not None else dict(os.environ)
+    raw = (e.get(LESSON_GENERATION_CHAIN_ENV) or "").strip()
+    if not raw:
+        return DEFAULT_LESSON_GENERATION_CHAIN
+    return tuple(m.strip() for m in raw.split(",") if m.strip())
+
+
+def hosted_entries_in_lesson_chain(env: dict[str, str] | None = None) -> list[str]:
+    """The chain entries that are NOT AIVO-family ids — every one is a
+    misconfiguration the boot guard refuses on."""
+    return [m for m in lesson_generation_model_chain(env) if not is_aivo_model(m)]
+
+
 def _model_env(name: str, model_id: str) -> str | None:
     """Per-model env override (`<NAME>_<MODEL>`, uppercased, dashes →
     underscores) falling back to the global `<NAME>`."""

@@ -59,6 +59,8 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   classroomSyncSubmissions: "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS",
   classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
   classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
+  // IX03: LMS term/break calendar import into the mapped classroom's calendar.
+  classroomSyncCalendars: "AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS",
   // Syllabus-sync + holiday-learning program (design handoff S0-S6).
   // curriculumTargetV2 is a KILL SWITCH (default ON: the primary Lesson
   // Shell's canonical-resolver integration IS the shipped path); the four
@@ -325,6 +327,11 @@ export function resolveEnterpriseFlags(
     classroomSyncNotifications: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
+      false,
+    ),
+    classroomSyncCalendars: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.classroomSyncCalendars,
       false,
     ),
     // Syllabus-sync program: kill switch defaults ON; surfaces dark-launch.
@@ -836,6 +843,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Enables Google Classroom Cloud Pub/Sub change-feed registrations and the push endpoint. OFF → polling reconciliation only (the reliability fallback that always stays on).",
     surface: "integrations",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  classroomSyncCalendars: {
+    key: "classroomSyncCalendars",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomSyncCalendars,
+    label: "Classroom Sync LMS calendar import",
+    description:
+      "Imports term and break dates from Canvas and Schoology course calendars into the mapped classroom's calendar (Google Classroom exposes none). Requires classroomSync. An LMS calendar never overwrites a hand-entered, school or district calendar and never replaces terms with fewer. OFF → no calendar is read or imported; calendars already imported stay.",
+    surface: "integrations",
+    riskBand: "high",
     defaultValue: false,
   },
   curriculumTargetV2: {

@@ -8,22 +8,45 @@
 # because the transcript store's S3 + KMS configuration never reaches the pod).
 #
 # Prerequisite: the operator must create ai-common-secrets in aivo-prod
-# (ANTHROPIC_API_KEY, OPENAI_API_KEY, SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
+# (SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID) before this Helm release can reach
-# Ready. See:
+# Ready. Vendor inference keys are not required by the owned runtime. See:
 #   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
 #   docs/devops/kubernetes-secrets-provisioning.md
 # =============================================================================
 
-# Override the shared envFrom list to append ai-common-secrets.
-# Helm replaces lists; repeat all entries from values-production.yaml here.
+# Override the shared envFrom list to append ai-common-secrets and the
+# enterprise feature-flags map.
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` is a YAML list, and
+# Helm value lists REPLACE the base list rather than merging with it. This
+# file must therefore repeat EVERY entry values-production.yaml carries plus
+# ai-common-secrets and the enterprise flags map. Removing an entry here
+# removes it from the pod.
+#
+# IX03 — aivo-enterprise-flags carries AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS
+# (and the other AIVO_FEATURE_* flags ai-svc reads). Before this entry the map
+# never reached ai-svc pods, every flag resolved absent/OFF, and the
+# responsible-AI guardrail plane was silently disabled in production. ai-svc
+# now refuses to boot in production/staging without the key
+# (main.assert_guardrail_flags_configured). Every ref is explicitly
+# non-optional: a missing map fails the rollout loudly (previous ReplicaSet
+# keeps serving). deploy-from-manifest.sh applies aivo-enterprise-flags to the
+# namespace BEFORE any helm upgrade. CI proves this render via
+# scripts/ci/check-guardrail-flags-render.mjs.
 envFrom:
   - secretRef:
       name: aivo-common-env
+      optional: false
   - secretRef:
       name: ai-common-secrets
+      optional: false
   - configMapRef:
       name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
 
 # S3 bucket name for Speech Buddy transcript storage (non-sensitive infra
 # config; the KMS key ARN is in ai-common-secrets as
@@ -39,8 +62,8 @@ env:
   # The ONE self-hosted inference boundary (charter invariant 13): the
   # model-serving-svc gateway in this namespace. With this set, self-hosted
   # routing is attempted for the models listed below; an unavailable plane
-  # falls back to the hosted cascade (logged, breaker-bounded) — never an
-  # outage. Serving actually starts only when a traffic-stage binding exists
+  # returns typed unavailability or a reviewed deterministic response. No
+  # hosted fallback is permitted. Serving starts only when a traffic-stage binding exists
   # in the gateway's registry (the governed ladder, ADR 0018/0023).
   AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
   # Models AIVO serves itself (explicit operator allowlist; never guessed).
@@ -48,23 +71,40 @@ env:
   # aivo-runtime-balancer. The ADR 0024 pool ids (aivo-tutor, aivo-reasoner)
   # join this list when their pools are provisioned and bound.
   AIVO_SELF_HOSTED_MODELS: "aivo-educore"
-  # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
-  # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
-  # Anthropic-primary with Gemini behind it:
-  #     anthropic/claude-haiku-4-5 → gemini/gemini-3.1-flash-lite
+  # BX03 — the lesson/practice CONTENT-GENERATION ladder. Self-hosted only by
+  # contract: a hosted id in this list refuses to boot
+  # (main.assert_lesson_generation_chain_self_hosted), and /api/ai/generate
+  # fails closed with the typed self_hosted_unavailable envelope rather than
+  # ever cascading to a hosted vendor. aivo-educore develops lessons; the
+  # ADR 0024 pools (aivo-tutor escalation, aivo-reasoner advanced reasoning)
+  # take over per routing policy once bound — until then the plane answers
+  # honestly unavailable for them and only aivo-educore (allowlisted above)
+  # serves.
+  AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-educore,aivo-tutor,aivo-reasoner"
+  # AGENT MODEL TIERS: none pinned here on purpose. Every agent and planning
+  # tier follows ai-svc's own default chain (agent/tiering.py MODEL_TIERS),
+  # which is AIVO's own Qwen models served through model-serving-svc only
+  # (BX08 item 7):
+  #     decision → aivo-educore
+  #     teach    → aivo-tutor → aivo-educore
+  #     plan     → aivo-reasoner
+  # No tier can name a hosted vendor. A hosted id in AIVO_AGENT_MODELS_
+  # {DECISION,TEACH,PLAN} refuses to boot in production (NODE_ENV=production)
+  # (agent/tiering.py assert_agent_tiers_self_hosted, called from main.py);
+  # when the plane cannot serve a tier the turn takes its deterministic
+  # fallback and never reaches a hosted model.
   #
-  # This file used to override it to "gemini/gemini-3.1-flash-lite" while
-  # Anthropic credits were exhausted. That override was a SINGLE-MODEL chain,
-  # so it did not just change the primary — it deleted the fallback, and when
-  # the one model stopped answering the agent turn had nowhere to go. Live
-  # agent-eval recorded the result on every branch push for 15+ hours:
-  # modelIds [], liveRequests 0, 177 turns answered without ever reaching a
-  # model. Restoring the default restores both the provider order and the
-  # fallback.
+  # This file used to override the decision tier to the single hosted model
+  # "gemini/gemini-3.1-flash-lite". That override deleted the fallback, and
+  # when the one model stopped answering the agent turn had nowhere to go:
+  # live agent-eval recorded modelIds [], liveRequests 0, 177 turns answered
+  # without ever reaching a model, on every branch push for 15+ hours. Such
+  # an override is now refused at boot.
   #
-  # If a tier must be pinned again, pin a CHAIN, never one model, and keep
-  # AGENT_EVAL_MODEL_ID (GitHub secret) equal to its first entry — otherwise
-  # the live gate reports model_drift instead of certifying the release.
+  # If a tier must be pinned again, pin aivo-* ids only (anything else
+  # refuses to boot) and keep AGENT_EVAL_MODEL_ID (GitHub secret) equal to
+  # its first entry — otherwise the live gate reports model_drift instead of
+  # certifying the release.
 
 # Sealed post-image agent-certification scorecard (docs/quality/
 # agent-certification.md). deploy-production.yml's publish-scorecard-secret

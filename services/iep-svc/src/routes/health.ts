@@ -19,7 +19,7 @@ export function registerHealthRoutes(app: FastifyInstance, db: Database): void {
   app.get("/api/iep/health", { schema: iepHealthSchema }, liveness);
   app.get("/healthz", { schema: iepHealthZSchema }, liveness);
 
-  app.get("/readyz", { schema: iepReadinessSchema }, async (_req, reply) => {
+  app.get("/readyz", { schema: iepReadinessSchema }, async (req, reply) => {
     try {
       const backlog = await spedOutboxBacklog(db);
       const degraded =
@@ -36,11 +36,13 @@ export function registerHealthRoutes(app: FastifyInstance, db: Database): void {
       };
       return reply.status(degraded ? 503 : 200).send(body);
     } catch (err) {
+      // A driver error message carries the failed statement; never echo it.
+      req.log.error({ err: err instanceof Error ? err.message : String(err) }, "readiness check failed");
       return reply.status(503).send({
         status: "fail",
         service: "iep-svc",
         timestamp: new Date().toISOString(),
-        error: err instanceof Error ? err.message : String(err),
+        error: "readiness_check_failed",
       });
     }
   });

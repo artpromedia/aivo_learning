@@ -26,11 +26,28 @@ import {
 import { extractSyllabusText } from "./syllabus-alignment.js";
 import { readCurriculumDocument } from "./curriculum-storage.js";
 import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
+import { dedupeStandardCodes, isFragmentOf } from "./objective-mapping.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
 
 const RETRY_BACKOFF_MS = [30_000, 5 * 60_000, 30 * 60_000];
+
+/**
+ * BX06: per-objective standards when the parser can attribute them. Either
+ * a structured `objectives` list, or `objective_standards` aligned by index
+ * with `learning_objectives`. Absent both, codes found verbatim inside an
+ * objective's text attach to that objective. A unit code no objective
+ * claims is never piled onto the first objective: with one objective it is
+ * that objective's; with several it is kept as a UNIT-LEVEL code on each
+ * (`attribution: 'unit'` evidence) — review-gated, it may only propose and
+ * is never the basis of a confirmed mapping.
+ */
+interface ParsedTermObjective {
+  text: string;
+  standards_addressed?: string[];
+  standard_codes?: string[];
+}
 
 interface ParsedTermUnit {
   title: string;
@@ -39,6 +56,8 @@ interface ParsedTermUnit {
   learning_objectives?: string[];
   standards_addressed?: string[];
   key_vocabulary?: string[];
+  objectives?: ParsedTermObjective[];
+  objective_standards?: string[][];
 }
 
 interface ParsedTerm {
@@ -52,6 +71,145 @@ export interface ParseTermResult {
   total_terms: number;
   unit_count: number;
   terms: ParsedTerm[];
+  /** BX06 contract E: 'model' (self-hosted aivo model) | 'heuristic'. */
+  parse_mode?: string | null;
+  /** Legacy label ('llm' | 'heuristic') — read when parse_mode is absent. */
+  parser?: string | null;
+  /** Why the model path was not taken (e.g. 'self_hosted_unavailable'). */
+  llm_skipped_reason?: string | null;
+}
+
+export type ParseMode = "model" | "heuristic";
+
+/** The stored parse mode for a parser answer; null when it did not say. */
+export function parseModeOf(parsed: Pick<ParseTermResult, "parse_mode" | "parser">): ParseMode | null {
+  const mode = typeof parsed.parse_mode === "string" ? parsed.parse_mode.trim().toLowerCase() : "";
+  if (mode === "model" || mode === "heuristic") return mode;
+  const legacy = typeof parsed.parser === "string" ? parsed.parser.trim().toLowerCase() : "";
+  if (legacy === "llm" || legacy === "model") return "model";
+  if (legacy === "heuristic") return "heuristic";
+  return null;
+}
+
+function cleanCodes(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const c of raw) {
+    const code = typeof c === "string" ? c.trim().slice(0, 64) : "";
+    if (code && !out.includes(code)) out.push(code);
+  }
+  return out;
+}
+
+function codeAppearsIn(text: string, code: string): boolean {
+  const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^A-Za-z0-9.])${escaped}($|[^A-Za-z0-9])`, "i").test(text);
+}
+
+export interface DistributedObjective {
+  text: string;
+  /** The objective's OWN codes (attributed to it by the parser or its text). */
+  codes: string[];
+  /**
+   * Unit codes the parser could not place on one of several objectives:
+   * stored on every objective of the unit as `attribution: 'unit'` (so no
+   * code is dropped), proposal-only. Present only when non-empty.
+   */
+  unitCodes?: string[];
+}
+
+/**
+ * BX06 task 4: the objectives of a parsed unit, each with ITS OWN standard
+ * codes. Structured per-objective info wins; then index-aligned
+ * `objective_standards`; then codes that appear verbatim in an objective's
+ * text. Unattributed codes go to the only objective when there is one, and
+ * otherwise become unit-level codes on every objective (never all onto the
+ * first objective — BX06 coverage parser gap 3), so no code is dropped.
+ */
+export function distributeUnitStandards(unit: ParsedTermUnit): DistributedObjective[] {
+  return distributeUnitStandardsRaw(unit).map((o) => {
+    const codes = dedupeStandardCodes(o.codes);
+    const unitCodes = dedupeStandardCodes(o.unitCodes ?? []).filter(
+      (c) => !codes.some((own) => own.toLowerCase() === c.toLowerCase() || isFragmentOf(c, own)),
+    );
+    return unitCodes.length > 0 ? { text: o.text, codes, unitCodes } : { text: o.text, codes };
+  });
+}
+
+/** Place unit codes no objective claimed (see distributeUnitStandards). */
+function placeUnclaimed(objectives: DistributedObjective[], rest: string[]): void {
+  if (rest.length === 0 || objectives.length === 0) return;
+  if (objectives.length === 1) {
+    objectives[0]!.codes.push(...rest);
+    return;
+  }
+  for (const o of objectives) o.unitCodes = [...(o.unitCodes ?? []), ...rest];
+}
+
+/**
+ * Unit-level codes, deduped (normalised), with every grade-less fragment
+ * dropped when the unit also lists its grade-prefixed form: the heuristic
+ * parser could emit "NBT.A.1" next to "3.NBT.A.1", and the fragment alone
+ * would otherwise land on the unit's first objective as a second,
+ * grade-less standard (BX06 coverage defect 1).
+ */
+function unitCodesOf(unit: ParsedTermUnit): string[] {
+  return dedupeStandardCodes(cleanCodes(unit.standards_addressed));
+}
+
+function distributeUnitStandardsRaw(unit: ParsedTermUnit): DistributedObjective[] {
+  if (Array.isArray(unit.objectives) && unit.objectives.length > 0) {
+    const structured: DistributedObjective[] = unit.objectives
+      .filter((o) => o && typeof o.text === "string" && o.text.trim())
+      .map((o) => ({
+        text: o.text.trim(),
+        codes: cleanCodes([...(o.standards_addressed ?? []), ...(o.standard_codes ?? [])]),
+      }));
+    if (structured.length > 0) {
+      const attributed = new Set(structured.flatMap((o) => o.codes));
+      const rest: string[] = [];
+      for (const c of unitCodesOf(unit)) {
+        if (attributed.has(c) || [...attributed].some((a) => isFragmentOf(c, a))) continue;
+        const owners = structured.filter((o) => codeAppearsIn(o.text, c));
+        if (owners.length > 0) for (const o of owners) o.codes.push(c);
+        else rest.push(c);
+        attributed.add(c);
+      }
+      placeUnclaimed(structured, rest);
+      return structured;
+    }
+  }
+  const raw = unit.learning_objectives ?? [];
+  const aligned = Array.isArray(unit.objective_standards) && unit.objective_standards.length === raw.length;
+  const objectives: DistributedObjective[] = [];
+  raw.forEach((o, i) => {
+    if (!o || !o.trim()) return;
+    objectives.push({ text: o.trim(), codes: aligned ? cleanCodes(unit.objective_standards![i]) : [] });
+  });
+  const unitCodes = unitCodesOf(unit);
+  if (objectives.length === 0) {
+    // A unit that lists standards but no objective sentence keeps its
+    // codes: one review-gated objective carrying the unit's own title (the
+    // teacher's words, never generated text). Without codes there is
+    // nothing to keep and no objective is made up.
+    const title = typeof unit.title === "string" ? unit.title.trim() : "";
+    if (unitCodes.length > 0 && title) return [{ text: title, codes: unitCodes }];
+    return objectives;
+  }
+  const attributed = new Set(objectives.flatMap((o) => o.codes));
+  const rest: string[] = [];
+  for (const code of unitCodes) {
+    if (attributed.has(code) || [...attributed].some((a) => isFragmentOf(code, a))) continue;
+    const owners = objectives.filter((o) => codeAppearsIn(o.text, code));
+    if (owners.length > 0) {
+      for (const o of owners) o.codes.push(code);
+    } else {
+      rest.push(code);
+    }
+    attributed.add(code);
+  }
+  placeUnclaimed(objectives, rest);
+  return objectives;
 }
 
 /**
@@ -61,7 +219,7 @@ export interface ParseTermResult {
  */
 export function unitConfidence(unit: ParsedTermUnit): number {
   let score = 0.4; // has a title (guaranteed by the parser contract)
-  if ((unit.learning_objectives?.length ?? 0) > 0) score += 0.25;
+  if ((unit.learning_objectives?.length ?? 0) > 0 || (unit.objectives?.length ?? 0) > 0) score += 0.25;
   if ((unit.topics?.length ?? 0) > 0) score += 0.15;
   if ((unit.standards_addressed?.length ?? 0) > 0) score += 0.15;
   if ((unit.duration_weeks ?? 0) > 0) score += 0.05;
@@ -251,12 +409,17 @@ export async function runOneParseJob(
         termCount: parsed.total_terms || 1,
         status: "NEEDS_REVIEW",
         versionNumber: 1,
+        // BX06 contract E: which parser path produced the draft, surfaced
+        // to the teacher review screen.
+        parseMode: parseModeOf(parsed),
         provenance: {
           parser: "ai_svc_term_syllabus",
           documentId: doc.id,
           parseJobId: due.id,
           unitCount: parsed.unit_count,
           curriculumRequestId: (meta.curriculumRequestId as string) || null,
+          llmSkippedReason:
+            typeof parsed.llm_skipped_reason === "string" ? parsed.llm_skipped_reason.slice(0, 64) : null,
         },
         createdBy: due.requestedBy ?? doc.uploadedBy,
       })
@@ -280,31 +443,35 @@ export async function runOneParseJob(
             confidence,
           })
           .returning({ id: curriculumVersionUnits.id });
-        const objectives = (unit.learning_objectives ?? []).filter((o) => o && o.trim());
-        const objectiveRows: Array<{ id: string }> = [];
+        // BX06: each objective keeps ITS OWN parsed standard codes (pending
+        // until validated against curriculum-svc in the review flow;
+        // publishing is blocked while any code is invalid/pending-unresolved).
+        const objectives = distributeUnitStandards(unit);
         for (let i = 0; i < objectives.length; i++) {
           const [obj] = await db
             .insert(curriculumUnitObjectives)
             .values({
               unitId: unitRow.id,
               orderIndex: i,
-              objectiveText: objectives[i]!.slice(0, 4000),
+              objectiveText: objectives[i]!.text.slice(0, 4000),
               confidence,
             })
             .returning({ id: curriculumUnitObjectives.id });
-          objectiveRows.push(obj);
-        }
-        // Parsed standard codes attach as PENDING to the first objective (or
-        // stay pending-at-unit via review UI when no objectives) — validation
-        // against curriculum-svc happens in the review flow, and publishing
-        // is blocked while any code is invalid/pending-unresolved.
-        const codes = (unit.standards_addressed ?? []).filter((c) => c && c.trim());
-        if (codes.length > 0 && objectiveRows.length > 0) {
-          for (const code of codes) {
+          for (const code of objectives[i]!.codes) {
             await db.insert(curriculumObjectiveStandards).values({
-              objectiveId: objectiveRows[0]!.id,
+              objectiveId: obj.id,
               standardCode: code.slice(0, 64),
               validationStatus: "pending",
+            });
+          }
+          // Unit codes the parser could not place on one objective: kept
+          // (review-gated) but marked, so they only ever propose.
+          for (const code of objectives[i]!.unitCodes ?? []) {
+            await db.insert(curriculumObjectiveStandards).values({
+              objectiveId: obj.id,
+              standardCode: code.slice(0, 64),
+              validationStatus: "pending",
+              validationEvidence: { attribution: "unit" },
             });
           }
         }

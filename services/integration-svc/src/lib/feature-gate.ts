@@ -35,6 +35,8 @@ export type GatedFeature =
   | "classroomSyncSubmissions"
   | "classroomSyncFocus"
   | "classroomSyncNotifications"
+  // IX03: LMS term/break calendar import (Canvas, Schoology).
+  | "classroomSyncCalendars"
   // Ed-Fi SEDM 6.1 early-access export adapter (connectors/edfi_sedm).
   | "edfiSedm61";
 
@@ -58,6 +60,8 @@ export function gatedFlagValue(flags: EnterpriseFeatureFlags, feature: GatedFeat
       return flags.classroomSyncFocus;
     case "classroomSyncNotifications":
       return flags.classroomSyncNotifications;
+    case "classroomSyncCalendars":
+      return flags.classroomSyncCalendars;
     case "edfiSedm61":
       return flags.edfiSedm61;
   }

@@ -412,7 +412,7 @@ def test_image_generation_logs_carry_digests_not_prompts(redaction, caplog, tmp_
     monkeypatch.setattr(gen, "CACHE_DIR", tmp_path)
     concept = "a turquoise walrus balancing a teacup"
 
-    async def fake_api(prompt: str, *, model: str) -> bytes:
+    async def fake_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
         return b"\x89PNG" + b"\x00" * 8
 
     async def no_audit(**_: object) -> None:
@@ -429,7 +429,11 @@ def test_image_generation_logs_carry_digests_not_prompts(redaction, caplog, tmp_
     monkeypatch.setattr(gen, "_audit_log", no_audit)
     monkeypatch.setattr(gen, "get_ledger", Ledger)
     with caplog.at_level(logging.INFO):
-        asyncio.run(gen.get_or_generate_image_bytes(concept, tenant_id=TENANT, learner_id=LEARNER))
+        asyncio.run(
+            gen.get_or_generate_image_bytes(
+                concept, tenant_id=TENANT, learner_id=LEARNER, model="dall-e-3"
+            )
+        )
     text = dump(caplog)
     assert_clean(text, concept, "turquoise walrus", TENANT, LEARNER)
     start = next(r for r in caplog.records if r.getMessage() == "baseline_image.generate.start")

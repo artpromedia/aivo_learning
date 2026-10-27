@@ -72,6 +72,9 @@
         ],
         "lx-e5-learner-voice": [
           "test/lx-e5-learner-voice.test.ts"
+        ],
+        "ix03-frozen-contracts-mappings-and-settings": [
+          "test/ix03-contract-mappings-and-settings.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -117,6 +120,18 @@
         {
           "file": "test/brain-lens.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/bx06-objective-mapping.test.ts",
+          "minCases": 13
+        },
+        {
+          "file": "test/bx06-mapping-grade-validation.test.ts",
+          "minCases": 20
+        },
+        {
+          "file": "test/bx08-holiday-lifecycle.test.ts",
+          "minCases": 15
         },
         {
           "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",
@@ -253,6 +268,10 @@
         {
           "file": "test/invite-rate-limit.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/ix03-contract-mappings-and-settings.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/language-legacy-migration.test.ts",
@@ -803,6 +822,7 @@
           "tests/authored-variant-gate.test.ts",
           "tests/lesson-shell-curriculum.test.ts",
           "tests/weekly-plan-target.test.ts",
+          "tests/bx06-syllabus-steering.test.ts",
           "tests/teacher-target-preview.test.ts",
           "tests/language-context.test.ts"
         ],
@@ -848,6 +868,9 @@
         ],
         "lx-content-reviews": [
           "tests/lx-content-reviews.integration.test.ts"
+        ],
+        "ix03-taught-vs-labelled-coverage": [
+          "tests/ix03-objective-coverage.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -946,7 +969,7 @@
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "tests/lesson-shell-answer-keys.test.ts",
@@ -1103,6 +1126,70 @@
         {
           "file": "tests/weekly-plan-target.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "tests/b13-safe-error-masking.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/b23-honest-grade-serving.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/learner-access-relationship.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/bx03-intake-open-topic.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx03-pregenerate-promote.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx06-syllabus-steering.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/bx07-show-me-exposure.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/bx08-break-target.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/bx10-state-order-prepare.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/ix01-contract-lesson-shell.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ix02-mastery-carry-over.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/ix03-learner-payload-levels.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/ix03-objective-coverage.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/ix04-homework-producer-db.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/ix04-lms-lesson-event.test.ts",
+          "minCases": 13
+        },
+        {
+          "file": "tests/placement-probe.integration.test.ts",
+          "minCases": 1
         }
       ]
     },
@@ -1163,6 +1250,16 @@
         "lms-district-connect-oauth-and-tenant-pilot-flags": [
           "src/__tests__/lms-oauth-connect-routes.test.ts",
           "__tests__/classroom-sync-tenant-flags.test.ts"
+        ],
+        "lms-grade-passback-and-teacher-assignments": [
+          "src/__tests__/passback-journey.test.ts"
+        ],
+        "ix04-district-lms-journeys": [
+          "src/__tests__/ix04-journey-lti.test.ts",
+          "src/__tests__/ix04-journey-google-classroom.test.ts"
+        ],
+        "ix03-lms-calendar-import": [
+          "src/__tests__/ix03-calendar-sync-step.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -1209,6 +1306,10 @@
           "minCases": 7
         },
         {
+          "file": "__tests__/lti-assignment-binding.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "__tests__/provider-registry.test.ts",
           "minCases": 4
         },
@@ -1243,6 +1344,26 @@
         {
           "file": "src/__tests__/lms-oauth-connect-routes.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "src/__tests__/lti-platform-tenant-takeover.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/passback-journey.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "src/__tests__/ix04-journey-lti.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "src/__tests__/ix04-journey-google-classroom.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "src/__tests__/ix03-calendar-sync-step.test.ts",
+          "minCases": 12
         }
       ]
     },
@@ -1468,6 +1589,18 @@
         {
           "file": "test/speech-sel-profile.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/assessments-ownership.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/ix01-contract-placements.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/ix04-lms-assessment-event.test.ts",
+          "minCases": 9
         }
       ]
     }

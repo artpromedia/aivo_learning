@@ -342,9 +342,22 @@ externalSecrets:
     # whole comms-svc-secrets ESO sync.
     - secretKey: SENDGRID_API_KEY
       remoteRef: { key: aivo-staging/comms, property: SENDGRID_API_KEY }
+    # COMM-010 — SendGrid Signed Event Webhook verification key; empty = 401.
+    - secretKey: SENDGRID_WEBHOOK_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/comms, property: SENDGRID_WEBHOOK_PUBLIC_KEY }
     # --- integration — ID-014
     - secretKey: LTI_SESSION_SECRET
       remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }
+    # IX04 — LTI_PRIVATE_KEY, LTI_TARGET_ORIGIN_ALLOWLIST and SCHOOLOGY_* are
+    # deliberately NOT listed here: this list is fleet-wide, and a remoteRef
+    # to a field the seeding has not yet written fails the WHOLE sync for
+    # every service (a fresh install would not start at all). They
+    # live in aivo-staging/integration (seeded by scripts/ops/vault-seed-paths.sh)
+    # and reach integration-svc through the `dataFrom: extract` Secrets
+    # (aivo-common-env, integration-svc-secrets — infra/k8s/external-secrets),
+    # where a not-yet-seeded field never blocks a sync; boot-env.ts still
+    # fails integration-svc closed in production when the key or allowlist
+    # is missing.
     # --- security — SEC-001
     - secretKey: AUDIT_LOG_SIGNING_KEY
       remoteRef: { key: aivo-staging/security, property: AUDIT_LOG_SIGNING_KEY }

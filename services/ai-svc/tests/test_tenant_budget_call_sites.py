@@ -439,7 +439,7 @@ TERM_LLM_OUTPUT = (
 def test_term_parse_without_tenant_runs_the_local_parser_and_says_so(monkeypatch):
     calls: list[dict] = []
     monkeypatch.setattr(
-        llm_gateway, "generate_completion", _recording_gateway(calls, TERM_LLM_OUTPUT)
+        llm_gateway, "generate_completion_self_hosted", _recording_gateway(calls, TERM_LLM_OUTPUT)
     )
     res = _client(term_route_mod.router).post(
         "/api/ai/curriculum/parse-term",
@@ -451,13 +451,13 @@ def test_term_parse_without_tenant_runs_the_local_parser_and_says_so(monkeypatch
     assert body["parser"] == "heuristic"
     assert body["llm_skipped_reason"] == "tenant-budget-required"
     assert body["unit_count"] == 5
-    assert calls == [], "no hosted call without a tenant"
+    assert calls == [], "no model call without a tenant"
 
 
 def test_term_parse_with_tenant_charges_it(monkeypatch):
     calls: list[dict] = []
     monkeypatch.setattr(
-        llm_gateway, "generate_completion", _recording_gateway(calls, TERM_LLM_OUTPUT)
+        llm_gateway, "generate_completion_self_hosted", _recording_gateway(calls, TERM_LLM_OUTPUT)
     )
     res = _client(term_route_mod.router).post(
         "/api/ai/curriculum/parse-term",

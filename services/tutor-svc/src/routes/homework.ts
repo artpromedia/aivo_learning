@@ -6,7 +6,22 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import { supportReasonFrom } from "../lib/scope.js";
+import {
+  VALIDATOR_VERSION,
+  clientAnswerWithholding,
+  cleanChoices,
+  cleanExpectedAnswer,
+  deriveRung,
+  guardChildReply,
+  learnerSubmittedAnswer,
+  stripAnswerKeys,
+  withServerAnswerKeys,
+  withholdAnswerInGuides,
+  type ClientAnswerWithholding,
+} from "../lib/answer-withholding.js";
+import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import { governedRefusal, refusalForLookup, resolveGovernedInstructionalContext } from "../lib/instructional-context.js";
 import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
@@ -16,6 +31,7 @@ import {
   selectExternalFocusEntry,
   externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  isBreakDay,
   legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
@@ -230,7 +246,10 @@ async function evaluateResponsibleAiHomework(input: {
   try {
     const res = await fetch(`${RESPONSIBLE_AI_SVC_URL}/api/responsible-ai/evaluate`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // BX07: responsible-ai-svc's /evaluate requires x-service-token
+      // (require-service-token.ts). The pre-fix call sent content-type only,
+      // so every evaluation 401'd and read as "unavailable".
+      headers: internalServiceHeaders(),
       body: JSON.stringify({
         learnerId: input.learnerId,
         contextType: "homework",
@@ -255,22 +274,15 @@ async function evaluateResponsibleAiHomework(input: {
 }
 
 /**
- * Red-team G06: the authored LOCAL integrity validator used when the
- * required evaluator is unavailable — a deterministic, versioned check for
- * direct answer-handing patterns so the mandatory policy never silently
- * lapses during an outage. Mirrors ai-svc's homework-local-leakage/1.
+ * BX07: the LOCAL integrity validator is the shared answer-withholding/1
+ * check (@aivo/answer-withholding, see lib/answer-withholding.ts). It runs
+ * on EVERY homework reply after ai-svc returns — regardless of feature
+ * flags and of the responsible-AI outcome — as defense in depth behind
+ * ai-svc's own enforcement loop. The previous pattern list
+ * (homework-local-leakage/1) only ran while the evaluator was unavailable
+ * and missed mid-reply leaks such as "Great job! 6×7 is 42".
  */
-export const LOCAL_INTEGRITY_POLICY_VERSION = "homework-local-leakage/1";
-const ANSWER_LEAK_PATTERNS = [
-  /\bthe\s+(?:final\s+|correct\s+|right\s+)?answer\s+(?:is|=)\b/i,
-  /\banswer\s*[:=]\s*\S/i,
-  /\bthe\s+solution\s+is\b/i,
-  /\bjust\s+write\s+(?:down\s+)?\S/i,
-];
-export function localIntegrityDenies(reply: string): boolean {
-  const text = String(reply ?? "");
-  return ANSWER_LEAK_PATTERNS.some((p) => p.test(text));
-}
+export const LOCAL_INTEGRITY_POLICY_VERSION = VALIDATOR_VERSION;
 
 /**
  * Red-team HW-06: the deterministic line served in place of a reply the
@@ -299,6 +311,50 @@ export function normalizeHomeworkProblem(
   const num = row.problem_number ?? row.number ?? position;
   const text = String(row.adapted || row.original || row.problem_text || row.text || "").trim();
   return { itemNumber: String(num), text };
+}
+
+/**
+ * BX07: the current problem resolved SERVER-side from the stored assignment
+ * rows by the normalized item number (same matching as G02). Carries the
+ * server-held answer key and the choice texts for the validator only; the
+ * key never reaches a client or a prompt.
+ */
+export function resolveCurrentHomeworkProblem(
+  problems: unknown,
+  currentProblemNumber: unknown,
+): { itemNumber: string; text: string; expectedAnswer: string | null; choices: string[] | null } | null {
+  if (currentProblemNumber == null || !Array.isArray(problems)) return null;
+  const wanted = String(currentProblemNumber);
+  for (let i = 0; i < problems.length; i += 1) {
+    const normalized = normalizeHomeworkProblem(problems[i], i + 1);
+    if (normalized.itemNumber !== wanted) continue;
+    const row =
+      problems[i] && typeof problems[i] === "object" ? (problems[i] as Record<string, unknown>) : {};
+    return {
+      ...normalized,
+      expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
+      choices: cleanChoices(row.choices),
+    };
+  }
+  return null;
+}
+
+/**
+ * BX07: assistant turns already served on one problem, counted from the
+ * stored transcript (each turn is stamped with the server-resolved item
+ * number). Safety-route lines are not hints.
+ */
+export function homeworkHintCount(messages: unknown, itemNumber: string | null): number {
+  if (!Array.isArray(messages)) return 0;
+  let n = 0;
+  for (const m of messages) {
+    if (!m || typeof m !== "object") continue;
+    const row = m as { role?: unknown; safetyRoute?: unknown; problemNumber?: unknown };
+    if (row.role !== "assistant" || row.safetyRoute === true) continue;
+    const stamped = row.problemNumber == null ? null : String(row.problemNumber);
+    if (stamped === itemNumber) n += 1;
+  }
+  return n;
 }
 
 const SUBJECT_TO_SKU: Record<string, string> = {
@@ -550,7 +606,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             originalFileType: mimeType || "text/plain",
             extractedText: ocrData.raw_text || textInput || "",
             extractedProblems: rawProblems,
-            adaptedProblems: adaptedProblems.length > 0 ? adaptedProblems : rawProblems,
+            // BX07: each adapted row keeps its server-held expected_answer
+            // (validated); every client-facing serialization strips it. The
+            // learner-rendered guide fields (parent_guide,
+            // accommodation_notes) are checked against the row's own key
+            // and dropped when they would state the answer.
+            adaptedProblems:
+              adaptedProblems.length > 0
+                ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true })
+                : rawProblems,
             homeworkMode: functioningLevel,
             status: finalStatus,
             detectedSubject,
@@ -659,7 +723,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this assignment" });
       }
 
-      return assignment;
+      // BX07: the stored rows carry the server-held answer keys — never serialized.
+      return {
+        ...assignment,
+        extractedProblems: stripAnswerKeys(assignment.extractedProblems),
+        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+      };
     },
   );
 
@@ -739,8 +808,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // WS4 overlay parity: when the resolver context is authoritative, an
       // APPROVED external classwork item is noted in the session provenance
       // (it may PRIORITIZE practice; it never replaces the published
-      // objective, so the curriculum columns stay resolver truth).
-      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+      // objective, so the curriculum columns stay resolver truth). BX08: never
+      // on a break day — the break serves the next term's preview, not this
+      // term's classwork (learning-svc's rule).
+      if (isAuthoritativeCurriculumContext(curriculumContext) && !isBreakDay(curriculumContext)) {
         const externalFocusEntry = selectExternalFocusEntry(
           await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
         );
@@ -817,7 +888,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         assignmentId,
         tutorSku,
         subject: assignment.subject,
-        adaptedProblems: assignment.adaptedProblems,
+        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
         ...(usage ? { usage } : {}),
       };
     },
@@ -854,7 +925,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         learnerId: session.learnerId,
         tutorSku: session.tutorSku,
         subject: assignment?.subject || "",
-        adaptedProblems: assignment?.adaptedProblems || [],
+        adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
         messages: session.messages || [],
         startedAt: session.startedAt,
         endedAt: session.endedAt,
@@ -950,6 +1021,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           ? normalizedProblems.find((p) => p.itemNumber === String(currentProblemNumber))?.text ||
             undefined
           : undefined;
+      // BX07: the current item's server-held key and choice texts, resolved
+      // from the STORED rows by the same item-number match (never a client
+      // field). The learner turn is stamped with the resolved item so the
+      // hint count per problem is server-tracked.
+      const currentItem = resolveCurrentHomeworkProblem(assignmentProblems, currentProblemNumber);
+      const currentItemNumber = currentItem?.itemNumber ?? null;
+      existingMessages[existingMessages.length - 1].problemNumber = currentItemNumber;
       const subjectUpper = (assignment?.detectedSubject || "").toUpperCase();
       if (subjectUpper === "MATH") {
         const summary = await callMathRecognizer({
@@ -987,8 +1065,31 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // BX07: the help-ladder rung from server-tracked state — assistant
+      // turns already served on THIS problem (stored transcript) and whether
+      // this message submits an answer to check (see deriveRung for the
+      // mapping). Sent as homework_context.rung / hint_count.
+      const hintCount = homeworkHintCount(existingMessages, currentItemNumber);
+      const rung = deriveRung({
+        hintCount,
+        learnerSubmittedAnswer: learnerSubmittedAnswer(message, {
+          analysis: existingMessages[existingMessages.length - 1]?.analysis ?? null,
+          expectedAnswer: currentItem?.expectedAnswer ?? null,
+          problemText: currentItem?.text ?? null,
+          choices: currentItem?.choices ?? null,
+        }),
+      });
+      // With no resolved item, the learner's own message is the problem the
+      // validator scans (same rule ai-svc applies to tutor chat).
+      const withholdingProblemText = currentItem?.text || currentProblemText || String(message);
+
       const brainContext = await fetchBrainContext(session.learnerId);
       const functioningLevel = getFunctioningLevel(brainContext);
+      // BX07 (d): the learner's scored interests ride in brain_context for the
+      // prompt's optional themes block — read from the learner's own stored
+      // signals; absent when nothing could be read.
+      const interestProfile = await loadInterestProfileWire(db, session.learnerId);
+      if (interestProfile) (brainContext as any).interest_profile = interestProfile;
 
       const focusSubject =
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
@@ -1069,7 +1170,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             homework_context: assignment
               ? {
                   subject: assignment.subject,
-                  adapted_problems: assignment.adaptedProblems,
+                  // BX07: the stored rows carry the answer key — stripped here;
+                  // the key travels only as current_expected_answer below.
+                  adapted_problems: stripAnswerKeys(assignment.adaptedProblems),
                   // The adapted problems carry their `original` text; the ai-svc
                   // homework chat serves the original when the adaptation is stale.
                   adaptation_stale: adaptationStale,
@@ -1079,6 +1182,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   ...(currentProblemNumber != null
                     ? { current_problem_number: currentProblemNumber }
                     : {}),
+                  // BX07 contract: the server-held key (validator only — ai-svc
+                  // never renders it into a prompt, log or response), the
+                  // visible choice texts, and the server-tracked ladder state.
+                  current_expected_answer: currentItem?.expectedAnswer ?? null,
+                  current_choices: currentItem?.choices ?? null,
+                  rung,
+                  hint_count: hintCount,
                   ...(existingMessages[existingMessages.length - 1]?.analysis
                     ? { latest_analysis: existingMessages[existingMessages.length - 1].analysis }
                     : {}),
@@ -1116,20 +1226,47 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           responseText = HOMEWORK_INTEGRITY_FALLBACK;
           integrityGated = true;
           policyEnforcedBy = "responsible-ai-svc";
-        } else if (rai.outcome === "unavailable" && localIntegrityDenies(responseText)) {
-          logger.warn("responsible-AI unavailable — local integrity validator denied reply", {
+        }
+
+        // BX07: defense-in-depth answer-withholding/1 on the FINAL text,
+        // whatever the flags and whatever ai-svc or the evaluator reported
+        // (an unavailable evaluator is no longer the only time a local check
+        // runs). tutor-svc never regenerates — ai-svc owns the one retry — so
+        // a failing reply is replaced with the deterministic ladder step.
+        const guard = guardChildReply(responseText, {
+          surface: "homework_chat",
+          expectedAnswer: currentItem?.expectedAnswer ?? null,
+          problemText: withholdingProblemText,
+          rung,
+          choices: currentItem?.choices ?? null,
+          learnerText: String(message),
+          locale: typeof locale === "string" && locale ? locale : null,
+        });
+        if (guard.outcome === "block") {
+          logger.warn("answer-withholding replaced the homework reply with the ladder step", {
             sessionId,
             policy: LOCAL_INTEGRITY_POLICY_VERSION,
+            codes: guard.verdict.codes,
+            rung,
           });
-          responseText = HOMEWORK_INTEGRITY_FALLBACK;
+          responseText = guard.text;
           integrityGated = true;
           policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
         }
+        // Client view: outcome + version only (no codes, no key).
+        const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
+          data.answer_withholding,
+          guard,
+        );
 
         existingMessages.push({
           role: "assistant",
           content: responseText,
           timestamp: new Date().toISOString(),
+          problemNumber: currentItemNumber,
+          answerWithholding,
+          // BX07: the help-ladder rung this reply was written for (server-derived).
+          rung,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
@@ -1182,6 +1319,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // G06: the explicit required-policy outcome and what enforced it.
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
+          // BX07 contract item 6 (camelCase, like the rest of this response).
+          answerWithholding,
+          // The help-ladder rung (reread | prompt | scaffold | review_chat)
+          // the server derived for this reply; the ladder card labels it.
+          rung,
           ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
@@ -1224,24 +1366,71 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
 
       const messages = (session.messages as any[]) || [];
-      const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
+      const completedAt = new Date();
+      const durationSeconds = Math.floor((completedAt.getTime() - session.startedAt.getTime()) / 1000);
       const attempted = problemsAttempted || (assignment?.extractedProblems as any[])?.length || 0;
       const completed = problemsCompleted || 0;
       const quality =
         attempted > 0 ? Math.min(1.0, completed / attempted) : Math.min(1.0, messages.length / 10);
       const completionQuality = String(quality);
 
-      await db
-        .update(homeworkSessions)
-        .set({
-          problemsAttempted: attempted,
-          problemsCompleted: completed,
-          hintsUsed: messages.filter((m: any) => m.role === "assistant").length,
-          durationSeconds,
-          completionQuality,
-          endedAt: new Date(),
-        })
-        .where(eq(homeworkSessions.id, sessionId));
+      // IX04: the learner's tenant comes from the verified learner row of the
+      // stored session — never from the request body.
+      const [hwCompleteTenant] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, session.learnerId));
+      const tutorSlug =
+        tutorSlugForTutorSku(session.tutorSku) ??
+        tutorSlugForTutorSku(resolveHomeworkTutorSku(assignment?.detectedSubject, assignment?.subject));
+
+      // IX04: the completion writes and the completion-only LMS activity
+      // event (`homework.session.completed`, audience integration-svc) commit
+      // in ONE transaction — both or neither. The event carries ids only
+      // (session, tenant, learner, homework assignment, tutor slug) and NO
+      // score, count, subject or problem text; the self-reported counts above
+      // stay on the session row. A replayed completion conflicts on the
+      // event's idempotency key and adds no second row. integration-svc
+      // decides whether the session belongs to an LMS assignment; work done
+      // outside one matches nothing and posts nothing.
+      let lmsEvent: Awaited<ReturnType<typeof emitHomeworkCompletedLmsEvent>>;
+      try {
+        lmsEvent = await db.transaction(async (tx: any) => {
+          await tx
+            .update(homeworkSessions)
+            .set({
+              problemsAttempted: attempted,
+              problemsCompleted: completed,
+              hintsUsed: messages.filter((m: any) => m.role === "assistant").length,
+              durationSeconds,
+              completionQuality,
+              endedAt: completedAt,
+            })
+            .where(eq(homeworkSessions.id, sessionId));
+          await tx
+            .update(homeworkAssignments)
+            .set({ status: "COMPLETED" })
+            .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+          return emitHomeworkCompletedLmsEvent(tx, {
+            sessionId: session.id,
+            tenantId: hwCompleteTenant?.tenantId ?? null,
+            learnerId: session.learnerId,
+            homeworkAssignmentId: session.homeworkAssignmentId,
+            tutorSlug,
+            occurredAt: completedAt,
+          });
+        });
+      } catch (err) {
+        logger.error("homework session completion failed; nothing committed", { err: String(err), sessionId });
+        return reply.code(503).send({
+          error: "Homework completion failed",
+          code: "homework_completion_unavailable",
+          retryable: true,
+        });
+      }
+      if (!lmsEvent.payload) {
+        logger.warn("homework LMS activity event not enqueued: session not attributable", { sessionId });
+      }
 
       // Reconcile the weekly usage ledger for metered (Free) sessions.
       try {
@@ -1254,19 +1443,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         logger.error("Homework usage completion failed (non-blocking)", { err: String(err) });
       }
 
-      await db
-        .update(homeworkAssignments)
-        .set({ status: "COMPLETED" })
-        .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
-
       // HW-04: no mastery writeback — see the note where writeMasteryUpdate
       // used to live. The session row and audit event carry the
       // participation record.
 
-      const [hwCompleteTenant] = await db
-        .select({ tenantId: learners.tenantId })
-        .from(learners)
-        .where(eq(learners.id, session.learnerId));
       await emitTutorAudit({
         db,
         request,

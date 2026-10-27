@@ -28,7 +28,9 @@ export const FORGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "forge",
     version: 1,
     skillCode: "STEM.3.E1",
+    graphSkillIds: ["ngss.eng.3-5.ETS1-1"],
     difficultyBand: "on_grade",
+    gradeBand: "3",
     lesson: {
       title: "Build a strong bridge",
       objective: "Use the engineering loop to make a wobbly bridge strong.",
@@ -182,7 +184,9 @@ export const FORGE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "forge",
     version: 1,
     skillCode: "STEM.35.E2",
+    graphSkillIds: ["ngss.eng.3-5.ETS1-3.test"],
     difficultyBand: "on_grade",
+    gradeBand: "3-5",
     lesson: {
       title: "The bridge test lab",
       objective: "Plan a fair bridge test, read a test log, and log a real try of your own.",

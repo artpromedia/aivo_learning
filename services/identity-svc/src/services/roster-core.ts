@@ -18,11 +18,17 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   users,
+  learners,
   schools,
   classrooms,
   staffAssignments,
   scimUnmappedGroups,
+  tenantStudentDataConsent,
 } from "@aivo/db";
+import {
+  alignmentAfterGradeChange,
+  alignmentWithEnrolledGrade,
+} from "./enrollment-alignment.js";
 
 export const PROVISIONABLE_ROLES = new Set([
   "DISTRICT_ADMIN",
@@ -40,6 +46,21 @@ export const ONEROSTER_ROLE_MAP: Record<string, string> = {
   relative: "CAREGIVER",
   aide: "THERAPIST",
 };
+
+/**
+ * IX04 — roles that own (or are) a child's account. Since IX04 a LEARNER
+ * user carries users.external_id (SIS sourcedId / LTI lis_person_sourcedid)
+ * and an optional email in the SAME tenant namespace staff records match
+ * on, and users.external_id is not provider-scoped. A staff producer (SIS
+ * staff record, SCIM push) that collides with one of these accounts must
+ * never re-role, re-email, rename, deactivate or reactivate it: the write is
+ * refused 409 role_conflict and nothing changes.
+ */
+export const CHILD_ACCOUNT_ROLES = new Set(["LEARNER", "PARENT"]);
+
+function roleConflict(): RosterUserResult {
+  return refuse(409, "role_conflict", "role_conflict");
+}
 
 export interface RosterUserInput {
   tenantId: string;
@@ -99,6 +120,8 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
     if (existing.role === "PLATFORM_ADMIN") {
       return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be modified via rostering");
     }
+    // Never turn a child's (or a family's) account into staff.
+    if (CHILD_ACCOUNT_ROLES.has(existing.role)) return roleConflict();
     const [updated] = await db
       .update(users)
       .set({
@@ -137,6 +160,12 @@ export interface RosterDeactivateInput {
   userId?: string;
   externalId?: string;
   email?: string;
+  /**
+   * Roles the matched account must NOT have (409 role_conflict, nothing
+   * changed). A staff record's deactivate passes CHILD_ACCOUNT_ROLES so a
+   * collision on externalId/email can never switch off a child's account.
+   */
+  refuseRoles?: Set<string>;
 }
 
 /** Soft-deactivate (never delete). Idempotent. */
@@ -168,6 +197,7 @@ export async function applyUserDeactivate(
   if (row.role === "PLATFORM_ADMIN") {
     return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be deactivated via rostering");
   }
+  if (input.refuseRoles?.has(row.role)) return roleConflict();
   if (row.deactivatedAt) return { ok: true, user: row, created: false };
   const [updated] = await db
     .update(users)
@@ -175,6 +205,201 @@ export async function applyUserDeactivate(
     .where(eq(users.id, row.id))
     .returning();
   return { ok: true, user: updated, created: false };
+}
+
+// ── Learners (IX04) ──────────────────────────────────────────────────────
+// Students ARE provisioned now — but only under the district's recorded
+// basis for processing student data (tenant_student_data_consent, live =
+// row present and not revoked). A learner needs THREE rows (learners.user_id
+// and learners.parent_id are both NOT NULL FKs to users): the precedent is
+// the school-admin path (/api/school/learners), which creates a placeholder
+// "<name> Family" PARENT user the district can later hand to a real guardian.
+
+/** IX04 §A6 — the shared live-basis predicate every reader uses. */
+export async function hasLiveStudentDataConsent(db: any, tenantId: string): Promise<boolean> {
+  const [c] = await db
+    .select({ basis: tenantStudentDataConsent.basis })
+    .from(tenantStudentDataConsent)
+    .where(
+      and(eq(tenantStudentDataConsent.tenantId, tenantId), isNull(tenantStudentDataConsent.revokedAt)),
+    )
+    .limit(1);
+  return !!c;
+}
+
+function clip(value: string, max: number): string {
+  return value.length > max ? value.slice(0, max) : value;
+}
+
+export interface RosterLearnerCreateInput {
+  tenantId: string;
+  name: string;
+  email?: string | null;
+  externalId?: string | null;
+  schoolId?: string | null;
+  gradeLevel?: string | null;
+  /** "lms" | "sis" | "csv". */
+  provisionedBy: string;
+}
+
+/**
+ * Create placeholder parent + LEARNER user + learners row. `tx` MUST be a
+ * transaction handle owned by the caller (the three rows — plus whatever the
+ * caller links them to — commit together or not at all). No accommodations,
+ * functioning level, diagnoses or other profile data is ever set here: an
+ * LMS / SIS supplies a name, an optional email and an enrolled grade only.
+ */
+export async function createRosterLearner(
+  tx: any,
+  input: RosterLearnerCreateInput,
+): Promise<{ user: any; learner: any }> {
+  const displayName = clip(input.name.trim() || "Student", 255);
+  const [placeholderParent] = await tx
+    .insert(users)
+    .values({
+      tenantId: input.tenantId,
+      name: clip(input.name.trim() ? `${input.name.trim()} Family` : "Student Family", 255),
+      role: "PARENT",
+      schoolId: input.schoolId ?? null,
+      provisionedBy: input.provisionedBy,
+    } as any)
+    .returning();
+  const [user] = await tx
+    .insert(users)
+    .values({
+      tenantId: input.tenantId,
+      name: displayName,
+      role: "LEARNER",
+      email: input.email ?? null,
+      externalId: input.externalId ?? null,
+      schoolId: input.schoolId ?? null,
+      provisionedBy: input.provisionedBy,
+    } as any)
+    .returning();
+  const [learner] = await tx
+    .insert(learners)
+    .values({
+      tenantId: input.tenantId,
+      userId: user.id,
+      parentId: placeholderParent.id,
+      name: displayName,
+      schoolId: input.schoolId ?? null,
+      gradeLevel: input.gradeLevel ?? null,
+      // Enrolled-grade keys so lesson generation has a real grade target
+      // from day one (the baseline later refines delivery_level).
+      curriculumAlignment: alignmentWithEnrolledGrade(null, input.gradeLevel ?? null),
+    } as any)
+    .returning();
+  return { user, learner };
+}
+
+/** The learners row belonging to a LEARNER user, same tenant. */
+export async function findLearnerRowForUser(db: any, tenantId: string, userId: string): Promise<any | undefined> {
+  const [row] = await db
+    .select()
+    .from(learners)
+    .where(and(eq(learners.userId, userId), eq(learners.tenantId, tenantId)))
+    .limit(1);
+  return row;
+}
+
+export interface RosterLearnerUpsertInput {
+  tenantId: string;
+  externalId: string;
+  name: string;
+  email?: string | null;
+  gradeLevel?: string | null;
+  schoolId?: string | null;
+  provisionedBy: string;
+}
+
+export type RosterLearnerResult =
+  | { ok: true; user: any; learner: any; created: boolean }
+  | { ok: false; error: RosterApplyError };
+
+/**
+ * SIS student upsert (IX04 §B2). Matching: (tenant, externalId) then
+ * (tenant, email). The CALLER enforces the consent gate. An existing
+ * non-LEARNER account is never re-roled (409 role_conflict); a re-asserted
+ * learner reactivates (same rule as staff).
+ */
+export async function applyLearnerUpsert(
+  db: any,
+  input: RosterLearnerUpsertInput,
+): Promise<RosterLearnerResult> {
+  const email = input.email?.toLowerCase().trim() || null;
+  let existing: any | undefined;
+  [existing] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
+    .limit(1);
+  if (!existing && email) {
+    [existing] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.tenantId, input.tenantId), sql`lower(${users.email}) = ${email}`))
+      .limit(1);
+  }
+
+  if (existing) {
+    if (existing.role !== "LEARNER") {
+      return { ok: false, error: { status: 409, code: "role_conflict", message: "role_conflict" } };
+    }
+    const learnerRow = await findLearnerRowForUser(db, input.tenantId, existing.id);
+    if (!learnerRow) {
+      return {
+        ok: false,
+        error: { status: 409, code: "learner_row_missing", message: "learner_row_missing" },
+      };
+    }
+    const name = clip(input.name.trim() || existing.name, 255);
+    return await db.transaction(async (tx: any) => {
+      const [user] = await tx
+        .update(users)
+        .set({
+          name,
+          email: email ?? existing.email,
+          externalId: input.externalId,
+          schoolId: input.schoolId ?? existing.schoolId,
+          deactivatedAt: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, existing.id))
+        .returning();
+      const learnerPatch: Record<string, unknown> = { name, updatedAt: new Date() };
+      if (input.schoolId) learnerPatch.schoolId = input.schoolId;
+      if (input.gradeLevel && input.gradeLevel !== learnerRow.gradeLevel) {
+        // SIS is authoritative for the ENROLLED grade; re-derive the grade
+        // keys exactly as a parent/admin grade change does (an unparseable
+        // grade leaves the learner untouched rather than half-updated).
+        const alignment = alignmentAfterGradeChange(learnerRow.curriculumAlignment, input.gradeLevel);
+        if (alignment) {
+          learnerPatch.gradeLevel = input.gradeLevel;
+          learnerPatch.curriculumAlignment = alignment;
+        }
+      }
+      const [learner] = await tx
+        .update(learners)
+        .set(learnerPatch as any)
+        .where(eq(learners.id, learnerRow.id))
+        .returning();
+      return { ok: true as const, user, learner, created: false };
+    });
+  }
+
+  return await db.transaction(async (tx: any) => {
+    const { user, learner } = await createRosterLearner(tx, {
+      tenantId: input.tenantId,
+      name: input.name,
+      email,
+      externalId: input.externalId,
+      schoolId: input.schoolId ?? null,
+      gradeLevel: input.gradeLevel ?? null,
+      provisionedBy: input.provisionedBy,
+    });
+    return { ok: true as const, user, learner, created: true };
+  });
 }
 
 // ── Class-group mapping ──────────────────────────────────────────────────

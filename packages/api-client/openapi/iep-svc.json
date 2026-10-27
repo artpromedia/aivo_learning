@@ -6757,6 +6757,50 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -11135,7 +11179,7 @@
       },
       "get": {
         "operationId": "listIepLearnerConsents",
-        "summary": "List consent records for a learner, newest first",
+        "summary": "List consent records for a learner, newest first — each with the bound change it decides (`boundChange`, null when unbound)",
         "tags": [
           "Consents"
         ],
@@ -11164,7 +11208,152 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "properties": {
+                      "boundChange": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "required": [
+                          "recommendationId",
+                          "title",
+                          "rationale",
+                          "origin",
+                          "state",
+                          "materiality",
+                          "impact",
+                          "baseVersionId",
+                          "baseVersionNumber",
+                          "patches",
+                          "evidenceCount",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "recommendationId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "rationale": {
+                            "type": "string"
+                          },
+                          "origin": {
+                            "type": "string",
+                            "enum": [
+                              "iep_agent",
+                              "brain_engine",
+                              "team_member",
+                              "parent_request"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "in_review",
+                              "decided",
+                              "applied",
+                              "expired",
+                              "withdrawn"
+                            ]
+                          },
+                          "materiality": {
+                            "type": "string",
+                            "enum": [
+                              "material",
+                              "minor"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string"
+                          },
+                          "baseVersionId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "baseVersionNumber": {
+                            "type": [
+                              "null",
+                              "integer"
+                            ]
+                          },
+                          "patches": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          },
+                          "evidenceCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "binding": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "required": [
+                          "planId",
+                          "versionId",
+                          "versionNumber",
+                          "activeVersionId",
+                          "activeVersionNumber",
+                          "state"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "planId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "versionId": {
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "versionNumber": {
+                            "type": [
+                              "null",
+                              "integer"
+                            ]
+                          },
+                          "activeVersionId": {
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "activeVersionNumber": {
+                            "type": [
+                              "null",
+                              "integer"
+                            ]
+                          },
+                          "state": {
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "enum": [
+                              "waiting",
+                              "stale",
+                              null
+                            ]
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -11198,7 +11387,7 @@
     "/api/iep/consents/{id}": {
       "get": {
         "operationId": "getIepConsent",
-        "summary": "Get one consent record by id",
+        "summary": "Get one consent record by id, with the bound change it decides (`boundChange`, null when unbound)",
         "tags": [
           "Consents"
         ],
@@ -11225,7 +11414,152 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "additionalProperties": true,
+                  "properties": {
+                    "boundChange": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "recommendationId",
+                        "title",
+                        "rationale",
+                        "origin",
+                        "state",
+                        "materiality",
+                        "impact",
+                        "baseVersionId",
+                        "baseVersionNumber",
+                        "patches",
+                        "evidenceCount",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "recommendationId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "rationale": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": [
+                            "iep_agent",
+                            "brain_engine",
+                            "team_member",
+                            "parent_request"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "in_review",
+                            "decided",
+                            "applied",
+                            "expired",
+                            "withdrawn"
+                          ]
+                        },
+                        "materiality": {
+                          "type": "string",
+                          "enum": [
+                            "material",
+                            "minor"
+                          ]
+                        },
+                        "impact": {
+                          "type": "string"
+                        },
+                        "baseVersionId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "baseVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "patches": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "evidenceCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "binding": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "planId",
+                        "versionId",
+                        "versionNumber",
+                        "activeVersionId",
+                        "activeVersionNumber",
+                        "state"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "planId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "versionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "versionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "activeVersionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "activeVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "state": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "enum": [
+                            "waiting",
+                            "stale",
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -11337,7 +11671,152 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "additionalProperties": true,
+                  "properties": {
+                    "boundChange": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "recommendationId",
+                        "title",
+                        "rationale",
+                        "origin",
+                        "state",
+                        "materiality",
+                        "impact",
+                        "baseVersionId",
+                        "baseVersionNumber",
+                        "patches",
+                        "evidenceCount",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "recommendationId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "rationale": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": [
+                            "iep_agent",
+                            "brain_engine",
+                            "team_member",
+                            "parent_request"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "in_review",
+                            "decided",
+                            "applied",
+                            "expired",
+                            "withdrawn"
+                          ]
+                        },
+                        "materiality": {
+                          "type": "string",
+                          "enum": [
+                            "material",
+                            "minor"
+                          ]
+                        },
+                        "impact": {
+                          "type": "string"
+                        },
+                        "baseVersionId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "baseVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "patches": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "evidenceCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "binding": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "planId",
+                        "versionId",
+                        "versionNumber",
+                        "activeVersionId",
+                        "activeVersionNumber",
+                        "state"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "planId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "versionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "versionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "activeVersionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "activeVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "state": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "enum": [
+                            "waiting",
+                            "stale",
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -11483,7 +11962,152 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "additionalProperties": true,
+                  "properties": {
+                    "boundChange": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "recommendationId",
+                        "title",
+                        "rationale",
+                        "origin",
+                        "state",
+                        "materiality",
+                        "impact",
+                        "baseVersionId",
+                        "baseVersionNumber",
+                        "patches",
+                        "evidenceCount",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "recommendationId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "rationale": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": [
+                            "iep_agent",
+                            "brain_engine",
+                            "team_member",
+                            "parent_request"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "in_review",
+                            "decided",
+                            "applied",
+                            "expired",
+                            "withdrawn"
+                          ]
+                        },
+                        "materiality": {
+                          "type": "string",
+                          "enum": [
+                            "material",
+                            "minor"
+                          ]
+                        },
+                        "impact": {
+                          "type": "string"
+                        },
+                        "baseVersionId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "baseVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "patches": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "evidenceCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "binding": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "required": [
+                        "planId",
+                        "versionId",
+                        "versionNumber",
+                        "activeVersionId",
+                        "activeVersionNumber",
+                        "state"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "planId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "versionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "versionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "activeVersionId": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "activeVersionNumber": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "state": {
+                          "type": [
+                            "null",
+                            "string"
+                          ],
+                          "enum": [
+                            "waiting",
+                            "stale",
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }

@@ -17,13 +17,14 @@
  * DB-backed; skips when DATABASE_URL is unset (mirrors the other identity-svc
  * tests).
  */
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 
 const SKIP = !process.env.DATABASE_URL;
 
 let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+after(async () => { if (cached) { await cached.app.close(); await (cached.db as any).$client?.end?.(); } });
 
 async function buildSetup() {
   const Fastify = (await import("fastify")).default;
@@ -100,7 +101,7 @@ test(
     const res = await app.inject({
       method: "POST",
       url: "/api/users/learners",
-      headers: { authorization: `Bearer ${org.adminToken}` },
+      headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
       payload: {
         name: "Provisioned Child",
         gradeLevel: "3",
@@ -180,7 +181,7 @@ test("provisioning enforces the tenant seat cap (409 at the limit)", { skip: SKI
   const first = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${org.adminToken}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
     payload: { name: "Seat One", country: "US", guardianEmail: org.guardianEmail },
   });
   assert.equal(first.statusCode, 200, first.body);
@@ -188,7 +189,7 @@ test("provisioning enforces the tenant seat cap (409 at the limit)", { skip: SKI
   const second = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${org.adminToken}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
     payload: { name: "Seat Two", country: "US", guardianEmail: `other-${org.stamp}@example.test` },
   });
   assert.equal(second.statusCode, 409, second.body);
@@ -234,7 +235,7 @@ test(
       const res = await app.inject({
         method: "POST",
         url: "/api/users/learners",
-        headers: { authorization: `Bearer ${parentToken}` },
+        headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
         payload: { name, country: "US" },
       });
       assert.equal(res.statusCode, 200, `${name}: ${res.body}`);
@@ -286,7 +287,7 @@ test(
     const res = await app.inject({
       method: "POST",
       url: "/api/users/learners",
-      headers: { authorization: `Bearer ${token}` },
+      headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
       payload: { name: "Teacher Learner", country: "US", guardianEmail: `tg-${stamp}@example.test` },
     });
     assert.equal(res.statusCode, 200, res.body);
@@ -334,7 +335,7 @@ test("provisioning requires a guardian email for admin actors (400)", { skip: SK
   const res = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${org.adminToken}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
     payload: { name: "No Guardian", country: "US" },
   });
   assert.equal(res.statusCode, 400, res.body);
@@ -371,7 +372,7 @@ test(
     const res = await app.inject({
       method: "POST",
       url: "/api/users/learners",
-      headers: { authorization: `Bearer ${org.adminToken}` },
+      headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
       payload: { name: "Blocked Child", country: "US", guardianEmail: staffEmail },
     });
     assert.equal(res.statusCode, 409, res.body);
@@ -413,7 +414,7 @@ test(
     const res = await app.inject({
       method: "POST",
       url: "/api/users/learners",
-      headers: { authorization: `Bearer ${org.adminToken}` },
+      headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${org.adminToken}` },
       payload: { name: "Reused Guardian Child", country: "US", guardianEmail: parentEmail },
     });
     assert.equal(res.statusCode, 200, res.body);

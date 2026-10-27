@@ -5,6 +5,7 @@ import {
   ENTERPRISE_FLAG_ENV_VARS,
   createTenantFlagResolver,
   isValidFlagKey,
+  resolveEnterpriseFlags,
   type EnterpriseFeatureFlags,
   type TenantOverrides,
 } from "@aivo/feature-flags";
@@ -101,4 +102,45 @@ export function createTenantFeatureGate(
     },
   };
   return gate;
+}
+
+/** The Classroom Sync flags a job, the capability resolver and the reconcile cron need. */
+export interface TenantSyncFlags {
+  classroomSync: boolean;
+  classroomSyncSubmissions: boolean;
+  classroomSyncFocus: boolean;
+  classroomSyncNotifications: boolean;
+  classroomSyncCalendars: boolean;
+}
+
+function projectSyncFlags(flags: EnterpriseFeatureFlags): TenantSyncFlags {
+  return {
+    classroomSync: flags.classroomSync,
+    classroomSyncSubmissions: flags.classroomSyncSubmissions,
+    classroomSyncFocus: flags.classroomSyncFocus,
+    classroomSyncNotifications: flags.classroomSyncNotifications,
+    classroomSyncCalendars: flags.classroomSyncCalendars,
+  };
+}
+
+/**
+ * IX03 / D-29: the EFFECTIVE Classroom Sync flags for one tenant (kill
+ * switch > district override > env default) for code that runs outside a
+ * request — the job runner, the capability resolver it feeds, and the
+ * nightly reconciliation cron. Before this they read the env flag only, so a
+ * per-tenant override opened the routes while every job answered
+ * "classroomSync feature disabled". Read fresh per call (no override cache):
+ * a job is not a hot path, and an operator's override change applies to the
+ * very next run. A failing override read falls back to the env layer — never
+ * more permissive than env + override, and the kill switch always wins.
+ */
+export async function resolveTenantSyncFlags(
+  db: any,
+  tenantId: string | null | undefined,
+): Promise<TenantSyncFlags> {
+  try {
+    return projectSyncFlags(await createTenantFeatureGate(db).flagsFor(tenantId));
+  } catch {
+    return projectSyncFlags(resolveEnterpriseFlags(process.env as Record<string, string | undefined>));
+  }
 }

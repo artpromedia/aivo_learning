@@ -393,7 +393,8 @@ export const xpAwardSchema = {
   operationId: "xpAward",
   summary: "POST /api/engagement/xp/award",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+  // 429: the per-(learner, event type) daily cap on client-reportable pings.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 429: errorResponse },
 } as const;
 
 export const getProfileByLearnerIdSchema = {
@@ -430,7 +431,8 @@ export const badgeAwardSchema = {
   operationId: "badgeAward",
   summary: "POST /api/engagement/badge/award",
   body: passthroughObject,
-  response: { 200: passthroughObject },
+  // 400: reserved badge namespaces (internal level-event identities).
+  response: { 200: passthroughObject, 400: errorResponse },
 } as const;
 
 export const getLeaderboardByScopeSchema = {

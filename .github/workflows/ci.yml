@@ -185,6 +185,17 @@ jobs:
       - name: admin-svc render gate self-test
         run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
 
+      # IX03: ai-svc and tutor-svc pods must mount aivo-enterprise-flags
+      # non-optionally in production AND staging, with
+      # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS a valid enabled boolean. Both
+      # services refuse to boot without it; this proves the rendered
+      # Deployment would give it to them.
+      - name: ai-svc / tutor-svc guardrail-flag render gate
+        run: pnpm audit:guardrail-flags-render
+
+      - name: guardrail-flag render gate self-test
+        run: node --test scripts/ci/__tests__/check-guardrail-flags-render.test.mjs
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any
@@ -209,6 +220,12 @@ jobs:
       # code that may one day reach a browser bundle.
       - name: Unbound native fetch gate
         run: node scripts/ci/check-unbound-fetch.mjs
+
+      # B01: the BFF proxies (web + platform-admin) forward only allowlisted
+      # (svc, method, path) tuples. Every frontend call site (web, mobile,
+      # platform-admin) must match an entry, or it would 404 in production.
+      - name: BFF route allowlist coverage gate
+        run: node apps/web/scripts/extract-bff-calls.mjs --check
 
       # identity_links rows are minted only by the sanctioned trust paths
       # (verified-identifier match, conflict refusals, migration ledger,
@@ -742,8 +759,12 @@ jobs:
     # billing-integration (CI 35904497320, job 107328878019), ~13 s per file,
     # so these 35 files are expected to take ~8 min; setup + install +
     # migrate took ~4 min in the family leg of that run. The runner kills the
-    # whole suite process tree at 25 min.
-    timeout-minutes: 40
+    # whole suite process tree at 25 min. CI 40388071842 (job 121801522185)
+    # then hit 40 min with ZERO suite failures: the ffmpeg/fonts toolchain
+    # install alone took 1642 s on a slow mirror (26 s for family's apt step
+    # in the same run), so certify started 32 min in and was cancelled on
+    # pace at 509 s. Budget for that measured worst case, not the happy path.
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine
@@ -809,6 +830,63 @@ jobs:
           path: db-certification/
           retention-days: 90
           if-no-files-found: error
+
+  # BX05 — coverage reality as a CI gate: all 196 cells of the committed
+  # 14×K-12 matrix (docs/release/coverage-matrix.json) are re-measured on
+  # every PR with the real prepare route against a scratch DB; the job fails
+  # when ANY cell moves down the S > P > E > O > U ladder (bound lesson lost,
+  # in-band practice lost, honest refusal turned off-band serve or error) or
+  # the servedRole=target count drops. Marketing claims and the matrix cannot
+  # drift apart silently.
+  coverage-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_coverage_matrix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_coverage_matrix"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_coverage_matrix
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm turbo build --filter="./packages/*"
+
+      - name: Migrate the scratch DB (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Import the item banks
+        run: |
+          pnpm assessment:bank:import
+          pnpm assessment:bank:import:v2
+
+      - name: Re-measure the 14×K-12 coverage matrix against the committed baseline
+        run: pnpm --filter @aivo/learning-svc coverage:matrix --check
 
   # integration-svc's real-Postgres suites: LMS classroom-sync readiness,
   # convergence and the teacher class-sync overview, machine alignment with
@@ -1391,7 +1469,10 @@ jobs:
       - name: Evaluation registry gate — frozen suite versions, keyed indexes, no eval content in Git (CC-22)
         run: |
           python ml/scripts/eval_registry.py validate
-          python ml/scripts/eval_registry.py suite-record edu-eval --check
+          # edu-eval/2.0.1 is the evaluator-only version derived from code suite
+          # edu-eval/2.0.0 (the serving answer-withholding validator moved); the
+          # frozen 2.0.0 record is superseded and is never re-checked or edited.
+          python ml/scripts/eval_registry.py suite-record edu-eval --version edu-eval/2.0.1 --supersedes edu-eval/2.0.0 --check
           python ml/scripts/eval_registry.py suite-record aivo-ali --check
           python ml/scripts/eval_registry.py scan-markers ml/evals docs ml/artifacts ml/datasets
 
@@ -1424,6 +1505,9 @@ jobs:
           node --test scripts/__tests__/reconcile-mastery-authority.test.mjs
           pip install -r services/brain-svc/requirements.txt -r services/brain-svc/requirements-dev.txt
           ( cd services/brain-svc && python -m pytest -q tests/test_inbox_realdb.py )
+          # IX03 LMS calendar import: yield, locks, races and rollover against
+          # the migrated school_calendars (0350); skip-clean anywhere else.
+          ( cd services/brain-svc && python -m pytest -q tests/test_ix03_lms_calendar_import_realdb.py )
           ( cd services/recommendation-svc && npx vitest run src/__tests__/apply-persistence.test.ts src/__tests__/brain-command-delivery.test.ts )
 
   # CC-09/CC-10 (infra): every deploy path must render an ACTIVE NetworkPolicy
@@ -1587,7 +1671,10 @@ jobs:
     # main before the E1–E5 learning-svc suites landed and 50–55 min after
     # (main CI 39519003389 hit the old 55 at 55m01s), so 75 leaves headroom
     # instead of turning normal runner variance into a cancelled run.
-    timeout-minutes: 75
+    # 75 → 95: with the IX04 tenant-svc and BX06-IX03 learning/tutor suites
+    # the DB-backed step measured 63.1 min (run 40285848695) and 62.4 min
+    # (40295080754 attempt 3; job 68 min), and this branch adds more suites.
+    timeout-minutes: 95
     services:
       redis:
         image: redis:7-alpine
@@ -1654,6 +1741,7 @@ jobs:
           pnpm --filter @aivo/comms-svc test
           pnpm --filter @aivo/integration-svc test
           pnpm --filter @aivo/identity-svc test
+          pnpm --filter @aivo/tenant-svc test
           pnpm --filter @aivo/data-governance-svc test
           pnpm --filter @aivo/research-svc test
 

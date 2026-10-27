@@ -87,6 +87,7 @@ describe("resolveEnterpriseFlags", () => {
       classroomSyncSubmissions: false,
       classroomSyncFocus: false,
       classroomSyncNotifications: false,
+      classroomSyncCalendars: false,
       // Syllabus-sync program: canonical target is a KILL SWITCH (absent =
       // shipped/on); the four surfaces are dark-launch rollout gates.
       curriculumTargetV2: true,

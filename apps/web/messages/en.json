@@ -49,6 +49,11 @@
       "errorTitle": "Something went wrong",
       "errorBody": "We couldn’t load this right now. Your data is safe — please try again.",
       "errorRef": "Ref: {ref}",
+      "timeoutTitle": "This is taking too long",
+      "unreachableTitle": "We can't reach AIVO right now",
+      "connectionBody": "Check your connection, then try again.",
+      "learnerRetryTitle": "Let's try that again",
+      "learnerRetryBody": "The internet is slow right now.",
       "offlineTitle": "You’re offline",
       "offlineBody": "Changes will sync when you reconnect.",
       "notFoundTitle": "Page not found",
@@ -1220,7 +1225,7 @@
         "sign_language": "Uses sign language",
         "limited_verbal": "A few words",
         "non_verbal": "Communicates without speech",
-        "pre_symbolic": "Pre-symbolic (gestures, reactions)",
+        "pre_symbolic": "Communicates with gestures and reactions",
         "with_prompts": "Independent with prompts",
         "guided": "Guided/hand-steadied",
         "switch_access": "Switch access",
@@ -5878,6 +5883,9 @@
         "objectiveUnverifiedSub": "A lesson that matches your class goal isn't ready yet. We won't hand you a different lesson instead, your goal stays the same.",
         "objectiveUnverifiedCta": "Try again",
         "objectiveUnverifiedCta2": "Back to my stages",
+        "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
+        "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
+        "noLessonForGradeCta": "Back to my tutors",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
@@ -6412,6 +6420,8 @@
       "goal": {
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
+        "practice": "Practice: {title}",
+        "practiceNote": "This practice builds skills for your grade.",
         "supportsLabel": "Helps that are on",
         "supports": {
           "read_aloud": "Read aloud",
@@ -9341,6 +9351,7 @@
       "wrongAccountTitle": "This invite is for a different account",
       "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Switch account",
+      "sentToOtherAccount": "This invitation was sent to a different account.",
       "sentToday": "today",
       "demoLabel": "Preview scenario",
       "scenarios": {
@@ -14547,14 +14558,14 @@
     "functioningLevels": {
       "meta": {
         "title": "Functioning Levels — Learning That Meets Every Student Where They Are",
-        "description": "AIVO adapts across functioning levels, tuning difficulty, pace, modality, and sensory load so learners from low-verbal to standard get an experience that fits — never one-size-fits-all.",
-        "keywords": "functioning levels, adaptive learning levels, special education differentiation, low-verbal learners, sensory load, neurodiverse"
+        "description": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects.",
+        "keywords": "adaptive learning, special education differentiation, communication needs, sensory load"
       },
       "breadcrumb": "Functioning levels",
       "hero": {
         "eyebrow": "Functioning levels",
         "title": "Learning that meets every student where they are",
-        "sub": "AIVO adapts across functioning levels — from low-verbal to standard — tuning difficulty, pace, modality, and sensory load so every learner gets an experience that fits, not a one-size-fits-all track.",
+        "sub": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How AIVO works",
@@ -14579,9 +14590,9 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are functioning levels in AIVO?",
-        "a": "Functioning levels are how AIVO tailors the experience to each learner's needs instead of assuming one default. The Virtual Brain places each learner on a spectrum — from low-verbal to standard — and adapts difficulty, pace, modality, and sensory load accordingly. Levels are a starting point, not a label: the Virtual Brain keeps adjusting as the learner grows, and everything maps to IEP-style goals.",
+        "a": "AIVO tailors the experience to each learner instead of assuming one default. Lessons adapt to how each child communicates and learns, tuning difficulty, pace, modality, and sensory load. A starting point is not a label: the Virtual Brain keeps adjusting as the learner grows. We are expanding support across grades and subjects.",
         "facts": [
-          "Adapts from low-verbal to standard",
+          "Adapts to how each child communicates",
           "Tunes difficulty, pace, and modality",
           "Adjusts sensory load per learner",
           "A starting point, not a fixed label",
@@ -14662,14 +14673,14 @@
         "items": [
           {
             "q": "What functioning levels does AIVO support?",
-            "a": "AIVO adapts across a spectrum from low-verbal to standard, tuning difficulty, pacing, modality, and sensory presentation so the experience fits each learner."
+            "a": "Lessons adapt to how each child communicates and learns. We are expanding support across grades and subjects."
           },
           {
             "q": "Is a functioning level a permanent label?",
             "a": "No. A level is a starting point, not a label. The Virtual Brain keeps adjusting as the learner grows, so the experience moves with them."
           },
           {
-            "q": "How does AIVO support low-verbal learners?",
+            "q": "How does AIVO support learners who communicate in different ways?",
             "a": "AIVO offers low-stimulation modes, visual and audio supports, and reduced language load, with no time pressure — meeting communication needs gently."
           },
           {
@@ -17444,7 +17455,7 @@
           "items": [
             {
               "q": "Does Aivo replace my curriculum?",
-              "a": "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick."
+              "a": "No. Bring your own lesson plans: Aivo adds adaptive practice and progress evidence alongside them, and you decide what is taught. More curriculum sources are coming."
             },
             {
               "q": "Can I use it for more than one child?",
@@ -29236,6 +29247,289 @@
       "subtitle": "Learners in roster order with an access or content issue to act on.",
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
+    }
+  },
+  "supportReason": {
+    "title": "Reason for accessing this student's data",
+    "body": "This is recorded for the school's audit log.",
+    "label": "Reason",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "tooShort": "Enter at least {min} characters.",
+    "tooLong": "Keep it under {max} characters.",
+    "required": "Viewing this student's objective pins needs an access reason.",
+    "add": "Add access reason"
+  },
+  "billing": {
+    "coupon": {
+      "title": "Have a pilot or promo code?",
+      "intro": "Pilot codes from your school, district, or program unlock full platform access. Promo codes apply a discount at checkout.",
+      "inputLabel": "Coupon or pilot code",
+      "apply": "Apply",
+      "checking": "Checking…",
+      "redeem": "Redeem code",
+      "redeeming": "Redeeming…",
+      "accepted": "Code accepted.",
+      "validUntil": "valid until {date}",
+      "emailBound": "reserved for a specific email address — redeem with the account it was sent to",
+      "checkFailed": "We couldn't check that code right now. Please try again.",
+      "invalidFallback": "This code can't be used right now.",
+      "redeemFallback": "The code couldn't be redeemed. Please try again or contact support.",
+      "invalid": {
+        "not_found": "That code doesn't match any active coupon. Check the spelling and try again.",
+        "inactive": "This code has been deactivated. Contact the organization that gave it to you.",
+        "expired": "This code has expired.",
+        "exhausted": "This code has already been fully used.",
+        "not_active_yet": "This code isn't active yet — check the start date on your invitation.",
+        "too_many_requests": "Too many attempts. Please wait a minute and try again.",
+        "missing_code": "Enter a code first."
+      },
+      "redeemError": {
+        "coupon_not_assigned_to_user": "This code is reserved for a different account. Sign in with the email address the code was sent to.",
+        "tenant_mismatch": "This code can't be redeemed for this account.",
+        "per_user_limit_reached": "You've already redeemed this code the maximum number of times.",
+        "exhausted": "This code was just fully used. Contact the organization that gave it to you.",
+        "expired": "This code has expired.",
+        "not_active_yet": "This code isn't active yet — check the start date on your invitation.",
+        "inactive": "This code has been deactivated.",
+        "too_many_requests": "Too many attempts. Please wait a minute and try again.",
+        "not_found": "That code doesn't match any active coupon."
+      },
+      "grant": {
+        "discount": "{pct}% off your subscription at checkout",
+        "days": "{days, plural, one {# day of access} other {# days of access}}",
+        "platform": "platform access",
+        "pilot": "Full platform pilot access — {access}",
+        "pilotSeats": "Full platform pilot access — {access}, up to {seats} learner seats",
+        "subscription": "Subscription grant — {access}"
+      },
+      "redeemed": {
+        "discountTitle": "Discount reserved",
+        "pilotTitle": "Pilot access active",
+        "discountReserved": "Your {pct}% discount is reserved.",
+        "discountAlreadyReserved": "Your {pct}% discount is already reserved.",
+        "reservedUntil": "Reserved until {date}.",
+        "discountNote": "It's applied to your price at checkout and only counts once your payment is confirmed — nothing has been charged yet.",
+        "alreadyRedeemed": "This code was already redeemed for your account — your access is unchanged.",
+        "accessActive": "Your access is now active.",
+        "accessActiveUntil": "Your access is now active until {date}.",
+        "seats": "Includes up to {seats} learner seats.",
+        "startNow": "You can add learners and start learning right away."
+      }
+    },
+    "page": {
+      "individualPlan": "Individual learner subscription"
+    },
+    "checkout": {
+      "pending": {
+        "title": "We're confirming your payment",
+        "body": "Billing hasn't recorded the payment yet. This page updates on its own — please don't pay again."
+      },
+      "ready": {
+        "title": "Your learner's plan is active",
+        "body": "Billing has recorded the subscription and the new plan is ready to use."
+      },
+      "unknown": {
+        "title": "We're confirming your payment",
+        "body": "We can't show a live status for this checkout here. Billing will show the plan once your payment is confirmed — please don't pay again."
+      },
+      "plan": "Plan: <b>{plan}</b>",
+      "checkAgain": "Check again",
+      "checkedTimes": "Checked {count, plural, one {# time} other {# times}}.",
+      "backToLearner": "Back to my learner",
+      "viewBilling": "View billing"
+    },
+    "household": {
+      "loading": "Loading household billing…",
+      "tryAgain": "Try again",
+      "getHelp": "Get help",
+      "learnerFallback": "Learner",
+      "restoreFailed": "Couldn't restore this subscription. Please try again.",
+      "perMonth": "/mo",
+      "perYear": "/yr",
+      "perYearBilledAnnually": "/yr billed annually",
+      "annual": "Annual",
+      "monthly": "Monthly",
+      "sponsor": {
+        "district": "school district",
+        "school": "school",
+        "enterprise": "organization",
+        "pilot": "pilot program",
+        "scholarship": "scholarship",
+        "ngo": "sponsoring organization",
+        "other": "sponsor"
+      },
+      "hold": {
+        "title": "Verify your household to unlock savings",
+        "body": "Your learners qualify for the additional learner discount. Until your household is verified, each learner is charged their plan's list price; once verified, the discount applies and the difference is credited retroactively.",
+        "bodyWithSavings": "Your learners qualify for the additional learner discount — {amount}/mo in household savings. Until your household is verified, each learner is charged their plan's list price; once verified, the discount applies and the difference is credited retroactively.",
+        "cta": "Verify household"
+      },
+      "reconciling": "A subscription is waiting for its payment provider's confirmation — household totals exclude it until the provider confirms (usually under a minute).",
+      "title": "Billing & subscriptions",
+      "subtitle": "Each learner keeps their own plan — manage them independently.",
+      "updating": "Updating household prices… nothing is charged meanwhile.",
+      "updatingAria": "Household prices are updating. Totals will refresh shortly.",
+      "totalAria": "Your household monthly total {amount}.",
+      "monthlyTotal": "Your household monthly total",
+      "scheduled": {
+        "title": "Scheduled change",
+        "body": "A cancellation is scheduled — remaining learners' positions and prices rebalance at period end (see the cancel preview for exact amounts)."
+      },
+      "empty": {
+        "title": "No learner subscriptions yet",
+        "body": "Each learner gets an individual learner subscription. Additional learners earn your household an automatic discount.",
+        "cta": "Add a learner subscription"
+      },
+      "col": {
+        "learner": "Learner",
+        "plan": "Plan",
+        "interval": "Interval",
+        "list": "List",
+        "position": "Position",
+        "discount": "Discount",
+        "net": "Net price",
+        "renews": "Renews",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "sponsored": "Sponsored",
+      "paidLearner": "{pos} paid learner",
+      "rowAria": {
+        "sponsored": "{name}, sponsored access covered by their {sponsor}. Not a paid position.",
+        "paid": "{name}, {plan} individual learner subscription. {pos} paid learner. List {list}. Additional learner discount {percent} percent, minus {discount}. Net {net}.",
+        "plain": "{name}, {plan} individual learner subscription."
+      },
+      "age": "age {age}",
+      "storeSet": "set by the store",
+      "sponsoredAria": "Sponsored — not a paid position.",
+      "positionAria": "{pos} paid learner position. Positions can change when paid learners join or leave.",
+      "waitingFor": "Waiting for {provider} confirmation",
+      "providerFallback": "provider",
+      "coveredBy": "Covered by {sponsor}",
+      "managedBySponsor": "Managed by the sponsor",
+      "manageIn": "Manage in {store}",
+      "restore": "Restore",
+      "changePlan": "Change plan",
+      "cancel": "Cancel",
+      "positionsNote": "Positions follow subscription start order and recalculate automatically when a paid learner leaves, joins, or becomes sponsored.",
+      "addAnother": "+ Add another learner",
+      "status": {
+        "cancels": "Cancels {date}",
+        "paid": "Paid",
+        "trial": "Trial",
+        "pastDue": "Payment issue",
+        "confirming": "Confirming…"
+      },
+      "cancelModal": {
+        "failed": "Couldn't schedule the cancellation. Please try again.",
+        "title": "Cancel {name}'s subscription?",
+        "loading": "Checking the impact on your household…",
+        "keepsAccess": "{name} keeps full access until <b>{date}</b>, then their plan ends.",
+        "periodEndFallback": "the end of the current period",
+        "shiftIntro": "Because {name} holds a paid position, the other learners' positions — and prices — will shift at their next renewal:",
+        "caption": "Price changes for remaining learners if {name}'s plan ends",
+        "col": {
+          "learner": "Learner",
+          "position": "Position",
+          "now": "Now",
+          "after": "After",
+          "change": "Change"
+        },
+        "stays": "stays {pos}",
+        "noChange": "no change",
+        "totalNow": "Your household monthly total now",
+        "totalAfter": "After {name}'s plan ends",
+        "keep": "Keep {name}'s plan",
+        "scheduling": "Scheduling…",
+        "confirm": "Cancel at period end",
+        "restoreNote": "No fees, no partial-month charge. You can restore {name}'s plan until {date} and nothing changes.",
+        "periodEndsFallback": "the period ends"
+      }
+    },
+    "addLearner": {
+      "loading": "Loading your household…",
+      "unavailable": "Household billing is unavailable right now. Please try again shortly.",
+      "learner": {
+        "title": "Who's joining AIVO?",
+        "sub": "Each learner gets their own subscription and learner brain.",
+        "choose": "Choose the learner",
+        "sponsoredNote": "{name} doesn't need a household subscription — their {sponsor} covers full access. You'll be notified if that changes.",
+        "alreadySubscribed": "Already subscribed — {plan}",
+        "noSubscription": "No subscription yet",
+        "sponsored": "Sponsored",
+        "create": "Create a new learner profile"
+      },
+      "plan": {
+        "title": "A plan just for {name}",
+        "discounted": "As your {pos} paid learner, {name}'s plan gets {percent}% off — whichever plan you pick.",
+        "fullPrice": "{name} is your {pos} paid learner, at full list price. Each additional learner after that saves more.",
+        "choose": "Choose {name}'s plan",
+        "preview": "Preview price — confirmed on the quote below.",
+        "interval": "Billing interval",
+        "monthly": "Monthly",
+        "annualFree": "Annual · 2 months free"
+      },
+      "quote": {
+        "title": "{name}'s individual learner subscription",
+        "err": {
+          "duplicate": "{name} already has a live subscription — nothing was charged.",
+          "sponsored": "{name}'s access is sponsored — they don't need a household subscription, and nothing was charged.",
+          "providerDiscount": "Our payment provider can't apply this household discount automatically yet. Your account has been routed to our billing team — no incorrect amount was charged.",
+          "campaign": "{message} Nothing was charged.",
+          "unavailable": "Checkout is unavailable right now. Please try again."
+        },
+        "changed": {
+          "title": "The price changed before checkout",
+          "body": "Your previous quote ({old}) is no longer valid — your household's paid learners changed. Review {name}'s new price ({next}) and approve it again below. Nothing has been charged."
+        },
+        "promo": {
+          "aria": "Promotion code",
+          "label": "Promotion code (optional)",
+          "apply": "Apply",
+          "remove": "Remove code"
+        },
+        "expired": "Your previous quote expired, so we fetched a fresh price. Review it and approve again — nothing has been charged.",
+        "removeCodeHint": "Remove the code to see your price without it.",
+        "held": "{name} qualifies for the {percent}% additional learner discount. It applies — retroactively, as a credit — once your household is verified. Until then this quote is at list price.",
+        "heldWithAmount": "{name} qualifies for the {percent}% additional learner discount (−{amount}). It applies — retroactively, as a credit — once your household is verified. Until then this quote is at list price.",
+        "notApplied": "The code {code} isn't included in this price — household checkout can't apply promotion codes here yet. The price below is what you'd pay.",
+        "notSelected": "{code} isn't used in this price — {reason} Offers aren't stacked; the price below is what you'd pay.",
+        "listPrice": "List price — {plan}, {interval}",
+        "position": "Household position",
+        "discount": "Additional learner discount",
+        "price": "{name}'s price",
+        "campaignPercent": "{percent}% off the first charge",
+        "firstChargeOnly": "first charge only",
+        "firstCharge": "First charge",
+        "renewsAt": "Then renews at",
+        "totalToday": "Household total today",
+        "totalAfter": "Household total after adding {name}",
+        "consentCampaign": ", plus {code} on the first charge",
+        "consentCampaignWithFirst": ", plus {code} on the first charge — first charge {amount}",
+        "consentAria": "I approve {name}'s subscription at {amount} with the {percent}% additional learner discount applied{campaign}.",
+        "consent": "I approve {name}'s subscription at <b>{amount}</b> ({percent}% additional learner discount applied{campaign}). Prices may shift if my household's paid learners change — I'll always be shown the change first.",
+        "starting": "Starting checkout…",
+        "pay": "Confirm and pay {amount}",
+        "quote": "Quote",
+        "expires": "expires"
+      },
+      "campaign": {
+        "cantUse": "This code can't be used: {clause}",
+        "cantApply": "This code can't be applied.",
+        "reason": {
+          "not_found": "we couldn't find that code — check the spelling.",
+          "not_a_price_campaign": "it grants access rather than a price discount; redeem it from your billing page instead.",
+          "inactive": "it is no longer available.",
+          "not_active_yet": "it isn't active yet.",
+          "expired": "it has expired.",
+          "exhausted": "it has reached its redemption limit.",
+          "per_user_limit_reached": "you've already used it the maximum number of times.",
+          "customer_restricted": "it is reserved for a different account.",
+          "household_discount_selected": "your recurring household discount applies instead, and it repeats every renewal.",
+          "household_pending_verification": "your household is still being verified, so no discount applies to this quote yet."
+        }
+      }
     }
   }
 }

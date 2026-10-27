@@ -15,6 +15,7 @@
     "@aivo/db": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/rate-limit": "workspace:*",
     "@aivo/scheduling": "workspace:*",
     "@aivo/security": "workspace:*",
     "@fastify/cors": "^11.0.0",

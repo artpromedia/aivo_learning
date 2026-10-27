@@ -12,7 +12,10 @@ Format: "<family>/<date>.<n>" — date of last change plus a same-day counter.
 
 PROMPT_VERSIONS: dict[str, str] = {
     # services/prompt_builder.py — content generation + tutor chat system prompts
-    "content_generation": "content-generation/2026-07-04.1",
+    # (2026-10-26: the curriculum-grounding block names its source only as the
+    # resolver's sourceStatus states it — "published curriculum" for a
+    # published version, "standards catalogue" for a catalogue-backed target).
+    "content_generation": "content-generation/2026-10-26.1",
     "tutor_chat": "tutor-chat/2026-07-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-07-04.1",
@@ -25,7 +28,9 @@ PROMPT_VERSIONS: dict[str, str] = {
     # workflow-scoped action briefs, untrusted-source discipline.
     "planning_turn": "planning-turn/2026-08-28.1",
     # services/baseline_generator.py — baseline assessment generation
-    "baseline": "baseline/2026-07-04.1",
+    # (2026-10-26: BX10 — the curriculum-anchor block follows each subject's
+    # standards provenance; a Common Core stand-in is never "district-approved").
+    "baseline": "baseline/2026-10-26.1",
     # services/prompt_builder.py — blueprint-constrained baseline item
     # PRESENTATION rewrite (ADR 0014 Decision 5). Uses the semver format
     # "baseline-present/<major.minor.patch>" because assessment-svc pins it

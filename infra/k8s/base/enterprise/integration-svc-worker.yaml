@@ -34,6 +34,41 @@ spec:
         - name: AIVO_FEATURE_SIS_SYNC
           valueFrom:
             configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_SIS_SYNC, optional: true}
+        # IX04: the worker runs the same crons as the API tier, including the
+        # fleet-safe lms-passback drain, which posts LTI rows only while
+        # AIVO_FEATURE_LTI_13 is on and Classroom/Canvas/Schoology rows only
+        # while CLASSROOM_SYNC AND _SUBMISSIONS are on. Values stay in
+        # aivo-enterprise-flags (all "false" today) — wiring only.
+        - name: AIVO_FEATURE_LTI_13
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_LTI_13, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_FOCUS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_FOCUS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, optional: true}
+        - name: IDENTITY_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: IDENTITY_SVC_URL, optional: true}
+        - name: TENANT_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: TENANT_SVC_URL, optional: true}
+        # IX03: the classroom-sync calendar step posts LMS term/break dates to
+        # brain-svc's service-only import route (boot-env: optional — without
+        # it the step reports brain_unconfigured instead of refusing boot).
+        - name: BRAIN_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: BRAIN_SVC_URL, optional: true}
           # No HTTP probes — liveness is a lightweight self-check the worker
           # writes; readiness is not applicable to a queue consumer.
         resources:

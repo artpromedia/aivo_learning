@@ -100,3 +100,70 @@ application) — the audit-trail release gate enforces coverage.
 
 Operational dashboard: the District Readiness Center is the per-tenant
 health surface; fleet-level dashboards key off the counters above.
+
+## 6. Holiday learning (BX08) — staged rollout
+
+BX08 makes breaks preview what comes next at the child's own level, without a
+parent having to start anything: pacing plans exist for every school-bound
+learner, the resolver steers on break days, the system proposes a plan seven
+days before a break and the family decides once. All of it ships **dark**:
+`AIVO_FEATURE_HOLIDAY_PLANS` stays `"false"` in
+`infra/k8s/base/enterprise/feature-flags-configmap.yaml` and
+`infra/k8s/web/base/feature-flags-configmap.yaml` (no BX08 change touched a
+configmap value).
+
+What runs regardless of the flag, and what the flag gates:
+
+| Piece | Gate | Kill / tuning |
+|---|---|---|
+| Pacing plans generated/refreshed on calendar publish/import/save, curriculum publish, classroom join, family learning period (brain-svc `pacing_refresh.py`, deterministic, never the AI scope generator) | always on (it only lays existing curriculum onto existing calendars) | per-call best effort; failures left to the repair job |
+| Nightly pacing repair (`run_pacing_repair_loop`, fleet-safe advisory lock) | always on | `BRAIN_PACING_REPAIR_ENABLED=false`; `BRAIN_PACING_REPAIR_INTERVAL_SECONDS` (default 86400) |
+| Break-mode resolver target (`breakTarget`, `holiday_prep` / `summer_bridge`) in brain-svc `curriculum-context` | computed always; learning-svc teaches it only when `holidayPlans` is on | `AIVO_KILL_HOLIDAY_PLANS` |
+| Holiday plan lifecycle cron in family-svc (propose 7 days ahead → activate → end on the first school day) | no-op unless `holidayPlans` | `AIVO_KILL_HOLIDAY_PLANS`; `HOLIDAY_LIFECYCLE_PERIOD_MS` (default 1 h) |
+| Per-learner setting `holidayLearning: automatic \| ask_me \| off` (`learner_settings.alignment_preferences`) | read only by the lifecycle cron | tenant default `tenants.settings.holidayLearningDefault`; platform default **`ask_me`** (D-28) |
+| Holiday and planning assistants (`planningAssistant`, `holidayLearningAssistant`) — plan tier `aivo-reasoner`, self-hosted only, `self_hosted_unavailable` fallback | **stay off** in every stage below | until B08 and the reasoner's serving evidence land |
+
+### Stages (per tenant)
+
+1. **H0 — dark (default, today).** Flag false everywhere. Pacing triggers and
+   the nightly repair already run: watch `brain_pacing_plans_*` counters and
+   the repair pass summary (learners seen / plans created / re-laid / skipped
+   by reason). Nothing reaches a learner or a parent.
+2. **H1 — internal tenant, `ask_me`.** Enable `holidayPlans` for one internal
+   tenant ≥14 days before its next break, tenant default `ask_me`. Proposals
+   appear as DRAFT plans (`proposed: true`) with a parent notification; nothing
+   activates without the parent's approval.
+3. **H2 — pilot districts, `ask_me`.** Enable for pilot tenants whose
+   Readiness Center shows a verified calendar WITH TERMS (district calendars
+   suffice; a family learning period adds break days and never replaces the
+   district's terms). Hold one full break.
+4. **H3 — `automatic` where the tenant chooses it.** A tenant may set
+   `holidayLearningDefault: automatic` (D-28 decides the platform default; the
+   code reads the tenant policy and works either way). Parents can still
+   choose `ask_me` or `off`, and a declined proposal is never re-proposed.
+5. **H4 — wide.** Flip the configmap default only after two breaks pass in
+   pilot with the go criteria below holding, and a human signs the flip.
+
+### Go criteria (each must be green, on the commit being rolled out)
+
+These are the BX08 acceptance tests; a stage advances only when all pass on a
+fresh migrated database and the live checks hold for the pilot tenants.
+
+| # | Criterion | Evidence |
+|---|---|---|
+| G1 | A calendar with a 2-week winter break and a June–August summer gives the learner's pacing plan `break` weeks in Dec/Jan and `summer` weeks Jun–Aug (trailing breaks walked; no invented instruction weeks). | brain-svc pacing-engine tests (`test_bx08_*`); live: repair pass reports every pilot learner with a terms calendar holds a plan |
+| G2 | On a break day, a grade-5 child at math delivery level 3 is prepared a **grade-4** math skill with mode `holiday_prep` (preview = delivery level + 1, capped at enrolled + 1; provenance records both). | brain-svc resolver tests + learning-svc `bx08-break-target` suite |
+| G3 | In summer with the summer bridge opted in, the target is `summer_bridge` and next-band standards are accepted (validated at the preview band, not the current grade). | brain-svc summer-bridge tests |
+| G4 | With `holidayLearning: automatic`, the proposed plan activates on the break's first day and ends itself (`ENDED`, reason `break_over`) on the first school day — in the learner's timezone (the governing term calendar's), never UTC. `ask_me` keeps the parent's approve step; `off` proposes nothing. | family-svc `bx08-holiday-lifecycle` suite (incl. the America/Los_Angeles boundary case) |
+| G5 | A family learning period adds break days to the learner's effective calendar; the district's terms and timezone are still present. | family-svc + brain-svc effective-calendar tests |
+| G6 | A homeschool learner with no calendar is unchanged: no break target, no proposal, no pacing plan written. | brain-svc resolver + lifecycle tests |
+| G7 | No model call in pacing generation, the proposer or the resolver; the holiday/planning assistants resolve their plan tier to `aivo-reasoner` with no hosted vendor reachable, and fail closed with `self_hosted_unavailable`. | ai-svc `test_bx08_agent_tiers_self_hosted.py`, `test_planning_loop.py` |
+| G8 | Child-facing copy never says "the AI", never uses grade-gap language and never claims a decision the server did not make; parent notifications name the break and its dates and say what the parent can do. | learning-svc + family-svc copy tests |
+| G9 | Live, per pilot tenant: zero `holiday_plan_*` dead-letters, no plan ACTIVE after its first school day, and no proposal for a learner whose setting is `off`. | family-svc lifecycle logs + `holiday_learning_progress_events` |
+
+**No-go / rollback:** `AIVO_KILL_HOLIDAY_PLANS=true` stops proposals,
+activation and break-mode teaching at once; existing plans freeze in place
+(§3). The pacing triggers and repair stay on (`BRAIN_PACING_REPAIR_ENABLED=false`
+stops the repair alone). Email for holiday-plan notifications waits on a
+comms-svc template (`holiday_plan_update`); until then the in-app parent
+notification is the delivery and the `email_outbox` rows stay `pending`.

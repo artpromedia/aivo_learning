@@ -214,6 +214,21 @@ async function auditDistrictRead(
   }
 }
 
+// Platform-governed rollout keys (D-29): only AIVO operators change these, through
+// PATCH /api/admin/tenants/:tenantId/flags/:flagKey (flags.manage, hash-chained audit).
+export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
+  "classroomSync",
+  "classroomSyncSubmissions",
+  "classroomSyncFocus",
+  "classroomSyncNotifications",
+  "classroomSyncCalendars",
+] as const;
+
+function sameOverrideValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  return typeof a === "object" && a !== null && typeof b === "object" && b !== null && JSON.stringify(a) === JSON.stringify(b);
+}
+
 export async function registerDistrictRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
@@ -1681,7 +1696,41 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           updates.branding.logoBytes = null;
         }
       }
-      if (body.featureOverrides !== undefined) updates.featureOverrides = body.featureOverrides;
+      if (body.featureOverrides !== undefined) {
+        // IX03 / D-29: a district admin cannot switch classroom sync (or any
+        // of its stages) on or off for itself — that is a per-tenant rollout
+        // decision with its own approvals and evidence. Setting a governed
+        // key to anything other than its stored value (absent ≠ false) is
+        // refused before anything is written; a body that omits or echoes
+        // them carries the stored values through, so a settings save from
+        // the district console never deletes an operator's override.
+        const incoming =
+          body.featureOverrides && typeof body.featureOverrides === "object" && !Array.isArray(body.featureOverrides)
+            ? (body.featureOverrides as Record<string, unknown>)
+            : {};
+        const [stored] = await db
+          .select({ featureOverrides: districtSettings.featureOverrides })
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, tid))
+          .limit(1);
+        const prior = (stored?.featureOverrides || {}) as Record<string, unknown>;
+        const changed = PLATFORM_GOVERNED_OVERRIDE_KEYS.filter(
+          (key) => Object.prototype.hasOwnProperty.call(incoming, key) && !sameOverrideValue(incoming[key], prior[key]),
+        );
+        if (changed.length > 0) {
+          return reply.status(403).send({
+            error: "platform_governed_flag",
+            keys: changed,
+            detail: "Classroom sync enablement is set by AIVO operators.",
+          });
+        }
+        const next: Record<string, unknown> = { ...incoming };
+        for (const key of PLATFORM_GOVERNED_OVERRIDE_KEYS) {
+          if (Object.prototype.hasOwnProperty.call(prior, key)) next[key] = prior[key];
+          else delete next[key];
+        }
+        updates.featureOverrides = next;
+      }
       // Wave C (G5): recommendation-approval delegation. Strictly-shaped:
       // exactly the two boolean switches, normalized so a truthy string can
       // never widen approval rights. recommendation-svc reads this row on

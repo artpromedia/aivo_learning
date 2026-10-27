@@ -31,7 +31,7 @@
  * LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally invalidates cells.
  */
 import { createHash } from "node:crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -351,6 +351,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           objectiveGradeBand: c.curriculum.objectiveGradeBand,
           targetStatus: c.curriculum.targetStatus,
           bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
+          // BX06: present only when the target carries a class-objective
+          // binding, so pre-BX06 cells keep their exact grounding keys.
+          ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
         }
       : {
           curriculumVersionRef: cell.curriculumVersionRef ?? null,
@@ -378,6 +381,34 @@ export function scriptGroundingKey(cell: LeveledCell): string {
  * contract — a numeric grade argument or a skill-code stamp is not an
  * enforceable objective.
  */
+/**
+ * BX06 — the class (teacher/school) objective the lesson teaches or builds
+ * toward, for the generator's grounding block: the objective text verbatim,
+ * its unit title and the mapped graph skill(s). For a BRIDGE the objective is
+ * the destination — the lesson teaches the bridge skill at the learner's
+ * delivery level and never the objective itself. Null when no binding.
+ */
+export function classObjectiveBlock(c: LessonInstructionContract): Record<string, unknown> | null {
+  const b = c.curriculum.objectiveBinding;
+  if (!b) return null;
+  return {
+    binding: b.state,
+    objectiveId: b.objectiveId,
+    objectiveText: b.objectiveText,
+    unitTitle: b.unitTitle,
+    sourceType: b.sourceType,
+    mappedSkillIds: [...b.mappedSkillIds],
+    destinationSkillId: b.destinationSkillId,
+    walkedSkillId: b.walkedSkillId,
+    instruction:
+      b.state === "bound"
+        ? "teach this class objective at the learner's delivery level"
+        : b.state === "bridge"
+          ? "teach the bridge skill as a step toward this class objective; do not teach or claim the objective itself"
+          : "practice only: this lesson is not the class objective and must not claim to be",
+  };
+}
+
 export function curriculumContextFor(cell: LeveledCell): Record<string, unknown> | null {
   const c = cell.instructionContract ?? null;
   if (!c) return null;
@@ -417,6 +448,7 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     targetLanguage: c.language.targetLanguage,
     pinnedSources: (cell.pinnedSources ?? c.sources.pinned).map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash })),
     sourcesRequired: c.sources.required,
+    ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
   };
 }
 
@@ -863,36 +895,240 @@ export function dbScriptStore(db: any): ScriptStore {
       return row ?? null;
     },
     async save(cell, row) {
-      // R04: every row written through this store carries its grounding key
-      // and original inputs — a direct caller that omits them still gets a
-      // row the keyed lookup can find and verify.
-      const groundingKey = row.groundingKey ?? scriptGroundingKey(cell);
-      const generationInputs = row.generationInputs ?? generationInputsFor(cell, groundingKey, curriculumContextFor(cell), new Date());
-      const [inserted] = await db
-        .insert(generatedLessonScripts)
-        .values({
-          tutorSlug: cell.tutorSlug,
-          subjectKey: row.subjectKey,
-          skillCode: cell.skillCode,
-          gradeTarget: cell.gradeTarget,
-          deliveryLevel: cell.deliveryLevel,
-          readingDemand: cell.readingDemand ?? null,
-          template: row.template,
-          model: row.model,
-          qualityLog: row.qualityLog,
-          status: "active",
-          locale: cell.locale,
-          accessPlanClass: cell.accessPlanClass,
-          promptVersion: LESSON_PROMPT_VERSION,
-          modelPolicyVersion: MODEL_POLICY_VERSION,
-          curriculumVersionRef: cell.curriculumVersionRef ?? null,
-          contentHash: row.contentHash,
-          safetyGateResult: row.safetyGateResult,
-          groundingKey,
-          generationInputs,
-        })
-        .returning({ id: generatedLessonScripts.id });
-      return { id: inserted.id };
+      return saveScriptRow(db, cell, row, "active");
     },
   };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function saveScriptRow(
+  db: any,
+  cell: LeveledCell,
+  row: Parameters<ScriptStore["save"]>[1],
+  status: "active" | "candidate",
+): Promise<{ id: string }> {
+  // R04: every row written through this store carries its grounding key
+  // and original inputs — a direct caller that omits them still gets a
+  // row the keyed lookup can find and verify.
+  const groundingKey = row.groundingKey ?? scriptGroundingKey(cell);
+  const generationInputs = row.generationInputs ?? generationInputsFor(cell, groundingKey, curriculumContextFor(cell), new Date());
+  const [inserted] = await db
+    .insert(generatedLessonScripts)
+    .values({
+      tutorSlug: cell.tutorSlug,
+      subjectKey: row.subjectKey,
+      skillCode: cell.skillCode,
+      gradeTarget: cell.gradeTarget,
+      deliveryLevel: cell.deliveryLevel,
+      readingDemand: cell.readingDemand ?? null,
+      template: row.template,
+      model: row.model,
+      qualityLog: row.qualityLog,
+      status,
+      locale: cell.locale,
+      accessPlanClass: cell.accessPlanClass,
+      promptVersion: LESSON_PROMPT_VERSION,
+      modelPolicyVersion: MODEL_POLICY_VERSION,
+      curriculumVersionRef: cell.curriculumVersionRef ?? null,
+      contentHash: row.contentHash,
+      safetyGateResult: row.safetyGateResult,
+      groundingKey,
+      generationInputs,
+    })
+    .returning({ id: generatedLessonScripts.id });
+  return { id: inserted.id };
+}
+
+/**
+ * The full cross-learner cache-key predicate (ADR 0014 + R04) minus status —
+ * shared by the serving lookup, the certified lookup and the pre-generation
+ * idempotency check so the three can never drift apart.
+ */
+function cacheKeyPredicate(cell: LeveledCell) {
+  return and(
+    eq(generatedLessonScripts.groundingKey, scriptGroundingKey(cell)),
+    eq(generatedLessonScripts.tutorSlug, cell.tutorSlug),
+    eq(generatedLessonScripts.skillCode, cell.skillCode),
+    eq(generatedLessonScripts.gradeTarget, cell.gradeTarget),
+    eq(generatedLessonScripts.deliveryLevel, cell.deliveryLevel),
+    cell.readingDemand == null
+      ? isNull(generatedLessonScripts.readingDemand)
+      : eq(generatedLessonScripts.readingDemand, cell.readingDemand),
+    eq(generatedLessonScripts.accessPlanClass, cell.accessPlanClass),
+    eq(generatedLessonScripts.locale, cell.locale),
+    eq(generatedLessonScripts.promptVersion, LESSON_PROMPT_VERSION),
+    eq(generatedLessonScripts.modelPolicyVersion, MODEL_POLICY_VERSION),
+    isNull(generatedLessonScripts.retiredAt),
+  );
+}
+
+const SCRIPT_ROW_COLUMNS = {
+  id: generatedLessonScripts.id,
+  template: generatedLessonScripts.template,
+  model: generatedLessonScripts.model,
+  qualityLog: generatedLessonScripts.qualityLog,
+  safetyGateResult: generatedLessonScripts.safetyGateResult,
+  contentHash: generatedLessonScripts.contentHash,
+  createdAt: generatedLessonScripts.createdAt,
+  generationInputs: generatedLessonScripts.generationInputs,
+} as const;
+
+/**
+ * BX03 item 2 — the PRE-GENERATION store: `save` writes `status: 'candidate'`
+ * (never selected by prepare, whose lookups bind to 'active' / 'certified'),
+ * and `loadActive` answers the idempotency question "does this cell already
+ * hold a live script in ANY state" — so a resumed run re-generates nothing
+ * that exists as a candidate, a certified script, or a live-generated row.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function candidateScriptStore(db: any): ScriptStore {
+  return {
+    async loadActive(cell) {
+      const [row] = await db
+        .select(SCRIPT_ROW_COLUMNS)
+        .from(generatedLessonScripts)
+        .where(
+          and(
+            cacheKeyPredicate(cell),
+            inArray(generatedLessonScripts.status, ["candidate", "certified", "active"]),
+          ),
+        )
+        .orderBy(desc(generatedLessonScripts.createdAt))
+        .limit(1);
+      return row ?? null;
+    },
+    async save(cell, row) {
+      return saveScriptRow(db, cell, row, "candidate");
+    },
+  };
+}
+
+export interface CertifiedScriptRow extends GeneratedScriptRow {
+  scorecardSha256: string | null;
+  scorecardImageDigest: string | null;
+  certifiedAt: Date | null;
+}
+
+/** The serve-ready resolution of a PROMOTED (certified) script — the same
+ * fields the generated outcome carries, plus the promotion record prepare
+ * persists into the serve provenance. */
+export interface ResolvedCertifiedScript {
+  template: LessonTemplate;
+  scriptId: string;
+  model: string | null;
+  promptVersion: string;
+  modelPolicyVersion: string;
+  contentHash: string;
+  qualityGateResult: Record<string, unknown> | null;
+  safetyGateResult: Record<string, unknown> | null;
+  generatedAt: Date;
+  groundingReceipt: GroundingReceipt;
+  certified: {
+    scorecardSha256: string | null;
+    scorecardImageDigest: string | null;
+    certifiedAt: Date | null;
+  };
+}
+
+/**
+ * BX03 item 4 — resolve the certified script for a cell, with the SAME
+ * re-serve honesty rules as the active-cache path: schema re-validation,
+ * original-inputs match, and a fresh deterministic grounding receipt whose
+ * hard failure refuses the re-serve. Returns null when no certified row
+ * exists for this cell on THIS image, or when the row no longer passes —
+ * the caller then falls through to the next source in the selection order.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function resolveCertifiedTemplate(
+  db: any,
+  cell: LeveledCell,
+  log: LogLike,
+): Promise<ResolvedCertifiedScript | null> {
+  const row = await loadCertifiedScript(db, cell);
+  if (!row) return null;
+  const template = validateGeneratedTemplate(row.template, cell);
+  if (!template) {
+    log.warn(
+      { event: "lesson_gen.certified_invalid", cell: templateId(cell), scriptId: row.id },
+      "certified script failed schema validation; falling through",
+    );
+    return null;
+  }
+  const groundingKey = scriptGroundingKey(cell);
+  const original = row.generationInputs ?? null;
+  if (!original || original.groundingKey !== groundingKey) {
+    log.warn(
+      { event: "lesson_gen.certified_inputs_mismatch", cell: templateId(cell), scriptId: row.id },
+      "certified script's original inputs do not match the current contract bundle; falling through",
+    );
+    return null;
+  }
+  const contentHash = row.contentHash ?? lessonContentHash(template);
+  const groundingReceipt = computeGroundingReceipt(cell, template, contentHash, row.model ?? null, {
+    original,
+    cachedScriptId: row.id,
+  });
+  if (groundingReceipt.hardFailure) {
+    log.warn(
+      {
+        event: "lesson_gen.certified_grounding_gate_failed",
+        cell: templateId(cell),
+        scriptId: row.id,
+        verdicts: groundingReceipt.validatorVerdicts,
+      },
+      "certified script failed a deterministic grounding gate; refusing to serve it",
+    );
+    return null;
+  }
+  return {
+    template,
+    scriptId: row.id,
+    model: row.model ?? null,
+    promptVersion: LESSON_PROMPT_VERSION,
+    modelPolicyVersion: MODEL_POLICY_VERSION,
+    contentHash,
+    qualityGateResult: row.qualityLog ?? null,
+    safetyGateResult: row.safetyGateResult ?? null,
+    generatedAt: row.createdAt ?? new Date(),
+    groundingReceipt,
+    certified: {
+      scorecardSha256: row.scorecardSha256,
+      scorecardImageDigest: row.scorecardImageDigest,
+      certifiedAt: row.certifiedAt,
+    },
+  };
+}
+
+/**
+ * BX03 item 4 — the serving lookup for a PROMOTED script: `status:
+ * 'certified'` AND the promotion's scorecard was sealed for exactly the
+ * image this process is running (`LESSON_IMAGE_DIGEST`). A certified row
+ * from an earlier image never serves — every release needs a fresh sealed
+ * scorecard and a fresh promotion, same as the boot verifier's rule.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function loadCertifiedScript(
+  db: any,
+  cell: LeveledCell,
+  imageDigest: string | undefined = process.env.LESSON_IMAGE_DIGEST,
+): Promise<CertifiedScriptRow | null> {
+  if (!imageDigest || !/^sha256:[0-9a-f]{64}$/.test(imageDigest)) return null;
+  const [row] = await db
+    .select({
+      ...SCRIPT_ROW_COLUMNS,
+      scorecardSha256: generatedLessonScripts.scorecardSha256,
+      scorecardImageDigest: generatedLessonScripts.scorecardImageDigest,
+      certifiedAt: generatedLessonScripts.certifiedAt,
+    })
+    .from(generatedLessonScripts)
+    .where(
+      and(
+        cacheKeyPredicate(cell),
+        eq(generatedLessonScripts.status, "certified"),
+        eq(generatedLessonScripts.scorecardImageDigest, imageDigest),
+      ),
+    )
+    .orderBy(desc(generatedLessonScripts.certifiedAt))
+    .limit(1);
+  return row ?? null;
 }

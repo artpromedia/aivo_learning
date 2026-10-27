@@ -28,7 +28,10 @@ import { registerBaselineReadinessNotificationRoutes } from "./routes/baseline-r
 import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
 import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
+import { registerUnsubscribeRoutes } from "./routes/unsubscribe.js";
 import { runDigestCleanupOnce } from "./lib/digest-cleanup.js";
+import { runEmailOutboxRetentionOnce } from "./lib/email-outbox-retention.js";
+import { startRateLimitCleanup } from "@aivo/rate-limit";
 import {
   runContributionNudgeForScheduler,
   runExpiryWarningForScheduler,
@@ -36,6 +39,7 @@ import {
 import { runBrainChangeReminderForScheduler } from "./lib/brainChangeReminderService.js";
 import { setEmailOutboxDb } from "./lib/postmark.js";
 import { recordProviderEvent } from "./lib/email-outbox.js";
+import { applyProviderSuppression } from "./lib/email-suppression.js";
 import { startEmailOutboxWorker, type EmailWorkerHandle } from "./lib/email-worker.js";
 
 const logger = createLogger("comms-svc");
@@ -130,6 +134,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerBaselineReadinessNotificationRoutes(app, db);
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
+  registerUnsubscribeRoutes(app, db);
   registerEmailEventsRoutes(app, {
     recordEvent: async (ev) => {
       try {
@@ -140,6 +145,9 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
           "failed to reconcile provider event against email_outbox",
         );
       }
+      // Not caught: a lost suppression must surface as a 5xx so the provider
+      // redelivers the event batch.
+      await applyProviderSuppression(db, ev);
     },
   });
 
@@ -180,6 +188,14 @@ async function start() {
     log: logger,
     run: () => runDigestCleanupOnce(db),
   });
+  startSafeCron({
+    jobName: "comms.email-outbox-retention",
+    lock,
+    ledger,
+    log: logger,
+    run: () => runEmailOutboxRetentionOnce(db),
+  });
+  const stopRateLimitCleanup = startRateLimitCleanup(db as any);
 
   // ADR 0011 Phase 10 / BD-12: durable task escalation + expiry sweep —
   // high-priority unread tasks past the window get their escalation marker;
@@ -246,6 +262,7 @@ async function start() {
   }
 
   app.addHook("onClose", async () => {
+    stopRateLimitCleanup();
     if (emailWorker) await emailWorker.stop();
   });
 

@@ -1,0 +1,32 @@
+{
+  "name": "@aivo/answer-withholding",
+  "version": "0.1.0",
+  "private": true,
+  "description": "answer-withholding/1 — the shared post-generation check that every child-facing AI reply passes: the AI helps the child learn and never does the child's work (BX07). TypeScript twin of ai-svc's answer_withholding.py, pinned to the same fixtures.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

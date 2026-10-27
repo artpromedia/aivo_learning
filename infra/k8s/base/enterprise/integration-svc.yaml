@@ -27,6 +27,43 @@ spec:
         - name: AIVO_FEATURE_LTI_13
           valueFrom:
             configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_LTI_13, optional: true}
+        # IX04: Classroom Sync master + sub-capability flags (values live in
+        # aivo-enterprise-flags, all "false" today). Before this wiring the
+        # keys existed in the ConfigMap but never reached the pod, so flipping
+        # them did nothing. Assignment creation and grade passback for Google
+        # Classroom / Canvas / Schoology need CLASSROOM_SYNC AND _SUBMISSIONS.
+        - name: AIVO_FEATURE_CLASSROOM_SYNC
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_FOCUS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_FOCUS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, optional: true}
+        - name: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS
+          valueFrom:
+            configMapKeyRef: {name: aivo-enterprise-flags, key: AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, optional: true}
+        # IX04: LTI JIT provisioning (identity-svc link-user, tenant-svc
+        # course-link/enroll) and teacher API assignments (course-link).
+        # boot-env.ts requires both in production; service discovery comes
+        # from the shared aivo-svc-urls ConfigMap (same source the Helm
+        # services envFrom).
+        - name: IDENTITY_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: IDENTITY_SVC_URL, optional: true}
+        - name: TENANT_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: TENANT_SVC_URL, optional: true}
+        # IX03: the classroom-sync calendar step posts LMS term/break dates to
+        # brain-svc's service-only import route (boot-env: optional — without
+        # it the step reports brain_unconfigured instead of refusing boot).
+        - name: BRAIN_SVC_URL
+          valueFrom:
+            configMapKeyRef: {name: aivo-svc-urls, key: BRAIN_SVC_URL, optional: true}
         readinessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 5}
         livenessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 15}
         resources:

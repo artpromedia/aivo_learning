@@ -21,6 +21,10 @@ const SUPPORT_ICON: Record<LessonGoal["supports"][number], string> = {
 export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null | undefined; tutor: TutorShellIdentity; largeText?: boolean }) {
   const t = useTranslations("learner.lesson.goal");
   if (!goal) return null;
+  // B23/C1: a practice serve shows the SERVED lesson's own goal with a
+  // Practice label — the planner objective never renders above a lesson that
+  // teaches something else. Absent kind = legacy payload = objective.
+  const practice = goal.kind === "practice";
   return (
     <section
       aria-label={t("label")}
@@ -29,7 +33,14 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
       style={{ background: tutor.tint, borderColor: tutor.border }}
     >
       <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-ink/60">{t("label")}</div>
-      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`}>{goal.goal}</p>
+      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`} data-testid={practice ? "lesson-goal-practice" : undefined}>
+        {practice ? t("practice", { title: goal.goal }) : goal.goal}
+      </p>
+      {practice ? (
+        <p data-testid="lesson-goal-practice-note" className="mt-0.5 text-[12.5px] leading-snug text-ink/70">
+          {t("practiceNote")}
+        </p>
+      ) : null}
       {goal.warmUp ? (
         <p data-testid="lesson-warmup-chip" className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 text-[12px] font-bold text-ink">
           ✦ {t("warmUp", { skill: goal.warmUp })}

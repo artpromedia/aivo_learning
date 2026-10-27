@@ -104,12 +104,26 @@ def test_golden_cases_cover_every_evidence_kind():
 
 
 def test_nothing_is_inferred_from_a_zip_without_a_district_mapping():
-    out = _resolver().resolve(ResolveRequest(country="US", postal_code="90210"))
+    # BX10: ZIPs resolve through the NCES directory. 55003 lies wholly in
+    # Stillwater Area (2738190), which has no catalogue scope — so the ZIP is
+    # unmapped and the state is still never inferred from it.
+    out = _resolver().resolve(ResolveRequest(country="US", postal_code="55003"))
     assert out["status"] == "unresolved"
     assert out["reason"] == "postal_code_not_mapped"
     assert out["candidates"] == []
-    # The ZIP prefix could "suggest" California; the resolver must not.
-    assert "us-ca-cde" not in json.dumps(out)
+    assert "2738190" in out["message"]
+    assert "us-mn-mde" not in json.dumps(out)
+    # 55117 spans Roseville (52%, unscoped), Saint Paul (47%) and White Bear
+    # Lake: the hand list once claimed it for Saint Paul, the dominant-LEA
+    # rule then called it unmapped; both were picks. Now nothing is picked.
+    split = _resolver().resolve(ResolveRequest(country="US", postal_code="55117"))
+    assert split["reason"] == "selection_required" and split["selectionRequired"] is True
+    assert split["resolvedJurisdiction"]["districtId"] is None
+    assert "us-mn-mde" not in json.dumps(split)
+    # A ZIP absent from the NCES overlaps entirely is unmapped too.
+    miss = _resolver().resolve(ResolveRequest(country="US", postal_code="00000"))
+    assert miss["reason"] == "postal_code_not_mapped"
+    assert "us-ca-cde" not in json.dumps(miss)
 
 
 def test_a_bare_zip_is_a_us_lookup_but_still_only_names_a_district():
@@ -276,15 +290,21 @@ def test_homeschool_never_inherits_school_or_district_pins():
         _pin("school", "s1", "us-tx-tea"),
         _pin("district", "mn-stpaul-public-schools", "us-mn-mde"),
     ]
+    # D-30: the ZIP decides the jurisdiction (the framework served to its one
+    # district) — the school's and district's own PINS are still never
+    # inherited, and they are reported, not silently dropped.
     out = _resolver(pins).resolve(
         ResolveRequest(
             country="US", postal_code="55104", school_id="s1", schooling_mode="homeschool"
         )
     )
-    assert out["status"] == "unresolved" and out["reason"] == "homeschool_selection_required"
-    assert {"us-mn-mde", "us-ccss", "ibo"} <= {c["authorityId"] for c in out["candidates"]}
-    # With a learner pin the homeschool learner resolves through it — and the
-    # ignored school/district tiers are reported, not silently dropped.
+    assert out["status"] == "resolved" and out["evidence"] == "district_catalogue"
+    assert out["authorityId"] == "us-ccss"
+    assert out["districtId"] == "mn-stpaul-public-schools"
+    assert {"school_pin", "district_pin"} <= {o["tier"] for o in out["overridden"]}
+    assert "us-tx-tea" not in {out["authorityId"]} and out["authorityId"] != "us-mn-mde"
+    # A learner pin naming the ZIP's own authority is the evidence (it may
+    # carry the learner's edition); the ignored pins are still reported.
     pins.append(_pin("learner_homeschool", "L1", "us-ccss"))
     out = _resolver(pins).resolve(
         ResolveRequest(
@@ -296,7 +316,227 @@ def test_homeschool_never_inherits_school_or_district_pins():
         )
     )
     assert out["status"] == "resolved" and out["evidence"] == "learner_pin"
-    assert {o["tier"] for o in out["overridden"]} == {"school_pin", "district_pin"}
+    assert {o["tier"] for o in out["overridden"]} == {
+        "school_pin",
+        "district_pin",
+        "jurisdiction_default",
+    }
+    # Without a ZIP nothing is inherited and a selection is still needed.
+    out = _resolver(pins[:2]).resolve(
+        ResolveRequest(country="US", school_id="s1", schooling_mode="homeschool")
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "homeschool_selection_required"
+    assert {"us-mn-mde", "us-ccss", "ibo"} <= {c["authorityId"] for c in out["candidates"]}
+
+
+# ── D-30: homeschool learners follow their state's standards from their ZIP ──
+
+
+def test_d30_homeschool_texas_zip_follows_the_zip_jurisdiction_without_a_selection():
+    for mode in ("homeschool", "in_school", None):
+        out = _resolver().resolve(ResolveRequest(postal_code="77002", schooling_mode=mode))
+        assert out["status"] == "resolved", mode
+        assert out["evidence"] == "district_catalogue"
+        assert out["authorityId"] == "us-ccss"
+        assert out["districtId"] == "tx-houston-isd"
+        assert out["resolvedJurisdiction"]["subdivision"] == "US-TX"
+        assert out["resolvedJurisdiction"]["jurisdictionDefaultAuthorityId"] == "us-tx-tea"
+
+
+def test_d30_homeschool_and_in_school_get_the_same_zip_answer():
+    hs = _resolver().resolve(ResolveRequest(postal_code="77002", schooling_mode="homeschool"))
+    school = _resolver().resolve(ResolveRequest(postal_code="77002", schooling_mode="in_school"))
+    for key in ("authorityId", "authorityVersionId", "districtId", "resolvedJurisdiction"):
+        assert hs[key] == school[key], key
+    assert any("D-30" in w for w in hs["warnings"])
+
+
+def test_d30_po_box_zip_is_an_honest_miss_here_until_the_crosswalk_reaches_curriculum_svc():
+    # identity-svc maps the PO-box ZIP 77001 through the ZIP→ZCTA crosswalk
+    # (BX10 phase 1); curriculum-svc's NCES copy has no crosswalk yet, so the
+    # ZIP alone infers nothing here — never a neighbour's district.
+    out = _resolver().resolve(ResolveRequest(postal_code="77001", schooling_mode="homeschool"))
+    assert out["status"] == "unresolved" and out["reason"] == "postal_code_not_mapped"
+    assert "us-tx-tea" not in json.dumps(out["candidates"])
+
+
+def test_d30_family_selection_never_overrides_the_zip():
+    out = _resolver().resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", authority_id="ibo")
+    )
+    assert out["status"] == "resolved"
+    assert out["authorityId"] == "us-ccss" and out["evidence"] == "district_catalogue"
+    sel = [o for o in out["overridden"] if o["tier"] == "parent_selection"]
+    assert sel and sel[0]["authorityId"] == "ibo" and "D-30" in sel[0]["why"]
+    # A learner pin to another authority is reported the same way.
+    pins = [_pin("learner_homeschool", "L7", "us-tx-tea")]
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", learner_id="L7")
+    )
+    assert out["authorityId"] == "us-ccss"
+    assert {"learner_pin", "jurisdiction_default"} <= {o["tier"] for o in out["overridden"]}
+
+
+def test_d30_selection_naming_the_zip_authority_keeps_its_edition_pin():
+    pins = [_pin("learner_homeschool", "L8", "us-ccss", authorityVersionId="us-ccss:2010")]
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", learner_id="L8")
+    )
+    assert out["status"] == "resolved" and out["evidence"] == "learner_pin"
+    assert out["authorityVersionId"] == "us-ccss:2010"
+    assert out["districtId"] == "tx-houston-isd"
+
+
+def test_d30_split_zip_picks_nothing_but_a_selection_still_applies():
+    # 55117 spans Roseville, Saint Paul and White Bear Lake: no district is
+    # picked for a homeschool learner either.
+    out = _resolver().resolve(ResolveRequest(postal_code="55117", schooling_mode="homeschool"))
+    assert out["status"] == "unresolved" and out["reason"] == "selection_required"
+    assert {c["tier"] for c in out["evidenceConsidered"]} == {"postal_code_candidate"}
+    assert out["resolvedJurisdiction"]["districtId"] is None
+    # The ZIP cannot decide, so the family's selection applies (never required
+    # when the ZIP decides, still honoured when it cannot).
+    out = _resolver().resolve(
+        ResolveRequest(postal_code="55117", schooling_mode="homeschool", authority_id="us-ccss")
+    )
+    assert out["status"] == "resolved" and out["evidence"] == "parent_selection"
+    assert any("could not decide" in w for w in out["warnings"])
+    # The family's pick among the ZIP's candidates is ZIP evidence.
+    picked = _resolver().resolve(
+        ResolveRequest(
+            postal_code="55117",
+            district_id="mn-stpaul-public-schools",
+            schooling_mode="homeschool",
+        )
+    )
+    assert picked["status"] == "resolved" and picked["evidence"] == "district_catalogue"
+    assert picked["districtId"] == "mn-stpaul-public-schools"
+
+
+def test_d30_unmapped_zip_infers_nothing_for_a_homeschool_learner():
+    out = _resolver().resolve(ResolveRequest(postal_code="55003", schooling_mode="homeschool"))
+    assert out["status"] == "unresolved" and out["reason"] == "postal_code_not_mapped"
+    assert "us-mn-mde" not in json.dumps(out["candidates"])
+    out = _resolver().resolve(
+        ResolveRequest(postal_code="55003", schooling_mode="homeschool", authority_id="us-ccss")
+    )
+    assert out["status"] == "resolved" and out["evidence"] == "parent_selection"
+
+
+def test_d30_district_id_without_its_zip_is_not_zip_evidence():
+    # A district id alone (or one the ZIP does not contain) is not the
+    # learner's ZIP: the homeschool learner inherits nothing from it.
+    out = _resolver().resolve(
+        ResolveRequest(
+            country="US", district_id="mn-stpaul-public-schools", schooling_mode="homeschool"
+        )
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "homeschool_selection_required"
+    out = _resolver().resolve(
+        ResolveRequest(
+            country="US",
+            postal_code="77002",
+            district_id="mn-stpaul-public-schools",
+            schooling_mode="homeschool",
+        )
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "homeschool_selection_required"
+    assert "district_catalogue" in {c["tier"] for c in out["evidenceConsidered"]}
+
+
+def _houston_two_families_catalogue():
+    raw = json.loads(
+        (_SERVICE / "src" / "curriculum_svc" / "data" / "skill_graphs.json").read_text("utf-8")
+    )
+    raw["contentPacks"].append(
+        {
+            "id": "tx-houston-uk-import",
+            "title": "imported",
+            "subject": "math",
+            "gradeBand": "Year-1",
+            "districtIds": ["tx-houston-isd"],
+            "skillIds": ["ccss.math.k.cc.a.1"],
+            "frameworkCode": "UK-NC",
+            "scope": "district",
+        }
+    )
+    return load_catalogue_from_dict(raw)
+
+
+def test_d30_a_two_framework_zip_district_cannot_decide_for_a_homeschool_learner():
+    cat = _houston_two_families_catalogue()
+    # Same input fails closed for an in-school learner …
+    school = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="in_school")
+    )
+    assert school["status"] == "unresolved"
+    assert school["reason"] == "district_multiple_frameworks"
+    # … and for a homeschool learner the state default never papers over it.
+    hs = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool")
+    )
+    assert hs["status"] == "unresolved" and hs["reason"] == "district_multiple_frameworks"
+    assert {c["authorityId"] for c in hs["candidates"]} == {"gb-eng-dfe", "us-ccss"}
+    # The ZIP cannot decide, so the family's selection applies — with the
+    # ambiguity named.
+    picked = _resolver(catalogue=cat).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", authority_id="us-ccss")
+    )
+    assert picked["status"] == "resolved" and picked["evidence"] == "parent_selection"
+    assert picked["authorityId"] == "us-ccss"
+    assert any(
+        "could not decide" in w and "district_multiple_frameworks" in w
+        for w in picked["warnings"]
+    )
+
+
+def test_d30_an_unusable_selection_never_fails_a_deciding_zip():
+    plain = _resolver().resolve(ResolveRequest(postal_code="77002", schooling_mode="homeschool"))
+    assert plain["status"] == "resolved"
+    for authority_id, reason in (
+        ("nope", "authority_unknown"),
+        ("us-ed", "authority_not_selectable"),
+    ):
+        req = ResolveRequest(
+            postal_code="77002", schooling_mode="homeschool", authority_id=authority_id
+        )
+        out = _resolver().resolve(req)
+        assert out["status"] == "resolved", out
+        assert out["authorityId"] == plain["authorityId"]
+        assert out["evidence"] == "district_catalogue"
+        bad = [o for o in out["overridden"] if o["tier"] == "parent_selection"]
+        assert bad and bad[0]["authorityId"] == authority_id and reason in bad[0]["why"]
+        assert any("could not be used" in w and reason in w for w in out["warnings"])
+    # Conflicting learner_homeschool pins: reported, not fatal, when the ZIP decides …
+    pins = [
+        _pin("learner_homeschool", "L9", "us-ccss"),
+        _pin("learner_homeschool", "L9", "ibo"),
+    ]
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="77002", schooling_mode="homeschool", learner_id="L9")
+    )
+    assert out["status"] == "resolved" and out["authorityId"] == plain["authorityId"]
+    assert any(
+        o["tier"] == "learner_pin" and "conflicting_assignment" in o["why"]
+        for o in out["overridden"]
+    )
+    # … and still fail closed when the ZIP cannot decide.
+    out = _resolver().resolve(
+        ResolveRequest(postal_code="55117", schooling_mode="homeschool", authority_id="nope")
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "authority_unknown"
+    out = _resolver(pins).resolve(
+        ResolveRequest(postal_code="55003", schooling_mode="homeschool", learner_id="L9")
+    )
+    assert out["status"] == "unresolved" and out["reason"] == "conflicting_assignment"
+
+
+def test_d30_is_recorded_in_the_module_header():
+    import curriculum_svc.authority_resolver as mod
+
+    doc = mod.__doc__ or ""
+    assert "D-30" in doc and "PRODUCT POLICY CHANGE" in doc
+    assert "NO family framework override" in doc
 
 
 def test_unknown_schooling_mode_is_rejected():

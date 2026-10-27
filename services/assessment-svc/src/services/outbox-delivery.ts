@@ -15,6 +15,18 @@
  * dead-letter) owns the retry policy. There is no silent-success path.
  */
 import type { OutboxDeliveryRow, OutboxDeliveryResult } from "@aivo/db";
+import { callInternalService } from "@aivo/security";
+
+/**
+ * IX04: integration-svc's LMS activity intake base URL, read per delivery.
+ * Production fails closed when unset (null → dead-letter); development falls
+ * back to the local port.
+ */
+export function integrationSvcBaseUrl(): string | null {
+  const configured = process.env.INTEGRATION_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3068";
+}
 
 export async function deliverAssessmentOutboxRow(
   row: OutboxDeliveryRow,
@@ -91,6 +103,34 @@ export async function deliverAssessmentOutboxRow(
       };
     }
   }
+  // IX04: LMS activity events (`assessment.completed`) to integration-svc's
+  // intake. The canonical internal service client: x-service-token, audience,
+  // x-tenant-id (the intake requires it to equal payload.tenantId) and the
+  // row's idempotency key; the body IS the allowlisted payload, unwrapped.
+  // Any 5xx, 408, 429 or network failure → retry (lmsIntakeRetryable — the
+  // shared client alone would dead-letter an intake 500); any other 4xx
+  // (e.g. 422 forbidden_field) → dead-letter, visibly. Production without INTEGRATION_SVC_URL fails
+  // closed (dead-letter as unroutable), never a localhost default.
+  if (row.audience === "integration-svc") {
+    const baseUrl = integrationSvcBaseUrl();
+    if (!baseUrl) {
+      return { ok: false, error: "unroutable_audience:integration-svc", retryable: false };
+    }
+    if (!row.targetPath) {
+      return { ok: false, error: "missing_target_path", retryable: false };
+    }
+    const result = await callInternalService({
+      serviceName: "assessment-svc",
+      audience: "integration-svc",
+      url: `${baseUrl}${row.targetPath}`,
+      tenantId: row.tenantId ?? undefined,
+      correlationId: row.correlationId ?? undefined,
+      causationId: row.causationId ?? undefined,
+      idempotencyKey: row.idempotencyKey,
+      body: row.payload,
+    });
+    return result.ok ? { ok: true } : { ok: false, error: result.error, retryable: lmsIntakeRetryable(result) };
+  }
   if (row.audience !== "brain-svc") {
     // No other audience is produced by this service; an unknown one is a
     // producer bug, not a transient fault — dead-letter it for inspection.
@@ -143,4 +183,16 @@ export async function deliverAssessmentOutboxRow(
     return { ok: false, error: `http_${res.status}`, retryable: true };
   }
   return { ok: true };
+}
+
+/**
+ * IX04 — retry class for a failed delivery to integration-svc's LMS intake.
+ * The shared client only flags 429/502/503/504; a gradebook event must also
+ * survive an intake 500/501/505… (a DB blip inside the intake) and a 408.
+ * Network failure (no status) retries; every other 4xx dead-letters. The
+ * outbox's bounded backoff (maxAttempts) caps the retries.
+ */
+export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+  if (result.status === null) return true;
+  return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }

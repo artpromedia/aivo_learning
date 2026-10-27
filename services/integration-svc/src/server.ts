@@ -8,12 +8,15 @@ import { createDb, type Database } from "@aivo/db";
 import { assertIntegrationBootEnv } from "./boot-env.js";
 import { registerSisRoutes } from "./routes/sis.js";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
-import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
+import { createDbLtiStore, createMemoryLtiStore, type LtiRuntimeStore } from "./lti/store.js";
+import type { LtiJitProvisioner } from "./lti/jit.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
 import { registerProviderRegistryRoutes } from "./routes/provider-registry.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
+import { registerLmsEventRoutes } from "./routes/lms-events.js";
+import { registerLmsAssignmentRoutes } from "./routes/lms-assignments.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerEdFiSedmRoutes } from "./routes/edfi-sedm.js";
@@ -35,6 +38,18 @@ export interface BuildAppOptions {
    * fallback.
    */
   queue?: SyncQueue | null;
+  /**
+   * LTI runtime store override (tests): lets a server-composition test
+   * register a platform in the same store the real route wiring uses.
+   * Production derives it from `db`.
+   */
+  ltiStore?: LtiRuntimeStore;
+  /**
+   * IX04 JIT provisioner override (tests): identity-svc link-user +
+   * tenant-svc course-link/enroll. Production builds the HTTP provisioner
+   * from IDENTITY_SVC_URL / TENANT_SVC_URL / INTERNAL_SERVICE_TOKEN.
+   */
+  ltiJit?: LtiJitProvisioner;
 }
 
 function resolveDb(input?: Database | null): Database | null {
@@ -77,7 +92,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // One LTI runtime store per app: db-backed when a database is wired,
   // in-memory otherwise. Shared between the secured LTI routes (launch
   // consumes nonces/state) and the public OIDC routes (login mints them).
-  const ltiStore = db ? createDbLtiStore(db) : createMemoryLtiStore();
+  const ltiStore = options.ltiStore ?? (db ? createDbLtiStore(db) : createMemoryLtiStore());
 
   // SIS + most LTI routes live behind the enterprise service-auth hook. LTI
   // launch entrypoints stay public by protocol and verify their own id_token
@@ -108,7 +123,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     // disabled flags answer with an explicit feature_disabled envelope
     // instead of a bare 404, and both states stay tested.
     registerSisRoutes(secured, { db });
-    registerLtiRoutes(secured, db ?? undefined, { store: ltiStore });
+    registerLtiRoutes(secured, db ?? undefined, { store: ltiStore, jit: options.ltiJit });
   });
 
   // Public-by-protocol LTI 1.3 endpoints (OIDC login init, first-party JWKS,
@@ -131,6 +146,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // CC-01: platform provider registry — the single provider authority.
   registerProviderRegistryRoutes(app, db ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
+  // IX04 grade passback: the outbox intake (service-token, self-authenticating)
+  // and teacher LMS assignments (identity JWT, self-authenticating).
+  registerLmsEventRoutes(app, db ?? null);
+  registerLmsAssignmentRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
   // Ed-Fi SEDM 6.1 early-access EXPORT adapter (docs/iep-platform/

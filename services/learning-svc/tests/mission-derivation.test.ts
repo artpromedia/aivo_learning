@@ -11,6 +11,8 @@
  *   - no due date from an unparseable column and none from the past, where
  *     "still outstanding" cannot be distinguished from "already finished",
  *   - no recommendation reason without a decision row that says so,
+ *   - no generated lesson's id (its `-g<band>-d<level>` cell is the child's
+ *     level, IX03) as the mission's lesson id,
  *   - and the rung order: a lesson already in flight is never displaced by a
  *     homework nudge.
  */
@@ -23,8 +25,10 @@ import {
   deriveMission,
   earliestUpcomingDue,
   estimatedMinutesRemainingFor,
+  learnerLessonId,
   parseDueValue,
   recommendationReasonCodeFrom,
+  sessionClaimsClassGoal,
   type MissionEvidence,
 } from "../src/routes/mission.js";
 import { getLearnerMissionSchema, setLessonShellResponseMethodSchema } from "../src/routes/schemas.js";
@@ -89,6 +93,17 @@ test("a resumable run yields continue with the real cursor and never an estimate
   assert.equal(mission.estimatedMinutesRemaining, null);
   assert.equal(mission.whyKey, "resumeSaved");
   assert.deepEqual(mission.whyParams, { step: "4", total: "8" });
+});
+
+test("IX03: a generated lesson's cell id never reaches the learner home; an authored template id does", () => {
+  const generated = deriveMission(evidence({ resume: { ...RESUME, templateId: "gen-nova-ccss-math-4-nbt-b-4-g4-d3" } }), NOW);
+  assert.equal(generated.kind, "continue", "the resume rung still fires");
+  assert.equal(generated.resumeSessionId, "session-1");
+  assert.equal(generated.lessonId, null);
+  assert.doesNotMatch(JSON.stringify(generated), /-g4-d3/);
+  assert.equal(learnerLessonId("nova.comparing-fractions.v1"), "nova.comparing-fractions.v1");
+  assert.equal(learnerLessonId("nova-fractions-1"), "nova-fractions-1");
+  assert.equal(learnerLessonId(null), null);
 });
 
 test("a lesson in flight is not displaced by an imminent due item, and the due date still travels", () => {
@@ -170,21 +185,49 @@ test("the start rung explains itself only when a decision row says why", () => {
   assert.equal(sequenced.recommendationReasonCode, "next_in_sequence");
   assert.equal(sequenced.whyKey, "nextSkill");
 
-  const classGoal = deriveMission(
-    evidence({
-      lastTutorSlug: "nova",
-      decision: {
-        actionKind: "lesson",
-        selectionMethod: "deterministic-scorer",
-        selectionReasonCodes: ["canonical-target-focus", "topological-order-first-eligible"],
-        selectedSkillId: "math.frac.1",
-        usedNearestBandFallback: false,
-      },
-    }),
-    NOW,
-  );
+  const focus = {
+    actionKind: "lesson",
+    selectionMethod: "deterministic-scorer",
+    selectionReasonCodes: ["canonical-target-focus", "topological-order-first-eligible"],
+    selectedSkillId: "math.frac.1",
+    usedNearestBandFallback: false,
+  };
+  const classGoal = deriveMission(evidence({ lastTutorSlug: "nova", decision: { ...focus, classGoalClaimed: true } }), NOW);
   assert.equal(classGoal.recommendationReasonCode, "class_goal_focus");
   assert.equal(classGoal.whyKey, "classGoal");
+
+  // Copy rule (changed from the pin that read canonical-target-focus alone as
+  // the class's goal): the sequencer emits that code for ANY focus set — a
+  // break-day preview, the BX10 state standard, a holiday item borrowing
+  // class codes. Without the session's class-claiming binding it is the next
+  // skill, never "This is what your class is working on."
+  for (const decision of [focus, { ...focus, classGoalClaimed: false }, { ...focus, selectionReasonCodes: ["canonical-target-focus"] }]) {
+    const unclaimed = deriveMission(evidence({ lastTutorSlug: "nova", decision }), NOW);
+    assert.equal(unclaimed.recommendationReasonCode, "next_in_sequence", JSON.stringify(decision));
+    assert.equal(unclaimed.whyKey, "nextSkill", JSON.stringify(decision));
+  }
+});
+
+test("copy rule: only a class-plan session whose binding binds or bridges with classClaimAllowed claims the class goal", () => {
+  const claiming = { objectiveBinding: { state: "bound", classClaimAllowed: true }, unit: "Fractions" };
+  assert.equal(sessionClaimsClassGoal({ curriculumSource: "teacher_uploaded_plan", curriculumProvenance: claiming }), true);
+  assert.equal(
+    sessionClaimsClassGoal({ curriculumSource: "district_curriculum", curriculumProvenance: { objectiveBinding: { state: "bridge", classClaimAllowed: true } } }),
+    true,
+  );
+  for (const [label, session] of [
+    ["no session", null],
+    ["no binding", { curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { unit: "Fractions" } }],
+    // A break-day skill-graph preview: the planner refuses the class claim.
+    ["break preview", { curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { breakTarget: { mode: "holiday_prep" }, objectiveBinding: { state: "bound", classClaimAllowed: false } } }],
+    // BX10: a state-standard focus on the ZIP tier is not a class plan.
+    ["state standard", { curriculumSource: "jurisdictional_curriculum", curriculumProvenance: { stateStandard: { code: "5.NF.A.1" }, objectiveBinding: { state: "bound", classClaimAllowed: true } } }],
+    // A holiday item bound through the class's codes, not the class's objective.
+    ["holiday item", { curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { holiday: { itemId: "i" }, objectiveIds: ["obj-1"], objectiveBinding: { state: "bound", classClaimAllowed: true, objectiveId: null } } }],
+    ["teacher verdict", { curriculumSource: "teacher_uploaded_plan", curriculumProvenance: { teacherTarget: { steering: false }, objectiveBinding: { state: "bound", classClaimAllowed: true } } }],
+  ] as const) {
+    assert.equal(sessionClaimsClassGoal(session as never), false, label);
+  }
 });
 
 test("every whyKey the deriver can emit is in the closed list the client translates", () => {

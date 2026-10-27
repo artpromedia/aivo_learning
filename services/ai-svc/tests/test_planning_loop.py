@@ -23,8 +23,16 @@ def _run(coro):
 
 
 def _inject_fake_gateway(monkeypatch, fake_generate):
+    """BX08 item 7: the planning turn calls ONLY the AIVO-only path
+    (``generate_completion_self_hosted``); the cascading
+    ``generate_completion`` must never be reached."""
+
+    async def _never(**kwargs):  # pragma: no cover — must never run
+        raise AssertionError("planning turn reached the cascading gateway path")
+
     fake = types.ModuleType("ai_svc.services.llm_gateway")
-    fake.generate_completion = fake_generate
+    fake.generate_completion = _never
+    fake.generate_completion_self_hosted = fake_generate
     monkeypatch.setitem(sys.modules, "ai_svc.services.llm_gateway", fake)
 
 
@@ -53,11 +61,13 @@ def _req(**overrides) -> PlanningTurnRequest:
 
 
 def _completion(content: str, **extra) -> dict:
+    # What the self-hosted path returns: AIVO attribution on every serve.
     return {
         "content": content,
-        "model": "stub-model",
+        "model": "aivo-reasoner",
         "prompt_tokens": 100,
         "completion_tokens": 50,
+        "self_hosted": True,
         **extra,
     }
 
@@ -73,8 +83,9 @@ def test_valid_action_returns_with_display_message_and_receipt(monkeypatch):
     assert result.kind == "action"
     assert result.action is not None and result.action["kind"] == "say"
     assert result.display_message == "Grade 6 is confirmed. Two facts remain."
-    # Honest receipt: the stub gave no self-hosted attribution.
-    assert result.serving.mode == "hosted_fallback"
+    # Honest receipt: served on AIVO's own reasoner, never a hosted fallback.
+    assert result.serving.mode == "aivo_self_hosted"
+    assert result.serving.model == "aivo-reasoner"
     assert result.serving.prompt_version.startswith("planning-turn/")
 
 
@@ -195,3 +206,103 @@ def test_self_hosted_claim_requires_gateway_attribution(monkeypatch):
     result = _run(run_planning_turn(_req()))
     assert result.serving.mode == "aivo_self_hosted"
     assert result.serving.artifact_digest == "sha256:abc"
+
+
+# ── BX08 item 7: the plan tier runs on aivo-reasoner, fails closed typed ──
+
+
+def test_both_workflows_run_on_the_aivo_reasoner_chain(monkeypatch):
+    monkeypatch.delenv("AIVO_AGENT_MODELS_PLAN", raising=False)
+    seen: list[list[str]] = []
+
+    async def fake(**kwargs):
+        seen.append(list(kwargs["model_chain"]))
+        return _completion('{"action": {"kind": "say", "text": "Grade confirmed."}}')
+
+    _inject_fake_gateway(monkeypatch, fake)
+    _run(run_planning_turn(_req()))
+    _run(
+        run_planning_turn(
+            _req(
+                workflow="parent_holiday_learning",
+                actor_role="PARENT",
+                allowed_actions=["present_ready_for_approval", "say"],
+            )
+        )
+    )
+    assert seen == [["aivo-reasoner"], ["aivo-reasoner"]]
+
+
+def test_self_hosted_unavailable_is_the_typed_fallback(monkeypatch):
+    from ai_svc.routing.errors import SelfHostedUnavailable
+
+    async def fake(**kwargs):
+        raise SelfHostedUnavailable(
+            task_type=None,
+            attempted=[{"model": "aivo-reasoner", "outcome": "skipped_self_hosted_unconfigured"}],
+        )
+
+    _inject_fake_gateway(monkeypatch, fake)
+    for workflow, role, actions in (
+        ("teacher_syllabus", "TEACHER", ["say"]),
+        ("parent_holiday_learning", "PARENT", ["say"]),
+    ):
+        result = _run(
+            run_planning_turn(_req(workflow=workflow, actor_role=role, allowed_actions=actions))
+        )
+        assert result.kind == "fallback"
+        assert result.fallback_reason == "self_hosted_unavailable"
+        assert result.action is None and result.display_message is None
+        assert result.serving.mode != "hosted_fallback"
+
+
+def test_unattributed_completion_is_never_shipped(monkeypatch):
+    async def fake(**kwargs):
+        return {
+            "content": '{"action": {"kind": "say", "text": "Done."}}',
+            "model": "some-vendor/model",
+        }
+
+    _inject_fake_gateway(monkeypatch, fake)
+    result = _run(run_planning_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "self_hosted_unavailable"
+
+
+def test_terminal_plane_refusal_is_a_fallback(monkeypatch):
+    async def fake(**kwargs):
+        return _completion("I can't help with that.", refused=True)
+
+    _inject_fake_gateway(monkeypatch, fake)
+    result = _run(run_planning_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "self_hosted_refused"
+
+
+def test_hosted_plan_override_is_dropped_in_dev(monkeypatch):
+    monkeypatch.setenv("AIVO_AGENT_MODELS_PLAN", "anthropic/claude-opus-5, aivo-reasoner")
+    for key in ("AIVO_ENV", "APP_ENV", "ENVIRONMENT", "NODE_ENV", "DEPLOY_ENV"):
+        monkeypatch.delenv(key, raising=False)
+    seen: list[list[str]] = []
+
+    async def fake(**kwargs):
+        seen.append(list(kwargs["model_chain"]))
+        return _completion('{"action": {"kind": "say", "text": "Grade confirmed."}}')
+
+    _inject_fake_gateway(monkeypatch, fake)
+    result = _run(run_planning_turn(_req()))
+    assert result.kind == "action"
+    assert seen == [["aivo-reasoner"]]
+
+
+def test_hosted_plan_override_fails_closed_in_production(monkeypatch):
+    monkeypatch.setenv("AIVO_AGENT_MODELS_PLAN", "anthropic/claude-opus-5")
+    monkeypatch.setenv("NODE_ENV", "production")
+
+    async def fake(**kwargs):  # pragma: no cover — must never run
+        raise AssertionError("model must not be called")
+
+    _inject_fake_gateway(monkeypatch, fake)
+    result = _run(run_planning_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "self_hosted_unavailable"

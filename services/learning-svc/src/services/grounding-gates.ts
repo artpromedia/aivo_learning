@@ -44,7 +44,10 @@ import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-ga
  * services/learning-svc + services/curriculum-svc; packages/** lands in a
  * parallel contracts workstream.
  */
-export const GROUNDING_GATES_VERSION = "grounding-gates/1";
+// BX03 item 6 bumped /1 → /2: the scaffold-rungs HARD gate joined the set, so
+// scripts cached under /1 (no rung requirement) key differently and honestly
+// regenerate instead of serving without the support ladder.
+export const GROUNDING_GATES_VERSION = "grounding-gates/2";
 
 export type GateVerdict = "pass" | "fail" | "not-run";
 
@@ -62,6 +65,10 @@ const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
   "answer-key-structure",
   "answer-key-arithmetic",
   "source-integrity",
+  // BX03 item 6: a generated script without the scaffold rungs the composer
+  // withdraws support through (simplePrompt / reduced / a hint to synthesize
+  // anotherWay from) cannot serve a supported learner honestly — reject it.
+  "scaffold-rungs",
 ]);
 
 export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
@@ -184,6 +191,62 @@ export function runAnswerKeyStructureGate(lesson: Pick<Lesson, "steps">): Valida
     verdict: "pass",
     note:
       "every scored mcq/guided step has exactly one correct choice with no duplicate-text distractor; every non-scene order step's answer is a valid permutation of its items",
+  };
+}
+
+/**
+ * BX03 item 6 — scaffold rungs (HARD). The composer's support ladder
+ * (packages/lesson-shell compose.ts) withdraws support rung by rung:
+ * `simplePrompt` replaces the prompt at rung ≥ 1-2, `reduced` trims the
+ * choice set when the access plan asks for fewer choices, and `anotherWay`
+ * is synthesized from the step's LAST HINT when absent. A generated script
+ * missing these fields silently serves supported learners the unsupported
+ * surface — so every scored step (mcq/guided/order) must carry a
+ * `simplePrompt` and at least one hint, and every choice step with more
+ * than two choices must carry a valid `reduced` subset. Authored templates
+ * are hand-reviewed against the same ladder; this gate holds GENERATED
+ * content to it mechanically.
+ */
+export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+  const validatorKey = "scaffold-rungs";
+  const version = GROUNDING_GATES_VERSION;
+  const problems: string[] = [];
+  const SCORED_KINDS: ReadonlySet<string> = new Set(["mcq", "guided", "order"]);
+
+  for (const step of lesson.steps) {
+    if (!SCORED_KINDS.has(step.kind)) continue;
+    if (typeof step.simplePrompt !== "string" || step.simplePrompt.trim().length === 0) {
+      problems.push(`step ${step.id}: no simplePrompt (rung ≥1 support surface missing)`);
+    }
+    if (!Array.isArray(step.hints) || step.hints.filter((h) => typeof h === "string" && h.trim()).length === 0) {
+      problems.push(`step ${step.id}: no hint (anotherWay has nothing to synthesize from)`);
+    }
+    const choices = step.choices ?? [];
+    if (choices.length > 2) {
+      const reduced = step.reduced ?? [];
+      const valid =
+        Array.isArray(reduced) &&
+        reduced.length >= 2 &&
+        reduced.length < choices.length &&
+        new Set(reduced).size === reduced.length &&
+        reduced.every((i) => Number.isInteger(i) && i >= 0 && i < choices.length) &&
+        reduced.some((i) => choices[i]?.correct === true);
+      if (!valid) {
+        problems.push(
+          `step ${step.id}: no valid reduced choice subset (reduced_choices access plans get the full set)`,
+        );
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  }
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: "every scored step carries simplePrompt + a hint; every >2-choice step carries a valid reduced subset containing the correct choice",
   };
 }
 
@@ -496,6 +559,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     }),
     runAnswerKeyStructureGate(input.lesson),
     runAnswerKeyArithmeticGate(input.lesson),
+    runScaffoldRungGate(input.lesson),
     runReadabilityGate(input.lesson, input.requestedReadingDemand ?? null),
     runSourceIntegrityGate({
       pinnedSources: input.pinnedSources,

@@ -34,7 +34,17 @@ function makeDb() {
       return { set() { return { where() { return { returning: async () => [{ id: "row" }] }; } }; } };
     },
     insert() {
-      return { values() { return { returning: async () => [{ id: "row" }] }; } };
+      return {
+        values() {
+          const done = { returning: async () => [{ id: "row" }] };
+          // IX04: the completion's LMS outbox enqueue (onConflictDoNothing).
+          return { ...done, onConflictDoNothing: () => done };
+        },
+      };
+    },
+    // IX04: completion runs in a transaction (session write + LMS outbox row).
+    async transaction(fn: (tx: unknown) => Promise<unknown>) {
+      return fn(this);
     },
   } as any;
 }

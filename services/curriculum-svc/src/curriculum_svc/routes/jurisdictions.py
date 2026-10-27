@@ -164,6 +164,12 @@ class ResolvedJurisdictionOut(BaseModel):
     warnings: list[str]
     registryNote: str = REGISTRY_NOTE
     graphVersion: str
+    # BX10 / D-30: what a US learner is actually taught, in words an adult
+    # can read — "ccss" for a CCSS state, "ccss_proxy_for_<st>" where CCSS
+    # stands in for state standards that are not ingested, "state_standards"
+    # once a gate-admitted state pack serves the district. Null outside the
+    # US or when no state is known.
+    standardsProvenance: dict[str, Any] | None = None
 
 
 # ── Shared helpers ────────────────────────────────────────────────────
@@ -246,8 +252,35 @@ def legacy_region(district_id: str | None, subdivision: str | None) -> str | Non
     return None
 
 
+def standards_provenance_for(
+    result: dict[str, Any], subject: str | None = None
+) -> dict[str, Any] | None:
+    """BX10: the adult-readable provenance of a RESOLVED result (the strict
+    resolution contract itself is untouched; this rides beside it)."""
+    from curriculum_svc.state_standards import standards_provenance
+
+    if result.get("status") != "resolved":
+        return None
+    jur = result.get("resolvedJurisdiction") or {}
+    cat = get_catalogue()
+    district = cat.get_district(result["districtId"]) if result.get("districtId") else None
+    country = (district.country if district else None) or jur.get("country")
+    state = (district.state if district else None) or None
+    sub = jur.get("subdivision")
+    if not state and sub and "-" in sub:
+        state = sub.split("-", 1)[1]
+    return standards_provenance(
+        authority_id=result.get("authorityId"),
+        country=country,
+        state=state,
+        subject=subject,
+        catalogue=cat,
+        district_id=district.id if district else None,
+    )
+
+
 def resolved_out(
-    result: dict[str, Any], graph: AuthorityGraph | None = None
+    result: dict[str, Any], graph: AuthorityGraph | None = None, subject: str | None = None
 ) -> ResolvedJurisdictionOut:
     graph = graph or get_graph()
     authority = graph.authority(result["authorityId"])
@@ -293,6 +326,7 @@ def resolved_out(
         evidenceConsidered=result.get("evidenceConsidered", []),
         warnings=result.get("warnings", []),
         graphVersion=result["graphVersion"],
+        standardsProvenance=standards_provenance_for(result, subject),
     )
 
 
@@ -320,14 +354,29 @@ def resolve_jurisdiction(
     """Resolve a learner's curriculum authority to exact pins.
 
     Evidence precedence for an in-school learner is ``schoolId`` pin >
-    ``districtId`` (pin, or the district's served framework; a US
-    ``postalCode`` may only name a catalogue district) > ``authorityId``
+    ``districtId`` (pin, or the district's served framework — a catalogue
+    id or a 7-digit NCES LEAID; a US ``postalCode`` names the catalogue
+    district of its NCES LEA only when the ZIP lies in ONE LEA — a ZIP that
+    spans several is ``selection_required`` with each candidate LEA as a
+    ``postal_code_candidate`` evidence row, nothing picked) > ``authorityId``
     (parent / homeschool selection) > jurisdiction default (``country`` +
     ``subdivision``/``region``). A ``schoolingMode=homeschool`` learner
-    never inherits school/district evidence. ``authorityVersionId`` pins an
-    exact historical edition; ``asOf`` selects the edition effective on a
-    date. Without sufficient evidence the response is an explicit
-    ``unresolved`` body with candidates (409) — never a guess.
+    follows their ZIP's jurisdiction (D-30) — an ``authorityId`` selection
+    applies on its own only when the ZIP cannot decide — and never inherits
+    a school's or district's own pin. ``authorityVersionId`` pins an exact
+    historical edition; ``asOf`` selects the edition effective on a date.
+    Without sufficient evidence the response is an explicit ``unresolved``
+    body with candidates (409) — never a guess.
+
+    ``standardsProvenance`` says what a US learner is actually taught. A
+    state's own standards load only under that state's RECORDED terms of use
+    (D-30): a state whose terms are not recorded (Texas today) is refused by
+    the terms gate and never loaded — the snapshot compiler refuses to build
+    a catalogue carrying its packs and the bundled-snapshot loader refuses a
+    state pack without the clearance stamp — so its learners keep the CCSS
+    content, labelled ``ccss_proxy_for_<st>`` (``ccss`` only where adoption
+    is evidenced). ``state_standards`` appears only once a gate-cleared state
+    pack serves the district.
     """
     result = resolve_or_http(
         ResolveRequest(
@@ -347,7 +396,7 @@ def resolve_jurisdiction(
             subject=subject,
         )
     )
-    return resolved_out(result)
+    return resolved_out(result, subject=subject)
 
 
 # ── Authorities ───────────────────────────────────────────────────────

@@ -71,6 +71,12 @@ export interface ParsedStatement {
   sourceAnchor: { partKey: string; anchor: string };
   /** Grouping the source itself provides (domain, cluster, unit, topic…). */
   grouping?: { code?: string; title?: string };
+  /** BX10 state standards: the issuing state ("TX"), absent elsewhere. */
+  stateCode?: string;
+  /** BX10: 1-based position in the state's published document order. */
+  stateOrder?: number;
+  /** BX10: CCSS-anchored catalogue skill ids this statement crosswalks to. */
+  crosswalk?: string[];
 }
 
 export interface ParsedAuthorityDocument {
@@ -106,6 +112,10 @@ export interface CanonicalObjectiveDraft {
   /** AIVO bands via the jurisdiction's grade scheme (age-anchored). */
   normalizedGradeBands: string[];
   sourceAnchor: { partKey: string; anchor: string };
+  /** BX10 state standards (see ParsedStatement); absent for other sources. */
+  stateCode?: string;
+  stateOrder?: number;
+  crosswalk?: string[];
 }
 
 export interface CanonicalUnitDraft {
@@ -199,6 +209,8 @@ export const CONNECTOR_BLOCKED_REASONS = [
   "no_pinned_publications",
   "manual_upload_required",
   "descriptor_incomplete",
+  /** BX10 / D-30: the source's terms of use are not recorded as cleared. */
+  "source_terms_not_cleared",
 ] as const;
 export type ConnectorBlockedReason = (typeof CONNECTOR_BLOCKED_REASONS)[number];
 

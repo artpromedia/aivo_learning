@@ -1,5 +1,45 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0348_ix04_lms_user_links": [
+    {
+      "table": "tenant_student_data_consent"
+    },
+    {
+      "table": "lms_user_links"
+    },
+    {
+      "table": "lms_course_links"
+    },
+    {
+      "table": "roster_entity_links"
+    }
+  ],
+  "0347_ix04_lms_assignments_passback": [
+    {
+      "table": "lms_assignments"
+    },
+    {
+      "table": "lms_passback_attempts"
+    }
+  ],
+  "0343_lesson_script_certification": [
+    {
+      "table": "generated_lesson_scripts",
+      "columns": [
+        "id",
+        "scorecard_sha256",
+        "scorecard_image_digest",
+        "certified_at",
+        "certified_by"
+      ],
+      "where": "scorecard_sha256 IS NOT NULL"
+    }
+  ],
+  "0341_email_suppressions": [
+    {
+      "table": "email_suppressions"
+    }
+  ],
   "0300_speech_sel_profile_sections": [
     {
       "table": "learner_adaptive_profiles",
@@ -648,6 +688,65 @@
         "purged_at"
       ],
       "where": "purged_at IS NOT NULL"
+    }
+  ],
+  "0351_care_support_evidence": [
+    {
+      "table": "care_support_evidence"
+    }
+  ],
+  "0352_launch_identity_operations": [
+    {
+      "table": "learner_provision_operations"
+    },
+    {
+      "table": "auth_request_buckets"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "tenant_id",
+        "reported_iep_status",
+        "support_preferences"
+      ],
+      "where": "reported_iep_status IS NOT NULL OR support_preferences <> '{}'::jsonb"
+    },
+    {
+      "table": "consent_records",
+      "columns": [
+        "id",
+        "expires_at"
+      ],
+      "where": "expires_at IS NOT NULL"
+    }
+  ],
+  "0353_launch_completion_operations": [
+    {
+      "table": "privacy_erasure_fences"
+    },
+    {
+      "table": "privacy_execution_jobs"
+    },
+    {
+      "table": "privacy_execution_policies"
+    },
+    {
+      "table": "billing_adjustment_cases"
+    },
+    {
+      "table": "billing_adjustment_policies"
+    },
+    {
+      "table": "impersonation_sessions",
+      "columns": [
+        "id",
+        "consent_id",
+        "actor_auth_session_id",
+        "operation_hash",
+        "request_hash"
+      ],
+      "where": "consent_id IS NOT NULL"
     }
   ]
 }

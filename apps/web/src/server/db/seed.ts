@@ -92,7 +92,11 @@ export async function seed(db: Db): Promise<void> {
     // (German was only the example). The default learner sign-in is "noah" (es).
     { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians, preferredLanguage: "fr" },
     { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians, preferredLanguage: "ar" },
-    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians, preferredLanguage: "ja" },
+    // Zoe stays K-2: she is the one Premium learner, so Echo's workbench e2e
+    // coverage (W2 a11y + goldens) runs through her, and Echo's authored
+    // catalogue is K-2 content — the B23 grade guard honestly refuses it to
+    // an older learner (eli keeps the Grade 4 story).
+    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians, preferredLanguage: "ja" },
     { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians, preferredLanguage: "es" },
     { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians, preferredLanguage: "hi" },
     // kai has NO brain_states row and NO learner_baselines row ON PURPOSE: he is the

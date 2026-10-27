@@ -51,6 +51,8 @@ import { DOMAIN_TOOL_SCHEMAS } from "./tools.js";
 import { WRITE_TOOL_SCHEMAS } from "./write-tools.js";
 import { MEMORY_TOP_K, REMEMBER_TOOL_SCHEMA, renderMemoryContext } from "./memory.js";
 import { renderSelPhraseBankBlock } from "./sel-phrase-bank.js";
+import { deriveRung, guardChildReply, VALIDATOR_VERSION } from "../lib/answer-withholding.js";
+import { CATALOGUE_BREAK_PREVIEW_NOTE } from "../lib/curriculum-context.js";
 
 const logger = createLogger("tutor-svc.agent");
 
@@ -184,6 +186,9 @@ export interface StoredTurnDecision {
   rung: AgentRung;
   seq: number;
   latencyMs: number;
+  /** BX07: present when an accepted action carried learner-visible text and
+   *  answer-withholding/1 judged it (outcome + version only, never codes). */
+  answerWithholding?: { outcome: "pass" | "block"; version: typeof VALIDATOR_VERSION };
 }
 
 /** What the orchestrator returns to the BFF for one turn. */
@@ -682,6 +687,12 @@ export function buildPersonaContext(input: {
   deliveryLevel: string;
   gradeBand?: string;
   curriculumFocusTitle?: string;
+  /**
+   * BX08: false when the focus is a skill-graph break preview
+   * (`curriculum_focus.classClaim === false`) — it is not the school
+   * syllabus, so the line never calls it one.
+   */
+  curriculumFocusClassClaim?: boolean;
 }): string {
   const { def } = input;
   const lines = [
@@ -694,7 +705,11 @@ export function buildPersonaContext(input: {
     "Keep any learner-visible text short, concrete, and encouraging — one or two sentences.",
   ];
   if (input.curriculumFocusTitle) {
-    lines.push(`School syllabus focus this week: ${input.curriculumFocusTitle}.`);
+    lines.push(
+      input.curriculumFocusClassClaim === false
+        ? `Break-day practice focus, matched to the learner's level (not the class's assigned work): ${input.curriculumFocusTitle}.`
+        : `School syllabus focus this week: ${input.curriculumFocusTitle}.`,
+    );
   }
   return lines.join("\n");
 }
@@ -749,6 +764,66 @@ export function renderEffectsAlreadyApplied(
     );
   }
   return lines.join("\n");
+}
+
+/**
+ * BX07: learner-visible text fields per action kind — the twin of ai-svc
+ * `agent/actions.py learner_visible_text` (say.text, advance.encouragement,
+ * insert_scaffold.scaffold, remediate.focus).
+ */
+const LEARNER_VISIBLE_FIELDS: Partial<Record<AgentActionKind, string>> = {
+  say: "text",
+  advance: "encouragement",
+  insert_scaffold: "scaffold",
+  remediate: "focus",
+};
+
+/**
+ * Run answer-withholding/1 on an accepted action's learner-visible text.
+ *
+ * The answer key never reaches the agent (A06: it never rides the
+ * observation, and the route resolves only the verdict), so the validator
+ * works from the step prompt the learner saw — it derives the key for a
+ * one-expression arithmetic prompt and otherwise applies its pattern and
+ * own-problem layers — with the learner's response as learner text (a
+ * correct answer the learner already gave is not leaked by confirming it).
+ *
+ * On failure the field is replaced with the deterministic ladder step for
+ * the learner's rung; an `advance` encouragement is dropped instead (the
+ * lesson is moving on, so a ladder line about this step would mislead).
+ * Rung: a correct verdict → review_chat; otherwise hints + scaffolds
+ * already used on the step mapped through `deriveRung`.
+ */
+export function withholdAnswerInAction(
+  action: AgentWireAction,
+  observation: LessonObservation,
+  locale?: string | null,
+): { action: AgentWireAction; outcome: "pass" | "block" | null; codes: string[] } {
+  const field = LEARNER_VISIBLE_FIELDS[action.kind];
+  const value = field ? action[field] : undefined;
+  if (!field || typeof value !== "string" || value.trim() === "") {
+    return { action, outcome: null, codes: [] };
+  }
+  const rung = observation.isCorrect
+    ? "review_chat"
+    : deriveRung({
+        hintCount: (observation.hintsUsed ?? 0) + (observation.scaffoldsUsed ?? 0),
+        learnerSubmittedAnswer: false,
+      });
+  const guard = guardChildReply(value, {
+    surface: "tutor_agent",
+    expectedAnswer: null,
+    problemText: observation.prompt,
+    rung,
+    choices: null,
+    learnerText: observation.learnerResponse,
+    locale: locale ?? null,
+  });
+  if (guard.outcome === "pass") return { action, outcome: "pass", codes: [] };
+  const next: AgentWireAction = { ...action };
+  if (action.kind === "advance") delete next[field];
+  else next[field] = guard.text;
+  return { action: next, outcome: "block", codes: [...guard.verdict.codes] };
 }
 
 export class AgentOrchestrator {
@@ -1227,13 +1302,15 @@ export class AgentOrchestrator {
 
     const gradeBand =
       typeof brain.grade_band === "string" ? (brain.grade_band as string) : undefined;
-    const focus = (brain as { curriculum_focus?: { title?: unknown } }).curriculum_focus;
+    const focus = (brain as { curriculum_focus?: { title?: unknown; classClaim?: unknown } })
+      .curriculum_focus;
     let personaContext = buildPersonaContext({
       def,
       negotiatedLevel: state.negotiatedLevel,
       deliveryLevel: state.deliveryLevel,
       gradeBand,
       curriculumFocusTitle: typeof focus?.title === "string" ? focus.title : undefined,
+      curriculumFocusClassClaim: focus?.classClaim !== false,
     });
 
     // S13: per-tutor onboarding specialisations.
@@ -1455,12 +1532,25 @@ export class AgentOrchestrator {
     }
 
     ladderRecord.turn(latency);
+    // 6. BX07: answer-withholding/1 on every learner-visible text field
+    // before the action is emitted (and before it is stored for replay).
+    const withheld = withholdAnswerInAction(aiResult.action, input.observation, localePref);
+    if (withheld.outcome === "block") {
+      logger.warn("answer-withholding replaced learner-visible agent text with the ladder step", {
+        sessionId: input.sessionId,
+        kind: aiResult.action.kind,
+        codes: withheld.codes,
+      });
+    }
     return finish(`accepted:${aiResult.action.kind}`, {
       kind: "action",
-      action: aiResult.action,
+      action: withheld.action,
       effect: verdict.effect,
       reason: null,
-    }, { action: aiResult.action, rationale: aiResult.rationale ?? "", serving: aiResult.serving });
+      ...(withheld.outcome
+        ? { answerWithholding: { outcome: withheld.outcome, version: VALIDATOR_VERSION } }
+        : {}),
+    }, { action: withheld.action, rationale: aiResult.rationale ?? "", serving: aiResult.serving });
   }
 
   /**
@@ -1678,9 +1768,12 @@ export class AgentOrchestrator {
         }
         case "get_curriculum_context": {
           const focus = await this.deps.getCurriculumFocus(ctx.learnerId, ctx.subject);
-          return focus
-            ? { focus }
-            : { note: "no active school syllabus for this subject this week" };
+          if (!focus) return { note: "no active school syllabus for this subject this week" };
+          // BX08: a skill-graph break preview is not the school syllabus the
+          // tool description promises — say so beside it.
+          return (focus as { classClaim?: unknown }).classClaim === false
+            ? { focus, note: CATALOGUE_BREAK_PREVIEW_NOTE }
+            : { focus };
         }
         default:
           // Wave E (S10): domain tools route to the injected adapter belt.

@@ -136,14 +136,44 @@ class WhisperSTT:
         )
 
 
+class OwnedSTT:
+    name = "aivo-asr"
+
+    async def transcribe(
+        self, audio_bytes: bytes, *, mime_type="audio/webm", locale=None, tenant_id=None
+    ):
+        from ..services.owned_media import invoke_owned_media
+
+        result = await invoke_owned_media(
+            modality="transcription",
+            tenant_id=tenant_id,
+            purpose=SPEECH_BUDDY_STT_PURPOSE,
+            audio_bytes=audio_bytes,
+            mime_type=mime_type,
+            locale=locale or "en",
+        )
+        return STTResult(
+            transcript=result.output.text or "",
+            language=locale,
+            model=result.model,
+            duration_ms=result.duration_ms,
+        )
+
+
 def get_default_stt() -> STTAdapter:
     """Pick STT adapter based on env; production must use real transcription."""
     provider = (os.environ.get("SPEECH_BUDDY_STT_PROVIDER") or "mock").lower()
+    if provider == "owned":
+        return OwnedSTT()
+    if provider == "whisper" and (
+        os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+    ):
+        raise RuntimeError("SPEECH_BUDDY_STT_PROVIDER=owned is required in production")
     if provider == "whisper":
         return WhisperSTT()
     if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
         raise RuntimeError(
-            "SPEECH_BUDDY_STT_PROVIDER=whisper is required in production; mock STT is forbidden"
+            "SPEECH_BUDDY_STT_PROVIDER=owned is required in production; mock STT is forbidden"
         )
     return MockSTT()
 

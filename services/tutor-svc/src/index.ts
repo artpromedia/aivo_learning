@@ -12,6 +12,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerChatRoutes } from "./routes/chat.js";
 import { registerHomeworkRoutes } from "./routes/homework.js";
+import { registerAnswerRequestRoutes } from "./routes/answer-requests.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
 import websocket from "@fastify/websocket";
 import { registerSpeechBuddyRoutes } from "./routes/speechBuddy.js";
@@ -29,12 +30,19 @@ import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendat
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
+import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
+import { assertTutorBootEnv } from "./boot-env.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
+  // IX03: production/staging pods must prove the aivo-enterprise-flags
+  // ConfigMap mounted (AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS present and
+  // boolean-shaped) before serving any child-facing reply. See boot-env.ts.
+  assertTutorBootEnv();
+
   // Agentic-mode certification gate (mirror of ai-svc main.py): when
   // AIVO_FEATURE_TUTOR_AGENTIC_MODE is enabled, a sealed agent-eval
   // scorecard must be mounted (AGENT_SCORECARD_PATH) whose
@@ -94,6 +102,8 @@ export async function buildApp() {
   registerStoreRoutes(app, db);
   registerChatRoutes(app, db);
   registerHomeworkRoutes(app, db);
+  // IX03 (B.13): "asked for the answer n times; got guidance instead" — adult counts only.
+  registerAnswerRequestRoutes(app, db);
   registerCurriculumRoutes(app, db);
   registerEfRoutes(app, db);
   registerTutorSessionRoutes(app, db);
@@ -137,6 +147,20 @@ export async function buildApp() {
   app.addHook("onClose", async () => {
     stopRateLimitCleanup();
   });
+
+  // IX04: deliver tutor-svc's transactional-outbox rows (the completion-only
+  // LMS activity events the homework complete route enqueues) to
+  // integration-svc. Not under NODE_ENV=test — suites drain explicitly with
+  // drainTutorOutboxOnce.
+  if (tutorOutboxDrainEnabled()) {
+    const stopOutboxDrain = startTutorOutboxDrain(db, {
+      info: (o, m) => logger.info(m ?? TUTOR_OUTBOX_JOB, o as Record<string, unknown>),
+      warn: (o, m) => logger.warn(m ?? TUTOR_OUTBOX_JOB, o as Record<string, unknown>),
+    });
+    app.addHook("onClose", async () => {
+      stopOutboxDrain();
+    });
+  }
 
   return app;
 }

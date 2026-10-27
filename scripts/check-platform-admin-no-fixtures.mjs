@@ -13,7 +13,10 @@
 //      platform-api/server.ts must AND the flag with a NODE_ENV !== "production"
 //      check, and no build/deploy config may enable it.
 //
-//   2. Hardcoded display constants in the nav/shell (a real regression: an older
+//   2. Any other source file reading the flag (the browser client, API routes)
+//      must carry the same NODE_ENV guard in the same expression.
+//
+//   3. Hardcoded display constants in the nav/shell (a real regression: an older
 //      branch shipped NAV_BADGES = { tenants: "412", learners: "186K",
 //      billing: "$2.18M", ... } — pure literals with no env gate at all).
 //
@@ -21,7 +24,10 @@
 import { readFileSync, existsSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+// CHECK_PLATFORM_ADMIN_ROOT lets the self-test point the guard at a scratch tree.
+const ROOT =
+  process.env.CHECK_PLATFORM_ADMIN_ROOT ??
+  new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const APP = join(ROOT, "apps", "platform-admin");
 const SCRIPT_NAME = "check-platform-admin-no-fixtures";
 const FINDINGS_FILE = join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
@@ -42,6 +48,33 @@ if (!existsSync(SERVER)) {
       why: "FIXTURES is not gated on NODE_ENV !== 'production'. NEXT_PUBLIC_* is inlined at build time, so a production build could ship fixture KPIs.",
     });
   }
+}
+
+// --- 1b. Every other read of the flag must carry the same guard ---------------
+// The browser client and API routes once read the flag alone, so a mis-set
+// public env var would have shown fixtures in production (G-085).
+const walkSrc = (dir) => {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? (n === "__tests__" || n === "node_modules" ? [] : walkSrc(p)) : [p];
+  });
+};
+for (const file of walkSrc(join(APP, "src"))) {
+  if (!/\.tsx?$/.test(file) || /\.test\.tsx?$/.test(file)) continue;
+  const lines = readFileSync(file, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (!/process\.env\.NEXT_PUBLIC_PLATFORM_FIXTURES/.test(line)) return;
+    if (/^\s*(\/\/|\*)/.test(line)) return;
+    const stmt = lines.slice(Math.max(0, i - 1), i + 2).join(" ");
+    if (!/NODE_ENV\s*!==\s*["']production["']/.test(stmt)) {
+      findings.push({
+        file: relative(ROOT, file).replace(/\\/g, "/"),
+        line: i + 1,
+        why: "reads NEXT_PUBLIC_PLATFORM_FIXTURES without `&& process.env.NODE_ENV !== \"production\"` — a mis-set flag would ship fixtures in a production build",
+      });
+    }
+  });
 }
 
 // --- 2. No build/deploy config may enable fixtures -----------------------------

@@ -10,6 +10,7 @@ import {
 } from "./schemas.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
 import { getStatusRepo } from "../statuspage/repository.js";
+import { sendOpsAlert } from "../statuspage/ops-alert.js";
 
 const logger = createLogger("status-page-svc:status");
 
@@ -173,31 +174,15 @@ async function alertAdmins(service: string, consecutive: number) {
   if (Date.now() - last < ALERT_COOLDOWN_MS) return;
   lastAlertAt[service] = Date.now();
 
-  const commsUrl = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
-  if (!token) {
-    logger.error({ service, consecutive }, "service_down_no_token");
-    return;
-  }
-
-  try {
-    const res = await fetch(`${commsUrl}/api/comms/alerts/admin`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-internal-service": "status-page-svc",
-        "x-service-token": token,
-      },
-      body: JSON.stringify({
-        severity: "critical",
-        title: `Service down: ${service}`,
-        message: `Health check failed ${consecutive} consecutive times for ${service}.`,
-        source: "status-page-svc",
-      }),
-    });
-    logger.info({ service, consecutive, alertStatus: res.status }, "admin_alert_dispatched");
-  } catch (err: any) {
-    logger.error({ service, err: err.message }, "admin_alert_failed");
+  const result = await sendOpsAlert({
+    severity: "critical",
+    title: `Service down: ${service}`,
+    message: `Health check failed ${consecutive} consecutive times for ${service}.`,
+  });
+  if (result.sent) {
+    logger.info({ service, consecutive, alertStatus: result.status }, "admin_alert_dispatched");
+  } else {
+    logger.error({ service, consecutive, reason: result.reason, alertStatus: result.status, err: result.error }, "admin_alert_failed");
   }
 }
 

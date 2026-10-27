@@ -873,6 +873,73 @@ export async function persistAppliedRecommendation(
         if (created.id) outboxEventIds.push(created.id);
       }
 
+      // BX04: an APPLIED "Raise delivery level" is the learner's level-up —
+      // engagement awards the badge/XP and the frontends read it from the
+      // levels endpoint. When the raise reaches the enrolled grade band, it
+      // is the caught-up milestone instead. Same tx as the effect; the drain
+      // worker delivers it to engagement-svc idempotently (badge identity).
+      if (recommendation.type === "delivery_level_change" && typeof details.deliveryLevel === "string") {
+        const alignmentNow =
+          learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
+            ? (learner.curriculumAlignment as Record<string, unknown>)
+            : {};
+        const gradeBand =
+          normalizeGradeBand(
+            typeof alignmentNow.grade_band === "string" ? alignmentNow.grade_band : null,
+          ) ?? normalizeGradeBand(learner.gradeLevel ?? null);
+        const toBand = normalizeGradeBand(details.deliveryLevel as string);
+        const caughtUp =
+          gradeBand !== null && toBand !== null && gradeBandIndex(toBand) >= gradeBandIndex(gradeBand);
+        const kind = caughtUp ? "caught_up" : "level_up";
+        const levelEvent = await enqueueAdaptiveEvent(tx, {
+          tenantId: recommendation.tenantId,
+          learnerId: recommendation.learnerId,
+          eventType: `learner.${kind}`,
+          aggregateType: "profile_recommendation",
+          aggregateId: recommendation.id,
+          payload: {
+            kind,
+            tenantId: recommendation.tenantId,
+            learnerId: recommendation.learnerId,
+            subjectKey: (details.subjectKey as string | null) ?? null,
+            from: (recommendation.currentValue as string | null) ?? null,
+            to: details.deliveryLevel,
+            recommendationId: recommendation.id,
+          },
+          sourceService: SOURCE_SERVICE,
+          audience: "engagement-svc",
+          targetPath: "/api/engagement/internal/level-event",
+          correlationId: actor.correlationId,
+          causationId: recommendation.id,
+          idempotencyKey: `learner.${kind}:${recommendation.id}`,
+        });
+        if (levelEvent.id) outboxEventIds.push(levelEvent.id);
+        details.levelEvent = { kind, enqueued: levelEvent.enqueued ?? true };
+        // Parent nudge through the EXISTING notification-task machinery (the
+        // same channel the pending-recommendation notifier drains to comms);
+        // dedupeKey makes a replayed apply write one task.
+        await tx
+          .insert(notificationTasks)
+          .values({
+            tenantId: recommendation.tenantId,
+            schoolId: recommendation.schoolId ?? null,
+            learnerId: recommendation.learnerId,
+            audienceRole: "parent",
+            kind,
+            title: caughtUp ? "Caught up to grade level!" : "Moved up a level",
+            body: caughtUp
+              ? "Your learner's delivery level now matches their enrolled grade in this subject. The change you approved is live."
+              : `The delivery level you approved is live: lessons in this subject now come from grade ${details.deliveryLevel}.`,
+            deepLink: { learnerId: recommendation.learnerId, recommendationId: recommendation.id },
+            recommendationId: recommendation.id,
+            findingId: recommendation.findingId ?? null,
+            priority: "normal",
+            dedupeKey: `${kind}:${recommendation.id}`,
+          })
+          .onConflictDoNothing();
+        rowsTouched.push("notification_tasks");
+      }
+
       const receipt: AppliedReceipt = {
         profileVersionCreated,
         observedStateVersion,

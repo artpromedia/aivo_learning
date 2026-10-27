@@ -423,7 +423,9 @@ test("F1-B1 full lifecycle: recall a seeded bad key, correct only the affected e
   assert.equal(explainOther.status, 200);
   assert.equal(explainOther.body.affected, false);
   const strangerForAffected = await call("GET", `/api/learning/corrections/incidents/${id}/explanation?learnerId=${affected.learnerId}`, unaffected.parentToken);
-  assert.equal(strangerForAffected.status, 403, "a guardian with no relationship to the learner is refused");
+  // B03: requireLearnerAccess refuses a same-tenant caller with no
+  // relationship as 404 not_found (never an existence oracle).
+  assert.equal(strangerForAffected.status, 404, "a guardian with no relationship to the learner is refused");
 });
 
 test("F1-B2 refusal: non-authorities cannot open, read or execute; foreign tenant admins see nothing", { skip: SKIP }, async () => {

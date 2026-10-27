@@ -14,3 +14,5 @@ export * from "./tutors";
 export * from "./invite";
 export * from "./teacher";
 export * from "./launch";
+// IX01: the six frozen learner/parent wire payloads + fixtures.
+export * from "./payloads";

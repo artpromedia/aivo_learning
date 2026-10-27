@@ -29,6 +29,7 @@ import {
   tutorSessions,
 } from "@aivo/db";
 import { getSeededPack, type ContentPack } from "@aivo/content-pack";
+import { gradeBandGroupOf, normalizeExtendedGradeBand } from "@aivo/scoring";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   type TutorLearningPlanV2,
@@ -182,19 +183,44 @@ export function resolvePlanContentPacks(
   }
   const out: PlanContentPackCandidate[] = [];
   const def = getTutorDefinition(tutorKey);
+  // B23/C4: packs are authored per band GROUP, not per grade string — a "K"
+  // (K-2) pack covers PreK, K, 1 and 2; a "3" pack covers 3-5. The old exact
+  // string match made a grade-1 learner matchless beside a floor-valid K-2
+  // pack. Exact-band packs still lead so a grade-1 learner gets math-1 ahead
+  // of the K-2 pack.
+  const exact: PlanContentPackCandidate[] = [];
+  const inGroup: PlanContentPackCandidate[] = [];
   for (const ref of def?.defaultContentPackRefs ?? []) {
     const pack = getSeededPack(ref);
-    if (pack && (!gradeBand || pack.gradeBand === gradeBand)) {
-      out.push(layered(pack, `default:${ref}`));
+    if (!pack) continue;
+    if (!gradeBand || pack.gradeBand === gradeBand) {
+      exact.push(layered(pack, `default:${ref}`));
+    } else if (packCoversBand(pack.gradeBand, gradeBand)) {
+      inGroup.push(layered(pack, `default:${ref}`));
     }
   }
-  // A grade-mismatched starter is acceptable ONLY when no band was pinned;
-  // a pinned band with no matching pack is an honest refusal.
+  out.push(...exact, ...inGroup);
+  // A grade-mismatched starter is acceptable ONLY when no band was pinned or
+  // the starter's band group covers the learner's; a pinned band with no
+  // group-covering pack is an honest refusal.
   const starter = getStarterContentPack(tutorKey);
-  if (starter && (!gradeBand || starter.gradeBand === gradeBand)) {
+  if (starter && (!gradeBand || starter.gradeBand === gradeBand || packCoversBand(starter.gradeBand, gradeBand))) {
     out.push(layered(starter, "starter"));
   }
   return out;
+}
+
+/**
+ * Whether a pack's authored grade band covers a learner's band through the
+ * platform band-group vocabulary (@aivo/scoring): same K-2 / 3-5 / 6-8 /
+ * 9-12 group, PreK grouping with K-2. Unparseable bands cover nothing
+ * beyond the exact string match the caller already tried.
+ */
+export function packCoversBand(packBand: string | undefined, learnerBand: string): boolean {
+  const pack = normalizeExtendedGradeBand(packBand ?? null);
+  const learner = normalizeExtendedGradeBand(learnerBand);
+  if (!pack || !learner) return false;
+  return gradeBandGroupOf(pack) === gradeBandGroupOf(learner);
 }
 
 /**

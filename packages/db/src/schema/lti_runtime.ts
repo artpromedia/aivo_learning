@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   index,
   jsonb,
+  boolean,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -26,6 +27,8 @@ export const ltiPlatforms = pgTable(
     authTokenUrl: text("auth_token_url").notNull(),
     authLoginUrl: text("auth_login_url").notNull(),
     label: text("label"),
+    /** Extra https origins AGS line items may live on (migration 0340). */
+    agsEndpoints: jsonb("ags_endpoints").$type<string[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => ({
@@ -42,6 +45,12 @@ export const ltiDeployments = pgTable(
       .references(() => ltiPlatforms.id, { onDelete: "cascade" }),
     deploymentId: text("deployment_id").notNull(),
     label: text("label"),
+    /**
+     * BX11: true when an admin registered this deployment (platform
+     * registration API); false when a launch merely recorded it. Once a
+     * platform has ANY registered deployment, launches must name one.
+     */
+    registered: boolean("registered").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => ({

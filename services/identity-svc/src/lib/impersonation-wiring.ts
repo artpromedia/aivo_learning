@@ -3,10 +3,11 @@
  *
  * Builds the DB-backed resolver set the routes need. Everything is defensive:
  * a missing table or column degrades to a safe default rather than crashing
- * the request, and audit writes are best-effort (never block the response).
+ * the request, and failed mandatory audit writes deny the operation.
  */
-import { eq } from "drizzle-orm";
-import { users, learners, tenants, auditEvents, appendAudit } from "@aivo/db";
+import { createPostgresImpersonationStore } from "./durable-impersonation.js";
+import { eq, and, gt, isNull, desc } from "drizzle-orm";
+import { users, learners, tenants, auditEvents, appendAudit, consentRecords } from "@aivo/db";
 import type {
   ImpersonationAuditEvent,
   ImpersonationDeps,
@@ -24,6 +25,7 @@ function ageFromDob(dob: Date | string | null | undefined): number | undefined {
 
 export function buildImpersonationDeps(db: any): Omit<ImpersonationDeps, "verifyStepUp"> {
   return {
+    store: createPostgresImpersonationStore(db),
     async resolveSubject(subjectUserId: string): Promise<Subject | null> {
       try {
         const [u] = await db.select().from(users).where(eq(users.id, subjectUserId)).limit(1);
@@ -66,50 +68,38 @@ export function buildImpersonationDeps(db: any): Omit<ImpersonationDeps, "verify
           maxTtlSeconds: typeof imp.maxTtlSeconds === "number" ? imp.maxTtlSeconds : undefined,
         };
       } catch {
-        return { enabled: true };
+        return { enabled: false };
       }
     },
 
-    async resolveConsent(_actor: Actor, _subject: Subject, body: StartBody) {
-      // The route passes documented bases via the request body; guardian
-      // consent for minors is sourced from the consent ledger when present.
-      // Here we trust the validated body (the route already enforced RBAC and
-      // step-up) and treat platform_override as adult-only (the consent
-      // evaluator ignores it for minors).
+    async resolveConsent(_actor: Actor, subject: Subject, _body: StartBody) {
+      const [learner] = await db.select({ parentId: learners.parentId }).from(learners).where(eq(learners.userId, subject.userId)).limit(1);
+      const rows = await db.select({ id: consentRecords.id, parentId: consentRecords.parentId, expiresAt: consentRecords.expiresAt }).from(consentRecords).where(and(
+        eq(consentRecords.childId, subject.userId),
+        eq(consentRecords.consentType, "SUPPORT_IMPERSONATION"),
+        isNull(consentRecords.revokedAt), gt(consentRecords.expiresAt, new Date()),
+      )).orderBy(desc(consentRecords.grantedAt));
+      const adult = subject.role !== "learner" || (subject.ageYears !== undefined && subject.ageYears >= 18);
+      const record = rows.find((r: any) => adult ? r.parentId === subject.userId : learner && r.parentId === learner.parentId);
       return {
-        hasSubjectConsent: !!body.subject_consent,
-        hasGuardianConsent: !!body.guardian_consent,
-        justificationTicketId: body.justification_ticket_id ?? null,
-        platformOverride: !!body.platform_override,
-        breakGlassCode: body.break_glass_code ?? null,
-        hasOpenIncident: !!body.open_incident,
+        consentRecordId: record?.id,
+        consentExpiresAt: record?.expiresAt?.toISOString(),
+        hasSubjectConsent: rows.some((r: any) => r.parentId === subject.userId),
+        hasGuardianConsent: !!learner && rows.some((r: any) => r.parentId === learner.parentId),
+        justificationTicketId: null,
+        platformOverride: false,
+        breakGlassCode: null,
+        hasOpenIncident: false,
       };
     },
 
-    audit(event: ImpersonationAuditEvent) {
-      // Best-effort hash-chained audit write.
-      void appendAudit(
-        db,
-        "audit_events",
-        auditEvents as any,
-        {
-          action: event.action,
-          resourceType: "impersonation",
-          resourceId: event.details?.sessionId ?? event.subjectId ?? null,
-          actorUserId: event.actorId,
-          actorRole: "admin",
-          details: {
-            subjectId: event.subjectId,
-            reason: event.reason,
-            basis: event.basis,
-            justificationTicketId: event.justificationTicketId,
-            ip: event.ip,
-            ua: event.ua,
-            ...event.details,
-          },
-        } as any,
-      ).catch(() => {
-        /* audit best-effort */
+    async audit(event: ImpersonationAuditEvent) {
+      await appendAudit(db,"audit_events",auditEvents, {
+        userId:event.actorId,
+        eventType:event.action,
+        resourceType:"impersonation",
+        resourceId:event.details?.sessionId ?? event.subjectId,
+        details:{subjectId:event.subjectId,reason:event.reason,basis:event.basis,...event.details},
       });
     },
   };

@@ -95,6 +95,14 @@ function deferred(): { promise: Promise<void>; release: () => void } {
   return { promise, release };
 }
 
+/** Poll until `done()` holds or the deadline passes. A loaded CI runner can
+ *  take far longer than a fixed sleep to reach the gated model call; a
+ *  deadline keeps the assertion honest without racing the scheduler. */
+async function waitFor(done: () => boolean, deadlineMs = 10_000): Promise<void> {
+  const until = Date.now() + deadlineMs;
+  while (!done() && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+}
+
 async function bootstrap(): Promise<Harness> {
   // The recommendation-svc URL is read at module load: a local fake must be
   // listening BEFORE the route module is imported.
@@ -394,16 +402,23 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     // Both requests are in flight together: the first holds the claim at
     // the model call (gated); the second must NOT wait, act, or persist.
     const p1 = postTurn(hz, sessionId, obs);
-    // Let the first claim land before the second delivery arrives.
-    await new Promise((r) => setTimeout(r, 150));
-    const p2 = postTurn(hz, sessionId, obs);
-    const second = await p2;
-    assert.equal(second.statusCode, 202, second.body);
-    const inProgress = second.json() as Record<string, unknown>;
-    assert.equal(inProgress.kind, "in_progress");
-    assert.equal(typeof inProgress.decisionId, "string");
-    hz.gate.release();
-    hz.gate = null;
+    // Let the first claim land (its turn is at the gated model call) before
+    // the second delivery arrives. The gate is released in finally, so a
+    // failed assertion reports instead of leaving p1 blocked forever.
+    const gate = hz.gate;
+    let inProgress!: Record<string, unknown>;
+    try {
+      await waitFor(() => hz.aiCalls.length >= 1);
+      assert.equal(hz.aiCalls.length, 1, "the first turn reached the model and holds the claim");
+      const second = await postTurn(hz, sessionId, obs);
+      assert.equal(second.statusCode, 202, second.body);
+      inProgress = second.json() as Record<string, unknown>;
+      assert.equal(inProgress.kind, "in_progress");
+      assert.equal(typeof inProgress.decisionId, "string");
+    } finally {
+      hz.gate = null;
+      gate.release();
+    }
     const first = await p1;
     assert.equal(first.statusCode, 200, first.body);
     const decided = first.json() as Record<string, unknown>;
@@ -441,11 +456,16 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     hz.gate = deferred();
     const pA = postTurn(hz, sessionId, observation(lessonRunId, "sA", 4));
     const pB = postTurn(hz, sessionId, observation(lessonRunId, "sB", 5));
-    // Both turns loaded seq 0 and both sit at the model call now.
-    await new Promise((r) => setTimeout(r, 150));
-    assert.equal(hz.aiCalls.length, 2, "both turns reached the model concurrently");
-    hz.gate.release();
-    hz.gate = null;
+    // Both turns loaded seq 0 and both sit at the model call now. The gate
+    // is released in finally, so a failed assertion never hangs the file.
+    const gate = hz.gate;
+    try {
+      await waitFor(() => hz.aiCalls.length >= 2);
+      assert.equal(hz.aiCalls.length, 2, "both turns reached the model concurrently");
+    } finally {
+      hz.gate = null;
+      gate.release();
+    }
     const [rA, rB] = await Promise.all([pA, pB]);
     assert.equal(rA.statusCode, 200, rA.body);
     assert.equal(rB.statusCode, 200, rB.body);
@@ -987,11 +1007,14 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     hz.gate = deferred();
     const pA = postTurn(hz, sessionId, observation(lessonRunId, "s10a", 4));
     const pB = postTurn(hz, sessionId, observation(lessonRunId, "s10b", 5));
-    for (let i = 0; i < 50 && hz.aiCalls.length < 2; i += 1) await new Promise((r) => setTimeout(r, 20));
-    assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
     const gate = hz.gate;
-    hz.gate = null;
-    gate.release();
+    try {
+      await waitFor(() => hz.aiCalls.length >= 2);
+      assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
+    } finally {
+      hz.gate = null;
+      gate.release();
+    }
     const [rA, rB] = await Promise.all([pA, pB]);
     assert.equal(rA.statusCode, 200, rA.body);
     assert.equal(rB.statusCode, 200, rB.body);
@@ -1027,11 +1050,14 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     hz.gate = deferred();
     const pA = postTurn(hz, sessionId, observation(lessonRunId, "s10c", 4));
     const pB = postTurn(hz, sessionId, observation(lessonRunId, "s10d", 5));
-    for (let i = 0; i < 50 && hz.aiCalls.length < 2; i += 1) await new Promise((r) => setTimeout(r, 20));
-    assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
     const gate = hz.gate;
-    hz.gate = null;
-    gate.release();
+    try {
+      await waitFor(() => hz.aiCalls.length >= 2);
+      assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
+    } finally {
+      hz.gate = null;
+      gate.release();
+    }
     const [rA, rB] = await Promise.all([pA, pB]);
     assert.equal(rA.statusCode, 200, rA.body);
     assert.equal(rB.statusCode, 200, rB.body);

@@ -6,6 +6,24 @@ import { authProviderMode } from "./provider-mode";
 
 export const SESSION_COOKIE = "aivo_session";
 
+/**
+ * IX04: the LTI launch a session came from (sealed by
+ * /api/integrations/lti/session from integration-svc's signed
+ * aivo_lti_session). `platformSub` is the LMS's own user id — the AGS
+ * gradebook addresses the learner by it; the session's `userId` is the
+ * JIT-linked AIVO user. No profile data lives here.
+ */
+export interface LtiSessionLink {
+  issuer: string;
+  platformSub: string;
+  deploymentId?: string;
+  resourceLinkDbId?: string | null;
+  contextDbId?: string | null;
+  classroomId?: string | null;
+  /** The LMS assignment this launch opened, when the link is an AIVO assignment. */
+  assignmentId?: string | null;
+}
+
 export interface SessionData {
   userId: string;
   role: Role;
@@ -76,6 +94,14 @@ export interface SessionData {
    * so subject+session fully identify the minting identity here.
    */
   clerk?: { subject: string; sessionId: string };
+  /**
+   * IX04: the AIVO learner id of an LTI-launched LEARNER session (the
+   * learners row identity-svc linked at launch). Absent for every other
+   * session kind.
+   */
+  learnerId?: string;
+  /** IX04: present only on sessions minted from a verified LTI launch. */
+  lti?: LtiSessionLink;
 }
 
 /**

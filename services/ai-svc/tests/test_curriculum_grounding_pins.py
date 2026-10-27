@@ -9,8 +9,12 @@ Pinned here:
   * an explicit ``409`` ``status: "unresolved"`` body (e.g.
     ``language_selection_required`` for a multilingual national edition)
     degrades to EMPTY grounding — no US fallback, no guess;
-  * US ZIP path: ``/districts/resolve`` stays ZIP-only and the pins ride
-    ``/lookup`` (where an explicit ``districtId`` outranks the ZIP);
+  * US ZIP path: ``/districts/resolve`` gets the ZIP plus a pinned
+    ``districtId`` (BX10: curriculum-svc honours it when it is one of the
+    ZIP's candidate districts) and the pins ride ``/lookup`` (where an
+    explicit ``districtId`` outranks the ZIP);
+  * a ZIP that spans districts (``409``) with a pinned ``districtId`` falls
+    back to ``/jurisdictions/resolve`` on the pins instead of grounding empty;
   * US without a ZIP but with a persisted ``districtId``: resolved through
     ``/jurisdictions/resolve`` instead of grounding empty;
   * a resolved authority with NO seeded district scope (``districtId: null``)
@@ -270,6 +274,66 @@ class TestResolutionContract:
                 "language": "ar",
             },
             "graphVersion": "cag-2026.01",
+            "standardsProvenance": None,
+        }
+        # Non-US: curriculum-svc sends no standards provenance, none is invented.
+        assert out["standardsProvenance"] == {}
+
+    @pytest.mark.asyncio
+    async def test_standards_provenance_is_kept_per_grounded_subject(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """BX10: a never-adopted state's lookup says its anchors are Common
+        Core taught as a stand-in (``ccss_proxy_for_tx``). The grounding keeps
+        that per subject — the server answers it per subject — so the prompt
+        builder can never present stand-in anchors as district-approved. Only
+        the label and state code travel; the adult-only notice does not."""
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+
+        def _lookup(subject: str, provenance: str) -> dict[str, Any]:
+            return {
+                "skills": [{"id": f"ccss-{subject}.3.a.1", "label": "Anchor"}],
+                "resolution": {
+                    "status": "resolved",
+                    "authority": {"authorityId": "us-ccss", "authorityVersionId": "us-ccss-2010"},
+                    "graphVersion": "cag-2026.01",
+                    "standardsProvenance": {
+                        "framework": "us-ccss",
+                        "provenance": provenance,
+                        "stateCode": "TX",
+                        "ccssRelationship": "adopted" if provenance == "ccss" else "never_adopted",
+                        "adultNotice": "AIVO is teaching the Common Core State Standards here "
+                        "as a stand-in: Texas sets its own standards ...",
+                    },
+                },
+            }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    200, json={"district": {"id": "4823640", "name": "HOUSTON ISD", "state": "TX"}}
+                )
+            if request.url.path.endswith("/lookup"):
+                subject = request.url.params.get("subject")
+                if subject == "math":
+                    return httpx.Response(200, json=_lookup("math", "ccss_proxy_for_tx"))
+                if subject == "ela":
+                    return httpx.Response(200, json=_lookup("ela", "ccss"))
+                return httpx.Response(200, json={"skills": [], "contentPacks": []})
+            return httpx.Response(404)
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="77002", grade_level="3", subjects=("math", "ela", "science")
+        )
+        assert out["status"] == "grounded"
+        assert out["standardsProvenance"] == {
+            "math": {"provenance": "ccss_proxy_for_tx", "stateCode": "TX"},
+            "ela": {"provenance": "ccss", "stateCode": "TX"},
+        }
+        assert out["resolution"]["standardsProvenance"] == {
+            "provenance": "ccss_proxy_for_tx",
+            "stateCode": "TX",
         }
 
     @pytest.mark.asyncio
@@ -390,7 +454,8 @@ class TestUnresolvedFailsClosed:
             country="AE", region="Dubai", grade_level="Grade-1", district_id="ae-dubai"
         )
         assert out == EMPTY
-        assert rec.paths() == ["/jurisdictions/resolve"]
+        # curriculum-svc mounts its routers under /api/curriculum (BX10 follow-up).
+        assert rec.paths() == ["/api/curriculum/jurisdictions/resolve"]
         # Never the US/ZIP path for a non-US learner.
         assert not any(p.endswith("/districts/resolve") for p in rec.paths())
 
@@ -435,7 +500,7 @@ class TestUnresolvedFailsClosed:
 
 class TestUsPath:
     @pytest.mark.asyncio
-    async def test_zip_path_keeps_districts_resolve_zip_only_and_pins_ride_lookup(
+    async def test_zip_path_sends_pinned_district_to_resolve_and_pins_ride_lookup(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
@@ -475,12 +540,64 @@ class TestUsPath:
         assert out["district"]["id"] == "mn-stpaul-public-schools"
         assert "math" in out["subjects"]
         (district_params,) = rec.params_for("/districts/resolve")
-        assert district_params == {"zipCode": "55101"}
+        assert district_params == {"zipCode": "55101", "districtId": "mn-stpaul-public-schools"}
         for lp in rec.params_for("/lookup"):
             assert lp["zipCode"] == "55101"
             assert lp["districtId"] == "mn-stpaul-public-schools"
             assert lp["language"] == "en"
             assert "schoolId" not in lp
+        assert not any(p.endswith("/jurisdictions/resolve") for p in rec.paths())
+
+    @pytest.mark.asyncio
+    async def test_split_zip_with_pinned_district_falls_back_to_the_pins(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """BX10: /districts/resolve answers 409 for a ZIP spanning districts.
+        A learner with an explicit district still gets grounded on it."""
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+        rec = _Recorder()
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            rec.record(request)
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    409,
+                    json={"detail": {"reason": "postal_code_spans_districts", "candidates": []}},
+                )
+            if request.url.path.endswith("/jurisdictions/resolve"):
+                body = _resolved_body("tx-houston-isd", language="en")
+                body.update({"country": "US", "region": "TX", "districtName": "Houston ISD"})
+                return httpx.Response(200, json=body)
+            return httpx.Response(200, json={"skills": []})
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="77338", grade_level="4", country="US", district_id="tx-houston-isd"
+        )
+        assert out["district"] == {"id": "tx-houston-isd", "name": "Houston ISD", "state": "TX"}
+        (resolve_params,) = rec.params_for("/jurisdictions/resolve")
+        assert resolve_params == {"country": "US", "districtId": "tx-houston-isd"}
+
+    @pytest.mark.asyncio
+    async def test_split_zip_without_pins_grounds_empty(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("AIVO_FEATURE_CURRICULUM_GROUNDING", raising=False)
+        rec = _Recorder()
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            rec.record(request)
+            if request.url.path.endswith("/districts/resolve"):
+                return httpx.Response(
+                    409, json={"detail": {"reason": "postal_code_spans_districts"}}
+                )
+            return httpx.Response(200, json={"skills": []})
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(handler))
+        out = await curriculum_client.load_curriculum_grounding(
+            zip_code="77338", grade_level="4", country="US"
+        )
+        assert out["district"] is None
         assert not any(p.endswith("/jurisdictions/resolve") for p in rec.paths())
 
     @pytest.mark.asyncio
@@ -581,7 +698,8 @@ def _capture_grounding(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         raise _StopAfterGrounding("stop before any LLM call")
 
     monkeypatch.setattr(generate_mod, "load_curriculum_grounding", fake_grounding)
-    monkeypatch.setattr(generate_mod, "generate_completion", stop)
+    # Both routes call the AIVO-only gateway (model policy), so that is the seam.
+    monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", stop)
     return captured
 
 

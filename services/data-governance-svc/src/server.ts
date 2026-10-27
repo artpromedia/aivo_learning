@@ -1,3 +1,4 @@
+import { registerPrivacyExecutionRoutes } from "./routes/privacy-execution.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
@@ -95,8 +96,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.
   registerDsarRoutes(app);
-  registerConsentRoutes(app);
+  registerConsentRoutes(app, db);
   registerCatalogRoutes(app);
   registerRetentionPolicyRoutes(app);
+  registerPrivacyExecutionRoutes(app, db);
   return app;
 }

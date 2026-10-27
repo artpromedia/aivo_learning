@@ -24,6 +24,7 @@ import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import {
   composeLesson,
   deriveAdaptationProfile,
+  getTemplatesForTutor,
   getTutorShell,
   initShellState,
   isResumable,
@@ -699,9 +700,25 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     const recentTemplateIds = recent
       .map((r) => shellOf(r)?.templateId)
       .filter((id): id is string => typeof id === "string");
-    selection = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds });
+    selection = selectLesson({
+      tutorSlug,
+      adaptation,
+      mode,
+      recentTemplateIds,
+      // B23/C2 grade guard (web in-process parity): band selection may only
+      // serve content from the learner's band group.
+      gradeContext: { targetGrade: adaptation.targetGradeLevel ?? adaptation.gradeLevel, deliveryLevel: null },
+    });
     if (!selection) {
-      return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+      // Templates exist but none for this learner's band group → the honest
+      // typed refusal (web parity with learning-svc's no_lesson_for_grade).
+      const hasAnyTemplates = getTemplatesForTutor(tutorSlug).length > 0;
+      return state("empty_curriculum", {
+        stateContext: {
+          reason: hasAnyTemplates ? "no_lesson_for_grade" : "no_lesson_available",
+          subject: identity.subject,
+        },
+      });
     }
     composed = composeLesson({
       template: selection.template,

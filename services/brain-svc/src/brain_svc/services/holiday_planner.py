@@ -235,13 +235,26 @@ def _build_candidates(inputs: dict) -> list[dict]:
 
     if inputs.get("summer_bridge_opt_in") is True:
         for nx in inputs.get("next_grade_previews") or []:
+            # BX08: previews built from the resolver's break target sit one
+            # step ahead of the CHILD's own level (not "next year" by
+            # default), so their copy says what they are — the class's next
+            # unit (teacher syllabus) or what comes next in the skill path.
+            preview_source = str(nx.get("source") or "")
+            if preview_source == "teacher_syllabus":
+                why = "A head start on what the class works on next — you chose to include these."
+            elif preview_source:
+                why = "An early look at what comes next — you chose to include these."
+            else:
+                why = "An early look at next year's ideas — you chose to include these."
             candidates.append(
                 _mk_candidate(
                     source_kind="upcoming_unit",
                     subject=_canon(nx.get("subject")),
                     activity_type="preview",
-                    label=str(nx.get("text") or "A peek at next year"),
-                    why="An early look at next year's ideas — you chose to include these.",
+                    label=str(nx.get("text") or "A peek at what comes next"),
+                    why=why,
+                    objective_id=nx.get("objectiveId"),
+                    objective_text=str(nx.get("text") or ""),
                     unit_id=nx.get("unitId"),
                     version_id=nx.get("versionId"),
                     standard_codes=nx.get("standardCodes"),
@@ -338,6 +351,10 @@ def _provenance_inputs(inputs: dict) -> list[str]:
         names.append("subject_priorities")
     if inputs.get("summer_bridge_opt_in") is True:
         names.append("summer_bridge_opt_in")
+        if inputs.get("next_grade_previews"):
+            names.append("next_grade_previews")
+    if inputs.get("break_targets"):
+        names.append("break_targets")
     for note in inputs.get("provenance_notes") or []:
         names.append(str(note))
     return names
@@ -352,7 +369,13 @@ def build_holiday_plan_days(inputs: dict) -> dict:
       subject_priorities {emphasize, exclude, focus}, unmastered_objectives,
       upcoming_unit_prerequisites, approved_lms_items_due, grade_level,
       summer_bridge_opt_in, next_grade_previews, frustration_tolerance,
-      provenance_notes.
+      provenance_notes, break_targets.
+
+    ``next_grade_previews`` entries (BX08, built by the recommend route from
+    the resolver's break target at ``next_delivery_band``): ``{subject,
+    text, objectiveId, unitId, versionId, standardCodes, previewBand,
+    deliveryLevel, source}`` — used ONLY when ``summer_bridge_opt_in``.
+    ``break_targets`` is provenance only (the planner never reads it).
 
     Returns ``{days, totals, workload_warning, provenance_inputs}``.
     """

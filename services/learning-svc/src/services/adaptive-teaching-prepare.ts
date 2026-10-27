@@ -204,11 +204,118 @@ export function conceptTargetFrom(entry: ConceptCatalogEntry, subject: string): 
   };
 }
 
-/** Curriculum framework id on a governing revision → coverage-matrix jurisdiction/curriculum, when known. */
-function matrixCurriculumOf(framework: string | null | undefined): { jurisdiction: string | null; curriculum: string | null } {
+/**
+ * The ONE table from framework id (as a governing revision or a curriculum
+ * record spells it) to the coverage-matrix (jurisdiction, curriculum) pair
+ * (B24). Every curriculum the committed matrix can name MUST have a row
+ * here, or no learner on that framework could ever match its cell. A
+ * framework absent from this table is honestly unmappable: the scope then
+ * carries null jurisdiction/curriculum and `coverageCellFor` resolves it to
+ * the pool default (`unsupported`) — a typed state, never a crash and never
+ * another curriculum's qualification.
+ */
+const MATRIX_CURRICULUM_BY_FRAMEWORK: Readonly<
+  Record<string, { jurisdiction: string; curriculum: string }>
+> = {
+  // US Common Core (the only curriculum the matrix names today), with the
+  // alias spellings found on governing revisions.
+  "us-ccss": { jurisdiction: "US", curriculum: "us-ccss" },
+  ccss: { jurisdiction: "US", curriculum: "us-ccss" },
+  common_core: { jurisdiction: "US", curriculum: "us-ccss" },
+  "common-core": { jurisdiction: "US", curriculum: "us-ccss" },
+};
+
+/**
+ * Default framework per tenant jurisdiction, used when NO approved revision
+ * names one: a learner is never excluded from coverage matching merely for
+ * lacking a governing profile (B24; gap 6 of 09-coverage-reality.md). Only
+ * US tenants exist today, so US → us-ccss is the whole table.
+ */
+const DEFAULT_FRAMEWORK_BY_JURISDICTION: Readonly<Record<string, string>> = {
+  US: "us-ccss",
+};
+
+/** The platform operates US tenants only today (tenant rows carry no jurisdiction column). */
+export const DEFAULT_TENANT_JURISDICTION = "US";
+
+/** brain-svc's CCSS-proxy provenance: a state with no ingested standards is
+ *  SERVED the CCSS catalogue (`ccss_proxy_for_<state>`, BX10). */
+const CCSS_PROXY_PROVENANCE = /^ccss_proxy_for_[a-z]{2}$/;
+
+/**
+ * Curriculum framework id → coverage-matrix jurisdiction/curriculum, when known.
+ *
+ * BX10 phase 2 (contract E.4) widens it THROUGH this one table, by the
+ * resolver's provenance for the content actually served:
+ *  - `ccss_proxy_for_<st>` → `{US, us-ccss}`: the content served IS CCSS;
+ *  - `state_standards` + a framework id + a state code →
+ *    `{US-<ST>, <framework>}`: a real (jurisdiction, curriculum) pair that no
+ *    committed matrix cell names yet, so `coverageCellFor` yields the typed
+ *    `unsupported` default until a serving evaluation adds a cell (the
+ *    matrix is never extended without evidence);
+ *  - anything else → the table, else `{null, null}` (typed unsupported).
+ */
+export function matrixCurriculumOf(
+  framework: string | null | undefined,
+  opts: { provenance?: string | null; stateCode?: string | null } = {},
+): { jurisdiction: string | null; curriculum: string | null } {
   const f = (framework ?? "").trim().toLowerCase();
-  if (f === "us-ccss" || f === "ccss" || f === "common_core") return { jurisdiction: "US", curriculum: "us-ccss" };
-  return { jurisdiction: null, curriculum: null };
+  const provenance = (opts.provenance ?? "").trim().toLowerCase();
+  if (provenance === "state_standards") {
+    const state = (opts.stateCode ?? "").trim().toUpperCase();
+    return f && /^[A-Z]{2}$/.test(state)
+      ? { jurisdiction: `US-${state}`, curriculum: f }
+      : { jurisdiction: null, curriculum: null };
+  }
+  if (CCSS_PROXY_PROVENANCE.test(provenance)) {
+    return MATRIX_CURRICULUM_BY_FRAMEWORK["us-ccss"]!;
+  }
+  return MATRIX_CURRICULUM_BY_FRAMEWORK[f] ?? { jurisdiction: null, curriculum: null };
+}
+
+/** The framework the resolver actually SERVED (BX10 contract E.4). */
+export interface ServedCurriculum {
+  framework: string | null;
+  provenance: string | null;
+  stateCode: string | null;
+}
+
+/**
+ * The served framework when brain-svc's ZIP-jurisdiction tier won — the
+ * coverage cell is judged under the content served (a state pack, or the
+ * CCSS proxy), not the learner's label. Null for every other tier (the
+ * governing revision / tenant default then decide, unchanged).
+ */
+export function servedCurriculumFromContext(context: Record<string, unknown> | null): ServedCurriculum | null {
+  if (!context || context.curriculumSourceTier !== "zip_jurisdiction") return null;
+  const zj = context.zipJurisdiction as Record<string, unknown> | null | undefined;
+  if (!zj || typeof zj !== "object" || zj.status !== "resolved") return null;
+  const framework = typeof zj.framework === "string" && zj.framework ? zj.framework : null;
+  if (!framework) return null;
+  return {
+    framework,
+    provenance: typeof zj.provenance === "string" ? zj.provenance : null,
+    stateCode: typeof zj.state === "string" ? zj.state : null,
+  };
+}
+
+/**
+ * The framework a learner's coverage scope is judged under: the approved
+ * revision's framework when it names one, else the tenant jurisdiction's
+ * default. A named-but-unknown framework stays as named (and resolves to
+ * `unsupported` through `matrixCurriculumOf`) — it never silently inherits
+ * the tenant default.
+ */
+export function effectiveCurriculumFramework(args: {
+  curriculumFramework: string | null | undefined;
+  tenantJurisdiction?: string | null;
+}): string | null {
+  const named = (args.curriculumFramework ?? "").trim();
+  if (named) return named;
+  const jurisdiction = (args.tenantJurisdiction ?? DEFAULT_TENANT_JURISDICTION)
+    .trim()
+    .toUpperCase();
+  return DEFAULT_FRAMEWORK_BY_JURISDICTION[jurisdiction] ?? null;
 }
 
 /** The serving coverage cell for this lesson's scope (verbatim; never upgraded here). */
@@ -217,8 +324,17 @@ export function servingCellFor(args: {
   targetGrade: string;
   servedLocale: string;
   curriculumFramework: string | null | undefined;
+  /** Tenant jurisdiction for the no-revision default; US when not supplied. */
+  tenantJurisdiction?: string | null;
+  /** BX10: the resolver's served framework (ZIP tier) — wins over the label. */
+  servedCurriculum?: ServedCurriculum | null;
 }): CoverageCellDecision {
-  const { jurisdiction, curriculum } = matrixCurriculumOf(args.curriculumFramework);
+  const served = args.servedCurriculum?.framework ? args.servedCurriculum : null;
+  const framework = served ? served.framework : effectiveCurriculumFramework(args);
+  const { jurisdiction, curriculum } = matrixCurriculumOf(
+    framework,
+    served ? { provenance: served.provenance, stateCode: served.stateCode } : {},
+  );
   return coverageCellFor({
     pool: "aivo-tutor",
     subjectKey: canonicalSubjectKey(args.subject),

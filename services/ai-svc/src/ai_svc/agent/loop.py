@@ -40,6 +40,7 @@ from ai_svc.agent.tiering import (
     tier_chain,
 )
 from ai_svc.prompts.versions import prompt_version
+from ai_svc.routing.errors import SelfHostedUnavailable
 from ai_svc.services.gateway_error import gateway_error_reason
 
 logger = logging.getLogger("ai-svc.tutor-agent")
@@ -188,7 +189,12 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         return _fallback(req, "token_envelope_exhausted", usage)
 
     allowed_tool_names = [t.name for t in req.allowed_tools]
-    chain = tier_chain(req.model_tier)
+    try:
+        # BX08 item 7: AIVO-only chain; a hosted override in a
+        # production-like pod is refused, typed.
+        chain = tier_chain(req.model_tier)
+    except SelfHostedUnavailable:
+        return _fallback(req, "self_hosted_unavailable", usage)
     max_tokens = call_max_tokens(req.model_tier, req.token_envelope)
 
     # Lazy import so tests can inject a stand-in gateway module.

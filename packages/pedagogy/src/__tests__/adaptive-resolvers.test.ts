@@ -130,6 +130,8 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
   it("a canonical published target is PRESERVED — the graph maps, never replaces", () => {
     // Syllabus-sync WS3: the live resolver's published objective is the
     // target. The walked skill only supplies targetSkillId/prerequisites.
+    // BX06: preserved when the walk teaches the objective's MAPPED skill —
+    // the objective's skill refs name the walked graph skill (bound).
     const target = resolveCurriculumTarget({
       subjectId: "Mathematics",
       enrolledGrade: "6",
@@ -146,7 +148,7 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
         framework: "CCSS",
         gradeTarget: "6",
         sourceType: "teacher_uploaded_plan",
-        skillRefs: ["math.ratios.unit-rates"],
+        skillRefs: [GRADE4_FRACTIONS.id],
       },
     });
     // …but WHICH is taught stays the class objective, at the class grade.
@@ -159,6 +161,33 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
     // The graph's contribution: skill mapping + prerequisite bridge inputs.
     expect(target.targetSkillId).toBe(GRADE4_FRACTIONS.id);
     expect(target.prerequisiteSkills).toEqual(["ccss-math.3.NF.A.1"]);
+    expect(target.objectiveBinding?.state).toBe("bound");
+    expect(target.objectiveBinding?.objectiveId).toBe("obj-1");
+  });
+
+  it("BX06: a walk OUTSIDE the objective's mapped skill never wears the objective", () => {
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "6",
+      skill: GRADE4_FRACTIONS,
+      graphTitle: "Mathematics — Grades 1–8 (CCSS-aligned)",
+      graphFramework: "CCSS-Math",
+      canonicalTarget: {
+        curriculumVersionId: "ver-1",
+        unitTitle: "Ratios & unit rates",
+        objectiveId: "obj-1",
+        objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+        standardCodes: ["6.RP.A.2"],
+        gradeTarget: "6",
+        sourceType: "teacher_uploaded_plan",
+        skillRefs: ["math.ratios.unit-rates"],
+      },
+    });
+    expect(target.lessonObjective).toBe(GRADE4_FRACTIONS.title);
+    expect(target.targetStatus).not.toBe("validated");
+    expect(target.objectiveBinding?.state).toBe("unbound");
+    expect(target.objectiveBinding?.reason).toBe("walk_outside_objective");
+    expect(target.objectiveBinding?.classClaimAllowed).toBe(false);
   });
 
   it("an empty canonical target changes nothing (no goal = no claim)", () => {

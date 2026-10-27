@@ -17,6 +17,7 @@ import {
   listHomeworkSessionStates,
   loadHomeworkSessionState,
   persistHomeworkSessionStart,
+  persistCompletedHomeworkSession,
   persistHomeworkSessionState,
   type HomeworkSessionRecord,
 } from "../lib/session-store.js";
@@ -25,8 +26,16 @@ import {
   summarizeCompletedSession,
   type HomeworkEventPublisher,
 } from "../lib/homework-events.js";
+import {
+  answerSchema,
+  createHomeworkSessionSchema,
+  focusCheckSchema,
+  recentHomeworkSessionsSchema,
+  sessionOnlySchema,
+} from "./schemas.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Classroom Sync (ADR 0044): resolve + authorize an external classwork item
@@ -198,8 +207,12 @@ export function registerHomeworkSessionRoutes(
        * assigned the item; its provenance is persisted as sourceContext.
        */
       sourceItemId?: string;
+      /** IX04: the tutor this homework help runs with (LMS activity `tutor:<slug>`). */
+      tutorSlug?: string;
+      /** IX04: the LMS assignment this session was started from (provenance). */
+      lmsAssignmentId?: string;
     };
-  }>("/api/homework-sessions", async (request, reply) => {
+  }>("/api/homework-sessions", { schema: createHomeworkSessionSchema }, async (request, reply) => {
     const body = request.body;
     if (!body?.learnerId || !body?.subject) {
       return reply.code(400).send({ error: "learnerId, subject are required" });
@@ -306,6 +319,12 @@ export function registerHomeworkSessionRoutes(
       adaptation,
       stepState: initialStepState(),
       sourceContext,
+      ...(typeof body.tutorSlug === "string" && /^[a-z0-9-]{1,64}$/.test(body.tutorSlug)
+        ? { tutorSlug: body.tutorSlug }
+        : {}),
+      ...(typeof body.lmsAssignmentId === "string" && UUID_RE.test(body.lmsAssignmentId)
+        ? { lmsAssignmentId: body.lmsAssignmentId }
+        : {}),
       events: [],
       // B09: companion sessions carry the prepared problems; tutor-led
       // freeform practice still builds its set as the learner works.
@@ -340,6 +359,7 @@ export function registerHomeworkSessionRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/homework-sessions/:id/step",
+    { schema: sessionOnlySchema },
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
@@ -347,9 +367,22 @@ export function registerHomeworkSessionRoutes(
         // allowed to act for the session's learner (same rule as /answer).
         const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
         if (!ownership) return;
-        session.stepState = nextStep(session.stepState);
-        session.events.push({ at: new Date().toISOString(), eventType: "step_advance" });
-        await persistHomeworkSessionState(db, session);
+        const wasComplete = session.stepState.currentStep === "complete";
+        const next = nextStep(session.stepState);
+        const stepEvent = { at: new Date().toISOString(), eventType: "step_advance" };
+        if (!wasComplete && next.currentStep === "complete") {
+          // IX04: stepping INTO `complete` finishes the session — its LMS
+          // completion event commits with it (idempotent per session). The
+          // cached record only reads complete once that transaction commits,
+          // so a rolled-back completion is retried, never skipped.
+          const completed = { ...session, stepState: next, events: [...session.events, stepEvent] };
+          await persistCompletedHomeworkSession(db, completed, ownership);
+          Object.assign(session, completed);
+        } else {
+          session.stepState = next;
+          session.events.push(stepEvent);
+          await persistHomeworkSessionState(db, session);
+        }
         return reply.send({ stepState: session.stepState });
       } catch (error) {
         if ((error as { status?: number }).status === 404) {
@@ -367,7 +400,7 @@ export function registerHomeworkSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: { problemId: string; prompt?: string; skill?: string; subject?: string; correct: boolean };
-  }>("/api/homework-sessions/:id/answer", async (request, reply) => {
+  }>("/api/homework-sessions/:id/answer", { schema: answerSchema }, async (request, reply) => {
     const body = request.body;
     if (!body || typeof body.problemId !== "string" || typeof body.correct !== "boolean") {
       return reply.code(400).send({ error: "problemId and correct are required" });
@@ -418,7 +451,7 @@ export function registerHomeworkSessionRoutes(
   app.post<{
     Params: { id: string };
     Body: { signals: FocusSignals };
-  }>("/api/homework-sessions/:id/focus-check", async (request, reply) => {
+  }>("/api/homework-sessions/:id/focus-check", { schema: focusCheckSchema }, async (request, reply) => {
     try {
       const session = await requireSession(request.params.id, db);
       // Focus observations read the session's adaptation profile — that is
@@ -441,6 +474,7 @@ export function registerHomeworkSessionRoutes(
 
   app.post<{ Params: { id: string } }>(
     "/api/homework-sessions/:id/complete",
+    { schema: sessionOnlySchema },
     async (request, reply) => {
       try {
         const session = await requireSession(request.params.id, db);
@@ -453,9 +487,18 @@ export function registerHomeworkSessionRoutes(
         if (session.stepState.currentStep === "complete") {
           return reply.send({ stepState: session.stepState });
         }
-        session.stepState = { currentStep: "complete", history: [...session.stepState.history] };
-        session.events.push({ at: new Date().toISOString(), eventType: "session_complete" });
-        await persistHomeworkSessionState(db, session);
+        // IX04: the completion write and the completion-only LMS event
+        // (transactional outbox → integration-svc) commit together. The
+        // cached record only reads complete once that transaction commits,
+        // so a rolled-back completion is retried, never short-circuited by
+        // the idempotency check above.
+        const completed: HomeworkSessionRecord = {
+          ...session,
+          stepState: { currentStep: "complete", history: [...session.stepState.history] },
+          events: [...session.events, { at: new Date().toISOString(), eventType: "session_complete" }],
+        };
+        await persistCompletedHomeworkSession(db, completed, ownership);
+        Object.assign(session, completed);
 
         // Emit homework.session.completed (subject aivo.events.homework.session.completed).
         //
@@ -496,6 +539,7 @@ export function registerHomeworkSessionRoutes(
 
   app.get<{ Params: { learnerId: string } }>(
     "/api/homework-sessions/learner/:learnerId/recent",
+    { schema: recentHomeworkSessionsSchema },
     async (request, reply) => {
       const ownership = await requireLearnerAccess(db, request, reply, request.params.learnerId);
       if (!ownership) return;

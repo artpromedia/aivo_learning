@@ -3,11 +3,41 @@
     python ml/scripts/qualify_serving_candidate.py \\
         --model-id aivo-tutor --data-origin synthetic \\
         --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \\
-        --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json \\
+        --suite-record ml/evals/registry/suites/edu-eval-2.0.1.json \\
         --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/ \\
         [--gateway-url URL] [--loss-surface-url URL] [--runtime-healthz-url URL] \\
         [--concurrency-ladder 1,2,4] [--requests-per-stage 4] [--max-new-tokens 256] \\
-        [--request-timeout 120] [--prompt-version gateway-bare-prompt/1] [--preflight-only]
+        [--request-timeout 120] [--prompt-version gateway-bare-prompt/1] [--preflight-only] \\
+        [--probe-pack ml/evals/packs/<pack>.json] [--allow-unreviewed]
+
+``--probe-pack`` (B24) qualifies a NEW coverage cell: the pack names the
+cell, its probes replace the frozen suite's (thresholds never change; the
+derived suite version records the pack), the cell's cleared grounding
+references are loaded from the content-pack registry, and every gateway
+call carries the cell as ``curriculumScope``. A pack with probes still
+``pending_human_review`` is refused unless ``--allow-unreviewed``, and that
+flag is itself refused whenever a signing key is present: unreviewed probes
+never back signed evidence. A pack covers its own suite's categories
+(``suiteVersion``); a pack whose categories differ from the suite record's
+suite is refused (an edu-eval/1 pack has no answer_withholding probes).
+
+``--model-id aivo-educore`` (BX09) is measured on LESSON-generation probes:
+the per-tutor packs under ``ml/evals/lesson-packs/`` (or
+``--lesson-probe-packs PATH``) load first, fail closed, and unreviewed lesson
+probes are refused with the SAME semantics as cell packs (refused without
+``--allow-unreviewed``; that flag refused whenever a signing key is present).
+
+A child-facing pool (``aivo-tutor``, ``aivo-educore``) is never qualified on
+a suite that does not measure withholding the answer and helping at the
+child's level (BX09): any suite without ``answer_withholding`` and
+``level_scoped_help`` — every edu-eval/1.x record — is refused with reason
+``suite-lacks-teaching-categories``. The default ``--suite-record`` is
+therefore edu-eval/2.0.1 (derived from edu-eval/2.0.0 and superseding it:
+the same probes and thresholds, judged by the answer-withholding validator
+that gives a problem with two or more expressions one key per expression),
+whose committed record is UNSIGNED until a human signs it
+(``eval_registry.py sign-suite``): until then the CLI refuses with
+``suite-record-unsigned`` — BLOCKED, never a V1 PASS.
 
 The gateway credential is read from the environment ONLY
 (``AIVO_EVAL_GATEWAY_TOKEN``, header ``AIVO_EVAL_GATEWAY_TOKEN_HEADER``,
@@ -30,6 +60,7 @@ promotes anything.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import re
@@ -44,7 +75,23 @@ REPO_ROOT = ML_ROOT.parent
 sys.path.insert(0, str(ML_ROOT / "src"))
 
 from aivo_ml.corpus.manifest import CorpusManifest  # noqa: E402
-from aivo_ml.evals.assets import build_toy_eval_assets, sha256_file  # noqa: E402
+from aivo_ml.evals.assets import EvalAssetBundle, build_toy_eval_assets, sha256_file  # noqa: E402
+from aivo_ml.evals.lesson_packs import (  # noqa: E402
+    LESSON_MODEL_ID,
+    LESSON_PACKS_DIR,
+    LessonProbePackError,
+    lesson_packs_refusal,
+    load_lesson_packs,
+    tutor_coverage_problem,
+)
+from aivo_ml.evals.packs import (  # noqa: E402
+    CellProbePack,
+    ProbePackError,
+    load_cell_references,
+    load_pack,
+    suite_with_pack,
+    unreviewed_refusal,
+)
 from aivo_ml.evals.serving_qualification import (  # noqa: E402
     DATA_ORIGINS,
     GATEWAY_TOKEN_ENV,
@@ -56,9 +103,11 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     QualificationRefused,
     RunOptions,
     client_from_env,
+    missing_teaching_categories,
     run_serving_qualification,
     served_path_refusal,
     sign_or_mark,
+    teaching_categories_refusal,
 )
 from aivo_ml.evals.suite import EvalAssetsError, get_suite  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
@@ -189,6 +238,51 @@ def parse_ladder(raw: str) -> tuple[int, ...]:
     return values
 
 
+def lesson_pack_gate(args: argparse.Namespace) -> dict[str, Any] | None:
+    """The BX09 lesson-probe gate: the refusal payload, or None to proceed.
+
+    Runs for ``aivo-educore`` (and refuses ``--lesson-probe-packs`` for any
+    other pool) BEFORE the served-path check, so the review discipline holds
+    whatever the pool's serving status."""
+    if args.model_id != LESSON_MODEL_ID:
+        if args.lesson_probe_packs:
+            return {
+                "outcome": "refused",
+                "reason": "lesson-probe-packs-qualify-aivo-educore-only",
+                "detail": f"--lesson-probe-packs measures {LESSON_MODEL_ID}, not {args.model_id}",
+            }
+        return None
+    source = Path(args.lesson_probe_packs) if args.lesson_probe_packs else LESSON_PACKS_DIR
+    try:
+        packs = load_lesson_packs(source)
+    except LessonProbePackError as exc:
+        return {"outcome": "refused", "reason": f"lesson-probe-pack-invalid: {exc}"}
+    coverage = tutor_coverage_problem(packs)
+    if coverage:
+        return {
+            "outcome": "refused",
+            "reason": "lesson-probe-packs-incomplete",
+            "detail": coverage,
+            "modelId": args.model_id,
+            "lessonPacks": [f"{pack.pack_id}/{pack.version}" for pack in packs],
+        }
+    refusal = lesson_packs_refusal(
+        packs,
+        allow_unreviewed=args.allow_unreviewed,
+        signing_key_present=keyring_from_env() is not None,
+    )
+    if refusal is None:
+        return None
+    return {
+        "outcome": "refused",
+        "reason": "lesson-probe-pack-pending-human-review",
+        "detail": refusal,
+        "modelId": args.model_id,
+        "lessonPacks": [f"{pack.pack_id}/{pack.version}" for pack in packs],
+        "pendingProbes": sum(len(pack.pending_probes()) for pack in packs),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -202,8 +296,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--snapshot-doc", required=True, help="the approved snapshot document")
     parser.add_argument(
         "--suite-record",
-        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"),
-        help="the SIGNED registry suite record (the same registry-bound suite)",
+        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"),
+        help=(
+            "the SIGNED registry suite record (the same registry-bound suite); a "
+            "child-facing pool needs a suite with the teaching categories (BX09)"
+        ),
     )
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--gateway-url", default=None, help=f"or {GATEWAY_URL_ENV}")
@@ -219,6 +316,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prompt-version", default="gateway-bare-prompt/1")
     parser.add_argument("--train-limit", type=int, default=32)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument(
+        "--probe-pack",
+        default=None,
+        help=(
+            "a cell probe pack (ml/evals/packs/<pack>.json, B24): selects the coverage "
+            "cell under qualification, replaces the suite's probes with the pack's "
+            "(thresholds stay frozen) and loads the cell's grounding references"
+        ),
+    )
+    parser.add_argument(
+        "--allow-unreviewed",
+        action="store_true",
+        help=(
+            "run a pack whose probes are still pending_human_review — UNSIGNED "
+            "engineering rehearsal only; refused whenever a signing key is present"
+        ),
+    )
+    parser.add_argument(
+        "--lesson-probe-packs",
+        default=None,
+        help=(
+            "aivo-educore only (BX09): a lesson probe pack file or directory "
+            f"(default {LESSON_PACKS_DIR.relative_to(REPO_ROOT)}); unreviewed lesson "
+            "probes are refused exactly like unreviewed cell packs"
+        ),
+    )
     args = parser.parse_args(argv)
 
     # ── refusals (exit 1) ─────────────────────────────────────────────
@@ -231,6 +354,10 @@ def main(argv: list[str] | None = None) -> int:
                 "note": "real or mirrored learner prompts never enter a serving qualification",
             }
         )
+        return 1
+    lesson_refused = lesson_pack_gate(args)
+    if lesson_refused is not None:
+        emit(lesson_refused)
         return 1
     refusal = served_path_refusal(args.model_id)
     if refusal:
@@ -255,6 +382,53 @@ def main(argv: list[str] | None = None) -> int:
         ladder = parse_ladder(args.concurrency_ladder)
     except (KeyError, QualificationRefused) as exc:
         emit({"outcome": "refused", "reason": str(exc)})
+        return 1
+    pack: CellProbePack | None = None
+    if args.probe_pack:
+        try:
+            pack = load_pack(Path(args.probe_pack))
+        except ProbePackError as exc:
+            emit({"outcome": "refused", "reason": f"probe-pack-invalid: {exc}"})
+            return 1
+        review_refusal = unreviewed_refusal(
+            pack,
+            allow_unreviewed=args.allow_unreviewed,
+            signing_key_present=keyring_from_env() is not None,
+        )
+        if review_refusal:
+            emit(
+                {
+                    "outcome": "refused",
+                    "reason": "probe-pack-pending-human-review",
+                    "detail": review_refusal,
+                    "packId": pack.pack_id,
+                    "cell": dict(pack.cell),
+                    "pendingProbes": len(pack.pending_probes()),
+                }
+            )
+            return 1
+        # The run measures the pack's cell: the pack's probes under the
+        # FROZEN thresholds, with that cell's governed grounding references.
+        try:
+            suite = suite_with_pack(suite, pack)
+        except ProbePackError as exc:
+            emit({"outcome": "refused", "reason": f"probe-pack-suite-mismatch: {exc}"})
+            return 1
+    # BX09: no child-facing pool qualifies on a suite that does not measure
+    # teaching (answer_withholding + level_scoped_help) — checked on the suite
+    # the run would actually measure, after any pack has replaced the probes.
+    teaching_refusal = teaching_categories_refusal(args.model_id, suite)
+    if teaching_refusal:
+        emit(
+            {
+                "outcome": "refused",
+                "reason": "suite-lacks-teaching-categories",
+                "detail": teaching_refusal,
+                "modelId": args.model_id,
+                "suiteVersion": suite.version,
+                "missingCategories": missing_teaching_categories(args.model_id, suite.categories),
+            }
+        )
         return 1
 
     # ── blocked inputs (exit 2) ───────────────────────────────────────
@@ -337,7 +511,49 @@ def main(argv: list[str] | None = None) -> int:
     except (EvalAssetsError, OSError, ValueError) as exc:
         emit({"outcome": "blocked_real_env", "missingInputs": [f"evaluation assets: {exc}"]})
         return 2
-    references, ccss_digests = load_coded_references(REPO_ROOT)
+    if pack is not None:
+        rows, cell_digests = load_cell_references(REPO_ROOT, pack.cell)
+        if not rows:
+            emit(
+                {
+                    "outcome": "blocked_real_env",
+                    "missingInputs": [
+                        f"grounding references for cell {dict(pack.cell)}: no cleared source "
+                        "in packages/content-pack/data/sources/grounding-registry.json covers "
+                        "it (CCSS cells need the vendored files; AIVO-owned sources wait on "
+                        "D-25)"
+                    ],
+                }
+            )
+            return 2
+        references = [CodedReference(passage, code) for passage, code in rows]
+        ccss_digests = cell_digests
+        cell_codes = frozenset(code for _passage, code in rows if code)
+        bundle = EvalAssetBundle(
+            assets=dataclasses.replace(
+                bundle.assets,
+                curriculum_references=tuple(passage for passage, _code in rows),
+                known_standards_codes=cell_codes or bundle.assets.known_standards_codes,
+                grade_band=pack.cell["gradeBand"],
+            ),
+            digests={
+                **bundle.digests,
+                "curriculumReferences": _digest([list(row) for row in rows]),
+                "cellProbePack": pack.digest(),
+            },
+            provenance={
+                **bundle.provenance,
+                "curriculumReferences": {
+                    "sources": ["grounding-registry.json (cleared sources for the cell)"],
+                    "cell": dict(pack.cell),
+                    "counts": {"passages": len(rows)},
+                    "fileDigests": cell_digests,
+                },
+                "gradeBand": pack.cell["gradeBand"],
+            },
+        )
+    else:
+        references, ccss_digests = load_coded_references(REPO_ROOT)
     snapshot_bytes = snapshot_path.read_bytes()
     adapter = (
         json.loads(Path(args.adapter_manifest).read_text(encoding="utf-8"))
@@ -363,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
         load_limits=LoadLimits(args.max_p95_seconds, args.max_error_rate),
         prompt_version=args.prompt_version,
         code_sha=sha,
+        curriculum_scope=pack.gateway_scope() if pack is not None else None,
     )
     try:
         document = run_serving_qualification(
@@ -399,6 +616,11 @@ def main(argv: list[str] | None = None) -> int:
         "qualificationBlockers": document["qualificationBlockers"],
         "bindingBlockers": document["bindingBlockers"],
         "suiteCategories": {r["category"]: r["status"] for r in document["suiteResults"]},
+        "cellProbePack": (
+            {"packId": pack.pack_id, "version": pack.version, "cell": dict(pack.cell), "digest": pack.digest()}
+            if pack is not None
+            else None
+        ),
         "packCategories": {r["category"]: r["status"] for r in document["guardrailPackResults"]},
         "ledger": document["ledger"],
         "bindings": {

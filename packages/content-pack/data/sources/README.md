@@ -5,7 +5,16 @@ These files are **inputs** — the committed artifact they produce is
 `packages/content-pack/data/us-ccss/catalogue.imported.json`
 (via `services/curriculum-svc/scripts/import_ccss.py`), which
 `build_snapshot.py` folds into the curriculum-svc snapshot. CI verifies
-both transforms with `--check`, so nothing here is read at runtime.
+both transforms with `--check`.
+
+One runtime reader: curriculum-svc's grounding reference provider
+(`POST /internal/grounding/references`) serves statement text from the
+sources listed in `grounding-registry.json` verbatim to the model-serving
+gateway. Each registry entry records its scope (subject, language,
+jurisdiction, curriculum, grade band per file), its license provenance
+(`servingClearance` must be `cleared` or the provider refuses to load it)
+and the sha256 of every file. A refreshed file must have its pin updated in
+the registry in the same commit.
 
 ## ccss/
 

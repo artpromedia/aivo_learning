@@ -1,3 +1,5 @@
+import { registerSupportConsentRoutes } from "./routes/support-consents.js";
+import { registerAuthAbuseGuard } from "./lib/auth-abuse.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
@@ -60,6 +62,8 @@ import { registerOidcRpRoutes } from "./routes/oidc-rp.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
+import { registerInternalLmsRoutes } from "./routes/internal-lms.js";
+import { identityRateLimitOptions } from "./lib/rate-limit-options.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalIepCutoverRoutes } from "./routes/internal-iep-cutover.js";
 import { registerAccountLinkRoutes } from "./routes/account-links.js";
@@ -268,7 +272,7 @@ export async function buildApp() {
     // the proxy's address — collapsing all users into one rate-limit
     // bucket and triggering 429 storms on the parent dashboard. Trust
     // X-Forwarded-For so request.ip resolves to the real client IP.
-    trustProxy: true,
+    trustProxy: process.env.IDENTITY_TRUSTED_PROXY_CIDRS?.split(",").map(v => v.trim()).filter(Boolean) ?? false,
     // Correlation (workstream 6): adopt the web bridge's x-request-id as
     // req.id so one id threads browser → bridge → this service's logs, and
     // the support reference (lib/support-ref.ts) hashes identically on both
@@ -350,28 +354,10 @@ export async function buildApp() {
     });
   }
 
-  await app.register(rateLimit, {
-    // Parent dashboard fans out many independent /api/users/learners
-    // fetches across nested layouts; 100/min was too tight even for a
-    // single user. 300/min still trips on real abuse but lets the
-    // dashboard render without throttling.
-    //
-    // Behind Cloudflare + ingress-nginx, request.ip can collapse to a
-    // Cloudflare POP IP (shared by many users) even with trustProxy,
-    // because ingress-nginx is not configured with the Cloudflare CIDR
-    // set. Cloudflare always sends CF-Connecting-IP with the real
-    // client IP, so use it as the bucket key and fall back to req.ip
-    // for direct-to-cluster calls (smoke tests, in-cluster traffic).
-    max: 300,
-    timeWindow: "1 minute",
-    ...(rateLimitRedis ? { redis: rateLimitRedis } : {}),
-    keyGenerator: (req: any) => {
-      const cf = req.headers?.["cf-connecting-ip"];
-      if (typeof cf === "string" && cf.length > 0) return cf;
-      if (Array.isArray(cf) && cf[0]) return cf[0];
-      return req.ip;
-    },
-  });
+  // Options (incl. the IX04 service-token exemption for /internal/lms/* and
+  // /internal/roster/*) live in lib/rate-limit-options.ts so a test can pin
+  // the exact limiter registered here.
+  await app.register(rateLimit, identityRateLimitOptions(rateLimitRedis) as any);
 
   // Profile-photo upload pipeline: bound the request size to the avatar
   // limit (5 MB) so an oversized upload is rejected at the framework
@@ -449,6 +435,8 @@ export async function buildApp() {
   });
 
   app.decorate("db", db);
+  registerSupportConsentRoutes(app, db);
+  registerAuthAbuseGuard(app, db);
 
   // Sprint 4: enforce ADMIN_IP_ALLOWLIST on /api/admin/** before any handler.
   registerAdminIpAllowlist(app);
@@ -478,7 +466,7 @@ export async function buildApp() {
   // trusting header presence; flag-gated behind ADMIN_ENTERPRISE_STEP_UP_AUTH.
   registerImpersonationRoutes(app, {
     ...buildImpersonationDeps(db),
-    verifyStepUp: impersonationStepUpVerifier(),
+    verifyStepUp: impersonationStepUpVerifier("user:impersonate", true),
   });
   // Sprint 8: install the global tenant-scope hook BEFORE registering
   // district routes. The hook intercepts every /api/district/* request
@@ -513,6 +501,8 @@ export async function buildApp() {
   await registerFeatureFlagRoutes(app);
   await registerScimRoutes(app);
   registerInternalRosterRoutes(app, db);
+  // IX04 §B1: LMS identity → AIVO teacher/learner (service-token gated).
+  registerInternalLmsRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   registerInternalIepCutoverRoutes(app, db);
   await registerOidcProviderRoutes(app);

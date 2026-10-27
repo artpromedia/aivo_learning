@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { householdBillingErrorCode } from "@/lib/api/householdBillingErrorCode";
 import { useResult } from "@/lib/api/useResult";
@@ -11,7 +12,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import {
   discountCentsHalfUp,
   formatCents,
-  ordinal,
+  ordinalFor,
   percentForPosition,
 } from "@/lib/billing/householdEstimator";
 
@@ -47,14 +48,21 @@ interface RosterEntry {
   sponsoredBy: string | null;
 }
 
-const SPONSOR_LABELS: Record<string, string> = {
-  district: "school district",
-  school: "school",
-  enterprise: "organization",
-  pilot: "pilot program",
-  scholarship: "scholarship",
-  ngo: "sponsoring organization",
-};
+const SPONSOR_KEYS = new Set(["district", "school", "enterprise", "pilot", "scholarship", "ngo"]);
+
+/** Locale-bound copy for the add-learner journey (billing.addLearner.*). */
+function useJourneyCopy() {
+  const t = useTranslations("billing.addLearner");
+  const th = useTranslations("billing.household");
+  const locale = useLocale();
+  return {
+    t,
+    ord: (n: number) => ordinalFor(locale, n),
+    per: (interval: Interval) => (interval === "annual" ? th("perYear") : th("perMonth")),
+    sponsorLabel: (src: string | null) =>
+      src && SPONSOR_KEYS.has(src) ? th(`sponsor.${src}` as "sponsor.district") : th("sponsor.other"),
+  };
+}
 
 export function AddLearnerJourney({
   parentId,
@@ -63,6 +71,8 @@ export function AddLearnerJourney({
   parentId: string;
   preselectedLearnerId?: string;
 }) {
+  const { t } = useJourneyCopy();
+  const th = useTranslations("billing.household");
   const roster = useResult(() => api.listLearnersForParent(parentId), [parentId]);
   const summary = useResult(() => api.getHouseholdSummary(), []);
   const catalog = useResult(() => api.getHouseholdBillingCatalog(), []);
@@ -72,7 +82,7 @@ export function AddLearnerJourney({
   const [interval, setInterval] = React.useState<Interval>("monthly");
 
   if (roster.status === "loading" || summary.status === "loading" || catalog.status === "loading") {
-    return <Loading label="Loading your household…" />;
+    return <Loading label={t("loading")} />;
   }
   if (roster.status === "error" || summary.status === "error" || catalog.status === "error") {
     const reload = () => {
@@ -80,7 +90,7 @@ export function AddLearnerJourney({
       summary.reload();
       catalog.reload();
     };
-    return <ErrorState onRetry={reload} retryLabel="Try again" helpLabel="Get help" />;
+    return <ErrorState onRetry={reload} retryLabel={th("tryAgain")} helpLabel={th("getHelp")} />;
   }
   const s = summary.data;
   const tiers = catalog.data?.policy?.tiers ?? [];
@@ -92,7 +102,7 @@ export function AddLearnerJourney({
     return (
       <Card padding="lg">
         <p className="text-sm text-muted">
-          Household billing is unavailable right now. Please try again shortly.
+          {t("unavailable")}
         </p>
       </Card>
     );
@@ -107,7 +117,7 @@ export function AddLearnerJourney({
     const live = liveByLearner.get(l.id);
     return {
       id: l.id,
-      name: [l.firstName, l.lastName].filter(Boolean).join(" ") || "Learner",
+      name: [l.firstName, l.lastName].filter(Boolean).join(" ") || th("learnerFallback"),
       age: l.age ?? null,
       subscribedPlanId: live?.planId ?? null,
       sponsoredBy: live && live.fundingSource !== "consumer" ? live.fundingSource : null,
@@ -159,13 +169,14 @@ function StepLearner({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const { t, sponsorLabel } = useJourneyCopy();
   return (
     <Card padding="lg">
-      <div className="mb-1 font-heading text-base font-bold text-ink">Who&apos;s joining AIVO?</div>
+      <div className="mb-1 font-heading text-base font-bold text-ink">{t("learner.title")}</div>
       <p className="mb-4 text-[12.5px] text-muted">
-        Each learner gets their own subscription and learner brain.
+        {t("learner.sub")}
       </p>
-      <div className="flex flex-col gap-2" role="radiogroup" aria-label="Choose the learner">
+      <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("learner.choose")}>
         {entries.map((e, i) => {
           const subscribed = e.subscribedPlanId != null;
           const sponsored = e.sponsoredBy != null;
@@ -203,15 +214,15 @@ function StepLearner({
                   {sponsored
                     ? // E2 — the sponsor covers full entitlements; a household
                       // subscription would double-purchase this learner.
-                      `${e.name} doesn't need a household subscription — their ${SPONSOR_LABELS[e.sponsoredBy!] ?? "sponsor"} covers full access. You'll be notified if that changes.`
+                      t("learner.sponsoredNote", { name: e.name, sponsor: sponsorLabel(e.sponsoredBy) })
                     : subscribed
-                      ? `Already subscribed — ${PLAN_LABELS[e.subscribedPlanId!] ?? e.subscribedPlanId}`
-                      : "No subscription yet"}
+                      ? t("learner.alreadySubscribed", { plan: PLAN_LABELS[e.subscribedPlanId!] ?? e.subscribedPlanId ?? "" })
+                      : t("learner.noSubscription")}
                 </span>
               </span>
               {sponsored && (
                 <span className="shrink-0 rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10.5px] font-bold text-indigo-700">
-                  Sponsored
+                  {t("learner.sponsored")}
                 </span>
               )}
               {active && !subscribed && (
@@ -229,7 +240,7 @@ function StepLearner({
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface font-extrabold text-muted">
             +
           </span>
-          Create a new learner profile
+          {t("learner.create")}
         </Link>
       </div>
     </Card>
@@ -255,16 +266,17 @@ function StepPlan({
   onPlan: (p: PaidPlanId) => void;
   onInterval: (iv: Interval) => void;
 }) {
-  const per = interval === "annual" ? "/yr" : "/mo";
+  const { t, ord, per: perOf } = useJourneyCopy();
+  const per = perOf(interval);
   return (
     <Card padding="lg">
-      <div className="mb-1 font-heading text-base font-bold text-ink">A plan just for {learner.name}</div>
+      <div className="mb-1 font-heading text-base font-bold text-ink">{t("plan.title", { name: learner.name })}</div>
       <p className="mb-4 text-[12.5px] text-muted">
         {nextPercent > 0
-          ? `As your ${ordinal(nextPosition)} paid learner, ${learner.name}'s plan gets ${nextPercent}% off — whichever plan you pick.`
-          : `${learner.name} is your ${ordinal(nextPosition)} paid learner, at full list price. Each additional learner after that saves more.`}
+          ? t("plan.discounted", { pos: ord(nextPosition), name: learner.name, percent: nextPercent })
+          : t("plan.fullPrice", { pos: ord(nextPosition), name: learner.name })}
       </p>
-      <div className="flex flex-col gap-2.5" role="radiogroup" aria-label={`Choose ${learner.name}'s plan`}>
+      <div className="flex flex-col gap-2.5" role="radiogroup" aria-label={t("plan.choose", { name: learner.name })}>
         {plans.map((p) => {
           const list = interval === "annual" && p.annualAmountCents != null ? p.annualAmountCents : p.amountCents;
           const off = discountCentsHalfUp(list, nextPercent);
@@ -291,13 +303,13 @@ function StepPlan({
                 )}
               </span>
               <span className="text-[11.5px] text-muted-faint">
-                Preview price — confirmed on the quote below.
+                {t("plan.preview")}
               </span>
             </button>
           );
         })}
       </div>
-      <div className="mt-3.5 flex gap-2" role="group" aria-label="Billing interval">
+      <div className="mt-3.5 flex gap-2" role="group" aria-label={t("plan.interval")}>
         {(["monthly", "annual"] as const).map((iv) => (
           <button
             key={iv}
@@ -309,7 +321,7 @@ function StepPlan({
               interval === iv ? "bg-[#0F172A] text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
             ].join(" ")}
           >
-            {iv === "monthly" ? "Monthly" : "Annual · 2 months free"}
+            {iv === "monthly" ? t("plan.monthly") : t("plan.annualFree")}
           </button>
         ))}
       </div>
@@ -330,6 +342,9 @@ function StepQuote({
   planId: PaidPlanId;
   interval: Interval;
 }) {
+  const { t, ord, per: perOf } = useJourneyCopy();
+  const th = useTranslations("billing.household");
+  const locale = useLocale();
   const [codeDraft, setCodeDraft] = React.useState("");
   const [appliedCode, setAppliedCode] = React.useState<string | null>(null);
   const quote = useResult(
@@ -348,11 +363,16 @@ function StepQuote({
   /** E6 — the quote went stale at submit: show old vs new, fresh consent. */
   const [requoted, setRequoted] = React.useState<{ oldNetCents: number } | null>(null);
 
-  const per = interval === "annual" ? "/yr" : "/mo";
+  const per = perOf(interval);
   const q = quote.status === "success" ? quote.data : undefined;
   const quoteErrorCode = quote.status === "error" ? householdBillingErrorCode(quote) : undefined;
-  const campaignError = appliedCode && quoteErrorCode ? campaignErrorMessage(quoteErrorCode) : null;
+  const campaignError = appliedCode && quoteErrorCode ? campaignErrorMessage(quoteErrorCode, t) : null;
   const campaign = q?.campaignEvaluation?.selectedOffer === "campaign" ? q.campaignEvaluation : null;
+  const campaignClause = campaign
+    ? campaign.firstChargeNetAmountCents != null
+      ? t("quote.consentCampaignWithFirst", { code: campaign.code, amount: formatCents(campaign.firstChargeNetAmountCents) })
+      : t("quote.consentCampaign", { code: campaign.code })
+    : "";
 
   // Consent is for ONE signed quote: any new previewId (learner, plan, term,
   // code, or a re-quote) needs a fresh click.
@@ -366,12 +386,12 @@ function StepQuote({
     if (!q?.expiresAt) return;
     const ms = new Date(q.expiresAt).getTime() - Date.now();
     if (!Number.isFinite(ms)) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setConsent(false);
       setExpiredNotice(true);
       quote.reload();
     }, Math.max(0, Math.min(ms, 2_147_000_000)));
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.previewId, q?.expiresAt]);
 
@@ -410,59 +430,56 @@ function StepQuote({
       return;
     }
     if (code === "DUPLICATE_SUBSCRIPTION") {
-      setError(`${learner.name} already has a live subscription — nothing was charged.`);
+      setError(t("quote.err.duplicate", { name: learner.name }));
       return;
     }
     if (code === "LEARNER_SPONSORED") {
-      setError(
-        `${learner.name}'s access is sponsored — they don't need a household subscription, and nothing was charged.`,
-      );
+      setError(t("quote.err.sponsored", { name: learner.name }));
       return;
     }
     if (code === "PROVIDER_CANNOT_REPRESENT_DISCOUNT") {
-      setError(
-        "Our payment provider can't apply this household discount automatically yet. Your account has been routed to our billing team — no incorrect amount was charged.",
-      );
+      setError(t("quote.err.providerDiscount"));
       return;
     }
-    const campaignMsg = code ? campaignErrorMessage(code) : null;
+    const campaignMsg = code ? campaignErrorMessage(code, t) : null;
     if (campaignMsg) {
-      setError(`${campaignMsg} Nothing was charged.`);
+      setError(t("quote.err.campaign", { message: campaignMsg }));
       setConsent(false);
       quote.reload();
       return;
     }
-    setError(res.error?.message ?? "Checkout is unavailable right now. Please try again.");
+    setError(res.error?.message ?? t("quote.err.unavailable"));
   }
 
   return (
     <Card padding="lg">
       <div className="mb-3 font-heading text-base font-bold text-ink">
-        {learner.name}&apos;s individual learner subscription
+        {t("quote.title", { name: learner.name })}
       </div>
 
       {requoted && q && (
         <div role="alert" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
           <div className="text-[13px] font-extrabold text-amber-900">
-            The price changed before checkout
+            {t("quote.changed.title")}
           </div>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-amber-800">
-            Your previous quote ({formatCents(requoted.oldNetCents)}
-            {per}) is no longer valid — your household&apos;s paid learners changed. Review{" "}
-            {learner.name}&apos;s new price ({formatCents(q.netAmountCents)}
-            {per}) and approve it again below. Nothing has been charged.
+            {t("quote.changed.body", {
+              old: `${formatCents(requoted.oldNetCents)}${per}`,
+              name: learner.name,
+              next: `${formatCents(q.netAmountCents)}${per}`,
+            })}
           </p>
         </div>
       )}
 
       {quote.status === "loading" && (
         <div aria-busy="true">
-          <Loading label="Household prices are updating. Totals will refresh shortly." />
+          <Loading label={th("updatingAria")} />
         </div>
       )}
-      <form onSubmit={applyCode} className="mb-3 flex flex-wrap items-end gap-2" aria-label="Promotion code">
+      <form onSubmit={applyCode} className="mb-3 flex flex-wrap items-end gap-2" aria-label={t("quote.promo.aria")}>
         <label className="flex min-w-[12rem] flex-1 flex-col text-[12.5px] font-bold text-muted-strong">
-          Promotion code (optional)
+          {t("quote.promo.label")}
           <input
             value={codeDraft}
             onChange={(e) => setCodeDraft(e.target.value)}
@@ -475,7 +492,7 @@ function StepQuote({
           disabled={!codeDraft.trim() || busy || quote.status === "loading"}
           className="rounded-pill border border-primary/40 px-4 py-2 text-[13px] font-bold text-primary disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          Apply
+          {t("quote.promo.apply")}
         </button>
         {appliedCode && (
           <button
@@ -486,24 +503,24 @@ function StepQuote({
             }}
             className="px-2 py-2 text-[12.5px] font-semibold text-muted underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            Remove code
+            {t("quote.promo.remove")}
           </button>
         )}
       </form>
 
       {expiredNotice && q && (
         <p role="status" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-800">
-          Your previous quote expired, so we fetched a fresh price. Review it and approve again — nothing has been charged.
+          {t("quote.expired")}
         </p>
       )}
 
       {quote.status === "error" &&
         (campaignError ? (
           <div role="alert" data-testid="campaign-code-error" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
-            {campaignError} Remove the code to see your price without it.
+            {campaignError} {t("quote.removeCodeHint")}
           </div>
         ) : (
-          <ErrorState onRetry={quote.reload} retryLabel="Try again" helpLabel="Get help" />
+          <ErrorState onRetry={quote.reload} retryLabel={th("tryAgain")} helpLabel={th("getHelp")} />
         ))}
 
       {q && (
@@ -513,60 +530,71 @@ function StepQuote({
           {q.discountState === "held_pending_verification" && q.heldDiscountPercent != null && (
             <div className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
               <p className="text-[12.5px] leading-relaxed text-amber-800">
-                {learner.name} qualifies for the {q.heldDiscountPercent}% additional learner
-                discount
-                {q.heldDiscountAmountCents != null && (
-                  <> (−{formatCents(q.heldDiscountAmountCents)}{per})</>
-                )}
-                . It applies — retroactively, as a credit — once your household is verified.
-                Until then this quote is at list price.
+                {q.heldDiscountAmountCents != null
+                  ? t("quote.heldWithAmount", {
+                      name: learner.name,
+                      percent: q.heldDiscountPercent,
+                      amount: `${formatCents(q.heldDiscountAmountCents)}${per}`,
+                    })
+                  : t("quote.held", { name: learner.name, percent: q.heldDiscountPercent })}
               </p>
             </div>
           )}
           {appliedCode && !q.campaignEvaluation && (
             <p role="status" data-testid="campaign-not-applied" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
-              The code {appliedCode} isn&apos;t included in this price — household checkout can&apos;t apply promotion
-              codes here yet. The price below is what you&apos;d pay.
+              {t("quote.notApplied", { code: appliedCode })}
             </p>
           )}
           {q.campaignEvaluation && q.campaignEvaluation.selectedOffer !== "campaign" && (
             <p role="status" data-testid="campaign-not-selected" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
-              {q.campaignEvaluation.code} isn&apos;t used in this price —{" "}
-              {campaignReasonMessage(q.campaignEvaluation.reason) ?? q.campaignEvaluation.explanation} Offers aren&apos;t
-              stacked; the price below is what you&apos;d pay.
+              {t("quote.notSelected", {
+                code: q.campaignEvaluation.code,
+                reason: campaignReasonMessage(q.campaignEvaluation.reason, t) ?? q.campaignEvaluation.explanation ?? "",
+              })}
             </p>
           )}
           <dl
             className="flex flex-col gap-2 text-[13.5px] text-muted-strong"
-            aria-label={`${learner.name}, ${PLAN_LABELS[q.planId]} individual learner subscription. ${ordinal(q.paidLearnerPosition)} paid learner. List ${formatCents(q.listAmountCents)}${per}. Additional learner discount ${q.discountPercent} percent, minus ${formatCents(q.discountAmountCents)}. Net ${formatCents(q.netAmountCents)}${per}.`}
+            aria-label={th("rowAria.paid", {
+              name: learner.name,
+              plan: PLAN_LABELS[q.planId] ?? q.planId,
+              pos: ord(q.paidLearnerPosition),
+              list: `${formatCents(q.listAmountCents)}${per}`,
+              percent: q.discountPercent,
+              discount: formatCents(q.discountAmountCents),
+              net: `${formatCents(q.netAmountCents)}${per}`,
+            })}
           >
             <div className="flex items-baseline justify-between">
               <dt>
-                List price — {PLAN_LABELS[q.planId]}, {interval}
+                {t("quote.listPrice", {
+                  plan: PLAN_LABELS[q.planId] ?? q.planId,
+                  interval: interval === "annual" ? th("annual") : th("monthly"),
+                })}
               </dt>
               <dd className="font-bold">{formatCents(q.listAmountCents)}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt>Household position</dt>
+              <dt>{t("quote.position")}</dt>
               <dd>
                 <span
                   className="rounded-pill bg-surface px-2.5 py-0.5 text-[12px] font-bold"
-                  aria-label={`${ordinal(q.paidLearnerPosition)} paid learner position. Positions can change when paid learners join or leave.`}
+                  aria-label={th("positionAria", { pos: ord(q.paidLearnerPosition) })}
                 >
-                  {ordinal(q.paidLearnerPosition)} paid learner
+                  {th("paidLearner", { pos: ord(q.paidLearnerPosition) })}
                 </span>
               </dd>
             </div>
             <div className="flex items-baseline justify-between text-emerald-600">
               <dt>
-                Additional learner discount{q.discountPercent > 0 ? ` (${q.discountPercent}%)` : ""}
+                {t("quote.discount")}{q.discountPercent > 0 ? ` (${q.discountPercent}%)` : ""}
               </dt>
               <dd className="font-extrabold">
-                {q.discountAmountCents > 0 ? `−${formatCents(q.discountAmountCents)}` : `— ${ordinal(q.paidLearnerPosition)} paid learner`}
+                {q.discountAmountCents > 0 ? `−${formatCents(q.discountAmountCents)}` : `— ${th("paidLearner", { pos: ord(q.paidLearnerPosition) })}`}
               </dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-subtle pt-2">
-              <dt className="font-extrabold text-ink">{learner.name}&apos;s price</dt>
+              <dt className="font-extrabold text-ink">{t("quote.price", { name: learner.name })}</dt>
               <dd className="font-heading text-[20px] font-bold text-ink">
                 {formatCents(q.netAmountCents)}
                 <span className="text-[12px] font-semibold text-muted-faint">{per}</span>
@@ -577,7 +605,7 @@ function StepQuote({
                 <div className="flex items-baseline justify-between text-emerald-600" data-testid="campaign-line">
                   <dt>
                     {campaign.code}
-                    {campaign.discountPercent != null ? ` (${campaign.discountPercent}% off the first charge)` : " (first charge only)"}
+                    {campaign.discountPercent != null ? ` (${t("quote.campaignPercent", { percent: campaign.discountPercent })})` : ` (${t("quote.firstChargeOnly")})`}
                   </dt>
                   <dd className="font-extrabold">
                     {campaign.firstChargeDiscountCents != null ? `−${formatCents(campaign.firstChargeDiscountCents)}` : "—"}
@@ -585,12 +613,12 @@ function StepQuote({
                 </div>
                 {campaign.firstChargeNetAmountCents != null && (
                   <div className="flex items-baseline justify-between text-[12.5px]" data-testid="first-charge-line">
-                    <dt>First charge</dt>
+                    <dt>{t("quote.firstCharge")}</dt>
                     <dd className="font-bold">{formatCents(campaign.firstChargeNetAmountCents)}</dd>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between text-[12.5px]" data-testid="renewal-line">
-                  <dt>Then renews at</dt>
+                  <dt>{t("quote.renewsAt")}</dt>
                   <dd className="font-bold">
                     {formatCents(campaign.renewalNetAmountCents)}
                     {per}
@@ -599,19 +627,19 @@ function StepQuote({
               </>
             )}
             <div className="flex items-baseline justify-between text-[12.5px] text-muted">
-              <dt>Household total today</dt>
+              <dt>{t("quote.totalToday")}</dt>
               <dd>
-                {formatCents(q.currentHouseholdTotalCents)}/mo
+                {formatCents(q.currentHouseholdTotalCents)}{th("perMonth")}
                 {(q.currentHouseholdAnnualTotalCents ?? 0) > 0 &&
-                  ` + ${formatCents(q.currentHouseholdAnnualTotalCents)}/yr`}
+                  ` + ${formatCents(q.currentHouseholdAnnualTotalCents)}${th("perYear")}`}
               </dd>
             </div>
             <div className="flex items-baseline justify-between text-[12.5px]">
-              <dt className="font-bold">Household total after adding {learner.name}</dt>
+              <dt className="font-bold">{t("quote.totalAfter", { name: learner.name })}</dt>
               <dd className="font-extrabold">
-                {formatCents(q.projectedHouseholdTotalCents)}/mo
+                {formatCents(q.projectedHouseholdTotalCents)}{th("perMonth")}
                 {(q.projectedHouseholdAnnualTotalCents ?? 0) > 0 &&
-                  ` + ${formatCents(q.projectedHouseholdAnnualTotalCents)}/yr`}
+                  ` + ${formatCents(q.projectedHouseholdAnnualTotalCents)}${th("perYear")}`}
               </dd>
             </div>
           </dl>
@@ -620,7 +648,12 @@ function StepQuote({
             type="button"
             role="checkbox"
             aria-checked={consent}
-            aria-label={`I approve ${learner.name}'s subscription at ${formatCents(q.netAmountCents)} per ${interval === "annual" ? "year" : "month"} with the ${q.discountPercent}% additional learner discount applied${campaign ? `, and ${campaign.code} on the first charge${campaign.firstChargeNetAmountCents != null ? ` (${formatCents(campaign.firstChargeNetAmountCents)})` : ""}` : ""}.`}
+            aria-label={t("quote.consentAria", {
+              name: learner.name,
+              amount: `${formatCents(q.netAmountCents)}${per}`,
+              percent: q.discountPercent,
+              campaign: campaignClause,
+            })}
             onClick={() => setConsent((c) => !c)}
             className="mt-4 flex w-full items-start gap-2.5 rounded-[14px] border border-primary/25 bg-primary/5 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -634,16 +667,13 @@ function StepQuote({
               {consent ? "✓" : ""}
             </span>
             <span className="text-[12.5px] leading-relaxed text-muted-strong">
-              I approve {learner.name}&apos;s subscription at{" "}
-              <strong>
-                {formatCents(q.netAmountCents)}
-                {per}
-              </strong>{" "}
-              ({q.discountPercent}% additional learner discount applied
-              {campaign
-                ? `, plus ${campaign.code} on the first charge${campaign.firstChargeNetAmountCents != null ? ` — first charge ${formatCents(campaign.firstChargeNetAmountCents)}` : ""}`
-                : ""}). Prices may shift if my
-              household&apos;s paid learners change — I&apos;ll always be shown the change first.
+              {t.rich("quote.consent", {
+                name: learner.name,
+                amount: `${formatCents(q.netAmountCents)}${per}`,
+                percent: q.discountPercent,
+                campaign: campaignClause,
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </span>
           </button>
 
@@ -656,9 +686,7 @@ function StepQuote({
               !consent || busy ? "opacity-45" : "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
             ].join(" ")}
           >
-            {busy
-              ? "Starting checkout…"
-              : `Confirm and pay ${formatCents(q.netAmountCents)}${per}`}
+            {busy ? t("quote.starting") : t("quote.pay", { amount: `${formatCents(q.netAmountCents)}${per}` })}
           </button>
           {error && (
             <p role="alert" className="mt-3 text-sm font-semibold text-error">
@@ -666,8 +694,8 @@ function StepQuote({
             </p>
           )}
           <p className="mt-2.5 text-center text-[11.5px] text-muted-faint">
-            Quote {q.checkoutAttemptId} · expires{" "}
-            {new Date(q.expiresAt).toLocaleString(undefined, {
+            {t("quote.quote")} {q.checkoutAttemptId} · {t("quote.expires")}{" "}
+            {new Date(q.expiresAt).toLocaleString(locale, {
               month: "short",
               day: "numeric",
               hour: "numeric",
@@ -681,27 +709,28 @@ function StepQuote({
   );
 }
 
-const CAMPAIGN_REASON_COPY: Record<string, string> = {
-  not_found: "we couldn't find that code — check the spelling.",
-  not_a_price_campaign: "it grants access rather than a price discount; redeem it from your billing page instead.",
-  inactive: "it is no longer available.",
-  not_active_yet: "it isn't active yet.",
-  expired: "it has expired.",
-  exhausted: "it has reached its redemption limit.",
-  per_user_limit_reached: "you've already used it the maximum number of times.",
-  customer_restricted: "it is reserved for a different account.",
-  household_discount_selected: "your recurring household discount applies instead, and it repeats every renewal.",
-  household_pending_verification: "your household is still being verified, so no discount applies to this quote yet.",
-};
+const CAMPAIGN_REASONS = new Set([
+  "not_found",
+  "not_a_price_campaign",
+  "inactive",
+  "not_active_yet",
+  "expired",
+  "exhausted",
+  "per_user_limit_reached",
+  "customer_restricted",
+  "household_discount_selected",
+  "household_pending_verification",
+]);
 
-/** Plain-language copy for a quote's campaign evaluation reason (lower-case clause). */
-export function campaignReasonMessage(reason: string | null | undefined): string | null {
-  return reason ? (CAMPAIGN_REASON_COPY[reason] ?? null) : null;
+/** Translator scoped to `billing.addLearner`. */
+type JourneyTranslate = (key: string, values?: Record<string, string | number>) => string;
+
+export function campaignReasonMessage(reason: string | null | undefined, t: JourneyTranslate): string | null {
+  return reason && CAMPAIGN_REASONS.has(reason) ? t(`campaign.reason.${reason}`) : null;
 }
 
-/** Checkout-time `campaign.<reason>` codes (422/409) → a full sentence; null for non-campaign errors. */
-export function campaignErrorMessage(code: string): string | null {
+export function campaignErrorMessage(code: string, t: JourneyTranslate): string | null {
   if (!code.startsWith("campaign.")) return null;
-  const clause = campaignReasonMessage(code.slice("campaign.".length));
-  return clause ? `This code can't be used: ${clause}` : "This code can't be applied.";
+  const clause = campaignReasonMessage(code.slice("campaign.".length), t);
+  return clause ? t("campaign.cantUse", { clause }) : t("campaign.cantApply");
 }

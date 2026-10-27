@@ -36,6 +36,7 @@ import {
   type AdaptationExplanation,
   type CanonicalCurriculumTargetLike,
   type CognitiveLearningProfile,
+  type CurriculumObjectiveBinding,
   type CurriculumTarget,
   type LessonConformanceResult,
   type LessonInstructionContract,
@@ -53,6 +54,8 @@ import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.
 import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan } from "./foundation-plan.js";
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
+import type { PreviewWindow } from "./holiday-target.js";
+import { selectStateStandardFocus, type StateOrder, type StateStandardFocus } from "./state-order-focus.js";
 
 export const PLANNER_VERSION = "adaptive-planner/2";
 
@@ -124,6 +127,16 @@ export interface PlanAdaptiveLessonInput {
    */
   conceptTarget?: ConceptTargetInput | null;
   /**
+   * BX03 item 3 — a learner-presented topic the intake resolver bound to one
+   * of the subject's OWN graph skills (`POST /lesson-shell/intake`, then
+   * prepare's `objectiveGraphSkillId`). Pins the sequencer decision to that
+   * skill — the walk still bridges its prerequisites — so the presented
+   * topic becomes a BOUND lesson. The route validated the id against
+   * `walkGraphFor(subject)` before passing it; an id not in the graph is a
+   * route-level 422, never a silent fallback.
+   */
+  intakeObjectiveSkillId?: string | null;
+  /**
    * abc-design §C: evidence + district policy for the `foundation-plan@v1`
    *  rule. Absent → the plan carries no foundationPlan (legacy callers).
    */
@@ -133,6 +146,20 @@ export interface PlanAdaptiveLessonInput {
     policy: import("./foundation-plan.js").ResolvedFoundationPolicy;
     masteryThreshold: number;
   } | null;
+  /**
+   * BX08 (contract E.1): a break-mode preview. When set, the sequencer walks
+   * EXACTLY the preview band (deliveryLevel = gradeTarget = band — one step
+   * ahead of the child's own level in this subject, chosen server-side by
+   * the resolver) and the target grade is the band; the access plan keeps
+   * the child's delivery level. Only the Lesson Shell's break seam sets it.
+   */
+  previewWindow?: (Pick<PreviewWindow, "band"> & Partial<Omit<PreviewWindow, "band">>) | null;
+  /**
+   * BX10 phase 2 (contract E.3): the state's standards order for the child's
+   * grade, when the ZIP-jurisdiction tier won and nothing published shaped
+   * the target. The sequencer's focus becomes the state's NEXT standard.
+   */
+  stateOrder?: StateOrder | null;
 }
 
 export interface ConceptTargetInput {
@@ -191,9 +218,61 @@ export function walkGraphFor(
   return map;
 }
 
+/**
+ * BX06 — the sequencer focus sets for a canonical target (contract B). The
+ * objective's STEERING skill refs are the focus when present (standard codes
+ * then add nothing: the mapping is the authority); a teacher objective
+ * stamped `teacher_objective_unbound` contributes no focus at all; a legacy
+ * canonical without refs keeps its validated-standard-code focus.
+ */
+export function canonicalFocusSets(
+  canonical: CanonicalCurriculumTargetLike | null,
+): { focusSkillIds?: ReadonlySet<string>; focusStandardCodes?: ReadonlySet<string> } {
+  if (!canonical) return {};
+  const refs = (canonical.skillRefs ?? []).filter((r) => typeof r === "string" && r.length > 0);
+  if (refs.length > 0) return { focusSkillIds: new Set(refs) };
+  if (canonical.unboundReason) return {};
+  return canonical.standardCodes?.length ? { focusStandardCodes: new Set(canonical.standardCodes) } : {};
+}
+
 function bandIndexForWalk(band: string): number | null {
   const n = normalizeGradeBand(band === "PRE_K" ? "K" : band);
   return n ? gradeBandIndex(n) : null;
+}
+
+/** The decision record for an intake-resolved objective (BX03 item 3): the
+ * learner presented the topic, the resolver bound it to this REAL graph
+ * node, and the plan teaches exactly that — no sequencer walk. */
+function intakeObjectiveDecision(node: PrerequisiteGraphNode): SkillSequencerDecision {
+  const selected: NextSkillChoice = {
+    skillId: node.id,
+    title: node.title,
+    gradeBand: node.gradeBand,
+    prerequisites: [...node.prerequisites],
+    frameworkRefs: node.standardCode ? [{ framework: "AIVO", code: node.standardCode }] : [],
+    graphTitle: "intake objective",
+    graphFramework: "AIVO",
+  };
+  return {
+    sequencerVersion: SEQUENCER_VERSION,
+    totalConsidered: 1,
+    excludedCounts: {},
+    candidates: [
+      {
+        skillId: selected.skillId,
+        title: selected.title,
+        gradeBand: selected.gradeBand,
+        graphFramework: "AIVO",
+        eligible: true,
+        viaFallback: false,
+        reasonCodes: ["intake-objective-target"],
+      },
+    ],
+    candidateDetailTruncated: false,
+    usedNearestBandFallback: false,
+    selected,
+    selectionReasonCodes: ["intake-objective-target"],
+  };
 }
 
 /** The decision record for a concept-request target (no sequencer walk). */
@@ -235,6 +314,14 @@ export interface PlannedAdaptiveLesson {
    *  planning calls such as the adaptive preview route). */
   foundationPlan: import("./foundation-plan.js").FoundationPlan | null;
   targets: Extract<GradeTargetResolution, { ok: true }>;
+  /**
+   * BX06: how this plan's walked skill relates to the class objective —
+   * bound (teaches it) | bridge (its nearest prerequisite, objective as
+   * destination) | unbound (practice; no "from your class" claim). Null when
+   * no canonical objective was supplied (or a legacy canonical carried no
+   * binding evidence).
+   */
+  objectiveBinding: CurriculumObjectiveBinding | null;
   skill: NextSkillChoice | null;
   /** Workstream A7: the complete decision record behind `skill`. */
   skillDecision: SkillSequencerDecision;
@@ -250,6 +337,28 @@ export interface PlannedAdaptiveLesson {
   /** The approved profile revision this plan was built FROM (input pin). */
   profileRevision: { id: string; profileVersion: number } | null;
   plannerVersion: typeof PLANNER_VERSION;
+  /** BX08: the break preview this plan walked (null = not a break preview). */
+  breakPreview?: BreakPreviewRecord | null;
+  /** BX10: the state standard that set the focus (curriculumProvenance.stateStandard). */
+  stateStandard?: Omit<StateStandardFocus, "crosswalkCodes" | "matchedSkillIds"> & { crosswalkCodes: string[] } | null;
+}
+
+/** BX08: what the planner did with a break preview (adult provenance). */
+export interface BreakPreviewRecord {
+  mode: string | null;
+  previewBand: string;
+  /** The child's own delivery level the resolver measured from (null = enrolled grade assumed). */
+  deliveryLevel: string | null;
+  enrolledGrade: string | null;
+  capped: boolean;
+  basis: string | null;
+  nextTermSource: string | null;
+  classClaimAllowed: boolean;
+}
+
+/** Child-facing goal for a break preview — what the lesson IS, no grade words. */
+export function breakPreviewGoal(text: string): string {
+  return `A head start on what's next: ${text}`;
 }
 
 /**
@@ -259,40 +368,112 @@ export interface PlannedAdaptiveLesson {
  * reinforces the authored skill under the same plan).
  */
 export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
-  const targets = resolveGradeTargets({
+  const resolvedTargets = resolveGradeTargets({
     alignment: input.alignment,
     learnerGradeLevel: input.learnerGradeLevel,
     subject: input.subject,
   });
-  if (!targets.ok) return null;
+  if (!resolvedTargets.ok) return null;
+
+  const concept = input.conceptTarget ?? null;
+  // BX08: a break preview walks exactly the preview band; the target grade
+  // is the band (the server's preview decision), the delivery level stays
+  // the child's own (never above the band) so reading demand is unchanged.
+  const previewBand =
+    !concept && !input.intakeObjectiveSkillId && input.previewWindow
+      ? normalizeGradeBand(input.previewWindow.band)
+      : null;
+  let targets = resolvedTargets;
+  if (previewBand) {
+    const deliveryBand = normalizeGradeBand(resolvedTargets.deliveryLevel);
+    targets = {
+      ...resolvedTargets,
+      gradeTarget: previewBand,
+      deliveryLevel:
+        deliveryBand && gradeBandIndex(deliveryBand) <= gradeBandIndex(previewBand)
+          ? resolvedTargets.deliveryLevel
+          : previewBand,
+    };
+  }
+  const preview: BreakPreviewRecord | null = previewBand
+    ? {
+        mode: input.previewWindow?.mode ?? null,
+        previewBand,
+        deliveryLevel: input.previewWindow?.deliveryLevel ?? null,
+        enrolledGrade: input.previewWindow?.enrolledGrade ?? input.learnerGradeLevel ?? null,
+        capped: input.previewWindow?.capped === true,
+        basis: input.previewWindow?.basis ?? null,
+        nextTermSource: input.previewWindow?.nextTermSource ?? null,
+        classClaimAllowed: input.previewWindow?.classClaim === true,
+      }
+    : null;
 
   const canonical = input.canonicalCurriculumTarget ?? null;
-  const concept = input.conceptTarget ?? null;
+  // BX03: an intake-resolved objective pins the decision to the learner's
+  // OWN presented topic (a real graph node — the route validated it); like a
+  // concept request, the walk below still bridges its prerequisites.
+  const intakeTarget = !concept && input.intakeObjectiveSkillId
+    ? walkGraphFor(input.subject).get(input.intakeObjectiveSkillId) ?? null
+    : null;
+  // BX10 (contract E.3): with no canonical focus (nothing published shaped
+  // the target) and a state order from the ZIP tier, the focus is the
+  // state's NEXT standard; the window and BX06 path/bridge rules unchanged.
+  let focusSets = canonicalFocusSets(canonical);
+  let stateFocus: StateStandardFocus | null = null;
+  if (!concept && !intakeTarget && !preview && input.stateOrder && !focusSets.focusSkillIds && !focusSets.focusStandardCodes) {
+    stateFocus = selectStateStandardFocus(input.stateOrder, input.subject, input.masteredSkillIds);
+    if (stateFocus) focusSets = { focusStandardCodes: new Set(stateFocus.crosswalkCodes) };
+  }
   // B3: a resolved concept request names the target directly; the sequencer
   // walk only runs when no concept was requested. The concept's own
   // prerequisites are bridged by the walk below, never used to refuse it.
   const skillDecision = concept
     ? conceptDecision(concept)
+    : intakeTarget
+    ? intakeObjectiveDecision(intakeTarget)
     : decideNextSkill({
         subject: input.subject,
-        deliveryLevel: targets.deliveryLevel,
+        // BX08: a preview walks exactly the band (window [band .. band]).
+        deliveryLevel: previewBand ?? targets.deliveryLevel,
         gradeTarget: targets.gradeTarget,
         masteredSkillIds: input.masteredSkillIds,
         recentSkillIds: input.recentSkillIds,
         gapSkillIds: input.gapSkillIds,
         // Canonical-target focus: sequence WITHIN the published objective's
         // skill refs / validated standards instead of the generic next skill.
-        focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
-        focusStandardCodes: canonical?.standardCodes?.length
-          ? new Set(canonical.standardCodes)
-          : undefined,
+        // BX06: steering skill refs (contract B — confirmed, or proposed under
+        // the tenant policy) ARE the focus when present; a teacher objective
+        // with none is `teacher_objective_unbound` and never steers — not
+        // even through its standard codes — so the default walk runs.
+        ...focusSets,
       });
   const skill = skillDecision.selected;
+  const canonicalPath =
+    skillDecision.canonicalFocus?.outcome === "prerequisite_path" &&
+    skillDecision.canonicalFocus.bridgeDestinationSkillId
+      ? {
+          destinationSkillId: skillDecision.canonicalFocus.bridgeDestinationSkillId,
+          distance: skillDecision.canonicalFocus.pathDistance ?? 1,
+        }
+      : null;
 
-  const curriculumTarget = skill
+  // BX08: a preview never drapes an objective the walk did not reach — a
+  // code-only canonical whose focus went unmatched carries no binding
+  // evidence (legacy draping), so it is dropped for the preview. A teacher
+  // objective stamped unbound keeps BX06's explicit `unbound` verdict.
+  const previewDropsCanonical =
+    preview !== null &&
+    canonical !== null &&
+    (canonical.skillRefs ?? []).length === 0 &&
+    !canonical.unboundReason &&
+    (!skillDecision.canonicalFocus || skillDecision.canonicalFocus.outcome === "unmatched");
+  const plannedCanonical = previewDropsCanonical ? null : canonical;
+  let curriculumTarget = skill
     ? resolveCurriculumTarget({
         subjectId: input.subject,
         enrolledGrade: targets.gradeTarget,
+        // BX08: the preview band IS the target grade (server-decided).
+        ...(previewBand ? { targetGrade: previewBand } : {}),
         schoolingMode: input.schoolingMode,
         skill: {
           id: skill.skillId,
@@ -305,9 +486,34 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         graphTitle: skill.graphTitle,
         graphFramework: skill.graphFramework,
         teacherPlan: input.teacherPlan,
-        canonicalTarget: canonical,
+        // BX06 binding applies to the sequencer's walk only: a concept or
+        // intake request names its own target (pre-BX06 behaviour kept).
+        canonicalTarget:
+          plannedCanonical && (concept || intakeTarget)
+            ? { ...plannedCanonical, skillRefs: [], unboundReason: null }
+            : plannedCanonical,
+        canonicalPrerequisitePath: canonicalPath,
       })
     : null;
+  // BX08: child copy for a break preview says what the lesson is ("a head
+  // start on what's next") — never "this week's class topic" (it is a
+  // break) and never "from your class" unless the preview objective is the
+  // class's own published syllabus.
+  if (curriculumTarget && preview) {
+    const binding = curriculumTarget.objectiveBinding ?? null;
+    const destination =
+      binding?.state === "bridge"
+        ? (plannedCanonical?.objectiveText ?? plannedCanonical?.unitTitle ?? skill!.title)
+        : curriculumTarget.lessonObjective;
+    curriculumTarget = {
+      ...curriculumTarget,
+      lessonObjective: breakPreviewGoal(destination),
+      ...(binding
+        ? { objectiveBinding: { ...binding, classClaimAllowed: binding.classClaimAllowed && preview.classClaimAllowed } }
+        : {}),
+    };
+  }
+  const objectiveBinding: CurriculumObjectiveBinding | null = curriculumTarget?.objectiveBinding ?? null;
 
   // Prerequisite bridge: the target's unmastered prerequisites become
   // explicit bridge entries — taught on the way to the target, never as a
@@ -322,7 +528,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     prerequisiteBridge.push({
       skillId: skill.skillId,
       title: skill.title,
-      reason: `below-target skill walk: grade ${curriculumTarget!.objectiveGradeBand ?? skill.gradeBand} skill under the grade ${curriculumTarget!.targetGrade} target; no canonical on-grade objective pinned`,
+      reason:
+        objectiveBinding?.state === "bridge"
+          ? `prerequisite on the path to the class objective “${objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? ""}” (${objectiveBinding.destinationSkillId}, ${objectiveBinding.pathDistance ?? "?"} step(s) up); builds toward it at the learner's delivery level, never credits it`
+          : `below-target skill walk: grade ${curriculumTarget!.objectiveGradeBand ?? skill.gradeBand} skill under the grade ${curriculumTarget!.targetGrade} target; no canonical on-grade objective pinned`,
       gradeBand: skill.gradeBand,
       standardCode: skill.frameworkRefs[0]?.code ?? null,
     });
@@ -411,7 +620,58 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     });
   }
 
-  if (curriculumTarget && curriculumTarget.targetStatus === "bridge_only") {
+  if (curriculumTarget && preview) {
+    // BX08: a break preview — said plainly to adults (both levels recorded),
+    // with no grade words and no class claim for the child.
+    const breakWord = preview.mode === "summer_bridge" ? "summer" : "school break";
+    const from = preview.deliveryLevel
+      ? `delivery level ${preview.deliveryLevel} in this subject`
+      : `the enrolled grade (no delivery level on file: assumed)`;
+    explanations.unshift({
+      decision: `break preview (${preview.mode ?? "holiday_prep"}): grade ${preview.previewBand} skill ${curriculumTarget.standardCode}, one step ahead of the learner's own level`,
+      reason: `the calendar shows a ${breakWord}; the resolver chose a preview one step ahead of ${from} (preview band ${preview.previewBand}, enrolled grade ${preview.enrolledGrade ?? "?"}${preview.capped ? ", capped at enrolled grade + 1" : ""}; basis ${preview.basis ?? "?"}); next-term source ${preview.nextTermSource ?? "none"}${objectiveBinding ? `; objective binding ${objectiveBinding.state}` : ""}`,
+      evidenceSources: [
+        { source: "system", detail: `curriculum resolver breakTarget (${preview.mode ?? "?"}); previewBand=${preview.previewBand}; deliveryLevel=${preview.deliveryLevel ?? "null"}; enrolledGrade=${preview.enrolledGrade ?? "null"}`, at: new Date().toISOString() },
+      ],
+      confidence: 0.85,
+      learnerFacingSummary: `${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `School is on a ${breakWord}, so this lesson gives your child a head start on what comes next in this subject, one step beyond where they are working now. Regular classwork picks up again when school resumes.`,
+      teacherFacingSummary: `BREAK PREVIEW (${preview.mode ?? "holiday_prep"}): ${curriculumTarget.framework} ${curriculumTarget.standardCode} at grade ${preview.previewBand}; learner delivery ${preview.deliveryLevel ?? "assumed = enrolled"}; enrolled ${preview.enrolledGrade ?? "?"}; next-term source ${preview.nextTermSource ?? "none"}.`,
+    });
+  } else if (curriculumTarget && objectiveBinding?.state === "bridge") {
+    // BX06: the class objective is the DESTINATION; the walked skill is its
+    // nearest prerequisite on this learner's path (their delivery level).
+    const objGrade = curriculumTarget.objectiveGradeBand ?? "?";
+    const objective = objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? curriculumTarget.unit;
+    explanations.unshift({
+      decision: `bridge toward the class objective: grade ${objGrade} skill ${curriculumTarget.standardCode} on the path to ${objectiveBinding.destinationSkillId}`,
+      reason: `this week's class objective “${objective}” maps to ${objectiveBinding.destinationSkillId}, which is not yet reachable at delivery band ${targets.deliveryLevel}; the lesson teaches its nearest prerequisite on the learner's path (${objectiveBinding.pathDistance ?? "?"} step(s) below it). It builds toward the objective and does not count as it`,
+      evidenceSources: [
+        { source: "lesson", detail: `objective ${objectiveBinding.objectiveId ?? "?"} (${objectiveBinding.sourceType ?? "?"}); mapping ${objectiveBinding.mappingStatus ?? "?"}; skill-sequencer prerequisite path`, at: new Date().toISOString() },
+      ],
+      confidence: 0.85,
+      learnerFacingSummary: `${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `This week's class topic is “${objective}”. Your child is building toward it with a step they are ready for (“${skill?.title ?? curriculumTarget.standardCode}”). The class goal is unchanged; this step does not count as mastering it yet.`,
+      teacherFacingSummary: `BRIDGE toward your objective ${objectiveBinding.objectiveId ?? ""} (${objectiveBinding.destinationSkillId}): ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${objGrade}); delivery band ${targets.deliveryLevel}; ${objectiveBinding.pathDistance ?? "?"} prerequisite step(s) below the objective skill.`,
+    });
+  } else if (curriculumTarget && objectiveBinding?.state === "unbound") {
+    const objective = objectiveBinding.objectiveText ?? objectiveBinding.unitTitle ?? "the class objective";
+    const why =
+      objectiveBinding.reason === "teacher_objective_unbound"
+        ? `the class objective “${objective}” is not mapped to a skill AIVO can teach yet (mapping ${objectiveBinding.mappingStatus ?? "unmapped"})`
+        : `the class objective “${objective}” maps to ${objectiveBinding.mappedSkillIds.join(", ")}, but neither it nor a prerequisite of it is on this learner's path right now`;
+    explanations.unshift({
+      decision: `class objective not steering: ${objectiveBinding.reason ?? "unbound"}`,
+      reason: `${why}; the default skill walk chose ${skill?.skillId ?? "?"} and the lesson is practice — it is not presented or credited as the class objective (remediation: ${curriculumTarget.remediation ?? "none"})`,
+      evidenceSources: [
+        { source: "system", detail: `objective ${objectiveBinding.objectiveId ?? "?"}; binding unbound (${objectiveBinding.reason ?? "?"})`, at: new Date().toISOString() },
+      ],
+      confidence: 0.8,
+      learnerFacingSummary: `Today we're practising: ${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `Your child's class is working on “${objective}”; AIVO could not link it to a lesson skill yet, so today is practice on “${curriculumTarget.lessonObjective}” and does not count as the class objective.`,
+      teacherFacingSummary: `UNBOUND: your objective ${objectiveBinding.objectiveId ?? ""} did not steer (${objectiveBinding.reason}); practice on ${skill?.skillId ?? "?"}. ${objectiveBinding.reason === "teacher_objective_unbound" ? "Confirm a skill mapping to let it steer." : ""}`.trim(),
+    });
+  } else if (curriculumTarget && curriculumTarget.targetStatus === "bridge_only") {
     // R02: the adult explanation must say this is a bridge and must NOT
     // credit the higher-grade objective for it.
     const objGrade = curriculumTarget.objectiveGradeBand ?? "?";
@@ -452,6 +712,17 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       learnerFacingSummary: `Today we're working on: ${curriculumTarget.lessonObjective}.`,
       parentFacingSummary: `This lesson teaches the grade-${curriculumTarget.targetGrade} objective “${curriculumTarget.lessonObjective}” (${curriculumTarget.framework} ${curriculumTarget.standardCode}).`,
       teacherFacingSummary: `Target: ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${curriculumTarget.targetGrade}); delivery band ${targets.deliveryLevel}; source ${curriculumTarget.curriculumSource}.`,
+    });
+  }
+  if (stateFocus) {
+    explanations.push({
+      decision: `state standards order: next ${stateFocus.code}`,
+      reason: `no published class curriculum shapes this lesson; the learner's ZIP resolves to a state whose own standards are loaded, so the walk focuses on the state's next standard ${stateFocus.code} (order ${stateFocus.order}, crosswalk ${stateFocus.crosswalkCodes.join(", ")}) at the learner's delivery level`,
+      evidenceSources: [{ source: "system", detail: `zipJurisdiction stateOrder ${stateFocus.stateCode ?? "?"} ${stateFocus.framework ?? "?"}; matched ${stateFocus.matchedSkillIds.join(", ")}`, at: new Date().toISOString() }],
+      confidence: 0.8,
+      learnerFacingSummary: "We're taking the next step on your learning path.",
+      parentFacingSummary: `This lesson follows your state's standards in their published order; next up is ${stateFocus.code}.`,
+      teacherFacingSummary: `State order focus ${stateFocus.code} (${stateFocus.framework ?? "?"}, order ${stateFocus.order}); CCSS crosswalk ${stateFocus.crosswalkCodes.join(", ")}.`,
     });
   }
   if (concept) {
@@ -509,6 +780,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
 
   return {
     targets,
+    objectiveBinding,
     skill,
     skillDecision,
     curriculumTarget,
@@ -521,6 +793,17 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     conceptTarget: concept ? { conceptId: concept.conceptId, label: concept.label, bundleId: concept.bundleId } : null,
     profileRevision: input.profileRevision ?? null,
     plannerVersion: PLANNER_VERSION,
+    breakPreview: preview,
+    stateStandard: stateFocus
+      ? {
+          stateCode: stateFocus.stateCode,
+          code: stateFocus.code,
+          order: stateFocus.order,
+          framework: stateFocus.framework,
+          provenance: stateFocus.provenance,
+          crosswalkCodes: stateFocus.crosswalkCodes,
+        }
+      : null,
   };
 }
 
@@ -582,6 +865,7 @@ export function planHomeworkSupport(input: {
   });
   return {
     targets,
+    objectiveBinding: null,
     skill: null,
     skillDecision: {
       sequencerVersion: SEQUENCER_VERSION,

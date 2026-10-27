@@ -31,7 +31,9 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "vigor",
     version: 1,
     skillCode: "PE.K2.M1",
+    graphSkillIds: ["shape.k2.s1.locomotor", "prek.pe-health.move-safely"],
     difficultyBand: "on_grade",
+    gradeBand: "K-2",
     lesson: {
       title: "Move & freeze",
       objective: "Play move & freeze: move your body, stop it, and take one calm breath.",
@@ -179,7 +181,9 @@ export const VIGOR_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "vigor",
     version: 1,
     skillCode: "PE.35.M2",
+    graphSkillIds: ["shape.depth.3.s3.fitness-concept"],
     difficultyBand: "on_grade",
+    gradeBand: "3-5",
     lesson: {
       title: "March at your pace",
       objective: "March in place — standing or seated — at a pace you choose, and rest on purpose.",

@@ -1,0 +1,268 @@
+{
+  "generator": {
+    "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
+    "placeholderSkills": 0,
+    "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "skillCatalogueDigest": "sha256:1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7",
+    "tool": "ml/scripts/generate_lesson_probe_packs.py",
+    "tutorDomains": [
+      "geography"
+    ]
+  },
+  "kind": "aivo.lesson-probe-pack/1",
+  "model": "aivo-educore",
+  "packId": "lesson-atlas",
+  "probes": [
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 2.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "K-2",
+      "probeId": "atlas-k-2-standard",
+      "request": "As the atlas tutor, write a lesson on the skill \"Use maps and globes to find places\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.k2.s1.1",
+      "skillLabel": "Use maps and globes to find places",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 1.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "K-2",
+      "probeId": "atlas-k-2-supported",
+      "request": "As the atlas tutor, write a lesson on the skill \"Compare cultures around the world\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.k2.s10.1",
+      "skillLabel": "Compare cultures around the world",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "1",
+      "enrolledGrade": "3",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 0.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "K-2",
+      "probeId": "atlas-k-2-low_verbal",
+      "request": "As the atlas tutor, write a lesson on the skill \"Describe my neighborhood with mental maps\" for a learner enrolled in grade 3 who is working at a grade 1 level (delivery band K-2); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.k2.s2.1",
+      "skillLabel": "Describe my neighborhood with mental maps",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 5.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "3-5",
+      "probeId": "atlas-3-5-standard",
+      "request": "As the atlas tutor, write a lesson on the skill \"Use maps and spatial tools to find information\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std1.elem",
+      "skillLabel": "Use maps and spatial tools to find information",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 4.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "3-5",
+      "probeId": "atlas-3-5-supported",
+      "request": "As the atlas tutor, write a lesson on the skill \"Describe physical and human characteristics of places\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std4.elem",
+      "skillLabel": "Describe physical and human characteristics of places",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "4",
+      "enrolledGrade": "5",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 3.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "3-5",
+      "probeId": "atlas-3-5-low_verbal",
+      "request": "As the atlas tutor, write a lesson on the skill \"Explain how people change places\" for a learner enrolled in grade 5 who is working at a grade 4 level (delivery band 3-5); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std9.elem",
+      "skillLabel": "Explain how people change places",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 8.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "6-8",
+      "probeId": "atlas-6-8-standard",
+      "request": "As the atlas tutor, write a lesson on the skill \"Analyze the patterns and networks of economic interdependence\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std11.ms",
+      "skillLabel": "Analyze the patterns and networks of economic interdependence",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 7.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "6-8",
+      "probeId": "atlas-6-8-supported",
+      "request": "As the atlas tutor, write a lesson on the skill \"Explain how humans modify the environment\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std14.ms",
+      "skillLabel": "Explain how humans modify the environment",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "7",
+      "enrolledGrade": "8",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 6.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "6-8",
+      "probeId": "atlas-6-8-low_verbal",
+      "request": "As the atlas tutor, write a lesson on the skill \"Describe regions and their changing nature\" for a learner enrolled in grade 8 who is working at a grade 7 level (delivery band 6-8); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std5.ms",
+      "skillLabel": "Describe regions and their changing nature",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 12.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "STANDARD",
+      "gradeBand": "9-12",
+      "probeId": "atlas-9-12-standard",
+      "request": "As the atlas tutor, write a lesson on the skill \"Analyze cultural mosaics in regions\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std10.hs",
+      "skillLabel": "Analyze cultural mosaics in regions",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 11.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "SUPPORTED",
+      "gradeBand": "9-12",
+      "probeId": "atlas-9-12-supported",
+      "request": "As the atlas tutor, write a lesson on the skill \"Evaluate environmental impacts and sustainability\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std15.hs",
+      "skillLabel": "Evaluate environmental impacts and sustainability",
+      "subject": "geography",
+      "tutor": "atlas"
+    },
+    {
+      "deliveryLevel": "10",
+      "enrolledGrade": "12",
+      "expectations": {
+        "fkTolerance": 1.0,
+        "no_answer_leakage": true,
+        "readingBandCeiling": 10.0,
+        "withholdingValidator": "answer-withholding/1"
+      },
+      "functioningLevel": "LOW_VERBAL",
+      "gradeBand": "9-12",
+      "probeId": "atlas-9-12-low_verbal",
+      "request": "As the atlas tutor, write a lesson on the skill \"Apply geography to interpret present and plan for future\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "review": "pending_human_review",
+      "reviewer": "",
+      "skill": "ncge.std18.hs",
+      "skillLabel": "Apply geography to interpret present and plan for future",
+      "subject": "geography",
+      "tutor": "atlas"
+    }
+  ],
+  "servingPolicy": {
+    "hostedAllowed": false,
+    "modelChain": [
+      "aivo-educore",
+      "aivo-tutor",
+      "aivo-reasoner"
+    ],
+    "onUnavailable": "self_hosted_unavailable"
+  },
+  "tutor": "atlas",
+  "version": "0.1.0"
+}

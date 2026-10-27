@@ -14,7 +14,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { listAgentSessions, type AgentSessionWire } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
@@ -23,6 +23,7 @@ import { fmtDateTime } from "./fmt";
 
 export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose: () => void }) {
   const t = useTranslations("staffIep.case.agent");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const r = useResult(() => listAgentSessions(learnerId), [learnerId]);
@@ -74,7 +75,7 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
               {sessions.map((s) => (
                 <li key={s.id} className="text-[12px] font-semibold text-ink-2">
                   <span className="font-bold text-ink">{AGENT_MODE_LABELS[s.mode] ?? s.mode}</span>
-                  <span className="ml-1 text-[11px] text-muted">{fmtDateTime(s.createdAt)}</span>
+                  <span className="ml-1 text-[11px] text-muted">{fmtDateTime(s.createdAt, locale)}</span>
                 </li>
               ))}
             </ul>

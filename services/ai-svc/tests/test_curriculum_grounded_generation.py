@@ -7,7 +7,13 @@ Two regression modes are pinned here:
 2. build_content_generation_prompt must render the grounding block: objective
    texts verbatim as the lesson's target, only catalogue-validated standard
    codes, and the instruction to never invent standards.
+3. The block names its source only as the resolver's sourceStatus states it:
+   "published curriculum" for a published version, "standards catalogue" for
+   a catalogue-backed target (a jurisdictional source, a BX08 break preview),
+   no source otherwise.
 """
+
+import pytest
 
 from ai_svc.routes.generate import ContentRequest, _district_location
 from ai_svc.services.prompt_builder import build_content_generation_prompt
@@ -101,6 +107,66 @@ class TestCurriculumGroundingBlock:
         system_prompt, _ = self._prompts(degraded)
         assert "Grounding is degraded" in system_prompt
         assert "standards_validation_unavailable" in system_prompt
+
+
+class TestCurriculumGroundingSourceWording:
+    """The model is never told a target is the published curriculum unless
+    the resolver's sourceStatus says so."""
+
+    def _system_prompt(self, curriculum_context):
+        system_prompt, _ = build_content_generation_prompt(
+            subject="Math",
+            topic="Comparing fractions",
+            grade_target="4",
+            delivery_level="2",
+            functioning_level="STANDARD",
+            brain_context={},
+            content_type="LESSON",
+            curriculum_context=curriculum_context,
+        )
+        return system_prompt
+
+    def test_published_status_keeps_the_published_wording(self):
+        system_prompt = self._system_prompt(CURRICULUM_CONTEXT)
+        assert "## Curriculum Grounding (published curriculum — the lesson's target)" in (
+            system_prompt
+        )
+        assert (
+            "- Target objectives (verbatim from the published curriculum — "
+            "this lesson exists to teach THESE):"
+        ) in system_prompt
+
+    def test_standards_catalogue_is_never_called_the_published_curriculum(self):
+        # A jurisdictional source and a BX08 skill-graph break preview both
+        # arrive as standards_catalogue (brain-svc curriculum_resolver).
+        catalogue = {
+            **CURRICULUM_CONTEXT,
+            "curriculumSource": "jurisdictional_curriculum",
+            "sourceStatus": "standards_catalogue",
+            "curriculumVersionId": None,
+        }
+        system_prompt = self._system_prompt(catalogue)
+        assert "published" not in system_prompt.lower()
+        assert "## Curriculum Grounding (standards catalogue — the lesson's target)" in (
+            system_prompt
+        )
+        assert "Target objectives (verbatim from the standards catalogue" in system_prompt
+        assert OBJECTIVE_TEXT in system_prompt
+        assert "4.NF.A.1" in system_prompt
+
+    @pytest.mark.parametrize(
+        "status", [None, "", "fallback", "parent_selected", "legacy_active_upload", "Published"]
+    )
+    def test_other_or_missing_status_names_no_source(self, status):
+        ctx = {**CURRICULUM_CONTEXT, "sourceStatus": status}
+        system_prompt = self._system_prompt(ctx)
+        assert "published curriculum" not in system_prompt
+        assert "standards catalogue" not in system_prompt
+        assert "## Curriculum Grounding (the lesson's target)" in system_prompt
+        assert "- Target objectives (quoted verbatim — this lesson exists to teach THESE):" in (
+            system_prompt
+        )
+        assert OBJECTIVE_TEXT in system_prompt
 
 
 class TestDistrictLocation:

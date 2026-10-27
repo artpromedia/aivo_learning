@@ -37,7 +37,9 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "cadence",
     version: 1,
     skillCode: "MUS.K2.R1",
+    graphSkillIds: ["ncas.music.k2.perform.echo", "prek.music.keep-beat"],
     difficultyBand: "on_grade",
+    gradeBand: "K-2",
     lesson: {
       title: "Copy the beat",
       objective: "Read a beat pattern of short and long beats, then copy and build it.",
@@ -171,7 +173,9 @@ export const CADENCE_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "cadence",
     version: 1,
     skillCode: "MUS.2.R2",
+    graphSkillIds: ["ncas.music.depth.2.improvise-patterns"],
     difficultyBand: "on_grade",
+    gradeBand: "2",
     lesson: {
       title: "The eight-count beat",
       objective: "Read an 8-count beat for drum and clap, then play it back.",

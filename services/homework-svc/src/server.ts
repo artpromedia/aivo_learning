@@ -5,8 +5,9 @@ import rateLimit from "@fastify/rate-limit";
 import { corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
-import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
+import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
+import { startHomeworkOutboxDrain } from "./lib/outbox-drain.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
 import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
@@ -28,6 +29,7 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "homework-svc");
+  registerSafeErrorHandler(app, logger);
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
   // deny-all when unconfigured in production/staging (CorsConfigError on
   // wildcard/localhost/non-TLS entries), reflect only in dev.
@@ -74,5 +76,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
   }
   registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db);
+
+  // IX04: deliver this service's transactional-outbox rows (the
+  // completion-only LMS activity events) to integration-svc. Not in tests —
+  // suites drain explicitly with drainHomeworkOutboxOnce.
+  if (db && process.env.NODE_ENV !== "test") {
+    const stopDrain = startHomeworkOutboxDrain(db, {
+      info: (o, m) => logger.info(m ?? "homework-outbox-drain", o as Record<string, unknown>),
+      warn: (o, m) => logger.warn(m ?? "homework-outbox-drain", o as Record<string, unknown>),
+    });
+    app.addHook("onClose", async () => stopDrain());
+  }
   return app;
 }

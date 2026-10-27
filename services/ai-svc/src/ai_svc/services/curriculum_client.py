@@ -38,7 +38,23 @@ from ..log_redaction import content_digest
 logger = logging.getLogger("ai-svc.curriculum_client")
 
 
-_CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
+#: curriculum-svc mounts every router under ``/api/curriculum``
+#: (curriculum_svc/main.py); ``CURRICULUM_SVC_URL`` is the service ROOT
+#: (svc-urls-configmap: ``http://curriculum-svc:3000``), exactly as
+#: identity-svc, learning-svc and brain-svc use it. Every call this client
+#: makes goes through :func:`_curriculum_url` — a bare ``{base}/lookup`` is a
+#: 404 in production.
+CURRICULUM_API_PREFIX = "/api/curriculum"
+_DEFAULT_CURRICULUM_SVC_URL = "http://localhost:3013"
+
+
+def _curriculum_url(path: str) -> str:
+    """The absolute curriculum-svc URL for a route ``path`` (``"/lookup"`` →
+    ``{CURRICULUM_SVC_URL}/api/curriculum/lookup``). The base is read at call
+    time so a test or a late env override sees the current value."""
+    base = os.environ.get("CURRICULUM_SVC_URL") or _DEFAULT_CURRICULUM_SVC_URL
+    return f"{base.rstrip('/')}{CURRICULUM_API_PREFIX}{path}"
+
 
 # curriculum-svc requires auth (service token or verified JWT). We send the
 # internal service token; in dev both services share the documented fallback.
@@ -115,10 +131,22 @@ def normalize_grade_band(grade: str | int | None) -> str | None:
     return None
 
 
+def _normalize_provenance(raw: Any) -> dict | None:
+    """Compact view of the lookup's BX10 ``standardsProvenance``: what the
+    served standards ARE — ``ccss`` (evidenced adoption), ``state_standards``
+    (the state's own pack) or ``ccss_proxy_for_<st>`` (Common Core taught as a
+    stand-in for a state that never adopted, withdrew or is unverified) — and
+    the state code. ``None`` outside the US or when the server sent none."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("provenance"), str):
+        return None
+    return {"provenance": raw["provenance"], "stateCode": raw.get("stateCode")}
+
+
 def _normalize_resolution(raw: Any) -> dict | None:
     """Compact view of the lookup's CC-12 ``resolution`` block: the status,
-    the exact authority pins (id / version / language) and the graph version.
-    ``None`` when the response carried none. Never learner data."""
+    the exact authority pins (id / version / language), the graph version and
+    the standards provenance. ``None`` when the response carried none. Never
+    learner data."""
     if not isinstance(raw, dict) or not raw.get("status"):
         return None
     authority = raw.get("authority") if isinstance(raw.get("authority"), dict) else None
@@ -134,6 +162,7 @@ def _normalize_resolution(raw: Any) -> dict | None:
             else None
         ),
         "graphVersion": raw.get("graphVersion"),
+        "standardsProvenance": _normalize_provenance(raw.get("standardsProvenance")),
     }
 
 
@@ -152,7 +181,7 @@ async def _fetch_subject(
     """
     try:
         r = await client.get(
-            f"{_CURRICULUM_SVC_URL}/lookup",
+            _curriculum_url("/lookup"),
             params={**location_params, "subject": subject, "gradeBand": grade_band},
             headers=_service_headers(),
         )
@@ -309,7 +338,7 @@ async def _resolve_jurisdiction(
     """
     try:
         jr = await client.get(
-            f"{_CURRICULUM_SVC_URL}/jurisdictions/resolve",
+            _curriculum_url("/jurisdictions/resolve"),
             params=params,
             headers=_service_headers(),
         )
@@ -365,12 +394,17 @@ async def _resolve_location(
         params.update(pins)
         return await _resolve_jurisdiction(client, params)
 
-    # US path — ZIP names the catalogue district (legacy behaviour).
+    # US path — ZIP names the catalogue district (legacy behaviour). A pinned
+    # districtId rides along: curriculum-svc honours it when it is one of the
+    # ZIP's candidate districts (BX10 — a ZIP spanning districts names none).
     if zip_code:
+        resolve_params = {"zipCode": zip_code}
+        if "districtId" in pins:
+            resolve_params["districtId"] = pins["districtId"]
         try:
             dr = await client.get(
-                f"{_CURRICULUM_SVC_URL}/districts/resolve",
-                params={"zipCode": zip_code},
+                _curriculum_url("/districts/resolve"),
+                params=resolve_params,
                 headers=_service_headers(),
             )
         except httpx.HTTPError as exc:
@@ -384,6 +418,10 @@ async def _resolve_location(
                 dr.status_code,
                 extra={"zip_sha256": content_digest(zip_code)},
             )
+            # The ZIP alone could not name a district (e.g. 409 — it spans
+            # several); explicit district / school evidence still can.
+            if "districtId" in pins or "schoolId" in pins:
+                return await _resolve_jurisdiction(client, {"country": "US", **pins})
             return None, None
         try:
             district = (dr.json() or {}).get("district") or {}
@@ -453,8 +491,12 @@ async def load_curriculum_grounding(
             "status": "grounded" | "general" | "unavailable",
             # present once the jurisdiction resolved:
             "resolution": {"status", "authority": {"authorityId", "versionId",
-                           "language"} | None, "graphVersion"} | None,
+                           "language"} | None, "graphVersion",
+                           "standardsProvenance": {"provenance",
+                           "stateCode"} | None} | None,
             "curriculumVersion": str | None,
+            # per grounded subject, when the lookup said what its standards are:
+            "standardsProvenance": {"math": {"provenance", "stateCode"}, ...},
         }
 
     ``status`` is the honest provenance label (F12-4): ``grounded`` only
@@ -463,6 +505,12 @@ async def load_curriculum_grounding(
     kill switch, missing evidence, transport errors and explicit unresolved
     verdicts. Empty subjects keys are omitted so the prompt builder doesn't
     emit "no anchors" sections for every untaught subject.
+
+    ``standardsProvenance`` is kept per subject because curriculum-svc
+    answers it per subject (a state can have adopted the CCSS for one
+    subject only): a ``ccss_proxy_for_<st>`` subject's anchors are Common
+    Core taught as a stand-in, never the district's or state's approved
+    standards, and the prompt builder must not present them as such.
     """
     empty: dict = {"district": None, "gradeBand": None, "subjects": {}, "status": "unavailable"}
     if not curriculum_grounding_enabled():
@@ -484,6 +532,7 @@ async def load_curriculum_grounding(
         "status": "unavailable",
         "resolution": None,
         "curriculumVersion": None,
+        "standardsProvenance": {},
     }
 
     try:
@@ -533,6 +582,9 @@ async def load_curriculum_grounding(
                     }
                     for s in select_blueprint(skills, max_skills_per_subject)
                 ]
+                provenance = (resolution or {}).get("standardsProvenance")
+                if provenance is not None:
+                    out["standardsProvenance"][subject] = provenance
             if out["subjects"]:
                 out["status"] = "grounded"
             elif saw_unresolved:

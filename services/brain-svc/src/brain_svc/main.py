@@ -52,6 +52,7 @@ async def lifespan(app: FastAPI):
     # delivery to recommendation-svc with service auth + bounded retry).
     drain_task = None
     clone_worker_task = None
+    pacing_repair_task = None
     if engine is not None and os.environ.get("NODE_ENV") != "test":
         import asyncio
 
@@ -68,6 +69,15 @@ async def lifespan(app: FastAPI):
             from brain_svc.services.clone_job_worker import run_clone_job_worker_loop
 
             clone_worker_task = asyncio.create_task(run_clone_job_worker_loop(SessionLocal))
+
+        # BX08 item 1: nightly, fleet-safe (advisory-lock elected) pacing
+        # repair — creates missing plans for school-bound learners with a
+        # term calendar and re-lays stale ones. Deterministic, no model
+        # calls. BRAIN_PACING_REPAIR_ENABLED=false is the kill switch.
+        from brain_svc.services.pacing_refresh import repair_enabled, run_pacing_repair_loop
+
+        if repair_enabled():
+            pacing_repair_task = asyncio.create_task(run_pacing_repair_loop(SessionLocal))
     try:
         yield
     finally:
@@ -75,6 +85,8 @@ async def lifespan(app: FastAPI):
             drain_task.cancel()
         if clone_worker_task is not None:
             clone_worker_task.cancel()
+        if pacing_repair_task is not None:
+            pacing_repair_task.cancel()
 
 
 app = FastAPI(

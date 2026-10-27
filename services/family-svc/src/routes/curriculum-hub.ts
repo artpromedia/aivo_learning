@@ -8,8 +8,13 @@
  * 10-state truth model is computed HERE from persisted conditions so no
  * client ever invents a "connected" claim:
  *
- *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (only)
- *   DISTRICT_CONNECTED   active published school/district assignment
+ *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (never
+ *                        the legacy upload) — or, on a break day (BX08), that
+ *                        same live assignment (provenance.assignmentId) while
+ *                        a skill-graph preview pins no version, so the row's
+ *                        source.status is standards_catalogue, not published
+ *   DISTRICT_CONNECTED   active published school/district assignment — or
+ *                        that live assignment on a break day, as above
  *   TEACHER_CURRICULUM   legacy teacher weekly focus (curriculum_uploads) —
  *                        real teacher signal, NOT a published connection
  *   LMS_CONNECTED        healthy canonical LMS connection + ≥1 CONFIRMED
@@ -160,6 +165,28 @@ export async function resolveLmsStatus(db: any, tenantId: string, learnerId: str
   return null;
 }
 
+/** The connected state an assignment-backed curriculum source earns. */
+function connectedStateFor(curriculumSource: unknown): string | null {
+  if (curriculumSource === "teacher_uploaded_plan") return "CLASSROOM_CONNECTED";
+  if (curriculumSource === "school_curriculum" || curriculumSource === "district_curriculum") {
+    return "DISTRICT_CONNECTED";
+  }
+  return null;
+}
+
+/**
+ * BX08: a skill-graph break preview pins no version, so brain-svc sends
+ * `standards_catalogue`, not `published` — but the class's live assignment
+ * still governs (provenance.assignmentId) and the break ends back in it, so
+ * the row keeps that source's connected label through the break. Only the
+ * label carries over: the preview is catalogue content, never the class's
+ * unit (brain-svc sends no activeUnit for it, so nowLearning names none).
+ */
+function breakDayConnectedState(context: any | null): string | null {
+  if (!context?.breakTarget || !context?.provenance?.assignmentId) return null;
+  return connectedStateFor(context.curriculumSource);
+}
+
 export function deriveState(args: {
   context: any | null;
   request: any | null;
@@ -174,8 +201,11 @@ export function deriveState(args: {
     if (request.status === "NEEDS_REVIEW") return "NEEDS_REVIEW";
     if ((OPEN_REQUEST_STATUSES as readonly string[]).includes(request.status)) {
       // A pending request only labels the row while nothing published
-      // resolves — a live connection always outranks a request-in-flight.
-      if (context?.sourceStatus !== "published") return "TEACHER_REQUESTED";
+      // resolves — a live connection always outranks a request-in-flight,
+      // including one held through a break day.
+      if (context?.sourceStatus !== "published" && !breakDayConnectedState(context)) {
+        return "TEACHER_REQUESTED";
+      }
     }
   }
   // LMS classwork for this subject, with a live confirmed connection,
@@ -184,10 +214,11 @@ export function deriveState(args: {
     return lms.state;
   }
   if (context?.sourceStatus === "published") {
-    const src = context.curriculumSource;
-    if (src === "teacher_uploaded_plan") return "CLASSROOM_CONNECTED";
-    if (src === "school_curriculum" || src === "district_curriculum") return "DISTRICT_CONNECTED";
+    const connected = connectedStateFor(context.curriculumSource);
+    if (connected) return connected;
   }
+  const breakConnected = breakDayConnectedState(context);
+  if (breakConnected) return breakConnected;
   if (scheduled) return "SCHEDULED";
   if (expiredOnly) return "STALE_OR_EXPIRED";
   if (context?.curriculumSource === "teacher_uploaded_plan") {

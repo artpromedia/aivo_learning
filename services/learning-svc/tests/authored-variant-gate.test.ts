@@ -532,8 +532,12 @@ test("completion persists scaffold_end for the lesson's skill, not the ladder's 
   const { lessonSessions, brainStates } = await import("@aivo/db");
   const { eq, desc } = await import("drizzle-orm");
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
-  const serverLesson = (row.sessionData as any).lessonShell.lesson;
-  const lessonSkill = serverLesson.skillCode as string;
+  const shell = (row.sessionData as any).lessonShell;
+  const serverLesson = shell.lesson;
+  // BX01: scaffold evidence is keyed on the lesson's GRAPH skill (the id the
+  // planner reads the ladder back by); the display skillCode is the legacy
+  // fallback for sessions with no graph annotation.
+  const lessonSkill = (shell.graphSkillIds?.[0] ?? serverLesson.skillCode) as string;
   assert.notEqual(lessonSkill, "zzz.unrelated-skill");
 
   for (const step of serverLesson.steps) {

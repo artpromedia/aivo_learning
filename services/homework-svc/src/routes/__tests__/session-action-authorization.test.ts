@@ -8,6 +8,7 @@
  * publish the mastery event twice.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { learners } from "@aivo/db";
 import { buildApp } from "../../server.js";
 import { initialStepState } from "../../services/homework-step-engine.js";
 import {
@@ -21,18 +22,40 @@ const parentId = "33333333-3333-3333-3333-333333333333";
 const tenantId = "00000000-0000-0000-0000-000000000001";
 const foreignTenantId = "00000000-0000-0000-0000-000000000002";
 
-/** Same stub shape as answer-completion-flow.test.ts: one learners row. */
+/**
+ * One learners row; every other table (the relationship resolver's grants,
+ * links and seats) answers empty, so an unrelated caller has no relationship.
+ */
 function makeDb() {
   const learnerRow = [{ id: learnerId, userId: "u", parentId, tenantId }];
   return {
     select() {
-      return { from() { return { where() { return { limit: async () => learnerRow }; } }; } };
+      return {
+        from(table: unknown) {
+          const rows = table === learners ? learnerRow : [];
+          return {
+            where() {
+              return Object.assign(Promise.resolve(rows), { limit: async () => rows });
+            },
+          };
+        },
+      };
     },
     update() {
       return { set() { return { where() { return { returning: async () => [{ id: "row" }] }; } }; } };
     },
     insert() {
-      return { values() { return { returning: async () => [{ id: "row" }] }; } };
+      return {
+        values() {
+          const done = { returning: async () => [{ id: "row" }] };
+          // IX04: the completion's LMS outbox enqueue (onConflictDoNothing).
+          return { ...done, onConflictDoNothing: () => done };
+        },
+      };
+    },
+    // IX04: completion runs in a transaction (session write + LMS outbox row).
+    async transaction(fn: (tx: unknown) => Promise<unknown>) {
+      return fn(this);
     },
   } as any;
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HouseholdBillingCenter } from "@/components/parent/billing/HouseholdBillingCenter";
 import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusPanel";
@@ -17,13 +18,14 @@ export default async function ParentBillingCenterPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { added, learnerId } = await searchParams;
+  const t = await getTranslations("billing.page");
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6" data-testid="household-billing-root">
       {added === "1" ? (
         <div className="mb-8 rounded-[18px] border border-subtle bg-card px-6 py-8">
           <CheckoutStatusPanel
             learnerId={learnerId ?? null}
-            planLabel="Individual learner subscription"
+            planLabel={t("individualPlan")}
             headingLevel="h2"
             backHref={learnerId ? `/parent/learners/${encodeURIComponent(learnerId)}` : "/parent/learners"}
           />

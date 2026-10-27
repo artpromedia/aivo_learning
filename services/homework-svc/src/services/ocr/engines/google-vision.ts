@@ -71,13 +71,9 @@ export function parseVisionResponse(json: VisionAnnotateResponse): OcrEngineResu
   return { text, confidence };
 }
 
-/** Build the request body for a given input (base64 content preferred, else an image URI source). */
+/** Build the request body for an uploaded base64 image. */
 function buildVisionRequest(input: OcrExtractInput): Record<string, unknown> {
-  const image = input.base64
-    ? { content: stripDataUrl(input.base64) }
-    : input.fileUrl
-      ? { source: { imageUri: input.fileUrl } }
-      : {};
+  const image = input.base64 ? { content: stripDataUrl(input.base64) } : {};
   return {
     requests: [
       {
@@ -101,7 +97,7 @@ export function googleVisionEngine(deps: GoogleVisionDeps = {}): OcrEngine {
       return apiKey.trim().length > 0 && typeof doFetch === "function";
     },
     async recognize(input: OcrExtractInput): Promise<OcrEngineResult> {
-      if (!input.base64 && !input.fileUrl) {
+      if (!input.base64) {
         return { text: "", confidence: 0 };
       }
       const res = await doFetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {

@@ -6,6 +6,7 @@
  * are absorbed by the event log's unique index. Mirrors learning-svc.
  */
 import {
+  adaptiveLedgerOf,
   endBreak,
   effectiveScaffolds,
   nextStuckSupport,
@@ -85,6 +86,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
             supportKind = support.kind;
             if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
             else state = tickClock(state, now);
+            // BX07: show-me models THIS item's answer — record it in the
+            // durable exposure ledger so the next correct tap is credited as
+            // supported, never independent. Mirrors learning-svc.
+            if (support.kind === "show_me") {
+              const ledger = adaptiveLedgerOf(state);
+              state = { ...state, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+            }
           }
           break;
         }

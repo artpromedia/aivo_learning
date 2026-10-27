@@ -116,7 +116,10 @@ or with an unreadable coverage matrix.
 * `trafficDataClass` as today (F01).
 * `curriculumReferences: [{passage, passageDigest, standardCode?, authority?}]` — obtained
   from the governed curriculum service; the gateway never fetches. `passageDigest` must be
-  the passage's own sha256. Bounds: 12 references / 16 KiB by default.
+  the passage's own sha256. Bounds: 12 references / 16 KiB by default. The governed
+  source is curriculum-svc `POST /internal/grounding/references` (service token; B21):
+  its `references` and `scope` pass through unchanged as `curriculumReferences` and
+  `curriculumScope`, and its `coverage: "unsupported"` means the model is not called.
 * `curriculumScope: {subject, gradeBand, language, jurisdiction, curriculum?}` — resolved
   against the supported-coverage matrix (SUPPORTED_COVERAGE_MATRIX.md); an unsupported
   cell is an honest `unsupported` state.

@@ -11,7 +11,15 @@
  * adult surfaces) and a learner-safe rationale (shell copy).
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
+import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
+import {
+  GRADE_BAND_GROUPS,
+  gradeBandGroupBounds,
+  gradeBandGroupIndex,
+  gradeBandGroupOf,
+  normalizeGradeBand,
+  parseGradeSpan,
+} from "@aivo/scoring";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -42,6 +50,20 @@ export interface SelectInput {
   recentTemplateIds?: string[];
   /** The instruction contract's objective; absent = legacy band selection. */
   objective?: SelectionObjective | null;
+  /**
+   * B23/C2 grade guard: the learner's grade targets. When the target grade
+   * resolves, the band heuristic below may only pick a template whose
+   * `gradeBand` span intersects the learner's band group — a below-grade
+   * delivery level widens the group downward (a grade-7 learner reading at 3
+   * may get 3-5 content, labelled practice), and an above-grade adaptation
+   * band widens it one group upward. Nothing in group → null, so the caller
+   * serves an honest "no lesson for your grade yet" state. Absent / an
+   * unresolvable target grade = legacy ungated selection (grade-unresolvable
+   * learners are refused upstream). Objective-first matching is NEVER gated:
+   * a template that teaches the bound target or bridge wins regardless of
+   * its grade span.
+   */
+  gradeContext?: { targetGrade: string | null; deliveryLevel: string | null } | null;
 }
 
 export interface SelectResult {
@@ -50,6 +72,19 @@ export interface SelectResult {
 }
 
 const BAND_ORDER = ["below_grade", "approaching_grade", "on_grade", "above_grade"] as const;
+
+/**
+ * True when the template teaches the given contract skill — by its display
+ * `skillCode` (legacy heuristics) OR by its declared `graphSkillIds` (BX01).
+ * This is the ONE binding predicate selection and conformance share: a
+ * template annotated with the planner's target graph skill binds as target.
+ */
+export function templateBindsSkill(template: LessonTemplate, skill: ContractSkillRef): boolean {
+  return (
+    skillCodeMatchesSkill(template.skillCode, skill) ||
+    graphSkillIdsMatchSkill(template.graphSkillIds, skill)
+  );
+}
 
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
@@ -81,9 +116,9 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   const objective = input.objective ?? null;
   if (objective) {
     const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
-      ? templates.filter((t) => skillCodeMatchesSkill(t.skillCode, objective.targetSkill!))
+      ? templates.filter((t) => templateBindsSkill(t, objective.targetSkill!))
       : [];
-    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => skillCodeMatchesSkill(t.skillCode, b)));
+    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => templateBindsSkill(t, b)));
     const pick = (pool: LessonTemplate[]): LessonTemplate | null =>
       pool.length === 0 ? null : (pool.find((t) => !recent.has(t.id)) ?? pool[0]!);
     const target = pick(matchTarget);
@@ -111,6 +146,13 @@ export function selectLesson(input: SelectInput): SelectResult | null {
     }
   }
 
+  // B23/C2 grade guard: band distance is a difficulty heuristic, not grade
+  // alignment — before it runs, drop every template written outside the
+  // learner's allowed grade range. A kindergartner and a senior opening the
+  // same tutor must not get the same grade-3 lesson.
+  const guarded = applyGradeGuard(templates, input.gradeContext ?? null, band);
+  if (guarded.length === 0) return null;
+
   // Prefer: exact band match not recently done → nearest band not recently
   // done → exact band even if recent → first template (stable order).
   const bandIndex = BAND_ORDER.indexOf(band);
@@ -122,7 +164,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // changed what every on-grade Nova learner was served — a content decision
   // nobody made, taken by string comparison.
   const registrationOrder = new Map(templates.map((t, i) => [t.id, i]));
-  const byDistance = [...templates].sort((a, b) => {
+  const byDistance = [...guarded].sort((a, b) => {
     const da = Math.abs(BAND_ORDER.indexOf(a.difficultyBand) - bandIndex);
     const dbb = Math.abs(BAND_ORDER.indexOf(b.difficultyBand) - bandIndex);
     if (da !== dbb) return da - dbb;
@@ -153,6 +195,59 @@ export function selectLesson(input: SelectInput): SelectResult | null {
       learnerRationale: learnerRationaleFor(band, Boolean(fresh)),
     },
   };
+}
+
+/**
+ * The inclusive grade-index range (K = 0 … 12 = 12) a learner may be
+ * band-served from (B23/C2), or null when the target grade cannot be
+ * resolved (no guard; refused upstream as grade_unresolvable).
+ *
+ *   - floor: the band GROUP of min(delivery level, target grade) — a
+ *     below-grade reader legitimately works one or more groups down,
+ *     labelled practice;
+ *   - ceiling: the band group of the target grade, widened ONE group up for
+ *     an above_grade adaptation band (the current stretch behaviour, now
+ *     bounded: a grade-4 learner may stretch to 6-8 content, never to HS).
+ */
+export function allowedGradeRange(
+  gradeContext: { targetGrade: string | null; deliveryLevel: string | null } | null,
+  band: (typeof BAND_ORDER)[number],
+): { lo: number; hi: number } | null {
+  const target = normalizeGradeBand(gradeContext?.targetGrade);
+  if (!target) return null;
+  const delivery = normalizeGradeBand(gradeContext?.deliveryLevel) ?? target;
+  const targetGroupIdx = gradeBandGroupIndex(gradeBandGroupOf(target));
+  const deliveryGroupIdx = gradeBandGroupIndex(gradeBandGroupOf(delivery));
+  const loGroupIdx = Math.min(deliveryGroupIdx, targetGroupIdx);
+  const hiGroupIdx =
+    band === "above_grade"
+      ? Math.min(targetGroupIdx + 1, GRADE_BAND_GROUPS.length - 1)
+      : targetGroupIdx;
+  return {
+    lo: gradeBandGroupBounds(GRADE_BAND_GROUPS[loGroupIdx]!).lo,
+    hi: gradeBandGroupBounds(GRADE_BAND_GROUPS[hiGroupIdx]!).hi,
+  };
+}
+
+/**
+ * Templates the band heuristic may consider: those whose declared gradeBand
+ * span intersects the learner's allowed grade range. A template with no
+ * parseable gradeBand is never band-eligible under the guard (the registry
+ * completeness test keeps the authored catalogue annotated). With no
+ * resolvable grade context the guard is a no-op (legacy behaviour).
+ */
+function applyGradeGuard(
+  templates: LessonTemplate[],
+  gradeContext: { targetGrade: string | null; deliveryLevel: string | null } | null,
+  band: (typeof BAND_ORDER)[number],
+): LessonTemplate[] {
+  const allowed = allowedGradeRange(gradeContext, band);
+  if (!allowed) return templates;
+  return templates.filter((t) => {
+    const span = parseGradeSpan(t.gradeBand);
+    if (!span) return false;
+    return span.lo <= allowed.hi && span.hi >= allowed.lo;
+  });
 }
 
 function learnerRationaleFor(band: (typeof BAND_ORDER)[number], fresh: boolean): string {

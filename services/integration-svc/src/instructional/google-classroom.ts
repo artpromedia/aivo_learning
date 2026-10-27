@@ -407,6 +407,10 @@ export const googleClassroomInstructional: InstructionalConnector = {
     // SUBMISSION_WRITE and GRADE_WRITEBACK are intentionally absent: no
     // write path exists and none may be advertised until one does, with
     // provider confirmation and E2E coverage (LTI AGS is separate).
+    // CALENDAR_READ absent on purpose: the Classroom API exposes no term or
+    // break dates (the course's calendarId needs a Calendar API scope this
+    // connection never requests; gradebook grading periods are licence-gated
+    // gradebook settings, not instructional terms).
     return [
       "COURSE_DISCOVERY",
       "TOPIC_SYNC",

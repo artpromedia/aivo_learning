@@ -308,7 +308,10 @@ describe("C06 probes (verify round 5) — fault injection on the assign-goal, co
       payload: { goalId: scope.goalA.goalId },
     });
     expect(failed.statusCode, failed.body).toBe(500);
-    expect((failed.json() as { error: string }).error).toContain('insert into "sped_outbox"'); // the failed statement IS the outbox insert (the trigger text is in err.cause; the handler surfaces drizzle's message)
+    // G-016: the 500 is masked (no statement text, no params); the fault is
+    // the armed outbox trigger, proven by the rollback assertions below.
+    expect(failed.json()).toMatchObject({ error: "internal_error" });
+    expect(failed.body).not.toContain("sped_outbox");
 
     // The whole assignment rolled back: still the literal unlinked row.
     const [afterFault] = await observationRows(db, scope.identity.tenantId, key);
@@ -376,7 +379,10 @@ describe("C06 probes (verify round 5) — fault injection on the assign-goal, co
       payload: { reason: "Transcription error: 62 was 65.", value: { raw: 65 } },
     });
     expect(failed.statusCode, failed.body).toBe(500);
-    expect((failed.json() as { error: string }).error).toContain('insert into "sped_outbox"'); // the failed statement IS the outbox insert (the trigger text is in err.cause; the handler surfaces drizzle's message)
+    // G-016: the 500 is masked (no statement text, no params); the fault is
+    // the armed outbox trigger, proven by the rollback assertions below.
+    expect(failed.json()).toMatchObject({ error: "internal_error" });
+    expect(failed.body).not.toContain("sped_outbox");
 
     // Nothing of the correction survived: no row, no supersession, no event;
     // the original's own recorded event is untouched.
@@ -428,7 +434,10 @@ describe("C06 probes (verify round 5) — fault injection on the assign-goal, co
     await armFault(db, key);
     const failed = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
     expect(failed.statusCode, failed.body).toBe(500);
-    expect((failed.json() as { error: string }).error).toContain('insert into "sped_outbox"'); // the failed statement IS the outbox insert (the trigger text is in err.cause; the handler surfaces drizzle's message)
+    // G-016: the 500 is masked (no statement text, no params); the fault is
+    // the armed outbox trigger, proven by the rollback assertions below.
+    expect(failed.json()).toMatchObject({ error: "internal_error" });
+    expect(failed.body).not.toContain("sped_outbox");
 
     // All or nothing: the verified-replay stamp did NOT survive the failed
     // repair, and the guarded pointer update rolled back with the enqueue.

@@ -15,6 +15,7 @@ import logging
 from pydantic import BaseModel, Field
 
 from ai_svc.agent.tiering import TokenEnvelope, call_max_tokens, tier_chain
+from ai_svc.routing.errors import SelfHostedUnavailable
 from ai_svc.services.gateway_error import gateway_error_reason
 
 logger = logging.getLogger("ai-svc.tutor-agent")
@@ -97,7 +98,12 @@ def _extract_summary(raw: str) -> str | None:
 
 async def compose_parent_summary(req: ParentSummaryRequest) -> ParentSummaryResult:
     """Teach-tier composition with the learner-text quality gate."""
-    chain = tier_chain("teach")
+    try:
+        # BX08 item 7: AIVO-only chain; a hosted override in a
+        # production-like pod is refused, typed.
+        chain = tier_chain("teach")
+    except SelfHostedUnavailable:
+        return ParentSummaryResult(fallback_reason="self_hosted_unavailable")
     envelope = TokenEnvelope(limit=4000)
     max_tokens = call_max_tokens("teach", envelope)
 

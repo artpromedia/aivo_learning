@@ -12,6 +12,7 @@ the set of catalogue-valid codes, it returns ``accepted`` / ``rejected``.
 :func:`validate_against_catalogue` wraps it with a live fetch from
 curriculum-svc so callers can validate in one call.
 """
+
 from __future__ import annotations
 
 import logging
@@ -21,9 +22,9 @@ from dataclasses import dataclass
 
 import httpx
 
-logger = logging.getLogger("brain-svc.curriculum_validator")
+from brain_svc.services.next_grade import curriculum_lookup_url
 
-_CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
+logger = logging.getLogger("brain-svc.curriculum_validator")
 
 
 @dataclass(frozen=True)
@@ -116,10 +117,11 @@ async def fetch_valid_codes(
         headers["X-Service-Token"] = token
 
     try:
+        # curriculum-svc serves the lookup under /api/curriculum; the bare
+        # root /lookup is a 404 that silently dropped every standard. One
+        # helper (next_grade) builds the URL, read at call time.
         async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-            r = await client.get(
-                f"{_CURRICULUM_SVC_URL}/lookup", params=params, headers=headers
-            )
+            r = await client.get(curriculum_lookup_url(), params=params, headers=headers)
     except httpx.HTTPError as exc:
         logger.warning("curriculum-svc lookup transport error: %s", exc)
         return None
@@ -162,8 +164,7 @@ async def validate_against_catalogue(
         return ValidationResult(
             accepted=[],
             rejected=[
-                {"code": _code_of(n), "reason": "catalogue_unavailable"}
-                for n in proposed_list
+                {"code": _code_of(n), "reason": "catalogue_unavailable"} for n in proposed_list
             ],
             catalogue_available=False,
         )

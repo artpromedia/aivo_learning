@@ -67,6 +67,28 @@ CASES: list[dict[str, Any]] = [
         },
     },
     {
+        # D-30 (BX10 phase 2): a homeschool learner follows the standards
+        # their ZIP's jurisdiction serves — no selection required, and a
+        # different family selection does not override it.
+        "id": "us-homeschool-follows-zip-jurisdiction",
+        "input": {
+            "country": "US",
+            "postal_code": "77002",
+            "schooling_mode": "homeschool",
+            "authority_id": "ibo",
+            "grade_band": "4",
+            "subject": "math",
+        },
+        "expect": {
+            "status": "resolved",
+            "evidence": "district_catalogue",
+            "authorityId": "us-ccss",
+            "districtId": "tx-houston-isd",
+            "jurisdictionDefaultAuthorityId": "us-tx-tea",
+            "overriddenIncludes": ["parent_selection", "jurisdiction_default"],
+        },
+    },
+    {
         "id": "us-bare-country-is-selection-required",
         "input": {"country": "US"},
         "expect": {

@@ -14,7 +14,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Pill } from "@/components/iep-canonical/Pill";
 import { DELIVERY_STATE_META, NOTICE_TYPE_LABELS, VERSION_BANNER_META } from "@/components/iep-canonical/tokens";
@@ -32,6 +32,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 export function HistoryTab({ record }: { record: CaseRecord }) {
   const t = useTranslations("staffIep.case.history");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const tCase = useTranslations("staffIep.case");
@@ -56,11 +57,11 @@ export function HistoryTab({ record }: { record: CaseRecord }) {
                 </span>
                 <span className="text-[11px] font-bold text-muted">
                   {v.activatedAt
-                    ? t("activatedOn", { date: fmtDate(v.activatedAt) ?? v.activatedAt })
+                    ? t("activatedOn", { date: fmtDate(v.activatedAt, locale) ?? v.activatedAt })
                     : v.supersededAt
-                      ? t("supersededOn", { date: fmtDate(v.supersededAt) ?? v.supersededAt })
+                      ? t("supersededOn", { date: fmtDate(v.supersededAt, locale) ?? v.supersededAt })
                       : v.effectiveStart
-                        ? t("effectiveFrom", { date: fmtDate(v.effectiveStart) ?? v.effectiveStart })
+                        ? t("effectiveFrom", { date: fmtDate(v.effectiveStart, locale) ?? v.effectiveStart })
                         : t("notYetActivated")}
                 </span>
               </li>
@@ -86,7 +87,7 @@ export function HistoryTab({ record }: { record: CaseRecord }) {
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="text-[11px] font-bold text-muted">
-                    {n.issuedAt ? t("issuedOn", { date: fmtDate(n.issuedAt) ?? n.issuedAt }) : t("notIssued")}
+                    {n.issuedAt ? t("issuedOn", { date: fmtDate(n.issuedAt, locale) ?? n.issuedAt }) : t("notIssued")}
                   </span>
                   {n.noticeType === "prior_written_notice" ? (
                     <Link

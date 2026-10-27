@@ -31,13 +31,12 @@ import json
 import logging
 import math
 import os
-import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from ..log_redaction import hash_stable_id
-from .budget_caps import get_ledger, require_tenant_budget
+from .budget_caps import require_tenant_budget
 from .routing_receipts import emit_routing_receipt
 
 logger = logging.getLogger("ai-svc.media_gateway")
@@ -108,6 +107,8 @@ def provider_for(model: str) -> str:
     present (LiteLLM convention, e.g. ``groq/whisper-large-v3``), otherwise
     ``openai`` — the default provider for the bare OpenAI model ids
     (``whisper-1``, ``tts-1``, ``dall-e-3``, ``gpt-image-1``)."""
+    if model.startswith("aivo-"):
+        return "aivo-owned"
     head, sep, _rest = model.partition("/")
     return head if sep else "openai"
 
@@ -171,6 +172,7 @@ class MediaOutput:
     image_bytes: bytes | None = None
     duration_seconds: float | None = None
     language: str | None = None
+    mime_type: str | None = None
 
     @property
     def output_bytes(self) -> int:
@@ -304,90 +306,19 @@ async def run_governed_media_call(
     input_chars: int = 0,
     requested_model: str | None = None,
 ) -> MediaResult:
-    """Run one hosted media call under tenant budget + receipt governance.
+    """Refuse legacy vendor callbacks under the owned-only runtime policy.
 
-    Order of operations is the safety property: the tenant is required and
-    the ledger pre-flight checked BEFORE ``attempt`` is invoked for the first
-    model, so no learner byte leaves the process unattributed or over cap.
-    Each failed model is recorded on the route and the next is tried; when
-    every model fails :class:`MediaEgressFailed` carries the attempted chain.
+    Pricing/receipt helpers remain available for cache and integration code.
+    A future owned adapter requires its own governed implementation; a model
+    label supplied by a caller cannot authorize the legacy callback.
     """
     if modality not in ("transcription", "speech"):
         raise ValueError(f"run_governed_media_call does not serve {modality!r}")
-    tenant = require_tenant_budget(tenant_id, purpose=purpose)
-    await get_ledger().check(tenant)
-
-    chain = [m for m in models if m]
-    route: list[dict[str, Any]] = []
-    last_error: Exception | None = None
-    for model in chain:
-        started = time.perf_counter()
-        try:
-            output = await attempt(model)
-        except Exception as exc:  # provider error → next model, recorded
-            logger.warning("media %s model %s failed: %s", modality, model, type(exc).__name__)
-            route.append(
-                _route_entry(
-                    model=model,
-                    modality=modality,
-                    outcome="error",
-                    input_bytes=input_bytes,
-                    input_chars=input_chars,
-                    error=type(exc).__name__,
-                )
-            )
-            last_error = exc
-            continue
-        duration_ms = int((time.perf_counter() - started) * 1000)
-        cost_cents = _cost_for(
-            modality, model, input_bytes=input_bytes, input_chars=input_chars, output=output
-        )
-        await get_ledger().record(tenant, cost_cents)
-        route.append(
-            _route_entry(
-                model=model,
-                modality=modality,
-                outcome="served",
-                input_bytes=input_bytes,
-                input_chars=input_chars,
-                output_bytes=output.output_bytes,
-            )
-        )
-        receipt_id = emit_media_receipt(
-            modality=modality,
-            purpose=purpose,
-            tenant_id=tenant,
-            requested_model=requested_model,
-            served_model=model,
-            route=route,
-            cost_cents=cost_cents,
-            response_text=output.text or "",
-        )
-        return MediaResult(
-            modality=modality,
-            model=model,
-            provider=provider_for(model),
-            receipt_id=receipt_id,
-            cost_cents=cost_cents,
-            input_bytes=input_bytes,
-            input_chars=input_chars,
-            output_bytes=output.output_bytes,
-            duration_ms=duration_ms,
-            output=output,
-        )
-
-    logger.error(
-        json.dumps(
-            {
-                "event": "media_egress_failed",
-                "modality": modality,
-                "purpose": purpose,
-                "tenant_scope": hash_stable_id(tenant),
-                "route": route,
-            }
-        )
-    )
-    raise MediaEgressFailed(modality, route, last_error)
+    # The existing attempt callbacks invoke vendor SDKs. They must never run
+    # under AIVO's owned-only runtime policy, even if a caller relabels a
+    # model id. A governed owned STT/TTS adapter is a separate capability.
+    require_tenant_budget(tenant_id, purpose=purpose)
+    raise MediaEgressFailed(modality, [], RuntimeError("owned_media_unavailable"))
 
 
 __all__ = [

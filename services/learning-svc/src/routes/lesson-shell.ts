@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -87,7 +87,11 @@ import {
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
+  getTemplateById,
+  getTemplatesForTutor,
+  allowedGradeRange,
   selectLesson,
+  templateBindsSkill,
   shellEventRequestSchema,
   splitIndependentEvidence,
   startBreak,
@@ -122,6 +126,7 @@ import {
   type StepTaskEvidence,
   type TaskEvidenceReceipt,
   type TaskSupportSchema,
+  type LessonTemplate,
 } from "@aivo/lesson-shell";
 import {
   getSubjectsForTutor,
@@ -173,7 +178,22 @@ import {
   proposeSessionMasteryToBrainState,
 } from "../services/completion-rollup.js";
 import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitter.js";
-import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
+import {
+  deliverLessonCompletedNow,
+  emitLessonCompletedEvent,
+  emitMasterySignals,
+  emitMasteryObservations,
+  type LessonCompletedEventPayload,
+  type MasteryMovement,
+} from "../services/mastery-signal-emitter.js";
+import { resolveGraphEvidenceKeying } from "../services/graph-evidence.js";
+import {
+  applyPlacementProbeResult,
+  placementProbeFor,
+  probeBandFromAccuracy,
+  probeDeliveryLevel,
+  type PlacementProbeContext,
+} from "../services/placement-probe.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -229,9 +249,11 @@ import {
   loadEntryCheckPrerequisiteEvidence,
   loadPriorWalk,
   persistPrerequisiteFrontier,
+  servedCurriculumFromContext,
   servingCellFor,
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
+import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import {
   adaptiveContextFor,
@@ -257,6 +279,7 @@ import {
   classifyAccessPlan,
   dbScriptStore,
   lessonContentHash,
+  resolveCertifiedTemplate,
   resolveLeveledTemplate,
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
@@ -279,15 +302,25 @@ import {
   planAdaptiveLesson,
   planHomeworkSupport,
   prerequisiteEvidenceFromSkillState,
+  walkGraphFor,
   type ConceptTargetInput,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
+import {
+  openTopicDailyCap,
+  openTopicLessonsEnabled,
+  openTopicSkillCode,
+  openTopicSlug,
+  resolveTopicToSkill,
+} from "../services/topic-intake.js";
+import { decideNextSkill, graphsForSubject } from "../services/skill-sequencer.js";
 import {
   foundationBridgeDescriptor,
   medianSessionGain,
   resolveFoundationPolicy,
 } from "../services/foundation-plan.js";
 import {
+  AUTHORITATIVE_CURRICULUM_SOURCES,
   resolveInstructionalTarget,
   type ResolvedTargetBundle,
 } from "../services/instructional-target.js";
@@ -307,6 +340,9 @@ import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
+/** IX04: the source of a session's mastery start (see `masteryStartBasis`). */
+export type MasteryStartBasis = "skill_evidence" | "subject_aggregate" | "neutral_prior";
+
 export interface ShellSessionData {
   lessonShell: {
     lesson: Lesson;
@@ -323,7 +359,39 @@ export interface ShellSessionData {
     instructionContractDigest?: string | null;
     /** How the served template relates to the contract's objective. */
     objectiveBinding?: string | null;
-    servedRole?: "target" | "bridge" | "unbound" | null;
+    servedRole?: "target" | "bridge" | "unbound" | "open_topic" | null;
+    /** BX01: the served template's skill-graph ids — the keys the completion
+     * fold records evidence under (first = primary). Absent on sessions
+     * prepared before BX01 (the fold falls back to the template registry,
+     * then to the legacy display skillCode). */
+    graphSkillIds?: string[] | null;
+    /** BX01: "practice_only" = no graph-skill evidence from this session. */
+    evidenceRole?: "graph" | "practice_only" | null;
+    /**
+     * IX04: where `state.masteryStart` came from — the served skill's own
+     * durable evidence, the brain's subject aggregate, or the neutral prior
+     * (no evidence at all). The completion's LMS passback reads it: only a
+     * fold from the skill's own evidence is a number the child's work on
+     * that skill produced (a subject aggregate may be the brain template's
+     * seed). Absent on sessions prepared before IX04 recorded it.
+     */
+    masteryStartBasis?: MasteryStartBasis | null;
+    /** IX04: skill_evidence only — the skill key whose own evidence it is
+     * (every other skill keyed this session borrowed that start). */
+    masteryStartSkill?: string | null;
+    /** BX02 item 5: this session IS the subject's placement probe — the
+     * completion derives the subject's starting band from it. */
+    placementProbe?: {
+      subjectKey: string;
+      reason: string;
+      /** The band the probe was served at (IX02): a GENERATED probe lesson
+       * has no registry span, so completion falls back to this. */
+      deliveryLevel?: string | null;
+    } | null;
+    /** BX03 item 7: a learner-presented open topic. Its evidence keys are
+     * `open:<slug>` (the lesson's own skillCode — not a graph id), so
+     * delivery levels / progress-to-grade / raise-level never consume it. */
+    openTopic?: { subjectText: string; slug: string } | null;
     /**
      * B3/B8: the concept request + reviewed bundle this serve teaches; the
      * adaptive-action route reads the bundle's representations and
@@ -578,6 +646,20 @@ export async function withLockedShell<T>(
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
 /**
+ * IX03: the session summary on the child's OWN read (the completion
+ * response and both summary reads, where the LEARNER role is the "family"
+ * audience) has no `templateId`: a generated lesson's id is
+ * `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>`, the child's grade
+ * target and delivery level. The stored summary and adult audiences keep it
+ * (the parent session review's provenance row). Never mutates `summary`.
+ */
+function summaryForReader<T>(summary: T, self: boolean): T {
+  if (!self || summary === null || typeof summary !== "object" || Array.isArray(summary)) return summary;
+  const { templateId: _templateId, ...rest } = summary as Record<string, unknown>;
+  return rest as T;
+}
+
+/**
  * Red-team G02: ONE bound for the learner's homework task text, applied at
  * intake persistence, confirmation AND stage resolution. The pre-fix chain
  * (persist 4000 → confirm 400 → stage 300) silently discarded an essential
@@ -599,13 +681,122 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     schema: {
       tags: ["LessonShell"],
       operationId: "listLessonShellTutors",
-      summary: "List the 14 tutor shell definitions (+ homework mode)",
-      response: { 200: LOOSE },
+      summary:
+        "List the 14 tutor shell definitions (+ homework mode); with ?learnerId= each tutor carries its per-learner readiness",
+      querystring: {
+        type: "object",
+        properties: { learnerId: { type: "string" } },
+      },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
     },
-  }, async () => ({
-    tutors: listTutorShells(),
-    homework: HOMEWORK_SHELL,
-  }));
+  }, async (request, reply) => {
+    const { learnerId } = (request.query ?? {}) as { learnerId?: string };
+    const base = { tutors: listTutorShells(), homework: HOMEWORK_SHELL };
+    if (!learnerId) return base;
+
+    // IX01 item 5 (BX03/BX05): per-tutor readiness for the hub. A PROJECTION
+    // from the learner's placement bands, the authored catalogue and the
+    // generation mode — the same semantics the coverage matrix measures for
+    // a fresh walk — not a served-lesson guarantee (prepare stays the
+    // authority and may still refuse with its own typed states).
+    //   ready          — an authored template in the learner's band teaches
+    //                    the subject's projected next target;
+    //   practice_only  — in-band templates exist but none binds the target;
+    //   preparing      — nothing in band, but the generation pipeline is on
+    //                    (llm modes) and can produce the cell;
+    //   none           — nothing in band and generation is off.
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
+    if (!access) return;
+    const self = access.relationship === "self";
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
+    const alignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const levels =
+      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+        ? (alignment.delivery_levels as Record<string, unknown>)
+        : {};
+    const gradeTarget =
+      (typeof alignment.grade_band === "string" ? (alignment.grade_band as string) : null) ??
+      learnerRow.gradeLevel ??
+      null;
+    const scriptModeNow = lessonScriptMode();
+
+    const readinessByTutor: Record<
+      string,
+      { readiness: "ready" | "practice_only" | "preparing" | "none"; nextLessonTitle: string | null; deliveryBand: string | null }
+    > = {};
+    for (const shellDef of listTutorShells()) {
+      const slug = shellDef.slug as TutorKey;
+      const subjectKey = canonicalSubjectKey(shellDef.subject) ?? shellDef.subject;
+      // The SAME band resolver the planner binds with (pedagogy
+      // resolveGradeTargets): the subject's own band first, and an umbrella
+      // subject (Sage's "Reading & Writing") at the LOWER of its measured
+      // constituents (BX02 item 8). Reading `delivery_levels.reading` alone
+      // showed the hub a band the plan then did not serve (IX02 lane:
+      // reading 4 / writing 3 → hub said 4, Sage bound at 3).
+      const resolvedBand = resolveGradeTargets({
+        alignment,
+        learnerGradeLevel: learnerRow.gradeLevel ?? null,
+        subject: shellDef.subject,
+      });
+      const deliveryBand = resolvedBand.ok
+        ? resolvedBand.deliveryLevel
+        : (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+          (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+          gradeTarget;
+      const range = allowedGradeRange({ targetGrade: gradeTarget, deliveryLevel: deliveryBand }, "on_grade");
+      const inBand = getTemplatesForTutor(slug).filter((t) => {
+        if (!range) return true;
+        const [loRaw, hiRaw] = String(t.gradeBand).split("-");
+        const lo = gradeNumberOf(loRaw === "K" ? "K" : loRaw);
+        const hi = gradeNumberOf((hiRaw ?? loRaw) === "K" ? "K" : (hiRaw ?? loRaw));
+        if (lo == null || hi == null) return false;
+        return hi >= range.lo && lo <= range.hi;
+      });
+      // The projected next target for a FRESH walk in this window — the same
+      // first-target projection the coverage matrix measures.
+      const decision =
+        gradeTarget && deliveryBand
+          ? decideNextSkill({
+              subject: shellDef.subject,
+              deliveryLevel: deliveryBand,
+              gradeTarget,
+              masteredSkillIds: new Set<string>(),
+            })
+          : null;
+      const target = decision?.selected ?? null;
+      const bound = target
+        ? inBand.find((t) =>
+            templateBindsSkill(t, {
+              id: target.skillId,
+              title: target.title,
+              gradeBand: target.gradeBand,
+              standardCode: target.frameworkRefs?.[0]?.code ?? null,
+            } as never),
+          ) ?? null
+        : null;
+      // IX03: the child's own read carries no band (the frozen field is
+      // nullable); the parent's hub keeps the child's delivery level.
+      const band = self ? null : deliveryBand;
+      readinessByTutor[slug] =
+        bound !== null
+          ? { readiness: "ready", nextLessonTitle: bound.lesson.title, deliveryBand: band }
+          : inBand.length > 0
+            ? { readiness: "practice_only", nextLessonTitle: inBand[0]!.lesson.title, deliveryBand: band }
+            : scriptModeNow !== "authored_only"
+              ? { readiness: "preparing", nextLessonTitle: target?.title ?? null, deliveryBand: band }
+              : { readiness: "none", nextLessonTitle: null, deliveryBand: band };
+    }
+    return {
+      ...base,
+      learnerId,
+      readiness: readinessByTutor,
+    };
+  });
 
   // ---- Homework intake (deterministic v1 subject detection) --------------
   app.post("/api/learning/lesson-shell/homework/intake", {
@@ -627,7 +818,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { learnerId, subject, text } = request.body as { learnerId: string; subject?: string; text?: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
@@ -680,6 +871,115 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     };
   });
 
+  // ---- Topic intake (BX03 item 3) ----------------------------------------
+  // A learner-presented topic → the tutor + graph skill that teaches it.
+  // Deterministic: the homework subject detector picks the tutor, then the
+  // rarity-weighted resolver binds the text to one of that tutor's OWN graph
+  // skills (validated graph ids only — never a model-invented skill). No
+  // match is the typed `unresolved` state, which routes to the open-topic
+  // path (item 7) when AIVO_OPEN_TOPIC_LESSONS is on instead of ending the
+  // request. The client then calls prepare with `objectiveGraphSkillId` (or
+  // `openTopic`), and the server re-validates either — this response is a
+  // suggestion, never an authority.
+  app.post("/api/learning/lesson-shell/intake", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "lessonShellTopicIntake",
+      summary: "Resolve a learner-presented topic to a tutor + graph skill (or the typed unresolved/open-topic state)",
+      body: {
+        type: "object",
+        required: ["learnerId"],
+        additionalProperties: true,
+        properties: {
+          learnerId: { type: "string" },
+          text: { type: "string", maxLength: 2000 },
+          photoRef: { type: "string" },
+        },
+      },
+      response: { 200: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, text, photoRef } = request.body as {
+      learnerId: string;
+      text?: string;
+      photoRef?: string;
+    };
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
+    if (!access) return;
+    const cleanText = typeof text === "string"
+      ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 2000)
+      : "";
+    if (!cleanText) {
+      // Photo-only intake: no OCR/vision subject resolution exists on this
+      // route today (the homework photo path is a separate, unbuilt lane) —
+      // say so instead of guessing a subject from nothing.
+      return {
+        state: "unresolved",
+        reason: photoRef ? "photo_resolution_unavailable" : "empty_text",
+        openTopicAvailable: false,
+      };
+    }
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    const enrolledGrade: string | null = learnerRow?.gradeLevel ?? null;
+
+    const detection = detectHomeworkTutor({ subject: null, text: cleanText });
+    const shell = getTutorShell(detection.tutorSlug)!;
+    const resolved = resolveTopicToSkill(shell.subject, cleanText, enrolledGrade);
+    if (resolved) {
+      return {
+        state: "resolved",
+        tutorSlug: detection.tutorSlug,
+        graphSkillId: resolved.graphSkillId,
+        // The SKILL's own grade band — "fractions on a number line" is a
+        // grade-3 objective whatever grade the learner is enrolled in; the
+        // prepare plan still bridges prerequisites and honours delivery.
+        gradeTarget: resolved.gradeBand,
+        confidence: resolved.confidence,
+        skillTitle: resolved.title,
+        standardCode: resolved.standardCode,
+      };
+    }
+    // Unresolved → the open-topic path (kill-switched, default off).
+    const alignment = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const levels =
+      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+        ? (alignment.delivery_levels as Record<string, unknown>)
+        : {};
+    const subjectKey = canonicalSubjectKey(shell.subject) ?? shell.subject;
+    const deliveryLevel =
+      (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+      (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+      enrolledGrade;
+    if (openTopicLessonsEnabled()) {
+      // IX03: the enrolled grade beside the delivery level is a readable
+      // grade gap, so the child's own read carries neither (both are
+      // nullable in the frozen shape, and prepare re-derives them from the
+      // learner row — it reads only `openTopic.subjectText`).
+      const self = access.relationship === "self";
+      return {
+        state: "open_topic",
+        openTopic: {
+          subjectText: cleanText.slice(0, 200),
+          tutorSlug: detection.confidence === "fallback" ? "general" : detection.tutorSlug,
+          gradeTarget: self ? null : enrolledGrade,
+          deliveryLevel: self ? null : deliveryLevel,
+        },
+        // "general" has no shell of its own; prepare takes the fallback tutor.
+        prepareTutorSlug: detection.tutorSlug,
+      };
+    }
+    return {
+      state: "unresolved",
+      reason: "no_graph_skill_match",
+      tutorSlug: detection.tutorSlug,
+      openTopicAvailable: false,
+    };
+  });
+
   // ---- Homework intake confirm / reject (D05) ------------------------------
   app.post("/api/learning/lesson-shell/homework/intake/:intakeId/confirm", {
     schema: {
@@ -694,7 +994,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const body = (request.body ?? {}) as { objective?: unknown };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
-    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
     // R2: only a PENDING intake can be confirmed (a rejected or already-
     // confirmed intake is not silently re-bound), and the confirming adult
@@ -761,7 +1061,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { intakeId } = request.params as { intakeId: string };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
-    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
     const [rejected] = await db
       .update(homeworkIntakes)
@@ -791,6 +1091,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           startFresh: { type: "boolean" },
           entrySource: { type: "string", enum: ["teacher_assigned", "homework_upload"] },
           assignmentId: { type: "string" },
+          /** IX04: the LMS assignment this launch came from (provenance hint). */
+          lmsAssignmentId: { type: "string", format: "uuid" },
           assignmentVersion: { type: "number" },
           intakeId: { type: "string" },
           /**
@@ -800,6 +1102,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
            */
           conceptId: { type: "string" },
           /**
+           * BX03 item 3: a graph skill the topic-intake resolver bound
+           * (POST /api/learning/lesson-shell/intake). Re-validated here
+           * against the tutor's own graphs; pins the plan's objective so the
+           * learner-presented topic becomes a BOUND lesson.
+           */
+          objectiveGraphSkillId: { type: "string" },
+          /**
+           * BX03 item 7: an open-topic request — any subject the learner
+           * presents that no graph skill covers. Gated by
+           * AIVO_OPEN_TOPIC_LESSONS (default off) and a per-learner daily
+           * cap; served as servedRole "open_topic" practice that claims no
+           * standard and feeds no delivery level.
+           */
+          openTopic: {
+            type: "object",
+            required: ["subjectText"],
+            properties: { subjectText: { type: "string", minLength: 2, maxLength: 200 } },
+          },
+          /**
            * The locale the CLIENT's chrome is rendering in. Recorded, never
            * authoritative: the lesson's language comes from the learner's
            * stored instructional axis, and the response says which language
@@ -808,7 +1129,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           locale: { type: "string" },
         },
       },
-      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 429: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -818,6 +1139,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       supplemental?: boolean;
       /** Launch a parent-approved holiday-plan item (WS3 rule F). */
       holidayPlanItemId?: string;
+      /** IX04: the LMS assignment this launch came from (provenance hint only). */
+      lmsAssignmentId?: string;
       /** Client chrome locale hint (requirement 9); never steers instruction. */
       locale?: string;
       /** D05 assigned / homework entry (§15). A teacher-assigned start names
@@ -830,6 +1153,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       intakeId?: string;
       /** B3: a concept resolved through concept intake (server re-validates). */
       conceptId?: string;
+      /** BX03: intake-resolved graph objective (server re-validates). */
+      objectiveGraphSkillId?: string;
+      /** BX03 item 7: open-topic request (kill-switched, capped, unbound). */
+      openTopic?: { subjectText?: string };
       /** Profile Visibility & Recap pack: capabilities this client declares (absent key = undeclared). */
       clientCapabilities?: unknown;
       /** Supports an ADULT caller attests they are providing (ignored from a learner token). */
@@ -846,7 +1173,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
       : shell;
 
-    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId, "write");
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
@@ -1022,6 +1349,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Curriculum: a resolvable grade context is the minimum unit of alignment.
     const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    // BX02 item 5: a subject the baseline could not measure (status
+    // insufficient_items / not_measured) is NOT blocked — its first lesson
+    // serves as a labelled PLACEMENT PROBE and the completion writes the
+    // resulting band (see services/placement-probe.ts).
+    const placementProbe = placementProbeFor(alignment, canonicalSubjectKey(identity.subject), mode);
     const gradeLevel =
       (typeof alignment.grade_band === "string" && alignment.grade_band) ||
       (learnerRow.gradeLevel ?? null);
@@ -1133,6 +1465,45 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: entry.mapping.conceptId },
         });
       }
+    }
+
+    // ---- BX03 item 3: intake-resolved graph objective -----------------
+    // Re-validated against the tutor's OWN graphs — the client echo of the
+    // intake response is never trusted as-is, and an id outside this
+    // subject's graphs is a typed 422, not a silent fallback walk.
+    let intakeObjectiveSkillId: string | null = null;
+    if (body.objectiveGraphSkillId && mode === "lesson" && !conceptTarget) {
+      const node = walkGraphFor(identity.subject).get(body.objectiveGraphSkillId);
+      if (!node) {
+        return reply.code(422).send({
+          error: "unknown_graph_skill",
+          code: "unknown_graph_skill",
+          graphSkillId: body.objectiveGraphSkillId,
+          subject: identity.subject,
+        });
+      }
+      intakeObjectiveSkillId = node.id;
+    }
+
+    // ---- BX03 item 7: open-topic request (kill-switched) ---------------
+    const openTopicText =
+      mode === "lesson" && !conceptTarget && !intakeObjectiveSkillId
+        ? (body.openTopic?.subjectText ?? "").trim().slice(0, 200) || null
+        : null;
+    if (body.openTopic && !openTopicText) {
+      return reply.code(422).send({
+        error: "open_topic_invalid",
+        code: "open_topic_invalid",
+        message: "openTopic.subjectText is required (lesson mode, no other objective in the same request)",
+      });
+    }
+    if (openTopicText && !openTopicLessonsEnabled()) {
+      // Default OFF — on only after the open-topic scorecard is sealed (D-24).
+      return reply.code(403).send({
+        error: "open_topic_disabled",
+        code: "open_topic_disabled",
+        retryable: false,
+      });
     }
 
     // ---- Instructional LanguageContext (Workstream 9) ----------------
@@ -1402,73 +1773,56 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // CC-14: enables the direct weekly-plan overlay (no-LMS mode).
       db,
       ctx: { learnerId, correlationId: (request as any).id },
+      // BX08: an explicit holiday-item launch outranks the break target.
+      holidayPlanItemId: typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null,
+      // BX08: today's approved item is found implicitly ONLY on a plain
+      // lesson launch — a concept / intake objective / open topic / LMS or
+      // teacher-assigned / homework / supplemental launch is the child's (or
+      // teacher's) own ask and is never re-routed onto (or credited to) it.
+      implicitHolidayItem:
+        mode === "lesson" &&
+        body.supplemental !== true &&
+        !conceptTarget &&
+        !intakeObjectiveSkillId &&
+        !openTopicText &&
+        !assignmentEntry &&
+        !(typeof body.lmsAssignmentId === "string" && body.lmsAssignmentId),
     });
     // Holiday-plan item launch (WS3 rule F): a parent-approved ACTIVE plan
     // item is the IMMEDIATE target. Verified server-side (plan is this
     // learner's and ACTIVE); an invalid launch is a typed refusal, never a
-    // silently different lesson.
-    let holidayLaunch: {
-      planId: string;
-      itemId: string;
-      planDay: number | null;
-      planLength: number;
-      objectiveText: string | null;
-      objectiveIds: string[];
-      versionId: string | null;
-      unitId: string | null;
-      subject: string;
-    } | null = null;
-    if (typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId) {
-      const { holidayLearningPlanItems, holidayLearningPlans, markHolidayPlanItem } = await import("@aivo/db");
-      const [item] = await db
-        .select()
-        .from(holidayLearningPlanItems)
-        .where(eq(holidayLearningPlanItems.id, body.holidayPlanItemId));
-      const [plan] = item
-        ? await db.select().from(holidayLearningPlans).where(eq(holidayLearningPlans.id, item.planId))
-        : [null];
-      if (!item || !plan || plan.learnerId !== learnerId) {
+    // silently different lesson. BX08: without an explicit id, today's open
+    // item (plan timezone) found by the resolver takes this same path.
+    let holidayLaunch: HolidayLaunch | null = null;
+    const explicitHolidayItemId =
+      typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null;
+    const holidayLookup =
+      targetBundle.holidayLaunch ??
+      (explicitHolidayItemId
+        ? await loadHolidayLaunch(db, { learnerId, itemId: explicitHolidayItemId, subject: identity.subject, origin: "explicit" })
+        : null);
+    if (holidayLookup) {
+      if (!holidayLookup.ok && holidayLookup.code === "holiday_item_not_found") {
         return reply.code(404).send({ error: "Holiday plan item not found", code: "holiday_item_not_found" });
       }
-      if (plan.status !== "ACTIVE") {
+      if (!holidayLookup.ok) {
         return reply.code(409).send({
-          error: `The holiday plan is ${String(plan.status).toLowerCase()}, ask your parent to resume it`,
+          error: `The holiday plan is ${holidayLookup.code === "holiday_plan_not_active" ? holidayLookup.planStatus.toLowerCase() : "unavailable"}, ask your parent to resume it`,
           code: "holiday_plan_not_active",
         });
       }
-      const allItems = await db
-        .select({ plannedDate: holidayLearningPlanItems.plannedDate })
-        .from(holidayLearningPlanItems)
-        .where(eq(holidayLearningPlanItems.planId, plan.id));
-      const dates = [...new Set(allItems.map((r: { plannedDate: unknown }) => String(r.plannedDate)))].sort();
-      const dayIndex = dates.indexOf(String(item.plannedDate));
-      const adaptationPlan = (item.adaptationPlan ?? {}) as Record<string, unknown>;
-      holidayLaunch = {
-        planId: plan.id,
-        itemId: item.id,
-        planDay: dayIndex >= 0 ? dayIndex + 1 : null,
-        planLength: dates.length,
-        objectiveText:
-          typeof adaptationPlan.objectiveText === "string" && adaptationPlan.objectiveText
-            ? String(adaptationPlan.objectiveText)
-            : null,
-        objectiveIds: Array.isArray(item.objectiveIds)
-          ? (item.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string")
-          : [],
-        versionId: (item.curriculumVersionId as string | null) ?? null,
-        unitId: (item.unitId as string | null) ?? null,
-        subject: String(item.subject ?? identity.subject),
-      };
+      holidayLaunch = holidayLookup.launch;
+      const { markHolidayPlanItem } = await import("@aivo/db");
       // The launch itself is the durable "started" progress mark (idempotent
       // per item — a relaunch does not duplicate).
       await markHolidayPlanItem(db, {
-        itemId: item.id,
-        planId: plan.id,
+        itemId: holidayLaunch.itemId,
+        planId: holidayLaunch.planId,
         learnerId,
-        tenantId: plan.tenantId ?? null,
+        tenantId: holidayLaunch.tenantId,
         action: "start",
         movedToDate: null,
-        idempotencyKey: `holiday-start|${item.id}`,
+        idempotencyKey: `holiday-start|${holidayLaunch.itemId}`,
         actorKind: "learner",
       });
     }
@@ -1477,6 +1831,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
+    // The item's own objective rides the holiday leg, so every later read of
+    // the "Why this lesson" card builds the same card the prepare did.
     const holidayProv = holidayLaunch
       ? {
           holiday: {
@@ -1484,6 +1840,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             itemId: holidayLaunch.itemId,
             planDay: holidayLaunch.planDay,
             planLength: holidayLaunch.planLength,
+            objectiveText: holidayLaunch.objectiveText,
           },
         }
       : {};
@@ -1537,8 +1894,38 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let composed;
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
+    /** Per-skill durable evidence (latest masteryAfter per graph skill) from
+     * the planner's read of past sessions — the served skill's own prior
+     * seeds the session's mastery start (IX02). Null when no plan ran. */
+    let servedSkillEvidence: ReadonlyMap<string, { latestScore: number }> | null = null;
+    /** BX03 item 7: the resolved open-topic serve (generated; there is no
+     * authored content for a topic outside the graphs). */
+    let openTopicServe: {
+      subjectText: string;
+      slug: string;
+      skillCode: string;
+      template: LessonTemplate;
+      scriptId: string;
+      model: string | null;
+      promptVersion: string | null;
+      modelPolicyVersion: string | null;
+      contentHash: string | null;
+      qualityGateResult: Record<string, unknown> | null;
+      safetyGateResult: Record<string, unknown> | null;
+      generatedAt: Date | null;
+      groundingReceipt: unknown;
+      certified: Record<string, unknown> | null;
+    } | null = null;
     const scriptMode = lessonScriptMode();
     let effectiveSkillCode = "";
+    /** BX01: the served template's declared skill-graph ids (evidence keys). */
+    let servedGraphSkillIds: string[] = [];
+    /** The band a placement probe is served at (IX02): persisted on the
+     * session so a GENERATED probe lesson (no registry span) can still
+     * write its band at completion. */
+    let probeServeLevel: string | null = null;
+    /** BX01: "practice_only" templates emit no graph-skill evidence. */
+    let servedEvidenceRole: "graph" | "practice_only" = "graph";
     /** sha256:<hex> over the SERVED template (generated or authored). */
     let servedContentHash: string | null = null;
     /** Certified authored-variant serve facts (authored_only gate, 0232). */
@@ -1593,10 +1980,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         { now },
       );
       const masteredSkillIds = masteredSkillIdsFrom(skillEvidence);
+      servedSkillEvidence = skillEvidence;
       const recentSkillIds = new Set(
         (recent as Array<{ sessionData: unknown }>)
           .slice(0, 3)
-          .map((r) => shellOf(r as never)?.lesson.skillCode)
+          .flatMap((r) => {
+            const sh = shellOf(r as never);
+            // BX01: the sequencer walks graph ids, so rotation must see the
+            // graph skills recent sessions actually taught, not only the
+            // display skillCode.
+            return [sh?.lesson.skillCode, ...(sh?.graphSkillIds ?? [])];
+          })
           .filter((s): s is string => typeof s === "string"),
       );
 
@@ -1652,7 +2046,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           // WS3: the live resolver's published objective is preserved by the
           // planner — internal graphs map/enrich it, never replace it. A
-          // holiday-plan item launch pins the ITEM's objective (rule F).
+          // holiday-plan item launch pins the ITEM's objective (rule F). It
+          // borrows the class objective's standard codes, except from a
+          // teacher objective stamped `teacher_objective_unbound` (BX06: it
+          // never steers, not even through its codes). The binding computed
+          // here is against the ITEM's objective, so child copy names the
+          // class goal from it only when the item's objective is one of the
+          // class's own (holiday-target.ts `holidayClassGoalWithheld`).
           canonicalCurriculumTarget: holidayLaunch
             ? {
                 curriculumVersionId: holidayLaunch.versionId,
@@ -1660,13 +2060,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 unitTitle: targetBundle.canonicalForPlanner?.unitTitle ?? null,
                 objectiveId: holidayLaunch.objectiveIds[0] ?? null,
                 objectiveText: holidayLaunch.objectiveText,
-                standardCodes: targetBundle.canonicalForPlanner?.standardCodes ?? [],
+                standardCodes: targetBundle.canonicalForPlanner?.unboundReason
+                  ? []
+                  : (targetBundle.canonicalForPlanner?.standardCodes ?? []),
                 framework: targetBundle.canonicalForPlanner?.framework ?? null,
                 gradeTarget: targetBundle.canonicalForPlanner?.gradeTarget ?? learnerRow.gradeLevel ?? null,
                 sourceType: targetBundle.canonicalForPlanner?.sourceType ?? "teacher_uploaded_plan",
                 skillRefs: [],
               }
             : targetBundle.canonicalForPlanner,
+          // BX08: a break-mode target walks its preview band (one step ahead
+          // of the child's own level); BX10: the state's order sets the focus
+          // when the ZIP tier won and nothing published shaped the target.
+          previewWindow: holidayLaunch ? null : targetBundle.previewWindow,
+          stateOrder: holidayLaunch ? null : targetBundle.stateOrder,
           schoolingMode:
             (targetBundle.provenance.schoolingMode as
               | "in_school"
@@ -1699,6 +2106,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           prerequisiteEvidence,
           gapSkillIds,
           conceptTarget,
+          intakeObjectiveSkillId,
           foundation: {
             evidenceBySkill: skillEvidence,
             medianGainPerSession: medianSessionGain(
@@ -1765,6 +2173,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // P06: required supports floor the access plan — an independent rung may
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
+      // BX06: the planner's verdict on the class objective (bound / bridge /
+      // unbound) is persisted with the provenance, so the "Why this lesson"
+      // card and adult surfaces never claim an objective the walk left.
+      if (adaptivePlan?.objectiveBinding) curriculumProvenanceBlob.objectiveBinding = adaptivePlan.objectiveBinding;
+      // BX08 / BX10: the break preview the walk ran, and the state standard
+      // that set its focus (adult provenance).
+      if (adaptivePlan?.breakPreview) curriculumProvenanceBlob.breakPreview = adaptivePlan.breakPreview;
+      if (adaptivePlan?.stateStandard) curriculumProvenanceBlob.stateStandard = adaptivePlan.stateStandard;
+      // IX04: the LMS assignment this launch came from, so the completion's
+      // LMS event can name it (a hint; the intake re-validates everything).
+      if (typeof body.lmsAssignmentId === "string") curriculumProvenanceBlob.lmsAssignmentId = body.lmsAssignmentId;
       // The support plan for THIS task, judged against the served subject's
       // constructs (canonical subject access policy).
       taskSupports = resolveSessionSupports({
@@ -1817,10 +2236,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           targetGrade: adaptivePlan.targets.gradeTarget,
           servedLocale,
           curriculumFramework: approvedRevision?.curriculumFramework ?? null,
+          // BX10: the ZIP tier's served framework (state pack / CCSS proxy).
+          servedCurriculum: servedCurriculumFromContext(targetBundle.context),
         });
         // A concept request or homework is not the published classroom
         // objective: no curriculum ids are pinned for either.
-        const unpinnedObjective = body.supplemental === true || conceptTarget !== null || mode === "homework";
+        const unpinnedObjective =
+          body.supplemental === true ||
+          conceptTarget !== null ||
+          mode === "homework" ||
+          // BX06: teacherAlignment off — the teacher's objective is visible,
+          // not steering, so its ids are not pinned to this lesson.
+          targetBundle.teacherTarget?.reason === "teacher_alignment_off";
         const skillEv = boundSkill ? skillEvidence.get(boundSkill.skillId) ?? null : null;
         const authoritySourceType = targetBundle.canonicalForPlanner?.sourceType ?? null;
         const tenantScopedSource =
@@ -1946,6 +2373,108 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      // ---- BX03 item 7: open-topic serve --------------------------------
+      // Any subject the learner presents gets a lesson: generated on demand
+      // through the SAME generator and per-request gates, served as
+      // `servedRole: "open_topic"` practice that claims no standard. The
+      // evidence key is `open:<slug>` (the lesson's own skillCode), which is
+      // not a graph id — so delivery levels, progress-to-grade and the
+      // raise-level rule (all graph-id consumers) never see it.
+      if (openTopicText && adaptivePlan) {
+        // Per-learner daily cap: open-topic is a supplement, never the
+        // learner's whole day.
+        const cap = openTopicDailyCap();
+        const midnightUtc = new Date();
+        midnightUtc.setUTCHours(0, 0, 0, 0);
+        const [capRow] = await db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(lessonSessions)
+          .where(
+            and(
+              eq(lessonSessions.learnerId, learnerId),
+              gte(lessonSessions.startedAt, midnightUtc),
+              sql`${lessonSessions.sessionData} -> 'lessonShell' -> 'openTopic' IS NOT NULL`,
+            ),
+          );
+        if ((capRow?.count ?? 0) >= cap) {
+          return reply.code(429).send({
+            error: "open_topic_daily_cap",
+            code: "open_topic_daily_cap",
+            retryable: true,
+            cap,
+          });
+        }
+        const slug = openTopicSlug(openTopicText);
+        const openCell = {
+          tutorSlug,
+          subject: identity.subject,
+          skillCode: openTopicSkillCode(openTopicText),
+          topic: openTopicText,
+          gradeTarget: adaptivePlan.targets.gradeTarget,
+          deliveryLevel: adaptivePlan.targets.deliveryLevel,
+          functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          difficultyBand: adaptation.difficultyBand,
+          locale: servedLocale,
+          accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
+          curriculumVersionRef: null,
+          curriculumVersionId: null,
+          // No contract on purpose: an open-topic lesson pins no curriculum
+          // and claims no standard; curriculum_adherence is recorded
+          // not_applicable below, never silently skipped.
+          instructionContract: null,
+          pinnedSources: [],
+          readingDemand: adaptivePlan.accessPlan.readingDemand,
+          brainContext: {
+            learner_id: learnerId,
+            tenant_id: tenantId,
+            access_plan: adaptivePlan.accessPlan,
+          },
+        };
+        const certifiedOpen = await resolveCertifiedTemplate(db, openCell, request.log);
+        const generatedOpen = certifiedOpen
+          ? null
+          : await resolveLeveledTemplate(dbScriptStore(db), openCell, request.log);
+        if (!certifiedOpen && (!generatedOpen || generatedOpen.outcome !== "generated")) {
+          // No authored fallback exists for a topic outside the graphs — the
+          // honest answer is a typed, retryable unavailability.
+          const reason =
+            generatedOpen && generatedOpen.outcome === "failed" ? generatedOpen.reason : "flag_off";
+          request.log.warn(
+            { event: "open_topic_unavailable", learnerId, tutorSlug, slug, reason },
+            "open-topic lesson could not be generated",
+          );
+          return reply.code(503).send({
+            error: "open_topic_unavailable",
+            code: "open_topic_unavailable",
+            retryable: true,
+            reason,
+          });
+        }
+        const src = certifiedOpen ?? (generatedOpen as Extract<typeof generatedOpen, { outcome: "generated" }>);
+        openTopicServe = {
+          subjectText: openTopicText,
+          slug,
+          skillCode: openCell.skillCode,
+          template: src.template,
+          scriptId: src.scriptId,
+          model: src.model,
+          promptVersion: src.promptVersion,
+          modelPolicyVersion: src.modelPolicyVersion,
+          contentHash: src.contentHash,
+          qualityGateResult: mergeServeExtras(src.qualityGateResult, {
+            groundingReceipt: src.groundingReceipt,
+            // The adherence gate cannot apply to a lesson that pins no
+            // curriculum — recorded, never silently skipped.
+            curriculum_adherence: "not_applicable: open_topic",
+            ...(certifiedOpen ? { certified: certifiedOpen.certified } : {}),
+          }),
+          safetyGateResult: src.safetyGateResult,
+          generatedAt: src.generatedAt,
+          groundingReceipt: src.groundingReceipt,
+          certified: certifiedOpen ? { ...certifiedOpen.certified } : null,
+        };
+      }
+
       // Authored selection — objective-first when a contract exists (WS3):
       // a template teaching the bound target wins, then one teaching a
       // bridge, and a band-only pick is labelled "unbound", never aligned.
@@ -1967,6 +2496,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
             },
           }
+        : openTopicServe
+        ? {
+            // BX03 item 7: the generated open-topic lesson IS the selection —
+            // there is no authored content for a topic outside the graphs,
+            // so band selection never runs and can never substitute an
+            // unrelated lesson for the learner's own ask.
+            template: openTopicServe.template,
+            context: {
+              tutorSlug,
+              subject: adaptation.subject,
+              skillCode: openTopicServe.skillCode,
+              templateId: openTopicServe.template.id,
+              lessonVersion: openTopicServe.template.version,
+              difficultyBand: adaptation.difficultyBand,
+              objectiveBinding: "no_contract" as const,
+              rationale: `open-topic request "${openTopicServe.subjectText}" (AIVO_OPEN_TOPIC_LESSONS)`,
+              learnerRationale: `Let's learn about ${openTopicServe.subjectText}.`,
+            },
+          }
         : selectLesson({
         tutorSlug,
         adaptation,
@@ -1979,9 +2527,47 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               targetStatus: instructionContract.curriculum.targetStatus,
             }
           : null,
+        // B23/C2 grade guard: band selection may only serve content from the
+        // learner's band group (delivery level widens it downward). The
+        // planner's resolved targets are the truth; the adaptation grade is
+        // the fallback for plans without targets. A placement probe (BX02
+        // item 5) widens the floor to the tutor's nearest entry-lesson band —
+        // the probe must reach SOME lesson instead of an empty state.
+        gradeContext: {
+          targetGrade:
+            adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+          deliveryLevel: placementProbe
+            ? (probeServeLevel =
+                probeDeliveryLevel(
+                  getTemplatesForTutor(tutorSlug).map((t) => t.gradeBand),
+                  adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+                ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
+            : (adaptivePlan?.targets.deliveryLevel ?? null),
+        },
       });
       if (!selection) {
-        return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+        // B3: a refused concept request keeps ITS typed refusal — the grade
+        // guard below must never relabel "no content teaches this concept".
+        if (conceptTarget) {
+          request.log.warn(
+            { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId },
+            "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
+          );
+          return state("empty_curriculum", {
+            stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: conceptTarget.conceptId },
+          });
+        }
+        // B23/C2: templates exist for this tutor but none within the
+        // learner's band group — the honest typed refusal, never a grade-3
+        // lesson under a grade-12 goal. A tutor with no templates at all
+        // keeps the legacy reason.
+        const hasAnyTemplates = getTemplatesForTutor(tutorSlug).length > 0;
+        return state("empty_curriculum", {
+          stateContext: {
+            reason: hasAnyTemplates ? "no_lesson_for_grade" : "no_lesson_available",
+            subject: identity.subject,
+          },
+        });
       }
 
       // Content source (ADR 0014 Decision 6): the deterministic planner has
@@ -2004,15 +2590,41 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // skill is the cell.
       let template = selection.template;
       effectiveSkillCode = selection.context.skillCode;
+      if (openTopicServe) {
+        // BX03 item 7: the open-topic serve already resolved its generated
+        // template (certified row first, then the gated live path); stamp
+        // its provenance here — the normal generation and variant branches
+        // below never run for it.
+        provenance = {
+          contentSource: "generated",
+          generationMode: scriptMode,
+          generatedScriptId: openTopicServe.scriptId,
+          contentModel: openTopicServe.model,
+          promptVersion: openTopicServe.promptVersion,
+          modelPolicyVersion: openTopicServe.modelPolicyVersion,
+          qualityGateResult: openTopicServe.qualityGateResult,
+          safetyGateResult: openTopicServe.safetyGateResult,
+          fallbackReason: null,
+          contentGeneratedAt: openTopicServe.generatedAt,
+          contentHash: openTopicServe.contentHash,
+        };
+      }
       // A concept bundle's reviewed, source-pinned authored lesson is served
       // as authored content: generation never replaces it (B6).
-      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
+      if (!openTopicServe && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
-        const generated = await resolveLeveledTemplate(
-          dbScriptStore(db),
-          {
+        // BX03 item 4 — selection order under llm_preferred: a BOUND authored
+        // template (the selection already teaches the planner's target or a
+        // bridge) wins; generated content never replaces a lesson that
+        // already teaches the objective. llm_required keeps its own promise
+        // (authored is never silently substituted), so it skips this short
+        // circuit and still answers generated-or-503.
+        const authoredBound =
+          selection.context.objectiveBinding === "target" ||
+          selection.context.objectiveBinding === "bridge";
+        const generationCell = {
             tutorSlug,
             subject: identity.subject,
             skillCode,
@@ -2048,10 +2660,53 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             currentMastery: adaptation.masteryBySkill[skillCode] != null
               ? adaptation.masteryBySkill[skillCode]! / 100
               : undefined,
-          },
-          request.log,
-        );
-        if (generated.outcome === "generated") {
+        } as const;
+        // BX03 selection order: (1) bound authored (llm_preferred), (2) the
+        // certified script promoted for THIS image, (3) the live/cached
+        // generation path (itself bootable only with a sealed scorecard in
+        // the llm modes), (4) the authored fallback, (5) empty state.
+        const certified =
+          scriptMode === "llm_preferred" && authoredBound
+            ? null
+            : await resolveCertifiedTemplate(db, generationCell, request.log);
+        const generated =
+          (scriptMode === "llm_preferred" && authoredBound) || certified
+            ? null
+            : await resolveLeveledTemplate(dbScriptStore(db), generationCell, request.log);
+        if (scriptMode === "llm_preferred" && authoredBound) {
+          request.log.info(
+            {
+              event: "lesson_gen.skipped_bound_authored",
+              learnerId,
+              tutorSlug,
+              skillCode,
+              templateId: selection.context.templateId,
+              objectiveBinding: selection.context.objectiveBinding,
+            },
+            "authored template already teaches the objective; generation not consulted (BX03 selection order)",
+          );
+        } else if (certified) {
+          template = certified.template;
+          effectiveSkillCode = certified.template.skillCode;
+          provenance = {
+            contentSource: "generated",
+            generationMode: scriptMode,
+            generatedScriptId: certified.scriptId,
+            contentModel: certified.model,
+            promptVersion: certified.promptVersion,
+            modelPolicyVersion: certified.modelPolicyVersion,
+            qualityGateResult: mergeServeExtras(certified.qualityGateResult, {
+              groundingReceipt: certified.groundingReceipt,
+              // The promotion record rides with the serve so an audit can
+              // walk serve → certified row → sealed scorecard → image.
+              certified: certified.certified,
+            }),
+            safetyGateResult: certified.safetyGateResult,
+            fallbackReason: null,
+            contentGeneratedAt: certified.generatedAt,
+            contentHash: certified.contentHash,
+          };
+        } else if (generated && generated.outcome === "generated") {
           template = generated.template;
           effectiveSkillCode = generated.template.skillCode;
           provenance = {
@@ -2073,7 +2728,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentGeneratedAt: generated.generatedAt,
             contentHash: generated.contentHash,
           };
-        } else if (scriptMode === "llm_required") {
+        } else if (generated && scriptMode === "llm_required") {
           // llm_required is a promise: no generated script, no lesson —
           // an honest, retryable "preparing" state instead of a silent
           // authored substitution. No session row is created.
@@ -2095,7 +2750,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             state: "preparing",
             reason: generated.reason,
           });
-        } else {
+        } else if (generated) {
           // llm_preferred: the authored curriculum-aligned template serves
           // instead (never a degraded chat) — labelled authored_fallback
           // with the typed reason, persisted and evented, never silent.
@@ -2117,7 +2772,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "AI leveled-script unavailable; serving authored template as authored_fallback",
           );
         }
-      } else if (adaptivePlan && mode === "lesson") {
+      } else if (!openTopicServe && adaptivePlan && mode === "lesson") {
         // CERTIFIED-VARIANT GATE (authored_only, migration 0232): when the
         // plan's reading demand sits BELOW the enrolled-grade target, the
         // authored path may only serve (1) a certified variant from the
@@ -2250,6 +2905,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           adaptation.difficultyBand,
         );
 
+      // BX01: capture the SERVED template's graph-skill annotation for
+      // conformance below and for the completion fold (persisted with the
+      // session). A generated template's skillCode is already a graph id.
+      servedGraphSkillIds = template.graphSkillIds ?? [];
+      servedEvidenceRole = template.evidenceRole ?? "graph";
+
       composed = composeLesson({
         template,
         adaptation,
@@ -2331,13 +2992,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // row and evented; a hard failure is a typed refusal under
     // AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT=enforce and a recorded,
     // visible unverified serve under the default `record`.
-    if (instructionContract) {
+    if (instructionContract && !openTopicServe) {
+      // BX03 item 7: an open-topic serve pins NO curriculum and claims no
+      // standard — checking it against the plan's contract would refuse (or
+      // record) a mismatch the serve never asserted. Its own labelling is
+      // servedRole "open_topic" + curriculum_adherence not_applicable.
       // A02/B6: the bundle's authored lesson cites the bundle digest it was
       // pinned with; anything else served under a bundle contract cites
       // nothing, and required_sources stays unresolved (never relabelled).
       const servedBundleTemplate = conceptBundle !== null && composed.templateId === conceptBundle.template.id;
       contractConformance = checkLessonConformance(instructionContract, {
         skillCode: effectiveSkillCode,
+        // BX01: an authored template annotated with the planner's target
+        // graph skill binds as target/bridge instead of unbound.
+        graphSkillIds: servedGraphSkillIds,
         locale: servedLocale,
         contentSource: provenance.contentSource,
         measuredReadabilityGrade: persistedReadability,
@@ -2445,13 +3113,54 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // active prerequisites; "modified_curriculum" is still never emitted
       // (no field marks an approved modified curriculum, Closure Pack D08).
       const bridgeDesc = warmUps.length > 0 ? foundationBridgeDescriptor(adaptivePlan.foundationPlan) : null;
+      // B23/C1: the goal card may claim the planner objective ONLY when the
+      // served lesson actually teaches it (servedRole target/bridge). An
+      // unbound serve shows the SERVED lesson's own objective, labelled
+      // practice — never "Find and verify inverse functions" above a
+      // comparing-fractions lesson. Adult surfaces keep the full contract
+      // (it rides quality_gate_result).
+      const servedRole = contractConformance?.servedRole ?? null;
+      const boundServe = servedRole === "target" || servedRole === "bridge";
       lessonGoal = {
-        goal: ct?.lessonObjective ?? composed.lesson.title,
-        warmUp: warmUps.length ? warmUps.join(" · ") : null,
-        role: contractConformance?.servedRole ?? null,
+        goal: boundServe
+          ? (ct?.lessonObjective ?? composed.lesson.title)
+          : (composed.lesson.objective || composed.lesson.title),
+        // BX02 item 5: a placement probe is labelled as exactly that — never
+        // a grade objective, never plain practice ("Let's find your level").
+        kind: placementProbe ? "probe" : boundServe ? "objective" : "practice",
+        // A BRIDGE serve shows the planner objective as the goal BY DESIGN —
+        // but only ever WITH its learner-visible warm-up trace. When the
+        // walked skill is itself the bridge, the bridge entry equals boundId
+        // and the filter above empties warmUps — the served lesson's own
+        // title is then the trace, so the card never claims an objective the
+        // lesson doesn't teach without saying a warm-up comes first
+        // (launch red-team review, confirmed P2).
+        warmUp: warmUps.length
+          ? warmUps.join(" · ")
+          : servedRole === "bridge"
+            ? composed.lesson.title
+            : null,
+        role: servedRole,
         supports,
         bridgeKind: bridgeDesc?.kind ?? null,
         plannedSessions: bridgeDesc?.plannedSessions ?? null,
+      };
+    }
+    if (openTopicServe && adaptivePlan) {
+      // BX03 item 7: the open-topic card claims no standard and no grade —
+      // "A lesson on {topic}", labelled practice with its own role.
+      const supports: NonNullable<PrepareLessonResponse["lessonGoal"]>["supports"] = [];
+      if (adaptivePlan.accessPlan.audioSupport) supports.push("read_aloud");
+      if (adaptivePlan.accessPlan.visualSupport !== "none") supports.push("visuals");
+      if (adaptivePlan.accessPlan.stepSize !== "standard") supports.push("small_steps");
+      lessonGoal = {
+        goal: `A lesson on ${openTopicServe.subjectText}`,
+        kind: "practice",
+        warmUp: null,
+        role: "open_topic",
+        supports,
+        bridgeKind: null,
+        plannedSessions: null,
       };
     }
 
@@ -2497,7 +3206,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
-    const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
+    // The session's starting estimate: the SERVED skill's own durable evidence
+    // first (its latest masteryAfter — the same per-skill state the sequencer
+    // and the upward rule read), then the brain's subject aggregate, then the
+    // neutral prior. masteryBySkill carries only the subject-level number, so
+    // starting every session from it erased a skill's own progress: the
+    // learning-loop lane showed 13 all-correct Sage completions whose
+    // masteryAfter plateaued at the subject mean + the 15-point session cap,
+    // never crossing the upward rule's 65 floor (IX02, confirmed).
+    // Evidence is keyed by the served template's PRIMARY graph id
+    // (graph-evidence.ts masteryAfterKeys); a practice_only or legacy
+    // template keys its own skillCode, hence the second lookup.
+    const servedPriorKey =
+      mode !== "lesson"
+        ? null
+        : servedSkillEvidence?.get(servedGraphSkillIds[0] ?? "") !== undefined
+          ? (servedGraphSkillIds[0] ?? null)
+          : servedSkillEvidence?.get(effectiveSkillCode) !== undefined
+            ? effectiveSkillCode
+            : null;
+    const servedSkillPrior =
+      servedPriorKey !== null ? servedSkillEvidence?.get(servedPriorKey)?.latestScore ?? null : null;
+    const subjectAggregate =
+      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? null;
+    const masteryStart = servedSkillPrior ?? subjectAggregate ?? 50;
+    // IX04: which of the three the start is, persisted beside the state so
+    // the LMS passback posts a fold only from the skill's own evidence —
+    // never from the neutral 50 or a subject aggregate (for a new learner,
+    // the brain clone template's 0.0 seed).
+    const masteryStartBasis: MasteryStartBasis =
+      servedSkillPrior !== null ? "skill_evidence" : subjectAggregate !== null ? "subject_aggregate" : "neutral_prior";
     const shellState = initShellState({ now, mode, masteryStart });
 
     const sessionData: ShellSessionData = {
@@ -2514,7 +3252,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         selectionRationale: selection.context.rationale,
         instructionContractDigest: instructionContract?.digest ?? null,
         objectiveBinding: selection.context.objectiveBinding ?? null,
-        servedRole: contractConformance?.servedRole ?? null,
+        servedRole: openTopicServe ? ("open_topic" as const) : (contractConformance?.servedRole ?? null),
+        graphSkillIds: servedGraphSkillIds,
+        evidenceRole: servedEvidenceRole,
+        masteryStartBasis,
+        masteryStartSkill: masteryStartBasis === "skill_evidence" ? servedPriorKey : null,
+        placementProbe: placementProbe ? { ...placementProbe, deliveryLevel: probeServeLevel } : null,
+        openTopic: openTopicServe
+          ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
+          : null,
         entry: assignmentEntry,
         concept: conceptTarget
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
@@ -2563,8 +3309,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
           curriculumUnitId:
             body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+          // BX06: with teacherAlignment off the class objective is visible but
+          // did not steer, so this lesson is never counted toward it.
           curriculumObjectiveIds:
-            body.supplemental === true ? [] : targetBundle.provenance.curriculumObjectiveIds,
+            body.supplemental === true || targetBundle.teacherTarget?.reason === "teacher_alignment_off"
+              ? []
+              : targetBundle.provenance.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----
@@ -2867,7 +3617,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     // Server-assembled "Same goal, different path" descriptor from the
-    // PERSISTED provenance just committed (clients render verbatim).
+    // PERSISTED provenance just committed (clients render verbatim). Copy
+    // rule: the card names a class goal only when the planner's binding
+    // binds/bridges the class objective with classClaimAllowed — never on a
+    // break day; on a holiday-plan launch, one of the class's own objectives
+    // (decided inside the assembler, the same rule every read applies).
     const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: targetBundle.provenance.curriculumSource,
@@ -2879,7 +3633,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         startedAt: session.startedAt ?? new Date(),
       },
       accessPlan: adaptivePlan?.accessPlan ?? null,
-      objectiveText: holidayLaunch?.objectiveText ?? targetBundle.canonicalForPlanner?.objectiveText ?? null,
+      objectiveText: holidayLaunch ? holidayLaunch.objectiveText : (targetBundle.canonicalForPlanner?.objectiveText ?? null),
       holidayContext:
         holidayLaunch && holidayLaunch.planDay !== null
           ? {
@@ -2904,12 +3658,35 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellState),
       usage,
       whyLesson,
+      // BX06: learner-safe binding verdict for the "from your class" chip —
+      // state + whether a class claim is allowed, nothing else (path
+      // distance and skill ids stay on adult surfaces). The claim follows
+      // the copy rule the card applies: a class-plan source, never on a
+      // break day (IX03: a teacher-syllabus preview included — next term's
+      // unit is not what the class is working on now), and no holiday-plan
+      // launch withholding it (a holiday item's binding is against the
+      // ITEM's objective).
+      objectiveBinding: adaptivePlan?.objectiveBinding
+        ? {
+            state: adaptivePlan.objectiveBinding.state,
+            classClaimAllowed:
+              adaptivePlan.objectiveBinding.classClaimAllowed &&
+              AUTHORITATIVE_CURRICULUM_SOURCES.has(targetBundle.provenance.curriculumSource ?? "") &&
+              learnerMayNameClassGoal(curriculumProvenanceBlob, { holidayLaunch: holidayLaunch !== null }),
+          }
+        : null,
       // D05: entry provenance + progress rows (warm-up / assignment n of m;
       // target-role steps only — bridge work never increments it).
       entry: assignmentEntry,
       progress: progressFor(sessionData.lessonShell),
       // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
       lessonGoal,
+      // BX02 item 5: typed probe context — the frontend labels the session
+      // "Let's find your level in {tutor}" (IX01 contract; stateContext
+      // carries the tutor on refusal states, this carries it on ready).
+      ...(placementProbe
+        ? { placementProbe: { subjectKey: placementProbe.subjectKey, reason: placementProbe.reason, tutorSlug } }
+        : {}),
       curriculum: {
         schoolingMode: targetBundle.provenance.schoolingMode,
         deliveryMode: targetBundle.provenance.deliveryMode,
@@ -2965,7 +3742,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
 
     const shellData = shellOf(row);
@@ -3128,6 +3905,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               answer: body.response as never,
               priorAttempts: prior.attempts,
               hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+              // BX07: an item whose answer the server already modelled (the
+              // stuck ladder's show-me, an adaptive worked example /
+              // try-with-me, a task-support reveal, an expanded explanation
+              // whose worked example narrates this item) is credited at the
+              // ¼ "shown" tier even with no hints — never as independent
+              // work. Every writer of the durable exposure ledger counts, on
+              // purpose; read from that ledger, never the client.
+              answerExposed: isItemExposed(prior, step.id),
             });
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
@@ -3384,7 +4169,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3415,6 +4200,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             supportKind = support.kind;
             if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
             else state = tickClock(state, now);
+            // BX07: show-me models THIS item's answer. Record the exposure in
+            // the durable adaptive ledger (same write as a task-support
+            // reveal) so the next correct tap is classified guided
+            // (`answer_exposed_by_support`) and credited as supported, never
+            // as independent work — across resumes and representations.
+            if (support.kind === "show_me") {
+              const ledger = adaptiveLedgerOf(state);
+              state = { ...state, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+            }
           }
           break;
         }
@@ -3543,7 +4337,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3744,7 +4538,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!isValidAttemptKey(body.requestId)) return reply.code(400).send({ error: "invalid_request_id", message: ATTEMPT_KEY_INVALID_MESSAGE });
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3853,7 +4647,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3928,7 +4722,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -3961,7 +4755,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     // C04: paused from the locked row, in one transaction — an answer that
@@ -3985,7 +4779,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, sessionId));
     const shellData = shellOf(row);
@@ -4049,7 +4843,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const body = parsed.data;
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
 
     const payload = body.payload as Record<string, unknown>;
@@ -4123,7 +4917,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     at("load_session");
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
-    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
@@ -4131,6 +4925,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     at("build_summary");
     const alreadyCompleted = row.status === "COMPLETED";
     let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
+    /** BX04: the engagement award echoed on the response (null = pending delivery). */
+    let lessonRewards: Record<string, unknown> | null = null;
     const now = new Date();
     const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
 
@@ -4284,9 +5080,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // known-strong skills, and the REAL placement profile — an empty
       // currentProfile made every upward/stretch trigger unreachable.
       const savedMastery = (shellData.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
+      // BX01: evidence is keyed on SKILL-GRAPH ids (a bridge step's own
+      // constructId, else the served template's declared graphSkillIds), so
+      // the sequencer walk, progress-to-grade-level and the upward
+      // delivery-level rule can finally see what the learner did. A
+      // practice_only template (homework frames) folds session mastery but
+      // emits no graph-skill evidence and no level movement.
+      const evidenceKeying = resolveGraphEvidenceKeying(shellData);
       const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
       for (const o of graded) {
-        const key = o.skillCode || shellData.lesson.skillCode;
+        const key = evidenceKeying.keyOf(o);
         const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
         if (o.practice === "guided") {
           cur.guided += 1; // scaffolded work: counted, never credited
@@ -4298,23 +5101,60 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       // A skill whose only work this session was guided moves nothing.
       const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
-        const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
+        // foldSubjectMastery works in PERCENT; MasteryMovement is 0-1 on
+        // both sides. Mixing them (a 0-1 "before" folded as a percent)
+        // started every fold from ~0% and emitted a percent as the signal
+        // value — a movement that "qualified" only by scale accident (IX02).
+        const beforePct = savedMastery[skill] ?? state.masteryStart;
         return {
           skillId: skill,
           subjectId: row.subject,
           subjectKey,
-          before: beforeSkill,
-          after: foldSubjectMastery(beforeSkill, s.correct / s.n),
+          before: beforePct / 100,
+          after: foldSubjectMastery(beforePct, s.correct / s.n) / 100,
         };
       });
       const sessionSkills = new Set(perSkill.keys());
+      // IX04 (honest passback): the LMS score per graph skill. Only a skill
+      // whose fold started from its OWN durable evidence (skill_evidence,
+      // keyed to this skill) passes its fold above. Every other start is
+      // not this child's work on this skill: the neutral 50, a start
+      // borrowed from another skill's evidence, and the brain's subject
+      // aggregate (a new learner's is the clone template's seed, e.g. 0.0,
+      // and the fold from it posted a perfect first lesson as 0.25). Those
+      // skills pass their own server-scored solo accuracy instead: correct
+      // on the first try with no hint (the summary's `solo`; a wrong try
+      // auto-reveals a hint), over every independent item answered. So an
+      // all-correct first lesson posts 1, an all-wrong one 0, and right
+      // only after a miss earns nothing. A session prepared before the
+      // basis was recorded passes accuracy too. Zero independent items →
+      // nothing for that skill.
+      const startBasis = shellData.masteryStartBasis ?? null;
+      const hasOwnPrior = (skill: string): boolean =>
+        startBasis === "skill_evidence" &&
+        shellData.masteryStartSkill === skill &&
+        // The fold reads savedMastery first: a subject number there is not
+        // the skill's own evidence.
+        savedMastery[skill] === undefined;
+      const soloBySkill = new Map<string, number>();
+      for (const o of graded) {
+        if (o.practice === "guided" || o.result !== "correct" || o.hintsUsed !== 0 || (o.attempts ?? 1) > 1) continue;
+        const key = evidenceKeying.keyOf(o);
+        soloBySkill.set(key, (soloBySkill.get(key) ?? 0) + 1);
+      }
+      const lmsSessionSkillMastery: Record<string, number> = Object.fromEntries(
+        signalMovements.map((m) => {
+          const s = perSkill.get(m.skillId)!;
+          return [m.skillId, hasOwnPrior(m.skillId) ? m.after : (soloBySkill.get(m.skillId) ?? 0) / s.n];
+        }),
+      );
       const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
         ([skillCode, s]) => ({
           skillCode,
           attempted: s.n,
           correct: s.correct,
           supports: independent.filter(
-            (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+            (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
           ).length,
           guided: s.guided,
         }),
@@ -4341,8 +5181,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         pastSessions as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
         { now },
       );
+      // Only REAL graph nodes ride as snapshot signals: a practice_only
+      // homework frame's display key ("Guided homework support") and an
+      // open-topic `open:<slug>` key are durable masteryAfter evidence, but
+      // neither is a skill — lifting them here let a homework label count
+      // toward the upward delivery rule's distinct-skill floor (launch
+      // red-team review, confirmed P2).
+      const snapshotSubject = shellData.tutorSlug
+        ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
+        : null;
+      const subjectGraphIds = new Set(
+        (snapshotSubject ? graphsForSubject(snapshotSubject) : []).flatMap((g) =>
+          g.skills.map((sk) => sk.id),
+        ),
+      );
       const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
-        .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
+        .filter(
+          ([skill, score]) =>
+            subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
+        )
         .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
 
       const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
@@ -4353,6 +5210,41 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const baselineCompletedAt = profileNow?.baselineCompletedAt
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
+
+      // BX04: everything engagement-svc needs to compute the award from
+      // SERVER-GRADED evidence — independent vs supported counts, the graph
+      // skills, first-evidence detection against the durable per-skill
+      // state, and the delivery-vs-grade bands for the on-grade bonus.
+      const alignmentForRewards = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const rewardDeliveryBand =
+        (subjectKey &&
+          alignmentForRewards.delivery_levels &&
+          typeof alignmentForRewards.delivery_levels === "object" &&
+          typeof (alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] === "string"
+            ? ((alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] as string)
+            : null) ??
+        (typeof alignmentForRewards.delivery_level === "string" ? alignmentForRewards.delivery_level : null);
+      const rewardGradeBand =
+        (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
+        (learnerRow?.gradeLevel ?? null);
+      const lessonCompletedPayload: LessonCompletedEventPayload = {
+        sessionId,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSlug: shellData.tutorSlug ?? null,
+        subjectKey: subjectKey ?? null,
+        mode: shellData.mode === "homework" ? "homework" : "lesson",
+        independentCorrect: correct,
+        supportedSteps: Math.max(0, graded.length - independent.length),
+        graphSkillIds: evidenceKeying.graphSkillIds,
+        firstTimeSkill:
+          !evidenceKeying.practiceOnly &&
+          evidenceKeying.graphSkillIds.some((id) => !pastEvidence.has(id)),
+        servedRole: shellData.servedRole ?? null,
+        deliveryBand: rewardDeliveryBand,
+        gradeBand: rewardGradeBand,
+        stars: state.stars,
+      };
 
       // Scaffold fold (Phase 3 G3, CC-08): the ladder is OWNED by brain-svc —
       // this service computes the proposal (kept for scaffold_end) and sends
@@ -4481,8 +5373,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // it): the estimate replayed over INDEPENDENT outcomes only. The
             // learner-facing `state.masteryEst` (credited live by the
             // verdicts, guided pass included) stays in the shell state.
-            masteryAfter: { [shellData.lesson.skillCode]: independentMasteryEstimate(shellData.lesson, state) },
-            xpEarned: state.stars * 10,
+            // BX01: keyed by the GRAPH skills the lesson taught, so the
+            // sequencer's mastered/recent evidence and the upward rule's
+            // snapshots read the same ids the planner walks. Sessions with
+            // no graph annotation keep the legacy display key.
+            masteryAfter: Object.fromEntries(
+              evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
+            ),
+            // A quarantined completion is SAVED WORK: its lesson-completed
+            // event is suppressed below, so no XP is ever awarded for it —
+            // advertising stars×10 here showed learners XP that nothing
+            // granted (launch red-team review, confirmed P2). Zero is the
+            // honest display until a revalidation re-award flow exists; the
+            // suppression is recorded on the session's quarantine marker.
+            xpEarned: completionQuarantine ? 0 : state.stars * 10,
             sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
           })
           .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))
@@ -4495,6 +5399,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // expected movement.
         // F1: quarantined content — the work is saved but proposes NO fold.
         let subjectAfter: number | null = null;
+        /** The brain's OWN subject prior the fold moved from (percent) —
+         * the only honest "before" for a movement whose "after" is the
+         * brain fold; the session's masteryStart is a different baseline
+         * (the served skill's prior / the neutral 50). */
+        let subjectBefore: number | null = null;
         // Independent evidence only: a session whose graded work was all
         // guided practice makes no mastery claim (no fold proposed).
         if (independent.length > 0 && !completionQuarantine) {
@@ -4509,18 +5418,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             observedAt: now,
           });
           subjectAfter = fold?.subjectAfter ?? null;
+          subjectBefore = fold?.subjectBefore ?? null;
           request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
         const masteryUpdates: Record<string, number> = {
-          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, independent.length ? correct / independent.length : 0.5),
+          // Percent in, percent out — the same scale as the owner's subjectAfter.
+          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
         };
 
         // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
         // decision to its measured consequence. Reward signals derive from
         // evidence only (mastery movement); the closed vocabulary in the
         // contracts package makes banned proxies unrepresentable.
-        const before = state.masteryStart / 100;
-        const after = masteryUpdates[familyKey] ?? before;
+        // Same baseline as the fold that produced `after`: the brain's prior
+        // when the fold ran, else the session's own start (local fold). A
+        // percent-minus-fraction mix clamped every reward to 1.0 before; a
+        // mixed baseline then read a first session as a LOSS (IX02 pin).
+        const subjectStartPct = subjectBefore ?? state.masteryStart;
+        const before = subjectStartPct / 100;
+        const after = (masteryUpdates[familyKey] ?? subjectStartPct) / 100;
         at("policy_outcome");
         await tx.insert(adaptivePolicyOutcomes).values({
           tenantId: row.tenantId,
@@ -4545,8 +5461,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, skillAfter]) => ({
           skillId: skill,
           subjectId: row.subject,
-          before: state.masteryStart / 100,
-          after: skillAfter as number,
+          before: subjectStartPct / 100,
+          after: (skillAfter as number) / 100,
         }));
         at("web_mastery");
         if (!completionQuarantine) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
@@ -4558,7 +5474,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // enqueue failure aborts the claim, so a retry re-runs everything
         // instead of silently losing the signals.
         at("mastery_signals");
-        if (!completionQuarantine) await emitMasterySignals({
+        // BX01: practice_only sessions emit no level movement signals — the
+        // graph-keyed movements above are the signal; nothing here invents
+        // one from a display code.
+        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -4583,7 +5502,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         at("mastery_observations");
-        if (!completionQuarantine) await emitMasteryObservations({
+        if (!completionQuarantine && !evidenceKeying.practiceOnly) await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -4595,7 +5514,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subject: subjectKey ?? row.subject,
           steps: graded.map((o) => ({
             stepId: o.stepId,
-            skillId: o.skillCode || shellData.lesson.skillCode,
+            // BX01: the graph skill the step belongs to — the id BKT and the
+            // sequencer actually read.
+            skillId: evidenceKeying.keyOf(o),
             correct: o.result === "correct",
             // C03: guided practice (the explainer narrated this step's
             // answer) is a supported observation, never independent mastery.
@@ -4685,18 +5606,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               {
                 ...sst,
                 supports: graded.filter(
-                  (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+                  (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
                 ).length,
                 // Phase 3 fix: REAL per-skill hint totals from the graded
                 // step outcomes (this was hardcoded 0).
                 hints: graded
-                  .filter((o) => (o.skillCode || shellData.lesson.skillCode) === skillCode)
+                  .filter((o) => evidenceKeying.keyOf(o) === skillCode)
                   .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0),
               },
             ]),
           );
           at("mastery_evidence");
-          await persistMasteryEvidence(tx, {
+          // BX01: practice_only sessions write no graph-skill evidence rows —
+          // display-code rows are exactly what the progress view cannot read.
+          if (!evidenceKeying.practiceOnly) await persistMasteryEvidence(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             lessonSessionId: sessionId,
@@ -4730,10 +5653,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // fallback when no evidence was proposed.
           const scaffoldNow = (proposedScaffoldLevels ??
             (brainNow?.scaffoldLevels ?? {})) as ScaffoldLevels;
+          // BX01: the ladder is keyed the way the planner reads it back
+          // (graph skill id); the display code survives as the legacy key
+          // for sessions with no graph annotation.
+          const scaffoldKey = evidenceKeying.primaryGraphSkillId ?? shellData.lesson.skillCode;
           const endRung =
-            scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
+            scaffoldNow[scaffoldKey]?.level ?? scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
           at("plan_closure");
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
+        }
+
+        // BX02 item 5: a completed placement probe writes the subject's
+        // starting band (coarse, source-labelled placement_probe; see
+        // services/placement-probe.ts). Same tx as the claim; the helper
+        // refuses to overwrite a θ-measured or parent-approved band.
+        if (shellData.placementProbe && !completionQuarantine) {
+          at("placement_probe");
+          const probeTemplate = getTemplateById(shellData.templateId);
+          // The span the probe was served at: the authored template's own,
+          // else the band the prepare resolved for the probe (a GENERATED
+          // probe lesson is leveled by its cell and sits in no registry —
+          // the learning-loop lane's Pixel probe wrote nothing, IX02).
+          const probeBand = probeBandFromAccuracy({
+            independentCorrect: correct,
+            independentAttempted: independent.length,
+            templateGradeBand:
+              probeTemplate?.gradeBand ?? shellData.placementProbe.deliveryLevel ?? undefined,
+            enrolledBand:
+              (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
+              learnerRow?.gradeLevel ?? null,
+          });
+          if (probeBand) {
+            await applyPlacementProbeResult(tx, request.log, {
+              learnerId: row.learnerId,
+              subjectKey: shellData.placementProbe.subjectKey,
+              band: probeBand,
+              sessionId,
+            });
+          }
         }
 
         // Engagement (streaks, milestones, badges) — committed with the
@@ -4741,6 +5698,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // of never.
         at("engagement");
         await recordLessonEngagement(tx, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
+
+        // BX04: the ONE reward event — engagement-svc computes the XP from
+        // its server policy and server-graded evidence (idempotent per
+        // session); the client never posts an amount. Same tx as the claim.
+        at("lesson_completed_event");
+        if (!completionQuarantine) {
+          await emitLessonCompletedEvent({
+            db: tx,
+            payload: lessonCompletedPayload,
+            // IX04: the LMS activity event rides the same transaction. The
+            // assignment id is a provenance hint only — integration-svc's
+            // intake re-checks tenant, enrollment and activity.
+            lms: {
+              occurredAt: new Date(),
+              unitId: (row as { curriculumUnitId?: string | null }).curriculumUnitId ?? null,
+              lmsAssignmentId:
+                ((row as { curriculumProvenance?: Record<string, unknown> | null }).curriculumProvenance
+                  ?.lmsAssignmentId as string | undefined) ?? null,
+              // The session's own number per graph skill (0..1, independent
+              // work only: the fold from the skill's own evidence, else its
+              // solo accuracy — see lmsSessionSkillMastery) — the score when no
+              // BKT row exists (basis session_mastery_fold; BKT wins). A
+              // practice_only template earns no graph evidence, so it passes none.
+              sessionSkillMastery: evidenceKeying.practiceOnly ? null : lmsSessionSkillMastery,
+            },
+          });
+        }
 
         // One-payload session summary for every adult dashboard. Carries the
         // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
@@ -4820,6 +5804,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
       if (txOut.claimed) {
         at("post_claim");
+        // BX04: best-effort synchronous award echo — the durable award is the
+        // outbox row committed with the claim; this call hits the same
+        // idempotent endpoint so the client can render rewards NOW. A failure
+        // leaves rewards off the response (drain worker still lands the award).
+        if (!completionQuarantine) {
+          try {
+            lessonRewards = await deliverLessonCompletedNow(
+              lessonCompletedPayload,
+              String((request as { requestId?: string }).requestId ?? request.id),
+            );
+          } catch (err) {
+            request.log.warn({ event: "lesson_shell.rewards_echo_failed", err: String(err) }, "synchronous rewards echo failed; outbox delivery still lands the award");
+          }
+        }
         // Holiday-plan item completion (WS3 rule F): AFTER the committed
         // claim, never on an aborted one. Idempotent per (item, session); a
         // failure is surfaced in the response as committed:false so the
@@ -4864,9 +5862,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return {
       sessionId,
       status: "COMPLETED",
-      summary: completionQuarantine
-        ? { ...summary, masteryDerived: false }
-        : summary,
+      // The stored summary keeps its template id; the child's own read does not (IX03).
+      summary: summaryForReader(
+        completionQuarantine ? { ...summary, masteryDerived: false } : summary,
+        access.relationship === "self",
+      ),
       ...(completionQuarantine
         ? {
             quarantined: {
@@ -4877,6 +5877,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         : {}),
       ...(holidayCompletion ? { holiday: holidayCompletion } : {}),
+      // BX04: server-computed award (engagement-svc policy) — the client
+      // renders this instead of posting its own xpAmount. Absent when the
+      // synchronous echo failed; the outbox delivery still lands the award.
+      ...(lessonRewards ? { rewards: lessonRewards } : {}),
     };
   });
 
@@ -4905,6 +5909,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     } catch {
       /* plan unreadable → descriptor without adaptation rows */
     }
+    // BX08: the assembler applies the same class-goal rule as prepare
+    // (persisted provenance, holiday card rebuilt from its `holiday` leg).
     const whyLesson = assembleWhyLessonDescriptor({
       row: {
         curriculumSource: (row as any).curriculumSource ?? null,
@@ -4932,8 +5938,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       schoolingMode: (row as any).schoolingMode ?? null,
       deliveryMode: (row as any).deliveryMode ?? null,
       curriculumSource: (row as any).curriculumSource ?? null,
-      curriculumProvenance:
+      // The learner copy (BX08): no class unit the card withheld, no level
+      // fields — the legacy chip reads this when `whyLesson` is null.
+      curriculumProvenance: learnerSessionProvenance(
         ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+      ),
       whyLesson,
       entry: shellData.entry ?? null,
       progress: progressFor(shellData),
@@ -4968,7 +5977,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // request (never a query param): parent/caregiver full; teacher allowlist;
     // therapist gentle roll-up; district aggregate-safe (no learner name).
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
-    return { sessionId, summary: projectSummaryForAudience(row.summary, audience), createdAt: row.createdAt, audience };
+    const self = access.relationship === "self";
+    return { sessionId, summary: summaryForReader(projectSummaryForAudience(row.summary, audience), self), createdAt: row.createdAt, audience };
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {
@@ -4991,7 +6001,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Spec 4: the list read applies the SAME server-side audience trim as the
     // single-summary read — one shared pure projection, both routes.
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
-    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: projectSummaryForAudience(r.summary, audience), createdAt: r.createdAt }));
+    const self = access.relationship === "self";
+    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
   });
 
   // P04: the completion RECEIPT — a content-free, exactly-once projection of

@@ -1,7 +1,7 @@
 {
   "generator": "services/curriculum-svc/scripts/build_coverage_matrix.py",
   "generatedFrom": {
-    "curriculumVersion": "cv-263f9e88052a2d69",
+    "curriculumVersion": "cv-6a821685c72833b5",
     "graphVersion": "cag-f75e67554498d8f4",
     "snapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
     "authorityGraph": "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
@@ -41,7 +41,7 @@
       "US",
       "ZA"
     ],
-    "contentPacks": 44,
+    "contentPacks": 62,
     "uniqueSkills": 1538,
     "districts": 106,
     "cells": 227,
@@ -6927,13 +6927,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-1",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 81,
         "skillsServed": 81,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -6961,13 +6968,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-2",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 71,
         "skillsServed": 71,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -6995,13 +7009,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-3",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 90,
         "skillsServed": 90,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7029,13 +7050,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-4",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 87,
         "skillsServed": 87,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7063,13 +7091,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-5",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 85,
         "skillsServed": 85,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7097,13 +7132,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-6",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 79,
         "skillsServed": 79,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7131,13 +7173,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-7",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 76,
         "skillsServed": 76,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7165,13 +7214,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-ela-8",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 78,
         "skillsServed": 78,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7208,6 +7264,13 @@
           "lifecycleStatus": "approved"
         },
         {
+          "id": "us-ccss-proxy-ela-k",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
+        },
+        {
           "id": "wa-tacoma-k-ela-fall-2026",
           "origin": "seed",
           "license": null,
@@ -7218,8 +7281,8 @@
       "counts": {
         "skillsIngested": 76,
         "skillsServed": 76,
-        "packs": 3,
-        "importedPacks": 1,
+        "packs": 4,
+        "importedPacks": 2,
         "seedPacks": 2
       },
       "status": "imported"
@@ -7247,13 +7310,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-1",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 35,
         "skillsServed": 35,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7281,13 +7351,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-2",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 38,
         "skillsServed": 38,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7315,13 +7392,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-3",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 48,
         "skillsServed": 48,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7349,13 +7433,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-4",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 49,
         "skillsServed": 49,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7383,13 +7474,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-5",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 51,
         "skillsServed": 51,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7417,13 +7515,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-6",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 57,
         "skillsServed": 57,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7451,13 +7556,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-7",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 52,
         "skillsServed": 52,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7485,13 +7597,20 @@
           "license": null,
           "scope": "district",
           "lifecycleStatus": "approved"
+        },
+        {
+          "id": "us-ccss-proxy-math-8",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
         }
       ],
       "counts": {
         "skillsIngested": 46,
         "skillsServed": 46,
-        "packs": 1,
-        "importedPacks": 1,
+        "packs": 2,
+        "importedPacks": 2,
         "seedPacks": 0
       },
       "status": "imported"
@@ -7528,6 +7647,13 @@
           "lifecycleStatus": "approved"
         },
         {
+          "id": "us-ccss-proxy-math-k",
+          "origin": "imported",
+          "license": null,
+          "scope": "district",
+          "lifecycleStatus": "approved"
+        },
+        {
           "id": "wa-tacoma-k-math-fall-2026",
           "origin": "seed",
           "license": null,
@@ -7538,8 +7664,8 @@
       "counts": {
         "skillsIngested": 34,
         "skillsServed": 34,
-        "packs": 3,
-        "importedPacks": 1,
+        "packs": 4,
+        "importedPacks": 2,
         "seedPacks": 2
       },
       "status": "imported"

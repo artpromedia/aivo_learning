@@ -38,6 +38,7 @@ import {
 import {
   applyUserUpsert,
   applyUserDeactivate,
+  CHILD_ACCOUNT_ROLES,
   applyClassGroupMapping,
   applyClassGroupMembers,
   removeClassGroupMember,
@@ -400,11 +401,15 @@ export async function registerScimRoutes(app: FastifyInstance) {
       provisionedBy: "scim",
     });
     if (!result.ok) {
+      // IX04: an externalId collision with a LEARNER / PARENT account is a
+      // 409 (SCIM scimType "uniqueness") — the child's account is untouched.
       return scimError(
         reply,
         result.error.status,
-        result.error.message,
-        result.error.code,
+        result.error.code === "role_conflict"
+          ? "externalId belongs to an account that cannot be provisioned via SCIM"
+          : result.error.message,
+        result.error.code === "role_conflict" ? "uniqueness" : result.error.code,
       );
     }
     await emitScimAudit(
@@ -456,6 +461,10 @@ export async function registerScimRoutes(app: FastifyInstance) {
             `Role ${body.aivoRole} is not provisionable via SCIM`,
             "invalidValue",
           );
+        }
+        // IX04: never re-role a child's / family's account into staff.
+        if (body.aivoRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
+          return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
         }
         patch.role = body.aivoRole;
       }
@@ -544,6 +553,10 @@ export async function registerScimRoutes(app: FastifyInstance) {
               `Role ${newRole} is not provisionable via SCIM`,
               "invalidValue",
             );
+          }
+          // IX04: never re-role a child's / family's account into staff.
+          if (typeof newRole === "string" && newRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
+            return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
           }
           if (typeof newRole === "string") patch.role = newRole;
         }

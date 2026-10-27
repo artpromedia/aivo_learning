@@ -284,7 +284,17 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
       {lessonGoal ? (
         <View style={s.goalCard} testID="lesson-goal-card" accessibilityLabel={tg("label")}>
           <Text style={s.goalLabel}>{tg("label")}</Text>
-          <Text style={s.goalText}>{lessonGoal.goal}</Text>
+          {/* B23/C1: a practice serve names the SERVED lesson's own goal with
+              a Practice label; the planner objective never renders above a
+              lesson that teaches something else (web parity). */}
+          {lessonGoal.kind === "practice" ? (
+            <>
+              <Text style={s.goalText} testID="lesson-goal-practice">{tg("practice", { title: lessonGoal.goal })}</Text>
+              <Text style={s.goalSupports} testID="lesson-goal-practice-note">{tg("practiceNote")}</Text>
+            </>
+          ) : (
+            <Text style={s.goalText}>{lessonGoal.goal}</Text>
+          )}
           {lessonGoal.warmUp ? <Text style={s.goalWarmUp} testID="lesson-warmup-chip">✦ {tg("warmUp", { skill: lessonGoal.warmUp })}</Text> : null}
           {/* D08: the server's bridgeKind names what the bridge IS (learner words). */}
           {lessonGoal.bridgeKind === "foundation" ? (
@@ -1482,12 +1492,18 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   // unreachable, or the content on hand not matching the class goal, each
   // say exactly that — never a generic retry loop, never a swapped lesson.
   const reason = typeof context?.reason === "string" ? context.reason : null;
-  const copy =
+  const copy: { title: string; sub: string; retry?: boolean; cta?: string } =
     state === "tutor_unavailable" && reason === "learning_service_unavailable"
       ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
       : state === "empty_curriculum" && reason === "objective_unverified"
         ? { title: "states.objectiveUnverifiedTitle", sub: "states.objectiveUnverifiedSub", retry: true }
-        : STATE_COPY[state];
+        : state === "empty_curriculum" && reason === "no_lesson_for_grade"
+          ? // B23/C2: nothing in the tutor's catalogue for this learner's band
+            // group — the honest state (web parity), never an off-grade lesson.
+            // Its own back-CTA key, so the button copy matches web exactly.
+            { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta" }
+          : STATE_COPY[state];
+  const backCta = copy.cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (
     <View style={s.card}>
@@ -1512,9 +1528,9 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
           </Pressable>
         </ScanTarget>
       ) : null}
-      <ScanTarget onActivate={onBack} label={t("states.inactiveCta")} radius={RADIUS.md}>
+      <ScanTarget onActivate={onBack} label={t(backCta)} radius={RADIUS.md}>
         <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
-          <Text style={s.ghostBtnText}>{t("states.inactiveCta")}</Text>
+          <Text style={s.ghostBtnText}>{t(backCta)}</Text>
         </Pressable>
       </ScanTarget>
     </View>

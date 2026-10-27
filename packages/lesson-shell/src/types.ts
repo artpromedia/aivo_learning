@@ -815,10 +815,24 @@ export interface TutorShellIdentity {
 export interface LessonGoal {
   /** The objective in learner words (contract lessonObjective or lesson title). */
   goal: string;
+  /**
+   * B23/C1: what `goal` IS. "objective" = the planner's bound objective (the
+   * served lesson teaches it: servedRole target/bridge). "practice" = the
+   * SERVED lesson's own objective — an unbound serve never shows the planner
+   * goal above a lesson that teaches something else; clients render the
+   * practice label. "probe" (BX02) = this session is the subject's placement
+   * probe ("Let's find your level"); it claims no grade objective and its
+   * completion writes the subject's starting band. Absent on payloads
+   * persisted before the field existed: clients treat absent as "objective"
+   * (legacy rendering).
+   */
+  kind?: "objective" | "practice" | "probe";
   /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
   warmUp: string | null;
-  /** How the served lesson relates to the bound objective; null = no contract. */
-  role: "target" | "bridge" | "unbound" | null;
+  /** How the served lesson relates to the bound objective; null = no contract.
+   * "open_topic" (BX03) = a learner-presented topic outside the graphs —
+   * the lesson claims no standard and its evidence feeds no delivery level. */
+  role: "target" | "bridge" | "unbound" | "open_topic" | null;
   /** Learner-safe support chips in force (read_aloud · visuals · small_steps). */
   supports: Array<"read_aloud" | "visuals" | "small_steps">;
   /**
@@ -843,6 +857,16 @@ export interface PrepareLessonResponse {
   whyLesson?: WhyLessonDescriptor | null;
   /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
   lessonGoal?: LessonGoal | null;
+  /**
+   * BX06: the planner's verdict on this week's class objective, learner-safe
+   * subset. "From your class" copy only when `classClaimAllowed` (bound or
+   * bridge); unbound → practice copy, no class claim. Null when no class
+   * objective was in play.
+   */
+  objectiveBinding?: {
+    state: "bound" | "bridge" | "unbound";
+    classClaimAllowed: boolean;
+  } | null;
   /**
    * Canonical instructional-target truth for this serve: resolution state,
    * delivery mode, source, and typed degradation. Server-persisted values,
@@ -1453,8 +1477,34 @@ export interface LessonTemplate {
   version: number;
   /** Skill this template teaches (adult-facing code, e.g. "3.NF.d"). */
   skillCode: string;
+  /**
+   * The skill-graph ids (BX01) this lesson gives mastery evidence for —
+   * ids that resolve in a planner graph for the tutor's subject (e.g.
+   * "ccss-math.3.NF.A.1"). `skillCode` stays the display/legacy code;
+   * THESE ids are what the skill walk, the progress-to-grade view and the
+   * upward delivery-level rule consume, so a registered tutor template MUST
+   * declare at least one (the registry test enforces completeness) unless
+   * it is `evidenceRole: "practice_only"`.
+   */
+  graphSkillIds?: string[];
+  /**
+   * "practice_only" marks a template that teaches no graph skill (homework
+   * frames): its completions still fold session mastery for the tutor but
+   * emit NO graph-skill evidence and no level movement. Absent = "graph".
+   */
+  evidenceRole?: "graph" | "practice_only";
   /** Band the template targets; selection matches the learner's band. */
   difficultyBand: DifficultyBand;
+  /**
+   * The GRADE span this template's content is written for ("K-2", "3",
+   * "3-5", "K-8", …; `parseGradeSpan` in @aivo/scoring is the syntax). The
+   * B23/C2 grade guard refuses to band-select a template outside the
+   * learner's band group, so a registered tutor template MUST declare it
+   * (the registry test enforces completeness); a template without one is
+   * never band-eligible. Optional only for non-registry templates (generated
+   * scripts, concept bundles) that never reach band selection.
+   */
+  gradeBand?: string;
   lesson: Lesson;
 }
 

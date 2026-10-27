@@ -58,7 +58,9 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "chrono",
     version: 1,
     skillCode: "SS.3.H1",
+    graphSkillIds: ["c3.3.D2.His.1"],
     difficultyBand: "on_grade",
+    gradeBand: "3",
     lesson: {
       title: "Life long ago vs. today",
       objective: "Compare how kids lived long ago with how you live today.",
@@ -191,7 +193,9 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
     tutorSlug: "chrono",
     version: 1,
     skillCode: "SS.5.H2",
+    graphSkillIds: ["c3.5.D2.His.3"],
     difficultyBand: "on_grade",
+    gradeBand: "5",
     lesson: {
       title: "Moving west",
       objective: "Use a timeline and two primary sources to explain why people moved west in the 1840s.",

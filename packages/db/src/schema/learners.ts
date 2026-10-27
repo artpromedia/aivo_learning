@@ -35,6 +35,8 @@ export const learners = pgTable("learners", {
   functioningLevel: functioningLevelEnum("functioning_level").default("STANDARD"),
   communicationMode: varchar("communication_mode", { length: 50 }),
   diagnoses: jsonb("diagnoses").default([]),
+  reportedIepStatus: varchar("reported_iep_status", { length: 24 }),
+  supportPreferences: jsonb("support_preferences").notNull().default({}),
   zipCode: varchar("zip_code", { length: 20 }),
   country: varchar("country", { length: 10 }).default("US"),
   region: varchar("region", { length: 100 }),

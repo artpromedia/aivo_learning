@@ -100,6 +100,7 @@ data:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
+  AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS: "false"
   # ── Syllabus Sync + Holiday Learning (design handoff S0–S6) ──────────────
   # curriculumTargetV2 is a KILL SWITCH (default TRUE: the canonical
   # instructional target IS the shipped Lesson Shell path); the surface

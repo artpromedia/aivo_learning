@@ -1,0 +1,23 @@
+SYNTHETIC TEST FIXTURE - NOT ANY STATE'S STANDARDS TEXT.
+Jurisdiction US-ZZ is the ISO-3166 user-assigned code: it is no real state,
+and the codes below (ZZ.M.<grade>.<n>) are invented for this fixture only.
+This file exercises the us-state-standards-parser/1 layout (grade headings,
+coded statements in the state's published order). No state education
+agency's text is reproduced here; real state text requires that state's
+recorded terms of use in the CC-23 source-card registry.
+
+Introduction
+Synthetic introduction text the parser must ignore.
+
+Grade 1 - Mathematics
+ZZ.M.1.1 SYNTHETIC fixture standard: count synthetic objects forward to 120.
+ZZ.M.1.2 SYNTHETIC fixture standard: add and subtract synthetic quantities within 20 to solve story problems.
+ZZ.M.1.3 SYNTHETIC fixture standard: order three synthetic objects by length.
+
+Grade 2 - Mathematics
+ZZ.M.2.1 SYNTHETIC fixture standard: read three-digit synthetic numbers as hundreds, tens and ones.
+ZZ.M.2.2 SYNTHETIC fixture standard: add and subtract synthetic quantities within 100 to solve story problems.
+ZZ.M.2.3 SYNTHETIC fixture standard: measure synthetic objects with a ruler.
+
+Glossary
+Synthetic glossary text the parser must ignore.

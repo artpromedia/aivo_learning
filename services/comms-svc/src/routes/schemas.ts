@@ -45,7 +45,7 @@ const sendStatusResponse = {
 export const sendNotificationSchema = {
   tags: ["Comms"],
   operationId: "sendNotification",
-  summary: "Send a notification through a channel + template",
+  summary: "Send a notification through a channel + template (internal key or PLATFORM_ADMIN only)",
   body: {
     type: "object",
     required: ["channel", "recipient", "template"],
@@ -59,9 +59,10 @@ export const sendNotificationSchema = {
   },
   response: {
     200: sendStatusResponse,
+    202: sendStatusResponse,
     400: errorResponse,
-    401: errorResponse,
     403: errorResponse,
+    429: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -70,7 +71,7 @@ export const sendNotificationSchema = {
 export const sendEmailSchema = {
   tags: ["Comms"],
   operationId: "sendEmail",
-  summary: "Send a single transactional email (template optional)",
+  summary: "Send a single transactional email (internal key, or PLATFORM_ADMIN with a template)",
   body: {
     type: "object",
     required: ["to"],
@@ -85,9 +86,10 @@ export const sendEmailSchema = {
     },
   },
   response: {
-    200: sendStatusResponse,
+    202: sendStatusResponse,
     400: errorResponse,
-    401: errorResponse,
+    403: errorResponse,
+    429: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -96,7 +98,8 @@ export const sendEmailSchema = {
 export const sendBatchEmailSchema = {
   tags: ["Comms"],
   operationId: "sendBatchEmail",
-  summary: "Send up to 500 emails in one batch (admin only)",
+  summary:
+    "Send up to 500 emails in one batch (internal key; PLATFORM_ADMIN / DISTRICT_ADMIN templates only, district admins to own-tenant users only)",
   body: {
     type: "object",
     required: ["emails"],
@@ -114,6 +117,7 @@ export const sendBatchEmailSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    429: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -140,10 +144,11 @@ export const sendPushSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    429: errorResponse,
   },
 } as const;
 
-// ── device tokens (push) ──────────────────────────────────────────────────
+// ── device tokens (push)──────────────────────────────────────────────────
 
 export const registerDeviceSchema = {
   tags: ["Comms"],
@@ -356,6 +361,37 @@ export const internalBillingAlertSchema = internalSchema(
   "internalSendBillingAlert",
   "Internal: dispatch a billing alert (e.g. seat-self-service)",
 );
+export const internalSupportAckSchema = {
+  ...internalSchema(
+    "internalSendSupportAck",
+    "Internal: acknowledge a help-center support request to the requester",
+  ),
+  body: {
+    type: "object",
+    required: ["to", "requestId"],
+    additionalProperties: true,
+    properties: {
+      to: { type: "string", maxLength: 254 },
+      requestId: { type: "string", maxLength: 64 },
+      name: { type: "string" },
+      subject: { type: "string" },
+    },
+  },
+  response: {
+    202: {
+      type: "object",
+      required: ["status", "messageId"],
+      additionalProperties: true,
+      properties: { status: { type: "string" }, messageId: { type: "string" } },
+    },
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    429: errorResponse,
+    500: errorResponse,
+    503: errorResponse,
+  },
+} as const;
 export const internalNewsletterConfirmSchema = internalSchema(
   "internalSendNewsletterConfirm",
   "Internal: send a newsletter subscription confirmation email",
@@ -800,6 +836,72 @@ export const publicNewsletterSchema = {
   },
 } as const;
 
+const unsubscribeQuery = {
+  type: "object",
+  additionalProperties: true,
+  properties: { token: { type: "string", maxLength: 512 } },
+} as const;
+
+const unsubscribeResponse = {
+  type: "object",
+  required: ["status", "category"],
+  additionalProperties: false,
+  properties: { status: { type: "string" }, category: { type: "string" } },
+} as const;
+
+/** GET shows a confirm page / `confirm_required`; POST (RFC 8058 one-click) unsubscribes. */
+export const publicUnsubscribeSchema = {
+  get: {
+    tags: ["Public"],
+    operationId: "getUnsubscribeConfirmation",
+    summary: "Verify a signed unsubscribe token and show the confirm step (never unsubscribes)",
+    querystring: unsubscribeQuery,
+    response: { 200: unsubscribeResponse, 400: errorResponse },
+  },
+  post: {
+    tags: ["Public"],
+    operationId: "unsubscribe",
+    summary: "RFC 8058 one-click unsubscribe for the (recipient, category) a signed token names; idempotent",
+    querystring: unsubscribeQuery,
+    response: { 200: unsubscribeResponse, 400: errorResponse },
+  },
+} as const;
+
+export const internalMfaRecoveryUsedSchema = {
+  ...internalSchema(
+    "internalSendMfaRecoveryUsed",
+    "Internal: security notice that a backup (recovery) code completed a sign-in",
+  ),
+  body: {
+    type: "object",
+    required: ["to"],
+    additionalProperties: true,
+    properties: {
+      to: { type: "string", maxLength: 254 },
+      name: { type: "string" },
+      remaining: { type: "integer", minimum: 0 },
+    },
+  },
+} as const;
+
+export const internalOpsAlertSchema = {
+  ...internalSchema(
+    "internalSendOpsAlert",
+    "Internal: operations alert (service down, queue not draining) to the on-call mailbox",
+  ),
+  body: {
+    type: "object",
+    required: ["title", "message"],
+    additionalProperties: true,
+    properties: {
+      severity: { type: "string", enum: ["info", "warning", "critical"] },
+      title: { type: "string", minLength: 1, maxLength: 200 },
+      message: { type: "string", minLength: 1, maxLength: 2000 },
+      source: { type: "string", maxLength: 64 },
+    },
+  },
+} as const;
+
 // ── status + webhooks ───────────────────────────────────────────────────────
 
 export const commsStatusSchema = {
@@ -822,7 +924,7 @@ export const commsStatusSchema = {
 export const emailEventsWebhookSchema = {
   tags: ["Comms-Internal"],
   operationId: "receiveEmailProviderWebhook",
-  summary: "Email provider webhook (Postmark / Mailgun / SES) — signature-verified",
+  summary: "Email provider webhook (Postmark / Mailgun / SES / SendGrid) — signature-verified",
   response: {
     200: {
       type: "object",
