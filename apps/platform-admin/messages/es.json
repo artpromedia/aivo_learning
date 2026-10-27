@@ -1125,7 +1125,6 @@
     "to_planning": "Pasar a planificación",
     "transitionConfirm": "¿Confirmar el cambio de estado a {to}?",
     "reviewUnavailable": "La revisión no está disponible mientras el despliegue está {status}."
-<<<<<<< HEAD
   },
   "errorBoundary": {
     "title": "Algo salió mal en esta página",
@@ -1134,13 +1133,12 @@
     "tryAgain": "Intentar de nuevo",
     "backToOverview": "Volver al resumen",
     "loading": "Cargando…"
-||||||| parent of 7a1f9f1c7 (feat(platform-admin): d3 accessible confirm dialog with explicit operation outcomes and localized console)
-=======
   },
   "confirmDialog": {
     "auditDescription": "Esta acción se registra en el historial de auditoría.",
     "reasonLabel": "Motivo (obligatorio)",
     "reasonPlaceholder": "Escribe un motivo…",
+    "supportReference": "Referencia de soporte: {requestId}.",
     "failedFallback": "No se pudo completar la operación. Inténtalo de nuevo.",
     "verificationCancelled": "Se canceló la verificación; no se realizaron cambios.",
     "pendingFallback": "Se está confirmando el resultado. No se ha informado de ningún éxito.",
@@ -1215,6 +1213,5 @@
     "freshnessPartial": "Parcial — falta {source}", "freshnessEstimated": "Estimado", "freshnessUnavailable": "No disponible",
     "earlier": "antes", "aSource": "una fuente", "source": "Fuente: {source}", "updated": "Actualizado: {time}",
     "methodology": "Metodología", "retry": "Reintentar"
->>>>>>> 7a1f9f1c7 (feat(platform-admin): d3 accessible confirm dialog with explicit operation outcomes and localized console)
   }
 }

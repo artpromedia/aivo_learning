@@ -1125,7 +1125,6 @@
     "to_planning": "الانتقال إلى التخطيط",
     "transitionConfirm": "تأكيد تغيير الحالة إلى {to}؟",
     "reviewUnavailable": "المراجعة غير متاحة بينما النشر في حالة {status}."
-<<<<<<< HEAD
   },
   "errorBoundary": {
     "title": "حدث خطأ ما في هذه الصفحة",
@@ -1134,11 +1133,10 @@
     "tryAgain": "حاول مرة أخرى",
     "backToOverview": "العودة إلى النظرة العامة",
     "loading": "جارٍ التحميل…"
-||||||| parent of 7a1f9f1c7 (feat(platform-admin): d3 accessible confirm dialog with explicit operation outcomes and localized console)
-=======
   },
   "confirmDialog": {
     "auditDescription": "يُسجَّل هذا الإجراء في سجل التدقيق.", "reasonLabel": "السبب (مطلوب)", "reasonPlaceholder": "أضف سببًا...",
+    "supportReference": "مرجع الدعم: {requestId}.",
     "failedFallback": "تعذّر إكمال العملية. يُرجى المحاولة مجددًا.", "verificationCancelled": "تم إلغاء التحقق — لم يتغير شيء.",
     "pendingFallback": "يجري تأكيد النتيجة. لم يتم تأكيد النجاح.", "cancel": "إلغاء", "working": "جارٍ التنفيذ…", "confirm": "تأكيد"
   },
@@ -1195,6 +1193,5 @@
     "freshnessLive":"مباشر","freshnessStale":"قديم — حتى {time}","freshnessPartial":"جزئي — ينقصه {source}","freshnessEstimated":"تقديري",
     "freshnessUnavailable":"غير متاح","earlier":"وقت سابق","aSource":"مصدر","source":"المصدر: {source}","updated":"تم التحديث: {time}",
     "methodology":"المنهجية","retry":"إعادة المحاولة"
->>>>>>> 7a1f9f1c7 (feat(platform-admin): d3 accessible confirm dialog with explicit operation outcomes and localized console)
   }
 }

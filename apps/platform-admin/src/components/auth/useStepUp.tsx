@@ -69,9 +69,9 @@ export function useStepUp(operator: Operator) {
           });
         }
         if (res.status === "success") router.refresh();
-        return outcomeFromResult(res, t("failedFallback"));
+        return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
       } catch (error) {
-        return outcomeFromThrownError(error, t("failedFallback"));
+        return outcomeFromThrownError(error, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
       }
     },
     [router, t],
@@ -96,9 +96,9 @@ export function useStepUp(operator: Operator) {
           if (result.status === "success") router.refresh();
           settle(result.status === "error" && result.error === "step_up_required"
             ? { status: "failed", message: t("failedFallback") }
-            : outcomeFromResult(result, t("failedFallback")));
+            : outcomeFromResult(result, t("failedFallback"), (requestId) => t("supportReference", { requestId })));
         } catch (error) {
-          settle(outcomeFromThrownError(error, t("failedFallback")));
+          settle(outcomeFromThrownError(error, t("failedFallback"), (requestId) => t("supportReference", { requestId })));
         }
       }}
     />
