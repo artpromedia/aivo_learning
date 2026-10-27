@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TherapistContextSwitcher } from "./TherapistContextSwitcher";
@@ -26,15 +27,26 @@ vi.mock("next-intl", () => ({
 
 function ScopeProbe() {
   const scope = useTherapistScope();
+  const [selectionResult, setSelectionResult] = useState("not-called");
   return (
     <>
       <div data-testid="scope-status">{scope.status}</div>
+      <div data-testid="active-learner">{scope.activeLearnerId ?? "none"}</div>
+      <div data-testid="active-context">
+        {scope.contexts[scope.activeContextIdx]?.kind ?? "none"}
+      </div>
       <div data-testid="context-learners">
         {scope.learners.map((learner) => `${learner.learnerId}:${learner.relationship}`).join("|")}
       </div>
       <div data-testid="has-learner">{String(scope.hasLearner("learner-a"))}</div>
       <div data-testid="learner-name">{scope.nameFor("learner-a") ?? "unavailable"}</div>
-      <button type="button" onClick={() => scope.selectLearner("learner-a")}>Select learner</button>
+      <div data-testid="selection-result">{selectionResult}</div>
+      <button
+        type="button"
+        onClick={() => setSelectionResult(String(scope.selectLearner("learner-a")))}
+      >
+        Select learner
+      </button>
       <TherapistContextSwitcher onContextChange={mocks.clearExactLink} />
     </>
   );
@@ -113,18 +125,24 @@ describe("TherapistScope contexts", () => {
     expect(screen.getByTestId("scope-status").textContent).toBe("ready");
   });
 
-  it("settles an empty context and shows its switcher and explicit state", async () => {
+  it("keeps a null-organization caseload learner in its district workspace and selectable", async () => {
     mocks.accessibleLearners.mockResolvedValue({ learners: [], endedGrants: [] });
     mocks.caseload.mockResolvedValue({
-      caseload: [{ learnerId: "orphan", organizationId: null, status: "ACCEPTED" }],
+      caseload: [{ learnerId: "learner-a", organizationId: null, status: "ACCEPTED" }],
     });
-    mocks.apiCaseload.mockResolvedValue({ status: "success", data: [] });
 
     renderScope();
 
-    expect(await screen.findByText("emptyWorkspaceTitle")).toBeTruthy();
-    expect(screen.getByTestId("scope-status").textContent).toBe("ready");
-    expect(screen.getByRole("button", { name: "District …" })).toBeTruthy();
-    expect(mocks.effectivePermissions).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId("scope-status").textContent).toBe("ready"));
+    expect(screen.getByTestId("context-learners").textContent).toBe(
+      "learner-a:district_therapist",
+    );
+    expect(screen.getByTestId("has-learner").textContent).toBe("true");
+    await waitFor(() => expect(screen.getByTestId("learner-name").textContent).toBe("Alice B"));
+    expect(screen.getByTestId("active-context").textContent).toBe("district");
+    fireEvent.click(screen.getByRole("button", { name: "Select learner" }));
+    await waitFor(() => expect(screen.getByTestId("selection-result").textContent).toBe("true"));
+    expect(screen.getByTestId("active-learner").textContent).toBe("learner-a");
+    expect(mocks.effectivePermissions).toHaveBeenCalledWith("learner-a");
   });
 });

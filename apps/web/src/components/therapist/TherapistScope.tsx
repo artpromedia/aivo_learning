@@ -54,7 +54,7 @@ function learnerBelongsToContext(
   if (context.kind === "district") {
     return (
       learner.relationship === "district_therapist" &&
-      learner.organizationId === context.organizationId
+      (learner.organizationId ?? "") === context.organizationId
     );
   }
   return learner.relationship === "parent_invited_therapist";
@@ -288,7 +288,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
       return allLearners.filter(
         (l) =>
           l.relationship === "district_therapist" &&
-          l.organizationId === activeContext.organizationId,
+          (l.organizationId ?? "") === activeContext.organizationId,
       );
     }
     return allLearners.filter((l) => l.relationship === "parent_invited_therapist");
@@ -410,7 +410,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
           if (activeContext.kind === "district") {
             return (
               g.relationship === "district_therapist" &&
-              g.organizationId === activeContext.organizationId &&
+              (g.organizationId ?? "") === activeContext.organizationId &&
               g.status === "ACCEPTED"
             );
           }
