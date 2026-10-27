@@ -31,7 +31,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "CaregiverAccess",
     consumes: [],
-    optionalQuery: ["learner", "grant"],
+    optionalQuery: ["grant"],
     fragments: [],
     subviews: [],
     evidence: ["intent?.params.learnerId", "intent?.query.grant"],
@@ -39,7 +39,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "TherapistAccess",
     consumes: [],
-    optionalQuery: ["learner", "grant"],
+    optionalQuery: ["grant"],
     fragments: [],
     subviews: [],
     evidence: ["intent?.params.learnerId", "intent?.query.grant"],
