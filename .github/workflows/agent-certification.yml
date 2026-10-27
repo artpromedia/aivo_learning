@@ -246,7 +246,7 @@ jobs:
       # minimum service containers tutor-svc's boot contract needs (postgres
       # for DATABASE_URL, nats for the realtime bus — production boot crashes
       # without a reachable broker). ai-svc serves the agent tiers through
-      # the OWNED inference plane only (aivo-educore / aivo-tutor /
+      # the OWNED inference plane only (aivo-tutor /
       # aivo-reasoner via AIVO_MODEL_GATEWAY_URL): its production boot
       # refuses vendor model pins and demands the gateway allowlist plus a
       # workload identity token, so certification provides exactly that.
@@ -266,7 +266,7 @@ jobs:
           # without a reachable model gateway the image under test cannot
           # serve a single agent turn, so certification cannot mean anything.
           if [ -z "${AGENT_CERT_MODEL_GATEWAY_URL}" ] || [ -z "${AGENT_CERT_WORKLOAD_TOKEN}" ]; then
-            echo "::error title=Owned inference not provisioned::certification needs secrets AGENT_CERT_MODEL_GATEWAY_URL (a reachable model-serving gateway with active aivo-educore/aivo-tutor/aivo-reasoner traffic deployments) and AGENT_CERT_WORKLOAD_TOKEN (its workload identity token). The ai-svc image serves agent tiers through the owned plane only — there is no vendor fallback to certify against."
+            echo "::error title=Owned inference not provisioned::certification needs secrets AGENT_CERT_MODEL_GATEWAY_URL (a reachable model-serving gateway with permitted aivo-tutor/aivo-reasoner deployments) and AGENT_CERT_WORKLOAD_TOKEN (its workload identity token). The ai-svc image serves agent tiers through the owned plane only — there is no vendor fallback to certify against."
             exit 1
           fi
           WORKLOAD_TOKEN_DIR="$(mktemp -d)"
@@ -303,7 +303,15 @@ jobs:
             -e GEMINI_API_KEY="${GEMINI_API_KEY}" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
             -e AIVO_MODEL_GATEWAY_URL="${AGENT_CERT_MODEL_GATEWAY_URL}" \
-            -e AIVO_SELF_HOSTED_MODELS=aivo-educore,aivo-tutor,aivo-reasoner \
+            -e AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner \
+            -e AIVO_SELF_HOSTED_DEFAULT_MODEL=aivo-tutor \
+            -e AIVO_FEATURE_DUAL_MODEL_ROUTING=true \
+            -e AIVO_DUAL_MODEL_ROLLOUT_STAGE=internal_eval \
+            -e AIVO_DUAL_MODEL_ROLLOUT_PERCENT=0 \
+            -e AIVO_LESSON_GENERATION_MODEL_CHAIN=aivo-tutor,aivo-reasoner \
+            -e AIVO_AGENT_MODELS_DECISION=aivo-tutor \
+            -e AIVO_AGENT_MODELS_TEACH=aivo-tutor \
+            -e AIVO_AGENT_MODELS_PLAN=aivo-reasoner \
             -e AIVO_WORKLOAD_TOKEN_FILE=/var/run/aivo/workload-token \
             -v "${WORKLOAD_TOKEN_DIR}/workload-token:/var/run/aivo/workload-token:ro" \
             -e SPEECH_BUDDY_STT_PROVIDER=owned \

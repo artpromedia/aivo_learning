@@ -234,6 +234,34 @@ def test_engine_startup_timeout_exits_5_and_kills_the_engine(runner):
     assert "ingress" not in run.child_pids()  # nothing after the engine ever started
 
 
+def test_serverless_health_waits_for_verified_runtime_and_stops_with_supervisor(runner):
+    port = tk.free_port()
+    run = runner(
+        engine_flags="--health-after 2",
+        extra=["--serverless-health-port", str(port)],
+    )
+    health_url = f"http://127.0.0.1:{port}"
+    assert tk.wait_until(lambda: tk.http(health_url + "/ping")[0] == 204, 10), run.events()
+    assert tk.http(health_url + "/invoke")[0] == 404
+    assert tk.http(health_url + "/healthz")[0] == 404
+    assert run.wait_ready(), run.events()
+    assert tk.http(health_url + "/ping")[0] == 200
+    assert tk.http(run.url + "/healthz")[0] == 401
+    (run.run_dir / "draining").touch()
+    assert tk.http(health_url + "/ping")[0] == 503
+    run.process.send_signal(signal.SIGTERM)
+    assert run.wait_exit(40) == 0
+    _no_orphans(run)
+    assert tk.http(health_url + "/ping")[0] == 0
+
+
+@pytest.mark.parametrize("port", ["8000", "0", "65536"])
+def test_serverless_health_refuses_invalid_or_raw_engine_port(runner, port):
+    run = runner(extra=["--vllm-port", "8000", "--serverless-health-port", port])
+    assert run.wait_exit(10) == 2
+    assert run.child_pids() == {}
+
+
 def test_engine_death_after_ready_stops_the_ingress_and_exits_7(runner):
     run = runner(engine_flags="--exit-after 6")
     assert run.wait_ready(), run.events()

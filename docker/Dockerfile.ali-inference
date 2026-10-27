@@ -114,6 +114,8 @@ VOLUME ["/models"]
 # RunPod HTTP proxy or a TLS-terminated public TCP port). On k8s the ingress
 # binds 127.0.0.1:8080 behind the mTLS runtime-proxy sidecar instead.
 EXPOSE 9090
+# Opt-in serverless provider health; no inference or identity is exposed here.
+EXPOSE 9091
 
 # Readiness is the ingress /healthz (200 only after identity + live probes);
 # liveness is /ping. The kubelet / RunPod probes read those, not a shell.
