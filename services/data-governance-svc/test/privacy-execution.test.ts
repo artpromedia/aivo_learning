@@ -33,6 +33,14 @@ test("privacy manifests cannot export credential or complete-response material",
   assert.equal(validatePrivacyManifest(p), false);
   p.classes[0].exportFields = ["created_at", "status_code"];
   assert.equal(validatePrivacyManifest(p), true);
+  p.classes[0].table = "mfa_codes";
+  p.classes[0].exportFields = ["code"];
+  assert.equal(validatePrivacyManifest(p), false);
+  p.classes[0].exportFields = ["created_at", "expires_at"];
+  assert.equal(validatePrivacyManifest(p), true);
+  p.classes[0].table = "mfa_recovery_codes";
+  p.classes[0].exportFields = ["code_hash"];
+  assert.equal(validatePrivacyManifest(p), false);
 });
 test(
   "bounded retention resumes across a late legal hold and composite keys preserve a sibling",

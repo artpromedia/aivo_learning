@@ -48,7 +48,41 @@ export const privacyManifestDigest = (v: unknown) =>
   createHash("sha256").update(canonical(v)).digest("hex");
 const digest = privacyManifestDigest;
 const SECRET =
-  /password|secret|token|credential|private_key|public_key|pin_hash|response_json|operation_hash/i;
+  /password|secret|token|credential|private_key|public_key|pin_hash|response_json|operation_hash|api_key|signing_key|encryption_key|access_key|bearer|jwt|passcode|recovery_code|verification_code|code_hash/i;
+const CREDENTIAL_TABLES = new Set([
+  "sessions",
+  "admin_sessions",
+  "mfa_codes",
+  "mfa_recovery_codes",
+  "password_history",
+  "password_reset_tokens",
+  "webauthn_credentials",
+  "webauthn_challenges",
+]);
+const CREDENTIAL_METADATA = new Set([
+  "id",
+  "user_id",
+  "tenant_id",
+  "created_at",
+  "expires_at",
+  "provider",
+  "amr",
+  "acr",
+  "authenticated_at",
+  "mfa_at",
+  "label",
+  "device_type",
+  "transports",
+  "backed_up",
+  "last_used_at",
+  "consumed_at",
+]);
+function exportFieldAllowed(table: string, field: string) {
+  return (
+    !SECRET.test(field) &&
+    (!CREDENTIAL_TABLES.has(table) || CREDENTIAL_METADATA.has(field))
+  );
+}
 export class PrivacyExecutionError extends Error {
   constructor(
     public statusCode: number,
@@ -104,7 +138,9 @@ export function privacyExecutionCatalog() {
   return catalog().map((t) => ({
     table: t.name,
     subjectFields: t.fields,
-    exportableFields: [...t.columns.keys()].filter((k) => !SECRET.test(k)),
+    exportableFields: [...t.columns.keys()].filter((k) =>
+      exportFieldAllowed(t.name, k),
+    ),
     ownerReviewRequired: true,
   }));
 }
@@ -136,7 +172,9 @@ export function validatePrivacyManifest(value: any): value is PrivacyManifest {
       typeof p.basis !== "string" ||
       p.basis.trim().length < 10 ||
       !Array.isArray(p.exportFields) ||
-      p.exportFields.some((f: any) => !t.columns.has(f) || SECRET.test(f)) ||
+      p.exportFields.some(
+        (f: any) => !t.columns.has(f) || !exportFieldAllowed(t.name, f),
+      ) ||
       !(
         p.retentionDays === null ||
         (Number.isSafeInteger(p.retentionDays) && p.retentionDays > 0)
