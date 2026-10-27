@@ -32,7 +32,9 @@
         "questionSource": "下方显示的是此提交中保存的题目。",
         "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
         "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
-        "response": "学习者回答"
+        "response": "学习者回答",
+        "accessDenied": "您无权访问此提交",
+        "backToQueue": "返回审核队列"
       },
       "iepInput": {
         "expired": "此请求已过期。",
@@ -41,7 +43,9 @@
         "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
         "title": "提供 IEP 意见" ,
         "checkStatus": "检查状态",
-        "withdrawn": "此请求已撤回。"
+        "withdrawn": "此请求已撤回。",
+        "accessDenied": "您无权访问此请求",
+        "backToTherapist": "返回治疗师主页"
       },
       "teacherAccess": {
         "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
@@ -7595,6 +7599,7 @@
         },
         "snapshot": {
           "title": "查看班级概览",
+          "incompleteTitle": "部分项目无法加载",
           "why": "目前没有紧急事项——看看班级近况，以及接下来谁可能需要您。",
           "cta": "查看学生"
         }
@@ -22100,6 +22105,7 @@
         "cta": "查看作业"
       },
       "primarySession": {
+        "title": "与{name}的下一次会谈",
         "cta": "查看会谈"
       },
       "primaryUpdate": {
@@ -22246,6 +22252,7 @@
     "sessions": {
       "empty": "暂无已安排的课程",
       "subtitle": "{learner} 即将进行和近期的学习课程。",
+      "errorTitle": "无法加载课程",
       "title": "课程"
     },
     "settings": {

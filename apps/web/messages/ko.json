@@ -32,7 +32,9 @@
         "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
         "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
         "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
-        "response": "학습자 응답"
+        "response": "학습자 응답",
+        "accessDenied": "이 제출물에 접근할 권한이 없습니다",
+        "backToQueue": "검토 대기열로 돌아가기"
       },
       "iepInput": {
         "expired": "이 요청은 만료되었습니다.",
@@ -41,7 +43,9 @@
         "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
         "title": "IEP 의견 제공" ,
         "checkStatus": "상태 확인",
-        "withdrawn": "이 요청은 철회되었습니다."
+        "withdrawn": "이 요청은 철회되었습니다.",
+        "accessDenied": "이 요청에 접근할 권한이 없습니다",
+        "backToTherapist": "치료사 홈으로 돌아가기"
       },
       "teacherAccess": {
         "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
@@ -7595,6 +7599,7 @@
         },
         "snapshot": {
           "title": "우리 학급 현황 살펴보기",
+          "incompleteTitle": "일부 항목을 불러오지 못했습니다",
           "why": "지금 급한 일은 없어요 — 학급 상황과 다음에 도움이 필요한 학생을 확인해 보세요.",
           "cta": "학생 보기"
         }
@@ -22100,6 +22105,7 @@
         "cta": "과제 보기"
       },
       "primarySession": {
+        "title": "{name}님과의 다음 세션",
         "cta": "세션 보기"
       },
       "primaryUpdate": {
@@ -22246,6 +22252,7 @@
     "sessions": {
       "empty": "예정된 세션 없음",
       "subtitle": "{learner}님의 예정된 학습 세션과 최근 학습 세션입니다.",
+      "errorTitle": "세션을 불러오지 못했어요",
       "title": "세션"
     },
     "settings": {

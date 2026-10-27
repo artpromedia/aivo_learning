@@ -107,34 +107,36 @@ export function ParentTopbar({ user }: { user: User }) {
             )}
           </Link>
 
-          {/* Sensory mode */}
-          <Popover
-            buttonClassName={iconBtn}
-            buttonAriaLabel={t("sensoryMode")}
-            button={<Sun className="size-[18px]" aria-hidden />}
-            className="w-[200px]"
-          >
-            {({ close }) => (
-              <>
-                <div className={menuHeader}>{t("sensoryMode")}</div>
-                {sensoryOptions.map((o) => (
-                  <button
-                    key={o.id}
-                    role="menuitemradio"
-                    aria-checked={sensory === o.id}
-                    className={menuItem}
-                    onClick={() => {
-                      chooseSensory(o.id);
-                      close();
-                    }}
-                  >
-                    <span className="flex-1">{o.label}</span>
-                    {sensory === o.id && <Check className="size-4 text-primary" aria-hidden />}
-                  </button>
-                ))}
-              </>
-            )}
-          </Popover>
+          {/* The profile menu keeps this setting reachable on the narrowest phones. */}
+          <div className="hidden min-[360px]:block">
+            <Popover
+              buttonClassName={iconBtn}
+              buttonAriaLabel={t("sensoryMode")}
+              button={<Sun className="size-[18px]" aria-hidden />}
+              className="w-[200px]"
+            >
+              {({ close }) => (
+                <>
+                  <div className={menuHeader}>{t("sensoryMode")}</div>
+                  {sensoryOptions.map((o) => (
+                    <button
+                      key={o.id}
+                      role="menuitemradio"
+                      aria-checked={sensory === o.id}
+                      className={menuItem}
+                      onClick={() => {
+                        chooseSensory(o.id);
+                        close();
+                      }}
+                    >
+                      <span className="flex-1">{o.label}</span>
+                      {sensory === o.id && <Check className="size-4 text-primary" aria-hidden />}
+                    </button>
+                  ))}
+                </>
+              )}
+            </Popover>
+          </div>
 
           {/* Language */}
           <LanguageSwitcher variant="light" compact="belowSm" />

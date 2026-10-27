@@ -152,6 +152,9 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
   const iepCount = students.filter((s) => s.hasIep).length;
 
   const feed = tasks.data ?? null;
+  const taskCoverageComplete = Boolean(
+    feed && feed.coverage.length > 0 && !hasUnreadableKinds(feed),
+  );
   const primaryKind = resolveTeacherPrimary({
     rosterError: false, // a failed roster read is handled above by the guidance card
     /**
@@ -173,7 +176,8 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
   const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
-  const tasksDegraded = sourceState(tasks) === "failed" || sourceState(tasks) === "denied" || convos.status === "error" || (feed ? hasUnreadableKinds(feed) : false);
+  const tasksDegraded =
+    tasks.status !== "success" || !taskCoverageComplete || convos.status !== "success";
 
   const primary = (() => {
     const common = { role: "teacher", actionType: primaryKind } as const;
@@ -219,6 +223,22 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           why={unread[0].preview}
           ctaLabel={t("primary.message.cta")}
           href="/teacher/messages"
+        />
+      );
+    }
+    if (tasksDegraded) {
+      return (
+        <PrimaryActionCard
+          {...common}
+          actionType="sourcesUnavailable"
+          icon="⚠️"
+          title={t("primary.snapshot.incompleteTitle")}
+          why={t("inbox.sourcesUnavailable")}
+          ctaLabel={tc("actions.tryAgain")}
+          onAct={() => {
+            if (tasks.status !== "success" || !taskCoverageComplete) void tasks.reload();
+            if (convos.status !== "success") convos.reload();
+          }}
         />
       );
     }

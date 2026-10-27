@@ -60,7 +60,13 @@ export function PrimaryActionCard({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
+      <div
+        className={cn(
+          icon
+            ? "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+            : "flex flex-col gap-4 sm:flex-row sm:items-center",
+        )}
+      >
         {icon && (
           <span
             aria-hidden
@@ -75,17 +81,23 @@ export function PrimaryActionCard({
           </p>
           <h2
             id={`${whyId}-title`}
-            className="mt-1 font-heading text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink sm:text-[23px]"
+            className="mt-1 break-words font-heading text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink sm:text-[23px]"
           >
             {title}
           </h2>
           {why && (
-            <p id={whyId} className="mt-1.5 text-[14px] text-muted">
+            <p id={whyId} className="mt-1.5 break-words text-[14px] text-muted">
               {why}
             </p>
           )}
         </div>
-        <div className="shrink-0">
+        <div
+          className={cn(
+            icon
+              ? "col-span-full sm:col-start-3 sm:col-span-1"
+              : "w-full sm:ms-auto sm:w-auto",
+          )}
+        >
           {href && !disabled ? (
             <Button shape="rounded" href={href} aria-describedby={why ? whyId : undefined} onClick={act}>
               {ctaLabel}

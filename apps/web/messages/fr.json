@@ -32,7 +32,9 @@
         "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
         "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
         "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
-        "response": "Réponse de l’élève"
+        "response": "Réponse de l’élève",
+        "accessDenied": "Vous n’avez pas accès à cette soumission",
+        "backToQueue": "Retour à la file de révision"
       },
       "iepInput": {
         "expired": "Cette demande a expiré.",
@@ -41,7 +43,9 @@
         "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
         "title": "Contribuer au PEI" ,
         "checkStatus": "Vérifier l’état",
-        "withdrawn": "Cette demande a été retirée."
+        "withdrawn": "Cette demande a été retirée.",
+        "accessDenied": "Vous n’avez pas accès à cette demande",
+        "backToTherapist": "Retour à la page du thérapeute"
       },
       "teacherAccess": {
         "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
@@ -7595,6 +7599,7 @@
         },
         "snapshot": {
           "title": "Consulter l’aperçu de votre classe",
+          "incompleteTitle": "Certains éléments n’ont pas pu être chargés",
           "why": "Rien d’urgent pour le moment — voyez comment va votre classe et qui pourrait avoir besoin de vous.",
           "cta": "Voir les élèves"
         }
@@ -22100,6 +22105,7 @@
         "cta": "Voir les devoirs"
       },
       "primarySession": {
+        "title": "Prochaine séance avec {name}",
         "cta": "Voir les séances"
       },
       "primaryUpdate": {
@@ -22246,6 +22252,7 @@
     "sessions": {
       "empty": "Aucune séance programmée",
       "subtitle": "Séances d'apprentissage à venir et récentes pour {learner}.",
+      "errorTitle": "Impossible de charger les séances",
       "title": "Séances"
     },
     "settings": {

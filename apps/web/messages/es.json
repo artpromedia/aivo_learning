@@ -32,7 +32,9 @@
         "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
         "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
         "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
-        "response": "Respuesta del estudiante"
+        "response": "Respuesta del estudiante",
+        "accessDenied": "No tienes acceso a esta entrega",
+        "backToQueue": "Volver a la cola de revisión"
       },
       "iepInput": {
         "expired": "Esta solicitud venció.",
@@ -41,7 +43,9 @@
         "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
         "title": "Aportar al IEP" ,
         "checkStatus": "Comprobar estado",
-        "withdrawn": "Esta solicitud se retiró."
+        "withdrawn": "Esta solicitud se retiró.",
+        "accessDenied": "No tienes acceso a esta solicitud",
+        "backToTherapist": "Volver a la página de terapia"
       },
       "teacherAccess": {
         "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
@@ -7595,6 +7599,7 @@
         },
         "snapshot": {
           "title": "Revisa el resumen de tu clase",
+          "incompleteTitle": "No se pudieron cargar algunos elementos",
           "why": "No hay nada urgente ahora mismo — mira cómo va tu clase y quién podría necesitarte después.",
           "cta": "Ver estudiantes"
         }
@@ -22100,6 +22105,7 @@
         "cta": "Ver tareas"
       },
       "primarySession": {
+        "title": "Próxima sesión con {name}",
         "cta": "Ver sesiones"
       },
       "primaryUpdate": {
@@ -22246,6 +22252,7 @@
     "sessions": {
       "empty": "No hay sesiones programadas",
       "subtitle": "Sesiones de aprendizaje próximas y recientes de {learner}.",
+      "errorTitle": "No se pudieron cargar las sesiones",
       "title": "Sesiones"
     },
     "settings": {

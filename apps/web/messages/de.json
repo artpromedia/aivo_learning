@@ -32,7 +32,9 @@
         "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
         "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
         "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
-        "response": "Antwort der lernenden Person"
+        "response": "Antwort der lernenden Person",
+        "accessDenied": "Du hast keinen Zugriff auf diese Abgabe",
+        "backToQueue": "Zurück zur Prüfungswarteschlange"
       },
       "iepInput": {
         "expired": "Diese Anfrage ist abgelaufen.",
@@ -41,7 +43,9 @@
         "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
         "title": "IEP-Eingabe bereitstellen" ,
         "checkStatus": "Status prüfen",
-        "withdrawn": "Diese Anfrage wurde zurückgezogen."
+        "withdrawn": "Diese Anfrage wurde zurückgezogen.",
+        "accessDenied": "Du hast keinen Zugriff auf diese Anfrage",
+        "backToTherapist": "Zurück zur Therapeutenseite"
       },
       "teacherAccess": {
         "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
@@ -7595,6 +7599,7 @@
         },
         "snapshot": {
           "title": "Klassenüberblick ansehen",
+          "incompleteTitle": "Einige Elemente konnten nicht geladen werden",
           "why": "Gerade nichts Dringendes — sehen Sie, wie es Ihrer Klasse geht und wer Sie als Nächstes brauchen könnte.",
           "cta": "Lernende ansehen"
         }
@@ -22100,6 +22105,7 @@
         "cta": "Aufgaben ansehen"
       },
       "primarySession": {
+        "title": "Anstehende Sitzung mit {name}",
         "cta": "Termine ansehen"
       },
       "primaryUpdate": {
@@ -22246,6 +22252,7 @@
     "sessions": {
       "empty": "Keine Sitzungen geplant",
       "subtitle": "Bevorstehende und kürzliche Lernsitzungen für {learner}.",
+      "errorTitle": "Sitzungen konnten nicht geladen werden",
       "title": "Sitzungen"
     },
     "settings": {

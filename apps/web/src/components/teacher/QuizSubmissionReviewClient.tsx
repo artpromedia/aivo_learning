@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "@/lib/api";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
 
 type ReviewError = NonNullable<Awaited<ReturnType<typeof reviewTeacherQuizSubmission>>["error"]>;
 export type ReviewRecovery =
@@ -43,7 +44,7 @@ export function reviewKeyAfterEdit(
   return attemptedPoints && attemptedPoints[responseId] !== value ? crypto.randomUUID() : currentKey;
 }
 
-type Status = "loading" | "ready" | "saving" | "error" | "unavailable" | "access" | "retry" | "key_conflict" | "human" | "refresh_failed";
+type Status = "loading" | "ready" | "saving" | "error" | "read_error" | "unavailable" | "access" | "retry" | "key_conflict" | "human" | "refresh_failed";
 
 export default function QuizSubmissionReviewClient({ quizId, submissionId }: { quizId: string; submissionId: string }) {
   const router = useRouter();
@@ -59,11 +60,11 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
 
   const load = React.useCallback(async (preserveDraft = false, preserveRecordOnFailure = false) => {
     if (!preserveRecordOnFailure) setStatus("loading");
-    const result = await getTeacherQuizSubmission(quizId, submissionId);
-    if (result.status !== "success" || !result.data) {
+    const result = await getTeacherQuizSubmission(quizId, submissionId).catch(() => null);
+    if (!result || result.status !== "success" || !result.data) {
       if (!preserveRecordOnFailure) {
         setRead(null);
-        setStatus(result.error?.code === "SVC_403" ? "access" : result.error?.code === "SVC_404" ? "unavailable" : "error");
+        setStatus(result?.error?.code === "SVC_403" ? "access" : result?.error?.code === "SVC_404" ? "unavailable" : "read_error");
       } else {
         setStatus("refresh_failed");
       }
@@ -82,10 +83,19 @@ export default function QuizSubmissionReviewClient({ quizId, submissionId }: { q
   React.useEffect(() => { void load(); }, [load]);
 
   if (status === "loading") return <Loading label={c("states.loading")} />;
+  if (status === "read_error") {
+    return (
+      <ErrorState
+        title={c("states.errorTitle")}
+        body={c("states.errorBody")}
+        onRetry={() => void load()}
+      />
+    );
+  }
   if (status === "access") return (
-    <div className="space-y-3">
-      <EmptyState title={c("states.deniedTitle")} body={c("states.deniedBody")} />
-      <Link href="/teacher/access" className="font-bold text-primary">{c("actions.getHelp")}</Link>
+    <div role="alert" className="space-y-3">
+      <h1 className="font-heading text-xl font-bold text-ink">{t("accessDenied")}</h1>
+      <Link href="/teacher/review-queue" className="font-bold text-primary">{t("backToQueue")}</Link>
     </div>
   );
   if (status === "unavailable" || read?.status !== "success" || !read.data) {
