@@ -107,7 +107,7 @@ export function ParentTopbar({ user }: { user: User }) {
             )}
           </Link>
 
-          {/* The profile menu keeps this setting reachable on the narrowest phones. */}
+          {/* The direct sensory control moves into the profile menu below 360px. */}
           <div className="hidden min-[360px]:block">
             <Popover
               buttonClassName={iconBtn}
@@ -177,6 +177,25 @@ export function ParentTopbar({ user }: { user: User }) {
                   <Accessibility className="size-4 text-primary" aria-hidden />
                   {t("accessibility")}
                 </Link>
+                <div className="min-[360px]:hidden">
+                  <div className="my-1.5 border-t border-subtle" />
+                  <div className={menuHeader}>{t("sensoryMode")}</div>
+                  {sensoryOptions.map((o) => (
+                    <button
+                      key={o.id}
+                      role="menuitemradio"
+                      aria-checked={sensory === o.id}
+                      className={menuItem}
+                      onClick={() => {
+                        chooseSensory(o.id);
+                        close();
+                      }}
+                    >
+                      <span className="flex-1">{o.label}</span>
+                      {sensory === o.id && <Check className="size-4 text-primary" aria-hidden />}
+                    </button>
+                  ))}
+                </div>
                 <div className="my-1.5 border-t border-subtle" />
                 <SignOutForm>
                   <button type="submit" className={cn(menuItem, "text-orange-700")}>
