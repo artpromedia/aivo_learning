@@ -197,8 +197,8 @@ export function PriorityInbox({
       </View>
       <Text style={s.taskMeta}>
         {coverage?.length && coverage.every((item) => item.complete && item.totalCount !== null)
-          ? `${coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0)} tasks`
-          : `${totalCount} shown · more may exist`}
+          ? t("totalTasksCount", { count: coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0) })
+          : t("shownCountMoreMayExist", { count: totalCount })}
       </Text>
       {visible.length === 0 ? (
         pending ? null : degraded ? (

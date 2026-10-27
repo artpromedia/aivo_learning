@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "Cette tâche ne peut pas encore être ouverte ici",
       "openTask": "Ouvrir la tâche",
       "tasksAcrossAllLearners": "Tâches pour tous les apprenants que vous accompagnez",
-      "forLearner": "Pour {name}"
+      "forLearner": "Pour {name}",
+      "totalTasksCount": "{count, plural, one {# tâche} other {# tâches}}",
+      "shownCountMoreMayExist": "{count} affichées · il peut y en avoir d'autres"
     },
     "freshness": {
       "live": "En direct",

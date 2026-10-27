@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "此任务暂时无法在此处打开",
       "openTask": "打开任务",
       "tasksAcrossAllLearners": "你支持的所有学习者的任务",
-      "forLearner": "适用于 {name}"
+      "forLearner": "适用于 {name}",
+      "totalTasksCount": "{count, plural, other {#个任务}}",
+      "shownCountMoreMayExist": "已显示{count}个 · 可能还有更多"
     },
     "freshness": {
       "live": "实时",

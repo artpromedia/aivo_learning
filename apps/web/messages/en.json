@@ -25809,7 +25809,9 @@
       "taskCannotOpenYet": "This task can't be opened here yet",
       "openTask": "Open task",
       "tasksAcrossAllLearners": "Tasks across all your learners",
-      "forLearner": "For {name}"
+      "forLearner": "For {name}",
+      "totalTasksCount": "{count, plural, one {# task} other {# tasks}}",
+      "shownCountMoreMayExist": "{count} shown · more may exist"
     },
     "freshness": {
       "live": "Live",

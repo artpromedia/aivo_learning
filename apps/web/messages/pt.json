@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "Esta tarefa ainda não pode ser aberta aqui",
       "openTask": "Abrir tarefa",
       "tasksAcrossAllLearners": "Tarefas de todos os alunos que você acompanha",
-      "forLearner": "Para {name}"
+      "forLearner": "Para {name}",
+      "totalTasksCount": "{count, plural, one {# tarefa} other {# tarefas}}",
+      "shownCountMoreMayExist": "{count} exibidas · pode haver mais"
     },
     "freshness": {
       "live": "Ao vivo",

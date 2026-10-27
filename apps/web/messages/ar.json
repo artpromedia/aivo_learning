@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "لا يمكن فتح هذه المهمة هنا بعد",
       "openTask": "فتح المهمة",
       "tasksAcrossAllLearners": "المهام لجميع المتعلمين الذين تدعمهم",
-      "forLearner": "لـ{name}"
+      "forLearner": "لـ{name}",
+      "totalTasksCount": "{count, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+      "shownCountMoreMayExist": "{count} معروضة · قد يوجد المزيد"
     },
     "freshness": {
       "live": "مباشر",

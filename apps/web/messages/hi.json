@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "यह कार्य अभी यहाँ नहीं खोला जा सकता",
       "openTask": "कार्य खोलें",
       "tasksAcrossAllLearners": "आपके सभी शिक्षार्थियों के कार्य",
-      "forLearner": "{name} के लिए"
+      "forLearner": "{name} के लिए",
+      "totalTasksCount": "{count, plural, one {# कार्य} other {# कार्य}}",
+      "shownCountMoreMayExist": "{count} दिखाए गए · और हो सकते हैं"
     },
     "freshness": {
       "live": "लाइव",

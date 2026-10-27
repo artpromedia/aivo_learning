@@ -25789,7 +25789,9 @@
       "taskCannotOpenYet": "このタスクはまだここでは開けません",
       "openTask": "タスクを開く",
       "tasksAcrossAllLearners": "支援しているすべての学習者のタスク",
-      "forLearner": "{name}さんのタスク"
+      "forLearner": "{name}さんのタスク",
+      "totalTasksCount": "{count, plural, other {#件のタスク}}",
+      "shownCountMoreMayExist": "{count}件表示 · ほかにもある可能性があります"
     },
     "freshness": {
       "live": "リアルタイム",
