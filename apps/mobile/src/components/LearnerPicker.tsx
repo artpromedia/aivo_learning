@@ -26,7 +26,7 @@
  */
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, RADIUS } from "@mobile/theme";
+import { C, RADIUS, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -158,10 +158,11 @@ export function useGuardianLearners(opts: { permission?: string } = {}): ScopedL
 }
 
 /** The switcher chip row — rendered by each surface when there is a choice. */
-export function LearnerSwitcher({ list, activeId, onPick }: {
+export function LearnerSwitcher({ list, activeId, onPick, workspace = false }: {
   list: Learner[];
   activeId: string | undefined;
   onPick: (id: string) => void;
+  workspace?: boolean;
 }) {
   if (list.length <= 1) return null;
   return (
@@ -177,7 +178,12 @@ export function LearnerSwitcher({ list, activeId, onPick }: {
             onPress={() => onPick(l.id)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={[s.chip, selected && s.chipActive]}
+            style={[
+              s.chip,
+              selected && s.chipActive,
+              workspace && { borderColor: WORKSPACE.border },
+              workspace && selected && { backgroundColor: WORKSPACE.pillActive, borderColor: WORKSPACE.border },
+            ]}
             // Role-neutral contract id (this switcher serves parent, guardian
             // AND caregiver surfaces): first names on an accreted staging
             // roster duplicate and run far past the fold (nightly 525: 20+
@@ -185,7 +191,16 @@ export function LearnerSwitcher({ list, activeId, onPick }: {
             // canonical learner by id, never by the rendered name.
             testID={`learner-switch-chip-${l.id}`}
           >
-            <Text style={[s.chipText, selected && s.chipTextActive]}>{l.firstName}</Text>
+            <Text
+              style={[
+                s.chipText,
+                selected && s.chipTextActive,
+                workspace && { color: WORKSPACE.ink },
+                workspace && selected && { color: WORKSPACE.pillActiveFg },
+              ]}
+            >
+              {l.firstName}
+            </Text>
           </Pressable>
         );
       })}

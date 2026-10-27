@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Session, Conversation } from "@mobile/shared";
 import type { Recommendation } from "@/lib/contracts/types";
@@ -188,13 +188,13 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     const greetingKey =
       hour < 12 ? "greetingMorning" : hour < 18 ? "greetingAfternoon" : "greetingEvening";
     const greeting = tp(greetingKey, { name: currentUser?.firstName ?? t("there") });
-    const switcher = <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />;
+    const switcher = <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} workspace />;
 
     // Roster still resolving — structure-true skeleton under the one greeting.
     if (r.status === "loading") {
       return (
-        <View>
-          <HomeContextHeader greeting={greeting} />
+        <View style={{ backgroundColor: WORKSPACE.canvas }}>
+          <HomeContextHeader greeting={greeting} workspace />
           <HomeSkeleton />
         </View>
       );
@@ -235,8 +235,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // the wrong composition flashes with a live CTA in it.
       if (readiness.status === "loading") {
         return (
-          <View testID={`parent-home-learner-${active.id}`}>
-            <HomeContextHeader greeting={greeting} switcher={switcher} />
+          <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+            <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
             <HomeSkeleton />
           </View>
         );
@@ -263,8 +263,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         // fabricates a start.
         if (baselineReadiness.status === "loading") {
           return (
-            <View testID={`parent-home-learner-${active.id}`}>
-              <HomeContextHeader greeting={greeting} switcher={switcher} />
+            <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+              <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
               <HomeSkeleton />
             </View>
           );
@@ -277,9 +277,10 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           // confirmed yet, so the PARENT is routed to the Readiness Center
           // (board 1d) — the learner-facing waiting screen stays in Baseline.
           return (
-            <View testID={`parent-home-learner-${active.id}`}>
-              <HomeContextHeader greeting={greeting} switcher={switcher} />
+            <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+              <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
               <PrimaryActionCard
+                workspace
                 icon="⏳"
                 eyebrow={t("baselineWaitingEyebrow")}
                 title={t("baselineWaitingTitle", { name })}
@@ -296,9 +297,10 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           );
         }
         return (
-          <View testID={`parent-home-learner-${active.id}`}>
-            <HomeContextHeader greeting={greeting} switcher={switcher} />
+          <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+            <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
             <PrimaryActionCard
+              workspace
               icon="🌱"
               eyebrow={tp("firstRun.eyebrow")}
               title={tp("firstRun.title", { name })}
@@ -319,8 +321,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // everything else degrades module-level.
       if (dash.status === "loading") {
         return (
-          <View testID={`parent-home-learner-${active.id}`}>
-            <HomeContextHeader greeting={greeting} switcher={switcher} />
+          <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
+            <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
             <HomeSkeleton />
           </View>
         );
@@ -479,10 +481,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // recomposed home: plan usage is L4 and the mobile quiet meter ships with
       // the billing surface.
       return (
-        <View testID={`parent-home-learner-${active.id}`}>
+        <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
           <HomeContextHeader
             greeting={greeting}
             switcher={switcher}
+            workspace
             freshness={dashFailed ? { unavailable: true } : { readAt: dashReadAt }}
           />
           <LxCapabilityLinks variant="parent" learnerId={active.id} />
@@ -494,6 +497,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           </View>
 
           <PrimaryActionCard
+            workspace
             icon={primary.icon}
             title={primary.title}
             why={primary.why}
@@ -528,6 +532,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           <HomeMobileSection>
             <PriorityInbox
               tasks={inboxTasks}
+              workspace
               visibleCount={2}
               onOpenTask={openInboxTask}
               onOpenAll={() => navigate("notifications")}
@@ -540,7 +545,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           </HomeMobileSection>
 
           <HomeMobileSection>
-            <HomeSectionHeader title={th("today")} />
+            <HomeSectionHeader title={th("today")} workspace />
             {dashFailed ? (
               <PartialDataState message={tf("unavailable")} onRetry={dash.reload} />
             ) : (
@@ -978,24 +983,24 @@ const s = StyleSheet.create({
     gap: 8,
     backgroundColor: C.card,
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: WORKSPACE.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 13,
     paddingVertical: 11,
     marginTop: 10,
     minHeight: 48,
   },
-  hwText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink, flexShrink: 1 },
+  hwText: { fontFamily: FONT.adultBold, fontSize: 13, color: WORKSPACE.ink, flexShrink: 1 },
   insightCard: {
-    backgroundColor: C.primaryWash2,
+    backgroundColor: WORKSPACE.panel,
     borderWidth: 1,
-    borderColor: C.primaryLight,
+    borderColor: WORKSPACE.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  insightText: { fontFamily: FONT.adult, fontSize: 13, color: C.ink, lineHeight: 19 },
-  insightLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary, marginTop: 6 },
+  insightText: { fontFamily: FONT.adult, fontSize: 13, color: WORKSPACE.ink, lineHeight: 19 },
+  insightLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: WORKSPACE.primary, marginTop: 6 },
 });
 
 

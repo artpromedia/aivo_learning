@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, WORKSPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
 import type { RoleTaskCoverage } from "@aivo/role-tasks";
@@ -62,10 +62,12 @@ export function HomeContextHeader({
   greeting,
   switcher,
   freshness,
+  workspace = false,
 }: {
   greeting: string;
   switcher?: React.ReactNode;
   freshness?: FreshnessInput;
+  workspace?: boolean;
 }) {
   return (
     <View>
@@ -75,7 +77,7 @@ export function HomeContextHeader({
           {freshness && <DataFreshnessBadge input={freshness} />}
         </View>
       )}
-      <Text accessibilityRole="header" style={s.greeting}>
+      <Text accessibilityRole="header" style={[s.greeting, workspace && { color: WORKSPACE.ink }]}>
         {greeting}
       </Text>
     </View>
@@ -97,6 +99,7 @@ export function PrimaryActionCard({
   reassurance,
   disabled,
   hitTarget = 48,
+  workspace = false,
 }: {
   icon?: string;
   /** Pre-localized "Next for you" (screens pass `home.common.nextForYou`). */
@@ -109,10 +112,21 @@ export function PrimaryActionCard({
   reassurance?: string;
   disabled?: boolean;
   hitTarget?: number;
+  workspace?: boolean;
 }) {
   const t = useTranslations("home.common");
   return (
-    <View style={[s.primaryCard, shadow(8)]}>
+    <View
+      style={[
+        s.primaryCard,
+        workspace && {
+          backgroundColor: WORKSPACE.panel,
+          borderColor: WORKSPACE.border,
+          borderRadius: WORKSPACE.radiusPanel,
+        },
+        shadow(8),
+      ]}
+    >
       <View style={s.primaryTop}>
         {icon ? (
           <View style={s.primaryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -120,9 +134,9 @@ export function PrimaryActionCard({
           </View>
         ) : null}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={s.primaryEyebrow}>{eyebrow ?? t("nextForYou")}</Text>
-          <Text style={s.primaryTitle}>{title}</Text>
-          {why ? <Text style={s.primaryWhy}>{why}</Text> : null}
+          <Text style={[s.primaryEyebrow, workspace && { color: WORKSPACE.primary }]}>{eyebrow ?? t("nextForYou")}</Text>
+          <Text style={[s.primaryTitle, workspace && { color: WORKSPACE.ink }]}>{title}</Text>
+          {why ? <Text style={[s.primaryWhy, workspace && { color: WORKSPACE.muted }]}>{why}</Text> : null}
         </View>
       </View>
       <Pressable
@@ -133,7 +147,12 @@ export function PrimaryActionCard({
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onAct}
-        style={({ pressed }) => [s.primaryCta, { minHeight: hitTarget }, pressed && { opacity: 0.85 }]}
+        style={({ pressed }) => [
+          s.primaryCta,
+          workspace && { backgroundColor: WORKSPACE.primary },
+          { minHeight: hitTarget },
+          pressed && { opacity: 0.85 },
+        ]}
       >
         <Text style={s.primaryCtaText}>{ctaLabel}</Text>
       </Pressable>
@@ -154,6 +173,7 @@ export function PriorityInbox({
   degraded,
   pending,
   coverage,
+  workspace = false,
 }: {
   tasks: HomeTask[];
   visibleCount?: number;
@@ -169,6 +189,7 @@ export function PriorityInbox({
   degraded?: { message: string; onRetry?: () => void };
   pending?: boolean;
   coverage?: RoleTaskCoverage[];
+  workspace?: boolean;
 }) {
   const t = useTranslations("home.common");
   const [expanded, setExpanded] = React.useState(false);
@@ -184,18 +205,18 @@ export function PriorityInbox({
   return (
     <View>
       <View style={s.sectionRow}>
-        <Text accessibilityRole="header" style={s.sectionTitle}>
+        <Text accessibilityRole="header" style={[s.sectionTitle, workspace && { color: WORKSPACE.ink }]}>
           {t("needsAttention")}
         </Text>
         {totalCount > visible.length ? (
           <Pressable accessibilityRole="button" onPress={() => setExpanded((value) => !value)} hitSlop={8} accessibilityState={{ expanded }}>
-            <Text style={s.sectionLink}>
+            <Text style={[s.sectionLink, workspace && { color: WORKSPACE.primary }]}>
               {expanded ? t("showFewerTasks") : t("showAllReturnedTasks", { count: totalCount })}
             </Text>
           </Pressable>
         ) : null}
       </View>
-      <Text style={s.taskMeta}>
+      <Text style={[s.taskMeta, workspace && { color: WORKSPACE.muted }]}>
         {coverage?.length && coverage.every((item) => item.complete && item.totalCount !== null)
           ? t("totalTasksCount", { count: coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0) })
           : t("shownCountMoreMayExist", { count: totalCount })}
@@ -208,7 +229,9 @@ export function PriorityInbox({
         )
       ) : (
         <>
-          {(expanded ? pageTasks : visible).map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)}
+          {(expanded ? pageTasks : visible).map((task) => (
+            <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} workspace={workspace} />
+          ))}
           {expanded ? (
             <View style={{ gap: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -245,9 +268,11 @@ export function PriorityInbox({
 export function PriorityTaskCard({
   task,
   onOpen,
+  workspace = false,
 }: {
   task: HomeTask;
   onOpen: (task: HomeTask) => void;
+  workspace?: boolean;
 }) {
   const meta = [task.context, task.dueLabel].filter(Boolean).join(" · ");
   return (
@@ -259,7 +284,12 @@ export function PriorityTaskCard({
       accessibilityState={{ disabled: task.disabled }}
       disabled={task.disabled}
       onPress={() => onOpen(task)}
-      style={({ pressed }) => [s.taskRow, shadow(4), pressed && { opacity: 0.9 }]}
+      style={({ pressed }) => [
+        s.taskRow,
+        workspace && { backgroundColor: WORKSPACE.card, borderColor: WORKSPACE.border },
+        shadow(4),
+        pressed && { opacity: 0.9 },
+      ]}
     >
       {task.icon ? (
         <View style={s.taskIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -268,7 +298,7 @@ export function PriorityTaskCard({
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.taskTitleRow}>
-          <Text style={s.taskTitle}>
+          <Text style={[s.taskTitle, workspace && { color: WORKSPACE.ink }]}>
             {task.title}
           </Text>
           {task.statusChip ? (
@@ -278,12 +308,12 @@ export function PriorityTaskCard({
           ) : null}
         </View>
         {meta ? (
-          <Text style={s.taskMeta}>
+          <Text style={[s.taskMeta, workspace && { color: WORKSPACE.muted }]}>
             {meta}
           </Text>
         ) : null}
       </View>
-      <Text style={s.taskAction}>{task.actionLabel}</Text>
+      <Text style={[s.taskAction, workspace && { color: WORKSPACE.primary }]}>{task.actionLabel}</Text>
       {task.disabledMessage ? <Text style={s.taskMeta}>{task.disabledMessage}</Text> : null}
     </Pressable>
   );
@@ -373,19 +403,21 @@ export function HomeSectionHeader({
   title,
   actionLabel,
   onAction,
+  workspace = false,
 }: {
   title: string;
   actionLabel?: string;
   onAction?: () => void;
+  workspace?: boolean;
 }) {
   return (
     <View style={s.sectionRow}>
-      <Text accessibilityRole="header" style={s.sectionTitle}>
+      <Text accessibilityRole="header" style={[s.sectionTitle, workspace && { color: WORKSPACE.ink }]}>
         {title}
       </Text>
       {actionLabel && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8}>
-          <Text style={s.sectionLink}>{actionLabel}</Text>
+          <Text style={[s.sectionLink, workspace && { color: WORKSPACE.primary }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

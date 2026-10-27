@@ -19,6 +19,7 @@ const T = NATIVE_TOKENS;
 
 /** Palette — learner (playful) surfaces first, then the adult slate set. */
 export const C = T.color;
+export const WORKSPACE = T.workspaceWarm;
 
 /**
  * Artwork palette.
