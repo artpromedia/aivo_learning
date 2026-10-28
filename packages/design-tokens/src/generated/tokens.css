@@ -27,6 +27,9 @@
   --aivo-surface: #F8FAFC;
   --aivo-surface-hover: #F1F5F9;
   --aivo-surface-dark: #0F172A;
+  --action-bg: var(--brand-600);
+  --action-hover: var(--brand-800);
+  --action-fg: var(--fg-inverse);
   --ink: #1C1733;
   --slate-50: #F8FAFC;
   --slate-100: #F1F5F9;
@@ -220,9 +223,9 @@
   --workspace-warm-pill-hover: #F1F4EC;
   --workspace-warm-series-primary: #7C3AED;
   --workspace-warm-series-secondary: #DB2777;
-  --workspace-warm-radius-panel: 22px;
-  --workspace-warm-radius-card: 16px;
-  --workspace-warm-radius-row: 12px;
+  --workspace-warm-radius-panel: 12px;
+  --workspace-warm-radius-card: 8px;
+  --workspace-warm-radius-row: 8px;
   --workspace-warm-fg-1: #203E36;
   --workspace-warm-fg-2: #2F4A42;
   --workspace-warm-fg-3: #56645C;
@@ -353,6 +356,11 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-3xl: 1.5rem;
+  --radius-action: 9999px;
+  --radius-chip: 9999px;
+  --radius-card: 1.5rem;
+  --radius-panel: 28px;
+  --radius-row: 16px;
   --radius-full: 9999px;
   --s-xs: 0.25rem;
   --s-sm: 0.5rem;
@@ -406,6 +414,7 @@
   --marketing-hero-surface: var(--aivo-surface-dark);
   --marketing-platform-surface: #2E1065;
   --marketing-card-selected-bg: #FBFAFF;
+  --marketing-home-hero-surface-warm: #E8EDDE;
   --marketing-footer-surface: #FBFAFE;
   --marketing-footer-fg: #6B6383;
   --hero-glow-violet: rgba(124, 58, 237, 0.40);
@@ -508,6 +517,12 @@
   --aivo-surface-hover-alpha: 1;
   --aivo-surface-dark-rgb: 15 23 42;
   --aivo-surface-dark-alpha: 1;
+  --action-bg-rgb: var(--brand-600-rgb);
+  --action-bg-alpha: var(--brand-600-alpha);
+  --action-hover-rgb: var(--brand-800-rgb);
+  --action-hover-alpha: var(--brand-800-alpha);
+  --action-fg-rgb: var(--fg-inverse-rgb);
+  --action-fg-alpha: var(--fg-inverse-alpha);
   --ink-rgb: 28 23 51;
   --ink-alpha: 1;
   --slate-50-rgb: 248 250 252;
@@ -1098,6 +1113,8 @@
   --marketing-platform-surface-alpha: 1;
   --marketing-card-selected-bg-rgb: 251 250 255;
   --marketing-card-selected-bg-alpha: 1;
+  --marketing-home-hero-surface-warm-rgb: 232 237 222;
+  --marketing-home-hero-surface-warm-alpha: 1;
   --marketing-footer-surface-rgb: 251 250 254;
   --marketing-footer-surface-alpha: 1;
   --marketing-footer-fg-rgb: 107 99 131;
@@ -1231,6 +1248,14 @@
   --aivo-bg: #FFFEFA;
   --aivo-surface: #FAFBF7;
   --aivo-surface-hover: #F1F4EC;
+  --action-bg: #203E36;
+  --action-hover: #34594A;
+  --action-fg: #FFFEFA;
+  --radius-action: 6px;
+  --radius-chip: 6px;
+  --radius-card: 8px;
+  --radius-panel: 12px;
+  --radius-row: 8px;
   --ink: var(--workspace-warm-fg-1);
   --canvas: #FFFEFA;
   --canvas-cool: #FAFBF7;
@@ -1317,6 +1342,12 @@
   --aivo-surface-alpha: 1;
   --aivo-surface-hover-rgb: 241 244 236;
   --aivo-surface-hover-alpha: 1;
+  --action-bg-rgb: 32 62 54;
+  --action-bg-alpha: 1;
+  --action-hover-rgb: 52 89 74;
+  --action-hover-alpha: 1;
+  --action-fg-rgb: 255 254 250;
+  --action-fg-alpha: 1;
   --ink-rgb: var(--workspace-warm-fg-1-rgb);
   --ink-alpha: var(--workspace-warm-fg-1-alpha);
   --canvas-rgb: 255 254 250;
@@ -1655,11 +1686,13 @@
   --grad-primary-to-alpha: var(--workspace-warm-grad-primary-to-alpha);
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) .theme-workspace {
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) {
   --font-display: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-body-adult: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body-learner: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-rounded: var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-lowstim="on"] {

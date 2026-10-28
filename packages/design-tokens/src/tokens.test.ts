@@ -375,6 +375,51 @@ describe("web ↔ native parity", () => {
     expect(focus).toBeGreaterThan(lowStim);
     expect(contrast).toBeGreaterThan(focus);
   });
+
+  it("uses the approved warm action palette and shape tokens", () => {
+    expect(warmVariable("--action-bg")).toBe("#203E36");
+    expect(warmVariable("--action-hover")).toBe("#34594A");
+    expect(warmVariable("--action-fg")).toBe("#FFFEFA");
+    expect(warmVariable("--radius-action")).toBe("6px");
+    expect(warmVariable("--radius-chip")).toBe("6px");
+    expect(warmVariable("--workspace-warm-radius-panel")).toBe("12px");
+    expect(warmVariable("--workspace-warm-radius-card")).toBe("8px");
+    expect(warmVariable("--workspace-warm-radius-row")).toBe("8px");
+    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#203E36");
+    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#34594A");
+    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFEFA");
+    expect(NATIVE_TOKENS.color.actionBg).toBe("#7C3AED");
+    expect(NATIVE_TOKENS.color.actionHover).toBe("#5B21B6");
+    expect(NATIVE_TOKENS.color.actionFg).toBe("#FFFFFF");
+    expect(warmVariable("--marketing-home-hero-surface-warm")).toBe("#E8EDDE");
+    expect(NATIVE_TOKENS.radiusWarm.action).toBe(6);
+    expect(NATIVE_TOKENS.radiusWarm.chip).toBe(6);
+    expect(NATIVE_TOKENS.radiusWarm.card).toBe(8);
+  });
+
+  it("keeps warm action and focus-ring contrast above WCAG thresholds", () => {
+    const actionBackground = warmVariable("--action-bg")!;
+    const actionForeground = warmVariable("--action-fg")!;
+    const actionHover = warmVariable("--action-hover")!;
+    const focusRing = warmVariable("--focus-ring-color")!;
+    expect(contrastRatio(actionForeground, actionBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(actionForeground, actionHover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(focusRing, "#FFFEFA")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(focusRing, "#E7EDDF")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps warm typography before accessibility-mode selectors", () => {
+    const warmFont = css.indexOf(
+      ':root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) {',
+    );
+    const lowStim = css.indexOf('[data-lowstim="on"] {');
+    const focus = css.indexOf(':root[data-sensory="focus"] .theme-warm {');
+    expect(warmFont).toBeGreaterThan(-1);
+    expect(lowStim).toBeGreaterThan(warmFont);
+    expect(focus).toBeGreaterThan(lowStim);
+    expect(css).toContain("--font-body-learner: var(--font-dm-sans)");
+    expect(css).toContain("--font-rounded: var(--font-dm-sans)");
+  });
 });
 
 describe("accessibility minimums (03 type scale)", () => {

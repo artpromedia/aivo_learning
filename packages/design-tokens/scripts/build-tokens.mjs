@@ -142,7 +142,7 @@ const serialize = (value, indent = 0) => {
 };
 
 const nativeWithWarmVariants = { ...tokens.native };
-for (const key of ["color", "gradient", "illustration"]) {
+for (const key of ["color", "gradient", "illustration", "font", "radius"]) {
   const warmKey = `${key}Warm`;
   nativeWithWarmVariants[warmKey] = deepMerge(tokens.native[key], tokens.native[warmKey] ?? {});
 }
