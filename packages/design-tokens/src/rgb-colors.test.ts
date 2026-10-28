@@ -38,6 +38,21 @@ function channelsAndAlpha(value: string) {
 }
 
 describe("RGB custom properties", () => {
+  it("emits RGB and alpha companions for every resolved color token", () => {
+    const colors = Object.entries(WEB_VARS).filter(
+      ([name, value]) =>
+        !name.endsWith("-rgb") &&
+        !name.endsWith("-alpha") &&
+        channelsAndAlpha(value) !== null,
+    );
+
+    expect(colors.length).toBeGreaterThan(0);
+    for (const [name] of colors) {
+      expect(WEB_VARS[`${name}-rgb`], `${name} RGB companion`).toBeDefined();
+      expect(WEB_VARS[`${name}-alpha`], `${name} alpha companion`).toBeDefined();
+    }
+  });
+
   it("keeps every generated RGB channel paired with its color in classic and warm themes", () => {
     const classic = declarations(":root");
     const warm = new Map([...classic, ...declarations(':root[data-workspace-theme="warm"]')]);
