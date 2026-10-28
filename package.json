@@ -150,7 +150,7 @@
     "release:certificate": "node scripts/release/production-certificate.mjs",
     "release:certificate:validate": "node scripts/release/production-certificate.mjs validate",
     "release:certificate:test": "node --test scripts/release/__tests__/production-certificate.test.mjs scripts/release/__tests__/launch-coverage.test.mjs scripts/release/__tests__/public-scope-claims.test.mjs scripts/release/__tests__/source-comments.test.mjs",
-    "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
+    "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs scripts/__tests__/check-prod-gaps.test.mjs",
     "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\" \"scripts/ci/__tests__/write-kubeconfig.test.mjs\" \"scripts/deploy/__tests__/deploy-from-manifest.test.mjs\" \"scripts/smoke/__tests__/smoke-all-held.test.mjs\" \"scripts/smoke/__tests__/smoke-app-links.test.mjs\" \"scripts/smoke/__tests__/smoke-store-listings.test.mjs\" \"scripts/smoke/__tests__/platform-login-gate.test.mjs\" \"scripts/smoke/__tests__/marketing-public-domain.test.mjs\"",
     "smoke:marketing-public": "node scripts/smoke/marketing-public-domain.mjs",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
